@@ -1,0 +1,82 @@
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+using Avalonia.Media.Imaging;
+using DataSurf.Core;
+
+namespace DataSurf.Desktop;
+
+/// <summary>应用本体。主题与 AvaloniaEdit 样式在 App.axaml 里声明，这里只负责开窗。</summary>
+public partial class App : Application
+{
+    /// <summary>组合根建的会话宿主，由 DesktopShell 在启动前塞进来。</summary>
+    internal static SessionHost? Host { get; set; }
+
+    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            var window = new ShellWindow(Host ?? throw new InvalidOperationException("SessionHost 未注入"));
+            desktop.MainWindow = window;
+
+            var shot = Environment.GetEnvironmentVariable("DS_UI_SHOT");
+            if (!string.IsNullOrWhiteSpace(shot))
+            {
+                window.Opened += async (_, _) => await CaptureAsync(desktop, window, shot);
+            }
+        }
+
+        base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>
+    /// 无人值守截图：连库、写 SQL、（可选）检查与执行，再把窗口渲成 PNG 后退出。
+    /// 用来在没有手工点按的情况下复核界面真的长成什么样。
+    /// </summary>
+    private static async Task CaptureAsync(
+        IClassicDesktopStyleApplicationLifetime desktop,
+        ShellWindow window,
+        string path)
+    {
+        var failed = 0;
+        try
+        {
+            await Task.Delay(1500);
+
+            var sql = Environment.GetEnvironmentVariable("DS_UI_SQL");
+            if (!string.IsNullOrWhiteSpace(sql))
+            {
+                window.SetSql(sql);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_CHECK") == "1")
+            {
+                window.CheckVisible();
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_RUN") == "1")
+            {
+                await window.RunVisibleAsync();
+            }
+
+            await Task.Delay(800);
+
+            var width = (int)Math.Max(window.Bounds.Width, 320);
+            var height = (int)Math.Max(window.Bounds.Height, 240);
+            using var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
+            bitmap.Render(window);
+            bitmap.Save(path, PngBitmapEncoderOptions.Default);
+            Console.WriteLine("SHOT=" + path + " " + width + "x" + height);
+        }
+        catch (Exception ex)
+        {
+            failed = 1;
+            Console.WriteLine("SHOT_FAIL=" + ex.GetType().Name + ":" + ex.Message);
+        }
+
+        Console.WriteLine(failed == 0 ? "UI_SHOT=PASS" : "UI_SHOT=FAIL");
+        desktop.Shutdown(failed);
+    }
+}

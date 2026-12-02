@@ -37,7 +37,7 @@ internal static class Program
                 return 2;
 
             case "desktop":
-                return DesktopShell.Run();
+                return DesktopShell.Run(host);
 
             default:
                 Console.Error.WriteLine("未知模式：" + mode);

@@ -12,6 +12,12 @@ public abstract class RelationalSession : IDbSession
 {
     private readonly DbConnection _connection;
 
+    /// <summary>
+    /// 一条连接同时只允许一个操作在飞。DbConnection 不支持并发命令，
+    /// 结构树懒加载与用户执行很容易撞在一起（实测 Npgsql 抛 OperationInProgress）。
+    /// </summary>
+    private readonly SemaphoreSlim _gate = new(1, 1);
+
     protected RelationalSession(DbConnection connection, ProviderDescriptor descriptor, bool readOnly)
     {
         _connection = connection;
@@ -26,7 +32,10 @@ public abstract class RelationalSession : IDbSession
     /// <summary>单次读取的行数上限，超出即截断并在结果里标注。</summary>
     protected virtual int MaxRows => 20_000;
 
-    public async Task<QueryResult> ExecuteAsync(string text, CancellationToken cancellationToken)
+    public Task<QueryResult> ExecuteAsync(string text, CancellationToken cancellationToken) =>
+        GuardAsync(() => ExecuteCoreAsync(text, cancellationToken), cancellationToken);
+
+    private async Task<QueryResult> ExecuteCoreAsync(string text, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -93,28 +102,44 @@ public abstract class RelationalSession : IDbSession
     }
 
     public Task<IReadOnlyList<ContainerInfo>> GetContainersAsync(CancellationToken cancellationToken) =>
-        LoadContainersAsync(cancellationToken);
+        GuardAsync(() => LoadContainersAsync(cancellationToken), cancellationToken);
 
     public Task<IReadOnlyList<DbObject>> GetObjectsAsync(string container, CancellationToken cancellationToken) =>
-        LoadObjectsAsync(container, cancellationToken);
+        GuardAsync(() => LoadObjectsAsync(container, cancellationToken), cancellationToken);
 
     public Task<IReadOnlyList<ColumnInfo>> GetColumnsAsync(
         string container,
         string objectName,
         CancellationToken cancellationToken) =>
-        LoadColumnsAsync(container, objectName, cancellationToken);
+        GuardAsync(() => LoadColumnsAsync(container, objectName, cancellationToken), cancellationToken);
 
-    public async Task PingAsync(CancellationToken cancellationToken)
-    {
-        await using var command = _connection.CreateCommand();
-        command.CommandText = PingSql;
-        await command.ExecuteScalarAsync(cancellationToken);
-    }
+    public Task PingAsync(CancellationToken cancellationToken) =>
+        GuardAsync(async () =>
+        {
+            await using var command = _connection.CreateCommand();
+            command.CommandText = PingSql;
+            await command.ExecuteScalarAsync(cancellationToken);
+            return true;
+        }, cancellationToken);
 
     public async ValueTask DisposeAsync()
     {
         await _connection.DisposeAsync();
+        _gate.Dispose();
         GC.SuppressFinalize(this);
+    }
+
+    private async Task<T> GuardAsync<T>(Func<Task<T>> action, CancellationToken cancellationToken)
+    {
+        await _gate.WaitAsync(cancellationToken);
+        try
+        {
+            return await action();
+        }
+        finally
+        {
+            _gate.Release();
+        }
     }
 
     protected DbConnection Connection => _connection;

@@ -1,0 +1,164 @@
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Media;
+using DataSurf.Abstractions;
+
+namespace DataSurf.Desktop;
+
+/// <summary>
+/// 左侧结构树。按需展开：点开哪层才查哪层，
+/// 连上就全量拉一遍的做法在几千张表的库上会直接卡住。
+/// </summary>
+internal sealed class SchemaTree
+{
+    private readonly TreeView _view = new()
+    {
+        Background = Palette.Surface
+    };
+
+    private readonly Action<string> _report;
+    private readonly Action<string, string> _openTable;
+
+    public SchemaTree(Action<string> report, Action<string, string> openTable)
+    {
+        _report = report;
+        _openTable = openTable;
+    }
+
+    public TreeView View => _view;
+
+    public async Task LoadAsync(IDbSession session, string title)
+    {
+        _view.Items.Clear();
+        var root = Node(title, Palette.Text, bold: true);
+        _view.Items.Add(root);
+
+        IReadOnlyList<ContainerInfo> containers;
+        try
+        {
+            containers = await session.GetContainersAsync(CancellationToken.None);
+        }
+        catch (ProviderException ex)
+        {
+            _report("读取容器失败：" + ex.Message);
+            return;
+        }
+
+        if (containers.Count == 0)
+        {
+            root.Items.Add(Node("（无容器）", Palette.Muted));
+            return;
+        }
+
+        var visible = containers
+            .Where(static c => !c.Name.StartsWith("pg_toast", StringComparison.OrdinalIgnoreCase))
+            .OrderByDescending(static c => c.Name.Equals("public", StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+
+        foreach (var container in visible)
+        {
+            var containerNode = Node(container.Name, Palette.Text);
+            root.Items.Add(containerNode);
+
+            var loaded = false;
+            containerNode.Expanded += async (_, _) =>
+            {
+                if (loaded)
+                {
+                    return;
+                }
+
+                loaded = true;
+                containerNode.Items.Clear();
+                await LoadObjectsAsync(session, container, containerNode);
+            };
+        }
+
+        // 默认展开唯一容器，省一次点击
+        if (visible.Length == 1)
+        {
+            var only = (TreeViewItem)root.Items[0]!;
+            only.IsExpanded = true;
+        }
+
+        root.IsExpanded = true;
+    }
+
+    private async Task LoadObjectsAsync(IDbSession session, ContainerInfo container, TreeViewItem parent)
+    {
+        IReadOnlyList<DbObject> objects;
+        try
+        {
+            objects = await session.GetObjectsAsync(container.Name, CancellationToken.None);
+        }
+        catch (ProviderException ex)
+        {
+            parent.Items.Add(Node("读取失败：" + ex.Message, Palette.Error));
+            return;
+        }
+
+        foreach (var group in objects.GroupBy(static o => o.Kind).OrderBy(static g => g.Key))
+        {
+            var groupNode = Node(GroupLabel(group.Key) + " " + group.Count(), Palette.Muted);
+            parent.Items.Add(groupNode);
+
+            foreach (var item in group.OrderBy(static o => o.Name))
+            {
+                var objectNode = Node(item.Name, Palette.Text);
+                objectNode.DoubleTapped += (_, _) => _openTable(container.Name, item.Name);
+
+                var columnsLoaded = false;
+                objectNode.Expanded += async (_, _) =>
+                {
+                    if (columnsLoaded)
+                    {
+                        return;
+                    }
+
+                    columnsLoaded = true;
+                    objectNode.Items.Clear();
+                    try
+                    {
+                        var columns = await session.GetColumnsAsync(container.Name, item.Name, CancellationToken.None);
+                        foreach (var column in columns)
+                        {
+                            objectNode.Items.Add(Node(column.Name + "  " + column.TypeName, Palette.Muted));
+                        }
+                    }
+                    catch (ProviderException ex)
+                    {
+                        objectNode.Items.Add(Node("读取失败：" + ex.Message, Palette.Error));
+                    }
+                };
+
+                groupNode.Items.Add(objectNode);
+            }
+        }
+    }
+
+    private static string GroupLabel(string kind) => kind.ToLowerInvariant() switch
+    {
+        "table" => "表",
+        "view" => "视图",
+        "key" => "键",
+        "sequence" => "序列",
+        "function" => "函数",
+        _ => kind
+    };
+
+    private static TreeViewItem Node(string text, IBrush brush, bool bold = false)
+    {
+        var item = new TreeViewItem
+        {
+            Header = new TextBlock
+            {
+                Text = text,
+                FontSize = 12,
+                Foreground = brush,
+                FontWeight = bold ? FontWeight.SemiBold : FontWeight.Normal
+            }
+        };
+
+        return item;
+    }
+}

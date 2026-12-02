@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\DataSurf.Abstractions\DataSurf.Abstractions.csproj" />
+    <ProjectReference Include="..\DataSurf.Sql.Structure\DataSurf.Sql.Structure.csproj" />
     <ProjectReference Include="..\DataSurf.Workspace\DataSurf.Workspace.csproj" />
   </ItemGroup>
 
