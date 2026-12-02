@@ -1,0 +1,23 @@
+{
+  "version": 5,
+  "name": "datagrip64",
+  "request": "只做界面仿真：复刻 DataGrip 2026 深色 Darcula 主窗口（1440x900）。必须包含：顶部 IDE 工具栏；左侧“数据库资源管理器”面板（树 + 图标工具条）；中部编辑器标签页（console 标签、行首执行勾、行尾耗时与绿色勾、黄色灯泡、SQL 语法高亮）；下方“数据库输出”区（输出/表 tab、结果工具栏、无 PK 徽章的表头、右下分页）；底部状态栏（面包屑 + CRLF/UTF-8/4 个空格）。技术栈用纯静态 HTML+CSS（单文件、无 JS 依赖）产出，像素级对齐，深色主题。",
+  "target": {
+    "kind": "local",
+    "path": "C:\\Users\\xizxi\\AppData\\Local\\Programs\\DataGrip\\bin\\datagrip64.exe"
+  },
+  "stack": "Rust + egui (eframe)",
+  "status": "building",
+  "note": "Building the first version…",
+  "created_ms": 1796228284558,
+  "updated_ms": 1796228285126,
+  "checks": [],
+  "agent_session": null,
+  "agent_session_by": "codex",
+  "capture_deep": false,
+  "allowed_actions": [],
+  "last_reply": "",
+  "asset_budget_usd": 5.0,
+  "generate_assets": false,
+  "builder": "Codex"
+}
