@@ -60,7 +60,38 @@ public partial class App : Application
         await Task.Delay(300);
         var visible = completion is { IsVisible: true };
         failed += Assert("completion_visible", visible, visible ? "visible" : "not visible");
-        completion?.Close();
+
+        if (completion is not null)
+        {
+            try
+            {
+                await Task.Delay(400);
+
+                var target = completion.CompletionList as Control;
+                if (target is not null && target.Bounds.Width < 1)
+                {
+                    target.Measure(Size.Infinity);
+                    target.Arrange(new Rect(target.DesiredSize));
+                }
+
+                var cw = target?.Bounds.Width ?? 0;
+                var ch = target?.Bounds.Height ?? 0;
+                Console.WriteLine($"POPUP_LIST={cw:F0}x{ch:F0}");
+
+                var pw = (int)Math.Max(cw, 80);
+                var ph = (int)Math.Max(ch, 40);
+                using var popupShot = new RenderTargetBitmap(new PixelSize(pw, ph), new Vector(96, 96));
+                if (target is not null) popupShot.Render(target);
+                popupShot.Save("selftest-popup.png");
+                Console.WriteLine("SHOT_POPUP=selftest-popup.png " + pw + "x" + ph);
+            }
+            catch (Exception ex)
+            {
+                failed += Assert("popup_screenshot", false, ex.GetType().Name);
+            }
+
+            completion.Close();
+        }
 
         // 5. 截图留证
         await Task.Delay(300);

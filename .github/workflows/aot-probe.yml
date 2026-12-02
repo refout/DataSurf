@@ -86,6 +86,7 @@ jobs:
           path: |
             selftest.log
             selftest.png
+            selftest-popup.png
           if-no-files-found: warn
 
       - uses: actions/upload-artifact@v4

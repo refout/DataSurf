@@ -20,6 +20,18 @@ public partial class MainWindow : Window
         Editor.Text = "select * from users where nsme = '111';";
         Editor.TextArea.TextView.LineTransformers.Add(new DiagnosticTransformer(() => _diagnostics));
 
+        // 文档一变，旧诊断立即失效：不允许用过期区间给新文本染色
+        Editor.TextChanged += (_, _) =>
+        {
+            if (_diagnostics.Count > 0)
+            {
+                _diagnostics = Array.Empty<Diagnostic>();
+                Editor.TextArea.TextView.InvalidateVisual();
+            }
+
+            StatusText.Text = string.Empty;
+        };
+
         CheckButton.Click += (_, _) => RunCheck();
         CompleteButton.Click += (_, _) => ShowCompletion();
     }

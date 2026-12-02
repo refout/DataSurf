@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataSurf 主窗口原型</title>
+<style>
+  :root{
+    --bg:#2b2b2b; --panel:#3c3f41; --panel-2:#313335; --line:#323232; --line-2:#2f3133;
+    --fg:#a9b7c6; --fg-2:#9aa3ad; --muted:#808080; --accent:#4a88c7;
+    --green:#59a869; --red:#ff6b68; --yellow:#e8bf6a;
+    --mono:"Cascadia Mono","Consolas","Noto Sans Mono",ui-monospace,monospace;
+    --ui:"Microsoft YaHei","Segoe UI","PingFang SC",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#1e1e1e;color:var(--fg);font-family:var(--ui);font-size:12px}
+  body{padding:22px;display:flex;flex-direction:column;align-items:center;gap:12px}
+
+  /* 状态切换条（纯 CSS） */
+  .proto-bar{width:1440px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .proto-title{color:var(--muted);font-size:12px}
+  .seg{display:flex;border:1px solid #4b4f52;border-radius:5px;overflow:hidden}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label{padding:5px 12px;color:var(--fg-2);cursor:pointer;border-right:1px solid #4b4f52;background:var(--panel)}
+  .seg label:last-of-type{border-right:0}
+  .seg input:checked + label{background:#365880;color:#fff}
+
+  .app{width:1440px;height:900px;background:var(--bg);border:1px solid #191919;display:flex;flex-direction:column;
+       box-shadow:0 20px 50px rgba(0,0,0,.5);overflow:hidden}
+
+  /* IDE 主工具栏 */
+  .ide-bar{height:34px;display:flex;align-items:center;gap:10px;padding:0 8px;background:var(--panel-2);border-bottom:1px solid #191919;color:var(--fg-2)}
+  .ide-bar .grp{display:flex;align-items:center;gap:6px;padding:2px 8px;border-radius:4px}
+  .ide-bar .grp:hover{background:#3a3d3f}
+  .ide-bar .ico{opacity:.85}
+  .ide-bar .sp{flex:1}
+  .ide-bar .win{display:flex;gap:12px;color:#b0b0b0}
+
+  .app-body{flex:1;display:flex;min-height:0}
+
+  /* 左：数据库资源管理器 */
+  .explorer{width:360px;display:flex;flex-direction:column;background:var(--bg);border-right:1px solid var(--line);min-height:0}
+  .exp-title{height:30px;display:flex;align-items:center;padding:0 10px;font-weight:600;color:#c5c8ca}
+  .exp-tools{height:30px;display:flex;align-items:center;gap:10px;padding:0 8px;color:var(--fg-2);border-bottom:1px solid var(--line-2)}
+  .exp-tools .t{padding:2px 4px;border-radius:3px}
+  .exp-tools .t:hover{background:#3a3d3f}
+  .exp-body{flex:1;overflow:auto;padding:4px 0}
+  .node{display:flex;align-items:center;gap:6px;height:25px;padding-right:8px;white-space:nowrap;color:var(--fg)}
+  .node:hover{background:#333638}
+  .node.sel{background:#3a5a7d;color:#fff}
+  .node .car{width:9px;color:#8b8b8b;font-size:10px}
+  .node .ic{width:14px;text-align:center;color:#8f9aa5}
+  .node .dim{color:#8b8b8b}
+  .node .badge{margin-left:6px;color:#8b8b8b;font-size:11px}
+  .lv1{padding-left:8px}.lv2{padding-left:20px}.lv3{padding-left:34px}.lv4{padding-left:48px}.lv5{padding-left:62px}
+  .err{color:var(--red)}
+  .icon-pg{color:#6ca87a}
+
+  .splitter{width:4px;cursor:col-resize}
+  .splitter:hover{background:#4b6e9c}
+
+  /* 中：标签与编辑器 */
+  .center{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+  .tabs{height:32px;display:flex;align-items:stretch;background:var(--panel-2);border-bottom:1px solid var(--line)}
+  .tab{display:flex;align-items:center;gap:7px;padding:0 12px;color:#b9c0c8;border-right:1px solid #252525}
+  .tab.active{background:var(--bg);color:#e6e6e6}
+  .tab .pg{color:#6ca87a}
+  .tab.bad .pg{color:var(--red)}
+  .tab .x{color:#8b8b8b}
+
+  .editor-wrap{height:318px;display:flex;flex-direction:column;background:var(--bg);border-bottom:1px solid #191919;position:relative}
+  .ed-toolbar{height:32px;display:flex;align-items:center;gap:2px;padding:0 6px;border-bottom:1px solid var(--line-2);color:var(--fg-2)}
+  .btn{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 7px;border-radius:3px}
+  .btn:hover{background:#3a3d3f}
+  .play{width:0;height:0;border-left:7px solid var(--green);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+  .sep{width:1px;height:16px;background:#4b4f52;margin:0 4px}
+  .tx{display:flex;align-items:center;gap:5px}
+  .tx b{color:#c9ccd0;font-weight:400}
+  .ed-right{margin-left:auto;display:flex;align-items:center;gap:10px;color:#9aa3ad}
+
+  .editor{flex:1;overflow:auto;font-family:var(--mono);font-size:13px;line-height:24px;padding:6px 0}
+  .erow{display:flex;align-items:center}
+  .eno{width:46px;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:6px;padding-right:10px;color:#606366}
+  .eno .ok{color:var(--green);font-size:11px}
+  .ecode{white-space:pre;color:#a9b7c6}
+  .kw{color:#cc7832}.str{color:#6a8759}.tbl{color:#a9b7c6}
+  .sq{border-bottom:2px solid var(--red);padding-bottom:1px}
+  .sq-cur{background:rgba(255,107,104,.16)}
+  .eright{margin-left:auto;display:flex;align-items:center;gap:8px;padding-right:14px;color:#8b8b8b;font-size:11px}
+  .bulb{color:var(--yellow)}
+
+  .diag{position:absolute;left:170px;top:120px;width:300px;background:#45494c;border:1px solid #5a5f63;border-radius:5px;
+        box-shadow:0 10px 26px rgba(0,0,0,.5);padding:9px 11px;display:none;color:#e2e5e8}
+  .diag .t{color:#ff8a87;font-weight:600;margin-bottom:3px}
+  .diag .m{color:#bfc5cb;line-height:18px}
+  .diag .fix{margin-top:7px;color:#6ea8dc;display:flex;gap:5px;align-items:center}
+  .diag kbd{font-family:var(--mono);font-size:11px;background:#2b2b2b;border:1px solid #5a5f63;border-radius:2px;padding:0 4px}
+
+  .h-splitter{height:5px;background:#313335;border-top:1px solid #232323;border-bottom:1px solid #232323}
+
+  /* 数据库输出（结果区） */
+  .result{flex:1;display:flex;flex-direction:column;min-height:0;background:var(--bg);position:relative;border-top:1px solid #191919}
+  .out-title{height:30px;display:flex;align-items:center;gap:10px;padding:0 10px;background:var(--panel-2);border-bottom:1px solid var(--line)}
+  .out-title .lb{font-weight:600;color:#c9ccd0}
+  .out-tabs{display:flex;align-items:stretch;height:30px;margin-left:6px}
+  .out-tab{display:flex;align-items:center;gap:6px;padding:0 10px;color:#b9c0c8;border-right:1px solid #252525}
+  .out-tab.active{background:var(--bg);color:#e6e6e6}
+  .out-meta{margin-left:auto;display:flex;align-items:center;gap:14px;color:#8b8b8b}
+
+  .res-toolbar{height:34px;display:flex;align-items:center;gap:1px;padding:0 6px;border-bottom:1px solid var(--line-2);color:var(--fg-2)}
+  .tb{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 6px;border-radius:3px}
+  .tb:hover{background:#3a3d3f}
+  .tb-right{margin-left:auto;display:flex;align-items:center;gap:1px}
+
+  .filterrow{display:none;align-items:center;gap:8px;height:30px;padding:0 8px;border-bottom:1px solid var(--line-2);color:#9aa3ad}
+  .fbox{flex:1;height:21px;background:#1e1f20;border:1px solid #4b4f52;border-radius:3px;display:flex;align-items:center;padding:0 7px;color:#7f8489;font-family:var(--mono)}
+  .obox{width:280px;height:21px;background:#1e1f20;border:1px solid #4b4f52;border-radius:3px;display:flex;align-items:center;padding:0 7px;color:#7f8489;font-family:var(--mono)}
+
+  .grid-wrap{flex:1;overflow:auto;min-height:0}
+  table.grid{border-collapse:separate;border-spacing:0;width:auto;table-layout:fixed;font-size:12px}
+  body:has(#st2:checked) table.grid{display:none}
+  .err-line{display:flex;gap:8px;align-items:center;padding:10px 14px;font-size:12px;color:#ff8a80;border-bottom:1px solid #1c1c1c}
+  body:has(#st2:checked) .err-line[data-s="2"]{display:flex}
+  .err-ic{width:14px;height:14px;border-radius:50%;background:#c94f4f;color:#fff;font-size:9px;line-height:14px;text-align:center;flex:0 0 auto}
+  .err-msg{color:#e8b5b5}
+  .err-loc{color:#7a7e81;font-size:11px}
+  table.grid th{position:sticky;top:0;z-index:2;background:var(--panel-2);height:27px;text-align:left;font-weight:400;color:#c5c8ca;
+                border-bottom:1px solid #4b4f52;border-right:1px solid #333637;padding:0 8px;white-space:nowrap}
+  .hrow{display:flex;align-items:center;gap:6px}
+  .hrow .name{flex:1;overflow:hidden;text-overflow:ellipsis}
+  .hrow .funnel{color:#7f8489;font-size:10px}
+  table.grid td{height:24px;padding:0 8px;border-bottom:1px solid #333637;border-right:1px solid #333637;
+                white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c9ccd0}
+  table.grid tr:nth-child(even) td{background:#2f3133}
+  table.grid tr:hover td{background:#38424d}
+  .gutter{text-align:right;color:#606366;padding-right:8px;font-family:var(--mono)}
+  .gutter .tri{display:none;color:var(--green);margin-right:3px}
+  .c-no{width:44px}.c-id{width:90px}.c-name{width:220px}.c-status{width:130px}.c-act{width:110px}.c-ts{width:210px}
+  .cell-new{color:var(--green)}
+
+  /* 分页：居中，与 DataGrip 一致 */
+  .pager{height:34px;display:flex;align-items:center;justify-content:center;gap:8px;border-top:1px solid #232323;color:#9aa3ad;font-size:11px}
+  .pager .size{display:inline-flex;align-items:center;gap:4px;background:#3c3f41;border:1px solid #4b4f52;border-radius:3px;padding:2px 8px}
+  .pager .dots{color:#8b8b8b}
+
+  /* DML 预览弹窗 */
+  .dml-dialog{display:none;position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:660px;max-height:380px;
+              flex-direction:column;background:#3c3f41;border:1px solid #5a5f63;border-radius:6px;box-shadow:0 22px 60px rgba(0,0,0,.65);z-index:6}
+  .dml-head{height:30px;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid #2b2b2b;font-weight:600}
+  .dml-sub{color:#8b8b8b;font-weight:400;font-size:11px}
+  .dml-body{flex:1;overflow:auto;padding:8px 0;background:#2b2b2b}
+  .stmt{display:flex;gap:10px;height:22px;align-items:center;padding:0 12px;font-family:var(--mono);font-size:12px;color:#bfc5cb}
+  .stmt .n{width:28px;text-align:right;color:#606366}
+  .stmt .sql{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stmt.more{color:#8b8b8b;padding-left:50px;font-family:var(--ui)}
+  .dml-foot{height:44px;display:flex;align-items:center;gap:12px;padding:0 12px;border-top:1px solid #2b2b2b}
+  .chk{display:flex;align-items:center;gap:6px;color:#bfc5cb;font-size:11px}
+  .chk .box{width:12px;height:12px;border:1px solid #6b7075;border-radius:2px;display:inline-block}
+  .link{color:#6ea8dc;font-size:11px}
+  .dbtn{height:26px;padding:0 12px;border-radius:4px;display:inline-flex;align-items:center;color:#dfe3e7;border:1px solid #5a5f63}
+  .dbtn.pri{background:#4c7cb5;border-color:#4c7cb5;color:#fff}
+  .cnt{margin-left:4px;background:#4b4f52;border-radius:8px;padding:0 5px;font-size:10px;color:#fff}
+
+  /* 状态栏 */
+  .statusbar{height:24px;display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--panel-2);border-top:1px solid #191919;color:#8b8b8b;font-size:11px}
+  .statusbar .crumb{color:#9aa3ad}
+  .statusbar .sp{flex:1}
+
+  /* 状态可见性 */
+  [data-s]{display:none}
+  body:has(#st1:checked) [data-s="1"]{display:block}
+  body:has(#st1:checked) span[data-s="1"]{display:inline}
+  body:has(#st2:checked) [data-s="2"]{display:block}
+  body:has(#st2:checked) span[data-s="2"]{display:inline}
+  body:has(#st3:checked) [data-s="3"]{display:block}
+  body:has(#st3:checked) span[data-s="3"]{display:inline}
+  body:has(#st3:checked) .filterrow[data-s="3"]{display:flex}
+  body:has(#st3:checked) th[data-s="3"],body:has(#st3:checked) td[data-s="3"]{display:table-cell}
+  body:has(#st3:checked) .tb[data-s="3"]{display:inline-flex}
+  body:has(#st3:checked) .sep[data-s="3"]{display:inline-block}
+  body:has(#st3:checked) .gutter .tri{display:inline}
+  body:has(#st3:checked) .gutter .tri.tri-4{display:none}
+  body:has(#st3:checked) .cell-edit{outline:1px solid #4c7cb5;background:#38414d!important}
+  body:has(#st3:checked) .editor-wrap,body:has(#st3:checked) .h-splitter{display:none}
+  body:has(#st3:checked) .tab[data-tab="data"]{background:var(--bg);color:#e6e6e6}
+  body:has(#st3:checked) .tab[data-tab="sql"]{background:var(--panel-2);color:#b9c0c8}
+
+  body:has(#st4:checked) [data-s="4"]{display:block}
+  body:has(#st4:checked) span[data-s="4"]{display:inline}
+  body:has(#st4:checked) .tb[data-s="4"],body:has(#st4:checked) .tb[data-s="3"]{display:inline-flex}
+  body:has(#st4:checked) .sep[data-s="3"]{display:inline-block}
+  body:has(#st4:checked) .filterrow[data-s="3"]{display:flex}
+  body:has(#st4:checked) th[data-s="3"],body:has(#st4:checked) td[data-s="3"]{display:table-cell}
+  body:has(#st4:checked) .gutter .tri{display:inline}
+  body:has(#st4:checked) .dml-dialog[data-s="4"]{display:flex}
+  body:has(#st4:checked) .editor-wrap,body:has(#st4:checked) .h-splitter{display:none}
+  body:has(#st4:checked) .tab[data-tab="data"]{background:var(--bg);color:#e6e6e6}
+  body:has(#st4:checked) .tab[data-tab="sql"]{background:var(--panel-2);color:#b9c0c8}
+
+  .sql-a,.sql-b{display:none}
+  body:has(#st1:checked) .sql-a{display:block}
+  body:has(#st2:checked) .sql-b{display:block}
+  body:has(#st2:checked) .diag{display:block}
+</style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <span class="proto-title">DataSurf 主窗口原型 · 1440 × 900 · 参照本地 DataGrip 布局</span>
+  <div class="seg" role="radiogroup" aria-label="原型状态">
+    <input id="st1" type="radio" name="st" checked><label for="st1">① 查询结果</label>
+    <input id="st2" type="radio" name="st"><label for="st2">② 诊断</label>
+    <input id="st3" type="radio" name="st"><label for="st3">③ 表数据</label>
+    <input id="st4" type="radio" name="st"><label for="st4">④ 100 行待提交</label>
+  </div>
+</div>
+
+<div class="app">
+
+  <div class="ide-bar">
+    <span class="grp">☰</span>
+    <span class="grp">▣ default ▾</span>
+    <span class="grp">⑂ 版本控制 ▾</span>
+    <span class="sp"></span>
+    <span class="grp">⌕</span><span class="grp">⚙</span>
+    <span class="win">— ▢ ✕</span>
+  </div>
+
+  <div class="app-body">
+
+    <aside class="explorer">
+      <div class="exp-title">数据库资源管理器</div>
+      <div class="exp-tools">
+        <span class="t">＋</span><span class="t">↻</span><span class="t">⤺</span><span class="t">⤻</span>
+        <span class="t">▤</span><span class="t">DDL</span><span class="t">⇄</span><span class="t">▽</span><span class="t">⚙</span>
+      </div>
+      <div class="exp-body">
+        <div class="node lv1"><span class="car">▸</span><span class="ic">▤</span><span>llm_docs@localhost</span><span class="badge">1/2</span></div>
+        <div class="node lv1"><span class="car">▾</span><span class="ic icon-pg">◆</span><span>postgres@10.0.0.10</span><span class="badge">1/2</span></div>
+        <div class="node lv2"><span class="car">▾</span><span class="ic">▣</span><span>postgres</span><span class="badge">1/3</span></div>
+        <div class="node lv3"><span class="car">▾</span><span class="ic">◇</span><span>public</span></div>
+        <div class="node lv4"><span class="car">▾</span><span class="ic">▤</span><span>表</span><span class="badge">1</span></div>
+        <div class="node lv5 sel"><span class="ic">▤</span><span>user</span></div>
+        <div class="node lv4"><span class="car">▸</span><span class="ic">▤</span><span>序列</span><span class="badge">1</span></div>
+        <div class="node lv3"><span class="car">▸</span><span class="ic">▤</span><span>数据库对象</span></div>
+        <div class="node lv2"><span class="car">▸</span><span class="ic">▣</span><span>服务器对象</span></div>
+        <div class="node lv1 err"><span class="car">▸</span><span class="ic">◆</span><span>0@10.0.0.10</span><span class="badge">1/16</span></div>
+      </div>
+    </aside>
+
+    <div class="splitter" role="separator" aria-orientation="vertical" aria-label="左栏宽度"></div>
+
+    <main class="center">
+      <div class="tabs">
+        <div class="tab active" data-tab="sql"><span class="pg">◆</span><span>console [postgres@10.0.0.10]</span><span class="x">×</span></div>
+        <div class="tab" data-tab="data"><span class="pg">▤</span><span>user [postgres@10.0.0.10]</span><span class="x">×</span></div>
+        <div class="tab bad"><span class="pg">◆</span><span>console [0@10.0.0.10]</span><span class="x">×</span></div>
+      </div>
+
+      <div class="editor-wrap">
+        <div class="ed-toolbar">
+          <span class="btn"><span class="play"></span></span>
+          <span class="btn">解释</span>
+          <span class="sep"></span>
+          <span class="tx">Tx: <b>自动</b> ▾</span>
+          <span class="sep"></span>
+          <span class="tx">Playground ▾</span>
+          <span class="ed-right">⚙　<span>postgres public ▾</span></span>
+        </div>
+
+        <div class="editor">
+          <div class="sql-a">
+            <div class="erow"><span class="eno"><span class="ok">✓</span>1</span><span class="ecode"><span class="kw">select</span> * <span class="kw">from</span> <span class="tbl">"user"</span></span><span class="eright"><span class="bulb">◐</span><span>535 ms</span><span class="ok">✓</span></span></div>
+          </div>
+          <div class="sql-b">
+            <div class="erow"><span class="eno">1</span><span class="ecode"><span class="kw">select</span> * <span class="kw">from</span> <span class="tbl">"user"</span></span><span class="eright"><span class="bulb">◐</span></span></div>
+            <div class="erow"><span class="eno">2</span><span class="ecode"><span class="kw">where</span> <span class="sq sq-cur">nsme</span> = <span class="str">'111'</span>;</span></div>
+          </div>
+        </div>
+
+        <div class="diag" role="status">
+          <div class="t">列名不存在</div>
+          <div class="m">"user" 表里没有 <b>nsme</b>，是否想写 <b>name</b>？<br>来自结构摘要 postgres.public."user"（2 列）</div>
+          <div class="fix"><kbd>Alt</kbd><kbd>Enter</kbd><span>改成 name</span></div>
+        </div>
+      </div>
+
+      <div class="h-splitter" role="separator" aria-orientation="horizontal" aria-label="编辑器高度"></div>
+
+      <section class="result">
+        <div class="out-title">
+          <span class="lb">数据库输出</span>
+          <div class="out-tabs">
+            <div class="out-tab">▤ 输出</div>
+            <div class="out-tab active">▤ postgres.public.user <span class="x">×</span></div>
+          </div>
+          <div class="out-meta">
+            <span>◆ console [postgres@10.0.0.10] <span data-s="1">535 ms</span><span data-s="2">535 ms</span><span data-s="3">可编辑</span><span data-s="4">已选 100 行</span></span>
+            <span>↻ ⚙ ⋯</span>
+          </div>
+        </div>
+
+        <div class="res-toolbar">
+          <span class="tb" data-s="1">▦</span><span class="tb" data-s="1">↻</span><span class="tb" data-s="1">⤺</span><span class="tb" data-s="1">ABC ▾</span>
+          <span class="tb" data-s="1">＋</span><span class="tb" data-s="1">－</span><span class="tb" data-s="1">Tx</span><span class="tb" data-s="1">▽ 筛选</span>
+          <span class="tb" data-s="1">⏹</span><span class="tb" data-s="1">⌕</span><span class="tb" data-s="1">导出 ▾</span><span class="tb" data-s="1">SQL</span><span class="tb" data-s="1">CSV</span>
+
+          <span class="tb" data-s="2">▦</span><span class="tb" data-s="2">↻</span><span class="tb" data-s="2">⤺</span><span class="tb" data-s="2">ABC ▾</span>
+          <span class="tb" data-s="2">＋</span><span class="tb" data-s="2">－</span><span class="tb" data-s="2">Tx</span><span class="tb" data-s="2">▽ 筛选</span>
+          <span class="tb" data-s="2">⏹</span><span class="tb" data-s="2">⌕</span><span class="tb" data-s="2">导出 ▾</span><span class="tb" data-s="2">SQL</span><span class="tb" data-s="2">CSV</span>
+
+          <span class="tb" data-s="3">▦</span><span class="tb" data-s="3">↻</span><span class="tb" data-s="3">⤺</span>
+          <span class="tb" data-s="3">＋</span><span class="tb" data-s="3">－</span>
+          <span class="tb" data-s="3">↑↓</span><span class="tb" data-s="3">Tx: 自动 ▾</span><span class="tb" data-s="3">DDL</span>
+          <span class="tb" data-s="3">▽ 筛选</span><span class="tb" data-s="3">⌕</span><span class="tb" data-s="3">导出 ▾</span>
+
+          <div class="tb-right">
+            <span class="tb" data-s="3">撤销所选</span>
+            <span class="tb" data-s="3">预览语句</span>
+            <span class="tb" style="color:var(--green)" data-s="3">提交<span class="cnt" data-s="3">1</span><span class="cnt" data-s="4">100</span></span>
+            <span class="sep" data-s="3"></span>
+            <span class="tb" data-s="3">SQL</span><span class="tb" data-s="3">CSV</span><span class="tb" data-s="3">⇩</span><span class="tb" data-s="3">⚙</span>
+          </div>
+        </div>
+
+        <div class="filterrow" data-s="3">
+          <span>WHERE</span>
+          <span class="fbox">id &lt; 100</span>
+          <span>ORDER BY</span>
+          <span class="obox">id DESC</span>
+        </div>
+
+        <div class="grid-wrap">
+          <table class="grid">
+            <thead>
+              <tr>
+                <th class="c-no"></th>
+                <th class="c-id"><div class="hrow"><span class="ic" style="color:#8f9aa5">#</span><span class="name">id</span><span class="funnel">▽</span></div></th>
+                <th class="c-name"><div class="hrow"><span class="ic" style="color:#8f9aa5">A</span><span class="name">name</span><span class="funnel">▽</span></div></th>
+                <th class="c-status" data-s="3"><div class="hrow"><span class="ic" style="color:#8f9aa5">A</span><span class="name">status</span><span class="funnel">▽</span></div></th>
+                <th class="c-act" data-s="3"><div class="hrow"><span class="ic" style="color:#8f9aa5">◻</span><span class="name">is_active</span><span class="funnel">▽</span></div></th>
+                <th class="c-ts" data-s="3"><div class="hrow"><span class="ic" style="color:#8f9aa5">◷</span><span class="name">created_at</span><span class="funnel">▽</span></div></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="gutter c-no"><span class="tri">▶</span>1</td>
+                <td class="c-id">1</td>
+                <td class="c-name cell-edit"><span data-s="1">张三</span><span data-s="2">张三</span><span data-s="3" class="cell-new">李四</span><span data-s="4">张三</span></td>
+                <td class="c-status" data-s="3">active</td>
+                <td class="c-act" data-s="3">✓ true</td>
+                <td class="c-ts" data-s="3">2026-12-02 15:40:12+00</td>
+              </tr>
+              <tr>
+                <td class="gutter c-no"><span class="tri tri-4">▶</span>2</td>
+                <td class="c-id">2</td>
+                <td class="c-name">李四</td>
+                <td class="c-status" data-s="3">disabled</td>
+                <td class="c-act" data-s="3">✓ true</td>
+                <td class="c-ts" data-s="3">2026-12-02 15:40:12+00</td>
+              </tr>
+              <tr>
+                <td class="gutter c-no"><span class="tri tri-4">▶</span>3</td>
+                <td class="c-id">3</td>
+                <td class="c-name">王五</td>
+                <td class="c-status" data-s="3">active</td>
+                <td class="c-act" data-s="3">✗ false</td>
+                <td class="c-ts" data-s="3">2026-12-02 15:41:03+00</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="err-line" data-s="2"><span class="err-ic">✕</span><span class="err-msg">列 "nsme" 不存在</span><span class="err-loc">位置：17 · 第 2 行</span></div>
+        </div>
+
+        <!-- ④ DML 预览，居中弹窗 -->
+        <div class="dml-dialog" data-s="4" role="dialog" aria-label="DML 预览">
+          <div class="dml-head">DML 预览 <span class="dml-sub">100 条 · UPDATE 98 · DELETE 2</span></div>
+          <div class="dml-body">
+            <div class="stmt"><span class="n">1</span><span class="sql"><span class="kw">UPDATE</span> postgres.public."user" <span class="kw">SET</span> name = '李四' <span class="kw">WHERE</span> id = 1;</span></div>
+            <div class="stmt"><span class="n">2</span><span class="sql"><span class="kw">UPDATE</span> postgres.public."user" <span class="kw">SET</span> name = '赵六' <span class="kw">WHERE</span> id = 2;</span></div>
+            <div class="stmt"><span class="n">3</span><span class="sql"><span class="kw">INSERT INTO</span> postgres.public."user" (name) <span class="kw">VALUES</span> ('孙七');</span></div>
+            <div class="stmt"><span class="n">4</span><span class="sql"><span class="kw">DELETE FROM</span> postgres.public."user" <span class="kw">WHERE</span> id = 41;</span></div>
+            <div class="stmt"><span class="n">5</span><span class="sql"><span class="kw">UPDATE</span> postgres.public."user" <span class="kw">SET</span> name = '周八' <span class="kw">WHERE</span> id = 57;</span></div>
+            <div class="stmt more">… 其余 95 条</div>
+          </div>
+          <div class="dml-foot">
+            <label class="chk"><span class="box"></span><span>不再显示</span></label>
+            <span class="link">复制全部</span>
+            <span class="link">导出 .sql</span>
+            <span class="dbtn" style="margin-left:auto">取消</span>
+            <span class="dbtn pri">提交</span>
+          </div>
+        </div>
+
+        <div class="pager">
+          <span data-s="1">1 行</span>
+          <span data-s="2">1 行</span>
+          <span data-s="3">3 行</span>
+          <span data-s="4">100 行</span>
+          <span class="size">▾</span>
+          <span class="dots">⋮</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <span class="crumb">数据库控制台</span><span>›</span>
+    <span class="crumb">postgres@10.0.0.10</span><span>›</span>
+    <span class="crumb" data-s="1">console [postgres@10.0.0.10]</span>
+    <span class="crumb" data-s="2">console [postgres@10.0.0.10]</span>
+    <span class="crumb" data-s="3">user [postgres@10.0.0.10]</span>
+    <span class="crumb" data-s="4">user [postgres@10.0.0.10]</span>
+    <span class="sp"></span>
+    <span>1:21</span><span>CRLF</span><span>UTF-8</span><span>4 个空格</span>
+  </footer>
+
+</div>
+
+</body>
+</html>
