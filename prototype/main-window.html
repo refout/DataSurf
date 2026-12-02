@@ -244,12 +244,17 @@
   <button data-go="v16">结构比较</button>
   <button data-go="v17">Redis</button>
   <button data-go="v18">表结构编辑</button>
-  <button data-go="v19">ER 图</button>
+  <button data-go="v19">ER 图（超范围）</button>
   <button data-go="v20">结果集比较</button>
   <button data-go="v21">SQL 文件</button>
   <button data-go="v22">终端 CLI</button>
   <button data-go="v23">诊断与支持</button>
   <button data-go="v24">复制为 INSERT</button>
+  <button data-go="v25">MCP 服务</button>
+  <button data-go="v26">企业环境</button>
+  <button data-go="v27">智能补全</button>
+  <button data-go="v28">数据编辑增强</button>
+  <button data-go="v29">危险语句预检</button>
 </div>
 
 <div class="app">
@@ -552,7 +557,7 @@
           <div class="li on">◆ postgres@10.0.0.10 <span class="r">PG 19</span></div>
           <div class="li">◆ local <span class="r">PG 17</span></div>
           <div class="li">◆ llm_docs@localhost <span class="r">SQLite</span></div>
-          <div class="li">◆ redis@10.0.0.10 <span class="r">Redis 7</span></div>
+          <div class="li">◆ redis@10.0.0.10 <span class="r">Redis 8.12 :63791</span></div>
           <div class="li" style="color:var(--red)">◆ 0@10.0.0.10 <span class="r">失败</span></div>
         </div>
       </div>
@@ -1095,8 +1100,11 @@ ALTER TABLE public."user" DROP COLUMN is_active;</pre>
   <section class="view" data-v="v17" hidden>
     <div class="body">
       <div class="panel left">
-        <div class="panel-h">键空间<span class="r">redis@10.0.0.10 · db0</span></div>
+        <div class="panel-h">键空间<span class="r">redis@10.0.0.10:63791 · db0</span></div>
         <div class="panel-tools"><div class="g">↻</div><div class="g">⌕</div><div class="g">＋</div><div class="g">－</div></div>
+        <div style="margin:2px 8px 6px;padding:5px 8px;border:1px solid #4a3f22;background:#2b2517;border-radius:4px;color:#d9b371;font-size:11.5px;line-height:1.5">
+          实测：Redis 8.12.0 · standalone · 无认证 · DBSIZE 0（空库）。下方为示例键，非真实数据。
+        </div>
         <div class="tree" style="font-size:12.5px">
           <div class="n" style="padding-left:6px"><span class="ch">▾</span><span class="ic" style="color:#db5c5c">◆</span><span>user:</span><span class="cnt">1 284</span></div>
           <div class="n sel" style="padding-left:26px"><span class="ch"></span><span class="ic" style="color:#8c8f94">H</span><span>user:2</span></div>
@@ -1136,6 +1144,8 @@ ALTER TABLE public."user" DROP COLUMN is_active;</pre>
           <div class="kv"><span class="k">TTL</span><span>1 800 s（可改 / 持久化）</span></div>
           <div class="kv"><span class="k">内存</span><span>512 B</span></div>
           <div class="kv"><span class="k">命令</span><span>HGETALL / HSET</span></div>
+          <div class="kv"><span class="k">服务端</span><span>8.12.0 · standalone</span></div>
+          <div class="kv"><span class="k">认证</span><span>无（内网端口映射 6379→63791）</span></div>
           <div style="margin-top:8px;color:#6f7377;font-size:11.5px">写操作在生产连接上同样需要确认。</div>
         </div>
       </div>
@@ -1382,7 +1392,7 @@ id=3  UPDATE  name: '王五五' → '王五'</pre>
           <div>NAME                 ENGINE   HOST          STATE</div>
           <div>postgres@10.0.0.10   pg19     10.0.0.10     <span style="color:#9fce8f">connected</span></div>
           <div>local                pg17     localhost     <span style="color:#8c8f94">idle</span></div>
-          <div>redis@10.0.0.10      redis7   10.0.0.10     <span style="color:#9fce8f">connected</span></div>
+          <div>redis@10.0.0.10:63791 redis8  10.0.0.10     <span style="color:#9fce8f">connected</span>  <span style="color:#6f7377">0 keys</span></div>
           <div style="height:8px"></div>
           <div style="color:#6f7377">PS&gt; <span style="color:#d6d8dc">datasurf query "select id,name from \"user\" where id &lt; 3" --format table</span></div>
           <div>id | name</div>
@@ -1545,7 +1555,7 @@ VALUES
     navs.forEach(function(b){ b.classList.toggle('on', b.dataset.go === v); });
     var sb1 = document.getElementById('sb1'), sb2 = document.getElementById('sb2'),
         sb3 = document.getElementById('sb3'), sbb = document.getElementById('sbb');
-    if(v === 'v17'){ sb1.textContent='Redis'; sb2.textContent='redis@10.0.0.10'; sb3.textContent='db0 · H user:2'; }
+    if(v === 'v17'){ sb1.textContent='Redis'; sb2.textContent='redis@10.0.0.10:63791'; sb3.textContent='db0 · 0 keys · 8.12.0'; }
     else if(v === 'v5'){ sb1.textContent='数据源'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='连接设置 · 生产'; sbb.textContent='生产环境'; }
     else if(v === 'v19'){ sb1.textContent='ER 图'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='public · 3 张表'; }
     else if(v === 'v20'){ sb1.textContent='结果集比较'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='2 处差异'; }

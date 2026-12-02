@@ -28,6 +28,12 @@ internal static class Program
         options.AbortOnConnectFail = false;
         options.ConnectRetry = 1;
 
+        var resp3 = Environment.GetEnvironmentVariable("REDIS_RESP3") == "1";
+        if (resp3) options.Protocol = RedisProtocol.Resp3;
+        var admin = Environment.GetEnvironmentVariable("REDIS_ADMIN") == "1";
+        if (admin) options.AllowAdmin = true;
+        Console.WriteLine("protocol=" + (resp3 ? "resp3" : "resp2") + " admin=" + admin);
+
         ConnectionMultiplexer mux;
         try
         {
@@ -47,6 +53,22 @@ internal static class Program
                 var db = mux.GetDatabase();
                 var pong = await db.PingAsync();
                 Console.WriteLine("PING=" + pong.TotalMilliseconds.ToString("F1") + "ms");
+
+                try
+                {
+                    var server = mux.GetServer(mux.GetEndPoints()[0]);
+                    var info = await server.InfoAsync("server");
+                    foreach (var group in info)
+                    foreach (var kv in group)
+                    {
+                        if (kv.Key is "redis_version" or "redis_mode" or "os")
+                            Console.WriteLine("SERVER_" + kv.Key.ToUpperInvariant() + "=" + kv.Value);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("INFO_FAIL=" + ex.GetType().Name + " :: " + ex.Message);
+                }
 
                 await db.StringSetAsync("probe:key", "hello");
                 var roundTrip = await db.StringGetAsync("probe:key");
