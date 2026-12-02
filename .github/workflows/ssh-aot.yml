@@ -1,0 +1,123 @@
+name: SSH 隧道验证
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'probe/SshProbe/**'
+      - 'probe/ssh/**'
+      - '.github/workflows/ssh-aot.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  ssh-tunnel:
+    name: SSH.NET AOT 隧道
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: probe
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: 造 sshd 镜像
+        run: docker build -t datasurf-sshd probe/ssh
+
+      - name: 起 sshd
+        run: docker run -d --name sshd --network host datasurf-sshd
+
+      - name: 准备密钥
+        shell: bash
+        run: |
+          ssh-keygen -t ed25519 -f "$RUNNER_TEMP/id_ed25519" -N "" -q
+          docker exec sshd bash -c "mkdir -p /home/probe/.ssh && chmod 700 /home/probe/.ssh && chown probe:probe /home/probe/.ssh"
+          docker cp "$RUNNER_TEMP/id_ed25519.pub" sshd:/home/probe/.ssh/authorized_keys
+          docker exec sshd bash -c "chown probe:probe /home/probe/.ssh/authorized_keys && chmod 600 /home/probe/.ssh/authorized_keys"
+
+      - name: 等 sshd 就绪
+        shell: bash
+        run: |
+          for i in $(seq 1 30); do
+            if timeout 2 bash -c 'echo > /dev/tcp/127.0.0.1/2222' 2>/dev/null; then
+              echo "sshd ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs sshd || true
+          exit 1
+
+      - name: 发布（NativeAOT）
+        shell: bash
+        run: |
+          set -o pipefail
+          dotnet publish probe/SshProbe -c Release -r linux-x64 \
+            -p:PublishAot=true -p:SelfContained=true -p:StripSymbols=true 2>&1 | tee publish.log
+          echo "IL_WARNINGS=$(grep -c 'warning IL' publish.log || true)" >> "$GITHUB_ENV"
+
+      - name: 隧道自检（密码、密钥、转发、host key、端口回收）
+        shell: bash
+        env:
+          SSH_HOST: 127.0.0.1
+          SSH_PORT: '2222'
+          SSH_USER: probe
+          SSH_PASSWORD: probepass
+          SSH_KEY: /home/runner/work/_temp/id_ed25519
+          TARGET_HOST: 127.0.0.1
+          TARGET_PORT: '5432'
+          PG_PASSWORD: postgres
+          PG_DB: probe
+          EXPECT_FP: SHA256:deliberately-wrong-fingerprint
+        run: |
+          set -o pipefail
+          ./probe/SshProbe/bin/Release/net11.0/linux-x64/publish/SshProbe 2>&1 | tee run.log
+          grep -q 'SELFTEST=PASS' run.log
+          grep -q 'TUNNEL_PG=1/' run.log
+          grep -q 'PASS password_auth' run.log
+          grep -q 'PASS key_auth' run.log
+          grep -q 'PASS hostkey_reject' run.log
+          grep -q 'PASS port_released' run.log
+
+      - name: 汇总
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### SSH 隧道"
+            echo ""
+            echo '```'
+            grep -E 'PASS |FAIL |HOSTKEY|TUNNEL_PG|FATAL|SELFTEST' run.log || true
+            echo '```'
+            echo "- IL 告警 ${IL_WARNINGS:-?}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 失败时输出 sshd 日志
+        if: failure()
+        shell: bash
+        run: docker logs sshd || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ssh-probe
+          path: |
+            run.log
+            publish.log
+          if-no-files-found: warn
