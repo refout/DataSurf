@@ -137,6 +137,8 @@ internal static class Program
         }
     }
 
+    [System.Diagnostics.CodeAnalysis.DynamicDependency(
+        System.Diagnostics.CodeAnalysis.DynamicallyAccessedMemberTypes.PublicMethods, typeof(ProbeTools))]
     private static async Task<int> McpServerAsync()
     {
         var builder = Host.CreateApplicationBuilder(Array.Empty<string>());

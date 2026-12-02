@@ -118,6 +118,12 @@
 
   .grid-wrap{flex:1;overflow:auto;min-height:0}
   table.grid{border-collapse:separate;border-spacing:0;width:auto;table-layout:fixed;font-size:12px}
+  body:has(#st2:checked) table.grid{display:none}
+  .err-line{display:flex;gap:8px;align-items:center;padding:10px 14px;font-size:12px;color:#ff8a80;border-bottom:1px solid #1c1c1c}
+  body:has(#st2:checked) .err-line[data-s="2"]{display:flex}
+  .err-ic{width:14px;height:14px;border-radius:50%;background:#c94f4f;color:#fff;font-size:9px;line-height:14px;text-align:center;flex:0 0 auto}
+  .err-msg{color:#e8b5b5}
+  .err-loc{color:#7a7e81;font-size:11px}
   table.grid th{position:sticky;top:0;z-index:2;background:var(--panel-2);height:27px;text-align:left;font-weight:400;color:#c5c8ca;
                 border-bottom:1px solid #4b4f52;border-right:1px solid #333637;padding:0 8px;white-space:nowrap}
   .hrow{display:flex;align-items:center;gap:6px}
@@ -296,9 +302,11 @@
 
         <div class="res-toolbar">
           <span class="tb" data-s="1">▦</span><span class="tb" data-s="1">↻</span><span class="tb" data-s="1">⤺</span><span class="tb" data-s="1">ABC ▾</span>
+          <span class="tb" data-s="1">＋</span><span class="tb" data-s="1">－</span><span class="tb" data-s="1">Tx</span><span class="tb" data-s="1">▽ 筛选</span>
           <span class="tb" data-s="1">⏹</span><span class="tb" data-s="1">⌕</span><span class="tb" data-s="1">导出 ▾</span><span class="tb" data-s="1">SQL</span><span class="tb" data-s="1">CSV</span>
 
           <span class="tb" data-s="2">▦</span><span class="tb" data-s="2">↻</span><span class="tb" data-s="2">⤺</span><span class="tb" data-s="2">ABC ▾</span>
+          <span class="tb" data-s="2">＋</span><span class="tb" data-s="2">－</span><span class="tb" data-s="2">Tx</span><span class="tb" data-s="2">▽ 筛选</span>
           <span class="tb" data-s="2">⏹</span><span class="tb" data-s="2">⌕</span><span class="tb" data-s="2">导出 ▾</span><span class="tb" data-s="2">SQL</span><span class="tb" data-s="2">CSV</span>
 
           <span class="tb" data-s="3">▦</span><span class="tb" data-s="3">↻</span><span class="tb" data-s="3">⤺</span>
@@ -361,6 +369,7 @@
               </tr>
             </tbody>
           </table>
+          <div class="err-line" data-s="2"><span class="err-ic">✕</span><span class="err-msg">列 "nsme" 不存在</span><span class="err-loc">位置：17 · 第 2 行</span></div>
         </div>
 
         <!-- ④ DML 预览，居中弹窗 -->

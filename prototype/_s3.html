@@ -39,7 +39,7 @@
   .app-body{flex:1;display:flex;min-height:0}
 
   /* 左：数据库资源管理器 */
-  .explorer{width:440px;display:flex;flex-direction:column;background:var(--bg);border-right:1px solid var(--line);min-height:0}
+  .explorer{width:360px;display:flex;flex-direction:column;background:var(--bg);border-right:1px solid var(--line);min-height:0}
   .exp-title{height:30px;display:flex;align-items:center;padding:0 10px;font-weight:600;color:#c5c8ca}
   .exp-tools{height:30px;display:flex;align-items:center;gap:10px;padding:0 8px;color:var(--fg-2);border-bottom:1px solid var(--line-2)}
   .exp-tools .t{padding:2px 4px;border-radius:3px}
@@ -68,7 +68,7 @@
   .tab.bad .pg{color:var(--red)}
   .tab .x{color:#8b8b8b}
 
-  .editor-wrap{height:250px;display:flex;flex-direction:column;background:var(--bg);border-bottom:1px solid #191919;position:relative}
+  .editor-wrap{height:318px;display:flex;flex-direction:column;background:var(--bg);border-bottom:1px solid #191919;position:relative}
   .ed-toolbar{height:32px;display:flex;align-items:center;gap:2px;padding:0 6px;border-bottom:1px solid var(--line-2);color:var(--fg-2)}
   .btn{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 7px;border-radius:3px}
   .btn:hover{background:#3a3d3f}
@@ -117,7 +117,7 @@
   .obox{width:280px;height:21px;background:#1e1f20;border:1px solid #4b4f52;border-radius:3px;display:flex;align-items:center;padding:0 7px;color:#7f8489;font-family:var(--mono)}
 
   .grid-wrap{flex:1;overflow:auto;min-height:0}
-  table.grid{border-collapse:separate;border-spacing:0;width:100%;table-layout:fixed;font-size:12px}
+  table.grid{border-collapse:separate;border-spacing:0;width:auto;table-layout:fixed;font-size:12px}
   table.grid th{position:sticky;top:0;z-index:2;background:var(--panel-2);height:27px;text-align:left;font-weight:400;color:#c5c8ca;
                 border-bottom:1px solid #4b4f52;border-right:1px solid #333637;padding:0 8px;white-space:nowrap}
   .hrow{display:flex;align-items:center;gap:6px}
@@ -296,9 +296,11 @@
 
         <div class="res-toolbar">
           <span class="tb" data-s="1">▦</span><span class="tb" data-s="1">↻</span><span class="tb" data-s="1">⤺</span><span class="tb" data-s="1">ABC ▾</span>
+          <span class="tb" data-s="1">＋</span><span class="tb" data-s="1">－</span><span class="tb" data-s="1">Tx</span><span class="tb" data-s="1">▽ 筛选</span>
           <span class="tb" data-s="1">⏹</span><span class="tb" data-s="1">⌕</span><span class="tb" data-s="1">导出 ▾</span><span class="tb" data-s="1">SQL</span><span class="tb" data-s="1">CSV</span>
 
           <span class="tb" data-s="2">▦</span><span class="tb" data-s="2">↻</span><span class="tb" data-s="2">⤺</span><span class="tb" data-s="2">ABC ▾</span>
+          <span class="tb" data-s="2">＋</span><span class="tb" data-s="2">－</span><span class="tb" data-s="2">Tx</span><span class="tb" data-s="2">▽ 筛选</span>
           <span class="tb" data-s="2">⏹</span><span class="tb" data-s="2">⌕</span><span class="tb" data-s="2">导出 ▾</span><span class="tb" data-s="2">SQL</span><span class="tb" data-s="2">CSV</span>
 
           <span class="tb" data-s="3">▦</span><span class="tb" data-s="3">↻</span><span class="tb" data-s="3">⤺</span>
@@ -326,7 +328,7 @@
           <table class="grid">
             <thead>
               <tr>
-                <th class="c-no">#</th>
+                <th class="c-no"></th>
                 <th class="c-id"><div class="hrow"><span class="ic" style="color:#8f9aa5">#</span><span class="name">id</span><span class="funnel">▽</span></div></th>
                 <th class="c-name"><div class="hrow"><span class="ic" style="color:#8f9aa5">A</span><span class="name">name</span><span class="funnel">▽</span></div></th>
                 <th class="c-status" data-s="3"><div class="hrow"><span class="ic" style="color:#8f9aa5">A</span><span class="name">status</span><span class="funnel">▽</span></div></th>

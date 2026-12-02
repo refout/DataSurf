@@ -47,13 +47,16 @@ jobs:
         shell: bash
         run: |
           BIN=probe/DriversProbe/bin/Release/net11.0/linux-x64/publish/DriversProbe
-          echo "--- sqlite ---" | tee run.log
-          "$BIN" sqlite 2>&1 | tee -a run.log
-          echo "--- mcp ---" | tee -a run.log
-          "$BIN" mcp-client 2>&1 | tee -a run.log
-          echo "--- pg ---" | tee -a run.log
+          set +e
+          echo "--- sqlite ---" > run.log
+          "$BIN" sqlite >> run.log 2>&1; echo "EXIT_SQLITE=$?" >> run.log
+          echo "--- mcp ---" >> run.log
+          "$BIN" mcp-client >> run.log 2>&1; echo "EXIT_MCP=$?" >> run.log
+          echo "--- pg ---" >> run.log
           PG_CONN='Host=127.0.0.1;Port=5432;Username=postgres;Password=postgres;Database=postgres' \
-            "$BIN" pg 2>&1 | tee -a run.log
+            "$BIN" pg >> run.log 2>&1; echo "EXIT_PG=$?" >> run.log
+          cat run.log
+          grep -q 'EXIT_SQLITE=0' run.log && grep -q 'EXIT_MCP=0' run.log && grep -q 'EXIT_PG=0' run.log
 
       - name: 汇总
         if: always()
