@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DataSurf.Abstractions\DataSurf.Abstractions.csproj" />
+    <ProjectReference Include="..\DataSurf.Workspace\DataSurf.Workspace.csproj" />
+    <ProjectReference Include="..\DataSurf.Editor\DataSurf.Editor.csproj" />
+    <ProjectReference Include="..\DataSurf.Grid\DataSurf.Grid.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.AvaloniaEdit" />
+  </ItemGroup>
+
+</Project>

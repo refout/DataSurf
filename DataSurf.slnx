@@ -1,0 +1,25 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DataSurf/DataSurf.csproj" />
+    <Project Path="src/DataSurf.Abstractions/DataSurf.Abstractions.csproj" />
+    <Project Path="src/DataSurf.Sql.Structure/DataSurf.Sql.Structure.csproj" />
+    <Project Path="src/DataSurf.Core/DataSurf.Core.csproj" />
+    <Project Path="src/DataSurf.Workspace/DataSurf.Workspace.csproj" />
+    <Project Path="src/DataSurf.Editor/DataSurf.Editor.csproj" />
+    <Project Path="src/DataSurf.Grid/DataSurf.Grid.csproj" />
+    <Project Path="src/DataSurf.Desktop/DataSurf.Desktop.csproj" />
+    <Project Path="src/DataSurf.Agent/DataSurf.Agent.csproj" />
+  </Folder>
+  <Folder Name="/src/Providers/">
+    <Project Path="src/Providers/DataSurf.Providers.Sql.Common/DataSurf.Providers.Sql.Common.csproj" />
+    <Project Path="src/Providers/DataSurf.Providers.Postgres/DataSurf.Providers.Postgres.csproj" />
+    <Project Path="src/Providers/DataSurf.Providers.Sqlite/DataSurf.Providers.Sqlite.csproj" />
+    <Project Path="src/Providers/DataSurf.Providers.Redis/DataSurf.Providers.Redis.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DataSurf.ContractTests/DataSurf.ContractTests.csproj" />
+    <Project Path="tests/DataSurf.Core.Tests/DataSurf.Core.Tests.csproj" />
+    <Project Path="tests/DataSurf.Sql.Structure.Tests/DataSurf.Sql.Structure.Tests.csproj" />
+    <Project Path="tests/DataSurf.Ui.Tests/DataSurf.Ui.Tests.csproj" />
+  </Folder>
+</Solution>

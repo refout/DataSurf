@@ -1,0 +1,197 @@
+using System.Text.Json;
+using DataSurf.Abstractions;
+using DataSurf.Core;
+
+namespace DataSurf.Agent;
+
+/// <summary>命令行入口。与界面共用 SessionHost 与执行管道，不另开一条连接路径。</summary>
+public static class CliRunner
+{
+    public static async Task<int> RunAsync(string[] args, SessionHost host, CancellationToken cancellationToken)
+    {
+        if (args.Length == 0)
+        {
+            PrintUsage();
+            return 2;
+        }
+
+        var command = args[0].ToLowerInvariant();
+        var options = ParseOptions(args.AsSpan(1));
+
+        try
+        {
+            switch (command)
+            {
+                case "providers":
+                    foreach (var provider in host.Providers)
+                    {
+                        Console.WriteLine(provider.Id + "\t" + provider.DisplayName + "\t" + provider.Capabilities);
+                    }
+
+                    return 0;
+
+                case "ping":
+                {
+                    await using var session = await host.OpenAsync(BuildProfile(options), cancellationToken);
+                    await session.PingAsync(cancellationToken);
+                    Console.WriteLine("PING=OK provider=" + session.Descriptor.Id);
+                    return 0;
+                }
+
+                case "query":
+                {
+                    var sql = options.GetValueOrDefault("sql");
+                    if (string.IsNullOrWhiteSpace(sql) && options.GetValueOrDefault("file") is { } path)
+                    {
+                        sql = await File.ReadAllTextAsync(path, cancellationToken);
+                    }
+
+                    if (string.IsNullOrWhiteSpace(sql))
+                    {
+                        Console.Error.WriteLine("缺少 --sql 或 --file");
+                        return 2;
+                    }
+
+                    await using var session = await host.OpenAsync(BuildProfile(options), cancellationToken);
+                    var pipeline = new ExecutionPipeline();
+                    var outcome = await pipeline.RunAsync(session, sql, cancellationToken);
+                    WriteResult(outcome.Result, options.ContainsKey("json"));
+                    return 0;
+                }
+
+                case "tables":
+                {
+                    await using var session = await host.OpenAsync(BuildProfile(options), cancellationToken);
+                    var container = options.GetValueOrDefault("container") ?? options.GetValueOrDefault("schema") ?? "public";
+                    var objects = await session.GetObjectsAsync(container, cancellationToken);
+                    foreach (var item in objects)
+                    {
+                        Console.WriteLine(item.Schema + "." + item.Name + "\t" + item.Kind);
+                    }
+
+                    return 0;
+                }
+
+                default:
+                    PrintUsage();
+                    return 2;
+            }
+        }
+        catch (ProviderException ex)
+        {
+            Console.Error.WriteLine("ERROR " + ex.Kind + ": " + ex.Message);
+            return 1;
+        }
+    }
+
+    private static ConnectionProfile BuildProfile(Dictionary<string, string> options)
+    {
+        var provider = options.GetValueOrDefault("provider");
+        var connectionString = options.GetValueOrDefault("conn");
+        if (string.IsNullOrWhiteSpace(provider) || string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new ProviderException(ProviderErrorKind.Unknown, "缺少 --provider 或 --conn");
+        }
+
+        return new ConnectionProfile(
+            provider,
+            options.GetValueOrDefault("name") ?? provider,
+            connectionString,
+            options.ContainsKey("readonly"));
+    }
+
+    private static void WriteResult(QueryResult result, bool json)
+    {
+        if (json)
+        {
+            using var stream = Console.OpenStandardOutput();
+            using var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true });
+            writer.WriteStartObject();
+            writer.WriteStartArray("columns");
+            foreach (var column in result.Columns)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("name", column.Name);
+                writer.WriteString("type", column.TypeName);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+            writer.WriteStartArray("rows");
+            foreach (var row in result.Rows)
+            {
+                writer.WriteStartArray();
+                foreach (var value in row)
+                {
+                    if (value is null)
+                    {
+                        writer.WriteNullValue();
+                    }
+                    else
+                    {
+                        writer.WriteStringValue(Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture));
+                    }
+                }
+
+                writer.WriteEndArray();
+            }
+
+            writer.WriteEndArray();
+            writer.WriteNumber("affected", result.AffectedRows);
+            writer.WriteBoolean("truncated", result.Truncated);
+            writer.WriteNumber("elapsedMs", Math.Round(result.Elapsed.TotalMilliseconds, 2));
+            writer.WriteEndObject();
+            writer.Flush();
+            Console.WriteLine();
+            return;
+        }
+
+        if (result.Columns.Count == 0)
+        {
+            Console.WriteLine("OK affected=" + result.AffectedRows + " elapsed=" + result.Elapsed.TotalMilliseconds.ToString("F1") + "ms");
+            return;
+        }
+
+        Console.WriteLine(string.Join(" | ", result.Columns.Select(static column => column.Name)));
+        foreach (var row in result.Rows)
+        {
+            Console.WriteLine(string.Join(" | ", row.Select(static value => value?.ToString() ?? "NULL")));
+        }
+
+        Console.WriteLine("rows=" + result.Rows.Count + " elapsed=" + result.Elapsed.TotalMilliseconds.ToString("F1") + "ms");
+    }
+
+    private static Dictionary<string, string> ParseOptions(ReadOnlySpan<string> args)
+    {
+        var options = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < args.Length; i++)
+        {
+            var current = args[i];
+            if (!current.StartsWith("--", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var key = current[2..];
+            if (i + 1 < args.Length && !args[i + 1].StartsWith("--", StringComparison.Ordinal))
+            {
+                options[key] = args[++i];
+            }
+            else
+            {
+                options[key] = "true";
+            }
+        }
+
+        return options;
+    }
+
+    private static void PrintUsage()
+    {
+        Console.WriteLine("DataSurf CLI");
+        Console.WriteLine("  providers");
+        Console.WriteLine("  ping    --provider <id> --conn <connection-string>");
+        Console.WriteLine("  query   --provider <id> --conn <string> (--sql <text> | --file <path>) [--json] [--readonly]");
+        Console.WriteLine("  tables  --provider <id> --conn <string> [--schema <name>]");
+    }
+}

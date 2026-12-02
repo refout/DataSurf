@@ -1,0 +1,103 @@
+using System.Data.Common;
+using DataSurf.Abstractions;
+using DataSurf.Providers.Sql.Common;
+using Microsoft.Data.Sqlite;
+
+namespace DataSurf.Providers.Sqlite;
+
+public sealed class SqliteProviderFactory : RelationalProviderFactory
+{
+    public static readonly ProviderDescriptor SqliteDescriptor = new(
+        "sqlite",
+        "SQLite",
+        Capabilities.Query | Capabilities.Metadata | Capabilities.SchemaBrowse |
+        Capabilities.Transactions | Capabilities.SqlFacts);
+
+    public override ProviderDescriptor Descriptor => SqliteDescriptor;
+
+    protected override DbConnection CreateConnection(string connectionString) =>
+        new SqliteConnection(connectionString);
+
+    protected override IDbSession CreateSession(DbConnection connection, bool readOnly) =>
+        new SqliteSession((SqliteConnection)connection, readOnly);
+
+    protected override ProviderException TranslateOpen(DbException exception) =>
+        new(ProviderErrorKind.Unreachable, exception.Message, exception);
+}
+
+internal sealed class SqliteSession : RelationalSession
+{
+    private const string ObjectsSql = """
+        select 'main', name, type
+        from sqlite_master
+        where type in ('table', 'view') and name not like 'sqlite_%'
+        order by name
+        """;
+
+    public SqliteSession(SqliteConnection connection, bool readOnly)
+        : base(connection, SqliteProviderFactory.SqliteDescriptor, readOnly)
+    {
+    }
+
+    protected override string PingSql => "select 1";
+
+    protected override Task<IReadOnlyList<ContainerInfo>> LoadContainersAsync(CancellationToken cancellationToken)
+    {
+        IReadOnlyList<ContainerInfo> result = new[] { new ContainerInfo("main", "main") };
+        return Task.FromResult(result);
+    }
+
+    protected override async Task<IReadOnlyList<DbObject>> LoadObjectsAsync(
+        string container,
+        CancellationToken cancellationToken)
+    {
+        var result = new List<DbObject>();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = ObjectsSql;
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var schema = reader.GetString(0);
+            var name = reader.GetString(1);
+            var kind = reader.GetString(2);
+            result.Add(new DbObject(schema, name, kind == "view" ? "view" : "table"));
+        }
+
+        return result;
+    }
+
+    protected override async Task<IReadOnlyList<ColumnInfo>> LoadColumnsAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        var result = new List<ColumnInfo>();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = "pragma table_info(" + Quote(objectName) + ")";
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            result.Add(new ColumnInfo(
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetInt32(3) == 0,
+                reader.GetInt32(0)));
+        }
+
+        return result;
+    }
+
+    protected override ProviderException Translate(DbException exception) =>
+        exception is SqliteException sqlite
+            ? sqlite.SqliteErrorCode switch
+            {
+                14 => new ProviderException(ProviderErrorKind.Unreachable, exception.Message, exception),
+                8 or 1 => new ProviderException(ProviderErrorKind.Syntax, exception.Message, exception),
+                19 => new ProviderException(ProviderErrorKind.Constraint, exception.Message, exception),
+                5 or 6 => new ProviderException(ProviderErrorKind.Permission, exception.Message, exception),
+                _ => new ProviderException(ProviderErrorKind.Unknown, exception.Message, exception)
+            }
+            : new ProviderException(ProviderErrorKind.Unknown, exception.Message, exception);
+
+    private static string Quote(string identifier) => "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+}

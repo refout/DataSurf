@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DataSurf.Abstractions\DataSurf.Abstractions.csproj" />
+    <ProjectReference Include="..\DataSurf.Core\DataSurf.Core.csproj" />
+  </ItemGroup>
+
+</Project>

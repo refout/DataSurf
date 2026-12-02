@@ -1,0 +1,9 @@
+namespace DataSurf.Abstractions;
+
+/// <summary>一个连接的定义。凭据由上层解析后以连接串形式传入，本层不落盘。</summary>
+public sealed record ConnectionProfile(
+    string ProviderId,
+    string Name,
+    string ConnectionString,
+    bool ReadOnly = false,
+    string? Environment = null);

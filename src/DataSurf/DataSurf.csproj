@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RootNamespace>DataSurf</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DataSurf.Abstractions\DataSurf.Abstractions.csproj" />
+    <ProjectReference Include="..\DataSurf.Core\DataSurf.Core.csproj" />
+    <ProjectReference Include="..\DataSurf.Agent\DataSurf.Agent.csproj" />
+    <ProjectReference Include="..\DataSurf.Desktop\DataSurf.Desktop.csproj" />
+    <ProjectReference Include="..\Providers\DataSurf.Providers.Postgres\DataSurf.Providers.Postgres.csproj" />
+    <ProjectReference Include="..\Providers\DataSurf.Providers.Sqlite\DataSurf.Providers.Sqlite.csproj" />
+    <ProjectReference Include="..\Providers\DataSurf.Providers.Redis\DataSurf.Providers.Redis.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,23 @@
+namespace DataSurf.Abstractions;
+
+/// <summary>结果集的一列。类型名保留数据库原文，不在这一层做归一。</summary>
+public sealed record ColumnInfo(string Name, string TypeName, bool Nullable, int Ordinal);
+
+/// <summary>
+/// 一次执行的结果。行用 object 数组承载原始值，由界面层决定如何呈现，
+/// 契约层不做格式化，避免各 provider 的显示口径漂移。
+/// </summary>
+public sealed record QueryResult(
+    IReadOnlyList<ColumnInfo> Columns,
+    IReadOnlyList<object?[]> Rows,
+    int AffectedRows,
+    TimeSpan Elapsed,
+    string? Message,
+    bool Truncated = false)
+{
+    public static QueryResult Empty(TimeSpan elapsed, string? message = null) =>
+        new(Array.Empty<ColumnInfo>(), Array.Empty<object?[]>(), 0, elapsed, message);
+
+    public static QueryResult Affected(int rows, TimeSpan elapsed, string? message = null) =>
+        new(Array.Empty<ColumnInfo>(), Array.Empty<object?[]>(), rows, elapsed, message);
+}

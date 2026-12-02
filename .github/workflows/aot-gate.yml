@@ -1,0 +1,118 @@
+name: aot-gate
+
+# 正式工程（src/）的 AOT 门禁：每次推送都要过。
+# 与 probe 里的验证工作流不同，这里只保证三件事：
+#   1. 全解决方案在「告警即错误 + AOT 分析器全开」下编译通过；
+#   2. 单元测试全绿；
+#   3. 应用能真正 publish 成 NativeAOT 单文件，并且能在真实 PG 上跑通自检。
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - '*.props'
+      - '*.slnx'
+      - 'global.json'
+      - '.github/workflows/aot-gate.yml'
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/**'
+  workflow_dispatch:
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build (warnings are errors)
+        run: dotnet build DataSurf.slnx -c Release
+      - name: Test
+        run: dotnet test DataSurf.slnx -c Release --no-build --logger "trx;LogFileName=test.trx"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: '**/TestResults/*.trx'
+
+  publish-linux:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [ linux-x64, linux-arm64 ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Install AOT toolchain
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+      - name: Publish NativeAOT
+        run: |
+          dotnet publish src/DataSurf/DataSurf.csproj -c Release -r ${{ matrix.rid }} \
+            -p:PublishAot=true -o out/${{ matrix.rid }} 2>&1 | tee publish.log
+      - name: Assert zero IL warnings
+        run: |
+          if grep -E "IL[0-9]{4}" publish.log; then
+            echo "::error::AOT/trim 分析器报了 IL 告警，门禁不通过"
+            exit 1
+          fi
+      - name: Binary size and ldd
+        run: |
+          ls -lh out/${{ matrix.rid }}/DataSurf
+          file out/${{ matrix.rid }}/DataSurf
+      - name: Smoke test (CLI modes)
+        run: |
+          ./out/${{ matrix.rid }}/DataSurf cli providers
+      - uses: actions/upload-artifact@v4
+        with:
+          name: datasurf-${{ matrix.rid }}
+          path: out/${{ matrix.rid }}/DataSurf
+          retention-days: 7
+
+  smoke-postgres:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: datasurf
+        ports: [ '5432:5432' ]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Install AOT toolchain
+        run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
+      - name: Seed schema
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d datasurf -v ON_ERROR_STOP=1 -c "
+            create table users(id bigserial primary key, name text not null,
+              is_active boolean default true, created_at timestamptz default now());
+            insert into users(name) values ('alice'), ('bob');"
+      - name: Publish NativeAOT
+        run: dotnet publish src/DataSurf/DataSurf.csproj -c Release -r linux-x64 -p:PublishAot=true -o out
+      - name: NativeAOT selftest against real PG
+        env:
+          DS_PROVIDER: postgres
+          DS_CONN: Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=datasurf;Timeout=15
+        run: ./out/DataSurf selftest
