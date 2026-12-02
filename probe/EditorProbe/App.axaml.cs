@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
@@ -93,7 +94,66 @@ public partial class App : Application
             completion.Close();
         }
 
-        // 5. 截图留证
+        // 5. 真实元数据：从 PG 拉列，再跑检查与补全
+        var pgConn = Environment.GetEnvironmentVariable("PG_CONN");
+        if (!string.IsNullOrWhiteSpace(pgConn))
+        {
+            try
+            {
+                var (schema, metaMs) = await PgMetadata.LoadAsync(pgConn);
+                Console.WriteLine($"PG_META_TABLES={schema.Count} PG_META_MS={metaMs:F1}");
+                window.Schema = schema;
+
+                var hasUsers = schema.TryGetValue("users", out var userCols);
+                var expected = new[] { "id", "name", "email", "status", "is_active", "created_at" };
+                var allPresent = hasUsers && expected.All(c => userCols!.Contains(c, StringComparer.OrdinalIgnoreCase));
+                failed += Assert("pg_columns", hasUsers && userCols!.Length == 6,
+                    hasUsers ? "count=" + userCols!.Length : "no users table");
+                failed += Assert("pg_columns_named", allPresent, hasUsers ? string.Join(",", userCols!) : "-");
+
+                window.Editor.Text = "select * from users where nsme = '111' and created_at > '2026-01-01';";
+                var real = window.RunCheck();
+                failed += Assert("pg_spell_single", real.Count == 1, "count=" + real.Count);
+                failed += Assert("pg_spell_suggest", real.Count == 1 && real[0].Suggestion == "name",
+                    real.Count > 0 ? real[0].Suggestion ?? "null" : "-");
+                failed += Assert("pg_column_ok", real.All(d => d.Word != "created_at"),
+                    "created_at 被误报=" + real.Any(d => d.Word == "created_at"));
+
+                // 已知短板：函数名会被当成列名。这里只报数，不作断言。
+                window.Editor.Text = "select * from users where created_at > now() and nsme = '1';";
+                Console.WriteLine("FUNC_FP=" + window.RunCheck().Count + " (now + nsme)");
+
+                var completionReal = window.ShowCompletion();
+                await Task.Delay(200);
+                failed += Assert("pg_completion", completionReal is { IsVisible: true },
+                    completionReal is null ? "no popup" : "visible");
+                completionReal?.Close();
+            }
+            catch (Exception ex)
+            {
+                failed += Assert("pg_metadata", false, ex.GetType().Name + ":" + ex.Message);
+            }
+        }
+        else
+        {
+            Console.WriteLine("SKIP pg_metadata (PG_CONN 未设置)");
+        }
+
+        // 6. 结构检查耗时基线：2 KB / 12 KB / 48 KB 的大语句
+        var perfSchema = PerfProbe.BuildSchema();
+        foreach (var target in new[] { 2000, 12000, 48000 })
+        {
+            var sql = PerfProbe.BuildSql(target);
+            var iterations = target > 20000 ? 20 : 60;
+            var stats = PerfProbe.Measure(sql, perfSchema, iterations);
+            Console.WriteLine(
+                $"PERF chars={stats.Chars} n={stats.Iterations} p50={stats.P50:F2}ms p95={stats.P95:F2}ms max={stats.Max:F2}ms diags={stats.Diagnostics}");
+
+            var name = "perf_p95_" + (target / 1000) + "k";
+            failed += Assert(name, stats.P95 <= 100, stats.P95.ToString("F2") + "ms");
+        }
+
+        // 7. 截图留证
         await Task.Delay(300);
         try
         {

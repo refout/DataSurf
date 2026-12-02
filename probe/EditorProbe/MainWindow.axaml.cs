@@ -13,6 +13,9 @@ public partial class MainWindow : Window
 {
     private IReadOnlyList<Diagnostic> _diagnostics = Array.Empty<Diagnostic>();
 
+    /// <summary>当前连接的元数据快照；产品里由元数据缓存替换，检查与补全共用同一份。</summary>
+    public IReadOnlyDictionary<string, string[]> Schema { get; set; } = SqlCheck.DefaultSchema;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -39,7 +42,7 @@ public partial class MainWindow : Window
     public IReadOnlyList<Diagnostic> RunCheck()
     {
         var text = Editor.Text ?? string.Empty;
-        _diagnostics = SqlCheck.Run(text, SqlCheck.DefaultSchema);
+        _diagnostics = SqlCheck.Run(text, Schema);
         Editor.TextArea.TextView.InvalidateVisual();
 
         StatusText.Text = _diagnostics.Count == 0
@@ -54,7 +57,7 @@ public partial class MainWindow : Window
     {
         var text = Editor.Text ?? string.Empty;
         var match = System.Text.RegularExpressions.Regex.Match(text, @"\bfrom\s+([A-Za-z_]\w*)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-        if (!match.Success || !SqlCheck.DefaultSchema.TryGetValue(match.Groups[1].Value, out var cols))
+        if (!match.Success || !Schema.TryGetValue(match.Groups[1].Value, out var cols))
         {
             StatusText.Text = "补全：未识别到表";
             return null;

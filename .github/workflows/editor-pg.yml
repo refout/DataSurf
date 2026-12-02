@@ -1,0 +1,105 @@
+name: 元数据与耗时验证
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'probe/EditorProbe/**'
+      - '.github/workflows/editor-pg.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  pg-metadata:
+    name: 真实 PG 元数据 + 耗时基线
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: probe
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: 造探针表
+        env:
+          PGPASSWORD: postgres
+        run: |
+          cat > seed.sql <<'SQL'
+          create table users (
+            id bigserial primary key,
+            name text not null,
+            email text,
+            status text default 'active',
+            is_active boolean default true,
+            created_at timestamptz default now()
+          );
+          comment on table users is '探针用户表';
+          comment on column users.name is '姓名';
+          insert into users (name, email) values ('alice', 'a@example.com'), ('bob', 'b@example.com');
+          SQL
+          psql -h localhost -U postgres -d probe -v ON_ERROR_STOP=1 -f seed.sql
+          psql -h localhost -U postgres -d probe -c "select count(*) from users;"
+
+      - name: 发布（NativeAOT）
+        shell: bash
+        run: |
+          set -o pipefail
+          dotnet publish probe/EditorProbe \
+            -c Release -r linux-x64 \
+            -p:PublishAot=true -p:SelfContained=true -p:StripSymbols=true 2>&1 | tee publish.log
+          echo "IL_WARNINGS=$(grep -c 'warning IL' publish.log || true)" >> "$GITHUB_ENV"
+
+      - name: 依赖（虚拟显示）
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libice6 libsm6 libfontconfig1 libx11-6
+
+      - name: 自检（真实元数据 + 耗时）
+        env:
+          PG_CONN: Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=probe;Timeout=15;Pooling=false
+        run: |
+          set -o pipefail
+          xvfb-run -a probe/EditorProbe/bin/Release/net11.0/linux-x64/publish/EditorProbe --selftest 2>&1 | tee selftest.log
+          grep -q 'SELFTEST=PASS' selftest.log
+          grep -q 'PG_META_TABLES=1' selftest.log
+          grep -q 'PASS pg_spell_suggest (name)' selftest.log
+          grep -q 'PERF chars=120' selftest.log
+
+      - name: 汇总
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### 元数据与耗时"
+            echo ""
+            echo '```'
+            grep -E 'PG_META|FUNC_FP|PERF|pg_' selftest.log || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selftest-pg
+          path: |
+            selftest.log
+            selftest.png
+            selftest-popup.png
+            publish.log
+          if-no-files-found: warn
