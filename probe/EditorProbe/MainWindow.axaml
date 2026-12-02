@@ -1,0 +1,24 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ae="clr-namespace:AvaloniaEdit;assembly=AvaloniaEdit"
+        x:Class="EditorProbe.MainWindow"
+        Width="960" Height="620"
+        Title="DataSurf 编辑器探针">
+
+  <DockPanel>
+
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="10,10,10,0">
+      <Button x:Name="CheckButton" Content="跑结构检查" />
+      <Button x:Name="CompleteButton" Content="触发补全" />
+      <TextBlock x:Name="StatusText" VerticalAlignment="Center" Foreground="#8b95a1" FontSize="12" />
+    </StackPanel>
+
+    <ae:TextEditor x:Name="Editor"
+                   Margin="10"
+                   FontFamily="Cascadia Mono, Consolas, monospace"
+                   FontSize="14"
+                   ShowLineNumbers="True" />
+
+  </DockPanel>
+
+</Window>
