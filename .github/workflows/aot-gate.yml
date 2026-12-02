@@ -4,7 +4,7 @@ name: aot-gate
 # 与 probe 里的验证工作流不同，这里只保证三件事：
 #   1. 全解决方案在「告警即错误 + AOT 分析器全开」下编译通过；
 #   2. 单元测试全绿；
-#   3. 应用能真正 publish 成 NativeAOT 单文件，并且能在真实 PG 上跑通自检。
+#   3. 应用能真正 publish 成 NativeAOT 单文件并当场运行，另有一个真实 PG 自检。
 
 on:
   push:
@@ -44,40 +44,59 @@ jobs:
           name: test-results
           path: '**/TestResults/*.trx'
 
-  publish-linux:
-    runs-on: ubuntu-24.04
+  publish:
+    # 每个目标都在对应架构的原生 runner 上编译。x64 上交叉链 arm64 需要
+    # aarch64 交叉链接器与目标 libc，链不上直接失败（已实测），
+    # 而 arm64 runner 反而能顺手把产物真跑一遍。
     strategy:
       fail-fast: false
       matrix:
-        rid: [ linux-x64, linux-arm64 ]
+        include:
+          - rid: linux-x64
+            runner: ubuntu-24.04
+          - rid: linux-arm64
+            runner: ubuntu-24.04-arm
+          - rid: win-x64
+            runner: windows-2025
+          - rid: osx-arm64
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
-      - name: Install AOT toolchain
+      - name: Install AOT toolchain (linux)
+        if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y clang zlib1g-dev
       - name: Publish NativeAOT
         run: |
           dotnet publish src/DataSurf/DataSurf.csproj -c Release -r ${{ matrix.rid }} \
-            -p:PublishAot=true -o out/${{ matrix.rid }} 2>&1 | tee publish.log
+            -p:PublishAot=true -o "out/${{ matrix.rid }}" 2>&1 | tee publish.log
       - name: Assert zero IL warnings
         run: |
           if grep -E "IL[0-9]{4}" publish.log; then
             echo "::error::AOT/trim 分析器报了 IL 告警，门禁不通过"
             exit 1
           fi
-      - name: Binary size and ldd
+      - name: Report artifact
         run: |
-          ls -lh out/${{ matrix.rid }}/DataSurf
-          file out/${{ matrix.rid }}/DataSurf
+          BIN="out/${{ matrix.rid }}/DataSurf"
+          [ -f "$BIN.exe" ] && BIN="$BIN.exe"
+          ls -lh "$BIN"
+          file "$BIN" || true
       - name: Smoke test (CLI modes)
         run: |
-          ./out/${{ matrix.rid }}/DataSurf cli providers
+          BIN="out/${{ matrix.rid }}/DataSurf"
+          [ -f "$BIN.exe" ] && BIN="$BIN.exe"
+          "$BIN" cli providers
       - uses: actions/upload-artifact@v4
         with:
           name: datasurf-${{ matrix.rid }}
-          path: out/${{ matrix.rid }}/DataSurf
+          path: out/${{ matrix.rid }}/DataSurf*
           retention-days: 7
 
   smoke-postgres:
