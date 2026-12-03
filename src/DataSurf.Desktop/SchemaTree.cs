@@ -1,6 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using DataSurf.Abstractions;
 
 namespace DataSurf.Desktop;
@@ -26,6 +28,27 @@ internal sealed class SchemaTree
     {
         _report = report;
         _openTable = openTable;
+
+        // 双击挂在树这一层而不是每个节点上：TreeView 自己会吃掉节点上的按下事件，
+        // 逐节点订阅时灵时不灵；挂在这里从事件源往上找节点，稳定得多。
+        _view.AddHandler(InputElement.DoubleTappedEvent, OnTreeDoubleTapped, RoutingStrategies.Bubble);
+    }
+
+    private void OnTreeDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (e.Source is not Control source)
+        {
+            return;
+        }
+
+        var item = source.FindAncestorOfType<TreeViewItem>(includeSelf: true);
+        if (item?.Tag is not ObjectRef reference)
+        {
+            return;
+        }
+
+        e.Handled = true;
+        _openTable(reference.Container, reference.Name);
     }
 
     public TreeView View => _view;
@@ -133,8 +156,6 @@ internal sealed class SchemaTree
             {
                 var objectNode = Node(item.Name, Palette.Text, ObjectIcon(item.Kind));
                 objectNode.Tag = new ObjectRef(container.Name, item.Name, item.Kind);
-                objectNode.DoubleTapped += (_, _) => _openTable(container.Name, item.Name);
-
                 var columnsLoaded = false;
                 objectNode.Expanded += async (_, _) =>
                 {
