@@ -16,8 +16,10 @@ internal sealed class QuickDocPanel : Border
 
     private readonly TextBlock _title = new();
     private readonly TextBlock _subtitle = new();
-    private readonly StackPanel _body = new() { Spacing = 2 };
     private readonly TextBlock _state = new();
+    private readonly StackPanel _body = new() { Spacing = 2 };
+    private readonly List<ColumnInfo> _columns = new();
+    private readonly Button _more = new() { FontSize = 12, IsVisible = false };
 
     public QuickDocPanel()
     {
@@ -57,13 +59,22 @@ internal sealed class QuickDocPanel : Border
         definition.Click += (_, _) => DefinitionRequested?.Invoke(Container, ObjectName);
         var copy = new Button { Content = "复制限定名", FontSize = 12 };
         copy.Click += (_, _) => CopyRequested?.Invoke(QualifiedName);
+        _more.Click += (_, _) =>
+        {
+            foreach (var column in _columns.Skip(MaxColumns))
+            {
+                AddColumnRow(column);
+            }
+
+            _more.IsVisible = false;
+        };
 
         var actions = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 6,
             Margin = new Thickness(0, 8, 0, 0),
-            Children = { definition, copy },
+            Children = { definition, copy, _more },
         };
 
         var scroll = new ScrollViewer
@@ -92,7 +103,13 @@ internal sealed class QuickDocPanel : Border
 
     public string ObjectName { get; private set; } = string.Empty;
 
-    public string QualifiedName => string.IsNullOrEmpty(Container) ? Quote(ObjectName) : Quote(Container) + "." + Quote(ObjectName);
+    /// <summary>列级浮层时为列名，否则为空。</summary>
+    public string ColumnName { get; private set; } = string.Empty;
+
+    public string QualifiedName => string.IsNullOrEmpty(Container)
+        ? Quote(ObjectName) + (ColumnName is { Length: > 0 } column ? "." + Quote(column) : string.Empty)
+        : Quote(Container) + "." + Quote(ObjectName)
+          + (ColumnName is { Length: > 0 } column2 ? "." + Quote(column2) : string.Empty);
 
     public void Hide() => IsVisible = false;
 
@@ -101,11 +118,13 @@ internal sealed class QuickDocPanel : Border
     {
         Container = container;
         ObjectName = name;
+        ColumnName = string.Empty;
         _title.Text = name;
         _subtitle.Text = (kind.Equals("view", StringComparison.OrdinalIgnoreCase) ? "视图" : "表")
                          + " · " + (string.IsNullOrEmpty(container) ? "默认" : container);
         _body.Children.Clear();
         _state.IsVisible = false;
+        _more.IsVisible = false;
         IsVisible = true;
 
         IReadOnlyList<ColumnInfo> columns;
@@ -142,6 +161,8 @@ internal sealed class QuickDocPanel : Border
         }
 
         AddSection("列 · " + columns.Count);
+        _columns.Clear();
+        _columns.AddRange(columns);
         if (columns.Count == 0)
         {
             AddText("没有读到列", Palette.Faint);
@@ -154,7 +175,12 @@ internal sealed class QuickDocPanel : Border
 
         if (columns.Count > MaxColumns)
         {
-            AddText("还有 " + (columns.Count - MaxColumns) + " 列，看完整定义", Palette.Faint);
+            _more.Content = "查看全部（+" + (columns.Count - MaxColumns) + "）";
+            _more.IsVisible = true;
+        }
+        else
+        {
+            _more.IsVisible = false;
         }
 
         AddSection("引用");
@@ -164,6 +190,79 @@ internal sealed class QuickDocPanel : Border
         }
 
         foreach (var key in keys)
+        {
+            AddReferenceRow(key);
+        }
+    }
+
+    /// <summary>列级文档：类型、可空、默认值、注释与外键指向。</summary>
+    public async Task ShowColumnAsync(IDbSession session, string container, string table, string column)
+    {
+        Container = container;
+        ObjectName = table;
+        ColumnName = column;
+        _title.Text = column;
+        _subtitle.Text = "列 · " + table + " · " + (string.IsNullOrEmpty(container) ? "默认" : container);
+        _body.Children.Clear();
+        _columns.Clear();
+        _more.IsVisible = false;
+        _state.IsVisible = false;
+        IsVisible = true;
+
+        IReadOnlyList<ColumnInfo> columns;
+        IReadOnlyList<ForeignKeyInfo> keys;
+        try
+        {
+            columns = await session.GetColumnsAsync(container, table, CancellationToken.None);
+            keys = await session.GetForeignKeysAsync(container, table, CancellationToken.None);
+        }
+        catch (ProviderException ex)
+        {
+            ShowError(ex.Message, session, container, table, "table");
+            return;
+        }
+
+        var info = columns.FirstOrDefault(item => item.Name.Equals(column, StringComparison.OrdinalIgnoreCase));
+        if (info is null)
+        {
+            AddText("表 " + table + " 里没有列 " + column, Palette.Error);
+            return;
+        }
+
+        AddSection("类型");
+        AddText(info.TypeName, Palette.Text);
+        AddSection("约束");
+        AddText(info.Nullable ? "可空" : "不可空", Palette.Text);
+        if (info.IsPrimaryKey)
+        {
+            AddText("主键", Palette.Text);
+        }
+
+        if (info.DefaultValue is { Length: > 0 } defaultValue)
+        {
+            AddText("默认 " + defaultValue, Palette.Text);
+        }
+
+        AddSection("注释");
+        if (!string.IsNullOrWhiteSpace(info.Comment))
+        {
+            AddText(info.Comment, Palette.Text);
+        }
+        else
+        {
+            AddText(session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase)
+                ? "这一列没有注释"
+                : "该引擎不提供注释", Palette.Faint);
+        }
+
+        AddSection("引用");
+        var outgoing = keys.Where(key => key.Column.Equals(column, StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (outgoing.Length == 0)
+        {
+            AddText("这一列没有外键", Palette.Faint);
+        }
+
+        foreach (var key in outgoing)
         {
             AddReferenceRow(key);
         }
@@ -290,4 +389,5 @@ internal sealed class QuickDocPanel : Border
     private static string Quote(string identifier) =>
         "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 }
+
 

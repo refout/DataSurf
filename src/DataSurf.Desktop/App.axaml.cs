@@ -343,6 +343,17 @@ public partial class App : Application
                 await window.QuickDocForTestAsync(qdParts.Length == 2 ? qdParts[0] : "public", qdParts[^1]);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_QDOC_COL") is { Length: > 0 } quickDocColumn)
+            {
+                // 格式：public/users:email
+                var parts = quickDocColumn.Split(':');
+                var table = parts[0].Split('/', 2);
+                await window.ColumnDocForTestAsync(
+                    table.Length == 2 ? table[0] : "public",
+                    table[^1],
+                    parts.Length > 1 ? parts[1] : "id");
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_WHERE") is { Length: > 0 } whereClause)
             {
                 var whereParts = whereClause.Split(':', 2);

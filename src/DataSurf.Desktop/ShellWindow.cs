@@ -3096,12 +3096,75 @@ internal sealed class ShellWindow : Window
                                     && (item.Kind == "table" || item.Kind == "view"));
         if (target is null)
         {
-            SetStatus("没有名为 " + word + " 的表或视图");
+            var column = await ResolveColumnAsync(session, word);
+            if (column is { } found)
+            {
+                SetStatus("列文档 " + found.Table.Name + "." + found.Column);
+                await _quickDoc.ShowColumnAsync(session, found.Table.Container, found.Table.Name, found.Column);
+                return;
+            }
+
+            SetStatus("没有名为 " + word + " 的表、视图或列");
             return;
         }
 
         SetStatus("对象文档 " + target.Name);
         await _quickDoc.ShowAsync(session, target.Container, target.Name, target.Kind);
+    }
+
+    /// <summary>列名只在当前语句提到的表里找，找不到不猜。</summary>
+    private async Task<(ObjectRef Table, string Column)?> ResolveColumnAsync(IDbSession session, string word)
+    {
+        var tableHint = string.Empty;
+        var column = word;
+        if (word.Contains('.', StringComparison.Ordinal))
+        {
+            var parts = word.Split('.');
+            tableHint = parts[^2].Trim('"');
+            column = parts[^1];
+        }
+
+        var statement = StatementAtCaret(_editor.Text ?? string.Empty, _editor.TextArea.Caret.Offset);
+        var mentioned = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (System.Text.RegularExpressions.Match match in
+                 System.Text.RegularExpressions.Regex.Matches(
+                     statement,
+                     @"\b(?:from|join)\s+([A-Za-z_][\w$]*(?:\.[A-Za-z_][\w$]*)?)",
+                     System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+        {
+            mentioned.Add(match.Groups[1].Value);
+            var dot = match.Groups[1].Value.LastIndexOf('.');
+            if (dot > 0)
+            {
+                mentioned.Add(match.Groups[1].Value[(dot + 1)..]);
+            }
+        }
+
+        var candidates = _tree.LoadedObjects()
+            .Where(item => item.Kind is "table" or "view")
+            .Where(item => tableHint.Length > 0
+                ? item.Name.Equals(tableHint, StringComparison.OrdinalIgnoreCase)
+                : mentioned.Contains(item.Name))
+            .Take(4)
+            .ToArray();
+
+        foreach (var table in candidates)
+        {
+            try
+            {
+                var columns = await session.GetColumnsAsync(table.Container, table.Name, CancellationToken.None);
+                if (columns.Any(item => item.Name.Equals(column, StringComparison.OrdinalIgnoreCase)))
+                {
+                    return (table, column);
+                }
+            }
+            catch (ProviderException)
+            {
+                // 单张表读不到列就换下一张
+            }
+        }
+
+        return null;
     }
 
     /// <summary>光标所在的标识符，含 schema 点号。</summary>
@@ -3141,7 +3204,18 @@ internal sealed class ShellWindow : Window
         _editor.Focus();
         await ShowQuickDocAsync();
         await Task.Delay(500);
-        Console.WriteLine("QDOC=" + _quickDoc.IsVisible + " TITLE=" + _quickDoc.ObjectName);
+        Console.WriteLine("QDOC=" + _quickDoc.IsVisible + " TITLE=" + _quickDoc.ObjectName + " COLUMN=" + _quickDoc.ColumnName);
+    }
+
+    /// <summary>自检：光标停在列名上按 Ctrl+Q。</summary>
+    internal async Task ColumnDocForTestAsync(string schema, string table, string column)
+    {
+        _editor.Text = "select " + column + " from " + schema + "." + table + ";";
+        _editor.TextArea.Caret.Offset = 8;
+        _editor.Focus();
+        await ShowQuickDocAsync();
+        await Task.Delay(500);
+        Console.WriteLine("COLQDOC=" + _quickDoc.IsVisible + " COLUMN=" + _quickDoc.ColumnName + " TITLE=" + _quickDoc.ObjectName);
     }
 
     /// <summary>无人值守复核用：打开表，改一格，返回可编辑状态。</summary>
@@ -4309,5 +4383,6 @@ internal sealed class ShellWindow : Window
 
     internal string StatusText => _status.Text ?? string.Empty;
 }
+
 
 
