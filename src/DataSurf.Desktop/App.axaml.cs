@@ -67,6 +67,12 @@ public partial class App : Application
                 await Task.Delay(600);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_HISTORY") == "1")
+            {
+                window.ShowHistoryForTest();
+                await Task.Delay(300);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_COMPLETE") == "1")
             {
                 var count = await window.CountCompletionsAsync();

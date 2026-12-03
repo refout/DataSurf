@@ -16,6 +16,7 @@ using DataSurf.Abstractions;
 using DataSurf.Core;
 using DataSurf.Core.Editing;
 using DataSurf.Core.Export;
+using DataSurf.Core.History;
 using DataSurf.Editor;
 using DataSurf.Sql.Structure;
 
@@ -78,6 +79,9 @@ internal sealed class ShellWindow : Window
     private readonly SchemaTree _tree;
     private readonly ObjectPanel _objectPanel = new();
     private readonly MenuItem _showObjectDetail = new();
+    private readonly MenuItem _showHistory = new();
+    private readonly QueryHistoryStore _history = QueryHistoryStore.Default;
+    private readonly HistoryPanel _historyPanel;
     private readonly TextBlock _editSummary = new();
     private readonly Button _commitEditsButton = new();
     private readonly Button _revertEditsButton = new();
@@ -102,6 +106,8 @@ internal sealed class ShellWindow : Window
         _tree = new SchemaTree(message => SetStatus(message), OpenTable);
         _tree.View.SelectionChanged += (_, _) => OnTreeSelectionChanged();
         _objectPanel.Closed += () => _showObjectDetail.IsChecked = false;
+        _historyPanel = new HistoryPanel(_history, OpenHistoryEntry);
+        _historyPanel.Closed += () => _showHistory.IsChecked = false;
 
         Title = "DataSurf";
         Width = 1440;
@@ -143,6 +149,9 @@ internal sealed class ShellWindow : Window
         var left = BuildLeftPanel();
         DockPanel.SetDock(left, Dock.Left);
         root.Children.Add(left);
+
+        DockPanel.SetDock(_historyPanel, Dock.Right);
+        root.Children.Add(_historyPanel);
 
         DockPanel.SetDock(_objectPanel, Dock.Right);
         root.Children.Add(_objectPanel);
@@ -385,6 +394,12 @@ internal sealed class ShellWindow : Window
         _showObjectDetail.IsChecked = false;
         _showObjectDetail.Click += (_, _) => ToggleObjectPanel();
         items.Add(_showObjectDetail);
+
+        _showHistory.Header = "执行历史";
+        _showHistory.ToggleType = MenuItemToggleType.CheckBox;
+        _showHistory.IsChecked = false;
+        _showHistory.Click += (_, _) => ToggleHistoryPanel();
+        items.Add(_showHistory);
         items.Add(Item("会话与锁…", () =>
         {
             SessionsWindow.ShowAsync(this, _session);
@@ -1041,6 +1056,7 @@ internal sealed class ShellWindow : Window
                 : executed;
             await RefreshEditabilityAsync(_lastSql);
 
+            RecordHistory(outcome.Statement, outcome.Total, ResultRowCount(outcome.Result));
             SetStatus("执行完成 · " + outcome.Result.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
             AppendOutput(_resultSummary.Text ?? string.Empty);
         }
@@ -1051,6 +1067,7 @@ internal sealed class ShellWindow : Window
         }
         catch (ProviderException ex)
         {
+            RecordHistoryFailure(CurrentStatement(), ex.Message);
             _grid.SetResult(null);
             _resultSummary.Text = string.Empty;
             _resultFlags.Text = string.Empty;
@@ -1059,6 +1076,7 @@ internal sealed class ShellWindow : Window
         }
         catch (Exception ex)
         {
+            RecordHistoryFailure(CurrentStatement(), ex.Message);
             _grid.SetResult(null);
             SetStatus(ex.GetType().Name + "：" + ex.Message, error: true);
             AppendOutput("失败：" + ex.GetType().Name + "：" + ex.Message);
@@ -1103,6 +1121,7 @@ internal sealed class ShellWindow : Window
 
             foreach (var outcome in outcomes)
             {
+                RecordHistory(outcome.Statement, outcome.Total, ResultRowCount(outcome.Result));
                 AppendOutput(outcome.Result.Elapsed.TotalMilliseconds.ToString("F1") + " ms  " + Preview(outcome.Statement));
             }
 
@@ -1116,6 +1135,7 @@ internal sealed class ShellWindow : Window
         }
         catch (ProviderException ex)
         {
+            RecordHistoryFailure(_editor.Text ?? string.Empty, ex.Message);
             SetStatus(ex.Message, error: true);
             AppendOutput("脚本中断：" + ex.Message);
         }
@@ -1437,6 +1457,84 @@ internal sealed class ShellWindow : Window
     }
 
     /// <summary>视图菜单里的“对象详情”开关：关掉只是隐藏，选中的对象还留着。</summary>
+    /// <summary>历史面板开关；菜单勾选项是与面板同一条状态。</summary>
+    private void ToggleHistoryPanel()
+    {
+        if (_showHistory.IsChecked == true)
+        {
+            _historyPanel.ShowPanel();
+        }
+        else
+        {
+            _historyPanel.HidePanel();
+        }
+    }
+
+    /// <summary>双击历史条目：语句回编辑器，光标落在末尾，不执行。</summary>
+    private void OpenHistoryEntry(HistoryEntry entry)
+    {
+        ShowDocument(0);
+        SetSql(entry.Sql);
+        _editor.TextArea.Caret.Offset = _editor.Text?.Length ?? 0;
+        _editor.Focus();
+        SetStatus("已从历史放回：" + Preview(entry.Sql));
+    }
+
+    /// <summary>自检用：打开历史面板。</summary>
+    internal void ShowHistoryForTest()
+    {
+        _showHistory.IsChecked = true;
+        ToggleHistoryPanel();
+        Console.WriteLine("HISTORY count=" + _history.Count);
+    }
+
+    /// <summary>执行成功后记一条历史；写入失败只提示一次，不影响执行。</summary>
+    private void RecordHistory(string sql, TimeSpan elapsed, int rows)
+    {
+        _history.Add(HistoryEntry.Success(ConnectionName, ProviderId, sql, elapsed, rows));
+        AfterHistoryWrite();
+    }
+
+    /// <summary>执行失败后记一条带错误的记录。</summary>
+    private void RecordHistoryFailure(string sql, string error)
+    {
+        _history.Add(HistoryEntry.Failure(ConnectionName, ProviderId, sql, TimeSpan.Zero, error));
+        AfterHistoryWrite();
+    }
+
+    private void AfterHistoryWrite()
+    {
+        if (_historyPanel.IsOpen)
+        {
+            _historyPanel.Refresh();
+        }
+
+        if (_history.LastWriteError is { Length: > 0 } error)
+        {
+            SetStatus("历史写入失败：" + error, error: true);
+        }
+    }
+
+    private string ConnectionName => _session?.Descriptor.DisplayName ?? "未连接";
+
+    private string ProviderId => _session?.Descriptor.Id ?? string.Empty;
+
+    /// <summary>结果的行数：有结果集取行数，否则取影响行数。</summary>
+    private static int ResultRowCount(QueryResult result) =>
+        result.Rows.Count > 0 ? result.Rows.Count : result.AffectedRows;
+
+    /// <summary>当前要执行的语句：有选区取选区，否则取光标所在的一条。</summary>
+    private string CurrentStatement()
+    {
+        var selection = _editor.TextArea.Selection;
+        if (!selection.IsEmpty)
+        {
+            return selection.GetText();
+        }
+
+        return StatementAtCaret(_editor.Text ?? string.Empty, _editor.TextArea.Caret.Offset);
+    }
+
     private void ToggleObjectPanel()
     {
         var show = _showObjectDetail.IsChecked == true;
