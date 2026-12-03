@@ -379,6 +379,43 @@ internal sealed class ResultGridView : UserControl
     /// <summary>当前显示的行数（筛选后）。</summary>
     public int VisibleRowCount => _rows.Count;
 
+    /// <summary>列名与序号，列管理弹窗按这个顺序列。</summary>
+    public IReadOnlyList<string> ColumnNames =>
+        _result?.Columns.Select(static column => column.Name).ToArray() ?? [];
+
+    public int HiddenColumnCount => _grid.Columns.Count(static column => !column.IsVisible);
+
+    public void SetColumnVisible(int index, bool visible)
+    {
+        var column = _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index);
+        if (column is not null)
+        {
+            column.IsVisible = visible;
+        }
+    }
+
+    public bool IsColumnVisible(int index) =>
+        _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index)?.IsVisible ?? true;
+
+    /// <summary>把某列挪到指定位置；固定列不在这里做，横滚保持可见交给 DataGrid 的冻结列。</summary>
+    public void MoveColumn(int index, int target)
+    {
+        var column = _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index);
+        if (column is null || target < 0 || target >= _grid.Columns.Count || _grid.Columns.IndexOf(column) == target)
+        {
+            return;
+        }
+
+        _grid.Columns.Remove(column);
+        _grid.Columns.Insert(target, column);
+    }
+
+    public void FreezeFirstColumn(bool freeze)
+    {
+        // DataGrid 的冻结靠 FrozenColumnCount，首列固定时横滚不动
+        _grid.FrozenColumnCount = freeze ? 1 : 0;
+    }
+
     private void RebuildRows()
     {
         var pending = new Dictionary<int, Dictionary<int, object?>>();

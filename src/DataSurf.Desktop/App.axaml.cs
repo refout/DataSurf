@@ -112,6 +112,17 @@ public partial class App : Application
                     openParts[^1]);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_COLUMNS") is { Length: > 0 } columnsTarget)
+            {
+                var parts = columnsTarget.Split('/', 2);
+                var document = await window.OpenTableDocumentForTestAsync(
+                    parts.Length == 2 ? parts[0] : "public",
+                    parts[^1]);
+                await Task.Delay(800);
+                document?.DebugOpenColumns();
+                await Task.Delay(600);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_DETAIL") is { Length: > 0 } target)            {
                 var parts = target.Split('/', 2);
                 await window.ShowObjectDetailAsync(parts.Length == 2 ? parts[0] : "public", parts[^1]);

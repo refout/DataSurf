@@ -28,6 +28,8 @@ internal sealed class TableDocument : UserControl
     private readonly ComboBox _limit = new();
     private readonly TextBox _filter = new();
     private readonly TextBox _where = new();
+    private readonly Button _columnsButton = new();
+    private readonly TextBlock _hiddenBadge = new();
     private readonly Border _editBar = new();
     private readonly TextBlock _editSummary = new();
     private int _rowLimit = DefaultLimit;
@@ -36,6 +38,7 @@ internal sealed class TableDocument : UserControl
     private IReadOnlyList<ForeignKeyInfo> _foreignKeys = Array.Empty<ForeignKeyInfo>();
     private IReadOnlyList<ColumnInfo> _columns = Array.Empty<ColumnInfo>();
     private string _whereClause = string.Empty;
+    private bool _freezeFirst;
 
     public TableDocument(IDbSession session, string schema, string table)
     {
@@ -115,6 +118,9 @@ internal sealed class TableDocument : UserControl
             Margin = new Thickness(2, 0, 0, 0),
             Children =
             {
+                Caption("列"),
+                BuildColumnsButton(),
+                Divider(),
                 Caption("行数"),
                 _limit,
                 Divider(),
@@ -302,6 +308,160 @@ internal sealed class TableDocument : UserControl
 
     public Task ReloadAsync() => LoadAsync(_rowLimit);
 
+    /// <summary>列管理的入口按钮：图标加隐藏数量，Flyout 每次打开按当前列重建。</summary>
+    private Control BuildColumnsButton()
+    {
+        _hiddenBadge.FontSize = 10;
+        _hiddenBadge.Foreground = Palette.Muted;
+        _hiddenBadge.VerticalAlignment = VerticalAlignment.Center;
+
+        _columnsButton.Classes.Add("icon");
+        _columnsButton.Content = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 2,
+            Children = { Icons.View("columns", Tokens.Icon, Palette.Muted), _hiddenBadge },
+        };
+        ToolTip.SetTip(_columnsButton, "列管理：显隐、排序、固定首列");
+
+        var flyout = new MenuFlyout();
+        flyout.Opening += (_, _) => FillColumnsFlyout(flyout);
+        _columnsButton.Flyout = flyout;
+        return _columnsButton;
+    }
+
+    /// <summary>自检：把列管理弹层打开，供截图复核。</summary>
+    internal void DebugOpenColumns()
+    {
+        if (_columnsButton.Flyout is { } flyout)
+        {
+            flyout.ShowAt(_columnsButton);
+        }
+    }
+
+    private void FillColumnsFlyout(MenuFlyout flyout)
+    {
+        flyout.Items.Clear();
+        var names = _grid.ColumnNames;
+        if (names.Count == 0)
+        {
+            flyout.Items.Add(new MenuItem { Header = "还没有结果集", IsEnabled = false });
+            return;
+        }
+
+        var layout = TableColumnStates.Get(Key);
+        for (var i = 0; i < names.Count; i++)
+        {
+            var index = i;
+            var name = names[i];
+            var box = new CheckBox
+            {
+                Content = name,
+                IsChecked = _grid.IsColumnVisible(index),
+                Margin = new Thickness(0, 1, 0, 1),
+            };
+            box.IsCheckedChanged += (_, _) =>
+            {
+                _grid.SetColumnVisible(index, box.IsChecked == true);
+                PersistColumnLayout();
+            };
+
+            var up = new Button { Content = Icons.View("chevron-up", Tokens.IconSmall, Palette.Muted), Classes = { "icon" } };
+            up.Click += (_, _) =>
+            {
+                _grid.MoveColumn(index, index - 1);
+                PersistColumnLayout();
+                FillColumnsFlyout(flyout);
+            };
+            var down = new Button { Content = Icons.View("chevron-down", Tokens.IconSmall, Palette.Muted), Classes = { "icon" } };
+            down.Click += (_, _) =>
+            {
+                _grid.MoveColumn(index, index + 1);
+                PersistColumnLayout();
+                FillColumnsFlyout(flyout);
+            };
+
+            var row = new DockPanel { LastChildFill = true };
+            var arrows = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 0,
+                Children = { up, down },
+            };
+            DockPanel.SetDock(arrows, Dock.Right);
+            row.Children.Add(arrows);
+            row.Children.Add(box);
+            flyout.Items.Add(new MenuItem { Header = row });
+        }
+
+        var freeze = new CheckBox { Content = "固定首列", IsChecked = layout.FreezeFirst, Margin = new Thickness(0, 6, 0, 0) };
+        freeze.IsCheckedChanged += (_, _) =>
+        {
+            _freezeFirst = freeze.IsChecked == true;
+            _grid.FreezeFirstColumn(_freezeFirst);
+            PersistColumnLayout();
+        };
+        flyout.Items.Add(new Separator());
+        flyout.Items.Add(new MenuItem { Header = freeze });
+
+        var showAll = new MenuItem { Header = "全部显示" };
+        showAll.Click += (_, _) =>
+        {
+            for (var i = 0; i < _grid.ColumnNames.Count; i++)
+            {
+                _grid.SetColumnVisible(i, true);
+            }
+
+            PersistColumnLayout();
+            FillColumnsFlyout(flyout);
+        };
+        flyout.Items.Add(showAll);
+    }
+
+    /// <summary>显隐与顺序按列名保存，重查后按名字还原，不跟着列序号漂。</summary>
+    private void PersistColumnLayout()
+    {
+        var names = _grid.ColumnNames;
+        var hidden = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < names.Count; i++)
+        {
+            if (!_grid.IsColumnVisible(i))
+            {
+                hidden.Add(names[i]);
+            }
+        }
+
+        var freeze = _freezeFirst;
+        TableColumnStates.Save(Key, new ColumnLayout(hidden, names.ToList(), freeze));
+        _hiddenBadge.Text = hidden.Count > 0 ? hidden.Count.ToString() : string.Empty;
+    }
+
+    private void ApplyColumnLayout()
+    {
+        var layout = TableColumnStates.Get(Key);
+        if (layout.Order.Count > 0)
+        {
+            for (var target = 0; target < layout.Order.Count; target++)
+            {
+                var current = _grid.ColumnNames.ToList().IndexOf(layout.Order[target]);
+                if (current >= 0)
+                {
+                    _grid.MoveColumn(current, target);
+                }
+            }
+        }
+
+        var names = _grid.ColumnNames;
+        for (var i = 0; i < names.Count; i++)
+        {
+            _grid.SetColumnVisible(i, !layout.Hidden.Contains(names[i]));
+        }
+
+        _freezeFirst = layout.FreezeFirst;
+        _grid.FreezeFirstColumn(_freezeFirst);
+        _hiddenBadge.Text = layout.Hidden.Count > 0 ? layout.Hidden.Count.ToString() : string.Empty;
+    }
+
     private async Task LoadAsync(int limit)
     {
         _summary.Text = "载入中…";
@@ -312,6 +472,7 @@ internal sealed class TableDocument : UserControl
                       + " limit " + limit + ";";
             var result = await _session.ExecuteAsync(sql, CancellationToken.None);
             _grid.SetResult(result);
+            ApplyColumnLayout();
             _lastResult = result;
             KeyColumns = result.Columns.Where(static c => c.IsPrimaryKey).Select(static c => c.Name).ToArray();
             _columns = await LoadColumnsAsync();
@@ -528,3 +689,4 @@ internal sealed class TableDocument : UserControl
     private static string Quote(string identifier) =>
         "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 }
+

@@ -40,6 +40,7 @@ internal static class Icons
         ["history"] = Icon.History,
         ["chevron-right"] = Icon.ChevronRight,
         ["chevron-down"] = Icon.ChevronDown,
+        ["chevron-up"] = Icon.ChevronUp,
         ["activity"] = Icon.DataLine,
         ["file-text"] = Icon.DocumentText,
         ["users"] = Icon.People,
@@ -81,4 +82,5 @@ internal static class Icons
         IsHitTestVisible = false,
     };
 }
+
 
