@@ -147,6 +147,49 @@ internal sealed class PostgresSession : RelationalSession
     /// <summary>
     /// 视图与物化视图取服务器原文；表没有等价函数，用列元数据生成可读摘要（会标注是生成的）。
     /// </summary>
+    /// <summary>外键：复合键按列拆开，同名同序的外键在界面上归成一组。</summary>
+    protected override async Task<IReadOnlyList<ForeignKeyInfo>> LoadForeignKeysAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        var result = new List<ForeignKeyInfo>();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = """
+            select con.conname,
+                   att.attname,
+                   fn.nspname,
+                   fcl.relname,
+                   fatt.attname
+            from pg_constraint con
+            join pg_class cl on cl.oid = con.conrelid
+            join pg_namespace n on n.oid = cl.relnamespace
+            join pg_class fcl on fcl.oid = con.confrelid
+            join pg_namespace fn on fn.oid = fcl.relnamespace
+            join lateral unnest(con.conkey, con.confkey) as k(attnum, fattnum) on true
+            join pg_attribute att on att.attrelid = con.conrelid and att.attnum = k.attnum
+            join pg_attribute fatt on fatt.attrelid = con.confrelid and fatt.attnum = k.fattnum
+            where con.contype = 'f'
+              and n.nspname = @schema
+              and cl.relname = @name
+            order by con.conname, att.attnum
+            """;
+        AddParameter(command, "schema", container);
+        AddParameter(command, "name", objectName);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            result.Add(new ForeignKeyInfo(
+                reader.GetString(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetString(3),
+                reader.GetString(4)));
+        }
+
+        return result;
+    }
+
     protected override async Task<string?> LoadDefinitionAsync(
         string container,
         string objectName,

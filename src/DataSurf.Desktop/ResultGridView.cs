@@ -5,8 +5,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
 
@@ -36,6 +39,7 @@ internal sealed class ResultGridView : UserControl
     private QueryResult? _result;
     private bool _suppressEdit;
     private string _filter = string.Empty;
+    private (int Index, object? Value)? _columnFilter;
 
     public ResultGridView()
     {
@@ -48,6 +52,7 @@ internal sealed class ResultGridView : UserControl
         _grid.CellEditEnding += OnCellEditEnding;
         _grid.LoadingRow += OnLoadingRow;
         _grid.ContextMenu = BuildContextMenu();
+        _grid.AddHandler(InputElement.DoubleTappedEvent, OnGridDoubleTapped, RoutingStrategies.Bubble);
 
         Content = new AvaloniaGrid { Children = { _grid, _empty } };
     }
@@ -57,6 +62,87 @@ internal sealed class ResultGridView : UserControl
 
     /// <summary>右键「复制为 UPDATE」。</summary>
     public event Action? CopyUpdateRequested;
+
+    /// <summary>只读时双击单元格：把列号报给外壳，用外键跳转。</summary>
+    public event Action<int>? CellActivated;
+
+    /// <summary>选中某一行（按可见顺序）。</summary>
+    public void SelectRow(int index)
+    {
+        if (index >= 0 && index < _rows.Count)
+        {
+            _grid.SelectedIndex = index;
+        }
+    }
+
+    /// <summary>取当前选中行某一列的原始值。</summary>
+    public object? SelectedValue(int column)    {
+        var index = _grid.SelectedIndex;
+        if (index < 0 || index >= _rows.Count || column < 0 || column >= _rows[index].Values.Length)
+        {
+            return null;
+        }
+
+        return _rows[index].Current(column);
+    }
+
+    /// <summary>按某一列的等值过滤（外键跳转用），与文本筛选叠加。</summary>
+    public bool FilterToValue(string column, object? value)
+    {
+        var result = _result;
+        if (result is null)
+        {
+            return false;
+        }
+
+        var index = -1;
+        for (var i = 0; i < result.Columns.Count; i++)
+        {
+            if (result.Columns[i].Name.Equals(column, StringComparison.OrdinalIgnoreCase))
+            {
+                index = i;
+                break;
+            }
+        }
+
+        if (index < 0)
+        {
+            return false;
+        }
+
+        _columnFilter = (index, value);
+        _suppressEdit = true;
+        try
+        {
+            RebuildRows();
+        }
+        finally
+        {
+            _suppressEdit = false;
+        }
+
+        return _rows.Count > 0;
+    }
+
+    private void OnGridDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (!_grid.IsReadOnly || e.Source is not Control source)
+        {
+            return;
+        }
+
+        var cell = source.FindAncestorOfType<DataGridCell>(includeSelf: true);
+        if (cell is null)
+        {
+            return;
+        }
+
+        var column = _grid.CurrentColumn;
+        if (column is not null && _grid.Columns.IndexOf(column) is var index and >= 0)
+        {
+            CellActivated?.Invoke(index);
+        }
+    }
 
     private ContextMenu BuildContextMenu()
     {
@@ -97,6 +183,7 @@ internal sealed class ResultGridView : UserControl
         try
         {
             _result = result;
+            _columnFilter = null;
             _rows.Clear();
             _grid.Columns.Clear();
 
@@ -198,6 +285,13 @@ internal sealed class ResultGridView : UserControl
         {
             var values = _result.Rows[i];
             if (tokens.Length > 0 && !Matches(values, tokens))
+            {
+                continue;
+            }
+
+            if (_columnFilter is { } filter
+                && (filter.Index >= values.Length
+                    || !string.Equals(Format(values[filter.Index]), Format(filter.Value), StringComparison.Ordinal)))
             {
                 continue;
             }

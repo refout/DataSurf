@@ -29,6 +29,13 @@ public interface IDbSession : IAsyncDisposable
 
     Task<IReadOnlyList<ColumnInfo>> GetColumnsAsync(string container, string objectName, CancellationToken cancellationToken);
 
+    /// <summary>外键关系；没有外键概念的 provider 返回空列表。</summary>
+    Task<IReadOnlyList<ForeignKeyInfo>> GetForeignKeysAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<ForeignKeyInfo>>(Array.Empty<ForeignKeyInfo>());
+
     Task PingAsync(CancellationToken cancellationToken);
 
     /// <summary>当前会话是否在一个未提交的事务里。</summary>

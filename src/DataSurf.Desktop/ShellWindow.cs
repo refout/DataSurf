@@ -1785,13 +1785,17 @@ internal sealed class ShellWindow : Window
     /// 双击表/视图：开的是这张表的数据页，不是把 select 语句塞进编辑器。
     /// 同一张表已经开着就切过去，重复双击不会叠出一堆一样的页签。
     /// </summary>
-    private async Task OpenTableDocumentAsync(string container, string table)
+    private async Task<TableDocument?> OpenTableDocumentAsync(
+        string container,
+        string table,
+        string? keyColumn = null,
+        object? keyValue = null)
     {
         var session = _session;
         if (session is null)
         {
             SetStatus("尚未连接");
-            return;
+            return null;
         }
 
         var key = string.IsNullOrEmpty(container) ? table : container + "." + table;
@@ -1799,10 +1803,16 @@ internal sealed class ShellWindow : Window
         if (existing >= 0)
         {
             ShowDocument(existing + 1);
-            return;
+            if (keyColumn is not null)
+            {
+                _tableDocs[existing].FilterToKey(keyColumn, keyValue);
+            }
+
+            return _tableDocs[existing];
         }
 
         var document = new TableDocument(session, container, table);
+        document.ForeignKeyJumpRequested += (foreignKey, value) => _ = JumpToForeignKeyAsync(foreignKey, value);
         _tableDocs.Add(document);
         _docHost.Children.Add(document);
 
@@ -1830,11 +1840,59 @@ internal sealed class ShellWindow : Window
         SetStatus("正在读取 " + key);
         await document.ReloadAsync();
         SetStatus("已打开 " + key + " · " + _tableDocs[^1].RowSummary);
+        if (keyColumn is not null)
+        {
+            document.FilterToKey(keyColumn, keyValue);
+        }
+
+        return document;
+    }
+
+    /// <summary>外键跳转：打开被引用的表并只留被引用的行。</summary>
+    private async Task JumpToForeignKeyAsync(ForeignKeyInfo foreignKey, object? value)
+    {
+        SetStatus("外键跳转 " + foreignKey.RefContainer + "." + foreignKey.RefTable
+                  + " · " + foreignKey.RefColumn + " = " + value);
+        await OpenTableDocumentAsync(foreignKey.RefContainer, foreignKey.RefTable, foreignKey.RefColumn, value);
     }
 
     /// <summary>无人值守复核用：等价于在左树里双击一张表。</summary>
-    internal Task OpenTableDocumentForTestAsync(string schema, string table) =>
+    internal Task<TableDocument?> OpenTableDocumentForTestAsync(string schema, string table) =>
         OpenTableDocumentAsync(schema, table);
+
+    /// <summary>无人值守复核用：打开表并把某一列当外键双击。</summary>
+    internal async Task ForeignKeyForTestAsync(string schema, string table, string column)
+    {
+        var document = await OpenTableDocumentAsync(schema, table);
+        if (document is null)
+        {
+            Console.WriteLine("FK=NO_DOC");
+            return;
+        }
+
+        var index = -1;
+        var result = document.Result;
+        if (result is not null)
+        {
+            for (var i = 0; i < result.Columns.Count; i++)
+            {
+                if (result.Columns[i].Name.Equals(column, StringComparison.OrdinalIgnoreCase))
+                {
+                    index = i;
+                    break;
+                }
+            }
+        }
+
+        Console.WriteLine("FK_KEYS=" + document.ForeignKeysForTest.Count + " FK_COLUMN=" + index);
+        if (index >= 0)
+        {
+            document.ActivateCellForTest(index);
+        }
+
+        await Task.Delay(600);
+        Console.WriteLine("FK_STATUS=" + StatusText);
+    }
 
     /// <summary>文档页切换：0 是查询编辑器，其余按打开顺序对应数据页。</summary>
     private void ShowDocument(int index)
@@ -2298,4 +2356,6 @@ internal sealed class ShellWindow : Window
         _status.Foreground = error ? Palette.Error : Palette.Muted;
         _statusDot.Fill = error ? Palette.Error : Palette.Success;
     }
+
+    internal string StatusText => _status.Text ?? string.Empty;
 }

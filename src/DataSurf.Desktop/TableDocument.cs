@@ -27,6 +27,7 @@ internal sealed class TableDocument : UserControl
     private int _rowLimit = DefaultLimit;
     private QueryResult? _lastResult;
     private string _baseSummary = string.Empty;
+    private IReadOnlyList<ForeignKeyInfo> _foreignKeys = Array.Empty<ForeignKeyInfo>();
 
     public TableDocument(IDbSession session, string schema, string table)
     {
@@ -131,6 +132,47 @@ internal sealed class TableDocument : UserControl
 
         _grid.CopyInsertRequested += () => _ = CopyRowAsync(asUpdate: false);
         _grid.CopyUpdateRequested += () => _ = CopyRowAsync(asUpdate: true);
+        _grid.CellActivated += OnCellActivated;
+    }
+
+    /// <summary>双击外键单元格：请求外壳打开被引用的那张表并定位到这一行。</summary>
+    public event Action<ForeignKeyInfo, object?>? ForeignKeyJumpRequested;
+
+    private void OnCellActivated(int column)
+    {
+        var result = _grid.Result;
+        if (result is null || column >= result.Columns.Count)
+        {
+            return;
+        }
+
+        var name = result.Columns[column].Name;
+        var key = _foreignKeys.FirstOrDefault(fk => fk.Column.Equals(name, StringComparison.OrdinalIgnoreCase));
+        if (key is null)
+        {
+            return;
+        }
+
+        var value = _grid.SelectedValue(column);
+        if (value is null or DBNull)
+        {
+            _summary.Foreground = Palette.Muted;
+            _summary.Text = name + " 为空，没有可跳转的行";
+            return;
+        }
+
+        ForeignKeyJumpRequested?.Invoke(key, value);
+    }
+
+    /// <summary>被别的表外键跳过来时，只留这一行。</summary>
+    public bool FilterToKey(string column, object? value)
+    {
+        var hit = _grid.FilterToValue(column, value);
+        _summary.Foreground = hit ? Palette.Success : Palette.Error;
+        _summary.Text = hit
+            ? "外键定位 " + column + " = " + value
+            : "外键值 " + value + " 不在已载入的行里，按刷新重新取数";
+        return hit;
     }
 
     /// <summary>页签标识：schema.table，重复双击只切页签不再开新的。</summary>
@@ -179,6 +221,8 @@ internal sealed class TableDocument : UserControl
                 KeyColumns = await LoadKeyColumnsAsync();
             }
 
+            _foreignKeys = await LoadForeignKeysAsync();
+
             var text = result.Rows.Count + " 行 · " + result.Columns.Count + " 列 · "
                        + result.Elapsed.TotalMilliseconds.ToString("F1") + " ms";
             if (result.Truncated || result.Rows.Count >= limit)
@@ -217,8 +261,7 @@ internal sealed class TableDocument : UserControl
     internal void SetFilterForTest(string text) => _filter.Text = text;
 
     /// <summary>结果集不带主键标记时，回查一次列元数据；视图没有主键就返回空。</summary>
-    private async Task<IReadOnlyList<string>> LoadKeyColumnsAsync()
-    {
+    private async Task<IReadOnlyList<string>> LoadKeyColumnsAsync()    {
         try
         {
             var columns = await _session.GetColumnsAsync(_schema, _table, CancellationToken.None);
@@ -229,6 +272,28 @@ internal sealed class TableDocument : UserControl
             return Array.Empty<string>();
         }
     }
+
+    /// <summary>外键元数据；失败就当没有，不影响看数据。</summary>
+    private async Task<IReadOnlyList<ForeignKeyInfo>> LoadForeignKeysAsync()
+    {
+        try
+        {
+            return await _session.GetForeignKeysAsync(_schema, _table, CancellationToken.None);
+        }
+        catch (ProviderException)
+        {
+            return Array.Empty<ForeignKeyInfo>();
+        }
+    }
+
+    /// <summary>自检用：双击第 column 列，模拟外键跳转。</summary>
+    internal void ActivateCellForTest(int column)
+    {
+        _grid.SelectRow(0);
+        OnCellActivated(column);
+    }
+
+    internal IReadOnlyList<ForeignKeyInfo> ForeignKeysForTest => _foreignKeys;
 
     /// <summary>限定名：把 schema 与表名都加引号，避免大小写与关键字冲突。</summary>
     internal static string Qualified(string schema, string table) =>

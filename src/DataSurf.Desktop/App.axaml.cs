@@ -138,6 +138,16 @@ public partial class App : Application
                 await Task.Delay(200);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_FK") is { Length: > 0 } foreignKey)
+            {
+                var fkParts = foreignKey.Split(':', 2);
+                var fkTarget = fkParts[0].Split('/', 2);
+                await window.ForeignKeyForTestAsync(
+                    fkTarget.Length == 2 ? fkTarget[0] : "public",
+                    fkTarget[^1],
+                    fkParts.Length == 2 ? fkParts[1] : string.Empty);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_FILTER") is { Length: > 0 } filter)
             {
                 window.FilterTableForTest(filter);

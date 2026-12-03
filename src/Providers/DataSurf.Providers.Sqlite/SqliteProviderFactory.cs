@@ -112,6 +112,33 @@ internal sealed class SqliteSession : RelationalSession
         return result;
     }
 
+    /// <summary>SQLite 的外键在 pragma 里：id 相同的多行属于同一条复合外键。</summary>
+    protected override async Task<IReadOnlyList<ForeignKeyInfo>> LoadForeignKeysAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        var result = new List<ForeignKeyInfo>();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = "pragma foreign_key_list(" + Quote(objectName) + ")";
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var id = reader.GetInt32(0);
+            var refTable = reader.IsDBNull(2) ? string.Empty : reader.GetString(2);
+            var column = reader.IsDBNull(3) ? string.Empty : reader.GetString(3);
+            var refColumn = reader.IsDBNull(4) ? string.Empty : reader.GetString(4);
+            result.Add(new ForeignKeyInfo(
+                "fk_" + id,
+                column,
+                container,
+                refTable,
+                refColumn));
+        }
+
+        return result;
+    }
+
     protected override ProviderException Translate(DbException exception) =>
         exception is SqliteException sqlite
             ? sqlite.SqliteErrorCode switch

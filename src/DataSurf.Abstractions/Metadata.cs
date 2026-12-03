@@ -5,3 +5,11 @@ public sealed record DbObject(string Schema, string Name, string Kind);
 
 /// <summary>结构查询的容器。Redis 这类没有 schema 的 provider 用空字符串。</summary>
 public sealed record ContainerInfo(string Schema, string Name);
+
+/// <summary>一条外键关系：本表列 → 目标表列。复合外键按列拆成多条，靠 name 归组。</summary>
+public sealed record ForeignKeyInfo(
+    string Name,
+    string Column,
+    string RefContainer,
+    string RefTable,
+    string RefColumn);

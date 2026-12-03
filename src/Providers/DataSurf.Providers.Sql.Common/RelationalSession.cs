@@ -209,6 +209,19 @@ public abstract class RelationalSession : IDbSession
         CancellationToken cancellationToken) =>
         GuardAsync(() => LoadColumnsAsync(container, objectName, cancellationToken), cancellationToken);
 
+    public Task<IReadOnlyList<ForeignKeyInfo>> GetForeignKeysAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken) =>
+        GuardAsync(() => LoadForeignKeysAsync(container, objectName, cancellationToken), cancellationToken);
+
+    /// <summary>外键元数据；默认没有，支持外键的 provider 覆盖。</summary>
+    protected virtual Task<IReadOnlyList<ForeignKeyInfo>> LoadForeignKeysAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<ForeignKeyInfo>>(Array.Empty<ForeignKeyInfo>());
+
     /// <summary>执行计划的写法，PostgreSQL 是 explain，SQLite 是 explain query plan。</summary>
     protected virtual string ExplainPrefix => "explain";
 
