@@ -46,7 +46,9 @@ public sealed class UiSettings
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
             "DataSurf",
             "ui.json");
-        return Load(path);
+        var loaded = Load(path);
+        PolicySettings.Load(Path.GetDirectoryName(path) ?? ".").Apply(loaded);
+        return loaded;
     }
 
     public static UiSettings Load(string path)

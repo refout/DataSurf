@@ -68,6 +68,7 @@ internal sealed class SettingsWindow : Window
         };
 
         var folder = ConnectionStore.DefaultDirectory();
+        var policy = PolicySettings.Load(folder);
         var openFolder = new Button { Content = "打开目录", VerticalAlignment = VerticalAlignment.Center };
         openFolder.Click += (_, _) =>
         {
@@ -96,6 +97,18 @@ internal sealed class SettingsWindow : Window
             Margin = new Thickness(0, 0, 8, 0),
         });
 
+        if (policy.IsLocked("theme"))
+        {
+            _theme.IsEnabled = false;
+            ToolTip.SetTip(_theme, "已被策略文件锁定：" + policy.Value("theme"));
+        }
+
+        if (policy.IsLocked("defaultRowLimit"))
+        {
+            _rowLimit.IsEnabled = false;
+            ToolTip.SetTip(_rowLimit, "已被策略文件锁定：" + policy.Value("defaultRowLimit"));
+        }
+
         var save = new Button { Content = "保存", IsDefault = true, MinWidth = 88 };
         var cancel = new Button { Content = "取消", IsCancel = true, MinWidth = 88 };
         save.Click += (_, _) =>
@@ -110,7 +123,12 @@ internal sealed class SettingsWindow : Window
             Spacing = 14,
             Children =
             {
-                Section("外观", Row("主题", _theme)),
+                Section("外观", Row("主题", _theme), new TextBlock
+                {
+                    Text = policy.IsLocked("theme") ? "已被策略锁定，界面不可改" : string.Empty,
+                    FontSize = 11,
+                    Foreground = Palette.Faint,
+                }),
                 Section("编辑器",
                     Row("字号", _fontSize),
                     _lineNumbers,
@@ -191,6 +209,7 @@ internal sealed class SettingsWindow : Window
         },
     };
 }
+
 
 
 
