@@ -22,7 +22,10 @@ internal sealed class OutlinePanel : Border
     };
 
     private readonly Action<int, int> _jump;
-    private IReadOnlyList<SqlOutlineItem> _items = Array.Empty<SqlOutlineItem>();
+    private IReadOnlyList<OutlineRow> _rows = Array.Empty<OutlineRow>();
+
+    /// <summary>大纲里的一行：语句本身或它挂出的 CTE。</summary>
+    private sealed record OutlineRow(string Kind, string Label, int Start, int Length, bool Child);
 
     public OutlinePanel(Action<int, int> jump)
     {
@@ -62,9 +65,9 @@ internal sealed class OutlinePanel : Border
         _list.SelectionChanged += (_, _) =>
         {
             var index = _list.SelectedIndex;
-            if (index >= 0 && index < _items.Count)
+            if (index >= 0 && index < _rows.Count)
             {
-                _jump(_items[index].Start, _items[index].Length);
+                _jump(_rows[index].Start, _rows[index].Length);
             }
         };
 
@@ -98,16 +101,32 @@ internal sealed class OutlinePanel : Border
             return;
         }
 
-        _items = SqlOutline.Build(sql);
-        _empty.IsVisible = _items.Count == 0;
-        _list.ItemsSource = _items.Select(BuildRow).ToArray();
+        var items = SqlOutline.Build(sql);
+        var rows = new List<OutlineRow>();
+        foreach (var item in items)
+        {
+            rows.Add(new OutlineRow(item.Kind, item.Preview, item.Start, item.Length, false));
+            if (item.Ctes is not { Count: > 0 } ctes)
+            {
+                continue;
+            }
+
+            foreach (var cte in ctes)
+            {
+                rows.Add(new OutlineRow("CTE", cte.Name, cte.Start, cte.Length, true));
+            }
+        }
+
+        _rows = rows;
+        _empty.IsVisible = rows.Count == 0;
+        _list.ItemsSource = rows.Select(BuildRow).ToArray();
     }
 
-    private static Control BuildRow(SqlOutlineItem item)
+    private static Control BuildRow(OutlineRow row)
     {
         var kind = new TextBlock
         {
-            Text = item.Kind,
+            Text = row.Kind,
             FontSize = 10,
             Foreground = Palette.Faint,
             Width = 62,
@@ -116,19 +135,19 @@ internal sealed class OutlinePanel : Border
 
         var preview = new TextBlock
         {
-            Text = item.Preview,
+            Text = row.Label,
             FontSize = 12,
-            Foreground = Palette.Text,
+            Foreground = row.Child ? Palette.Muted : Palette.Text,
             TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Center,
         };
 
-        var row = new DockPanel { LastChildFill = true, Margin = new Thickness(4, 2) };
+        var panel = new DockPanel { LastChildFill = true, Margin = new Thickness(row.Child ? 20 : 4, 2) };
         DockPanel.SetDock(kind, Dock.Left);
-        row.Children.Add(kind);
-        row.Children.Add(preview);
-        return row;
+        panel.Children.Add(kind);
+        panel.Children.Add(preview);
+        return panel;
     }
 
-    public int Count => _items.Count;
+    public int Count => _rows.Count;
 }

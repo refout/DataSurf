@@ -1,16 +1,29 @@
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace DataSurf.Sql.Structure;
 
+/// <summary>语句里挂出的 CTE：名字与定义处位置。</summary>
+public sealed record SqlCteItem(string Name, int Start, int Length);
+
 /// <summary>一条语句的大纲项。Kind 取首个关键字，认不出就是 STATEMENT。</summary>
-public sealed record SqlOutlineItem(int Start, int Length, string Kind, string Preview);
+public sealed record SqlOutlineItem(
+    int Start,
+    int Length,
+    string Kind,
+    string Preview,
+    IReadOnlyList<SqlCteItem>? Ctes = null);
 
 /// <summary>
 /// 语句大纲：文档里有几条语句、各自是什么、开头长什么样。
-/// 只做切分与首词识别，不做语法分析。
+/// 只做切分、首词识别与 WITH 里的 CTE 名字，不做语法分析。
 /// </summary>
 public static class SqlOutline
 {
+    private static readonly Regex CtePattern = new(
+        @"(?:\bwith|,)\s+(?:recursive\s+)?([a-zA-Z_][\w$]*)\s+as\s*(?:not\s+materialized\s*)?\(",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
     public static IReadOnlyList<SqlOutlineItem> Build(string text)
     {
         var items = new List<SqlOutlineItem>();
@@ -22,14 +35,34 @@ public static class SqlOutline
         foreach (var range in StatementSplitter.Split(text))
         {
             var slice = range.Slice(text);
+            var kind = DetectKind(slice);
             items.Add(new SqlOutlineItem(
                 range.Start,
                 range.Length,
-                DetectKind(slice),
-                Preview(slice)));
+                kind,
+                Preview(slice),
+                kind == "WITH" ? ParseCtes(slice, range.Start) : null));
         }
 
         return items;
+    }
+
+    /// <summary>只认 WITH 开头的语句；拿不准的片段宁可少列，也不硬猜。</summary>
+    private static IReadOnlyList<SqlCteItem>? ParseCtes(string statement, int offset)
+    {
+        var ctes = new List<SqlCteItem>();
+        foreach (Match match in CtePattern.Matches(statement))
+        {
+            var name = match.Groups[1];
+            if (!name.Success || ctes.Count >= 20)
+            {
+                break;
+            }
+
+            ctes.Add(new SqlCteItem(name.Value, offset + name.Index, name.Length));
+        }
+
+        return ctes.Count == 0 ? null : ctes;
     }
 
     private static string DetectKind(string statement)

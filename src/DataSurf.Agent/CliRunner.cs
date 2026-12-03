@@ -191,6 +191,27 @@ public static class CliRunner
                     return 0;
                 }
 
+                case "settings":
+                {
+                    // 只读：把当前生效的偏好（含策略覆盖）列出来，命令行不提供修改
+                    var settings = DataSurf.Core.Settings.UiSettings.CreateDefault();
+                    Console.WriteLine("path=" + DataSurf.Core.Connections.ConnectionStore.DefaultDirectory());
+                    Console.WriteLine("language=" + settings.Language);
+                    Console.WriteLine("theme=" + settings.ThemeMode);
+                    Console.WriteLine("timeZone=" + (string.IsNullOrEmpty(settings.TimeZone) ? "system" : settings.TimeZone));
+                    Console.WriteLine("defaultRowLimit=" + settings.DefaultRowLimit);
+                    Console.WriteLine("connectTimeoutSeconds=" + settings.ConnectTimeoutSeconds);
+                    Console.WriteLine("commandTimeoutSeconds=" + settings.CommandTimeoutSeconds);
+                    Console.WriteLine("logLevel=" + settings.LogLevel);
+                    Console.WriteLine("restoreSession=" + (settings.RestoreSession ? "true" : "false"));
+                    Console.WriteLine("keymap=" + settings.Keymap);
+                    Console.WriteLine("gridRowHeight=" + settings.GridRowHeight);
+                    Console.WriteLine("gridFontSize=" + settings.GridFontSize);
+                    Console.WriteLine("exportFormat=" + settings.ExportFormat);
+                    Console.WriteLine("exportEncoding=" + settings.ExportEncoding);
+                    return 0;
+                }
+
                 case "status":
                 {
                     var profile = BuildProfile(options);
@@ -891,6 +912,7 @@ public static class CliRunner
     {
         Console.WriteLine("DataSurf CLI");
         Console.WriteLine("  providers");
+        Console.WriteLine("  settings");
         Console.WriteLine("  ping    --provider <id> --conn <connection-string>");
         Console.WriteLine("  query   --provider <id> --conn <string> (--sql <text> | --file <path>) [--json] [--readonly]");
         Console.WriteLine("  tables  --provider <id> --conn <string> [--schema <name>]");

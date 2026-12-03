@@ -161,6 +161,12 @@ internal sealed class ShellWindow : Window
     private readonly OutlinePanel _outline;
     private string? _filePath;
     private string _savedText = string.Empty;
+
+    /// <summary>大纲节流：停手 300 毫秒再重建，敲字时不做无谓的切分。</summary>
+    private readonly Avalonia.Threading.DispatcherTimer _outlineTimer = new() { Interval = TimeSpan.FromMilliseconds(300) };
+
+    /// <summary>每 2 秒把活动查询页写进恢复日志，异常退出后还能捞回来。</summary>
+    private readonly Avalonia.Threading.DispatcherTimer _recoveryTimer = new() { Interval = TimeSpan.FromSeconds(2) };
     private DateTime _fileStamp;
     private readonly MenuItem _showOutline = new();
     private readonly QueryHistoryStore _history = QueryHistoryStore.Default;
@@ -194,6 +200,12 @@ internal sealed class ShellWindow : Window
     {
         _host = host;
         _settings = settings ?? UiSettings.CreateDefault();
+
+        // 网格密度与时区在网格创建前落到静态口径，改完设置新开的结果页立即生效
+        ResultGridView.RowHeight = _settings.GridRowHeight;
+        ResultGridView.CellFontSize = _settings.GridFontSize;
+        ResultGridView.DisplayTimeZone = ResolveTimeZone(_settings.TimeZone);
+        ResultGridView.DefaultExportFormat = _settings.ExportFormat;
         _providers = host.Providers;
         _tree = new SchemaTree(
             message => SetStatus(message),
@@ -228,6 +240,12 @@ internal sealed class ShellWindow : Window
         MinHeight = 620;
         Background = Palette.Background;
 
+        _outlineTimer.Tick += (_, _) =>
+        {
+            _outlineTimer.Stop();
+            _outline.Update(_editor.Text ?? string.Empty);
+        };
+
         _checkTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
         _checkTimer.Tick += (_, _) =>
         {
@@ -261,10 +279,20 @@ internal sealed class ShellWindow : Window
                 ShowToast("上次运行崩溃过（" + dumps.Count + " 份转储），可在菜单导出诊断包");
             }
 
+            if (_settings.LoadFailed)
+            {
+                ShowToast("偏好文件损坏，已回退默认设置");
+            }
+
+            await RestoreRecoveryAsync();
+            _recoveryTimer.Tick += (_, _) => SaveRecoverySnapshot();
+            _recoveryTimer.Start();
             await AutoConnectAsync();
         };
         Closing += (_, _) =>
         {
+            SaveRecoverySnapshot();
+            _recoveryTimer.Stop();
             _execution?.Cancel();
             WriteSessionSummary();
             _intentServer?.DisposeAsync().AsTask().Wait(TimeSpan.FromMilliseconds(300));
@@ -1030,7 +1058,13 @@ internal sealed class ShellWindow : Window
         };
 
         await using var stream = await file.OpenWriteAsync();
-        await using var writer = new StreamWriter(stream, new UTF8Encoding(false));
+        System.Text.Encoding encoding = _settings.ExportEncoding switch
+        {
+            "utf-8-bom" => new System.Text.UTF8Encoding(true),
+            "utf-16" => new System.Text.UnicodeEncoding(false, true),
+            _ => new System.Text.UTF8Encoding(false),
+        };
+        await using var writer = new StreamWriter(stream, encoding);
         await writer.WriteAsync(text);
 
         SetStatus("已导出 " + result.Rows.Count + " 行到 " + file.Name);
@@ -1212,7 +1246,8 @@ internal sealed class ShellWindow : Window
         {
             _colorizer.Refresh(_editor.Text ?? string.Empty);
             _editor.TextArea.TextView.InvalidateVisual();
-            _outline.Update(_editor.Text ?? string.Empty);
+            _outlineTimer.Stop();
+            _outlineTimer.Start();
 
             // 文本一变，旧诊断立即作废；随即排一次新的检查（结构没就绪也要跑，好把旧标记清掉）
             _checkTimer.Stop();
@@ -2547,8 +2582,34 @@ internal sealed class ShellWindow : Window
         _ = SettingsWindow.ShowAsync(this, _settings, ApplySettings);
     }
 
+    private static TimeZoneInfo? ResolveTimeZone(string id)
+    {
+        if (string.IsNullOrEmpty(id))
+        {
+            return null;
+        }
+
+        try
+        {
+            return TimeZoneInfo.FindSystemTimeZoneById(id);
+        }
+        catch (TimeZoneNotFoundException)
+        {
+            return null;
+        }
+        catch (InvalidTimeZoneException)
+        {
+            return null;
+        }
+    }
+
     private void ApplySettings()
     {
+        ResultGridView.RowHeight = _settings.GridRowHeight;
+        ResultGridView.CellFontSize = _settings.GridFontSize;
+        ResultGridView.DisplayTimeZone = ResolveTimeZone(_settings.TimeZone);
+        ResultGridView.DefaultExportFormat = _settings.ExportFormat;
+        _grid.ApplyDensity();
         _editor.FontSize = _settings.EditorFontSize;
         _editor.ShowLineNumbers = _settings.ShowLineNumbers;
         _themeItem.IsChecked = _settings.ThemeMode.Equals("light", StringComparison.OrdinalIgnoreCase);
@@ -2642,6 +2703,75 @@ internal sealed class ShellWindow : Window
 
     /// <summary>为 true 时编辑器里有没落盘的改动。</summary>
     internal bool HasUnsavedChanges => !string.Equals(_editor.Text ?? string.Empty, _savedText, StringComparison.Ordinal);
+
+    /// <summary>把活动查询页写进恢复日志；没有改动就清掉旧日志。</summary>
+    private void SaveRecoverySnapshot()
+    {
+        if (_activeQuery is not { } doc)
+        {
+            return;
+        }
+
+        if (!HasUnsavedChanges)
+        {
+            SessionRecovery.Clear();
+            return;
+        }
+
+        SessionRecovery.Save(new RecoverySnapshot(
+            doc.Title,
+            _editor.Text ?? string.Empty,
+            _filePath,
+            _savedText,
+            Math.Max(0, _editor.TextArea.Caret.Offset)));
+    }
+
+    /// <summary>关闭状态下重启时问一次要不要恢复上次未保存的查询。</summary>
+    private async Task RestoreRecoveryAsync()
+    {
+        var snapshot = SessionRecovery.Load();
+        if (snapshot is null)
+        {
+            return;
+        }
+
+        if (!_settings.RestoreSession
+            || string.IsNullOrWhiteSpace(snapshot.Text)
+            || !string.IsNullOrEmpty(_editor.Text))
+        {
+            SessionRecovery.Clear();
+            return;
+        }
+
+        var lines = snapshot.Text.Split('\n');
+        var preview = string.Join("\n", lines.Take(6)) + (lines.Length > 6 ? "\n…" : string.Empty);
+        var restore = await RecoveryWindow.ShowAsync(
+            this,
+            "上次退出时有未保存的查询（" + snapshot.Text.Length + " 字），要恢复吗？",
+            preview);
+        if (!restore)
+        {
+            SessionRecovery.Clear();
+            return;
+        }
+
+        _editor.Text = snapshot.Text;
+        _savedText = snapshot.SavedText;
+        _filePath = snapshot.FilePath;
+        _fileStamp = snapshot.FilePath is { } path && File.Exists(path) ? File.GetLastWriteTime(path) : default;
+        if (_activeQuery is { } doc)
+        {
+            doc.Text = snapshot.Text;
+            doc.SavedText = snapshot.SavedText;
+            doc.FilePath = snapshot.FilePath;
+            doc.FileStamp = _fileStamp;
+        }
+
+        UpdateFileTitle();
+        _editor.TextArea.Caret.Offset = Math.Clamp(snapshot.Caret, 0, snapshot.Text.Length);
+        SessionRecovery.Clear();
+        SetStatus("已恢复上次未保存的查询");
+    }
 
     /// <summary>自检：写三次不同内容再开历史窗口，验证列表、diff 与恢复按钮。</summary>
     internal async Task FileHistoryForTestAsync(string path)
@@ -4516,6 +4646,8 @@ internal sealed class ShellWindow : Window
 
     internal string StatusText => _status.Text ?? string.Empty;
 }
+
+
 
 
 

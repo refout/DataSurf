@@ -26,6 +26,17 @@ internal sealed class ResultGridView : UserControl
     private static readonly FontFamily MonoFamily = FontFamily.Parse(Palette.MonoFont);
     private static readonly IBrush EditBrush = Palette.Edit;
 
+    /// <summary>行高与字号由设置页写进这两个静态值，之后新建的网格都按它排。</summary>
+    public static double RowHeight { get; set; } = 28;
+
+    public static double CellFontSize { get; set; } = 12;
+
+    /// <summary>时间列的显示时区；为空按系统时区。</summary>
+    public static TimeZoneInfo? DisplayTimeZone { get; set; }
+
+    /// <summary>导出菜单里排第一并标“默认”的格式。</summary>
+    public static string DefaultExportFormat { get; set; } = "csv";
+
     private readonly DataGrid _grid = new();
     private readonly ObservableCollection<DataRow> _rows = new();
     private readonly TextBlock _empty = new()
@@ -50,6 +61,8 @@ internal sealed class ResultGridView : UserControl
         _grid.AutoGenerateColumns = false;
         _grid.HeadersVisibility = DataGridHeadersVisibility.All;
         _grid.IsReadOnly = true;
+        _grid.RowHeight = RowHeight;
+        _grid.FontSize = CellFontSize;
         _grid.ItemsSource = _rows;
         _grid.CellEditEnding += OnCellEditEnding;
         _grid.LoadingRow += OnLoadingRow;
@@ -62,6 +75,13 @@ internal sealed class ResultGridView : UserControl
     }
 
     /// <summary>右键「复制为 INSERT」。</summary>
+    /// <summary>设置页改完行高/字号后，把当前网格按新口径重排一次。</summary>
+    public void ApplyDensity()
+    {
+        _grid.RowHeight = RowHeight;
+        _grid.FontSize = CellFontSize;
+    }
+
     /// <summary>右键「查看大对象」，参数是列名与单元格原值。</summary>
     public event Action<string, object?>? InspectRequested;
 
@@ -211,9 +231,13 @@ internal sealed class ResultGridView : UserControl
         menu.Items.Add(inspect);
 
         menu.Items.Add(new Separator());
-        foreach (var format in new[] { "CSV", "JSON", "INSERT" })
+        var formats = new[] { "CSV", "JSON", "INSERT" };
+        var ordered = formats.OrderByDescending(format =>
+            format.Equals(DefaultExportFormat, StringComparison.OrdinalIgnoreCase));
+        foreach (var format in ordered)
         {
-            var item = new MenuItem { Header = "导出为 " + format + "…" };
+            var isDefault = format.Equals(DefaultExportFormat, StringComparison.OrdinalIgnoreCase);
+            var item = new MenuItem { Header = "导出为 " + format + (isDefault ? "（默认）" : string.Empty) + "…" };
             var captured = format.ToLowerInvariant();
             item.Click += (_, _) => ExportRequested?.Invoke(captured);
             menu.Items.Add(item);
@@ -1127,7 +1151,8 @@ internal sealed class ResultGridView : UserControl
         null => "NULL",
         bool flag => flag ? "true" : "false",
         DateTime dateTime => dateTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
-        DateTimeOffset offset => offset.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
+        DateTimeOffset offset => (DisplayTimeZone is null ? offset : TimeZoneInfo.ConvertTime(offset, DisplayTimeZone))
+            .ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
         byte[] bytes => "0x" + System.Convert.ToHexString(bytes, 0, Math.Min(bytes.Length, 8)) + (bytes.Length > 8 ? "…" : string.Empty),
         IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
         _ => value.ToString() ?? string.Empty

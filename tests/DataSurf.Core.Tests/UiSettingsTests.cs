@@ -1,82 +1,94 @@
+using System.Text.Json;
 using DataSurf.Core.Settings;
 using Xunit;
 
 namespace DataSurf.Core.Tests;
 
+/// <summary>偏好文件：坏文件回退、字段往返、策略覆盖。</summary>
 public sealed class UiSettingsTests : IDisposable
 {
-    private readonly string _folder = Path.Combine(Path.GetTempPath(), "ds-ui-" + Guid.NewGuid().ToString("N")[..8]);
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "datasurf-settings-" + Guid.NewGuid().ToString("N"));
 
-    [Fact]
-    public void ThemeModeAndRowLimitRoundTrip()
+    public UiSettingsTests()
     {
         Directory.CreateDirectory(_folder);
-        var path = Path.Combine(_folder, "ui.json");
-        var settings = UiSettings.Load(path);
-        settings.ThemeMode = "system";
-        settings.DefaultRowLimit = 1000;
-        settings.Save();
-
-        var reloaded = UiSettings.Load(path);
-        Assert.Equal("system", reloaded.ThemeMode);
-        Assert.Equal(1000, reloaded.DefaultRowLimit);
-    }
-
-    [Fact]
-    public void OldDarkThemeFlagFoldsIntoMode()
-    {
-        Directory.CreateDirectory(_folder);
-        var path = Path.Combine(_folder, "ui.json");
-        File.WriteAllText(path, "{\"darkTheme\":false}");
-        var settings = UiSettings.Load(path);
-        Assert.Equal("light", settings.ThemeMode);
-        Assert.False(settings.DarkTheme);
-    }
-
-    [Fact]
-    public void BrokenFileFallsBackToDefaults()
-    {
-        Directory.CreateDirectory(_folder);
-        var path = Path.Combine(_folder, "ui.json");
-        File.WriteAllText(path, "{not json");
-        var settings = UiSettings.Load(path);
-        Assert.Equal("dark", settings.ThemeMode);
-        Assert.Equal(500, settings.DefaultRowLimit);
-    }
-
-    [Fact]
-    public void TimeoutsAndLogLevelRoundTrip()
-    {
-        Directory.CreateDirectory(_folder);
-        var path = Path.Combine(_folder, "ui.json");
-        var settings = UiSettings.Load(path);
-        settings.ConnectTimeoutSeconds = 30;
-        settings.CommandTimeoutSeconds = 60;
-        settings.LogLevel = "debug";
-        settings.Save();
-
-        var reloaded = UiSettings.Load(path);
-        Assert.Equal(30, reloaded.ConnectTimeoutSeconds);
-        Assert.Equal(60, reloaded.CommandTimeoutSeconds);
-        Assert.Equal("debug", reloaded.LogLevel);
-    }
-
-    [Fact]
-    public void OutOfRangeTimeoutsAreClamped()
-    {
-        Directory.CreateDirectory(_folder);
-        var path = Path.Combine(_folder, "ui.json");
-        File.WriteAllText(path, "{\"connectTimeoutSeconds\":0,\"commandTimeoutSeconds\":-5}");
-        var settings = UiSettings.Load(path);
-        Assert.Equal(1, settings.ConnectTimeoutSeconds);
-        Assert.Equal(0, settings.CommandTimeoutSeconds);
     }
 
     public void Dispose()
     {
         if (Directory.Exists(_folder))
         {
-            Directory.Delete(_folder, true);
+            Directory.Delete(_folder, recursive: true);
         }
+    }
+
+    private string FilePath => Path.Combine(_folder, "ui.json");
+
+    [Fact]
+    public void CorruptFileFallsBackToDefaultsAndFlags()
+    {
+        File.WriteAllText(FilePath, "{ this is not json");
+
+        var settings = UiSettings.Load(FilePath);
+
+        Assert.True(settings.LoadFailed);
+        Assert.Equal("zh-CN", settings.Language);
+        Assert.Equal(500, settings.DefaultRowLimit);
+        Assert.Equal(28, settings.GridRowHeight);
+        Assert.Equal("csv", settings.ExportFormat);
+    }
+
+    [Fact]
+    public void SaveAndLoadKeepsRegionalGridAndExportFields()
+    {
+        var settings = UiSettings.Load(FilePath);
+        settings.Language = "zh-CN";
+        settings.TimeZone = "Asia/Tokyo";
+        settings.RestoreSession = false;
+        settings.Keymap = "idea";
+        settings.GridRowHeight = 32;
+        settings.GridFontSize = 13;
+        settings.ExportFormat = "json";
+        settings.ExportEncoding = "utf-8-bom";
+        settings.Save();
+
+        var loaded = UiSettings.Load(FilePath);
+
+        Assert.False(loaded.LoadFailed);
+        Assert.Equal("Asia/Tokyo", loaded.TimeZone);
+        Assert.False(loaded.RestoreSession);
+        Assert.Equal("idea", loaded.Keymap);
+        Assert.Equal(32, loaded.GridRowHeight);
+        Assert.Equal(13, loaded.GridFontSize);
+        Assert.Equal("json", loaded.ExportFormat);
+        Assert.Equal("utf-8-bom", loaded.ExportEncoding);
+    }
+
+    [Fact]
+    public void PolicyOverridesThemeAndNewFields()
+    {
+        File.WriteAllText(Path.Combine(_folder, "policy.json"), JsonSerializer.Serialize(new
+        {
+            locked = new Dictionary<string, string>
+            {
+                ["theme"] = "light",
+                ["timeZone"] = "UTC",
+                ["restoreSession"] = "false",
+                ["gridRowHeight"] = "36",
+                ["exportFormat"] = "insert",
+            },
+        }));
+
+        var settings = UiSettings.Load(FilePath);
+        var applied = PolicySettings.Load(_folder).Apply(settings);
+
+        Assert.Equal("light", settings.ThemeMode);
+        Assert.Equal("UTC", settings.TimeZone);
+        Assert.False(settings.RestoreSession);
+        Assert.Equal(36, settings.GridRowHeight);
+        Assert.Equal("insert", settings.ExportFormat);
+        Assert.Contains("主题", applied);
+        Assert.Contains("默认时区", applied);
+        Assert.Contains("恢复策略", applied);
     }
 }

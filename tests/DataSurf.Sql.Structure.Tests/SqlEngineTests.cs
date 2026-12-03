@@ -64,6 +64,30 @@ public sealed class SqlOutlineTests
         Assert.Single(items);
         Assert.Equal("select id, name from users", items[0].Preview);
     }
+
+    [Fact]
+    public void CteNamesHangUnderWithStatement()
+    {
+        const string text = "with recent as (select 1), older as (select 2)\nselect * from recent join older on true;";
+        var items = SqlOutline.Build(text);
+
+        var item = Assert.Single(items);
+        Assert.Equal("WITH", item.Kind);
+        Assert.NotNull(item.Ctes);
+        Assert.Equal(new[] { "recent", "older" }, item.Ctes!.Select(cte => cte.Name));
+        Assert.Equal(text.IndexOf("recent", StringComparison.Ordinal), item.Ctes[0].Start);
+    }
+
+    [Fact]
+    public void DollarQuotedBodyIsNotSplitIntoStatements()
+    {
+        const string text = "create function f() returns int as $$\nselect 1;\nselect 2;\n$$ language sql;\nselect 3;";
+        var items = SqlOutline.Build(text);
+
+        Assert.Equal(2, items.Count);
+        Assert.Equal("CREATE", items[0].Kind);
+        Assert.Equal("SELECT", items[1].Kind);
+    }
 }
 
 public sealed class SqlParametersTests

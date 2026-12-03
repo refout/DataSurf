@@ -84,6 +84,55 @@ public sealed class PolicySettings
             applied.Add("日志级别");
         }
 
+        if (Value("language") is { Length: > 0 } language)
+        {
+            settings.Language = language;
+            applied.Add("语言");
+        }
+
+        if (Value("timeZone") is { Length: > 0 } timeZone)
+        {
+            settings.TimeZone = timeZone;
+            applied.Add("默认时区");
+        }
+
+        if (Value("restoreSession") is { Length: > 0 } restore)
+        {
+            settings.RestoreSession = !restore.Equals("false", StringComparison.OrdinalIgnoreCase);
+            applied.Add("恢复策略");
+        }
+
+        if (Value("keymap") is { Length: > 0 } keymap)
+        {
+            settings.Keymap = keymap.ToLowerInvariant();
+            applied.Add("键位映射");
+        }
+
+        if (Value("gridRowHeight") is { Length: > 0 } rowHeight && int.TryParse(rowHeight, out var height))
+        {
+            settings.GridRowHeight = Math.Clamp(height, 20, 60);
+            applied.Add("网格行高");
+        }
+
+        if (Value("gridFontSize") is { Length: > 0 } gridFont
+            && double.TryParse(gridFont, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var font))
+        {
+            settings.GridFontSize = Math.Clamp(font, 10, 20);
+            applied.Add("网格字号");
+        }
+
+        if (Value("exportFormat") is { Length: > 0 } exportFormat)
+        {
+            settings.ExportFormat = exportFormat.ToLowerInvariant();
+            applied.Add("导出格式");
+        }
+
+        if (Value("exportEncoding") is { Length: > 0 } exportEncoding)
+        {
+            settings.ExportEncoding = exportEncoding.ToLowerInvariant();
+            applied.Add("导出编码");
+        }
+
         return applied;
     }
 }

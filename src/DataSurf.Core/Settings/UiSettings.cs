@@ -32,6 +32,33 @@ public sealed class UiSettings
     /// <summary>日志级别：debug / info / warn / error。</summary>
     public string LogLevel { get; set; } = "info";
 
+    /// <summary>界面语言；目前只有简体中文一种。</summary>
+    public string Language { get; set; } = "zh-CN";
+
+    /// <summary>时间显示时区；空表示跟随系统。</summary>
+    public string TimeZone { get; set; } = string.Empty;
+
+    /// <summary>启动时是否提示恢复上次会话。</summary>
+    public bool RestoreSession { get; set; } = true;
+
+    /// <summary>键位映射：default / idea / vscode。</summary>
+    public string Keymap { get; set; } = "default";
+
+    /// <summary>网格行高，20–60。</summary>
+    public int GridRowHeight { get; set; } = 28;
+
+    /// <summary>网格字号，10–20。</summary>
+    public double GridFontSize { get; set; } = 12;
+
+    /// <summary>导出默认格式：csv / json / insert。</summary>
+    public string ExportFormat { get; set; } = "csv";
+
+    /// <summary>导出默认编码：utf-8 / utf-8-bom / utf-16。</summary>
+    public string ExportEncoding { get; set; } = "utf-8";
+
+    /// <summary>偏好文件读坏过，界面启动时提示一次。</summary>
+    public bool LoadFailed { get; private set; }
+
     public bool DiagramShowsColumns { get; set; } = true;
 
     /// <summary>编辑器字号。</summary>
@@ -130,8 +157,47 @@ public sealed class UiSettings
                 settings.CheckWarnings = checkWarnings.GetBoolean();
             }
 
-            if (root.TryGetProperty("hiddenSchemas", out var hidden) && hidden.ValueKind == JsonValueKind.Object)
+            if (root.TryGetProperty("language", out var language) && language.ValueKind == JsonValueKind.String)
             {
+                settings.Language = language.GetString() ?? settings.Language;
+            }
+
+            if (root.TryGetProperty("timeZone", out var timeZone) && timeZone.ValueKind == JsonValueKind.String)
+            {
+                settings.TimeZone = timeZone.GetString() ?? string.Empty;
+            }
+
+            if (root.TryGetProperty("restoreSession", out var restore))
+            {
+                settings.RestoreSession = restore.GetBoolean();
+            }
+
+            if (root.TryGetProperty("keymap", out var keymap) && keymap.ValueKind == JsonValueKind.String)
+            {
+                settings.Keymap = (keymap.GetString() ?? "default").ToLowerInvariant();
+            }
+
+            if (root.TryGetProperty("gridRowHeight", out var rowHeight) && rowHeight.TryGetInt32(out var rowHeightValue))
+            {
+                settings.GridRowHeight = Math.Clamp(rowHeightValue, 20, 60);
+            }
+
+            if (root.TryGetProperty("gridFontSize", out var gridFont) && gridFont.TryGetDouble(out var gridFontValue))
+            {
+                settings.GridFontSize = Math.Clamp(gridFontValue, 10, 20);
+            }
+
+            if (root.TryGetProperty("exportFormat", out var exportFormat) && exportFormat.ValueKind == JsonValueKind.String)
+            {
+                settings.ExportFormat = (exportFormat.GetString() ?? "csv").ToLowerInvariant();
+            }
+
+            if (root.TryGetProperty("exportEncoding", out var exportEncoding) && exportEncoding.ValueKind == JsonValueKind.String)
+            {
+                settings.ExportEncoding = (exportEncoding.GetString() ?? "utf-8").ToLowerInvariant();
+            }
+
+            if (root.TryGetProperty("hiddenSchemas", out var hidden) && hidden.ValueKind == JsonValueKind.Object)            {
                 foreach (var connection in hidden.EnumerateObject())
                 {
                     if (connection.Value.ValueKind != JsonValueKind.Array)
@@ -150,7 +216,8 @@ public sealed class UiSettings
         }
         catch (JsonException)
         {
-            // 配置坏了按默认值走
+            // 配置坏了按默认值走，由界面提示一次
+            settings.LoadFailed = true;
         }
         catch (IOException)
         {
@@ -180,6 +247,14 @@ public sealed class UiSettings
             writer.WriteNumber("connectTimeoutSeconds", ConnectTimeoutSeconds);
             writer.WriteNumber("commandTimeoutSeconds", CommandTimeoutSeconds);
             writer.WriteString("logLevel", LogLevel);
+            writer.WriteString("language", Language);
+            writer.WriteString("timeZone", TimeZone);
+            writer.WriteBoolean("restoreSession", RestoreSession);
+            writer.WriteString("keymap", Keymap);
+            writer.WriteNumber("gridRowHeight", GridRowHeight);
+            writer.WriteNumber("gridFontSize", GridFontSize);
+            writer.WriteString("exportFormat", ExportFormat);
+            writer.WriteString("exportEncoding", ExportEncoding);
             writer.WriteBoolean("diagramShowsColumns", DiagramShowsColumns);
             writer.WriteNumber("editorFontSize", EditorFontSize);
             writer.WriteBoolean("showLineNumbers", ShowLineNumbers);
