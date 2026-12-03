@@ -117,6 +117,11 @@ public partial class App : Application
                 await window.ShowObjectDetailAsync(parts.Length == 2 ? parts[0] : "public", parts[^1]);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_DDL") == "1")
+            {
+                await window.DebugShowDdlAsync();
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_EDIT") is { Length: > 0 } edited)
             {
                 window.DebugEditCell(0, 1, edited);
@@ -294,6 +299,21 @@ public partial class App : Application
                 await window.ShowAllSchemasForTestAsync();
                 Console.WriteLine("HIDDEN=" + window.HiddenSchemasForTest());
                 await Task.Delay(600);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_LOB") == "1")
+            {
+                window.ShowLargeObjectForTest();
+                await Task.Delay(500);
+                if (window.LargeObjectWindowForTest() is { } lobWindow)
+                {
+                    using var lobBitmap = new RenderTargetBitmap(new PixelSize(820, 620), new Vector(96, 96));
+                    lobBitmap.Render(lobWindow);
+                    var lobPath = Path.Combine(Path.GetDirectoryName(path) ?? ".", "ds-lob.png");
+                    lobBitmap.Save(lobPath, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + lobPath + " lob");
+                    lobWindow.Close();
+                }
             }
 
             if (Environment.GetEnvironmentVariable("DS_UI_PLANCMP") == "1")

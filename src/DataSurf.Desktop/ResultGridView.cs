@@ -59,6 +59,28 @@ internal sealed class ResultGridView : UserControl
     }
 
     /// <summary>右键「复制为 INSERT」。</summary>
+    /// <summary>右键「查看大对象」，参数是列名与单元格原值。</summary>
+    public event Action<string, object?>? InspectRequested;
+
+    /// <summary>取当前单元格的列名与原值；没有结果或没选中列时返回 false。</summary>
+    public bool TryGetCurrentCell(out string column, out object? value)
+    {
+        column = string.Empty;
+        value = null;
+        var result = _result;
+        var rowIndex = _grid.SelectedIndex;
+        var columnIndex = _grid.CurrentColumn is { } current ? _grid.Columns.IndexOf(current) : -1;
+        if (result is null || rowIndex < 0 || rowIndex >= result.Rows.Count
+            || columnIndex < 0 || columnIndex >= result.Columns.Count)
+        {
+            return false;
+        }
+
+        column = result.Columns[columnIndex].Name;
+        value = result.Rows[rowIndex][columnIndex];
+        return true;
+    }
+
     /// <summary>复制为语句：模式 + 选中行 + 选中列名。</summary>
     public event Action<string, IReadOnlyList<int>, IReadOnlyList<string>>? CopySqlRequested;
 
@@ -175,6 +197,16 @@ internal sealed class ResultGridView : UserControl
         update.Click += (_, _) => CopySqlRequested?.Invoke("update", SelectedRowIndexes, Array.Empty<string>());
         copy.Items.Add(update);
         menu.Items.Add(copy);
+        var inspect = new MenuItem { Header = "查看大对象…" };
+        inspect.Click += (_, _) =>
+        {
+            if (TryGetCurrentCell(out var column, out var value))
+            {
+                InspectRequested?.Invoke(column, value);
+            }
+        };
+        menu.Items.Add(inspect);
+
         menu.Items.Add(new Separator());
         foreach (var format in new[] { "CSV", "JSON", "INSERT" })
         {

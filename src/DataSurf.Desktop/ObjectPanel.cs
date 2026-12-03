@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
 
 namespace DataSurf.Desktop;
@@ -94,7 +95,31 @@ internal sealed class ObjectPanel : Border
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
         };
 
-        var body = new Panel { Children = { _columnScroll, _ddlScroll } };
+        var copyDdl = DdlAction("复制", () => _ = CopyDdlAsync());
+        var saveDdl = DdlAction("另存为…", () => _ = SaveDdlAsync());
+        var openDdl = DdlAction("新标签页", () =>
+        {
+            if (!string.IsNullOrWhiteSpace(_ddl.Text))
+            {
+                OpenDdlRequested?.Invoke(_ddl.Text);
+            }
+        });
+
+        var ddlActions = new StackPanel
+        {
+            Orientation = Avalonia.Layout.Orientation.Horizontal,
+            Spacing = 6,
+            Margin = new Thickness(8, 6, 8, 0),
+            Children = { copyDdl, saveDdl, openDdl },
+        };
+
+        var ddlBody = new DockPanel();
+        DockPanel.SetDock(ddlActions, Dock.Top);
+        ddlBody.Children.Add(ddlActions);
+        ddlBody.Children.Add(_ddlScroll);
+
+        var body = new Panel { Children = { _columnScroll, ddlBody } };
+        _ddlHost = ddlBody;
 
         var root = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(header, Dock.Top);
@@ -109,6 +134,67 @@ internal sealed class ObjectPanel : Border
 
     /// <summary>面板自己关掉时通知外壳，让菜单里的勾选状态跟着复位。</summary>
     public event Action? Closed;
+
+    /// <summary>把定义送进新标签页。</summary>
+    public event Action<string>? OpenDdlRequested;
+
+    private Control? _ddlHost;
+
+    private bool _loadingDdl;
+
+    /// <summary>顶部小动作按钮：文字小、无边框，跟工具条口径一致。</summary>
+    private static Button DdlAction(string text, Action click)
+    {
+        var button = new Button
+        {
+            Content = new TextBlock { Text = text, FontSize = 12, Foreground = Palette.Accent },
+            Padding = new Thickness(6, 2),
+            MinHeight = 0,
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+        };
+        button.Click += (_, _) => click();
+        return button;
+    }
+
+    private async Task CopyDdlAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_ddl.Text))
+        {
+            return;
+        }
+
+        await ClipboardText.SetAsync(this, _ddl.Text);
+        SetStatus("已复制定义");
+    }
+
+    private async Task SaveDdlAsync()
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage)
+        {
+            return;
+        }
+
+        var file = await storage.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions
+        {
+            Title = "保存定义",
+            SuggestedFileName = _name + ".sql",
+            DefaultExtension = "sql",
+            FileTypeChoices = new[]
+            {
+                new Avalonia.Platform.Storage.FilePickerFileType("SQL") { Patterns = new[] { "*.sql" } },
+            },
+        });
+
+        if (file is null)
+        {
+            return;
+        }
+
+        var path = file.TryGetLocalPath() ?? Path.Combine(Path.GetTempPath(), file.Name);
+        await File.WriteAllTextAsync(path, _ddl.Text);
+        SetStatus("已保存：" + path);
+    }
 
     public void Hide()
     {
@@ -175,12 +261,14 @@ internal sealed class ObjectPanel : Border
 
     public async Task ShowDdlAsync()
     {
-        if (_session is null)
+        if (_session is null || _loadingDdl)
         {
             return;
         }
 
+        _loadingDdl = true;
         ShowTab(columns: false);
+        _loadingDdl = false;
         if (!string.IsNullOrWhiteSpace(_ddl.Text))
         {
             return;
@@ -190,14 +278,44 @@ internal sealed class ObjectPanel : Border
         try
         {
             var definition = await _session.GetObjectDefinitionAsync(_container, _name, CancellationToken.None);
-            _ddl.Text = string.IsNullOrWhiteSpace(definition)
-                ? "-- " + _kind + " " + _name + " 没有可读的定义"
-                : definition;
+            if (string.IsNullOrWhiteSpace(definition))
+            {
+                _ddl.Text = "-- " + _kind + " " + _name + " 没有可读的定义";
+            }
+            else
+            {
+                _ddl.Text = IsServerOriginal(definition) || definition.Contains("非服务器原始", StringComparison.Ordinal)
+                ? definition
+                : "-- 由结构重建，可能与原定义不同\n\n" + definition;
+            }
         }
         catch (ProviderException ex)
         {
-            _ddl.Text = "-- " + ex.Message;
+            var denied = ex.Message.Contains("permission", StringComparison.OrdinalIgnoreCase)
+                || ex.Message.Contains("权限", StringComparison.Ordinal);
+            _ddl.Text = denied
+                ? "-- " + ex.Message + "\n-- 需要：该对象的查看定义权限（表/视图的 SELECT 或属主权限）"
+                : "-- " + ex.Message;
         }
+    }
+
+    /// <summary>服务端回的是原文还是按结构拼的，用定义里的 DDL 关键字判断。</summary>
+    private static bool IsServerOriginal(string ddl)
+    {
+        foreach (var marker in new[]
+                 {
+                     "create view", "create or replace view", "create materialized view",
+                     "create function", "create or replace function", "create procedure",
+                     "create trigger", "create or replace trigger", "create type",
+                 })
+        {
+            if (ddl.Contains(marker, StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void SetStatus(string message) => _subtitle.Text = message;
@@ -206,6 +324,10 @@ internal sealed class ObjectPanel : Border
     {
         _columnScroll.IsVisible = columns;
         _ddlScroll.IsVisible = !columns;
+        if (_ddlHost is not null)
+        {
+            _ddlHost.IsVisible = !columns;
+        }
         Paint(_columnTab, _columnTabHost, columns);
         Paint(_ddlTab, _ddlTabHost, !columns);
 
@@ -311,3 +433,4 @@ internal sealed class ObjectPanel : Border
         return row;
     }
 }
+

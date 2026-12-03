@@ -201,6 +201,7 @@ internal sealed class ShellWindow : Window
         _outline = new OutlinePanel(JumpToStatement);
         _outline.Closed += () => _showOutline.IsChecked = false;
         _quickDoc.DefinitionRequested += (schema, table) => _ = ShowObjectDetailAsync(schema, table);
+        _objectPanel.OpenDdlRequested += OpenDdlInTab;
         _quickDoc.ReferenceRequested += (schema, table, column) => _ = OpenTableDocumentAsync(schema, table);
         _quickDoc.CopyRequested += text => _ = CopyQualifiedNameAsync(text);
 
@@ -232,6 +233,7 @@ internal sealed class ShellWindow : Window
 
         _grid.EditsChanged += UpdateEditBar;
         _grid.ExportRequested += format => _ = ExportAsync(format);
+        _grid.InspectRequested += (column, value) => ShowLargeObject(column, value);
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         Opened += async (_, _) =>
         {
@@ -3237,6 +3239,48 @@ internal sealed class ShellWindow : Window
         }
     }
 
+    /// <summary>把定义放进新查询页，不执行。</summary>
+    private void OpenDdlInTab(string ddl)
+    {
+        AddQueryTab();
+        _editor.Document.Replace(0, _editor.Document.TextLength, ddl);
+        _editor.TextArea.Caret.Offset = _editor.Document.TextLength;
+        _editor.Focus();
+        SetStatus("定义已放入新标签页");
+    }
+
+    /// <summary>打开大对象查看器；不是大字段就提示，不硬撑。</summary>
+    internal void ShowLargeObject(string column, object? value)
+    {
+        byte[]? bytes = value switch
+        {
+            byte[] raw => raw,
+            string text when text.Length > 64 * 1024 => System.Text.Encoding.UTF8.GetBytes(text),
+            _ => null,
+        };
+
+        if (bytes is null)
+        {
+            SetStatus("这个单元格不是大字段（超过 64 KB 或二进制才有查看器）", error: true);
+            return;
+        }
+
+        var window = new LargeObjectWindow(column, bytes, value is string);
+        _largeObjectWindow = window;
+        window.Show(this);
+    }
+
+    private Window? _largeObjectWindow;
+
+    /// <summary>自检：造一段大文本打开查看器。</summary>
+    internal void ShowLargeObjectForTest()
+    {
+        var text = new string('a', 200) + "\n" + new string('b', 100);
+        ShowLargeObject("note", System.Text.Encoding.UTF8.GetBytes(text));
+    }
+
+    internal Window? LargeObjectWindowForTest() => _largeObjectWindow;
+
     /// <summary>自检：造两份计划打开对比窗口。</summary>
     internal void ShowPlanCompareForTest()
     {
@@ -3662,8 +3706,13 @@ internal sealed class ShellWindow : Window
 
         _showObjectDetail.IsChecked = true;
         _objectPanel.IsVisible = true;
-        await _objectPanel.ShowAsync(_session, schema, table, "table");
+        var kind = _tree.LoadedObjects()
+            .FirstOrDefault(o => o.Name == table && o.Container == schema)?.Kind ?? "table";
+        await _objectPanel.ShowAsync(_session, schema, table, kind);
     }
+
+    /// <summary>自检：直接切到 DDL 页，验证重建标注与动作按钮。</summary>
+    internal Task DebugShowDdlAsync() => _objectPanel.ShowDdlAsync();
 
     /// <summary>自检：假装改了一格，检查绿色角标与待提交条。</summary>
     internal void DebugEditCell(int row, int column, string value)
