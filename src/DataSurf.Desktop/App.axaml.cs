@@ -224,6 +224,12 @@ public partial class App : Application
                 await Task.Delay(300);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_THEME_SWITCH") == "1")
+            {
+                window.ToggleThemeForTest();
+                await Task.Delay(600);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_CONNECT") is { Length: > 0 } connectProvider)
             {
                 var dialog = window.CreateConnectDialogForTest(connectProvider);
