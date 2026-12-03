@@ -83,6 +83,12 @@ public sealed class PostgresProviderFactory : RelationalProviderFactory
             : exception is PostgresException pg
                 ? PostgresSession.MapError(pg)
                 : new ProviderException(ProviderErrorKind.Unreachable, exception.Message, exception);
+
+    /// <summary>完全校验失败时换成可执行的提示，不提供“忽略证书”。</summary>
+    protected override ProviderException TranslateOpen(DbException exception, ConnectionProfile profile) =>
+        profile.Tls is { Mode: TlsMode.VerifyFull }
+            ? TlsFailureHint.Explain(TlsMode.VerifyFull, exception.Message, exception) ?? TranslateOpen(exception)
+            : TranslateOpen(exception);
 }
 
 internal sealed class PostgresSession : RelationalSession

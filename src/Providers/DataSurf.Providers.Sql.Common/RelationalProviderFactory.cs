@@ -18,7 +18,7 @@ public abstract class RelationalProviderFactory : IProviderFactory
         catch (DbException ex)
         {
             await connection.DisposeAsync();
-            throw TranslateOpen(ex);
+            throw TranslateOpen(ex, profile);
         }
         catch
         {
@@ -35,7 +35,7 @@ public abstract class RelationalProviderFactory : IProviderFactory
             catch (DbException ex)
             {
                 await connection.DisposeAsync();
-                throw TranslateOpen(ex);
+                throw TranslateOpen(ex, profile);
             }
         }
 
@@ -55,4 +55,8 @@ public abstract class RelationalProviderFactory : IProviderFactory
     protected abstract IDbSession CreateSession(DbConnection connection, bool readOnly);
 
     protected abstract ProviderException TranslateOpen(DbException exception);
+
+    /// <summary>TLS 等随连接配置变化的失败，子类可用 profile 补充更准确的文案。</summary>
+    protected virtual ProviderException TranslateOpen(DbException exception, ConnectionProfile profile) =>
+        TranslateOpen(exception);
 }
