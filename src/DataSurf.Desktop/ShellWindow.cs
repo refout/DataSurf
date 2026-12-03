@@ -162,6 +162,9 @@ internal sealed class ShellWindow : Window
     private string? _filePath;
     private string _savedText = string.Empty;
 
+    /// <summary>空白工作区的示例语句；恢复日志只在这段示例还没被改过时才询问。</summary>
+    private const string DefaultQueryText = "select id, name, status, is_active, created_at from users order by id;";
+
     /// <summary>大纲节流：停手 300 毫秒再重建，敲字时不做无谓的切分。</summary>
     private readonly Avalonia.Threading.DispatcherTimer _outlineTimer = new() { Interval = TimeSpan.FromMilliseconds(300) };
 
@@ -262,7 +265,7 @@ internal sealed class ShellWindow : Window
         _editor.TextArea.TextView.LineTransformers.Add(_colorizer);
         _overlay = new SqlDiagnosticOverlay(_editor);
         _editor.TextArea.TextEntered += OnTextEntered;
-        _editor.Text = "select id, name, status, is_active, created_at from users order by id;";
+        _editor.Text = DefaultQueryText;
 
         _grid.EditsChanged += UpdateEditBar;
         _grid.ExportRequested += format => _ = ExportAsync(format);
@@ -2712,7 +2715,8 @@ internal sealed class ShellWindow : Window
             return;
         }
 
-        if (!HasUnsavedChanges)
+        if (!HasUnsavedChanges
+            || string.Equals(_editor.Text ?? string.Empty, DefaultQueryText, StringComparison.Ordinal))
         {
             SessionRecovery.Clear();
             return;
@@ -2737,7 +2741,8 @@ internal sealed class ShellWindow : Window
 
         if (!_settings.RestoreSession
             || string.IsNullOrWhiteSpace(snapshot.Text)
-            || !string.IsNullOrEmpty(_editor.Text))
+            || !string.Equals(_editor.Text ?? string.Empty, DefaultQueryText, StringComparison.Ordinal)
+            || string.Equals(snapshot.Text, DefaultQueryText, StringComparison.Ordinal))
         {
             SessionRecovery.Clear();
             return;
@@ -4646,6 +4651,7 @@ internal sealed class ShellWindow : Window
 
     internal string StatusText => _status.Text ?? string.Empty;
 }
+
 
 
 

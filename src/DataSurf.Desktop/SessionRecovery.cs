@@ -8,6 +8,7 @@ internal sealed record RecoverySnapshot(string Title, string Text, string? FileP
 /// <summary>
 /// 恢复日志：只保留最近一次未保存的查询页，退出或定时覆盖写。
 /// 位置在 %APPDATA%\DataSurf\recovery\last-query.json，和偏好同一层。
+/// 手写 JSON：AOT 下反射序列化不可用，也不值得为一条记录引入源生成上下文。
 /// </summary>
 internal static class SessionRecovery
 {
@@ -29,7 +30,25 @@ internal static class SessionRecovery
                 return null;
             }
 
-            return JsonSerializer.Deserialize<RecoverySnapshot>(File.ReadAllText(FilePath));
+            using var document = JsonDocument.Parse(File.ReadAllText(FilePath));
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object)
+            {
+                return null;
+            }
+
+            var text = ReadString(root, "Text");
+            if (text is null)
+            {
+                return null;
+            }
+
+            return new RecoverySnapshot(
+                ReadString(root, "Title") ?? "查询",
+                text,
+                ReadString(root, "FilePath"),
+                ReadString(root, "SavedText") ?? string.Empty,
+                root.TryGetProperty("Caret", out var caret) && caret.TryGetInt32(out var position) ? position : 0);
         }
         catch (Exception error) when (error is IOException or JsonException or UnauthorizedAccessException)
         {
@@ -43,7 +62,20 @@ internal static class SessionRecovery
         try
         {
             Directory.CreateDirectory(Folder);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(snapshot));
+            using var stream = File.Create(FilePath);
+            using var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true });
+            writer.WriteStartObject();
+            writer.WriteString("Title", snapshot.Title);
+            writer.WriteString("Text", snapshot.Text);
+            if (snapshot.FilePath is { Length: > 0 } path)
+            {
+                writer.WriteString("FilePath", path);
+            }
+
+            writer.WriteString("SavedText", snapshot.SavedText);
+            writer.WriteNumber("Caret", snapshot.Caret);
+            writer.WriteEndObject();
+            writer.Flush();
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
@@ -62,6 +94,12 @@ internal static class SessionRecovery
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
+            // 删不掉也只是一条过期日志，下次会被覆盖
         }
     }
+
+    private static string? ReadString(JsonElement root, string name) =>
+        root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
+            ? value.GetString()
+            : null;
 }
