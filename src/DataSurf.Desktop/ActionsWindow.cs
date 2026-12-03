@@ -65,18 +65,27 @@ internal sealed class ActionsWindow : Window
 
         var editor = new StackPanel
         {
-            Spacing = 8,
+            Spacing = 10,
+            Margin = new Thickness(0, 2, 4, 0),
             Children =
             {
-                _name,
-                _description,
+                Field("名称", _name),
+                Field("说明", _description),
                 new StackPanel
                 {
-                    Orientation = Orientation.Horizontal,
-                    Spacing = 8,
-                    Children = { _scope, _schema, _table },
+                    Spacing = 4,
+                    Children =
+                    {
+                        Label("作用域与绑定"),
+                        new StackPanel
+                        {
+                            Orientation = Orientation.Horizontal,
+                            Spacing = 8,
+                            Children = { _scope, _schema, _table },
+                        },
+                    },
                 },
-                _sql,
+                Field("SQL", _sql),
                 new TextBlock
                 {
                     Text = "表节点动作只在对应表的右键菜单出现；连接级动作在动作列表里直接运行。",
@@ -88,15 +97,18 @@ internal sealed class ActionsWindow : Window
         };
 
         var content = new DockPanel { Margin = new Thickness(16), LastChildFill = true };
-        var buttons = new StackPanel
+        var actions = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 8,
-            HorizontalAlignment = HorizontalAlignment.Right,
-            Children = { _status, add, save, remove, runButton, export, import, close },
+            Children = { add, save, remove, runButton, export, import, close },
         };
-        DockPanel.SetDock(buttons, Dock.Bottom);
-        content.Children.Add(buttons);
+        var footer = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
+        DockPanel.SetDock(actions, Dock.Right);
+        footer.Children.Add(actions);
+        footer.Children.Add(_status);
+        DockPanel.SetDock(footer, Dock.Bottom);
+        content.Children.Add(footer);
         var left = new Border
         {
             Width = 232,
@@ -113,6 +125,19 @@ internal sealed class ActionsWindow : Window
         Content = content;
         Reload();
     }
+
+    private static TextBlock Label(string text) => new()
+    {
+        Text = text,
+        FontSize = 11,
+        Foreground = Palette.Muted,
+    };
+
+    private static Control Field(string label, Control field) => new StackPanel
+    {
+        Spacing = 4,
+        Children = { Label(label), field },
+    };
 
     private void Reload()
     {
