@@ -35,6 +35,15 @@ internal sealed class ShellWindow : Window
     private readonly TextBlock _resultFlags = new();
     private readonly TextBlock _breadcrumb = new();
     private readonly TextBlock _tabTitle = new();
+    private readonly TextBlock _resultTabLabel = new() { FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _outputTabLabel = new() { FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+    private readonly SelectableTextBlock _outputLog = new();
+    private readonly ScrollViewer _outputScroll = new()
+    {
+        HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+        VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+        Background = Palette.Background,
+    };
     private readonly CheckBox _readOnly = new() { Content = "只读", FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
     private readonly Avalonia.Controls.Shapes.Ellipse _connectionDot = new();
     private readonly Avalonia.Controls.Shapes.Ellipse _statusDot = new();
@@ -47,6 +56,7 @@ internal sealed class ShellWindow : Window
     private CompletionWindow? _completion;
     private bool _busy;
     private bool _suppressAutoComplete;
+    private bool _showingOutput;
 
     public ShellWindow(SessionHost host)
     {
@@ -101,26 +111,16 @@ internal sealed class ShellWindow : Window
         return root;
     }
 
+    /// <summary>
+    /// 顶栏只有一行 41 高：品牌、项目名在左，数据源动作与连接状态在右。
+    /// DataGrip 的实测值就是 41；原来拆成页签条加工具条两行，白白吃掉 30 像素。
+    /// </summary>
     private Control BuildHeader()
     {
-        var stack = new StackPanel();
-        stack.Children.Add(BuildTabStrip());
-        stack.Children.Add(BuildToolbar());
-        return stack;
-    }
-
-    /// <summary>页签条：品牌方块加当前 console 页签。JetBrains 的页签靠背景块区分，不画下划线。</summary>
-    private Control BuildTabStrip()
-    {
-        _tabTitle.Text = "DataSurf";
-        _tabTitle.FontSize = 13;
-        _tabTitle.Foreground = Palette.Text;
-        _tabTitle.VerticalAlignment = VerticalAlignment.Center;
-
         var brand = new Border
         {
-            Width = 18,
-            Height = 18,
+            Width = 20,
+            Height = 20,
             CornerRadius = new CornerRadius(4),
             Background = Palette.Accent,
             VerticalAlignment = VerticalAlignment.Center,
@@ -135,15 +135,111 @@ internal sealed class ShellWindow : Window
             },
         };
 
+        var project = new TextBlock
+        {
+            Text = "DataSurf",
+            FontSize = 13,
+            FontWeight = FontWeight.SemiBold,
+            Foreground = Palette.Text,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(8, 0, 0, 0),
+        };
+
+        var left = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(12, 0, 0, 0),
+            Children = { brand, project },
+        };
+
+        var newQuery = IconButton("plus", "新建查询", () =>
+        {
+            SetSql("-- 新查询" + Environment.NewLine);
+            _editor.Focus();
+            return Task.CompletedTask;
+        });
+
+        var refresh = IconButton("refresh", "重新载入元数据", async () =>
+        {
+            if (_session is not null)
+            {
+                await _tree.LoadAsync(_session, "默认连接");
+            }
+        });
+
+        _connectionDot.Width = 6;
+        _connectionDot.Height = 6;
+        _connectionDot.Fill = Palette.Muted;
+        _connectionDot.VerticalAlignment = VerticalAlignment.Center;
+
+        _connectionLabel.Text = "未连接";
+        _connectionLabel.FontSize = 12;
+        _connectionLabel.Foreground = Palette.Muted;
+        _connectionLabel.VerticalAlignment = VerticalAlignment.Center;
+
+        var connection = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 6,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(10, 0, 0, 0),
+            Children = { _connectionDot, _connectionLabel },
+        };
+
+        var right = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 2,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 12, 0),
+            Children =
+            {
+                newQuery,
+                IconButton("plug", "连接数据源", ShowConnectAsync),
+                IconButton("unplug", "断开连接", DisconnectAsync),
+                refresh,
+                Separator(),
+                connection,
+            },
+        };
+
+        // DockPanel 默认让最后一个子元素吃掉剩余空间，右侧动作会被挤到左边
+        var bar = new DockPanel { Height = 41, Background = Palette.Toolbar, LastChildFill = false };
+        DockPanel.SetDock(left, Dock.Left);
+        bar.Children.Add(left);
+        DockPanel.SetDock(right, Dock.Right);
+        bar.Children.Add(right);
+
+        return new Border
+        {
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 0, 0, 1),
+            Child = bar,
+        };
+    }
+
+    /// <summary>
+    /// 编辑器页签：只出现在编辑区这一列，左栏不受影响——DataGrip 也是这样，
+    /// 页签条从编辑区起始，而不是横贯整个窗口。
+    /// </summary>
+    private Control BuildEditorTabs()
+    {
+        _tabTitle.Text = "DataSurf";
+        _tabTitle.FontSize = 13;
+        _tabTitle.Foreground = Palette.Text;
+        _tabTitle.VerticalAlignment = VerticalAlignment.Center;
+
         var tab = new Border
         {
             Background = Palette.AccentSoft,
             CornerRadius = new CornerRadius(3, 3, 0, 0),
             BorderBrush = Palette.AccentEdge,
             BorderThickness = new Thickness(0, 2, 0, 0),
-            Padding = new Thickness(9, 2, 11, 2),
+            Padding = new Thickness(12, 0),
             Margin = new Thickness(8, 0, 0, 0),
-            VerticalAlignment = VerticalAlignment.Stretch,
+            Height = 28,
+            VerticalAlignment = VerticalAlignment.Bottom,
             Child = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
@@ -176,29 +272,22 @@ internal sealed class ShellWindow : Window
             Spacing = 2,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, 8, 0),
+            Children = { newQuery },
         };
-        right.Children.Add(newQuery);
 
-        var bar = new DockPanel { Height = 30, Background = Palette.Background };
-        DockPanel.SetDock(brand, Dock.Left);
-        brand.Margin = new Thickness(10, 0, 0, 0);
-        bar.Children.Add(brand);
+        var bar = new DockPanel { Height = 28, Background = Palette.Background };
+        DockPanel.SetDock(tab, Dock.Left);
+        bar.Children.Add(tab);
         DockPanel.SetDock(right, Dock.Right);
         bar.Children.Add(right);
-
-        var left = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            VerticalAlignment = VerticalAlignment.Stretch,
-        };
-        left.Children.Add(tab);
-        bar.Children.Add(left);
-
         return bar;
     }
 
-    /// <summary>工具条：只留真正需要点的动作，检查与补全已经在输入时自动发生。</summary>
-    private Control BuildToolbar()
+    /// <summary>
+    /// 编辑器工具条 28 高，只留执行相关的动作；连接与元数据刷新在顶栏。
+    /// 面包屑并到这一行右侧，省掉单独一条。
+    /// </summary>
+    private Control BuildEditorToolbar()
     {
         var left = new StackPanel
         {
@@ -208,55 +297,28 @@ internal sealed class ShellWindow : Window
         };
 
         left.Children.Add(IconTextButton("play", "执行", "执行（F5 / Ctrl+Enter）", ExecuteAsync, primary: true));
-        left.Children.Add(Separator());
-        left.Children.Add(IconButton("plug", "连接数据源", ShowConnectAsync));
-        left.Children.Add(IconButton("unplug", "断开连接", DisconnectAsync));
         left.Children.Add(IconButton("stop", "取消执行", () =>
         {
             _execution?.Cancel();
             return Task.CompletedTask;
         }));
         left.Children.Add(Separator());
-        left.Children.Add(IconButton("refresh", "重新载入元数据", async () =>
-        {
-            if (_session is not null)
-            {
-                await _tree.LoadAsync(_session, "默认连接");
-            }
-        }));
         left.Children.Add(_readOnly);
 
-        _connectionDot.Width = 6;
-        _connectionDot.Height = 6;
-        _connectionDot.Fill = Palette.Muted;
-        _connectionDot.VerticalAlignment = VerticalAlignment.Center;
+        _breadcrumb.Text = "datasurf_probe / public";
+        _breadcrumb.FontSize = 12;
+        _breadcrumb.Foreground = Palette.Faint;
+        _breadcrumb.VerticalAlignment = VerticalAlignment.Center;
+        _breadcrumb.TextTrimming = TextTrimming.CharacterEllipsis;
+        _breadcrumb.Margin = new Thickness(10, 0, 10, 0);
 
-        _connectionDot.Fill = Palette.Muted;
-        _connectionLabel.Text = "未连接";
-        _connectionLabel.FontSize = 12;
-        _connectionLabel.Foreground = Palette.Muted;
-        _connectionLabel.VerticalAlignment = VerticalAlignment.Center;
-
-        var connection = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 6,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, 12, 0),
-            Children = { _connectionDot, _connectionLabel },
-        };
-
-        var toolbar = new DockPanel { Background = Palette.Toolbar, Height = 34, Margin = new Thickness(8, 0, 8, 0) };
-        DockPanel.SetDock(connection, Dock.Right);
-        toolbar.Children.Add(connection);
+        var toolbar = new DockPanel { Background = Palette.Background, Height = 30, Margin = new Thickness(6, 0, 8, 0), LastChildFill = false };
+        DockPanel.SetDock(left, Dock.Left);
         toolbar.Children.Add(left);
+        DockPanel.SetDock(_breadcrumb, Dock.Right);
+        toolbar.Children.Add(_breadcrumb);
 
-        return new Border
-        {
-            BorderBrush = Palette.Border,
-            BorderThickness = new Thickness(0, 1, 0, 1),
-            Child = toolbar,
-        };
+        return toolbar;
     }
 
     private Control BuildStatusBar()
@@ -304,7 +366,7 @@ internal sealed class ShellWindow : Window
     {
         var panel = new DockPanel { Width = 300 };
 
-        var header = new DockPanel { Margin = new Thickness(10, 6, 6, 4), Height = 24 };
+        var header = new DockPanel { Margin = new Thickness(10, 6, 6, 4), Height = 24, LastChildFill = false };
         var title = new TextBlock
         {
             Text = "数据库资源管理器",
@@ -315,18 +377,46 @@ internal sealed class ShellWindow : Window
         };
         header.Children.Add(title);
 
-        var refresh = IconButton("refresh", "重新载入结构", async () =>
-        {
-            if (_session is not null)
-            {
-                await _tree.LoadAsync(_session, "默认连接");
-            }
-        });
-        DockPanel.SetDock(refresh, Dock.Right);
-        header.Children.Add(refresh);
-
         DockPanel.SetDock(header, Dock.Top);
         panel.Children.Add(header);
+
+        // 标题下这一排是对象动作，DataGrip 左栏也有这么一条；只放宽高 26 的图标，不留文字
+        var tools = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 1,
+            Height = 26,
+            Margin = new Thickness(6, 0, 6, 2),
+            Children =
+            {
+                IconButton("plus", "新建查询", () =>
+                {
+                    SetSql("-- 新查询" + Environment.NewLine);
+                    _editor.Focus();
+                    return Task.CompletedTask;
+                }),
+                IconButton("refresh", "重新载入结构", async () =>
+                {
+                    if (_session is not null)
+                    {
+                        await _tree.LoadAsync(_session, "默认连接");
+                    }
+                }),
+                Separator(),
+                IconButton("chevron-down", "全部展开", () =>
+                {
+                    _tree.SetExpanded(true);
+                    return Task.CompletedTask;
+                }),
+                IconButton("chevron-right", "全部折叠", () =>
+                {
+                    _tree.SetExpanded(false);
+                    return Task.CompletedTask;
+                }),
+            },
+        };
+        DockPanel.SetDock(tools, Dock.Top);
+        panel.Children.Add(tools);
 
         var scroll = new ScrollViewer { Content = _tree.View, Padding = new Thickness(0, 0, 0, 8) };
         panel.Children.Add(scroll);
@@ -360,65 +450,14 @@ internal sealed class ShellWindow : Window
             }
         };
 
-        _breadcrumb.Text = "datasurf_probe / public";
-        _breadcrumb.FontSize = 12;
-        _breadcrumb.Foreground = Palette.Faint;
-        _breadcrumb.Margin = new Thickness(10, 3, 10, 3);
-        _breadcrumb.VerticalAlignment = VerticalAlignment.Center;
-
-        var breadcrumb = new Border
-        {
-            Background = Palette.Background,
-            BorderBrush = Palette.BorderSoft,
-            BorderThickness = new Thickness(0, 0, 0, 1),
-            Height = 26,
-            Child = _breadcrumb
-        };
-
         var editorArea = new DockPanel();
-        DockPanel.SetDock(breadcrumb, Dock.Top);
-        editorArea.Children.Add(breadcrumb);
+        var tabs = BuildEditorTabs();
+        DockPanel.SetDock(tabs, Dock.Top);
+        editorArea.Children.Add(tabs);
+        var toolbar = BuildEditorToolbar();
+        DockPanel.SetDock(toolbar, Dock.Top);
+        editorArea.Children.Add(toolbar);
         editorArea.Children.Add(_editor);
-
-        var resultHeader = new DockPanel { Margin = new Thickness(0, 0, 12, 0), Height = 28, Background = Palette.SurfaceAlt };
-        var resultLeft = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 10,
-            VerticalAlignment = VerticalAlignment.Center,
-            Children =
-            {
-                new Border
-                {
-                    Background = Palette.Surface,
-                    BorderBrush = Palette.Accent,
-                    BorderThickness = new Thickness(0, 0, 0, 2),
-                    Padding = new Thickness(12, 4),
-                    Height = 28,
-                    Child = new TextBlock { Text = "结果", FontSize = 12, Foreground = Palette.Text, VerticalAlignment = VerticalAlignment.Center }
-                },
-                _resultSummary,
-                _resultFlags
-            }
-        };
-
-        _resultSummary.FontFamily = FontFamily.Parse(Palette.MonoFont);
-        _resultSummary.FontSize = 12;
-        _resultSummary.Foreground = Palette.Muted;
-        _resultSummary.VerticalAlignment = VerticalAlignment.Center;
-
-        _resultFlags.FontSize = 12;
-        _resultFlags.Foreground = Palette.Warning;
-        _resultFlags.VerticalAlignment = VerticalAlignment.Center;
-
-        resultHeader.Children.Add(resultLeft);
-
-        var resultPanel = new DockPanel
-        {
-            Background = Palette.Background,
-            Children = { resultHeader, _grid }
-        };
-        DockPanel.SetDock(resultHeader, Dock.Top);
 
         var splitter = new GridSplitter
         {
@@ -431,13 +470,121 @@ internal sealed class ShellWindow : Window
         var grid = new AvaloniaGrid
         {
             RowDefinitions = new RowDefinitions("*,3,320"),
-            Children = { editorArea, splitter, resultPanel }
+            Children = { editorArea, splitter, BuildResultPanel() }
         };
         AvaloniaGrid.SetRow(editorArea, 0);
         AvaloniaGrid.SetRow(splitter, 1);
-        AvaloniaGrid.SetRow(resultPanel, 2);
+        AvaloniaGrid.SetRow(grid.Children[2], 2);
 
         return grid;
+    }
+
+    /// <summary>
+    /// 结果区：页签在左（结果 / 输出），统计信息在右。
+    /// 数据页签自己画网格，输出页签只是一段可选中的纯文本日志。
+    /// </summary>
+    private Control BuildResultPanel()
+    {
+        _resultSummary.FontFamily = FontFamily.Parse(Palette.MonoFont);
+        _resultSummary.FontSize = 12;
+        _resultSummary.Foreground = Palette.Muted;
+        _resultSummary.VerticalAlignment = VerticalAlignment.Center;
+
+        _resultFlags.FontSize = 12;
+        _resultFlags.Foreground = Palette.Warning;
+        _resultFlags.VerticalAlignment = VerticalAlignment.Center;
+
+        var stats = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 10,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 12, 0),
+            Children = { _resultSummary, _resultFlags },
+        };
+
+        var tabs = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom };
+        var header = new DockPanel { Height = 28, Background = Palette.SurfaceAlt, LastChildFill = false };
+        DockPanel.SetDock(tabs, Dock.Left);
+        header.Children.Add(tabs);
+        DockPanel.SetDock(stats, Dock.Right);
+        header.Children.Add(stats);
+
+        _resultTabLabel.Text = "结果";
+        _outputTabLabel.Text = "输出";
+        tabs.Children.Add(BuildResultTab(_resultTabLabel, () => ShowResultTab(output: false)));
+        tabs.Children.Add(BuildResultTab(_outputTabLabel, () => ShowResultTab(output: true)));
+
+        _outputLog.FontFamily = FontFamily.Parse(Palette.MonoFont);
+        _outputLog.FontSize = 12;
+        _outputLog.Foreground = Palette.Muted;
+        _outputLog.Margin = new Thickness(10, 6);
+        _outputLog.TextWrapping = TextWrapping.NoWrap;
+
+        _outputScroll.Content = _outputLog;
+        _outputScroll.IsVisible = false;
+
+        var body = new Panel { Children = { _grid, _outputScroll } };
+
+        var panel = new DockPanel { Background = Palette.Background, Children = { header, body } };
+        DockPanel.SetDock(header, Dock.Top);
+
+        ShowResultTab(output: false);
+        return panel;
+    }
+
+    private Border BuildResultTab(TextBlock label, Action onSelect)
+    {
+        var border = new Border
+        {
+            Height = 28,
+            Padding = new Thickness(12, 0),
+            Background = Brushes.Transparent,
+            Cursor = new Cursor(StandardCursorType.Hand),
+            Child = label,
+        };
+        border.PointerPressed += (_, _) => onSelect();
+        return border;
+    }
+
+    private void ShowResultTab(bool output)
+    {
+        _showingOutput = output;
+        _grid.IsVisible = !output;
+        _outputScroll.IsVisible = output;
+
+        Style(_resultTabLabel, !output);
+        Style(_outputTabLabel, output);
+
+        static void Style(TextBlock label, bool selected)
+        {
+            label.Foreground = selected ? Palette.Text : Palette.Muted;
+            if (label.Parent is Border border)
+            {
+                border.Background = selected ? Palette.Surface : Brushes.Transparent;
+                border.BorderBrush = Palette.Accent;
+                border.BorderThickness = new Thickness(0, 0, 0, selected ? 2 : 0);
+            }
+        }
+    }
+
+    /// <summary>往输出页签追加一行。时间戳用本地时间，和状态栏口径一致。</summary>
+    private void AppendOutput(string message)
+    {
+        var line = DateTime.Now.ToString("HH:mm:ss") + "  " + message;
+        _outputLog.Text = string.IsNullOrEmpty(_outputLog.Text) ? line : _outputLog.Text + Environment.NewLine + line;
+        _outputScroll.ScrollToEnd();
+    }
+
+    private static string Preview(string sql)
+    {
+        var single = sql.Replace("\r", " ").Replace("\n", " ").Trim();
+        while (single.Contains("  ", StringComparison.Ordinal))
+        {
+            single = single.Replace("  ", " ", StringComparison.Ordinal);
+        }
+
+        return single.Length <= 120 ? single : single[..120] + "…";
     }
 
     private static Button IconButton(string icon, string tooltip, Func<Task> onClick) =>
@@ -556,6 +703,8 @@ internal sealed class ShellWindow : Window
         _infoLabel.Text = descriptor.DisplayName + " · " + container + " · " + snapshot.TableCount + " 表 / "
                           + snapshot.ColumnCount + " 列 · 元数据 " + snapshot.LoadedIn.TotalMilliseconds.ToString("F0") + " ms";
         SetStatus("已连接 · 打字即检查，输入字母或点号自动补全");
+        AppendOutput("已连接 " + descriptor.DisplayName + " · " + container + " · " + snapshot.TableCount + " 表 / " + snapshot.ColumnCount + " 列 · 元数据 "
+                     + snapshot.LoadedIn.TotalMilliseconds.ToString("F0") + " ms");
         RunDiagnostics(silent: true);
     }
 
@@ -610,6 +759,7 @@ internal sealed class ShellWindow : Window
         _tabTitle.Text = "DataSurf";
         _infoLabel.Text = string.Empty;
         _tree.View.Items.Clear();
+        AppendOutput("已断开连接");
     }
 
     private async Task ExecuteAsync()
@@ -630,6 +780,9 @@ internal sealed class ShellWindow : Window
         _execution = new CancellationTokenSource();
         var token = _execution.Token;
         SetStatus("执行中…");
+        AppendOutput("执行：" + Preview(_editor.TextArea.Selection.IsEmpty
+            ? _editor.Text ?? string.Empty
+            : _editor.TextArea.Selection.GetText()));
 
         try
         {
@@ -647,10 +800,12 @@ internal sealed class ShellWindow : Window
             _resultFlags.Text = outcome.Result.Truncated ? "已截断" : string.Empty;
 
             SetStatus("执行完成 · " + outcome.Result.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
+            AppendOutput(_resultSummary.Text);
         }
         catch (OperationCanceledException)
         {
             SetStatus("已取消");
+            AppendOutput("执行已取消");
         }
         catch (ProviderException ex)
         {
@@ -658,11 +813,13 @@ internal sealed class ShellWindow : Window
             _resultSummary.Text = string.Empty;
             _resultFlags.Text = string.Empty;
             SetStatus(ex.Message, error: true);
+            AppendOutput("失败：" + ex.Message);
         }
         catch (Exception ex)
         {
             _grid.SetResult(null);
             SetStatus(ex.GetType().Name + "：" + ex.Message, error: true);
+            AppendOutput("失败：" + ex.GetType().Name + "：" + ex.Message);
         }
         finally
         {

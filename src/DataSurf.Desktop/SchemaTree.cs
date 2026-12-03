@@ -27,6 +27,30 @@ internal sealed class SchemaTree
 
     public TreeView View => _view;
 
+    /// <summary>全展开会触发各层的按需加载，收起只改可见状态，不丢已加载的节点。</summary>
+    public void SetExpanded(bool expand)
+    {
+        foreach (var item in _view.Items)
+        {
+            if (item is TreeViewItem node)
+            {
+                Walk(node);
+            }
+        }
+
+        void Walk(TreeViewItem node)
+        {
+            node.IsExpanded = expand;
+            foreach (var child in node.Items)
+            {
+                if (child is TreeViewItem nested)
+                {
+                    Walk(nested);
+                }
+            }
+        }
+    }
+
     public async Task LoadAsync(IDbSession session, string title)
     {
         _view.Items.Clear();
