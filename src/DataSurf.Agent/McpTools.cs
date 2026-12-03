@@ -57,7 +57,8 @@ public sealed class McpTools
         string? sshPassword = null,
         string? sshKeyPath = null,
         string? sshKeyPassphrase = null,
-        bool sshAcceptHostKey = false)
+        bool sshAcceptHostKey = false,
+        string? environment = null)
     {
         try
         {
@@ -75,7 +76,7 @@ public sealed class McpTools
                     sshAcceptHostKey);
             }
 
-            var session = await Broker.OpenAsync(name, provider, connectionString, readOnly, cts.Token, tunnel);
+            var session = await Broker.OpenAsync(name, provider, connectionString, readOnly, cts.Token, tunnel, environment);
             var containers = await session.GetContainersAsync(cts.Token);
 
             return Json(writer =>
@@ -104,7 +105,8 @@ public sealed class McpTools
         string name,
         string sql,
         int maxRows = 100,
-        int timeoutSeconds = 60)
+        int timeoutSeconds = 60,
+        bool allowDangerous = false)
     {
         if (!Broker.TryGet(name, out var session))
         {
@@ -114,7 +116,8 @@ public sealed class McpTools
         try
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 5, 600)));
-            var outcome = await new ExecutionPipeline().RunAsync(session, sql, cts.Token);
+            var outcome = await new ExecutionPipeline(Broker.EnvironmentOf(name), allowDangerous)
+                .RunAsync(session, sql, cts.Token);
             var result = outcome.Result;
             var limit = Math.Clamp(maxRows, 1, 10_000);
 
@@ -309,6 +312,106 @@ public sealed class McpTools
         }
     }
 
+    [McpServerTool(Name = "datasurf_explain"), Description("取一条查询的执行计划，按行返回")]
+    public async Task<string> Explain(string name, string sql, int maxRows = 200)
+    {
+        if (!Broker.TryGet(name, out var session))
+        {
+            return NotFound(name);
+        }
+
+        try
+        {
+            var plan = await session.ExplainAsync(sql, CancellationToken.None);
+            return Rows("plan", plan, maxRows);
+        }
+        catch (Exception ex)
+        {
+            return Error(ex);
+        }
+    }
+
+    [McpServerTool(Name = "datasurf_definition"), Description("取一个对象的定义。视图返回服务器原文，表返回由列元数据生成的摘要")]
+    public async Task<string> Definition(string name, string container, string table)
+    {
+        if (!Broker.TryGet(name, out var session))
+        {
+            return NotFound(name);
+        }
+
+        try
+        {
+            var definition = await session.GetObjectDefinitionAsync(container, table, CancellationToken.None);
+            return Json(writer =>
+            {
+                writer.WriteBoolean("ok", definition is not null);
+                writer.WriteString("object", container + "." + table);
+                if (definition is null)
+                {
+                    writer.WriteString("message", "没有可展示的定义");
+                }
+                else
+                {
+                    writer.WriteString("definition", definition);
+                }
+            });
+        }
+        catch (Exception ex)
+        {
+            return Error(ex);
+        }
+    }
+
+    [McpServerTool(Name = "datasurf_sessions"), Description("列出当前数据库上的客户端会话（目前仅 PostgreSQL）")]
+    public async Task<string> Sessions(string name, int maxRows = 100)
+    {
+        if (!Broker.TryGet(name, out var session))
+        {
+            return NotFound(name);
+        }
+
+        var query = DataSurf.Core.Diagnostics.SessionQueries.Sessions(session.Descriptor.Id);
+        if (query is null)
+        {
+            return Unsupported(session.Descriptor.Id, "会话");
+        }
+
+        try
+        {
+            var outcome = await new ExecutionPipeline().RunAsync(session, query, CancellationToken.None);
+            return Rows("sessions", outcome.Result, maxRows);
+        }
+        catch (Exception ex)
+        {
+            return Error(ex);
+        }
+    }
+
+    [McpServerTool(Name = "datasurf_locks"), Description("列出当前数据库上的锁与等待（目前仅 PostgreSQL）")]
+    public async Task<string> Locks(string name, int maxRows = 100)
+    {
+        if (!Broker.TryGet(name, out var session))
+        {
+            return NotFound(name);
+        }
+
+        var query = DataSurf.Core.Diagnostics.SessionQueries.Locks(session.Descriptor.Id);
+        if (query is null)
+        {
+            return Unsupported(session.Descriptor.Id, "锁");
+        }
+
+        try
+        {
+            var outcome = await new ExecutionPipeline().RunAsync(session, query, CancellationToken.None);
+            return Rows("locks", outcome.Result, maxRows);
+        }
+        catch (Exception ex)
+        {
+            return Error(ex);
+        }
+    }
+
     [McpServerTool(Name = "datasurf_outline"), Description("把一段 SQL 切成语句并返回类型与区间，不需要连接")]
     public string Outline(string text)
     {
@@ -384,6 +487,45 @@ public sealed class McpTools
         writer.WriteString("error", "session_not_found");
         writer.WriteString("message", "没有名为 " + name + " 的会话，先调用 datasurf_connect");
     });
+
+    private static string Unsupported(string provider, string what) => Json(writer =>
+    {
+        writer.WriteBoolean("ok", false);
+        writer.WriteString("error", "unsupported");
+        writer.WriteString("message", DataSurf.Core.Diagnostics.SessionQueries.Unsupported(provider, what));
+    });
+
+    /// <summary>把查询结果按统一形状返回，供执行计划与会话监视复用。</summary>
+    private static string Rows(string key, QueryResult result, int maxRows)
+    {
+        var limit = Math.Clamp(maxRows, 1, 10_000);
+        return Json(writer =>
+        {
+            writer.WriteBoolean("ok", true);
+            writer.WriteNumber("elapsedMs", Math.Round(result.Elapsed.TotalMilliseconds, 1));
+            writer.WriteNumber("total", result.Rows.Count);
+            writer.WriteStartArray("columns");
+            foreach (var column in result.Columns)
+            {
+                writer.WriteStringValue(column.Name);
+            }
+
+            writer.WriteEndArray();
+            writer.WriteStartArray(key);
+            foreach (var row in result.Rows.Take(limit))
+            {
+                writer.WriteStartArray();
+                foreach (var value in row)
+                {
+                    WriteValue(writer, value);
+                }
+
+                writer.WriteEndArray();
+            }
+
+            writer.WriteEndArray();
+        });
+    }
 
     private static string Error(Exception exception)
     {

@@ -30,6 +30,27 @@ public interface IDbSession : IAsyncDisposable
     Task<IReadOnlyList<ColumnInfo>> GetColumnsAsync(string container, string objectName, CancellationToken cancellationToken);
 
     Task PingAsync(CancellationToken cancellationToken);
+
+    /// <summary>当前会话是否在一个未提交的事务里。</summary>
+    bool InTransaction => false;
+
+    /// <summary>开启显式事务。不支持事务的 provider 抛 NotSupported 语义的错误。</summary>
+    Task BeginAsync(CancellationToken cancellationToken) =>
+        throw new ProviderException(ProviderErrorKind.Unknown, "该 provider 不支持显式事务");
+
+    Task CommitAsync(CancellationToken cancellationToken) =>
+        throw new ProviderException(ProviderErrorKind.Unknown, "该 provider 不支持显式事务");
+
+    Task RollbackAsync(CancellationToken cancellationToken) =>
+        throw new ProviderException(ProviderErrorKind.Unknown, "该 provider 不支持显式事务");
+
+    /// <summary>取执行计划。方言差异由 provider 决定，调用方只拿结果表。</summary>
+    Task<QueryResult> ExplainAsync(string text, CancellationToken cancellationToken) =>
+        throw new ProviderException(ProviderErrorKind.Unknown, "该 provider 不支持执行计划");
+
+    /// <summary>取对象定义。视图取服务器原文，表由结构元数据生成摘要。</summary>
+    Task<string?> GetObjectDefinitionAsync(string container, string objectName, CancellationToken cancellationToken) =>
+        Task.FromResult<string?>(null);
 }
 
 /// <summary>参数占位符风格：Named 用 @p1，Positional 用 $1。</summary>

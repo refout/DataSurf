@@ -17,6 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>    <ProjectReference Include="..\..\src\DataSurf.Abstractions\DataSurf.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\DataSurf.Core\DataSurf.Core.csproj" />
     <ProjectReference Include="..\..\src\Providers\DataSurf.Providers.Postgres\DataSurf.Providers.Postgres.csproj" />
     <ProjectReference Include="..\..\src\Providers\DataSurf.Providers.Sqlite\DataSurf.Providers.Sqlite.csproj" />
     <ProjectReference Include="..\..\src\Providers\DataSurf.Providers.Redis\DataSurf.Providers.Redis.csproj" />  </ItemGroup>

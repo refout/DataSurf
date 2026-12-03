@@ -18,6 +18,9 @@ public abstract class RelationalSession : IDbSession
     /// </summary>
     private readonly SemaphoreSlim _gate = new(1, 1);
 
+    /// <summary>显式事务；为 null 表示在自动提交模式。所有执行都走同一个事务对象。</summary>
+    private DbTransaction? _transaction;
+
     protected RelationalSession(DbConnection connection, ProviderDescriptor descriptor, bool readOnly)
     {
         _connection = connection;
@@ -28,6 +31,8 @@ public abstract class RelationalSession : IDbSession
     public ProviderDescriptor Descriptor { get; }
 
     public bool ReadOnly { get; }
+
+    public bool InTransaction => _transaction is not null;
 
     /// <summary>单次读取的行数上限，超出即截断并在结果里标注。</summary>
     protected virtual int MaxRows => 20_000;
@@ -127,6 +132,7 @@ public abstract class RelationalSession : IDbSession
         {
             await using var command = _connection.CreateCommand();
             command.CommandText = text;
+            command.Transaction = _transaction;
             if (parameters is { Count: > 0 })
             {
                 for (var i = 0; i < parameters.Count; i++)
@@ -203,6 +209,18 @@ public abstract class RelationalSession : IDbSession
         CancellationToken cancellationToken) =>
         GuardAsync(() => LoadColumnsAsync(container, objectName, cancellationToken), cancellationToken);
 
+    /// <summary>执行计划的写法，PostgreSQL 是 explain，SQLite 是 explain query plan。</summary>
+    protected virtual string ExplainPrefix => "explain";
+
+    public Task<QueryResult> ExplainAsync(string text, CancellationToken cancellationToken) =>
+        ExecuteAsync(ExplainPrefix + " " + text.Trim().TrimEnd(';'), cancellationToken);
+
+    public Task<string?> GetObjectDefinitionAsync(string container, string objectName, CancellationToken cancellationToken) =>
+        GuardAsync(() => LoadDefinitionAsync(container, objectName, cancellationToken), cancellationToken);
+
+    protected virtual Task<string?> LoadDefinitionAsync(string container, string objectName, CancellationToken cancellationToken) =>
+        Task.FromResult<string?>(null);
+
     public Task PingAsync(CancellationToken cancellationToken) =>
         GuardAsync(async () =>
         {
@@ -212,8 +230,63 @@ public abstract class RelationalSession : IDbSession
             return true;
         }, cancellationToken);
 
+    public Task BeginAsync(CancellationToken cancellationToken) =>
+        GuardAsync(async () =>
+        {
+            if (_transaction is not null)
+            {
+                throw new ProviderException(ProviderErrorKind.Unknown, "已经在一个事务里，先提交或回滚");
+            }
+
+            _transaction = await _connection.BeginTransactionAsync(cancellationToken);
+            return true;
+        }, cancellationToken);
+
+    public Task CommitAsync(CancellationToken cancellationToken) =>
+        GuardAsync(async () =>
+        {
+            if (_transaction is null)
+            {
+                throw new ProviderException(ProviderErrorKind.Unknown, "当前没有进行中的事务");
+            }
+
+            await _transaction.CommitAsync(cancellationToken);
+            await _transaction.DisposeAsync();
+            _transaction = null;
+            return true;
+        }, cancellationToken);
+
+    public Task RollbackAsync(CancellationToken cancellationToken) =>
+        GuardAsync(async () =>
+        {
+            if (_transaction is null)
+            {
+                throw new ProviderException(ProviderErrorKind.Unknown, "当前没有进行中的事务");
+            }
+
+            await _transaction.RollbackAsync(cancellationToken);
+            await _transaction.DisposeAsync();
+            _transaction = null;
+            return true;
+        }, cancellationToken);
+
     public async ValueTask DisposeAsync()
     {
+        if (_transaction is not null)
+        {
+            try
+            {
+                await _transaction.RollbackAsync();
+            }
+            catch
+            {
+                // 关闭阶段回滚失败不阻断回收
+            }
+
+            await _transaction.DisposeAsync();
+            _transaction = null;
+        }
+
         await _connection.DisposeAsync();
         _gate.Dispose();
         GC.SuppressFinalize(this);

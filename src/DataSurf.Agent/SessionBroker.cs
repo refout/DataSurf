@@ -12,6 +12,7 @@ public sealed class SessionBroker : IAsyncDisposable
 {
     private readonly SessionHost _host;
     private readonly ConcurrentDictionary<string, IDbSession> _sessions = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, string> _environments = new(StringComparer.OrdinalIgnoreCase);
 
     public SessionBroker(IReadOnlyList<IProviderFactory> factories) => _host = new SessionHost(factories);
 
@@ -23,15 +24,21 @@ public sealed class SessionBroker : IAsyncDisposable
         string connectionString,
         bool readOnly,
         CancellationToken cancellationToken,
-        SshTunnelOptions? tunnel = null)
+        SshTunnelOptions? tunnel = null,
+        string? environment = null)
     {
         var session = await _host.OpenAsync(
-            new ConnectionProfile(providerId, name, connectionString, readOnly, Environment: null, Tunnel: tunnel),
+            new ConnectionProfile(providerId, name, connectionString, readOnly, environment, tunnel),
             cancellationToken);
 
         _sessions[name] = session;
+        _environments[name] = environment ?? string.Empty;
         return session;
     }
+
+    /// <summary>会话所属环境，未声明时为空串。用于生产环境写保护判断。</summary>
+    public string? EnvironmentOf(string name) =>
+        _environments.TryGetValue(name, out var value) && value.Length > 0 ? value : null;
 
     public bool TryGet(string name, out IDbSession session) => _sessions.TryGetValue(name, out session!);
 

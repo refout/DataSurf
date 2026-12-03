@@ -53,9 +53,74 @@ public static class CliRunner
                         return 2;
                     }
 
-                    await using var session = await host.OpenAsync(BuildProfile(options), cancellationToken);
-                    var pipeline = new ExecutionPipeline();
+                    var profile = BuildProfile(options);
+                    await using var session = await host.OpenAsync(profile, cancellationToken);
+                    var pipeline = new ExecutionPipeline(profile.Environment, options.ContainsKey("allow-dangerous"));
                     var outcome = await pipeline.RunAsync(session, sql, cancellationToken);
+                    if (options.GetValueOrDefault("out") is { Length: > 0 } target)
+                    {
+                        var format = (options.GetValueOrDefault("format") ?? "csv").ToLowerInvariant();
+                        var text = format switch
+                        {
+                            "csv" => DataSurf.Core.Export.ResultWriter.ToCsv(outcome.Result),
+                            "json" => DataSurf.Core.Export.ResultWriter.ToJson(outcome.Result),
+                            "insert" => DataSurf.Core.Export.ResultWriter.ToInsertStatements(
+                                options.GetValueOrDefault("schema") ?? "public",
+                                options.GetValueOrDefault("table") ?? throw new ProviderException(
+                                    ProviderErrorKind.Unknown, "--format insert 需要 --table"),
+                                outcome.Result),
+                            _ => throw new ProviderException(ProviderErrorKind.Unknown, "未知导出格式 " + format + "，可选 csv/json/insert"),
+                        };
+                        await File.WriteAllTextAsync(target, text, cancellationToken);
+                        Console.WriteLine("saved=" + target + " format=" + format + " bytes=" + System.Text.Encoding.UTF8.GetByteCount(text));
+                        return 0;
+                    }
+
+                    WriteResult(outcome.Result, options.ContainsKey("json"));
+                    return 0;
+                }
+
+                case "explain":
+                {
+                    var sql = await ReadSqlAsync(options, cancellationToken);
+                    if (sql is null)
+                    {
+                        return 2;
+                    }
+
+                    await using var session = await host.OpenAsync(BuildProfile(options), cancellationToken);
+                    var plan = await session.ExplainAsync(sql, cancellationToken);
+                    WriteResult(plan, options.ContainsKey("json"));
+                    return 0;
+                }
+
+                case "definition":
+                {
+                    var target = options.GetValueOrDefault("table") ?? throw new ProviderException(
+                        ProviderErrorKind.Unknown, "缺少 --table <对象名>");
+                    var parts = SplitTable(target);
+                    await using var session = await host.OpenAsync(BuildProfile(options), cancellationToken);
+                    var definition = await session.GetObjectDefinitionAsync(parts.Schema, parts.Table, cancellationToken);
+                    Console.WriteLine(definition ?? ("没有可展示的定义：" + parts.Schema + "." + parts.Table));
+                    return definition is null ? 1 : 0;
+                }
+
+                case "sessions":
+                case "locks":
+                {
+                    var profile = BuildProfile(options);
+                    var query = args[0] == "sessions"
+                        ? DataSurf.Core.Diagnostics.SessionQueries.Sessions(profile.ProviderId)
+                        : DataSurf.Core.Diagnostics.SessionQueries.Locks(profile.ProviderId);
+                    if (query is null)
+                    {
+                        Console.Error.WriteLine(DataSurf.Core.Diagnostics.SessionQueries.Unsupported(
+                            profile.ProviderId, args[0] == "sessions" ? "会话" : "锁"));
+                        return 3;
+                    }
+
+                    await using var session = await host.OpenAsync(profile, cancellationToken);
+                    var outcome = await new ExecutionPipeline().RunAsync(session, query, cancellationToken);
                     WriteResult(outcome.Result, options.ContainsKey("json"));
                     return 0;
                 }
@@ -109,6 +174,87 @@ public static class CliRunner
 
                     Console.WriteLine("params=" + parameters.Select(static p => p.Name).Distinct().Count());
                     return 0;
+                }
+
+                case "script":
+                {
+                    var sql = await ReadSqlAsync(options, cancellationToken);
+                    if (sql is null)
+                    {
+                        return 2;
+                    }
+
+                    await using var scriptSession = await host.OpenAsync(BuildProfile(options), cancellationToken);
+                    var scriptPipeline = new ExecutionPipeline();
+                    var inTransaction = options.ContainsKey("tx");
+                    if (inTransaction)
+                    {
+                        await scriptSession.BeginAsync(cancellationToken);
+                    }
+
+                    try
+                    {
+                        var outcomes = await scriptPipeline.RunScriptAsync(scriptSession, sql, cancellationToken);
+                        if (inTransaction)
+                        {
+                            await scriptSession.CommitAsync(cancellationToken);
+                        }
+
+                        foreach (var outcome in outcomes)
+                        {
+                            Console.WriteLine("--- " + outcome.Statement.Replace("\n", " ", StringComparison.Ordinal) + " → "
+                                + (outcome.Result.Columns.Count == 0
+                                    ? "affected=" + outcome.Result.AffectedRows
+                                    : "rows=" + outcome.Result.Rows.Count));
+                        }
+
+                        Console.WriteLine("statements=" + outcomes.Count + " tx=" + (inTransaction ? "committed" : "off"));
+                        return 0;
+                    }
+                    catch
+                    {
+                        if (inTransaction && scriptSession.InTransaction)
+                        {
+                            await scriptSession.RollbackAsync(CancellationToken.None);
+                        }
+
+                        throw;
+                    }
+                }
+
+                case "connections":
+                {
+                    var store = DataSurf.Core.Connections.ConnectionStore.Default;
+                    var action = options.GetValueOrDefault("action") ?? (args.Length > 1 ? args[1].ToLowerInvariant() : "list");
+                    switch (action)
+                    {
+                        case "add":
+                            return AddConnection(store, options);
+                        case "remove":
+                        {
+                            var name = options.GetValueOrDefault("name");
+                            if (string.IsNullOrWhiteSpace(name))
+                            {
+                                Console.Error.WriteLine("缺少 --name");
+                                return 2;
+                            }
+
+                            Console.WriteLine(store.Remove(name) ? "REMOVED " + name : "NOT_FOUND " + name);
+                            return 0;
+                        }
+
+                        default:
+                            foreach (var item in store.List())
+                            {
+                                Console.WriteLine(item.Name + "\t" + item.ProviderId + "\t" + (item.Environment ?? "-")
+                                    + "\t" + (item.ReadOnly ? "readonly" : "readwrite")
+                                    + "\t" + (item.HasSecret ? "secret" : "no-secret")
+                                    + "\t" + item.ConnectionString);
+                            }
+
+                            Console.WriteLine("encrypted=" + (DataSurf.Core.Connections.ConnectionStore.UsesEncryption ? "dpapi" : "none(0600)"));
+                            return 0;
+                    }
                 }
 
                 case "tunnel":
@@ -224,6 +370,28 @@ public static class CliRunner
 
     private static ConnectionProfile BuildProfile(Dictionary<string, string> options)
     {
+        if (options.GetValueOrDefault("saved") is { Length: > 0 } saved)
+        {
+            var stored = DataSurf.Core.Connections.ConnectionStore.Default.ToProfile(
+                saved,
+                options.GetValueOrDefault("password"),
+                options.ContainsKey("readonly") ? true : null);
+            return stored with
+            {
+                Tunnel = options.GetValueOrDefault("ssh-host") is { Length: > 0 } savedSshHost
+                    ? new SshTunnelOptions(
+                        savedSshHost,
+                        options.TryGetValue("ssh-port", out var rawSavedPort) && int.TryParse(rawSavedPort, out var savedPort) ? savedPort : 22,
+                        options.GetValueOrDefault("ssh-user"),
+                        options.GetValueOrDefault("ssh-password"),
+                        options.GetValueOrDefault("ssh-key"),
+                        options.GetValueOrDefault("ssh-key-pass"),
+                        options.ContainsKey("ssh-fingerprint-ok"),
+                        options.GetValueOrDefault("ssh-fingerprint"))
+                    : stored.Tunnel,
+            };
+        }
+
         var provider = options.GetValueOrDefault("provider");
         var connectionString = options.GetValueOrDefault("conn");
         if (string.IsNullOrWhiteSpace(provider) || string.IsNullOrWhiteSpace(connectionString))
@@ -255,6 +423,39 @@ public static class CliRunner
             options.ContainsKey("readonly"),
             options.GetValueOrDefault("env"),
             tunnel);
+    }
+
+    private static int AddConnection(DataSurf.Core.Connections.ConnectionStore store, Dictionary<string, string> options)
+    {
+        var name = options.GetValueOrDefault("name");
+        var provider = options.GetValueOrDefault("provider");
+        var connectionString = options.GetValueOrDefault("conn");
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(provider) || string.IsNullOrWhiteSpace(connectionString))
+        {
+            Console.Error.WriteLine("缺少 --name 或 --provider 或 --conn");
+            return 2;
+        }
+
+        SshTunnelOptions? tunnel = null;
+        if (options.GetValueOrDefault("ssh-host") is { Length: > 0 } sshHost)
+        {
+            tunnel = new SshTunnelOptions(
+                sshHost,
+                options.TryGetValue("ssh-port", out var rawPort) && int.TryParse(rawPort, out var port) ? port : 22,
+                options.GetValueOrDefault("ssh-user"),
+                null,
+                options.GetValueOrDefault("ssh-key"),
+                options.GetValueOrDefault("ssh-key-pass"),
+                options.ContainsKey("ssh-fingerprint-ok"));
+        }
+
+        var saved = store.Save(
+            new SavedConnection(name, name, provider, connectionString, options.GetValueOrDefault("env") ?? options.GetValueOrDefault("environment"), options.ContainsKey("readonly"), tunnel),
+            options.GetValueOrDefault("password"),
+            options.GetValueOrDefault("ssh-password"));
+
+        Console.WriteLine("SAVED " + saved.Name + " id=" + saved.Id + " secret=" + (saved.HasSecret ? "yes" : "no"));
+        return 0;
     }
 
     private static (string Schema, string Table) SplitTable(string text)
@@ -378,6 +579,14 @@ public static class CliRunner
         Console.WriteLine("  outline (--sql <text> | --file <path>)");
         Console.WriteLine("  params  (--sql <text> | --file <path>)");
         Console.WriteLine("  update  --provider <id> --conn <string> --table [schema.]table --key \"id=1\" --set \"name=alice2;status=null\"");
+Console.WriteLine("  script  --provider <id> --conn <string> (--sql <text> | --file <path>) [--tx] [--allow-dangerous]");
+        Console.WriteLine("  query   ... [--out <file>] [--format csv|json|insert] [--table <name>]");
+        Console.WriteLine("  explain --provider <id> --conn <string> (--sql <text> | --file <path>)");
+        Console.WriteLine("  definition --provider <id> --conn <string> --table [schema.]<name>");
+        Console.WriteLine("  sessions | locks --provider <id> --conn <string>   (目前仅 PostgreSQL)");
+        Console.WriteLine("  connections [list] | connections add --name <n> --provider <id> --conn <string> [--password <p>] [--env production] [--readonly]");
+        Console.WriteLine("              connections remove --name <n>");
+        Console.WriteLine("  任何连接类命令都可以用 --saved <name> 代替 --provider/--conn");
         Console.WriteLine("  tunnel  --ssh-host <host> [--ssh-port 22] --ssh-user <u> (--ssh-password <p> | --ssh-key <path>)");
         Console.WriteLine("          --provider <id> --conn <string> [--ssh-fingerprint-ok] [--sql <text>] 建立隧道并查询");
     }

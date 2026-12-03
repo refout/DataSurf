@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using DataSurf.Abstractions;
+using DataSurf.Core.Safety;
 using DataSurf.Sql.Structure;
 
 namespace DataSurf.Core;
@@ -12,6 +13,32 @@ public sealed record ExecutionOutcome(string Statement, QueryResult Result, Time
 /// </summary>
 public sealed class ExecutionPipeline
 {
+    private readonly string? _environment;
+    private readonly bool _allowDangerous;
+
+    public ExecutionPipeline(string? environment = null, bool allowDangerous = false)
+    {
+        _environment = environment;
+        _allowDangerous = allowDangerous;
+    }
+
+    /// <summary>生产连接默认拒绝无 where 的 update/delete 与结构变更，除非显式放行。</summary>
+    private void Review(string sql)
+    {
+        var (risk, reason) = SqlRisk.Classify(sql);
+        if (risk != StatementRisk.Destructive || _allowDangerous)
+        {
+            return;
+        }
+
+        if (string.Equals(_environment, "production", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ProviderException(
+                ProviderErrorKind.Permission,
+                "生产连接拒绝执行危险语句：" + reason + "。确认要执行请显式加 allowDangerous");
+        }
+    }
+
     public async Task<ExecutionOutcome> RunAsync(
         IDbSession session,
         string text,
@@ -23,10 +50,38 @@ public sealed class ExecutionPipeline
             throw new ProviderException(ProviderErrorKind.Syntax, "没有可执行的语句");
         }
 
+        Review(trimmed);
         var stopwatch = Stopwatch.StartNew();
         var result = await session.ExecuteAsync(trimmed, cancellationToken);
         stopwatch.Stop();
         return new ExecutionOutcome(trimmed, result, stopwatch.Elapsed);
+    }
+
+    /// <summary>整段脚本逐条执行，返回每条的结果。分号、注释、字符串都由结构层判定。</summary>
+    public async Task<IReadOnlyList<ExecutionOutcome>> RunScriptAsync(
+        IDbSession session,
+        string text,
+        CancellationToken cancellationToken)
+    {
+        var statements = StatementSplitter.Split(text ?? string.Empty);
+        var outcomes = new List<ExecutionOutcome>(statements.Count);
+        foreach (var statement in statements)
+        {
+            var sql = statement.Slice(text!);
+            if (string.IsNullOrWhiteSpace(sql))
+            {
+                continue;
+            }
+
+            outcomes.Add(await RunAsync(session, sql, cancellationToken));
+        }
+
+        if (outcomes.Count == 0)
+        {
+            throw new ProviderException(ProviderErrorKind.Syntax, "脚本里没有可执行的语句");
+        }
+
+        return outcomes;
     }
 
     /// <summary>执行光标所在的语句。切分交给结构层，管道只负责取区间。</summary>

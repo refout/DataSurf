@@ -50,6 +50,20 @@ internal sealed class SqliteSession : RelationalSession
 
     protected override string PingSql => "select 1";
 
+    protected override string ExplainPrefix => "explain query plan";
+
+    protected override async Task<string?> LoadDefinitionAsync(string container, string objectName, CancellationToken cancellationToken)
+    {
+        await using var command = Connection.CreateCommand();
+        command.CommandText = "select sql from sqlite_master where name = @name";
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = "name";
+        parameter.Value = objectName;
+        command.Parameters.Add(parameter);
+        var result = await command.ExecuteScalarAsync(cancellationToken);
+        return result as string;
+    }
+
     protected override Task<IReadOnlyList<ContainerInfo>> LoadContainersAsync(CancellationToken cancellationToken)
     {
         IReadOnlyList<ContainerInfo> result = new[] { new ContainerInfo("main", "main") };

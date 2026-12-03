@@ -1,0 +1,363 @@
+using System.Text.Json;
+using DataSurf.Abstractions;
+
+namespace DataSurf.Core.Connections;
+
+/// <summary>
+/// 连接与凭据的落盘。连接串里不留密码，密码单独进 credentials.json：
+/// Windows 上是 DPAPI 密文，其它平台是 0600 明文（解不开就如实报错，不假装安全）。
+/// </summary>
+public sealed class ConnectionStore
+{
+    private readonly string _connectionsPath;
+    private readonly string _credentialsPath;
+    private readonly string _directory;
+
+    public ConnectionStore(string directory)
+    {
+        _directory = directory;
+        _connectionsPath = Path.Combine(directory, "connections.json");
+        _credentialsPath = Path.Combine(directory, "credentials.json");
+    }
+
+    public static ConnectionStore Default { get; } = new(DefaultDirectory());
+
+    public static string DefaultDirectory()
+    {
+        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        if (string.IsNullOrEmpty(appData))
+        {
+            appData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
+        }
+
+        return Path.Combine(appData, "DataSurf");
+    }
+
+    public IReadOnlyList<SavedConnection> List()
+    {
+        var entries = ReadConnections();
+        var secrets = ReadCredentials();
+        return entries
+            .Select(entry => entry with
+            {
+                HasSecret = secrets.ContainsKey(Key(entry.Id, "db")) || secrets.ContainsKey(Key(entry.Id, "ssh")),
+            })
+            .ToArray();
+    }
+
+    public SavedConnection? Find(string nameOrId)
+    {
+        var entries = List();
+        return entries.FirstOrDefault(entry => string.Equals(entry.Id, nameOrId, StringComparison.OrdinalIgnoreCase))
+            ?? entries.FirstOrDefault(entry => string.Equals(entry.Name, nameOrId, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public SavedConnection Save(SavedConnection connection, string? databasePassword = null, string? sshPassword = null)
+    {
+        var (sanitized, inlineDatabasePassword) = ConnectionSecretSplitter.Split(connection.ProviderId, connection.ConnectionString);
+        var effectiveDatabasePassword = databasePassword ?? inlineDatabasePassword;
+
+        var stored = connection with
+        {
+            Id = string.IsNullOrWhiteSpace(connection.Id) ? NewId() : connection.Id,
+            ConnectionString = sanitized,
+            HasSecret = false,
+        };
+
+        var entries = ReadConnections().Where(entry => !string.Equals(entry.Id, stored.Id, StringComparison.OrdinalIgnoreCase)).ToList();
+        entries.Add(stored);
+        WriteConnections(entries);
+
+        if (effectiveDatabasePassword is { Length: > 0 })
+        {
+            SetSecret(Key(stored.Id, "db"), effectiveDatabasePassword);
+        }
+
+        if (sshPassword is { Length: > 0 })
+        {
+            SetSecret(Key(stored.Id, "ssh"), sshPassword);
+        }
+
+        return stored with
+        {
+            HasSecret = effectiveDatabasePassword is { Length: > 0 } || sshPassword is { Length: > 0 },
+        };
+    }
+
+    public bool Remove(string nameOrId)
+    {
+        var target = Find(nameOrId);
+        if (target is null)
+        {
+            return false;
+        }
+
+        var entries = ReadConnections()
+            .Where(entry => !string.Equals(entry.Id, target.Id, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        WriteConnections(entries);
+        RemoveSecret(Key(target.Id, "db"));
+        RemoveSecret(Key(target.Id, "ssh"));
+        return true;
+    }
+
+    /// <summary>
+    /// 把一条保存的连接还原成可用的连接配置。密码从凭据库取；
+    /// 传了覆盖值就用覆盖值（命令行现场输入优先于落盘）。
+    /// </summary>
+    public ConnectionProfile ToProfile(string nameOrId, string? databasePassword = null, bool? readOnlyOverride = null)
+    {
+        var saved = Find(nameOrId) ?? throw new ProviderException(ProviderErrorKind.Unknown, "没有这条保存的连接：" + nameOrId);
+        var storedPassword = databasePassword ?? GetSecret(Key(saved.Id, "db"));
+        var connectionString = ConnectionSecretSplitter.Merge(saved.ProviderId, saved.ConnectionString, storedPassword);
+
+        var tunnel = saved.Tunnel;
+        if (tunnel is not null)
+        {
+            var sshPassword = GetSecret(Key(saved.Id, "ssh"));
+            if (sshPassword is { Length: > 0 })
+            {
+                tunnel = tunnel with { Password = sshPassword };
+            }
+        }
+
+        return new ConnectionProfile(
+            saved.ProviderId,
+            saved.Name,
+            connectionString,
+            readOnlyOverride ?? saved.ReadOnly,
+            saved.Environment,
+            tunnel);
+    }
+
+    /// <summary>当前平台的密码是否真的加密了，用于如实提示。</summary>
+    public static bool UsesEncryption => OperatingSystem.IsWindows();
+
+    private static string NewId() => "conn-" + Guid.NewGuid().ToString("N")[..12];
+
+    private static string Key(string id, string kind) => id + ":" + kind;
+
+    private void EnsureDirectory()
+    {
+        Directory.CreateDirectory(_directory);
+        TryRestrictPermissions(_credentialsPath);
+    }
+
+    private static void TryRestrictPermissions(string path)
+    {
+        if (OperatingSystem.IsWindows() || !File.Exists(path))
+        {
+            return;
+        }
+
+        try
+        {
+            File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+        }
+        catch (IOException)
+        {
+            // 权限设置失败不影响功能，凭据仍然可用
+        }
+    }
+
+    private List<SavedConnection> ReadConnections()
+    {
+        try
+        {
+            if (!File.Exists(_connectionsPath))
+            {
+                return new List<SavedConnection>();
+            }
+
+            using var document = JsonDocument.Parse(File.ReadAllText(_connectionsPath));
+            var result = new List<SavedConnection>();
+            if (!document.RootElement.TryGetProperty("connections", out var items) || items.ValueKind != JsonValueKind.Array)
+            {
+                return result;
+            }
+
+            foreach (var item in items.EnumerateArray())
+            {
+                result.Add(new SavedConnection(
+                    ReadString(item, "id") ?? NewId(),
+                    ReadString(item, "name") ?? "unnamed",
+                    ReadString(item, "provider") ?? "postgres",
+                    ReadString(item, "connectionString") ?? string.Empty,
+                    ReadString(item, "environment"),
+                    item.TryGetProperty("readOnly", out var readOnly) && readOnly.ValueKind == JsonValueKind.True,
+                    ReadTunnel(item),
+                    false));
+            }
+
+            return result;
+        }
+        catch (Exception ex) when (ex is IOException or JsonException)
+        {
+            return new List<SavedConnection>();
+        }
+    }
+
+    private static SshTunnelOptions? ReadTunnel(JsonElement item)
+    {
+        if (!item.TryGetProperty("tunnel", out var tunnel) || tunnel.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        return new SshTunnelOptions(
+            ReadString(tunnel, "host") ?? string.Empty,
+            (int?)ReadNumber(tunnel, "port") ?? 22,
+            ReadString(tunnel, "user"),
+            null,
+            ReadString(tunnel, "keyPath"),
+            null,
+            tunnel.TryGetProperty("acceptUnknownHostKey", out var accept) && accept.ValueKind == JsonValueKind.True);
+    }
+
+    private void WriteConnections(List<SavedConnection> entries)
+    {
+        EnsureDirectory();
+        using var stream = File.Create(_connectionsPath);
+        using var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true });
+        writer.WriteStartObject();
+        writer.WriteStartArray("connections");
+        foreach (var entry in entries.OrderBy(static entry => entry.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            writer.WriteStartObject();
+            writer.WriteString("id", entry.Id);
+            writer.WriteString("name", entry.Name);
+            writer.WriteString("provider", entry.ProviderId);
+            writer.WriteString("connectionString", entry.ConnectionString);
+            if (entry.Environment is { Length: > 0 })
+            {
+                writer.WriteString("environment", entry.Environment);
+            }
+
+            writer.WriteBoolean("readOnly", entry.ReadOnly);
+            if (entry.Tunnel is { } tunnel)
+            {
+                writer.WriteStartObject("tunnel");
+                writer.WriteString("host", tunnel.Host);
+                writer.WriteNumber("port", tunnel.Port);
+                if (tunnel.User is { Length: > 0 })
+                {
+                    writer.WriteString("user", tunnel.User);
+                }
+
+                if (tunnel.PrivateKeyPath is { Length: > 0 })
+                {
+                    writer.WriteString("keyPath", tunnel.PrivateKeyPath);
+                }
+
+                writer.WriteBoolean("acceptUnknownHostKey", tunnel.AcceptUnknownHostKey);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndArray();
+        writer.WriteEndObject();
+        writer.Flush();
+    }
+
+    private Dictionary<string, (string Value, bool Protected)> ReadCredentials()
+    {
+        var result = new Dictionary<string, (string, bool)>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            if (!File.Exists(_credentialsPath))
+            {
+                return result;
+            }
+
+            using var document = JsonDocument.Parse(File.ReadAllText(_credentialsPath));
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                return result;
+            }
+
+            foreach (var property in document.RootElement.EnumerateObject())
+            {
+                if (property.Value.ValueKind != JsonValueKind.Object)
+                {
+                    continue;
+                }
+
+                var value = ReadString(property.Value, "value");
+                if (value is null)
+                {
+                    continue;
+                }
+
+                var isProtected = property.Value.TryGetProperty("protected", out var flag) && flag.ValueKind == JsonValueKind.True;
+                result[property.Name] = (value, isProtected);
+            }
+
+            return result;
+        }
+        catch (Exception ex) when (ex is IOException or JsonException)
+        {
+            return result;
+        }
+    }
+
+    private void WriteCredentials(Dictionary<string, (string Value, bool Protected)> secrets)
+    {
+        EnsureDirectory();
+        using var stream = File.Create(_credentialsPath);
+        using var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true });
+        writer.WriteStartObject();
+        foreach (var (key, secret) in secrets)
+        {
+            writer.WriteStartObject(key);
+            writer.WriteBoolean("protected", secret.Protected);
+            writer.WriteString("value", secret.Value);
+            writer.WriteEndObject();
+        }
+
+        writer.WriteEndObject();
+        writer.Flush();
+        TryRestrictPermissions(_credentialsPath);
+    }
+
+    private void SetSecret(string key, string secret)
+    {
+        var secrets = ReadCredentials();
+        var (value, isProtected) = SecretBox.Protect(secret);
+        secrets[key] = (value, isProtected);
+        WriteCredentials(secrets);
+    }
+
+    private void RemoveSecret(string key)
+    {
+        var secrets = ReadCredentials();
+        if (secrets.Remove(key))
+        {
+            WriteCredentials(secrets);
+        }
+    }
+
+    private string? GetSecret(string key)
+    {
+        if (!ReadCredentials().TryGetValue(key, out var secret))
+        {
+            return null;
+        }
+
+        try
+        {
+            return SecretBox.Unprotect(secret.Value, secret.Protected);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or FormatException or System.Security.Cryptography.CryptographicException)
+        {
+            throw new ProviderException(ProviderErrorKind.Authentication, "凭据解不开：" + ex.Message, ex);
+        }
+    }
+
+    private static string? ReadString(JsonElement item, string name) =>
+        item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
+
+    private static long? ReadNumber(JsonElement item, string name) =>
+        item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number ? value.GetInt64() : null;
+}
