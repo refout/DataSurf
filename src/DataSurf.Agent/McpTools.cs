@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using DataSurf.Abstractions;
 using DataSurf.Core;
+using DataSurf.Sql.Structure;
 using ModelContextProtocol.Server;
 
 namespace DataSurf.Agent;
@@ -238,6 +239,50 @@ public sealed class McpTools
         {
             writer.WriteBoolean("ok", closed);
             writer.WriteString("name", name);
+        });
+    }
+
+    [McpServerTool(Name = "datasurf_outline"), Description("把一段 SQL 切成语句并返回类型与区间，不需要连接")]
+    public string Outline(string text)
+    {
+        var items = SqlOutline.Build(text);
+        return Json(writer =>
+        {
+            writer.WriteBoolean("ok", true);
+            writer.WriteNumber("count", items.Count);
+            writer.WriteStartArray("statements");
+            foreach (var item in items)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("kind", item.Kind);
+                writer.WriteNumber("start", item.Start);
+                writer.WriteNumber("length", item.Length);
+                writer.WriteString("preview", item.Preview);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+        });
+    }
+
+    [McpServerTool(Name = "datasurf_params"), Description("找出 SQL 里的 $n、@name、:name 参数，不需要连接")]
+    public string Params(string text)
+    {
+        var parameters = SqlParameters.Scan(text);
+        return Json(writer =>
+        {
+            writer.WriteBoolean("ok", true);
+            writer.WriteStartArray("parameters");
+            foreach (var parameter in parameters)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("name", parameter.Name);
+                writer.WriteString("style", parameter.Style.ToString());
+                writer.WriteNumber("start", parameter.Start);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
         });
     }
 

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using DataSurf.Abstractions;
 using DataSurf.Core;
+using DataSurf.Sql.Structure;
 
 namespace DataSurf.Agent;
 
@@ -72,6 +73,44 @@ public static class CliRunner
                     return 0;
                 }
 
+                case "outline":
+                {
+                    var sql = await ReadSqlAsync(options, cancellationToken);
+                    if (sql is null)
+                    {
+                        return 2;
+                    }
+
+                    var items = SqlOutline.Build(sql);
+                    for (var i = 0; i < items.Count; i++)
+                    {
+                        var item = items[i];
+                        Console.WriteLine(
+                            (i + 1) + "\t" + item.Kind + "\t" + item.Start + "+" + item.Length + "\t" + item.Preview);
+                    }
+
+                    Console.WriteLine("statements=" + items.Count);
+                    return 0;
+                }
+
+                case "params":
+                {
+                    var sql = await ReadSqlAsync(options, cancellationToken);
+                    if (sql is null)
+                    {
+                        return 2;
+                    }
+
+                    var parameters = SqlParameters.Scan(sql);
+                    foreach (var parameter in parameters)
+                    {
+                        Console.WriteLine(parameter.Name + "\t" + parameter.Style + "\t@" + parameter.Start);
+                    }
+
+                    Console.WriteLine("params=" + parameters.Select(static p => p.Name).Distinct().Count());
+                    return 0;
+                }
+
                 default:
                     PrintUsage();
                     return 2;
@@ -82,6 +121,24 @@ public static class CliRunner
             Console.Error.WriteLine("ERROR " + ex.Kind + ": " + ex.Message);
             return 1;
         }
+    }
+
+    /// <summary>把 --sql 或 --file 里的文本取出来；都没有就报错并返回 null。</summary>
+    private static async Task<string?> ReadSqlAsync(Dictionary<string, string> options, CancellationToken cancellationToken)
+    {
+        var sql = options.GetValueOrDefault("sql");
+        if (string.IsNullOrWhiteSpace(sql) && options.GetValueOrDefault("file") is { } path)
+        {
+            sql = await File.ReadAllTextAsync(path, cancellationToken);
+        }
+
+        if (string.IsNullOrWhiteSpace(sql))
+        {
+            Console.Error.WriteLine("缺少 --sql 或 --file");
+            return null;
+        }
+
+        return sql;
     }
 
     private static ConnectionProfile BuildProfile(Dictionary<string, string> options)
@@ -193,5 +250,7 @@ public static class CliRunner
         Console.WriteLine("  ping    --provider <id> --conn <connection-string>");
         Console.WriteLine("  query   --provider <id> --conn <string> (--sql <text> | --file <path>) [--json] [--readonly]");
         Console.WriteLine("  tables  --provider <id> --conn <string> [--schema <name>]");
+        Console.WriteLine("  outline (--sql <text> | --file <path>)");
+        Console.WriteLine("  params  (--sql <text> | --file <path>)");
     }
 }

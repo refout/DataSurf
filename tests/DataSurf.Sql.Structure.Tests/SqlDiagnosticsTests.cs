@@ -67,4 +67,13 @@ public sealed class SqlDiagnosticsTests
 
         Assert.Empty(diagnostics);
     }
+
+    [Fact]
+    public void UnclosedBracketIsReportedWithoutSchema()
+    {
+        var diagnostics = SqlDiagnostics.Run("select * from users where (id = 1;", Schema);
+
+        var single = Assert.Single(diagnostics);
+        Assert.Contains("左括号", single.Message);
+    }
 }

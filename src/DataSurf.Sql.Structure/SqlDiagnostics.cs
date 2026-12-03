@@ -22,6 +22,19 @@ public static class SqlDiagnostics
         var tokens = SqlLexer.Tokenize(text);
         var scope = SqlScope.Analyze(text);
 
+        // 括号不配对与连库无关，先查
+        foreach (var pair in SqlBrackets.Scan(text))
+        {
+            if (pair.Close < 0)
+            {
+                result.Add(new SqlDiagnostic(pair.Open, 1, "(", "左括号没有闭合", null));
+            }
+            else if (pair.Open < 0)
+            {
+                result.Add(new SqlDiagnostic(pair.Close, 1, ")", "多了右括号", null));
+            }
+        }
+
         var tables = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var columns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var knownTable = false;
@@ -54,7 +67,7 @@ public static class SqlDiagnostics
 
         if (!knownTable)
         {
-            return result;
+            return Sort(result);
         }
 
         var seen = new HashSet<int>();
@@ -105,6 +118,11 @@ public static class SqlDiagnostics
                 suggestion));
         }
 
-        return result;
+        return Sort(result);
     }
+
+    private static IReadOnlyList<SqlDiagnostic> Sort(List<SqlDiagnostic> diagnostics) =>
+        diagnostics.Count <= 1
+            ? diagnostics
+            : diagnostics.OrderBy(static d => d.Start).ToArray();
 }
