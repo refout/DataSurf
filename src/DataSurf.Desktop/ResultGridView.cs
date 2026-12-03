@@ -12,6 +12,7 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
+using DataSurf.Core.Values;
 
 namespace DataSurf.Desktop;
 
@@ -265,6 +266,31 @@ internal sealed class ResultGridView : UserControl
 
     public int EditCount => _rows.Sum(static row => row.Pending.Count);
 
+    /// <summary>形状校验没过、提交时必须拦下的单元格。</summary>
+    public IReadOnlyList<string> Issues
+    {
+        get
+        {
+            var result = _result;
+            if (result is null)
+            {
+                return [];
+            }
+
+            var list = new List<string>();
+            foreach (var row in _rows)
+            {
+                foreach (var (column, problem) in row.Invalid)
+                {
+                    var name = column >= 0 && column < result.Columns.Count ? result.Columns[column].Name : "?";
+                    list.Add("行 " + row.Number + " · " + name + "：" + problem);
+                }
+            }
+
+            return list;
+        }
+    }
+
     public void SetResult(QueryResult? result)
     {
         _suppressEdit = true;
@@ -463,6 +489,7 @@ internal sealed class ResultGridView : UserControl
             }
 
             row.Pending.Clear();
+            row.Invalid.Clear();
             foreach (var cell in row.Cells)
             {
                 cell.Refresh();
@@ -500,8 +527,26 @@ internal sealed class ResultGridView : UserControl
             return;
         }
 
-        var text = (e.EditingElement as TextBox)?.Text ?? string.Empty;
-        row.Pending[column] = Convert(text, row.Values[column]);
+        var columns = _result?.Columns;
+        var typeName = columns is not null && column < columns.Count ? columns[column].TypeName : null;
+        var shape = ValueRules.Classify(typeName);
+        var text = string.Empty;
+        if (e.EditingElement is CellValueEditor editor)
+        {
+            text = editor.Text;
+        }
+
+        var problem = ValueRules.Validate(typeName, text);
+        if (problem is null)
+        {
+            row.Invalid.Remove(column);
+        }
+        else
+        {
+            row.Invalid[column] = problem;
+        }
+
+        row.Pending[column] = shape == ValueShape.Binary ? text : Convert(text, row.Values[column]);
         row.Cells[column].Refresh();
         EditsChanged?.Invoke();
     }
@@ -560,33 +605,81 @@ internal sealed class ResultGridView : UserControl
         return new AvaloniaGrid { Children = { text, marker } };
     }
 
-    /// <summary>按列类型给的编辑器：布尔只收 true/false/NULL，时间给格式提示，数字给数字提示。</summary>
-    private Control BuildEditor(int index, DataKind kind)
-    {
-        var box = new TextBox
-        {
-            FontFamily = MonoFamily,
-            PlaceholderText = kind switch
-            {
-                DataKind.Bool => "true / false / NULL",
-                DataKind.Temporal => "yyyy-MM-dd HH:mm:ss",
-                DataKind.Numeric => "数字",
-                _ => null,
-            },
-        };
-        box.Bind(TextBox.TextProperty, new Binding("Cells[" + index + "].Text") { Mode = BindingMode.OneWay });
+    /// <summary>按列类型给的编辑器：布尔给三态下拉，日期给日历，其余仍是可直接键入的文本框。</summary>
+    private Control BuildEditor(int index, DataKind kind) => new CellValueEditor(this, index, kind);
 
-        if (kind != DataKind.Text)
+    /// <summary>单元格编辑器。选中项与键入值都落到 Text，提交时按列类型再校验一次形状。</summary>
+    private sealed class CellValueEditor : UserControl
+    {
+        private readonly TextBox? _box;
+        private readonly ComboBox? _combo;
+        private readonly CalendarDatePicker? _calendar;
+        private readonly string? _typeName;
+
+        public CellValueEditor(ResultGridView owner, int index, DataKind kind)
         {
-            box.TextChanged += (_, _) =>
+            _typeName = owner._result is { } result && index < result.Columns.Count
+                ? result.Columns[index].TypeName
+                : null;
+            var shape = ValueRules.Classify(_typeName);
+
+            if (kind == DataKind.Bool)
             {
-                var parsed = Convert(box.Text ?? string.Empty, SampleValue(index));
-                var accepted = parsed is not string || kind == DataKind.Text;
-                box.BorderBrush = accepted ? Palette.Border : Palette.Error;
+                _combo = new ComboBox
+                {
+                    ItemsSource = new[] { "true", "false", "NULL" },
+                };
+                _combo.Bind(ComboBox.SelectedItemProperty,
+                    new Binding("Cells[" + index + "].Text") { Mode = BindingMode.OneWay });
+                Content = _combo;
+                return;
+            }
+
+            if (shape == ValueShape.Date)
+            {
+                _calendar = new CalendarDatePicker();
+                if (owner.SampleValue(index) is DateTime date)
+                {
+                    _calendar.SelectedDate = date;
+                }
+                Content = _calendar;
+                return;
+            }
+
+            _box = new TextBox
+            {
+                FontFamily = MonoFamily,
+                PlaceholderText = ValueRules.Example(shape),
             };
+            _box.Bind(TextBox.TextProperty, new Binding("Cells[" + index + "].Text") { Mode = BindingMode.OneWay });
+            _box.TextChanged += (_, _) =>
+            {
+                var problem = ValueRules.Validate(_typeName, _box.Text ?? string.Empty);
+                _box.BorderBrush = problem is null ? Palette.Border : Palette.Error;
+                ToolTip.SetTip(_box, problem ?? ValueRules.Example(shape));
+            };
+            Content = _box;
         }
 
-        return box;
+        public string Text
+        {
+            get
+            {
+                if (_box is not null)
+                {
+                    return _box.Text ?? string.Empty;
+                }
+
+                if (_combo is not null)
+                {
+                    return _combo.SelectedItem as string ?? "NULL";
+                }
+
+                return _calendar?.SelectedDate is { } picked
+                    ? picked.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
+                    : "NULL";
+            }
+        }
     }
 
     /// <summary>取这一列第一个非空值，用来判断文本能不能解析。</summary>
@@ -708,6 +801,8 @@ internal sealed class ResultGridView : UserControl
 
         public Dictionary<int, object?> Pending { get; } = new();
 
+        public Dictionary<int, string> Invalid { get; } = new();
+
         public object? Current(int index) =>
             Pending.TryGetValue(index, out var value) ? value : index < Values.Length ? Values[index] : null;
     }
@@ -764,3 +859,5 @@ internal sealed class ResultGridView : UserControl
         }
     }
 }
+
+

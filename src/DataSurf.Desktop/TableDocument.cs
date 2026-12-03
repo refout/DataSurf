@@ -421,6 +421,15 @@ internal sealed class TableDocument : UserControl
             return;
         }
 
+        var issues = _grid.Issues;
+        if (issues.Count > 0)
+        {
+            // 形状没过就不发请求，用户改到能解析为止
+            _summary.Text = "有 " + issues.Count + " 处值格式不符：" + string.Join("；", issues.Take(3));
+            _summary.Foreground = Palette.Error;
+            return;
+        }
+
         var names = _lastResult.Columns.Select(static column => column.Name).ToArray();
         var affected = 0;
         try
