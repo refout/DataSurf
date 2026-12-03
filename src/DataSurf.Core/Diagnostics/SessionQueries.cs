@@ -16,26 +16,30 @@ public static class SessionQueries
                wait_event_type,
                wait_event,
                now() - query_start as running_for,
-               left(query, 120) as query
+               left(query, 120) as query,
+               pid = pg_backend_pid() as is_self
         from pg_stat_activity
         where backend_type = 'client backend'
         order by query_start nulls last
         """;
 
     public const string PostgresLocks = """
-        select a.pid,
-               a.usename,
-               a.datname,
+        select blocker.pid as blocker_pid,
+               blocker.usename as blocker_user,
+               blocked.pid as blocked_pid,
+               blocked.usename as blocked_user,
+               blocked.datname,
                l.locktype,
                l.mode,
-               l.granted,
-               c.relname,
-               left(a.query, 120) as query
-        from pg_locks l
-        join pg_stat_activity a on a.pid = l.pid
-        left join pg_class c on c.oid = l.relation
-        where a.pid <> pg_backend_pid()
-        order by l.granted, a.pid
+               left(blocker.query, 120) as blocker_query,
+               left(blocked.query, 120) as blocked_query,
+               blocked.state
+        from pg_stat_activity blocked
+        cross join lateral unnest(pg_blocking_pids(blocked.pid)) as bp(pid)
+        join pg_stat_activity blocker on blocker.pid = bp.pid
+        left join pg_locks l on l.pid = blocked.pid and not l.granted
+        where blocked.pid <> pg_backend_pid()
+        order by blocked.query_start nulls last
         """;
 
     public static string? Sessions(string providerId) => providerId.ToLowerInvariant() switch

@@ -17,6 +17,7 @@ public enum Capabilities
     SchemaEdit = 1 << 9,
     BulkWrite = 1 << 10,
     SampleValues = 1 << 11,
+    SessionMonitor = 1 << 12,
 }
 
 /// <summary>provider 的静态说明。所有差异都体现在声明上，不体现在流程上。</summary>

@@ -14,7 +14,7 @@ public sealed class PostgresProviderFactory : RelationalProviderFactory
         Capabilities.Query | Capabilities.Metadata | Capabilities.SchemaBrowse |
         Capabilities.Transactions | Capabilities.ServerEnforcedReadOnly |
         Capabilities.Metrics | Capabilities.SqlFacts | Capabilities.SchemaEdit | Capabilities.BulkWrite |
-        Capabilities.SampleValues);
+        Capabilities.SampleValues | Capabilities.SessionMonitor);
 
     public override ProviderDescriptor Descriptor => PostgresDescriptor;
 

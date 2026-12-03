@@ -906,11 +906,13 @@ internal sealed class ShellWindow : Window
         _themeItem.IsChecked = _settings.ThemeMode.Equals("light", StringComparison.OrdinalIgnoreCase);
         _themeItem.Click += (_, _) => ToggleTheme();
         items.Add(_themeItem);
-        items.Add(Item("会话与锁…", () =>
+        var sessionsItem = Item("会话与锁…", () =>
         {
-            SessionsWindow.ShowAsync(this, _session);
+            SessionsWindow.ShowAsync(this, _session, _connectionName);
             return Task.CompletedTask;
-        }));
+        });
+        sessionsItem.IsEnabled = _session?.Descriptor.Has(Capabilities.SessionMonitor) == true;
+        items.Add(sessionsItem);
         items.Add(Item("服务器状态…", () =>
         {
             var live = _session;
@@ -2812,7 +2814,7 @@ internal sealed class ShellWindow : Window
             _showHistory.IsChecked = true;
             ToggleHistoryPanel();
         }));
-        entries.Add(new SearchEntry("命令", "会话与锁", "窗口", () => _ = SessionsWindow.ShowAsync(this, _session)));
+        entries.Add(new SearchEntry("命令", "会话与锁", "窗口", () => _ = SessionsWindow.ShowAsync(this, _session, _connectionName)));
         entries.Add(new SearchEntry("命令", "退出", "关闭窗口", Close));
 
         _search.SetEntries(entries);
