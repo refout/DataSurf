@@ -665,6 +665,15 @@ public partial class App : Application
 
             if (Environment.GetEnvironmentVariable("DS_UI_CONNECT") is { Length: > 0 } connectProvider)
             {
+                if (Environment.GetEnvironmentVariable("DS_UI_CONNECT_DUP") is { Length: > 0 } duplicateName)
+                {
+                    var probe = window.CreateConnectDialogForTest(connectProvider);
+                    Console.WriteLine("DUP=" + (probe.DuplicateMessage(duplicateName) ?? "NONE"));
+                    probe.Close();
+                    desktop.Shutdown(0);
+                    return;
+                }
+
                 var dialog = window.CreateConnectDialogForTest(connectProvider);
                 if (Environment.GetEnvironmentVariable("DS_UI_CONNECT_TRANSPORT") == "1")
                 {

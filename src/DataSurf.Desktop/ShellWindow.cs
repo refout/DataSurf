@@ -1740,7 +1740,11 @@ internal sealed class ShellWindow : Window
 
     private async Task ShowConnectAsync()
     {
-        var profile = await ConnectDialog.ShowAsync(this, _providers, "postgres");
+        var profile = await ConnectDialog.ShowAsync(
+            this,
+            _providers,
+            "postgres",
+            existingNames: SavedConnections().Select(static c => c.Name).ToArray());
         if (profile is null)
         {
             return;
@@ -3118,7 +3122,8 @@ internal sealed class ShellWindow : Window
                 profile.Proxy,
                 profile.AllowAgent,
                 profile.ConnectTimeoutSeconds,
-                profile.CommandTimeoutSeconds),
+                profile.CommandTimeoutSeconds,
+                profile.TimeZone),
                 sshPassword: profile.Tunnel?.Password,
                 proxyPassword: profile.Proxy?.Password);
         }
@@ -3163,7 +3168,8 @@ internal sealed class ShellWindow : Window
                 : ResultTab.Data);
 
     /// <summary>自检用：造一个连接对话框但不连，用来截图核对字段布局。</summary>
-    internal ConnectDialog CreateConnectDialogForTest(string provider) => new(_providers, provider);
+    internal ConnectDialog CreateConnectDialogForTest(string provider) =>
+        new(_providers, provider, existingNames: SavedConnections().Select(static c => c.Name).ToArray());
 
     /// <summary>自检用：给当前表数据页写入筛选词。</summary>
     internal void FilterTableForTest(string text)

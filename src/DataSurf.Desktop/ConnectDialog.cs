@@ -15,6 +15,7 @@ namespace DataSurf.Desktop;
 internal sealed class ConnectDialog : Window
 {
     private readonly IReadOnlyList<ProviderDescriptor> _providers;
+    private readonly IReadOnlyList<string> _existingNames;
     private readonly ComboBox _providerBox;
     private readonly TextBox _name;
     private readonly CheckBox _allowAgent = new() { Content = "允许智能体访问", FontSize = 12, IsChecked = true };
@@ -97,9 +98,11 @@ internal sealed class ConnectDialog : Window
     public ConnectDialog(
         IReadOnlyList<ProviderDescriptor> providers,
         string? defaultProvider = null,
-        ConnectionProfile? last = null)
+        ConnectionProfile? last = null,
+        IReadOnlyList<string>? existingNames = null)
     {
         _providers = providers;
+        _existingNames = existingNames ?? Array.Empty<string>();
         Title = "连接到数据源";
         Width = 600;
         Height = 660;
@@ -284,8 +287,9 @@ internal sealed class ConnectDialog : Window
         Window owner,
         IReadOnlyList<ProviderDescriptor> providers,
         string? defaultProvider,
-        ConnectionProfile? last = null)
-        => new ConnectDialog(providers, defaultProvider, last).ShowDialog<ConnectionProfile?>(owner);
+        ConnectionProfile? last = null,
+        IReadOnlyList<string>? existingNames = null)
+        => new ConnectDialog(providers, defaultProvider, last, existingNames).ShowDialog<ConnectionProfile?>(owner);
 
     private string ProviderId =>
         _providers.Count == 0 ? "postgres" : _providers[Math.Clamp(_providerBox.SelectedIndex, 0, _providers.Count - 1)].Id;
@@ -357,6 +361,12 @@ internal sealed class ConnectDialog : Window
         var name = Blank(_name.Text)
             ? (_providers.FirstOrDefault(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? id)
             : _name.Text!.Trim();
+        if (DuplicateMessage(name) is { } duplicate)
+        {
+            _name.Focus();
+            _name.SelectAll();
+            return Fail(duplicate);
+        }
         var profile = new ConnectionProfile(id, name, connection, ReadOnly: _readOnly.IsChecked == true, Tls: ReadTls(), Proxy: ReadProxy(), AllowAgent: _allowAgent.IsChecked != false, ConnectTimeoutSeconds: TimeoutValue(_connectTimeout), CommandTimeoutSeconds: CommandTimeoutValue(), TimeZone: ConnectionTimeZone());
         if (_useTunnel.IsChecked == true)
         {
@@ -572,6 +582,12 @@ internal sealed class ConnectDialog : Window
         4 => 0,
         _ => null,
     };
+
+    /// <summary>同名连接不覆盖，提示换名；编辑旧连接时由调用方排除自身。</summary>
+    internal string? DuplicateMessage(string name) =>
+        _existingNames.Any(existing => existing.Equals(name, StringComparison.OrdinalIgnoreCase))
+            ? "已有同名连接“" + name + "”，换个名字或先删除原连接"
+            : null;
 
     /// <summary>跟随设置时返回空，打开会话后按全局默认时区显示。</summary>
     private string? ConnectionTimeZone()
