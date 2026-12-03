@@ -49,10 +49,25 @@ internal sealed class PostgresSession : RelationalSession
         """;
 
     private const string ColumnsSql = """
-        select column_name, data_type, (is_nullable = 'YES'), ordinal_position
-        from information_schema.columns
-        where table_schema = @schema and table_name = @table
-        order by ordinal_position
+        select c.column_name,
+               c.data_type,
+               (coalesce(c.is_nullable, 'YES') = 'YES'),
+               c.ordinal_position,
+               exists (
+                   select 1
+                   from information_schema.table_constraints tc
+                   join information_schema.key_column_usage k
+                     on k.constraint_name = tc.constraint_name
+                    and k.constraint_schema = tc.constraint_schema
+                   where tc.constraint_type = 'PRIMARY KEY'
+                     and tc.table_schema = c.table_schema
+                     and tc.table_name = c.table_name
+                     and k.column_name = c.column_name
+               ) as is_primary_key,
+               (coalesce(c.is_identity, 'NO') = 'YES' or coalesce(c.column_default, '') like 'nextval%') as is_identity
+        from information_schema.columns c
+        where c.table_schema = @schema and c.table_name = @table
+        order by c.ordinal_position
         """;
 
     public PostgresSession(NpgsqlConnection connection, bool readOnly)
@@ -114,7 +129,9 @@ internal sealed class PostgresSession : RelationalSession
                 reader.GetString(0),
                 reader.GetString(1),
                 reader.GetBoolean(2),
-                reader.GetInt32(3)));
+                reader.GetInt32(3),
+                reader.GetBoolean(4),
+                reader.GetBoolean(5)));
         }
 
         return result;

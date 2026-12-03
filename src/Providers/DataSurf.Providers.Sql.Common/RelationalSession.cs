@@ -33,9 +33,27 @@ public abstract class RelationalSession : IDbSession
     protected virtual int MaxRows => 20_000;
 
     public Task<QueryResult> ExecuteAsync(string text, CancellationToken cancellationToken) =>
-        GuardAsync(() => ExecuteCoreAsync(text, cancellationToken), cancellationToken);
+        GuardAsync(() => ExecuteCoreAsync(text, null, SqlParameterStyle.Named, cancellationToken), cancellationToken);
 
-    private async Task<QueryResult> ExecuteCoreAsync(string text, CancellationToken cancellationToken)
+    public Task<QueryResult> ExecuteWithParametersAsync(
+        string text,
+        IReadOnlyList<object?> parameters,
+        SqlParameterStyle style,
+        CancellationToken cancellationToken)
+    {
+        if (ReadOnly)
+        {
+            throw new ProviderException(ProviderErrorKind.ReadOnlyViolation, "当前会话是只读的，已拒绝写操作");
+        }
+
+        return GuardAsync(() => ExecuteCoreAsync(text, parameters, style, cancellationToken), cancellationToken);
+    }
+
+    private async Task<QueryResult> ExecuteCoreAsync(
+        string text,
+        IReadOnlyList<object?>? parameters,
+        SqlParameterStyle style,
+        CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -47,6 +65,16 @@ public abstract class RelationalSession : IDbSession
         {
             await using var command = _connection.CreateCommand();
             command.CommandText = text;
+            if (parameters is { Count: > 0 })
+            {
+                for (var i = 0; i < parameters.Count; i++)
+                {
+                    var parameter = command.CreateParameter();
+                    parameter.ParameterName = style == SqlParameterStyle.Named ? "p" + (i + 1) : (i + 1).ToString();
+                    parameter.Value = parameters[i] ?? DBNull.Value;
+                    command.Parameters.Add(parameter);
+                }
+            }
 
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             stopwatch.Stop();

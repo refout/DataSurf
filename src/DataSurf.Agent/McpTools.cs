@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using DataSurf.Abstractions;
 using DataSurf.Core;
+using DataSurf.Core.Editing;
 using DataSurf.Sql.Structure;
 using ModelContextProtocol.Server;
 
@@ -262,6 +263,52 @@ public sealed class McpTools
         });
     }
 
+    [McpServerTool(Name = "datasurf_update"), Description("按主键把某行的若干单元格改成新值；key 与 set 都是 k=v 形式，值写 null 表示 SQL NULL")]
+    public async Task<string> Update(
+        string name,
+        string table,
+        string key,
+        string set,
+        string? schema = null,
+        int timeoutSeconds = 20)
+    {
+        try
+        {
+            if (!Broker.TryGet(name, out var session))
+            {
+                return NotFound(name);
+            }
+
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 5, 120)));
+            var (schemaName, tableName) = SplitTable(table);
+            if (!string.IsNullOrWhiteSpace(schema))
+            {
+                schemaName = schema;
+            }
+
+            var columns = await session.GetColumnsAsync(schemaName, tableName, cts.Token);
+            var planned = UpdatePlanner.Plan(
+                schemaName,
+                tableName,
+                columns,
+                ParsePairs(key),
+                ParsePairs(set).Select(static pair => new CellChange(pair.Key, pair.Value)).ToArray());
+            var result = await session.ExecuteWithParametersAsync(planned.Sql, planned.Parameters, DataSurf.Abstractions.SqlParameterStyle.Named, cts.Token);
+
+            return Json(writer =>
+            {
+                writer.WriteBoolean("ok", true);
+                writer.WriteString("sql", planned.Sql);
+                writer.WriteNumber("affected", result.AffectedRows);
+                writer.WriteNumber("elapsedMs", Math.Round(result.Elapsed.TotalMilliseconds, 2));
+            });
+        }
+        catch (Exception ex)
+        {
+            return Error(ex);
+        }
+    }
+
     [McpServerTool(Name = "datasurf_outline"), Description("把一段 SQL 切成语句并返回类型与区间，不需要连接")]
     public string Outline(string text)
     {
@@ -304,6 +351,31 @@ public sealed class McpTools
 
             writer.WriteEndArray();
         });
+    }
+
+    private static (string Schema, string Table) SplitTable(string text)
+    {
+        var dot = text.IndexOf('.', StringComparison.Ordinal);
+        return dot < 0 ? ("public", text) : (text[..dot], text[(dot + 1)..]);
+    }
+
+    /// <summary>解析 "id=1;name=alice" 这类键值对；值写 null 表示 SQL NULL。</summary>
+    private static Dictionary<string, object?> ParsePairs(string text)
+    {
+        var map = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+        foreach (var segment in text.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var parts = segment.Split('=', 2);
+            if (parts.Length != 2)
+            {
+                continue;
+            }
+
+            var value = parts[1].Trim();
+            map[parts[0].Trim()] = string.Equals(value, "null", StringComparison.OrdinalIgnoreCase) ? null : value;
+        }
+
+        return map;
     }
 
     private static string NotFound(string name) => Json(writer =>

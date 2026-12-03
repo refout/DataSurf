@@ -81,7 +81,9 @@ internal sealed class SqliteSession : RelationalSession
                 reader.GetString(1),
                 reader.GetString(2),
                 reader.GetInt32(3) == 0,
-                reader.GetInt32(0)));
+                reader.GetInt32(0),
+                reader.GetInt32(5) > 0,
+                false));
         }
 
         return result;

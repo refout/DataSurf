@@ -134,6 +134,47 @@ public static class CliRunner
                     return 0;
                 }
 
+                case "update":
+                {
+                    var table = options.GetValueOrDefault("table");
+                    var keyText = options.GetValueOrDefault("key");
+                    var setText = options.GetValueOrDefault("set");
+                    if (string.IsNullOrWhiteSpace(table) || string.IsNullOrWhiteSpace(keyText) || string.IsNullOrWhiteSpace(setText))
+                    {
+                        Console.Error.WriteLine("缺少 --table 或 --key 或 --set");
+                        return 2;
+                    }
+
+                    var (schemaName, tableName) = SplitTable(table);
+                    if (options.GetValueOrDefault("schema") is { Length: > 0 } explicitSchema)
+                    {
+                        schemaName = explicitSchema;
+                    }
+
+                    await using var updateSession = await host.OpenAsync(BuildProfile(options), cancellationToken);
+                    var columns = await updateSession.GetColumnsAsync(schemaName, tableName, cancellationToken);
+                    var keys = ParsePairs(keyText);
+                    var changes = ParsePairs(setText)
+                        .Select(static pair => new DataSurf.Core.Editing.CellChange(pair.Key, pair.Value))
+                        .ToArray();
+                    var planned = DataSurf.Core.Editing.UpdatePlanner.Plan(
+                        schemaName,
+                        tableName,
+                        columns,
+                        keys,
+                        changes,
+                        DataSurf.Abstractions.SqlParameterStyle.Named);
+
+                    var updateResult = await updateSession.ExecuteWithParametersAsync(
+                        planned.Sql,
+                        planned.Parameters,
+                        DataSurf.Abstractions.SqlParameterStyle.Named,
+                        cancellationToken);
+                    Console.WriteLine("SQL=" + planned.Sql);
+                    WriteResult(updateResult, options.ContainsKey("json"));
+                    return 0;
+                }
+
                 default:
                     PrintUsage();
                     return 2;
@@ -214,6 +255,31 @@ public static class CliRunner
             options.ContainsKey("readonly"),
             options.GetValueOrDefault("env"),
             tunnel);
+    }
+
+    private static (string Schema, string Table) SplitTable(string text)
+    {
+        var dot = text.IndexOf('.', StringComparison.Ordinal);
+        return dot < 0 ? ("public", text) : (text[..dot], text[(dot + 1)..]);
+    }
+
+    /// <summary>解析 "id=1,name=alice" 这类键值对；值写 null 表示 SQL NULL。</summary>
+    private static Dictionary<string, object?> ParsePairs(string text)
+    {
+        var map = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+        foreach (var segment in text.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var parts = segment.Split('=', 2);
+            if (parts.Length != 2)
+            {
+                continue;
+            }
+
+            var value = parts[1].Trim();
+            map[parts[0].Trim()] = string.Equals(value, "null", StringComparison.OrdinalIgnoreCase) ? null : value;
+        }
+
+        return map;
     }
 
     private static void WriteResult(QueryResult result, bool json)
@@ -311,6 +377,7 @@ public static class CliRunner
         Console.WriteLine("  tables  --provider <id> --conn <string> [--schema <name>]");
         Console.WriteLine("  outline (--sql <text> | --file <path>)");
         Console.WriteLine("  params  (--sql <text> | --file <path>)");
+        Console.WriteLine("  update  --provider <id> --conn <string> --table [schema.]table --key \"id=1\" --set \"name=alice2;status=null\"");
         Console.WriteLine("  tunnel  --ssh-host <host> [--ssh-port 22] --ssh-user <u> (--ssh-password <p> | --ssh-key <path>)");
         Console.WriteLine("          --provider <id> --conn <string> [--ssh-fingerprint-ok] [--sql <text>] 建立隧道并查询");
     }
