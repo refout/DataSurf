@@ -13,7 +13,7 @@ namespace DataSurf.Agent;
 /// 返回一律是 JSON 文本：协议层怎么变，工具契约都不用跟着改。
 /// </summary>
 [McpServerToolType]
-public static class McpTools
+public sealed class McpTools
 {
     private static SessionBroker? _broker;
 
@@ -24,7 +24,7 @@ public static class McpTools
     }
 
     [McpServerTool(Name = "datasurf_providers"), Description("列出本机已内置的数据源类型及其能力位")]
-    public static string ListProviders()
+    public string ListProviders()
     {
         return Json(writer =>
         {
@@ -43,7 +43,7 @@ public static class McpTools
     }
 
     [McpServerTool(Name = "datasurf_connect"), Description("按连接串打开一个具名会话；同名会话会被替换")]
-    public static async Task<string> Connect(
+    public async Task<string> Connect(
         string name,
         string provider,
         string connectionString,
@@ -78,7 +78,7 @@ public static class McpTools
     }
 
     [McpServerTool(Name = "datasurf_query"), Description("在具名会话上执行一条语句，返回列与行（默认最多 100 行）")]
-    public static async Task<string> Query(
+    public async Task<string> Query(
         string name,
         string sql,
         int maxRows = 100,
@@ -136,7 +136,7 @@ public static class McpTools
     }
 
     [McpServerTool(Name = "datasurf_tables"), Description("列出会话里某个容器的表与视图")]
-    public static async Task<string> Tables(string name, string container, int limit = 200)
+    public async Task<string> Tables(string name, string container, int limit = 200)
     {
         if (!Broker.TryGet(name, out var session))
         {
@@ -173,7 +173,7 @@ public static class McpTools
     }
 
     [McpServerTool(Name = "datasurf_columns"), Description("读取一张表的列名、类型与可空性")]
-    public static async Task<string> Columns(string name, string container, string table)
+    public async Task<string> Columns(string name, string container, string table)
     {
         if (!Broker.TryGet(name, out var session))
         {
@@ -208,7 +208,7 @@ public static class McpTools
     }
 
     [McpServerTool(Name = "datasurf_ping"), Description("探活一个具名会话")]
-    public static async Task<string> Ping(string name)
+    public async Task<string> Ping(string name)
     {
         if (!Broker.TryGet(name, out var session))
         {
@@ -231,7 +231,7 @@ public static class McpTools
     }
 
     [McpServerTool(Name = "datasurf_disconnect"), Description("关闭并移除一个具名会话")]
-    public static async Task<string> Disconnect(string name)
+    public async Task<string> Disconnect(string name)
     {
         var closed = await Broker.CloseAsync(name);
         return Json(writer =>

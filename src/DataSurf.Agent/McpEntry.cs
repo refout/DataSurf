@@ -25,7 +25,9 @@ public static class McpEntry
         builder.Services
             .AddMcpServer()
             .WithStdioServerTransport()
-            .WithToolsFromAssembly();
+            // 用泛型重载：非泛型的 WithToolsFromAssembly 会反射扫程序集，
+            // AOT 分析器直接判 IL2026，且裁剪后可能扫不到工具
+            .WithTools<McpTools>();
 
         await builder.Build().RunAsync();
         return 0;
