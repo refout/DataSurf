@@ -267,7 +267,7 @@ public sealed class McpTools
         }
     }
 
-    [McpServerTool(Name = "datasurf_describe"), Description("取一张表的完整上下文：列、主键、外键、行数估算、列基数与脱敏样例；samples=false 只要结构")]
+    [McpServerTool(Name = "datasurf_describe"), Description("取一张表的完整上下文：列、主键、外键、行数估算、列基数与脱敏样例；container 传 schema（如 public），table 传表名；samples=false 只要结构")]
     public async Task<string> Describe(string name, string container, string table, bool samples = true)
     {
         if (!Broker.TryGet(name, out var session))
@@ -328,6 +328,12 @@ public sealed class McpTools
                 }
 
                 writer.WriteEndArray();
+
+                if (!samples)
+                {
+                    writer.WriteString("samples", "structure-only");
+                    return;
+                }
 
                 if (sample is null)
                 {
