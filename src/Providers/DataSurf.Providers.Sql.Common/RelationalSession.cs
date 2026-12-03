@@ -332,6 +332,11 @@ public abstract class RelationalSession : IDbSession
         {
             return await action();
         }
+        catch (DbException ex)
+        {
+            // 元数据读取和连接中断也走同一条翻译路径，界面才能显示行内原因而不是整个进程退出
+            throw Translate(ex);
+        }
         finally
         {
             _gate.Release();

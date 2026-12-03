@@ -343,7 +343,7 @@ internal sealed class SchemaTree
 
                 loaded = true;
                 containerNode.Items.Clear();
-                await LoadObjectsAsync(session, container, containerNode);
+                await SafeLoadObjectsAsync(session, container, containerNode);
             };
         }
 
@@ -425,6 +425,50 @@ internal sealed class SchemaTree
         return menu;
     }
 
+    /// <summary>展开是 async void，异常必须就地收住；否则断线时整个进程会退出。</summary>
+    private async Task SafeLoadObjectsAsync(IDbSession session, ContainerInfo container, TreeViewItem parent)
+    {
+        try
+        {
+            await LoadObjectsAsync(session, container, parent);
+        }
+        catch (Exception ex)
+        {
+            parent.Items.Add(FailureNode(
+                parent,
+                Describe(ex),
+                () => SafeLoadObjectsAsync(session, container, parent)));
+        }
+    }
+
+    private async Task SafeLoadObjectChildrenAsync(
+        IDbSession session,
+        ContainerInfo container,
+        DbObject item,
+        TreeViewItem objectNode)
+    {
+        try
+        {
+            await LoadObjectChildrenAsync(session, container, item, objectNode);
+        }
+        catch (Exception ex)
+        {
+            objectNode.Items.Clear();
+            objectNode.Items.Add(FailureNode(
+                objectNode,
+                Describe(ex),
+                () => SafeLoadObjectChildrenAsync(session, container, item, objectNode)));
+        }
+    }
+
+    private static string Describe(Exception exception) =>
+        "读取失败：" + (exception switch
+        {
+            ProviderException provider => provider.Message,
+            InvalidOperationException or ObjectDisposedException => "连接已断开，检查网络或服务器是否仍在运行",
+            _ => exception.Message
+        });
+
     private async Task LoadObjectsAsync(IDbSession session, ContainerInfo container, TreeViewItem parent)
     {
         IReadOnlyList<DbObject> objects;
@@ -434,7 +478,7 @@ internal sealed class SchemaTree
         }
         catch (ProviderException ex)
         {
-            parent.Items.Add(FailureNode(parent, "读取失败：" + ex.Message, () => LoadObjectsAsync(session, container, parent)));
+            parent.Items.Add(FailureNode(parent, "读取失败：" + ex.Message, () => SafeLoadObjectsAsync(session, container, parent)));
             return;
         }
 
@@ -468,7 +512,7 @@ internal sealed class SchemaTree
                     }
 
                     columnsLoaded = true;
-                    await LoadObjectChildrenAsync(session, container, item, objectNode);
+                    await SafeLoadObjectChildrenAsync(session, container, item, objectNode);
                 };
 
                 groupNode.Items.Add(objectNode);
@@ -497,7 +541,7 @@ internal sealed class SchemaTree
             objectNode.Items.Add(FailureNode(
                 objectNode,
                 "读取失败：" + ex.Message,
-                () => LoadObjectChildrenAsync(session, container, item, objectNode)));
+                () => SafeLoadObjectChildrenAsync(session, container, item, objectNode)));
             return;
         }
 
@@ -867,7 +911,7 @@ internal sealed class SchemaTree
             Text = message,
             FontSize = 12,
             Foreground = Palette.Error,
-            MaxWidth = 170,
+            MaxWidth = 140,
             TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
         });
@@ -889,7 +933,14 @@ internal sealed class SchemaTree
         button.Click += async (_, _) =>
         {
             owner.Items.Remove(node);
-            await retry();
+            try
+            {
+                await retry();
+            }
+            catch (Exception ex)
+            {
+                owner.Items.Add(FailureNode(owner, Describe(ex), retry));
+            }
         };
 
         panel.Children.Add(button);

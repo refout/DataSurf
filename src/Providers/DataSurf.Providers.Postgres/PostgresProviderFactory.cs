@@ -1,5 +1,6 @@
 using System.Data.Common;
 using System.Diagnostics;
+using System.Net.Sockets;
 using DataSurf.Abstractions;
 using DataSurf.Providers.Sql.Common;
 using Npgsql;
@@ -579,7 +580,12 @@ internal sealed class PostgresSession : RelationalSession
     protected override ProviderException Translate(DbException exception) =>
         exception is PostgresException pg
             ? MapError(pg)
-            : new ProviderException(ProviderErrorKind.Unknown, exception.Message, exception);
+            : exception is NpgsqlException { InnerException: IOException or TimeoutException or SocketException }
+                ? new ProviderException(
+                    ProviderErrorKind.Unreachable,
+                    "连接已断开，检查网络或服务器是否仍在运行",
+                    exception)
+                : new ProviderException(ProviderErrorKind.Unknown, exception.Message, exception);
 
     internal static ProviderException MapError(PostgresException exception) =>
         exception.SqlState switch
