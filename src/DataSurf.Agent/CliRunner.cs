@@ -184,8 +184,9 @@ public static class CliRunner
                         return 2;
                     }
 
-                    await using var scriptSession = await host.OpenAsync(BuildProfile(options), cancellationToken);
-                    var scriptPipeline = new ExecutionPipeline();
+                    var scriptProfile = BuildProfile(options);
+                    await using var scriptSession = await host.OpenAsync(scriptProfile, cancellationToken);
+                    var scriptPipeline = new ExecutionPipeline(scriptProfile.Environment, options.ContainsKey("allow-dangerous"));
                     var inTransaction = options.ContainsKey("tx");
                     if (inTransaction)
                     {
