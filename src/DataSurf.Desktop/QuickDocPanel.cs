@@ -31,7 +31,7 @@ internal sealed class QuickDocPanel : Border
         Padding = new Thickness(12, 10, 12, 10);
         HorizontalAlignment = HorizontalAlignment.Right;
         VerticalAlignment = VerticalAlignment.Top;
-        Margin = new Thickness(0, 8, 12, 0);
+        Margin = new Thickness(0, 40, 12, 0);
         BoxShadow = new BoxShadows(new BoxShadow
         {
             OffsetX = 0,
@@ -122,7 +122,24 @@ internal sealed class QuickDocPanel : Border
         }
 
         AddSection("注释");
-        AddText("该引擎不提供注释", Palette.Faint);
+        var tableComment = await LoadTableCommentAsync(session, container, name);
+        if (tableComment is { Length: > 0 })
+        {
+            AddText(tableComment, Palette.Text);
+        }
+
+        var comments = columns.Where(static column => !string.IsNullOrWhiteSpace(column.Comment)).Take(5).ToArray();
+        if (comments.Length == 0 && tableComment is not { Length: > 0 })
+        {
+            AddText(session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase)
+                ? "这张表与它的列都没有注释"
+                : "该引擎不提供注释", Palette.Faint);
+        }
+
+        foreach (var column in comments)
+        {
+            AddText(column.Name + "：" + column.Comment, Palette.Text);
+        }
 
         AddSection("列 · " + columns.Count);
         if (columns.Count == 0)
@@ -152,6 +169,29 @@ internal sealed class QuickDocPanel : Border
         }
     }
 
+    /// <summary>表注释只有 PostgreSQL 这类带 pg_description 的库才有；取不到就不显示，不当成错误。</summary>
+    private static async Task<string?> LoadTableCommentAsync(IDbSession session, string container, string name)
+    {
+        if (!session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var schema = (string.IsNullOrEmpty(container) ? "public" : container).Replace("'", "''", StringComparison.Ordinal);
+        var table = name.Replace("'", "''", StringComparison.Ordinal);
+        try
+        {
+            var result = await session.ExecuteAsync(
+                "select obj_description('" + schema + "." + table + "'::regclass, 'pg_class')",
+                CancellationToken.None);
+            return result.Rows.Count > 0 ? result.Rows[0][0] as string : null;
+        }
+        catch (ProviderException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>列行：名字、类型、主键/非空标记、默认值。</summary>
     private void AddColumnRow(ColumnInfo column)
     {
@@ -177,11 +217,15 @@ internal sealed class QuickDocPanel : Border
         };
         var type = new TextBlock
         {
-            Text = column.TypeName + (flags.Count > 0 ? " · " + string.Join(" · ", flags) : string.Empty),
+            Text = column.TypeName + (flags.Count > 0 ? " · " + string.Join(" · ", flags) : string.Empty)
+                   + (column.DefaultValue is { Length: > 0 } defaultValue ? " · 默认 " + defaultValue : string.Empty),
             FontSize = 11,
             Foreground = Palette.Muted,
             TextTrimming = TextTrimming.CharacterEllipsis,
         };
+        ToolTip.SetTip(type, column.Comment is { Length: > 0 } comment
+            ? type.Text + "\n" + comment
+            : type.Text);
         DockPanel.SetDock(name, Dock.Left);
         row.Children.Add(name);
         row.Children.Add(type);
@@ -246,3 +290,4 @@ internal sealed class QuickDocPanel : Border
     private static string Quote(string identifier) =>
         "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 }
+

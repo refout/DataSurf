@@ -153,7 +153,9 @@ internal sealed class PostgresSession : RelationalSession
                      and tc.table_name = c.table_name
                      and k.column_name = c.column_name
                ) as is_primary_key,
-               (coalesce(c.is_identity, 'NO') = 'YES' or coalesce(c.column_default, '') like 'nextval%') as is_identity
+               (coalesce(c.is_identity, 'NO') = 'YES' or coalesce(c.column_default, '') like 'nextval%') as is_identity,
+               col_description((quote_ident(c.table_schema) || '.' || quote_ident(c.table_name))::regclass, c.ordinal_position) as comment,
+               c.column_default
         from information_schema.columns c
         where c.table_schema = @schema and c.table_name = @table
         order by c.ordinal_position
@@ -220,7 +222,9 @@ internal sealed class PostgresSession : RelationalSession
                 reader.GetBoolean(2),
                 reader.GetInt32(3),
                 reader.GetBoolean(4),
-                reader.GetBoolean(5)));
+                reader.GetBoolean(5),
+                reader.IsDBNull(6) ? null : reader.GetString(6),
+                reader.IsDBNull(7) ? null : reader.GetString(7)));
         }
 
         return result;
