@@ -122,6 +122,24 @@ public partial class App : Application
                 }
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_OUTLINE") == "1")
+            {
+                window.ShowOutlineForTest();
+                await Task.Delay(200);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_FILTER") is { Length: > 0 } filter)
+            {
+                window.FilterTableForTest(filter);
+                await Task.Delay(200);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_SEARCH") is { Length: > 0 } search)
+            {
+                window.SearchForTest(search, Environment.GetEnvironmentVariable("DS_UI_SEARCH_ACT") == "1");
+                await Task.Delay(300);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_COPY") is { Length: > 0 } copy)
             {
                 await window.CopyRowForTestAsync(copy == "update");

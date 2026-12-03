@@ -23,7 +23,10 @@ internal sealed class TableDocument : UserControl
     private readonly TextBlock _title = new();
     private readonly Button _refresh = new();
     private readonly ComboBox _limit = new();
+    private readonly TextBox _filter = new();
     private int _rowLimit = DefaultLimit;
+    private QueryResult? _lastResult;
+    private string _baseSummary = string.Empty;
 
     public TableDocument(IDbSession session, string schema, string table)
     {
@@ -62,6 +65,15 @@ internal sealed class TableDocument : UserControl
         _summary.VerticalAlignment = VerticalAlignment.Center;
         _summary.Margin = new Thickness(0, 0, 12, 0);
 
+        _filter.PlaceholderText = "筛选本页";
+        _filter.Width = 150;
+        _filter.VerticalAlignment = VerticalAlignment.Center;
+        _filter.TextChanged += (_, _) =>
+        {
+            _grid.SetFilter(_filter.Text);
+            UpdateSummary();
+        };
+
         var left = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -87,6 +99,7 @@ internal sealed class TableDocument : UserControl
                     VerticalAlignment = VerticalAlignment.Center,
                 },
                 _limit,
+                _filter,
             },
         };
 
@@ -159,11 +172,13 @@ internal sealed class TableDocument : UserControl
             var sql = "select * from " + Quote(_schema) + "." + Quote(_table) + " limit " + limit + ";";
             var result = await _session.ExecuteAsync(sql, CancellationToken.None);
             _grid.SetResult(result);
+            _lastResult = result;
             KeyColumns = result.Columns.Where(static c => c.IsPrimaryKey).Select(static c => c.Name).ToArray();
             if (KeyColumns.Count == 0)
             {
                 KeyColumns = await LoadKeyColumnsAsync();
             }
+
             var text = result.Rows.Count + " 行 · " + result.Columns.Count + " 列 · "
                        + result.Elapsed.TotalMilliseconds.ToString("F1") + " ms";
             if (result.Truncated || result.Rows.Count >= limit)
@@ -171,7 +186,8 @@ internal sealed class TableDocument : UserControl
                 text += " · 上限 " + limit;
             }
 
-            _summary.Text = text;
+            _baseSummary = text;
+            UpdateSummary();
         }
         catch (ProviderException ex)
         {
@@ -182,6 +198,23 @@ internal sealed class TableDocument : UserControl
             _summary.Text = ex.Message;
         }
     }
+
+    /// <summary>筛选生效时在统计前补“x / y 行”，清空后回到原始统计。</summary>
+    private void UpdateSummary()
+    {
+        if (_lastResult is null)
+        {
+            return;
+        }
+
+        _summary.Foreground = Palette.Muted;
+        _summary.Text = string.IsNullOrWhiteSpace(_filter.Text)
+            ? _baseSummary
+            : _grid.VisibleRowCount + " / " + _lastResult.Rows.Count + " 行 · 本页筛选";
+    }
+
+    /// <summary>自检用：直接写入筛选词。</summary>
+    internal void SetFilterForTest(string text) => _filter.Text = text;
 
     /// <summary>结果集不带主键标记时，回查一次列元数据；视图没有主键就返回空。</summary>
     private async Task<IReadOnlyList<string>> LoadKeyColumnsAsync()

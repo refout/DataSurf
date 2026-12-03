@@ -82,6 +82,9 @@ internal sealed class ShellWindow : Window
     private readonly ObjectPanel _objectPanel = new();
     private readonly MenuItem _showObjectDetail = new();
     private readonly MenuItem _showHistory = new();
+    private readonly SearchPalette _search = new();
+    private readonly OutlinePanel _outline;
+    private readonly MenuItem _showOutline = new();
     private readonly QueryHistoryStore _history = QueryHistoryStore.Default;
     private readonly HistoryPanel _historyPanel;
     private readonly TextBlock _editSummary = new();
@@ -110,6 +113,9 @@ internal sealed class ShellWindow : Window
         _objectPanel.Closed += () => _showObjectDetail.IsChecked = false;
         _historyPanel = new HistoryPanel(_history, OpenHistoryEntry);
         _historyPanel.Closed += () => _showHistory.IsChecked = false;
+        _search.Activated += entry => entry.Run();
+        _outline = new OutlinePanel(JumpToStatement);
+        _outline.Closed += () => _showOutline.IsChecked = false;
 
         Title = "DataSurf";
         Icon = LoadAppIcon();
@@ -160,6 +166,9 @@ internal sealed class ShellWindow : Window
         DockPanel.SetDock(left, Dock.Left);
         root.Children.Add(left);
 
+        DockPanel.SetDock(_outline, Dock.Right);
+        root.Children.Add(_outline);
+
         DockPanel.SetDock(_historyPanel, Dock.Right);
         root.Children.Add(_historyPanel);
 
@@ -167,7 +176,9 @@ internal sealed class ShellWindow : Window
         root.Children.Add(_objectPanel);
 
         root.Children.Add(BuildWorkArea());
-        return root;
+
+        // 搜索面板浮在工作区之上，隐藏时不占位也不吃鼠标
+        return new Avalonia.Controls.Grid { Children = { root, _search } };
     }
 
     /// <summary>自检用：展开全局菜单。</summary>
@@ -363,13 +374,17 @@ internal sealed class ShellWindow : Window
         _rollbackTxButton.IsEnabled = enabled;
     }
 
-    /// <summary>
-    /// <summary>全局命令菜单：导出、执行、视图、会话、树展开、退出。</summary>
-    /// </summary>
+    /// <summary>全局命令菜单：搜索、导出、执行、视图、会话、树展开、退出。</summary>
     private Control BuildMenu()
     {
         var items = new List<object>
         {
+            Item("搜索…\tCtrl+K", () =>
+            {
+                OpenSearch();
+                return Task.CompletedTask;
+            }),
+            new Separator(),
             Item("导出结果为 CSV…", () => ExportAsync("csv")),
             Item("导出结果为 JSON…", () => ExportAsync("json")),
             Item("导出为 INSERT 语句…", () => ExportAsync("insert")),
@@ -399,11 +414,16 @@ internal sealed class ShellWindow : Window
             }),
         };
 
-        _showObjectDetail.Header = "对象详情";
-        _showObjectDetail.ToggleType = MenuItemToggleType.CheckBox;
+        _showObjectDetail.Header = "对象详情";        _showObjectDetail.ToggleType = MenuItemToggleType.CheckBox;
         _showObjectDetail.IsChecked = false;
         _showObjectDetail.Click += (_, _) => ToggleObjectPanel();
         items.Add(_showObjectDetail);
+
+        _showOutline.Header = "文件大纲";
+        _showOutline.ToggleType = MenuItemToggleType.CheckBox;
+        _showOutline.IsChecked = false;
+        _showOutline.Click += (_, _) => ToggleOutlinePanel();
+        items.Add(_showOutline);
 
         _showHistory.Header = "执行历史";
         _showHistory.ToggleType = MenuItemToggleType.CheckBox;
@@ -646,6 +666,7 @@ internal sealed class ShellWindow : Window
         {
             _colorizer.Refresh(_editor.Text ?? string.Empty);
             _editor.TextArea.TextView.InvalidateVisual();
+            _outline.Update(_editor.Text ?? string.Empty);
 
             // 文本一变，旧诊断立即作废；随即排一次新的检查
             _checkTimer.Stop();
@@ -1379,6 +1400,147 @@ internal sealed class ShellWindow : Window
 
     private void OpenTable(string container, string table) => _ = OpenTableDocumentAsync(container, table);
 
+    /// <summary>大纲开关；打开时按当前文本立刻建一次条目。</summary>
+    private void ToggleOutlinePanel()
+    {
+        if (_showOutline.IsChecked == true)
+        {
+            _outline.ShowPanel();
+            _outline.Update(_editor.Text ?? string.Empty);
+        }
+        else
+        {
+            _outline.HidePanel();
+        }
+    }
+
+    /// <summary>大纲点选：切回编辑器，选中那条语句。</summary>
+    private void JumpToStatement(int start, int length)
+    {
+        ShowDocument(0);
+        var document = _editor.Document;
+        var from = Math.Clamp(start, 0, document.TextLength);
+        var to = Math.Clamp(start + length, from, document.TextLength);
+        _editor.Select(from, to - from);
+        _editor.TextArea.Caret.Offset = from;
+        _editor.Focus();
+        SetStatus("第 " + (document.GetLineByOffset(from).LineNumber) + " 行");
+    }
+
+    /// <summary>自检用：打开大纲并打印条目数。</summary>
+    internal void ShowOutlineForTest()
+    {
+        _showOutline.IsChecked = true;
+        ToggleOutlinePanel();
+        Console.WriteLine("OUTLINE count=" + _outline.Count);
+    }
+
+    /// <summary>
+    /// 全局搜索的索引：已展开的对象、已开的文档、常用命令。
+    /// 没展开的层不进索引，避免为了搜索去拉整库结构。
+    /// </summary>
+    private void OpenSearch()
+    {
+        var entries = new List<SearchEntry>();
+
+        foreach (var reference in _tree.LoadedObjects())
+        {
+            var target = reference;
+            entries.Add(new SearchEntry("对象", target.Name, target.Container + " · " + target.Kind, () =>
+            {
+                if (target.Kind.Equals("table", StringComparison.OrdinalIgnoreCase)
+                    || target.Kind.Equals("view", StringComparison.OrdinalIgnoreCase))
+                {
+                    OpenTable(target.Container, target.Name);
+                }
+                else
+                {
+                    ShowDefinition(target);
+                }
+            }));
+        }
+
+        entries.Add(new SearchEntry("文档", "查询编辑器", "编辑器", () => ShowDocument(0)));
+        for (var i = 0; i < _tableDocs.Count; i++)
+        {
+            var index = i;
+            entries.Add(new SearchEntry("文档", _tableDocs[i].Key, "表数据", () => ShowDocument(index + 1)));
+        }
+
+        entries.Add(new SearchEntry("命令", "新建查询", "清空编辑器", () =>
+        {
+            ShowDocument(0);
+            SetSql("-- 新查询" + Environment.NewLine);
+            _editor.Focus();
+        }));
+        entries.Add(new SearchEntry("命令", "执行", "F5", () => _ = ExecuteAsync()));
+        entries.Add(new SearchEntry("命令", "执行脚本", "遇错中断", () => _ = ExecuteScriptAsync()));
+        entries.Add(new SearchEntry("命令", "执行计划", "当前语句", () => _ = ExplainAsync()));
+        entries.Add(new SearchEntry("命令", "格式化 SQL", "Ctrl+Alt+L", FormatSql));
+        entries.Add(new SearchEntry("命令", "导出 CSV", "当前结果", () => _ = ExportAsync("csv")));
+        entries.Add(new SearchEntry("命令", "导出 JSON", "当前结果", () => _ = ExportAsync("json")));
+        entries.Add(new SearchEntry("命令", "导出 INSERT", "当前结果", () => _ = ExportAsync("insert")));
+        entries.Add(new SearchEntry("命令", "连接数据源", "连接", () => _ = ShowConnectAsync()));
+        entries.Add(new SearchEntry("命令", "断开连接", "连接", () => _ = DisconnectAsync()));
+        entries.Add(new SearchEntry("命令", "重新载入结构", "结构树", () => _ = ReloadTreeAsync()));
+        entries.Add(new SearchEntry("命令", "全部展开", "结构树", () => _tree.SetExpanded(true)));
+        entries.Add(new SearchEntry("命令", "全部折叠", "结构树", () => _tree.SetExpanded(false)));
+        entries.Add(new SearchEntry("命令", "对象详情", "右侧面板", () =>
+        {
+            _showObjectDetail.IsChecked = true;
+            ToggleObjectPanel();
+        }));
+        entries.Add(new SearchEntry("命令", "执行历史", "右侧面板", () =>
+        {
+            _showHistory.IsChecked = true;
+            ToggleHistoryPanel();
+        }));
+        entries.Add(new SearchEntry("命令", "会话与锁", "窗口", () => _ = SessionsWindow.ShowAsync(this, _session)));
+        entries.Add(new SearchEntry("命令", "退出", "关闭窗口", Close));
+
+        _search.SetEntries(entries);
+        _search.Open();
+    }
+
+    /// <summary>重新拉一遍结构树，连接和页签都不动。</summary>
+    private async Task ReloadTreeAsync()
+    {
+        if (_session is null)
+        {
+            SetStatus("尚未连接");
+            return;
+        }
+
+        await _tree.LoadAsync(_session, "默认连接");
+        SetStatus("结构已重新载入");
+    }
+
+    /// <summary>自检用：给当前表数据页写入筛选词。</summary>
+    internal void FilterTableForTest(string text)
+    {
+        var index = _docTabs.SelectedIndex - 1;
+        if (index < 0 || index >= _tableDocs.Count)
+        {
+            Console.WriteLine("FILTER none");
+            return;
+        }
+
+        _tableDocs[index].SetFilterForTest(text);
+        Console.WriteLine("FILTER text=" + text);
+    }
+
+    /// <summary>自检用：打开搜索并写入查询词，可选直接执行第一条。</summary>
+    internal void SearchForTest(string query, bool activate)
+    {
+        OpenSearch();
+        var count = _search.SetQueryForTest(query);
+        Console.WriteLine("SEARCH q=" + query + " count=" + count);
+        if (activate && count > 0)
+        {
+            _search.ActivateForTest();
+        }
+    }
+
     /// <summary>自检用：打印当前表数据页选中行还原出的 INSERT 或 UPDATE 文本，并写一次剪贴板。</summary>
     internal async Task CopyRowForTestAsync(bool asUpdate)
     {
@@ -1904,6 +2066,14 @@ internal sealed class ShellWindow : Window
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
+        var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        if (ctrl && (e.Key == Key.K || (e.Key == Key.F && e.KeyModifiers.HasFlag(KeyModifiers.Shift))))
+        {
+            e.Handled = true;
+            OpenSearch();
+            return;
+        }
+
         if (e.Key == Key.F5)
         {
             e.Handled = true;

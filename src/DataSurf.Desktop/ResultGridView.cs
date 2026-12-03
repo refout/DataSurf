@@ -35,6 +35,7 @@ internal sealed class ResultGridView : UserControl
 
     private QueryResult? _result;
     private bool _suppressEdit;
+    private string _filter = string.Empty;
 
     public ResultGridView()
     {
@@ -137,11 +138,109 @@ internal sealed class ResultGridView : UserControl
             {
                 _rows.Add(new DataRow(result.Rows[i], i + 1, result.Columns.Count));
             }
+
+            if (!string.IsNullOrEmpty(_filter))
+            {
+                RebuildRows();
+            }
         }
         finally
         {
             _suppressEdit = false;
         }
+    }
+
+    /// <summary>本页筛选：空格分隔的每个词都要落在某一列里；只筛已载入的行，不重新查库。</summary>
+    public void SetFilter(string? text)
+    {
+        var next = text ?? string.Empty;
+        if (string.Equals(_filter, next, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        _filter = next;
+        _suppressEdit = true;
+        try
+        {
+            RebuildRows();
+        }
+        finally
+        {
+            _suppressEdit = false;
+        }
+
+        EditsChanged?.Invoke();
+    }
+
+    /// <summary>当前显示的行数（筛选后）。</summary>
+    public int VisibleRowCount => _rows.Count;
+
+    private void RebuildRows()
+    {
+        var pending = new Dictionary<int, Dictionary<int, object?>>();
+        foreach (var row in _rows)
+        {
+            if (row.Pending.Count > 0)
+            {
+                pending[row.Number] = new Dictionary<int, object?>(row.Pending);
+            }
+        }
+
+        var tokens = _filter.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        _rows.Clear();
+        if (_result is null)
+        {
+            return;
+        }
+
+        for (var i = 0; i < _result.Rows.Count; i++)
+        {
+            var values = _result.Rows[i];
+            if (tokens.Length > 0 && !Matches(values, tokens))
+            {
+                continue;
+            }
+
+            var row = new DataRow(values, i + 1, _result.Columns.Count);
+            if (pending.TryGetValue(i + 1, out var cells))
+            {
+                foreach (var pair in cells)
+                {
+                    row.Pending[pair.Key] = pair.Value;
+                }
+
+                foreach (var cell in row.Cells)
+                {
+                    cell.Refresh();
+                }
+            }
+
+            _rows.Add(row);
+        }
+    }
+
+    private static bool Matches(object?[] values, string[] tokens)
+    {
+        foreach (var token in tokens)
+        {
+            var hit = false;
+            foreach (var value in values)
+            {
+                if (Format(value).Contains(token, StringComparison.OrdinalIgnoreCase))
+                {
+                    hit = true;
+                    break;
+                }
+            }
+
+            if (!hit)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private void ShowEmpty(string text)

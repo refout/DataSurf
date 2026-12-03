@@ -61,6 +61,44 @@ internal sealed class SchemaTree
 
     public TreeView View => _view;
 
+    /// <summary>已经加载出来的对象节点，全局搜索按这批建索引（未展开的层不在内）。</summary>
+    public IEnumerable<ObjectRef> LoadedObjects()
+    {
+        foreach (var item in _view.Items)
+        {
+            if (item is not TreeViewItem node)
+            {
+                continue;
+            }
+
+            foreach (var reference in Walk(node))
+            {
+                yield return reference;
+            }
+        }
+    }
+
+    private static IEnumerable<ObjectRef> Walk(TreeViewItem node)
+    {
+        if (node.Tag is ObjectRef reference)
+        {
+            yield return reference;
+        }
+
+        foreach (var child in node.Items)
+        {
+            if (child is not TreeViewItem nested)
+            {
+                continue;
+            }
+
+            foreach (var found in Walk(nested))
+            {
+                yield return found;
+            }
+        }
+    }
+
     /// <summary>自检用：找到第一个挂对象身份的节点。</summary>
     internal TreeViewItem? FindFirstObjectNode()
     {
