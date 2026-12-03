@@ -218,6 +218,12 @@ public partial class App : Application
                 await Task.Delay(300);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_RESULTTAB") is { Length: > 0 } resultTab)
+            {
+                window.ShowResultTabForTest(resultTab);
+                await Task.Delay(300);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_CONNECT") is { Length: > 0 } connectProvider)
             {
                 var dialog = window.CreateConnectDialogForTest(connectProvider);

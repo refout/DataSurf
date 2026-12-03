@@ -1916,6 +1916,14 @@ internal sealed class ShellWindow : Window
     /// <summary>调试用：当前页签总数。</summary>
     internal int DocumentTabCount => _docOrder.Count;
 
+    /// <summary>自检用：切到结果区的某一页，截图核对页签选中态。</summary>
+    internal void ShowResultTabForTest(string tab) =>
+        ShowResultTab(tab.Equals("output", StringComparison.OrdinalIgnoreCase)
+            ? ResultTab.Output
+            : tab.Equals("plan", StringComparison.OrdinalIgnoreCase)
+                ? ResultTab.Plan
+                : ResultTab.Data);
+
     /// <summary>自检用：造一个连接对话框但不连，用来截图核对字段布局。</summary>
     internal ConnectDialog CreateConnectDialogForTest(string provider) => new(_providers, provider);
 
