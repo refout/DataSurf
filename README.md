@@ -2,7 +2,7 @@
 
 面向智能体协作的轻量数据库工作台（PostgreSQL / SQLite / Redis），NativeAOT 单文件交付，人类经界面、智能体经 MCP 与 CLI 使用同一套能力。
 
-架构与功能规格见 `docs/`（architecture.md v3.2、features.md v2.8）。
+架构与功能规格见 `docs/`（architecture.md v3.2、features.md v2.8）。本机工具位置、界面取证用的 craft-anything 路径与 AOT 限制见 `docs/dev-environment.md`。
 
 ## 当前实现进度
 
