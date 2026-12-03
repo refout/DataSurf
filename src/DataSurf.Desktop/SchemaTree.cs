@@ -123,7 +123,7 @@ internal sealed class SchemaTree
 
         foreach (var group in objects.GroupBy(static o => o.Kind).OrderBy(static g => g.Key))
         {
-            var groupNode = Node(GroupLabel(group.Key) + " " + group.Count(), Palette.Muted, GroupIcon(group.Key));
+            var groupNode = Node(GroupLabel(group.Key) + " (" + group.Count() + ")", Palette.Muted, GroupIcon(group.Key));
             parent.Items.Add(groupNode);
 
             foreach (var item in group.OrderBy(static o => o.Name))

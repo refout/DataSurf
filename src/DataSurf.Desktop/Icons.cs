@@ -17,8 +17,8 @@ internal static class Icons
     {
         ["play"] = "M7 4.5v15l12.5-7.5z",
         ["stop"] = "M7 7h10v10H7z",
-        ["plug"] = "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
-        ["unplug"] = "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7M3 3l18 18",
+        ["plug"] = "M12 22v-4M9 8V2M15 8V2M18 8v3a6 6 0 0 1-12 0V8z",
+        ["unplug"] = "M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10",
         ["database"] = "M12 8c4.4 0 8-1.3 8-3s-3.6-3-8-3-8 1.3-8 3 3.6 3 8 3zM4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
         ["table"] = "M3 5h18v14H3zM3 10h18M9 10v9M15 10v9",
         ["view"] = "M3 5h18v14H3zM3 10h18",
@@ -53,8 +53,11 @@ internal static class Icons
     public static Geometry GeometryOf(string name) =>
         Cache.GetOrAdd(name, static key => Avalonia.Media.Geometry.Parse(Data[key]));
 
-    /// <summary>取一个图标控件。默认 16px，颜色跟随调用方给的画刷。</summary>
-    public static Control View(string name, double size = 16, IBrush? brush = null, double thickness = 1.4) => new ShapePath
+    /// <summary>
+    /// 取一个图标控件。默认 16px、1.7 描边——15px 配 1.4 在深色底上会发虚，
+    /// 放到 16 加粗半档，才和 13 号字的笔画重量相当。
+    /// </summary>
+    public static Control View(string name, double size = 16, IBrush? brush = null, double thickness = 1.7) => new ShapePath
     {
         Data = GeometryOf(name),
         Stroke = brush ?? Palette.Muted,
@@ -62,6 +65,23 @@ internal static class Icons
         StrokeLineCap = PenLineCap.Round,
         StrokeJoin = PenLineJoin.Round,
         Fill = null,
+        Stretch = Stretch.Uniform,
+        Width = size,
+        Height = size,
+        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+    };
+
+    /// <summary>
+    /// 实心图标。DataGrip 的执行键是一枚填满的三角，描边版在 16px 下只剩一个空框，
+    /// 描边和填充不能共用同一份画法。
+    /// </summary>
+    public static Control Solid(string name, double size = 16, IBrush? brush = null) => new ShapePath
+    {
+        Data = GeometryOf(name),
+        Stroke = null,
+        StrokeThickness = 0,
+        Fill = brush ?? Palette.Muted,
         Stretch = Stretch.Uniform,
         Width = size,
         Height = size,

@@ -45,5 +45,5 @@ internal static class Tokens
     // 结果网格
     public const double GridRow = 24;
     public const double GridHeader = 26;
-    public const double GridGutter = 44;
+    public const double GridGutter = 40;
 }

@@ -16,9 +16,14 @@ internal static class Palette
     public static readonly IBrush Border = Brush("#2F3136");
     public static readonly IBrush BorderSoft = Brush("#26282C");
     public static readonly IBrush Text = Brush("#C5C8CE");
-    public static readonly IBrush Muted = Brush("#8C9099");
-    public static readonly IBrush Faint = Brush("#6B6F76");
+    public static readonly IBrush TextStrong = Brush("#DFE1E5");
+    public static readonly IBrush Muted = Brush("#9A9EA6");
+    public static readonly IBrush Faint = Brush("#6E7278");
+    public static readonly IBrush RowNumber = Brush("#5C6066");
     public static readonly IBrush Accent = Brush("#3574F0");
+
+    /// <summary>执行键的绿：DataGrip 抓图像素 #4B7D4F，深底上略提一档到 #4E8C57 才不糊。</summary>
+    public static readonly IBrush Run = Brush("#4E8C57");
     public static readonly IBrush AccentSoft = Brush("#233558");
     public static readonly IBrush AccentEdge = Brush("#2D4981");
     public static readonly IBrush Error = Brush("#DB5C5C");

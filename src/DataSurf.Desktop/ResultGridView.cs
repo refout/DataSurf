@@ -35,8 +35,9 @@ internal sealed class ResultGridView : Control
     private double _dragOriginX;
     private double _dragOriginWidth;
 
-    private static readonly IBrush StripeBrush = new SolidColorBrush(Color.Parse("#212327"));
-    private static readonly IPen RowLinePen = new Pen(new SolidColorBrush(Color.Parse("#212327")), 1);
+    private static readonly IBrush StripeBrush = new SolidColorBrush(Color.Parse("#202225"));
+    private static readonly IPen RowLinePen = new Pen(new SolidColorBrush(Color.Parse("#24262A")), 1);
+    private static readonly IPen HeaderColumnPen = new Pen(new SolidColorBrush(Color.Parse("#33363B")), 1);
 
     public ResultGridView()
     {
@@ -85,6 +86,34 @@ internal sealed class ResultGridView : Control
         DrawEmptyState(context, bounds);
     }
 
+    /// <summary>数字列右对齐：DataGrip 就是这样，右对齐之后数值大小一眼可比。</summary>
+    private bool IsNumericColumn(int index)
+    {
+        var sample = Math.Min(_view.Count, 20);
+        var seen = 0;
+        for (var row = 0; row < sample; row++)
+        {
+            if (index >= _view[row].Length)
+            {
+                continue;
+            }
+
+            var value = _view[row][index];
+            if (value is null or DBNull)
+            {
+                continue;
+            }
+
+            seen++;
+            if (value is not (sbyte or byte or short or ushort or int or uint or long or ulong or float or double or decimal))
+            {
+                return false;
+            }
+        }
+
+        return seen > 0;
+    }
+
     private void DrawHeader(DrawingContext context, Rect bounds)
     {
         var headerRect = new Rect(0, 0, bounds.Width, HeaderHeight);
@@ -98,23 +127,25 @@ internal sealed class ResultGridView : Control
             {
                 var column = _result.Columns[i];
                 var sorted = _sortColumn == i;
-                var label = new FormattedText(column.Name, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, UiBold, 12, sorted ? Palette.Text : Palette.Muted);
-                context.DrawText(label, new Point(x + 8, (HeaderHeight - label.Height) / 2));
+                var label = new FormattedText(column.Name, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, UiBold, 12, sorted ? Palette.TextStrong : Palette.Muted);
+                var numeric = IsNumericColumn(i);
+                var labelX = numeric ? x + _widths[i] - 10 - label.Width : x + 10;
+                context.DrawText(label, new Point(labelX, (HeaderHeight - label.Height) / 2));
 
                 if (sorted)
                 {
                     var arrow = new FormattedText(_sortAscending ? "↑" : "↓", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Ui, 11, Palette.Accent);
-                    context.DrawText(arrow, new Point(x + 10 + label.Width, (HeaderHeight - arrow.Height) / 2));
+                    context.DrawText(arrow, new Point(labelX + label.Width + 2, (HeaderHeight - arrow.Height) / 2));
                 }
 
                 x += _widths[i];
-                context.DrawLine(new Pen(Palette.Border), new Point(x - _offsetX - 0.5, 4), new Point(x - _offsetX - 0.5, HeaderHeight - 4));
+                context.DrawLine(HeaderColumnPen, new Point(x - _offsetX - 0.5, 5), new Point(x - _offsetX - 0.5, HeaderHeight - 5));
             }
         }
 
-        var index = new FormattedText("#", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Ui, 11, Palette.Faint);
+        var index = new FormattedText("#", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Ui, 11, Palette.RowNumber);
         context.DrawText(index, new Point(12, (HeaderHeight - index.Height) / 2));
-        context.DrawLine(new Pen(Palette.Border), new Point(GutterWidth - 0.5, 0), new Point(GutterWidth - 0.5, HeaderHeight));
+        context.DrawLine(HeaderColumnPen, new Point(GutterWidth - 0.5, 0), new Point(GutterWidth - 0.5, HeaderHeight));
     }
 
     private void DrawRows(DrawingContext context, Rect bounds)
@@ -129,16 +160,16 @@ internal sealed class ResultGridView : Control
         using (context.PushClip(new Rect(0, bodyTop, bounds.Width, bodyHeight)))
         {
             var y = bodyTop + first * RowHeight - _offsetY;
-            var tableWidth = Math.Min(bounds.Width, GutterWidth + _widths.Sum() - _offsetX);
             for (var row = first; row <= last; row++)
             {
+                // 条纹铺满整个视口宽度，DataGrip 也是这样；只铺到列宽会在右侧留一道断口
                 if (row % 2 == 1)
                 {
-                    context.FillRectangle(StripeBrush, new Rect(0, y, Math.Max(GutterWidth, tableWidth), RowHeight));
+                    context.FillRectangle(StripeBrush, new Rect(0, y, bounds.Width, RowHeight));
                 }
 
-                // DataGrip 的结果网格每行有一条极淡的分隔线，少了它整片数据会糊在一起
-                context.DrawLine(RowLinePen, new Point(0, y + RowHeight - 0.5), new Point(Math.Max(GutterWidth, tableWidth), y + RowHeight - 0.5));
+                // 每行一条极淡的分隔线，少了它整片数据会糊在一起
+                context.DrawLine(RowLinePen, new Point(0, y + RowHeight - 0.5), new Point(bounds.Width, y + RowHeight - 0.5));
 
                 var rowNumber = new FormattedText(
                     (row + 1).ToString(CultureInfo.InvariantCulture),
@@ -146,7 +177,7 @@ internal sealed class ResultGridView : Control
                     FlowDirection.LeftToRight,
                     Ui,
                     11,
-                    Palette.Muted);
+                    Palette.RowNumber);
                 context.DrawText(rowNumber, new Point(12, y + (RowHeight - rowNumber.Height) / 2));
 
                 var values = rows[row];
@@ -164,7 +195,7 @@ internal sealed class ResultGridView : Control
                             Mono,
                             12,
                             brush);
-                        context.DrawText(text, new Point(x + 8, y + (RowHeight - text.Height) / 2));
+                        context.DrawText(text, new Point(x + 10, y + (RowHeight - text.Height) / 2));
                     }
 
                     x += _widths[i];
@@ -399,7 +430,7 @@ internal sealed class ResultGridView : Control
                 UiBold,
                 12,
                 Palette.Text);
-            widths[i] = header.Width + 28;
+            widths[i] = header.Width + 20;
         }
 
         var sample = Math.Min(result.Rows.Count, 80);
@@ -408,7 +439,7 @@ internal sealed class ResultGridView : Control
             var values = result.Rows[row];
             for (var i = 0; i < values.Length && i < widths.Length; i++)
             {
-                var width = Format(values[i]).Length * 7.4 + 24;
+                var width = Format(values[i]).Length * 7.4 + 20;
                 if (width > widths[i])
                 {
                     widths[i] = width;
@@ -418,7 +449,7 @@ internal sealed class ResultGridView : Control
 
         for (var i = 0; i < widths.Length; i++)
         {
-            widths[i] = Math.Clamp(widths[i], 90, 360);
+            widths[i] = Math.Clamp(widths[i], 56, 320);
         }
 
         return widths;

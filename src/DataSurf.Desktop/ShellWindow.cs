@@ -280,6 +280,8 @@ internal sealed class ShellWindow : Window
             _editor.Focus();
             return Task.CompletedTask;
         });
+        newQuery.Width = Tokens.ControlSmall;
+        newQuery.Height = Tokens.ControlSmall;
 
         var right = new StackPanel
         {
@@ -311,8 +313,10 @@ internal sealed class ShellWindow : Window
             VerticalAlignment = VerticalAlignment.Center,
         };
 
-        left.Children.Add(IconTextButton("play", "执行", "执行光标处语句或选中内容（F5 / Ctrl+Enter）", ExecuteAsync, primary: true));
-        left.Children.Add(IconButton("terminal", "执行脚本，遇错整段回滚", ExecuteScriptAsync));
+        // DataGrip 的执行就是一个填满的绿三角，没有文字、没有底色、没有边框；
+        // 工具条上唯一带字的东西留给事务那种状态开关
+        left.Children.Add(RunButton());
+        left.Children.Add(IconButton("terminal", "执行脚本，遇错中断", ExecuteScriptAsync));
         left.Children.Add(IconButton("activity", "查看当前语句的执行计划", ExplainAsync));
         left.Children.Add(IconButton("align", "格式化 SQL（Ctrl+Alt+L）", () =>
         {
@@ -321,21 +325,28 @@ internal sealed class ShellWindow : Window
         }));
         left.Children.Add(Separator());
         left.Children.Add(BuildTransactionBar());
-        left.Children.Add(Separator());
-        left.Children.Add(_readOnly);
 
         _breadcrumb.Text = "datasurf_probe / public";
         _breadcrumb.FontSize = 12;
         _breadcrumb.Foreground = Palette.Faint;
         _breadcrumb.VerticalAlignment = VerticalAlignment.Center;
         _breadcrumb.TextTrimming = TextTrimming.CharacterEllipsis;
-        _breadcrumb.Margin = new Thickness(10, 0, 10, 0);
+        _breadcrumb.Margin = new Thickness(Tokens.Space4, 0, Tokens.Space4, 0);
+
+        // 只读是模式开关，放在右侧和面包屑一起，左边留给动作
+        var right = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = Tokens.Space3,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children = { _readOnly, _breadcrumb },
+        };
 
         var toolbar = new DockPanel { Background = Palette.Background, Height = Tokens.Toolbar, Margin = new Thickness(Tokens.Space3, 0, Tokens.Space4, 0), LastChildFill = false };
         DockPanel.SetDock(left, Dock.Left);
         toolbar.Children.Add(left);
-        DockPanel.SetDock(_breadcrumb, Dock.Right);
-        toolbar.Children.Add(_breadcrumb);
+        DockPanel.SetDock(right, Dock.Right);
+        toolbar.Children.Add(right);
 
         return toolbar;
     }
@@ -350,11 +361,15 @@ internal sealed class ShellWindow : Window
         _commitTxButton.Content = "提交";
         _rollbackTxButton.Content = "回滚";
 
+        // 事务是低频状态切换，DataGrip 里也只是一段无边框文字；描个框反而比工具条上所有图标都重
         foreach (var button in new[] { _beginTxButton, _commitTxButton, _rollbackTxButton })
         {
             button.FontSize = 12;
-            button.Padding = new Thickness(8, 2);
+            button.Padding = new Thickness(Tokens.Space3, 1);
             button.MinHeight = Tokens.ControlSmall;
+            button.CornerRadius = new CornerRadius(Tokens.Radius);
+            button.BorderThickness = new Thickness(0);
+            button.Foreground = Palette.Muted;
             button.VerticalAlignment = VerticalAlignment.Center;
         }
 
@@ -592,7 +607,14 @@ internal sealed class ShellWindow : Window
     {
         var panel = new DockPanel { Width = 300 };
 
-        var header = new DockPanel { Margin = new Thickness(Tokens.Space4, Tokens.Space3, Tokens.Space3, Tokens.Space2), Height = Tokens.ControlSmall, LastChildFill = false };
+        // 标题与动作同一行：只有四个动作，单独占一行会显得又空又散
+        var header = new DockPanel
+        {
+            Height = Tokens.Tab,
+            Margin = new Thickness(Tokens.Space4, 0, Tokens.Space2, Tokens.Space2),
+            LastChildFill = false,
+        };
+
         var title = new TextBlock
         {
             Text = "数据库资源管理器",
@@ -603,16 +625,11 @@ internal sealed class ShellWindow : Window
         };
         header.Children.Add(title);
 
-        DockPanel.SetDock(header, Dock.Top);
-        panel.Children.Add(header);
-
-        // 标题下这一排是对象动作，DataGrip 左栏也有这么一条；只放宽高 26 的图标，不留文字
         var tools = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 1,
-            Height = 26,
-            Margin = new Thickness(6, 0, 6, 2),
+            VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
                 IconButton("plus", "新建查询", () =>
@@ -628,7 +645,6 @@ internal sealed class ShellWindow : Window
                         await _tree.LoadAsync(_session, "默认连接");
                     }
                 }),
-                Separator(),
                 IconButton("chevron-down", "全部展开", () =>
                 {
                     _tree.SetExpanded(true);
@@ -641,8 +657,11 @@ internal sealed class ShellWindow : Window
                 }),
             },
         };
-        DockPanel.SetDock(tools, Dock.Top);
-        panel.Children.Add(tools);
+        DockPanel.SetDock(tools, Dock.Right);
+        header.Children.Add(tools);
+
+        DockPanel.SetDock(header, Dock.Top);
+        panel.Children.Add(header);
 
         var scroll = new ScrollViewer { Content = _tree.View, Padding = new Thickness(0, 0, 0, 8) };
         panel.Children.Add(scroll);
@@ -663,6 +682,11 @@ internal sealed class ShellWindow : Window
         _editor.ShowLineNumbers = true;
         _editor.Background = Palette.Background;
         _editor.Padding = new Thickness(6, 6, 0, 6);
+
+        // 当前行高亮与行号配色：没有这两条，光标在哪一行全靠找
+        _editor.Options.HighlightCurrentLine = true;
+        _editor.TextArea.TextView.CurrentLineBackground = new SolidColorBrush(Color.Parse("#1C1E21"));
+        _editor.TextArea.TextView.CurrentLineBorder = new Pen(new SolidColorBrush(Color.Parse("#26282C")), 1);
         _editor.TextChanged += (_, _) =>
         {
             _colorizer.Refresh(_editor.Text ?? string.Empty);
@@ -853,6 +877,19 @@ internal sealed class ShellWindow : Window
         return single.Length <= 120 ? single : single[..120] + "…";
     }
 
+    /// <summary>执行键：24 见方的空白按钮里放一枚 16 号实心三角，颜色照 DataGrip 抓到的 #4B7D4F。</summary>
+    private Button RunButton()
+    {
+        var button = new Button
+        {
+            Classes = { "icon" },
+            Content = Icons.Solid("play", Tokens.Icon, Palette.Run),
+        };
+        ToolTip.SetTip(button, "执行光标处语句或选中内容（F5 / Ctrl+Enter）");
+        button.Click += async (_, _) => await ExecuteAsync();
+        return button;
+    }
+
     private static Button IconButton(string icon, string tooltip, Func<Task> onClick) =>
         IconButton(icon, tooltip, onClick, Palette.Muted);
 
@@ -861,7 +898,7 @@ internal sealed class ShellWindow : Window
         var button = new Button
         {
             Classes = { "icon" },
-            Content = Icons.View(icon, 15, brush),
+            Content = Icons.View(icon, Tokens.Icon, brush),
         };
         ToolTip.SetTip(button, tooltip);
         button.Click += async (_, _) => await onClick();
@@ -873,24 +910,30 @@ internal sealed class ShellWindow : Window
         var content = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 6,
+            Spacing = 7,
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
-                Icons.View(icon, 14, primary ? Brushes.White : Palette.Text),
-                new TextBlock { Text = text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center },
+                Icons.View(icon, Tokens.IconSmall, primary ? Palette.Accent : Palette.Text),
+                new TextBlock
+                {
+                    Text = text,
+                    FontSize = Tokens.FontSmall,
+                    Foreground = primary ? Palette.TextStrong : Palette.Text,
+                    VerticalAlignment = VerticalAlignment.Center,
+                },
             },
         };
 
         var button = new Button
         {
             Content = content,
-            Padding = new Thickness(10, 2),
-            MinHeight = 26,
+            Padding = new Thickness(8, 1),
+            MinHeight = Tokens.ControlSmall,
         };
         if (primary)
         {
-            button.Classes.Add("primary");
+            button.Classes.Add("run");
         }
 
         ToolTip.SetTip(button, tooltip);
