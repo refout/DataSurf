@@ -169,8 +169,26 @@ internal sealed class SessionsWindow : Window
             return;
         }
 
-        var pid = result.Rows[0][0];
+        var index = _sessions.SelectedRowIndex;
+        if (index < 0 || index >= result.Rows.Count)
+        {
+            index = 0;
+        }
+
+        var row = result.Rows[index];
+        var pid = row.Length > 0 ? row[0] : null;
         if (pid is null)
+        {
+            return;
+        }
+
+        var user = row.Length > 1 ? Convert.ToString(row[1], System.Globalization.CultureInfo.InvariantCulture) : "?";
+        var confirmed = await ConfirmWindow.ShowAsync(
+            this,
+            "终止会话",
+            "终止会话 " + pid + "（" + user + "）？",
+            "该会话上正在执行的语句会被服务端中断；会话本身随后断开。此操作不可撤销。");
+        if (!confirmed)
         {
             return;
         }
