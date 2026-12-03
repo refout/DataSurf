@@ -131,6 +131,11 @@ internal sealed class SessionsWindow : Window
         return window.ShowDialog(owner);
     }
 
+    internal static SessionsWindow ForTest(IDbSession session, string connectionName) =>
+        new(session, connectionName);
+
+    internal string SummaryForTest => _summary.Text ?? string.Empty;
+
     private static Control Section(string title, ResultGridView view)
     {
         var label = new TextBlock
@@ -182,7 +187,11 @@ internal sealed class SessionsWindow : Window
             _snapshotAt = DateTime.Now;
             ApplyFilter();
             _locks.SetResult(locks);
-            _summary.Text = sessions.Rows.Count + " 个会话 · " + locks.Rows.Count + " 条锁等待 · "
+            var limited = await IsLimitedVisibilityAsync(provider);
+            var prefix = limited
+                ? "无权查看其他会话，需要 pg_monitor 角色（或 pg_read_all_stats 权限） · "
+                : string.Empty;
+            _summary.Text = prefix + sessions.Rows.Count + " 个会话 · " + locks.Rows.Count + " 条锁等待 · "
                 + _snapshotAt.ToString("HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture);
         }
         catch (ProviderException ex)
@@ -196,6 +205,33 @@ internal sealed class SessionsWindow : Window
 
             _summary.Text = "连接已断开，显示 " + _snapshotAt.ToString("HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture)
                 + " 的快照 · " + ex.Message;
+        }
+    }
+
+    /// <summary>
+    /// PostgreSQL 对普通账号不报错，只返回自己的会话；提前探一下可见范围，
+    /// 免得用户把“只有一条”误当成服务器上只有一条。
+    /// </summary>
+    private async Task<bool> IsLimitedVisibilityAsync(string provider)
+    {
+        if (!provider.Equals("postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        try
+        {
+            var result = await _session.ExecuteAsync(
+                "select (pg_has_role(current_user, 'pg_monitor', 'member')"
+                + " or pg_has_role(current_user, 'pg_read_all_stats', 'member')"
+                + " or current_setting('is_superuser')::boolean) as full_visibility",
+                CancellationToken.None);
+            var cell = result.Rows.Count > 0 && result.Rows[0].Length > 0 ? result.Rows[0][0] : null;
+            return cell is bool visible && !visible;
+        }
+        catch (ProviderException)
+        {
+            return false;
         }
     }
 

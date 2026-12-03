@@ -248,6 +248,33 @@ public partial class App : Application
                 }
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_SESSIONS") == "1")
+            {
+                for (var wait = 0; wait < 30 && window.SessionForDebug is null; wait++)
+                {
+                    await Task.Delay(200);
+                }
+
+                if (window.SessionForDebug is { } sessionsSession)
+                {
+                    var sessionsWindow = SessionsWindow.ForTest(sessionsSession, "test");
+                    sessionsWindow.Show();
+                    await Task.Delay(1800);
+                    Console.WriteLine("SESSIONS_SUMMARY=" + sessionsWindow.SummaryForTest);
+                    if (Environment.GetEnvironmentVariable("DS_UI_SESSIONS_SHOT") is { Length: > 0 } sessionsShot)
+                    {
+                        using var sessionsBitmap = new RenderTargetBitmap(new PixelSize(1000, 660), new Vector(96, 96));
+                        sessionsBitmap.Render(sessionsWindow);
+                        sessionsBitmap.Save(sessionsShot, PngBitmapEncoderOptions.Default);
+                        Console.WriteLine("SHOT=" + sessionsShot + " 1000x660 sessions");
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("SESSIONS=NO_SESSION");
+                }
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_ACTIONS") == "1")
             {
                 var actionsWindow = window.DebugShowActions();
