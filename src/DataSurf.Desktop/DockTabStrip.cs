@@ -2,16 +2,14 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Styling;
 
 namespace DataSurf.Desktop;
 
 /// <summary>
-/// 页签条。以前结果区和编辑区各拼一套 Border + TextBlock，悬停、焦点、键盘切换全没有；
-/// 现在统一成一个控件：每个页签是真正的 Button（拿到 hover/pressed/focus 与键盘），
-/// 选中态用类切换，高度、内边距、字号只在这里定义一次。
-/// Avalonia 12 没有独立的 TabStrip，TabControl 又会自带一块内容区，
-/// 而我们的页签条右边还要挂统计和加号，所以自己封一层是必要的。
+/// 页签条。Avalonia 12 没有独立 TabStrip（TabControl 自带内容区，FluentAvalonia 的 TabView
+/// 也是「页签 + 内容」的整体容器），而 DataGrip 的页签条下面是单独一条工具条，
+/// 所以这里只封一层条状容器，页签本身仍是库的 Button：
+/// 悬停、按下、焦点、键盘切换都由库的模板给，我们只声明宽度、内边距和选中配色。
 /// </summary>
 internal sealed class DockTabStrip : UserControl
 {
@@ -45,11 +43,18 @@ internal sealed class DockTabStrip : UserControl
     {
         var button = new Button
         {
-            Theme = (ControlTheme)Application.Current!.FindResource("DockTab")!,
             Content = header,
             Height = Tokens.Tab,
-            Padding = new Thickness(12, 0),
             MinHeight = 0,
+            Padding = new Thickness(12, 0),
+            CornerRadius = new CornerRadius(3, 3, 0, 0),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0, 2, 0, 0),
+            BorderBrush = Brushes.Transparent,
+            FontSize = 12,
+            Foreground = Palette.Muted,
+            HorizontalContentAlignment = HorizontalAlignment.Center,
+            VerticalContentAlignment = VerticalAlignment.Center,
         };
 
         var index = _buttons.Count;
@@ -75,7 +80,11 @@ internal sealed class DockTabStrip : UserControl
         _selectedIndex = index;
         for (var i = 0; i < _buttons.Count; i++)
         {
-            _buttons[i].Classes.Set("selected", i == index);
+            var selected = i == index;
+            _buttons[i].Classes.Set("selected", selected);
+            _buttons[i].Background = selected ? Palette.AccentSoft : Brushes.Transparent;
+            _buttons[i].BorderBrush = selected ? Palette.AccentEdge : Brushes.Transparent;
+            _buttons[i].Foreground = selected ? Palette.TextStrong : Palette.Muted;
         }
 
         if (raise)

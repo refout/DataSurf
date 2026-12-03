@@ -38,6 +38,12 @@ internal sealed class ShellWindow : Window
     private readonly TextBlock _resultSummary = new();
     private readonly TextBlock _resultFlags = new();
     private readonly DockTabStrip _resultTabs = new();
+    private readonly DockTabStrip _docTabs = new();
+    private readonly Panel _docHost = new();
+    private readonly List<TableDocument> _tableDocs = new();
+    private Control? _queryDoc;
+    private Control? _resultPanel;
+    private GridSplitter? _resultSplitter;
     private readonly TextBlock _breadcrumb = new();
     private readonly TextBlock _tabTitle = new();
     private readonly SelectableTextBlock _outputLog = new();
@@ -280,12 +286,15 @@ internal sealed class ShellWindow : Window
             },
         };
 
-        var tabs = new DockTabStrip { Margin = new Thickness(6, 0, 0, 0) };
+        var tabs = _docTabs;
+        tabs.Margin = new Thickness(6, 0, 0, 0);
         tabs.Add(header);
         tabs.SelectedIndex = 0;
+        tabs.SelectedIndexChanged += ShowDocument;
 
         var newQuery = IconButton("plus", "新建查询", () =>
         {
+            ShowDocument(0);
             SetSql("-- 新查询" + Environment.NewLine);
             _editor.Focus();
             return Task.CompletedTask;
@@ -719,16 +728,17 @@ internal sealed class ShellWindow : Window
             }
         };
 
-        var editorArea = new DockPanel();
         var tabs = BuildEditorTabs();
-        DockPanel.SetDock(tabs, Dock.Top);
-        editorArea.Children.Add(tabs);
-        var toolbar = BuildEditorToolbar();
-        DockPanel.SetDock(toolbar, Dock.Top);
-        editorArea.Children.Add(toolbar);
-        editorArea.Children.Add(_editor);
 
-        var splitter = new GridSplitter
+        _queryDoc = new DockPanel { Children = { BuildEditorToolbar(), _editor } };
+        _docHost.Children.Add(_queryDoc);
+
+        var work = new DockPanel();
+        DockPanel.SetDock(tabs, Dock.Top);
+        work.Children.Add(tabs);
+        work.Children.Add(_docHost);
+
+        _resultSplitter = new GridSplitter
         {
             Height = 3,
             Background = Palette.Border,
@@ -736,14 +746,16 @@ internal sealed class ShellWindow : Window
             HorizontalAlignment = HorizontalAlignment.Stretch
         };
 
+        _resultPanel = BuildResultPanel();
+
         var grid = new AvaloniaGrid
         {
             RowDefinitions = new RowDefinitions("*,3,320"),
-            Children = { editorArea, splitter, BuildResultPanel() }
+            Children = { work, _resultSplitter, _resultPanel }
         };
-        AvaloniaGrid.SetRow(editorArea, 0);
-        AvaloniaGrid.SetRow(splitter, 1);
-        AvaloniaGrid.SetRow(grid.Children[2], 2);
+        AvaloniaGrid.SetRow(work, 0);
+        AvaloniaGrid.SetRow(_resultSplitter, 1);
+        AvaloniaGrid.SetRow(_resultPanel, 2);
 
         return grid;
     }
@@ -1131,6 +1143,7 @@ internal sealed class ShellWindow : Window
         _busy = true;
         _execution = new CancellationTokenSource();
         var token = _execution.Token;
+        ShowDocument(0);
         SetStatus("执行中…");
         AppendOutput("执行：" + Preview(_editor.TextArea.Selection.IsEmpty
             ? _editor.Text ?? string.Empty
@@ -1198,6 +1211,7 @@ internal sealed class ShellWindow : Window
 
         _busy = true;
         _execution = new CancellationTokenSource();
+        ShowDocument(0);
         SetStatus("执行脚本…");
         AppendOutput("执行脚本：" + Preview(_editor.Text ?? string.Empty));
 
@@ -1455,19 +1469,93 @@ internal sealed class ShellWindow : Window
         return caret - start;
     }
 
-    private void OpenTable(string container, string table)
+    private void OpenTable(string container, string table) => _ = OpenTableDocumentAsync(container, table);
+
+    /// <summary>
+    /// 双击表/视图：开的是这张表的数据页，不是把 select 语句塞进编辑器。
+    /// 同一张表已经开着就切过去，重复双击不会叠出一堆一样的页签。
+    /// </summary>
+    private async Task OpenTableDocumentAsync(string container, string table)
     {
-        var prefix = string.IsNullOrEmpty(container) ? table : container + "." + table;
-        _targetSchema = container;
-        _targetTable = table;
+        var session = _session;
+        if (session is null)
+        {
+            SetStatus("尚未连接");
+            return;
+        }
 
-        _suppressAutoComplete = true;
-        _editor.Text = "select * from " + prefix + " limit 100;";
-        _editor.TextArea.Caret.Offset = _editor.Text.Length;
-        _suppressAutoComplete = false;
+        var key = string.IsNullOrEmpty(container) ? table : container + "." + table;
+        var existing = _tableDocs.FindIndex(doc => string.Equals(doc.Key, key, StringComparison.Ordinal));
+        if (existing >= 0)
+        {
+            ShowDocument(existing + 1);
+            return;
+        }
 
-        _editor.Focus();
-        SetStatus("已生成查询 · " + prefix);
+        var document = new TableDocument(session, container, table);
+        _tableDocs.Add(document);
+        _docHost.Children.Add(document);
+
+        var header = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 6,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children =
+            {
+                Icons.View("table", 13, Palette.Muted),
+                new TextBlock
+                {
+                    Text = table,
+                    FontSize = 12,
+                    Foreground = Palette.TextStrong,
+                    VerticalAlignment = VerticalAlignment.Center,
+                },
+            },
+        };
+
+        var index = _docTabs.Add(header);
+        _docTabs.Select(index, raise: false);
+        ShowDocument(index);
+        SetStatus("正在读取 " + key);
+        await document.ReloadAsync();
+        SetStatus("已打开 " + key + " · " + _tableDocs[^1].RowSummary);
+    }
+
+    /// <summary>无人值守复核用：等价于在左树里双击一张表。</summary>
+    internal Task OpenTableDocumentForTestAsync(string schema, string table) =>
+        OpenTableDocumentAsync(schema, table);
+
+    /// <summary>文档页切换：0 是查询编辑器，其余按打开顺序对应数据页。</summary>
+    private void ShowDocument(int index)
+    {
+        _docTabs.Select(index, raise: false);
+        var query = index <= 0;
+        if (_queryDoc is not null)
+        {
+            _queryDoc.IsVisible = query;
+        }
+
+        for (var i = 0; i < _tableDocs.Count; i++)
+        {
+            _tableDocs[i].IsVisible = i + 1 == index;
+        }
+
+        // 结果区属于查询页：看表数据时把下半屏让给数据本身
+        if (_resultPanel is not null)
+        {
+            _resultPanel.IsVisible = query;
+        }
+
+        if (_resultSplitter is not null)
+        {
+            _resultSplitter.IsVisible = query;
+        }
+
+        if (query)
+        {
+            _editor.Focus();
+        }
     }
 
     /// <summary>视图菜单里的“对象详情”开关：关掉只是隐藏，选中的对象还留着。</summary>

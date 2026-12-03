@@ -1,320 +1,137 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sty="using:FluentAvalonia.Styling"
              x:Class="DataSurf.Desktop.App"
              RequestedThemeVariant="Dark">
 
   <Application.Resources>
-    <!-- 页签的完整主题：背景、顶边、圆角、内边距都走模板绑定，
-         选中时压的那条 2px 顶边才画得出来（Fluent 的 Button 模板不认 BorderThickness）。 -->
-    <ControlTheme x:Key="DockTab" TargetType="Button">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="0,2,0,0" />
-      <Setter Property="CornerRadius" Value="3,3,0,0" />
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="Foreground" Value="#9a9ea6" />
-      <Setter Property="Padding" Value="12,0" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="Template">
-        <ControlTemplate>
-          <Border Name="PART_Root"
-                  Background="{TemplateBinding Background}"
-                  BorderBrush="{TemplateBinding BorderBrush}"
-                  BorderThickness="{TemplateBinding BorderThickness}"
-                  CornerRadius="3,3,0,0"
-                  Padding="{TemplateBinding Padding}">
-            <ContentPresenter Content="{TemplateBinding Content}"
-                              HorizontalContentAlignment="Center"
-                              VerticalContentAlignment="Center" />
-          </Border>
-        </ControlTemplate>
-      </Setter>
+    <!-- 控件主题不再自己写模板。FluentAvalonia 的控件全部通过 WinUI 的语义资源取色，
+         这里把语义资源指向 DataGrip 实测出来的那一套颜色，控件内部的悬停、按下、
+         焦点、禁用状态就都是库自己给的，不再一层层打补丁。 -->
+    <Color x:Key="SystemAccentColor">#3574F0</Color>
+    <Color x:Key="SystemAccentColorLight1">#4B84F2</Color>
+    <Color x:Key="SystemAccentColorLight2">#5F94F5</Color>
+    <Color x:Key="SystemAccentColorLight3">#74A4F7</Color>
+    <Color x:Key="SystemAccentColorDark1">#2F66D6</Color>
+    <Color x:Key="SystemAccentColorDark2">#2A5ABE</Color>
+    <Color x:Key="SystemAccentColorDark3">#254EA6</Color>
 
-      <Style Selector="^:pointerover /template/ Border#PART_Root">
-        <Setter Property="Background" Value="#1e1f23" />
-      </Style>
+    <!-- 底层背景：窗口 / 面板 / 控件三档 -->
+    <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#191A1C" />
+    <SolidColorBrush x:Key="SolidBackgroundFillColorSecondaryBrush" Color="#1E1F23" />
+    <SolidColorBrush x:Key="SolidBackgroundFillColorTertiaryBrush" Color="#26282C" />
+    <SolidColorBrush x:Key="SolidBackgroundFillColorQuarternaryBrush" Color="#2A2C30" />
+    <SolidColorBrush x:Key="LayerFillColorDefaultBrush" Color="#1E1F23" />
+    <SolidColorBrush x:Key="LayerFillColorAltBrush" Color="#202226" />
+    <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#1E1F23" />
+    <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#232529" />
 
-      <Style Selector="^:pressed /template/ Border#PART_Root">
-        <Setter Property="Background" Value="#26282c" />
-      </Style>
+    <!-- 控件填充：默认 / 悬停 / 按下 -->
+    <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#1E1F23" />
+    <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="#26282C" />
+    <SolidColorBrush x:Key="ControlFillColorTertiaryBrush" Color="#202226" />
+    <SolidColorBrush x:Key="ControlFillColorDisabledBrush" Color="#1C1D20" />
+    <SolidColorBrush x:Key="ControlFillColorTransparentBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="SubtleFillColorTransparentBrush" Color="Transparent" />
+    <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="#26282C" />
+    <SolidColorBrush x:Key="SubtleFillColorTertiaryBrush" Color="#2E3138" />
 
-      <Style Selector="^:focus-visible /template/ Border#PART_Root">
-        <Setter Property="BorderBrush" Value="#3574f0" />
-      </Style>
-    </ControlTheme>
-    <!-- 树行的展开箭头：Fluent 的 ToggleButton 选中时会给一块强调色底，
-         在深色树里像贴了个蓝方块，所以整块换成一个只有箭头的模板 -->
-    <ControlTheme x:Key="TreeChevron" TargetType="ToggleButton">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="Template">
-        <ControlTemplate>
-          <ContentPresenter Content="{TemplateBinding Content}"
-                            HorizontalContentAlignment="Center"
-                            VerticalContentAlignment="Center" />
-        </ControlTemplate>
-      </Setter>
-    </ControlTheme>
+    <!-- 描边：控件边、卡片边、分隔线 -->
+    <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="#393C44" />
+    <SolidColorBrush x:Key="ControlStrokeColorSecondaryBrush" Color="#2F3136" />
+    <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#2F3136" />
+    <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#2F3136" />
+    <SolidColorBrush x:Key="SurfaceStrokeColorDefaultBrush" Color="#2F3136" />
 
-    <!-- 树行：24 高、16 见方的箭头框、选中 3 圆角，和 DataGrip 的树一个密度。
-         之前是直接改 Fluent 模板的零散属性，行高、悬停、箭头位置都各管一段，
-         叠在一起就是“生硬”。 -->
-    <ControlTheme x:Key="{x:Type TreeViewItem}" TargetType="TreeViewItem">
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="MinHeight" Value="26" />
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="Foreground" Value="#c5c8ce" />
-      <Setter Property="Template">
-        <ControlTemplate>
-          <StackPanel>
-            <Border Name="PART_LayoutRoot"
-                    Background="Transparent"
-                    CornerRadius="3"
-                    Height="26"
-                    Margin="4,0,6,0">
-              <Grid ColumnDefinitions="16,*">
-                <ToggleButton Name="PART_ExpandCollapseChevron"
-                              Theme="{StaticResource TreeChevron}"
-                              Grid.Column="0"
-                              Width="16" Height="16"
-                              MinWidth="0" MinHeight="0"
-                              HorizontalAlignment="Center"
-                              VerticalAlignment="Center"
-                              IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}">
-                  <Path Name="Chevron" Data="M9 5.5 15.5 12 9 18.5"
-                        Stroke="#8c9099" StrokeThickness="1.5"
-                        StrokeLineCap="Round" StrokeJoin="Round"
-                        Width="11" Height="11" Stretch="Uniform"
-                        RenderTransformOrigin="50%,50%" />
-                </ToggleButton>
-                <ContentPresenter Name="PART_HeaderPresenter"
-                                  Grid.Column="1"
-                                  Content="{TemplateBinding Header}"
-                                  ContentTemplate="{TemplateBinding HeaderTemplate}"
-                                  VerticalAlignment="Center"
-                                  Margin="2,0,0,0" />
-              </Grid>
-            </Border>
-            <ItemsPresenter Name="PART_ItemsPresenter" Margin="12,0,0,0"
-                            IsVisible="{TemplateBinding IsExpanded}" />
-          </StackPanel>
-        </ControlTemplate>
-      </Setter>
+    <!-- 文字四档 -->
+    <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#DFE1E5" />
+    <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#C5C8CE" />
+    <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="#9A9EA6" />
+    <SolidColorBrush x:Key="TextFillColorDisabledBrush" Color="#6E7278" />
 
-      <Style Selector="^:expanded /template/ Path#Chevron">
-        <Setter Property="RenderTransform" Value="rotate(90deg)" />
-      </Style>
-
-      <Style Selector="^:pointerover /template/ Border#PART_LayoutRoot">
-        <Setter Property="Background" Value="#1f2124" />
-      </Style>
-
-      <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
-        <Setter Property="Background" Value="#233558" />
-      </Style>
-
-      <Style Selector="^:selected:pointerover /template/ Border#PART_LayoutRoot">
-        <Setter Property="Background" Value="#26395e" />
-      </Style>
-
-      <Style Selector="^:focus-visible /template/ Border#PART_LayoutRoot">
-        <Setter Property="BorderBrush" Value="#3574f0" />
-        <Setter Property="BorderThickness" Value="1" />
-      </Style>
-    </ControlTheme>
-
+    <!-- 强调色填充：选中行、选中页签、主按钮 -->
+    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#3574F0" />
+    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#4B84F2" />
+    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#2F66D6" />
+    <SolidColorBrush x:Key="AccentFillColorDisabledBrush" Color="#2A3A55" />
+    <SolidColorBrush x:Key="SystemControlHighlightListAccentLowBrush" Color="#233558" />
+    <SolidColorBrush x:Key="SystemControlHighlightListAccentMediumBrush" Color="#26395E" />
+    <SolidColorBrush x:Key="SystemControlHighlightListLowBrush" Color="#1F2124" />
+    <SolidColorBrush x:Key="SystemControlHighlightListMediumBrush" Color="#232529" />
   </Application.Resources>
 
   <Application.Styles>
-    <FluentTheme />
+    <sty:FluentAvaloniaTheme PreferSystemTheme="False"
+                             PreferUserAccentColor="False"
+                             CustomAccentColor="#3574F0" />
     <!-- AvaloniaEdit 的控件模板走 avares 资源；不挂这条，编辑器区域整个是黑的 -->
     <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
 
-    <!-- 基座是 Fluent，但外观按 DataGrip 收紧：正文 13、控件 26 高、3 圆角、无阴影。
-         字号不是凑的：DataGrip 用默认字体（options 里没有覆盖字体），界面与编辑器都是 13，
-         craft-anything 抓到的截图里小写字母高度也落在 13 号字上。 -->
+    <!-- 只留密度和字号的收口，形态交给库 -->
     <Style Selector="TextBlock">
       <Setter Property="FontSize" Value="13" />
-      <Setter Property="Foreground" Value="#c5c8ce" />
     </Style>
 
     <Style Selector="Button">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="Padding" Value="8,2" />
-      <Setter Property="MinHeight" Value="26" />
       <Setter Property="FontSize" Value="13" />
-      <Setter Property="Foreground" Value="#c5c8ce" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-
-    <Style Selector="Button /template/ ContentPresenter">
       <Setter Property="CornerRadius" Value="3" />
-    </Style>
-
-    <Style Selector="Button:not(.primary):pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#2e3138" />
-    </Style>
-
-    <Style Selector="Button:not(.primary):pressed /template/ ContentPresenter">
-      <Setter Property="Background" Value="#393c44" />
-    </Style>
-
-    <Style Selector="Button.primary">
-      <Setter Property="Background" Value="#3574f0" />
-      <Setter Property="Foreground" Value="White" />
-    </Style>
-
-    <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#3f7cf7" />
-    </Style>
-
-    <Style Selector="Button.primary:pressed /template/ ContentPresenter">
-      <Setter Property="Background" Value="#2f66d6" />
-    </Style>
-
-    <Style Selector="Button.icon">
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="MinWidth" Value="24" />
-      <Setter Property="Width" Value="24" />
-      <Setter Property="Height" Value="24" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-    </Style>
-
-    <!-- 选中态用类切换：ControlTheme 的模板负责画，类样式只改属性 -->
-    <Style Selector="Button.selected">
-      <Setter Property="Background" Value="#233558" />
-      <Setter Property="BorderBrush" Value="#2d4981" />
-      <Setter Property="Foreground" Value="#dfe1e5" />
-    </Style>
-<!-- 焦点只在键盘走到时给一圈细边，鼠标点完不留残余 -->
-    <Style Selector="Button:focus-visible /template/ ContentPresenter">
-      <Setter Property="BorderBrush" Value="#3574f0" />
-      <Setter Property="BorderThickness" Value="1" />
-    </Style>
-
-    <!-- 执行是工具条里的主动作，但不再整块填满蓝底：蓝色只落在播放图标上，
-         按钮本体和旁边的事务按钮同一套描边，密度才统一 -->
-    <Style Selector="Button.run">
-      <Setter Property="Background" Value="#1e1f23" />
-      <Setter Property="BorderBrush" Value="#2f3136" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="Foreground" Value="#dfe1e5" />
-      <Setter Property="MinHeight" Value="24" />
-    </Style>
-
-    <Style Selector="Button.run:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#26282c" />
-    </Style>
-
-    <Style Selector="Button.run:pressed /template/ ContentPresenter">
-      <Setter Property="Background" Value="#2e3138" />
     </Style>
 
     <Style Selector="TextBox">
-      <Setter Property="Background" Value="#1e1f23" />
-      <Setter Property="BorderBrush" Value="#393c44" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="Padding" Value="6,3" />
-      <Setter Property="MinHeight" Value="26" />
       <Setter Property="FontSize" Value="13" />
-      <Setter Property="Foreground" Value="#c5c8ce" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="MinHeight" Value="26" />
       <Setter Property="SelectionBrush" Value="#233558" />
     </Style>
 
-    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
-      <Setter Property="BorderBrush" Value="#3574f0" />
+    <Style Selector="ComboBox">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="MinHeight" Value="26" />
     </Style>
 
-    <!-- Fluent 的复选框是 20 见方，放进 26 高的工具条里明显压过旁边的图标；
-         JetBrains 的勾选框是 15 见方、3 圆角、1 像素边。这里整块换掉模板。 -->
     <Style Selector="CheckBox">
       <Setter Property="FontSize" Value="12" />
       <Setter Property="MinHeight" Value="0" />
-      <Setter Property="Foreground" Value="#8c9099" />
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="Template">
-        <ControlTemplate>
-          <StackPanel Orientation="Horizontal" Background="Transparent" VerticalAlignment="Center">
-            <Border Name="PART_Box" Width="15" Height="15" CornerRadius="3"
-                    Background="Transparent" BorderBrush="#5a5d63" BorderThickness="1"
-                    VerticalAlignment="Center">
-              <Path Name="PART_Check" Data="M3.5,7.5 L6.2,10.3 L11.6,4.6"
-                    Stroke="White" StrokeThickness="1.6"
-                    StrokeLineCap="Round" StrokeJoin="Round"
-                    IsVisible="False"
-                    HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Border>
-            <ContentPresenter Name="PART_ContentPresenter" Margin="6,0,0,0"
-                              VerticalAlignment="Center"
-                              Content="{TemplateBinding Content}" />
-          </StackPanel>
-        </ControlTemplate>
-      </Setter>
     </Style>
 
-    <Style Selector="CheckBox:checked /template/ Border#PART_Box">
-      <Setter Property="Background" Value="#3574f0" />
-      <Setter Property="BorderBrush" Value="#3574f0" />
-    </Style>
-
-    <Style Selector="CheckBox:checked /template/ Path#PART_Check">
-      <Setter Property="IsVisible" Value="True" />
-    </Style>
-
-    <Style Selector="CheckBox:pointerover /template/ Border#PART_Box">
-      <Setter Property="BorderBrush" Value="#8c9099" />
+    <Style Selector="TreeViewItem">
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Padding" Value="4,0,6,0" />
     </Style>
 
     <Style Selector="ToolTip">
-      <Setter Property="Background" Value="#1e1f23" />
-      <Setter Property="BorderBrush" Value="#393c44" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="Foreground" Value="#c5c8ce" />
-      <Setter Property="Padding" Value="7,3" />
       <Setter Property="FontSize" Value="12" />
-    </Style>
-
-    <Style Selector="GridSplitter">
-      <Setter Property="Background" Value="#2f3136" />
-    </Style>
-
-    <Style Selector="MenuFlyoutPresenter">
-      <Setter Property="Background" Value="#1e1f23" />
-      <Setter Property="BorderBrush" Value="#393c44" />
+      <Setter Property="Padding" Value="7,3" />
       <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="Padding" Value="4" />
-    </Style>
-
-    <!-- 顶栏菜单与下拉：跟着正文 13 号，深底浅字，悬停块与按钮同一档 -->
-    <Style Selector="Menu">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="FontSize" Value="13" />
     </Style>
 
     <Style Selector="MenuItem">
       <Setter Property="FontSize" Value="13" />
-      <Setter Property="Foreground" Value="#c5c8ce" />
-      <Setter Property="Padding" Value="8,4" />
     </Style>
 
-    <Style Selector="Menu > MenuItem">
-      <Setter Property="Padding" Value="8,3" />
+    <Style Selector="GridSplitter">
+      <Setter Property="Background" Value="#2F3136" />
     </Style>
 
-    <Style Selector="MenuItem:pointerover">
-      <Setter Property="Background" Value="#2e3138" />
+    <!-- 图标按钮：24 见方、无底色，DataGrip 的工具条就是这个密度 -->
+    <Style Selector="Button.icon">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinWidth" Value="24" />
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
 
-    <Style Selector="MenuFlyoutPresenter Separator">
-      <Setter Property="Background" Value="#2f3136" />
+    <Style Selector="Button.selected">
+      <Setter Property="Background" Value="#233558" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="#2D4981" />
     </Style>
   </Application.Styles>
 
