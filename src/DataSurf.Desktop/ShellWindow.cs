@@ -49,6 +49,11 @@ internal sealed class ShellWindow : Window
     private readonly TextBlock _infoLabel = new();
     private readonly TextBlock _resultSummary = new();
     private readonly TextBlock _resultFlags = new();
+    private readonly TextBox _resultFilter = new();
+    private readonly CheckBox _resultFilterRows = new() { Content = "过滤行", IsChecked = true };
+    private string _resultBaseSummary = string.Empty;
+    private int _querySortIndex = -1;
+    private bool _querySortDesc;
     private readonly DockTabStrip _resultTabs = new();
     private readonly DockTabStrip _docTabs = new();
 
@@ -1335,9 +1340,58 @@ internal sealed class ShellWindow : Window
 
         var tabs = _resultTabs;
         tabs.VerticalAlignment = VerticalAlignment.Bottom;
+        _resultFilter.Width = 120;
+        _resultFilter.FontSize = 12;
+        _resultFilter.PlaceholderText = "过滤本页";
+        _resultFilter.VerticalAlignment = VerticalAlignment.Center;
+        _resultFilter.Margin = new Thickness(12, 0, 6, 0);
+        _resultFilter.TextChanged += (_, _) =>
+        {
+            _grid.SetFilter(_resultFilterRows.IsChecked == true ? _resultFilter.Text : null);
+            UpdateResultSummary();
+        };
+        _resultFilterRows.FontSize = 12;
+        _resultFilterRows.VerticalAlignment = VerticalAlignment.Center;
+        _resultFilterRows.IsCheckedChanged += (_, _) =>
+        {
+            _grid.SetFilter(_resultFilterRows.IsChecked == true ? _resultFilter.Text : null);
+            UpdateResultSummary();
+        };
+        _grid.SortRequested += (index, append) =>
+        {
+            if (append && index != _querySortIndex)
+            {
+                // 查询结果没有服务端排序可用，本地只保留一列
+                return;
+            }
+
+            if (index == _querySortIndex)
+            {
+                _querySortDesc = !_querySortDesc;
+            }
+            else
+            {
+                _querySortIndex = index;
+                _querySortDesc = false;
+            }
+
+            _grid.SortLocal(index, _querySortDesc);
+            UpdateResultSummary();
+        };
+
+        var resultFilter = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 6,
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Children = { _resultFilter, _resultFilterRows },
+        };
+
         var header = new DockPanel { LastChildFill = false };
         DockPanel.SetDock(tabs, Dock.Left);
         header.Children.Add(tabs);
+        DockPanel.SetDock(resultFilter, Dock.Left);
+        header.Children.Add(resultFilter);
         DockPanel.SetDock(stats, Dock.Right);
         header.Children.Add(stats);
 
@@ -2010,14 +2064,42 @@ internal sealed class ShellWindow : Window
     /// <summary>把一次执行结果铺到界面上：网格、统计、截断标记，顺带复位待提交条。</summary>
     private void ApplyResult(QueryResult result)
     {
+        _grid.ClearLocalView();
+        _querySortIndex = -1;
+        _querySortDesc = false;
         _grid.SetResult(result);
         UpdateEditBar();
-        _resultSummary.Text = result.Columns.Count > 0
+        _resultBaseSummary = result.Columns.Count > 0
             ? result.Rows.Count + " 行 · " + result.Columns.Count + " 列 · "
               + result.Elapsed.TotalMilliseconds.ToString("F1") + " ms"
             : "影响 " + result.AffectedRows + " 行 · "
               + result.Elapsed.TotalMilliseconds.ToString("F1") + " ms";
         _resultFlags.Text = result.Truncated ? "已截断" : string.Empty;
+        _resultFilter.Text = string.Empty;
+        UpdateResultSummary();
+    }
+
+    /// <summary>筛选或本页排序生效时，把命中数与排序方向补在统计后面。</summary>
+    private void UpdateResultSummary()
+    {
+        if (_resultBaseSummary.Length == 0)
+        {
+            return;
+        }
+
+        if (!_grid.HasLocalView)
+        {
+            _resultSummary.Text = _resultBaseSummary;
+            return;
+        }
+
+        var text = "本页命中 " + _grid.VisibleRowCount + " / " + _grid.TotalRowCount + " 行";
+        if (_querySortIndex >= 0 && _querySortIndex < _grid.ColumnNames.Count)
+        {
+            text += " · 排序 " + _grid.ColumnNames[_querySortIndex] + (_querySortDesc ? " ↓" : " ↑");
+        }
+
+        _resultSummary.Text = text;
     }
 
     /// <summary>光标所在的那一条语句；光标落在空行上就取最后一条。</summary>
@@ -4278,6 +4360,25 @@ internal sealed class ShellWindow : Window
     }
 
     internal Task RunVisibleAsync() => ExecuteAsync();
+
+    /// <summary>自检：在查询结果上方输入本页过滤词并回读命中数。</summary>
+    internal void DebugFilterResult(string text)
+    {
+        _resultFilter.Text = text;
+        _grid.SetFilter(_resultFilterRows.IsChecked == true ? text : null);
+        UpdateResultSummary();
+        Console.WriteLine("RFILTER=" + _grid.VisibleRowCount + "/" + _grid.TotalRowCount + " SUMMARY=" + _resultSummary.Text);
+    }
+
+    /// <summary>自检：点结果列头做本页排序。</summary>
+    internal void DebugSortResult(int index)
+    {
+        _querySortIndex = index;
+        _querySortDesc = false;
+        _grid.SortLocal(index, false);
+        UpdateResultSummary();
+        Console.WriteLine("RSORT=" + _resultSummary.Text);
+    }
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {

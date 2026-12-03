@@ -611,8 +611,23 @@ internal sealed class ResultGridView : UserControl
         EditsChanged?.Invoke();
     }
 
+    /// <summary>清掉本页筛选、取值筛选与本地排序；新执行的结果从干净状态开始。</summary>
+    public void ClearLocalView()
+    {
+        _filter = string.Empty;
+        _valueFilters.Clear();
+        _localSortIndex = -1;
+        _localSortDesc = false;
+    }
+
     /// <summary>当前显示的行数（筛选后）。</summary>
     public int VisibleRowCount => _rows.Count;
+
+    /// <summary>结果集原始行数，筛选提示里的分母。</summary>
+    public int TotalRowCount => _result?.Rows.Count ?? 0;
+
+    /// <summary>本页排序当前是不是降序。</summary>
+    public bool LocalSortDescending => _localSortDesc;
 
     /// <summary>列名与序号，列管理弹窗按这个顺序列。</summary>
     public IReadOnlyList<string> ColumnNames =>

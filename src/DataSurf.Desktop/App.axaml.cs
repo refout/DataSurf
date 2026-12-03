@@ -64,7 +64,25 @@ public partial class App : Application
 
             if (Environment.GetEnvironmentVariable("DS_UI_RUN") == "1")
             {
+                // 自动连接是异步的，执行前先等会话就绪
+                for (var wait = 0; wait < 60 && window.SessionForDebug is null; wait++)
+                {
+                    await Task.Delay(100);
+                }
+
                 await window.RunVisibleAsync();
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_RESULTFILTER") is { Length: > 0 } resultFilter)
+            {
+                await Task.Delay(300);
+                window.DebugFilterResult(resultFilter);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_RESULTSORT") is { Length: > 0 } resultSort)
+            {
+                await Task.Delay(300);
+                window.DebugSortResult(int.Parse(resultSort));
             }
 
             if (Environment.GetEnvironmentVariable("DS_UI_LAYOUT") == "1")
