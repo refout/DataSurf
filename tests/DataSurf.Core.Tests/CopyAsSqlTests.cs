@@ -72,9 +72,9 @@ public class CopyAsSqlTests
     public void Literal_FormatsTimeAndBytes()
     {
         Assert.Equal(
-            "'2026-12-03 04:25:36.000000'",
+            "'2026-12-03 04:25:36.000000'::timestamp",
             CopyAsSql.Literal(new DateTime(2026, 12, 3, 4, 25, 36, DateTimeKind.Unspecified)));
-        Assert.Equal("'\\x00ff'", CopyAsSql.Literal(new byte[] { 0x00, 0xff }));
+        Assert.Equal("'\\x00ff'::bytea", CopyAsSql.Literal(new byte[] { 0x00, 0xff }));
         Assert.Equal("NULL", CopyAsSql.Literal(null));
     }
 

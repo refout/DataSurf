@@ -4,12 +4,80 @@ using DataSurf.Abstractions;
 
 namespace DataSurf.Core.Sql;
 
+/// <summary>生成字面量的方言；只有引用方式与时间/二进制的写法不同。</summary>
+public enum SqlDialect
+{
+    Postgres,
+    Sqlite,
+}
+
 /// <summary>
-/// 把结果集里的一行还原成 INSERT / UPDATE 文本。
+/// 把结果集里的行还原成 INSERT / UPDATE 文本。
 /// 值按类型写成字面量，标识符加双引号，SQLite 与 PostgreSQL 都认这套写法。
 /// </summary>
 public static class CopyAsSql
 {
+    /// <summary>多行 INSERT；columns 为空表示全部列。</summary>
+    public static IReadOnlyList<string> InsertMany(
+        string? schema,
+        string table,
+        QueryResult result,
+        IEnumerable<int> rows,
+        IReadOnlyList<int>? columns,
+        SqlDialect dialect = SqlDialect.Postgres)
+    {
+        var indexes = columns is { Count: > 0 }
+            ? columns.ToArray()
+            : Enumerable.Range(0, result.Columns.Count).ToArray();
+        var names = indexes.Select(index => Quote(result.Columns[index].Name));
+        var head = "insert into " + Qualified(schema, table) + " (" + string.Join(", ", names) + ") values (";
+        var statements = new List<string>();
+        foreach (var rowIndex in rows)
+        {
+            var row = Row(result, rowIndex);
+            var values = indexes.Select(index => Literal(row[index], dialect));
+            statements.Add(head + string.Join(", ", values) + ");");
+        }
+
+        return statements;
+    }
+
+    /// <summary>按主键生成 UPDATE；没有键列时返回 null，由调用方说明原因。</summary>
+    public static IReadOnlyList<string>? UpdateMany(
+        string? schema,
+        string table,
+        QueryResult result,
+        IEnumerable<int> rows,
+        IReadOnlyCollection<string> keyColumns,
+        IReadOnlyList<int>? columns = null,
+        SqlDialect dialect = SqlDialect.Postgres)
+    {
+        var keys = Enumerable.Range(0, result.Columns.Count)
+            .Where(index => keyColumns.Contains(result.Columns[index].Name, StringComparer.OrdinalIgnoreCase))
+            .ToArray();
+        if (keys.Length == 0)
+        {
+            return null;
+        }
+
+        var targets = columns is { Count: > 0 }
+            ? columns.Where(index => !keys.Contains(index)).ToArray()
+            : Enumerable.Range(0, result.Columns.Count).Except(keys).ToArray();
+
+        var statements = new List<string>();
+        foreach (var rowIndex in rows)
+        {
+            var row = Row(result, rowIndex);
+            var set = targets.Select(index => Quote(result.Columns[index].Name) + " = " + Literal(row[index], dialect));
+            var where = keys.Select(index => Quote(result.Columns[index].Name) + " = " + Literal(row[index], dialect));
+            statements.Add("update " + Qualified(schema, table)
+                           + " set " + string.Join(", ", set)
+                           + " where " + string.Join(" and ", where) + ";");
+        }
+
+        return statements;
+    }
+
     public static string Insert(string? schema, string table, QueryResult result, int rowIndex)
     {
         var row = Row(result, rowIndex);
@@ -56,7 +124,9 @@ public static class CopyAsSql
     }
 
     /// <summary>单个值写成 SQL 字面量；未知类型按文本加引号，不猜。</summary>
-    public static string Literal(object? value)
+    public static string Literal(object? value) => Literal(value, SqlDialect.Postgres);
+
+    public static string Literal(object? value, SqlDialect dialect)
     {
         switch (value)
         {
@@ -69,17 +139,19 @@ public static class CopyAsSql
             case char ch:
                 return QuoteText(ch.ToString());
             case byte[] bytes:
-                return QuoteText("\\x" + Convert.ToHexString(bytes).ToLowerInvariant());
+                return dialect == SqlDialect.Sqlite
+                    ? "X'" + Convert.ToHexString(bytes) + "'"
+                    : QuoteText("\\x" + Convert.ToHexString(bytes).ToLowerInvariant()) + "::bytea";
             case DateTime time:
-                return QuoteText(time.ToString("yyyy-MM-dd HH:mm:ss.ffffff", CultureInfo.InvariantCulture));
+                return QuoteText(time.ToString("yyyy-MM-dd HH:mm:ss.ffffff", CultureInfo.InvariantCulture)) + Cast(dialect, "timestamp");
             case DateTimeOffset offset:
-                return QuoteText(offset.ToString("yyyy-MM-dd HH:mm:ss.ffffffzzz", CultureInfo.InvariantCulture));
+                return QuoteText(offset.ToString("yyyy-MM-dd HH:mm:ss.ffffffzzz", CultureInfo.InvariantCulture)) + Cast(dialect, "timestamptz");
             case DateOnly date:
-                return QuoteText(date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+                return QuoteText(date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)) + Cast(dialect, "date");
             case TimeOnly clock:
-                return QuoteText(clock.ToString("HH:mm:ss.ffffff", CultureInfo.InvariantCulture));
+                return QuoteText(clock.ToString("HH:mm:ss.ffffff", CultureInfo.InvariantCulture)) + Cast(dialect, "time");
             case TimeSpan span:
-                return QuoteText(span.ToString("c", CultureInfo.InvariantCulture));
+                return QuoteText(span.ToString("c", CultureInfo.InvariantCulture)) + Cast(dialect, "interval");
             case sbyte or byte or short or ushort or int or uint or long or ulong
                 or float or double or decimal:
                 return Convert.ToString(value, CultureInfo.InvariantCulture) ?? "NULL";
@@ -87,6 +159,10 @@ public static class CopyAsSql
                 return QuoteText(Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty);
         }
     }
+
+    /// <summary>SQLite 用动态类型，不做显式转换；PostgreSQL 补上类型避免时区歧义。</summary>
+    private static string Cast(SqlDialect dialect, string type) =>
+        dialect == SqlDialect.Postgres ? "::" + type : string.Empty;
 
     public static string Quote(string identifier) =>
         "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";

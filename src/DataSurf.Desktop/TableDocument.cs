@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
 using DataSurf.Core.Editing;
+using DataSurf.Core.Sql;
 
 namespace DataSurf.Desktop;
 
@@ -180,8 +181,7 @@ internal sealed class TableDocument : UserControl
         Content = body;
 
         _grid.EditsChanged += UpdateEditBar;
-        _grid.CopyInsertRequested += () => _ = CopyRowAsync(asUpdate: false);
-        _grid.CopyUpdateRequested += () => _ = CopyRowAsync(asUpdate: true);
+        _grid.CopySqlRequested += (mode, _, _) => _ = CopySqlAsync(mode);
         _grid.CellActivated += OnCellActivated;
         _grid.ExportRequested += format =>
         {
@@ -276,6 +276,23 @@ internal sealed class TableDocument : UserControl
         _summary.Foreground = error ? Palette.Error : Palette.Success;
     }
 
+    /// <summary>复制为语句：走预览再进剪贴板。</summary>
+    private async Task CopySqlAsync(string mode)
+    {
+        var owner = TopLevel.GetTopLevel(this) as Window;
+        if (owner is null)
+        {
+            return;
+        }
+
+        var dialect = _session.Descriptor.Id.Contains("sqlite", StringComparison.OrdinalIgnoreCase)
+            ? SqlDialect.Sqlite
+            : SqlDialect.Postgres;
+        var (message, error) = await RowCopy.CopyManyAsync(owner, _grid, _schema, _table, KeyColumns, mode, dialect);
+        _summary.Text = message;
+        _summary.Foreground = error ? Palette.Error : Palette.Success;
+    }
+
     /// <summary>把选中行写进剪贴板，返回给状态栏的一句话。</summary>
     internal Task<(string Message, bool Error)> CopyAsync(bool asUpdate) =>
         RowCopy.CopyAsync(this, _grid, _schema, _table, KeyColumns, asUpdate);
@@ -304,6 +321,8 @@ internal sealed class TableDocument : UserControl
             }
 
             UpdateEditability(result);
+            _grid.UpdateCopyEnabled = KeyColumns.Count > 0;
+            _grid.UpdateCopyHint = "该表没有主键，只能生成 INSERT";
             _foreignKeys = await LoadForeignKeysAsync();
 
             var text = result.Rows.Count + " 行 · " + result.Columns.Count + " 列 · "

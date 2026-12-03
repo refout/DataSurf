@@ -3,7 +3,7 @@ using DataSurf.Core.Sql;
 
 namespace DataSurf.Desktop;
 
-/// <summary>把结果网格选中的一行写进剪贴板，返回给状态栏的一句话。</summary>
+/// <summary>把结果网格选中的行变成 INSERT / UPDATE：先预览，确认后进剪贴板，不执行。</summary>
 internal static class RowCopy
 {
     public static async Task<(string Message, bool Error)> CopyAsync(
@@ -12,7 +12,8 @@ internal static class RowCopy
         string? schema,
         string table,
         IReadOnlyList<string> keyColumns,
-        bool asUpdate)
+        bool asUpdate,
+        SqlDialect dialect = SqlDialect.Postgres)
     {
         var result = grid.Result;
         if (result is null || result.Columns.Count == 0 || result.Rows.Count == 0)
@@ -32,6 +33,63 @@ internal static class RowCopy
 
         return await ClipboardText.SetAsync(owner, sql)
             ? ("已复制第 " + (index + 1) + " 行：" + Shorten(sql), false)
+            : ("剪贴板不可用", true);
+    }
+
+    /// <summary>按模式生成多条语句；UPDATE 缺主键时不生成，返回原因。</summary>
+    public static async Task<(string Message, bool Error)> CopyManyAsync(
+        Window owner,
+        ResultGridView grid,
+        string? schema,
+        string table,
+        IReadOnlyList<string> keyColumns,
+        string mode,
+        SqlDialect dialect)
+    {
+        var result = grid.Result;
+        if (result is null || result.Columns.Count == 0 || result.Rows.Count == 0)
+        {
+            return ("没有可复制的行", true);
+        }
+
+        var rows = grid.SelectedRowIndexes;
+        var selectedNames = grid.SelectedColumnNames;
+
+        IReadOnlyList<string>? statements;
+        if (mode == "update")
+        {
+            if (keyColumns.Count == 0)
+            {
+                return ("该表没有主键，只能生成 INSERT", true);
+            }
+
+            statements = CopyAsSql.UpdateMany(schema, table, result, rows, keyColumns, null, dialect);
+            if (statements is null)
+            {
+                return ("结果里找不到主键列，只能生成 INSERT", true);
+            }
+        }
+        else
+        {
+            var columns = mode == "insert-selected" && selectedNames.Count > 0
+                ? Enumerable.Range(0, result.Columns.Count)
+                    .Where(index => selectedNames.Contains(result.Columns[index].Name, StringComparer.Ordinal))
+                    .ToArray()
+                : null;
+            statements = CopyAsSql.InsertMany(schema, table, result, rows, columns, dialect);
+        }
+
+        var preview = new CopyPreviewWindow(statements);
+        preview.Show(owner);
+        var confirmed = await preview.Result;
+        if (!confirmed)
+        {
+            return ("已取消复制", false);
+        }
+
+        var text = string.Join(Environment.NewLine, statements);
+        return await ClipboardText.SetAsync(owner, text)
+            ? ("已复制 " + statements.Count + " 条语句", false)
             : ("剪贴板不可用", true);
     }
 

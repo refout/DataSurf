@@ -59,10 +59,13 @@ internal sealed class ResultGridView : UserControl
     }
 
     /// <summary>右键「复制为 INSERT」。</summary>
-    public event Action? CopyInsertRequested;
+    /// <summary>复制为语句：模式 + 选中行 + 选中列名。</summary>
+    public event Action<string, IReadOnlyList<int>, IReadOnlyList<string>>? CopySqlRequested;
 
-    /// <summary>右键「复制为 UPDATE」。</summary>
-    public event Action? CopyUpdateRequested;
+    /// <summary>右键能选“复制为”；没有主键时 UPDATE 灰着并给出原因。</summary>
+    public bool UpdateCopyEnabled { get; set; } = true;
+
+    public string UpdateCopyHint { get; set; } = "需要主键才能生成 UPDATE";
 
     /// <summary>只读时双击单元格：把列号报给外壳，用外键跳转。</summary>
     public event Action<int>? CellActivated;
@@ -149,14 +152,29 @@ internal sealed class ResultGridView : UserControl
     {
         var menu = new ContextMenu();
 
-        var insert = new MenuItem { Header = "复制为 INSERT" };
-        insert.Click += (_, _) => CopyInsertRequested?.Invoke();
-        menu.Items.Add(insert);
+        var copy = new MenuItem { Header = "复制为" };
 
-        var update = new MenuItem { Header = "复制为 UPDATE" };
-        update.Click += (_, _) => CopyUpdateRequested?.Invoke();
-        menu.Items.Add(update);
+        var insertAll = new MenuItem { Header = "INSERT（全部列）" };
+        insertAll.Click += (_, _) => CopySqlRequested?.Invoke("insert-all", SelectedRowIndexes, Array.Empty<string>());
+        copy.Items.Add(insertAll);
 
+        var insertSelected = new MenuItem { Header = "INSERT（当前列）" };
+        insertSelected.Click += (_, _) => CopySqlRequested?.Invoke("insert-selected", SelectedRowIndexes, SelectedColumnNames);
+        copy.Items.Add(insertSelected);
+
+        var update = new MenuItem
+        {
+            Header = "UPDATE（按主键）",
+            IsEnabled = UpdateCopyEnabled,
+        };
+        if (!UpdateCopyEnabled)
+        {
+            ToolTip.SetTip(update, UpdateCopyHint);
+        }
+
+        update.Click += (_, _) => CopySqlRequested?.Invoke("update", SelectedRowIndexes, Array.Empty<string>());
+        copy.Items.Add(update);
+        menu.Items.Add(copy);
         menu.Items.Add(new Separator());
         foreach (var format in new[] { "CSV", "JSON", "INSERT" })
         {
@@ -185,6 +203,31 @@ internal sealed class ResultGridView : UserControl
     public QueryResult? Result => _result;
 
     public int SelectedRowIndex => _grid.SelectedIndex;
+
+    /// <summary>多选时的行下标；没多选就取当前行，再没有就第 0 行。</summary>
+    public IReadOnlyList<int> SelectedRowIndexes
+    {
+        get
+        {
+            var indexes = _grid.SelectedItems?
+                .OfType<DataRow>()
+                .Select(static row => row.Number - 1)
+                .ToArray();
+            if (indexes is { Length: > 0 })
+            {
+                return indexes;
+            }
+
+            var current = _grid.SelectedIndex;
+            return current >= 0 ? new[] { current } : new[] { 0 };
+        }
+    }
+
+    /// <summary>当前列名；没选中列就是空，调用方按全部列处理。</summary>
+    public IReadOnlyList<string> SelectedColumnNames =>
+        _grid.CurrentColumn?.Header?.ToString() is { Length: > 0 } name
+            ? new[] { name }
+            : Array.Empty<string>();
 
     public bool HasEdits => _rows.Any(static row => row.Pending.Count > 0);
 
