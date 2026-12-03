@@ -9,7 +9,6 @@ namespace DataSurf.Core.Tunneling;
 /// </summary>
 public sealed class KnownHosts
 {
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private readonly string _path;
     private readonly Dictionary<string, string> _entries;
 
@@ -92,9 +91,21 @@ public sealed class KnownHosts
                 return new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             }
 
-            var text = File.ReadAllText(path);
-            var parsed = JsonSerializer.Deserialize<Dictionary<string, string>>(text);
-            return new Dictionary<string, string>(parsed ?? new Dictionary<string, string>(), StringComparer.OrdinalIgnoreCase);
+            // 用 JsonDocument 而不是泛型反序列化：NativeAOT 下不需要源生成上下文
+            using var document = JsonDocument.Parse(File.ReadAllText(path));
+            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (document.RootElement.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var property in document.RootElement.EnumerateObject())
+                {
+                    if (property.Value.ValueKind == JsonValueKind.String)
+                    {
+                        map[property.Name] = property.Value.GetString() ?? string.Empty;
+                    }
+                }
+            }
+
+            return map;
         }
         catch (Exception ex) when (ex is IOException or JsonException)
         {
@@ -110,6 +121,15 @@ public sealed class KnownHosts
             Directory.CreateDirectory(directory);
         }
 
-        File.WriteAllText(_path, JsonSerializer.Serialize(_entries, JsonOptions));
+        using var stream = File.Create(_path);
+        using var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true });
+        writer.WriteStartObject();
+        foreach (var (key, value) in _entries)
+        {
+            writer.WriteString(key, value);
+        }
+
+        writer.WriteEndObject();
+        writer.Flush();
     }
 }
