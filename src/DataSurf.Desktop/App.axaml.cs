@@ -212,6 +212,27 @@ public partial class App : Application
                 window.ShowDiagnosticTip();
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_NEWTAB") is { Length: > 0 } newTabText)
+            {
+                Console.WriteLine("NEWTAB index=" + window.AddQueryTabForTest(newTabText) + " count=" + window.DocumentTabCount);
+                await Task.Delay(300);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_CONNECT") is { Length: > 0 } connectProvider)
+            {
+                var dialog = window.CreateConnectDialogForTest(connectProvider);
+                dialog.Show();
+                await Task.Delay(500);
+                using var dialogBitmap = new RenderTargetBitmap(new PixelSize(560, 470), new Vector(96, 96));
+                dialogBitmap.Render(dialog);
+                dialogBitmap.Save(path, PngBitmapEncoderOptions.Default);
+                Console.WriteLine("SHOT=" + path + " 560x470 dialog=" + connectProvider);
+                dialog.Close();
+                Console.WriteLine("UI_SHOT=PASS");
+                desktop.Shutdown(0);
+                return;
+            }
+
             await Task.Delay(800);
 
             var width = (int)Math.Max(window.Bounds.Width, 320);
