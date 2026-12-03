@@ -49,10 +49,30 @@ internal sealed class PostgresSession : RelationalSession
         """;
 
     private const string ObjectsSql = """
-        select table_schema, table_name, table_type
-        from information_schema.tables
-        where table_schema = @schema
-        order by table_name
+        select distinct schema_name, object_name, kind
+        from (
+            select n.nspname as schema_name,
+                   c.relname as object_name,
+                   case c.relkind
+                       when 'v' then 'view'
+                       when 'm' then 'view'
+                       when 'S' then 'sequence'
+                       else 'table'
+                   end as kind
+            from pg_class c
+            join pg_namespace n on n.oid = c.relnamespace
+            where n.nspname = @schema
+              and c.relkind in ('r', 'p', 'v', 'm', 'S')
+            union all
+            select n.nspname,
+                   p.proname,
+                   case p.prokind when 'p' then 'procedure' else 'function' end
+            from pg_proc p
+            join pg_namespace n on n.oid = p.pronamespace
+            where n.nspname = @schema
+              and p.prokind in ('f', 'p')
+        ) objects
+        order by kind, object_name
         """;
 
     private const string ColumnsSql = """
@@ -113,7 +133,7 @@ internal sealed class PostgresSession : RelationalSession
             var schema = reader.GetString(0);
             var name = reader.GetString(1);
             var kind = reader.GetString(2);
-            result.Add(new DbObject(schema, name, kind.Contains("VIEW", StringComparison.Ordinal) ? "view" : "table"));
+            result.Add(new DbObject(schema, name, kind.ToLowerInvariant()));
         }
 
         return result;

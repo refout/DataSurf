@@ -76,9 +76,19 @@ internal sealed class SchemaTree
             return;
         }
 
+        if (!IsQueryable(reference.Kind))
+        {
+            return;
+        }
+
         e.Handled = true;
         _openTable(reference.Container, reference.Name);
     }
+
+    /// <summary>只有表和视图能当数据看；序列、函数这些只提供定义。</summary>
+    private static bool IsQueryable(string kind) =>
+        kind.Equals("table", StringComparison.OrdinalIgnoreCase)
+        || kind.Equals("view", StringComparison.OrdinalIgnoreCase);
 
     public TreeView View => _view;
 
@@ -179,9 +189,21 @@ internal sealed class SchemaTree
     /// <summary>第一个可见容器，图表按它取表。</summary>
     public string CurrentContainer { get; private set; } = "public";
 
-    public async Task LoadAsync(IDbSession session, string title, IReadOnlyList<SavedConnection>? saved = null)
+    /// <summary>被隐藏的模式，按连接名持久化在设置里。</summary>
+    private IReadOnlyList<string> _hidden = Array.Empty<string>();
+
+    private Action<IReadOnlyList<string>>? _hiddenChanged;
+
+    public async Task LoadAsync(
+        IDbSession session,
+        string title,
+        IReadOnlyList<SavedConnection>? saved = null,
+        IReadOnlyList<string>? hidden = null,
+        Action<IReadOnlyList<string>>? hiddenChanged = null)
     {
         _session = session;
+        _hidden = hidden ?? Array.Empty<string>();
+        _hiddenChanged = hiddenChanged;
         _view.Items.Clear();
         var root = Node(title, Palette.Text, "database", bold: true, glyph: ProviderBrand.View(session.Descriptor.Id, 14));
         _view.Items.Add(root);
@@ -205,8 +227,15 @@ internal sealed class SchemaTree
 
         var visible = containers
             .Where(static c => !c.Name.StartsWith("pg_toast", StringComparison.OrdinalIgnoreCase))
+            .Where(c => !_hidden.Contains(c.Name, StringComparer.OrdinalIgnoreCase))
             .OrderByDescending(static c => c.Name.Equals("public", StringComparison.OrdinalIgnoreCase))
             .ToArray();
+
+        if (visible.Length == 0)
+        {
+            root.Items.Add(Node("（模式都被隐藏了，右键任一根节点可恢复）", Palette.Muted));
+            return;
+        }
 
         CurrentContainer = visible[0].Name;
         foreach (var container in visible)
@@ -317,6 +346,13 @@ internal sealed class SchemaTree
                 var reference = new ObjectRef(container.Name, item.Name, item.Kind);
                 objectNode.Tag = reference;
                 objectNode.ContextMenu = BuildObjectMenu(reference);
+
+                // 序列和函数没有列可展开，直接在节点上留空，不给三角
+                if (!IsQueryable(item.Kind))
+                {
+                    groupNode.Items.Add(objectNode);
+                    continue;
+                }
 
                 // 展开时先给个占位，保证三角能点开，再异步换成真实内容
                 objectNode.Items.Add(Node("载入中…", Palette.Faint));
@@ -463,6 +499,28 @@ internal sealed class SchemaTree
         };
         menu.Items.Add(copy);
 
+        menu.Items.Add(new Separator());
+
+        var hide = new MenuItem { Header = "隐藏此模式" };
+        hide.Click += (_, _) =>
+        {
+            if (_hiddenChanged is null)
+            {
+                return;
+            }
+
+            var next = _hidden.Append(container.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            _hiddenChanged(next);
+        };
+        menu.Items.Add(hide);
+
+        if (_hidden.Count > 0)
+        {
+            var show = new MenuItem { Header = "显示全部模式 (" + _hidden.Count + ")" };
+            show.Click += (_, _) => _hiddenChanged?.Invoke(Array.Empty<string>());
+            menu.Items.Add(show);
+        }
+
         return menu;
     }
 
@@ -489,8 +547,10 @@ internal sealed class SchemaTree
     private ContextMenu BuildObjectMenu(ObjectRef reference)
     {
         var menu = new ContextMenu();
+        var canQuery = reference.Kind.Equals("table", StringComparison.OrdinalIgnoreCase)
+                       || reference.Kind.Equals("view", StringComparison.OrdinalIgnoreCase);
 
-        var open = new MenuItem { Header = "打开数据" };
+        var open = new MenuItem { Header = "打开数据", IsVisible = canQuery };
         open.Click += (_, _) => _openTable(reference.Container, reference.Name);
         menu.Items.Add(open);
 
@@ -506,7 +566,7 @@ internal sealed class SchemaTree
             }
         };
 
-        var select = new MenuItem { Header = "生成 SELECT" };
+        var select = new MenuItem { Header = "生成 SELECT", IsVisible = canQuery };
         select.Click += (_, _) => _generateSelect(reference);
         menu.Items.Add(select);
 
@@ -565,6 +625,7 @@ internal sealed class SchemaTree
         "key" => "键",
         "sequence" => "序列",
         "function" => "函数",
+        "procedure" => "存储过程",
         _ => kind
     };
 
@@ -573,8 +634,9 @@ internal sealed class SchemaTree
         "table" => "table",
         "view" => "view",
         "key" => "lock",
-        "sequence" => "activity",
-        "function" => "code",
+        "sequence" => "sequence",
+        "function" => "function",
+        "procedure" => "function",
         _ => "folder"
     };
 
@@ -582,6 +644,9 @@ internal sealed class SchemaTree
     {
         "table" => "table",
         "view" => "view",
+        "sequence" => "sequence",
+        "function" => "function",
+        "procedure" => "function",
         _ => "file-text"
     };
 

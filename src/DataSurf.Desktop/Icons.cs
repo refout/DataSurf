@@ -27,6 +27,8 @@ internal static class Icons
         ["key"] = Icon.Key,
         ["link"] = Icon.Link,
         ["index"] = Icon.DatabaseSearch,
+        ["sequence"] = Icon.NumberSymbolSquare,
+        ["function"] = Icon.MathFormula,
         ["refresh"] = Icon.ArrowSync,
         ["plus"] = Icon.Add,
         ["close"] = Icon.Dismiss,

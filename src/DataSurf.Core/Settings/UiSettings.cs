@@ -30,6 +30,9 @@ public sealed class UiSettings
     /// <summary>编辑器内检查：关键字拼写这类警告单独开关。</summary>
     public bool CheckWarnings { get; set; } = true;
 
+    /// <summary>结构树里被隐藏的模式，按连接名分开存；没有条目就是全显示。</summary>
+    public Dictionary<string, List<string>> HiddenSchemas { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>默认落在 %APPDATA%\DataSurf\ui.json。</summary>
     public static UiSettings CreateDefault()
     {
@@ -82,6 +85,24 @@ public sealed class UiSettings
             {
                 settings.CheckWarnings = checkWarnings.GetBoolean();
             }
+
+            if (root.TryGetProperty("hiddenSchemas", out var hidden) && hidden.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var connection in hidden.EnumerateObject())
+                {
+                    if (connection.Value.ValueKind != JsonValueKind.Array)
+                    {
+                        continue;
+                    }
+
+                    var names = connection.Value.EnumerateArray()
+                        .Select(static item => item.GetString())
+                        .Where(static name => !string.IsNullOrWhiteSpace(name))
+                        .Select(static name => name!)
+                        .ToList();
+                    settings.HiddenSchemas[connection.Name] = names;
+                }
+            }
         }
         catch (JsonException)
         {
@@ -115,6 +136,19 @@ public sealed class UiSettings
             writer.WriteBoolean("showLineNumbers", ShowLineNumbers);
             writer.WriteBoolean("checkErrors", CheckErrors);
             writer.WriteBoolean("checkWarnings", CheckWarnings);
+            writer.WriteStartObject("hiddenSchemas");
+            foreach (var (connection, schemas) in HiddenSchemas)
+            {
+                writer.WriteStartArray(connection);
+                foreach (var schema in schemas)
+                {
+                    writer.WriteStringValue(schema);
+                }
+
+                writer.WriteEndArray();
+            }
+
+            writer.WriteEndObject();
             writer.WriteString("savedAt", DateTimeOffset.Now.ToString("O", CultureInfo.InvariantCulture));
             writer.WriteEndObject();
             writer.Flush();

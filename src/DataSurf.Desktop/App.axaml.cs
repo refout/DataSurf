@@ -276,6 +276,26 @@ public partial class App : Application
                 await Task.Delay(300);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_SEARCH_ALL") is { Length: > 0 } searchAll)
+            {
+                await window.SearchHiddenForTestAsync(searchAll);
+                await Task.Delay(400);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_HIDE_SCHEMA") is { Length: > 0 } hideSchema)
+            {
+                await window.HideSchemaForTestAsync(hideSchema);
+                Console.WriteLine("HIDDEN=" + window.HiddenSchemasForTest());
+                await Task.Delay(600);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_SHOW_SCHEMAS") == "1")
+            {
+                await window.ShowAllSchemasForTestAsync();
+                Console.WriteLine("HIDDEN=" + window.HiddenSchemasForTest());
+                await Task.Delay(600);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_TREE_EXPAND") == "1")
             {
                 window.ExpandTreeForTest();

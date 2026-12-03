@@ -49,6 +49,14 @@ internal sealed class ShellWindow : Window
     private readonly TextBlock _resultFlags = new();
     private readonly DockTabStrip _resultTabs = new();
     private readonly DockTabStrip _docTabs = new();
+
+    /// <summary>当前连接名，树的隐藏模式按它分组存。</summary>
+    private string _connectionName = "默认连接";
+
+    private IReadOnlyList<string> _hiddenSchemas = Array.Empty<string>();
+
+    /// <summary>“搜索全部模式”之后补进来的候选，换连接时清空。</summary>
+    private readonly List<SearchEntry> _extraSearchEntries = new();
     private readonly Panel _docHost = new();
     private readonly List<TableDocument> _tableDocs = new();
 
@@ -713,7 +721,7 @@ internal sealed class ShellWindow : Window
                 {
                     if (_session is not null)
                     {
-                        await _tree.LoadAsync(_session, "默认连接", SavedConnections());
+                        await _tree.LoadAsync(_session, _connectionName, SavedConnections(), _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
                     }
                 }),
             },
@@ -1128,6 +1136,9 @@ internal sealed class ShellWindow : Window
         }
 
         var descriptor = _session.Descriptor;
+        _connectionName = profile.Name;
+        _hiddenSchemas = HiddenSchemasFor(profile.Name);
+        _extraSearchEntries.Clear();
         _tabTitle.Text = descriptor.DisplayName + " · " + profile.Name;
         _tabBrand.Content = ProviderBrand.View(descriptor.Id, 14);
         _environment = profile.Environment;
@@ -1135,7 +1146,7 @@ internal sealed class ShellWindow : Window
         _envBadge.IsVisible = IsProduction;
 
         RememberConnection(profile);
-        await _tree.LoadAsync(_session, profile.Name, SavedConnections());
+        await _tree.LoadAsync(_session, profile.Name, SavedConnections(), _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
         SetStatus("已连接，正在载入元数据…");
 
         var session = _session;
@@ -1991,8 +2002,19 @@ internal sealed class ShellWindow : Window
             }));
         }
 
-        entries.Add(new SearchEntry("文档", "查询编辑器", "编辑器", ShowQueryEditor));
-        for (var i = 0; i < _tableDocs.Count; i++)
+        // 之前选过“搜索全部模式”时，把隐藏模式里的对象一并放进候选
+        entries.AddRange(_extraSearchEntries);
+
+        if (_hiddenSchemas.Count > 0 && _extraSearchEntries.Count == 0 && _session is not null)
+        {
+            entries.Add(new SearchEntry(
+                "命令",
+                "搜索全部模式",
+                "包含 " + _hiddenSchemas.Count + " 个已隐藏的模式",
+                () => _ = LoadHiddenSchemasIntoSearchAsync()));
+        }
+
+        entries.Add(new SearchEntry("文档", "查询编辑器", "编辑器", ShowQueryEditor));        for (var i = 0; i < _tableDocs.Count; i++)
         {
             var doc = _tableDocs[i];
             entries.Add(new SearchEntry("文档", doc.Key, "表数据", () => ShowDocument(_docOrder.IndexOf(doc))));
@@ -2028,6 +2050,53 @@ internal sealed class ShellWindow : Window
         _search.Open();
     }
 
+    /// <summary>把被隐藏模式里的对象补进搜索候选，标注它们不在当前视图。</summary>
+    private async Task LoadHiddenSchemasIntoSearchAsync()
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        foreach (var schema in _hiddenSchemas)
+        {
+            IReadOnlyList<DbObject> objects;
+            try
+            {
+                objects = await _session.GetObjectsAsync(schema, CancellationToken.None);
+            }
+            catch (ProviderException ex)
+            {
+                SetStatus("读取隐藏模式失败：" + ex.Message, error: true);
+                continue;
+            }
+
+            foreach (var item in objects)
+            {
+                var target = item;
+                _extraSearchEntries.Add(new SearchEntry(
+                    "对象（隐藏）",
+                    target.Name,
+                    target.Schema + " · " + target.Kind + " · 不在当前视图",
+                    () =>
+                    {
+                        if (target.Kind.Equals("table", StringComparison.OrdinalIgnoreCase)
+                            || target.Kind.Equals("view", StringComparison.OrdinalIgnoreCase))
+                        {
+                            OpenTable(target.Schema, target.Name);
+                        }
+                        else
+                        {
+                            ShowDefinition(new ObjectRef(target.Schema, target.Name, target.Kind));
+                        }
+                    }));
+            }
+        }
+
+        SetStatus("已补入隐藏模式的 " + _extraSearchEntries.Count + " 个对象");
+        OpenSearch();
+    }
+
     /// <summary>重新拉一遍结构树，连接和页签都不动。</summary>
     private async Task ReloadTreeAsync()
     {
@@ -2037,9 +2106,35 @@ internal sealed class ShellWindow : Window
             return;
         }
 
-        await _tree.LoadAsync(_session, "默认连接", SavedConnections());
+        await _tree.LoadAsync(_session, _connectionName, SavedConnections(), _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
         _diagramContainer = _tree.CurrentContainer;
         SetStatus("结构已重新载入");
+    }
+
+    /// <summary>按连接名取被隐藏的模式。</summary>
+    private IReadOnlyList<string> HiddenSchemasFor(string connectionName) =>
+        _settings.HiddenSchemas.TryGetValue(connectionName, out var hidden) ? hidden : Array.Empty<string>();
+
+    /// <summary>隐藏/恢复模式：写回设置再重拉树，重启后仍然生效。</summary>
+    private async Task ApplyHiddenSchemasAsync(IReadOnlyList<string> hidden)
+    {
+        _hiddenSchemas = hidden;
+        if (hidden.Count == 0)
+        {
+            _settings.HiddenSchemas.Remove(_connectionName);
+        }
+        else
+        {
+            _settings.HiddenSchemas[_connectionName] = hidden.ToList();
+        }
+
+        _settings.Save();
+        if (_session is not null)
+        {
+            await _tree.LoadAsync(_session, _connectionName, SavedConnections(), _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
+        }
+
+        SetStatus(hidden.Count == 0 ? "已显示全部模式" : "已隐藏 " + hidden.Count + " 个模式");
     }
 
     /// <summary>树里双击一条已保存的连接：从凭据库还原配置再接。</summary>
@@ -3060,6 +3155,22 @@ internal sealed class ShellWindow : Window
 
     /// <summary>自检用：整棵树展开，等下层的异步加载完成再截图。</summary>
     internal void ExpandTreeForTest() => _tree.SetExpanded(true);
+
+    /// <summary>自检用：把隐藏模式补进搜索并查一个词。</summary>
+    internal async Task SearchHiddenForTestAsync(string query)
+    {
+        await LoadHiddenSchemasIntoSearchAsync();
+        var count = _search.SetQueryForTest(query ?? string.Empty);
+        Console.WriteLine("SEARCH_ALL extra=" + _extraSearchEntries.Count + " count=" + count);
+    }
+
+    /// <summary>自检用：隐藏一个模式并回写设置。</summary>
+    internal Task HideSchemaForTestAsync(string schema) =>
+        ApplyHiddenSchemasAsync(_hiddenSchemas.Append(schema).Distinct(StringComparer.OrdinalIgnoreCase).ToArray());
+
+    internal Task ShowAllSchemasForTestAsync() => ApplyHiddenSchemasAsync(Array.Empty<string>());
+
+    internal string HiddenSchemasForTest() => string.Join(",", _hiddenSchemas);
 
     /// <summary>自检用：关掉全部页签，验证空态。</summary>
     internal void CloseAllDocumentsForTest()
