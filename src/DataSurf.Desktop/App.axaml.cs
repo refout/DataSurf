@@ -138,6 +138,11 @@ public partial class App : Application
                 await Task.Delay(200);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_FHIST") is { Length: > 0 } historyFile)
+            {
+                await window.FileHistoryForTestAsync(historyFile);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_QDOC") is { Length: > 0 } quickDoc)
             {
                 var qdParts = quickDoc.Split('/', 2);

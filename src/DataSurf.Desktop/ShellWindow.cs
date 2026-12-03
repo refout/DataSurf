@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
@@ -87,6 +88,8 @@ internal sealed class ShellWindow : Window
     private readonly MenuItem _showHistory = new();
     private readonly SearchPalette _search = new();
     private readonly QuickDocPanel _quickDoc = new();
+    private readonly FileHistoryStore _fileHistory = FileHistoryStore.CreateDefault();
+    private FileHistoryWindow? _historyWindow;
     private readonly OutlinePanel _outline;
     private string? _filePath;
     private string _savedText = string.Empty;
@@ -290,6 +293,7 @@ internal sealed class ShellWindow : Window
             FormatSql();
             return Task.CompletedTask;
         }));
+        left.Children.Add(IconButton("history", "本地历史（Ctrl+Shift+H）", ShowFileHistoryAsync));
         left.Children.Add(Separator());
         left.Children.Add(BuildTransactionBar());
 
@@ -399,6 +403,7 @@ internal sealed class ShellWindow : Window
             Item("打开 SQL 文件…\tCtrl+O", OpenFileAsync),
             Item("保存\tCtrl+S", () => SaveFileAsync(saveAs: false)),
             Item("另存为…", () => SaveFileAsync(saveAs: true)),
+            Item("本地历史…`tCtrl+Shift+H", ShowFileHistoryAsync),
             new Separator(),
             Item("导出结果为 CSV…", () => ExportAsync("csv")),
             Item("导出结果为 JSON…", () => ExportAsync("json")),
@@ -1510,12 +1515,48 @@ internal sealed class ShellWindow : Window
             _savedText = text;
             _fileStamp = File.GetLastWriteTimeUtc(path);
             UpdateFileTitle();
-            SetStatus("已保存 " + Path.GetFileName(path));
+            _fileHistory.Snapshot(path, text, DateTimeOffset.Now);
+            SetStatus("已保存 " + Path.GetFileName(path)
+                      + (_fileHistory.LastWriteError is null ? string.Empty : "（历史快照没写成）"));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             SetStatus("保存失败：" + ex.Message, error: true);
         }
+    }
+
+    /// <summary>本地历史窗口：当前编辑器内容作为 diff 的“现在”。</summary>
+    private async Task ShowFileHistoryAsync()
+    {
+        if (_filePath is null)
+        {
+            SetStatus("先保存一次文件，本地历史按文件留快照", error: true);
+            return;
+        }
+
+        var window = new FileHistoryWindow(
+            _fileHistory,
+            _filePath,
+            () => _editor.Text ?? string.Empty,
+            RestoreFileVersionAsync);
+        _historyWindow = window;
+        await window.ShowDialog(this);
+        _historyWindow = null;
+    }
+
+    /// <summary>恢复：先把当前内容留一份快照，再写回所选版本并保存。</summary>
+    private async Task RestoreFileVersionAsync(string content)
+    {
+        if (_filePath is null)
+        {
+            return;
+        }
+
+        _fileHistory.Snapshot(_filePath, _editor.Text ?? string.Empty, DateTimeOffset.Now);
+        _editor.Text = content;
+        await SaveFileAsync(saveAs: false);
+        UpdateFileTitle();
+        SetStatus("已恢复版本，当前内容也已留档");
     }
 
     /// <summary>窗口重新获得焦点时对一下文件时间戳；有未保存改动就不覆盖。</summary>
@@ -1562,6 +1603,53 @@ internal sealed class ShellWindow : Window
 
     /// <summary>为 true 时编辑器里有没落盘的改动。</summary>
     internal bool HasUnsavedChanges => !string.Equals(_editor.Text ?? string.Empty, _savedText, StringComparison.Ordinal);
+
+    /// <summary>自检：写三次不同内容再开历史窗口，验证列表、diff 与恢复按钮。</summary>
+    internal async Task FileHistoryForTestAsync(string path)
+    {
+        _editor.Text = "-- v1\nselect 1;\n";
+        await SaveFileForTestAsync(path);
+        _editor.Text = "-- v1\nselect 1;\nselect 2;\n";
+        await SaveFileForTestAsync(path);
+        _editor.Text = "-- v1\nselect 1;\nselect 2;\nselect 3;\n";
+        await SaveFileForTestAsync(path);
+        _editor.Text = "-- v1\nselect 1;\nselect 3;\n";
+
+        var window = new FileHistoryWindow(
+            _fileHistory,
+            path,
+            () => _editor.Text ?? string.Empty,
+            content =>
+            {
+                _editor.Text = content;
+                return Task.CompletedTask;
+            });
+        _historyWindow = window;
+        window.Show(this);
+        await Task.Delay(400);
+        window.SelectForTest(0);
+        Console.WriteLine("FHIST_WINDOW=" + window.Title + " " + window.Bounds.Width + "x" + window.Bounds.Height);
+        if (Environment.GetEnvironmentVariable("DS_UI_FHIST_SHOT") is { Length: > 0 } shot)
+        {
+            var width = (int)Math.Max(window.Bounds.Width, 320);
+            var height = (int)Math.Max(window.Bounds.Height, 240);
+            using var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
+            bitmap.Render(window);
+            bitmap.Save(shot, PngBitmapEncoderOptions.Default);
+            Console.WriteLine("FHIST_SHOT=" + shot);
+        }
+
+        if (Environment.GetEnvironmentVariable("DS_UI_FHIST_RESTORE") == "1")
+        {
+            var versions = _fileHistory.List(path);
+            var oldest = _fileHistory.Read(path, versions[^1].Id) ?? string.Empty;
+            window.Close();
+            await RestoreFileVersionAsync(oldest);
+            var restored = File.ReadAllText(path);
+            Console.WriteLine("FHIST_RESTORE=" + (restored == oldest ? "PASS" : "FAIL")
+                              + " VERSIONS=" + _fileHistory.List(path).Count);
+        }
+    }
 
     /// <summary>生产连接：状态栏挂红标，执行前的危险语句由管线拦下。</summary>
     private bool IsProduction =>
@@ -2387,6 +2475,13 @@ internal sealed class ShellWindow : Window
         {
             e.Handled = true;
             OpenSearch();
+            return;
+        }
+
+        if (ctrl && e.KeyModifiers.HasFlag(KeyModifiers.Shift) && e.Key == Key.H)
+        {
+            e.Handled = true;
+            _ = ShowFileHistoryAsync();
             return;
         }
 
