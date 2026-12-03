@@ -51,14 +51,24 @@ public partial class App : Application
                 window.SetSql(sql);
             }
 
-            if (Environment.GetEnvironmentVariable("DS_UI_CHECK") == "1")
-            {
-                window.CheckVisible();
-            }
-
             if (Environment.GetEnvironmentVariable("DS_UI_RUN") == "1")
             {
                 await window.RunVisibleAsync();
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_COMPLETE") == "1")
+            {
+                var count = await window.CountCompletionsAsync();
+                Console.WriteLine("COMPLETIONS=" + count);
+                if (count == 0)
+                {
+                    failed = 1;
+                }
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_CHECK") == "1")
+            {
+                window.CheckVisible();
             }
 
             await Task.Delay(800);

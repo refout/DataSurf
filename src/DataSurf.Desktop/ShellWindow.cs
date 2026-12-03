@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaGrid = Avalonia.Controls.Grid;
@@ -16,7 +17,7 @@ namespace DataSurf.Desktop;
 
 /// <summary>
 /// 主窗口：左边结构树，中间编辑器，下边结果网格，底下状态栏。
-/// 只有一个连接、一份文档，先把“连上—写 SQL—跑—看结果—改错”这条闭环走通。
+/// 检查与补全都不设按钮——打字就自动检查，输入字母或点号就自动弹候选。
 /// </summary>
 internal sealed class ShellWindow : Window
 {
@@ -28,14 +29,21 @@ internal sealed class ShellWindow : Window
     private readonly TextEditor _editor = new();
     private readonly TextBlock _status = new();
     private readonly TextBlock _connectionLabel = new();
+    private readonly TextBlock _infoLabel = new();
     private readonly TextBlock _resultSummary = new();
-    private readonly CheckBox _readOnly = new() { Content = "只读", VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _resultFlags = new();
+    private readonly TextBlock _breadcrumb = new();
+    private readonly TextBlock _tabTitle = new();
+    private readonly CheckBox _readOnly = new() { Content = "只读", FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
     private readonly SchemaTree _tree;
+    private readonly DispatcherTimer _checkTimer;
 
     private IDbSession? _session;
     private SchemaSnapshot _schema = SchemaSnapshot.Empty;
     private CancellationTokenSource? _execution;
+    private CompletionWindow? _completion;
     private bool _busy;
+    private bool _suppressAutoComplete;
 
     public ShellWindow(SessionHost host)
     {
@@ -44,16 +52,25 @@ internal sealed class ShellWindow : Window
         _tree = new SchemaTree(message => SetStatus(message), OpenTable);
 
         Title = "DataSurf";
-        Width = 1360;
-        Height = 860;
-        MinWidth = 960;
-        MinHeight = 600;
+        Width = 1440;
+        Height = 900;
+        MinWidth = 1000;
+        MinHeight = 620;
         Background = Palette.Background;
 
+        _checkTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
+        _checkTimer.Tick += (_, _) =>
+        {
+            _checkTimer.Stop();
+            RunDiagnostics(silent: true);
+        };
+
         Content = BuildLayout();
+
         _colorizer.Refresh(string.Empty);
         _editor.TextArea.TextView.LineTransformers.Add(_colorizer);
-        _editor.Text = "-- Ctrl+Space 补全，F5 执行光标所在语句\nselect ";
+        _editor.TextArea.TextEntered += OnTextEntered;
+        _editor.Text = "select id, name, status, is_active, created_at from users order by id;";
 
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         Opened += async (_, _) => await AutoConnectAsync();
@@ -82,67 +99,129 @@ internal sealed class ShellWindow : Window
 
     private Control BuildHeader()
     {
-        var bar = new StackPanel
+        var stack = new StackPanel();
+
+        // 顶端标签条：一眼看出当前会话连的是谁
+        var tabStrip = new DockPanel
+        {
+            Background = Palette.Background,
+            Height = 34
+        };
+
+        var tab = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(12, 0, 0, 0),
+            Children =
+            {
+                new TextBlock
+                {
+                    Text = "●",
+                    FontSize = 10,
+                    Foreground = Palette.Success,
+                    VerticalAlignment = VerticalAlignment.Center
+                },
+                _tabTitle,
+                new TextBlock
+                {
+                    Text = "console",
+                    FontSize = 12,
+                    Foreground = Palette.Text,
+                    VerticalAlignment = VerticalAlignment.Center
+                },
+                new TextBlock
+                {
+                    Text = "×",
+                    FontSize = 13,
+                    Foreground = Palette.Faint,
+                    Margin = new Thickness(4, 0, 0, 0),
+                    VerticalAlignment = VerticalAlignment.Center
+                }
+            }
+        };
+
+        _tabTitle.Text = "DataSurf";
+        _tabTitle.FontSize = 11;
+        _tabTitle.Foreground = Palette.Muted;
+        _tabTitle.VerticalAlignment = VerticalAlignment.Center;
+
+        tabStrip.Children.Add(tab);
+        stack.Children.Add(tabStrip);
+
+        // 工具条：只留真正需要点的动作，检查与补全已经在输入时自动发生
+        var toolbarLeft = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 6,
-            Margin = new Thickness(12, 8, 12, 8),
             VerticalAlignment = VerticalAlignment.Center
         };
 
-        bar.Children.Add(new TextBlock
+        toolbarLeft.Children.Add(PrimaryButton("执行 (F5)", async () => await ExecuteAsync()));
+        toolbarLeft.Children.Add(Separator());
+        toolbarLeft.Children.Add(ToolbarButton("连接", async () => await ShowConnectAsync()));
+        toolbarLeft.Children.Add(ToolbarButton("断开", async () => await DisconnectAsync()));
+        toolbarLeft.Children.Add(_readOnly);
+        toolbarLeft.Children.Add(Separator());
+        toolbarLeft.Children.Add(ToolbarButton("取消", () =>
         {
-            Text = "DataSurf",
-            FontSize = 13,
-            FontWeight = FontWeight.SemiBold,
-            Foreground = Palette.Text,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, 10, 0)
-        });
-
-        bar.Children.Add(ToolbarButton("连接", async () => await ShowConnectAsync()));
-        bar.Children.Add(ToolbarButton("断开", async () => await DisconnectAsync()));
-        bar.Children.Add(_readOnly);
-        bar.Children.Add(Separator());
-        bar.Children.Add(ToolbarButton("执行 (F5)", async () => await ExecuteAsync()));
-        bar.Children.Add(ToolbarButton("检查", () =>
-        {
-            CheckNow();
+            _execution?.Cancel();
             return Task.CompletedTask;
         }));
-        bar.Children.Add(ToolbarButton("补全", async () => await CompleteAsync()));
-        bar.Children.Add(Separator());
 
         _connectionLabel.Text = "未连接";
-        _connectionLabel.FontSize = 12;
+        _connectionLabel.FontSize = 11;
         _connectionLabel.Foreground = Palette.Muted;
         _connectionLabel.VerticalAlignment = VerticalAlignment.Center;
-        bar.Children.Add(_connectionLabel);
+        _connectionLabel.Margin = new Thickness(0, 0, 12, 0);
 
-        return new Border
+        var toolbar = new DockPanel
         {
-            Background = Palette.SurfaceAlt,
-            BorderBrush = Palette.Border,
-            BorderThickness = new Thickness(0, 0, 0, 1),
-            Child = bar
+            Background = Palette.Toolbar,
+            Height = 40,
+            Margin = new Thickness(8, 0, 8, 0)
         };
+
+        DockPanel.SetDock(_connectionLabel, Dock.Right);
+        toolbar.Children.Add(_connectionLabel);
+        toolbar.Children.Add(toolbarLeft);
+
+        stack.Children.Add(new Border
+        {
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 1, 0, 1),
+            Child = toolbar
+        });
+
+        return stack;
     }
 
     private Control BuildStatusBar()
     {
         _status.Text = "就绪";
-        _status.FontSize = 12;
+        _status.FontSize = 11;
         _status.Foreground = Palette.Muted;
         _status.VerticalAlignment = VerticalAlignment.Center;
         _status.TextTrimming = TextTrimming.CharacterEllipsis;
+
+        _infoLabel.Text = string.Empty;
+        _infoLabel.FontSize = 11;
+        _infoLabel.Foreground = Palette.Faint;
+        _infoLabel.VerticalAlignment = VerticalAlignment.Center;
+
+        var bar = new DockPanel { Margin = new Thickness(12, 0, 12, 0) };
+        DockPanel.SetDock(_infoLabel, Dock.Right);
+        bar.Children.Add(_infoLabel);
+        bar.Children.Add(_status);
 
         return new Border
         {
             Background = Palette.SurfaceAlt,
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(0, 1, 0, 0),
-            Padding = new Thickness(12, 5, 12, 5),
-            Child = _status
+            Height = 26,
+            Child = bar
         };
     }
 
@@ -150,17 +229,40 @@ internal sealed class ShellWindow : Window
     {
         var panel = new DockPanel { Width = 300 };
 
+        var header = new DockPanel { Margin = new Thickness(12, 9, 8, 6) };
         var title = new TextBlock
         {
             Text = "数据库资源管理器",
-            FontSize = 12,
+            FontSize = 11,
+            FontWeight = FontWeight.SemiBold,
             Foreground = Palette.Muted,
-            Margin = new Thickness(12, 10, 12, 6)
+            VerticalAlignment = VerticalAlignment.Center
         };
-        DockPanel.SetDock(title, Dock.Top);
-        panel.Children.Add(title);
+        header.Children.Add(title);
 
-        var scroll = new ScrollViewer { Content = _tree.View };
+        var refresh = new Button
+        {
+            Content = "⟳",
+            FontSize = 12,
+            Padding = new Thickness(4, 0),
+            MinHeight = 20,
+            Background = Brushes.Transparent,
+            HorizontalAlignment = HorizontalAlignment.Right
+        };
+        refresh.Click += async (_, _) =>
+        {
+            if (_session is not null)
+            {
+                await _tree.LoadAsync(_session, "默认连接");
+            }
+        };
+        DockPanel.SetDock(refresh, Dock.Right);
+        header.Children.Add(refresh);
+
+        DockPanel.SetDock(header, Dock.Top);
+        panel.Children.Add(header);
+
+        var scroll = new ScrollViewer { Content = _tree.View, Padding = new Thickness(0, 0, 0, 8) };
         panel.Children.Add(scroll);
 
         return new Border
@@ -178,34 +280,62 @@ internal sealed class ShellWindow : Window
         _editor.FontSize = 13;
         _editor.ShowLineNumbers = true;
         _editor.Background = Palette.Background;
-        _editor.Padding = new Thickness(8, 8, 0, 8);
+        _editor.Padding = new Thickness(6, 6, 0, 6);
         _editor.TextChanged += (_, _) =>
         {
             _colorizer.Refresh(_editor.Text ?? string.Empty);
             _editor.TextArea.TextView.InvalidateVisual();
-            SetStatus(string.Empty);
-        };
 
-        var editorBorder = new Border
-        {
-            Background = Palette.Background,
-            Padding = new Thickness(4),
-            Child = _editor
-        };
-
-        var resultHeader = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 12,
-            Margin = new Thickness(12, 6, 12, 6),
-            Children =
+            // 文本一变，旧诊断立即作废；随即排一次新的检查
+            _checkTimer.Stop();
+            if (_schema.TableCount > 0)
             {
-                new TextBlock { Text = "数据库输出", FontSize = 12, Foreground = Palette.Muted },
-                _resultSummary
+                _checkTimer.Start();
             }
         };
-        _resultSummary.FontSize = 12;
+
+        _breadcrumb.Text = "datasurf_probe / public";
+        _breadcrumb.FontSize = 11;
+        _breadcrumb.Foreground = Palette.Faint;
+        _breadcrumb.Margin = new Thickness(10, 4, 10, 4);
+
+        var breadcrumb = new Border
+        {
+            Background = Palette.SurfaceAlt,
+            BorderBrush = Palette.BorderSoft,
+            BorderThickness = new Thickness(0, 0, 0, 1),
+            Child = _breadcrumb
+        };
+
+        var editorArea = new DockPanel();
+        DockPanel.SetDock(breadcrumb, Dock.Top);
+        editorArea.Children.Add(breadcrumb);
+        editorArea.Children.Add(_editor);
+
+        var resultHeader = new DockPanel { Margin = new Thickness(10, 2, 12, 2), Height = 30 };
+        var resultLeft = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 10,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children =
+            {
+                new TextBlock { Text = "数据库输出", FontSize = 11, Foreground = Palette.Muted, VerticalAlignment = VerticalAlignment.Center },
+                _resultSummary,
+                _resultFlags
+            }
+        };
+
+        _resultSummary.FontFamily = FontFamily.Parse(Palette.MonoFont);
+        _resultSummary.FontSize = 11;
         _resultSummary.Foreground = Palette.Muted;
+        _resultSummary.VerticalAlignment = VerticalAlignment.Center;
+
+        _resultFlags.FontSize = 11;
+        _resultFlags.Foreground = Palette.Warning;
+        _resultFlags.VerticalAlignment = VerticalAlignment.Center;
+
+        resultHeader.Children.Add(resultLeft);
 
         var resultPanel = new DockPanel
         {
@@ -216,7 +346,7 @@ internal sealed class ShellWindow : Window
 
         var splitter = new GridSplitter
         {
-            Height = 4,
+            Height = 3,
             Background = Palette.Border,
             ResizeDirection = GridResizeDirection.Rows,
             HorizontalAlignment = HorizontalAlignment.Stretch
@@ -224,10 +354,10 @@ internal sealed class ShellWindow : Window
 
         var grid = new AvaloniaGrid
         {
-            RowDefinitions = new RowDefinitions("*,4,320"),
-            Children = { editorBorder, splitter, resultPanel }
+            RowDefinitions = new RowDefinitions("*,3,320"),
+            Children = { editorArea, splitter, resultPanel }
         };
-        AvaloniaGrid.SetRow(editorBorder, 0);
+        AvaloniaGrid.SetRow(editorArea, 0);
         AvaloniaGrid.SetRow(splitter, 1);
         AvaloniaGrid.SetRow(resultPanel, 2);
 
@@ -236,7 +366,29 @@ internal sealed class ShellWindow : Window
 
     private static Button ToolbarButton(string text, Func<Task> onClick)
     {
-        var button = new Button { Content = text, FontSize = 12, Padding = new Thickness(10, 4), MinHeight = 26 };
+        var button = new Button
+        {
+            Content = text,
+            FontSize = 12,
+            Padding = new Thickness(9, 3),
+            MinHeight = 26,
+            Background = Brushes.Transparent
+        };
+        button.Click += async (_, _) => await onClick();
+        return button;
+    }
+
+    private static Button PrimaryButton(string text, Func<Task> onClick)
+    {
+        var button = new Button
+        {
+            Content = text,
+            FontSize = 12,
+            Padding = new Thickness(12, 3),
+            MinHeight = 26,
+            Background = Palette.Accent,
+            Foreground = Brushes.White
+        };
         button.Click += async (_, _) => await onClick();
         return button;
     }
@@ -244,8 +396,8 @@ internal sealed class ShellWindow : Window
     private static Control Separator() => new Border
     {
         Width = 1,
-        Height = 18,
-        Margin = new Thickness(6, 0),
+        Height = 16,
+        Margin = new Thickness(4, 0),
         Background = Palette.Border,
         VerticalAlignment = VerticalAlignment.Center
     };
@@ -295,17 +447,23 @@ internal sealed class ShellWindow : Window
         }
 
         var descriptor = _session.Descriptor;
-        _connectionLabel.Text = descriptor.DisplayName + " · " + profile.Name + (_session.ReadOnly ? " · 只读" : string.Empty);
+        _tabTitle.Text = descriptor.DisplayName + " · " + profile.Name;
+        _connectionLabel.Text = descriptor.DisplayName + (profile.ConnectionString.Length > 0 ? " · 已连接" : string.Empty)
+                                + (_session.ReadOnly ? " · 只读" : string.Empty);
 
         await _tree.LoadAsync(_session, profile.Name);
         SetStatus("已连接，正在载入元数据…");
 
         var session = _session;
-        var snapshot = await SchemaSnapshot.LoadAsync(session, await PickContainerAsync(session), 500, CancellationToken.None);
+        var container = await PickContainerAsync(session);
+        var snapshot = await SchemaSnapshot.LoadAsync(session, container, 500, CancellationToken.None);
         _schema = snapshot;
-        SetStatus(
-            "已连接 · " + snapshot.TableCount + " 张表 / " + snapshot.ColumnCount + " 列 · 元数据 "
-            + snapshot.LoadedIn.TotalMilliseconds.ToString("F0") + " ms");
+
+        _breadcrumb.Text = profile.Name + " / " + container;
+        _infoLabel.Text = descriptor.DisplayName + " · " + container + " · " + snapshot.TableCount + " 表 / "
+                          + snapshot.ColumnCount + " 列 · 元数据 " + snapshot.LoadedIn.TotalMilliseconds.ToString("F0") + " ms";
+        SetStatus("已连接 · 打字即检查，输入字母或点号自动补全");
+        RunDiagnostics(silent: true);
     }
 
     /// <summary>
@@ -353,7 +511,10 @@ internal sealed class ShellWindow : Window
         _schema = SchemaSnapshot.Empty;
         _grid.SetResult(null);
         _resultSummary.Text = string.Empty;
+        _resultFlags.Text = string.Empty;
         _connectionLabel.Text = "未连接";
+        _tabTitle.Text = "DataSurf";
+        _infoLabel.Text = string.Empty;
         _tree.View.Items.Clear();
     }
 
@@ -389,6 +550,7 @@ internal sealed class ShellWindow : Window
                   + outcome.Result.Elapsed.TotalMilliseconds.ToString("F1") + " ms"
                 : "影响 " + outcome.Result.AffectedRows + " 行 · "
                   + outcome.Result.Elapsed.TotalMilliseconds.ToString("F1") + " ms";
+            _resultFlags.Text = outcome.Result.Truncated ? "已截断" : string.Empty;
 
             SetStatus("执行完成 · " + outcome.Result.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
         }
@@ -400,6 +562,7 @@ internal sealed class ShellWindow : Window
         {
             _grid.SetResult(null);
             _resultSummary.Text = string.Empty;
+            _resultFlags.Text = string.Empty;
             SetStatus(ex.Message, error: true);
         }
         catch (Exception ex)
@@ -415,26 +578,70 @@ internal sealed class ShellWindow : Window
         }
     }
 
-    private void CheckNow()
+    /// <summary>跑结构检查。silent 表示由打字触发，没发现问题时不覆盖状态栏。</summary>
+    private void RunDiagnostics(bool silent)
     {
+        if (_schema.TableCount == 0)
+        {
+            return;
+        }
+
         var diagnostics = SqlDiagnostics.Run(_editor.Text ?? string.Empty, _schema.Tables);
         _colorizer.SetDiagnostics(diagnostics);
         _editor.TextArea.TextView.InvalidateVisual();
 
-        if (_schema.TableCount == 0)
+        if (diagnostics.Count == 0)
         {
-            SetStatus("还没有元数据可比对，先连接数据源", error: true);
+            if (!silent)
+            {
+                SetStatus("没发现问题");
+            }
+
             return;
         }
 
+        var first = diagnostics[0];
         SetStatus(
-            diagnostics.Count == 0
-                ? "检查完成：没发现问题"
-                : "检查完成：" + diagnostics.Count + " 处 · " + string.Join("；", diagnostics.Take(3).Select(static d => d.Word + " → " + d.Message)),
-            error: diagnostics.Count > 0);
+            diagnostics.Count + " 处 · " + first.Word + " → " + first.Message,
+            error: true);
     }
 
-    private async Task CompleteAsync()
+    private void OnTextEntered(object? sender, TextInputEventArgs e)
+    {
+        if (_suppressAutoComplete || _schema.TableCount == 0 || _session is null)
+        {
+            return;
+        }
+
+        var text = e.Text;
+        if (string.IsNullOrEmpty(text) || text.Length != 1)
+        {
+            return;
+        }
+
+        var ch = text[0];
+        var isWord = char.IsLetter(ch) || ch == '_';
+        if (!isWord && ch != '.')
+        {
+            return;
+        }
+
+        if (_completion is { IsVisible: true })
+        {
+            return;
+        }
+
+        var document = _editor.Text ?? string.Empty;
+        var caret = _editor.TextArea.Caret.Offset;
+        if (isWord && PrefixLength(document, caret) < 2)
+        {
+            return;
+        }
+
+        Dispatcher.UIThread.Post(() => _ = CompleteAsync(quiet: true), DispatcherPriority.Background);
+    }
+
+    private async Task CompleteAsync(bool quiet = false)
     {
         if (_session is null)
         {
@@ -449,10 +656,15 @@ internal sealed class ShellWindow : Window
 
         if (items.Count == 0)
         {
-            SetStatus("没有匹配的候选");
+            if (!quiet)
+            {
+                SetStatus("没有匹配的候选");
+            }
+
             return;
         }
 
+        _completion?.Close();
         var window = new CompletionWindow(_editor.TextArea);
         foreach (var item in items)
         {
@@ -461,6 +673,15 @@ internal sealed class ShellWindow : Window
 
         window.StartOffset = caret - PrefixLength(text, caret);
         window.EndOffset = caret;
+        window.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_completion, window))
+            {
+                _completion = null;
+            }
+        };
+
+        _completion = window;
         window.Show();
     }
 
@@ -478,19 +699,34 @@ internal sealed class ShellWindow : Window
     private void OpenTable(string container, string table)
     {
         var prefix = string.IsNullOrEmpty(container) ? table : container + "." + table;
+
+        _suppressAutoComplete = true;
         _editor.Text = "select * from " + prefix + " limit 100;";
         _editor.TextArea.Caret.Offset = _editor.Text.Length;
+        _suppressAutoComplete = false;
+
         _editor.Focus();
         SetStatus("已生成查询 · " + prefix);
     }
 
     internal void SetSql(string sql)
     {
+        _suppressAutoComplete = true;
         _editor.Text = sql;
         _editor.TextArea.Caret.Offset = sql.Length;
+        _suppressAutoComplete = false;
     }
 
-    internal void CheckVisible() => CheckNow();
+    internal void CheckVisible() => RunDiagnostics(silent: false);
+
+    /// <summary>给无人值守自检用：数一下当前光标处能补出多少候选。</summary>
+    internal async Task<int> CountCompletionsAsync()
+    {
+        var text = _editor.Text ?? string.Empty;
+        var items = await new SqlCompletionProvider(_schema.Tables)
+            .GetAsync(new CompletionRequest(text, _editor.TextArea.Caret.Offset, null, null), CancellationToken.None);
+        return items.Count;
+    }
 
     internal Task RunVisibleAsync() => ExecuteAsync();
 

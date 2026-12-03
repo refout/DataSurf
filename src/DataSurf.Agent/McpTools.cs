@@ -1,0 +1,308 @@
+using System.ComponentModel;
+using System.Globalization;
+using System.Text;
+using System.Text.Json;
+using DataSurf.Abstractions;
+using DataSurf.Core;
+using ModelContextProtocol.Server;
+
+namespace DataSurf.Agent;
+
+/// <summary>
+/// 暴露给智能体的工具。参数只用字符串与整数，
+/// 返回一律是 JSON 文本：协议层怎么变，工具契约都不用跟着改。
+/// </summary>
+[McpServerToolType]
+public static class McpTools
+{
+    private static SessionBroker? _broker;
+
+    internal static SessionBroker Broker
+    {
+        get => _broker ?? throw new InvalidOperationException("MCP 会话登记簿尚未注入");
+        set => _broker = value;
+    }
+
+    [McpServerTool(Name = "datasurf_providers"), Description("列出本机已内置的数据源类型及其能力位")]
+    public static string ListProviders()
+    {
+        return Json(writer =>
+        {
+            writer.WriteStartArray("providers");
+            foreach (var provider in Broker.Providers)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("id", provider.Id);
+                writer.WriteString("displayName", provider.DisplayName);
+                writer.WriteString("capabilities", provider.Capabilities.ToString());
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+        });
+    }
+
+    [McpServerTool(Name = "datasurf_connect"), Description("按连接串打开一个具名会话；同名会话会被替换")]
+    public static async Task<string> Connect(
+        string name,
+        string provider,
+        string connectionString,
+        bool readOnly = false,
+        int timeoutSeconds = 20)
+    {
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 5, 120)));
+            var session = await Broker.OpenAsync(name, provider, connectionString, readOnly, cts.Token);
+            var containers = await session.GetContainersAsync(cts.Token);
+
+            return Json(writer =>
+            {
+                writer.WriteBoolean("ok", true);
+                writer.WriteString("name", name);
+                writer.WriteString("provider", session.Descriptor.Id);
+                writer.WriteBoolean("readOnly", session.ReadOnly);
+                writer.WriteStartArray("containers");
+                foreach (var container in containers)
+                {
+                    writer.WriteStringValue(container.Name);
+                }
+
+                writer.WriteEndArray();
+            });
+        }
+        catch (Exception ex)
+        {
+            return Error(ex);
+        }
+    }
+
+    [McpServerTool(Name = "datasurf_query"), Description("在具名会话上执行一条语句，返回列与行（默认最多 100 行）")]
+    public static async Task<string> Query(
+        string name,
+        string sql,
+        int maxRows = 100,
+        int timeoutSeconds = 60)
+    {
+        if (!Broker.TryGet(name, out var session))
+        {
+            return NotFound(name);
+        }
+
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 5, 600)));
+            var outcome = await new ExecutionPipeline().RunAsync(session, sql, cts.Token);
+            var result = outcome.Result;
+            var limit = Math.Clamp(maxRows, 1, 10_000);
+
+            return Json(writer =>
+            {
+                writer.WriteBoolean("ok", true);
+                writer.WriteNumber("elapsedMs", Math.Round(result.Elapsed.TotalMilliseconds, 1));
+                writer.WriteNumber("affectedRows", result.AffectedRows);
+                writer.WriteBoolean("truncated", result.Truncated || result.Rows.Count > limit);
+
+                writer.WriteStartArray("columns");
+                foreach (var column in result.Columns)
+                {
+                    writer.WriteStartObject();
+                    writer.WriteString("name", column.Name);
+                    writer.WriteString("type", column.TypeName);
+                    writer.WriteEndObject();
+                }
+
+                writer.WriteEndArray();
+
+                writer.WriteStartArray("rows");
+                foreach (var row in result.Rows.Take(limit))
+                {
+                    writer.WriteStartArray();
+                    foreach (var value in row)
+                    {
+                        WriteValue(writer, value);
+                    }
+
+                    writer.WriteEndArray();
+                }
+
+                writer.WriteEndArray();
+            });
+        }
+        catch (Exception ex)
+        {
+            return Error(ex);
+        }
+    }
+
+    [McpServerTool(Name = "datasurf_tables"), Description("列出会话里某个容器的表与视图")]
+    public static async Task<string> Tables(string name, string container, int limit = 200)
+    {
+        if (!Broker.TryGet(name, out var session))
+        {
+            return NotFound(name);
+        }
+
+        try
+        {
+            var objects = await session.GetObjectsAsync(container, CancellationToken.None);
+            var capped = Math.Clamp(limit, 1, 5_000);
+
+            return Json(writer =>
+            {
+                writer.WriteBoolean("ok", true);
+                writer.WriteString("container", container);
+                writer.WriteNumber("total", objects.Count);
+                writer.WriteStartArray("objects");
+                foreach (var item in objects.Take(capped))
+                {
+                    writer.WriteStartObject();
+                    writer.WriteString("name", item.Name);
+                    writer.WriteString("kind", item.Kind);
+                    writer.WriteString("schema", item.Schema);
+                    writer.WriteEndObject();
+                }
+
+                writer.WriteEndArray();
+            });
+        }
+        catch (Exception ex)
+        {
+            return Error(ex);
+        }
+    }
+
+    [McpServerTool(Name = "datasurf_columns"), Description("读取一张表的列名、类型与可空性")]
+    public static async Task<string> Columns(string name, string container, string table)
+    {
+        if (!Broker.TryGet(name, out var session))
+        {
+            return NotFound(name);
+        }
+
+        try
+        {
+            var columns = await session.GetColumnsAsync(container, table, CancellationToken.None);
+
+            return Json(writer =>
+            {
+                writer.WriteBoolean("ok", true);
+                writer.WriteString("table", table);
+                writer.WriteStartArray("columns");
+                foreach (var column in columns)
+                {
+                    writer.WriteStartObject();
+                    writer.WriteString("name", column.Name);
+                    writer.WriteString("type", column.TypeName);
+                    writer.WriteBoolean("nullable", column.Nullable);
+                    writer.WriteEndObject();
+                }
+
+                writer.WriteEndArray();
+            });
+        }
+        catch (Exception ex)
+        {
+            return Error(ex);
+        }
+    }
+
+    [McpServerTool(Name = "datasurf_ping"), Description("探活一个具名会话")]
+    public static async Task<string> Ping(string name)
+    {
+        if (!Broker.TryGet(name, out var session))
+        {
+            return NotFound(name);
+        }
+
+        try
+        {
+            await session.PingAsync(CancellationToken.None);
+            return Json(writer =>
+            {
+                writer.WriteBoolean("ok", true);
+                writer.WriteString("name", name);
+            });
+        }
+        catch (Exception ex)
+        {
+            return Error(ex);
+        }
+    }
+
+    [McpServerTool(Name = "datasurf_disconnect"), Description("关闭并移除一个具名会话")]
+    public static async Task<string> Disconnect(string name)
+    {
+        var closed = await Broker.CloseAsync(name);
+        return Json(writer =>
+        {
+            writer.WriteBoolean("ok", closed);
+            writer.WriteString("name", name);
+        });
+    }
+
+    private static string NotFound(string name) => Json(writer =>
+    {
+        writer.WriteBoolean("ok", false);
+        writer.WriteString("error", "session_not_found");
+        writer.WriteString("message", "没有名为 " + name + " 的会话，先调用 datasurf_connect");
+    });
+
+    private static string Error(Exception exception)
+    {
+        var kind = exception is ProviderException provider ? provider.Kind.ToString() : exception.GetType().Name;
+        var message = exception.Message;
+
+        return Json(writer =>
+        {
+            writer.WriteBoolean("ok", false);
+            writer.WriteString("error", kind);
+            writer.WriteString("message", message);
+        });
+    }
+
+    private static void WriteValue(Utf8JsonWriter writer, object? value)
+    {
+        switch (value)
+        {
+            case null:
+                writer.WriteNullValue();
+                break;
+            case bool flag:
+                writer.WriteBooleanValue(flag);
+                break;
+            case byte or sbyte or short or ushort or int or uint or long or ulong:
+                writer.WriteNumberValue(Convert.ToInt64(value, CultureInfo.InvariantCulture));
+                break;
+            case float or double or decimal:
+                writer.WriteNumberValue(Convert.ToDouble(value, CultureInfo.InvariantCulture));
+                break;
+            case DateTime dateTime:
+                writer.WriteStringValue(dateTime.ToString("O", CultureInfo.InvariantCulture));
+                break;
+            case DateTimeOffset offset:
+                writer.WriteStringValue(offset.ToString("O", CultureInfo.InvariantCulture));
+                break;
+            case byte[] bytes:
+                writer.WriteStringValue(Convert.ToHexString(bytes));
+                break;
+            default:
+                writer.WriteStringValue(Convert.ToString(value, CultureInfo.InvariantCulture));
+                break;
+        }
+    }
+
+    /// <summary>手写 JSON：不依赖序列化器的反射路径，AOT 下行为确定。</summary>
+    private static string Json(Action<Utf8JsonWriter> body)
+    {
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream))
+        {
+            writer.WriteStartObject();
+            body(writer);
+            writer.WriteEndObject();
+        }
+
+        return Encoding.UTF8.GetString(stream.ToArray());
+    }
+}

@@ -9,6 +9,12 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- MCP SDK 靠反射遍历工具方法生成 schema，不把本程序集根住，tools/list 会静默为空 -->
+    <TrimmerRootAssembly Include="DataSurf.Agent" />
+    <TrimmerRootAssembly Include="ModelContextProtocol" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\DataSurf.Abstractions\DataSurf.Abstractions.csproj" />
     <ProjectReference Include="..\DataSurf.Core\DataSurf.Core.csproj" />
     <ProjectReference Include="..\DataSurf.Agent\DataSurf.Agent.csproj" />

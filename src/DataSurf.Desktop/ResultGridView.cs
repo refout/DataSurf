@@ -62,6 +62,8 @@ internal sealed class ResultGridView : Control
             return;
         }
 
+        context.FillRectangle(Palette.SurfaceAlt, new Rect(0, HeaderHeight, GutterWidth, Math.Max(0, bounds.Height - HeaderHeight)));
+
         DrawHeader(context, bounds);
         DrawRows(context, bounds);
         DrawEmptyState(context, bounds);
@@ -87,8 +89,9 @@ internal sealed class ResultGridView : Control
             }
         }
 
-        var index = new FormattedText("#", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Ui, 11, Palette.Muted);
+        var index = new FormattedText("#", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Ui, 11, Palette.Faint);
         context.DrawText(index, new Point(12, (HeaderHeight - index.Height) / 2));
+        context.DrawLine(new Pen(Palette.Border), new Point(GutterWidth - 0.5, 0), new Point(GutterWidth - 0.5, HeaderHeight));
     }
 
     private void DrawRows(DrawingContext context, Rect bounds)

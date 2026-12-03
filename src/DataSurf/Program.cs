@@ -33,8 +33,7 @@ internal static class Program
                 return await RunSelfTestAsync(host, CancellationToken.None);
 
             case "mcp":
-                Console.Error.WriteLine("MCP 入口尚未接入，按 F11 在智能体里程碑实现。");
-                return 2;
+                return await McpEntry.RunAsync(factories);
 
             case "desktop":
                 return DesktopShell.Run(host);

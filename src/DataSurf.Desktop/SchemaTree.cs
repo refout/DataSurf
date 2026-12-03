@@ -104,7 +104,7 @@ internal sealed class SchemaTree
 
             foreach (var item in group.OrderBy(static o => o.Name))
             {
-                var objectNode = Node(item.Name, Palette.Text);
+                var objectNode = Node(Glyph(item.Kind) + "  " + item.Name, Palette.Text);
                 objectNode.DoubleTapped += (_, _) => _openTable(container.Name, item.Name);
 
                 var columnsLoaded = false;
@@ -144,6 +144,14 @@ internal sealed class SchemaTree
         "sequence" => "序列",
         "function" => "函数",
         _ => kind
+    };
+
+    private static string Glyph(string kind) => kind.ToLowerInvariant() switch
+    {
+        "table" => "▤",
+        "view" => "◫",
+        "key" => "◆",
+        _ => "◇"
     };
 
     private static TreeViewItem Node(string text, IBrush brush, bool bold = false)
