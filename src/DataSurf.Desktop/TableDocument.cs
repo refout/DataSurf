@@ -26,6 +26,7 @@ internal sealed class TableDocument : UserControl
     private readonly TextBlock _title = new();
     private readonly Button _refresh = new();
     private readonly ComboBox _limit = new();
+    private readonly Button _more = new();
     private readonly TextBox _filter = new();
     private readonly TextBox _where = new();
     private readonly CheckBox _filterRows = new() { Content = "过滤行", IsChecked = true, VerticalAlignment = VerticalAlignment.Center };
@@ -65,9 +66,10 @@ internal sealed class TableDocument : UserControl
         ToolTip.SetTip(_refresh, "重新载入数据");
         _refresh.Click += async (_, _) => await ReloadAsync();
 
-        _limit.ItemsSource = new[] { "100", "500", "1 000", "5 000" };
+        _limit.ItemsSource = new[] { "100", "500", "1 000", "5 000", "20 000" };
         _limit.SelectedIndex = _rowLimit switch
         {
+            >= 20000 => 4,
             >= 5000 => 3,
             >= 1000 => 2,
             <= 100 => 0,
@@ -84,13 +86,27 @@ internal sealed class TableDocument : UserControl
             }
         };
 
+        _more.Content = "取更多";
+        _more.VerticalAlignment = VerticalAlignment.Center;
+        _more.IsVisible = false;
+        ToolTip.SetTip(_more, "按当前上限再取下一档；本地筛选继续作用于新取到的行");
+        _more.Click += async (_, _) =>
+        {
+            if (_limit.SelectedIndex >= 0 && _limit.SelectedIndex < _limit.ItemCount - 1)
+            {
+                _limit.SelectedIndex++;
+            }
+
+            await Task.CompletedTask;
+        };
+
         _summary.FontSize = 12;
         _summary.Foreground = Palette.Muted;
         _summary.VerticalAlignment = VerticalAlignment.Center;
         _summary.Margin = new Thickness(0, 0, 12, 0);
 
         _filter.PlaceholderText = "输入文本";
-        _filter.Width = 130;
+        _filter.Width = 110;
         _filter.VerticalAlignment = VerticalAlignment.Center;
         _filter.TextChanged += (_, _) =>
         {
@@ -104,9 +120,9 @@ internal sealed class TableDocument : UserControl
             UpdateSummary();
         };
 
-        _where.PlaceholderText = "例如 status = 'active'";
+        _where.PlaceholderText = "status = 'active'";
         _where.FontFamily = FontFamily.Parse(Palette.MonoFont);
-        _where.Width = 240;
+        _where.Width = 180;
         _where.VerticalAlignment = VerticalAlignment.Center;
         _where.KeyDown += async (_, e) =>
         {
@@ -141,9 +157,11 @@ internal sealed class TableDocument : UserControl
                 Divider(),
                 Caption("行数"),
                 _limit,
+                _more,
                 Divider(),
                 Caption("本页"),
                 _filter,
+                _filterRows,
                 Divider(),
                 Caption("条件"),
                 _where,
@@ -323,6 +341,9 @@ internal sealed class TableDocument : UserControl
 
     /// <summary>工具条右侧那行统计，外壳把它顺手拿去写状态栏。</summary>
     public string RowSummary => _summary.Text ?? string.Empty;
+
+    /// <summary>载入完成后把行数摘要回写给主窗状态栏。</summary>
+    internal Action<string>? StatusSink { get; set; }
 
     public Task ReloadAsync() => LoadAsync(_rowLimit);
 
@@ -515,7 +536,9 @@ internal sealed class TableDocument : UserControl
             }
 
             _baseSummary = text;
+            _more.IsVisible = result.Rows.Count >= limit && _limit.SelectedIndex < _limit.ItemCount - 1;
             UpdateSummary();
+            StatusSink?.Invoke("已打开 " + _schema + "/" + _table + " · " + _baseSummary);
         }
         catch (ProviderException ex)
         {
@@ -567,6 +590,20 @@ internal sealed class TableDocument : UserControl
 
     /// <summary>自检：列头点击的回库排序。</summary>
     internal Task DebugSortColumnAsync(int column) => SortByColumnAsync(column, false);
+
+    /// <summary>自检：点「取更多」升一档并重载。</summary>
+    internal async Task DebugTakeMoreAsync()
+    {
+        if (!_more.IsVisible)
+        {
+            Console.WriteLine("MORE=HIDDEN ROWS=" + (_lastResult is null ? 0 : _lastResult.Rows.Count) + " LIMIT=" + _rowLimit);
+            return;
+        }
+
+        _limit.SelectedIndex++;
+        await Task.Delay(1200);
+        Console.WriteLine("MORE=ROWS " + (_lastResult is null ? 0 : _lastResult.Rows.Count) + " LIMIT=" + _rowLimit + " VISIBLE_MORE=" + _more.IsVisible + " SUMMARY=" + _summary.Text);
+    }
 
     private void UpdateSummary()
     {
@@ -754,6 +791,10 @@ internal sealed class TableDocument : UserControl
     private static string Quote(string identifier) =>
         "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 }
+
+
+
+
 
 
 

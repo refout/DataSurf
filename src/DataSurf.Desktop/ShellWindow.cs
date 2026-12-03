@@ -2863,6 +2863,7 @@ internal sealed class ShellWindow : Window
         }
 
         var document = new TableDocument(session, container, table, _settings.DefaultRowLimit);
+        document.StatusSink = message => SetStatus(message);
         document.ForeignKeyJumpRequested += (foreignKey, value) => _ = JumpToForeignKeyAsync(foreignKey, value);
         document.ExportRequested += (format, result) => _ = ExportAsync(format, result);
         _tableDocs.Add(document);

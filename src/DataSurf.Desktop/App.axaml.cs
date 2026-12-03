@@ -126,6 +126,15 @@ public partial class App : Application
                     var column = int.Parse(parts.Length > 1 ? parts[1] : "0");
                     var value = parts.Length > 2 ? parts[2] : "false";
                     document.DebugFilterColumn(column, value);
+                    if (Environment.GetEnvironmentVariable("DS_UI_COLFILTER2") is { Length: > 0 } second)
+                    {
+                        var secondParts = second.Split(':');
+                        if (secondParts.Length == 2)
+                        {
+                            document.DebugFilterColumn(int.Parse(secondParts[0]), secondParts[1]);
+                        }
+                    }
+
                     if (Environment.GetEnvironmentVariable("DS_UI_COLFILTER_SORT") == "1")
                     {
                         await document.DebugSortColumnAsync(column);
@@ -133,6 +142,19 @@ public partial class App : Application
                 }
 
                 await Task.Delay(400);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_MORE") is { Length: > 0 } moreTarget)
+            {
+                var moreParts = moreTarget.Split('/', 2);
+                var moreDocument = await window.OpenTableDocumentForTestAsync(
+                    moreParts.Length == 2 ? moreParts[0] : "public",
+                    moreParts[^1]);
+                await Task.Delay(600);
+                if (moreDocument is not null)
+                {
+                    await moreDocument.DebugTakeMoreAsync();
+                }
             }
 
             if (Environment.GetEnvironmentVariable("DS_UI_COLUMNS") is { Length: > 0 } columnsTarget)
