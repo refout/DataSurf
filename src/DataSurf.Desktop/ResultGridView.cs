@@ -40,6 +40,7 @@ internal sealed class ResultGridView : UserControl
     private bool _suppressEdit;
     private string _filter = string.Empty;
     private (int Index, object? Value)? _columnFilter;
+    private DataKind[] _kinds = Array.Empty<DataKind>();
 
     public ResultGridView()
     {
@@ -156,8 +157,20 @@ internal sealed class ResultGridView : UserControl
         update.Click += (_, _) => CopyUpdateRequested?.Invoke();
         menu.Items.Add(update);
 
+        menu.Items.Add(new Separator());
+        foreach (var format in new[] { "CSV", "JSON", "INSERT" })
+        {
+            var item = new MenuItem { Header = "导出为 " + format + "…" };
+            var captured = format.ToLowerInvariant();
+            item.Click += (_, _) => ExportRequested?.Invoke(captured);
+            menu.Items.Add(item);
+        }
+
         return menu;
     }
+
+    /// <summary>右键导出结果，交给外壳写文件。</summary>
+    public event Action<string>? ExportRequested;
 
     /// <summary>有待提交的单元格修改时才允许双击进入编辑。</summary>
     public bool Editable
@@ -216,7 +229,9 @@ internal sealed class ResultGridView : UserControl
                     Tag = index,
                     SortMemberPath = "Cells[" + index + "]",
                     CellTemplate = new FuncDataTemplate<DataRow>((_, _) => BuildCell(index, numeric), true),
-                    CellEditingTemplate = new FuncDataTemplate<DataRow>((_, _) => BuildEditor(index), true),
+                    CellEditingTemplate = new FuncDataTemplate<DataRow>(
+                        (_, _) => BuildEditor(index, index < _kinds.Length ? _kinds[index] : DataKind.Text),
+                        true),
                 };
                 _grid.Columns.Add(column);
             }
@@ -470,11 +485,91 @@ internal sealed class ResultGridView : UserControl
         return new AvaloniaGrid { Children = { text, marker } };
     }
 
-    private static Control BuildEditor(int index)
+    /// <summary>按列类型给的编辑器：布尔只收 true/false/NULL，时间给格式提示，数字给数字提示。</summary>
+    private Control BuildEditor(int index, DataKind kind)
     {
-        var box = new TextBox { FontFamily = MonoFamily };
+        var box = new TextBox
+        {
+            FontFamily = MonoFamily,
+            PlaceholderText = kind switch
+            {
+                DataKind.Bool => "true / false / NULL",
+                DataKind.Temporal => "yyyy-MM-dd HH:mm:ss",
+                DataKind.Numeric => "数字",
+                _ => null,
+            },
+        };
         box.Bind(TextBox.TextProperty, new Binding("Cells[" + index + "].Text") { Mode = BindingMode.OneWay });
+
+        if (kind != DataKind.Text)
+        {
+            box.TextChanged += (_, _) =>
+            {
+                var parsed = Convert(box.Text ?? string.Empty, SampleValue(index));
+                var accepted = parsed is not string || kind == DataKind.Text;
+                box.BorderBrush = accepted ? Palette.Border : Palette.Error;
+            };
+        }
+
         return box;
+    }
+
+    /// <summary>取这一列第一个非空值，用来判断文本能不能解析。</summary>
+    private object? SampleValue(int index)
+    {
+        var result = _result;
+        if (result is null)
+        {
+            return null;
+        }
+
+        foreach (var row in result.Rows)
+        {
+            if (index < row.Length && row[index] is { } value and not DBNull)
+            {
+                return value;
+            }
+        }
+
+        return null;
+    }
+
+    private enum DataKind
+    {
+        Text,
+        Numeric,
+        Bool,
+        Temporal,
+    }
+
+    /// <summary>列类型决定编辑器与解析口径，优先看 provider 给的类型名。</summary>
+    private static DataKind KindOf(QueryResult result, int index)
+    {
+        var type = result.Columns[index].TypeName;
+        if (type.Contains("bool", StringComparison.OrdinalIgnoreCase))
+        {
+            return DataKind.Bool;
+        }
+
+        if (type.Contains("timestamp", StringComparison.OrdinalIgnoreCase)
+            || type.Contains("date", StringComparison.OrdinalIgnoreCase)
+            || type.Contains("time", StringComparison.OrdinalIgnoreCase))
+        {
+            return DataKind.Temporal;
+        }
+
+        if (type.Contains("int", StringComparison.OrdinalIgnoreCase)
+            || type.Contains("numeric", StringComparison.OrdinalIgnoreCase)
+            || type.Contains("decimal", StringComparison.OrdinalIgnoreCase)
+            || type.Contains("double", StringComparison.OrdinalIgnoreCase)
+            || type.Contains("real", StringComparison.OrdinalIgnoreCase)
+            || type.Contains("serial", StringComparison.OrdinalIgnoreCase)
+            || type.Contains("money", StringComparison.OrdinalIgnoreCase))
+        {
+            return DataKind.Numeric;
+        }
+
+        return IsNumericColumn(result, index) ? DataKind.Numeric : DataKind.Text;
     }
 
     private static bool IsNumericColumn(QueryResult result, int index)

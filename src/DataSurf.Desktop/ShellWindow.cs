@@ -154,6 +154,7 @@ internal sealed class ShellWindow : Window
         _editor.Text = "select id, name, status, is_active, created_at from users order by id;";
 
         _grid.EditsChanged += UpdateEditBar;
+        _grid.ExportRequested += format => _ = ExportAsync(format);
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         Opened += async (_, _) => await AutoConnectAsync();
         Closing += (_, _) => _execution?.Cancel();
@@ -501,9 +502,9 @@ internal sealed class ShellWindow : Window
     /// 导出当前结果。格式复用 CLI 那套 ResultWriter，界面不另写一份，
     /// 保证同一个结果从哪条入口导出都是同样的字面量。
     /// </summary>
-    private async Task ExportAsync(string format)
+    private async Task ExportAsync(string format, QueryResult? result = null)
     {
-        var result = _grid.Result;
+        result ??= _grid.Result;
         if (result is null || result.Columns.Count == 0)
         {
             SetStatus("先执行一条查询再导出", error: true);
@@ -1905,6 +1906,7 @@ internal sealed class ShellWindow : Window
 
         var document = new TableDocument(session, container, table);
         document.ForeignKeyJumpRequested += (foreignKey, value) => _ = JumpToForeignKeyAsync(foreignKey, value);
+        document.ExportRequested += (format, result) => _ = ExportAsync(format, result);
         _tableDocs.Add(document);
         _docHost.Children.Add(document);
 

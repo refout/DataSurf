@@ -133,7 +133,17 @@ internal sealed class TableDocument : UserControl
         _grid.CopyInsertRequested += () => _ = CopyRowAsync(asUpdate: false);
         _grid.CopyUpdateRequested += () => _ = CopyRowAsync(asUpdate: true);
         _grid.CellActivated += OnCellActivated;
+        _grid.ExportRequested += format =>
+        {
+            if (_lastResult is not null)
+            {
+                ExportRequested?.Invoke(format, _lastResult);
+            }
+        };
     }
+
+    /// <summary>本表数据导出，写文件由外壳做。</summary>
+    public event Action<string, QueryResult>? ExportRequested;
 
     /// <summary>双击外键单元格：请求外壳打开被引用的那张表并定位到这一行。</summary>
     public event Action<ForeignKeyInfo, object?>? ForeignKeyJumpRequested;
