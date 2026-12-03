@@ -69,8 +69,8 @@ internal sealed class TableDocument : UserControl
         _summary.VerticalAlignment = VerticalAlignment.Center;
         _summary.Margin = new Thickness(0, 0, 12, 0);
 
-        _filter.PlaceholderText = "筛选本页";
-        _filter.Width = 150;
+        _filter.PlaceholderText = "输入文本";
+        _filter.Width = 130;
         _filter.VerticalAlignment = VerticalAlignment.Center;
         _filter.TextChanged += (_, _) =>
         {
@@ -78,7 +78,7 @@ internal sealed class TableDocument : UserControl
             UpdateSummary();
         };
 
-        _where.PlaceholderText = "WHERE 条件，回车生效";
+        _where.PlaceholderText = "例如 status = 'active'";
         _where.FontFamily = FontFamily.Parse(Palette.MonoFont);
         _where.Width = 240;
         _where.VerticalAlignment = VerticalAlignment.Center;
@@ -98,47 +98,46 @@ internal sealed class TableDocument : UserControl
             Spacing = 4,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(6, 0, 0, 0),
-            Children = { _title, _refresh },
+            Children = { _title, _refresh, Divider() },
         };
 
-        var limitBox = new StackPanel
+        // 过滤分两种：本页只在已取到的行里筛文本，条件会回库重查
+        var tools = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 6,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(8, 0, 0, 0),
+            Margin = new Thickness(2, 0, 0, 0),
             Children =
             {
-                new TextBlock
-                {
-                    Text = "行数",
-                    FontSize = 12,
-                    Foreground = Palette.Faint,
-                    VerticalAlignment = VerticalAlignment.Center,
-                },
+                Caption("行数"),
                 _limit,
+                Divider(),
+                Caption("本页"),
                 _filter,
+                Divider(),
+                Caption("条件"),
                 _where,
             },
         };
 
-        var tools = new DockPanel
+        var row = new DockPanel
         {
             Background = Palette.SurfaceAlt,
             LastChildFill = false,
         };
         DockPanel.SetDock(left, Dock.Left);
-        tools.Children.Add(left);
-        DockPanel.SetDock(limitBox, Dock.Left);
-        tools.Children.Add(limitBox);
+        row.Children.Add(left);
+        DockPanel.SetDock(tools, Dock.Left);
+        row.Children.Add(tools);
         DockPanel.SetDock(_summary, Dock.Right);
-        tools.Children.Add(_summary);
+        row.Children.Add(_summary);
 
         var bar = new Border
         {
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(0, 0, 0, 1),
-            Child = tools,
+            Child = row,
         };
 
         var body = new DockPanel { Background = Palette.Background };
@@ -162,6 +161,25 @@ internal sealed class TableDocument : UserControl
 
     /// <summary>本表数据导出，写文件由外壳做。</summary>
     public event Action<string, QueryResult>? ExportRequested;
+
+    /// <summary>小标签：给过滤输入框标一个词，省得两个输入框分不清。</summary>
+    private static TextBlock Caption(string text) => new()
+    {
+        Text = text,
+        FontSize = 12,
+        Foreground = Palette.Faint,
+        VerticalAlignment = VerticalAlignment.Center,
+    };
+
+    /// <summary>工具条里的小竖线。</summary>
+    private static Control Divider() => new Border
+    {
+        Width = 1,
+        Height = 16,
+        Margin = new Thickness(4, 0, 4, 0),
+        Background = Palette.Border,
+        VerticalAlignment = VerticalAlignment.Center,
+    };
 
     /// <summary>双击外键单元格：请求外壳打开被引用的那张表并定位到这一行。</summary>
     public event Action<ForeignKeyInfo, object?>? ForeignKeyJumpRequested;

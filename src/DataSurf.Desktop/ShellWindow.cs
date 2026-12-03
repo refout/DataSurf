@@ -91,11 +91,11 @@ internal sealed class ShellWindow : Window
         VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
         Background = Palette.Background,
     };
-    // 只读开关：工具条上的锁形 ToggleButton。
+    // 只读开关：状态栏右侧的锁形 ToggleButton。
     private readonly ToggleButton _readOnly = new()
     {
-        Classes = { "icon" },
-        Content = Icons.View("lock", Tokens.Icon),
+        Classes = { "statusIcon" },
+        Content = Icons.View("lock", Tokens.Icon - 1),
         VerticalAlignment = VerticalAlignment.Center,
         Margin = new Thickness(6, 0, 0, 0),
     };

@@ -18,6 +18,16 @@
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
 
+    <!-- 状态栏里的图标开关：状态栏只有 28 高，用 24 的方框，别顶出去 -->
+    <Style Selector=":is(ToggleButton).statusIcon">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
     <!-- 单元格与行号栏的左右内边距，避免相邻列的值贴在一起 -->
     <Style Selector="DataGridCell">
       <Setter Property="Padding" Value="8,0" />
