@@ -4,8 +4,11 @@ using System.Text;
 using System.Text.Json;
 using DataSurf.Abstractions;
 using DataSurf.Core;
+using DataSurf.Core.Audit;
 using DataSurf.Core.Editing;
+using DataSurf.Core.Safety;
 using DataSurf.Sql.Structure;
+using DataSurf.Workspace;
 using ModelContextProtocol.Server;
 
 namespace DataSurf.Agent;
@@ -116,7 +119,29 @@ public sealed class McpTools
         try
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 5, 600)));
-            var outcome = await new ExecutionPipeline(Broker.EnvironmentOf(name), allowDangerous)
+
+            // 写语句先要人在界面上点批准；界面不在就等于拒绝
+            if (SqlRisk.IsWrite(sql))
+            {
+                var request = new ApprovalRequest(name, sql.Trim(), "mcp");
+                var decision = await ApprovalChannel.RequestAsync(request, cancellationToken: cts.Token);
+                if (!decision.Allowed)
+                {
+                    return Json(writer =>
+                    {
+                        writer.WriteBoolean("ok", false);
+                        writer.WriteString("reason", decision.Reason);
+                    });
+                }
+            }
+
+            var outcome = await new ExecutionPipeline(
+                    Broker.EnvironmentOf(name),
+                    allowDangerous,
+                    AuditStore.Default,
+                    name,
+                    Guid.NewGuid().ToString("N"),
+                    viaAgent: true)
                 .RunAsync(session, sql, cts.Token);
             var result = outcome.Result;
             var limit = Math.Clamp(maxRows, 1, 10_000);
@@ -296,15 +321,37 @@ public sealed class McpTools
                 columns,
                 ParsePairs(key),
                 ParsePairs(set).Select(static pair => new CellChange(pair.Key, pair.Value)).ToArray());
-            var result = await session.ExecuteWithParametersAsync(planned.Sql, planned.Parameters, DataSurf.Abstractions.SqlParameterStyle.Named, cts.Token);
 
-            return Json(writer =>
+            var request = new ApprovalRequest(name, planned.Sql, "mcp");
+            var decision = await ApprovalChannel.RequestAsync(request, cancellationToken: cts.Token);
+            if (!decision.Allowed)
             {
-                writer.WriteBoolean("ok", true);
-                writer.WriteString("sql", planned.Sql);
-                writer.WriteNumber("affected", result.AffectedRows);
-                writer.WriteNumber("elapsedMs", Math.Round(result.Elapsed.TotalMilliseconds, 2));
-            });
+                return Json(writer =>
+                {
+                    writer.WriteBoolean("ok", false);
+                    writer.WriteString("reason", decision.Reason);
+                });
+            }
+
+            var pending = AuditStore.Default.Begin("write", name, Guid.NewGuid().ToString("N"), planned.Sql, viaAgent: true);
+            try
+            {
+                var result = await session.ExecuteWithParametersAsync(planned.Sql, planned.Parameters, DataSurf.Abstractions.SqlParameterStyle.Named, cts.Token);
+                AuditStore.Default.Complete(pending, result.AffectedRows, result.Elapsed.TotalMilliseconds, "ok");
+
+                return Json(writer =>
+                {
+                    writer.WriteBoolean("ok", true);
+                    writer.WriteString("sql", planned.Sql);
+                    writer.WriteNumber("affected", result.AffectedRows);
+                    writer.WriteNumber("elapsedMs", Math.Round(result.Elapsed.TotalMilliseconds, 2));
+                });
+            }
+            catch (Exception ex)
+            {
+                AuditStore.Default.Complete(pending, 0, 0, "error", ex.Message);
+                throw;
+            }
         }
         catch (Exception ex)
         {

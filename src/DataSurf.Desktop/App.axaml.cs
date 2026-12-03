@@ -296,6 +296,13 @@ public partial class App : Application
                 await Task.Delay(600);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_AUDIT") == "1")
+            {
+                window.ShowAuditForTest();
+                Console.WriteLine("AUDIT_ROWS=" + window.AuditRowCountForTest());
+                await Task.Delay(600);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_TREE_EXPAND") == "1")
             {
                 window.ExpandTreeForTest();

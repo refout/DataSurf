@@ -28,6 +28,29 @@ public static class SqlRisk
         "update", "delete",
     };
 
+    private static readonly HashSet<string> Writes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "insert", "update", "delete", "merge", "truncate", "drop", "alter",
+        "create", "grant", "revoke", "comment", "copy", "refresh",
+    };
+
+    /// <summary>是不是写语句；审计只对写留痕，读不进审计。</summary>
+    public static bool IsWrite(string sql)
+    {
+        var tokens = SqlLexer.Tokenize(sql ?? string.Empty);
+        foreach (var token in tokens)
+        {
+            if (token.Kind != SqlTokenKind.Word)
+            {
+                continue;
+            }
+
+            return Writes.Contains(token.TextOf(sql!));
+        }
+
+        return false;
+    }
+
     public static (StatementRisk Risk, string? Reason) Classify(string sql)
     {
         var tokens = SqlLexer.Tokenize(sql ?? string.Empty)

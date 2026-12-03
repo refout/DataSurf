@@ -1,6 +1,7 @@
 using System.Text.Json;
 using DataSurf.Abstractions;
 using DataSurf.Core;
+using DataSurf.Core.Audit;
 using DataSurf.Sql.Structure;
 
 namespace DataSurf.Agent;
@@ -55,7 +56,12 @@ public static class CliRunner
 
                     var profile = BuildProfile(options);
                     await using var session = await host.OpenAsync(profile, cancellationToken);
-                    var pipeline = new ExecutionPipeline(profile.Environment, options.ContainsKey("allow-dangerous"));
+                    var pipeline = new ExecutionPipeline(
+                        profile.Environment,
+                        options.ContainsKey("allow-dangerous"),
+                        AuditStore.Default,
+                        profile.Name,
+                        Guid.NewGuid().ToString("N"));
                     var outcome = await pipeline.RunAsync(session, sql, cancellationToken);
                     if (options.GetValueOrDefault("out") is { Length: > 0 } target)
                     {
@@ -120,7 +126,10 @@ public static class CliRunner
                     }
 
                     await using var session = await host.OpenAsync(profile, cancellationToken);
-                    var outcome = await new ExecutionPipeline().RunAsync(session, query, cancellationToken);
+                    var outcome = await new ExecutionPipeline(
+                        profile.Environment,
+                        connectionName: profile.Name,
+                        sessionId: Guid.NewGuid().ToString("N")).RunAsync(session, query, cancellationToken);
                     WriteResult(outcome.Result, options.ContainsKey("json"));
                     return 0;
                 }
@@ -186,7 +195,12 @@ public static class CliRunner
 
                     var scriptProfile = BuildProfile(options);
                     await using var scriptSession = await host.OpenAsync(scriptProfile, cancellationToken);
-                    var scriptPipeline = new ExecutionPipeline(scriptProfile.Environment, options.ContainsKey("allow-dangerous"));
+                    var scriptPipeline = new ExecutionPipeline(
+                        scriptProfile.Environment,
+                        options.ContainsKey("allow-dangerous"),
+                        AuditStore.Default,
+                        scriptProfile.Name,
+                        Guid.NewGuid().ToString("N"));
                     var inTransaction = options.ContainsKey("tx");
                     if (inTransaction)
                     {

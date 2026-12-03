@@ -16,6 +16,7 @@ using AvaloniaEdit.CodeCompletion;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
 using DataSurf.Core;
+using DataSurf.Core.Audit;
 using DataSurf.Core.Connections;
 using DataSurf.Core.Editing;
 using DataSurf.Core.Export;
@@ -54,6 +55,10 @@ internal sealed class ShellWindow : Window
     /// <summary>当前连接名，树的隐藏模式按它分组存。</summary>
     private string _connectionName = "默认连接";
 
+    /// <summary>本次连接的会话号与开始时间，审计摘要用。</summary>
+    private string _sessionId = string.Empty;
+    private DateTimeOffset _sessionStarted = DateTimeOffset.Now;
+
     private IReadOnlyList<string> _hiddenSchemas = Array.Empty<string>();
 
     /// <summary>“搜索全部模式”之后补进来的候选，换连接时清空。</summary>
@@ -61,6 +66,7 @@ internal sealed class ShellWindow : Window
 
     /// <summary>意图通道的桌面端监听器与正在排队的草稿。</summary>
     private IntentChannel.Server? _intentServer;
+    private ApprovalChannel.Server? _approvalServer;
     private readonly List<(string Title, string Sql, string Source)> _queuedDrafts = new();
     private readonly Dictionary<string, (DateTime At, int Count)> _intentThrottle = new(StringComparer.OrdinalIgnoreCase);
     private readonly Border _toast = new();
@@ -137,6 +143,7 @@ internal sealed class ShellWindow : Window
     private readonly ObjectPanel _objectPanel = new();
     private readonly MenuItem _showObjectDetail = new();
     private readonly MenuItem _showHistory = new();
+    private readonly MenuItem _showAudit = new();
     private readonly SearchPalette _search = new();
     private readonly QuickDocPanel _quickDoc = new();
     private readonly FileHistoryStore _fileHistory = FileHistoryStore.CreateDefault();
@@ -153,6 +160,7 @@ internal sealed class ShellWindow : Window
     private readonly MenuItem _showOutline = new();
     private readonly QueryHistoryStore _history = QueryHistoryStore.Default;
     private readonly HistoryPanel _historyPanel;
+    private readonly AuditPanel _auditPanel;
     private readonly TextBlock _editSummary = new();
     private readonly Button _commitEditsButton = new();
     private readonly Button _revertEditsButton = new();
@@ -187,6 +195,8 @@ internal sealed class ShellWindow : Window
         _objectPanel.Closed += () => _showObjectDetail.IsChecked = false;
         _historyPanel = new HistoryPanel(_history, OpenHistoryEntry);
         _historyPanel.Closed += () => _showHistory.IsChecked = false;
+        _auditPanel = new AuditPanel(AuditStore.Default, ExportAuditAsync);
+        _auditPanel.Closed += () => _showAudit.IsChecked = false;
         _search.Activated += entry => entry.Run();
         _outline = new OutlinePanel(JumpToStatement);
         _outline.Closed += () => _showOutline.IsChecked = false;
@@ -226,12 +236,15 @@ internal sealed class ShellWindow : Window
         Opened += async (_, _) =>
         {
             StartIntentServer();
+        StartApprovalServer();
             await AutoConnectAsync();
         };
         Closing += (_, _) =>
         {
             _execution?.Cancel();
+            WriteSessionSummary();
             _intentServer?.DisposeAsync().AsTask().Wait(TimeSpan.FromMilliseconds(300));
+            _approvalServer?.DisposeAsync().AsTask().Wait(TimeSpan.FromMilliseconds(300));
         };
         Activated += async (_, _) => await CheckExternalChangeAsync();
     }
@@ -261,6 +274,9 @@ internal sealed class ShellWindow : Window
 
         DockPanel.SetDock(_historyPanel, Dock.Right);
         root.Children.Add(_historyPanel);
+
+        DockPanel.SetDock(_auditPanel, Dock.Right);
+        root.Children.Add(_auditPanel);
 
         DockPanel.SetDock(_objectPanel, Dock.Right);
         root.Children.Add(_objectPanel);
@@ -304,6 +320,51 @@ internal sealed class ShellWindow : Window
     {
         _intentServer ??= new IntentChannel.Server(HandleIntentAsync);
         _intentServer.Start();
+    }
+
+    /// <summary>开审批通道：智能体的写操作要人在这里点批准。</summary>
+    internal void StartApprovalServer()
+    {
+        _approvalServer ??= new ApprovalChannel.Server(HandleApprovalAsync);
+        _approvalServer.Start();
+    }
+
+    /// <summary>把审批请求变成弹窗，结论连同来源一起写审计。</summary>
+    internal async Task<ApprovalDecision> HandleApprovalAsync(ApprovalRequest request)
+    {
+        var approved = await Dispatcher.UIThread.InvokeAsync(async () =>
+        {
+            var window = new ApprovalWindow(request, ApprovalChannel.DefaultTimeout);
+            window.Show(this);
+            return await window.Result;
+        });
+
+        var decision = approved
+            ? ApprovalDecision.Allow("用户已批准")
+            : ApprovalDecision.Deny("用户拒绝或超时");
+
+        try
+        {
+            AuditStore.Default.Append(new AuditEntry(
+                Guid.NewGuid().ToString("N"),
+                DateTimeOffset.Now,
+                "approval",
+                request.Connection,
+                Environment.UserName,
+                _sessionId,
+                request.Statement,
+                0,
+                0,
+                approved ? "approved" : "denied",
+                true,
+                request.Source + " · " + decision.Reason));
+        }
+        catch (AuditUnavailableException)
+        {
+            // 审批已经给出结论，审计写不进去只影响留痕，不再倒回去改判
+        }
+
+        return decision;
     }
 
     /// <summary>处理一条意图：草稿开新页、聚焦定位节点、提示走侧栏轻提示。绝不自动执行。</summary>
@@ -683,6 +744,22 @@ internal sealed class ShellWindow : Window
         _showHistory.IsChecked = false;
         _showHistory.Click += (_, _) => ToggleHistoryPanel();
         items.Add(_showHistory);
+
+        _showAudit.Header = "审计";
+        _showAudit.ToggleType = MenuItemToggleType.CheckBox;
+        _showAudit.IsChecked = false;
+        _showAudit.Click += (_, _) =>
+        {
+            if (_showAudit.IsChecked == true)
+            {
+                _auditPanel.ShowPanel();
+            }
+            else
+            {
+                _auditPanel.HidePanel();
+            }
+        };
+        items.Add(_showAudit);
 
         _themeItem.Header = "浅色模式";
         _themeItem.ToggleType = MenuItemToggleType.CheckBox;
@@ -1329,7 +1406,13 @@ internal sealed class ShellWindow : Window
         _tabTitle.Text = descriptor.DisplayName + " · " + profile.Name;
         _tabBrand.Content = ProviderBrand.View(descriptor.Id, 14);
         _environment = profile.Environment;
-        _pipeline = new ExecutionPipeline(_environment);
+        _sessionId = Guid.NewGuid().ToString("N");
+        _sessionStarted = DateTimeOffset.Now;
+        _pipeline = new ExecutionPipeline(
+            _environment,
+            audit: AuditStore.Default,
+            connectionName: profile.Name,
+            sessionId: _sessionId);
         _envBadge.IsVisible = IsProduction;
 
         RememberConnection(profile);
@@ -1394,6 +1477,7 @@ internal sealed class ShellWindow : Window
         _session = null;
         _schema = SchemaSnapshot.Empty;
         _environment = null;
+        WriteSessionSummary();
         _pipeline = new ExecutionPipeline();
         _envBadge.IsVisible = false;
         _grid.SetResult(null);
@@ -2948,6 +3032,65 @@ internal sealed class ShellWindow : Window
 
     /// <summary>视图菜单里的“对象详情”开关：关掉只是隐藏，选中的对象还留着。</summary>
     /// <summary>历史面板开关；菜单勾选项是与面板同一条状态。</summary>
+    /// <summary>把审计导出成 CSV，写完在状态栏给出落点。</summary>
+    private async Task ExportAuditAsync(string path)
+    {
+        try
+        {
+            var text = AuditStore.ToCsv(AuditStore.Default.Read("write", 100_000));
+            await File.WriteAllTextAsync(path, text, new System.Text.UTF8Encoding(true));
+            SetStatus("审计已导出：" + path);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("导出失败：" + ex.Message);
+        }
+    }
+
+    /// <summary>连接收尾时落一条会话摘要，记录这次会话跑了多少语句。</summary>
+    private void WriteSessionSummary()
+    {
+        if (string.IsNullOrEmpty(_sessionId))
+        {
+            return;
+        }
+
+        try
+        {
+            AuditStore.Default.Append(new AuditEntry(
+                Guid.NewGuid().ToString("N"),
+                DateTimeOffset.Now,
+                "session",
+                _connectionName,
+                Environment.UserName,
+                _sessionId,
+                "statements=" + (_pipeline?.StatementCount ?? 0),
+                0,
+                _pipeline?.StatementCount ?? 0,
+                "ok",
+                false,
+                "started=" + _sessionStarted.ToString("O")));
+        }
+        catch (AuditUnavailableException)
+        {
+            // 会话摘要写不进去不影响已经完成的执行
+        }
+        finally
+        {
+            _sessionId = string.Empty;
+        }
+    }
+
+    /// <summary>自检：打开审计侧栏。</summary>
+    internal void ShowAuditForTest()
+    {
+        _showAudit.IsChecked = true;
+        _auditPanel.ShowPanel();
+    }
+
+    /// <summary>自检：审计侧栏当前条数。</summary>
+    internal int AuditRowCountForTest() => _auditPanel.RowCount;
+
     private void ToggleHistoryPanel()
     {
         if (_showHistory.IsChecked == true)
