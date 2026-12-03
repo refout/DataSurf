@@ -45,6 +45,8 @@ internal sealed class ConnectDialog : Window
     private readonly TextBox _sshPassword = new() { PasswordChar = '•' };
     private readonly TextBox _sshKeyPath = new() { PlaceholderText = "例如 C:\\Users\\me\\.ssh\\id_ed25519" };
     private readonly TextBox _sshPassphrase = new() { PasswordChar = '•' };
+    private readonly CheckBox _sshMfa = new() { Content = "多因素（键盘交互）", FontSize = 12 };
+    private readonly TextBox _sshOtp = new() { PasswordChar = '•', PlaceholderText = "动态验证码（如 6 位数字）" };
     private readonly Control _sshPasswordRow;
     private readonly Control _sshKeyRow;
 
@@ -134,6 +136,9 @@ internal sealed class ConnectDialog : Window
             Pair("密码（可选）", _redisPassword, "库号", _redisDatabase, 150));
 
         _sshPasswordRow = Row("跳板机口令", _sshPassword);
+        var otpRow = Row("跳板机动态码", _sshOtp);
+        otpRow.IsVisible = false;
+        _sshMfa.IsCheckedChanged += (_, _) => otpRow.IsVisible = _sshMfa.IsChecked == true;
         _sshKeyRow = Group(
             PathRow("私钥文件", _sshKeyPath),
             Row("私钥口令（可选）", _sshPassphrase));
@@ -142,7 +147,9 @@ internal sealed class ConnectDialog : Window
             Pair("跳板机", _sshHost, "端口", _sshPort, 110),
             Pair("用户名", _sshUser, "认证", _sshAuth, 130),
             _sshPasswordRow,
-            _sshKeyRow);
+            _sshKeyRow,
+            _sshMfa,
+            otpRow);
         _sshFields.IsVisible = false;
         _useTunnel.IsCheckedChanged += (_, _) => _sshFields.IsVisible = _useTunnel.IsChecked == true;
 
@@ -344,6 +351,12 @@ internal sealed class ConnectDialog : Window
                 return Fail("口令认证要填跳板机口令");
             }
 
+            var mfa = _sshMfa.IsChecked == true;
+            if (mfa && Blank(_sshOtp.Text))
+            {
+                return Fail("多因素认证要填动态验证码");
+            }
+
             profile = profile with
             {
                 Tunnel = new SshTunnelOptions(
@@ -353,7 +366,8 @@ internal sealed class ConnectDialog : Window
                     keyAuth ? null : _sshPassword.Text,
                     keyAuth ? _sshKeyPath.Text!.Trim() : null,
                     keyAuth && !Blank(_sshPassphrase.Text) ? _sshPassphrase.Text : null,
-                    AcceptUnknownHostKey: false),
+                    AcceptUnknownHostKey: false,
+                    OneTimeCode: mfa ? _sshOtp.Text : null),
             };
         }
 

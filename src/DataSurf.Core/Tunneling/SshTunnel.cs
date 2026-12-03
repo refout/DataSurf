@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using DataSurf.Abstractions;
 using Renci.SshNet;
+using Renci.SshNet.Common;
 
 namespace DataSurf.Core.Tunneling;
 
@@ -155,12 +156,52 @@ public sealed class SshTunnel : ILocalForward
             return new AuthenticationMethod[] { new PrivateKeyAuthenticationMethod(options.User ?? Environment.UserName, key) };
         }
 
-        if (options.Password is { Length: > 0 } password)
+        var password = options.Password;
+        if (password is { Length: > 0 } || options.OneTimeCode is { Length: > 0 })
         {
-            return new AuthenticationMethod[] { new PasswordAuthenticationMethod(options.User ?? Environment.UserName, password) };
+            var user = options.User ?? Environment.UserName;
+            var methods = new List<AuthenticationMethod>();
+            if (password is { Length: > 0 })
+            {
+                methods.Add(new PasswordAuthenticationMethod(user, password));
+            }
+
+            var interactive = new KeyboardInteractiveAuthenticationMethod(user);
+            interactive.AuthenticationPrompt += (_, args) => AnswerPrompts(args, options);
+            methods.Add(interactive);
+            return methods.ToArray();
         }
 
-        throw new ProviderException(ProviderErrorKind.Authentication, "SSH 隧道缺少认证方式：需要口令或私钥");
+        throw new ProviderException(ProviderErrorKind.Authentication, "SSH 隧道缺少认证方式：需要口令、私钥或多因素验证码");
+    }
+
+    /// <summary>按问题类型作答：口令、动态码各归各的，剩下交给上层输入的答案。</summary>
+    private static void AnswerPrompts(AuthenticationPromptEventArgs args, SshTunnelOptions options)
+    {
+        foreach (var prompt in args.Prompts)
+        {
+            var text = prompt.Request.Trim();
+            if (text.Contains("password", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("口令", StringComparison.Ordinal)
+                || text.Contains("密码", StringComparison.Ordinal))
+            {
+                prompt.Response = options.Password ?? string.Empty;
+                continue;
+            }
+
+            if (text.Contains("code", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("otp", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("verification", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("验证", StringComparison.Ordinal))
+            {
+                prompt.Response = options.OneTimeCode
+                    ?? options.Prompt?.Invoke(text, false)
+                    ?? string.Empty;
+                continue;
+            }
+
+            prompt.Response = options.Prompt?.Invoke(text, prompt.IsEchoed) ?? string.Empty;
+        }
     }
 }
 

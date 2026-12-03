@@ -4621,6 +4621,17 @@ internal sealed class ShellWindow : Window
             return;
         }
 
+        // VS Code 风格：Ctrl+Shift+Enter 执行；其余风格仍用 F5 / Ctrl+Enter
+        if (_settings.Keymap == "vscode"
+            && e.Key == Key.Enter
+            && e.KeyModifiers.HasFlag(KeyModifiers.Control)
+            && e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+        {
+            e.Handled = true;
+            _ = ExecuteAsync();
+            return;
+        }
+
         if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Control))
         {
             e.Handled = true;
