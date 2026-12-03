@@ -161,7 +161,7 @@ internal sealed class SchemaTree
     public async Task LoadAsync(IDbSession session, string title)
     {
         _view.Items.Clear();
-        var root = Node(title, Palette.Text, "database", bold: true);
+        var root = Node(title, Palette.Text, "database", bold: true, glyph: ProviderBrand.View(session.Descriptor.Id, 14));
         _view.Items.Add(root);
 
         IReadOnlyList<ContainerInfo> containers;
@@ -366,7 +366,7 @@ internal sealed class SchemaTree
         }
     }
 
-    private static TreeViewItem Node(string text, IBrush brush, string? icon = null, bool bold = false)
+    private static TreeViewItem Node(string text, IBrush brush, string? icon = null, bool bold = false, Control? glyph = null)
     {
         var header = new StackPanel
         {
@@ -376,7 +376,11 @@ internal sealed class SchemaTree
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
         };
 
-        if (icon is not null)
+        if (glyph is not null)
+        {
+            header.Children.Add(glyph);
+        }
+        else if (icon is not null)
         {
             header.Children.Add(Icons.View(icon, 13, brush));
         }

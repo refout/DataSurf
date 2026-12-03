@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
@@ -45,7 +46,22 @@ internal sealed class ConnectDialog : Window
 
         _providerBox = new ComboBox
         {
-            ItemsSource = providers.Select(static p => p.DisplayName).ToArray(),
+            ItemsSource = providers,
+            ItemTemplate = new FuncDataTemplate<ProviderDescriptor>((provider, _) => new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 8,
+                VerticalAlignment = VerticalAlignment.Center,
+                Children =
+                {
+                    ProviderBrand.View(provider.Id, 14),
+                    new TextBlock
+                    {
+                        Text = provider.DisplayName,
+                        VerticalAlignment = VerticalAlignment.Center,
+                    },
+                },
+            }, supportsRecycling: true),
             HorizontalAlignment = HorizontalAlignment.Stretch,
             SelectedIndex = 0,
         };

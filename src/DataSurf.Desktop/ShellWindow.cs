@@ -77,6 +77,13 @@ internal sealed class ShellWindow : Window
     private readonly TextBlock _breadcrumb = new();
     private Button? _menuButton;
     private readonly TextBlock _tabTitle = new();
+
+    /// <summary>查询页签前的数据源图标，连上哪个库就换哪个品牌标。</summary>
+    private readonly ContentControl _tabBrand = new()
+    {
+        Content = Icons.View("database", 13),
+        VerticalAlignment = VerticalAlignment.Center,
+    };
     private readonly SelectableTextBlock _outputLog = new();
     private readonly SelectableTextBlock _planLog = new();
     private readonly ScrollViewer _planScroll = new()
@@ -256,13 +263,7 @@ internal sealed class ShellWindow : Window
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
-                new Avalonia.Controls.Shapes.Ellipse
-                {
-                    Width = 6,
-                    Height = 6,
-                    Fill = Palette.Success,
-                    VerticalAlignment = VerticalAlignment.Center,
-                },
+                _tabBrand,
                 _tabTitle,
             },
         };
@@ -1058,6 +1059,7 @@ internal sealed class ShellWindow : Window
 
         var descriptor = _session.Descriptor;
         _tabTitle.Text = descriptor.DisplayName + " · " + profile.Name;
+        _tabBrand.Content = ProviderBrand.View(descriptor.Id, 14);
         _environment = profile.Environment;
         _pipeline = new ExecutionPipeline(_environment);
         _envBadge.IsVisible = IsProduction;
@@ -1129,6 +1131,7 @@ internal sealed class ShellWindow : Window
         _resultSummary.Text = string.Empty;
         _resultFlags.Text = string.Empty;
         _tabTitle.Text = "DataSurf";
+        _tabBrand.Content = Icons.View("database", 13);
         _infoLabel.Text = string.Empty;
         _tree.View.Items.Clear();
         AppendOutput("已断开连接");
