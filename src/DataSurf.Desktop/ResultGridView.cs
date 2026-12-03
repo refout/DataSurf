@@ -46,8 +46,30 @@ internal sealed class ResultGridView : UserControl
         _grid.ItemsSource = _rows;
         _grid.CellEditEnding += OnCellEditEnding;
         _grid.LoadingRow += OnLoadingRow;
+        _grid.ContextMenu = BuildContextMenu();
 
         Content = new AvaloniaGrid { Children = { _grid, _empty } };
+    }
+
+    /// <summary>右键「复制为 INSERT」。</summary>
+    public event Action? CopyInsertRequested;
+
+    /// <summary>右键「复制为 UPDATE」。</summary>
+    public event Action? CopyUpdateRequested;
+
+    private ContextMenu BuildContextMenu()
+    {
+        var menu = new ContextMenu();
+
+        var insert = new MenuItem { Header = "复制为 INSERT" };
+        insert.Click += (_, _) => CopyInsertRequested?.Invoke();
+        menu.Items.Add(insert);
+
+        var update = new MenuItem { Header = "复制为 UPDATE" };
+        update.Click += (_, _) => CopyUpdateRequested?.Invoke();
+        menu.Items.Add(update);
+
+        return menu;
     }
 
     /// <summary>有待提交的单元格修改时才允许双击进入编辑。</summary>

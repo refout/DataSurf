@@ -122,6 +122,11 @@ public partial class App : Application
                 }
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_COPY") is { Length: > 0 } copy)
+            {
+                await window.CopyRowForTestAsync(copy == "update");
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_TIP") == "1")
             {
                 window.ShowDiagnosticTip();

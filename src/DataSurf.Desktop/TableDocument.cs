@@ -115,10 +115,36 @@ internal sealed class TableDocument : UserControl
         body.Children.Add(_grid);
 
         Content = body;
+
+        _grid.CopyInsertRequested += () => _ = CopyRowAsync(asUpdate: false);
+        _grid.CopyUpdateRequested += () => _ = CopyRowAsync(asUpdate: true);
     }
 
     /// <summary>页签标识：schema.table，重复双击只切页签不再开新的。</summary>
     public string Key { get; }
+
+    public string Schema => _schema;
+
+    public string Table => _table;
+
+    /// <summary>本页当前结果与选中行，供复制为 INSERT/UPDATE 取数。</summary>
+    public QueryResult? Result => _grid.Result;
+
+    public int SelectedRowIndex => _grid.SelectedRowIndex;
+
+    /// <summary>上次载入结果里被标成主键的列，复制为 UPDATE 时进 WHERE。</summary>
+    public IReadOnlyList<string> KeyColumns { get; private set; } = Array.Empty<string>();
+
+    private async Task CopyRowAsync(bool asUpdate)
+    {
+        var (message, error) = await CopyAsync(asUpdate);
+        _summary.Text = message;
+        _summary.Foreground = error ? Palette.Error : Palette.Success;
+    }
+
+    /// <summary>把选中行写进剪贴板，返回给状态栏的一句话。</summary>
+    internal Task<(string Message, bool Error)> CopyAsync(bool asUpdate) =>
+        RowCopy.CopyAsync(this, _grid, _schema, _table, KeyColumns, asUpdate);
 
     /// <summary>工具条右侧那行统计，外壳把它顺手拿去写状态栏。</summary>
     public string RowSummary => _summary.Text ?? string.Empty;
@@ -133,6 +159,11 @@ internal sealed class TableDocument : UserControl
             var sql = "select * from " + Quote(_schema) + "." + Quote(_table) + " limit " + limit + ";";
             var result = await _session.ExecuteAsync(sql, CancellationToken.None);
             _grid.SetResult(result);
+            KeyColumns = result.Columns.Where(static c => c.IsPrimaryKey).Select(static c => c.Name).ToArray();
+            if (KeyColumns.Count == 0)
+            {
+                KeyColumns = await LoadKeyColumnsAsync();
+            }
             var text = result.Rows.Count + " 行 · " + result.Columns.Count + " 列 · "
                        + result.Elapsed.TotalMilliseconds.ToString("F1") + " ms";
             if (result.Truncated || result.Rows.Count >= limit)
@@ -152,7 +183,20 @@ internal sealed class TableDocument : UserControl
         }
     }
 
-    /// <summary>标识符按 SQL 双引号引用，表名里有大写或特殊字符也不会被折叠成小写。</summary>
+    /// <summary>结果集不带主键标记时，回查一次列元数据；视图没有主键就返回空。</summary>
+    private async Task<IReadOnlyList<string>> LoadKeyColumnsAsync()
+    {
+        try
+        {
+            var columns = await _session.GetColumnsAsync(_schema, _table, CancellationToken.None);
+            return columns.Where(static c => c.IsPrimaryKey).Select(static c => c.Name).ToArray();
+        }
+        catch (ProviderException)
+        {
+            return Array.Empty<string>();
+        }
+    }
+
     /// <summary>限定名：把 schema 与表名都加引号，避免大小写与关键字冲突。</summary>
     internal static string Qualified(string schema, string table) =>
         string.IsNullOrEmpty(schema) ? Quote(table) : Quote(schema) + "." + Quote(table);

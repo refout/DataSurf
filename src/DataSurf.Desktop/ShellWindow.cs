@@ -18,6 +18,7 @@ using DataSurf.Core;
 using DataSurf.Core.Editing;
 using DataSurf.Core.Export;
 using DataSurf.Core.History;
+using DataSurf.Core.Sql;
 using DataSurf.Editor;
 using DataSurf.Sql.Structure;
 
@@ -1377,6 +1378,34 @@ internal sealed class ShellWindow : Window
     }
 
     private void OpenTable(string container, string table) => _ = OpenTableDocumentAsync(container, table);
+
+    /// <summary>自检用：打印当前表数据页选中行还原出的 INSERT 或 UPDATE 文本，并写一次剪贴板。</summary>
+    internal async Task CopyRowForTestAsync(bool asUpdate)
+    {
+        var index = _docTabs.SelectedIndex - 1;
+        if (index < 0 || index >= _tableDocs.Count)
+        {
+            Console.WriteLine("COPY_SQL none");
+            return;
+        }
+
+        var document = _tableDocs[index];
+        var result = document.Result;
+        if (result is null || result.Rows.Count == 0)
+        {
+            Console.WriteLine("COPY_SQL none");
+            return;
+        }
+
+        var row = document.SelectedRowIndex < 0 ? 0 : document.SelectedRowIndex;
+        var sql = asUpdate
+            ? CopyAsSql.Update(document.Schema, document.Table, result, row, document.KeyColumns)
+            : CopyAsSql.Insert(document.Schema, document.Table, result, row);
+        Console.WriteLine("COPY_SQL " + sql);
+
+        var (message, error) = await document.CopyAsync(asUpdate);
+        Console.WriteLine("COPY_CLIP " + (error ? "FAIL " : "PASS ") + message);
+    }
 
     /// <summary>右键"生成 SELECT"：把限定表名的查询接在文档末尾，不执行。</summary>
     private void GenerateSelect(ObjectRef reference)
