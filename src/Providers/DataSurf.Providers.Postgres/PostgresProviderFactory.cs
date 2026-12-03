@@ -124,7 +124,13 @@ internal sealed class PostgresSession : RelationalSession
 
     private const string ColumnsSql = """
         select c.column_name,
-               c.data_type,
+               case
+                   when c.character_maximum_length is not null
+                       then c.data_type || '(' || c.character_maximum_length || ')'
+                   when c.data_type = 'numeric' and c.numeric_precision is not null
+                       then c.data_type || '(' || c.numeric_precision || ',' || coalesce(c.numeric_scale, 0) || ')'
+                   else c.data_type
+               end as data_type,
                (coalesce(c.is_nullable, 'YES') = 'YES'),
                c.ordinal_position,
                exists (
@@ -379,5 +385,6 @@ internal sealed class PostgresSession : RelationalSession
         command.Parameters.Add(parameter);
     }
 }
+
 
 

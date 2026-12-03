@@ -190,6 +190,7 @@ internal sealed class ShellWindow : Window
             GenerateSelect,
             reference => _ = ShowImportAsync(reference),
             reference => _ = ShowSchemaEditorAsync(reference),
+            (action, reference) => _ = RunActionAsync(action, reference),
             ReloadTreeAsync,
             ConnectSavedAsync,
             InsertTextAtCaret);
@@ -611,6 +612,7 @@ internal sealed class ShellWindow : Window
             return Task.CompletedTask;
         }));
         left.Children.Add(IconButton("history", "本地历史（Ctrl+Shift+H）", ShowFileHistoryAsync));
+        left.Children.Add(BuildActionsButton());
         left.Children.Add(BuildTransactionBar());
 
         var right = new StackPanel
@@ -808,6 +810,21 @@ internal sealed class ShellWindow : Window
         items.Add(Item("设置…", () =>
         {
             ShowSettings();
+            return Task.CompletedTask;
+        }));
+        items.Add(Item("自定义动作…", () =>
+        {
+            DebugShowActions().Show(this);
+            return Task.CompletedTask;
+        }));
+        items.Add(Item("比较结构…", () =>
+        {
+            new SchemaCompareWindow(_host, text =>
+            {
+                AddQueryTab();
+                _editor.Document.Replace(0, _editor.Document.TextLength, text);
+                _editor.Focus();
+            }).Show(this);
             return Task.CompletedTask;
         }));
         items.Add(Item("导出诊断包…", () =>
@@ -1370,6 +1387,44 @@ internal sealed class ShellWindow : Window
         };
         ToolTip.SetTip(button, "执行光标处语句或选中内容（F5 / Ctrl+Enter）");
         button.Click += async (_, _) => await ExecuteAsync();
+        return button;
+    }
+
+    /// <summary>工具栏的动作区：只列连接级动作，末尾给管理入口。</summary>
+    private Button BuildActionsButton()
+    {
+        var button = new Button
+        {
+            Classes = { "icon" },
+            Content = Icons.View("flash", Tokens.Icon, Palette.Muted),
+        };
+        ToolTip.SetTip(button, "自定义动作");
+        var flyout = new MenuFlyout();
+        flyout.Opening += (_, _) =>
+        {
+            flyout.Items.Clear();
+            var actions = DataSurf.Core.Actions.CustomActionStore.Default.List()
+                .Where(static action => action.Scope == "connection")
+                .ToArray();
+            foreach (var action in actions)
+            {
+                var item = new MenuItem { Header = action.Name };
+                var captured = action;
+                item.Click += (_, _) => _ = RunActionAsync(captured, null);
+                flyout.Items.Add(item);
+            }
+
+            if (actions.Length == 0)
+            {
+                flyout.Items.Add(new MenuItem { Header = "暂无连接级动作", IsEnabled = false });
+            }
+
+            flyout.Items.Add(new Separator());
+            var manage = new MenuItem { Header = "管理动作…" };
+            manage.Click += (_, _) => DebugShowActions().Show(this);
+            flyout.Items.Add(manage);
+        };
+        button.Flyout = flyout;
         return button;
     }
 
@@ -3297,6 +3352,35 @@ internal sealed class ShellWindow : Window
         window.Show(this);
         return window;
     }
+
+    /// <summary>自检：打开结构比较窗口。</summary>
+    internal Window DebugShowSchemaCompare() =>
+        new SchemaCompareWindow(_host, text =>
+        {
+            AddQueryTab();
+            _editor.Document.Replace(0, _editor.Document.TextLength, text);
+        });
+
+    /// <summary>运行自定义动作：把 {schema}/{table} 换成本次上下文，再走同一条执行管道。</summary>
+    private async Task RunActionAsync(DataSurf.Core.Actions.CustomAction action, ObjectRef? reference)
+    {
+        var sql = action.Sql;
+        if (reference is not null)
+        {
+            sql = sql.Replace("{schema}", reference.Container, StringComparison.OrdinalIgnoreCase)
+                .Replace("{table}", reference.Name, StringComparison.OrdinalIgnoreCase);
+        }
+
+        AddQueryTab();
+        _editor.Document.Replace(0, _editor.Document.TextLength, sql);
+        _editor.Focus();
+        SetStatus("执行动作：" + action.Name);
+        await ExecuteAsync();
+    }
+
+    /// <summary>自检：打开动作管理窗口。</summary>
+    internal Window DebugShowActions() =>
+        new ActionsWindow(DataSurf.Core.Actions.CustomActionStore.Default, action => RunActionAsync(action, null));
 
     /// <summary>右键“修改表结构”：结构编辑器，提交成功后刷新树与详情。</summary>
     private async Task ShowSchemaEditorAsync(ObjectRef reference)

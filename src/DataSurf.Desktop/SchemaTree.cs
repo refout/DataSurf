@@ -27,6 +27,7 @@ internal sealed class SchemaTree
     private readonly Action<ObjectRef> _generateSelect;
     private readonly Action<ObjectRef>? _importData;
     private readonly Action<ObjectRef>? _editSchema;
+    private readonly Action<DataSurf.Core.Actions.CustomAction, ObjectRef>? _runAction;
     private readonly Func<Task>? _reload;
     private readonly Func<SavedConnection, Task>? _connectSaved;
     private readonly Action<string>? _insertText;
@@ -39,6 +40,7 @@ internal sealed class SchemaTree
         Action<ObjectRef> generateSelect,
         Action<ObjectRef>? importData = null,
         Action<ObjectRef>? editSchema = null,
+        Action<DataSurf.Core.Actions.CustomAction, ObjectRef>? runAction = null,
         Func<Task>? reload = null,
         Func<SavedConnection, Task>? connectSaved = null,
         Action<string>? insertText = null)
@@ -49,6 +51,7 @@ internal sealed class SchemaTree
         _generateSelect = generateSelect;
         _importData = importData;
         _editSchema = editSchema;
+        _runAction = runAction;
         _reload = reload;
         _connectSaved = connectSaved;
         _insertText = insertText;
@@ -703,6 +706,22 @@ internal sealed class SchemaTree
             };
         }
 
+        if (_runAction is not null)
+        {
+            var bound = DataSurf.Core.Actions.CustomActionStore.Default.List()
+                .Where(action => action.Scope == "node"
+                                 && string.Equals(action.Schema, reference.Container, StringComparison.OrdinalIgnoreCase)
+                                 && string.Equals(action.Table, reference.Name, StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+            foreach (var action in bound)
+            {
+                var item = new MenuItem { Header = action.Name };
+                var captured = action;
+                item.Click += (_, _) => _runAction(captured, reference);
+                menu.Items.Add(item);
+            }
+        }
+
         var refresh = new MenuItem { Header = "刷新" };
         refresh.Click += async (_, _) =>
         {
@@ -896,5 +915,7 @@ internal sealed class SchemaTree
     /// <summary>节点的显示名，过滤时按它匹配。</summary>
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TreeViewItem, string> Labels = new();
 }
+
+
 
 

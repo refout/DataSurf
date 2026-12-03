@@ -122,6 +122,34 @@ public partial class App : Application
                 await window.DebugShowDdlAsync();
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_ACTIONS") == "1")
+            {
+                var actionsWindow = window.DebugShowActions();
+                actionsWindow.Show();
+                await Task.Delay(500);
+                if (Environment.GetEnvironmentVariable("DS_UI_ACTIONS_SHOT") is { Length: > 0 } actionsShot)
+                {
+                    using var actionsBitmap = new RenderTargetBitmap(new PixelSize(760, 620), new Vector(96, 96));
+                    actionsBitmap.Render(actionsWindow);
+                    actionsBitmap.Save(actionsShot, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + actionsShot + " 760x620 actions");
+                }
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_SCHEMACMP") == "1")
+            {
+                var compareWindow = window.DebugShowSchemaCompare();
+                compareWindow.Show();
+                await Task.Delay(600);
+                if (Environment.GetEnvironmentVariable("DS_UI_SCHEMACMP_SHOT") is { Length: > 0 } compareShot)
+                {
+                    using var compareBitmap = new RenderTargetBitmap(new PixelSize(900, 640), new Vector(96, 96));
+                    compareBitmap.Render(compareWindow);
+                    compareBitmap.Save(compareShot, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + compareShot + " 900x640 schemacmp");
+                }
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_SCHEMA_EDIT") is { Length: > 0 } schemaTarget)
             {
                 var parts = schemaTarget.Split('/', 2);

@@ -173,6 +173,47 @@ public static class CliRunner
                     return 0;
                 }
 
+                case "compare":
+                {
+                    var leftName = options.GetValueOrDefault("left") ?? throw new ProviderException(
+                        ProviderErrorKind.Unknown, "缺少 --left <已保存的连接名>");
+                    var rightName = options.GetValueOrDefault("right") ?? throw new ProviderException(
+                        ProviderErrorKind.Unknown, "缺少 --right <已保存的连接名>");
+                    var store = DataSurf.Core.Connections.ConnectionStore.Default;
+                    var leftProfile = store.ToProfile(leftName);
+                    var rightProfile = store.ToProfile(rightName);
+                    if (!leftProfile.ProviderId.Equals(rightProfile.ProviderId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        throw new ProviderException(ProviderErrorKind.Unknown, "两侧 provider 不同，只能比较同一 provider");
+                    }
+
+                    await using var leftSession = await host.OpenAsync(leftProfile, cancellationToken);
+                    await using var rightSession = await host.OpenAsync(rightProfile, cancellationToken);
+                    var leftSnapshot = await DataSurf.Core.Schema.SchemaCompare.SnapshotAsync(leftSession, cancellationToken);
+                    var rightSnapshot = await DataSurf.Core.Schema.SchemaCompare.SnapshotAsync(rightSession, cancellationToken);
+                    var (differences, script) = DataSurf.Core.Schema.SchemaCompare.Compare(
+                        leftSnapshot,
+                        rightSnapshot,
+                        leftProfile.ProviderId);
+                    foreach (var difference in differences)
+                    {
+                        Console.WriteLine(difference.Direction + "\t" + difference.Schema + "." + difference.Object
+                                          + "\t" + string.Join("；", difference.Details));
+                    }
+
+                    Console.WriteLine("COMPARE left=" + leftSnapshot.Count + " right=" + rightSnapshot.Count
+                                      + " leftOnly=" + differences.Count(d => d.Direction == DataSurf.Core.Schema.SchemaDiffKind.LeftOnly)
+                                      + " rightOnly=" + differences.Count(d => d.Direction == DataSurf.Core.Schema.SchemaDiffKind.RightOnly)
+                                      + " changed=" + differences.Count(d => d.Direction == DataSurf.Core.Schema.SchemaDiffKind.Changed));
+                    if (options.GetValueOrDefault("out") is { Length: > 0 } scriptPath)
+                    {
+                        await File.WriteAllTextAsync(scriptPath, script, cancellationToken);
+                        Console.WriteLine("script=" + scriptPath + " bytes=" + System.Text.Encoding.UTF8.GetByteCount(script));
+                    }
+
+                    return 0;
+                }
+
                 case "import":
                 {
                     var file = options.GetValueOrDefault("file") ?? throw new ProviderException(
