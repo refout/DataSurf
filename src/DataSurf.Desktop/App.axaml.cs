@@ -145,6 +145,23 @@ public partial class App : Application
                 await Task.Delay(400);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_COLDRAG") is { Length: > 0 } dragTarget)
+            {
+                // 格式：public/users:2:0（列序号 → 目标显示位置）
+                var parts = dragTarget.Split(':');
+                var table = parts[0].Split('/', 2);
+                var dragDocument = await window.OpenTableDocumentForTestAsync(
+                    table.Length == 2 ? table[0] : "public",
+                    table[^1]);
+                await Task.Delay(600);
+                if (dragDocument is not null)
+                {
+                    await dragDocument.DebugDragColumnAsync(
+                        int.Parse(parts.Length > 1 ? parts[1] : "1"),
+                        int.Parse(parts.Length > 2 ? parts[2] : "0"));
+                }
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_MORE") is { Length: > 0 } moreTarget)
             {
                 var moreParts = moreTarget.Split('/', 2);
@@ -169,7 +186,8 @@ public partial class App : Application
                 await Task.Delay(600);
             }
 
-            if (Environment.GetEnvironmentVariable("DS_UI_DETAIL") is { Length: > 0 } target)            {
+            if (Environment.GetEnvironmentVariable("DS_UI_DETAIL") is { Length: > 0 } target)
+            {
                 var parts = target.Split('/', 2);
                 await window.ShowObjectDetailAsync(parts.Length == 2 ? parts[0] : "public", parts[^1]);
             }

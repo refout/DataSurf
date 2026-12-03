@@ -54,6 +54,8 @@ internal sealed class ResultGridView : UserControl
         _grid.CellEditEnding += OnCellEditEnding;
         _grid.LoadingRow += OnLoadingRow;
         _grid.ContextMenu = BuildContextMenu();
+        _grid.CanUserReorderColumns = true;
+        _grid.ColumnReordered += (_, _) => ColumnOrderChanged?.Invoke(DisplayColumnNames);
         _grid.AddHandler(InputElement.DoubleTappedEvent, OnGridDoubleTapped, RoutingStrategies.Bubble);
 
         Content = new AvaloniaGrid { Children = { _grid, _empty } };
@@ -228,6 +230,9 @@ internal sealed class ResultGridView : UserControl
 
     /// <summary>本地筛选变化，外壳据此刷新“本页命中”数字。</summary>
     public event Action? FilterChanged;
+
+    /// <summary>拖动列头后把新顺序交出去，数据页据此记住布局。</summary>
+    public event Action<IReadOnlyList<string>>? ColumnOrderChanged;
 
     private readonly Dictionary<int, HashSet<string>> _valueFilters = new();
     private readonly List<Action> _filterHooks = new();
@@ -613,6 +618,42 @@ internal sealed class ResultGridView : UserControl
     public IReadOnlyList<string> ColumnNames =>
         _result?.Columns.Select(static column => column.Name).ToArray() ?? [];
 
+    /// <summary>当前屏幕上的列顺序（含隐藏列），拖动列头后按这个顺序记。</summary>
+    public IReadOnlyList<string> DisplayColumnNames =>
+        _grid.Columns
+            .OrderBy(static column => column.DisplayIndex)
+            .Select(NameOf)
+            .Where(static name => name.Length > 0)
+            .ToArray();
+
+    /// <summary>按给定列名顺序重排；认不出的列留在末尾。</summary>
+    public void ReorderByNames(IReadOnlyList<string> order)
+    {
+        var rank = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < order.Count; i++)
+        {
+            rank[order[i]] = i;
+        }
+
+        var sorted = _grid.Columns
+            .OrderBy(column => rank.TryGetValue(NameOf(column), out var position) ? position : int.MaxValue)
+            .ThenBy(static column => column.DisplayIndex)
+            .ToArray();
+
+        for (var target = 0; target < sorted.Length; target++)
+        {
+            if (sorted[target].DisplayIndex != target)
+            {
+                sorted[target].DisplayIndex = target;
+            }
+        }
+    }
+
+    private string NameOf(DataGridColumn column) =>
+        column.Tag is int index && _result is not null && index >= 0 && index < _result.Columns.Count
+            ? _result.Columns[index].Name
+            : string.Empty;
+
     public int HiddenColumnCount => _grid.Columns.Count(static column => !column.IsVisible);
 
     public void SetColumnVisible(int index, bool visible)
@@ -627,17 +668,20 @@ internal sealed class ResultGridView : UserControl
     public bool IsColumnVisible(int index) =>
         _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index)?.IsVisible ?? true;
 
+    /// <summary>某列当前在屏幕上的位置；列管理里的上移/下移按它算。</summary>
+    public int DisplayPosition(int index) =>
+        _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index)?.DisplayIndex ?? -1;
+
     /// <summary>把某列挪到指定位置；固定列不在这里做，横滚保持可见交给 DataGrid 的冻结列。</summary>
     public void MoveColumn(int index, int target)
     {
         var column = _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index);
-        if (column is null || target < 0 || target >= _grid.Columns.Count || _grid.Columns.IndexOf(column) == target)
+        if (column is null || _grid.Columns.Count == 0)
         {
             return;
         }
 
-        _grid.Columns.Remove(column);
-        _grid.Columns.Insert(target, column);
+        column.DisplayIndex = Math.Clamp(target, 0, _grid.Columns.Count - 1);
     }
 
     public void FreezeFirstColumn(bool freeze)

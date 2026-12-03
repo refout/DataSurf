@@ -41,6 +41,7 @@ internal sealed class TableDocument : UserControl
     private IReadOnlyList<ColumnInfo> _columns = Array.Empty<ColumnInfo>();
     private string _whereClause = string.Empty;
     private bool _freezeFirst;
+    private bool _applyingLayout;
     private readonly List<(string Column, bool Descending)> _orders = new();
 
     public TableDocument(IDbSession session, string schema, string table, int defaultLimit = DefaultLimit)
@@ -53,6 +54,13 @@ internal sealed class TableDocument : UserControl
 
         _grid.FilterChanged += UpdateSummary;
         _grid.SortRequested += (index, append) => _ = SortByColumnAsync(index, append);
+        _grid.ColumnOrderChanged += order =>
+        {
+            if (!_applyingLayout)
+            {
+                PersistColumnLayout(order);
+            }
+        };
 
         _title.Text = Key;
         _title.FontSize = 12;
@@ -408,14 +416,16 @@ internal sealed class TableDocument : UserControl
             var up = new Button { Content = Icons.View("chevron-up", Tokens.IconSmall, Palette.Muted), Classes = { "icon" } };
             up.Click += (_, _) =>
             {
-                _grid.MoveColumn(index, index - 1);
+                var position = _grid.DisplayPosition(index);
+                _grid.MoveColumn(index, position - 1);
                 PersistColumnLayout();
                 FillColumnsFlyout(flyout);
             };
             var down = new Button { Content = Icons.View("chevron-down", Tokens.IconSmall, Palette.Muted), Classes = { "icon" } };
             down.Click += (_, _) =>
             {
-                _grid.MoveColumn(index, index + 1);
+                var position = _grid.DisplayPosition(index);
+                _grid.MoveColumn(index, position + 1);
                 PersistColumnLayout();
                 FillColumnsFlyout(flyout);
             };
@@ -458,7 +468,7 @@ internal sealed class TableDocument : UserControl
     }
 
     /// <summary>显隐与顺序按列名保存，重查后按名字还原，不跟着列序号漂。</summary>
-    private void PersistColumnLayout()
+    private void PersistColumnLayout(IReadOnlyList<string>? displayOrder = null)
     {
         var names = _grid.ColumnNames;
         var hidden = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -471,7 +481,8 @@ internal sealed class TableDocument : UserControl
         }
 
         var freeze = _freezeFirst;
-        TableColumnStates.Save(Key, new ColumnLayout(hidden, names.ToList(), freeze));
+        var order = displayOrder ?? _grid.DisplayColumnNames;
+        TableColumnStates.Save(Key, new ColumnLayout(hidden, order.ToList(), freeze));
         _hiddenBadge.Text = hidden.Count > 0 ? hidden.Count.ToString() : string.Empty;
     }
 
@@ -480,13 +491,14 @@ internal sealed class TableDocument : UserControl
         var layout = TableColumnStates.Get(Key);
         if (layout.Order.Count > 0)
         {
-            for (var target = 0; target < layout.Order.Count; target++)
+            _applyingLayout = true;
+            try
             {
-                var current = _grid.ColumnNames.ToList().IndexOf(layout.Order[target]);
-                if (current >= 0)
-                {
-                    _grid.MoveColumn(current, target);
-                }
+                _grid.ReorderByNames(layout.Order);
+            }
+            finally
+            {
+                _applyingLayout = false;
             }
         }
 
@@ -586,6 +598,17 @@ internal sealed class TableDocument : UserControl
         _grid.SetValueFilter(column, new[] { value });
         UpdateSummary();
         Console.WriteLine("COLFILTER=" + column + " HIT=" + _grid.ColumnHitCount(column) + " VISIBLE=" + _grid.VisibleRowCount + " SUMMARY=" + _summary.Text);
+    }
+
+    /// <summary>自检：模拟把某列拖到指定位置，再重查验证顺序按名字还原。</summary>
+    internal async Task DebugDragColumnAsync(int index, int target)
+    {
+        _grid.MoveColumn(index, target);
+        PersistColumnLayout(_grid.DisplayColumnNames);
+        Console.WriteLine("DRAG_SAVED=" + string.Join(",", _grid.DisplayColumnNames));
+        await ReloadAsync();
+        await Task.Delay(300);
+        Console.WriteLine("DRAG_RELOADED=" + string.Join(",", _grid.DisplayColumnNames));
     }
 
     /// <summary>自检：列头点击的回库排序。</summary>
