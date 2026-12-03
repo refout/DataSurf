@@ -49,12 +49,32 @@ public sealed class McpTools
         string provider,
         string connectionString,
         bool readOnly = false,
-        int timeoutSeconds = 20)
+        int timeoutSeconds = 20,
+        string? sshHost = null,
+        int sshPort = 22,
+        string? sshUser = null,
+        string? sshPassword = null,
+        string? sshKeyPath = null,
+        string? sshKeyPassphrase = null,
+        bool sshAcceptHostKey = false)
     {
         try
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 5, 120)));
-            var session = await Broker.OpenAsync(name, provider, connectionString, readOnly, cts.Token);
+            SshTunnelOptions? tunnel = null;
+            if (!string.IsNullOrWhiteSpace(sshHost))
+            {
+                tunnel = new SshTunnelOptions(
+                    sshHost,
+                    sshPort,
+                    sshUser,
+                    sshPassword,
+                    sshKeyPath,
+                    sshKeyPassphrase,
+                    sshAcceptHostKey);
+            }
+
+            var session = await Broker.OpenAsync(name, provider, connectionString, readOnly, cts.Token, tunnel);
             var containers = await session.GetContainersAsync(cts.Token);
 
             return Json(writer =>

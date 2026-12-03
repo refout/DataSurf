@@ -22,10 +22,11 @@ public sealed class SessionBroker : IAsyncDisposable
         string providerId,
         string connectionString,
         bool readOnly,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        SshTunnelOptions? tunnel = null)
     {
         var session = await _host.OpenAsync(
-            new ConnectionProfile(providerId, name, connectionString, readOnly),
+            new ConnectionProfile(providerId, name, connectionString, readOnly, Environment: null, Tunnel: tunnel),
             cancellationToken);
 
         _sessions[name] = session;

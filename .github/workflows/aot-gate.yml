@@ -135,3 +135,60 @@ jobs:
           DS_PROVIDER: postgres
           DS_CONN: Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=datasurf;Timeout=15
         run: ./out/DataSurf selftest
+
+  smoke-ssh:
+    # 真 SSH 服务端的隧道用例：PG 与 sshd 在同一条 docker 网络上，
+    # 客户端只看到 127.0.0.1:2222，数据库端口不对外暴露。
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Start PG and sshd
+        run: |
+          docker network create dsnet
+          docker run -d --name pg --network dsnet -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=datasurf postgres:19-alpine
+          for i in $(seq 1 30); do
+            docker exec pg pg_isready -U postgres -d datasurf && break
+            sleep 2
+          done
+          docker run -d --name sshd --network dsnet -p 2222:2222 \
+            -e PASSWORD_ACCESS=true -e USER_NAME=tunnel -e USER_PASSWORD=tunnelpass \
+            -e PUID=1000 -e PGID=1000 linuxserver/openssh-server
+          for i in $(seq 1 30); do
+            (echo > /dev/tcp/127.0.0.1/2222) 2>/dev/null && break
+            sleep 2
+          done
+      - name: Seed schema
+        run: |
+          docker exec pg psql -U postgres -d datasurf -v ON_ERROR_STOP=1 -c "
+            create table users(id bigserial primary key, name text not null);
+            insert into users(name) values ('alice'), ('bob');"
+      - name: Build
+        run: dotnet build src/DataSurf/DataSurf.csproj -c Release
+      - name: Tunnel through SSH to PG (password auth, first-use host key)
+        run: |
+          dotnet run --project src/DataSurf -c Release --no-build -- \
+            cli tunnel \
+            --provider postgres \
+            --conn "Host=pg;Port=5432;Username=postgres;Password=postgres;Database=datasurf;Timeout=15" \
+            --ssh-host 127.0.0.1 --ssh-port 2222 --ssh-user tunnel --ssh-password tunnelpass \
+            --ssh-fingerprint-ok \
+            --sql "select name from users order by id" | tee tunnel.log
+          grep -q "TUNNEL=UP" tunnel.log
+          grep -q "alice" tunnel.log
+          grep -Eq "localPort=[1-9][0-9]*" tunnel.log || { echo "::error::隧道未绑定到本地端口"; exit 1; }
+      - name: Wrong host key must be refused
+        run: |
+          set +e
+          dotnet run --project src/DataSurf -c Release --no-build -- \
+            cli tunnel \
+            --provider postgres \
+            --conn "Host=pg;Port=5432;Username=postgres;Password=postgres;Database=datasurf" \
+            --ssh-host 127.0.0.1 --ssh-port 2222 --ssh-user tunnel --ssh-password tunnelpass \
+            --ssh-fingerprint SHA256:wrongfingerprintvalue
+          code=$?
+          set -e
+          echo "exit=$code"
+          [ "$code" -eq 1 ]

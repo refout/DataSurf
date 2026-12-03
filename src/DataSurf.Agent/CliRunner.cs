@@ -111,6 +111,29 @@ public static class CliRunner
                     return 0;
                 }
 
+                case "tunnel":
+                {
+                    var profile = BuildProfile(options);
+                    if (profile.Tunnel is null)
+                    {
+                        Console.Error.WriteLine("缺少 --ssh-host");
+                        return 2;
+                    }
+
+                    await using var session = await host.OpenAsync(profile, cancellationToken);
+                    await session.PingAsync(cancellationToken);
+                    var port = session is DataSurf.Core.Tunneling.TunneledSession tunneled ? tunneled.LocalPort : 0;
+                    Console.WriteLine("TUNNEL=UP ssh=" + profile.Tunnel.Host + ":" + profile.Tunnel.Port + " localPort=" + port);
+                    if (options.TryGetValue("sql", out var tunnelSql) && !string.IsNullOrWhiteSpace(tunnelSql))
+                    {
+                        var tunnelPipeline = new ExecutionPipeline();
+                        var tunnelOutcome = await tunnelPipeline.RunAsync(session, tunnelSql, cancellationToken);
+                        WriteResult(tunnelOutcome.Result, options.ContainsKey("json"));
+                    }
+
+                    return 0;
+                }
+
                 default:
                     PrintUsage();
                     return 2;
@@ -150,11 +173,30 @@ public static class CliRunner
             throw new ProviderException(ProviderErrorKind.Unknown, "缺少 --provider 或 --conn");
         }
 
+        SshTunnelOptions? tunnel = null;
+        if (options.GetValueOrDefault("ssh-host") is { Length: > 0 } sshHost)
+        {
+            var sshPort = options.TryGetValue("ssh-port", out var rawPort) && int.TryParse(rawPort, out var parsedPort)
+                ? parsedPort
+                : 22;
+            tunnel = new SshTunnelOptions(
+                sshHost,
+                sshPort,
+                options.GetValueOrDefault("ssh-user"),
+                options.GetValueOrDefault("ssh-password"),
+                options.GetValueOrDefault("ssh-key"),
+                options.GetValueOrDefault("ssh-key-pass"),
+                options.ContainsKey("ssh-fingerprint-ok"),
+                options.GetValueOrDefault("ssh-fingerprint"));
+        }
+
         return new ConnectionProfile(
             provider,
             options.GetValueOrDefault("name") ?? provider,
             connectionString,
-            options.ContainsKey("readonly"));
+            options.ContainsKey("readonly"),
+            options.GetValueOrDefault("env"),
+            tunnel);
     }
 
     private static void WriteResult(QueryResult result, bool json)
@@ -252,5 +294,7 @@ public static class CliRunner
         Console.WriteLine("  tables  --provider <id> --conn <string> [--schema <name>]");
         Console.WriteLine("  outline (--sql <text> | --file <path>)");
         Console.WriteLine("  params  (--sql <text> | --file <path>)");
+        Console.WriteLine("  tunnel  --ssh-host <host> [--ssh-port 22] --ssh-user <u> (--ssh-password <p> | --ssh-key <path>)");
+        Console.WriteLine("          --provider <id> --conn <string> [--ssh-fingerprint-ok] [--sql <text>] 建立隧道并查询");
     }
 }

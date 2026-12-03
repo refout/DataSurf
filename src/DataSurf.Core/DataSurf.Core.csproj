@@ -4,6 +4,7 @@
     <TargetFramework>net11.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="SSH.NET" />
     <ProjectReference Include="..\DataSurf.Abstractions\DataSurf.Abstractions.csproj" />
     <ProjectReference Include="..\DataSurf.Sql.Structure\DataSurf.Sql.Structure.csproj" />
   </ItemGroup>

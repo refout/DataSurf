@@ -1,4 +1,5 @@
 using DataSurf.Abstractions;
+using DataSurf.Core.Tunneling;
 
 namespace DataSurf.Core;
 
@@ -9,9 +10,11 @@ public sealed class SessionHost : IAsyncDisposable
 {
     private readonly Dictionary<string, IProviderFactory> _factories;
     private readonly List<IDbSession> _sessions = new();
+    private readonly KnownHosts _knownHosts;
 
-    public SessionHost(IEnumerable<IProviderFactory> factories)
+    public SessionHost(IEnumerable<IProviderFactory> factories, KnownHosts? knownHosts = null)
     {
+        _knownHosts = knownHosts ?? KnownHosts.Default;
         _factories = new Dictionary<string, IProviderFactory>(StringComparer.OrdinalIgnoreCase);
         foreach (var factory in factories)
         {
@@ -31,9 +34,33 @@ public sealed class SessionHost : IAsyncDisposable
                 "未注册的 provider：" + profile.ProviderId + "；已注册：" + string.Join(", ", _factories.Keys));
         }
 
-        var session = await factory.OpenAsync(profile, cancellationToken);
-        _sessions.Add(session);
-        return session;
+        if (profile.Tunnel is not { } tunnelOptions)
+        {
+            var direct = await factory.OpenAsync(profile, cancellationToken);
+            _sessions.Add(direct);
+            return direct;
+        }
+
+        // 先起隧道再把连接串改写到回环端口：provider 拿到的仍是普通连接串
+        var (host, port) = TunnelTarget.Resolve(profile.ProviderId, profile.ConnectionString);
+        var tunnel = SshTunnel.Open(tunnelOptions, host, port, _knownHosts);
+        try
+        {
+            var forwarded = profile with
+            {
+                ConnectionString = TunnelTarget.Rewrite(profile.ProviderId, profile.ConnectionString, tunnel.LocalPort),
+                Tunnel = null,
+            };
+            var inner = await factory.OpenAsync(forwarded, cancellationToken);
+            var session = new TunneledSession(inner, tunnel);
+            _sessions.Add(session);
+            return session;
+        }
+        catch
+        {
+            tunnel.Dispose();
+            throw;
+        }
     }
 
     public async ValueTask DisposeAsync()

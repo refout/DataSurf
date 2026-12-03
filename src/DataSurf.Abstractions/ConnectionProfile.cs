@@ -6,4 +6,5 @@ public sealed record ConnectionProfile(
     string Name,
     string ConnectionString,
     bool ReadOnly = false,
-    string? Environment = null);
+    string? Environment = null,
+    SshTunnelOptions? Tunnel = null);
