@@ -62,8 +62,8 @@ internal sealed class ShellWindow : Window
         VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
         Background = Palette.Background,
     };
-    // 工具条上的模式开关用 ToggleButton：Fluent 的 CheckBox 是 32 高、20 见方的控件，
-    // 放进 30 高（Tokens.Toolbar）的工具条里必然被裁、且方块比 12 号字还大。
+    // 工具条上的模式开关用 ToggleButton：Fluent 的 CheckBox 是固定 32 高、20 见方的控件，
+    // 方框必然比字大；开关类控件在工具条上本就该是 ToggleButton。
     private readonly ToggleButton _readOnly = new()
     {
         Classes = { "icon" },
@@ -250,7 +250,8 @@ internal sealed class ShellWindow : Window
         };
 
         // DockPanel 默认让最后一个子元素吃掉剩余空间，右侧动作会被挤到左边
-        var bar = new DockPanel { Height = Tokens.Header, Background = Palette.Toolbar, LastChildFill = false };
+        // 高度交给内容：顶栏多高由里面的按钮决定，不再钉 41
+        var bar = new DockPanel { Background = Palette.Toolbar, LastChildFill = false };
         DockPanel.SetDock(left, Dock.Left);
         bar.Children.Add(left);
         DockPanel.SetDock(right, Dock.Right);
@@ -268,6 +269,15 @@ internal sealed class ShellWindow : Window
     	/// 编辑器页签：只出现在编辑区这一列，左栏不受影响——DataGrip 也是这样，
     	/// 页签条从编辑区起始，而不是横贯整个窗口。
     	/// </summary>
+    /// <summary>调试用：打印关键控件的实际高度，确认是谁把高度压掉了。</summary>
+    internal void LogLayout()
+    {
+        var tab = _docTabs.FirstButton;
+        Console.WriteLine(
+            $"LAYOUT tabStrip={_docTabs.Bounds.Height:F1} tabBtn={tab?.Bounds.Height:F1} tabBtnDesired={tab?.DesiredSize.Height:F1} " +
+            $"tx={_beginTxButton.Bounds.Height:F1} txDesired={_beginTxButton.DesiredSize.Height:F1}");
+    }
+
     private Control BuildEditorTabs()
     {
         _tabTitle.Text = "DataSurf";
@@ -306,22 +316,19 @@ internal sealed class ShellWindow : Window
             _editor.Focus();
             return Task.CompletedTask;
         });
-        newQuery.Width = Tokens.ControlSmall;
-        newQuery.Height = Tokens.ControlSmall;
+        // 加号不另定尺寸，和页签一起由 Fluent 的按钮尺寸决定
 
         // 加号紧贴页签，不靠右——DataGrip 的新建页签也在页签后面
         var strip = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 2,
-            VerticalAlignment = VerticalAlignment.Bottom,
             Children = { tabs, newQuery },
         };
 
         // 页签条底下一条 1px 分隔线：没有它，页签和下面的工具条糊成一片
         var bar = new Border
         {
-            Height = Tokens.Tab + 1,
             Background = Palette.Background,
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(0, 0, 0, 1),
@@ -375,7 +382,7 @@ internal sealed class ShellWindow : Window
             Children = { _readOnly, _breadcrumb },
         };
 
-        var toolbar = new DockPanel { Background = Palette.Background, Height = Tokens.Toolbar, Margin = new Thickness(Tokens.Space3, 0, Tokens.Space4, 0), LastChildFill = false };
+        var toolbar = new DockPanel { Background = Palette.Background, Margin = new Thickness(Tokens.Space3, 0, Tokens.Space4, 0), LastChildFill = false };
         DockPanel.SetDock(left, Dock.Left);
         toolbar.Children.Add(left);
         DockPanel.SetDock(right, Dock.Right);
@@ -394,17 +401,7 @@ internal sealed class ShellWindow : Window
         _commitTxButton.Content = "提交";
         _rollbackTxButton.Content = "回滚";
 
-        // 事务是低频状态切换，DataGrip 里也只是一段无边框文字；描个框反而比工具条上所有图标都重
-        foreach (var button in new[] { _beginTxButton, _commitTxButton, _rollbackTxButton })
-        {
-            button.FontSize = 12;
-            button.Padding = new Thickness(Tokens.Space3, 1);
-            button.MinHeight = Tokens.ControlSmall;
-            button.CornerRadius = new CornerRadius(Tokens.Radius);
-            button.BorderThickness = new Thickness(0);
-            button.Foreground = Palette.Muted;
-            button.VerticalAlignment = VerticalAlignment.Center;
-        }
+        // 事务按钮就用 Fluent 的标准按钮：不描边、不定高、不改圆角
 
         _beginTxButton.Click += async (_, _) => await RunTransactionAsync("开启事务", static (s, t) => s.BeginAsync(t));
         _commitTxButton.Click += async (_, _) => await RunTransactionAsync("已提交", static (s, t) => s.CommitAsync(t));
@@ -642,7 +639,7 @@ internal sealed class ShellWindow : Window
             Background = Palette.Toolbar,
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(0, 1, 0, 0),
-            Height = Tokens.Status,
+            Padding = new Thickness(0, Tokens.Space2),
             Child = bar
         };
     }
@@ -654,7 +651,6 @@ internal sealed class ShellWindow : Window
         // 标题与动作同一行：只有四个动作，单独占一行会显得又空又散
         var header = new DockPanel
         {
-            Height = Tokens.Tab,
             Margin = new Thickness(Tokens.Space4, 0, Tokens.Space2, Tokens.Space2),
             LastChildFill = false,
         };
@@ -803,21 +799,10 @@ internal sealed class ShellWindow : Window
         _editSummary.IsVisible = false;
 
         _commitEditsButton.Content = "提交";
-        _commitEditsButton.FontSize = 11;
-        _commitEditsButton.Padding = new Thickness(6, 1);
-        _commitEditsButton.MinHeight = 20;
-        _commitEditsButton.Foreground = Palette.TextStrong;
-        _commitEditsButton.Background = Palette.SurfaceAlt;
-        _commitEditsButton.BorderThickness = new Thickness(1);
-        _commitEditsButton.BorderBrush = Palette.Border;
         _commitEditsButton.IsVisible = false;
         _commitEditsButton.Click += async (_, _) => await CommitEditsAsync();
 
         _revertEditsButton.Content = "放弃";
-        _revertEditsButton.FontSize = 11;
-        _revertEditsButton.Padding = new Thickness(6, 1);
-        _revertEditsButton.MinHeight = 20;
-        _revertEditsButton.Foreground = Palette.Muted;
         _revertEditsButton.IsVisible = false;
         _revertEditsButton.Click += (_, _) =>
         {
@@ -836,7 +821,7 @@ internal sealed class ShellWindow : Window
 
         var tabs = _resultTabs;
         tabs.VerticalAlignment = VerticalAlignment.Bottom;
-        var header = new DockPanel { Height = Tokens.Tab, Background = Palette.SurfaceAlt, LastChildFill = false };
+        var header = new DockPanel { Background = Palette.SurfaceAlt, LastChildFill = false };
         DockPanel.SetDock(tabs, Dock.Left);
         header.Children.Add(tabs);
         DockPanel.SetDock(stats, Dock.Right);
@@ -991,8 +976,6 @@ internal sealed class ShellWindow : Window
         var button = new Button
         {
             Content = content,
-            Padding = new Thickness(8, 1),
-            MinHeight = Tokens.ControlSmall,
         };
         if (primary)
         {

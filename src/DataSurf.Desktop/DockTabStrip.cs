@@ -15,7 +15,6 @@ internal sealed class DockTabStrip : UserControl
     private readonly StackPanel _items = new()
     {
         Orientation = Orientation.Horizontal,
-        VerticalAlignment = VerticalAlignment.Bottom,
     };
 
     private readonly List<Button> _buttons = new();
@@ -24,12 +23,14 @@ internal sealed class DockTabStrip : UserControl
     public DockTabStrip()
     {
         Content = _items;
-        VerticalAlignment = VerticalAlignment.Bottom;
     }
 
     public event Action<int>? SelectedIndexChanged;
 
     public int Count => _buttons.Count;
+
+    /// <summary>调试用：第一个页签按钮的实际高度。</summary>
+    internal Button? FirstButton => _buttons.Count > 0 ? _buttons[0] : null;
 
     public int SelectedIndex
     {
@@ -40,12 +41,10 @@ internal sealed class DockTabStrip : UserControl
     /// <summary>加一个页签。header 直接放控件，图标 + 文字、纯文字都行。</summary>
     public int Add(Control header)
     {
+        // 内边距不设：Fluent 的按钮是"内容决定高度"，自己写 Padding 12,0 会把页签压到 19 高并裁掉文字
         var button = new Button
         {
             Content = header,
-            Height = Tokens.Tab,
-            MinHeight = 0,
-            Padding = new Thickness(12, 0),
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
         };

@@ -56,6 +56,11 @@ public partial class App : Application
                 await window.RunVisibleAsync();
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_LAYOUT") == "1")
+            {
+                window.LogLayout();
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_COMPLETE") == "1")
             {
                 var count = await window.CountCompletionsAsync();

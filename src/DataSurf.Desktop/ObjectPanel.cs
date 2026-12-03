@@ -58,7 +58,6 @@ internal sealed class ObjectPanel : Border
 
         var header = new DockPanel
         {
-            Height = 40,
             Margin = new Thickness(12, 0, 6, 0),
             LastChildFill = false,
         };
@@ -72,7 +71,6 @@ internal sealed class ObjectPanel : Border
         var tabs = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Height = 28,
             Background = Palette.SurfaceAlt,
             Children = { _columnTabHost, _ddlTabHost },
         };
@@ -304,7 +302,6 @@ internal sealed class ObjectPanel : Border
 
         var row = new DockPanel
         {
-            Height = 24,
             Margin = new Thickness(12, 0, 10, 0),
             LastChildFill = true,
             Children = { left },

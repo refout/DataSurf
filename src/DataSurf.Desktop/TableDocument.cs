@@ -92,7 +92,6 @@ internal sealed class TableDocument : UserControl
 
         var tools = new DockPanel
         {
-            Height = Tokens.Toolbar,
             Background = Palette.SurfaceAlt,
             LastChildFill = false,
         };

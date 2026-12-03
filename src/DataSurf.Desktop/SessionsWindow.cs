@@ -36,9 +36,6 @@ internal sealed class SessionsWindow : Window
         _summary.Margin = new Thickness(10, 0, 0, 0);
 
         _killButton.Content = "终止选中会话";
-        _killButton.FontSize = 12;
-        _killButton.Padding = new Thickness(8, 2);
-        _killButton.MinHeight = Tokens.ControlSmall;
         _killButton.Foreground = Palette.Text;
         _killButton.Margin = new Thickness(0, 0, 8, 0);
         _killButton.Click += async (_, _) => await TerminateSelectedAsync();
@@ -53,7 +50,6 @@ internal sealed class SessionsWindow : Window
 
         var toolbar = new DockPanel
         {
-            Height = Tokens.Toolbar,
             Margin = new Thickness(Tokens.Space4, 0, Tokens.Space3, 0),
             LastChildFill = false,
         };
@@ -128,7 +124,6 @@ internal sealed class SessionsWindow : Window
 
         var header = new Border
         {
-            Height = 26,
             Background = Palette.SurfaceAlt,
             Child = label,
         };
