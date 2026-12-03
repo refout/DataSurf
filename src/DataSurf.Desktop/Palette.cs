@@ -3,34 +3,36 @@ using Avalonia.Media;
 namespace DataSurf.Desktop;
 
 /// <summary>
-/// 配色集中在一处。原型稿用的是 JetBrains 深色系，这里按同一套取色，
-/// 后面换主题只改这一张表，不在各处散落色值。
+/// 配色集中在一处。数值不是凭感觉调的：用 craft-anything 抓到本机 DataGrip 2026.2 的窗口，
+/// 按区域取众数得到——顶栏与状态栏 #26282C，内容区与面板 #191A1C，
+/// 选中页签 #233558 且顶边 #2D4981。换主题只改这张表。
 /// </summary>
 internal static class Palette
 {
-    public static readonly IBrush Background = Brush("#1e1f22");
-    public static readonly IBrush Surface = Brush("#2b2d30");
-    public static readonly IBrush SurfaceAlt = Brush("#26282e");
-    public static readonly IBrush Toolbar = Brush("#2b2d30");
-    public static readonly IBrush Border = Brush("#393b40");
-    public static readonly IBrush BorderSoft = Brush("#303236");
-    public static readonly IBrush Text = Brush("#dfe1e5");
-    public static readonly IBrush Muted = Brush("#8b95a1");
-    public static readonly IBrush Faint = Brush("#6f737a");
-    public static readonly IBrush Accent = Brush("#3574f0");
-    public static readonly IBrush AccentSoft = Brush("#2e436e");
-    public static readonly IBrush Error = Brush("#f75464");
-    public static readonly IBrush Warning = Brush("#d9a13b");
-    public static readonly IBrush Success = Brush("#62b543");
+    public static readonly IBrush Background = Brush("#191A1C");
+    public static readonly IBrush Surface = Brush("#191A1C");
+    public static readonly IBrush SurfaceAlt = Brush("#1E1F23");
+    public static readonly IBrush Toolbar = Brush("#26282C");
+    public static readonly IBrush Border = Brush("#2F3136");
+    public static readonly IBrush BorderSoft = Brush("#26282C");
+    public static readonly IBrush Text = Brush("#C5C8CE");
+    public static readonly IBrush Muted = Brush("#8C9099");
+    public static readonly IBrush Faint = Brush("#6B6F76");
+    public static readonly IBrush Accent = Brush("#3574F0");
+    public static readonly IBrush AccentSoft = Brush("#233558");
+    public static readonly IBrush AccentEdge = Brush("#2D4981");
+    public static readonly IBrush Error = Brush("#DB5C5C");
+    public static readonly IBrush Warning = Brush("#D6AE58");
+    public static readonly IBrush Success = Brush("#5FAF5F");
 
-    // 编辑器取色
-    public static readonly IBrush Code = Brush("#bcbec4");
-    public static readonly IBrush Keyword = Brush("#cf8e6d");
-    public static readonly IBrush String = Brush("#6aab73");
-    public static readonly IBrush Number = Brush("#2aacb8");
-    public static readonly IBrush Comment = Brush("#7a7e85");
-    public static readonly IBrush Identifier = Brush("#c77dbb");
-    public static readonly IBrush GutterBackground = Brush("#26282e");
+    // 编辑器取色（Darcula 2026 的实测近似值）
+    public static readonly IBrush Code = Brush("#BCBEC4");
+    public static readonly IBrush Keyword = Brush("#CF8E6D");
+    public static readonly IBrush String = Brush("#6AAB73");
+    public static readonly IBrush Number = Brush("#2AACB8");
+    public static readonly IBrush Comment = Brush("#7A7E85");
+    public static readonly IBrush Identifier = Brush("#C77DBB");
+    public static readonly IBrush GutterBackground = Brush("#191A1C");
 
     public const string MonoFont = "Cascadia Mono, JetBrains Mono, Consolas, Menlo, monospace";
 
