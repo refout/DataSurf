@@ -302,7 +302,7 @@ internal sealed class SchemaTree
         }
         catch (ProviderException ex)
         {
-            parent.Items.Add(Node("读取失败：" + ex.Message, Palette.Error));
+            parent.Items.Add(FailureNode(parent, "读取失败：" + ex.Message, () => LoadObjectsAsync(session, container, parent)));
             return;
         }
 
@@ -355,7 +355,10 @@ internal sealed class SchemaTree
         catch (ProviderException ex)
         {
             objectNode.Items.Clear();
-            objectNode.Items.Add(Node("读取失败：" + ex.Message, Palette.Error));
+            objectNode.Items.Add(FailureNode(
+                objectNode,
+                "读取失败：" + ex.Message,
+                () => LoadObjectChildrenAsync(session, container, item, objectNode)));
             return;
         }
 
@@ -627,6 +630,51 @@ internal sealed class SchemaTree
 
             return visible;
         }
+    }
+
+    /// <summary>读取失败时给出一行原因和一个重试键，其他已加载的节点照旧能看。</summary>
+    private static TreeViewItem FailureNode(TreeViewItem owner, string message, Func<Task> retry)
+    {
+        var panel = new StackPanel
+        {
+            Orientation = Avalonia.Layout.Orientation.Horizontal,
+            Spacing = 6,
+            Margin = new Avalonia.Thickness(2, 0),
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+        };
+
+        panel.Children.Add(new TextBlock
+        {
+            Text = message,
+            FontSize = 12,
+            Foreground = Palette.Error,
+            MaxWidth = 170,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+        });
+
+        var button = new Button
+        {
+            Content = "重试",
+            FontSize = 12,
+            MinHeight = 0,
+            Padding = new Avalonia.Thickness(6, 1),
+            Background = Brushes.Transparent,
+            BorderThickness = new Avalonia.Thickness(0),
+            Foreground = Palette.Accent,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+        };
+        ToolTip.SetTip(button, message);
+
+        var node = new TreeViewItem { Header = panel };
+        button.Click += async (_, _) =>
+        {
+            owner.Items.Remove(node);
+            await retry();
+        };
+
+        panel.Children.Add(button);
+        return node;
     }
 
     private static TreeViewItem Node(string text, IBrush brush, string? icon = null, bool bold = false, Control? glyph = null)
