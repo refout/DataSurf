@@ -19,6 +19,19 @@ public sealed class TunneledSessionTests
     }
 
     [Fact]
+    public async Task TransactionAndPlan_ForwardToInnerSession()
+    {
+        var inner = new FakeSession();
+        var session = new TunneledSession(inner, new FakeTunnel(40001));
+
+        await session.BeginAsync(CancellationToken.None);
+        await session.ExplainAsync("select 1", CancellationToken.None);
+
+        Assert.Equal(1, inner.BeginCalls);
+        Assert.Equal(1, inner.ExplainCalls);
+    }
+
+    [Fact]
     public async Task ReattachAsync_TakesNewInnerAndDisposesOldPair()
     {
         var oldInner = new FakeSession();
@@ -62,6 +75,23 @@ public sealed class TunneledSessionTests
         public bool Disposed { get; private set; }
 
         public bool InTransaction { get; set; }
+
+        public int BeginCalls { get; private set; }
+
+        public int ExplainCalls { get; private set; }
+
+        public Task BeginAsync(CancellationToken cancellationToken)
+        {
+            BeginCalls++;
+            InTransaction = true;
+            return Task.CompletedTask;
+        }
+
+        public Task<QueryResult> ExplainAsync(string text, CancellationToken cancellationToken)
+        {
+            ExplainCalls++;
+            return Task.FromResult(QueryResult.Empty(TimeSpan.Zero, "plan"));
+        }
 
         public ProviderDescriptor Descriptor { get; } = new("fake", "Fake", Capabilities.Query);
 

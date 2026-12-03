@@ -623,6 +623,46 @@ public partial class App : Application
                 Console.WriteLine("SAVED=" + window.SavedConnectionNamesForTest());
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_RECONNECT_FLOW") is { Length: > 0 } reconnectMode)
+            {
+                var name = Environment.GetEnvironmentVariable("DS_UI_RECONNECT_NAME") ?? "reconn";
+                await window.ConnectSavedForTestAsync(name);
+                await Task.Delay(800);
+                if (reconnectMode == "drop")
+                {
+                    await Task.Delay(4200);
+                    window.SetSql("select 1 as before_reconnect");
+                    await window.RunVisibleAsync();
+                    Console.WriteLine("DROP_STATUS=" + window.StatusForTest);
+                    Console.WriteLine("RECONNECT_VISIBLE=" + window.ReconnectVisibleForTest);
+                    await Task.Delay(7000);
+                    await window.ReconnectForTestAsync();
+                    Console.WriteLine("RECONNECT_STATUS=" + window.StatusForTest);
+                    Console.WriteLine("RECONNECT_VISIBLE_AFTER=" + window.ReconnectVisibleForTest);
+                    Console.WriteLine("QUERY_AFTER=" + await window.RunSqlForTestAsync("select 42 as after_reconnect"));
+                    desktop.Shutdown(0);
+                    return;
+                }
+
+                if (reconnectMode == "tx")
+                {
+                    Console.WriteLine("BEGIN=" + await window.BeginTransactionForTestAsync());
+                    await window.ReconnectForTestAsync();
+                    Console.WriteLine("RECONNECT_STATUS=" + window.StatusForTest);
+                    await window.RollbackForTestAsync();
+                }
+                else
+                {
+                    await window.ReconnectForTestAsync();
+                    Console.WriteLine("RECONNECT_STATUS=" + window.StatusForTest);
+                    Console.WriteLine("QUERY_AFTER=" + await window.RunSqlForTestAsync("select 42 as reconnected"));
+                }
+
+                Console.WriteLine("RECONNECT_DONE");
+                desktop.Shutdown(0);
+                return;
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_CONNECT") is { Length: > 0 } connectProvider)
             {
                 var dialog = window.CreateConnectDialogForTest(connectProvider);

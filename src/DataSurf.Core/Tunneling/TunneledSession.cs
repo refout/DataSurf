@@ -27,6 +27,28 @@ public sealed class TunneledSession : IDbSession
     public Task<QueryResult> ExecuteAsync(string text, CancellationToken cancellationToken) =>
         _inner.ExecuteAsync(text, cancellationToken);
 
+    public Task<QueryResult> ExecuteWithParametersAsync(
+        string text,
+        IReadOnlyList<object?> parameters,
+        SqlParameterStyle style,
+        CancellationToken cancellationToken) =>
+        _inner.ExecuteWithParametersAsync(text, parameters, style, cancellationToken);
+
+    public Task BeginAsync(CancellationToken cancellationToken) => _inner.BeginAsync(cancellationToken);
+
+    public Task CommitAsync(CancellationToken cancellationToken) => _inner.CommitAsync(cancellationToken);
+
+    public Task RollbackAsync(CancellationToken cancellationToken) => _inner.RollbackAsync(cancellationToken);
+
+    public Task<QueryResult> ExplainAsync(string text, CancellationToken cancellationToken) =>
+        _inner.ExplainAsync(text, cancellationToken);
+
+    public Task<string?> GetObjectDefinitionAsync(string container, string objectName, CancellationToken cancellationToken) =>
+        _inner.GetObjectDefinitionAsync(container, objectName, cancellationToken);
+
+    public Task<TableSample?> GetSampleAsync(string container, string objectName, CancellationToken cancellationToken) =>
+        _inner.GetSampleAsync(container, objectName, cancellationToken);
+
     public Task<IReadOnlyList<ContainerInfo>> GetContainersAsync(CancellationToken cancellationToken) =>
         _inner.GetContainersAsync(cancellationToken);
 

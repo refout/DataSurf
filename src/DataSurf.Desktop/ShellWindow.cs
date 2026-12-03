@@ -4528,6 +4528,75 @@ internal sealed class ShellWindow : Window
     internal string SavedConnectionNamesForTest() =>
         string.Join("|", SavedConnections().Select(static c => c.Name + ":" + c.ProviderId));
 
+    internal async Task ConnectSavedForTestAsync(string name)
+    {
+        var saved = SavedConnections().FirstOrDefault(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        if (saved is not null)
+        {
+            await ConnectSavedAsync(saved);
+        }
+    }
+
+    internal async Task<string> BeginTransactionForTestAsync()
+    {
+        if (_session is null)
+        {
+            return "NO_SESSION";
+        }
+
+        try
+        {
+            await _session.BeginAsync(CancellationToken.None);
+            UpdateTransactionBar();
+            return "OK";
+        }
+        catch (Exception ex)
+        {
+            return "ERR " + ex.Message;
+        }
+    }
+
+    internal async Task RollbackForTestAsync()
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _session.RollbackAsync(CancellationToken.None);
+        }
+        finally
+        {
+            UpdateTransactionBar();
+        }
+    }
+
+    internal Task ReconnectForTestAsync() => ReconnectTunnelAsync();
+
+    internal string StatusForTest => _status.Text ?? string.Empty;
+
+    internal bool ReconnectVisibleForTest => _reconnect.IsVisible;
+
+    internal async Task<string> RunSqlForTestAsync(string sql)
+    {
+        if (_session is null)
+        {
+            return "NO_SESSION";
+        }
+
+        try
+        {
+            var result = await _session.ExecuteAsync(sql, CancellationToken.None);
+            return "OK rows=" + result.Rows.Count;
+        }
+        catch (Exception ex)
+        {
+            return "ERR " + ex.Message;
+        }
+    }
+
     /// <summary>自检用：单独渲染设置窗。</summary>
     internal Window CreateSettingsForTest() => new SettingsWindow(_settings, ApplySettings);
 
