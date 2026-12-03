@@ -720,7 +720,8 @@ public static class CliRunner
                         options.GetValueOrDefault("ssh-key"),
                         options.GetValueOrDefault("ssh-key-pass"),
                         options.ContainsKey("ssh-fingerprint-ok"),
-                        options.GetValueOrDefault("ssh-fingerprint"))
+                        options.GetValueOrDefault("ssh-fingerprint"),
+                        options.GetValueOrDefault("ssh-otp"))
                     : stored.Tunnel,
             };
         }
@@ -746,7 +747,8 @@ public static class CliRunner
                 options.GetValueOrDefault("ssh-key"),
                 options.GetValueOrDefault("ssh-key-pass"),
                 options.ContainsKey("ssh-fingerprint-ok"),
-                options.GetValueOrDefault("ssh-fingerprint"));
+                options.GetValueOrDefault("ssh-fingerprint"),
+                options.GetValueOrDefault("ssh-otp"));
         }
 
         return new ConnectionProfile(

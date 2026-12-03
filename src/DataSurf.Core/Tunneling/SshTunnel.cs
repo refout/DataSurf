@@ -43,6 +43,7 @@ public sealed class SshTunnel : ILocalForward
         };
 
         var client = new SshClient(connectionInfo);
+        ProviderException? hostKeyError = null;
         client.HostKeyReceived += (_, e) =>
         {
             var fingerprint = Fingerprint(e.HostKey);
@@ -52,14 +53,19 @@ public sealed class SshTunnel : ILocalForward
                 if (options.ExpectedFingerprint is { Length: > 0 } expected
                     && !string.Equals(expected, fingerprint, StringComparison.OrdinalIgnoreCase))
                 {
+                    hostKeyError = new ProviderException(
+                        ProviderErrorKind.Authentication,
+                        "主机指纹与期望不符，连接已拒绝：" + options.Host + ":" + options.Port + " 期望 " + expected + "，本次 " + fingerprint);
                     e.CanTrust = false;
                     return;
                 }
 
                 e.CanTrust = true;
             }
-            catch (ProviderException)
+            catch (ProviderException ex)
             {
+                // SSH.NET 会把拒绝原因吞成 Host key could not be verified，这里留一份原文给上层
+                hostKeyError = ex;
                 e.CanTrust = false;
             }
         };
@@ -96,6 +102,11 @@ public sealed class SshTunnel : ILocalForward
         catch (Exception ex)
         {
             client.Dispose();
+            if (hostKeyError is not null)
+            {
+                throw new ProviderException(hostKeyError.Kind, hostKeyError.Message, ex);
+            }
+
             throw new ProviderException(
                 ProviderErrorKind.Unreachable,
                 "SSH 隧道未建立：" + options.Host + ":" + options.Port + " → " + targetHost + ":" + targetPort + "，" + ex.Message,
