@@ -103,13 +103,14 @@ public sealed class McpTools
         }
     }
 
-    [McpServerTool(Name = "datasurf_query"), Description("在具名会话上执行一条语句，返回列与行（默认最多 100 行）")]
+    [McpServerTool(Name = "datasurf_query"), Description("在具名会话上执行一条语句，返回列与行（默认最多 100 行）。语句含 :name/? 占位符时用 parameters 传值，格式 k=v;k2=v2")]
     public async Task<string> Query(
         string name,
         string sql,
         int maxRows = 100,
         int timeoutSeconds = 60,
-        bool allowDangerous = false)
+        bool allowDangerous = false,
+        string? parameters = null)
     {
         if (!Broker.TryGet(name, out var session))
         {
@@ -119,6 +120,11 @@ public sealed class McpTools
         try
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 5, 600)));
+
+            // 占位符必须全部给值；缺一个就整条不执行
+            var plan = ParameterBinder.Describe(sql).Count > 0
+                ? ParameterBinder.Plan(sql, session.Descriptor.Id, ParseParameters(parameters))
+                : null;
 
             // 写语句先要人在界面上点批准；界面不在就等于拒绝
             if (SqlRisk.IsWrite(sql))
@@ -135,14 +141,16 @@ public sealed class McpTools
                 }
             }
 
-            var outcome = await new ExecutionPipeline(
-                    Broker.EnvironmentOf(name),
-                    allowDangerous,
-                    AuditStore.Default,
-                    name,
-                    Guid.NewGuid().ToString("N"),
-                    viaAgent: true)
-                .RunAsync(session, sql, cts.Token);
+            var pipeline = new ExecutionPipeline(
+                Broker.EnvironmentOf(name),
+                allowDangerous,
+                AuditStore.Default,
+                name,
+                Guid.NewGuid().ToString("N"),
+                viaAgent: true);
+            var outcome = plan is null
+                ? await pipeline.RunAsync(session, sql, cts.Token)
+                : await pipeline.RunWithParametersAsync(session, sql, plan, cts.Token);
             var result = outcome.Result;
             var limit = Math.Clamp(maxRows, 1, 10_000);
 
@@ -603,6 +611,24 @@ public sealed class McpTools
 
             writer.WriteEndArray();
         });
+    }
+
+    /// <summary>parameters 形如 k=v;k2=v2，值写 null 表示 SQL NULL。</summary>
+    private static IReadOnlyList<ParameterInput> ParseParameters(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return Array.Empty<ParameterInput>();
+        }
+
+        return text.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(static part => part.Split('=', 2))
+            .Where(static pair => pair.Length == 2 && pair[0].Length > 0)
+            .Select(static pair => new ParameterInput(
+                pair[0],
+                pair[1],
+                string.Equals(pair[1], "null", StringComparison.OrdinalIgnoreCase)))
+            .ToArray();
     }
 
     private static string Error(Exception exception)

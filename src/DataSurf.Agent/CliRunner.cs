@@ -62,7 +62,13 @@ public static class CliRunner
                         AuditStore.Default,
                         profile.Name,
                         Guid.NewGuid().ToString("N"));
-                    var outcome = await pipeline.RunAsync(session, sql, cancellationToken);
+                    var outcome = options.GetValueOrDefault("params") is { Length: > 0 } parameters
+                        ? await pipeline.RunWithParametersAsync(
+                            session,
+                            sql,
+                            ParameterBinder.Plan(sql, profile.ProviderId, ParseParameters(parameters)),
+                            cancellationToken)
+                        : await pipeline.RunAsync(session, sql, cancellationToken);
                     if (options.GetValueOrDefault("out") is { Length: > 0 } target)
                     {
                         var format = (options.GetValueOrDefault("format") ?? "csv").ToLowerInvariant();
@@ -652,6 +658,17 @@ public static class CliRunner
         return options;
     }
 
+    /// <summary>--params 的解析：分号分隔、等号分键值，值写 null 表示 SQL NULL。</summary>
+    private static IReadOnlyList<DataSurf.Sql.Structure.ParameterInput> ParseParameters(string text) =>
+        text.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(static part => part.Split('=', 2))
+            .Where(static pair => pair.Length == 2 && pair[0].Length > 0)
+            .Select(static pair => new DataSurf.Sql.Structure.ParameterInput(
+                pair[0],
+                pair[1],
+                string.Equals(pair[1], "null", StringComparison.OrdinalIgnoreCase)))
+            .ToArray();
+
     private static void PrintUsage()
     {
         Console.WriteLine("DataSurf CLI");
@@ -663,7 +680,7 @@ public static class CliRunner
         Console.WriteLine("  params  (--sql <text> | --file <path>)");
         Console.WriteLine("  update  --provider <id> --conn <string> --table [schema.]table --key \"id=1\" --set \"name=alice2;status=null\"");
 Console.WriteLine("  script  --provider <id> --conn <string> (--sql <text> | --file <path>) [--tx] [--allow-dangerous]");
-        Console.WriteLine("  query   ... [--out <file>] [--format csv|json|insert] [--table <name>]");
+        Console.WriteLine("  query   ... [--out <file>] [--format csv|json|insert] [--table <name>] [--params \"k=v;n=2\"]");
         Console.WriteLine("  explain --provider <id> --conn <string> (--sql <text> | --file <path>)");
         Console.WriteLine("  definition --provider <id> --conn <string> --table [schema.]<name>");
         Console.WriteLine("  sessions | locks --provider <id> --conn <string>   (目前仅 PostgreSQL)");

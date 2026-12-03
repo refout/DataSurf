@@ -296,6 +296,19 @@ public partial class App : Application
                 await Task.Delay(600);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_PARAMS") == "1")
+            {
+                var dialog = new ParameterDialog(new[] { "name", "1" });
+                dialog.Show();
+                await Task.Delay(500);
+                using var paramBitmap = new RenderTargetBitmap(new PixelSize(460, 260), new Vector(96, 96));
+                paramBitmap.Render(dialog);
+                var paramPath = Path.Combine(Path.GetDirectoryName(path) ?? ".", "ds-params-dialog.png");
+                paramBitmap.Save(paramPath, PngBitmapEncoderOptions.Default);
+                Console.WriteLine("SHOT=" + paramPath + " params");
+                dialog.Close();
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_DIAG") == "1")
             {
                 var diag = new DiagnosticsWindow();

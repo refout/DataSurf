@@ -1531,20 +1531,52 @@ internal sealed class ShellWindow : Window
         {
             var selection = _editor.TextArea.Selection;
             var executed = selection.IsEmpty ? _editor.Text ?? string.Empty : selection.GetText();
+            var statement = selection.IsEmpty
+                ? StatementAtCaret(_editor.Text ?? string.Empty, _editor.TextArea.Caret.Offset)
+                : executed;
             WarnRisk(selection.IsEmpty ? CurrentStatement() : executed);
-            var outcome = selection.IsEmpty
-                ? await _pipeline.RunAtCaretAsync(_session, _editor.Text ?? string.Empty, _editor.TextArea.Caret.Offset, token)
-                : await _pipeline.RunAsync(_session, selection.GetText(), token);
 
-            ApplyResult(outcome.Result);
+            QueryResult result;
+            string statementText;
+            TimeSpan total;
+            var parameterKeys = SupportsParameters ? ParameterBinder.Describe(statement) : (IReadOnlyList<string>)Array.Empty<string>();
+            if (parameterKeys.Count > 0)
+            {
+                var dialog = new ParameterDialog(parameterKeys);
+                dialog.Show(this);
+                var inputs = await dialog.Result;
+                if (inputs is null)
+                {
+                    SetStatus("已取消");
+                    AppendOutput("参数未填，未执行");
+                    return;
+                }
+
+                var plan = ParameterBinder.Plan(statement, _session.Descriptor.Id, inputs);
+                var parameterOutcome = await _pipeline.RunWithParametersAsync(_session, statement, plan, token);
+                result = parameterOutcome.Result;
+                statementText = parameterOutcome.Statement;
+                total = parameterOutcome.Total;
+            }
+            else
+            {
+                var outcome = selection.IsEmpty
+                    ? await _pipeline.RunAtCaretAsync(_session, _editor.Text ?? string.Empty, _editor.TextArea.Caret.Offset, token)
+                    : await _pipeline.RunAsync(_session, selection.GetText(), token);
+                result = outcome.Result;
+                statementText = outcome.Statement;
+                total = outcome.Total;
+            }
+
+            ApplyResult(result);
             _lastSql = selection.IsEmpty
                 ? StatementAtCaret(_editor.Text ?? string.Empty, _editor.TextArea.Caret.Offset)
                 : executed;
             await RefreshEditabilityAsync(_lastSql);
 
-            RecordHistory(outcome.Statement, outcome.Total, ResultRowCount(outcome.Result));
-            DataSurf.Core.Diagnostics.Log.Info("execute", "statement-done", outcome.Total.TotalMilliseconds);
-            SetStatus("执行完成 · " + outcome.Result.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
+            RecordHistory(statementText, total, ResultRowCount(result));
+            DataSurf.Core.Diagnostics.Log.Info("execute", "statement-done", total.TotalMilliseconds);
+            SetStatus("执行完成 · " + result.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
             AppendOutput(_resultSummary.Text ?? string.Empty);
         }
         catch (OperationCanceledException)
@@ -2213,6 +2245,12 @@ internal sealed class ShellWindow : Window
     /// <summary>生产连接：状态栏挂红标，执行前的危险语句由管线拦下。</summary>
     private bool IsProduction =>
         string.Equals(_environment, "production", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Redis 不认参数绑定，面板也不该出现。</summary>
+    private bool SupportsParameters =>
+        _session is not null
+        && (_session.Descriptor.Id.Contains("postgres", StringComparison.OrdinalIgnoreCase)
+            || _session.Descriptor.Id.Contains("sqlite", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>执行前预检：判得出危险就写一行警告，但不拦执行（生产环境由管线拦）。</summary>
     private void WarnRisk(string sql)

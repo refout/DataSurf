@@ -112,6 +112,59 @@ public sealed class ExecutionPipeline
         }
     }
 
+    /// <summary>带参数执行：值走协议层绑定，语句本身不含字面量。</summary>
+    public async Task<ExecutionOutcome> RunWithParametersAsync(
+        IDbSession session,
+        string text,
+        ParameterPlan plan,
+        CancellationToken cancellationToken)
+    {
+        var trimmed = (text ?? string.Empty).Trim();
+        if (trimmed.Length == 0)
+        {
+            throw new ProviderException(ProviderErrorKind.Syntax, "没有可执行的语句");
+        }
+
+        Review(trimmed);
+
+        AuditEntry? pending = null;
+        if (_audit is not null && SqlRisk.IsWrite(trimmed))
+        {
+            pending = _audit.Begin("write", _connectionName, _sessionId, trimmed, _viaAgent);
+        }
+
+        var stopwatch = Stopwatch.StartNew();
+        try
+        {
+            var result = await session.ExecuteWithParametersAsync(
+                plan.Sql,
+                plan.Values,
+                plan.Style == DataSurf.Sql.Structure.SqlParameterStyle.Named
+                    ? DataSurf.Abstractions.SqlParameterStyle.Named
+                    : DataSurf.Abstractions.SqlParameterStyle.Positional,
+                cancellationToken);
+            stopwatch.Stop();
+            StatementCount++;
+
+            if (pending is not null)
+            {
+                _audit!.Complete(pending, result.AffectedRows, stopwatch.Elapsed.TotalMilliseconds, "ok");
+            }
+
+            return new ExecutionOutcome(trimmed, result, stopwatch.Elapsed);
+        }
+        catch (Exception ex)
+        {
+            stopwatch.Stop();
+            if (pending is not null)
+            {
+                _audit!.Complete(pending, 0, stopwatch.Elapsed.TotalMilliseconds, "error", ex.Message);
+            }
+
+            throw;
+        }
+    }
+
     /// <summary>整段脚本逐条执行，返回每条的结果。分号、注释、字符串都由结构层判定。</summary>
     public async Task<IReadOnlyList<ExecutionOutcome>> RunScriptAsync(
         IDbSession session,
