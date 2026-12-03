@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="512" height="512" role="img" aria-label="DataSurf">
+  <defs>
+    <linearGradient id="tileGrad" x1="160" y1="0" x2="160" y2="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2B5080"/>
+      <stop offset="0.5" stop-color="#1B3459"/>
+      <stop offset="1" stop-color="#0C1728"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="160" y1="0" x2="160" y2="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.09"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rail" x1="64" y1="0" x2="256" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#4FC3FA"/>
+      <stop offset="0.55" stop-color="#3574F0"/>
+      <stop offset="1" stop-color="#6E5BF0"/>
+    </linearGradient>
+    <clipPath id="tile"><rect width="320" height="320" rx="72"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#tile)">
+    <rect width="320" height="320" fill="url(#tileGrad)"/>
+    <rect width="320" height="170" fill="url(#sheen)"/>
+  </g>
+
+  <rect x="1.5" y="1.5" width="317" height="317" rx="70.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="3"/>
+
+  <g transform="translate(64,68) scale(0.5)">
+    <g fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" transform="translate(10.6,0) skewX(-8)">
+      <path d="M54 260 V60 H94 A100 100 0 0 1 94 260 Z"/>
+      <path d="M318 92 C318 60 274 48 244 68 C214 88 234 120 266 140 C298 160 312 196 324 220 C300 246 258 240 250 206"/>
+    </g>
+  </g>
+
+  <!-- 一线浪 -->
+  <path d="M64 232 C92 232 106 213 138 213 C170 213 182 240 214 240 C240 240 252 226 256 222"
+        fill="none" stroke="url(#rail)" stroke-width="8" stroke-linecap="round"/>
+</svg>

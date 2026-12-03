@@ -23,11 +23,19 @@ internal sealed class SchemaTree
 
     private readonly Action<string> _report;
     private readonly Action<string, string> _openTable;
+    private readonly Action<ObjectRef> _openDefinition;
+    private readonly Action<ObjectRef> _generateSelect;
 
-    public SchemaTree(Action<string> report, Action<string, string> openTable)
+    public SchemaTree(
+        Action<string> report,
+        Action<string, string> openTable,
+        Action<ObjectRef> openDefinition,
+        Action<ObjectRef> generateSelect)
     {
         _report = report;
         _openTable = openTable;
+        _openDefinition = openDefinition;
+        _generateSelect = generateSelect;
 
         // 双击挂在树这一层而不是每个节点上：TreeView 自己会吃掉节点上的按下事件，
         // 逐节点订阅时灵时不灵；挂在这里从事件源往上找节点，稳定得多。
@@ -52,6 +60,38 @@ internal sealed class SchemaTree
     }
 
     public TreeView View => _view;
+
+    /// <summary>自检用：找到第一个挂对象身份的节点。</summary>
+    internal TreeViewItem? FindFirstObjectNode()
+    {
+        foreach (var item in _view.Items)
+        {
+            if (item is TreeViewItem node && Find(node) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+
+        static TreeViewItem? Find(TreeViewItem node)
+        {
+            if (node.Tag is ObjectRef)
+            {
+                return node;
+            }
+
+            foreach (var child in node.Items)
+            {
+                if (child is TreeViewItem nested && Find(nested) is { } found)
+                {
+                    return found;
+                }
+            }
+
+            return null;
+        }
+    }
 
     /// <summary>全展开会触发各层的按需加载，收起只改可见状态，不丢已加载的节点。</summary>
     public void SetExpanded(bool expand)
@@ -155,7 +195,9 @@ internal sealed class SchemaTree
             foreach (var item in group.OrderBy(static o => o.Name))
             {
                 var objectNode = Node(item.Name, Palette.Text, ObjectIcon(item.Kind));
-                objectNode.Tag = new ObjectRef(container.Name, item.Name, item.Kind);
+                var reference = new ObjectRef(container.Name, item.Name, item.Kind);
+                objectNode.Tag = reference;
+                objectNode.ContextMenu = BuildObjectMenu(reference);
                 var columnsLoaded = false;
                 objectNode.Expanded += async (_, _) =>
                 {
@@ -183,6 +225,29 @@ internal sealed class SchemaTree
                 groupNode.Items.Add(objectNode);
             }
         }
+    }
+
+    /// <summary>表/视图节点的右键菜单：打开数据、生成 SELECT、查看 DDL。</summary>
+    private ContextMenu BuildObjectMenu(ObjectRef reference)
+    {
+        var menu = new ContextMenu();
+
+        var open = new MenuItem { Header = "打开数据" };
+        open.Click += (_, _) => _openTable(reference.Container, reference.Name);
+        menu.Items.Add(open);
+
+        var select = new MenuItem { Header = "生成 SELECT" };
+        select.Click += (_, _) => _generateSelect(reference);
+        menu.Items.Add(select);
+
+        if (reference.Kind.Equals("table", StringComparison.OrdinalIgnoreCase))
+        {
+            var ddl = new MenuItem { Header = "查看 DDL" };
+            ddl.Click += (_, _) => _openDefinition(reference);
+            menu.Items.Add(ddl);
+        }
+
+        return menu;
     }
 
     private static string GroupLabel(string kind) => kind.ToLowerInvariant() switch

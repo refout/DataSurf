@@ -7,6 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using AvaloniaEdit;
@@ -103,13 +104,14 @@ internal sealed class ShellWindow : Window
     {
         _host = host;
         _providers = host.Providers;
-        _tree = new SchemaTree(message => SetStatus(message), OpenTable);
+        _tree = new SchemaTree(message => SetStatus(message), OpenTable, ShowDefinition, GenerateSelect);
         _tree.View.SelectionChanged += (_, _) => OnTreeSelectionChanged();
         _objectPanel.Closed += () => _showObjectDetail.IsChecked = false;
         _historyPanel = new HistoryPanel(_history, OpenHistoryEntry);
         _historyPanel.Closed += () => _showHistory.IsChecked = false;
 
         Title = "DataSurf";
+        Icon = LoadAppIcon();
         Width = 1440;
         Height = 900;
         MinWidth = 1000;
@@ -135,6 +137,13 @@ internal sealed class ShellWindow : Window
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         Opened += async (_, _) => await AutoConnectAsync();
         Closing += (_, _) => _execution?.Cancel();
+    }
+
+    /// <summary>窗口与任务栏图标，取自 brand/datasurf-icon.svg 栅格化的 512 图。</summary>
+    private static WindowIcon LoadAppIcon()
+    {
+        using var stream = AssetLoader.Open(new Uri("avares://DataSurf.Desktop/Assets/appicon.png"));
+        return new WindowIcon(stream);
     }
 
     /// <summary>窗口骨架：底部状态栏、左侧结构树、右侧对象面板，中间工作区。</summary>
@@ -173,7 +182,8 @@ internal sealed class ShellWindow : Window
         var tab = _docTabs.FirstButton;
         Console.WriteLine(
             $"LAYOUT tabStrip={_docTabs.Bounds.Height:F1} tabBtn={tab?.Bounds.Height:F1} tabBtnDesired={tab?.DesiredSize.Height:F1} " +
-            $"tx={_beginTxButton.Bounds.Height:F1} txDesired={_beginTxButton.DesiredSize.Height:F1}");
+            $"tx={_beginTxButton.Bounds.Height:F1} txDesired={_beginTxButton.DesiredSize.Height:F1} " +
+            $"menu={_menuButton?.Bounds.Height:F1} menuW={_menuButton?.Bounds.Width:F1} menuDesired={_menuButton?.DesiredSize.Height:F1}");
     }
 
     /// <summary>编辑器页签条：页签 + 新建查询按钮。</summary>
@@ -236,7 +246,6 @@ internal sealed class ShellWindow : Window
         return bar;
     }
 
-    /// <summary>
     /// <summary>编辑器工具条：菜单、执行、脚本、计划、格式化、事务，右侧面包屑。</summary>
     /// </summary>
     private Control BuildEditorToolbar()
@@ -1369,6 +1378,42 @@ internal sealed class ShellWindow : Window
 
     private void OpenTable(string container, string table) => _ = OpenTableDocumentAsync(container, table);
 
+    /// <summary>右键"生成 SELECT"：把限定表名的查询接在文档末尾，不执行。</summary>
+    private void GenerateSelect(ObjectRef reference)
+    {
+        if (_session is null)
+        {
+            SetStatus("尚未连接");
+            return;
+        }
+
+        ShowDocument(0);
+        var sql = "select * from " + TableDocument.Qualified(reference.Container, reference.Name) + " limit 500;";
+        var document = _editor.Document;
+        var offset = document.TextLength;
+        var prefix = offset == 0 ? string.Empty : Environment.NewLine + Environment.NewLine;
+        document.Insert(offset, prefix + sql);
+        _editor.TextArea.Caret.Offset = document.TextLength;
+        _editor.Focus();
+        SetStatus("已生成查询：" + reference.Name);
+    }
+
+    /// <summary>右键"查看 DDL"：右侧对象详情直接切到 DDL 页。</summary>
+    private async void ShowDefinition(ObjectRef reference)
+    {
+        var session = _session;
+        if (session is null)
+        {
+            SetStatus("尚未连接");
+            return;
+        }
+
+        _showObjectDetail.IsChecked = true;
+        _objectPanel.IsVisible = true;
+        await _objectPanel.ShowAsync(session, reference.Container, reference.Name, reference.Kind);
+        await _objectPanel.ShowDdlAsync();
+    }
+
     /// <summary>
     /// 双击表/视图：开的是这张表的数据页，不是把 select 语句塞进编辑器。
     /// 同一张表已经开着就切过去，重复双击不会叠出一堆一样的页签。
@@ -1478,6 +1523,38 @@ internal sealed class ShellWindow : Window
         _editor.TextArea.Caret.Offset = _editor.Text?.Length ?? 0;
         _editor.Focus();
         SetStatus("已从历史放回：" + Preview(entry.Sql));
+    }
+
+    /// <summary>自检用：展开第一个表节点的右键菜单，可顺带触发"生成 SELECT"。</summary>
+    internal async Task OpenTreeMenuForTestAsync()
+    {
+        if (_tree.FindFirstObjectNode() is null)
+        {
+            _tree.SetExpanded(true);
+            await Task.Delay(1200);
+        }
+
+        var node = _tree.FindFirstObjectNode();
+        if (node?.ContextMenu is not { } menu)
+        {
+            Console.WriteLine("TREE_MENU node=none");
+            return;
+        }
+
+        var headers = string.Join("|", menu.Items.OfType<MenuItem>().Select(item => item.Header));
+        Console.WriteLine($"TREE_MENU items={menu.Items.Count} headers={headers}");
+
+        if (Environment.GetEnvironmentVariable("DS_UI_TREE_SELECT") == "1")
+        {
+            if (node.Tag is ObjectRef reference)
+            {
+                GenerateSelect(reference);
+            }
+
+            return;
+        }
+
+        menu.Open(node);
     }
 
     /// <summary>自检用：打开历史面板。</summary>

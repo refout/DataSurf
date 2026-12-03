@@ -9,9 +9,13 @@
     <!-- AvaloniaEdit 的控件模板 -->
     <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
 
-    <!-- 图标按钮不留内边距，图标才能落在正中 -->
+    <!-- 图标按钮做成等边方块，边长跟文字按钮同高（Fluent 默认 32），图标居中 -->
     <Style Selector=":is(Button).icon">
       <Setter Property="Padding" Value="0" />
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
 
     <!-- 单元格与行号栏的左右内边距，避免相邻列的值贴在一起 -->

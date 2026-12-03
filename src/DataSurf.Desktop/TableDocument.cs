@@ -153,6 +153,10 @@ internal sealed class TableDocument : UserControl
     }
 
     /// <summary>标识符按 SQL 双引号引用，表名里有大写或特殊字符也不会被折叠成小写。</summary>
+    /// <summary>限定名：把 schema 与表名都加引号，避免大小写与关键字冲突。</summary>
+    internal static string Qualified(string schema, string table) =>
+        string.IsNullOrEmpty(schema) ? Quote(table) : Quote(schema) + "." + Quote(table);
+
     private static string Quote(string identifier) =>
         "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 }

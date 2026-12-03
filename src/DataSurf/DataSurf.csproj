@@ -6,6 +6,7 @@
     <PublishAot>true</PublishAot>
     <InvariantGlobalization>true</InvariantGlobalization>
     <RootNamespace>DataSurf</RootNamespace>
+    <ApplicationIcon>..\DataSurf.Desktop\Assets\appicon.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
