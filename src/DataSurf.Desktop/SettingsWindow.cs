@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DataSurf.Core.Actions;
 using DataSurf.Core.Connections;
 using DataSurf.Core.Settings;
 
@@ -67,6 +68,8 @@ internal sealed class SettingsWindow : Window
             }
         };
 
+        var pack = new Button { Content = "团队配置包…", HorizontalAlignment = HorizontalAlignment.Left };
+        pack.Click += (_, _) => new ConfigPackWindow(ConnectionStore.Default, CustomActionStore.Default, folder).Show(this);
         var pathRow = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(openFolder, Dock.Right);
         pathRow.Children.Add(openFolder);
@@ -100,7 +103,7 @@ internal sealed class SettingsWindow : Window
                     _lineNumbers,
                     _checkErrors,
                     _checkWarnings),
-                Section("数据", Row("配置与凭据目录", pathRow)),
+                Section("数据", Row("配置与凭据目录", pathRow), pack),
             },
         };
 
@@ -173,3 +176,4 @@ internal sealed class SettingsWindow : Window
         },
     };
 }
+

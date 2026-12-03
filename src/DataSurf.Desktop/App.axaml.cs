@@ -122,6 +122,25 @@ public partial class App : Application
                 await window.DebugShowDdlAsync();
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_PACK") == "1")
+            {
+                var packWindow = new ConfigPackWindow(
+                    DataSurf.Core.Connections.ConnectionStore.Default,
+                    DataSurf.Core.Actions.CustomActionStore.Default,
+                    DataSurf.Core.Connections.ConnectionStore.DefaultDirectory());
+                packWindow.Show();
+                await Task.Delay(500);
+                if (Environment.GetEnvironmentVariable("DS_UI_PACK_SHOT") is { Length: > 0 } packShot)
+                {
+                    using var packBitmap = new RenderTargetBitmap(new PixelSize(780, 620), new Vector(96, 96));
+                    packBitmap.Render(packWindow);
+                    packBitmap.Save(packShot, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + packShot + " 780x620 pack");
+                }
+
+                packWindow.Close();
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_STATUS") == "1" && window.SessionForDebug is { } statusSession)
             {
                 var statusWindow = StatusWindow.For(statusSession, statusSession.Descriptor);
