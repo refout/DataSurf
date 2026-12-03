@@ -7,6 +7,113 @@
     <FluentTheme />
     <!-- AvaloniaEdit 的控件模板走 avares 资源；不挂这条，编辑器区域整个是黑的 -->
     <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
+
+    <!-- 基座是 Fluent，但外观按 DataGrip 收紧：26 高、4 圆角、无阴影、深灰底 -->
+    <Style Selector="Button">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="8,3" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="#dfe1e5" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Button /template/ ContentPresenter">
+      <Setter Property="CornerRadius" Value="4" />
+    </Style>
+
+    <Style Selector="Button:not(.primary):pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#393b40" />
+    </Style>
+
+    <Style Selector="Button:not(.primary):pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="#43454a" />
+    </Style>
+
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#3574f0" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#3f7cf7" />
+    </Style>
+
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="#2f66d6" />
+    </Style>
+
+    <Style Selector="Button.icon">
+      <Setter Property="Padding" Value="5" />
+      <Setter Property="MinWidth" Value="26" />
+    </Style>
+
+    <Style Selector="TextBox">
+      <Setter Property="Background" Value="#1e1f22" />
+      <Setter Property="BorderBrush" Value="#393b40" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="6,3" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="#dfe1e5" />
+      <Setter Property="SelectionBrush" Value="#2e436e" />
+    </Style>
+
+    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="#3574f0" />
+    </Style>
+
+    <Style Selector="CheckBox">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="MinHeight" Value="22" />
+      <Setter Property="Foreground" Value="#8b95a1" />
+      <Setter Property="Padding" Value="4,0,0,0" />
+    </Style>
+
+    <Style Selector="TreeView">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <Style Selector="TreeViewItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Margin" Value="0" />
+    </Style>
+
+    <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="#2e436e" />
+    </Style>
+
+    <Style Selector="TreeViewItem:pointerover /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="#2b2d30" />
+    </Style>
+
+    <Style Selector="ToolTip">
+      <Setter Property="Background" Value="#2b2d30" />
+      <Setter Property="BorderBrush" Value="#43454a" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Foreground" Value="#dfe1e5" />
+      <Setter Property="Padding" Value="7,4" />
+      <Setter Property="FontSize" Value="11" />
+    </Style>
+
+    <Style Selector="GridSplitter">
+      <Setter Property="Background" Value="#393b40" />
+    </Style>
+
+    <Style Selector="MenuFlyoutPresenter">
+      <Setter Property="Background" Value="#2b2d30" />
+      <Setter Property="BorderBrush" Value="#43454a" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="4" />
+    </Style>
   </Application.Styles>
 
 </Application>

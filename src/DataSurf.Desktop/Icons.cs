@@ -1,0 +1,65 @@
+using System.Collections.Concurrent;
+using Avalonia;
+using Avalonia.Controls;
+using ShapePath = Avalonia.Controls.Shapes.Path;
+using Avalonia.Media;
+
+namespace DataSurf.Desktop;
+
+/// <summary>
+/// 线性图标集，路径取自 Lucide（ISC 许可），24×24 网格、1.4px 描边。
+/// 用内联几何而不是图标字体：AOT 下不依赖字体回退，单文件也不用附带字体资源，
+/// 颜色跟随 Foreground 传进来的画刷，深色主题不用另做一套。
+/// </summary>
+internal static class Icons
+{
+    private static readonly Dictionary<string, string> Data = new(StringComparer.Ordinal)
+    {
+        ["play"] = "M7 4.5v15l12.5-7.5z",
+        ["stop"] = "M7 7h10v10H7z",
+        ["plug"] = "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
+        ["unplug"] = "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7M3 3l18 18",
+        ["database"] = "M12 8c4.4 0 8-1.3 8-3s-3.6-3-8-3-8 1.3-8 3 3.6 3 8 3zM4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
+        ["table"] = "M3 5h18v14H3zM3 10h18M9 10v9M15 10v9",
+        ["view"] = "M3 5h18v14H3zM3 10h18",
+        ["folder"] = "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+        ["column"] = "M4 4h4v16H4zM10 4h4v16h-4zM16 4h4v16h-4z",
+        ["refresh"] = "M20.5 12a8.5 8.5 0 1 1-2.8-6.3M21 4v5h-5",
+        ["plus"] = "M12 5v14M5 12h14",
+        ["close"] = "M6 6l12 12M18 6 6 18",
+        ["search"] = "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3",
+        ["terminal"] = "M4 17l6-6-6-6M12 19h8",
+        ["download"] = "M12 3v12M7 10l5 5 5-5M5 21h14",
+        ["filter"] = "M3 5h18l-7 8v6l-4 2v-8z",
+        ["settings"] = "M4 7h16M4 12h16M4 17h16M8 4v6M15 9v6M10 14v6",
+        ["history"] = "M3 12a9 9 0 1 0 2.6-6.4M3 3v6h6M12 8v4.5l3 2",
+        ["chevron-right"] = "M9 5l7 7-7 7",
+        ["chevron-down"] = "M5 9l7 7 7-7",
+        ["activity"] = "M3 12h4l3-8 4 16 3-8h4",
+        ["file-text"] = "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4",
+        ["users"] = "M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
+        ["lock"] = "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",
+        ["dot"] = "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z",
+    };
+
+    private static readonly ConcurrentDictionary<string, Geometry> Cache = new(StringComparer.Ordinal);
+
+    public static Geometry GeometryOf(string name) =>
+        Cache.GetOrAdd(name, static key => Avalonia.Media.Geometry.Parse(Data[key]));
+
+    /// <summary>取一个图标控件。默认 16px，颜色跟随调用方给的画刷。</summary>
+    public static Control View(string name, double size = 16, IBrush? brush = null, double thickness = 1.4) => new ShapePath
+    {
+        Data = GeometryOf(name),
+        Stroke = brush ?? Palette.Muted,
+        StrokeThickness = thickness,
+        StrokeLineCap = PenLineCap.Round,
+        StrokeJoin = PenLineJoin.Round,
+        Fill = null,
+        Stretch = Stretch.Uniform,
+        Width = size,
+        Height = size,
+        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+    };
+}

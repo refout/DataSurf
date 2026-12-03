@@ -106,11 +106,12 @@ internal sealed class ResultGridView : Control
         using (context.PushClip(new Rect(0, bodyTop, bounds.Width, bodyHeight)))
         {
             var y = bodyTop + first * RowHeight - _offsetY;
+            var tableWidth = Math.Min(bounds.Width, GutterWidth + _widths.Sum() - _offsetX);
             for (var row = first; row <= last; row++)
             {
                 if (row % 2 == 1)
                 {
-                    context.FillRectangle(StripeBrush, new Rect(0, y, bounds.Width, RowHeight));
+                    context.FillRectangle(StripeBrush, new Rect(0, y, Math.Max(GutterWidth, tableWidth), RowHeight));
                 }
 
                 var rowNumber = new FormattedText(

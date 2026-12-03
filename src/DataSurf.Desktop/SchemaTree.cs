@@ -30,7 +30,7 @@ internal sealed class SchemaTree
     public async Task LoadAsync(IDbSession session, string title)
     {
         _view.Items.Clear();
-        var root = Node(title, Palette.Text, bold: true);
+        var root = Node(title, Palette.Text, "database", bold: true);
         _view.Items.Add(root);
 
         IReadOnlyList<ContainerInfo> containers;
@@ -57,7 +57,7 @@ internal sealed class SchemaTree
 
         foreach (var container in visible)
         {
-            var containerNode = Node(container.Name, Palette.Text);
+            var containerNode = Node(container.Name, Palette.Text, "folder");
             root.Items.Add(containerNode);
 
             var loaded = false;
@@ -99,12 +99,12 @@ internal sealed class SchemaTree
 
         foreach (var group in objects.GroupBy(static o => o.Kind).OrderBy(static g => g.Key))
         {
-            var groupNode = Node(GroupLabel(group.Key) + " " + group.Count(), Palette.Muted);
+            var groupNode = Node(GroupLabel(group.Key) + " " + group.Count(), Palette.Muted, GroupIcon(group.Key));
             parent.Items.Add(groupNode);
 
             foreach (var item in group.OrderBy(static o => o.Name))
             {
-                var objectNode = Node(Glyph(item.Kind) + "  " + item.Name, Palette.Text);
+                var objectNode = Node(item.Name, Palette.Text, ObjectIcon(item.Kind));
                 objectNode.DoubleTapped += (_, _) => _openTable(container.Name, item.Name);
 
                 var columnsLoaded = false;
@@ -122,7 +122,7 @@ internal sealed class SchemaTree
                         var columns = await session.GetColumnsAsync(container.Name, item.Name, CancellationToken.None);
                         foreach (var column in columns)
                         {
-                            objectNode.Items.Add(Node(column.Name + "  " + column.TypeName, Palette.Muted));
+                            objectNode.Items.Add(Node(column.Name + "  " + column.TypeName, Palette.Muted, "column"));
                         }
                     }
                     catch (ProviderException ex)
@@ -146,27 +146,47 @@ internal sealed class SchemaTree
         _ => kind
     };
 
-    private static string Glyph(string kind) => kind.ToLowerInvariant() switch
+    private static string GroupIcon(string kind) => kind.ToLowerInvariant() switch
     {
-        "table" => "▤",
-        "view" => "◫",
-        "key" => "◆",
-        _ => "◇"
+        "table" => "table",
+        "view" => "view",
+        "key" => "lock",
+        "sequence" => "activity",
+        "function" => "code",
+        _ => "folder"
     };
 
-    private static TreeViewItem Node(string text, IBrush brush, bool bold = false)
+    private static string ObjectIcon(string kind) => kind.ToLowerInvariant() switch
     {
-        var item = new TreeViewItem
+        "table" => "table",
+        "view" => "view",
+        _ => "file-text"
+    };
+
+    private static TreeViewItem Node(string text, IBrush brush, string? icon = null, bool bold = false)
+    {
+        var header = new StackPanel
         {
-            Header = new TextBlock
-            {
-                Text = text,
-                FontSize = 12,
-                Foreground = brush,
-                FontWeight = bold ? FontWeight.SemiBold : FontWeight.Normal
-            }
+            Orientation = Avalonia.Layout.Orientation.Horizontal,
+            Spacing = 6,
+            Margin = new Avalonia.Thickness(2, 2),
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
         };
 
-        return item;
+        if (icon is not null)
+        {
+            header.Children.Add(Icons.View(icon, 13, brush));
+        }
+
+        header.Children.Add(new TextBlock
+        {
+            Text = text,
+            FontSize = 12,
+            Foreground = brush,
+            FontWeight = bold ? FontWeight.SemiBold : FontWeight.Normal,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+        });
+
+        return new TreeViewItem { Header = header };
     }
 }
