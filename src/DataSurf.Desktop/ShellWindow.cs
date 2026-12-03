@@ -1,6 +1,8 @@
 using System.Text;
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
@@ -60,7 +62,15 @@ internal sealed class ShellWindow : Window
         VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
         Background = Palette.Background,
     };
-    private readonly CheckBox _readOnly = new() { Content = "只读", FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
+    // 工具条上的模式开关用 ToggleButton：Fluent 的 CheckBox 是 32 高、20 见方的控件，
+    // 放进 30 高（Tokens.Toolbar）的工具条里必然被裁、且方块比 12 号字还大。
+    private readonly ToggleButton _readOnly = new()
+    {
+        Classes = { "icon" },
+        Content = Icons.View("lock", Tokens.Icon),
+        VerticalAlignment = VerticalAlignment.Center,
+        Margin = new Thickness(6, 0, 0, 0),
+    };
     private readonly Button _beginTxButton = new();
     private readonly Button _commitTxButton = new();
     private readonly Button _rollbackTxButton = new();
@@ -355,6 +365,8 @@ internal sealed class ShellWindow : Window
         _breadcrumb.Margin = new Thickness(Tokens.Space4, 0, Tokens.Space4, 0);
 
         // 只读是模式开关，放在右侧和面包屑一起，左边留给动作
+        ToolTip.SetTip(_readOnly, "只读模式：勾选后执行任何写入都会被拒绝");
+        AutomationProperties.SetName(_readOnly, "只读模式");
         var right = new StackPanel
         {
             Orientation = Orientation.Horizontal,

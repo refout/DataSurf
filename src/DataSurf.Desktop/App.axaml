@@ -13,7 +13,7 @@
     <!-- 下面三条不是皮肤，是“能不能读”：FluentAvalonia 的 DataGrid 单元格内边距为 0，
          相邻两列的值会直接粘在一起（alice@example.comactive），行号和首列也会粘住。
          只补内边距，不碰行高、字号、颜色。 -->
-    <Style Selector="Button.icon">
+    <Style Selector=":is(Button).icon">
       <Setter Property="Padding" Value="0" />
     </Style>
 
