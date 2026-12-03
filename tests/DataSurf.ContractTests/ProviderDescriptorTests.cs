@@ -42,10 +42,11 @@ public sealed class ProviderDescriptorTests
     }
 
     [Fact]
-    public void OnlyPostgresEnforcesReadOnlyOnServer()
+    public void SqlProvidersEnforceReadOnlyOnServerAndRedisGuardsCommands()
     {
+        // PG 用 default_transaction_read_only，SQLite 用 pragma query_only；Redis 靠命令白名单
         Assert.True(new PostgresProviderFactory().Descriptor.Has(Capabilities.ServerEnforcedReadOnly));
-        Assert.False(new SqliteProviderFactory().Descriptor.Has(Capabilities.ServerEnforcedReadOnly));
+        Assert.True(new SqliteProviderFactory().Descriptor.Has(Capabilities.ServerEnforcedReadOnly));
         Assert.False(new RedisProviderFactory().Descriptor.Has(Capabilities.ServerEnforcedReadOnly));
     }
 }
