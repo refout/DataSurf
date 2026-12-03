@@ -296,6 +296,23 @@ public partial class App : Application
                 await Task.Delay(600);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_PLANCMP") == "1")
+            {
+                window.ShowPlanCompareForTest();
+                await Task.Delay(500);
+                if (window.PlanCompareWindowForTest() is { } planWindow)
+                {
+                    using var planBitmap = new RenderTargetBitmap(new PixelSize(980, 600), new Vector(96, 96));
+                    planBitmap.Render(planWindow);
+                    var planPath = Path.Combine(Path.GetDirectoryName(path) ?? ".", "ds-plan-compare.png");
+                    planBitmap.Save(planPath, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + planPath + " plancmp");
+                    planWindow.Close();
+                }
+
+                Console.WriteLine("PLANCMP=" + window.PlanCompareSummaryForTest());
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_COMPARE") == "1")
             {
                 await window.RunCompareForTestAsync();

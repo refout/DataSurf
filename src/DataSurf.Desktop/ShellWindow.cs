@@ -751,6 +751,11 @@ internal sealed class ShellWindow : Window
                 ShowResultTab(ResultTab.Plan);
                 return Task.CompletedTask;
             }),
+            Item("执行计划对比…", () =>
+            {
+                ComparePlans();
+                return Task.CompletedTask;
+            }),
         };
 
         _showObjectDetail.Header = "对象详情";        _showObjectDetail.ToggleType = MenuItemToggleType.CheckBox;
@@ -1293,6 +1298,45 @@ internal sealed class ShellWindow : Window
         ShowResultTab(ResultTab.Plan);
     }
 
+    /// <summary>留住最近两份计划文本，供并排比较。</summary>
+    private void KeepPlan(string sql, QueryResult plan)
+    {
+        var text = PlanText(plan);
+        _previousPlan = _lastPlan;
+        _lastPlan = (Preview(sql), text);
+    }
+
+    private (string Label, string Text)? _lastPlan;
+    private (string Label, string Text)? _previousPlan;
+
+    private static string PlanText(QueryResult plan)
+    {
+        var lines = new System.Text.StringBuilder();
+        lines.Append(plan.Message ?? string.Empty);
+        foreach (var row in plan.Rows)
+        {
+            lines.Append('\n').Append(string.Join("  ", row.Select(static v => v?.ToString() ?? "NULL")));
+        }
+
+        return lines.ToString();
+    }
+
+    /// <summary>并排比较最近两份计划；不足两份就提示先生成。</summary>
+    private void ComparePlans()
+    {
+        if (_lastPlan is not { } right || _previousPlan is not { } left)
+        {
+            SetStatus("先生成两次执行计划再比较", error: true);
+            return;
+        }
+
+        var window = new PlanCompareWindow(left.Label, left.Text, right.Label, right.Text);
+        _planCompareWindow = window;
+        window.Show(this);
+    }
+
+    private Window? _planCompareWindow;
+
     /// <summary>往输出页签追加一行。时间戳用本地时间，和状态栏口径一致。</summary>
     private void AppendOutput(string message)
     {
@@ -1758,6 +1802,7 @@ internal sealed class ShellWindow : Window
         {
             var plan = await _session.ExplainAsync(sql, CancellationToken.None);
             ShowPlan(sql, plan);
+            KeepPlan(sql, plan);
             SetStatus("执行计划 · " + plan.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
         }
         catch (ProviderException ex)
@@ -3191,6 +3236,31 @@ internal sealed class ShellWindow : Window
             _sessionId = string.Empty;
         }
     }
+
+    /// <summary>自检：造两份计划打开对比窗口。</summary>
+    internal void ShowPlanCompareForTest()
+    {
+        _previousPlan = ("select * from users where status='active'",
+            "Seq Scan on users  (cost=0.00..1.10 rows=10 width=40)\n  Filter: (status = 'active'::text)\n  Buffers: shared hit=1");
+        _lastPlan = ("select * from users where id=1",
+            "Index Scan using users_pkey on users  (cost=0.00..8.30 rows=1 width=40)\n  Index Cond: (id = 1)\n  Buffers: shared hit=3");
+        ComparePlans();
+    }
+
+    internal string PlanCompareSummaryForTest()
+    {
+        if (_previousPlan is not { } left || _lastPlan is not { } right)
+        {
+            return "none";
+        }
+
+        var lines = PlanCompareWindow.Build(left.Text, right.Text);
+        return "both=" + lines.Count(line => line.Side == PlanSide.Both)
+               + " left=" + lines.Count(line => line.Side == PlanSide.Left)
+               + " right=" + lines.Count(line => line.Side == PlanSide.Right);
+    }
+
+    internal Window? PlanCompareWindowForTest() => _planCompareWindow;
 
     /// <summary>自检：造两个结果集比较，验证差异分类与只读窗口。</summary>
     internal Task RunCompareForTestAsync()
