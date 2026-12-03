@@ -627,14 +627,35 @@ public partial class App : Application
             {
                 var name = Environment.GetEnvironmentVariable("DS_UI_RECONNECT_NAME") ?? "reconn";
                 await window.ConnectSavedForTestAsync(name);
-                await Task.Delay(800);
-                if (reconnectMode == "drop")
+                for (var wait = 0; wait < 50 && window.SessionForDebug is null; wait++)
                 {
+                    await Task.Delay(200);
+                }
+
+                Console.WriteLine("CONNECT_STATUS=" + window.StatusForTest);
+                await Task.Delay(500);
+                if (reconnectMode is "drop" or "drop-tx")
+                {
+                    var transactional = reconnectMode == "drop-tx";
+                    if (transactional)
+                    {
+                        Console.WriteLine("BEGIN=" + await window.BeginTransactionForTestAsync());
+                    }
+
                     await Task.Delay(4200);
                     window.SetSql("select 1 as before_reconnect");
                     await window.RunVisibleAsync();
                     Console.WriteLine("DROP_STATUS=" + window.StatusForTest);
                     Console.WriteLine("RECONNECT_VISIBLE=" + window.ReconnectVisibleForTest);
+                    if (transactional)
+                    {
+                        await window.ReconnectForTestAsync();
+                        Console.WriteLine("RECONNECT_STATUS=" + window.StatusForTest);
+                        Console.WriteLine("RECONNECT_VISIBLE_AFTER=" + window.ReconnectVisibleForTest);
+                        desktop.Shutdown(0);
+                        return;
+                    }
+
                     await Task.Delay(7000);
                     await window.ReconnectForTestAsync();
                     Console.WriteLine("RECONNECT_STATUS=" + window.StatusForTest);
