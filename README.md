@@ -2,7 +2,24 @@
 
 面向智能体协作的轻量数据库工作台（PostgreSQL / SQLite / Redis），NativeAOT 单文件交付，人类经界面、智能体经 MCP 与 CLI 使用同一套能力。
 
-架构与功能规格见 `docs/`（architecture.md v3.1、features.md v2.7）。
+架构与功能规格见 `docs/`（architecture.md v3.2、features.md v2.8）。
+
+## 当前实现进度
+
+M1 的后端部分已闭环，界面按用户要求推迟。全部能力在 CLI 与 MCP 两条入口上可复现：
+
+| 能力 | 状态 | 验证方式 |
+| --- | --- | --- |
+| 连接配置与凭据 | 完成 | `connections add/list/remove`；`connections.json` 不含密码，`credentials.json` 为 DPAPI 密文（非 Windows 为 0600 明文并如实暴露） |
+| 事务与脚本 | 完成 | `script --tx` 三条语句提交成功；中途唯一键冲突整段回滚，`select count(*)` 仍为 2 |
+| 导出 | 完成 | `query --out --format csv/json/insert`，CSV 按 RFC 4180 转义，INSERT 可直接重放 |
+| 执行计划 | 完成 | PG 返回 `Index Scan using users_pkey`；SQLite 走 `explain query plan` |
+| 对象定义 | 完成 | 视图取 `pg_get_viewdef` 原文；表由列元数据生成并标注“非服务器原始 DDL” |
+| 会话与锁 | PostgreSQL 完成 | `sessions` 列 `pg_stat_activity`，`locks` 列 `pg_locks`，其它 provider 明确报不支持 |
+| 危险语句预检 | 完成 | 生产环境 `delete from users` 被客户端拒绝，加 `--allow-dangerous` 才执行 |
+| MCP | 14 个工具 | `tools/list` 实测返回 14 项，含 explain/definition/sessions/locks |
+
+测试 72 项（Structure 26 / Core 31 / Contract 12 / Ui 3），CI 四平台 AOT 门禁随每次推送执行。
 
 ## M0 技术验证
 

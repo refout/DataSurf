@@ -1,7 +1,7 @@
 # DataSurf 功能规格（功能总纲）
 
 > 覆盖 M1–M5 全量功能，单文件总纲。
-> 版本 v2.7 · 2026-12-03 · 状态：待评审
+> 版本 v2.8 · 2026-12-03 · 状态：M1 后端已实现，待界面
 > 与架构文档的关系：architecture.md 定边界、依赖与约束，本文定行为、异常与验收。两者冲突时以架构文档为准，并回改本文。
 
 ---
@@ -1864,3 +1864,28 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 表结构编辑之所以能进 M5，不是因为放宽了标准，而是因为四件事现在都有落点：DDL 由编辑器生成并强制可见、执行走与手工语句完全相同的管道、提交前用结构摘要做并发校验、provider 必须声明是否可回滚。这四件事在架构 6.10 里是硬约束，少一件这条功能就不成立。
 
 数据导入同理：它复用执行管道与事务模型，不新开写路径，错误策略必须显式选择，报告行级可定位。这三条在架构 6.9 里写死，否则大文件导入会变成唯一一处没人知道写到哪一步的黑箱。
+
+## 附录 B 后端实现现状
+
+本附录只记事实与验证方式，不改上面任何验收标准。日期 2026-12-03。
+
+| 功能 | 状态 | 落点与验证 |
+| --- | --- | --- |
+| F01 连接管理 | 后端完成，界面未做 | `connections add/list/remove` 与 `--saved` 贯通；连接串不含密码 |
+| F02 凭据与降级 | 完成 | Windows 走 DPAPI，非 Windows 退 0600 明文并由 `UsesEncryption` 暴露事实 |
+| F03 结构浏览 | 后端完成 | 容器、对象、列均可用；视图与表用 kind 区分 |
+| F04 编辑器与执行 | 后端完成 | 单条、光标语句、整段脚本三条路径同走 ExecutionPipeline |
+| F06 导出 | CSV 与 JSON 完成 | 客户端全量导出；流式与服务端游标未做 |
+| F09 事务与只读 | 完成 | 事务 API + 释放自动回滚；PG 服务端只读、SQLite query_only、写入首词拦截 |
+| F10 执行计划 | 完成 | PG `explain`，SQLite `explain query plan`；CLI 与 MCP 均可取 |
+| F11 CLI | 16 个子命令 | providers/ping/query/tables/outline/params/script/update/tunnel/explain/definition/sessions/locks 与 connections 三子命令 |
+| F12 MCP | 14 个工具 | 新增 explain/definition/sessions/locks，connect 增加 environment |
+| F26 会话与锁 | PostgreSQL 完成 | `pg_stat_activity` 与 `pg_locks`；其它 provider 报不支持而不是返回空 |
+| F30 生产环境标识 | 后端门禁完成 | 连接声明 production 后，危险语句默认拒绝，需显式 allowDangerous |
+| F31 危险语句预检 | 完成 | 无 where 的 update/delete 与 drop/truncate/alter/grant/revoke 判为破坏性 |
+| F40 对象定义查看 | 完成 | 视图取服务器原文；表由列元数据生成并常驻标注来源 |
+| F41 复制为语句 | INSERT 完成 | UPDATE 与预览未做 |
+| F43 SQL 文件大纲 | 完成 | 结构层输出语句区间与类型，CLI 与 MCP 均可取 |
+| F45 编辑器内检查 | 基础完成 | 拼写建议、未解析对象、列名；标记画在出错区间并在标记处弹出说明 |
+
+证据：单元与契约测试 72 项全绿；真实 PG 19 上验证事务提交/回滚、视图定义、执行计划、会话查询、生产门禁；SQLite 上验证事务、脚本、定义；MCP `tools/list` 返回 14 项。AOT 由 CI 四平台门禁验证，本机无 MSVC 不产出 AOT 产物。
