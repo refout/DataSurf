@@ -153,9 +153,10 @@ jobs:
             docker exec pg pg_isready -U postgres -d datasurf && break
             sleep 2
           done
-          docker run -d --name sshd --network dsnet -p 2222:2222 \
-            -e PASSWORD_ACCESS=true -e USER_NAME=tunnel -e USER_PASSWORD=tunnelpass \
-            -e PUID=1000 -e PGID=1000 linuxserver/openssh-server
+          # 用 probe/ssh 里的镜像：Ubuntu 自带 sshd，口令认证 + 允许 TCP 转发。
+          # 现成镜像（linuxserver/openssh-server）在 sshd_config 里把 AllowTcpForwarding 写死为 no，不适合隧道用例。
+          docker build -t datasurf-sshd probe/ssh
+          docker run -d --name sshd --network dsnet -p 2222:2222 datasurf-sshd
           for i in $(seq 1 30); do
             (echo > /dev/tcp/127.0.0.1/2222) 2>/dev/null && break
             sleep 2
@@ -168,10 +169,8 @@ jobs:
       - name: Diagnose forwarding prerequisites
         run: |
           docker exec sshd bash -c 'getent hosts pg; (exec 3<>/dev/tcp/pg/5432) && echo TCP_OK || echo TCP_FAIL' || true
-          echo "--- sshd 配置里的转发相关项 ---"
-          docker exec sshd bash -c 'grep -Rin "forwarding\|GatewayPorts\|PasswordAuthentication" /config /etc/ssh 2>&1 | head -20' || true
-          echo "--- sshd log ---"
-          docker logs sshd 2>&1 | tail -20 || true
+          docker exec sshd grep -Ei '^(AllowTcpForwarding|PasswordAuthentication)' /etc/ssh/sshd_config || true
+          docker logs sshd 2>&1 | tail -10 || true
       - name: Build
         run: dotnet build src/DataSurf/DataSurf.csproj -c Release
       - name: Tunnel through SSH to PG (password auth, first-use host key)
@@ -180,7 +179,7 @@ jobs:
             cli tunnel \
             --provider postgres \
             --conn "Host=pg;Port=5432;Username=postgres;Password=postgres;Database=datasurf;Timeout=15" \
-            --ssh-host 127.0.0.1 --ssh-port 2222 --ssh-user tunnel --ssh-password tunnelpass \
+            --ssh-host 127.0.0.1 --ssh-port 2222 --ssh-user probe --ssh-password probepass \
             --ssh-fingerprint-ok \
             --sql "select name from users order by id" | tee tunnel.log
           grep -q "TUNNEL=UP" tunnel.log
@@ -193,7 +192,7 @@ jobs:
             cli tunnel \
             --provider postgres \
             --conn "Host=pg;Port=5432;Username=postgres;Password=postgres;Database=datasurf" \
-            --ssh-host 127.0.0.1 --ssh-port 2222 --ssh-user tunnel --ssh-password tunnelpass \
+            --ssh-host 127.0.0.1 --ssh-port 2222 --ssh-user probe --ssh-password probepass \
             --ssh-fingerprint SHA256:wrongfingerprintvalue
           code=$?
           set -e
