@@ -25,17 +25,21 @@ internal sealed class SchemaTree
     private readonly Action<string, string> _openTable;
     private readonly Action<ObjectRef> _openDefinition;
     private readonly Action<ObjectRef> _generateSelect;
+    private readonly Func<Task>? _reload;
+    private IDbSession? _session;
 
     public SchemaTree(
         Action<string> report,
         Action<string, string> openTable,
         Action<ObjectRef> openDefinition,
-        Action<ObjectRef> generateSelect)
+        Action<ObjectRef> generateSelect,
+        Func<Task>? reload = null)
     {
         _report = report;
         _openTable = openTable;
         _openDefinition = openDefinition;
         _generateSelect = generateSelect;
+        _reload = reload;
 
         // 双击挂在树这一层而不是每个节点上：TreeView 自己会吃掉节点上的按下事件，
         // 逐节点订阅时灵时不灵；挂在这里从事件源往上找节点，稳定得多。
@@ -160,6 +164,7 @@ internal sealed class SchemaTree
 
     public async Task LoadAsync(IDbSession session, string title)
     {
+        _session = session;
         _view.Items.Clear();
         var root = Node(title, Palette.Text, "database", bold: true, glyph: ProviderBrand.View(session.Descriptor.Id, 14));
         _view.Items.Add(root);
@@ -269,7 +274,7 @@ internal sealed class SchemaTree
         }
     }
 
-    /// <summary>表/视图节点的右键菜单：打开数据、生成 SELECT、查看 DDL。</summary>
+    /// <summary>表/视图节点的右键菜单：打开数据、编辑数据、查询、复制名称、查看 DDL、刷新。</summary>
     private ContextMenu BuildObjectMenu(ObjectRef reference)
     {
         var menu = new ContextMenu();
@@ -278,18 +283,68 @@ internal sealed class SchemaTree
         open.Click += (_, _) => _openTable(reference.Container, reference.Name);
         menu.Items.Add(open);
 
+        // 能不能编辑要先问库：只读连接或没有主键的表，这一项根本不出现
+        var edit = new MenuItem { Header = "编辑数据", IsVisible = false };
+        edit.Click += (_, _) => _openTable(reference.Container, reference.Name);
+        menu.Items.Add(edit);
+        menu.Opening += async (_, _) =>
+        {
+            if (!edit.IsVisible && await CanEditAsync(reference))
+            {
+                edit.IsVisible = true;
+            }
+        };
+
         var select = new MenuItem { Header = "生成 SELECT" };
         select.Click += (_, _) => _generateSelect(reference);
         menu.Items.Add(select);
 
-        if (reference.Kind.Equals("table", StringComparison.OrdinalIgnoreCase))
+        var copy = new MenuItem { Header = "复制名称" };
+        copy.Click += async (_, _) =>
         {
-            var ddl = new MenuItem { Header = "查看 DDL" };
-            ddl.Click += (_, _) => _openDefinition(reference);
-            menu.Items.Add(ddl);
-        }
+            var text = string.IsNullOrEmpty(reference.Container)
+                ? reference.Name
+                : reference.Container + "." + reference.Name;
+            var ok = await ClipboardText.SetAsync(_view, text);
+            _report(ok ? "已复制 " + text : "复制失败：剪贴板不可用");
+        };
+        menu.Items.Add(copy);
+
+        var ddl = new MenuItem { Header = "查看定义" };
+        ddl.Click += (_, _) => _openDefinition(reference);
+        menu.Items.Add(ddl);
+
+        var refresh = new MenuItem { Header = "刷新" };
+        refresh.Click += async (_, _) =>
+        {
+            if (_reload is not null)
+            {
+                await _reload();
+            }
+        };
+        menu.Items.Add(refresh);
 
         return menu;
+    }
+
+    /// <summary>可编辑 = 非只读会话 + 表（不是视图）+ 有主键；查不到就当不能改。</summary>
+    private async Task<bool> CanEditAsync(ObjectRef reference)
+    {
+        if (_session is not { ReadOnly: false }
+            || !reference.Kind.Equals("table", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        try
+        {
+            var columns = await _session.GetColumnsAsync(reference.Container, reference.Name, CancellationToken.None);
+            return columns.Any(static column => column.IsPrimaryKey);
+        }
+        catch (ProviderException)
+        {
+            return false;
+        }
     }
 
     private static string GroupLabel(string kind) => kind.ToLowerInvariant() switch

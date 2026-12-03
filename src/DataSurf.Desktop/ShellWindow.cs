@@ -156,7 +156,12 @@ internal sealed class ShellWindow : Window
         _host = host;
         _settings = settings ?? UiSettings.CreateDefault();
         _providers = host.Providers;
-        _tree = new SchemaTree(message => SetStatus(message), OpenTable, ShowDefinition, GenerateSelect);
+        _tree = new SchemaTree(
+            message => SetStatus(message),
+            OpenTable,
+            ShowDefinition,
+            GenerateSelect,
+            ReloadTreeAsync);
         _tree.View.SelectionChanged += (_, _) => OnTreeSelectionChanged();
         _objectPanel.Closed += () => _showObjectDetail.IsChecked = false;
         _historyPanel = new HistoryPanel(_history, OpenHistoryEntry);
@@ -1552,6 +1557,7 @@ internal sealed class ShellWindow : Window
 
     private void OpenTable(string container, string table) => _ = OpenTableDocumentAsync(container, table);
 
+
     /// <summary>打开 .sql：读进编辑器并记住路径，之后保存写回同一个文件。</summary>
     private async Task OpenFileAsync()
     {
@@ -2234,6 +2240,33 @@ internal sealed class ShellWindow : Window
         await ShowQuickDocAsync();
         await Task.Delay(500);
         Console.WriteLine("QDOC=" + _quickDoc.IsVisible + " TITLE=" + _quickDoc.ObjectName);
+    }
+
+    /// <summary>无人值守复核用：打开表，改一格，返回可编辑状态。</summary>
+    internal async Task TableEditForTestAsync(string schema, string table, int row, int column, string value)
+    {
+        var document = await OpenTableDocumentAsync(schema, table);
+        if (document is null)
+        {
+            Console.WriteLine("TABLE_EDIT=NO_DOC");
+            return;
+        }
+
+        Console.WriteLine("TABLE_EDIT " + document.DebugEditCell(row, column, value));
+    }
+
+    /// <summary>无人值守复核用：把表数据页的改动提交回库。</summary>
+    internal async Task TableCommitForTestAsync()
+    {
+        var document = CurrentTableDoc;
+        if (document is null)
+        {
+            Console.WriteLine("TABLE_COMMIT=NO_DOC");
+            return;
+        }
+
+        var ok = await document.DebugCommitAsync();
+        Console.WriteLine("TABLE_COMMIT=" + (ok ? "PASS" : "FAIL"));
     }
 
     /// <summary>无人值守复核用：打开表并套一个服务端 WHERE。</summary>

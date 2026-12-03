@@ -132,6 +132,19 @@ public partial class App : Application
                 }
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_TABLE_EDIT") is { Length: > 0 } tableEdit)
+            {
+                var parts = tableEdit.Split(':', 2);
+                await window.TableEditForTestAsync("public", parts[0], 0, int.Parse((parts.Length > 1 ? parts[1] : "1")), "edited-by-selfcheck");
+                await Task.Delay(200);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_TABLE_COMMIT") == "1")
+            {
+                await window.TableCommitForTestAsync();
+                await Task.Delay(300);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_FILE_OPEN") is { Length: > 0 } fileOpen)
             {
                 await window.OpenFileForTestAsync(fileOpen);

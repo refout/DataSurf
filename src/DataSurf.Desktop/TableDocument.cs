@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
+using DataSurf.Core.Editing;
 
 namespace DataSurf.Desktop;
 
@@ -26,10 +27,13 @@ internal sealed class TableDocument : UserControl
     private readonly ComboBox _limit = new();
     private readonly TextBox _filter = new();
     private readonly TextBox _where = new();
+    private readonly Border _editBar = new();
+    private readonly TextBlock _editSummary = new();
     private int _rowLimit = DefaultLimit;
     private QueryResult? _lastResult;
     private string _baseSummary = string.Empty;
     private IReadOnlyList<ForeignKeyInfo> _foreignKeys = Array.Empty<ForeignKeyInfo>();
+    private IReadOnlyList<ColumnInfo> _columns = Array.Empty<ColumnInfo>();
     private string _whereClause = string.Empty;
 
     public TableDocument(IDbSession session, string schema, string table)
@@ -140,13 +144,42 @@ internal sealed class TableDocument : UserControl
             Child = row,
         };
 
+        // 改动栏平时不占位置，一格一格改完才出现，提交前不碰库
+        _editSummary.FontSize = 12;
+        _editSummary.Foreground = Palette.Muted;
+        _editSummary.VerticalAlignment = VerticalAlignment.Center;
+
+        var commit = new Button { Content = "提交", VerticalAlignment = VerticalAlignment.Center };
+        commit.Click += async (_, _) => await CommitAsync();
+        var discard = new Button { Content = "放弃", VerticalAlignment = VerticalAlignment.Center };
+        discard.Click += (_, _) =>
+        {
+            _grid.ClearEdits();
+            UpdateEditBar();
+        };
+
+        _editBar.Child = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 6,
+            Margin = new Thickness(8, 4, 8, 4),
+            Children = { _editSummary, commit, discard },
+        };
+        _editBar.Background = Palette.SurfaceAlt;
+        _editBar.BorderBrush = Palette.Border;
+        _editBar.BorderThickness = new Thickness(0, 1, 0, 0);
+        _editBar.IsVisible = false;
+
         var body = new DockPanel { Background = Palette.Background };
         DockPanel.SetDock(bar, Dock.Top);
         body.Children.Add(bar);
+        DockPanel.SetDock(_editBar, Dock.Bottom);
+        body.Children.Add(_editBar);
         body.Children.Add(_grid);
 
         Content = body;
 
+        _grid.EditsChanged += UpdateEditBar;
         _grid.CopyInsertRequested += () => _ = CopyRowAsync(asUpdate: false);
         _grid.CopyUpdateRequested += () => _ = CopyRowAsync(asUpdate: true);
         _grid.CellActivated += OnCellActivated;
@@ -264,11 +297,13 @@ internal sealed class TableDocument : UserControl
             _grid.SetResult(result);
             _lastResult = result;
             KeyColumns = result.Columns.Where(static c => c.IsPrimaryKey).Select(static c => c.Name).ToArray();
+            _columns = await LoadColumnsAsync();
             if (KeyColumns.Count == 0)
             {
-                KeyColumns = await LoadKeyColumnsAsync();
+                KeyColumns = _columns.Where(static c => c.IsPrimaryKey).Select(static c => c.Name).ToArray();
             }
 
+            UpdateEditability(result);
             _foreignKeys = await LoadForeignKeysAsync();
 
             var text = result.Rows.Count + " 行 · " + result.Columns.Count + " 列 · "
@@ -318,16 +353,122 @@ internal sealed class TableDocument : UserControl
     internal void SetFilterForTest(string text) => _filter.Text = text;
 
     /// <summary>结果集不带主键标记时，回查一次列元数据；视图没有主键就返回空。</summary>
-    private async Task<IReadOnlyList<string>> LoadKeyColumnsAsync()    {
+    private async Task<IReadOnlyList<ColumnInfo>> LoadColumnsAsync()
+    {
         try
         {
-            var columns = await _session.GetColumnsAsync(_schema, _table, CancellationToken.None);
-            return columns.Where(static c => c.IsPrimaryKey).Select(static c => c.Name).ToArray();
+            return await _session.GetColumnsAsync(_schema, _table, CancellationToken.None);
         }
         catch (ProviderException)
         {
-            return Array.Empty<string>();
+            return Array.Empty<ColumnInfo>();
         }
+    }
+
+    /// <summary>
+    /// 能不能就地改：会话不是只读、表有主键、且主键列都在当前结果里（要用它定位行）。
+    /// 视图或不带主键的结果一律只读，规则与查询结果区一致。
+    /// </summary>
+    private void UpdateEditability(QueryResult result)
+    {
+        if (_grid.HasEdits)
+        {
+            return;
+        }
+
+        var visible = result.Columns.Select(static column => column.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var locatable = KeyColumns.Count > 0 && KeyColumns.All(visible.Contains);
+        _grid.Editable = !_session.ReadOnly && locatable;
+    }
+
+    private void UpdateEditBar()
+    {
+        _editBar.IsVisible = _grid.HasEdits;
+        _editSummary.Text = _grid.EditCount + " 处改动 · 提交前不写库";
+    }
+
+    /// <summary>把待提交的改动逐行写成 UPDATE，成功后重新取数。</summary>
+    private async Task CommitAsync()
+    {
+        if (!_grid.HasEdits || _lastResult is null)
+        {
+            return;
+        }
+
+        if (_columns.Count == 0)
+        {
+            _summary.Text = "没有读到表结构，无法生成 UPDATE";
+            _summary.Foreground = Palette.Error;
+            return;
+        }
+
+        var names = _lastResult.Columns.Select(static column => column.Name).ToArray();
+        var affected = 0;
+        try
+        {
+            foreach (var (row, cells) in _grid.PendingEdits())
+            {
+                var changes = new List<CellChange>();
+                foreach (var (column, value) in cells)
+                {
+                    if (column >= 0 && column < names.Length)
+                    {
+                        changes.Add(new CellChange(names[column], value));
+                    }
+                }
+
+                if (changes.Count == 0)
+                {
+                    continue;
+                }
+
+                var originals = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+                for (var i = 0; i < names.Length && i < row.Length; i++)
+                {
+                    originals[names[i]] = row[i];
+                }
+
+                var plan = UpdatePlanner.Plan(_schema, _table, _columns, originals, changes);
+                var outcome = await _session.ExecuteWithParametersAsync(
+                    plan.Sql,
+                    plan.Parameters,
+                    SqlParameterStyle.Named,
+                    CancellationToken.None);
+                affected += Math.Max(0, outcome.AffectedRows);
+            }
+
+            _grid.ClearEdits();
+            UpdateEditBar();
+            await ReloadAsync();
+            _summary.Foreground = Palette.Success;
+            _summary.Text = "已提交 " + affected + " 行修改";
+        }
+        catch (ProviderException ex)
+        {
+            _summary.Foreground = Palette.Error;
+            _summary.Text = "提交失败：" + ex.Message;
+        }
+    }
+
+    /// <summary>自检用：改一格，再读改动条状态。</summary>
+    internal string DebugEditCell(int row, int column, object? value)
+    {
+        _grid.SetCellValue(row, column, value);
+        UpdateEditBar();
+        return "EDITS=" + _grid.EditCount + " EDITABLE=" + _grid.Editable;
+    }
+
+    /// <summary>自检用：真的提交回库。</summary>
+    internal async Task<bool> DebugCommitAsync()
+    {
+        if (!_grid.HasEdits)
+        {
+            return false;
+        }
+
+        await CommitAsync();
+        Console.WriteLine("TABLE_SUMMARY=" + _summary.Text);
+        return !_grid.HasEdits;
     }
 
     /// <summary>外键元数据；失败就当没有，不影响看数据。</summary>
