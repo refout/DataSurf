@@ -71,6 +71,11 @@ public partial class App : Application
                 window.CheckVisible();
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_TIP") == "1")
+            {
+                window.ShowDiagnosticTip();
+            }
+
             await Task.Delay(800);
 
             var width = (int)Math.Max(window.Bounds.Width, 320);

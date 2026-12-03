@@ -5,24 +5,21 @@ using DataSurf.Sql.Structure;
 namespace DataSurf.Desktop;
 
 /// <summary>
-/// 编辑器的着色器：一次切词给整篇上色，诊断区间额外压一条下划线。
+/// 编辑器的着色器：一次切词给整篇上色。诊断不在这里画，交给 SqlDiagnosticOverlay。
 /// 不依赖 AvaloniaEdit 的 XSHD 语法定义（那是运行时反射加载的资源，
 /// AOT 下能不能用没有保证），所以这里全程只吃自己的词法结果。
 /// </summary>
 internal sealed class SqlLineColorizer : DocumentColorizingTransformer
 {
     private IReadOnlyList<SqlToken> _tokens = Array.Empty<SqlToken>();
-    private IReadOnlyList<SqlDiagnostic> _diagnostics = Array.Empty<SqlDiagnostic>();
+
     private string _source = string.Empty;
 
     public void Refresh(string text)
     {
         _source = text ?? string.Empty;
         _tokens = SqlLexer.Tokenize(_source);
-        _diagnostics = Array.Empty<SqlDiagnostic>();
     }
-
-    public void SetDiagnostics(IReadOnlyList<SqlDiagnostic> diagnostics) => _diagnostics = diagnostics;
 
     protected override void ColorizeLine(DocumentLine line)
     {
@@ -50,21 +47,7 @@ internal sealed class SqlLineColorizer : DocumentColorizingTransformer
             }
         }
 
-        foreach (var diagnostic in _diagnostics)
-        {
-            var start = Math.Max(diagnostic.Start, lineStart);
-            var end = Math.Min(diagnostic.Start + diagnostic.Length, lineEnd);
-            if (start >= end)
-            {
-                continue;
-            }
 
-            ChangeLinePart(start, end, element =>
-            {
-                element.TextRunProperties.SetForegroundBrush(Palette.Error);
-                element.TextRunProperties.SetTextDecorations(Avalonia.Media.TextDecorations.Underline);
-            });
-        }
     }
 
     private static Avalonia.Media.IBrush? BrushFor(SqlTokenKind kind, string text) => kind switch

@@ -25,6 +25,7 @@ internal sealed class ShellWindow : Window
     private readonly IReadOnlyList<ProviderDescriptor> _providers;
     private readonly ExecutionPipeline _pipeline = new();
     private readonly SqlLineColorizer _colorizer = new();
+    private readonly SqlDiagnosticOverlay _overlay;
     private readonly ResultGridView _grid = new();
     private readonly TextEditor _editor = new();
     private readonly TextBlock _status = new();
@@ -69,6 +70,7 @@ internal sealed class ShellWindow : Window
 
         _colorizer.Refresh(string.Empty);
         _editor.TextArea.TextView.LineTransformers.Add(_colorizer);
+        _overlay = new SqlDiagnosticOverlay(_editor);
         _editor.TextArea.TextEntered += OnTextEntered;
         _editor.Text = "select id, name, status, is_active, created_at from users order by id;";
 
@@ -587,8 +589,8 @@ internal sealed class ShellWindow : Window
         }
 
         var diagnostics = SqlDiagnostics.Run(_editor.Text ?? string.Empty, _schema.Tables);
-        _colorizer.SetDiagnostics(diagnostics);
-        _editor.TextArea.TextView.InvalidateVisual();
+        // 具体原因标在出错位置上（波浪线 + 悬停说明），状态栏只报数量
+        _overlay.SetDiagnostics(diagnostics);
 
         if (diagnostics.Count == 0)
         {
@@ -600,10 +602,7 @@ internal sealed class ShellWindow : Window
             return;
         }
 
-        var first = diagnostics[0];
-        SetStatus(
-            diagnostics.Count + " 处 · " + first.Word + " → " + first.Message,
-            error: true);
+        SetStatus(diagnostics.Count + " 处问题", error: true);
     }
 
     private void OnTextEntered(object? sender, TextInputEventArgs e)
@@ -718,6 +717,9 @@ internal sealed class ShellWindow : Window
     }
 
     internal void CheckVisible() => RunDiagnostics(silent: false);
+
+    /// <summary>自检用：弹出第一条诊断的就地提示。</summary>
+    internal void ShowDiagnosticTip() => _overlay.ShowFirst();
 
     /// <summary>给无人值守自检用：数一下当前光标处能补出多少候选。</summary>
     internal async Task<int> CountCompletionsAsync()
