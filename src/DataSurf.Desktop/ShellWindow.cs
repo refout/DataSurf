@@ -257,6 +257,7 @@ internal sealed class ShellWindow : Window
         };
 
         Content = BuildLayout();
+        _tree.ShowSavedConnections(SavedConnections());
 
         BuildToast();
         _editor.LostFocus += (_, _) => FlushQueuedDrafts();

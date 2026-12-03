@@ -358,6 +358,20 @@ internal sealed class SchemaTree
         AddSavedConnections(title, saved);
     }
 
+    /// <summary>未连接时也把已保存的连接列出来：双击或右键“连接”即可直接打开。</summary>
+    public void ShowSavedConnections(IReadOnlyList<SavedConnection> saved)
+    {
+        _view.Items.Clear();
+        if (saved.Count == 0)
+        {
+            _view.Items.Add(Node("数据库", Palette.Text, "database", bold: true));
+            _view.Items.Add(Node("没有已保存的连接，点上方“连接”新建", Palette.Muted));
+            return;
+        }
+
+        AddSavedConnections(string.Empty, saved);
+    }
+
     /// <summary>
     /// 已保存的连接单独一组：换连接后之前的连接不会消失，双击即可切过去。
     /// 当前在用的那条标一下，免得两份同名分不清。
