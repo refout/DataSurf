@@ -141,9 +141,26 @@ public static class CliRunner
         }
         catch (ProviderException ex)
         {
-            Console.Error.WriteLine("ERROR " + ex.Kind + ": " + ex.Message);
+            Console.Error.WriteLine("ERROR " + ex.Kind + ": " + Describe(ex));
             return 1;
         }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("ERROR Unknown: " + Describe(ex));
+            return 1;
+        }
+    }
+
+    /// <summary>把异常链摊平：隧道失败与数据库失败往往套在一起，只打最外层看不出原因。</summary>
+    private static string Describe(Exception exception)
+    {
+        var text = exception.Message;
+        for (var inner = exception.InnerException; inner is not null; inner = inner.InnerException)
+        {
+            text += " ← " + inner.GetType().Name + ": " + inner.Message;
+        }
+
+        return text;
     }
 
     /// <summary>把 --sql 或 --file 里的文本取出来；都没有就报错并返回 null。</summary>

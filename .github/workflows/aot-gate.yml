@@ -165,6 +165,13 @@ jobs:
           docker exec pg psql -U postgres -d datasurf -v ON_ERROR_STOP=1 -c "
             create table users(id bigserial primary key, name text not null);
             insert into users(name) values ('alice'), ('bob');"
+      - name: Diagnose forwarding prerequisites
+        run: |
+          docker exec sshd bash -c 'getent hosts pg; (exec 3<>/dev/tcp/pg/5432) && echo TCP_OK || echo TCP_FAIL'
+          echo "--- sshd_config ---"
+          docker exec sshd grep -Ei 'AllowTcpForwarding|GatewayPorts|PasswordAuthentication' /config/sshd_config
+          echo "--- sshd log ---"
+          docker logs sshd 2>&1 | tail -20
       - name: Build
         run: dotnet build src/DataSurf/DataSurf.csproj -c Release
       - name: Tunnel through SSH to PG (password auth, first-use host key)
