@@ -25,6 +25,9 @@ internal static class Program
         var mode = args.Length == 0 ? "desktop" : args[0].ToLowerInvariant();
         var rest = args.Length <= 1 ? Array.Empty<string>() : args[1..];
 
+        DataSurf.Core.Diagnostics.Log.Initialize();
+        DataSurf.Core.Diagnostics.CrashReporter.Hook(mode);
+
         if (mode == "desktop")
         {
             var host = new SessionHost(factories);

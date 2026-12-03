@@ -236,7 +236,14 @@ internal sealed class ShellWindow : Window
         Opened += async (_, _) =>
         {
             StartIntentServer();
-        StartApprovalServer();
+            StartApprovalServer();
+
+            // 上次崩溃留下的转储不自动上传，只提示一声，导出与否由用户决定
+            if (DataSurf.Core.Diagnostics.CrashReporter.PendingDumps() is { Count: > 0 } dumps)
+            {
+                ShowToast("上次运行崩溃过（" + dumps.Count + " 份转储），可在菜单导出诊断包");
+            }
+
             await AutoConnectAsync();
         };
         Closing += (_, _) =>
@@ -774,6 +781,11 @@ internal sealed class ShellWindow : Window
         items.Add(Item("设置…", () =>
         {
             ShowSettings();
+            return Task.CompletedTask;
+        }));
+        items.Add(Item("导出诊断包…", () =>
+        {
+            new DiagnosticsWindow().Show(this);
             return Task.CompletedTask;
         }));
         items.Add(new Separator());
@@ -1408,6 +1420,7 @@ internal sealed class ShellWindow : Window
         _environment = profile.Environment;
         _sessionId = Guid.NewGuid().ToString("N");
         _sessionStarted = DateTimeOffset.Now;
+        DataSurf.Core.Diagnostics.Log.Info("connect", "connected", 0, profile.Name + " " + profile.ProviderId);
         _pipeline = new ExecutionPipeline(
             _environment,
             audit: AuditStore.Default,
@@ -1530,6 +1543,7 @@ internal sealed class ShellWindow : Window
             await RefreshEditabilityAsync(_lastSql);
 
             RecordHistory(outcome.Statement, outcome.Total, ResultRowCount(outcome.Result));
+            DataSurf.Core.Diagnostics.Log.Info("execute", "statement-done", outcome.Total.TotalMilliseconds);
             SetStatus("执行完成 · " + outcome.Result.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
             AppendOutput(_resultSummary.Text ?? string.Empty);
         }

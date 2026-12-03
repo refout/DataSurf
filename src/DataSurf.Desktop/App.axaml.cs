@@ -296,6 +296,19 @@ public partial class App : Application
                 await Task.Delay(600);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_DIAG") == "1")
+            {
+                var diag = new DiagnosticsWindow();
+                diag.Show();
+                await Task.Delay(500);
+                using var diagBitmap = new RenderTargetBitmap(new PixelSize(560, 460), new Vector(96, 96));
+                diagBitmap.Render(diag);
+                var diagPath = Path.Combine(Path.GetDirectoryName(path) ?? ".", "ds-diag-dialog.png");
+                diagBitmap.Save(diagPath, PngBitmapEncoderOptions.Default);
+                Console.WriteLine("SHOT=" + diagPath + " diagnostics");
+                diag.Close();
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_AUDIT") == "1")
             {
                 window.ShowAuditForTest();

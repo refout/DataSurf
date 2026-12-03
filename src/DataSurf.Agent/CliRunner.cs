@@ -336,6 +336,34 @@ public static class CliRunner
                     return 0;
                 }
 
+                case "diagnostics":
+                {
+                    var target = options.GetValueOrDefault("out");
+                    if (string.IsNullOrWhiteSpace(target))
+                    {
+                        Console.Error.WriteLine("缺少 --out <path>");
+                        return 2;
+                    }
+
+                    var package = new DataSurf.Core.Diagnostics.DiagnosticsOptions(
+                        IncludeLogs: !options.ContainsKey("no-logs"),
+                        IncludeConnections: !options.ContainsKey("no-connections"),
+                        IncludeSettings: !options.ContainsKey("no-settings"),
+                        IncludeLocalStore: !options.ContainsKey("no-local-store"),
+                        IncludeStatements: options.ContainsKey("with-statements"));
+                    var result = DataSurf.Core.Diagnostics.DiagnosticsPackage.Export(
+                        Path.GetFullPath(target),
+                        package,
+                        "cli");
+                    Console.WriteLine("DIAGNOSTICS OK path=" + result.Path + " bytes=" + result.Bytes + " items=" + result.Items.Count);
+                    foreach (var item in result.Items)
+                    {
+                        Console.WriteLine("  " + item);
+                    }
+
+                    return 0;
+                }
+
                 case "intent":
                 {
                     var kind = (options.GetValueOrDefault("kind") ?? "draft").ToLowerInvariant();
@@ -644,6 +672,8 @@ Console.WriteLine("  script  --provider <id> --conn <string> (--sql <text> | --f
         Console.WriteLine("  任何连接类命令都可以用 --saved <name> 代替 --provider/--conn");
         Console.WriteLine("  intent  --kind draft|tip|focus [--sql <text> | --file <path>] [--title <t>] [--text <t>] [--schema <s> --table <t>] [--source <s>]");
         Console.WriteLine("          把意图送到正在运行的界面；界面没起来会返回失败原因和退出码 1");
+        Console.WriteLine("  diagnostics --out <zip> [--with-statements] [--no-logs] [--no-connections] [--no-settings] [--no-local-store]");
+        Console.WriteLine("          导出诊断包；默认不含语句原文，--with-statements 才附最近 20 条");
         Console.WriteLine("  tunnel  --ssh-host <host> [--ssh-port 22] --ssh-user <u> (--ssh-password <p> | --ssh-key <path>)");
         Console.WriteLine("          --provider <id> --conn <string> [--ssh-fingerprint-ok] [--sql <text>] 建立隧道并查询");
     }
