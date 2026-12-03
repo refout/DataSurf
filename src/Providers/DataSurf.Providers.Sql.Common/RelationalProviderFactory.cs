@@ -26,10 +26,27 @@ public abstract class RelationalProviderFactory : IProviderFactory
             throw;
         }
 
+        if (profile.ReadOnly)
+        {
+            try
+            {
+                await EnforceReadOnlyAsync(connection, cancellationToken);
+            }
+            catch (DbException ex)
+            {
+                await connection.DisposeAsync();
+                throw TranslateOpen(ex);
+            }
+        }
+
         return CreateSession(connection, profile.ReadOnly);
     }
 
     protected abstract DbConnection CreateConnection(string connectionString);
+
+    /// <summary>只读会话的服务端兜底：即使上层漏判，数据库自己也会拒绝写入。</summary>
+    protected virtual Task EnforceReadOnlyAsync(DbConnection connection, CancellationToken cancellationToken) =>
+        Task.CompletedTask;
 
     protected abstract IDbSession CreateSession(DbConnection connection, bool readOnly);
 

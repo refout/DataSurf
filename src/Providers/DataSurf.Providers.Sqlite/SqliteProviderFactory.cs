@@ -11,7 +11,7 @@ public sealed class SqliteProviderFactory : RelationalProviderFactory
         "sqlite",
         "SQLite",
         Capabilities.Query | Capabilities.Metadata | Capabilities.SchemaBrowse |
-        Capabilities.Transactions | Capabilities.SqlFacts);
+        Capabilities.Transactions | Capabilities.ServerEnforcedReadOnly | Capabilities.SqlFacts);
 
     public override ProviderDescriptor Descriptor => SqliteDescriptor;
 
@@ -21,8 +21,17 @@ public sealed class SqliteProviderFactory : RelationalProviderFactory
     protected override IDbSession CreateSession(DbConnection connection, bool readOnly) =>
         new SqliteSession((SqliteConnection)connection, readOnly);
 
+    protected override async Task EnforceReadOnlyAsync(DbConnection connection, CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.CommandText = "pragma query_only = on";
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
     protected override ProviderException TranslateOpen(DbException exception) =>
-        new(ProviderErrorKind.Unreachable, exception.Message, exception);
+        exception is SqliteException { SqliteErrorCode: 8 }
+            ? new ProviderException(ProviderErrorKind.ReadOnlyViolation, "当前会话是只读的，数据库拒绝了写入", exception)
+            : new ProviderException(ProviderErrorKind.Unreachable, exception.Message, exception);
 }
 
 internal sealed class SqliteSession : RelationalSession

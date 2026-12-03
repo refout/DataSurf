@@ -32,8 +32,70 @@ public abstract class RelationalSession : IDbSession
     /// <summary>单次读取的行数上限，超出即截断并在结果里标注。</summary>
     protected virtual int MaxRows => 20_000;
 
-    public Task<QueryResult> ExecuteAsync(string text, CancellationToken cancellationToken) =>
-        GuardAsync(() => ExecuteCoreAsync(text, null, SqlParameterStyle.Named, cancellationToken), cancellationToken);
+    public Task<QueryResult> ExecuteAsync(string text, CancellationToken cancellationToken)
+    {
+        // 服务端已经开了只读，这里先拦一道给出更直接的提示，省掉一次往返
+        if (ReadOnly && WriteKeyword(text) is { } keyword)
+        {
+            throw new ProviderException(ProviderErrorKind.ReadOnlyViolation, "当前会话是只读的，已拒绝 " + keyword + " 语句");
+        }
+
+        return GuardAsync(() => ExecuteCoreAsync(text, null, SqlParameterStyle.Named, cancellationToken), cancellationToken);
+    }
+
+    private static readonly HashSet<string> WriteKeywords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "insert", "update", "delete", "merge", "create", "alter", "drop", "truncate",
+        "grant", "revoke", "comment", "copy", "vacuum", "reindex", "refresh", "call", "do"
+    };
+
+    /// <summary>取语句首词做一次粗判；认不出就交给数据库判，不在这里猜。</summary>
+    private static string? WriteKeyword(string text)
+    {
+        var index = 0;
+        var span = text.AsSpan();
+        while (index < span.Length)
+        {
+            if (char.IsWhiteSpace(span[index]))
+            {
+                index++;
+                continue;
+            }
+
+            if (span[index] == '-' && index + 1 < span.Length && span[index + 1] == '-')
+            {
+                while (index < span.Length && span[index] != '\n')
+                {
+                    index++;
+                }
+
+                continue;
+            }
+
+            if (span[index] == '/' && index + 1 < span.Length && span[index + 1] == '*')
+            {
+                var close = span[(index + 2)..].IndexOf("*/");
+                index = close < 0 ? span.Length : index + 2 + close + 2;
+                continue;
+            }
+
+            break;
+        }
+
+        var start = index;
+        while (index < span.Length && char.IsLetter(span[index]))
+        {
+            index++;
+        }
+
+        if (index == start)
+        {
+            return null;
+        }
+
+        var word = span[start..index].ToString();
+        return WriteKeywords.Contains(word) ? word.ToUpperInvariant() : null;
+    }
 
     public Task<QueryResult> ExecuteWithParametersAsync(
         string text,

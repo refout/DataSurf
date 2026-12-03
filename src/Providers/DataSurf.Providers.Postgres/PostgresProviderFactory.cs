@@ -23,6 +23,13 @@ public sealed class PostgresProviderFactory : RelationalProviderFactory
     protected override IDbSession CreateSession(DbConnection connection, bool readOnly) =>
         new PostgresSession((NpgsqlConnection)connection, readOnly);
 
+    protected override async Task EnforceReadOnlyAsync(DbConnection connection, CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.CommandText = "set default_transaction_read_only = on";
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
     protected override ProviderException TranslateOpen(DbException exception) =>
         exception is NpgsqlException { InnerException: TimeoutException }
             ? new ProviderException(ProviderErrorKind.Unreachable, "连接超时，检查地址与网络", exception)
