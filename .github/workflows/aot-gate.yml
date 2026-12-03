@@ -167,11 +167,11 @@ jobs:
             insert into users(name) values ('alice'), ('bob');"
       - name: Diagnose forwarding prerequisites
         run: |
-          docker exec sshd bash -c 'getent hosts pg; (exec 3<>/dev/tcp/pg/5432) && echo TCP_OK || echo TCP_FAIL'
-          echo "--- sshd_config ---"
-          docker exec sshd grep -Ei 'AllowTcpForwarding|GatewayPorts|PasswordAuthentication' /config/sshd_config
+          docker exec sshd bash -c 'getent hosts pg; (exec 3<>/dev/tcp/pg/5432) && echo TCP_OK || echo TCP_FAIL' || true
+          echo "--- sshd 配置里的转发相关项 ---"
+          docker exec sshd bash -c 'grep -Rin "forwarding\|GatewayPorts\|PasswordAuthentication" /config /etc/ssh 2>&1 | head -20' || true
           echo "--- sshd log ---"
-          docker logs sshd 2>&1 | tail -20
+          docker logs sshd 2>&1 | tail -20 || true
       - name: Build
         run: dotnet build src/DataSurf/DataSurf.csproj -c Release
       - name: Tunnel through SSH to PG (password auth, first-use host key)
