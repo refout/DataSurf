@@ -18,6 +18,7 @@ using DataSurf.Core;
 using DataSurf.Core.Editing;
 using DataSurf.Core.Export;
 using DataSurf.Core.History;
+using DataSurf.Core.Safety;
 using DataSurf.Core.Sql;
 using DataSurf.Editor;
 using DataSurf.Sql.Structure;
@@ -32,12 +33,14 @@ internal sealed class ShellWindow : Window
 {
     private readonly SessionHost _host;
     private readonly IReadOnlyList<ProviderDescriptor> _providers;
-    private readonly ExecutionPipeline _pipeline = new();
+    private ExecutionPipeline _pipeline = new();
+    private string? _environment;
     private readonly SqlLineColorizer _colorizer = new();
     private readonly SqlDiagnosticOverlay _overlay;
     private readonly ResultGridView _grid = new();
     private readonly TextEditor _editor = new();
     private readonly TextBlock _status = new();
+    private readonly TextBlock _envBadge = new();
     private readonly TextBlock _infoLabel = new();
     private readonly TextBlock _resultSummary = new();
     private readonly TextBlock _resultFlags = new();
@@ -568,12 +571,19 @@ internal sealed class ShellWindow : Window
         _statusDot.Fill = Palette.Muted;
         _statusDot.VerticalAlignment = VerticalAlignment.Center;
 
+        _envBadge.Text = "生产";
+        _envBadge.FontSize = 11;
+        _envBadge.FontWeight = FontWeight.SemiBold;
+        _envBadge.Foreground = Palette.Error;
+        _envBadge.VerticalAlignment = VerticalAlignment.Center;
+        _envBadge.IsVisible = false;
+
         var left = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 7,
             VerticalAlignment = VerticalAlignment.Center,
-            Children = { _statusDot, _status },
+            Children = { _statusDot, _status, _envBadge },
         };
 
         var bar = new DockPanel { Margin = new Thickness(10, 0, 12, 0) };
@@ -950,7 +960,9 @@ internal sealed class ShellWindow : Window
         }
 
         var provider = Environment.GetEnvironmentVariable("DS_PROVIDER") ?? "postgres";
-        await ConnectAsync(new ConnectionProfile(provider, "默认连接", connection, _readOnly.IsChecked == true));
+        var environment = Environment.GetEnvironmentVariable("DS_ENV");
+        await ConnectAsync(new ConnectionProfile(
+            provider, "默认连接", connection, _readOnly.IsChecked == true, environment));
     }
 
     private async Task ShowConnectAsync()
@@ -986,6 +998,9 @@ internal sealed class ShellWindow : Window
 
         var descriptor = _session.Descriptor;
         _tabTitle.Text = descriptor.DisplayName + " · " + profile.Name;
+        _environment = profile.Environment;
+        _pipeline = new ExecutionPipeline(_environment);
+        _envBadge.IsVisible = IsProduction;
 
         await _tree.LoadAsync(_session, profile.Name);
         SetStatus("已连接，正在载入元数据…");
@@ -1048,6 +1063,9 @@ internal sealed class ShellWindow : Window
 
         _session = null;
         _schema = SchemaSnapshot.Empty;
+        _environment = null;
+        _pipeline = new ExecutionPipeline();
+        _envBadge.IsVisible = false;
         _grid.SetResult(null);
         _resultSummary.Text = string.Empty;
         _resultFlags.Text = string.Empty;
@@ -1085,6 +1103,7 @@ internal sealed class ShellWindow : Window
         {
             var selection = _editor.TextArea.Selection;
             var executed = selection.IsEmpty ? _editor.Text ?? string.Empty : selection.GetText();
+            WarnRisk(selection.IsEmpty ? CurrentStatement() : executed);
             var outcome = selection.IsEmpty
                 ? await _pipeline.RunAtCaretAsync(_session, _editor.Text ?? string.Empty, _editor.TextArea.Caret.Offset, token)
                 : await _pipeline.RunAsync(_session, selection.GetText(), token);
@@ -1152,6 +1171,7 @@ internal sealed class ShellWindow : Window
 
         try
         {
+            WarnRisk(_editor.Text ?? string.Empty);
             var outcomes = await _pipeline.RunScriptAsync(_session, _editor.Text ?? string.Empty, _execution.Token);
             var last = outcomes[^1];
             _grid.SetResult(last.Result);
@@ -1538,6 +1558,23 @@ internal sealed class ShellWindow : Window
 
     /// <summary>为 true 时编辑器里有没落盘的改动。</summary>
     internal bool HasUnsavedChanges => !string.Equals(_editor.Text ?? string.Empty, _savedText, StringComparison.Ordinal);
+
+    /// <summary>生产连接：状态栏挂红标，执行前的危险语句由管线拦下。</summary>
+    private bool IsProduction =>
+        string.Equals(_environment, "production", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>执行前预检：判得出危险就写一行警告，但不拦执行（生产环境由管线拦）。</summary>
+    private void WarnRisk(string sql)
+    {
+        var (risk, reason) = SqlRisk.Classify(sql);
+        if (risk == StatementRisk.None || string.IsNullOrEmpty(reason))
+        {
+            return;
+        }
+
+        AppendOutput("警告：" + reason);
+        SetStatus("危险语句：" + reason, error: true);
+    }
 
     /// <summary>大纲开关；打开时按当前文本立刻建一次条目。</summary>
     private void ToggleOutlinePanel()
