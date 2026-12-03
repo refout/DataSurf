@@ -122,6 +122,16 @@ public partial class App : Application
                 }
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_FILE_OPEN") is { Length: > 0 } fileOpen)
+            {
+                await window.OpenFileForTestAsync(fileOpen);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_FILE_SAVE") is { Length: > 0 } fileSave)
+            {
+                await window.SaveFileForTestAsync(fileSave);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_OUTLINE") == "1")
             {
                 window.ShowOutlineForTest();

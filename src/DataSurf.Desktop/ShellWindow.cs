@@ -84,6 +84,9 @@ internal sealed class ShellWindow : Window
     private readonly MenuItem _showHistory = new();
     private readonly SearchPalette _search = new();
     private readonly OutlinePanel _outline;
+    private string? _filePath;
+    private string _savedText = string.Empty;
+    private DateTime _fileStamp;
     private readonly MenuItem _showOutline = new();
     private readonly QueryHistoryStore _history = QueryHistoryStore.Default;
     private readonly HistoryPanel _historyPanel;
@@ -144,6 +147,7 @@ internal sealed class ShellWindow : Window
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         Opened += async (_, _) => await AutoConnectAsync();
         Closing += (_, _) => _execution?.Cancel();
+        Activated += async (_, _) => await CheckExternalChangeAsync();
     }
 
     /// <summary>窗口与任务栏图标，取自 brand/datasurf-icon.svg 栅格化的 512 图。</summary>
@@ -384,6 +388,10 @@ internal sealed class ShellWindow : Window
                 OpenSearch();
                 return Task.CompletedTask;
             }),
+            new Separator(),
+            Item("打开 SQL 文件…\tCtrl+O", OpenFileAsync),
+            Item("保存\tCtrl+S", () => SaveFileAsync(saveAs: false)),
+            Item("另存为…", () => SaveFileAsync(saveAs: true)),
             new Separator(),
             Item("导出结果为 CSV…", () => ExportAsync("csv")),
             Item("导出结果为 JSON…", () => ExportAsync("json")),
@@ -1400,6 +1408,137 @@ internal sealed class ShellWindow : Window
 
     private void OpenTable(string container, string table) => _ = OpenTableDocumentAsync(container, table);
 
+    /// <summary>打开 .sql：读进编辑器并记住路径，之后保存写回同一个文件。</summary>
+    private async Task OpenFileAsync()
+    {
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "打开 SQL 文件",
+            AllowMultiple = false,
+            FileTypeFilter = new[] { SqlFileType() },
+        });
+        if (files.Count == 0)
+        {
+            return;
+        }
+
+        var path = files[0].TryGetLocalPath();
+        if (path is null)
+        {
+            SetStatus("打开失败：拿不到本地路径", error: true);
+            return;
+        }
+
+        await LoadFileAsync(path);
+    }
+
+    private async Task LoadFileAsync(string path)
+    {
+        try
+        {
+            var text = await File.ReadAllTextAsync(path);
+            ShowDocument(0);
+            SetSql(text);
+            _filePath = path;
+            _savedText = text;
+            _fileStamp = File.GetLastWriteTimeUtc(path);
+            UpdateFileTitle();
+            SetStatus("已打开 " + Path.GetFileName(path));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            SetStatus("打开失败：" + ex.Message, error: true);
+        }
+    }
+
+    /// <summary>保存当前编辑器内容；没有路径或另存为时先问路径。</summary>
+    private async Task SaveFileAsync(bool saveAs)
+    {
+        var path = _filePath;
+        if (saveAs || path is null)
+        {
+            var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = "保存 SQL 文件",
+                SuggestedFileName = path is null ? "query.sql" : Path.GetFileName(path),
+                DefaultExtension = "sql",
+                FileTypeChoices = new[] { SqlFileType() },
+            });
+            if (file is null)
+            {
+                return;
+            }
+
+            path = file.TryGetLocalPath();
+        }
+
+        if (path is null)
+        {
+            SetStatus("保存失败：拿不到本地路径", error: true);
+            return;
+        }
+
+        try
+        {
+            var text = _editor.Text ?? string.Empty;
+            await File.WriteAllTextAsync(path, text);
+            _filePath = path;
+            _savedText = text;
+            _fileStamp = File.GetLastWriteTimeUtc(path);
+            UpdateFileTitle();
+            SetStatus("已保存 " + Path.GetFileName(path));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            SetStatus("保存失败：" + ex.Message, error: true);
+        }
+    }
+
+    /// <summary>窗口重新获得焦点时对一下文件时间戳；有未保存改动就不覆盖。</summary>
+    private async Task CheckExternalChangeAsync()
+    {
+        if (_filePath is null || !File.Exists(_filePath))
+        {
+            return;
+        }
+
+        var stamp = File.GetLastWriteTimeUtc(_filePath);
+        if (stamp == _fileStamp)
+        {
+            return;
+        }
+
+        _fileStamp = stamp;
+        var current = _editor.Text ?? string.Empty;
+        if (!string.Equals(current, _savedText, StringComparison.Ordinal))
+        {
+            SetStatus("文件已在外部修改；编辑器里有未保存改动，未自动重载", error: true);
+            return;
+        }
+
+        await LoadFileAsync(_filePath);
+        SetStatus("文件已在外部修改，已重新载入");
+    }
+
+    private static FilePickerFileType SqlFileType() =>
+        new("SQL") { Patterns = new[] { "*.sql" } };
+
+    private void UpdateFileTitle() =>
+        Title = _filePath is null ? "DataSurf" : "DataSurf — " + Path.GetFileName(_filePath);
+
+    /// <summary>自检用：按路径打开、保存，避免依赖文件选择框。</summary>
+    internal async Task OpenFileForTestAsync(string path) => await LoadFileAsync(path);
+
+    internal async Task SaveFileForTestAsync(string path)
+    {
+        _filePath = path;
+        await SaveFileAsync(saveAs: false);
+        Console.WriteLine("FILE_SAVE " + path + " " + (File.Exists(path) ? "PASS" : "FAIL"));
+    }
+
+    /// <summary>为 true 时编辑器里有没落盘的改动。</summary>
+    internal bool HasUnsavedChanges => !string.Equals(_editor.Text ?? string.Empty, _savedText, StringComparison.Ordinal);
+
     /// <summary>大纲开关；打开时按当前文本立刻建一次条目。</summary>
     private void ToggleOutlinePanel()
     {
@@ -2071,6 +2210,20 @@ internal sealed class ShellWindow : Window
         {
             e.Handled = true;
             OpenSearch();
+            return;
+        }
+
+        if (ctrl && e.Key == Key.O)
+        {
+            e.Handled = true;
+            _ = OpenFileAsync();
+            return;
+        }
+
+        if (ctrl && e.Key == Key.S)
+        {
+            e.Handled = true;
+            _ = SaveFileAsync(saveAs: e.KeyModifiers.HasFlag(KeyModifiers.Shift));
             return;
         }
 
