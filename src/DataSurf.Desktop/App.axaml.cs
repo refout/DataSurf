@@ -296,6 +296,23 @@ public partial class App : Application
                 await Task.Delay(600);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_COMPARE") == "1")
+            {
+                await window.RunCompareForTestAsync();
+                await Task.Delay(600);
+                if (window.CompareWindowForTest() is { } compareWindow)
+                {
+                    using var compareBitmap = new RenderTargetBitmap(new PixelSize(900, 560), new Vector(96, 96));
+                    compareBitmap.Render(compareWindow);
+                    var comparePath = Path.Combine(Path.GetDirectoryName(path) ?? ".", "ds-compare-window.png");
+                    compareBitmap.Save(comparePath, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + comparePath + " compare");
+                    compareWindow.Close();
+                }
+
+                Console.WriteLine("COMPARE=" + window.CompareSummaryForTest());
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_PARAMS") == "1")
             {
                 var dialog = new ParameterDialog(new[] { "name", "1" });

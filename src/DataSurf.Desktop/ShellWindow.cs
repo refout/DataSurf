@@ -710,6 +710,24 @@ internal sealed class ShellWindow : Window
             Item("导出结果为 JSON…", () => ExportAsync("json")),
             Item("导出为 INSERT 语句…", () => ExportAsync("insert")),
             new Separator(),
+            Item("设为比较基准", () =>
+            {
+                CaptureBaseline();
+                return Task.CompletedTask;
+            }),
+            Item("与比较基准比较…", () =>
+            {
+                CompareWithBaseline();
+                return Task.CompletedTask;
+            }),
+            Item("清除比较基准", () =>
+            {
+                _baselineResult = null;
+                _baselineLabel = string.Empty;
+                SetStatus("已清除比较基准");
+                return Task.CompletedTask;
+            }),
+            new Separator(),
             Item("格式化 SQL\tCtrl+Alt+L", () =>
             {
                 FormatSql();
@@ -3084,6 +3102,47 @@ internal sealed class ShellWindow : Window
 
     /// <summary>视图菜单里的“对象详情”开关：关掉只是隐藏，选中的对象还留着。</summary>
     /// <summary>历史面板开关；菜单勾选项是与面板同一条状态。</summary>
+    /// <summary>比较基准：最近一次显式固定的结果，换结果不覆盖。</summary>
+    private QueryResult? _baselineResult;
+    private string _baselineLabel = string.Empty;
+
+    /// <summary>把当前结果固定为比较基准。</summary>
+    private void CaptureBaseline()
+    {
+        var result = _grid.Result;
+        if (result is null || result.Columns.Count == 0)
+        {
+            SetStatus("当前没有可固定的结果", error: true);
+            return;
+        }
+
+        _baselineResult = result;
+        _baselineLabel = result.Rows.Count + " 行 · " + DateTime.Now.ToString("HH:mm:ss");
+        SetStatus("已设为比较基准：" + _baselineLabel);
+    }
+
+    /// <summary>当前结果与基准比行级差异；只读窗口，没有执行入口。</summary>
+    private void CompareWithBaseline()
+    {
+        var current = _grid.Result;
+        if (_baselineResult is null)
+        {
+            SetStatus("先「设为比较基准」再比较", error: true);
+            return;
+        }
+
+        if (current is null)
+        {
+            SetStatus("当前没有结果", error: true);
+            return;
+        }
+
+        var keys = current.Columns.Where(static column => column.IsPrimaryKey).Select(static column => column.Name).ToArray();
+        var diff = DataSurf.Core.Results.ResultSetDiff.Compare(_baselineResult, current, keys);
+        new ResultCompareWindow(diff, _baselineLabel, current.Rows.Count + " 行 · 当前").Show(this);
+        SetStatus("比较完成：" + diff.Rows.Count + " 处差异");
+    }
+
     /// <summary>把审计导出成 CSV，写完在状态栏给出落点。</summary>
     private async Task ExportAuditAsync(string path)
     {
@@ -3132,6 +3191,62 @@ internal sealed class ShellWindow : Window
             _sessionId = string.Empty;
         }
     }
+
+    /// <summary>自检：造两个结果集比较，验证差异分类与只读窗口。</summary>
+    internal Task RunCompareForTestAsync()
+    {
+        ColumnInfo[] columns =
+        [
+            new ColumnInfo("id", "bigint", false, 0, IsPrimaryKey: true),
+            new ColumnInfo("name", "text", true, 1),
+        ];
+        var left = new QueryResult(
+            columns,
+            new List<object?[]>
+            {
+                new object?[] { 1L, "alice" },
+                new object?[] { 2L, "bob" },
+                new object?[] { 3L, "carol" },
+            },
+            3,
+            TimeSpan.Zero,
+            null);
+        var right = new QueryResult(
+            columns,
+            new List<object?[]>
+            {
+                new object?[] { 1L, "alice2" },
+                new object?[] { 3L, "carol" },
+                new object?[] { 4L, "dave" },
+            },
+            3,
+            TimeSpan.Zero,
+            null);
+
+        _lastCompare = DataSurf.Core.Results.ResultSetDiff.Compare(left, right, new[] { "id" });
+        _compareWindow = new ResultCompareWindow(_lastCompare, "基准 3 行", "当前 3 行");
+        _compareWindow.Show(this);
+        return Task.CompletedTask;
+    }
+
+    /// <summary>自检：比较窗口本身，供渲染截图。</summary>
+    internal Window? CompareWindowForTest() => _compareWindow;
+
+    private Window? _compareWindow;
+
+    internal string CompareSummaryForTest()
+    {
+        if (_lastCompare is null)
+        {
+            return "none";
+        }
+
+        var counts = Enum.GetValues<DataSurf.Core.Results.DiffKind>()
+            .Select(kind => kind + "=" + _lastCompare.Rows.Count(row => row.Kind == kind));
+        return _lastCompare.Strategy + " rows=" + _lastCompare.Rows.Count + " " + string.Join(",", counts);
+    }
+
+    private DataSurf.Core.Results.DiffResult? _lastCompare;
 
     /// <summary>自检：打开审计侧栏。</summary>
     internal void ShowAuditForTest()

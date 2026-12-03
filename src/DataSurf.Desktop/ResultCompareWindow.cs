@@ -1,0 +1,129 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Platform.Storage;
+using DataSurf.Core.Results;
+
+namespace DataSurf.Desktop;
+
+/// <summary>
+/// 两个结果集的行级差异：只列出仅左有、仅右有和值不同的行，只能导出，没有执行入口。
+/// </summary>
+internal sealed class ResultCompareWindow : Window
+{
+    private readonly DiffResult _diff;
+    private readonly string _leftLabel;
+    private readonly string _rightLabel;
+    private readonly TextBlock _summary = new();
+
+    public ResultCompareWindow(DiffResult diff, string leftLabel, string rightLabel)
+    {
+        _diff = diff;
+        _leftLabel = leftLabel;
+        _rightLabel = rightLabel;
+
+        Title = "结果集比较";
+        Width = 900;
+        Height = 560;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        Background = Palette.Background;
+
+        _summary.Text = diff.Rows.Count + " 处差异 · " + diff.Strategy
+                        + (diff.Partial ? " · 仅比较已加载窗口" : string.Empty);
+        _summary.FontSize = 11;
+        _summary.Foreground = diff.Partial ? Palette.Error : Palette.Muted;
+
+        var grid = new DataGrid
+        {
+            AutoGenerateColumns = false,
+            IsReadOnly = true,
+            HeadersVisibility = DataGridHeadersVisibility.Column,
+            ItemsSource = diff.Rows.Select(ToView).ToArray(),
+            GridLinesVisibility = DataGridGridLinesVisibility.Horizontal,
+        };
+        grid.Columns.Add(new DataGridTextColumn { Header = "差异", Binding = new Avalonia.Data.Binding(nameof(DiffView.Kind)), Width = new DataGridLength(90) });
+        grid.Columns.Add(new DataGridTextColumn { Header = "行", Binding = new Avalonia.Data.Binding(nameof(DiffView.Label)), Width = new DataGridLength(140) });
+        grid.Columns.Add(new DataGridTextColumn { Header = "左 → 右", Binding = new Avalonia.Data.Binding(nameof(DiffView.Detail)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+
+        var heading = new TextBlock
+        {
+            Text = "左：" + leftLabel + "　右：" + rightLabel,
+            FontSize = 13,
+            Foreground = Palette.TextStrong,
+        };
+
+        var export = new Button { Content = "导出 CSV…", MinWidth = 96 };
+        export.Click += async (_, _) => await ExportAsync();
+
+        var close = new Button { Content = "关闭", MinWidth = 80 };
+        close.Click += (_, _) => Close();
+
+        var actions = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Children = { export, close },
+        };
+
+        var top = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
+        DockPanel.SetDock(actions, Dock.Right);
+        top.Children.Add(actions);
+        top.Children.Add(heading);
+
+        var body = new DockPanel { Margin = new Thickness(14, 12, 14, 12) };
+        DockPanel.SetDock(top, Dock.Top);
+        body.Children.Add(top);
+        DockPanel.SetDock(_summary, Dock.Top);
+        body.Children.Add(_summary);
+        body.Children.Add(grid);
+
+        Content = body;
+    }
+
+    private static DiffView ToView(DiffRow row) => new(
+        row.Kind switch
+        {
+            DiffKind.LeftOnly => "仅左有",
+            DiffKind.RightOnly => "仅右有",
+            _ => "值不同",
+        },
+        row.Label,
+        row.Kind == DiffKind.Changed
+            ? string.Join("；", row.Cells.Select(static cell =>
+                cell.Column + "：" + Show(cell.Left) + " → " + Show(cell.Right)))
+            : string.Empty);
+
+    private static string Show(object? value) => value switch
+    {
+        null or DBNull => "NULL",
+        byte[] bytes => "0x" + Convert.ToHexString(bytes),
+        _ => value.ToString() ?? string.Empty,
+    };
+
+    private async Task ExportAsync()
+    {
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "导出比较结果",
+            SuggestedFileName = "result-diff.csv",
+            DefaultExtension = "csv",
+            FileTypeChoices = new[]
+            {
+                new FilePickerFileType("CSV") { Patterns = new[] { "*.csv" } },
+            },
+        });
+
+        if (file is null)
+        {
+            return;
+        }
+
+        var path = file.TryGetLocalPath() ?? Path.Combine(Path.GetTempPath(), file.Name);
+        await File.WriteAllTextAsync(path, ResultSetDiff.ToCsv(_diff), new System.Text.UTF8Encoding(true));
+        _summary.Text = "已导出：" + path + " · " + _diff.Rows.Count + " 处差异";
+    }
+
+    private sealed record DiffView(string Kind, string Label, string Detail);
+}
