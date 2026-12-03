@@ -13,9 +13,10 @@ namespace DataSurf.Desktop;
 /// </summary>
 internal sealed class ResultGridView : Control
 {
-    private const double RowHeight = 22;
-    private const double HeaderHeight = 28;
-    private const double GutterWidth = 56;
+    // 行高与表头取自 DataGrip 实测：结果行 24、表头 26，行号栏压到 44 宽
+    private const double RowHeight = 24;
+    private const double HeaderHeight = 26;
+    private const double GutterWidth = 44;
 
     private static readonly Typeface Mono = new(FontFamily.Parse(Palette.MonoFont));
     private static readonly Typeface Ui = new(FontFamily.Default);
@@ -27,6 +28,7 @@ internal sealed class ResultGridView : Control
     private double _offsetY;
 
     private static readonly IBrush StripeBrush = new SolidColorBrush(Color.Parse("#212327"));
+    private static readonly IPen RowLinePen = new Pen(new SolidColorBrush(Color.Parse("#212327")), 1);
 
     public ResultGridView()
     {
@@ -81,7 +83,7 @@ internal sealed class ResultGridView : Control
             for (var i = 0; i < _result!.Columns.Count; i++)
             {
                 var column = _result.Columns[i];
-                var label = new FormattedText(column.Name, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, UiBold, 12, Palette.Text);
+                var label = new FormattedText(column.Name, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, UiBold, 12, Palette.Muted);
                 context.DrawText(label, new Point(x + 8, (HeaderHeight - label.Height) / 2));
 
                 x += _widths[i];
@@ -113,6 +115,9 @@ internal sealed class ResultGridView : Control
                 {
                     context.FillRectangle(StripeBrush, new Rect(0, y, Math.Max(GutterWidth, tableWidth), RowHeight));
                 }
+
+                // DataGrip 的结果网格每行有一条极淡的分隔线，少了它整片数据会糊在一起
+                context.DrawLine(RowLinePen, new Point(0, y + RowHeight - 0.5), new Point(Math.Max(GutterWidth, tableWidth), y + RowHeight - 0.5));
 
                 var rowNumber = new FormattedText(
                     (row + 1).ToString(CultureInfo.InvariantCulture),

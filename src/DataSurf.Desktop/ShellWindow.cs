@@ -35,7 +35,7 @@ internal sealed class ShellWindow : Window
     private readonly TextBlock _resultFlags = new();
     private readonly TextBlock _breadcrumb = new();
     private readonly TextBlock _tabTitle = new();
-    private readonly CheckBox _readOnly = new() { Content = "只读", FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+    private readonly CheckBox _readOnly = new() { Content = "只读", FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
     private readonly Avalonia.Controls.Shapes.Ellipse _connectionDot = new();
     private readonly Avalonia.Controls.Shapes.Ellipse _statusDot = new();
     private readonly SchemaTree _tree;
@@ -113,7 +113,7 @@ internal sealed class ShellWindow : Window
     private Control BuildTabStrip()
     {
         _tabTitle.Text = "DataSurf";
-        _tabTitle.FontSize = 12;
+        _tabTitle.FontSize = 13;
         _tabTitle.Foreground = Palette.Text;
         _tabTitle.VerticalAlignment = VerticalAlignment.Center;
 
@@ -137,11 +137,13 @@ internal sealed class ShellWindow : Window
 
         var tab = new Border
         {
-            Background = Palette.Surface,
-            CornerRadius = new CornerRadius(4),
-            Padding = new Thickness(9, 4, 11, 4),
-            Margin = new Thickness(10, 0, 0, 0),
-            VerticalAlignment = VerticalAlignment.Center,
+            Background = Palette.AccentSoft,
+            CornerRadius = new CornerRadius(3, 3, 0, 0),
+            BorderBrush = Palette.AccentEdge,
+            BorderThickness = new Thickness(0, 2, 0, 0),
+            Padding = new Thickness(9, 2, 11, 2),
+            Margin = new Thickness(8, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Stretch,
             Child = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
@@ -177,7 +179,7 @@ internal sealed class ShellWindow : Window
         };
         right.Children.Add(newQuery);
 
-        var bar = new DockPanel { Height = 36, Background = Palette.Background };
+        var bar = new DockPanel { Height = 30, Background = Palette.Background };
         DockPanel.SetDock(brand, Dock.Left);
         brand.Margin = new Thickness(10, 0, 0, 0);
         bar.Children.Add(brand);
@@ -187,7 +189,7 @@ internal sealed class ShellWindow : Window
         var left = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            VerticalAlignment = VerticalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Stretch,
         };
         left.Children.Add(tab);
         bar.Children.Add(left);
@@ -231,7 +233,7 @@ internal sealed class ShellWindow : Window
 
         _connectionDot.Fill = Palette.Muted;
         _connectionLabel.Text = "未连接";
-        _connectionLabel.FontSize = 11;
+        _connectionLabel.FontSize = 12;
         _connectionLabel.Foreground = Palette.Muted;
         _connectionLabel.VerticalAlignment = VerticalAlignment.Center;
 
@@ -244,7 +246,7 @@ internal sealed class ShellWindow : Window
             Children = { _connectionDot, _connectionLabel },
         };
 
-        var toolbar = new DockPanel { Background = Palette.Toolbar, Height = 38, Margin = new Thickness(8, 0, 8, 0) };
+        var toolbar = new DockPanel { Background = Palette.Toolbar, Height = 34, Margin = new Thickness(8, 0, 8, 0) };
         DockPanel.SetDock(connection, Dock.Right);
         toolbar.Children.Add(connection);
         toolbar.Children.Add(left);
@@ -260,13 +262,13 @@ internal sealed class ShellWindow : Window
     private Control BuildStatusBar()
     {
         _status.Text = "就绪";
-        _status.FontSize = 11;
+        _status.FontSize = 12;
         _status.Foreground = Palette.Muted;
         _status.VerticalAlignment = VerticalAlignment.Center;
         _status.TextTrimming = TextTrimming.CharacterEllipsis;
 
         _infoLabel.Text = string.Empty;
-        _infoLabel.FontSize = 11;
+        _infoLabel.FontSize = 12;
         _infoLabel.Foreground = Palette.Faint;
         _infoLabel.VerticalAlignment = VerticalAlignment.Center;
 
@@ -290,7 +292,7 @@ internal sealed class ShellWindow : Window
 
         return new Border
         {
-            Background = Palette.SurfaceAlt,
+            Background = Palette.Toolbar,
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(0, 1, 0, 0),
             Height = 24,
@@ -302,11 +304,11 @@ internal sealed class ShellWindow : Window
     {
         var panel = new DockPanel { Width = 300 };
 
-        var header = new DockPanel { Margin = new Thickness(12, 9, 8, 6) };
+        var header = new DockPanel { Margin = new Thickness(10, 6, 6, 4), Height = 24 };
         var title = new TextBlock
         {
             Text = "数据库资源管理器",
-            FontSize = 11,
+            FontSize = 12,
             FontWeight = FontWeight.SemiBold,
             Foreground = Palette.Muted,
             VerticalAlignment = VerticalAlignment.Center
@@ -359,15 +361,17 @@ internal sealed class ShellWindow : Window
         };
 
         _breadcrumb.Text = "datasurf_probe / public";
-        _breadcrumb.FontSize = 11;
+        _breadcrumb.FontSize = 12;
         _breadcrumb.Foreground = Palette.Faint;
-        _breadcrumb.Margin = new Thickness(10, 4, 10, 4);
+        _breadcrumb.Margin = new Thickness(10, 3, 10, 3);
+        _breadcrumb.VerticalAlignment = VerticalAlignment.Center;
 
         var breadcrumb = new Border
         {
-            Background = Palette.SurfaceAlt,
+            Background = Palette.Background,
             BorderBrush = Palette.BorderSoft,
             BorderThickness = new Thickness(0, 0, 0, 1),
+            Height = 26,
             Child = _breadcrumb
         };
 
@@ -376,7 +380,7 @@ internal sealed class ShellWindow : Window
         editorArea.Children.Add(breadcrumb);
         editorArea.Children.Add(_editor);
 
-        var resultHeader = new DockPanel { Margin = new Thickness(0, 0, 12, 0), Height = 30, Background = Palette.SurfaceAlt };
+        var resultHeader = new DockPanel { Margin = new Thickness(0, 0, 12, 0), Height = 28, Background = Palette.SurfaceAlt };
         var resultLeft = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -389,8 +393,8 @@ internal sealed class ShellWindow : Window
                     Background = Palette.Surface,
                     BorderBrush = Palette.Accent,
                     BorderThickness = new Thickness(0, 0, 0, 2),
-                    Padding = new Thickness(12, 5),
-                    Height = 30,
+                    Padding = new Thickness(12, 4),
+                    Height = 28,
                     Child = new TextBlock { Text = "结果", FontSize = 12, Foreground = Palette.Text, VerticalAlignment = VerticalAlignment.Center }
                 },
                 _resultSummary,
@@ -399,11 +403,11 @@ internal sealed class ShellWindow : Window
         };
 
         _resultSummary.FontFamily = FontFamily.Parse(Palette.MonoFont);
-        _resultSummary.FontSize = 11;
+        _resultSummary.FontSize = 12;
         _resultSummary.Foreground = Palette.Muted;
         _resultSummary.VerticalAlignment = VerticalAlignment.Center;
 
-        _resultFlags.FontSize = 11;
+        _resultFlags.FontSize = 12;
         _resultFlags.Foreground = Palette.Warning;
         _resultFlags.VerticalAlignment = VerticalAlignment.Center;
 
@@ -460,7 +464,7 @@ internal sealed class ShellWindow : Window
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
-                Icons.View(icon, 13, primary ? Brushes.White : Palette.Text),
+                Icons.View(icon, 14, primary ? Brushes.White : Palette.Text),
                 new TextBlock { Text = text, FontSize = 12, VerticalAlignment = VerticalAlignment.Center },
             },
         };
@@ -468,7 +472,7 @@ internal sealed class ShellWindow : Window
         var button = new Button
         {
             Content = content,
-            Padding = new Thickness(10, 3),
+            Padding = new Thickness(10, 2),
             MinHeight = 26,
         };
         if (primary)

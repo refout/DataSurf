@@ -168,20 +168,20 @@ internal sealed class SchemaTree
         var header = new StackPanel
         {
             Orientation = Avalonia.Layout.Orientation.Horizontal,
-            Spacing = 6,
-            Margin = new Avalonia.Thickness(2, 2),
+            Spacing = 5,
+            Margin = new Avalonia.Thickness(2, 0),
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
         };
 
         if (icon is not null)
         {
-            header.Children.Add(Icons.View(icon, 13, brush));
+            header.Children.Add(Icons.View(icon, 14, brush));
         }
 
         header.Children.Add(new TextBlock
         {
             Text = text,
-            FontSize = 12,
+            FontSize = 13,
             Foreground = brush,
             FontWeight = bold ? FontWeight.SemiBold : FontWeight.Normal,
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
