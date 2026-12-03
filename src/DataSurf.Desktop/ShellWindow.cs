@@ -35,7 +35,6 @@ internal sealed class ShellWindow : Window
     private readonly ResultGridView _grid = new();
     private readonly TextEditor _editor = new();
     private readonly TextBlock _status = new();
-    private readonly TextBlock _connectionLabel = new();
     private readonly TextBlock _infoLabel = new();
     private readonly TextBlock _resultSummary = new();
     private readonly TextBlock _resultFlags = new();
@@ -47,6 +46,7 @@ internal sealed class ShellWindow : Window
     private Control? _resultPanel;
     private GridSplitter? _resultSplitter;
     private readonly TextBlock _breadcrumb = new();
+    private Button? _menuButton;
     private readonly TextBlock _tabTitle = new();
     private readonly SelectableTextBlock _outputLog = new();
     private readonly SelectableTextBlock _planLog = new();
@@ -62,8 +62,7 @@ internal sealed class ShellWindow : Window
         VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
         Background = Palette.Background,
     };
-    // 工具条上的模式开关用 ToggleButton：Fluent 的 CheckBox 是固定 32 高、20 见方的控件，
-    // 方框必然比字大；开关类控件在工具条上本就该是 ToggleButton。
+    // 只读开关：工具条上的锁形 ToggleButton。
     private readonly ToggleButton _readOnly = new()
     {
         Classes = { "icon" },
@@ -75,7 +74,6 @@ internal sealed class ShellWindow : Window
     private readonly Button _commitTxButton = new();
     private readonly Button _rollbackTxButton = new();
     private StackPanel? _transactionBar;
-    private readonly Avalonia.Controls.Shapes.Ellipse _connectionDot = new();
     private readonly Avalonia.Controls.Shapes.Ellipse _statusDot = new();
     private readonly SchemaTree _tree;
     private readonly ObjectPanel _objectPanel = new();
@@ -133,13 +131,10 @@ internal sealed class ShellWindow : Window
         Closing += (_, _) => _execution?.Cancel();
     }
 
+    /// <summary>窗口骨架：底部状态栏、左侧结构树、右侧对象面板，中间工作区。</summary>
     private Control BuildLayout()
     {
         var root = new DockPanel();
-
-        var header = BuildHeader();
-        DockPanel.SetDock(header, Dock.Top);
-        root.Children.Add(header);
 
         var statusBar = BuildStatusBar();
         DockPanel.SetDock(statusBar, Dock.Bottom);
@@ -156,119 +151,13 @@ internal sealed class ShellWindow : Window
         return root;
     }
 
-    /// <summary>
-    /// 顶栏只有一行 41 高：品牌、项目名在左，数据源动作与连接状态在右。
-    /// DataGrip 的实测值就是 41；原来拆成页签条加工具条两行，白白吃掉 30 像素。
-    /// </summary>
-    private Control BuildHeader()
+    /// <summary>自检用：展开全局菜单。</summary>
+    internal void OpenMenuForTest()
     {
-        var brand = new Border
-        {
-            Width = 20,
-            Height = 20,
-            CornerRadius = new CornerRadius(4),
-            Background = Palette.Accent,
-            VerticalAlignment = VerticalAlignment.Center,
-            Child = new TextBlock
-            {
-                Text = "DS",
-                FontSize = 9,
-                FontWeight = FontWeight.Bold,
-                Foreground = Brushes.White,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            },
-        };
-
-        var project = new TextBlock
-        {
-            Text = "DataSurf",
-            FontSize = 13,
-            FontWeight = FontWeight.SemiBold,
-            Foreground = Palette.Text,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(8, 0, 0, 0),
-        };
-
-        var left = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(12, 0, 0, 0),
-            Children = { brand, project, BuildMenu() },
-        };
-
-        var newQuery = IconButton("plus", "新建查询", () =>
-        {
-            SetSql("-- 新查询" + Environment.NewLine);
-            _editor.Focus();
-            return Task.CompletedTask;
-        });
-
-        var refresh = IconButton("refresh", "重新载入元数据", async () =>
-        {
-            if (_session is not null)
-            {
-                await _tree.LoadAsync(_session, "默认连接");
-            }
-        });
-
-        _connectionDot.Width = 6;
-        _connectionDot.Height = 6;
-        _connectionDot.Fill = Palette.Muted;
-        _connectionDot.VerticalAlignment = VerticalAlignment.Center;
-
-        _connectionLabel.Text = "未连接";
-        _connectionLabel.FontSize = 12;
-        _connectionLabel.Foreground = Palette.Muted;
-        _connectionLabel.VerticalAlignment = VerticalAlignment.Center;
-
-        var connection = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 6,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(10, 0, 0, 0),
-            Children = { _connectionDot, _connectionLabel },
-        };
-
-        var right = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 2,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, 12, 0),
-            Children =
-            {
-                newQuery,
-                IconButton("plug", "连接数据源", ShowConnectAsync),
-                IconButton("unplug", "断开连接", DisconnectAsync),
-                refresh,
-                Separator(),
-                connection,
-            },
-        };
-
-        // DockPanel 默认让最后一个子元素吃掉剩余空间，右侧动作会被挤到左边
-        // 高度交给内容：顶栏多高由里面的按钮决定，不再钉 41
-        var bar = new DockPanel { Background = Palette.Toolbar, LastChildFill = false };
-        DockPanel.SetDock(left, Dock.Left);
-        bar.Children.Add(left);
-        DockPanel.SetDock(right, Dock.Right);
-        bar.Children.Add(right);
-
-        return new Border
-        {
-            BorderBrush = Palette.Border,
-            BorderThickness = new Thickness(0, 0, 0, 1),
-            Child = bar,
-        };
+        _menuButton?.Flyout?.ShowAt(_menuButton);
+        Console.WriteLine($"MENU open={_menuButton?.Flyout?.IsOpen} items={(_menuButton?.Flyout as MenuFlyout)?.Items.Count}");
     }
 
-    /// <summary>
-    	/// 编辑器页签：只出现在编辑区这一列，左栏不受影响——DataGrip 也是这样，
-    	/// 页签条从编辑区起始，而不是横贯整个窗口。
-    	/// </summary>
     /// <summary>调试用：打印关键控件的实际高度，确认是谁把高度压掉了。</summary>
     internal void LogLayout()
     {
@@ -278,6 +167,7 @@ internal sealed class ShellWindow : Window
             $"tx={_beginTxButton.Bounds.Height:F1} txDesired={_beginTxButton.DesiredSize.Height:F1}");
     }
 
+    /// <summary>编辑器页签条：页签 + 新建查询按钮。</summary>
     private Control BuildEditorTabs()
     {
         _tabTitle.Text = "DataSurf";
@@ -316,9 +206,8 @@ internal sealed class ShellWindow : Window
             _editor.Focus();
             return Task.CompletedTask;
         });
-        // 加号不另定尺寸，和页签一起由 Fluent 的按钮尺寸决定
 
-        // 加号紧贴页签，不靠右——DataGrip 的新建页签也在页签后面
+        // 加号紧跟页签
         var strip = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -326,7 +215,7 @@ internal sealed class ShellWindow : Window
             Children = { tabs, newQuery },
         };
 
-        // 页签条底下一条 1px 分隔线：没有它，页签和下面的工具条糊成一片
+        // 页签条与工具条之间的分隔线
         var bar = new Border
         {
             Background = Palette.Background,
@@ -339,8 +228,7 @@ internal sealed class ShellWindow : Window
     }
 
     /// <summary>
-    /// 编辑器工具条 28 高，只留执行相关的动作；连接与元数据刷新在顶栏。
-    /// 面包屑并到这一行右侧，省掉单独一条。
+    /// <summary>编辑器工具条：菜单、执行、脚本、计划、格式化、事务，右侧面包屑。</summary>
     /// </summary>
     private Control BuildEditorToolbar()
     {
@@ -351,8 +239,8 @@ internal sealed class ShellWindow : Window
             VerticalAlignment = VerticalAlignment.Center,
         };
 
-        // DataGrip 的执行就是一个填满的绿三角，没有文字、没有底色、没有边框；
-        // 工具条上唯一带字的东西留给事务那种状态开关
+        // 全局菜单
+        left.Children.Add(BuildMenu());
         left.Children.Add(RunButton());
         left.Children.Add(IconButton("terminal", "执行脚本，遇错中断", ExecuteScriptAsync));
         left.Children.Add(IconButton("activity", "查看当前语句的执行计划", ExplainAsync));
@@ -371,7 +259,7 @@ internal sealed class ShellWindow : Window
         _breadcrumb.TextTrimming = TextTrimming.CharacterEllipsis;
         _breadcrumb.Margin = new Thickness(Tokens.Space4, 0, Tokens.Space4, 0);
 
-        // 只读是模式开关，放在右侧和面包屑一起，左边留给动作
+        // 只读开关与面包屑靠右
         ToolTip.SetTip(_readOnly, "只读模式：勾选后执行任何写入都会被拒绝");
         AutomationProperties.SetName(_readOnly, "只读模式");
         var right = new StackPanel
@@ -401,7 +289,6 @@ internal sealed class ShellWindow : Window
         _commitTxButton.Content = "提交";
         _rollbackTxButton.Content = "回滚";
 
-        // 事务按钮就用 Fluent 的标准按钮：不描边、不定高、不改圆角
 
         _beginTxButton.Click += async (_, _) => await RunTransactionAsync("开启事务", static (s, t) => s.BeginAsync(t));
         _commitTxButton.Click += async (_, _) => await RunTransactionAsync("已提交", static (s, t) => s.CommitAsync(t));
@@ -458,77 +345,84 @@ internal sealed class ShellWindow : Window
     }
 
     /// <summary>
-    /// 顶栏菜单。只放已经实现的动作，没实现的宁可不出现——
-    /// 菜单里有灰项比没有更让人困惑。
+    /// <summary>全局命令菜单：导出、执行、视图、会话、树展开、退出。</summary>
     /// </summary>
     private Control BuildMenu()
     {
-        var file = new MenuItem { Header = "文件" };
-        file.Items.Add(Item("导出结果为 CSV…", () => ExportAsync("csv")));
-        file.Items.Add(Item("导出结果为 JSON…", () => ExportAsync("json")));
-        file.Items.Add(Item("导出为 INSERT 语句…", () => ExportAsync("insert")));
-        file.Items.Add(new Separator());
-        file.Items.Add(Item("退出", () =>
+        var items = new List<object>
+        {
+            Item("导出结果为 CSV…", () => ExportAsync("csv")),
+            Item("导出结果为 JSON…", () => ExportAsync("json")),
+            Item("导出为 INSERT 语句…", () => ExportAsync("insert")),
+            new Separator(),
+            Item("格式化 SQL\tCtrl+Alt+L", () =>
+            {
+                FormatSql();
+                return Task.CompletedTask;
+            }),
+            Item("执行光标处语句\tF5", ExecuteAsync),
+            Item("执行整个脚本", ExecuteScriptAsync),
+            new Separator(),
+            Item("显示结果", () =>
+            {
+                ShowResultTab(ResultTab.Data);
+                return Task.CompletedTask;
+            }),
+            Item("显示输出", () =>
+            {
+                ShowResultTab(ResultTab.Output);
+                return Task.CompletedTask;
+            }),
+            Item("显示执行计划", () =>
+            {
+                ShowResultTab(ResultTab.Plan);
+                return Task.CompletedTask;
+            }),
+        };
+
+        _showObjectDetail.Header = "对象详情";
+        _showObjectDetail.ToggleType = MenuItemToggleType.CheckBox;
+        _showObjectDetail.IsChecked = false;
+        _showObjectDetail.Click += (_, _) => ToggleObjectPanel();
+        items.Add(_showObjectDetail);
+        items.Add(Item("会话与锁…", () =>
+        {
+            SessionsWindow.ShowAsync(this, _session);
+            return Task.CompletedTask;
+        }));
+        items.Add(new Separator());
+        items.Add(Item("全部展开", () =>
+        {
+            _tree.SetExpanded(true);
+            return Task.CompletedTask;
+        }));
+        items.Add(Item("全部折叠", () =>
+        {
+            _tree.SetExpanded(false);
+            return Task.CompletedTask;
+        }));
+        items.Add(new Separator());
+        items.Add(Item("退出", () =>
         {
             Close();
             return Task.CompletedTask;
         }));
 
-        var edit = new MenuItem { Header = "编辑" };
-        edit.Items.Add(Item("格式化 SQL\tCtrl+Alt+L", () =>
+        var flyout = new MenuFlyout();
+        foreach (var entry in items)
         {
-            FormatSql();
-            return Task.CompletedTask;
-        }));
-        edit.Items.Add(Item("执行光标处语句\tF5", ExecuteAsync));
-        edit.Items.Add(Item("执行整个脚本", ExecuteScriptAsync));
+            flyout.Items.Add(entry);
+        }
 
-        var view = new MenuItem { Header = "视图" };
-        view.Items.Add(Item("结果", () =>
+        var button = new Button
         {
-            ShowResultTab(ResultTab.Data);
-            return Task.CompletedTask;
-        }));
-        view.Items.Add(Item("输出", () =>
-        {
-            ShowResultTab(ResultTab.Output);
-            return Task.CompletedTask;
-        }));
-        view.Items.Add(Item("执行计划", () =>
-        {
-            ShowResultTab(ResultTab.Plan);
-            return Task.CompletedTask;
-        }));
-        view.Items.Add(new Separator());
-        _showObjectDetail.Header = "对象详情";
-        _showObjectDetail.ToggleType = MenuItemToggleType.CheckBox;
-        _showObjectDetail.IsChecked = false;
-        _showObjectDetail.Click += (_, _) => ToggleObjectPanel();
-        view.Items.Add(_showObjectDetail);
-        view.Items.Add(Item("会话与锁…", () =>
-        {
-            SessionsWindow.ShowAsync(this, _session);
-            return Task.CompletedTask;
-        }));
-        view.Items.Add(new Separator());
-        view.Items.Add(Item("全部展开", () =>
-        {
-            _tree.SetExpanded(true);
-            return Task.CompletedTask;
-        }));
-        view.Items.Add(Item("全部折叠", () =>
-        {
-            _tree.SetExpanded(false);
-            return Task.CompletedTask;
-        }));
-
-        return new Menu
-        {
-            Background = Brushes.Transparent,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(8, 0, 0, 0),
-            Items = { file, edit, view },
+            Classes = { "icon" },
+            Content = Icons.View("menu", Tokens.Icon),
+            Flyout = flyout,
         };
+        ToolTip.SetTip(button, "菜单");
+        _menuButton = button;
+        return button;
     }
 
     private MenuItem Item(string header, Func<Task> action)
@@ -648,7 +542,7 @@ internal sealed class ShellWindow : Window
     {
         var panel = new DockPanel { Width = 300 };
 
-        // 标题与动作同一行：只有四个动作，单独占一行会显得又空又散
+        // 标题与动作同一行
         var header = new DockPanel
         {
             Margin = new Thickness(Tokens.Space4, 0, Tokens.Space2, Tokens.Space2),
@@ -657,7 +551,7 @@ internal sealed class ShellWindow : Window
 
         var title = new TextBlock
         {
-            Text = "数据库资源管理器",
+            Text = "数据库",
             FontSize = 12,
             FontWeight = FontWeight.SemiBold,
             Foreground = Palette.Muted,
@@ -672,12 +566,8 @@ internal sealed class ShellWindow : Window
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
-                IconButton("plus", "新建查询", () =>
-                {
-                    SetSql("-- 新查询" + Environment.NewLine);
-                    _editor.Focus();
-                    return Task.CompletedTask;
-                }),
+                IconButton("plug", "连接数据源", ShowConnectAsync),
+                IconButton("unplug", "断开连接", DisconnectAsync),
                 IconButton("refresh", "重新载入结构", async () =>
                 {
                     if (_session is not null)
@@ -723,7 +613,7 @@ internal sealed class ShellWindow : Window
         _editor.Background = Palette.Background;
         _editor.Padding = new Thickness(6, 6, 0, 6);
 
-        // 当前行高亮与行号配色：没有这两条，光标在哪一行全靠找
+        // 当前行高亮与行号配色
         _editor.Options.HighlightCurrentLine = true;
         _editor.TextArea.TextView.CurrentLineBackground = new SolidColorBrush(Color.Parse("#1C1E21"));
         _editor.TextArea.TextView.CurrentLineBorder = new Pen(new SolidColorBrush(Color.Parse("#26282C")), 1);
@@ -925,7 +815,7 @@ internal sealed class ShellWindow : Window
         return single.Length <= 120 ? single : single[..120] + "…";
     }
 
-    /// <summary>执行键：24 见方的空白按钮里放一枚 16 号实心三角，颜色照 DataGrip 抓到的 #4B7D4F。</summary>
+    /// <summary>执行键：16 号实心三角，颜色 #4B7D4F。</summary>
     private Button RunButton()
     {
         var button = new Button
@@ -1042,9 +932,6 @@ internal sealed class ShellWindow : Window
 
         var descriptor = _session.Descriptor;
         _tabTitle.Text = descriptor.DisplayName + " · " + profile.Name;
-        _connectionDot.Fill = Palette.Success;
-        _connectionLabel.Text = descriptor.DisplayName + (profile.ConnectionString.Length > 0 ? " · 已连接" : string.Empty)
-                                + (_session.ReadOnly ? " · 只读" : string.Empty);
 
         await _tree.LoadAsync(_session, profile.Name);
         SetStatus("已连接，正在载入元数据…");
@@ -1110,8 +997,6 @@ internal sealed class ShellWindow : Window
         _grid.SetResult(null);
         _resultSummary.Text = string.Empty;
         _resultFlags.Text = string.Empty;
-        _connectionDot.Fill = Palette.Muted;
-        _connectionLabel.Text = "未连接";
         _tabTitle.Text = "DataSurf";
         _infoLabel.Text = string.Empty;
         _tree.View.Items.Clear();
@@ -1534,7 +1419,7 @@ internal sealed class ShellWindow : Window
             _tableDocs[i].IsVisible = i + 1 == index;
         }
 
-        // 结果区属于查询页：看表数据时把下半屏让给数据本身
+        // 结果区只在查询页显示
         if (_resultPanel is not null)
         {
             _resultPanel.IsVisible = query;

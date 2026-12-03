@@ -45,6 +45,8 @@ internal static class Icons
         ["align"] = Icon.TextAlignLeft,
         ["sort-up"] = Icon.ArrowSortUp,
         ["sort-down"] = Icon.ArrowSortDown,
+        ["more"] = Icon.MoreHorizontal,
+        ["menu"] = Icon.Navigation,
     };
 
     /// <summary>

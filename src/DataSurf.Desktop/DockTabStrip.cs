@@ -5,10 +5,7 @@ using Avalonia.Layout;
 namespace DataSurf.Desktop;
 
 /// <summary>
-/// 页签条。Avalonia 12 没有独立 TabStrip（TabControl 自带内容区，FluentAvalonia 的 TabView
-/// 也是「页签 + 内容」的整体容器），而工具条要单独占一行，所以这里只封一层条状容器。
-/// 页签本身是库的 Button：未选中用常规样式，选中挂库自带的 accent 类，
-/// 颜色、悬停、按下、焦点一律不覆盖。
+/// 页签条容器：横向排列的按钮，选中项挂 accent 类。
 /// </summary>
 internal sealed class DockTabStrip : UserControl
 {

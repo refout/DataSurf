@@ -5,18 +5,16 @@
              RequestedThemeVariant="Dark">
 
   <Application.Styles>
-    <!-- 不设强调色、不覆盖任何语义资源：深浅、强调色、控件密度全部由 FluentAvalonia 决定。 -->
     <sty:FluentAvaloniaTheme />
-    <!-- 这一条不是外观覆盖：AvaloniaEdit 不带模板，不挂就整块是黑的 -->
+    <!-- AvaloniaEdit 的控件模板 -->
     <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
 
-    <!-- 下面三条不是皮肤，是“能不能读”：FluentAvalonia 的 DataGrid 单元格内边距为 0，
-         相邻两列的值会直接粘在一起（alice@example.comactive），行号和首列也会粘住。
-         只补内边距，不碰行高、字号、颜色。 -->
+    <!-- 图标按钮不留内边距，图标才能落在正中 -->
     <Style Selector=":is(Button).icon">
       <Setter Property="Padding" Value="0" />
     </Style>
 
+    <!-- 单元格与行号栏的左右内边距，避免相邻列的值贴在一起 -->
     <Style Selector="DataGridCell">
       <Setter Property="Padding" Value="8,0" />
     </Style>

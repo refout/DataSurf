@@ -61,6 +61,12 @@ public partial class App : Application
                 window.LogLayout();
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_MENU") == "1")
+            {
+                window.OpenMenuForTest();
+                await Task.Delay(600);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_COMPLETE") == "1")
             {
                 var count = await window.CountCompletionsAsync();
