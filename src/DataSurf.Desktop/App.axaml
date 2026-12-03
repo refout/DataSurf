@@ -96,9 +96,9 @@
     </Style>
 
     <Style Selector="TreeViewItem">
-      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="MinHeight" Value="24" />
       <Setter Property="FontSize" Value="13" />
-      <Setter Property="Padding" Value="4,0,6,0" />
+      <Setter Property="Padding" Value="2,0,4,0" />
     </Style>
 
     <Style Selector="ToolTip">
@@ -113,6 +113,53 @@
 
     <Style Selector="GridSplitter">
       <Setter Property="Background" Value="#2F3136" />
+    </Style>
+
+    <!-- 结果网格：DataGrid 的形态交给库，只把密度和配色收到 DataGrip 那一档 -->
+    <Style Selector="DataGrid">
+      <Setter Property="RowHeight" Value="24" />
+      <Setter Property="ColumnHeaderHeight" Value="26" />
+      <Setter Property="Background" Value="#191A1C" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="GridLinesVisibility" Value="Horizontal" />
+      <Setter Property="HorizontalGridLinesBrush" Value="#24262A" />
+      <Setter Property="VerticalGridLinesBrush" Value="Transparent" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style Selector="DataGridColumnHeader">
+      <Setter Property="Background" Value="#24262A" />
+      <Setter Property="Foreground" Value="#9A9EA6" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="BorderBrush" Value="#33363B" />
+      <Setter Property="BorderThickness" Value="0,0,1,0" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+
+    <Style Selector="DataGridCell">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <Style Selector="DataGridRow">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <!-- 行号栏：DataGrid 的行头，跟着滚动走；DataGrip 这里是浅一档的底 + 右分隔 -->
+    <Style Selector="DataGridRowHeader">
+      <Setter Property="Background" Value="#1E1F23" />
+      <Setter Property="Foreground" Value="#5C6066" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Padding" Value="0,0,10,0" />
+      <Setter Property="BorderBrush" Value="#2F3136" />
+      <Setter Property="BorderThickness" Value="0,0,1,0" />
+      <Setter Property="HorizontalContentAlignment" Value="Right" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
 
     <!-- 图标按钮：24 见方、无底色，DataGrip 的工具条就是这个密度 -->

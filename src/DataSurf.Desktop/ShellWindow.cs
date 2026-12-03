@@ -70,12 +70,9 @@ internal sealed class ShellWindow : Window
     private readonly SchemaTree _tree;
     private readonly ObjectPanel _objectPanel = new();
     private readonly MenuItem _showObjectDetail = new();
-    private readonly TextBox _cellEditor = new();
     private readonly TextBlock _editSummary = new();
     private readonly Button _commitEditsButton = new();
     private readonly Button _revertEditsButton = new();
-    private (int Row, int Column) _editingCell = (-1, -1);
-    private bool _committingCell;
     private IReadOnlyList<ColumnInfo> _tableColumns = Array.Empty<ColumnInfo>();
     private string _targetSchema = string.Empty;
     private string _targetTable = string.Empty;
@@ -120,7 +117,7 @@ internal sealed class ShellWindow : Window
         _editor.TextArea.TextEntered += OnTextEntered;
         _editor.Text = "select id, name, status, is_active, created_at from users order by id;";
 
-        _grid.CellEditRequested += ShowCellEditor;
+        _grid.EditsChanged += UpdateEditBar;
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         Opened += async (_, _) => await AutoConnectAsync();
         Closing += (_, _) => _execution?.Cancel();
@@ -311,9 +308,16 @@ internal sealed class ShellWindow : Window
             Children = { tabs, newQuery },
         };
 
-        var bar = new DockPanel { Height = Tokens.Tab, Background = Palette.Background, LastChildFill = true };
+        // 页签条底下一条 1px 分隔线：没有它，页签和下面的工具条糊成一片
+        var bar = new Border
+        {
+            Height = Tokens.Tab + 1,
+            Background = Palette.Background,
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 0, 0, 1),
+            Child = new DockPanel { LastChildFill = true, Children = { strip } },
+        };
         DockPanel.SetDock(strip, Dock.Left);
-        bar.Children.Add(strip);
         return bar;
     }
 
@@ -730,7 +734,12 @@ internal sealed class ShellWindow : Window
 
         var tabs = BuildEditorTabs();
 
-        _queryDoc = new DockPanel { Children = { BuildEditorToolbar(), _editor } };
+        var toolbar = BuildEditorToolbar();
+        var queryDoc = new DockPanel();
+        DockPanel.SetDock(toolbar, Dock.Top);
+        queryDoc.Children.Add(toolbar);
+        queryDoc.Children.Add(_editor);
+        _queryDoc = queryDoc;
         _docHost.Children.Add(_queryDoc);
 
         var work = new DockPanel();
@@ -843,18 +852,7 @@ internal sealed class ShellWindow : Window
         _planScroll.Content = _planLog;
         _planScroll.IsVisible = false;
 
-        _cellEditor.FontFamily = FontFamily.Parse(Palette.MonoFont);
-        _cellEditor.FontSize = 12;
-        _cellEditor.Padding = new Thickness(6, 0);
-        _cellEditor.MinHeight = 0;
-        _cellEditor.BorderThickness = new Thickness(1);
-        _cellEditor.BorderBrush = Palette.Accent;
-        _cellEditor.Background = Palette.SurfaceAlt;
-        _cellEditor.IsVisible = false;
-        _cellEditor.KeyDown += OnCellEditorKeyDown;
-        _cellEditor.LostFocus += (_, _) => CommitCellEditor(apply: true);
-
-        var body = new Panel { Children = { _grid, _cellEditor, _outputScroll, _planScroll } };
+        var body = new Panel { Children = { _grid, _outputScroll, _planScroll } };
 
         var panel = new DockPanel { Background = Palette.Background, Children = { header, body } };
         DockPanel.SetDock(header, Dock.Top);
@@ -1589,71 +1587,6 @@ internal sealed class ShellWindow : Window
         catch (Exception ex)
         {
             SetStatus("读取对象详情失败：" + ex.Message, error: true);
-        }
-    }
-
-    /// <summary>
-    /// 就地编辑：把输入框贴到单元格上。DataGrip 也一样，双击之后原地改，
-    /// 关闭时只记进待提交列表，不立刻发 UPDATE。
-    /// </summary>
-    private void ShowCellEditor(ResultGridView.CellEditRequest request)
-    {
-        var bounds = request.Bounds;
-        if (bounds.Width < 40 || bounds.Y + bounds.Height > _grid.Bounds.Height)
-        {
-            return;
-        }
-
-        _editingCell = (request.ViewRow, request.Column);
-        _cellEditor.Margin = new Thickness(bounds.X, bounds.Y, 0, 0);
-        _cellEditor.Width = Math.Max(80, bounds.Width);
-        _cellEditor.Height = bounds.Height;
-        _cellEditor.Text = request.Text == "NULL" ? string.Empty : request.Text;
-        _cellEditor.IsVisible = true;
-        _cellEditor.Focus();
-        _cellEditor.SelectAll();
-    }
-
-    private void OnCellEditorKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Enter)
-        {
-            CommitCellEditor(apply: true);
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Escape)
-        {
-            CommitCellEditor(apply: false);
-            e.Handled = true;
-        }
-    }
-
-    private void CommitCellEditor(bool apply)
-    {
-        if (_committingCell || _editingCell.Row < 0)
-        {
-            return;
-        }
-
-        _committingCell = true;
-        try
-        {
-            var (row, column) = _editingCell;
-            _editingCell = (-1, -1);
-            _cellEditor.IsVisible = false;
-
-            if (apply)
-            {
-                var text = _cellEditor.Text ?? string.Empty;
-                _grid.SetCellValue(row, column, string.Equals(text, "NULL", StringComparison.OrdinalIgnoreCase) ? null : text);
-                UpdateEditBar();
-            }
-
-            _grid.Focus();
-        }
-        finally
-        {
-            _committingCell = false;
         }
     }
 

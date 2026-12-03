@@ -49,12 +49,28 @@ internal sealed class DockTabStrip : UserControl
             Padding = new Thickness(12, 0),
             CornerRadius = new CornerRadius(3, 3, 0, 0),
             Background = Brushes.Transparent,
-            BorderThickness = new Thickness(0, 2, 0, 0),
+            BorderThickness = new Thickness(0),
             BorderBrush = Brushes.Transparent,
             FontSize = 12,
             Foreground = Palette.Muted,
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
+        };
+
+        // 悬停只改底色，选中态仍然是 Select 里那一档，两者不打架
+        button.PointerEntered += (_, _) =>
+        {
+            if (!button.Classes.Contains("selected"))
+            {
+                button.Background = Palette.TabHover;
+            }
+        };
+        button.PointerExited += (_, _) =>
+        {
+            if (!button.Classes.Contains("selected"))
+            {
+                button.Background = Brushes.Transparent;
+            }
         };
 
         var index = _buttons.Count;
@@ -82,8 +98,8 @@ internal sealed class DockTabStrip : UserControl
         {
             var selected = i == index;
             _buttons[i].Classes.Set("selected", selected);
-            _buttons[i].Background = selected ? Palette.AccentSoft : Brushes.Transparent;
-            _buttons[i].BorderBrush = selected ? Palette.AccentEdge : Brushes.Transparent;
+            _buttons[i].Background = selected ? Palette.TabActive : Brushes.Transparent;
+            _buttons[i].BorderBrush = Brushes.Transparent;
             _buttons[i].Foreground = selected ? Palette.TextStrong : Palette.Muted;
         }
 

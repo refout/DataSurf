@@ -203,7 +203,7 @@ internal sealed class SchemaTree
 
         if (icon is not null)
         {
-            header.Children.Add(Icons.View(icon, 14, brush));
+            header.Children.Add(Icons.View(icon, 13, brush));
         }
 
         header.Children.Add(new TextBlock

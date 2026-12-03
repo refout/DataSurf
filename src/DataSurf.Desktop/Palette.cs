@@ -29,6 +29,10 @@ internal static class Palette
     public static readonly IBrush Edit = Brush("#62B543");
     public static readonly IBrush AccentSoft = Brush("#233558");
     public static readonly IBrush AccentEdge = Brush("#2D4981");
+
+    /// <summary>选中的文档页签：比内容区亮一档，比强调色淡，和 DataGrip 的选中页签同一观感。</summary>
+    public static readonly IBrush TabActive = Brush("#2B2D30");
+    public static readonly IBrush TabHover = Brush("#232528");
     public static readonly IBrush Error = Brush("#DB5C5C");
     public static readonly IBrush Warning = Brush("#D6AE58");
     public static readonly IBrush Success = Brush("#5FAF5F");
