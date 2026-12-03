@@ -40,7 +40,7 @@ internal sealed class ResultGridView : UserControl
     private QueryResult? _result;
     private bool _suppressEdit;
     private string _filter = string.Empty;
-    private (int Index, object? Value)? _columnFilter;
+
     private DataKind[] _kinds = Array.Empty<DataKind>();
 
     public ResultGridView()
@@ -137,7 +137,7 @@ internal sealed class ResultGridView : UserControl
             return false;
         }
 
-        _columnFilter = (index, value);
+        _valueFilters[index] = new HashSet<string>(StringComparer.Ordinal) { Format(value) };
         _suppressEdit = true;
         try
         {
@@ -223,6 +223,123 @@ internal sealed class ResultGridView : UserControl
     /// <summary>右键导出结果，交给外壳写文件。</summary>
     public event Action<string>? ExportRequested;
 
+    /// <summary>列头点击：按该列回库排序；按住 Shift 追加为多列。</summary>
+    public event Action<int, bool>? SortRequested;
+
+    /// <summary>本地筛选变化，外壳据此刷新“本页命中”数字。</summary>
+    public event Action? FilterChanged;
+
+    private readonly Dictionary<int, HashSet<string>> _valueFilters = new();
+    private readonly List<Action> _filterHooks = new();
+    private int _localSortIndex = -1;
+    private bool _localSortDesc;
+
+    /// <summary>本页排序（不动数据库），只对已载入的行生效。</summary>
+    public void SortLocal(int index, bool descending)
+    {
+        _localSortIndex = index;
+        _localSortDesc = descending;
+        RebuildRows();
+        FilterChanged?.Invoke();
+    }
+
+    public bool IsLocalSorted(int index) => _localSortIndex == index;
+
+    /// <summary>某列在“已载入的行里”命中多少行，供列头显示命中数。</summary>
+    public int ColumnHitCount(int index)
+    {
+        if (_result is null)
+        {
+            return 0;
+        }
+
+        var count = 0;
+        foreach (var values in _result.Rows)
+        {
+            if (!Passes(values, _filter.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)))
+            {
+                continue;
+            }
+
+            if (!PassesColumnFilters(values))
+            {
+                continue;
+            }
+
+            count++;
+        }
+
+        return count;
+    }
+
+    public IReadOnlyList<string> DistinctValues(int index, int max = 50)
+    {
+        if (_result is null || index >= _result.Columns.Count)
+        {
+            return [];
+        }
+
+        var seen = new List<string>();
+        var set = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var values in _result.Rows)
+        {
+            if (index >= values.Length)
+            {
+                continue;
+            }
+
+            var text = Format(values[index]);
+            if (set.Add(text))
+            {
+                seen.Add(text);
+                if (seen.Count >= max)
+                {
+                    break;
+                }
+            }
+        }
+
+        return seen;
+    }
+
+    public void SetValueFilter(int index, IEnumerable<string>? allowed)
+    {
+        if (allowed is null)
+        {
+            _valueFilters.Remove(index);
+        }
+        else
+        {
+            _valueFilters[index] = new HashSet<string>(allowed, StringComparer.Ordinal);
+        }
+
+        RebuildRows();
+        foreach (var hook in _filterHooks)
+        {
+            hook();
+        }
+
+        FilterChanged?.Invoke();
+    }
+
+    public bool HasValueFilter(int index) => _valueFilters.ContainsKey(index);
+
+    /// <summary>本页是否还有额外筛选/排序，仅影响提示文案。</summary>
+    public bool HasLocalView => _filter.Length > 0 || _valueFilters.Count > 0 || _localSortIndex >= 0;
+
+    private bool PassesColumnFilters(object?[] values)
+    {
+        foreach (var (index, allowed) in _valueFilters)
+        {
+            if (index >= values.Length || !allowed.Contains(Format(values[index])))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     /// <summary>有待提交的单元格修改时才允许双击进入编辑。</summary>
     public bool Editable
     {
@@ -256,11 +373,123 @@ internal sealed class ResultGridView : UserControl
         }
     }
 
+    /// <summary>
+    /// 列头：名称点一下回库排序（Shift 追加多列），右侧漏斗打开本页取值筛选，
+    /// 筛选生效时名称后面挂上本页命中数。整块头部都是本地行为，不额外发查询。
+    /// </summary>
+    private Control BuildHeader(int index, string name)
+    {
+        var label = new TextBlock
+        {
+            Text = name,
+            FontSize = 11,
+            VerticalAlignment = VerticalAlignment.Center,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+        };
+        var hit = new TextBlock
+        {
+            FontSize = 10,
+            Foreground = Palette.Faint,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(4, 0, 0, 0),
+        };
+        var filter = new Button
+        {
+            Classes = { "icon" },
+            Content = Icons.View("chevron-down", 12, Palette.Muted),
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(2, 0, 0, 0),
+        };
+        ToolTip.SetTip(filter, "本页取值筛选");
+
+        void RefreshHit()
+        {
+            hit.Text = HasValueFilter(index) ? ColumnHitCount(index).ToString(CultureInfo.InvariantCulture) : string.Empty;
+        }
+
+        RefreshHit();
+        _filterHooks.Add(RefreshHit);
+
+        var flyout = new MenuFlyout();
+        flyout.Opening += (_, _) => FillValueFilter(flyout, index);
+        filter.Flyout = flyout;
+
+        label.PointerPressed += (_, e) =>
+        {
+            var append = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+            SortRequested?.Invoke(index, append);
+            e.Handled = true;
+        };
+
+        var header = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(filter, Dock.Right);
+        header.Children.Add(filter);
+        header.Children.Add(new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 0,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children = { label, hit },
+        });
+        return header;
+    }
+
+    private void FillValueFilter(MenuFlyout flyout, int index)
+    {
+        flyout.Items.Clear();
+        var values = DistinctValues(index);
+        var allowed = HasValueFilter(index) ? _valueFilters[index] : new HashSet<string>(values, StringComparer.Ordinal);
+
+        var boxes = new List<(CheckBox Box, string Value)>();
+        foreach (var value in values)
+        {
+            var box = new CheckBox
+            {
+                Content = value.Length > 40 ? value[..40] + "…" : value,
+                IsChecked = allowed.Contains(value),
+                Margin = new Thickness(0, 1, 0, 1),
+            };
+            boxes.Add((box, value));
+            flyout.Items.Add(new MenuItem { Header = box });
+        }
+
+        void Apply()
+        {
+            var keep = boxes.Where(pair => pair.Box.IsChecked == true).Select(pair => pair.Value).ToArray();
+            SetValueFilter(index, keep.Length == values.Count ? null : keep);
+            flyout.Hide();
+        }
+
+        foreach (var (box, _) in boxes)
+        {
+            box.IsCheckedChanged += (_, _) => Apply();
+        }
+
+        flyout.Items.Add(new Separator());
+        var sortAsc = new MenuItem { Header = "本页升序（不重查）" };
+        sortAsc.Click += (_, _) =>
+        {
+            SortLocal(index, false);
+            FilterChanged?.Invoke();
+        };
+        var sortDesc = new MenuItem { Header = "本页降序（不重查）" };
+        sortDesc.Click += (_, _) =>
+        {
+            SortLocal(index, true);
+            FilterChanged?.Invoke();
+        };
+        flyout.Items.Add(sortAsc);
+        flyout.Items.Add(sortDesc);
+
+        var clear = new MenuItem { Header = "清除本列筛选" };
+        clear.Click += (_, _) => SetValueFilter(index, null);
+        flyout.Items.Add(clear);
+    }
+
     /// <summary>当前列名；没选中列就是空，调用方按全部列处理。</summary>
-    public IReadOnlyList<string> SelectedColumnNames =>
-        _grid.CurrentColumn?.Header?.ToString() is { Length: > 0 } name
-            ? new[] { name }
-            : Array.Empty<string>();
+    public IReadOnlyList<string> SelectedColumnNames => _grid.CurrentColumn?.Tag is int index
+        ? new[] { ColumnNames[index] }
+        : Array.Empty<string>();
 
     public bool HasEdits => _rows.Any(static row => row.Pending.Count > 0);
 
@@ -297,7 +526,8 @@ internal sealed class ResultGridView : UserControl
         try
         {
             _result = result;
-            _columnFilter = null;
+
+            _filterHooks.Clear();
             _rows.Clear();
             _grid.Columns.Clear();
 
@@ -325,7 +555,7 @@ internal sealed class ResultGridView : UserControl
                 var numeric = IsNumericColumn(result, index);
                 var column = new DataGridTemplateColumn
                 {
-                    Header = result.Columns[index].Name,
+                    Header = BuildHeader(index, result.Columns[index].Name),
                     Width = DataGridLength.Auto,
                     Tag = index,
                     SortMemberPath = "Cells[" + index + "]",
@@ -342,7 +572,7 @@ internal sealed class ResultGridView : UserControl
                 _rows.Add(new DataRow(result.Rows[i], i + 1, result.Columns.Count));
             }
 
-            if (!string.IsNullOrEmpty(_filter))
+            if (HasLocalView)
             {
                 RebuildRows();
             }
@@ -434,23 +664,34 @@ internal sealed class ResultGridView : UserControl
             return;
         }
 
+        var ordered = new List<(int Number, object?[] Values)>();
         for (var i = 0; i < _result.Rows.Count; i++)
         {
             var values = _result.Rows[i];
-            if (tokens.Length > 0 && !Matches(values, tokens))
+            if (!Passes(values, tokens) || !PassesColumnFilters(values))
             {
                 continue;
             }
 
-            if (_columnFilter is { } filter
-                && (filter.Index >= values.Length
-                    || !string.Equals(Format(values[filter.Index]), Format(filter.Value), StringComparison.Ordinal)))
-            {
-                continue;
-            }
+            ordered.Add((i + 1, values));
+        }
 
-            var row = new DataRow(values, i + 1, _result.Columns.Count);
-            if (pending.TryGetValue(i + 1, out var cells))
+        if (_localSortIndex >= 0)
+        {
+            var index = _localSortIndex;
+            ordered.Sort((left, right) =>
+            {
+                var a = index < left.Values.Length ? left.Values[index] : null;
+                var b = index < right.Values.Length ? right.Values[index] : null;
+                var compared = CompareValues(a, b);
+                return _localSortDesc ? -compared : compared;
+            });
+        }
+
+        foreach (var (number, values) in ordered)
+        {
+            var row = new DataRow(values, number, _result.Columns.Count);
+            if (pending.TryGetValue(number, out var cells))
             {
                 foreach (var pair in cells)
                 {
@@ -467,7 +708,24 @@ internal sealed class ResultGridView : UserControl
         }
     }
 
-    private static bool Matches(object?[] values, string[] tokens)
+    private static int CompareValues(object? left, object? right)
+    {
+        if (left is null)
+        {
+            return right is null ? 0 : 1;
+        }
+
+        if (right is null)
+        {
+            return -1;
+        }
+
+        return left is IComparable comparable && left.GetType() == right.GetType()
+            ? comparable.CompareTo(right)
+            : string.Compare(Format(left), Format(right), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool Passes(object?[] values, string[] tokens)
     {
         foreach (var token in tokens)
         {
@@ -896,5 +1154,10 @@ internal sealed class ResultGridView : UserControl
         }
     }
 }
+
+
+
+
+
 
 

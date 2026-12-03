@@ -112,6 +112,29 @@ public partial class App : Application
                     openParts[^1]);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_COLFILTER") is { Length: > 0 } colFilter)
+            {
+                // 格式：public/users:4:false
+                var parts = colFilter.Split(':');
+                var table = parts[0].Split('/', 2);
+                var document = await window.OpenTableDocumentForTestAsync(
+                    table.Length == 2 ? table[0] : "public",
+                    table[^1]);
+                await Task.Delay(600);
+                if (document is not null)
+                {
+                    var column = int.Parse(parts.Length > 1 ? parts[1] : "0");
+                    var value = parts.Length > 2 ? parts[2] : "false";
+                    document.DebugFilterColumn(column, value);
+                    if (Environment.GetEnvironmentVariable("DS_UI_COLFILTER_SORT") == "1")
+                    {
+                        await document.DebugSortColumnAsync(column);
+                    }
+                }
+
+                await Task.Delay(400);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_COLUMNS") is { Length: > 0 } columnsTarget)
             {
                 var parts = columnsTarget.Split('/', 2);

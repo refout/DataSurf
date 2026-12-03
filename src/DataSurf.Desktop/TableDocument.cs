@@ -39,6 +39,7 @@ internal sealed class TableDocument : UserControl
     private IReadOnlyList<ColumnInfo> _columns = Array.Empty<ColumnInfo>();
     private string _whereClause = string.Empty;
     private bool _freezeFirst;
+    private readonly List<(string Column, bool Descending)> _orders = new();
 
     public TableDocument(IDbSession session, string schema, string table)
     {
@@ -46,6 +47,9 @@ internal sealed class TableDocument : UserControl
         _schema = schema;
         _table = table;
         Key = string.IsNullOrEmpty(schema) ? table : schema + "." + table;
+
+        _grid.FilterChanged += UpdateSummary;
+        _grid.SortRequested += (index, append) => _ = SortByColumnAsync(index, append);
 
         _title.Text = Key;
         _title.FontSize = 12;
@@ -469,6 +473,9 @@ internal sealed class TableDocument : UserControl
         {
             var sql = "select * from " + Quote(_schema) + "." + Quote(_table)
                       + (string.IsNullOrEmpty(_whereClause) ? string.Empty : " where " + _whereClause)
+                      + (_orders.Count == 0
+                          ? string.Empty
+                          : " order by " + string.Join(", ", _orders.Select(order => Quote(order.Column) + (order.Descending ? " desc" : " asc"))))
                       + " limit " + limit + ";";
             var result = await _session.ExecuteAsync(sql, CancellationToken.None);
             _grid.SetResult(result);
@@ -507,6 +514,46 @@ internal sealed class TableDocument : UserControl
     }
 
     /// <summary>筛选生效时在统计前补“x / y 行”，清空后回到原始统计。</summary>
+    /// <summary>点列头按该列回库排序，Shift 追加为多列；只改 ORDER BY，条件保持原样。</summary>
+    private async Task SortByColumnAsync(int index, bool append)
+    {
+        var names = _grid.ColumnNames;
+        if (index < 0 || index >= names.Count)
+        {
+            return;
+        }
+
+        var name = names[index];
+        var existing = _orders.FindIndex(order => order.Column.Equals(name, StringComparison.OrdinalIgnoreCase));
+        if (!append)
+        {
+            var descending = existing >= 0 && !_orders[existing].Descending;
+            _orders.Clear();
+            _orders.Add((name, descending));
+        }
+        else if (existing >= 0)
+        {
+            _orders[existing] = (name, !_orders[existing].Descending);
+        }
+        else
+        {
+            _orders.Add((name, false));
+        }
+
+        await ReloadAsync();
+    }
+
+    /// <summary>自检：给某列勾一个取值，验证“本页命中”与列头计数。</summary>
+    internal void DebugFilterColumn(int column, string value)
+    {
+        _grid.SetValueFilter(column, new[] { value });
+        UpdateSummary();
+        Console.WriteLine("COLFILTER=" + column + " HIT=" + _grid.ColumnHitCount(column) + " VISIBLE=" + _grid.VisibleRowCount + " SUMMARY=" + _summary.Text);
+    }
+
+    /// <summary>自检：列头点击的回库排序。</summary>
+    internal Task DebugSortColumnAsync(int column) => SortByColumnAsync(column, false);
+
     private void UpdateSummary()
     {
         if (_lastResult is null)
@@ -515,9 +562,13 @@ internal sealed class TableDocument : UserControl
         }
 
         _summary.Foreground = Palette.Muted;
-        _summary.Text = string.IsNullOrWhiteSpace(_filter.Text)
-            ? _baseSummary
-            : _grid.VisibleRowCount + " / " + _lastResult.Rows.Count + " 行 · 本页筛选";
+        var server = string.IsNullOrEmpty(_whereClause) ? string.Empty : " · 条件 " + _whereClause;
+        var sort = _orders.Count == 0
+            ? string.Empty
+            : " · 排序 " + string.Join(", ", _orders.Select(order => order.Column + (order.Descending ? " ↓" : " ↑")));
+        _summary.Text = _grid.HasLocalView
+            ? "本页命中 " + _grid.VisibleRowCount + " / " + _lastResult.Rows.Count + " 行" + server + sort
+            : _baseSummary + server + sort;
     }
 
     /// <summary>自检用：写入服务端 WHERE 并重新取数。</summary>
