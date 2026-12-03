@@ -43,6 +43,88 @@
         <Setter Property="BorderBrush" Value="#3574f0" />
       </Style>
     </ControlTheme>
+    <!-- 树行的展开箭头：Fluent 的 ToggleButton 选中时会给一块强调色底，
+         在深色树里像贴了个蓝方块，所以整块换成一个只有箭头的模板 -->
+    <ControlTheme x:Key="TreeChevron" TargetType="ToggleButton">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <ContentPresenter Content="{TemplateBinding Content}"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center" />
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+
+    <!-- 树行：24 高、16 见方的箭头框、选中 3 圆角，和 DataGrip 的树一个密度。
+         之前是直接改 Fluent 模板的零散属性，行高、悬停、箭头位置都各管一段，
+         叠在一起就是“生硬”。 -->
+    <ControlTheme x:Key="{x:Type TreeViewItem}" TargetType="TreeViewItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MinHeight" Value="26" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="#c5c8ce" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <StackPanel>
+            <Border Name="PART_LayoutRoot"
+                    Background="Transparent"
+                    CornerRadius="3"
+                    Height="26"
+                    Margin="4,0,6,0">
+              <Grid ColumnDefinitions="16,*">
+                <ToggleButton Name="PART_ExpandCollapseChevron"
+                              Theme="{StaticResource TreeChevron}"
+                              Grid.Column="0"
+                              Width="16" Height="16"
+                              MinWidth="0" MinHeight="0"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center"
+                              IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}">
+                  <Path Name="Chevron" Data="M9 5.5 15.5 12 9 18.5"
+                        Stroke="#8c9099" StrokeThickness="1.5"
+                        StrokeLineCap="Round" StrokeJoin="Round"
+                        Width="11" Height="11" Stretch="Uniform"
+                        RenderTransformOrigin="50%,50%" />
+                </ToggleButton>
+                <ContentPresenter Name="PART_HeaderPresenter"
+                                  Grid.Column="1"
+                                  Content="{TemplateBinding Header}"
+                                  ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                  VerticalAlignment="Center"
+                                  Margin="2,0,0,0" />
+              </Grid>
+            </Border>
+            <ItemsPresenter Name="PART_ItemsPresenter" Margin="12,0,0,0"
+                            IsVisible="{TemplateBinding IsExpanded}" />
+          </StackPanel>
+        </ControlTemplate>
+      </Setter>
+
+      <Style Selector="^:expanded /template/ Path#Chevron">
+        <Setter Property="RenderTransform" Value="rotate(90deg)" />
+      </Style>
+
+      <Style Selector="^:pointerover /template/ Border#PART_LayoutRoot">
+        <Setter Property="Background" Value="#1f2124" />
+      </Style>
+
+      <Style Selector="^:selected /template/ Border#PART_LayoutRoot">
+        <Setter Property="Background" Value="#233558" />
+      </Style>
+
+      <Style Selector="^:selected:pointerover /template/ Border#PART_LayoutRoot">
+        <Setter Property="Background" Value="#26395e" />
+      </Style>
+
+      <Style Selector="^:focus-visible /template/ Border#PART_LayoutRoot">
+        <Setter Property="BorderBrush" Value="#3574f0" />
+        <Setter Property="BorderThickness" Value="1" />
+      </Style>
+    </ControlTheme>
+
   </Application.Resources>
 
   <Application.Styles>
@@ -188,31 +270,6 @@
 
     <Style Selector="CheckBox:pointerover /template/ Border#PART_Box">
       <Setter Property="BorderBrush" Value="#8c9099" />
-    </Style>
-
-    <Style Selector="TreeView">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Padding" Value="0" />
-    </Style>
-
-    <Style Selector="TreeViewItem">
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="MinHeight" Value="26" />
-      <Setter Property="Margin" Value="0" />
-      <Setter Property="FontSize" Value="13" />
-    </Style>
-
-    <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot">
-      <Setter Property="Background" Value="#233558" />
-    </Style>
-
-    <Style Selector="TreeViewItem:pointerover /template/ Border#PART_LayoutRoot">
-      <Setter Property="Background" Value="#1e1f23" />
-    </Style>
-
-    <!-- Fluent 的子层缩进是 16，层级一深就飘到右边；收到 10 与 13 号字更配 -->
-    <Style Selector="TreeViewItem /template/ ItemsPresenter#PART_ItemsPresenter">
-      <Setter Property="Margin" Value="10,0,0,0" />
     </Style>
 
     <Style Selector="ToolTip">
