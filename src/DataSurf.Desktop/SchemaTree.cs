@@ -319,6 +319,53 @@ internal sealed class SchemaTree
         _ => "file-text"
     };
 
+    /// <summary>按名称过滤可见性：命中节点自动展开，被挡掉的容器留空但不报错。</summary>
+    public int ApplyFilter(string? text)
+    {
+        var token = (text ?? string.Empty).Trim();
+        var hits = 0;
+        foreach (var item in _view.Items)
+        {
+            if (item is TreeViewItem root)
+            {
+                Visible(root, isRoot: true);
+            }
+        }
+
+        return hits;
+
+        bool Visible(TreeViewItem node, bool isRoot)
+        {
+            var selfMatch = token.Length == 0
+                            || (Labels.TryGetValue(node, out var label)
+                                && label.Contains(token, StringComparison.OrdinalIgnoreCase));
+            var childMatch = false;
+            foreach (var child in node.Items)
+            {
+                if (child is TreeViewItem nested && Visible(nested, isRoot: false))
+                {
+                    childMatch = true;
+                }
+            }
+
+            var visible = isRoot || selfMatch || childMatch;
+            node.IsVisible = visible;
+
+            // 只展开容器与分组：展开对象节点会去拉列，搜索时不该顺手打一堆结构查询
+            if (token.Length > 0 && !isRoot && (selfMatch || childMatch) && node.Tag is not ObjectRef)
+            {
+                node.IsExpanded = true;
+            }
+
+            if (visible && selfMatch && !isRoot)
+            {
+                hits++;
+            }
+
+            return visible;
+        }
+    }
+
     private static TreeViewItem Node(string text, IBrush brush, string? icon = null, bool bold = false)
     {
         var header = new StackPanel
@@ -343,6 +390,11 @@ internal sealed class SchemaTree
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
         });
 
-        return new TreeViewItem { Header = header };
+        var item = new TreeViewItem { Header = header };
+        Labels.AddOrUpdate(item, text);
+        return item;
     }
+
+    /// <summary>节点的显示名，过滤时按它匹配。</summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TreeViewItem, string> Labels = new();
 }

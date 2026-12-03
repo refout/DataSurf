@@ -148,6 +148,12 @@ public partial class App : Application
                 await Task.Delay(200);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_TREE_FILTER") is { Length: > 0 } treeFilter)
+            {
+                window.TreeFilterForTest(treeFilter);
+                await Task.Delay(300);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_ER") is { Length: > 0 } erContainer)
             {
                 await window.DiagramForTestAsync(erContainer, Environment.GetEnvironmentVariable("DS_UI_ER_SHOT") ?? Path.Combine(Path.GetTempPath(), "ds-er.png"));

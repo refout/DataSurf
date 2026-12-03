@@ -91,6 +91,7 @@ internal sealed class ShellWindow : Window
     private readonly QuickDocPanel _quickDoc = new();
     private readonly FileHistoryStore _fileHistory = FileHistoryStore.CreateDefault();
     private readonly UiSettings _settings;
+    private readonly TextBox _treeSearch = new();
     private string _diagramContainer = "public";
     private DiagramWindow? _diagramWindow;
     private readonly MenuItem _themeItem = new();
@@ -678,6 +679,20 @@ internal sealed class ShellWindow : Window
 
         DockPanel.SetDock(header, Dock.Top);
         panel.Children.Add(header);
+
+        // 树内搜索：按名称模糊匹配，只改可见性，不重新拉结构
+        _treeSearch.PlaceholderText = "按名称过滤…";
+        _treeSearch.FontSize = 12;
+        _treeSearch.Margin = new Thickness(8, 0, 8, 6);
+        _treeSearch.TextChanged += (_, _) => ApplyTreeFilter(_treeSearch.Text);
+        var searchHost = new Border
+        {
+            Background = Palette.Surface,
+            Padding = new Thickness(0, 2, 0, 0),
+            Child = _treeSearch,
+        };
+        DockPanel.SetDock(searchHost, Dock.Top);
+        panel.Children.Add(searchHost);
 
         var scroll = new ScrollViewer { Content = _tree.View, Padding = new Thickness(0, 0, 0, 8) };
         panel.Children.Add(scroll);
@@ -1573,6 +1588,19 @@ internal sealed class ShellWindow : Window
         SetStatus("已恢复版本，当前内容也已留档");
     }
 
+    /// <summary>树内搜索：写入过滤词并回一条命中数，供状态栏与自检用。</summary>
+    private void ApplyTreeFilter(string? text)
+    {
+        var hits = _tree.ApplyFilter(text);
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            SetStatus("结构已重新载入");
+            return;
+        }
+
+        SetStatus(hits == 0 ? "没有匹配 “" + text + "” 的对象" : "匹配 " + hits + " 个对象", error: hits == 0);
+    }
+
     /// <summary>明暗切换：FluentAvalonia 变体与自有配色一起换，选择落盘。</summary>
     private void ToggleTheme()
     {
@@ -1841,6 +1869,14 @@ internal sealed class ShellWindow : Window
         await _tree.LoadAsync(_session, "默认连接");
         _diagramContainer = _tree.CurrentContainer;
         SetStatus("结构已重新载入");
+    }
+
+    /// <summary>自检用：写入树内搜索词，打印命中数。</summary>
+    internal void TreeFilterForTest(string text)
+    {
+        _treeSearch.Text = text;
+        var hits = _tree.ApplyFilter(text);
+        Console.WriteLine("TREE_FILTER=" + text + " hits=" + hits);
     }
 
     /// <summary>自检用：给当前表数据页写入筛选词。</summary>
