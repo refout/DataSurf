@@ -7,6 +7,7 @@ using DataSurf.Core;
 using DataSurf.Core.Audit;
 using DataSurf.Core.Editing;
 using DataSurf.Core.Safety;
+using DataSurf.Core.Values;
 using DataSurf.Sql.Structure;
 using DataSurf.Workspace;
 using ModelContextProtocol.Server;
@@ -61,7 +62,8 @@ public sealed class McpTools
         string? sshKeyPath = null,
         string? sshKeyPassphrase = null,
         bool sshAcceptHostKey = false,
-        string? environment = null)
+        string? environment = null,
+        bool allowAgent = true)
     {
         try
         {
@@ -79,7 +81,7 @@ public sealed class McpTools
                     sshAcceptHostKey);
             }
 
-            var session = await Broker.OpenAsync(name, provider, connectionString, readOnly, cts.Token, tunnel, environment);
+            var session = await Broker.OpenAsync(name, provider, connectionString, readOnly, cts.Token, tunnel, environment, allowAgent);
             var containers = await session.GetContainersAsync(cts.Token);
 
             return Json(writer =>
@@ -253,6 +255,127 @@ public sealed class McpTools
                     writer.WriteString("name", column.Name);
                     writer.WriteString("type", column.TypeName);
                     writer.WriteBoolean("nullable", column.Nullable);
+                    writer.WriteEndObject();
+                }
+
+                writer.WriteEndArray();
+            });
+        }
+        catch (Exception ex)
+        {
+            return Error(ex);
+        }
+    }
+
+    [McpServerTool(Name = "datasurf_describe"), Description("取一张表的完整上下文：列、主键、外键、行数估算、列基数与脱敏样例；samples=false 只要结构")]
+    public async Task<string> Describe(string name, string container, string table, bool samples = true)
+    {
+        if (!Broker.TryGet(name, out var session))
+        {
+            return NotFound(name);
+        }
+
+        if (!Broker.IsAgentAllowed(name))
+        {
+            return Json(writer =>
+            {
+                writer.WriteBoolean("ok", false);
+                writer.WriteString("error", "该连接未允许智能体访问，已拒绝请求");
+            });
+        }
+
+        try
+        {
+            var columns = await session.GetColumnsAsync(container, table, CancellationToken.None);
+            var foreignKeys = await session.GetForeignKeysAsync(container, table, CancellationToken.None);
+            TableSample? sample = null;
+            if (samples && session.Descriptor.Has(Capabilities.SampleValues))
+            {
+                sample = await session.GetSampleAsync(container, table, CancellationToken.None);
+            }
+
+            return Json(writer =>
+            {
+                writer.WriteBoolean("ok", true);
+                writer.WriteString("container", container);
+                writer.WriteString("table", table);
+                writer.WriteStartArray("columns");
+                foreach (var column in columns)
+                {
+                    writer.WriteStartObject();
+                    writer.WriteString("name", column.Name);
+                    writer.WriteString("type", column.TypeName);
+                    writer.WriteBoolean("nullable", column.Nullable);
+                    writer.WriteBoolean("primaryKey", column.IsPrimaryKey);
+                    if (column.Comment is { Length: > 0 })
+                    {
+                        writer.WriteString("comment", column.Comment);
+                    }
+
+                    writer.WriteEndObject();
+                }
+
+                writer.WriteEndArray();
+
+                writer.WriteStartArray("foreignKeys");
+                foreach (var key in foreignKeys)
+                {
+                    writer.WriteStartObject();
+                    writer.WriteString("name", key.Name);
+                    writer.WriteString("column", key.Column);
+                    writer.WriteString("references", key.RefContainer + "." + key.RefTable + "." + key.RefColumn);
+                    writer.WriteEndObject();
+                }
+
+                writer.WriteEndArray();
+
+                if (sample is null)
+                {
+                    writer.WriteString("samples", "unavailable");
+                    return;
+                }
+
+                writer.WriteString("samples", sample.FromStatistics ? "statistics" : "structure-only");
+                writer.WriteString("collectedAt", sample.CollectedAt.ToString("O", CultureInfo.InvariantCulture));
+                if (sample.RowEstimate is { } rows)
+                {
+                    writer.WriteNumber("rowEstimate", Math.Round(rows));
+                }
+
+                writer.WriteStartArray("columnSamples");
+                foreach (var column in sample.Columns)
+                {
+                    var masked = ValueSampler.Apply(column);
+                    writer.WriteStartObject();
+                    writer.WriteString("name", masked.Name);
+                    writer.WriteString("type", masked.DataType);
+                    if (masked.NullFraction is { } nulls)
+                    {
+                        writer.WriteNumber("nullFraction", Math.Round(nulls, 4));
+                    }
+
+                    if (masked.DistinctEstimate is { } distinct)
+                    {
+                        writer.WriteNumber("distinctEstimate", Math.Round(distinct, 3));
+                    }
+
+                    if (masked.RangeLow is { Length: > 0 })
+                    {
+                        writer.WriteString("rangeLow", masked.RangeLow);
+                        writer.WriteString("rangeHigh", masked.RangeHigh);
+                    }
+
+                    if (masked.TopValues.Count > 0)
+                    {
+                        writer.WriteStartArray("topValues");
+                        foreach (var value in masked.TopValues)
+                        {
+                            writer.WriteStringValue(value);
+                        }
+
+                        writer.WriteEndArray();
+                    }
+
                     writer.WriteEndObject();
                 }
 

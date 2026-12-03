@@ -20,3 +20,26 @@ public sealed record IndexInfo(
     IReadOnlyList<string> Columns,
     bool IsUnique,
     bool IsPrimary);
+
+/// <summary>
+/// 一张表的统计采样：行数估算、每列基数与少量取值。
+/// 全部来自数据库已有统计信息，不额外扫表；标注采集时间，不声称精确。
+/// </summary>
+public sealed record TableSample(
+    string Container,
+    string Table,
+    double? RowEstimate,
+    DateTimeOffset CollectedAt,
+    bool FromStatistics,
+    IReadOnlyList<ColumnSample> Columns);
+
+/// <summary>一列的统计与样例。取值为脱敏后的文本，凭据类列为空。</summary>
+public sealed record ColumnSample(
+    string Name,
+    string DataType,
+    double? NullFraction,
+    double? DistinctEstimate,
+    string? RangeLow,
+    string? RangeHigh,
+    IReadOnlyList<string> TopValues);
+

@@ -1,7 +1,9 @@
+using System.Globalization;
 using System.Text.Json;
 using DataSurf.Abstractions;
 using DataSurf.Core;
 using DataSurf.Core.Audit;
+using DataSurf.Core.Values;
 using DataSurf.Sql.Structure;
 
 namespace DataSurf.Agent;
@@ -115,6 +117,55 @@ public static class CliRunner
                     var definition = await session.GetObjectDefinitionAsync(parts.Schema, parts.Table, cancellationToken);
                     Console.WriteLine(definition ?? ("没有可展示的定义：" + parts.Schema + "." + parts.Table));
                     return definition is null ? 1 : 0;
+                }
+
+                case "describe":
+                {
+                    var target = options.GetValueOrDefault("table") ?? throw new ProviderException(
+                        ProviderErrorKind.Unknown, "缺少 --table <schema.table>");
+                    var parts = SplitTable(target);
+                    await using var session = await host.OpenAsync(BuildProfile(options), cancellationToken);
+                    var columns = await session.GetColumnsAsync(parts.Schema, parts.Table, cancellationToken);
+                    var sample = session.Descriptor.Has(Capabilities.SampleValues) && options.ContainsKey("sample")
+                        ? await session.GetSampleAsync(parts.Schema, parts.Table, cancellationToken)
+                        : null;
+
+                    Console.WriteLine("table=" + parts.Schema + "." + parts.Table + " columns=" + columns.Count);
+                    if (sample is not null)
+                    {
+                        Console.WriteLine("rowEstimate=" + (sample.RowEstimate?.ToString("0", CultureInfo.InvariantCulture) ?? "?")
+                            + " fromStatistics=" + sample.FromStatistics
+                            + " collectedAt=" + sample.CollectedAt.ToString("O", CultureInfo.InvariantCulture));
+                    }
+
+                    foreach (var column in columns)
+                    {
+                        var line = column.Name + "\t" + column.TypeName
+                            + (column.Nullable ? "\tnull" : "\tnot null")
+                            + (column.IsPrimaryKey ? "\tpk" : string.Empty);
+                        if (sample?.Columns.FirstOrDefault(c => c.Name == column.Name) is { } stat)
+                        {
+                            var masked = ValueSampler.Apply(stat);
+                            if (masked.DistinctEstimate is { } distinct)
+                            {
+                                line += "\tdistinct=" + distinct.ToString("0.###", CultureInfo.InvariantCulture);
+                            }
+
+                            if (masked.RangeLow is { Length: > 0 })
+                            {
+                                line += "\trange=" + masked.RangeLow + ".." + masked.RangeHigh;
+                            }
+
+                            if (masked.TopValues.Count > 0)
+                            {
+                                line += "\ttop=" + string.Join(" | ", masked.TopValues);
+                            }
+                        }
+
+                        Console.WriteLine(line);
+                    }
+
+                    return 0;
                 }
 
                 case "sessions":

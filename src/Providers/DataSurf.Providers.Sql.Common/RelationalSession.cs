@@ -247,6 +247,13 @@ public abstract class RelationalSession : IDbSession
     protected virtual Task<string?> LoadDefinitionAsync(string container, string objectName, CancellationToken cancellationToken) =>
         Task.FromResult<string?>(null);
 
+    public Task<TableSample?> GetSampleAsync(string container, string objectName, CancellationToken cancellationToken) =>
+        GuardAsync(() => LoadSampleAsync(container, objectName, cancellationToken), cancellationToken);
+
+    /// <summary>统计采样；没有统计能力的 provider 保持 null。</summary>
+    protected virtual Task<TableSample?> LoadSampleAsync(string container, string objectName, CancellationToken cancellationToken) =>
+        Task.FromResult<TableSample?>(null);
+
     public Task PingAsync(CancellationToken cancellationToken) =>
         GuardAsync(async () =>
         {

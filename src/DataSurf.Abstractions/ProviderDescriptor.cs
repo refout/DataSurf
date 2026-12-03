@@ -16,6 +16,7 @@ public enum Capabilities
     SqlFacts = 1 << 8,
     SchemaEdit = 1 << 9,
     BulkWrite = 1 << 10,
+    SampleValues = 1 << 11,
 }
 
 /// <summary>provider 的静态说明。所有差异都体现在声明上，不体现在流程上。</summary>

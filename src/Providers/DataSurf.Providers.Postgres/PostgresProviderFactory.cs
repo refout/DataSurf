@@ -13,7 +13,8 @@ public sealed class PostgresProviderFactory : RelationalProviderFactory
         "PostgreSQL",
         Capabilities.Query | Capabilities.Metadata | Capabilities.SchemaBrowse |
         Capabilities.Transactions | Capabilities.ServerEnforcedReadOnly |
-        Capabilities.Metrics | Capabilities.SqlFacts | Capabilities.SchemaEdit | Capabilities.BulkWrite);
+        Capabilities.Metrics | Capabilities.SqlFacts | Capabilities.SchemaEdit | Capabilities.BulkWrite |
+        Capabilities.SampleValues);
 
     public override ProviderDescriptor Descriptor => PostgresDescriptor;
 
@@ -397,6 +398,183 @@ internal sealed class PostgresSession : RelationalSession
     }
 
     private static string Quote(string identifier) => '"' + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + '"';
+
+    /// <summary>
+    /// 统计采样：行数取自 pg_class.reltuples，列基数与高频值取自 pg_stats，
+    /// 都是现成统计信息，不触发全表扫描。统计缺失时只给结构，不给取值。
+    /// </summary>
+    protected override async Task<TableSample?> LoadSampleAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        var columns = await LoadColumnsAsync(container, objectName, cancellationToken);
+        if (columns.Count == 0)
+        {
+            return null;
+        }
+
+        double? rowEstimate = null;
+        DateTimeOffset? analyzedAt = null;
+        await using (var command = Connection.CreateCommand())
+        {
+            command.CommandText = """
+                select c.reltuples::float8,
+                       st.last_analyze,
+                       st.last_autoanalyze
+                from pg_class c
+                join pg_namespace n on n.oid = c.relnamespace
+                left join pg_stat_user_tables st on st.relid = c.oid
+                where n.nspname = @schema
+                  and c.relname = @table
+                """;
+            AddParameter(command, "schema", container);
+            AddParameter(command, "table", objectName);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (await reader.ReadAsync(cancellationToken))
+            {
+                if (!reader.IsDBNull(0) && reader.GetDouble(0) >= 0)
+                {
+                    rowEstimate = reader.GetDouble(0);
+                }
+
+                var last = reader.IsDBNull(1) ? (DateTime?)null : reader.GetDateTime(1);
+                var auto = reader.IsDBNull(2) ? (DateTime?)null : reader.GetDateTime(2);
+                var stamp = new[] { last, auto }.Where(static value => value.HasValue).Max();
+                if (stamp is { } value)
+                {
+                    analyzedAt = new DateTimeOffset(DateTime.SpecifyKind(value, DateTimeKind.Local));
+                }
+            }
+        }
+
+        var stats = new Dictionary<string, (double? NullFraction, double? Distinct, string? Values, string? Bounds)>(StringComparer.Ordinal);
+        await using (var command = Connection.CreateCommand())
+        {
+            command.CommandText = """
+                select s.attname,
+                       s.null_frac::float8,
+                       s.n_distinct::float8,
+                       s.most_common_vals::text,
+                       s.histogram_bounds::text
+                from pg_stats s
+                where s.schemaname = @schema
+                  and s.tablename = @table
+                """;
+            AddParameter(command, "schema", container);
+            AddParameter(command, "table", objectName);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                stats[reader.GetString(0)] = (
+                    reader.IsDBNull(1) ? null : reader.GetDouble(1),
+                    reader.IsDBNull(2) ? null : reader.GetDouble(2),
+                    reader.IsDBNull(3) ? null : reader.GetString(3),
+                    reader.IsDBNull(4) ? null : reader.GetString(4));
+            }
+        }
+
+        var samples = new List<ColumnSample>(columns.Count);
+        foreach (var column in columns)
+        {
+            if (!stats.TryGetValue(column.Name, out var stat))
+            {
+                samples.Add(new ColumnSample(column.Name, column.TypeName, null, null, null, null, Array.Empty<string>()));
+                continue;
+            }
+
+            var bounds = ParsePgArray(stat.Bounds);
+            var values = ParsePgArray(stat.Values).Take(5).ToArray();
+            var distinct = stat.Distinct;
+            if (distinct is < 0 && rowEstimate is { } total)
+            {
+                distinct = Math.Round(-distinct.Value * total, 0);
+            }
+
+            samples.Add(new ColumnSample(
+                column.Name,
+                column.TypeName,
+                stat.NullFraction,
+                distinct,
+                bounds.Count > 0 ? bounds[0] : null,
+                bounds.Count > 1 ? bounds[^1] : null,
+                values));
+        }
+
+        return new TableSample(
+            container,
+            objectName,
+            rowEstimate,
+            analyzedAt ?? DateTimeOffset.Now,
+            stats.Count > 0,
+            samples);
+    }
+
+    /// <summary>解析 PostgreSQL 数组字面量（{a,"b,c",NULL}），只处理这一层需要的形态。</summary>
+    internal static IReadOnlyList<string> ParsePgArray(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text) || text[0] != '{')
+        {
+            return Array.Empty<string>();
+        }
+
+        var result = new List<string>();
+        var buffer = new System.Text.StringBuilder();
+        var quoted = false;
+        for (var i = 1; i < text.Length; i++)
+        {
+            var ch = text[i];
+            if (quoted)
+            {
+                if (ch == '\\' && i + 1 < text.Length)
+                {
+                    buffer.Append(text[++i]);
+                }
+                else if (ch == '"')
+                {
+                    quoted = false;
+                }
+                else
+                {
+                    buffer.Append(ch);
+                }
+
+                continue;
+            }
+
+            switch (ch)
+            {
+                case '"':
+                    quoted = true;
+                    break;
+                case ',':
+                case '}':
+                    if (buffer.Length > 0)
+                    {
+                        var value = buffer.ToString();
+                        if (!string.Equals(value, "NULL", StringComparison.Ordinal))
+                        {
+                            result.Add(value);
+                        }
+
+                        buffer.Clear();
+                    }
+
+                    if (ch == '}')
+                    {
+                        return result;
+                    }
+
+                    break;
+                default:
+                    buffer.Append(ch);
+                    break;
+            }
+        }
+
+        return result;
+    }
+
 
     protected override ProviderException Translate(DbException exception) =>
         exception is PostgresException pg
