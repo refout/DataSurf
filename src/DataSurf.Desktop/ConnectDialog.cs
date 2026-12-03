@@ -29,6 +29,11 @@ internal sealed class ConnectDialog : Window
         ItemsSource = new[] { "跟随设置", "30 秒", "60 秒", "300 秒", "不限" },
         SelectedIndex = 0,
     };
+    private readonly ComboBox _timeZone = new()
+    {
+        ItemsSource = TimeZoneCatalog.Names,
+        SelectedIndex = 0,
+    };
     private readonly StackPanel _postgres;
     private readonly StackPanel _sqlite;
     private readonly StackPanel _redis;
@@ -247,6 +252,7 @@ internal sealed class ConnectDialog : Window
                         Children = { _allowAgent, _readOnly },
                     },
                     Pair("连接超时", _connectTimeout, "命令超时", _commandTimeout, 150),
+                    Row("时区", _timeZone),
                     _postgres,
                     _sqlite,
                     _redis,
@@ -351,7 +357,7 @@ internal sealed class ConnectDialog : Window
         var name = Blank(_name.Text)
             ? (_providers.FirstOrDefault(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? id)
             : _name.Text!.Trim();
-        var profile = new ConnectionProfile(id, name, connection, ReadOnly: _readOnly.IsChecked == true, Tls: ReadTls(), Proxy: ReadProxy(), AllowAgent: _allowAgent.IsChecked != false, ConnectTimeoutSeconds: TimeoutValue(_connectTimeout), CommandTimeoutSeconds: CommandTimeoutValue());
+        var profile = new ConnectionProfile(id, name, connection, ReadOnly: _readOnly.IsChecked == true, Tls: ReadTls(), Proxy: ReadProxy(), AllowAgent: _allowAgent.IsChecked != false, ConnectTimeoutSeconds: TimeoutValue(_connectTimeout), CommandTimeoutSeconds: CommandTimeoutValue(), TimeZone: ConnectionTimeZone());
         if (_useTunnel.IsChecked == true)
         {
             if (Blank(_sshHost.Text))
@@ -478,6 +484,7 @@ internal sealed class ConnectDialog : Window
             0 => 4,
             _ => 0,
         };
+        _timeZone.SelectedIndex = TimeZoneCatalog.Index(profile.TimeZone);
         if (profile.ProviderId.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
         {
             _file.Text = Value(profile.ConnectionString, "Data Source");
@@ -565,6 +572,13 @@ internal sealed class ConnectDialog : Window
         4 => 0,
         _ => null,
     };
+
+    /// <summary>跟随设置时返回空，打开会话后按全局默认时区显示。</summary>
+    private string? ConnectionTimeZone()
+    {
+        var value = TimeZoneCatalog.Value(_timeZone.SelectedIndex);
+        return value.Length == 0 ? null : value;
+    }
 
     private static StackPanel Group(params Control[] children)
     {

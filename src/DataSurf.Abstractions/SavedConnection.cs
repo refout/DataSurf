@@ -17,4 +17,5 @@ public sealed record SavedConnection(
     ProxyOptions? Proxy = null,
     bool AllowAgent = true,
     int? ConnectTimeoutSeconds = null,
-    int? CommandTimeoutSeconds = null);
+    int? CommandTimeoutSeconds = null,
+    string? TimeZone = null);

@@ -84,7 +84,7 @@ internal sealed class SettingsWindow : Window
         });
 
         _language = Choice(new[] { "简体中文" }, 0);
-        _timeZone = Choice(TimeZoneNames, TimeZoneIndex(settings.TimeZone));
+        _timeZone = Choice(TimeZoneCatalog.Names, TimeZoneCatalog.Index(settings.TimeZone));
         _keymap = Choice(new[] { "默认（F5 执行）", "IDEA（Ctrl+Enter 执行）", "VS Code（Ctrl+Shift+Enter 执行）" }, settings.Keymap switch
         {
             "idea" => 1,
@@ -257,7 +257,7 @@ internal sealed class SettingsWindow : Window
         _settings.LogLevel = _logLevel.SelectedIndex switch { 0 => "error", 1 => "warn", 3 => "debug", _ => "info" };
         DataSurf.Core.Diagnostics.Log.SetLevel(_settings.LogLevel);
         _settings.Language = "zh-CN";
-        _settings.TimeZone = TimeZoneValue(_timeZone.SelectedIndex);
+        _settings.TimeZone = TimeZoneCatalog.Value(_timeZone.SelectedIndex);
         _settings.Keymap = _keymap.SelectedIndex switch { 1 => "idea", 2 => "vscode", _ => "default" };
         _settings.GridRowHeight = _gridRowHeight.SelectedIndex switch { 0 => 24, 2 => 32, 3 => 36, _ => 28 };
         _settings.GridFontSize = 11 + Math.Clamp(_gridFontSize.SelectedIndex, 0, 3);
@@ -275,25 +275,6 @@ internal sealed class SettingsWindow : Window
         ThemeManager.Apply(_settings);
         _apply();
     }
-
-    private static readonly string[] TimeZoneNames =
-    {
-        "跟随系统", "UTC", "Asia/Shanghai", "Asia/Tokyo", "Europe/London", "America/New_York",
-    };
-
-    private static readonly string[] TimeZoneValues =
-    {
-        string.Empty, "UTC", "Asia/Shanghai", "Asia/Tokyo", "Europe/London", "America/New_York",
-    };
-
-    private static int TimeZoneIndex(string timeZone)
-    {
-        var index = Array.FindIndex(TimeZoneValues, value => value.Equals(timeZone, StringComparison.OrdinalIgnoreCase));
-        return index < 0 ? 0 : index;
-    }
-
-    private static string TimeZoneValue(int index) =>
-        index >= 0 && index < TimeZoneValues.Length ? TimeZoneValues[index] : string.Empty;
 
     /// <summary>策略锁定的下拉框置灰，并说明来源。</summary>
     private static void LockIfNeeded(PolicySettings policy, string key, Control field)

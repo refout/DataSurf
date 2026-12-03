@@ -12,4 +12,5 @@ public sealed record ConnectionProfile(
     ProxyOptions? Proxy = null,
     bool AllowAgent = true,
     int? ConnectTimeoutSeconds = null,
-    int? CommandTimeoutSeconds = null);
+    int? CommandTimeoutSeconds = null,
+    string? TimeZone = null);

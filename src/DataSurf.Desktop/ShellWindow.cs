@@ -1822,6 +1822,7 @@ internal sealed class ShellWindow : Window
 
         var descriptor = _session.Descriptor;
         _profile = profile;
+        ResultGridView.DisplayTimeZone = ResolveTimeZone(profile.TimeZone ?? _settings.TimeZone);
         _tunneled = _session as DataSurf.Core.Tunneling.TunneledSession;
         _reconnect.IsVisible = false;
         _connectionName = profile.Name;
@@ -1909,6 +1910,7 @@ internal sealed class ShellWindow : Window
 
         _session = null;
         _profile = null;
+        ResultGridView.DisplayTimeZone = ResolveTimeZone(_settings.TimeZone);
         _tunneled = null;
         _reconnect.IsVisible = false;
         _schema = SchemaSnapshot.Empty;
@@ -2619,7 +2621,7 @@ internal sealed class ShellWindow : Window
     {
         ResultGridView.RowHeight = _settings.GridRowHeight;
         ResultGridView.CellFontSize = _settings.GridFontSize;
-        ResultGridView.DisplayTimeZone = ResolveTimeZone(_settings.TimeZone);
+        ResultGridView.DisplayTimeZone = ResolveTimeZone(_profile?.TimeZone ?? _settings.TimeZone);
         ResultGridView.DefaultExportFormat = _settings.ExportFormat;
         _grid.ApplyDensity();
         _editor.FontSize = _settings.EditorFontSize;

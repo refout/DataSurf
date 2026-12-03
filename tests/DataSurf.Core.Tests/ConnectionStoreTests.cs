@@ -11,14 +11,16 @@ public sealed class ConnectionStoreTests : IDisposable
     public void AllowAgentSurvivesSaveAndReload()
     {
         var store = new ConnectionStore(_directory);
-        store.Save(new SavedConnection("c1", "受限库", "postgres", "Host=localhost;Database=x", AllowAgent: false, ConnectTimeoutSeconds: 5, CommandTimeoutSeconds: 30));
+        store.Save(new SavedConnection("c1", "受限库", "postgres", "Host=localhost;Database=x", AllowAgent: false, ConnectTimeoutSeconds: 5, CommandTimeoutSeconds: 30, TimeZone: "Asia/Tokyo"));
 
         var stored = Assert.Single(store.List());
         Assert.False(stored.AllowAgent);
         Assert.Equal(5, stored.ConnectTimeoutSeconds);
         Assert.Equal(30, stored.CommandTimeoutSeconds);
+        Assert.Equal("Asia/Tokyo", stored.TimeZone);
         Assert.False(store.ToProfile("受限库").AllowAgent);
         Assert.Equal(30, store.ToProfile("受限库").CommandTimeoutSeconds);
+        Assert.Equal("Asia/Tokyo", store.ToProfile("受限库").TimeZone);
         Assert.Contains("\"allowAgent\": false", File.ReadAllText(Path.Combine(_directory, "connections.json")));
     }
 
@@ -34,6 +36,7 @@ public sealed class ConnectionStoreTests : IDisposable
 
         var stored = Assert.Single(new ConnectionStore(_directory).List());
         Assert.True(stored.AllowAgent);
+        Assert.Null(stored.TimeZone);
     }
 
     public void Dispose()

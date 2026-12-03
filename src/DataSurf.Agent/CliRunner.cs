@@ -516,6 +516,7 @@ public static class CliRunner
                                     + "\t" + (item.ReadOnly ? "readonly" : "readwrite")
                                     + "\t" + (item.AllowAgent ? "agent-on" : "agent-off")
                                     + "\t" + (item.HasSecret ? "secret" : "no-secret")
+                                    + "\t" + (item.TimeZone ?? "-")
                                     + "\t" + item.ConnectionString);
                             }
 
@@ -827,7 +828,7 @@ public static class CliRunner
         int? connectTimeout = int.TryParse(options.GetValueOrDefault("connect-timeout"), out var parsedConnectTimeout) ? parsedConnectTimeout : null;
         int? commandTimeout = int.TryParse(options.GetValueOrDefault("command-timeout"), out var parsedCommandTimeout) ? parsedCommandTimeout : null;
         var saved = store.Save(
-            new SavedConnection(name, name, provider, connectionString, options.GetValueOrDefault("env") ?? options.GetValueOrDefault("environment"), options.ContainsKey("readonly"), tunnel, AllowAgent: allowAgent, ConnectTimeoutSeconds: connectTimeout, CommandTimeoutSeconds: commandTimeout),
+            new SavedConnection(name, name, provider, connectionString, options.GetValueOrDefault("env") ?? options.GetValueOrDefault("environment"), options.ContainsKey("readonly"), tunnel, AllowAgent: allowAgent, ConnectTimeoutSeconds: connectTimeout, CommandTimeoutSeconds: commandTimeout, TimeZone: options.GetValueOrDefault("timezone")),
             options.GetValueOrDefault("password"),
             options.GetValueOrDefault("ssh-password"));
 

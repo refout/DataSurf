@@ -153,7 +153,8 @@ public sealed class ConnectionStore
             proxy,
             saved.AllowAgent,
             saved.ConnectTimeoutSeconds,
-            saved.CommandTimeoutSeconds);
+            saved.CommandTimeoutSeconds,
+            saved.TimeZone);
     }
 
     /// <summary>当前平台的密码是否真的加密了，用于如实提示。</summary>
@@ -217,7 +218,8 @@ public sealed class ConnectionStore
                     ReadProxy(item),
                     !item.TryGetProperty("allowAgent", out var allowAgent) || allowAgent.ValueKind != JsonValueKind.False,
                     (int?)ReadNumber(item, "connectTimeoutSeconds"),
-                    (int?)ReadNumber(item, "commandTimeoutSeconds")));
+                    (int?)ReadNumber(item, "commandTimeoutSeconds"),
+                    ReadString(item, "timeZone")));
             }
 
             return result;
@@ -320,6 +322,12 @@ public sealed class ConnectionStore
             {
                 writer.WriteNumber("commandTimeoutSeconds", commandTimeout);
             }
+
+            if (entry.TimeZone is { Length: > 0 } timeZone)
+            {
+                writer.WriteString("timeZone", timeZone);
+            }
+
             if (entry.Tunnel is { } tunnel)
             {
                 writer.WriteStartObject("tunnel");
