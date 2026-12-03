@@ -20,6 +20,53 @@ public sealed class PostgresProviderFactory : RelationalProviderFactory
     protected override DbConnection CreateConnection(string connectionString) =>
         new NpgsqlConnection(connectionString);
 
+    /// <summary>把 TLS 选项并进连接串；证书文件缺失当场报，不等到握手才失败。</summary>
+    protected override DbConnection CreateConnection(ConnectionProfile profile)
+    {
+        if (profile.Tls is not { } tls)
+        {
+            return CreateConnection(profile.ConnectionString);
+        }
+
+        var builder = new NpgsqlConnectionStringBuilder(profile.ConnectionString)
+        {
+            SslMode = tls.Mode switch
+            {
+                TlsMode.Require => SslMode.Require,
+                TlsMode.VerifyFull => SslMode.VerifyFull,
+                _ => SslMode.Prefer,
+            },
+        };
+
+        if (tls.RootCertificate is { Length: > 0 } root)
+        {
+            RequireFile(root, "根证书");
+            builder.RootCertificate = root;
+        }
+
+        if (tls.ClientCertificate is { Length: > 0 } clientCertificate)
+        {
+            RequireFile(clientCertificate, "客户端证书");
+            builder.SslCertificate = clientCertificate;
+        }
+
+        if (tls.ClientKey is { Length: > 0 } clientKey)
+        {
+            RequireFile(clientKey, "客户端私钥");
+            builder.SslKey = clientKey;
+        }
+
+        return new NpgsqlConnection(builder.ConnectionString);
+    }
+
+    private static void RequireFile(string path, string what)
+    {
+        if (!File.Exists(path))
+        {
+            throw new ProviderException(ProviderErrorKind.Authentication, what + "文件不存在：" + path);
+        }
+    }
+
     protected override IDbSession CreateSession(DbConnection connection, bool readOnly) =>
         new PostgresSession((NpgsqlConnection)connection, readOnly);
 
@@ -332,3 +379,4 @@ internal sealed class PostgresSession : RelationalSession
         command.Parameters.Add(parameter);
     }
 }
+

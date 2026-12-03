@@ -12,4 +12,6 @@ public sealed record SavedConnection(
     string? Environment = null,
     bool ReadOnly = false,
     SshTunnelOptions? Tunnel = null,
-    bool HasSecret = false);
+    bool HasSecret = false,
+    TlsOptions? Tls = null,
+    ProxyOptions? Proxy = null);

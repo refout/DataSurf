@@ -10,7 +10,7 @@ public abstract class RelationalProviderFactory : IProviderFactory
 
     public async Task<IDbSession> OpenAsync(ConnectionProfile profile, CancellationToken cancellationToken)
     {
-        var connection = CreateConnection(profile.ConnectionString);
+        var connection = CreateConnection(profile);
         try
         {
             await connection.OpenAsync(cancellationToken);
@@ -43,6 +43,10 @@ public abstract class RelationalProviderFactory : IProviderFactory
     }
 
     protected abstract DbConnection CreateConnection(string connectionString);
+
+    /// <summary>需要按连接配置调整（例如 TLS）时覆盖这个重载。</summary>
+    protected virtual DbConnection CreateConnection(ConnectionProfile profile) =>
+        CreateConnection(profile.ConnectionString);
 
     /// <summary>只读会话的服务端兜底：即使上层漏判，数据库自己也会拒绝写入。</summary>
     protected virtual Task EnforceReadOnlyAsync(DbConnection connection, CancellationToken cancellationToken) =>

@@ -122,6 +122,25 @@ public partial class App : Application
                 await window.DebugShowDdlAsync();
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_IMPORT") is { Length: > 0 } importTarget)
+            {
+                var parts = importTarget.Split('/', 2);
+                var importWindow = await window.DebugShowImportAsync(
+                    parts.Length == 2 ? parts[0] : "public",
+                    parts[^1],
+                    Environment.GetEnvironmentVariable("DS_UI_IMPORT_FILE") ?? string.Empty);
+                if (importWindow is not null
+                    && Environment.GetEnvironmentVariable("DS_UI_IMPORT_SHOT") is { Length: > 0 } importShot)
+                {
+                    await Task.Delay(400);
+                    using var importBitmap = new RenderTargetBitmap(new PixelSize(820, 700), new Vector(96, 96));
+                    importBitmap.Render(importWindow);
+                    importBitmap.Save(importShot, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + importShot + " 820x700 import");
+                    importWindow.Close();
+                }
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_EDIT") is { Length: > 0 } edited)
             {
                 window.DebugEditCell(0, 1, edited);
@@ -397,12 +416,24 @@ public partial class App : Application
             if (Environment.GetEnvironmentVariable("DS_UI_CONNECT") is { Length: > 0 } connectProvider)
             {
                 var dialog = window.CreateConnectDialogForTest(connectProvider);
+                if (Environment.GetEnvironmentVariable("DS_UI_CONNECT_TRANSPORT") == "1")
+                {
+                    if (Environment.GetEnvironmentVariable("DS_UI_CONNECT_GROUPS") == "1")
+                    {
+                        dialog.EnableTransportGroups();
+                    }
+                    else
+                    {
+                        dialog.ExpandTransport();
+                    }
+                }
+
                 dialog.Show();
                 await Task.Delay(500);
-                using var dialogBitmap = new RenderTargetBitmap(new PixelSize(560, 470), new Vector(96, 96));
+                using var dialogBitmap = new RenderTargetBitmap(new PixelSize(600, 660), new Vector(96, 96));
                 dialogBitmap.Render(dialog);
                 dialogBitmap.Save(path, PngBitmapEncoderOptions.Default);
-                Console.WriteLine("SHOT=" + path + " 560x470 dialog=" + connectProvider);
+                Console.WriteLine("SHOT=" + path + " 600x660 dialog=" + connectProvider);
                 dialog.Close();
                 Console.WriteLine("UI_SHOT=PASS");
                 desktop.Shutdown(0);

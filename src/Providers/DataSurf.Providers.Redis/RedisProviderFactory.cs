@@ -1,3 +1,5 @@
+using System.Net;
+using System.Security.Cryptography.X509Certificates;
 using DataSurf.Abstractions;
 using StackExchange.Redis;
 
@@ -34,6 +36,21 @@ public sealed class RedisProviderFactory : IProviderFactory
 
         options.AbortOnConnectFail = false;
         options.ConnectTimeout = 5000;
+
+        if (profile.Tls is { } tls)
+        {
+            options.Ssl = true;
+            options.SslHost = options.EndPoints.FirstOrDefault() is DnsEndPoint dns ? dns.Host : null;
+            if (tls.Mode == TlsMode.VerifyFull)
+            {
+                options.CertificateValidation += (_, certificate, chain, errors) =>
+                    ChainTrust.Verify(certificate as X509Certificate2, chain, errors, tls.RootCertificate);
+            }
+            else if (tls.Mode == TlsMode.Require)
+            {
+                options.CertificateValidation += (_, _, _, _) => true;
+            }
+        }
 
         try
         {
@@ -207,3 +224,5 @@ internal sealed class RedisSession : IDbSession
         return tokens;
     }
 }
+
+

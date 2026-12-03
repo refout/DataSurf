@@ -25,6 +25,9 @@ internal static class Program
         var mode = args.Length == 0 ? "desktop" : args[0].ToLowerInvariant();
         var rest = args.Length <= 1 ? Array.Empty<string>() : args[1..];
 
+        // GB18030 等代码页在 .NET 里要显式注册解析器，导入时才能按声明编码读文件
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+
         DataSurf.Core.Diagnostics.Log.Initialize();
         DataSurf.Core.Diagnostics.CrashReporter.Hook(mode);
 

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
 
 namespace DataSurf.Desktop;
@@ -31,6 +32,49 @@ internal sealed class ConnectDialog : Window
     private readonly TextBox _redisPassword = new() { PasswordChar = '•' };
     private readonly TextBox _redisDatabase = new() { Text = "0" };
 
+    // 隧道
+    private readonly CheckBox _useTunnel = new() { Content = "经 SSH 跳板机", FontSize = 12 };
+    private readonly TextBox _sshHost = new() { PlaceholderText = "跳板机地址" };
+    private readonly TextBox _sshPort = new() { Text = "22" };
+    private readonly TextBox _sshUser = new();
+    private readonly ComboBox _sshAuth = new()
+    {
+        ItemsSource = new[] { "口令", "私钥文件" },
+        SelectedIndex = 0,
+    };
+    private readonly TextBox _sshPassword = new() { PasswordChar = '•' };
+    private readonly TextBox _sshKeyPath = new() { PlaceholderText = "例如 C:\\Users\\me\\.ssh\\id_ed25519" };
+    private readonly TextBox _sshPassphrase = new() { PasswordChar = '•' };
+    private readonly Control _sshPasswordRow;
+    private readonly Control _sshKeyRow;
+
+    // TLS
+    private readonly CheckBox _useTls = new() { Content = "启用 TLS", FontSize = 12 };
+    private readonly ComboBox _tlsMode = new()
+    {
+        ItemsSource = new[] { "优先（可回退明文）", "要求加密", "完全校验" },
+        SelectedIndex = 2,
+    };
+    private readonly TextBox _rootCert = new() { PlaceholderText = "根证书文件（完全校验时用于自签证书）" };
+    private readonly TextBox _clientCert = new() { PlaceholderText = "客户端证书（可选）" };
+    private readonly TextBox _clientKey = new() { PlaceholderText = "客户端私钥（可选）" };
+
+    // 代理
+    private readonly CheckBox _useProxy = new() { Content = "经代理", FontSize = 12 };
+    private readonly ComboBox _proxyKind = new()
+    {
+        ItemsSource = new[] { "SOCKS5", "HTTP CONNECT" },
+        SelectedIndex = 0,
+    };
+    private readonly TextBox _proxyHost = new() { PlaceholderText = "代理地址" };
+    private readonly TextBox _proxyPort = new() { Text = "1080" };
+    private readonly TextBox _proxyUser = new();
+    private readonly TextBox _proxyPassword = new() { PasswordChar = '•' };
+    private readonly StackPanel _sshFields;
+    private readonly StackPanel _tlsFields;
+    private readonly StackPanel _proxyFields;
+    private readonly Expander _transportExpander;
+
     public ConnectDialog(
         IReadOnlyList<ProviderDescriptor> providers,
         string? defaultProvider = null,
@@ -38,9 +82,10 @@ internal sealed class ConnectDialog : Window
     {
         _providers = providers;
         Title = "连接到数据源";
-        Width = 560;
-        Height = 410;
-        CanResize = false;
+        Width = 600;
+        Height = 660;
+        MinHeight = 480;
+        CanResize = true;
         Background = Palette.Surface;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
@@ -88,7 +133,63 @@ internal sealed class ConnectDialog : Window
             Pair("主机", _redisHost, "端口", _redisPort, 150),
             Pair("密码（可选）", _redisPassword, "库号", _redisDatabase, 150));
 
+        _sshPasswordRow = Row("跳板机口令", _sshPassword);
+        _sshKeyRow = Group(
+            PathRow("私钥文件", _sshKeyPath),
+            Row("私钥口令（可选）", _sshPassphrase));
+        _sshAuth.SelectionChanged += (_, _) => UpdateSshAuth();
+        _sshFields = Group(
+            Pair("跳板机", _sshHost, "端口", _sshPort, 110),
+            Pair("用户名", _sshUser, "认证", _sshAuth, 130),
+            _sshPasswordRow,
+            _sshKeyRow);
+        _sshFields.IsVisible = false;
+        _useTunnel.IsCheckedChanged += (_, _) => _sshFields.IsVisible = _useTunnel.IsChecked == true;
+
+        _tlsFields = Group(
+            Row("模式", _tlsMode),
+            PathRow("根证书", _rootCert),
+            PathRow("客户端证书", _clientCert),
+            PathRow("客户端私钥", _clientKey));
+        _tlsFields.IsVisible = false;
+        _useTls.IsCheckedChanged += (_, _) => _tlsFields.IsVisible = _useTls.IsChecked == true;
+
+        _proxyFields = Group(
+            Pair("类型", _proxyKind, "端口", _proxyPort, 110),
+            Row("代理地址", _proxyHost),
+            Pair("用户名（可选）", _proxyUser, "口令（可选）", _proxyPassword, 170));
+        _proxyFields.IsVisible = false;
+        _useProxy.IsCheckedChanged += (_, _) => _proxyFields.IsVisible = _useProxy.IsChecked == true;
+        _proxyKind.SelectionChanged += (_, _) =>
+        {
+            if (string.IsNullOrWhiteSpace(_proxyPort.Text) || _proxyPort.Text is "1080" or "8080")
+            {
+                _proxyPort.Text = _proxyKind.SelectedIndex == 0 ? "1080" : "8080";
+            }
+        };
+
+        var transport = new StackPanel
+        {
+            Spacing = 8,
+            Children =
+            {
+                _useTunnel,
+                _sshFields,
+                _useTls,
+                _tlsFields,
+                _useProxy,
+                _proxyFields,
+            },
+        };
+
         _error = new TextBlock { FontSize = 11, Foreground = Palette.Error, IsVisible = false };
+
+        _transportExpander = new Expander
+        {
+            Header = new TextBlock { Text = "隧道、证书与代理（可选）", FontSize = 12 },
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            Content = transport,
+        };
 
         _providerBox.SelectionChanged += (_, _) =>
         {
@@ -110,25 +211,29 @@ internal sealed class ConnectDialog : Window
         };
         cancel.Click += (_, _) => Close(null);
 
-        Content = new StackPanel
+        Content = new ScrollViewer
         {
-            Margin = new Thickness(20),
-            Spacing = 12,
-            Children =
+            Content = new StackPanel
             {
-                Row("数据源类型", _providerBox),
-                Row("连接名", _name),
-                _postgres,
-                _sqlite,
-                _redis,
-                _error,
-                new StackPanel
+                Margin = new Thickness(20),
+                Spacing = 12,
+                Children =
                 {
-                    Orientation = Orientation.Horizontal,
-                    Spacing = 8,
-                    HorizontalAlignment = HorizontalAlignment.Right,
-                    Margin = new Thickness(0, 8, 0, 0),
-                    Children = { cancel, connect },
+                    Row("数据源类型", _providerBox),
+                    Row("连接名", _name),
+                    _postgres,
+                    _sqlite,
+                    _redis,
+                    _transportExpander,
+                    _error,
+                    new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal,
+                        Spacing = 8,
+                        HorizontalAlignment = HorizontalAlignment.Right,
+                        Margin = new Thickness(0, 8, 0, 0),
+                        Children = { cancel, connect },
+                    },
                 },
             },
         };
@@ -220,7 +325,86 @@ internal sealed class ConnectDialog : Window
         var name = Blank(_name.Text)
             ? (_providers.FirstOrDefault(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? id)
             : _name.Text!.Trim();
-        return new ConnectionProfile(id, name, connection);
+        var profile = new ConnectionProfile(id, name, connection, Tls: ReadTls(), Proxy: ReadProxy());
+        if (_useTunnel.IsChecked == true)
+        {
+            if (Blank(_sshHost.Text))
+            {
+                return Fail("隧道缺少跳板机地址");
+            }
+
+            var keyAuth = _sshAuth.SelectedIndex == 1;
+            if (keyAuth && Blank(_sshKeyPath.Text))
+            {
+                return Fail("私钥认证要选私钥文件");
+            }
+
+            if (!keyAuth && Blank(_sshPassword.Text))
+            {
+                return Fail("口令认证要填跳板机口令");
+            }
+
+            profile = profile with
+            {
+                Tunnel = new SshTunnelOptions(
+                    _sshHost.Text!.Trim(),
+                    ParsePort(_sshPort.Text, 22),
+                    string.IsNullOrWhiteSpace(_sshUser.Text) ? null : _sshUser.Text.Trim(),
+                    keyAuth ? null : _sshPassword.Text,
+                    keyAuth ? _sshKeyPath.Text!.Trim() : null,
+                    keyAuth && !Blank(_sshPassphrase.Text) ? _sshPassphrase.Text : null,
+                    AcceptUnknownHostKey: false),
+            };
+        }
+
+        return profile;
+    }
+
+    /// <summary>代理只保留类型、地址与账号，口令走凭据库。</summary>
+    private ProxyOptions? ReadProxy()
+    {
+        if (_useProxy.IsChecked != true)
+        {
+            return null;
+        }
+
+        if (Blank(_proxyHost.Text))
+        {
+            return null;
+        }
+
+        return new ProxyOptions(
+            _proxyKind.SelectedIndex == 1 ? ProxyKind.HttpConnect : ProxyKind.Socks5,
+            _proxyHost.Text!.Trim(),
+            ParsePort(_proxyPort.Text, _proxyKind.SelectedIndex == 1 ? 8080 : 1080),
+            Blank(_proxyUser.Text) ? null : _proxyUser.Text!.Trim(),
+            Blank(_proxyPassword.Text) ? null : _proxyPassword.Text);
+    }
+
+    private TlsOptions? ReadTls()
+    {
+        if (_useTls.IsChecked != true)
+        {
+            return null;
+        }
+
+        return new TlsOptions(
+            _tlsMode.SelectedIndex switch
+            {
+                0 => TlsMode.Prefer,
+                1 => TlsMode.Require,
+                _ => TlsMode.VerifyFull,
+            },
+            Blank(_rootCert.Text) ? null : _rootCert.Text!.Trim(),
+            Blank(_clientCert.Text) ? null : _clientCert.Text!.Trim(),
+            Blank(_clientKey.Text) ? null : _clientKey.Text!.Trim());
+    }
+
+    private void UpdateSshAuth()
+    {
+        var keyAuth = _sshAuth.SelectedIndex == 1;
+        _sshPasswordRow.IsVisible = !keyAuth;
+        _sshKeyRow.IsVisible = keyAuth;
     }
 
     private ConnectionProfile? Fail(string message)
@@ -279,6 +463,18 @@ internal sealed class ConnectDialog : Window
     }
 
     private static ConnectionProfile? _lastUsed;
+
+    /// <summary>自检用：展开隧道与证书分组。</summary>
+    internal void ExpandTransport() => _transportExpander.IsExpanded = true;
+
+    /// <summary>自检用：把三组开关都打开，检查字段排版。</summary>
+    internal void EnableTransportGroups()
+    {
+        _transportExpander.IsExpanded = true;
+        _useTunnel.IsChecked = true;
+        _useTls.IsChecked = true;
+        _useProxy.IsChecked = true;
+    }
 
     private static string? Value(string connection, string key)
     {
@@ -340,4 +536,31 @@ internal sealed class ConnectDialog : Window
             },
         };
     }
+
+    /// <summary>文件路径一行：文本框加“浏览…”，选完回填绝对路径。</summary>
+    private Control PathRow(string label, TextBox field)
+    {
+        var browse = new Button { Content = "浏览…", MinHeight = 0, Padding = new Thickness(10, 4) };
+        browse.Click += async (_, _) =>
+        {
+            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = label,
+                AllowMultiple = false,
+            });
+            if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)
+            {
+                field.Text = path;
+            }
+        };
+
+        var line = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(browse, Dock.Right);
+        line.Children.Add(browse);
+        field.Margin = new Thickness(0, 0, 6, 0);
+        line.Children.Add(field);
+        return Row(label, line);
+    }
 }
+
+

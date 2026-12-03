@@ -8,7 +8,7 @@ namespace DataSurf.Core.Tunneling;
 /// 一条本地端口转发。生命周期由本对象持有：引用释放即停止转发并确认端口不再监听。
 /// 不启用库的自动重连——断线后是否重连是会话层的决定。
 /// </summary>
-public sealed class SshTunnel : IDisposable
+public sealed class SshTunnel : ILocalForward
 {
     private readonly SshClient _client;
     private readonly ForwardedPortLocal _port;
@@ -70,6 +70,27 @@ public sealed class SshTunnel : IDisposable
             client.AddForwardedPort(port);
             port.Start();
             return new SshTunnel(client, port);
+        }
+        catch (ProviderException)
+        {
+            client.Dispose();
+            throw;
+        }
+        catch (Renci.SshNet.Common.SshAuthenticationException ex)
+        {
+            client.Dispose();
+            throw new ProviderException(
+                ProviderErrorKind.Authentication,
+                "SSH 认证失败：" + options.Host + ":" + options.Port + "，" + ex.Message,
+                ex);
+        }
+        catch (System.Net.Sockets.SocketException ex)
+        {
+            client.Dispose();
+            throw new ProviderException(
+                ProviderErrorKind.Unreachable,
+                "跳板机不可达：" + options.Host + ":" + options.Port + "，" + ex.Message,
+                ex);
         }
         catch (Exception ex)
         {
@@ -142,3 +163,4 @@ public sealed class SshTunnel : IDisposable
         throw new ProviderException(ProviderErrorKind.Authentication, "SSH 隧道缺少认证方式：需要口令或私钥");
     }
 }
+

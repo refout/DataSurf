@@ -188,6 +188,7 @@ internal sealed class ShellWindow : Window
             OpenTable,
             ShowDefinition,
             GenerateSelect,
+            reference => _ = ShowImportAsync(reference),
             ReloadTreeAsync,
             ConnectSavedAsync,
             InsertTextAtCaret);
@@ -1455,6 +1456,10 @@ internal sealed class ShellWindow : Window
         await ConnectAsync(profile with { ReadOnly = _readOnly.IsChecked == true });
     }
 
+    /// <summary>首次连接未知主机的报错，用来决定是否弹出指纹确认。</summary>
+    private static bool IsUnknownHost(string message) =>
+        message.Contains("主机指纹", StringComparison.Ordinal) && message.Contains("未确认", StringComparison.Ordinal);
+
     private async Task ConnectAsync(ConnectionProfile profile)
     {
         await DisconnectAsync();
@@ -1463,6 +1468,32 @@ internal sealed class ShellWindow : Window
         try
         {
             _session = await _host.OpenAsync(profile, CancellationToken.None);
+        }
+        catch (ProviderException ex) when (IsUnknownHost(ex.Message) && profile.Tunnel is { } tunnel)
+        {
+            // 首次连接未知跳板机：把指纹摆出来让人确认，确认后才写入已知主机
+            var accepted = await ConfirmWindow.ShowAsync(
+                this,
+                "主机指纹未确认",
+                "首次连接 " + tunnel.Host + ":" + tunnel.Port + "，确认指纹无误后再继续。",
+                ex.Message);
+            if (!accepted)
+            {
+                SetStatus("已取消：主机指纹未确认", error: true);
+                return;
+            }
+
+            try
+            {
+                _session = await _host.OpenAsync(
+                    profile with { Tunnel = tunnel with { AcceptUnknownHostKey = true } },
+                    CancellationToken.None);
+            }
+            catch (ProviderException retry)
+            {
+                SetStatus("连接失败：" + retry.Message, error: true);
+                return;
+            }
         }
         catch (ProviderException ex)
         {
@@ -1502,6 +1533,14 @@ internal sealed class ShellWindow : Window
         _schema = snapshot;
 
         _breadcrumb.Text = profile.Name + " / " + container;
+        if (profile.Tunnel is { } tunnelPath)
+        {
+            _breadcrumb.Text += " · 经 SSH 隧道 " + tunnelPath.Host + ":" + tunnelPath.Port;
+        }
+        else if (profile.Proxy is { Kind: not ProxyKind.None } proxyPath)
+        {
+            _breadcrumb.Text += " · 经代理 " + proxyPath.Host + ":" + proxyPath.Port;
+        }
         _infoLabel.Text = snapshot.TableCount + " 表 / " + snapshot.ColumnCount + " 列";
         SetStatus("已连接 · 打字即检查，输入字母或点号自动补全");
         UpdateTransactionBar();
@@ -2583,7 +2622,12 @@ internal sealed class ShellWindow : Window
                 profile.ConnectionString,
                 profile.Environment,
                 profile.ReadOnly,
-                profile.Tunnel));
+                profile.Tunnel,
+                false,
+                profile.Tls,
+                profile.Proxy),
+                sshPassword: profile.Tunnel?.Password,
+                proxyPassword: profile.Proxy?.Password);
         }
         catch (Exception ex)
         {
@@ -3236,6 +3280,48 @@ internal sealed class ShellWindow : Window
         finally
         {
             _sessionId = string.Empty;
+        }
+    }
+
+    /// <summary>自检：非模态打开导入窗口，返回窗口方便截图。</summary>
+    internal async Task<Window?> DebugShowImportAsync(string schema, string table, string path)
+    {
+        if (_session is null)
+        {
+            return null;
+        }
+
+        var columns = await _session.GetColumnsAsync(schema, table, CancellationToken.None);
+        var window = new ImportWindow(_session, schema, table, columns, path);
+        window.Show(this);
+        return window;
+    }
+
+    /// <summary>右键“导入数据”：先取目标列，再交给导入窗口。</summary>
+    private async Task ShowImportAsync(ObjectRef reference)
+    {
+        if (_session is null)
+        {
+            SetStatus("尚未连接");
+            return;
+        }
+
+        if (_session.ReadOnly)
+        {
+            SetStatus("连接为只读，不能导入数据", error: true);
+            return;
+        }
+
+        try
+        {
+            var columns = await _session.GetColumnsAsync(reference.Container, reference.Name, CancellationToken.None);
+            var window = new ImportWindow(_session, reference.Container, reference.Name, columns);
+            await window.ShowDialog(this);
+            await ReloadTreeAsync();
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus("导入失败：" + ex.Message, error: true);
         }
     }
 

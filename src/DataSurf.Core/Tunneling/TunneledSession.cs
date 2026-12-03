@@ -9,10 +9,10 @@ namespace DataSurf.Core.Tunneling;
 public sealed class TunneledSession : IDbSession
 {
     private readonly IDbSession _inner;
-    private readonly SshTunnel _tunnel;
+    private readonly ILocalForward _tunnel;
     private int _disposed;
 
-    public TunneledSession(IDbSession inner, SshTunnel tunnel)
+    public TunneledSession(IDbSession inner, ILocalForward tunnel)
     {
         _inner = inner;
         _tunnel = tunnel;
@@ -61,3 +61,5 @@ public sealed class TunneledSession : IDbSession
         }
     }
 }
+
+

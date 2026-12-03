@@ -173,6 +173,99 @@ public static class CliRunner
                     return 0;
                 }
 
+                case "import":
+                {
+                    var file = options.GetValueOrDefault("file") ?? throw new ProviderException(
+                        ProviderErrorKind.Unknown, "缺少 --file <路径>");
+                    var target = options.GetValueOrDefault("table") ?? throw new ProviderException(
+                        ProviderErrorKind.Unknown, "缺少 --table <[schema.]表名>");
+                    var parts = SplitTable(target);
+                    var policy = (options.GetValueOrDefault("policy") ?? "abort").ToLowerInvariant() switch
+                    {
+                        "skip" => DataSurf.Core.Import.ImportPolicy.SkipAndRecord,
+                        "tx" => DataSurf.Core.Import.ImportPolicy.SingleTransaction,
+                        "abort" => DataSurf.Core.Import.ImportPolicy.Abort,
+                        var other => throw new ProviderException(ProviderErrorKind.Unknown,
+                            "未知 --policy " + other + "，可选 abort/skip/tx"),
+                    };
+                    var encoding = (options.GetValueOrDefault("encoding") ?? "utf-8").ToLowerInvariant() switch
+                    {
+                        "gb18030" or "gbk" => System.Text.Encoding.GetEncoding("GB18030"),
+                        _ => System.Text.Encoding.UTF8,
+                    };
+
+                    var importProfile = BuildProfile(options);
+                    await using var importSession = await host.OpenAsync(importProfile, cancellationToken);
+                    if (importSession.ReadOnly)
+                    {
+                        throw new ProviderException(ProviderErrorKind.ReadOnlyViolation, "连接为只读，不能导入数据");
+                    }
+
+                    var columns = await importSession.GetColumnsAsync(parts.Schema, parts.Table, cancellationToken);
+                    var headers = DataSurf.Core.Import.DataImporter.ReadHeaders(file, encoding).ToArray();
+                    var mapping = new List<DataSurf.Core.Import.ImportColumn>();
+                    if (options.GetValueOrDefault("map") is { Length: > 0 } mapText)
+                    {
+                        foreach (var pair in mapText.Split(',', StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            var halves = pair.Split('=', 2);
+                            var index = Array.FindIndex(headers, h => h.Equals(halves[0].Trim(), StringComparison.OrdinalIgnoreCase));
+                            if (index < 0)
+                            {
+                                throw new ProviderException(ProviderErrorKind.Unknown, "源列不存在：" + halves[0]);
+                            }
+
+                            mapping.Add(new DataSurf.Core.Import.ImportColumn(
+                                index,
+                                halves.Length == 2 && halves[1].Trim().Length > 0 ? halves[1].Trim() : null));
+                        }
+                    }
+                    else
+                    {
+                        for (var i = 0; i < headers.Length; i++)
+                        {
+                            var match = columns.FirstOrDefault(c => c.Name.Equals(headers[i], StringComparison.OrdinalIgnoreCase));
+                            mapping.Add(new DataSurf.Core.Import.ImportColumn(i, match?.Name));
+                        }
+                    }
+
+                    var importEntry = AuditStore.Default.Begin(
+                        "import",
+                        importProfile.Name,
+                        Guid.NewGuid().ToString("N"),
+                        "import " + file + " → " + target,
+                        viaAgent: false);
+                    var report = await DataSurf.Core.Import.DataImporter.RunAsync(                        importSession,
+                        importProfile.ProviderId,
+                        file,
+                        encoding,
+                        new DataSurf.Core.Import.ImportOptions(
+                            parts.Schema,
+                            parts.Table,
+                            mapping,
+                            policy,
+                            encoding),
+                        columns,
+                        new Progress<long>(committed => Console.WriteLine("progress=" + committed)),
+                        cancellationToken);
+                    AuditStore.Default.Complete(
+                        importEntry,
+                        report.Succeeded,
+                        report.Succeeded + report.Failed,
+                        report.Failed == 0 && !report.Cancelled ? "ok" : "error",
+                        "skipped=" + report.Skipped);
+                    Console.WriteLine(
+                        "IMPORT=OK succeeded=" + report.Succeeded + " skipped=" + report.Skipped
+                        + " failed=" + report.Failed + " cancelled=" + report.Cancelled);
+                    if (options.GetValueOrDefault("report") is { Length: > 0 } reportPath)
+                    {
+                        await File.WriteAllTextAsync(reportPath, report.ToCsv(), cancellationToken);
+                        Console.WriteLine("report=" + reportPath);
+                    }
+
+                    return report.Failed == 0 && !report.Cancelled ? 0 : 1;
+                }
+
                 case "params":
                 {
                     var sql = await ReadSqlAsync(options, cancellationToken);

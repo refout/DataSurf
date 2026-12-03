@@ -25,6 +25,7 @@ internal sealed class SchemaTree
     private readonly Action<string, string> _openTable;
     private readonly Action<ObjectRef> _openDefinition;
     private readonly Action<ObjectRef> _generateSelect;
+    private readonly Action<ObjectRef>? _importData;
     private readonly Func<Task>? _reload;
     private readonly Func<SavedConnection, Task>? _connectSaved;
     private readonly Action<string>? _insertText;
@@ -35,6 +36,7 @@ internal sealed class SchemaTree
         Action<string, string> openTable,
         Action<ObjectRef> openDefinition,
         Action<ObjectRef> generateSelect,
+        Action<ObjectRef>? importData = null,
         Func<Task>? reload = null,
         Func<SavedConnection, Task>? connectSaved = null,
         Action<string>? insertText = null)
@@ -43,6 +45,7 @@ internal sealed class SchemaTree
         _openTable = openTable;
         _openDefinition = openDefinition;
         _generateSelect = generateSelect;
+        _importData = importData;
         _reload = reload;
         _connectSaved = connectSaved;
         _insertText = insertText;
@@ -665,6 +668,20 @@ internal sealed class SchemaTree
         ddl.Click += (_, _) => _openDefinition(reference);
         menu.Items.Add(ddl);
 
+        if (reference.Kind.Equals("table", StringComparison.OrdinalIgnoreCase) && _importData is not null)
+        {
+            var import = new MenuItem { Header = "导入数据…" };
+            import.Click += (_, _) => _importData(reference);
+            menu.Items.Add(import);
+            menu.Opening += (_, _) =>
+            {
+                // 只读连接不藏入口，置灰并写明原因
+                var readOnly = _session is not { ReadOnly: false };
+                import.IsEnabled = !readOnly;
+                import.Header = readOnly ? "导入数据（连接为只读）" : "导入数据…";
+            };
+        }
+
         var refresh = new MenuItem { Header = "刷新" };
         refresh.Click += async (_, _) =>
         {
@@ -858,3 +875,4 @@ internal sealed class SchemaTree
     /// <summary>节点的显示名，过滤时按它匹配。</summary>
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TreeViewItem, string> Labels = new();
 }
+
