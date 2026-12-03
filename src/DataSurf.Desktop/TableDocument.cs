@@ -28,6 +28,7 @@ internal sealed class TableDocument : UserControl
     private readonly ComboBox _limit = new();
     private readonly TextBox _filter = new();
     private readonly TextBox _where = new();
+    private readonly CheckBox _filterRows = new() { Content = "过滤行", IsChecked = true, VerticalAlignment = VerticalAlignment.Center };
     private readonly Button _columnsButton = new();
     private readonly TextBlock _hiddenBadge = new();
     private readonly Border _editBar = new();
@@ -93,7 +94,13 @@ internal sealed class TableDocument : UserControl
         _filter.VerticalAlignment = VerticalAlignment.Center;
         _filter.TextChanged += (_, _) =>
         {
-            _grid.SetFilter(_filter.Text);
+            _grid.SetFilter(_filterRows.IsChecked == true ? _filter.Text : null);
+            UpdateSummary();
+        };
+
+        _filterRows.IsCheckedChanged += (_, _) =>
+        {
+            _grid.SetFilter(_filterRows.IsChecked == true ? _filter.Text : null);
             UpdateSummary();
         };
 
@@ -747,5 +754,7 @@ internal sealed class TableDocument : UserControl
     private static string Quote(string identifier) =>
         "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 }
+
+
 
 
