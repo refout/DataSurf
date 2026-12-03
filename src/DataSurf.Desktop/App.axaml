@@ -4,181 +4,25 @@
              x:Class="DataSurf.Desktop.App"
              RequestedThemeVariant="Dark">
 
-  <Application.Resources>
-    <!-- 控件主题不再自己写模板。FluentAvalonia 的控件全部通过 WinUI 的语义资源取色，
-         这里把语义资源指向 DataGrip 实测出来的那一套颜色，控件内部的悬停、按下、
-         焦点、禁用状态就都是库自己给的，不再一层层打补丁。 -->
-    <Color x:Key="SystemAccentColor">#3574F0</Color>
-    <Color x:Key="SystemAccentColorLight1">#4B84F2</Color>
-    <Color x:Key="SystemAccentColorLight2">#5F94F5</Color>
-    <Color x:Key="SystemAccentColorLight3">#74A4F7</Color>
-    <Color x:Key="SystemAccentColorDark1">#2F66D6</Color>
-    <Color x:Key="SystemAccentColorDark2">#2A5ABE</Color>
-    <Color x:Key="SystemAccentColorDark3">#254EA6</Color>
-
-    <!-- 底层背景：窗口 / 面板 / 控件三档 -->
-    <SolidColorBrush x:Key="SolidBackgroundFillColorBaseBrush" Color="#191A1C" />
-    <SolidColorBrush x:Key="SolidBackgroundFillColorSecondaryBrush" Color="#1E1F23" />
-    <SolidColorBrush x:Key="SolidBackgroundFillColorTertiaryBrush" Color="#26282C" />
-    <SolidColorBrush x:Key="SolidBackgroundFillColorQuarternaryBrush" Color="#2A2C30" />
-    <SolidColorBrush x:Key="LayerFillColorDefaultBrush" Color="#1E1F23" />
-    <SolidColorBrush x:Key="LayerFillColorAltBrush" Color="#202226" />
-    <SolidColorBrush x:Key="CardBackgroundFillColorDefaultBrush" Color="#1E1F23" />
-    <SolidColorBrush x:Key="CardBackgroundFillColorSecondaryBrush" Color="#232529" />
-
-    <!-- 控件填充：默认 / 悬停 / 按下 -->
-    <SolidColorBrush x:Key="ControlFillColorDefaultBrush" Color="#1E1F23" />
-    <SolidColorBrush x:Key="ControlFillColorSecondaryBrush" Color="#26282C" />
-    <SolidColorBrush x:Key="ControlFillColorTertiaryBrush" Color="#202226" />
-    <SolidColorBrush x:Key="ControlFillColorDisabledBrush" Color="#1C1D20" />
-    <SolidColorBrush x:Key="ControlFillColorTransparentBrush" Color="Transparent" />
-    <SolidColorBrush x:Key="SubtleFillColorTransparentBrush" Color="Transparent" />
-    <SolidColorBrush x:Key="SubtleFillColorSecondaryBrush" Color="#26282C" />
-    <SolidColorBrush x:Key="SubtleFillColorTertiaryBrush" Color="#2E3138" />
-
-    <!-- 描边：控件边、卡片边、分隔线 -->
-    <SolidColorBrush x:Key="ControlStrokeColorDefaultBrush" Color="#393C44" />
-    <SolidColorBrush x:Key="ControlStrokeColorSecondaryBrush" Color="#2F3136" />
-    <SolidColorBrush x:Key="CardStrokeColorDefaultBrush" Color="#2F3136" />
-    <SolidColorBrush x:Key="DividerStrokeColorDefaultBrush" Color="#2F3136" />
-    <SolidColorBrush x:Key="SurfaceStrokeColorDefaultBrush" Color="#2F3136" />
-
-    <!-- 文字四档 -->
-    <SolidColorBrush x:Key="TextFillColorPrimaryBrush" Color="#DFE1E5" />
-    <SolidColorBrush x:Key="TextFillColorSecondaryBrush" Color="#C5C8CE" />
-    <SolidColorBrush x:Key="TextFillColorTertiaryBrush" Color="#9A9EA6" />
-    <SolidColorBrush x:Key="TextFillColorDisabledBrush" Color="#6E7278" />
-
-    <!-- 强调色填充：选中行、选中页签、主按钮 -->
-    <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#3574F0" />
-    <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#4B84F2" />
-    <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#2F66D6" />
-    <SolidColorBrush x:Key="AccentFillColorDisabledBrush" Color="#2A3A55" />
-    <SolidColorBrush x:Key="SystemControlHighlightListAccentLowBrush" Color="#233558" />
-    <SolidColorBrush x:Key="SystemControlHighlightListAccentMediumBrush" Color="#26395E" />
-    <SolidColorBrush x:Key="SystemControlHighlightListLowBrush" Color="#1F2124" />
-    <SolidColorBrush x:Key="SystemControlHighlightListMediumBrush" Color="#232529" />
-  </Application.Resources>
-
   <Application.Styles>
-    <sty:FluentAvaloniaTheme PreferSystemTheme="False"
-                             PreferUserAccentColor="False"
-                             CustomAccentColor="#3574F0" />
-    <!-- AvaloniaEdit 的控件模板走 avares 资源；不挂这条，编辑器区域整个是黑的 -->
+    <!-- 不设强调色、不覆盖任何语义资源：深浅、强调色、控件密度全部由 FluentAvalonia 决定。 -->
+    <sty:FluentAvaloniaTheme />
+    <!-- 这一条不是外观覆盖：AvaloniaEdit 不带模板，不挂就整块是黑的 -->
     <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
 
-    <!-- 只留密度和字号的收口，形态交给库 -->
-    <Style Selector="TextBlock">
-      <Setter Property="FontSize" Value="13" />
-    </Style>
-
-    <Style Selector="Button">
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="CornerRadius" Value="3" />
-    </Style>
-
-    <Style Selector="TextBox">
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="MinHeight" Value="26" />
-      <Setter Property="SelectionBrush" Value="#233558" />
-    </Style>
-
-    <Style Selector="ComboBox">
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="MinHeight" Value="26" />
-    </Style>
-
-    <Style Selector="CheckBox">
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="MinHeight" Value="0" />
-    </Style>
-
-    <Style Selector="TreeViewItem">
-      <Setter Property="MinHeight" Value="24" />
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="Padding" Value="2,0,4,0" />
-    </Style>
-
-    <Style Selector="ToolTip">
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="Padding" Value="7,3" />
-      <Setter Property="CornerRadius" Value="3" />
-    </Style>
-
-    <Style Selector="MenuItem">
-      <Setter Property="FontSize" Value="13" />
-    </Style>
-
-    <Style Selector="GridSplitter">
-      <Setter Property="Background" Value="#2F3136" />
-    </Style>
-
-    <!-- 结果网格：DataGrid 的形态交给库，只把密度和配色收到 DataGrip 那一档 -->
-    <Style Selector="DataGrid">
-      <Setter Property="RowHeight" Value="24" />
-      <Setter Property="ColumnHeaderHeight" Value="26" />
-      <Setter Property="Background" Value="#191A1C" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="GridLinesVisibility" Value="Horizontal" />
-      <Setter Property="HorizontalGridLinesBrush" Value="#24262A" />
-      <Setter Property="VerticalGridLinesBrush" Value="Transparent" />
-      <Setter Property="FontSize" Value="12" />
-    </Style>
-
-    <Style Selector="DataGridColumnHeader">
-      <Setter Property="Background" Value="#24262A" />
-      <Setter Property="Foreground" Value="#9A9EA6" />
-      <Setter Property="FontSize" Value="12" />
-      <Setter Property="Padding" Value="8,0" />
-      <Setter Property="BorderBrush" Value="#33363B" />
-      <Setter Property="BorderThickness" Value="0,0,1,0" />
-      <Setter Property="MinHeight" Value="26" />
-      <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <!-- 下面三条不是皮肤，是“能不能读”：FluentAvalonia 的 DataGrid 单元格内边距为 0，
+         相邻两列的值会直接粘在一起（alice@example.comactive），行号和首列也会粘住。
+         只补内边距，不碰行高、字号、颜色。 -->
+    <Style Selector="Button.icon">
+      <Setter Property="Padding" Value="0" />
     </Style>
 
     <Style Selector="DataGridCell">
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="8,0" />
     </Style>
 
-    <Style Selector="DataGridRow">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="MinHeight" Value="24" />
-      <Setter Property="FontSize" Value="12" />
-    </Style>
-
-    <!-- 行号栏：DataGrid 的行头，跟着滚动走；DataGrip 这里是浅一档的底 + 右分隔 -->
     <Style Selector="DataGridRowHeader">
-      <Setter Property="Background" Value="#1E1F23" />
-      <Setter Property="Foreground" Value="#5C6066" />
-      <Setter Property="FontSize" Value="11" />
-      <Setter Property="Padding" Value="0,0,10,0" />
-      <Setter Property="BorderBrush" Value="#2F3136" />
-      <Setter Property="BorderThickness" Value="0,0,1,0" />
-      <Setter Property="HorizontalContentAlignment" Value="Right" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-
-    <!-- 图标按钮：24 见方、无底色，DataGrip 的工具条就是这个密度 -->
-    <Style Selector="Button.icon">
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="MinWidth" Value="24" />
-      <Setter Property="MinHeight" Value="24" />
-      <Setter Property="Width" Value="24" />
-      <Setter Property="Height" Value="24" />
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-
-    <Style Selector="Button.selected">
-      <Setter Property="Background" Value="#233558" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="BorderBrush" Value="#2D4981" />
+      <Setter Property="Padding" Value="0,0,8,0" />
     </Style>
   </Application.Styles>
 

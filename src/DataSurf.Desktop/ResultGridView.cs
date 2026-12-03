@@ -38,41 +38,16 @@ internal sealed class ResultGridView : UserControl
 
     public ResultGridView()
     {
+        // 只保留功能属性：行号走行头，编辑开关由外壳控制。
+        // 行高、表头高、行线、底色、字号这些都吃 FluentAvalonia 的默认值。
         _grid.AutoGenerateColumns = false;
         _grid.HeadersVisibility = DataGridHeadersVisibility.All;
-        _grid.RowHeaderWidth = Tokens.GridGutter;
-        _grid.GridLinesVisibility = DataGridGridLinesVisibility.Horizontal;
-        _grid.HorizontalGridLinesBrush = new SolidColorBrush(Color.Parse("#24262A"));
-        _grid.RowHeight = Tokens.GridRow;
-        _grid.ColumnHeaderHeight = Tokens.GridHeader;
-        _grid.Background = Brushes.Transparent;
-        _grid.RowBackground = Palette.Background;
-        _grid.CanUserResizeColumns = true;
-        _grid.CanUserReorderColumns = true;
-        _grid.CanUserSortColumns = true;
-        _grid.SelectionMode = DataGridSelectionMode.Extended;
         _grid.IsReadOnly = true;
         _grid.ItemsSource = _rows;
         _grid.CellEditEnding += OnCellEditEnding;
         _grid.LoadingRow += OnLoadingRow;
 
-        // 表头那条浅色带由底下的 Border 铺满整行：DataGrid 自己的表头只画到最后一列，
-        // 右边会留一段深色空档，看着像表格断了
-        Content = new AvaloniaGrid
-        {
-            Children =
-            {
-                new Border { Background = Palette.Background },
-                new Border
-                {
-                    Background = new SolidColorBrush(Color.Parse("#24262A")),
-                    Height = Tokens.GridHeader,
-                    VerticalAlignment = VerticalAlignment.Top,
-                },
-                _grid,
-                _empty,
-            },
-        };
+        Content = new AvaloniaGrid { Children = { _grid, _empty } };
     }
 
     /// <summary>有待提交的单元格修改时才允许双击进入编辑。</summary>
@@ -128,8 +103,6 @@ internal sealed class ResultGridView : UserControl
                 {
                     Header = result.Columns[index].Name,
                     Width = DataGridLength.Auto,
-                    MinWidth = 56,
-                    MaxWidth = 320,
                     Tag = index,
                     SortMemberPath = "Cells[" + index + "]",
                     CellTemplate = new FuncDataTemplate<DataRow>((_, _) => BuildCell(index, numeric), true),
@@ -256,14 +229,13 @@ internal sealed class ResultGridView : UserControl
 
     private static Control BuildCell(int index, bool numeric)
     {
+        // 数据用等宽字体是取数工具的排版约定，不算控件参数；字号、内边距吃库的默认值
         var text = new TextBlock
         {
             FontFamily = MonoFamily,
-            FontSize = 12,
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = numeric ? HorizontalAlignment.Right : HorizontalAlignment.Left,
             TextTrimming = TextTrimming.CharacterEllipsis,
-            Margin = new Thickness(8, 0, 8, 0),
         };
         text.Bind(TextBlock.TextProperty, new Binding("Cells[" + index + "].Text"));
         text.Bind(TextBlock.ForegroundProperty, new Binding("Cells[" + index + "].Brush"));
@@ -285,16 +257,7 @@ internal sealed class ResultGridView : UserControl
 
     private static Control BuildEditor(int index)
     {
-        var box = new TextBox
-        {
-            FontFamily = MonoFamily,
-            FontSize = 12,
-            Padding = new Thickness(6, 0),
-            MinHeight = 0,
-            BorderThickness = new Thickness(0),
-            Background = Palette.SurfaceAlt,
-            VerticalContentAlignment = VerticalAlignment.Center,
-        };
+        var box = new TextBox { FontFamily = MonoFamily };
         box.Bind(TextBox.TextProperty, new Binding("Cells[" + index + "].Text") { Mode = BindingMode.OneWay });
         return box;
     }

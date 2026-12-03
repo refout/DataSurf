@@ -46,11 +46,6 @@ internal sealed class TableDocument : UserControl
 
         _limit.ItemsSource = new[] { "100", "500", "1 000", "5 000" };
         _limit.SelectedIndex = 1;
-        _limit.Width = 88;
-        _limit.MinHeight = 24;
-        _limit.Height = 24;
-        _limit.FontSize = 12;
-        _limit.Padding = new Thickness(8, 0, 4, 0);
         _limit.VerticalAlignment = VerticalAlignment.Center;
         _limit.SelectionChanged += async (_, _) =>
         {
