@@ -23,6 +23,15 @@ public sealed class UiSettings
     /// <summary>表数据页默认取多少行；新开的页生效，已打开的不变。</summary>
     public int DefaultRowLimit { get; set; } = 500;
 
+    /// <summary>建立连接的默认超时秒数。</summary>
+    public int ConnectTimeoutSeconds { get; set; } = 15;
+
+    /// <summary>单条命令的默认超时秒数；0 表示不设上限。</summary>
+    public int CommandTimeoutSeconds { get; set; }
+
+    /// <summary>日志级别：debug / info / warn / error。</summary>
+    public string LogLevel { get; set; } = "info";
+
     public bool DiagramShowsColumns { get; set; } = true;
 
     /// <summary>编辑器字号。</summary>
@@ -79,6 +88,21 @@ public sealed class UiSettings
             if (root.TryGetProperty("defaultRowLimit", out var rowLimit) && rowLimit.TryGetInt32(out var limit))
             {
                 settings.DefaultRowLimit = Math.Max(50, limit);
+            }
+
+            if (root.TryGetProperty("connectTimeoutSeconds", out var connectTimeout) && connectTimeout.TryGetInt32(out var connectSeconds))
+            {
+                settings.ConnectTimeoutSeconds = Math.Clamp(connectSeconds, 1, 300);
+            }
+
+            if (root.TryGetProperty("commandTimeoutSeconds", out var commandTimeout) && commandTimeout.TryGetInt32(out var commandSeconds))
+            {
+                settings.CommandTimeoutSeconds = Math.Clamp(commandSeconds, 0, 3600);
+            }
+
+            if (root.TryGetProperty("logLevel", out var logLevel) && logLevel.ValueKind == JsonValueKind.String)
+            {
+                settings.LogLevel = (logLevel.GetString() ?? "info").ToLowerInvariant();
             }
 
             if (root.TryGetProperty("diagramShowsColumns", out var columns))
@@ -153,6 +177,9 @@ public sealed class UiSettings
             writer.WriteBoolean("darkTheme", DarkTheme);
             writer.WriteString("themeMode", ThemeMode);
             writer.WriteNumber("defaultRowLimit", DefaultRowLimit);
+            writer.WriteNumber("connectTimeoutSeconds", ConnectTimeoutSeconds);
+            writer.WriteNumber("commandTimeoutSeconds", CommandTimeoutSeconds);
+            writer.WriteString("logLevel", LogLevel);
             writer.WriteBoolean("diagramShowsColumns", DiagramShowsColumns);
             writer.WriteNumber("editorFontSize", EditorFontSize);
             writer.WriteBoolean("showLineNumbers", ShowLineNumbers);

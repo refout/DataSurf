@@ -66,6 +66,24 @@ public sealed class PolicySettings
             applied.Add("默认行数上限");
         }
 
+        if (Value("connectTimeout") is { Length: > 0 } connect && int.TryParse(connect, out var connectSeconds) && connectSeconds > 0)
+        {
+            settings.ConnectTimeoutSeconds = Math.Clamp(connectSeconds, 1, 300);
+            applied.Add("连接超时");
+        }
+
+        if (Value("commandTimeout") is { Length: > 0 } command && int.TryParse(command, out var commandSeconds) && commandSeconds >= 0)
+        {
+            settings.CommandTimeoutSeconds = Math.Clamp(commandSeconds, 0, 3600);
+            applied.Add("命令超时");
+        }
+
+        if (Value("logLevel") is { Length: > 0 } level)
+        {
+            settings.LogLevel = level.ToLowerInvariant();
+            applied.Add("日志级别");
+        }
+
         return applied;
     }
 }

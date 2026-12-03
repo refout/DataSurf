@@ -5,6 +5,7 @@ namespace DataSurf.Core.Diagnostics;
 
 public enum LogLevel
 {
+    Debug,
     Info,
     Warn,
     Error,
@@ -19,6 +20,19 @@ public static class Log
     private const int RetainDays = 7;
     private static readonly object Gate = new();
     private static string? _folder;
+
+    /// <summary>低于这个级别的日志不落盘；默认 Info，设置页可调到 Debug。</summary>
+    public static LogLevel MinLevel { get; set; } = LogLevel.Info;
+
+    /// <summary>按名称设置级别，认不出就当 Info。</summary>
+    public static void SetLevel(string level) =>
+        MinLevel = level.Trim().ToLowerInvariant() switch
+        {
+            "debug" => LogLevel.Debug,
+            "warn" or "warning" => LogLevel.Warn,
+            "error" => LogLevel.Error,
+            _ => LogLevel.Info,
+        };
 
     public static string Folder => _folder ??= EnsureFolder();
 
@@ -52,6 +66,10 @@ public static class Log
     public static void Info(string module, string @event, double elapsedMs = 0, string? detail = null) =>
         Write(LogLevel.Info, module, @event, elapsedMs, detail);
 
+    /// <summary>只排错时用的细粒度事件，默认级别下不落盘。</summary>
+    public static void Debug(string module, string @event, double elapsedMs = 0, string? detail = null) =>
+        Write(LogLevel.Debug, module, @event, elapsedMs, detail);
+
     public static void Warn(string module, string @event, string? detail = null) =>
         Write(LogLevel.Warn, module, @event, 0, detail);
 
@@ -80,6 +98,11 @@ public static class Log
 
     private static void Write(LogLevel level, string module, string @event, double elapsedMs, string? detail)
     {
+        if (level < MinLevel)
+        {
+            return;
+        }
+
         try
         {
             var line = new StringBuilder()
@@ -105,7 +128,7 @@ public static class Log
         }
         catch (IOException)
         {
-            Debug.WriteLine("log write failed");
+            System.Diagnostics.Debug.WriteLine("log write failed");
         }
         catch (UnauthorizedAccessException)
         {

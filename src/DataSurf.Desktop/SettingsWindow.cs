@@ -20,6 +20,9 @@ internal sealed class SettingsWindow : Window
     private readonly ComboBox _theme;
     private readonly ComboBox _fontSize;
     private readonly ComboBox _rowLimit;
+    private readonly ComboBox _connectTimeout;
+    private readonly ComboBox _commandTimeout;
+    private readonly ComboBox _logLevel;
     private readonly CheckBox _lineNumbers;
     private readonly CheckBox _checkErrors;
     private readonly CheckBox _checkWarnings;
@@ -31,7 +34,7 @@ internal sealed class SettingsWindow : Window
 
         Title = "设置";
         Width = 520;
-        Height = 620;
+        Height = 780;
         CanResize = false;
         Background = Palette.Surface;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -50,6 +53,27 @@ internal sealed class SettingsWindow : Window
             _ => 1,
         });
         _fontSize = Choice(new[] { "12", "13", "14", "15" }, Math.Clamp((int)settings.EditorFontSize - 12, 0, 3));
+        _connectTimeout = Choice(new[] { "5 秒", "15 秒", "30 秒", "60 秒" }, settings.ConnectTimeoutSeconds switch
+        {
+            <= 5 => 0,
+            <= 15 => 1,
+            <= 30 => 2,
+            _ => 3,
+        });
+        _commandTimeout = Choice(new[] { "不限", "30 秒", "60 秒", "300 秒" }, settings.CommandTimeoutSeconds switch
+        {
+            <= 0 => 0,
+            <= 30 => 1,
+            <= 60 => 2,
+            _ => 3,
+        });
+        _logLevel = Choice(new[] { "错误", "警告", "信息", "调试" }, settings.LogLevel.ToLowerInvariant() switch
+        {
+            "error" => 0,
+            "warn" => 1,
+            "debug" => 3,
+            _ => 2,
+        });
 
         _lineNumbers = new CheckBox
         {
@@ -109,6 +133,10 @@ internal sealed class SettingsWindow : Window
             ToolTip.SetTip(_rowLimit, "已被策略文件锁定：" + policy.Value("defaultRowLimit"));
         }
 
+        LockIfNeeded(policy, "connectTimeout", _connectTimeout);
+        LockIfNeeded(policy, "commandTimeout", _commandTimeout);
+        LockIfNeeded(policy, "logLevel", _logLevel);
+
         var save = new Button { Content = "保存", IsDefault = true, MinWidth = 88 };
         var cancel = new Button { Content = "取消", IsCancel = true, MinWidth = 88 };
         save.Click += (_, _) =>
@@ -134,7 +162,9 @@ internal sealed class SettingsWindow : Window
                     _lineNumbers,
                     _checkErrors,
                     _checkWarnings),
-                Section("数据", Row("默认行数上限", _rowLimit), Row("配置与凭据目录", pathRow), pack),
+                Section("数据", Row("默认行数上限", _rowLimit), Row("连接超时", _connectTimeout),
+                    Row("命令超时", _commandTimeout), Row("日志级别", _logLevel),
+                    Row("配置与凭据目录", pathRow), pack),
             },
         };
 
@@ -163,6 +193,10 @@ internal sealed class SettingsWindow : Window
         _settings.ThemeMode = _theme.SelectedIndex switch { 0 => "system", 2 => "light", _ => "dark" };
         _settings.DarkTheme = ThemeManager.ResolveDark(_settings);
         _settings.DefaultRowLimit = (_rowLimit.SelectedItem as string ?? "500").Replace(" ", string.Empty) is var text && int.TryParse(text, out var limit) ? limit : 500;
+        _settings.ConnectTimeoutSeconds = _connectTimeout.SelectedIndex switch { 0 => 5, 2 => 30, 3 => 60, _ => 15 };
+        _settings.CommandTimeoutSeconds = _commandTimeout.SelectedIndex switch { 0 => 0, 1 => 30, 2 => 60, _ => 300 };
+        _settings.LogLevel = _logLevel.SelectedIndex switch { 0 => "error", 1 => "warn", 3 => "debug", _ => "info" };
+        DataSurf.Core.Diagnostics.Log.SetLevel(_settings.LogLevel);
         _settings.EditorFontSize = 12 + Math.Clamp(_fontSize.SelectedIndex, 0, 3);
         _settings.ShowLineNumbers = _lineNumbers.IsChecked == true;
         _settings.CheckErrors = _checkErrors.IsChecked == true;
@@ -170,6 +204,18 @@ internal sealed class SettingsWindow : Window
         _settings.Save();
         ThemeManager.Apply(_settings);
         _apply();
+    }
+
+    /// <summary>策略锁定的下拉框置灰，并说明来源。</summary>
+    private static void LockIfNeeded(PolicySettings policy, string key, Control field)
+    {
+        if (!policy.IsLocked(key))
+        {
+            return;
+        }
+
+        field.IsEnabled = false;
+        ToolTip.SetTip(field, "已被策略文件锁定：" + policy.Value(key));
     }
 
     private static ComboBox Choice(string[] items, int selected) => new()
@@ -209,6 +255,8 @@ internal sealed class SettingsWindow : Window
         },
     };
 }
+
+
 
 
 

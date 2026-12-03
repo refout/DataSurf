@@ -27,6 +27,24 @@ public sealed class PolicySettingsTests : IDisposable
         Assert.Equal("dark", settings.ThemeMode);
     }
 
+    [Fact]
+    public void LockedTimeoutsAndLogLevelOverride()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(
+            Path.Combine(_folder, "policy.json"),
+            "{\"locked\":{\"connectTimeout\":\"30\",\"commandTimeout\":\"60\",\"logLevel\":\"warn\"}}");
+        var settings = new UiSettings(Path.Combine(_folder, "ui.json"));
+        var applied = PolicySettings.Load(_folder).Apply(settings);
+
+        Assert.Equal(30, settings.ConnectTimeoutSeconds);
+        Assert.Equal(60, settings.CommandTimeoutSeconds);
+        Assert.Equal("warn", settings.LogLevel);
+        Assert.Contains("连接超时", applied);
+        Assert.Contains("命令超时", applied);
+        Assert.Contains("日志级别", applied);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_folder))

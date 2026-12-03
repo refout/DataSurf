@@ -44,6 +44,34 @@ public sealed class UiSettingsTests : IDisposable
         Assert.Equal(500, settings.DefaultRowLimit);
     }
 
+    [Fact]
+    public void TimeoutsAndLogLevelRoundTrip()
+    {
+        Directory.CreateDirectory(_folder);
+        var path = Path.Combine(_folder, "ui.json");
+        var settings = UiSettings.Load(path);
+        settings.ConnectTimeoutSeconds = 30;
+        settings.CommandTimeoutSeconds = 60;
+        settings.LogLevel = "debug";
+        settings.Save();
+
+        var reloaded = UiSettings.Load(path);
+        Assert.Equal(30, reloaded.ConnectTimeoutSeconds);
+        Assert.Equal(60, reloaded.CommandTimeoutSeconds);
+        Assert.Equal("debug", reloaded.LogLevel);
+    }
+
+    [Fact]
+    public void OutOfRangeTimeoutsAreClamped()
+    {
+        Directory.CreateDirectory(_folder);
+        var path = Path.Combine(_folder, "ui.json");
+        File.WriteAllText(path, "{\"connectTimeoutSeconds\":0,\"commandTimeoutSeconds\":-5}");
+        var settings = UiSettings.Load(path);
+        Assert.Equal(1, settings.ConnectTimeoutSeconds);
+        Assert.Equal(0, settings.CommandTimeoutSeconds);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_folder))

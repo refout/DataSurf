@@ -179,6 +179,7 @@ internal sealed class ShellWindow : Window
     internal IDbSession? SessionForDebug => _session;
     private SchemaSnapshot _schema = SchemaSnapshot.Empty;
     private CancellationTokenSource? _execution;
+    private bool _commandTimedOut;
     private CompletionWindow? _completion;
     private bool _busy;
     private bool _suppressAutoComplete;
@@ -1626,6 +1627,28 @@ internal sealed class ShellWindow : Window
     private static bool IsUnknownHost(string message) =>
         message.Contains("主机指纹", StringComparison.Ordinal) && message.Contains("未确认", StringComparison.Ordinal);
 
+    /// <summary>连接按设置里的超时取消，避免地址黑洞时一直转。</summary>
+    private async Task<IDbSession> OpenWithTimeoutAsync(ConnectionProfile profile)
+    {
+        var seconds = _settings.ConnectTimeoutSeconds;
+        using var timeout = new CancellationTokenSource();
+        if (seconds > 0)
+        {
+            timeout.CancelAfter(TimeSpan.FromSeconds(seconds));
+        }
+
+        try
+        {
+            return await _host.OpenAsync(profile, timeout.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            throw new ProviderException(
+                ProviderErrorKind.Timeout,
+                "连接超时（" + seconds + " 秒）：" + profile.Name + "，检查地址、网络与跳板机");
+        }
+    }
+
     private async Task ConnectAsync(ConnectionProfile profile)
     {
         await DisconnectAsync();
@@ -1633,7 +1656,7 @@ internal sealed class ShellWindow : Window
 
         try
         {
-            _session = await _host.OpenAsync(profile, CancellationToken.None);
+            _session = await OpenWithTimeoutAsync(profile);
         }
         catch (ProviderException ex) when (IsUnknownHost(ex.Message) && profile.Tunnel is { } tunnel)
         {
@@ -1651,9 +1674,8 @@ internal sealed class ShellWindow : Window
 
             try
             {
-                _session = await _host.OpenAsync(
-                    profile with { Tunnel = tunnel with { AcceptUnknownHostKey = true } },
-                    CancellationToken.None);
+                _session = await OpenWithTimeoutAsync(
+                    profile with { Tunnel = tunnel with { AcceptUnknownHostKey = true } });
             }
             catch (ProviderException retry)
             {
@@ -1796,6 +1818,23 @@ internal sealed class ShellWindow : Window
         _busy = true;
         _execution = new CancellationTokenSource();
         var token = _execution.Token;
+        var execution = _execution;
+        _commandTimedOut = false;
+        var timeoutSeconds = _settings.CommandTimeoutSeconds;
+        Timer? deadline = null;
+        if (timeoutSeconds > 0)
+        {
+            deadline = new Timer(
+                _ =>
+                {
+                    _commandTimedOut = true;
+                    execution.Cancel();
+                },
+                null,
+                TimeSpan.FromSeconds(timeoutSeconds),
+                Timeout.InfiniteTimeSpan);
+        }
+
         ShowQueryEditor();
         SetStatus("执行中…");
         AppendOutput("执行：" + Preview(_editor.TextArea.Selection.IsEmpty
@@ -1856,11 +1895,27 @@ internal sealed class ShellWindow : Window
         }
         catch (OperationCanceledException)
         {
-            SetStatus("已取消");
-            AppendOutput("执行已取消");
+            if (_commandTimedOut)
+            {
+                SetStatus("命令超时（" + timeoutSeconds + " 秒），已取消", error: true);
+                AppendOutput("命令超时（" + timeoutSeconds + " 秒），已取消");
+            }
+            else
+            {
+                SetStatus("已取消");
+                AppendOutput("执行已取消");
+            }
         }
         catch (ProviderException ex)
         {
+            if (_commandTimedOut && ex.Kind == ProviderErrorKind.Cancelled)
+            {
+                SetStatus("命令超时（" + timeoutSeconds + " 秒），已取消", error: true);
+                AppendOutput("命令超时（" + timeoutSeconds + " 秒），已取消");
+                RecordHistoryFailure(CurrentStatement(), "命令超时");
+                return;
+            }
+
             RecordHistoryFailure(CurrentStatement(), ex.Message);
             _grid.SetResult(null);
             _resultSummary.Text = string.Empty;
@@ -1880,6 +1935,7 @@ internal sealed class ShellWindow : Window
         finally
         {
             _busy = false;
+            deadline?.Dispose();
             _execution?.Dispose();
             _execution = null;
             UpdateTransactionBar();

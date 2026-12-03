@@ -27,6 +27,7 @@ public partial class App : Application
             }
 
             ThemeManager.Apply(settings);
+            DataSurf.Core.Diagnostics.Log.SetLevel(settings.LogLevel);
 
             var window = new ShellWindow(Host ?? throw new InvalidOperationException("SessionHost 未注入"), settings);
             desktop.MainWindow = window;
@@ -419,10 +420,10 @@ public partial class App : Application
                 var dialog = window.CreateSettingsForTest();
                 dialog.Show();
                 await Task.Delay(500);
-                using var settingsBitmap = new RenderTargetBitmap(new PixelSize(520, 620), new Vector(96, 96));
+                using var settingsBitmap = new RenderTargetBitmap(new PixelSize(520, 780), new Vector(96, 96));
                 settingsBitmap.Render(dialog);
                 settingsBitmap.Save(path, PngBitmapEncoderOptions.Default);
-                Console.WriteLine("SHOT=" + path + " 520x470 settings");
+                Console.WriteLine("SHOT=" + path + " 520x780 settings");
                 dialog.Close();
                 Console.WriteLine("UI_SHOT=PASS");
                 desktop.Shutdown(0);
@@ -594,6 +595,8 @@ public partial class App : Application
         desktop.Shutdown(failed);
     }
 }
+
+
 
 
 
