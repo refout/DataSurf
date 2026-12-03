@@ -158,6 +158,30 @@
       <Setter Property="CornerRadius" Value="3" />
       <Setter Property="Padding" Value="4" />
     </Style>
+
+    <!-- 顶栏菜单与下拉：跟着正文 13 号，深底浅字，悬停块与按钮同一档 -->
+    <Style Selector="Menu">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style Selector="MenuItem">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="#c5c8ce" />
+      <Setter Property="Padding" Value="8,4" />
+    </Style>
+
+    <Style Selector="Menu > MenuItem">
+      <Setter Property="Padding" Value="8,3" />
+    </Style>
+
+    <Style Selector="MenuItem:pointerover">
+      <Setter Property="Background" Value="#2e3138" />
+    </Style>
+
+    <Style Selector="MenuFlyoutPresenter Separator">
+      <Setter Property="Background" Value="#2f3136" />
+    </Style>
   </Application.Styles>
 
 </Application>

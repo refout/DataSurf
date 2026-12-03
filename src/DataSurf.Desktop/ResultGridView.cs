@@ -14,9 +14,9 @@ namespace DataSurf.Desktop;
 internal sealed class ResultGridView : Control
 {
     // 行高与表头取自 DataGrip 实测：结果行 24、表头 26，行号栏压到 44 宽
-    private const double RowHeight = 24;
-    private const double HeaderHeight = 26;
-    private const double GutterWidth = 44;
+    private const double RowHeight = Tokens.GridRow;
+    private const double HeaderHeight = Tokens.GridHeader;
+    private const double GutterWidth = Tokens.GridGutter;
 
     private static readonly Typeface Mono = new(FontFamily.Parse(Palette.MonoFont));
     private static readonly Typeface Ui = new(FontFamily.Default);
@@ -27,6 +27,14 @@ internal sealed class ResultGridView : Control
     private double _offsetX;
     private double _offsetY;
 
+    // 显示用副本：排序只重排这一份，原始 QueryResult 不动，导出与重放不受影响
+    private List<object?[]> _view = new();
+    private int _sortColumn = -1;
+    private bool _sortAscending = true;
+    private int _dragColumn = -1;
+    private double _dragOriginX;
+    private double _dragOriginWidth;
+
     private static readonly IBrush StripeBrush = new SolidColorBrush(Color.Parse("#212327"));
     private static readonly IPen RowLinePen = new Pen(new SolidColorBrush(Color.Parse("#212327")), 1);
 
@@ -35,12 +43,18 @@ internal sealed class ResultGridView : Control
         ClipToBounds = true;
     }
 
+    /// <summary>当前结果。导出与列宽测量都读这份原始数据，不受排序影响。</summary>
+    public QueryResult? Result => _result;
+
     public void SetResult(QueryResult? result)
     {
         _result = result;
         _offsetX = 0;
         _offsetY = 0;
+        _sortColumn = -1;
+        _sortAscending = true;
         _widths = MeasureWidths(result);
+        _view = result is null ? new List<object?[]>() : result.Rows.Select(static row => row).ToList();
         InvalidateVisual();
     }
 
@@ -83,8 +97,15 @@ internal sealed class ResultGridView : Control
             for (var i = 0; i < _result!.Columns.Count; i++)
             {
                 var column = _result.Columns[i];
-                var label = new FormattedText(column.Name, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, UiBold, 12, Palette.Muted);
+                var sorted = _sortColumn == i;
+                var label = new FormattedText(column.Name, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, UiBold, 12, sorted ? Palette.Text : Palette.Muted);
                 context.DrawText(label, new Point(x + 8, (HeaderHeight - label.Height) / 2));
+
+                if (sorted)
+                {
+                    var arrow = new FormattedText(_sortAscending ? "↑" : "↓", CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Ui, 11, Palette.Accent);
+                    context.DrawText(arrow, new Point(x + 10 + label.Width, (HeaderHeight - arrow.Height) / 2));
+                }
 
                 x += _widths[i];
                 context.DrawLine(new Pen(Palette.Border), new Point(x - _offsetX - 0.5, 4), new Point(x - _offsetX - 0.5, HeaderHeight - 4));
@@ -98,7 +119,7 @@ internal sealed class ResultGridView : Control
 
     private void DrawRows(DrawingContext context, Rect bounds)
     {
-        var rows = _result!.Rows;
+        var rows = _view;
         var bodyTop = HeaderHeight;
         var bodyHeight = Math.Max(0, bounds.Height - HeaderHeight);
         var first = (int)Math.Floor(Math.Max(0, _offsetY) / RowHeight);
@@ -182,9 +203,164 @@ internal sealed class ResultGridView : Control
             new Point(area.X + (area.Width - formatted.Width) / 2, area.Y + (area.Height - formatted.Height) / 2));
     }
 
-    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
-        base.OnPointerWheelChanged(e);
+        base.OnPointerPressed(e);
+        if (_result is null || _result.Columns.Count == 0)
+        {
+            return;
+        }
+
+        var point = e.GetPosition(this);
+        if (point.Y > HeaderHeight)
+        {
+            return;
+        }
+
+        // 列头右边缘 5 像素内是拖拽把手，其余位置点一下排序
+        var column = ColumnAt(point.X, out var onEdge);
+        if (column < 0)
+        {
+            return;
+        }
+
+        if (onEdge)
+        {
+            _dragColumn = column;
+            _dragOriginX = point.X;
+            _dragOriginWidth = _widths[column];
+            e.Pointer.Capture(this);
+        }
+        else
+        {
+            ToggleSort(column);
+        }
+
+        e.Handled = true;
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        if (_result is null || _result.Columns.Count == 0)
+        {
+            return;
+        }
+
+        var point = e.GetPosition(this);
+        if (_dragColumn >= 0)
+        {
+            var width = Math.Clamp(_dragOriginWidth + (point.X - _dragOriginX), 48, 600);
+            _widths[_dragColumn] = width;
+            InvalidateVisual();
+            return;
+        }
+
+        var onEdge = point.Y <= HeaderHeight && ColumnAt(point.X, out var edge) >= 0 && edge;
+        Cursor = point.Y <= HeaderHeight
+            ? new Cursor(onEdge ? StandardCursorType.SizeWestEast : StandardCursorType.Hand)
+            : Cursor.Default;
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        if (_dragColumn >= 0)
+        {
+            _dragColumn = -1;
+            e.Pointer.Capture(null);
+            InvalidateVisual();
+        }
+    }
+
+    /// <summary>列头命中：x 落在第几列，以及是否贴着这一列的右边缘。</summary>
+    private int ColumnAt(double x, out bool onEdge)
+    {
+        onEdge = false;
+        if (x < GutterWidth)
+        {
+            return -1;
+        }
+
+        var left = GutterWidth - _offsetX;
+        for (var i = 0; i < _widths.Length; i++)
+        {
+            var right = left + _widths[i];
+            if (x >= right - 5 && x <= right + 1)
+            {
+                onEdge = true;
+                return i;
+            }
+
+            if (x >= left && x < right)
+            {
+                return i;
+            }
+
+            left = right;
+        }
+
+        return -1;
+    }
+
+    private void ToggleSort(int column)
+    {
+        if (_sortColumn == column)
+        {
+            _sortAscending = !_sortAscending;
+        }
+        else
+        {
+            _sortColumn = column;
+            _sortAscending = true;
+        }
+
+        var ascending = _sortAscending;
+        var comparer = Comparer<object?>.Create((a, b) =>
+        {
+            // 空值不参与方向翻转，永远沉底
+            if (a is null || b is null)
+            {
+                return a is null ? (b is null ? 0 : 1) : -1;
+            }
+
+            var result = RowComparer.Instance.Compare(a, b);
+            return ascending ? result : -result;
+        });
+
+        _view = _view.OrderBy(row => column < row.Length ? row[column] : null, comparer).ToList();
+        _offsetY = 0;
+        InvalidateVisual();
+    }
+
+    /// <summary>能比大小的按大小，其余按显示文本比。</summary>
+    private sealed class RowComparer : IComparer<object?>
+    {
+        public static readonly RowComparer Instance = new();
+
+        public int Compare(object? x, object? y)
+        {
+            if (ReferenceEquals(x, y))
+            {
+                return 0;
+            }
+
+            if (x is null || y is null)
+            {
+                return x is null ? (y is null ? 0 : 1) : -1;
+            }
+
+            if (x is IComparable comparable && x.GetType() == y.GetType())
+            {
+                return comparable.CompareTo(y);
+            }
+
+            return string.CompareOrdinal(Format(x), Format(y));
+        }
+    }
+
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
+    {        base.OnPointerWheelChanged(e);
         if (_result is null)
         {
             return;

@@ -1,15 +1,18 @@
+using System.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using AvaloniaEdit;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
 using DataSurf.Core;
+using DataSurf.Core.Export;
 using DataSurf.Editor;
 using DataSurf.Sql.Structure;
 
@@ -37,7 +40,15 @@ internal sealed class ShellWindow : Window
     private readonly TextBlock _tabTitle = new();
     private readonly TextBlock _resultTabLabel = new() { FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _outputTabLabel = new() { FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _planTabLabel = new() { FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
     private readonly SelectableTextBlock _outputLog = new();
+    private readonly SelectableTextBlock _planLog = new();
+    private readonly ScrollViewer _planScroll = new()
+    {
+        HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+        VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+        Background = Palette.Background,
+    };
     private readonly ScrollViewer _outputScroll = new()
     {
         HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
@@ -45,6 +56,10 @@ internal sealed class ShellWindow : Window
         Background = Palette.Background,
     };
     private readonly CheckBox _readOnly = new() { Content = "只读", FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) };
+    private readonly Button _beginTxButton = new();
+    private readonly Button _commitTxButton = new();
+    private readonly Button _rollbackTxButton = new();
+    private StackPanel? _transactionBar;
     private readonly Avalonia.Controls.Shapes.Ellipse _connectionDot = new();
     private readonly Avalonia.Controls.Shapes.Ellipse _statusDot = new();
     private readonly SchemaTree _tree;
@@ -150,7 +165,7 @@ internal sealed class ShellWindow : Window
             Orientation = Orientation.Horizontal,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(12, 0, 0, 0),
-            Children = { brand, project },
+            Children = { brand, project, BuildMenu() },
         };
 
         var newQuery = IconButton("plus", "新建查询", () =>
@@ -205,7 +220,7 @@ internal sealed class ShellWindow : Window
         };
 
         // DockPanel 默认让最后一个子元素吃掉剩余空间，右侧动作会被挤到左边
-        var bar = new DockPanel { Height = 41, Background = Palette.Toolbar, LastChildFill = false };
+        var bar = new DockPanel { Height = Tokens.Header, Background = Palette.Toolbar, LastChildFill = false };
         DockPanel.SetDock(left, Dock.Left);
         bar.Children.Add(left);
         DockPanel.SetDock(right, Dock.Right);
@@ -275,7 +290,7 @@ internal sealed class ShellWindow : Window
             Children = { newQuery },
         };
 
-        var bar = new DockPanel { Height = 28, Background = Palette.Background };
+        var bar = new DockPanel { Height = Tokens.Tab, Background = Palette.Background };
         DockPanel.SetDock(tab, Dock.Left);
         bar.Children.Add(tab);
         DockPanel.SetDock(right, Dock.Right);
@@ -296,12 +311,16 @@ internal sealed class ShellWindow : Window
             VerticalAlignment = VerticalAlignment.Center,
         };
 
-        left.Children.Add(IconTextButton("play", "执行", "执行（F5 / Ctrl+Enter）", ExecuteAsync, primary: true));
-        left.Children.Add(IconButton("stop", "取消执行", () =>
+        left.Children.Add(IconTextButton("play", "执行", "执行光标处语句或选中内容（F5 / Ctrl+Enter）", ExecuteAsync, primary: true));
+        left.Children.Add(IconButton("terminal", "执行脚本，遇错整段回滚", ExecuteScriptAsync));
+        left.Children.Add(IconButton("activity", "查看当前语句的执行计划", ExplainAsync));
+        left.Children.Add(IconButton("align", "格式化 SQL（Ctrl+Alt+L）", () =>
         {
-            _execution?.Cancel();
+            FormatSql();
             return Task.CompletedTask;
         }));
+        left.Children.Add(Separator());
+        left.Children.Add(BuildTransactionBar());
         left.Children.Add(Separator());
         left.Children.Add(_readOnly);
 
@@ -312,13 +331,220 @@ internal sealed class ShellWindow : Window
         _breadcrumb.TextTrimming = TextTrimming.CharacterEllipsis;
         _breadcrumb.Margin = new Thickness(10, 0, 10, 0);
 
-        var toolbar = new DockPanel { Background = Palette.Background, Height = 30, Margin = new Thickness(6, 0, 8, 0), LastChildFill = false };
+        var toolbar = new DockPanel { Background = Palette.Background, Height = Tokens.Toolbar, Margin = new Thickness(Tokens.Space3, 0, Tokens.Space4, 0), LastChildFill = false };
         DockPanel.SetDock(left, Dock.Left);
         toolbar.Children.Add(left);
         DockPanel.SetDock(_breadcrumb, Dock.Right);
         toolbar.Children.Add(_breadcrumb);
 
         return toolbar;
+    }
+
+    /// <summary>
+    /// 事务按钮组：不在事务里只显示“开始”，进了事务换成“提交 / 回滚”。
+    /// 状态来自 session 的 InTransaction，不是界面自己记的布尔值。
+    /// </summary>
+    private Control BuildTransactionBar()
+    {
+        _beginTxButton.Content = "开始事务";
+        _commitTxButton.Content = "提交";
+        _rollbackTxButton.Content = "回滚";
+
+        foreach (var button in new[] { _beginTxButton, _commitTxButton, _rollbackTxButton })
+        {
+            button.FontSize = 12;
+            button.Padding = new Thickness(8, 2);
+            button.MinHeight = Tokens.ControlSmall;
+            button.VerticalAlignment = VerticalAlignment.Center;
+        }
+
+        _beginTxButton.Click += async (_, _) => await RunTransactionAsync("开启事务", static (s, t) => s.BeginAsync(t));
+        _commitTxButton.Click += async (_, _) => await RunTransactionAsync("已提交", static (s, t) => s.CommitAsync(t));
+        _rollbackTxButton.Click += async (_, _) => await RunTransactionAsync("已回滚", static (s, t) => s.RollbackAsync(t));
+
+        _transactionBar = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 2,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children = { _beginTxButton, _commitTxButton, _rollbackTxButton },
+        };
+
+        UpdateTransactionBar();
+        return _transactionBar;
+    }
+
+    private async Task RunTransactionAsync(string done, Func<IDbSession, CancellationToken, Task> action)
+    {
+        if (_session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        try
+        {
+            await action(_session, CancellationToken.None);
+            SetStatus(done);
+            AppendOutput(done);
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus(ex.Message, error: true);
+            AppendOutput("事务失败：" + ex.Message);
+        }
+        finally
+        {
+            UpdateTransactionBar();
+        }
+    }
+
+    private void UpdateTransactionBar()
+    {
+        var inTransaction = _session?.InTransaction == true;
+        _beginTxButton.IsVisible = !inTransaction;
+        _commitTxButton.IsVisible = inTransaction;
+        _rollbackTxButton.IsVisible = inTransaction;
+
+        var enabled = _session is not null;
+        _beginTxButton.IsEnabled = enabled;
+        _commitTxButton.IsEnabled = enabled;
+        _rollbackTxButton.IsEnabled = enabled;
+    }
+
+    /// <summary>
+    /// 顶栏菜单。只放已经实现的动作，没实现的宁可不出现——
+    /// 菜单里有灰项比没有更让人困惑。
+    /// </summary>
+    private Control BuildMenu()
+    {
+        var file = new MenuItem { Header = "文件" };
+        file.Items.Add(Item("导出结果为 CSV…", () => ExportAsync("csv")));
+        file.Items.Add(Item("导出结果为 JSON…", () => ExportAsync("json")));
+        file.Items.Add(Item("导出为 INSERT 语句…", () => ExportAsync("insert")));
+        file.Items.Add(new Separator());
+        file.Items.Add(Item("退出", () =>
+        {
+            Close();
+            return Task.CompletedTask;
+        }));
+
+        var edit = new MenuItem { Header = "编辑" };
+        edit.Items.Add(Item("格式化 SQL\tCtrl+Alt+L", () =>
+        {
+            FormatSql();
+            return Task.CompletedTask;
+        }));
+        edit.Items.Add(Item("执行光标处语句\tF5", ExecuteAsync));
+        edit.Items.Add(Item("执行整个脚本", ExecuteScriptAsync));
+
+        var view = new MenuItem { Header = "视图" };
+        view.Items.Add(Item("结果", () =>
+        {
+            ShowResultTab(ResultTab.Data);
+            return Task.CompletedTask;
+        }));
+        view.Items.Add(Item("输出", () =>
+        {
+            ShowResultTab(ResultTab.Output);
+            return Task.CompletedTask;
+        }));
+        view.Items.Add(Item("执行计划", () =>
+        {
+            ShowResultTab(ResultTab.Plan);
+            return Task.CompletedTask;
+        }));
+        view.Items.Add(new Separator());
+        view.Items.Add(Item("全部展开", () =>
+        {
+            _tree.SetExpanded(true);
+            return Task.CompletedTask;
+        }));
+        view.Items.Add(Item("全部折叠", () =>
+        {
+            _tree.SetExpanded(false);
+            return Task.CompletedTask;
+        }));
+
+        return new Menu
+        {
+            Background = Brushes.Transparent,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(8, 0, 0, 0),
+            Items = { file, edit, view },
+        };
+    }
+
+    private MenuItem Item(string header, Func<Task> action)
+    {
+        var item = new MenuItem { Header = header };
+        item.Click += async (_, _) => await action();
+        return item;
+    }
+
+    /// <summary>
+    /// 导出当前结果。格式复用 CLI 那套 ResultWriter，界面不另写一份，
+    /// 保证同一个结果从哪条入口导出都是同样的字面量。
+    /// </summary>
+    private async Task ExportAsync(string format)
+    {
+        var result = _grid.Result;
+        if (result is null || result.Columns.Count == 0)
+        {
+            SetStatus("先执行一条查询再导出", error: true);
+            return;
+        }
+
+        var extension = format switch { "json" => "json", "insert" => "sql", _ => "csv" };
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "导出结果",
+            SuggestedFileName = "result." + extension,
+            DefaultExtension = extension,
+            FileTypeChoices = new[]
+            {
+                new FilePickerFileType(extension.ToUpperInvariant()) { Patterns = new[] { "*." + extension } },
+            },
+        });
+
+        if (file is null)
+        {
+            return;
+        }
+
+        var text = format switch
+        {
+            "json" => ResultWriter.ToJson(result),
+            "insert" => ResultWriter.ToInsertStatements(GuessSchema(), GuessTable(), result),
+            _ => ResultWriter.ToCsv(result),
+        };
+
+        await using var stream = await file.OpenWriteAsync();
+        await using var writer = new StreamWriter(stream, new UTF8Encoding(false));
+        await writer.WriteAsync(text);
+
+        SetStatus("已导出 " + result.Rows.Count + " 行到 " + file.Name);
+        AppendOutput("导出 " + format.ToUpperInvariant() + "：" + file.Path.LocalPath);
+    }
+
+    private string GuessSchema() => string.IsNullOrEmpty(_breadcrumb.Text) ? "public" : _breadcrumb.Text.Split('/')[^1].Trim();
+
+    /// <summary>从当前语句里猜表名，猜不到就叫 exported_rows——INSERT 导出需要个落点。</summary>
+    private string GuessTable()
+    {
+        var sql = " " + (_editor.Text ?? string.Empty).Replace("\n", " ", StringComparison.Ordinal) + " ";
+        var index = sql.IndexOf(" from ", StringComparison.OrdinalIgnoreCase);
+        if (index < 0)
+        {
+            return "exported_rows";
+        }
+
+        var rest = sql[(index + 6)..].TrimStart();
+        var end = rest.IndexOfAny(new[] { ' ', ',', ';', '(', '\t' });
+        var name = end < 0 ? rest : rest[..end];
+        name = name.Trim('"');
+        var dot = name.LastIndexOf('.');
+        return dot > 0 ? name[(dot + 1)..].Trim('"') : name;
     }
 
     private Control BuildStatusBar()
@@ -357,7 +583,7 @@ internal sealed class ShellWindow : Window
             Background = Palette.Toolbar,
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(0, 1, 0, 0),
-            Height = 24,
+            Height = Tokens.Status,
             Child = bar
         };
     }
@@ -366,7 +592,7 @@ internal sealed class ShellWindow : Window
     {
         var panel = new DockPanel { Width = 300 };
 
-        var header = new DockPanel { Margin = new Thickness(10, 6, 6, 4), Height = 24, LastChildFill = false };
+        var header = new DockPanel { Margin = new Thickness(Tokens.Space4, Tokens.Space3, Tokens.Space3, Tokens.Space2), Height = Tokens.ControlSmall, LastChildFill = false };
         var title = new TextBlock
         {
             Text = "数据库资源管理器",
@@ -504,7 +730,7 @@ internal sealed class ShellWindow : Window
         };
 
         var tabs = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom };
-        var header = new DockPanel { Height = 28, Background = Palette.SurfaceAlt, LastChildFill = false };
+        var header = new DockPanel { Height = Tokens.Tab, Background = Palette.SurfaceAlt, LastChildFill = false };
         DockPanel.SetDock(tabs, Dock.Left);
         header.Children.Add(tabs);
         DockPanel.SetDock(stats, Dock.Right);
@@ -512,8 +738,10 @@ internal sealed class ShellWindow : Window
 
         _resultTabLabel.Text = "结果";
         _outputTabLabel.Text = "输出";
-        tabs.Children.Add(BuildResultTab(_resultTabLabel, () => ShowResultTab(output: false)));
-        tabs.Children.Add(BuildResultTab(_outputTabLabel, () => ShowResultTab(output: true)));
+        _planTabLabel.Text = "执行计划";
+        tabs.Children.Add(BuildResultTab(_resultTabLabel, () => ShowResultTab(ResultTab.Data)));
+        tabs.Children.Add(BuildResultTab(_outputTabLabel, () => ShowResultTab(ResultTab.Output)));
+        tabs.Children.Add(BuildResultTab(_planTabLabel, () => ShowResultTab(ResultTab.Plan)));
 
         _outputLog.FontFamily = FontFamily.Parse(Palette.MonoFont);
         _outputLog.FontSize = 12;
@@ -524,13 +752,28 @@ internal sealed class ShellWindow : Window
         _outputScroll.Content = _outputLog;
         _outputScroll.IsVisible = false;
 
-        var body = new Panel { Children = { _grid, _outputScroll } };
+        _planLog.FontFamily = FontFamily.Parse(Palette.MonoFont);
+        _planLog.FontSize = 12;
+        _planLog.Foreground = Palette.Code;
+        _planLog.Margin = new Thickness(10, 6);
+        _planLog.TextWrapping = TextWrapping.NoWrap;
+        _planScroll.Content = _planLog;
+        _planScroll.IsVisible = false;
+
+        var body = new Panel { Children = { _grid, _outputScroll, _planScroll } };
 
         var panel = new DockPanel { Background = Palette.Background, Children = { header, body } };
         DockPanel.SetDock(header, Dock.Top);
 
-        ShowResultTab(output: false);
+        ShowResultTab(ResultTab.Data);
         return panel;
+    }
+
+    private enum ResultTab
+    {
+        Data,
+        Output,
+        Plan,
     }
 
     private Border BuildResultTab(TextBlock label, Action onSelect)
@@ -547,14 +790,16 @@ internal sealed class ShellWindow : Window
         return border;
     }
 
-    private void ShowResultTab(bool output)
+    private void ShowResultTab(ResultTab tab)
     {
-        _showingOutput = output;
-        _grid.IsVisible = !output;
-        _outputScroll.IsVisible = output;
+        _showingOutput = tab == ResultTab.Output;
+        _grid.IsVisible = tab == ResultTab.Data;
+        _outputScroll.IsVisible = tab == ResultTab.Output;
+        _planScroll.IsVisible = tab == ResultTab.Plan;
 
-        Style(_resultTabLabel, !output);
-        Style(_outputTabLabel, output);
+        Style(_resultTabLabel, tab == ResultTab.Data);
+        Style(_outputTabLabel, tab == ResultTab.Output);
+        Style(_planTabLabel, tab == ResultTab.Plan);
 
         static void Style(TextBlock label, bool selected)
         {
@@ -566,6 +811,27 @@ internal sealed class ShellWindow : Window
                 border.BorderThickness = new Thickness(0, 0, 0, selected ? 2 : 0);
             }
         }
+    }
+
+    private void ShowPlan(string sql, QueryResult plan)
+    {
+        var lines = new System.Text.StringBuilder();
+        lines.Append("语句  ").Append(Preview(sql)).Append('\n').Append('\n');
+        if (plan.Columns.Count == 0)
+        {
+            lines.Append(plan.Message ?? "（没有返回执行计划）");
+        }
+        else
+        {
+            foreach (var row in plan.Rows)
+            {
+                lines.Append(string.Join("  ", row.Select(static v => v?.ToString() ?? "NULL"))).Append('\n');
+            }
+        }
+
+        lines.Append('\n').Append("耗时 ").Append(plan.Elapsed.TotalMilliseconds.ToString("F1")).Append(" ms");
+        _planLog.Text = lines.ToString();
+        ShowResultTab(ResultTab.Plan);
     }
 
     /// <summary>往输出页签追加一行。时间戳用本地时间，和状态栏口径一致。</summary>
@@ -703,6 +969,7 @@ internal sealed class ShellWindow : Window
         _infoLabel.Text = descriptor.DisplayName + " · " + container + " · " + snapshot.TableCount + " 表 / "
                           + snapshot.ColumnCount + " 列 · 元数据 " + snapshot.LoadedIn.TotalMilliseconds.ToString("F0") + " ms";
         SetStatus("已连接 · 打字即检查，输入字母或点号自动补全");
+        UpdateTransactionBar();
         AppendOutput("已连接 " + descriptor.DisplayName + " · " + container + " · " + snapshot.TableCount + " 表 / " + snapshot.ColumnCount + " 列 · 元数据 "
                      + snapshot.LoadedIn.TotalMilliseconds.ToString("F0") + " ms");
         RunDiagnostics(silent: true);
@@ -760,6 +1027,7 @@ internal sealed class ShellWindow : Window
         _infoLabel.Text = string.Empty;
         _tree.View.Items.Clear();
         AppendOutput("已断开连接");
+        UpdateTransactionBar();
     }
 
     private async Task ExecuteAsync()
@@ -826,7 +1094,139 @@ internal sealed class ShellWindow : Window
             _busy = false;
             _execution?.Dispose();
             _execution = null;
+            UpdateTransactionBar();
         }
+    }
+
+    /// <summary>整段脚本逐条执行。任何一条失败都停下，前面的语句已经生效，界面如实显示停在哪。</summary>
+    private async Task ExecuteScriptAsync()
+    {
+        if (_session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        if (_busy)
+        {
+            SetStatus("已有语句在执行", error: true);
+            return;
+        }
+
+        _busy = true;
+        _execution = new CancellationTokenSource();
+        SetStatus("执行脚本…");
+        AppendOutput("执行脚本：" + Preview(_editor.Text ?? string.Empty));
+
+        try
+        {
+            var outcomes = await _pipeline.RunScriptAsync(_session, _editor.Text ?? string.Empty, _execution.Token);
+            var last = outcomes[^1];
+            _grid.SetResult(last.Result);
+            _resultSummary.Text = "脚本 " + outcomes.Count + " 条 · 最后一条 " + last.Result.Elapsed.TotalMilliseconds.ToString("F1") + " ms";
+            _resultFlags.Text = string.Empty;
+
+            foreach (var outcome in outcomes)
+            {
+                AppendOutput(outcome.Result.Elapsed.TotalMilliseconds.ToString("F1") + " ms  " + Preview(outcome.Statement));
+            }
+
+            SetStatus("脚本完成 · " + outcomes.Count + " 条");
+            ShowResultTab(ResultTab.Data);
+        }
+        catch (OperationCanceledException)
+        {
+            SetStatus("已取消");
+            AppendOutput("脚本已取消");
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus(ex.Message, error: true);
+            AppendOutput("脚本中断：" + ex.Message);
+        }
+        catch (Exception ex)
+        {
+            SetStatus(ex.GetType().Name + "：" + ex.Message, error: true);
+            AppendOutput("脚本中断：" + ex.GetType().Name + "：" + ex.Message);
+        }
+        finally
+        {
+            _busy = false;
+            _execution?.Dispose();
+            _execution = null;
+            UpdateTransactionBar();
+        }
+    }
+
+    /// <summary>执行计划只看光标所在的那一条，不跑整段。</summary>
+    private async Task ExplainAsync()
+    {
+        if (_session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        var document = _editor.Text ?? string.Empty;
+        var caret = _editor.TextArea.Caret.Offset;
+        var statements = StatementSplitter.Split(document);
+
+        TextRange? target = null;
+        foreach (var statement in statements)
+        {
+            if (caret >= statement.Start && caret <= statement.Start + statement.Length)
+            {
+                target = statement;
+                break;
+            }
+        }
+
+        if (target is null && statements.Count > 0)
+        {
+            target = statements[^1];
+        }
+
+        if (target is not { } range)
+        {
+            SetStatus("光标处没有可分析的语句", error: true);
+            return;
+        }
+
+        var sql = range.Slice(document);
+        try
+        {
+            var plan = await _session.ExplainAsync(sql, CancellationToken.None);
+            ShowPlan(sql, plan);
+            SetStatus("执行计划 · " + plan.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus(ex.Message, error: true);
+            AppendOutput("执行计划失败：" + ex.Message);
+        }
+    }
+
+    private void FormatSql()
+    {
+        var text = _editor.Text ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return;
+        }
+
+        var caret = _editor.TextArea.Caret.Offset;
+        var formatted = SqlFormatter.Format(text);
+        if (string.Equals(formatted, text, StringComparison.Ordinal))
+        {
+            SetStatus("已经是排好的样子");
+            return;
+        }
+
+        _suppressAutoComplete = true;
+        _editor.Text = formatted;
+        _editor.TextArea.Caret.Offset = Math.Min(caret, formatted.Length);
+        _suppressAutoComplete = false;
+        SetStatus("已格式化");
     }
 
     /// <summary>跑结构检查。silent 表示由打字触发，没发现问题时不覆盖状态栏。</summary>
@@ -1001,6 +1401,13 @@ internal sealed class ShellWindow : Window
         {
             e.Handled = true;
             _ = CompleteAsync();
+            return;
+        }
+
+        if (e.Key == Key.L && e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.KeyModifiers.HasFlag(KeyModifiers.Alt))
+        {
+            e.Handled = true;
+            FormatSql();
         }
     }
 

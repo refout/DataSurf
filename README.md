@@ -18,6 +18,7 @@ M1 的后端部分已闭环，界面按用户要求推迟。全部能力在 CLI 
 | 会话与锁 | PostgreSQL 完成 | `sessions` 列 `pg_stat_activity`，`locks` 列 `pg_locks`，其它 provider 明确报不支持 |
 | 危险语句预检 | 完成 | 生产环境 `delete from users` 被客户端拒绝，加 `--allow-dangerous` 才执行 |
 | MCP | 14 个工具 | `tools/list` 实测返回 14 项，含 explain/definition/sessions/locks |
+| 界面 | 可用 | 顶栏 41 / 编辑区页签 28 / 工具条 30 / 结果三页签；网格可点表头排序、可拖列宽；导出 CSV·JSON·INSERT；显式事务；格式化；执行计划 |
 
 测试 72 项（Structure 26 / Core 31 / Contract 12 / Ui 3），CI 四平台 AOT 门禁随每次推送执行。
 

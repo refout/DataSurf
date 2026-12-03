@@ -40,6 +40,12 @@ internal static class Icons
         ["users"] = "M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 20v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8",
         ["lock"] = "M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4",
         ["dot"] = "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10z",
+        ["check"] = "M4 12.5l5 5L20 6.5",
+        ["undo"] = "M9 14l-5-5 5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H10",
+        ["align"] = "M4 6h16M4 11h10M4 16h13M4 21h7",
+        ["sort-up"] = "M8 18V6M4.5 9.5L8 6l3.5 3.5M14 7h6M14 12h4M14 17h2",
+        ["sort-down"] = "M8 6v12M4.5 14.5L8 18l3.5-3.5M14 17h6M14 12h4M14 7h2",
+        ["columns"] = "M3 5h18v14H3zM9 5v14M15 5v14",
     };
 
     private static readonly ConcurrentDictionary<string, Geometry> Cache = new(StringComparer.Ordinal);
