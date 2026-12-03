@@ -70,6 +70,9 @@ internal sealed class ShellWindow : Window
         public DateTime FileStamp { get; set; }
 
         public TextBlock? HeaderText { get; set; }
+
+        /// <summary>本页关掉过的提示（按“等级 + 词”记），切走再切回来仍然关着。</summary>
+        public HashSet<string> DismissedHints { get; } = new(StringComparer.OrdinalIgnoreCase);
     }
     private Control? _queryDoc;
     private Control? _resultPanel;
@@ -737,11 +740,15 @@ internal sealed class ShellWindow : Window
             _editor.TextArea.TextView.InvalidateVisual();
             _outline.Update(_editor.Text ?? string.Empty);
 
-            // 文本一变，旧诊断立即作废；随即排一次新的检查
+            // 文本一变，旧诊断立即作废；随即排一次新的检查（结构没就绪也要跑，好把旧标记清掉）
             _checkTimer.Stop();
             if (_schema.TableCount > 0)
             {
                 _checkTimer.Start();
+            }
+            else
+            {
+                _overlay.Clear();
             }
         };
 
@@ -1376,16 +1383,25 @@ internal sealed class ShellWindow : Window
     /// <summary>跑结构检查。silent 表示由打字触发，没发现问题时不覆盖状态栏。</summary>
     private void RunDiagnostics(bool silent)
     {
+        // 结构没就绪时比对不出来，先撤掉上一轮的标记，别让用户以为还在报错
         if (_schema.TableCount == 0)
         {
+            _overlay.Clear();
+            if (_session is not null)
+            {
+                SetStatus("结构加载中，检查暂缓");
+            }
+
             return;
         }
 
-        var diagnostics = SqlDiagnostics.Run(_editor.Text ?? string.Empty, _schema.Tables);
-        // 具体原因标在出错位置上（波浪线 + 悬停说明），状态栏只报数量
+        var diagnostics = SqlDiagnostics.Run(_editor.Text ?? string.Empty, _schema.Tables)
+            .Where(diagnostic => !IsDismissed(diagnostic))
+            .ToArray();
+        // 具体原因标在出错位置上（错误锯齿、警告虚线、悬停说明），状态栏只报数量
         _overlay.SetDiagnostics(diagnostics);
 
-        if (diagnostics.Count == 0)
+        if (diagnostics.Length == 0)
         {
             if (!silent)
             {
@@ -1395,7 +1411,53 @@ internal sealed class ShellWindow : Window
             return;
         }
 
-        SetStatus(diagnostics.Count + " 处问题", error: true);
+        var errors = diagnostics.Count(static d => d.Severity == SqlDiagnosticSeverity.Error);
+        var warnings = diagnostics.Length - errors;
+        var summary = errors > 0 ? errors + " 处错误" : string.Empty;
+        if (warnings > 0)
+        {
+            summary = summary.Length == 0 ? warnings + " 条提示" : summary + " · " + warnings + " 条提示";
+        }
+
+        SetStatus(summary, error: errors > 0);
+    }
+
+    /// <summary>提示的稳定标识：同一个词、同一等级就算同一条，重算后仍能认出是它。</summary>
+    private static string HintKey(SqlDiagnostic diagnostic) => (int)diagnostic.Severity + "|" + diagnostic.Word;
+
+    private bool IsDismissed(SqlDiagnostic diagnostic) =>
+        _activeQuery is { } query && query.DismissedHints.Contains(HintKey(diagnostic));
+
+    /// <summary>Ctrl+Alt+H：关掉光标处的提示，只记在当前文档上。</summary>
+    private void DismissHintAtCaret()
+    {
+        var diagnostic = _overlay.At(_editor.CaretOffset);
+        if (diagnostic is null || _activeQuery is not { } query)
+        {
+            SetStatus("这里没有可关闭的提示");
+            return;
+        }
+
+        query.DismissedHints.Add(HintKey(diagnostic));
+        RunDiagnostics(silent: true);
+        SetStatus("已关闭这条提示");
+    }
+
+    /// <summary>Alt+Enter：光标处的诊断带有修正建议时直接替换，没有就如实说没有。</summary>
+    private void ApplySuggestionAtCaret()
+    {
+        var diagnostic = _overlay.At(_editor.CaretOffset);
+        if (diagnostic?.Suggestion is not { } suggestion)
+        {
+            SetStatus("这里没有可用的修正建议");
+            return;
+        }
+
+        var length = Math.Max(diagnostic.Length, 1);
+        _editor.Document.Replace(diagnostic.Start, length, suggestion);
+        _editor.CaretOffset = diagnostic.Start + suggestion.Length;
+        RunDiagnostics(silent: true);
+        SetStatus("已改为 " + suggestion);
     }
 
     private void OnTextEntered(object? sender, TextInputEventArgs e)
@@ -2753,6 +2815,39 @@ internal sealed class ShellWindow : Window
     /// <summary>自检用：弹出第一条诊断的就地提示。</summary>
     internal void ShowDiagnosticTip() => _overlay.ShowFirst();
 
+    /// <summary>自检用：把第一条带建议的诊断就地改掉，返回改完的 SQL。</summary>
+    internal string ApplyFirstSuggestionForTest()
+    {
+        var text = _editor.Text ?? string.Empty;
+        var first = SqlDiagnostics.Run(text, _schema.Tables)
+            .FirstOrDefault(static diagnostic => diagnostic.Suggestion is not null);
+        if (first is null)
+        {
+            return text;
+        }
+
+        _editor.CaretOffset = first.Start + 1;
+        ApplySuggestionAtCaret();
+        return _editor.Text ?? string.Empty;
+    }
+
+    /// <summary>自检用：关掉第一条提示，返回还剩几条。</summary>
+    internal string DismissFirstHintForTest()
+    {
+        var first = SqlDiagnostics.Run(_editor.Text ?? string.Empty, _schema.Tables)
+            .FirstOrDefault(diagnostic => !IsDismissed(diagnostic));
+        if (first is null)
+        {
+            return "none";
+        }
+
+        _editor.CaretOffset = first.Start + 1;
+        DismissHintAtCaret();
+        return SqlDiagnostics.Run(_editor.Text ?? string.Empty, _schema.Tables)
+            .Count(diagnostic => !IsDismissed(diagnostic))
+            .ToString();
+    }
+
     /// <summary>给无人值守自检用：数一下当前光标处能补出多少候选。</summary>
     internal async Task<int> CountCompletionsAsync()
     {
@@ -2767,6 +2862,20 @@ internal sealed class ShellWindow : Window
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Alt))
+        {
+            e.Handled = true;
+            ApplySuggestionAtCaret();
+            return;
+        }
+
+        if (ctrl && e.KeyModifiers.HasFlag(KeyModifiers.Alt) && e.Key == Key.H)
+        {
+            e.Handled = true;
+            DismissHintAtCaret();
+            return;
+        }
+
         if (e.Key == Key.Escape && _quickDoc.IsVisible)
         {
             e.Handled = true;

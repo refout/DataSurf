@@ -212,6 +212,18 @@ public partial class App : Application
                 window.ShowDiagnosticTip();
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_FIX") == "1")
+            {
+                Console.WriteLine("FIX=" + window.ApplyFirstSuggestionForTest());
+                await Task.Delay(300);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_DISMISS") == "1")
+            {
+                Console.WriteLine("DISMISS remaining=" + window.DismissFirstHintForTest());
+                await Task.Delay(300);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_NEWTAB") is { Length: > 0 } newTabText)
             {
                 Console.WriteLine("NEWTAB index=" + window.AddQueryTabForTest(newTabText) + " count=" + window.DocumentTabCount);

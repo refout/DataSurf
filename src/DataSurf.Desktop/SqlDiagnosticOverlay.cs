@@ -63,7 +63,8 @@ internal sealed class SqlDiagnosticOverlay : IBackgroundRenderer
             return;
         }
 
-        var pen = new Pen(Palette.Error, 1.2);
+        var errorPen = new Pen(Palette.Error, 1.2);
+        var warningPen = new Pen(Palette.Muted, 1, new DashStyle(new double[] { 2, 2 }, 0));
         Rect? tipAnchor = null;
         foreach (var diagnostic in _diagnostics)
         {
@@ -77,9 +78,11 @@ internal sealed class SqlDiagnosticOverlay : IBackgroundRenderer
             var rects = BackgroundGeometryBuilder
                 .GetRectsForSegment(textView, new Span(diagnostic.Start, end - diagnostic.Start))
                 .ToList();
+            // 错误画锯齿、警告画虚线，扫一眼就能分清“写错了”和“可能要改”
+            var warning = diagnostic.Severity == SqlDiagnosticSeverity.Warning;
             foreach (var rect in rects)
             {
-                drawingContext.DrawGeometry(null, pen, Squiggle(rect));
+                drawingContext.DrawGeometry(null, warning ? warningPen : errorPen, warning ? Underline(rect) : Squiggle(rect));
             }
 
             if (_tipStart == diagnostic.Start && rects.Count > 0)
@@ -110,8 +113,17 @@ internal sealed class SqlDiagnosticOverlay : IBackgroundRenderer
             11.5,
             Palette.Text);
 
-        var width = Math.Min(formatted.Width + 16, Math.Max(180, textView.Bounds.Width - 24));
-        var height = formatted.Height + 10;
+        // 第二行只写能做的操作，用户不用去翻文档
+        var hint = new FormattedText(
+            target.Suggestion is null ? "Ctrl+Alt+H 忽略此条" : "Alt+Enter 应用建议 · Ctrl+Alt+H 忽略此条",
+            CultureInfo.CurrentCulture,
+            FlowDirection.LeftToRight,
+            TipTypeface,
+            10.5,
+            Palette.Faint);
+
+        var width = Math.Min(Math.Max(formatted.Width, hint.Width) + 16, Math.Max(180, textView.Bounds.Width - 24));
+        var height = formatted.Height + hint.Height + 12;
         var left = Math.Clamp(anchor.Left, 6, Math.Max(6, textView.Bounds.Width - width - 6));
         var top = anchor.Bottom + 3;
         if (top + height > textView.Bounds.Height - 6)
@@ -124,13 +136,34 @@ internal sealed class SqlDiagnosticOverlay : IBackgroundRenderer
         _tipBox = box;
         drawingContext.DrawRectangle(
             Palette.Surface,
-            new Pen(Palette.Error, 1),
+            new Pen(target.Severity == SqlDiagnosticSeverity.Warning ? Palette.Muted : Palette.Error, 1),
             new RoundedRect(box, 4));
         using (drawingContext.PushClip(box.Deflate(new Thickness(6, 4))))
         {
-            drawingContext.DrawText(formatted, new Point(box.Left + 8, box.Top + 5));
+            drawingContext.DrawText(formatted, new Point(box.Left + 8, box.Top + 4));
+            drawingContext.DrawText(hint, new Point(box.Left + 8, box.Top + 5 + formatted.Height));
         }
     }
+
+    /// <summary>直虚线：警告用，只标“这里可能有问题”，不喊错。</summary>
+    private static StreamGeometry Underline(Rect rect)
+    {
+        var geometry = new StreamGeometry();
+        using var context = geometry.Open();
+        var y = rect.Bottom - 1;
+        context.BeginFigure(new Point(rect.Left, y), isFilled: false);
+        context.LineTo(new Point(rect.Right, y));
+        context.EndFigure(isClosed: false);
+        return geometry;
+    }
+
+    /// <summary>取某个偏移处的诊断，供 Alt+Enter 就地修正。</summary>
+    public SqlDiagnostic? At(int offset) =>
+        _diagnostics.FirstOrDefault(diagnostic => offset >= diagnostic.Start
+                                                  && offset <= diagnostic.Start + Math.Max(diagnostic.Length, 1));
+
+    /// <summary>清空标记：结构没就绪时不能留着上一轮的红线。</summary>
+    public void Clear() => SetDiagnostics(Array.Empty<SqlDiagnostic>());
 
     /// <summary>锯齿线：沿着行的下沿每 2px 折一次，DataGrip 那种观感。</summary>
     private static StreamGeometry Squiggle(Rect rect)
