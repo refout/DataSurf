@@ -762,6 +762,7 @@ internal sealed class SchemaTree
         "key" => "键",
         "sequence" => "序列",
         "function" => "函数",
+        "trigger" => "触发器",
         "procedure" => "存储过程",
         _ => kind
     };
@@ -774,6 +775,7 @@ internal sealed class SchemaTree
         "sequence" => "sequence",
         "function" => "function",
         "procedure" => "function",
+        "trigger" => "trigger",
         _ => "folder"
     };
 
@@ -784,6 +786,7 @@ internal sealed class SchemaTree
         "sequence" => "sequence",
         "function" => "function",
         "procedure" => "function",
+        "trigger" => "trigger",
         _ => "file-text"
     };
 
@@ -915,6 +918,7 @@ internal sealed class SchemaTree
     /// <summary>节点的显示名，过滤时按它匹配。</summary>
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TreeViewItem, string> Labels = new();
 }
+
 
 
 

@@ -140,6 +140,39 @@ public static class CliRunner
                     return 0;
                 }
 
+                case "status":
+                {
+                    var profile = BuildProfile(options);
+                    var metrics = DataSurf.Core.Diagnostics.ServerMetrics.For(profile.ProviderId);
+                    if (!metrics.Supported)
+                    {
+                        Console.Error.WriteLine(metrics.UnsupportedReason);
+                        return 3;
+                    }
+
+                    await using var session = await host.OpenAsync(profile, cancellationToken);
+                    foreach (var metric in metrics.Metrics)
+                    {
+                        try
+                        {
+                            var result = await session.ExecuteAsync(metric.Sql, cancellationToken);
+                            var value = result.Rows.Count == 0
+                                ? "无数据"
+                                : string.Join(" · ", result.Columns.Select((column, index) =>
+                                    result.Columns.Count == 1 || column.Name == "_"
+                                        ? Convert.ToString(result.Rows[0][index], System.Globalization.CultureInfo.InvariantCulture)
+                                        : column.Name + " " + Convert.ToString(result.Rows[0][index], System.Globalization.CultureInfo.InvariantCulture)));
+                            Console.WriteLine(metric.Label + ": " + value + "  来源 " + metric.Source);
+                        }
+                        catch (ProviderException error)
+                        {
+                            Console.WriteLine(metric.Label + ": 采集失败（" + error.Message + "）  来源 " + metric.Source);
+                        }
+                    }
+
+                    return 0;
+                }
+
                 case "tables":
                 {
                     await using var session = await host.OpenAsync(BuildProfile(options), cancellationToken);

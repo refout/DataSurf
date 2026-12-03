@@ -118,6 +118,15 @@ internal sealed class PostgresSession : RelationalSession
             join pg_namespace n on n.oid = p.pronamespace
             where n.nspname = @schema
               and p.prokind in ('f', 'p')
+            union all
+            select n.nspname,
+                   t.tgname,
+                   'trigger'
+            from pg_trigger t
+            join pg_class c on c.oid = t.tgrelid
+            join pg_namespace n on n.oid = c.relnamespace
+            where n.nspname = @schema
+              and not t.tgisinternal
         ) objects
         order by kind, object_name
         """;
@@ -324,6 +333,25 @@ internal sealed class PostgresSession : RelationalSession
             if (await command.ExecuteScalarAsync(cancellationToken) is string view)
             {
                 return "create or replace view " + Quote(container) + "." + Quote(objectName) + " as\n" + view.Trim();
+            }
+        }
+
+        await using (var command = Connection.CreateCommand())
+        {
+            command.CommandText = """
+                select pg_get_triggerdef(t.oid, true)
+                from pg_trigger t
+                join pg_class c on c.oid = t.tgrelid
+                join pg_namespace n on n.oid = c.relnamespace
+                where n.nspname = @schema
+                  and t.tgname = @name
+                  and not t.tgisinternal
+                """;
+            AddParameter(command, "schema", container);
+            AddParameter(command, "name", objectName);
+            if (await command.ExecuteScalarAsync(cancellationToken) is string trigger)
+            {
+                return trigger;
             }
         }
 

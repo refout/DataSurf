@@ -52,6 +52,8 @@ internal static class Icons
         ["sort-down"] = Icon.ArrowSortDown,
         ["more"] = Icon.MoreHorizontal,
         ["menu"] = Icon.Navigation,
+        ["flash"] = Icon.Flash,
+        ["trigger"] = Icon.Pulse,
     };
 
     /// <summary>
@@ -79,3 +81,4 @@ internal static class Icons
         IsHitTestVisible = false,
     };
 }
+

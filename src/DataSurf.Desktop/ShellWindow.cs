@@ -171,6 +171,9 @@ internal sealed class ShellWindow : Window
     private readonly DispatcherTimer _checkTimer;
 
     private IDbSession? _session;
+
+    /// <summary>自检取当前会话用，界面本身不读这个属性。</summary>
+    internal IDbSession? SessionForDebug => _session;
     private SchemaSnapshot _schema = SchemaSnapshot.Empty;
     private CancellationTokenSource? _execution;
     private CompletionWindow? _completion;
@@ -805,6 +808,18 @@ internal sealed class ShellWindow : Window
         items.Add(Item("会话与锁…", () =>
         {
             SessionsWindow.ShowAsync(this, _session);
+            return Task.CompletedTask;
+        }));
+        items.Add(Item("服务器状态…", () =>
+        {
+            var live = _session;
+            if (live is null)
+            {
+                SetStatus("尚未连接，无法查看服务器状态");
+                return Task.CompletedTask;
+            }
+
+            StatusWindow.For(live, live.Descriptor).Show(this);
             return Task.CompletedTask;
         }));
         items.Add(Item("设置…", () =>

@@ -122,6 +122,20 @@ public partial class App : Application
                 await window.DebugShowDdlAsync();
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_STATUS") == "1" && window.SessionForDebug is { } statusSession)
+            {
+                var statusWindow = StatusWindow.For(statusSession, statusSession.Descriptor);
+                statusWindow.Show();
+                await Task.Delay(1500);
+                if (Environment.GetEnvironmentVariable("DS_UI_STATUS_SHOT") is { Length: > 0 } statusShot)
+                {
+                    using var statusBitmap = new RenderTargetBitmap(new PixelSize(880, 640), new Vector(96, 96));
+                    statusBitmap.Render(statusWindow);
+                    statusBitmap.Save(statusShot, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + statusShot + " 880x640 status");
+                }
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_ACTIONS") == "1")
             {
                 var actionsWindow = window.DebugShowActions();
