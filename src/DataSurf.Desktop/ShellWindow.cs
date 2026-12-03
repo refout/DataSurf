@@ -260,6 +260,7 @@ internal sealed class ShellWindow : Window
 
         BuildToast();
         _editor.LostFocus += (_, _) => FlushQueuedDrafts();
+        _editor.TextArea.LostFocus += (_, _) => FlushQueuedDrafts();
 
         _colorizer.Refresh(string.Empty);
         _editor.TextArea.TextView.LineTransformers.Add(_colorizer);
@@ -478,7 +479,7 @@ internal sealed class ShellWindow : Window
                     return found ? "OK focus" : "ERR 结构树里没有 " + schema + "." + table;
 
                 case IntentKinds.Draft:
-                    if (_editor.IsFocused && !string.IsNullOrWhiteSpace(_editor.Text))
+                    if ((_editor.IsFocused || _editor.TextArea.IsFocused) && !string.IsNullOrWhiteSpace(_editor.Text))
                     {
                         _queuedDrafts.Add((title, sql, source));
                         ShowToast("收到 " + source + " 的草稿，正在输入，已排到第 " + _queuedDrafts.Count + " 位");
