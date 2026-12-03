@@ -1,0 +1,98 @@
+using System.Globalization;
+using System.Text.Json;
+
+namespace DataSurf.Core.Settings;
+
+/// <summary>
+/// 界面偏好：主题、ER 图是否显示列。写失败不抛，读不到就用默认值。
+/// </summary>
+public sealed class UiSettings
+{
+    private readonly string _path;
+
+    public UiSettings(string path)
+    {
+        _path = path;
+    }
+
+    public bool DarkTheme { get; set; } = true;
+
+    public bool DiagramShowsColumns { get; set; } = true;
+
+    /// <summary>默认落在 %APPDATA%\DataSurf\ui.json。</summary>
+    public static UiSettings CreateDefault()
+    {
+        var path = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "DataSurf",
+            "ui.json");
+        return Load(path);
+    }
+
+    public static UiSettings Load(string path)
+    {
+        var settings = new UiSettings(path);
+        if (!File.Exists(path))
+        {
+            return settings;
+        }
+
+        try
+        {
+            using var stream = File.OpenRead(path);
+            using var document = JsonDocument.Parse(stream);
+            var root = document.RootElement;
+            if (root.TryGetProperty("darkTheme", out var dark))
+            {
+                settings.DarkTheme = dark.GetBoolean();
+            }
+
+            if (root.TryGetProperty("diagramShowsColumns", out var columns))
+            {
+                settings.DiagramShowsColumns = columns.GetBoolean();
+            }
+        }
+        catch (JsonException)
+        {
+            // 配置坏了按默认值走
+        }
+        catch (IOException)
+        {
+            // 读不到也按默认值走
+        }
+
+        return settings;
+    }
+
+    /// <summary>落盘；失败只记在 LastError，不打断界面。</summary>
+    public void Save()
+    {
+        try
+        {
+            var folder = Path.GetDirectoryName(_path);
+            if (!string.IsNullOrEmpty(folder))
+            {
+                Directory.CreateDirectory(folder);
+            }
+
+            using var stream = File.Create(_path);
+            using var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true });
+            writer.WriteStartObject();
+            writer.WriteBoolean("darkTheme", DarkTheme);
+            writer.WriteBoolean("diagramShowsColumns", DiagramShowsColumns);
+            writer.WriteString("savedAt", DateTimeOffset.Now.ToString("O", CultureInfo.InvariantCulture));
+            writer.WriteEndObject();
+            writer.Flush();
+        }
+        catch (IOException ex)
+        {
+            LastError = ex.Message;
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            LastError = ex.Message;
+        }
+    }
+
+    public string? LastError { get; private set; }
+}

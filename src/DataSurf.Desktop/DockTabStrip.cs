@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Avalonia.Media;
 
 namespace DataSurf.Desktop;
 
@@ -69,7 +70,12 @@ internal sealed class DockTabStrip : UserControl
         _selectedIndex = index;
         for (var i = 0; i < _buttons.Count; i++)
         {
-            _buttons[i].Classes.Set("accent", i == index);
+            // 选中态只换底色与底边，不借用 FluentAvalonia 的 accent 类，避免出现系统强调色
+            var selected = i == index;
+            _buttons[i].Background = selected ? Palette.TabActive : Brushes.Transparent;
+            _buttons[i].BorderBrush = selected ? Palette.Border : Brushes.Transparent;
+            _buttons[i].BorderThickness = new Thickness(0, 0, 0, selected ? 1 : 0);
+            _buttons[i].CornerRadius = new CornerRadius(4, 4, 0, 0);
         }
 
         if (raise)

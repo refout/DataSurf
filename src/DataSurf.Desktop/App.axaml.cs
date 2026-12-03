@@ -3,6 +3,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media.Imaging;
 using DataSurf.Core;
+using DataSurf.Core.Settings;
 
 namespace DataSurf.Desktop;
 
@@ -18,7 +19,16 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var window = new ShellWindow(Host ?? throw new InvalidOperationException("SessionHost 未注入"));
+            // 主题在开窗之前应用，避免首帧闪一下深色
+            var settings = UiSettings.CreateDefault();
+            if (Environment.GetEnvironmentVariable("DS_THEME") is { Length: > 0 } theme)
+            {
+                settings.DarkTheme = !theme.Equals("light", StringComparison.OrdinalIgnoreCase);
+            }
+
+            ThemeManager.Apply(settings.DarkTheme);
+
+            var window = new ShellWindow(Host ?? throw new InvalidOperationException("SessionHost 未注入"), settings);
             desktop.MainWindow = window;
 
             var shot = Environment.GetEnvironmentVariable("DS_UI_SHOT");
@@ -136,6 +146,11 @@ public partial class App : Application
             {
                 window.ShowOutlineForTest();
                 await Task.Delay(200);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_ER") is { Length: > 0 } erContainer)
+            {
+                await window.DiagramForTestAsync(erContainer, Environment.GetEnvironmentVariable("DS_UI_ER_SHOT") ?? Path.Combine(Path.GetTempPath(), "ds-er.png"));
             }
 
             if (Environment.GetEnvironmentVariable("DS_UI_FHIST") is { Length: > 0 } historyFile)

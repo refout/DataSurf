@@ -155,6 +155,9 @@ internal sealed class SchemaTree
         }
     }
 
+    /// <summary>第一个可见容器，图表按它取表。</summary>
+    public string CurrentContainer { get; private set; } = "public";
+
     public async Task LoadAsync(IDbSession session, string title)
     {
         _view.Items.Clear();
@@ -183,6 +186,7 @@ internal sealed class SchemaTree
             .OrderByDescending(static c => c.Name.Equals("public", StringComparison.OrdinalIgnoreCase))
             .ToArray();
 
+        CurrentContainer = visible[0].Name;
         foreach (var container in visible)
         {
             var containerNode = Node(container.Name, Palette.Text, "folder");

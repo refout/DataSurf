@@ -3,50 +3,170 @@ using Avalonia.Media;
 namespace DataSurf.Desktop;
 
 /// <summary>
-/// 配色集中在一处。数值不是凭感觉调的：用 craft-anything 抓到本机 DataGrip 2026.2 的窗口，
-/// 按区域取众数得到——顶栏与状态栏 #26282C，内容区与面板 #191A1C，
-/// 选中页签 #233558 且顶边 #2D4981。换主题只改这张表。
+/// 配色集中在一处，两套值共用同一批画刷实例，切主题时改颜色而不是重建控件。
+/// 深色取自本机 DataGrip 2026.2 窗口的实测区域众数，浅色按同样的层级关系配对。
 /// </summary>
 internal static class Palette
 {
-    public static readonly IBrush Background = Brush("#191A1C");
-    public static readonly IBrush Surface = Brush("#191A1C");
-    public static readonly IBrush SurfaceAlt = Brush("#1E1F23");
-    public static readonly IBrush Toolbar = Brush("#26282C");
-    public static readonly IBrush Border = Brush("#2F3136");
-    public static readonly IBrush BorderSoft = Brush("#26282C");
-    public static readonly IBrush Text = Brush("#C5C8CE");
-    public static readonly IBrush TextStrong = Brush("#DFE1E5");
-    public static readonly IBrush Muted = Brush("#9A9EA6");
-    public static readonly IBrush Faint = Brush("#6E7278");
-    public static readonly IBrush RowNumber = Brush("#5C6066");
-    public static readonly IBrush Accent = Brush("#3574F0");
-
-    /// <summary>执行键的绿：DataGrip 抓图像素 #4B7D4F，深底上略提一档到 #4E8C57 才不糊。</summary>
-    public static readonly IBrush Run = Brush("#4E8C57");
-
-    /// <summary>待提交的单元格修改。DataGrip 的“已改未提交”就是这档偏黄的绿。</summary>
-    public static readonly IBrush Edit = Brush("#62B543");
-    public static readonly IBrush AccentSoft = Brush("#233558");
-    public static readonly IBrush AccentEdge = Brush("#2D4981");
-
-    /// <summary>选中的文档页签：比内容区亮一档，比强调色淡，和 DataGrip 的选中页签同一观感。</summary>
-    public static readonly IBrush TabActive = Brush("#2B2D30");
-    public static readonly IBrush TabHover = Brush("#232528");
-    public static readonly IBrush Error = Brush("#DB5C5C");
-    public static readonly IBrush Warning = Brush("#D6AE58");
-    public static readonly IBrush Success = Brush("#5FAF5F");
-
-    // 编辑器取色（Darcula 2026 的实测近似值）
-    public static readonly IBrush Code = Brush("#BCBEC4");
-    public static readonly IBrush Keyword = Brush("#CF8E6D");
-    public static readonly IBrush String = Brush("#6AAB73");
-    public static readonly IBrush Number = Brush("#2AACB8");
-    public static readonly IBrush Comment = Brush("#7A7E85");
-    public static readonly IBrush Identifier = Brush("#C77DBB");
-    public static readonly IBrush GutterBackground = Brush("#191A1C");
+    public static readonly SolidColorBrush Background = Brush("#191A1C");
+    public static readonly SolidColorBrush Surface = Brush("#191A1C");
+    public static readonly SolidColorBrush SurfaceAlt = Brush("#1E1F23");
+    public static readonly SolidColorBrush Toolbar = Brush("#26282C");
+    public static readonly SolidColorBrush Border = Brush("#2F3136");
+    public static readonly SolidColorBrush BorderSoft = Brush("#26282C");
+    public static readonly SolidColorBrush Text = Brush("#C5C8CE");
+    public static readonly SolidColorBrush TextStrong = Brush("#DFE1E5");
+    public static readonly SolidColorBrush Muted = Brush("#9A9EA6");
+    public static readonly SolidColorBrush Faint = Brush("#6E7278");
+    public static readonly SolidColorBrush RowNumber = Brush("#5C6066");
+    public static readonly SolidColorBrush Accent = Brush("#3574F0");
+    public static readonly SolidColorBrush Run = Brush("#4E8C57");
+    public static readonly SolidColorBrush Edit = Brush("#62B543");
+    public static readonly SolidColorBrush AccentSoft = Brush("#233558");
+    public static readonly SolidColorBrush AccentEdge = Brush("#2D4981");
+    public static readonly SolidColorBrush TabActive = Brush("#2B2D30");
+    public static readonly SolidColorBrush TabHover = Brush("#232528");
+    public static readonly SolidColorBrush Error = Brush("#DB5C5C");
+    public static readonly SolidColorBrush Warning = Brush("#D6AE58");
+    public static readonly SolidColorBrush Success = Brush("#5FAF5F");
+    public static readonly SolidColorBrush Code = Brush("#BCBEC4");
+    public static readonly SolidColorBrush Keyword = Brush("#CF8E6D");
+    public static readonly SolidColorBrush String = Brush("#6AAB73");
+    public static readonly SolidColorBrush Number = Brush("#2AACB8");
+    public static readonly SolidColorBrush Comment = Brush("#7A7E85");
+    public static readonly SolidColorBrush Identifier = Brush("#C77DBB");
+    public static readonly SolidColorBrush GutterBackground = Brush("#191A1C");
 
     public const string MonoFont = "Cascadia Mono, JetBrains Mono, Consolas, Menlo, monospace";
 
-    public static IBrush Brush(string hex) => new SolidColorBrush(Color.Parse(hex));
+    /// <summary>当前是不是深色，界面按它决定图标与菜单勾选状态。</summary>
+    public static bool IsDark { get; private set; } = true;
+
+    /// <summary>切主题：只改画刷颜色，已建好的控件跟着重绘。</summary>
+    public static void Apply(bool dark)
+    {
+        IsDark = dark;
+        var c = dark ? Dark : Light;
+
+        Background.Color = c.Background;
+        Surface.Color = c.Surface;
+        SurfaceAlt.Color = c.SurfaceAlt;
+        Toolbar.Color = c.Toolbar;
+        Border.Color = c.Border;
+        BorderSoft.Color = c.BorderSoft;
+        Text.Color = c.Text;
+        TextStrong.Color = c.TextStrong;
+        Muted.Color = c.Muted;
+        Faint.Color = c.Faint;
+        RowNumber.Color = c.RowNumber;
+        Accent.Color = c.Accent;
+        Run.Color = c.Run;
+        Edit.Color = c.Edit;
+        AccentSoft.Color = c.AccentSoft;
+        AccentEdge.Color = c.AccentEdge;
+        TabActive.Color = c.TabActive;
+        TabHover.Color = c.TabHover;
+        Error.Color = c.Error;
+        Warning.Color = c.Warning;
+        Success.Color = c.Success;
+        Code.Color = c.Code;
+        Keyword.Color = c.Keyword;
+        String.Color = c.String;
+        Number.Color = c.Number;
+        Comment.Color = c.Comment;
+        Identifier.Color = c.Identifier;
+        GutterBackground.Color = c.GutterBackground;
+    }
+
+    private static SolidColorBrush Brush(string hex) => new(Color.Parse(hex));
+
+    private static readonly Scheme Dark = new(
+        Color.Parse("#191A1C"),
+        Color.Parse("#191A1C"),
+        Color.Parse("#1E1F23"),
+        Color.Parse("#26282C"),
+        Color.Parse("#2F3136"),
+        Color.Parse("#26282C"),
+        Color.Parse("#C5C8CE"),
+        Color.Parse("#DFE1E5"),
+        Color.Parse("#9A9EA6"),
+        Color.Parse("#6E7278"),
+        Color.Parse("#5C6066"),
+        Color.Parse("#3574F0"),
+        Color.Parse("#4E8C57"),
+        Color.Parse("#62B543"),
+        Color.Parse("#233558"),
+        Color.Parse("#2D4981"),
+        Color.Parse("#2B2D30"),
+        Color.Parse("#232528"),
+        Color.Parse("#DB5C5C"),
+        Color.Parse("#D6AE58"),
+        Color.Parse("#5FAF5F"),
+        Color.Parse("#BCBEC4"),
+        Color.Parse("#CF8E6D"),
+        Color.Parse("#6AAB73"),
+        Color.Parse("#2AACB8"),
+        Color.Parse("#7A7E85"),
+        Color.Parse("#C77DBB"),
+        Color.Parse("#191A1C"));
+
+    private static readonly Scheme Light = new(
+        Color.Parse("#FFFFFF"),
+        Color.Parse("#FFFFFF"),
+        Color.Parse("#F6F7F9"),
+        Color.Parse("#F2F3F5"),
+        Color.Parse("#DDE1E6"),
+        Color.Parse("#E8EAED"),
+        Color.Parse("#2B2F36"),
+        Color.Parse("#16191D"),
+        Color.Parse("#5F6672"),
+        Color.Parse("#8A9099"),
+        Color.Parse("#9AA0A8"),
+        Color.Parse("#2F6FEB"),
+        Color.Parse("#3B7A44"),
+        Color.Parse("#2F8F3F"),
+        Color.Parse("#E3EDFD"),
+        Color.Parse("#C7D9F7"),
+        Color.Parse("#FFFFFF"),
+        Color.Parse("#EDEFF2"),
+        Color.Parse("#C0392B"),
+        Color.Parse("#A66B00"),
+        Color.Parse("#2E7D32"),
+        Color.Parse("#24292F"),
+        Color.Parse("#0033B3"),
+        Color.Parse("#067D17"),
+        Color.Parse("#1750EB"),
+        Color.Parse("#8C8C8C"),
+        Color.Parse("#871094"),
+        Color.Parse("#F7F8FA"));
+
+    private sealed record Scheme(
+        Color Background,
+        Color Surface,
+        Color SurfaceAlt,
+        Color Toolbar,
+        Color Border,
+        Color BorderSoft,
+        Color Text,
+        Color TextStrong,
+        Color Muted,
+        Color Faint,
+        Color RowNumber,
+        Color Accent,
+        Color Run,
+        Color Edit,
+        Color AccentSoft,
+        Color AccentEdge,
+        Color TabActive,
+        Color TabHover,
+        Color Error,
+        Color Warning,
+        Color Success,
+        Color Code,
+        Color Keyword,
+        Color String,
+        Color Number,
+        Color Comment,
+        Color Identifier,
+        Color GutterBackground);
 }

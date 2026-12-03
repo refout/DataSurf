@@ -20,6 +20,7 @@ using DataSurf.Core.Editing;
 using DataSurf.Core.Export;
 using DataSurf.Core.History;
 using DataSurf.Core.Safety;
+using DataSurf.Core.Settings;
 using DataSurf.Core.Sql;
 using DataSurf.Editor;
 using DataSurf.Sql.Structure;
@@ -89,6 +90,10 @@ internal sealed class ShellWindow : Window
     private readonly SearchPalette _search = new();
     private readonly QuickDocPanel _quickDoc = new();
     private readonly FileHistoryStore _fileHistory = FileHistoryStore.CreateDefault();
+    private readonly UiSettings _settings;
+    private string _diagramContainer = "public";
+    private DiagramWindow? _diagramWindow;
+    private readonly MenuItem _themeItem = new();
     private FileHistoryWindow? _historyWindow;
     private readonly OutlinePanel _outline;
     private string? _filePath;
@@ -114,9 +119,10 @@ internal sealed class ShellWindow : Window
     private bool _suppressAutoComplete;
     private bool _showingOutput;
 
-    public ShellWindow(SessionHost host)
+    public ShellWindow(SessionHost host, UiSettings? settings = null)
     {
         _host = host;
+        _settings = settings ?? UiSettings.CreateDefault();
         _providers = host.Providers;
         _tree = new SchemaTree(message => SetStatus(message), OpenTable, ShowDefinition, GenerateSelect);
         _tree.View.SelectionChanged += (_, _) => OnTreeSelectionChanged();
@@ -405,6 +411,7 @@ internal sealed class ShellWindow : Window
             Item("保存\tCtrl+S", () => SaveFileAsync(saveAs: false)),
             Item("另存为…", () => SaveFileAsync(saveAs: true)),
             Item("本地历史…`tCtrl+Shift+H", ShowFileHistoryAsync),
+            Item("数据库图表…", ShowDiagramAsync),
             new Separator(),
             Item("导出结果为 CSV…", () => ExportAsync("csv")),
             Item("导出结果为 JSON…", () => ExportAsync("json")),
@@ -451,6 +458,12 @@ internal sealed class ShellWindow : Window
         _showHistory.IsChecked = false;
         _showHistory.Click += (_, _) => ToggleHistoryPanel();
         items.Add(_showHistory);
+
+        _themeItem.Header = "浅色模式";
+        _themeItem.ToggleType = MenuItemToggleType.CheckBox;
+        _themeItem.IsChecked = !_settings.DarkTheme;
+        _themeItem.Click += (_, _) => ToggleTheme();
+        items.Add(_themeItem);
         items.Add(Item("会话与锁…", () =>
         {
             SessionsWindow.ShowAsync(this, _session);
@@ -686,10 +699,10 @@ internal sealed class ShellWindow : Window
         _editor.Background = Palette.Background;
         _editor.Padding = new Thickness(6, 6, 0, 6);
 
-        // 当前行高亮与行号配色
+        // 当前行高亮与行号配色跟着主题走
         _editor.Options.HighlightCurrentLine = true;
-        _editor.TextArea.TextView.CurrentLineBackground = new SolidColorBrush(Color.Parse("#1C1E21"));
-        _editor.TextArea.TextView.CurrentLineBorder = new Pen(new SolidColorBrush(Color.Parse("#26282C")), 1);
+        _editor.TextArea.TextView.CurrentLineBackground = Palette.SurfaceAlt;
+        _editor.TextArea.TextView.CurrentLineBorder = new Pen(Palette.Border, 1);
         _editor.TextChanged += (_, _) =>
         {
             _colorizer.Refresh(_editor.Text ?? string.Empty);
@@ -1560,6 +1573,51 @@ internal sealed class ShellWindow : Window
         SetStatus("已恢复版本，当前内容也已留档");
     }
 
+    /// <summary>明暗切换：FluentAvalonia 变体与自有配色一起换，选择落盘。</summary>
+    private void ToggleTheme()
+    {
+        var mode = ThemeManager.Toggle(_settings);
+        _themeItem.IsChecked = !_settings.DarkTheme;
+        SetStatus("已切换到" + mode + "模式");
+        _editor.TextArea.TextView.InvalidateVisual();
+        InvalidateVisual();
+    }
+
+    /// <summary>数据库图表：当前 schema 的表与外键画成一张 ER 图。</summary>
+    private async Task ShowDiagramAsync()
+    {
+        if (_session is null)
+        {
+            SetStatus("尚未连接");
+            return;
+        }
+
+        var container = _diagramContainer;
+        var window = new DiagramWindow(_session, container, _settings);
+        window.TableActivated += (schema, table) => _ = OpenTableDocumentAsync(schema, table);
+        _diagramWindow = window;
+        await window.ShowDialog(this);
+        _diagramWindow = null;
+    }
+
+    /// <summary>自检：开图表窗口，截图并报告表数与边数。</summary>
+    internal async Task DiagramForTestAsync(string container, string shot)
+    {
+        if (_session is null)
+        {
+            Console.WriteLine("ER=NO_SESSION");
+            return;
+        }
+
+        var window = new DiagramWindow(_session, container, _settings);
+        _diagramWindow = window;
+        window.Show(this);
+        Console.WriteLine(await window.CaptureForTestAsync(shot));
+        window.Close();
+        _diagramWindow = null;
+        await Task.Delay(200);
+    }
+
     /// <summary>窗口重新获得焦点时对一下文件时间戳；有未保存改动就不覆盖。</summary>
     private async Task CheckExternalChangeAsync()
     {
@@ -1781,6 +1839,7 @@ internal sealed class ShellWindow : Window
         }
 
         await _tree.LoadAsync(_session, "默认连接");
+        _diagramContainer = _tree.CurrentContainer;
         SetStatus("结构已重新载入");
     }
 

@@ -271,7 +271,7 @@ internal sealed class ObjectPanel : Border
                 {
                     Text = "PK",
                     FontSize = 9,
-                    Foreground = new SolidColorBrush(Color.Parse("#8FB4FF")),
+                    Foreground = Palette.Accent,
                 },
             });
         }
