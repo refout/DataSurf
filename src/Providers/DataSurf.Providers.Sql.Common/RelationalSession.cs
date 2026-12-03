@@ -222,6 +222,19 @@ public abstract class RelationalSession : IDbSession
         CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<ForeignKeyInfo>>(Array.Empty<ForeignKeyInfo>());
 
+    public Task<IReadOnlyList<IndexInfo>> GetIndexesAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken) =>
+        GuardAsync(() => LoadIndexesAsync(container, objectName, cancellationToken), cancellationToken);
+
+    /// <summary>索引元数据；默认没有，支持索引的 provider 覆盖。</summary>
+    protected virtual Task<IReadOnlyList<IndexInfo>> LoadIndexesAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<IndexInfo>>(Array.Empty<IndexInfo>());
+
     /// <summary>执行计划的写法，PostgreSQL 是 explain，SQLite 是 explain query plan。</summary>
     protected virtual string ExplainPrefix => "explain";
 

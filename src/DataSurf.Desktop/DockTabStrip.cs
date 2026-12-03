@@ -6,7 +6,9 @@ using Avalonia.Media;
 namespace DataSurf.Desktop;
 
 /// <summary>
-/// 页签条容器：横向排列的按钮，选中项换底色与底边。
+/// 页签条容器：横向排列的按钮，选中项换底色。
+/// 底色画在按钮里那层 Border 上，按钮自己始终透明：
+/// Fluent 按钮的悬停/按下会给内容层刷一层背景，直接改按钮 Background 会和它互相覆盖，切换时看着像闪。
 /// </summary>
 internal sealed class DockTabStrip : UserControl
 {
@@ -16,6 +18,8 @@ internal sealed class DockTabStrip : UserControl
     };
 
     private readonly List<Button> _buttons = new();
+    private readonly List<Border> _surfaces = new();
+    private readonly List<Border> _indicators = new();
     private int _selectedIndex = -1;
 
     public DockTabStrip()
@@ -52,17 +56,38 @@ internal sealed class DockTabStrip : UserControl
             }
             : null;
 
+        // 选中态画两层：底色落在 surface 上，底部再压一条强调色细线
+        var indicator = new Border
+        {
+            Height = 2,
+            Background = Brushes.Transparent,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Bottom,
+        };
+
+        var stack = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(indicator, Dock.Bottom);
+        stack.Children.Add(indicator);
+        stack.Children.Add(row is null ? header : row);
+
+        var surface = new Border
+        {
+            Background = Brushes.Transparent,
+            Child = stack,
+        };
+
         // 左右留白靠 Padding，最小高度锁住 30：Fluent 按钮内容决定高度，太扁会把页签压成一条
         var button = new Button
         {
-            Content = row is null ? header : row,
+            Content = surface,
             Padding = new Thickness(10, 0, 10, 0),
             MinHeight = 30,
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
             CornerRadius = new CornerRadius(0),
-            HorizontalContentAlignment = HorizontalAlignment.Center,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
             VerticalContentAlignment = VerticalAlignment.Center,
+            Classes = { "tab" },
         };
 
         if (closable)
@@ -84,6 +109,8 @@ internal sealed class DockTabStrip : UserControl
         var index = _buttons.Count;
         button.Click += (_, _) => Select(index, raise: true);
         _buttons.Add(button);
+        _surfaces.Add(surface);
+        _indicators.Add(indicator);
         _items.Children.Add(button);
 
         if (_selectedIndex < 0)
@@ -104,10 +131,22 @@ internal sealed class DockTabStrip : UserControl
 
         _items.Children.Remove(_buttons[index]);
         _buttons.RemoveAt(index);
+        _surfaces.RemoveAt(index);
+        _indicators.RemoveAt(index);
+
         if (_selectedIndex >= _buttons.Count)
         {
             _selectedIndex = _buttons.Count - 1;
         }
+
+        if (_buttons.Count == 0)
+        {
+            _selectedIndex = -1;
+            return;
+        }
+
+        // 删掉的是前面的页签时，选中项整体左移，底色要跟着重画
+        Select(Math.Clamp(_selectedIndex, 0, _buttons.Count - 1), raise: false);
     }
 
     public void Select(int index, bool raise)
@@ -118,11 +157,12 @@ internal sealed class DockTabStrip : UserControl
         }
 
         _selectedIndex = index;
-        for (var i = 0; i < _buttons.Count; i++)
+        for (var i = 0; i < _surfaces.Count; i++)
         {
-            // 选中态只换底色：不设边框、不改厚度，切换时不会有任何一像素的位移与重排
+            // 只改内层底色和细线：不动尺寸、不动边框，切换时没有任何一像素的位移
             var selected = i == index;
-            _buttons[i].Background = selected ? Palette.TabActive : Brushes.Transparent;
+            _surfaces[i].Background = selected ? Palette.TabActive : Brushes.Transparent;
+            _indicators[i].Background = selected ? Palette.Accent : Brushes.Transparent;
         }
 
         if (raise)

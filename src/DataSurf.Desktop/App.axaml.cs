@@ -255,6 +255,38 @@ public partial class App : Application
                 await Task.Delay(600);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_SETTINGS") == "1")
+            {
+                var dialog = window.CreateSettingsForTest();
+                dialog.Show();
+                await Task.Delay(500);
+                using var settingsBitmap = new RenderTargetBitmap(new PixelSize(520, 470), new Vector(96, 96));
+                settingsBitmap.Render(dialog);
+                settingsBitmap.Save(path, PngBitmapEncoderOptions.Default);
+                Console.WriteLine("SHOT=" + path + " 520x470 settings");
+                dialog.Close();
+                Console.WriteLine("UI_SHOT=PASS");
+                desktop.Shutdown(0);
+                return;
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_CLOSEALL") == "1")
+            {
+                window.CloseAllDocumentsForTest();
+                await Task.Delay(300);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_TREE_EXPAND") == "1")
+            {
+                window.ExpandTreeForTest();
+                await Task.Delay(900);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_SAVED") == "1")
+            {
+                Console.WriteLine("SAVED=" + window.SavedConnectionNamesForTest());
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_CONNECT") is { Length: > 0 } connectProvider)
             {
                 var dialog = window.CreateConnectDialogForTest(connectProvider);

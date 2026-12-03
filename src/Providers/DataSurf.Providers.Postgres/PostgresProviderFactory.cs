@@ -190,6 +190,47 @@ internal sealed class PostgresSession : RelationalSession
         return result;
     }
 
+    /// <summary>索引：复合索引按列拆开，按索引名聚回一条。</summary>
+    protected override async Task<IReadOnlyList<IndexInfo>> LoadIndexesAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        var rows = new List<(string Name, bool Unique, bool Primary, string Column)>();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = """
+            select i.relname,
+                   ix.indisunique,
+                   ix.indisprimary,
+                   a.attname
+            from pg_index ix
+            join pg_class i on i.oid = ix.indexrelid
+            join pg_class t on t.oid = ix.indrelid
+            join pg_namespace n on n.oid = t.relnamespace
+            join lateral unnest(ix.indkey) with ordinality as k(attnum, ord) on true
+            join pg_attribute a on a.attrelid = t.oid and a.attnum = k.attnum
+            where n.nspname = @schema
+              and t.relname = @name
+            order by i.relname, k.ord
+            """;
+        AddParameter(command, "schema", container);
+        AddParameter(command, "name", objectName);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            rows.Add((reader.GetString(0), reader.GetBoolean(1), reader.GetBoolean(2), reader.GetString(3)));
+        }
+
+        return rows
+            .GroupBy(static row => row.Name, StringComparer.Ordinal)
+            .Select(group => new IndexInfo(
+                group.Key,
+                group.Select(static row => row.Column).ToArray(),
+                group.First().Unique,
+                group.First().Primary))
+            .ToArray();
+    }
+
     protected override async Task<string?> LoadDefinitionAsync(
         string container,
         string objectName,

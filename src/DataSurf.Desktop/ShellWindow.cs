@@ -16,6 +16,7 @@ using AvaloniaEdit.CodeCompletion;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
 using DataSurf.Core;
+using DataSurf.Core.Connections;
 using DataSurf.Core.Editing;
 using DataSurf.Core.Export;
 using DataSurf.Core.History;
@@ -75,6 +76,7 @@ internal sealed class ShellWindow : Window
         public HashSet<string> DismissedHints { get; } = new(StringComparer.OrdinalIgnoreCase);
     }
     private Control? _queryDoc;
+    private Control? _emptyDoc;
     private Control? _resultPanel;
     private GridSplitter? _resultSplitter;
     private readonly TextBlock _breadcrumb = new();
@@ -161,7 +163,9 @@ internal sealed class ShellWindow : Window
             OpenTable,
             ShowDefinition,
             GenerateSelect,
-            ReloadTreeAsync);
+            ReloadTreeAsync,
+            ConnectSavedAsync,
+            InsertTextAtCaret);
         _tree.View.SelectionChanged += (_, _) => OnTreeSelectionChanged();
         _objectPanel.Closed += () => _showObjectDetail.IsChecked = false;
         _historyPanel = new HistoryPanel(_history, OpenHistoryEntry);
@@ -243,7 +247,12 @@ internal sealed class ShellWindow : Window
     internal void OpenMenuForTest()
     {
         _menuButton?.Flyout?.ShowAt(_menuButton);
-        Console.WriteLine($"MENU open={_menuButton?.Flyout?.IsOpen} items={(_menuButton?.Flyout as MenuFlyout)?.Items.Count}");
+        var headers = (_menuButton?.Flyout as MenuFlyout)?.Items
+            .OfType<MenuItem>()
+            .Select(static item => item.Header?.ToString() ?? "-");
+        Console.WriteLine("MENU open=" + (_menuButton?.Flyout?.IsOpen)
+            + " items=" + (_menuButton?.Flyout as MenuFlyout)?.Items.Count
+            + " headers=" + string.Join("|", headers ?? Array.Empty<string>()));
     }
 
     /// <summary>调试用：打印关键控件的实际高度，确认是谁把高度压掉了。</summary>
@@ -314,7 +323,7 @@ internal sealed class ShellWindow : Window
         return new Panel { Background = Palette.SurfaceAlt, Children = { hairline, stripHost } };
     }
 
-    /// <summary>编辑器工具条：菜单、执行、脚本、计划、格式化、事务。</summary>
+    /// <summary>编辑器工具条：执行、脚本、计划 | 格式化、历史、事务；菜单放在最右。</summary>
     private Control BuildEditorToolbar()
     {
         var left = new StackPanel
@@ -324,9 +333,7 @@ internal sealed class ShellWindow : Window
             VerticalAlignment = VerticalAlignment.Center,
         };
 
-        // 分三组：菜单 | 执行（执行、脚本、计划）| 编辑（格式化、历史、事务）。连接信息在状态栏
-        left.Children.Add(BuildMenu());
-        left.Children.Add(Separator());
+        // 执行组在前，编辑组在后；菜单不属于编辑器动作，挂到最右侧
         left.Children.Add(RunButton());
         left.Children.Add(IconButton("terminal", "执行脚本，遇错中断", ExecuteScriptAsync));
         left.Children.Add(IconButton("activity", "查看当前语句的执行计划", ExplainAsync));
@@ -339,13 +346,24 @@ internal sealed class ShellWindow : Window
         left.Children.Add(IconButton("history", "本地历史（Ctrl+Shift+H）", ShowFileHistoryAsync));
         left.Children.Add(BuildTransactionBar());
 
-        return new DockPanel
+        var right = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 2,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        right.Children.Add(BuildMenu());
+
+        var bar = new DockPanel
         {
             Background = Palette.Background,
             Margin = new Thickness(Tokens.Space3, 0, Tokens.Space4, 0),
             LastChildFill = false,
-            Children = { left },
         };
+        DockPanel.SetDock(right, Dock.Right);
+        bar.Children.Add(right);
+        bar.Children.Add(left);
+        return bar;
     }
 
     /// <summary>
@@ -479,6 +497,11 @@ internal sealed class ShellWindow : Window
         items.Add(Item("会话与锁…", () =>
         {
             SessionsWindow.ShowAsync(this, _session);
+            return Task.CompletedTask;
+        }));
+        items.Add(Item("设置…", () =>
+        {
+            ShowSettings();
             return Task.CompletedTask;
         }));
         items.Add(new Separator());
@@ -690,7 +713,7 @@ internal sealed class ShellWindow : Window
                 {
                     if (_session is not null)
                     {
-                        await _tree.LoadAsync(_session, "默认连接");
+                        await _tree.LoadAsync(_session, "默认连接", SavedConnections());
                     }
                 }),
             },
@@ -730,8 +753,8 @@ internal sealed class ShellWindow : Window
     private Control BuildWorkArea()
     {
         _editor.FontFamily = FontFamily.Parse(Palette.MonoFont);
-        _editor.FontSize = 13;
-        _editor.ShowLineNumbers = true;
+        _editor.FontSize = _settings.EditorFontSize;
+        _editor.ShowLineNumbers = _settings.ShowLineNumbers;
         _editor.Background = Palette.Background;
         _editor.Padding = new Thickness(6, 6, 0, 6);
 
@@ -766,6 +789,41 @@ internal sealed class ShellWindow : Window
         queryDoc.Children.Add(_editor);
         _queryDoc = queryDoc;
         _docHost.Children.Add(_queryDoc);
+
+        // 页签全关掉后的空态：说明 + 一个新建入口，不摆一个关不掉的假页签
+        var emptyNew = new Button
+        {
+            Content = "新建查询",
+            HorizontalAlignment = HorizontalAlignment.Center,
+            MinWidth = 96,
+        };
+        emptyNew.Click += (_, _) => AddQueryTab();
+        _emptyDoc = new StackPanel
+        {
+            Spacing = 10,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            IsVisible = false,
+            Children =
+            {
+                new TextBlock
+                {
+                    Text = "没有打开的查询",
+                    FontSize = 13,
+                    Foreground = Palette.Muted,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                },
+                new TextBlock
+                {
+                    Text = "从左侧双击表看数据，或新建一个查询页",
+                    FontSize = 12,
+                    Foreground = Palette.Faint,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                },
+                emptyNew,
+            },
+        };
+        _docHost.Children.Add(_emptyDoc);
 
         var work = new DockPanel();
         DockPanel.SetDock(tabs, Dock.Top);
@@ -1076,7 +1134,8 @@ internal sealed class ShellWindow : Window
         _pipeline = new ExecutionPipeline(_environment);
         _envBadge.IsVisible = IsProduction;
 
-        await _tree.LoadAsync(_session, profile.Name);
+        RememberConnection(profile);
+        await _tree.LoadAsync(_session, profile.Name, SavedConnections());
         SetStatus("已连接，正在载入元数据…");
 
         var session = _session;
@@ -1401,6 +1460,9 @@ internal sealed class ShellWindow : Window
         }
 
         var diagnostics = SqlDiagnostics.Run(_editor.Text ?? string.Empty, _schema.Tables)
+            .Where(diagnostic => diagnostic.Severity == SqlDiagnosticSeverity.Warning
+                ? _settings.CheckWarnings
+                : _settings.CheckErrors)
             .Where(diagnostic => !IsDismissed(diagnostic))
             .ToArray();
         // 具体原因标在出错位置上（错误锯齿、警告虚线、悬停说明），状态栏只报数量
@@ -1703,6 +1765,22 @@ internal sealed class ShellWindow : Window
         InvalidateVisual();
     }
 
+    /// <summary>打开设置窗；保存后字号、行号与检查开关当场生效。</summary>
+    private void ShowSettings()
+    {
+        _ = SettingsWindow.ShowAsync(this, _settings, ApplySettings);
+    }
+
+    private void ApplySettings()
+    {
+        _editor.FontSize = _settings.EditorFontSize;
+        _editor.ShowLineNumbers = _settings.ShowLineNumbers;
+        _themeItem.IsChecked = !_settings.DarkTheme;
+        RunDiagnostics(silent: true);
+        _editor.TextArea.TextView.InvalidateVisual();
+        InvalidateVisual();
+    }
+
     /// <summary>数据库图表：当前 schema 的表与外键画成一张 ER 图。</summary>
     private async Task ShowDiagramAsync()
     {
@@ -1959,9 +2037,75 @@ internal sealed class ShellWindow : Window
             return;
         }
 
-        await _tree.LoadAsync(_session, "默认连接");
+        await _tree.LoadAsync(_session, "默认连接", SavedConnections());
         _diagramContainer = _tree.CurrentContainer;
         SetStatus("结构已重新载入");
+    }
+
+    /// <summary>树里双击一条已保存的连接：从凭据库还原配置再接。</summary>
+    private async Task ConnectSavedAsync(SavedConnection saved)
+    {
+        try
+        {
+            await ConnectAsync(ConnectionStore.Default.ToProfile(saved.Name));
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus("连接失败：" + ex.Message, error: true);
+        }
+    }
+
+    /// <summary>把文本插到光标处；没有页签就先开一个。</summary>
+    private void InsertTextAtCaret(string text)
+    {
+        if (_docOrder.Count == 0)
+        {
+            AddQueryTab();
+        }
+
+        var length = (_editor.Text ?? string.Empty).Length;
+        var caret = Math.Clamp(_editor.CaretOffset, 0, length);
+        _editor.Document.Insert(caret, text);
+        _editor.CaretOffset = caret + text.Length;
+        _editor.Focus();
+    }
+
+    /// <summary>已保存的连接列表；读不出来就当空，不让列表错误影响主界面。</summary>
+    private static IReadOnlyList<SavedConnection> SavedConnections()
+    {
+        try
+        {
+            return ConnectionStore.Default.List();
+        }
+        catch (Exception)
+        {
+            return Array.Empty<SavedConnection>();
+        }
+    }
+
+    /// <summary>
+    /// 连接成功后落一条记录：同名视为同一条，只更新连接串，不重复堆。
+    /// 密码由 ConnectionStore 拆出来单独存，connections.json 里不留明文。
+    /// </summary>
+    private static void RememberConnection(ConnectionProfile profile)
+    {
+        try
+        {
+            var store = ConnectionStore.Default;
+            var existing = store.Find(profile.Name);
+            store.Save(new SavedConnection(
+                existing?.Id ?? string.Empty,
+                profile.Name,
+                profile.ProviderId,
+                profile.ConnectionString,
+                profile.Environment,
+                profile.ReadOnly,
+                profile.Tunnel));
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("SAVE_CONN=" + ex.Message);
+        }
     }
 
     /// <summary>自检用：写入树内搜索词，打印命中数。</summary>
@@ -2325,6 +2469,11 @@ internal sealed class ShellWindow : Window
         }
 
         _docTabs.Select(index, raise: false);
+        if (_emptyDoc is not null)
+        {
+            _emptyDoc.IsVisible = false;
+        }
+
         var doc = _docOrder[index];
         var query = doc is QueryDocument;
 
@@ -2435,7 +2584,7 @@ internal sealed class ShellWindow : Window
         return index;
     }
 
-    /// <summary>关页签：数据页连控件一起撤掉，查询页至少留一个。</summary>
+    /// <summary>关页签：数据页连控件一起撤掉；最后一个也允许关，关完显示空态。</summary>
     private void CloseDocument(int index)
     {
         if (index < 0 || index >= _docOrder.Count)
@@ -2446,12 +2595,6 @@ internal sealed class ShellWindow : Window
         var doc = _docOrder[index];
         if (doc is QueryDocument query)
         {
-            if (_queryDocs.Count <= 1)
-            {
-                SetStatus("至少留一个查询页");
-                return;
-            }
-
             if (ReferenceEquals(query, _activeQuery))
             {
                 _activeQuery = null;
@@ -2467,12 +2610,56 @@ internal sealed class ShellWindow : Window
 
         _docOrder.RemoveAt(index);
         _docTabs.Remove(index);
+
+        if (_docOrder.Count == 0)
+        {
+            ShowEmptyState();
+            return;
+        }
+
         ShowDocument(Math.Clamp(index, 0, _docOrder.Count - 1));
     }
 
-    /// <summary>切回当前查询页；没有查询页就退回第 0 页。</summary>
+    /// <summary>一个页签都不剩时，把编辑器和结果区都收起来，只留空态提示。</summary>
+    private void ShowEmptyState()
+    {
+        if (_queryDoc is not null)
+        {
+            _queryDoc.IsVisible = false;
+        }
+
+        foreach (var table in _tableDocs)
+        {
+            table.IsVisible = false;
+        }
+
+        if (_resultPanel is not null)
+        {
+            _resultPanel.IsVisible = false;
+        }
+
+        if (_resultSplitter is not null)
+        {
+            _resultSplitter.IsVisible = false;
+        }
+
+        if (_emptyDoc is not null)
+        {
+            _emptyDoc.IsVisible = true;
+        }
+
+        SetStatus("没有打开的查询");
+    }
+
+    /// <summary>切回当前查询页；一个页签都没有时开一个新的。</summary>
     private void ShowQueryEditor()
     {
+        if (_docOrder.Count == 0)
+        {
+            AddQueryTab();
+            return;
+        }
+
         var index = _activeQuery is null ? 0 : _docOrder.IndexOf(_activeQuery);
         ShowDocument(index < 0 ? 0 : index);
     }
@@ -2881,6 +3068,27 @@ internal sealed class ShellWindow : Window
             .ToString();
     }
 
+    /// <summary>自检用：整棵树展开，等下层的异步加载完成再截图。</summary>
+    internal void ExpandTreeForTest() => _tree.SetExpanded(true);
+
+    /// <summary>自检用：关掉全部页签，验证空态。</summary>
+    internal void CloseAllDocumentsForTest()
+    {
+        while (_docOrder.Count > 0)
+        {
+            CloseDocument(_docOrder.Count - 1);
+        }
+
+        Console.WriteLine("DOCS=0 EMPTY=" + (_emptyDoc?.IsVisible == true));
+    }
+
+    /// <summary>自检用：已保存连接的名字，确认换连接后旧的还在。</summary>
+    internal string SavedConnectionNamesForTest() =>
+        string.Join("|", SavedConnections().Select(static c => c.Name + ":" + c.ProviderId));
+
+    /// <summary>自检用：单独渲染设置窗。</summary>
+    internal Window CreateSettingsForTest() => new SettingsWindow(_settings, ApplySettings);
+
     /// <summary>给无人值守自检用：数一下当前光标处能补出多少候选。</summary>
     internal async Task<int> CountCompletionsAsync()
     {
@@ -2895,6 +3103,14 @@ internal sealed class ShellWindow : Window
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        // 设置窗沿用各平台的“首选项”习惯键位
+        if (ctrl && e.Key == Key.OemComma)
+        {
+            e.Handled = true;
+            ShowSettings();
+            return;
+        }
+
         if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Alt))
         {
             e.Handled = true;

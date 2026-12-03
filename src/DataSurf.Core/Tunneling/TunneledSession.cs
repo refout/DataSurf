@@ -34,6 +34,12 @@ public sealed class TunneledSession : IDbSession
     public Task<IReadOnlyList<ColumnInfo>> GetColumnsAsync(string container, string objectName, CancellationToken cancellationToken) =>
         _inner.GetColumnsAsync(container, objectName, cancellationToken);
 
+    public Task<IReadOnlyList<ForeignKeyInfo>> GetForeignKeysAsync(string container, string objectName, CancellationToken cancellationToken) =>
+        _inner.GetForeignKeysAsync(container, objectName, cancellationToken);
+
+    public Task<IReadOnlyList<IndexInfo>> GetIndexesAsync(string container, string objectName, CancellationToken cancellationToken) =>
+        _inner.GetIndexesAsync(container, objectName, cancellationToken);
+
     public Task PingAsync(CancellationToken cancellationToken) => _inner.PingAsync(cancellationToken);
 
     public int LocalPort => _tunnel.LocalPort;

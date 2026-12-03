@@ -36,6 +36,13 @@ public interface IDbSession : IAsyncDisposable
         CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<ForeignKeyInfo>>(Array.Empty<ForeignKeyInfo>());
 
+    /// <summary>索引与键；没有索引概念的 provider 返回空列表。</summary>
+    Task<IReadOnlyList<IndexInfo>> GetIndexesAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<IndexInfo>>(Array.Empty<IndexInfo>());
+
     Task PingAsync(CancellationToken cancellationToken);
 
     /// <summary>当前会话是否在一个未提交的事务里。</summary>

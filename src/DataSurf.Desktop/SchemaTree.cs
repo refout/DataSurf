@@ -26,6 +26,8 @@ internal sealed class SchemaTree
     private readonly Action<ObjectRef> _openDefinition;
     private readonly Action<ObjectRef> _generateSelect;
     private readonly Func<Task>? _reload;
+    private readonly Func<SavedConnection, Task>? _connectSaved;
+    private readonly Action<string>? _insertText;
     private IDbSession? _session;
 
     public SchemaTree(
@@ -33,13 +35,17 @@ internal sealed class SchemaTree
         Action<string, string> openTable,
         Action<ObjectRef> openDefinition,
         Action<ObjectRef> generateSelect,
-        Func<Task>? reload = null)
+        Func<Task>? reload = null,
+        Func<SavedConnection, Task>? connectSaved = null,
+        Action<string>? insertText = null)
     {
         _report = report;
         _openTable = openTable;
         _openDefinition = openDefinition;
         _generateSelect = generateSelect;
         _reload = reload;
+        _connectSaved = connectSaved;
+        _insertText = insertText;
 
         // 双击挂在树这一层而不是每个节点上：TreeView 自己会吃掉节点上的按下事件，
         // 逐节点订阅时灵时不灵；挂在这里从事件源往上找节点，稳定得多。
@@ -54,6 +60,17 @@ internal sealed class SchemaTree
         }
 
         var item = source.FindAncestorOfType<TreeViewItem>(includeSelf: true);
+        if (item?.Tag is SavedConnection saved)
+        {
+            e.Handled = true;
+            if (_connectSaved is not null)
+            {
+                _ = _connectSaved(saved);
+            }
+
+            return;
+        }
+
         if (item?.Tag is not ObjectRef reference)
         {
             return;
@@ -162,7 +179,7 @@ internal sealed class SchemaTree
     /// <summary>第一个可见容器，图表按它取表。</summary>
     public string CurrentContainer { get; private set; } = "public";
 
-    public async Task LoadAsync(IDbSession session, string title)
+    public async Task LoadAsync(IDbSession session, string title, IReadOnlyList<SavedConnection>? saved = null)
     {
         _session = session;
         _view.Items.Clear();
@@ -195,6 +212,7 @@ internal sealed class SchemaTree
         foreach (var container in visible)
         {
             var containerNode = Node(container.Name, Palette.Text, "folder");
+            containerNode.ContextMenu = BuildContainerMenu(container);
             root.Items.Add(containerNode);
 
             var loaded = false;
@@ -219,6 +237,60 @@ internal sealed class SchemaTree
         }
 
         root.IsExpanded = true;
+        AddSavedConnections(title, saved);
+    }
+
+    /// <summary>
+    /// 已保存的连接单独一组：换连接后之前的连接不会消失，双击即可切过去。
+    /// 当前在用的那条标一下，免得两份同名分不清。
+    /// </summary>
+    private void AddSavedConnections(string activeName, IReadOnlyList<SavedConnection>? saved)
+    {
+        if (saved is not { Count: > 0 })
+        {
+            return;
+        }
+
+        var group = Node("已保存的连接 (" + saved.Count + ")", Palette.Muted, "plug");
+        foreach (var connection in saved.OrderBy(static c => c.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            var current = connection.Name.Equals(activeName, StringComparison.OrdinalIgnoreCase);
+            var node = Node(
+                connection.Name + (current ? " · 当前" : string.Empty),
+                current ? Palette.TextStrong : Palette.Muted,
+                null,
+                glyph: ProviderBrand.View(connection.ProviderId, 14));
+            node.Tag = connection;
+            node.ContextMenu = BuildSavedMenu(connection);
+            group.Items.Add(node);
+        }
+
+        _view.Items.Add(group);
+    }
+
+    private ContextMenu BuildSavedMenu(SavedConnection connection)
+    {
+        var menu = new ContextMenu();
+
+        var connect = new MenuItem { Header = "连接" };
+        connect.Click += async (_, _) =>
+        {
+            if (_connectSaved is not null)
+            {
+                await _connectSaved(connection);
+            }
+        };
+        menu.Items.Add(connect);
+
+        var copy = new MenuItem { Header = "复制名称" };
+        copy.Click += async (_, _) =>
+        {
+            var ok = await ClipboardText.SetAsync(_view, connection.Name);
+            _report(ok ? "已复制 " + connection.Name : "复制失败：剪贴板不可用");
+        };
+        menu.Items.Add(copy);
+
+        return menu;
     }
 
     private async Task LoadObjectsAsync(IDbSession session, ContainerInfo container, TreeViewItem parent)
@@ -245,6 +317,9 @@ internal sealed class SchemaTree
                 var reference = new ObjectRef(container.Name, item.Name, item.Kind);
                 objectNode.Tag = reference;
                 objectNode.ContextMenu = BuildObjectMenu(reference);
+
+                // 展开时先给个占位，保证三角能点开，再异步换成真实内容
+                objectNode.Items.Add(Node("载入中…", Palette.Faint));
                 var columnsLoaded = false;
                 objectNode.Expanded += async (_, _) =>
                 {
@@ -254,24 +329,157 @@ internal sealed class SchemaTree
                     }
 
                     columnsLoaded = true;
-                    objectNode.Items.Clear();
-                    try
-                    {
-                        var columns = await session.GetColumnsAsync(container.Name, item.Name, CancellationToken.None);
-                        foreach (var column in columns)
-                        {
-                            objectNode.Items.Add(Node(column.Name + "  " + column.TypeName, Palette.Muted, "column"));
-                        }
-                    }
-                    catch (ProviderException ex)
-                    {
-                        objectNode.Items.Add(Node("读取失败：" + ex.Message, Palette.Error));
-                    }
+                    await LoadObjectChildrenAsync(session, container, item, objectNode);
                 };
 
                 groupNode.Items.Add(objectNode);
             }
         }
+    }
+
+    /// <summary>
+    /// 表展开后的层级：列 / 主键 / 外键，和 DataGrip 的分类一致。
+    /// 视图只有列。取不到外键就当没有，不因此把整棵子树变成“读取失败”。
+    /// </summary>
+    private async Task LoadObjectChildrenAsync(
+        IDbSession session,
+        ContainerInfo container,
+        DbObject item,
+        TreeViewItem objectNode)
+    {
+        IReadOnlyList<ColumnInfo> columns;
+        try
+        {
+            columns = await session.GetColumnsAsync(container.Name, item.Name, CancellationToken.None);
+        }
+        catch (ProviderException ex)
+        {
+            objectNode.Items.Clear();
+            objectNode.Items.Add(Node("读取失败：" + ex.Message, Palette.Error));
+            return;
+        }
+
+        objectNode.Items.Clear();
+
+        var columnsGroup = Node("列 (" + columns.Count + ")", Palette.Muted, "column");
+        foreach (var column in columns)
+        {
+            var label = column.Name + "  " + column.TypeName
+                        + (column.IsPrimaryKey ? "  PK" : string.Empty)
+                        + (column.Nullable ? string.Empty : "  NOT NULL");
+            var columnNode = Node(label, column.IsPrimaryKey ? Palette.TextStrong : Palette.Muted, "column");
+            columnNode.ContextMenu = BuildColumnMenu(column.Name);
+            columnsGroup.Items.Add(columnNode);
+        }
+
+        objectNode.Items.Add(columnsGroup);
+
+        var keys = columns.Where(static c => c.IsPrimaryKey).ToArray();
+        if (keys.Length > 0)
+        {
+            var keyGroup = Node("主键 (" + keys.Length + ")", Palette.Muted, "key");
+            foreach (var key in keys)
+            {
+                keyGroup.Items.Add(Node(key.Name + "  " + key.TypeName, Palette.Muted, "column"));
+            }
+
+            objectNode.Items.Add(keyGroup);
+        }
+
+        IReadOnlyList<ForeignKeyInfo> foreignKeys;
+        try
+        {
+            foreignKeys = await session.GetForeignKeysAsync(container.Name, item.Name, CancellationToken.None);
+        }
+        catch (ProviderException)
+        {
+            foreignKeys = Array.Empty<ForeignKeyInfo>();
+        }
+
+        if (foreignKeys.Count > 0)
+        {
+            var foreignGroup = Node("外键 (" + foreignKeys.Count + ")", Palette.Muted, "link");
+            foreach (var key in foreignKeys)
+            {
+                foreignGroup.Items.Add(Node(
+                    key.Column + " → " + key.RefTable + "." + key.RefColumn,
+                    Palette.Muted,
+                    "link"));
+            }
+
+            objectNode.Items.Add(foreignGroup);
+        }
+
+        IReadOnlyList<IndexInfo> indexes;
+        try
+        {
+            indexes = await session.GetIndexesAsync(container.Name, item.Name, CancellationToken.None);
+        }
+        catch (ProviderException)
+        {
+            indexes = Array.Empty<IndexInfo>();
+        }
+
+        if (indexes.Count > 0)
+        {
+            var indexGroup = Node("索引 (" + indexes.Count + ")", Palette.Muted, "index");
+            foreach (var index in indexes)
+            {
+                var label = index.Name + "  (" + string.Join(", ", index.Columns) + ")"
+                            + (index.IsPrimary ? "  PK" : index.IsUnique ? "  UNIQUE" : string.Empty);
+                indexGroup.Items.Add(Node(label, Palette.Muted, "index"));
+            }
+
+            objectNode.Items.Add(indexGroup);
+        }
+    }
+
+    private ContextMenu BuildContainerMenu(ContainerInfo container)
+    {
+        var menu = new ContextMenu();
+
+        var refresh = new MenuItem { Header = "刷新" };
+        refresh.Click += async (_, _) =>
+        {
+            if (_reload is not null)
+            {
+                await _reload();
+            }
+        };
+        menu.Items.Add(refresh);
+
+        var query = new MenuItem { Header = "新建查询" };
+        query.Click += (_, _) => _insertText?.Invoke("select * from \"" + container.Name + "\".\"\"");
+        menu.Items.Add(query);
+
+        var copy = new MenuItem { Header = "复制名称" };
+        copy.Click += async (_, _) =>
+        {
+            var ok = await ClipboardText.SetAsync(_view, container.Name);
+            _report(ok ? "已复制 " + container.Name : "复制失败：剪贴板不可用");
+        };
+        menu.Items.Add(copy);
+
+        return menu;
+    }
+
+    private ContextMenu BuildColumnMenu(string column)
+    {
+        var menu = new ContextMenu();
+
+        var copy = new MenuItem { Header = "复制列名" };
+        copy.Click += async (_, _) =>
+        {
+            var ok = await ClipboardText.SetAsync(_view, column);
+            _report(ok ? "已复制 " + column : "复制失败：剪贴板不可用");
+        };
+        menu.Items.Add(copy);
+
+        var insert = new MenuItem { Header = "插入到编辑器" };
+        insert.Click += (_, _) => _insertText?.Invoke(column);
+        menu.Items.Add(insert);
+
+        return menu;
     }
 
     /// <summary>表/视图节点的右键菜单：打开数据、编辑数据、查询、复制名称、查看 DDL、刷新。</summary>

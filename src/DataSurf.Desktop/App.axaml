@@ -4,6 +4,17 @@
              x:Class="DataSurf.Desktop.App"
              RequestedThemeVariant="Dark">
 
+  <!-- 强调色统一成蓝色：Fluent 默认那套偏紫，整个界面跟着发紫，这里改掉根上的色板 -->
+  <Application.Resources>
+    <Color x:Key="SystemAccentColor">#2F6FEB</Color>
+    <Color x:Key="SystemAccentColorLight1">#4A84F2</Color>
+    <Color x:Key="SystemAccentColorLight2">#7AA5F6</Color>
+    <Color x:Key="SystemAccentColorLight3">#A8C4F9</Color>
+    <Color x:Key="SystemAccentColorDark1">#2459C4</Color>
+    <Color x:Key="SystemAccentColorDark2">#1B459B</Color>
+    <Color x:Key="SystemAccentColorDark3">#12306E</Color>
+  </Application.Resources>
+
   <Application.Styles>
     <sty:FluentAvaloniaTheme />
     <!-- AvaloniaEdit 的控件模板 -->
@@ -26,6 +37,47 @@
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- 页签：底色由内层 Border 画，按钮本身永远透明，悬停/按下都不变色，切换时不会闪 -->
+    <Style Selector=":is(Button).tab">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Transitions">
+        <Transitions />
+      </Setter>
+    </Style>
+
+    <Style Selector=":is(Button).tab /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Transitions">
+        <Transitions />
+      </Setter>
+    </Style>
+
+    <!-- 悬停/按下不再给页签刷底色：底色只由选中态决定，切换时不会一深一浅地跳 -->
+    <Style Selector=":is(Button).tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <Style Selector=":is(Button).tab:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <!-- 树：行更紧，三角和文字之间的空隙收窄 -->
+    <Style Selector="TreeViewItem">
+      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <!-- 三角列本身留了空白，往左压掉，让图标贴着三角 -->
+    <Style Selector="TreeViewItem /template/ ToggleButton">
+      <Setter Property="Margin" Value="0,0,-12,0" />
+      <Setter Property="MinWidth" Value="12" />
+      <Setter Property="Width" Value="12" />
     </Style>
 
     <!-- 单元格与行号栏的左右内边距，避免相邻列的值贴在一起 -->

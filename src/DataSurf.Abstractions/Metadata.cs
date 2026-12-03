@@ -13,3 +13,10 @@ public sealed record ForeignKeyInfo(
     string RefContainer,
     string RefTable,
     string RefColumn);
+
+/// <summary>表上的一个索引。主键索引也列出来，界面上标一下就够。</summary>
+public sealed record IndexInfo(
+    string Name,
+    IReadOnlyList<string> Columns,
+    bool IsUnique,
+    bool IsPrimary);

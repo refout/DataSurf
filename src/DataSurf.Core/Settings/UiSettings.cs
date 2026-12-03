@@ -19,6 +19,17 @@ public sealed class UiSettings
 
     public bool DiagramShowsColumns { get; set; } = true;
 
+    /// <summary>编辑器字号。</summary>
+    public double EditorFontSize { get; set; } = 13;
+
+    public bool ShowLineNumbers { get; set; } = true;
+
+    /// <summary>编辑器内检查：错误类（表名、列名、括号）单独开关。</summary>
+    public bool CheckErrors { get; set; } = true;
+
+    /// <summary>编辑器内检查：关键字拼写这类警告单独开关。</summary>
+    public bool CheckWarnings { get; set; } = true;
+
     /// <summary>默认落在 %APPDATA%\DataSurf\ui.json。</summary>
     public static UiSettings CreateDefault()
     {
@@ -51,6 +62,26 @@ public sealed class UiSettings
             {
                 settings.DiagramShowsColumns = columns.GetBoolean();
             }
+
+            if (root.TryGetProperty("editorFontSize", out var fontSize))
+            {
+                settings.EditorFontSize = fontSize.GetDouble();
+            }
+
+            if (root.TryGetProperty("showLineNumbers", out var lineNumbers))
+            {
+                settings.ShowLineNumbers = lineNumbers.GetBoolean();
+            }
+
+            if (root.TryGetProperty("checkErrors", out var checkErrors))
+            {
+                settings.CheckErrors = checkErrors.GetBoolean();
+            }
+
+            if (root.TryGetProperty("checkWarnings", out var checkWarnings))
+            {
+                settings.CheckWarnings = checkWarnings.GetBoolean();
+            }
         }
         catch (JsonException)
         {
@@ -80,6 +111,10 @@ public sealed class UiSettings
             writer.WriteStartObject();
             writer.WriteBoolean("darkTheme", DarkTheme);
             writer.WriteBoolean("diagramShowsColumns", DiagramShowsColumns);
+            writer.WriteNumber("editorFontSize", EditorFontSize);
+            writer.WriteBoolean("showLineNumbers", ShowLineNumbers);
+            writer.WriteBoolean("checkErrors", CheckErrors);
+            writer.WriteBoolean("checkWarnings", CheckWarnings);
             writer.WriteString("savedAt", DateTimeOffset.Now.ToString("O", CultureInfo.InvariantCulture));
             writer.WriteEndObject();
             writer.Flush();
