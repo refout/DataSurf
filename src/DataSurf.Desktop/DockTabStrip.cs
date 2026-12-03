@@ -100,6 +100,8 @@ internal sealed class DockTabStrip : UserControl
                 Padding = new Thickness(4, 0, 4, 0),
                 MinHeight = 0,
                 VerticalAlignment = VerticalAlignment.Center,
+                // 和页签本身同一套透明样式，别在选中底色上盖出一块
+                Classes = { "tab" },
             };
             ToolTip.SetTip(close, "关闭");
             close.Click += (_, _) => CloseRequested?.Invoke(_buttons.IndexOf(button));
@@ -159,10 +161,9 @@ internal sealed class DockTabStrip : UserControl
         _selectedIndex = index;
         for (var i = 0; i < _surfaces.Count; i++)
         {
-            // 只改内层底色和细线：不动尺寸、不动边框，切换时没有任何一像素的位移
-            var selected = i == index;
-            _surfaces[i].Background = selected ? Palette.TabActive : Brushes.Transparent;
-            _indicators[i].Background = selected ? Palette.Accent : Brushes.Transparent;
+            // 只改底部细线：不刷底色、不动尺寸，切换时没有任何一像素的位移
+            _surfaces[i].Background = Brushes.Transparent;
+            _indicators[i].Background = i == index ? Palette.Accent : Brushes.Transparent;
         }
 
         if (raise)

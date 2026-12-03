@@ -2562,17 +2562,7 @@ internal sealed class ShellWindow : Window
             Orientation = Orientation.Horizontal,
             Spacing = 7,
             VerticalAlignment = VerticalAlignment.Center,
-            Children =
-            {
-                new Avalonia.Controls.Shapes.Ellipse
-                {
-                    Width = 6,
-                    Height = 6,
-                    Fill = Palette.Success,
-                    VerticalAlignment = VerticalAlignment.Center,
-                },
-                text,
-            },
+            Children = { text },
         };
 
         _queryDocs.Add(doc);
