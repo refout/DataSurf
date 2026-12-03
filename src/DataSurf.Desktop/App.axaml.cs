@@ -138,6 +138,12 @@ public partial class App : Application
                 await Task.Delay(200);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_QDOC") is { Length: > 0 } quickDoc)
+            {
+                var qdParts = quickDoc.Split('/', 2);
+                await window.QuickDocForTestAsync(qdParts.Length == 2 ? qdParts[0] : "public", qdParts[^1]);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_FK") is { Length: > 0 } foreignKey)
             {
                 var fkParts = foreignKey.Split(':', 2);

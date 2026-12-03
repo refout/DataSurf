@@ -86,6 +86,7 @@ internal sealed class ShellWindow : Window
     private readonly MenuItem _showObjectDetail = new();
     private readonly MenuItem _showHistory = new();
     private readonly SearchPalette _search = new();
+    private readonly QuickDocPanel _quickDoc = new();
     private readonly OutlinePanel _outline;
     private string? _filePath;
     private string _savedText = string.Empty;
@@ -122,6 +123,9 @@ internal sealed class ShellWindow : Window
         _search.Activated += entry => entry.Run();
         _outline = new OutlinePanel(JumpToStatement);
         _outline.Closed += () => _showOutline.IsChecked = false;
+        _quickDoc.DefinitionRequested += (schema, table) => _ = ShowObjectDetailAsync(schema, table);
+        _quickDoc.ReferenceRequested += (schema, table, column) => _ = OpenTableDocumentAsync(schema, table);
+        _quickDoc.CopyRequested += text => _ = CopyQualifiedNameAsync(text);
 
         Title = "DataSurf";
         Icon = LoadAppIcon();
@@ -185,7 +189,7 @@ internal sealed class ShellWindow : Window
         root.Children.Add(BuildWorkArea());
 
         // 搜索面板浮在工作区之上，隐藏时不占位也不吃鼠标
-        return new Avalonia.Controls.Grid { Children = { root, _search } };
+        return new Avalonia.Controls.Grid { Children = { root, _search, _quickDoc } };
     }
 
     /// <summary>自检用：展开全局菜单。</summary>
@@ -1860,6 +1864,77 @@ internal sealed class ShellWindow : Window
     internal Task<TableDocument?> OpenTableDocumentForTestAsync(string schema, string table) =>
         OpenTableDocumentAsync(schema, table);
 
+    /// <summary>Ctrl+Q：光标处的对象名能对上已载入的对象就出浮层，对不上不猜。</summary>
+    private async Task ShowQuickDocAsync()
+    {
+        var session = _session;
+        if (session is null)
+        {
+            SetStatus("尚未连接");
+            return;
+        }
+
+        var word = CaretWord();
+        if (word.Length == 0)
+        {
+            SetStatus("光标不在对象名上");
+            return;
+        }
+
+        var name = word.Contains('.', StringComparison.Ordinal) ? word[(word.LastIndexOf('.') + 1)..] : word;
+        var target = _tree.LoadedObjects()
+            .FirstOrDefault(item => item.Name.Equals(name, StringComparison.OrdinalIgnoreCase)
+                                    && (item.Kind == "table" || item.Kind == "view"));
+        if (target is null)
+        {
+            SetStatus("没有名为 " + word + " 的表或视图");
+            return;
+        }
+
+        SetStatus("对象文档 " + target.Name);
+        await _quickDoc.ShowAsync(session, target.Container, target.Name, target.Kind);
+    }
+
+    /// <summary>光标所在的标识符，含 schema 点号。</summary>
+    private string CaretWord()
+    {
+        var text = _editor.Text ?? string.Empty;
+        var offset = Math.Clamp(_editor.TextArea.Caret.Offset, 0, text.Length);
+        var start = offset;
+        while (start > 0 && IsWordChar(text[start - 1]))
+        {
+            start--;
+        }
+
+        var end = offset;
+        while (end < text.Length && IsWordChar(text[end]))
+        {
+            end++;
+        }
+
+        return text[start..end];
+    }
+
+    private static bool IsWordChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '$' or '.';
+
+    private async Task CopyQualifiedNameAsync(string text)
+    {
+        var copied = await ClipboardText.SetAsync(this, text);
+        SetStatus(copied ? "已复制 " + text : "复制失败", error: !copied);
+    }
+
+    /// <summary>无人值守复核用：写入 SQL 并把光标停在某个标识符上再按 Ctrl+Q。</summary>
+    internal async Task QuickDocForTestAsync(string schema, string table)
+    {
+        _editor.Text = "select * from " + schema + "." + table + ";";
+        var offset = _editor.Text.Length - 1;
+        _editor.TextArea.Caret.Offset = offset;
+        _editor.Focus();
+        await ShowQuickDocAsync();
+        await Task.Delay(500);
+        Console.WriteLine("QDOC=" + _quickDoc.IsVisible + " TITLE=" + _quickDoc.ObjectName);
+    }
+
     /// <summary>无人值守复核用：打开表并把某一列当外键双击。</summary>
     internal async Task ForeignKeyForTestAsync(string schema, string table, string column)
     {
@@ -2301,10 +2376,24 @@ internal sealed class ShellWindow : Window
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        if (e.Key == Key.Escape && _quickDoc.IsVisible)
+        {
+            e.Handled = true;
+            _quickDoc.Hide();
+            return;
+        }
+
         if (ctrl && (e.Key == Key.K || (e.Key == Key.F && e.KeyModifiers.HasFlag(KeyModifiers.Shift))))
         {
             e.Handled = true;
             OpenSearch();
+            return;
+        }
+
+        if (ctrl && e.Key == Key.Q)
+        {
+            e.Handled = true;
+            _ = ShowQuickDocAsync();
             return;
         }
 

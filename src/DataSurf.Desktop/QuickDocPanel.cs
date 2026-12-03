@@ -1,0 +1,248 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using DataSurf.Abstractions;
+
+namespace DataSurf.Desktop;
+
+/// <summary>
+/// 光标停在对象名上时的浮层：身份、注释、列摘要、引用关系，末尾两个动作。
+/// 只读，不编辑元数据；列超过 20 行时截断并提示看完整定义。
+/// </summary>
+internal sealed class QuickDocPanel : Border
+{
+    private const int MaxColumns = 20;
+
+    private readonly TextBlock _title = new();
+    private readonly TextBlock _subtitle = new();
+    private readonly StackPanel _body = new() { Spacing = 2 };
+    private readonly TextBlock _state = new();
+
+    public QuickDocPanel()
+    {
+        Width = 380;
+        MaxHeight = 460;
+        IsVisible = false;
+        Background = Palette.SurfaceAlt;
+        BorderBrush = Palette.Border;
+        BorderThickness = new Thickness(1);
+        CornerRadius = new CornerRadius(4);
+        Padding = new Thickness(12, 10, 12, 10);
+        HorizontalAlignment = HorizontalAlignment.Right;
+        VerticalAlignment = VerticalAlignment.Top;
+        Margin = new Thickness(0, 8, 12, 0);
+        BoxShadow = new BoxShadows(new BoxShadow
+        {
+            OffsetX = 0,
+            OffsetY = 4,
+            Blur = 12,
+            Color = Color.FromArgb(90, 0, 0, 0),
+        });
+
+        _title.FontSize = 13;
+        _title.FontWeight = FontWeight.SemiBold;
+        _title.Foreground = Palette.TextStrong;
+        _title.TextTrimming = TextTrimming.CharacterEllipsis;
+
+        _subtitle.FontSize = 11;
+        _subtitle.Foreground = Palette.Faint;
+        _subtitle.Margin = new Thickness(0, 1, 0, 0);
+
+        _state.FontSize = 11;
+        _state.Foreground = Palette.Error;
+        _state.IsVisible = false;
+
+        var definition = new Button { Content = "完整定义", FontSize = 12 };
+        definition.Click += (_, _) => DefinitionRequested?.Invoke(Container, ObjectName);
+        var copy = new Button { Content = "复制限定名", FontSize = 12 };
+        copy.Click += (_, _) => CopyRequested?.Invoke(QualifiedName);
+
+        var actions = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 6,
+            Margin = new Thickness(0, 8, 0, 0),
+            Children = { definition, copy },
+        };
+
+        var scroll = new ScrollViewer
+        {
+            Content = _body,
+            MaxHeight = 320,
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+        };
+
+        Child = new StackPanel
+        {
+            Children = { _title, _subtitle, _state, scroll, actions },
+        };
+    }
+
+    /// <summary>要打开完整定义的对象。</summary>
+    public event Action<string, string>? DefinitionRequested;
+
+    /// <summary>复制限定名，带引号。</summary>
+    public event Action<string>? CopyRequested;
+
+    /// <summary>点了引用关系里的目标表。</summary>
+    public event Action<string, string, string>? ReferenceRequested;
+
+    public string Container { get; private set; } = string.Empty;
+
+    public string ObjectName { get; private set; } = string.Empty;
+
+    public string QualifiedName => string.IsNullOrEmpty(Container) ? Quote(ObjectName) : Quote(Container) + "." + Quote(ObjectName);
+
+    public void Hide() => IsVisible = false;
+
+    /// <summary>拉一次结构并渲染；取不到元数据时留提示和重试按钮。</summary>
+    public async Task ShowAsync(IDbSession session, string container, string name, string kind)
+    {
+        Container = container;
+        ObjectName = name;
+        _title.Text = name;
+        _subtitle.Text = (kind.Equals("view", StringComparison.OrdinalIgnoreCase) ? "视图" : "表")
+                         + " · " + (string.IsNullOrEmpty(container) ? "默认" : container);
+        _body.Children.Clear();
+        _state.IsVisible = false;
+        IsVisible = true;
+
+        IReadOnlyList<ColumnInfo> columns;
+        IReadOnlyList<ForeignKeyInfo> keys;
+        try
+        {
+            columns = await session.GetColumnsAsync(container, name, CancellationToken.None);
+            keys = await session.GetForeignKeysAsync(container, name, CancellationToken.None);
+        }
+        catch (ProviderException ex)
+        {
+            ShowError(ex.Message, session, container, name, kind);
+            return;
+        }
+
+        AddSection("注释");
+        AddText("该引擎不提供注释", Palette.Faint);
+
+        AddSection("列 · " + columns.Count);
+        if (columns.Count == 0)
+        {
+            AddText("没有读到列", Palette.Faint);
+        }
+
+        foreach (var column in columns.Take(MaxColumns))
+        {
+            AddColumnRow(column);
+        }
+
+        if (columns.Count > MaxColumns)
+        {
+            AddText("还有 " + (columns.Count - MaxColumns) + " 列，看完整定义", Palette.Faint);
+        }
+
+        AddSection("引用");
+        if (keys.Count == 0)
+        {
+            AddText("没有外键", Palette.Faint);
+        }
+
+        foreach (var key in keys)
+        {
+            AddReferenceRow(key);
+        }
+    }
+
+    /// <summary>列行：名字、类型、主键/非空标记、默认值。</summary>
+    private void AddColumnRow(ColumnInfo column)
+    {
+        var flags = new List<string>();
+        if (column.IsPrimaryKey)
+        {
+            flags.Add("PK");
+        }
+
+        if (!column.Nullable)
+        {
+            flags.Add("NOT NULL");
+        }
+
+        var row = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 1, 0, 1) };
+        var name = new TextBlock
+        {
+            Text = column.Name,
+            FontSize = 12,
+            Foreground = Palette.TextStrong,
+            Width = 130,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+        };
+        var type = new TextBlock
+        {
+            Text = column.TypeName + (flags.Count > 0 ? " · " + string.Join(" · ", flags) : string.Empty),
+            FontSize = 11,
+            Foreground = Palette.Muted,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+        };
+        DockPanel.SetDock(name, Dock.Left);
+        row.Children.Add(name);
+        row.Children.Add(type);
+        _body.Children.Add(row);
+    }
+
+    /// <summary>引用行：本表列 → 目标表.列，点击跳到目标表。</summary>
+    private void AddReferenceRow(ForeignKeyInfo key)
+    {
+        var button = new Button
+        {
+            Content = key.Column + " → " + key.RefTable + "." + key.RefColumn,
+            FontSize = 11,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Padding = new Thickness(0),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+        };
+        button.Click += (_, _) => ReferenceRequested?.Invoke(key.RefContainer, key.RefTable, key.RefColumn);
+        _body.Children.Add(button);
+    }
+
+    private void ShowError(string message, IDbSession session, string container, string name, string kind)
+    {
+        _body.Children.Clear();
+        _state.Text = message;
+        _state.IsVisible = true;
+        var retry = new Button { Content = "重试", FontSize = 12 };
+        retry.Click += async (_, _) => await ShowAsync(session, container, name, kind);
+        var row = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            Margin = new Thickness(0, 6, 0, 0),
+            Children = { retry },
+        };
+        _body.Children.Add(row);
+    }
+
+    private void AddSection(string text)
+    {
+        _body.Children.Add(new TextBlock
+        {
+            Text = text,
+            FontSize = 11,
+            Foreground = Palette.Faint,
+            Margin = new Thickness(0, 8, 0, 2),
+        });
+    }
+
+    private void AddText(string text, IBrush brush)
+    {
+        _body.Children.Add(new TextBlock
+        {
+            Text = text,
+            FontSize = 11,
+            Foreground = brush,
+            TextWrapping = TextWrapping.Wrap,
+        });
+    }
+
+    private static string Quote(string identifier) =>
+        "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+}
