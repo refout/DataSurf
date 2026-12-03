@@ -19,6 +19,16 @@ internal sealed class ConnectDialog : Window
     private readonly TextBox _name;
     private readonly CheckBox _allowAgent = new() { Content = "允许智能体访问", FontSize = 12, IsChecked = true };
     private readonly CheckBox _readOnly = new() { Content = "只读连接", FontSize = 12 };
+    private readonly ComboBox _connectTimeout = new()
+    {
+        ItemsSource = new[] { "跟随设置", "5 秒", "15 秒", "30 秒", "60 秒" },
+        SelectedIndex = 0,
+    };
+    private readonly ComboBox _commandTimeout = new()
+    {
+        ItemsSource = new[] { "跟随设置", "30 秒", "60 秒", "300 秒", "不限" },
+        SelectedIndex = 0,
+    };
     private readonly StackPanel _postgres;
     private readonly StackPanel _sqlite;
     private readonly StackPanel _redis;
@@ -236,6 +246,7 @@ internal sealed class ConnectDialog : Window
                         Spacing = 18,
                         Children = { _allowAgent, _readOnly },
                     },
+                    Pair("连接超时", _connectTimeout, "命令超时", _commandTimeout, 150),
                     _postgres,
                     _sqlite,
                     _redis,
@@ -340,7 +351,7 @@ internal sealed class ConnectDialog : Window
         var name = Blank(_name.Text)
             ? (_providers.FirstOrDefault(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? id)
             : _name.Text!.Trim();
-        var profile = new ConnectionProfile(id, name, connection, ReadOnly: _readOnly.IsChecked == true, Tls: ReadTls(), Proxy: ReadProxy(), AllowAgent: _allowAgent.IsChecked != false);
+        var profile = new ConnectionProfile(id, name, connection, ReadOnly: _readOnly.IsChecked == true, Tls: ReadTls(), Proxy: ReadProxy(), AllowAgent: _allowAgent.IsChecked != false, ConnectTimeoutSeconds: TimeoutValue(_connectTimeout), CommandTimeoutSeconds: CommandTimeoutValue());
         if (_useTunnel.IsChecked == true)
         {
             if (Blank(_sshHost.Text))
@@ -451,6 +462,22 @@ internal sealed class ConnectDialog : Window
         _name.Text = profile.Name;
         _allowAgent.IsChecked = profile.AllowAgent;
         _readOnly.IsChecked = profile.ReadOnly;
+        _connectTimeout.SelectedIndex = profile.ConnectTimeoutSeconds switch
+        {
+            5 => 1,
+            15 => 2,
+            30 => 3,
+            60 => 4,
+            _ => 0,
+        };
+        _commandTimeout.SelectedIndex = profile.CommandTimeoutSeconds switch
+        {
+            30 => 1,
+            60 => 2,
+            300 => 3,
+            0 => 4,
+            _ => 0,
+        };
         if (profile.ProviderId.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
         {
             _file.Text = Value(profile.ConnectionString, "Data Source");
@@ -518,6 +545,26 @@ internal sealed class ConnectDialog : Window
 
     private static int ParsePort(string? text, int fallback) =>
         int.TryParse(text?.Trim(), out var port) && port > 0 ? port : fallback;
+
+    /// <summary>连接超时：0 号是“跟随设置”，其余按选项值；空表示不覆盖。</summary>
+    private static int? TimeoutValue(ComboBox box) => box.SelectedIndex switch
+    {
+        1 => 5,
+        2 => 15,
+        3 => 30,
+        4 => 60,
+        _ => null,
+    };
+
+    /// <summary>命令超时：0 号跟随设置，4 号是显式不限（0），其余按秒。</summary>
+    private int? CommandTimeoutValue() => _commandTimeout.SelectedIndex switch
+    {
+        1 => 30,
+        2 => 60,
+        3 => 300,
+        4 => 0,
+        _ => null,
+    };
 
     private static StackPanel Group(params Control[] children)
     {

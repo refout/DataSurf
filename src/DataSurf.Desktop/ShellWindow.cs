@@ -1755,7 +1755,7 @@ internal sealed class ShellWindow : Window
     /// <summary>连接按设置里的超时取消，避免地址黑洞时一直转。</summary>
     private async Task<IDbSession> OpenWithTimeoutAsync(ConnectionProfile profile)
     {
-        var seconds = _settings.ConnectTimeoutSeconds;
+        var seconds = profile.ConnectTimeoutSeconds ?? _settings.ConnectTimeoutSeconds;
         using var timeout = new CancellationTokenSource();
         if (seconds > 0)
         {
@@ -1945,7 +1945,7 @@ internal sealed class ShellWindow : Window
         var token = _execution.Token;
         var execution = _execution;
         _commandTimedOut = false;
-        var timeoutSeconds = _settings.CommandTimeoutSeconds;
+        var timeoutSeconds = _profile?.CommandTimeoutSeconds ?? _settings.CommandTimeoutSeconds;
         Timer? deadline = null;
         if (timeoutSeconds > 0)
         {
@@ -3113,7 +3113,9 @@ internal sealed class ShellWindow : Window
                 false,
                 profile.Tls,
                 profile.Proxy,
-                profile.AllowAgent),
+                profile.AllowAgent,
+                profile.ConnectTimeoutSeconds,
+                profile.CommandTimeoutSeconds),
                 sshPassword: profile.Tunnel?.Password,
                 proxyPassword: profile.Proxy?.Password);
         }

@@ -10,4 +10,6 @@ public sealed record ConnectionProfile(
     SshTunnelOptions? Tunnel = null,
     TlsOptions? Tls = null,
     ProxyOptions? Proxy = null,
-    bool AllowAgent = true);
+    bool AllowAgent = true,
+    int? ConnectTimeoutSeconds = null,
+    int? CommandTimeoutSeconds = null);

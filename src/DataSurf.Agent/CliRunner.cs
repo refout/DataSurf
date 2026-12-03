@@ -65,12 +65,18 @@ public static class CliRunner
                         profile.Name,
                         Guid.NewGuid().ToString("N"));
                     var outcome = options.GetValueOrDefault("params") is { Length: > 0 } parameters
-                        ? await pipeline.RunWithParametersAsync(
-                            session,
-                            sql,
-                            ParameterBinder.Plan(sql, profile.ProviderId, ParseParameters(parameters)),
+                        ? await RunWithTimeoutAsync(
+                            profile,
+                            token => pipeline.RunWithParametersAsync(
+                                session,
+                                sql,
+                                ParameterBinder.Plan(sql, profile.ProviderId, ParseParameters(parameters)),
+                                token),
                             cancellationToken)
-                        : await pipeline.RunAsync(session, sql, cancellationToken);
+                        : await RunWithTimeoutAsync(
+                            profile,
+                            token => pipeline.RunAsync(session, sql, token),
+                            cancellationToken);
                     if (options.GetValueOrDefault("out") is { Length: > 0 } target)
                     {
                         var format = (options.GetValueOrDefault("format") ?? "csv").ToLowerInvariant();
@@ -757,7 +763,40 @@ public static class CliRunner
             connectionString,
             options.ContainsKey("readonly"),
             options.GetValueOrDefault("env"),
-            tunnel);
+            tunnel,
+            ConnectTimeoutSeconds: int.TryParse(options.GetValueOrDefault("connect-timeout"), out var directConnect) ? directConnect : null,
+            CommandTimeoutSeconds: int.TryParse(options.GetValueOrDefault("command-timeout"), out var directCommand) ? directCommand : null);
+    }
+
+    /// <summary>按连接覆盖或全局默认的命令超时执行；0 表示不限。</summary>
+    private static async Task<DataSurf.Core.ExecutionOutcome> RunWithTimeoutAsync(
+        ConnectionProfile profile,
+        Func<CancellationToken, Task<DataSurf.Core.ExecutionOutcome>> run,
+        CancellationToken cancellationToken)
+    {
+        var seconds = profile.CommandTimeoutSeconds
+                      ?? DataSurf.Core.Settings.UiSettings.CreateDefault().CommandTimeoutSeconds;
+        if (seconds <= 0)
+        {
+            return await run(cancellationToken);
+        }
+
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(seconds));
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
+        try
+        {
+            return await run(linked.Token);
+        }
+        catch (OperationCanceledException) when (timeout.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+        {
+            throw new ProviderException(ProviderErrorKind.Unknown, "查询超过 " + seconds + " 秒，已按连接的命令超时取消");
+        }
+        catch (ProviderException ex) when (timeout.IsCancellationRequested
+                                          && !cancellationToken.IsCancellationRequested
+                                          && ex.Kind == ProviderErrorKind.Cancelled)
+        {
+            throw new ProviderException(ProviderErrorKind.Unknown, "查询超过 " + seconds + " 秒，已按连接的命令超时取消", ex);
+        }
     }
 
     private static int AddConnection(DataSurf.Core.Connections.ConnectionStore store, Dictionary<string, string> options)
@@ -785,8 +824,10 @@ public static class CliRunner
         }
 
         var allowAgent = options.GetValueOrDefault("allow-agent") is not ("false" or "0" or "no");
+        int? connectTimeout = int.TryParse(options.GetValueOrDefault("connect-timeout"), out var parsedConnectTimeout) ? parsedConnectTimeout : null;
+        int? commandTimeout = int.TryParse(options.GetValueOrDefault("command-timeout"), out var parsedCommandTimeout) ? parsedCommandTimeout : null;
         var saved = store.Save(
-            new SavedConnection(name, name, provider, connectionString, options.GetValueOrDefault("env") ?? options.GetValueOrDefault("environment"), options.ContainsKey("readonly"), tunnel, AllowAgent: allowAgent),
+            new SavedConnection(name, name, provider, connectionString, options.GetValueOrDefault("env") ?? options.GetValueOrDefault("environment"), options.ContainsKey("readonly"), tunnel, AllowAgent: allowAgent, ConnectTimeoutSeconds: connectTimeout, CommandTimeoutSeconds: commandTimeout),
             options.GetValueOrDefault("password"),
             options.GetValueOrDefault("ssh-password"));
 

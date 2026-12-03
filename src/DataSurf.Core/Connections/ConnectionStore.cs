@@ -151,7 +151,9 @@ public sealed class ConnectionStore
             tunnel,
             saved.Tls,
             proxy,
-            saved.AllowAgent);
+            saved.AllowAgent,
+            saved.ConnectTimeoutSeconds,
+            saved.CommandTimeoutSeconds);
     }
 
     /// <summary>当前平台的密码是否真的加密了，用于如实提示。</summary>
@@ -213,7 +215,9 @@ public sealed class ConnectionStore
                     false,
                     ReadTls(item),
                     ReadProxy(item),
-                    !item.TryGetProperty("allowAgent", out var allowAgent) || allowAgent.ValueKind != JsonValueKind.False));
+                    !item.TryGetProperty("allowAgent", out var allowAgent) || allowAgent.ValueKind != JsonValueKind.False,
+                    (int?)ReadNumber(item, "connectTimeoutSeconds"),
+                    (int?)ReadNumber(item, "commandTimeoutSeconds")));
             }
 
             return result;
@@ -307,6 +311,15 @@ public sealed class ConnectionStore
 
             writer.WriteBoolean("readOnly", entry.ReadOnly);
             writer.WriteBoolean("allowAgent", entry.AllowAgent);
+            if (entry.ConnectTimeoutSeconds is { } connectTimeout)
+            {
+                writer.WriteNumber("connectTimeoutSeconds", connectTimeout);
+            }
+
+            if (entry.CommandTimeoutSeconds is { } commandTimeout)
+            {
+                writer.WriteNumber("commandTimeoutSeconds", commandTimeout);
+            }
             if (entry.Tunnel is { } tunnel)
             {
                 writer.WriteStartObject("tunnel");

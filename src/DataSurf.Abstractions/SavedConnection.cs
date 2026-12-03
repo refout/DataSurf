@@ -15,4 +15,6 @@ public sealed record SavedConnection(
     bool HasSecret = false,
     TlsOptions? Tls = null,
     ProxyOptions? Proxy = null,
-    bool AllowAgent = true);
+    bool AllowAgent = true,
+    int? ConnectTimeoutSeconds = null,
+    int? CommandTimeoutSeconds = null);
