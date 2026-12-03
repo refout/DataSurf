@@ -25,6 +25,7 @@ using DataSurf.Core.Settings;
 using DataSurf.Core.Sql;
 using DataSurf.Editor;
 using DataSurf.Sql.Structure;
+using DataSurf.Workspace;
 
 namespace DataSurf.Desktop;
 
@@ -57,6 +58,14 @@ internal sealed class ShellWindow : Window
 
     /// <summary>“搜索全部模式”之后补进来的候选，换连接时清空。</summary>
     private readonly List<SearchEntry> _extraSearchEntries = new();
+
+    /// <summary>意图通道的桌面端监听器与正在排队的草稿。</summary>
+    private IntentChannel.Server? _intentServer;
+    private readonly List<(string Title, string Sql, string Source)> _queuedDrafts = new();
+    private readonly Dictionary<string, (DateTime At, int Count)> _intentThrottle = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Border _toast = new();
+    private readonly TextBlock _toastText = new();
+    private IDisposable? _toastTimer;
     private readonly Panel _docHost = new();
     private readonly List<TableDocument> _tableDocs = new();
 
@@ -202,6 +211,9 @@ internal sealed class ShellWindow : Window
 
         Content = BuildLayout();
 
+        BuildToast();
+        _editor.LostFocus += (_, _) => FlushQueuedDrafts();
+
         _colorizer.Refresh(string.Empty);
         _editor.TextArea.TextView.LineTransformers.Add(_colorizer);
         _overlay = new SqlDiagnosticOverlay(_editor);
@@ -211,8 +223,16 @@ internal sealed class ShellWindow : Window
         _grid.EditsChanged += UpdateEditBar;
         _grid.ExportRequested += format => _ = ExportAsync(format);
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
-        Opened += async (_, _) => await AutoConnectAsync();
-        Closing += (_, _) => _execution?.Cancel();
+        Opened += async (_, _) =>
+        {
+            StartIntentServer();
+            await AutoConnectAsync();
+        };
+        Closing += (_, _) =>
+        {
+            _execution?.Cancel();
+            _intentServer?.DisposeAsync().AsTask().Wait(TimeSpan.FromMilliseconds(300));
+        };
         Activated += async (_, _) => await CheckExternalChangeAsync();
     }
 
@@ -248,7 +268,174 @@ internal sealed class ShellWindow : Window
         root.Children.Add(BuildWorkArea());
 
         // 搜索面板浮在工作区之上，隐藏时不占位也不吃鼠标
-        return new Avalonia.Controls.Grid { Children = { root, _search, _quickDoc } };
+        return new Avalonia.Controls.Grid { Children = { root, _search, _quickDoc, _toast } };
+    }
+
+    /// <summary>右下角的轻提示：不抢焦点、不拦鼠标，几秒后自己消失。</summary>
+    private void ShowToast(string text)
+    {
+        _toastText.Text = text;
+        _toast.IsVisible = true;
+        _toastTimer?.Dispose();
+        _toastTimer = DispatcherTimer.RunOnce(() => _toast.IsVisible = false, TimeSpan.FromSeconds(5));
+    }
+
+    private void BuildToast()
+    {
+        _toastText.FontSize = 12;
+        _toastText.Foreground = Palette.TextStrong;
+        _toastText.TextWrapping = TextWrapping.Wrap;
+        _toast.Child = _toastText;
+        _toast.Background = Palette.SurfaceAlt;
+        _toast.BorderBrush = Palette.Border;
+        _toast.BorderThickness = new Thickness(1);
+        _toast.CornerRadius = new CornerRadius(4);
+        _toast.Padding = new Thickness(12, 8);
+        _toast.MaxWidth = 380;
+        _toast.Margin = new Thickness(0, 0, 20, 44);
+        _toast.HorizontalAlignment = HorizontalAlignment.Right;
+        _toast.VerticalAlignment = VerticalAlignment.Bottom;
+        _toast.IsHitTestVisible = false;
+        _toast.IsVisible = false;
+    }
+
+    /// <summary>开意图通道；界面在的时候同机上的 CLI/MCP 才能把结果送到眼前。</summary>
+    internal void StartIntentServer()
+    {
+        _intentServer ??= new IntentChannel.Server(HandleIntentAsync);
+        _intentServer.Start();
+    }
+
+    /// <summary>处理一条意图：草稿开新页、聚焦定位节点、提示走侧栏轻提示。绝不自动执行。</summary>
+    internal Task<string> HandleIntentAsync(AgentIntent intent)
+    {
+        // 通道线程不能直接碰控件，统一切回界面线程再处理
+        var completion = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+        Dispatcher.UIThread.Post(async () =>
+        {
+            try
+            {
+                completion.SetResult(await HandleIntentCoreAsync(intent));
+            }
+            catch (Exception ex)
+            {
+                completion.SetException(ex);
+            }
+        });
+        return completion.Task;
+    }
+
+    private async Task<string> HandleIntentCoreAsync(AgentIntent intent)
+    {
+        var source = string.IsNullOrWhiteSpace(intent.Source) ? "agent" : intent.Source;
+        if (IsThrottled(source))
+        {
+            return "OK 已合并";
+        }
+
+        string title;
+        string sql;
+        try
+        {
+            using var payload = System.Text.Json.JsonDocument.Parse(
+                string.IsNullOrWhiteSpace(intent.Payload) ? "{}" : intent.Payload);
+            var root = payload.RootElement;
+
+            title = root.TryGetProperty("title", out var titleValue) ? titleValue.GetString() ?? "智能体草稿" : "智能体草稿";
+            sql = root.TryGetProperty("sql", out var sqlValue) ? sqlValue.GetString() ?? string.Empty : string.Empty;
+
+            switch (intent.Kind)
+            {
+                case IntentKinds.Tip:
+                    var tip = root.TryGetProperty("text", out var tipValue)
+                        ? tipValue.GetString() ?? string.Empty
+                        : sql;
+                    ShowToast(source + "：" + tip);
+                    AppendOutput("[" + source + "] " + tip);
+                    SetStatus("收到来自 " + source + " 的提示");
+                    return "OK tip";
+
+                case IntentKinds.Focus:
+                    var schema = root.TryGetProperty("schema", out var schemaValue) ? schemaValue.GetString() ?? "public" : "public";
+                    var table = root.TryGetProperty("table", out var tableValue) ? tableValue.GetString() ?? string.Empty : string.Empty;
+                    var found = await _tree.RevealAsync(schema, table);
+                    return found ? "OK focus" : "ERR 结构树里没有 " + schema + "." + table;
+
+                case IntentKinds.Draft:
+                    if (_editor.IsFocused && !string.IsNullOrWhiteSpace(_editor.Text))
+                    {
+                        _queuedDrafts.Add((title, sql, source));
+                        ShowToast("收到 " + source + " 的草稿，正在输入，已排到第 " + _queuedDrafts.Count + " 位");
+                        return "OK queued";
+                    }
+
+                    ApplyAgentDraft(title, sql, source);
+                    return "OK draft";
+            }
+
+            return "ERR 未知意图类型：" + intent.Kind;
+        }
+        catch (System.Text.Json.JsonException ex)
+        {
+            return "ERR 载荷格式错误：" + ex.Message;
+        }
+    }
+
+    /// <summary>同一来源 1 秒超过 3 条就合并成一条提示，避免刷屏。</summary>
+    private bool IsThrottled(string source)
+    {
+        var now = DateTime.UtcNow;
+        if (!_intentThrottle.TryGetValue(source, out var state) || (now - state.At).TotalSeconds >= 1)
+        {
+            _intentThrottle[source] = (now, 1);
+            return false;
+        }
+
+        var count = state.Count + 1;
+        _intentThrottle[source] = (state.At, count);
+        if (count == 4)
+        {
+            ShowToast(source + " 1 秒内发了 " + count + " 条意图，后续合并处理");
+        }
+
+        return count >= 4;
+    }
+
+    /// <summary>落到界面：新标签、来源角标、整段作为一个撤销单元、光标在末尾、不执行。</summary>
+    internal void ApplyAgentDraft(string title, string sql, string source)
+    {
+        var index = AddQueryTab();
+        var doc = _queryDocs[^1];
+        doc.Title = "[" + source + "] " + title;
+        if (doc.HeaderText is { } label)
+        {
+            label.Text = doc.Title;
+        }
+
+        _editor.Document.Replace(0, _editor.Document.TextLength, sql);
+        _editor.CaretOffset = _editor.Document.TextLength;
+        _editor.Focus();
+        ShowDocument(index);
+        _editor.CaretOffset = _editor.Document.TextLength;
+        SetStatus("已收到来自 " + source + " 的草稿，未执行");
+    }
+
+    /// <summary>编辑器失焦时把排队的草稿依次落成标签。</summary>
+    private void FlushQueuedDrafts()
+    {
+        if (_queuedDrafts.Count == 0)
+        {
+            return;
+        }
+
+        var queued = _queuedDrafts.ToArray();
+        _queuedDrafts.Clear();
+        foreach (var (title, sql, source) in queued)
+        {
+            ApplyAgentDraft(title, sql, source);
+        }
+
+        SetStatus("已补上排队的 " + queued.Length + " 个草稿");
     }
 
     /// <summary>自检用：展开全局菜单。</summary>

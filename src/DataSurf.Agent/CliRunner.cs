@@ -322,6 +322,46 @@ public static class CliRunner
                     return 0;
                 }
 
+                case "intent":
+                {
+                    var kind = (options.GetValueOrDefault("kind") ?? "draft").ToLowerInvariant();
+                    var source = options.GetValueOrDefault("source") ?? "cli";
+                    var payload = options.GetValueOrDefault("payload");
+                    if (string.IsNullOrWhiteSpace(payload))
+                    {
+                        var sql = options.GetValueOrDefault("sql");
+                        if (string.IsNullOrWhiteSpace(sql) && options.GetValueOrDefault("file") is { } intentFile)
+                        {
+                            sql = await File.ReadAllTextAsync(intentFile, cancellationToken);
+                        }
+
+                        payload = kind switch
+                        {
+                            "draft" => DataSurf.Workspace.IntentChannel.Payload(
+                                ("title", options.GetValueOrDefault("title") ?? "CLI 草稿"),
+                                ("sql", sql ?? string.Empty)),
+                            "tip" => DataSurf.Workspace.IntentChannel.Payload(
+                                ("text", options.GetValueOrDefault("text") ?? sql ?? string.Empty)),
+                            "focus" => DataSurf.Workspace.IntentChannel.Payload(
+                                ("schema", options.GetValueOrDefault("schema") ?? "public"),
+                                ("table", options.GetValueOrDefault("table") ?? string.Empty)),
+                            _ => null,
+                        };
+                    }
+
+                    if (payload is null)
+                    {
+                        Console.Error.WriteLine("缺少 --payload 或对应的 --sql/--text/--table");
+                        return 2;
+                    }
+
+                    var reply = await DataSurf.Workspace.IntentChannel.PublishAsync(
+                        new DataSurf.Workspace.AgentIntent(kind, payload, source),
+                        cancellationToken);
+                    Console.WriteLine("INTENT " + reply);
+                    return reply.StartsWith("OK", StringComparison.Ordinal) ? 0 : 1;
+                }
+
                 default:
                     PrintUsage();
                     return 2;
@@ -588,6 +628,8 @@ Console.WriteLine("  script  --provider <id> --conn <string> (--sql <text> | --f
         Console.WriteLine("  connections [list] | connections add --name <n> --provider <id> --conn <string> [--password <p>] [--env production] [--readonly]");
         Console.WriteLine("              connections remove --name <n>");
         Console.WriteLine("  任何连接类命令都可以用 --saved <name> 代替 --provider/--conn");
+        Console.WriteLine("  intent  --kind draft|tip|focus [--sql <text> | --file <path>] [--title <t>] [--text <t>] [--schema <s> --table <t>] [--source <s>]");
+        Console.WriteLine("          把意图送到正在运行的界面；界面没起来会返回失败原因和退出码 1");
         Console.WriteLine("  tunnel  --ssh-host <host> [--ssh-port 22] --ssh-user <u> (--ssh-password <p> | --ssh-key <path>)");
         Console.WriteLine("          --provider <id> --conn <string> [--ssh-fingerprint-ok] [--sql <text>] 建立隧道并查询");
     }

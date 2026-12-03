@@ -435,6 +435,37 @@ public sealed class McpTools
         });
     }
 
+    [McpServerTool(Name = "datasurf_open_draft"), Description("把一段 SQL 作为草稿送到正在运行的界面：新标签、带来源角标、不执行")]
+    public async Task<string> OpenDraft(string sql, string title = "智能体草稿", string source = "mcp")
+    {
+        var payload = Workspace.IntentChannel.Payload(("title", title), ("sql", sql));
+        var reply = await Workspace.IntentChannel.PublishAsync(new Workspace.AgentIntent(Workspace.IntentKinds.Draft, payload, source));
+        return Reply(reply);
+    }
+
+    [McpServerTool(Name = "datasurf_show_tip"), Description("在界面右下角显示一条轻提示，不抢焦点、不弹模态框")]
+    public async Task<string> ShowTip(string text, string source = "mcp")
+    {
+        var payload = Workspace.IntentChannel.Payload(("text", text));
+        var reply = await Workspace.IntentChannel.PublishAsync(new Workspace.AgentIntent(Workspace.IntentKinds.Tip, payload, source));
+        return Reply(reply);
+    }
+
+    [McpServerTool(Name = "datasurf_focus_object"), Description("在结构树里展开并选中一个表或视图；界面没运行会显式失败")]
+    public async Task<string> FocusObject(string table, string schema = "public", string source = "mcp")
+    {
+        var payload = Workspace.IntentChannel.Payload(("schema", schema), ("table", table));
+        var reply = await Workspace.IntentChannel.PublishAsync(new Workspace.AgentIntent(Workspace.IntentKinds.Focus, payload, source));
+        return Reply(reply);
+    }
+
+    private static string Reply(string reply) => Json(writer =>
+    {
+        var ok = reply.StartsWith("OK", StringComparison.Ordinal);
+        writer.WriteBoolean("ok", ok);
+        writer.WriteString(ok ? "message" : "reason", reply);
+    });
+
     [McpServerTool(Name = "datasurf_params"), Description("找出 SQL 里的 $n、@name、:name 参数，不需要连接")]
     public string Params(string text)
     {

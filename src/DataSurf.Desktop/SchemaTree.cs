@@ -130,6 +130,86 @@ internal sealed class SchemaTree
         }
     }
 
+    /// <summary>展开到某个对象并选中它；智能体要求聚焦时走这里。</summary>
+    internal async Task<bool> RevealAsync(string schema, string table)
+    {
+        TreeViewItem? containerNode = null;
+        foreach (var root in _view.Items)
+        {
+            if (root is not TreeViewItem parent)
+            {
+                continue;
+            }
+
+            foreach (var child in parent.Items)
+            {
+                if (child is TreeViewItem candidate
+                    && Labels.TryGetValue(candidate, out var label)
+                    && label.Equals(schema, StringComparison.OrdinalIgnoreCase))
+                {
+                    containerNode = candidate;
+                    break;
+                }
+            }
+        }
+
+        if (containerNode is null)
+        {
+            return false;
+        }
+
+        containerNode.IsExpanded = true;
+        for (var attempt = 0; attempt < 25; attempt++)
+        {
+            if (Find(containerNode, table, new List<TreeViewItem>()) is { } path)
+            {
+                foreach (var ancestor in path)
+                {
+                    ancestor.IsExpanded = true;
+                }
+
+                path[^1].IsSelected = true;
+                path[^1].BringIntoView();
+                return true;
+            }
+
+            await Task.Delay(120);
+        }
+
+        return false;
+
+        // 把命中节点的祖先链一起带出来，逐层展开才看得见
+        static List<TreeViewItem>? Find(TreeViewItem node, string name, List<TreeViewItem> trail)
+        {
+            foreach (var child in node.Items)
+            {
+                if (child is not TreeViewItem candidate)
+                {
+                    continue;
+                }
+
+                if (candidate.Tag is ObjectRef reference
+                    && reference.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                {
+                    return new List<TreeViewItem>(trail) { candidate };
+                }
+
+                trail.Add(candidate);
+                if (Find(candidate, name, trail) is { } nested)
+                {
+                    return nested;
+                }
+
+                trail.RemoveAt(trail.Count - 1);
+            }
+
+            return null;
+        }
+    }
+
+    /// <summary>显示全部模式用的入口；隐藏集合为空时等价于刷新。</summary>
+    internal void ClearHiddenForTest() => _hiddenChanged?.Invoke(Array.Empty<string>());
+
     /// <summary>自检用：找到第一个挂对象身份的节点。</summary>
     internal TreeViewItem? FindFirstObjectNode()
     {
