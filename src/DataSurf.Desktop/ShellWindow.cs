@@ -189,6 +189,7 @@ internal sealed class ShellWindow : Window
             ShowDefinition,
             GenerateSelect,
             reference => _ = ShowImportAsync(reference),
+            reference => _ = ShowSchemaEditorAsync(reference),
             ReloadTreeAsync,
             ConnectSavedAsync,
             InsertTextAtCaret);
@@ -3293,6 +3294,48 @@ internal sealed class ShellWindow : Window
 
         var columns = await _session.GetColumnsAsync(schema, table, CancellationToken.None);
         var window = new ImportWindow(_session, schema, table, columns, path);
+        window.Show(this);
+        return window;
+    }
+
+    /// <summary>右键“修改表结构”：结构编辑器，提交成功后刷新树与详情。</summary>
+    private async Task ShowSchemaEditorAsync(ObjectRef reference)
+    {
+        if (_session is null || _session.ReadOnly)
+        {
+            SetStatus("连接为只读，不能改结构", error: true);
+            return;
+        }
+
+        try
+        {
+            var columns = await _session.GetColumnsAsync(reference.Container, reference.Name, CancellationToken.None);
+            var indexes = await _session.GetIndexesAsync(reference.Container, reference.Name, CancellationToken.None);
+            var window = new SchemaEditorWindow(_session, reference.Container, reference.Name, columns, indexes);
+            if (await window.ShowDialog<bool>(this))
+            {
+                await ReloadTreeAsync();
+                await ShowObjectDetailAsync(reference.Container, reference.Name);
+                SetStatus("结构已更新：" + reference.Name);
+            }
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus("打开结构编辑器失败：" + ex.Message, error: true);
+        }
+    }
+
+    /// <summary>自检：渲染结构编辑器。</summary>
+    internal async Task<Window?> DebugShowSchemaEditorAsync(string schema, string table)
+    {
+        if (_session is null)
+        {
+            return null;
+        }
+
+        var columns = await _session.GetColumnsAsync(schema, table, CancellationToken.None);
+        var indexes = await _session.GetIndexesAsync(schema, table, CancellationToken.None);
+        var window = new SchemaEditorWindow(_session, schema, table, columns, indexes);
         window.Show(this);
         return window;
     }

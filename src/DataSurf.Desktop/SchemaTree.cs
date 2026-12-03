@@ -26,6 +26,7 @@ internal sealed class SchemaTree
     private readonly Action<ObjectRef> _openDefinition;
     private readonly Action<ObjectRef> _generateSelect;
     private readonly Action<ObjectRef>? _importData;
+    private readonly Action<ObjectRef>? _editSchema;
     private readonly Func<Task>? _reload;
     private readonly Func<SavedConnection, Task>? _connectSaved;
     private readonly Action<string>? _insertText;
@@ -37,6 +38,7 @@ internal sealed class SchemaTree
         Action<ObjectRef> openDefinition,
         Action<ObjectRef> generateSelect,
         Action<ObjectRef>? importData = null,
+        Action<ObjectRef>? editSchema = null,
         Func<Task>? reload = null,
         Func<SavedConnection, Task>? connectSaved = null,
         Action<string>? insertText = null)
@@ -46,6 +48,7 @@ internal sealed class SchemaTree
         _openDefinition = openDefinition;
         _generateSelect = generateSelect;
         _importData = importData;
+        _editSchema = editSchema;
         _reload = reload;
         _connectSaved = connectSaved;
         _insertText = insertText;
@@ -668,6 +671,24 @@ internal sealed class SchemaTree
         ddl.Click += (_, _) => _openDefinition(reference);
         menu.Items.Add(ddl);
 
+        if (reference.Kind.Equals("table", StringComparison.OrdinalIgnoreCase) && _editSchema is not null)
+        {
+            var editSchema = new MenuItem { Header = "修改表结构…" };
+            editSchema.Click += (_, _) => _editSchema(reference);
+            menu.Items.Add(editSchema);
+            menu.Opening += (_, _) =>
+            {
+                var canEdit = _session is { ReadOnly: false }
+                              && _session.Descriptor.Has(Capabilities.SchemaEdit);
+                editSchema.IsEnabled = canEdit;
+                editSchema.Header = canEdit
+                    ? "修改表结构…"
+                    : _session is { ReadOnly: true }
+                        ? "修改表结构（连接为只读）"
+                        : "修改表结构（此数据源不支持）";
+            };
+        }
+
         if (reference.Kind.Equals("table", StringComparison.OrdinalIgnoreCase) && _importData is not null)
         {
             var import = new MenuItem { Header = "导入数据…" };
@@ -875,4 +896,5 @@ internal sealed class SchemaTree
     /// <summary>节点的显示名，过滤时按它匹配。</summary>
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TreeViewItem, string> Labels = new();
 }
+
 

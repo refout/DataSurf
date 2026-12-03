@@ -13,7 +13,7 @@ public sealed class PostgresProviderFactory : RelationalProviderFactory
         "PostgreSQL",
         Capabilities.Query | Capabilities.Metadata | Capabilities.SchemaBrowse |
         Capabilities.Transactions | Capabilities.ServerEnforcedReadOnly |
-        Capabilities.Metrics | Capabilities.SqlFacts);
+        Capabilities.Metrics | Capabilities.SqlFacts | Capabilities.SchemaEdit | Capabilities.BulkWrite);
 
     public override ProviderDescriptor Descriptor => PostgresDescriptor;
 
@@ -379,4 +379,5 @@ internal sealed class PostgresSession : RelationalSession
         command.Parameters.Add(parameter);
     }
 }
+
 

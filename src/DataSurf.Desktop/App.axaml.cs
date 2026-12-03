@@ -122,6 +122,24 @@ public partial class App : Application
                 await window.DebugShowDdlAsync();
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_SCHEMA_EDIT") is { Length: > 0 } schemaTarget)
+            {
+                var parts = schemaTarget.Split('/', 2);
+                var editorWindow = await window.DebugShowSchemaEditorAsync(
+                    parts.Length == 2 ? parts[0] : "public",
+                    parts[^1]);
+                if (editorWindow is not null
+                    && Environment.GetEnvironmentVariable("DS_UI_SCHEMA_SHOT") is { Length: > 0 } schemaShot)
+                {
+                    await Task.Delay(400);
+                    using var schemaBitmap = new RenderTargetBitmap(new PixelSize(860, 720), new Vector(96, 96));
+                    schemaBitmap.Render(editorWindow);
+                    schemaBitmap.Save(schemaShot, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + schemaShot + " 860x720 schema");
+                    editorWindow.Close();
+                }
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_IMPORT") is { Length: > 0 } importTarget)
             {
                 var parts = importTarget.Split('/', 2);

@@ -11,7 +11,7 @@ public sealed class SqliteProviderFactory : RelationalProviderFactory
         "sqlite",
         "SQLite",
         Capabilities.Query | Capabilities.Metadata | Capabilities.SchemaBrowse |
-        Capabilities.Transactions | Capabilities.ServerEnforcedReadOnly | Capabilities.SqlFacts);
+        Capabilities.Transactions | Capabilities.ServerEnforcedReadOnly | Capabilities.SqlFacts | Capabilities.SchemaEdit | Capabilities.BulkWrite);
 
     public override ProviderDescriptor Descriptor => SqliteDescriptor;
 
@@ -192,3 +192,4 @@ internal sealed class SqliteSession : RelationalSession
 
     private static string Quote(string identifier) => "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 }
+
