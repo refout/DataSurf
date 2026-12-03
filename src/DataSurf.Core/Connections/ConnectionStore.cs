@@ -150,7 +150,8 @@ public sealed class ConnectionStore
             saved.Environment,
             tunnel,
             saved.Tls,
-            proxy);
+            proxy,
+            saved.AllowAgent);
     }
 
     /// <summary>当前平台的密码是否真的加密了，用于如实提示。</summary>
@@ -211,7 +212,8 @@ public sealed class ConnectionStore
                     ReadTunnel(item),
                     false,
                     ReadTls(item),
-                    ReadProxy(item)));
+                    ReadProxy(item),
+                    !item.TryGetProperty("allowAgent", out var allowAgent) || allowAgent.ValueKind != JsonValueKind.False));
             }
 
             return result;
@@ -304,6 +306,7 @@ public sealed class ConnectionStore
             }
 
             writer.WriteBoolean("readOnly", entry.ReadOnly);
+            writer.WriteBoolean("allowAgent", entry.AllowAgent);
             if (entry.Tunnel is { } tunnel)
             {
                 writer.WriteStartObject("tunnel");

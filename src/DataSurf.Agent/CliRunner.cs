@@ -508,6 +508,7 @@ public static class CliRunner
                             {
                                 Console.WriteLine(item.Name + "\t" + item.ProviderId + "\t" + (item.Environment ?? "-")
                                     + "\t" + (item.ReadOnly ? "readonly" : "readwrite")
+                                    + "\t" + (item.AllowAgent ? "agent-on" : "agent-off")
                                     + "\t" + (item.HasSecret ? "secret" : "no-secret")
                                     + "\t" + item.ConnectionString);
                             }
@@ -704,6 +705,10 @@ public static class CliRunner
                 saved,
                 options.GetValueOrDefault("password"),
                 options.ContainsKey("readonly") ? true : null);
+            if (!stored.AllowAgent)
+            {
+                throw new ProviderException(ProviderErrorKind.Unknown, "该连接未允许智能体访问，已拒绝请求：" + saved);
+            }
             return stored with
             {
                 Tunnel = options.GetValueOrDefault("ssh-host") is { Length: > 0 } savedSshHost
@@ -777,12 +782,13 @@ public static class CliRunner
                 options.ContainsKey("ssh-fingerprint-ok"));
         }
 
+        var allowAgent = options.GetValueOrDefault("allow-agent") is not ("false" or "0" or "no");
         var saved = store.Save(
-            new SavedConnection(name, name, provider, connectionString, options.GetValueOrDefault("env") ?? options.GetValueOrDefault("environment"), options.ContainsKey("readonly"), tunnel),
+            new SavedConnection(name, name, provider, connectionString, options.GetValueOrDefault("env") ?? options.GetValueOrDefault("environment"), options.ContainsKey("readonly"), tunnel, AllowAgent: allowAgent),
             options.GetValueOrDefault("password"),
             options.GetValueOrDefault("ssh-password"));
 
-        Console.WriteLine("SAVED " + saved.Name + " id=" + saved.Id + " secret=" + (saved.HasSecret ? "yes" : "no"));
+        Console.WriteLine("SAVED " + saved.Name + " id=" + saved.Id + " secret=" + (saved.HasSecret ? "yes" : "no") + " allowAgent=" + allowAgent);
         return 0;
     }
 

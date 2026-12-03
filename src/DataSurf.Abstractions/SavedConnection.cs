@@ -14,4 +14,5 @@ public sealed record SavedConnection(
     SshTunnelOptions? Tunnel = null,
     bool HasSecret = false,
     TlsOptions? Tls = null,
-    ProxyOptions? Proxy = null);
+    ProxyOptions? Proxy = null,
+    bool AllowAgent = true);

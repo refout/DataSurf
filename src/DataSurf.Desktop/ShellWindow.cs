@@ -2580,9 +2580,16 @@ internal sealed class ShellWindow : Window
     }
 
     /// <summary>打开设置窗；保存后字号、行号与检查开关当场生效。</summary>
-    private void ShowSettings()
+    private async void ShowSettings()
     {
-        _ = SettingsWindow.ShowAsync(this, _settings, ApplySettings);
+        try
+        {
+            await SettingsWindow.ShowAsync(this, _settings, ApplySettings);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("打开设置失败：" + ex.Message, error: true);
+        }
     }
 
     private static TimeZoneInfo? ResolveTimeZone(string id)
@@ -3104,7 +3111,8 @@ internal sealed class ShellWindow : Window
                 profile.Tunnel,
                 false,
                 profile.Tls,
-                profile.Proxy),
+                profile.Proxy,
+                profile.AllowAgent),
                 sshPassword: profile.Tunnel?.Password,
                 proxyPassword: profile.Proxy?.Password);
         }

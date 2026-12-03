@@ -17,6 +17,7 @@ internal sealed class ConnectDialog : Window
     private readonly IReadOnlyList<ProviderDescriptor> _providers;
     private readonly ComboBox _providerBox;
     private readonly TextBox _name;
+    private readonly CheckBox _allowAgent = new() { Content = "允许智能体访问", FontSize = 12, IsChecked = true };
     private readonly StackPanel _postgres;
     private readonly StackPanel _sqlite;
     private readonly StackPanel _redis;
@@ -228,6 +229,7 @@ internal sealed class ConnectDialog : Window
                 {
                     Row("数据源类型", _providerBox),
                     Row("连接名", _name),
+                    _allowAgent,
                     _postgres,
                     _sqlite,
                     _redis,
@@ -332,7 +334,7 @@ internal sealed class ConnectDialog : Window
         var name = Blank(_name.Text)
             ? (_providers.FirstOrDefault(p => p.Id.Equals(id, StringComparison.OrdinalIgnoreCase))?.DisplayName ?? id)
             : _name.Text!.Trim();
-        var profile = new ConnectionProfile(id, name, connection, Tls: ReadTls(), Proxy: ReadProxy());
+        var profile = new ConnectionProfile(id, name, connection, Tls: ReadTls(), Proxy: ReadProxy(), AllowAgent: _allowAgent.IsChecked != false);
         if (_useTunnel.IsChecked == true)
         {
             if (Blank(_sshHost.Text))
@@ -441,6 +443,7 @@ internal sealed class ConnectDialog : Window
         }
 
         _name.Text = profile.Name;
+        _allowAgent.IsChecked = profile.AllowAgent;
         if (profile.ProviderId.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
         {
             _file.Text = Value(profile.ConnectionString, "Data Source");
