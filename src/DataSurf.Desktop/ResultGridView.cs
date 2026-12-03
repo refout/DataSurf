@@ -38,6 +38,27 @@ internal sealed class ResultGridView : Control
     private static readonly IBrush StripeBrush = new SolidColorBrush(Color.Parse("#202225"));
     private static readonly IPen RowLinePen = new Pen(new SolidColorBrush(Color.Parse("#24262A")), 1);
     private static readonly IPen HeaderColumnPen = new Pen(new SolidColorBrush(Color.Parse("#33363B")), 1);
+    private static readonly IBrush SelectionBrush = new SolidColorBrush(Color.Parse("#1F2633"));
+    private static readonly IPen FocusPen = new Pen(new SolidColorBrush(Color.Parse("#4A6EA8")), 1);
+
+    // 待提交的单元格修改：键是原始行数组的引用，排序换位置也不会丢
+    private readonly Dictionary<object?[], Dictionary<int, object?>> _edits = new(ReferenceEqualityComparer.Instance);
+    private int _selectedRow = -1;
+    private int _selectedColumn = -1;
+
+    /// <summary>双击某一格要求就地编辑。位置与当前文本一起给出来，外壳负责摆输入框。</summary>
+    public sealed record CellEditRequest(int ViewRow, int Column, Rect Bounds, string Text);
+
+    /// <summary>只有拿到主键的表才允许在这里改；false 时双击不响应。</summary>
+    public bool Editable { get; set; }
+
+    public event Action<CellEditRequest>? CellEditRequested;
+
+    public int SelectedRowIndex => _selectedRow;
+
+    public bool HasEdits => _edits.Count > 0;
+
+    public int EditCount => _edits.Sum(static row => row.Value.Count);
 
     public ResultGridView()
     {
@@ -54,9 +75,67 @@ internal sealed class ResultGridView : Control
         _offsetY = 0;
         _sortColumn = -1;
         _sortAscending = true;
+        _selectedRow = -1;
+        _selectedColumn = -1;
+        _edits.Clear();
         _widths = MeasureWidths(result);
         _view = result is null ? new List<object?[]>() : result.Rows.Select(static row => row).ToList();
         InvalidateVisual();
+    }
+
+    /// <summary>记下一处修改。值为 null 表示要写成 SQL NULL。</summary>
+    public void SetCellValue(int viewRow, int column, object? value)
+    {
+        if (viewRow < 0 || viewRow >= _view.Count)
+        {
+            return;
+        }
+
+        var row = _view[viewRow];
+        if (!_edits.TryGetValue(row, out var cells))
+        {
+            cells = new Dictionary<int, object?>();
+            _edits[row] = cells;
+        }
+
+        cells[column] = value;
+
+        // 新值比列宽还长就地撑开，不然刚改完就被裁掉，看不出改成了什么
+        if (column < _widths.Length)
+        {
+            var needed = Format(value).Length * 7.4 + 20;
+            if (needed > _widths[column] && needed <= 320)
+            {
+                _widths[column] = needed;
+            }
+        }
+
+        InvalidateVisual();
+    }
+
+    public void ClearEdits()
+    {
+        _edits.Clear();
+        InvalidateVisual();
+    }
+
+    /// <summary>提交时按行取出修改，键换成列名由调用方做。</summary>
+    public IEnumerable<(object?[] Row, IReadOnlyDictionary<int, object?> Cells)> PendingEdits() =>
+        _edits.Select(static pair => (pair.Key, (IReadOnlyDictionary<int, object?>)pair.Value));
+
+    /// <summary>原始值，提交 UPDATE 时作为 WHERE 的主键来源。</summary>
+    public object? OriginalValue(object?[] row, int column) =>
+        column >= 0 && column < row.Length ? row[column] : null;
+
+    private bool TryGetEdit(object?[] row, int column, out object? value)
+    {
+        if (_edits.TryGetValue(row, out var cells) && cells.TryGetValue(column, out value))
+        {
+            return true;
+        }
+
+        value = null;
+        return false;
     }
 
     public override void Render(DrawingContext context)
@@ -171,6 +250,11 @@ internal sealed class ResultGridView : Control
                 // 每行一条极淡的分隔线，少了它整片数据会糊在一起
                 context.DrawLine(RowLinePen, new Point(0, y + RowHeight - 0.5), new Point(bounds.Width, y + RowHeight - 0.5));
 
+                if (row == _selectedRow)
+                {
+                    context.FillRectangle(SelectionBrush, new Rect(0, y, bounds.Width, RowHeight));
+                }
+
                 var rowNumber = new FormattedText(
                     (row + 1).ToString(CultureInfo.InvariantCulture),
                     CultureInfo.CurrentCulture,
@@ -187,7 +271,13 @@ internal sealed class ResultGridView : Control
                     using (context.PushClip(new Rect(Math.Max(GutterWidth, x), y, Math.Min(_widths[i], bounds.Width - Math.Max(GutterWidth, x)), RowHeight)))
                     {
                         var value = values[i];
-                        var brush = value is null ? Palette.Muted : Palette.Code;
+                        var edited = TryGetEdit(rows[row], i, out var pending);
+                        if (edited)
+                        {
+                            value = pending;
+                        }
+
+                        var brush = value is null ? Palette.Muted : edited ? Palette.Edit : Palette.Code;
                         var text = new FormattedText(
                             Format(value),
                             CultureInfo.CurrentCulture,
@@ -196,6 +286,18 @@ internal sealed class ResultGridView : Control
                             12,
                             brush);
                         context.DrawText(text, new Point(x + 10, y + (RowHeight - text.Height) / 2));
+
+                        // DataGrip 用单元格左上角的一小块绿色角标表示“这条还没提交”
+                        if (edited)
+                        {
+                            context.FillRectangle(Palette.Edit, new Rect(x + 1, y + 1, 5, 2));
+                        }
+                    }
+
+                    if (_selectedRow == row && _selectedColumn >= 0)
+                    {
+                        var cell = CellRect(row, _selectedColumn);
+                        context.DrawRectangle(null, FocusPen, new Rect(cell.X + 0.5, cell.Y + 1.5, cell.Width - 1, cell.Height - 3));
                     }
 
                     x += _widths[i];
@@ -245,6 +347,23 @@ internal sealed class ResultGridView : Control
         var point = e.GetPosition(this);
         if (point.Y > HeaderHeight)
         {
+            // 数据区：记下点中的行与列，双击进编辑，单击只选中
+            var row = RowAt(point.Y);
+            if (row < 0)
+            {
+                return;
+            }
+
+            _selectedRow = row;
+            _selectedColumn = ColumnAt(point.X, out _);
+            InvalidateVisual();
+
+            if (e.ClickCount >= 2 && Editable && _selectedColumn >= 0)
+            {
+                CellEditRequested?.Invoke(new CellEditRequest(row, _selectedColumn, CellRect(row, _selectedColumn), Format(_view[row][_selectedColumn])));
+                e.Handled = true;
+            }
+
             return;
         }
 
@@ -269,6 +388,39 @@ internal sealed class ResultGridView : Control
 
         e.Handled = true;
     }
+
+    /// <summary>视口内的显示行号（不是原始行号）。</summary>
+    private int RowAt(double y)
+    {
+        if (y < HeaderHeight)
+        {
+            return -1;
+        }
+
+        var index = (int)Math.Floor((y - HeaderHeight + _offsetY) / RowHeight);
+        return index >= 0 && index < _view.Count ? index : -1;
+    }
+
+    /// <summary>单元格在控件内的矩形，内联编辑器按这个位置贴上去。</summary>
+    public Rect CellRect(int row, int column)
+    {
+        if (column < 0 || column >= _widths.Length)
+        {
+            return default;
+        }
+
+        var x = GutterWidth - _offsetX;
+        for (var i = 0; i < column; i++)
+        {
+            x += _widths[i];
+        }
+
+        var y = HeaderHeight + row * RowHeight - _offsetY;
+        return new Rect(x, y, _widths[column], RowHeight);
+    }
+
+    /// <summary>盘到的这一行在 _view 里的位置；排序之后它和原始行号不是一回事。</summary>
+    public object?[]? ViewRow(int viewRow) => viewRow >= 0 && viewRow < _view.Count ? _view[viewRow] : null;
 
     protected override void OnPointerMoved(PointerEventArgs e)
     {

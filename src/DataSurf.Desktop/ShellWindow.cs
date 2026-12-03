@@ -12,6 +12,7 @@ using AvaloniaEdit.CodeCompletion;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
 using DataSurf.Core;
+using DataSurf.Core.Editing;
 using DataSurf.Core.Export;
 using DataSurf.Editor;
 using DataSurf.Sql.Structure;
@@ -36,11 +37,9 @@ internal sealed class ShellWindow : Window
     private readonly TextBlock _infoLabel = new();
     private readonly TextBlock _resultSummary = new();
     private readonly TextBlock _resultFlags = new();
+    private readonly DockTabStrip _resultTabs = new();
     private readonly TextBlock _breadcrumb = new();
     private readonly TextBlock _tabTitle = new();
-    private readonly TextBlock _resultTabLabel = new() { FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
-    private readonly TextBlock _outputTabLabel = new() { FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
-    private readonly TextBlock _planTabLabel = new() { FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
     private readonly SelectableTextBlock _outputLog = new();
     private readonly SelectableTextBlock _planLog = new();
     private readonly ScrollViewer _planScroll = new()
@@ -63,6 +62,18 @@ internal sealed class ShellWindow : Window
     private readonly Avalonia.Controls.Shapes.Ellipse _connectionDot = new();
     private readonly Avalonia.Controls.Shapes.Ellipse _statusDot = new();
     private readonly SchemaTree _tree;
+    private readonly ObjectPanel _objectPanel = new();
+    private readonly MenuItem _showObjectDetail = new();
+    private readonly TextBox _cellEditor = new();
+    private readonly TextBlock _editSummary = new();
+    private readonly Button _commitEditsButton = new();
+    private readonly Button _revertEditsButton = new();
+    private (int Row, int Column) _editingCell = (-1, -1);
+    private bool _committingCell;
+    private IReadOnlyList<ColumnInfo> _tableColumns = Array.Empty<ColumnInfo>();
+    private string _targetSchema = string.Empty;
+    private string _targetTable = string.Empty;
+    private string _lastSql = string.Empty;
     private readonly DispatcherTimer _checkTimer;
 
     private IDbSession? _session;
@@ -78,6 +89,8 @@ internal sealed class ShellWindow : Window
         _host = host;
         _providers = host.Providers;
         _tree = new SchemaTree(message => SetStatus(message), OpenTable);
+        _tree.View.SelectionChanged += (_, _) => OnTreeSelectionChanged();
+        _objectPanel.Closed += () => _showObjectDetail.IsChecked = false;
 
         Title = "DataSurf";
         Width = 1440;
@@ -101,6 +114,7 @@ internal sealed class ShellWindow : Window
         _editor.TextArea.TextEntered += OnTextEntered;
         _editor.Text = "select id, name, status, is_active, created_at from users order by id;";
 
+        _grid.CellEditRequested += ShowCellEditor;
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         Opened += async (_, _) => await AutoConnectAsync();
         Closing += (_, _) => _execution?.Cancel();
@@ -121,6 +135,9 @@ internal sealed class ShellWindow : Window
         var left = BuildLeftPanel();
         DockPanel.SetDock(left, Dock.Left);
         root.Children.Add(left);
+
+        DockPanel.SetDock(_objectPanel, Dock.Right);
+        root.Children.Add(_objectPanel);
 
         root.Children.Add(BuildWorkArea());
         return root;
@@ -235,44 +252,37 @@ internal sealed class ShellWindow : Window
     }
 
     /// <summary>
-    /// 编辑器页签：只出现在编辑区这一列，左栏不受影响——DataGrip 也是这样，
-    /// 页签条从编辑区起始，而不是横贯整个窗口。
-    /// </summary>
+    	/// 编辑器页签：只出现在编辑区这一列，左栏不受影响——DataGrip 也是这样，
+    	/// 页签条从编辑区起始，而不是横贯整个窗口。
+    	/// </summary>
     private Control BuildEditorTabs()
     {
         _tabTitle.Text = "DataSurf";
-        _tabTitle.FontSize = 13;
-        _tabTitle.Foreground = Palette.Text;
+        _tabTitle.FontSize = 12;
+        _tabTitle.Foreground = Palette.TextStrong;
         _tabTitle.VerticalAlignment = VerticalAlignment.Center;
 
-        var tab = new Border
+        var header = new StackPanel
         {
-            Background = Palette.AccentSoft,
-            CornerRadius = new CornerRadius(3, 3, 0, 0),
-            BorderBrush = Palette.AccentEdge,
-            BorderThickness = new Thickness(0, 2, 0, 0),
-            Padding = new Thickness(12, 0),
-            Margin = new Thickness(8, 0, 0, 0),
-            Height = 28,
-            VerticalAlignment = VerticalAlignment.Bottom,
-            Child = new StackPanel
+            Orientation = Orientation.Horizontal,
+            Spacing = 7,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children =
             {
-                Orientation = Orientation.Horizontal,
-                Spacing = 7,
-                VerticalAlignment = VerticalAlignment.Center,
-                Children =
+                new Avalonia.Controls.Shapes.Ellipse
                 {
-                    new Avalonia.Controls.Shapes.Ellipse
-                    {
-                        Width = 6,
-                        Height = 6,
-                        Fill = Palette.Success,
-                        VerticalAlignment = VerticalAlignment.Center,
-                    },
-                    _tabTitle,
+                    Width = 6,
+                    Height = 6,
+                    Fill = Palette.Success,
+                    VerticalAlignment = VerticalAlignment.Center,
                 },
+                _tabTitle,
             },
         };
+
+        var tabs = new DockTabStrip { Margin = new Thickness(6, 0, 0, 0) };
+        tabs.Add(header);
+        tabs.SelectedIndex = 0;
 
         var newQuery = IconButton("plus", "新建查询", () =>
         {
@@ -283,20 +293,18 @@ internal sealed class ShellWindow : Window
         newQuery.Width = Tokens.ControlSmall;
         newQuery.Height = Tokens.ControlSmall;
 
-        var right = new StackPanel
+        // 加号紧贴页签，不靠右——DataGrip 的新建页签也在页签后面
+        var strip = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 2,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, 8, 0),
-            Children = { newQuery },
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Children = { tabs, newQuery },
         };
 
-        var bar = new DockPanel { Height = Tokens.Tab, Background = Palette.Background };
-        DockPanel.SetDock(tab, Dock.Left);
-        bar.Children.Add(tab);
-        DockPanel.SetDock(right, Dock.Right);
-        bar.Children.Add(right);
+        var bar = new DockPanel { Height = Tokens.Tab, Background = Palette.Background, LastChildFill = true };
+        DockPanel.SetDock(strip, Dock.Left);
+        bar.Children.Add(strip);
         return bar;
     }
 
@@ -467,6 +475,17 @@ internal sealed class ShellWindow : Window
         view.Items.Add(Item("执行计划", () =>
         {
             ShowResultTab(ResultTab.Plan);
+            return Task.CompletedTask;
+        }));
+        view.Items.Add(new Separator());
+        _showObjectDetail.Header = "对象详情";
+        _showObjectDetail.ToggleType = MenuItemToggleType.CheckBox;
+        _showObjectDetail.IsChecked = false;
+        _showObjectDetail.Click += (_, _) => ToggleObjectPanel();
+        view.Items.Add(_showObjectDetail);
+        view.Items.Add(Item("会话与锁…", () =>
+        {
+            SessionsWindow.ShowAsync(this, _session);
             return Task.CompletedTask;
         }));
         view.Items.Add(new Separator());
@@ -744,28 +763,56 @@ internal sealed class ShellWindow : Window
         _resultFlags.Foreground = Palette.Warning;
         _resultFlags.VerticalAlignment = VerticalAlignment.Center;
 
+        // 有待提交的单元格修改时才出现的三个小件，平时不占位置
+        _editSummary.FontSize = 11;
+        _editSummary.Foreground = Palette.Edit;
+        _editSummary.VerticalAlignment = VerticalAlignment.Center;
+        _editSummary.IsVisible = false;
+
+        _commitEditsButton.Content = "提交";
+        _commitEditsButton.FontSize = 11;
+        _commitEditsButton.Padding = new Thickness(6, 1);
+        _commitEditsButton.MinHeight = 20;
+        _commitEditsButton.Foreground = Palette.TextStrong;
+        _commitEditsButton.Background = Palette.SurfaceAlt;
+        _commitEditsButton.BorderThickness = new Thickness(1);
+        _commitEditsButton.BorderBrush = Palette.Border;
+        _commitEditsButton.IsVisible = false;
+        _commitEditsButton.Click += async (_, _) => await CommitEditsAsync();
+
+        _revertEditsButton.Content = "放弃";
+        _revertEditsButton.FontSize = 11;
+        _revertEditsButton.Padding = new Thickness(6, 1);
+        _revertEditsButton.MinHeight = 20;
+        _revertEditsButton.Foreground = Palette.Muted;
+        _revertEditsButton.IsVisible = false;
+        _revertEditsButton.Click += (_, _) =>
+        {
+            _grid.ClearEdits();
+            UpdateEditBar();
+        };
+
         var stats = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 10,
+            Spacing = 8,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, 12, 0),
-            Children = { _resultSummary, _resultFlags },
+            Children = { _editSummary, _commitEditsButton, _revertEditsButton, _resultSummary, _resultFlags },
         };
 
-        var tabs = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom };
+        var tabs = _resultTabs;
+        tabs.VerticalAlignment = VerticalAlignment.Bottom;
         var header = new DockPanel { Height = Tokens.Tab, Background = Palette.SurfaceAlt, LastChildFill = false };
         DockPanel.SetDock(tabs, Dock.Left);
         header.Children.Add(tabs);
         DockPanel.SetDock(stats, Dock.Right);
         header.Children.Add(stats);
 
-        _resultTabLabel.Text = "结果";
-        _outputTabLabel.Text = "输出";
-        _planTabLabel.Text = "执行计划";
-        tabs.Children.Add(BuildResultTab(_resultTabLabel, () => ShowResultTab(ResultTab.Data)));
-        tabs.Children.Add(BuildResultTab(_outputTabLabel, () => ShowResultTab(ResultTab.Output)));
-        tabs.Children.Add(BuildResultTab(_planTabLabel, () => ShowResultTab(ResultTab.Plan)));
+        tabs.Add(TabLabel("结果"));
+        tabs.Add(TabLabel("输出"));
+        tabs.Add(TabLabel("执行计划"));
+        tabs.SelectedIndexChanged += index => ShowResultTab((ResultTab)index);
 
         _outputLog.FontFamily = FontFamily.Parse(Palette.MonoFont);
         _outputLog.FontSize = 12;
@@ -784,7 +831,18 @@ internal sealed class ShellWindow : Window
         _planScroll.Content = _planLog;
         _planScroll.IsVisible = false;
 
-        var body = new Panel { Children = { _grid, _outputScroll, _planScroll } };
+        _cellEditor.FontFamily = FontFamily.Parse(Palette.MonoFont);
+        _cellEditor.FontSize = 12;
+        _cellEditor.Padding = new Thickness(6, 0);
+        _cellEditor.MinHeight = 0;
+        _cellEditor.BorderThickness = new Thickness(1);
+        _cellEditor.BorderBrush = Palette.Accent;
+        _cellEditor.Background = Palette.SurfaceAlt;
+        _cellEditor.IsVisible = false;
+        _cellEditor.KeyDown += OnCellEditorKeyDown;
+        _cellEditor.LostFocus += (_, _) => CommitCellEditor(apply: true);
+
+        var body = new Panel { Children = { _grid, _cellEditor, _outputScroll, _planScroll } };
 
         var panel = new DockPanel { Background = Palette.Background, Children = { header, body } };
         DockPanel.SetDock(header, Dock.Top);
@@ -800,19 +858,12 @@ internal sealed class ShellWindow : Window
         Plan,
     }
 
-    private Border BuildResultTab(TextBlock label, Action onSelect)
+    private static TextBlock TabLabel(string text) => new()
     {
-        var border = new Border
-        {
-            Height = 28,
-            Padding = new Thickness(12, 0),
-            Background = Brushes.Transparent,
-            Cursor = new Cursor(StandardCursorType.Hand),
-            Child = label,
-        };
-        border.PointerPressed += (_, _) => onSelect();
-        return border;
-    }
+        Text = text,
+        FontSize = 12,
+        VerticalAlignment = VerticalAlignment.Center,
+    };
 
     private void ShowResultTab(ResultTab tab)
     {
@@ -821,19 +872,9 @@ internal sealed class ShellWindow : Window
         _outputScroll.IsVisible = tab == ResultTab.Output;
         _planScroll.IsVisible = tab == ResultTab.Plan;
 
-        Style(_resultTabLabel, tab == ResultTab.Data);
-        Style(_outputTabLabel, tab == ResultTab.Output);
-        Style(_planTabLabel, tab == ResultTab.Plan);
-
-        static void Style(TextBlock label, bool selected)
+        if (_resultTabs is not null && _resultTabs.SelectedIndex != (int)tab)
         {
-            label.Foreground = selected ? Palette.Text : Palette.Muted;
-            if (label.Parent is Border border)
-            {
-                border.Background = selected ? Palette.Surface : Brushes.Transparent;
-                border.BorderBrush = Palette.Accent;
-                border.BorderThickness = new Thickness(0, 0, 0, selected ? 2 : 0);
-            }
+            _resultTabs.SelectedIndex = (int)tab;
         }
     }
 
@@ -1098,20 +1139,19 @@ internal sealed class ShellWindow : Window
         try
         {
             var selection = _editor.TextArea.Selection;
+            var executed = selection.IsEmpty ? _editor.Text ?? string.Empty : selection.GetText();
             var outcome = selection.IsEmpty
                 ? await _pipeline.RunAtCaretAsync(_session, _editor.Text ?? string.Empty, _editor.TextArea.Caret.Offset, token)
                 : await _pipeline.RunAsync(_session, selection.GetText(), token);
 
-            _grid.SetResult(outcome.Result);
-            _resultSummary.Text = outcome.Result.Columns.Count > 0
-                ? outcome.Result.Rows.Count + " 行 · " + outcome.Result.Columns.Count + " 列 · "
-                  + outcome.Result.Elapsed.TotalMilliseconds.ToString("F1") + " ms"
-                : "影响 " + outcome.Result.AffectedRows + " 行 · "
-                  + outcome.Result.Elapsed.TotalMilliseconds.ToString("F1") + " ms";
-            _resultFlags.Text = outcome.Result.Truncated ? "已截断" : string.Empty;
+            ApplyResult(outcome.Result);
+            _lastSql = selection.IsEmpty
+                ? StatementAtCaret(_editor.Text ?? string.Empty, _editor.TextArea.Caret.Offset)
+                : executed;
+            await RefreshEditabilityAsync(_lastSql);
 
             SetStatus("执行完成 · " + outcome.Result.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
-            AppendOutput(_resultSummary.Text);
+            AppendOutput(_resultSummary.Text ?? string.Empty);
         }
         catch (OperationCanceledException)
         {
@@ -1202,6 +1242,34 @@ internal sealed class ShellWindow : Window
     }
 
     /// <summary>执行计划只看光标所在的那一条，不跑整段。</summary>
+    /// <summary>把一次执行结果铺到界面上：网格、统计、截断标记，顺带复位待提交条。</summary>
+    private void ApplyResult(QueryResult result)
+    {
+        _grid.SetResult(result);
+        UpdateEditBar();
+        _resultSummary.Text = result.Columns.Count > 0
+            ? result.Rows.Count + " 行 · " + result.Columns.Count + " 列 · "
+              + result.Elapsed.TotalMilliseconds.ToString("F1") + " ms"
+            : "影响 " + result.AffectedRows + " 行 · "
+              + result.Elapsed.TotalMilliseconds.ToString("F1") + " ms";
+        _resultFlags.Text = result.Truncated ? "已截断" : string.Empty;
+    }
+
+    /// <summary>光标所在的那一条语句；光标落在空行上就取最后一条。</summary>
+    private static string StatementAtCaret(string document, int caret)
+    {
+        var statements = StatementSplitter.Split(document);
+        foreach (var statement in statements)
+        {
+            if (caret >= statement.Start && caret <= statement.Start + statement.Length)
+            {
+                return statement.Slice(document);
+            }
+        }
+
+        return statements.Count > 0 ? statements[^1].Slice(document) : document;
+    }
+
     private async Task ExplainAsync()
     {
         if (_session is null)
@@ -1390,6 +1458,8 @@ internal sealed class ShellWindow : Window
     private void OpenTable(string container, string table)
     {
         var prefix = string.IsNullOrEmpty(container) ? table : container + "." + table;
+        _targetSchema = container;
+        _targetTable = table;
 
         _suppressAutoComplete = true;
         _editor.Text = "select * from " + prefix + " limit 100;";
@@ -1398,6 +1468,277 @@ internal sealed class ShellWindow : Window
 
         _editor.Focus();
         SetStatus("已生成查询 · " + prefix);
+    }
+
+    /// <summary>视图菜单里的“对象详情”开关：关掉只是隐藏，选中的对象还留着。</summary>
+    private void ToggleObjectPanel()
+    {
+        var show = _showObjectDetail.IsChecked == true;
+        _objectPanel.IsVisible = show;
+        if (show)
+        {
+            OnTreeSelectionChanged();
+        }
+    }
+
+    private async void OnTreeSelectionChanged()
+    {
+        var session = _session;
+        if (_showObjectDetail.IsChecked != true || session is null)
+        {
+            return;
+        }
+
+        if (_tree.View.SelectedItem is not TreeViewItem node || node.Tag is not ObjectRef reference)
+        {
+            return;
+        }
+
+        try
+        {
+            await _objectPanel.ShowAsync(session, reference.Container, reference.Name, reference.Kind);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("读取对象详情失败：" + ex.Message, error: true);
+        }
+    }
+
+    /// <summary>
+    /// 就地编辑：把输入框贴到单元格上。DataGrip 也一样，双击之后原地改，
+    /// 关闭时只记进待提交列表，不立刻发 UPDATE。
+    /// </summary>
+    private void ShowCellEditor(ResultGridView.CellEditRequest request)
+    {
+        var bounds = request.Bounds;
+        if (bounds.Width < 40 || bounds.Y + bounds.Height > _grid.Bounds.Height)
+        {
+            return;
+        }
+
+        _editingCell = (request.ViewRow, request.Column);
+        _cellEditor.Margin = new Thickness(bounds.X, bounds.Y, 0, 0);
+        _cellEditor.Width = Math.Max(80, bounds.Width);
+        _cellEditor.Height = bounds.Height;
+        _cellEditor.Text = request.Text == "NULL" ? string.Empty : request.Text;
+        _cellEditor.IsVisible = true;
+        _cellEditor.Focus();
+        _cellEditor.SelectAll();
+    }
+
+    private void OnCellEditorKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            CommitCellEditor(apply: true);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            CommitCellEditor(apply: false);
+            e.Handled = true;
+        }
+    }
+
+    private void CommitCellEditor(bool apply)
+    {
+        if (_committingCell || _editingCell.Row < 0)
+        {
+            return;
+        }
+
+        _committingCell = true;
+        try
+        {
+            var (row, column) = _editingCell;
+            _editingCell = (-1, -1);
+            _cellEditor.IsVisible = false;
+
+            if (apply)
+            {
+                var text = _cellEditor.Text ?? string.Empty;
+                _grid.SetCellValue(row, column, string.Equals(text, "NULL", StringComparison.OrdinalIgnoreCase) ? null : text);
+                UpdateEditBar();
+            }
+
+            _grid.Focus();
+        }
+        finally
+        {
+            _committingCell = false;
+        }
+    }
+
+    private void UpdateEditBar()
+    {
+        var count = _grid.EditCount;
+        _editSummary.Text = count == 0 ? string.Empty : count + " 项待提交";
+        _editSummary.IsVisible = count > 0;
+        _commitEditsButton.IsVisible = count > 0;
+        _revertEditsButton.IsVisible = count > 0;
+    }
+
+    /// <summary>
+    /// 提交所有改动。每一行一条参数化 UPDATE，值不拼进 SQL；
+    /// 主键从表结构里取，没有主键的表压根不会进入可编辑状态。
+    /// </summary>
+    private async Task CommitEditsAsync()
+    {
+        if (_session is null || !_grid.HasEdits)
+        {
+            return;
+        }
+
+        if (_tableColumns.Count == 0)
+        {
+            SetStatus("没有读到目标表结构，无法生成 UPDATE", error: true);
+            return;
+        }
+
+        var result = _grid.Result;
+        if (result is null)
+        {
+            return;
+        }
+
+        var names = result.Columns.Select(static column => column.Name).ToArray();
+        var affected = 0;
+        try
+        {
+            foreach (var (row, cells) in _grid.PendingEdits())
+            {
+                var changes = new List<CellChange>();
+                foreach (var (column, value) in cells)
+                {
+                    if (column < 0 || column >= names.Length)
+                    {
+                        continue;
+                    }
+
+                    changes.Add(new CellChange(names[column], value));
+                }
+
+                if (changes.Count == 0)
+                {
+                    continue;
+                }
+
+                var originals = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+                for (var i = 0; i < names.Length && i < row.Length; i++)
+                {
+                    originals[names[i]] = row[i];
+                }
+
+                var plan = UpdatePlanner.Plan(_targetSchema, _targetTable, _tableColumns, originals, changes);
+                var outcome = await _session.ExecuteWithParametersAsync(
+                    plan.Sql,
+                    plan.Parameters,
+                    DataSurf.Abstractions.SqlParameterStyle.Named,
+                    CancellationToken.None);
+                affected += Math.Max(0, outcome.AffectedRows);
+                AppendOutput("UPDATE：" + Preview(plan.Sql));
+            }
+
+            _grid.ClearEdits();
+            UpdateEditBar();
+            SetStatus("已提交 " + affected + " 行修改");
+
+            if (!string.IsNullOrWhiteSpace(_lastSql))
+            {
+                await RerunAsync(_lastSql);
+            }
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus(ex.Message, error: true);
+            AppendOutput("提交失败：" + ex.Message);
+        }
+    }
+
+    /// <summary>提交之后按原语句重跑一遍，界面上的值就是库里的值。</summary>
+    private async Task RerunAsync(string sql)
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var outcome = await _pipeline.RunAsync(_session, sql, CancellationToken.None);
+            ApplyResult(outcome.Result);
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus("重新查询失败：" + ex.Message, error: true);
+        }
+    }
+
+    /// <summary>
+    /// 结果是不是某张表、这张表有没有主键：两个条件都满足才允许就地改。
+    /// 目标表从刚执行的 from 子句里取，取不到就用左树双击进来的那张。
+    /// </summary>
+    private async Task RefreshEditabilityAsync(string sql)
+    {
+        _grid.Editable = false;
+        _tableColumns = Array.Empty<ColumnInfo>();
+
+        var session = _session;
+        if (session is null)
+        {
+            return;
+        }
+
+        var (schema, table) = ResolveTargetTable(sql);
+        if (table.Length == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            var columns = await session.GetColumnsAsync(schema, table, CancellationToken.None);
+            var keys = columns.Where(static column => column.IsPrimaryKey).ToArray();
+            var result = _grid.Result;
+            if (keys.Length == 0 || result is null)
+            {
+                return;
+            }
+
+            var visible = result.Columns.Select(static column => column.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (keys.Any(key => !visible.Contains(key.Name)))
+            {
+                // 结果里没有主键列，就没法定位行；这种查询保持只读
+                return;
+            }
+
+            _tableColumns = columns;
+            _targetSchema = schema;
+            _targetTable = table;
+            _grid.Editable = !session.ReadOnly;
+        }
+        catch (ProviderException)
+        {
+            // 结构读不到就是不可编辑，不是错误路径
+        }
+    }
+
+    /// <summary>从 from 子句取第一张表；没有 from 就退回左树里最后打开的那张。</summary>
+    private (string Schema, string Table) ResolveTargetTable(string sql)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(
+            sql,
+            @"\bfrom\s+(""?[\w$]+""?(?:\s*\.\s*""?[\w$]+""?)?)",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        if (match.Success)
+        {
+            var parts = match.Groups[1].Value.Replace("\"", string.Empty)
+                .Split('.', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            return parts.Length == 2 ? (parts[0], parts[1]) : (GuessSchema(), parts[0]);
+        }
+
+        return (_targetSchema.Length > 0 ? _targetSchema : GuessSchema(), _targetTable);
     }
 
     internal void SetSql(string sql)
@@ -1409,6 +1750,38 @@ internal sealed class ShellWindow : Window
     }
 
     internal void CheckVisible() => RunDiagnostics(silent: false);
+
+    /// <summary>自检：直接打开某个表的对象详情，验证右侧面板的取数与排版。</summary>
+    internal async Task ShowObjectDetailAsync(string schema, string table)
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        _showObjectDetail.IsChecked = true;
+        _objectPanel.IsVisible = true;
+        await _objectPanel.ShowAsync(_session, schema, table, "table");
+    }
+
+    /// <summary>自检：假装改了一格，检查绿色角标与待提交条。</summary>
+    internal void DebugEditCell(int row, int column, string value)
+    {
+        _grid.SetCellValue(row, column, value);
+        UpdateEditBar();
+    }
+
+    /// <summary>自检：把待提交的改动真的写回库，验证 UpdatePlanner 这条路能跑通。</summary>
+    internal async Task<bool> DebugCommitAsync()
+    {
+        if (!_grid.HasEdits)
+        {
+            return false;
+        }
+
+        await CommitEditsAsync();
+        return !_grid.HasEdits;
+    }
 
     /// <summary>自检用：弹出第一条诊断的就地提示。</summary>
     internal void ShowDiagnosticTip() => _overlay.ShowFirst();

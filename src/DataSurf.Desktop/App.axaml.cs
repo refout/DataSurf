@@ -71,6 +71,27 @@ public partial class App : Application
                 window.CheckVisible();
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_DETAIL") is { Length: > 0 } target)
+            {
+                var parts = target.Split('/', 2);
+                await window.ShowObjectDetailAsync(parts.Length == 2 ? parts[0] : "public", parts[^1]);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_EDIT") is { Length: > 0 } edited)
+            {
+                window.DebugEditCell(0, 1, edited);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_COMMIT") == "1")
+            {
+                var committed = await window.DebugCommitAsync();
+                Console.WriteLine("COMMIT=" + (committed ? "PASS" : "FAIL"));
+                if (!committed)
+                {
+                    failed = 1;
+                }
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_TIP") == "1")
             {
                 window.ShowDiagnosticTip();

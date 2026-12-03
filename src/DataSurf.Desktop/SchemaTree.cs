@@ -5,6 +5,9 @@ using DataSurf.Abstractions;
 
 namespace DataSurf.Desktop;
 
+/// <summary>树节点上挂的对象身份，右侧详情面板和“给这张表生成查询”都靠它。</summary>
+internal sealed record ObjectRef(string Container, string Name, string Kind);
+
 /// <summary>
 /// 左侧结构树。按需展开：点开哪层才查哪层，
 /// 连上就全量拉一遍的做法在几千张表的库上会直接卡住。
@@ -129,6 +132,7 @@ internal sealed class SchemaTree
             foreach (var item in group.OrderBy(static o => o.Name))
             {
                 var objectNode = Node(item.Name, Palette.Text, ObjectIcon(item.Kind));
+                objectNode.Tag = new ObjectRef(container.Name, item.Name, item.Kind);
                 objectNode.DoubleTapped += (_, _) => _openTable(container.Name, item.Name);
 
                 var columnsLoaded = false;

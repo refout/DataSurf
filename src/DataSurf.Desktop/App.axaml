@@ -1,7 +1,49 @@
-﻿<Application xmlns="https://github.com/avaloniaui"
+<Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="DataSurf.Desktop.App"
              RequestedThemeVariant="Dark">
+
+  <Application.Resources>
+    <!-- 页签的完整主题：背景、顶边、圆角、内边距都走模板绑定，
+         选中时压的那条 2px 顶边才画得出来（Fluent 的 Button 模板不认 BorderThickness）。 -->
+    <ControlTheme x:Key="DockTab" TargetType="Button">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0,2,0,0" />
+      <Setter Property="CornerRadius" Value="3,3,0,0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="#9a9ea6" />
+      <Setter Property="Padding" Value="12,0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="PART_Root"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="3,3,0,0"
+                  Padding="{TemplateBinding Padding}">
+            <ContentPresenter Content="{TemplateBinding Content}"
+                              HorizontalContentAlignment="Center"
+                              VerticalContentAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+
+      <Style Selector="^:pointerover /template/ Border#PART_Root">
+        <Setter Property="Background" Value="#1e1f23" />
+      </Style>
+
+      <Style Selector="^:pressed /template/ Border#PART_Root">
+        <Setter Property="Background" Value="#26282c" />
+      </Style>
+
+      <Style Selector="^:focus-visible /template/ Border#PART_Root">
+        <Setter Property="BorderBrush" Value="#3574f0" />
+      </Style>
+    </ControlTheme>
+  </Application.Resources>
 
   <Application.Styles>
     <FluentTheme />
@@ -60,6 +102,18 @@
       <Setter Property="Width" Value="24" />
       <Setter Property="Height" Value="24" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- 选中态用类切换：ControlTheme 的模板负责画，类样式只改属性 -->
+    <Style Selector="Button.selected">
+      <Setter Property="Background" Value="#233558" />
+      <Setter Property="BorderBrush" Value="#2d4981" />
+      <Setter Property="Foreground" Value="#dfe1e5" />
+    </Style>
+<!-- 焦点只在键盘走到时给一圈细边，鼠标点完不留残余 -->
+    <Style Selector="Button:focus-visible /template/ ContentPresenter">
+      <Setter Property="BorderBrush" Value="#3574f0" />
+      <Setter Property="BorderThickness" Value="1" />
     </Style>
 
     <!-- 执行是工具条里的主动作，但不再整块填满蓝底：蓝色只落在播放图标上，

@@ -24,6 +24,9 @@ internal static class Palette
 
     /// <summary>执行键的绿：DataGrip 抓图像素 #4B7D4F，深底上略提一档到 #4E8C57 才不糊。</summary>
     public static readonly IBrush Run = Brush("#4E8C57");
+
+    /// <summary>待提交的单元格修改。DataGrip 的“已改未提交”就是这档偏黄的绿。</summary>
+    public static readonly IBrush Edit = Brush("#62B543");
     public static readonly IBrush AccentSoft = Brush("#233558");
     public static readonly IBrush AccentEdge = Brush("#2D4981");
     public static readonly IBrush Error = Brush("#DB5C5C");

@@ -15,7 +15,7 @@ internal static class Icons
 {
     private static readonly Dictionary<string, string> Data = new(StringComparer.Ordinal)
     {
-        ["play"] = "M7 4.5v15l12.5-7.5z",
+        ["play"] = "M6 3.5 21 12 6 20.5z",
         ["stop"] = "M7 7h10v10H7z",
         ["plug"] = "M12 22v-4M9 8V2M15 8V2M18 8v3a6 6 0 0 1-12 0V8z",
         ["unplug"] = "M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10",
@@ -54,38 +54,59 @@ internal static class Icons
         Cache.GetOrAdd(name, static key => Avalonia.Media.Geometry.Parse(Data[key]));
 
     /// <summary>
-    /// 取一个图标控件。默认 16px、1.7 描边——15px 配 1.4 在深色底上会发虚，
-    /// 放到 16 加粗半档，才和 13 号字的笔画重量相当。
+    /// 取一个图标控件。所有图标都画在同一个 24×24 网格里再整体缩放，
+    /// 而不是把各自的可见包围盒拉伸到 16——后者会让窄图标（播放三角）显大、
+    /// 宽图标显小，同一行图标的中心和笔画重量全对不上。
     /// </summary>
-    public static Control View(string name, double size = 16, IBrush? brush = null, double thickness = 1.7) => new ShapePath
-    {
-        Data = GeometryOf(name),
-        Stroke = brush ?? Palette.Muted,
-        StrokeThickness = thickness,
-        StrokeLineCap = PenLineCap.Round,
-        StrokeJoin = PenLineJoin.Round,
-        Fill = null,
-        Stretch = Stretch.Uniform,
-        Width = size,
-        Height = size,
-        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-    };
+    public static Control View(string name, double size = 16, IBrush? brush = null, double thickness = 1.6) =>
+        new IconView(GeometryOf(name), size, brush ?? Palette.Muted, thickness);
 
     /// <summary>
     /// 实心图标。DataGrip 的执行键是一枚填满的三角，描边版在 16px 下只剩一个空框，
     /// 描边和填充不能共用同一份画法。
     /// </summary>
-    public static Control Solid(string name, double size = 16, IBrush? brush = null) => new ShapePath
+    public static Control Solid(string name, double size = 16, IBrush? brush = null) =>
+        new IconView(GeometryOf(name), size, brush ?? Palette.Muted, 0) { Filled = true };
+}
+
+/// <summary>
+/// 一个图标。几何体保留 Lucide 的 24 网格坐标，绘制前整体缩放到目标尺寸，
+/// 描边厚度按比例折回去，所以 16 号图标无论什么形状都是同一条 1.6px 的线。
+/// </summary>
+internal sealed class IconView : Control
+{
+    private readonly Geometry _geometry;
+    private readonly IBrush _brush;
+    private readonly IPen? _pen;
+    private readonly double _scale;
+
+    public IconView(Geometry geometry, double size, IBrush brush, double thickness)
     {
-        Data = GeometryOf(name),
-        Stroke = null,
-        StrokeThickness = 0,
-        Fill = brush ?? Palette.Muted,
-        Stretch = Stretch.Uniform,
-        Width = size,
-        Height = size,
-        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-    };
+        // 把墨迹的几何中心挪到 24 网格的 (12,12)：Lucide 各图标的留白不对称，
+        // 不归一化的话，同一行图标的中心会差 1~2px，看上去就是“没对齐”。
+        var bounds = geometry.Bounds;
+        var centered = geometry.Clone();
+        centered.Transform = new TranslateTransform(12 - bounds.Center.X, 12 - bounds.Center.Y);
+        _geometry = centered;
+        _brush = brush;
+        _scale = size / 24.0;
+        _pen = thickness <= 0
+            ? null
+            : new Pen(brush, thickness / _scale, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
+
+        Width = size;
+        Height = size;
+        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center;
+        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
+        IsHitTestVisible = false;
+    }
+
+    /// <summary>实心图标：只填充，不描边。</summary>
+    public bool Filled { get; init; }
+
+    public override void Render(DrawingContext context)
+    {
+        using var state = context.PushTransform(Matrix.CreateScale(_scale, _scale));
+        context.DrawGeometry(Filled ? _brush : null, _pen, _geometry);
+    }
 }
