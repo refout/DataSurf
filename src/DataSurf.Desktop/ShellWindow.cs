@@ -1662,8 +1662,38 @@ internal sealed class ShellWindow : Window
 
         var provider = Environment.GetEnvironmentVariable("DS_PROVIDER") ?? "postgres";
         var environment = Environment.GetEnvironmentVariable("DS_ENV");
+        var proxy = ParseProxyForTest(Environment.GetEnvironmentVariable("DS_PROXY"));
         await ConnectAsync(new ConnectionProfile(
-            provider, "默认连接", connection, _readOnly.IsChecked == true, environment));
+            provider, "默认连接", connection, _readOnly.IsChecked == true, environment, Proxy: proxy));
+    }
+
+    /// <summary>自检用代理串：socks5://host:port 或 http://host:port。</summary>
+    private static ProxyOptions? ParseProxyForTest(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return null;
+        }
+
+        var kind = text.StartsWith("socks5://", StringComparison.OrdinalIgnoreCase)
+            ? ProxyKind.Socks5
+            : text.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                ? ProxyKind.HttpConnect
+                : ProxyKind.None;
+        if (kind == ProxyKind.None)
+        {
+            return null;
+        }
+
+        var rest = text[(text.IndexOf("://", StringComparison.Ordinal) + 3)..];
+        var hostPort = rest.Split('/')[0];
+        var colon = hostPort.LastIndexOf(':');
+        if (colon <= 0 || !int.TryParse(hostPort[(colon + 1)..], out var port))
+        {
+            return null;
+        }
+
+        return new ProxyOptions(kind, hostPort[..colon], port);
     }
 
     private async Task ShowConnectAsync()
