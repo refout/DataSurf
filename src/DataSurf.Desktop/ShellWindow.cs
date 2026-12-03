@@ -171,6 +171,9 @@ internal sealed class ShellWindow : Window
     private readonly DispatcherTimer _checkTimer;
 
     private IDbSession? _session;
+    private ConnectionProfile? _profile;
+    private DataSurf.Core.Tunneling.TunneledSession? _tunneled;
+    private readonly Button _reconnect = new();
 
     /// <summary>自检取当前会话用，界面本身不读这个属性。</summary>
     internal IDbSession? SessionForDebug => _session;
@@ -617,6 +620,7 @@ internal sealed class ShellWindow : Window
         left.Children.Add(IconButton("history", "本地历史（Ctrl+Shift+H）", ShowFileHistoryAsync));
         left.Children.Add(BuildActionsButton());
         left.Children.Add(BuildTransactionBar());
+        left.Children.Add(BuildReconnectButton());
 
         var right = new StackPanel
         {
@@ -696,6 +700,97 @@ internal sealed class ShellWindow : Window
         _beginTxItem.IsEnabled = enabled && !inTransaction;
         _commitTxItem.IsEnabled = enabled && inTransaction;
         _rollbackTxItem.IsEnabled = enabled && inTransaction;
+    }
+
+    /// <summary>隧道断了才出现；没有未提交事务时才允许点。</summary>
+    private Control BuildReconnectButton()
+    {
+        _reconnect.Content = Icons.View("plug", Tokens.Icon, Palette.Muted);
+        _reconnect.Classes.Add("icon");
+        _reconnect.VerticalAlignment = VerticalAlignment.Center;
+        _reconnect.IsVisible = false;
+        ToolTip.SetTip(_reconnect, "隧道已断开，重连");
+        _reconnect.Click += async (_, _) => await ReconnectTunnelAsync();
+        return _reconnect;
+    }
+
+    /// <summary>断线后按当前连接参数重开隧道，新连接接管旧会话引用。</summary>
+    private async Task ReconnectTunnelAsync()
+    {
+        if (_profile is null || _tunneled is null)
+        {
+            return;
+        }
+
+        if (_session?.InTransaction == true)
+        {
+            SetStatus("存在未提交事务，不能重连；请先回滚", error: true);
+            return;
+        }
+
+        SetStatus("重连中：" + _profile.Name);
+        try
+        {
+            if (await _host.OpenAsync(_profile, CancellationToken.None) is not DataSurf.Core.Tunneling.TunneledSession fresh)
+            {
+                throw new ProviderException(ProviderErrorKind.Unreachable, "重连未拿到隧道会话");
+            }
+
+            await _tunneled.ReattachAsync(fresh);
+            _reconnect.IsVisible = false;
+            SetStatus("隧道已恢复：" + _profile.Name);
+            AppendOutput("隧道已恢复，可以继续查询");
+            await ReloadTreeAsync();
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus("重连失败：" + ex.Message, error: true);
+            AppendOutput("重连失败：" + ex.Message);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("重连失败：" + ex.GetType().Name + "：" + ex.Message, error: true);
+        }
+    }
+
+    /// <summary>连接级异常后判断是否值得提示重连；有事务时只报错，不给入口。</summary>
+    private void OfferReconnect(Exception ex)
+    {
+        if (_tunneled is null || _profile is null)
+        {
+            return;
+        }
+
+        if (!LooksLikeDisconnect(ex))
+        {
+            return;
+        }
+
+        if (_session?.InTransaction == true)
+        {
+            SetStatus("连接中断，且存在未提交事务，无法重连：" + ex.Message, error: true);
+            AppendOutput("连接中断，事务已不可用，未提供重连");
+            _reconnect.IsVisible = false;
+            return;
+        }
+
+        _reconnect.IsVisible = true;
+        AppendOutput("隧道连接中断，点工具栏插头图标可重连");
+    }
+
+    private static bool LooksLikeDisconnect(Exception ex)
+    {
+        var message = ex.Message ?? string.Empty;
+        if (ex is ProviderException provider && provider.Kind == ProviderErrorKind.Unreachable)
+        {
+            return true;
+        }
+
+        return message.Contains("connection", StringComparison.OrdinalIgnoreCase)
+               || message.Contains("连接", StringComparison.Ordinal)
+               || message.Contains("socket", StringComparison.OrdinalIgnoreCase)
+               || message.Contains("broken pipe", StringComparison.OrdinalIgnoreCase)
+               || message.Contains("已关闭", StringComparison.Ordinal);
     }
 
     /// <summary>全局命令菜单：搜索、导出、执行、视图、会话、树展开、退出。</summary>
@@ -1578,6 +1673,9 @@ internal sealed class ShellWindow : Window
         }
 
         var descriptor = _session.Descriptor;
+        _profile = profile;
+        _tunneled = _session as DataSurf.Core.Tunneling.TunneledSession;
+        _reconnect.IsVisible = false;
         _connectionName = profile.Name;
         _hiddenSchemas = HiddenSchemasFor(profile.Name);
         _extraSearchEntries.Clear();
@@ -1662,6 +1760,9 @@ internal sealed class ShellWindow : Window
         }
 
         _session = null;
+        _profile = null;
+        _tunneled = null;
+        _reconnect.IsVisible = false;
         _schema = SchemaSnapshot.Empty;
         _environment = null;
         WriteSessionSummary();
@@ -1766,6 +1867,7 @@ internal sealed class ShellWindow : Window
             _resultFlags.Text = string.Empty;
             SetStatus(ex.Message, error: true);
             AppendOutput("失败：" + ex.Message);
+            OfferReconnect(ex);
         }
         catch (Exception ex)
         {
@@ -1773,6 +1875,7 @@ internal sealed class ShellWindow : Window
             _grid.SetResult(null);
             SetStatus(ex.GetType().Name + "：" + ex.Message, error: true);
             AppendOutput("失败：" + ex.GetType().Name + "：" + ex.Message);
+            OfferReconnect(ex);
         }
         finally
         {

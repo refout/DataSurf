@@ -8,8 +8,8 @@ namespace DataSurf.Core.Tunneling;
 /// </summary>
 public sealed class TunneledSession : IDbSession
 {
-    private readonly IDbSession _inner;
-    private readonly ILocalForward _tunnel;
+    private IDbSession _inner;
+    private ILocalForward _tunnel;
     private int _disposed;
 
     public TunneledSession(IDbSession inner, ILocalForward tunnel)
@@ -21,6 +21,8 @@ public sealed class TunneledSession : IDbSession
     public ProviderDescriptor Descriptor => _inner.Descriptor;
 
     public bool ReadOnly => _inner.ReadOnly;
+
+    public bool InTransaction => _inner.InTransaction;
 
     public Task<QueryResult> ExecuteAsync(string text, CancellationToken cancellationToken) =>
         _inner.ExecuteAsync(text, cancellationToken);
@@ -43,6 +45,43 @@ public sealed class TunneledSession : IDbSession
     public Task PingAsync(CancellationToken cancellationToken) => _inner.PingAsync(cancellationToken);
 
     public int LocalPort => _tunnel.LocalPort;
+
+    /// <summary>把新隧道里的内层会话接管过来，旧连接就地释放；持有本对象的数据页不必换引用。</summary>
+    public async Task ReattachAsync(TunneledSession fresh)
+    {
+        var (inner, tunnel) = fresh.Release();
+        var oldInner = _inner;
+        var oldTunnel = _tunnel;
+        _inner = inner;
+        _tunnel = tunnel;
+
+        try
+        {
+            await oldInner.DisposeAsync();
+        }
+        catch
+        {
+            // 旧连接已断，关闭失败不影响接管
+        }
+        finally
+        {
+            try
+            {
+                oldTunnel.Dispose();
+            }
+            catch
+            {
+                // 旧隧道同样已断
+            }
+        }
+    }
+
+    /// <summary>交出内层会话与隧道且不再负责释放，供重连接管。</summary>
+    private (IDbSession Inner, ILocalForward Tunnel) Release()
+    {
+        Interlocked.Exchange(ref _disposed, 1);
+        return (_inner, _tunnel);
+    }
 
     public async ValueTask DisposeAsync()
     {
