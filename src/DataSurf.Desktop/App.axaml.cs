@@ -26,7 +26,7 @@ public partial class App : Application
                 settings.DarkTheme = !theme.Equals("light", StringComparison.OrdinalIgnoreCase);
             }
 
-            ThemeManager.Apply(settings.DarkTheme);
+            ThemeManager.Apply(settings);
 
             var window = new ShellWindow(Host ?? throw new InvalidOperationException("SessionHost 未注入"), settings);
             desktop.MainWindow = window;
@@ -397,7 +397,7 @@ public partial class App : Application
                 var dialog = window.CreateSettingsForTest();
                 dialog.Show();
                 await Task.Delay(500);
-                using var settingsBitmap = new RenderTargetBitmap(new PixelSize(520, 470), new Vector(96, 96));
+                using var settingsBitmap = new RenderTargetBitmap(new PixelSize(520, 620), new Vector(96, 96));
                 settingsBitmap.Render(dialog);
                 settingsBitmap.Save(path, PngBitmapEncoderOptions.Default);
                 Console.WriteLine("SHOT=" + path + " 520x470 settings");
@@ -572,3 +572,6 @@ public partial class App : Application
         desktop.Shutdown(failed);
     }
 }
+
+
+

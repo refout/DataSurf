@@ -19,6 +19,7 @@ internal sealed class SettingsWindow : Window
     private readonly Action _apply;
     private readonly ComboBox _theme;
     private readonly ComboBox _fontSize;
+    private readonly ComboBox _rowLimit;
     private readonly CheckBox _lineNumbers;
     private readonly CheckBox _checkErrors;
     private readonly CheckBox _checkWarnings;
@@ -30,12 +31,24 @@ internal sealed class SettingsWindow : Window
 
         Title = "设置";
         Width = 520;
-        Height = 470;
+        Height = 620;
         CanResize = false;
         Background = Palette.Surface;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-        _theme = Choice(new[] { "深色", "浅色" }, settings.DarkTheme ? 0 : 1);
+        _theme = Choice(new[] { "跟随系统", "深色", "浅色" }, settings.ThemeMode.ToLowerInvariant() switch
+        {
+            "system" => 0,
+            "light" => 2,
+            _ => 1,
+        });
+        _rowLimit = Choice(new[] { "100", "500", "1 000", "5 000" }, settings.DefaultRowLimit switch
+        {
+            >= 5000 => 3,
+            >= 1000 => 2,
+            <= 100 => 0,
+            _ => 1,
+        });
         _fontSize = Choice(new[] { "12", "13", "14", "15" }, Math.Clamp((int)settings.EditorFontSize - 12, 0, 3));
 
         _lineNumbers = new CheckBox
@@ -94,7 +107,7 @@ internal sealed class SettingsWindow : Window
 
         var body = new StackPanel
         {
-            Spacing = 18,
+            Spacing = 14,
             Children =
             {
                 Section("外观", Row("主题", _theme)),
@@ -103,7 +116,7 @@ internal sealed class SettingsWindow : Window
                     _lineNumbers,
                     _checkErrors,
                     _checkWarnings),
-                Section("数据", Row("配置与凭据目录", pathRow), pack),
+                Section("数据", Row("默认行数上限", _rowLimit), Row("配置与凭据目录", pathRow), pack),
             },
         };
 
@@ -119,7 +132,7 @@ internal sealed class SettingsWindow : Window
         var root = new DockPanel { Margin = new Thickness(20, 16, 20, 16) };
         DockPanel.SetDock(footer, Dock.Bottom);
         root.Children.Add(footer);
-        root.Children.Add(body);
+        root.Children.Add(new ScrollViewer { Content = body });
         Content = root;
     }
 
@@ -129,13 +142,15 @@ internal sealed class SettingsWindow : Window
 
     private void Save()
     {
-        _settings.DarkTheme = _theme.SelectedIndex == 0;
+        _settings.ThemeMode = _theme.SelectedIndex switch { 0 => "system", 2 => "light", _ => "dark" };
+        _settings.DarkTheme = ThemeManager.ResolveDark(_settings);
+        _settings.DefaultRowLimit = (_rowLimit.SelectedItem as string ?? "500").Replace(" ", string.Empty) is var text && int.TryParse(text, out var limit) ? limit : 500;
         _settings.EditorFontSize = 12 + Math.Clamp(_fontSize.SelectedIndex, 0, 3);
         _settings.ShowLineNumbers = _lineNumbers.IsChecked == true;
         _settings.CheckErrors = _checkErrors.IsChecked == true;
         _settings.CheckWarnings = _checkWarnings.IsChecked == true;
         _settings.Save();
-        ThemeManager.Apply(_settings.DarkTheme);
+        ThemeManager.Apply(_settings);
         _apply();
     }
 
@@ -176,4 +191,7 @@ internal sealed class SettingsWindow : Window
         },
     };
 }
+
+
+
 

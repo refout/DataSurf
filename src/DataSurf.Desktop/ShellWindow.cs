@@ -802,7 +802,7 @@ internal sealed class ShellWindow : Window
 
         _themeItem.Header = "浅色模式";
         _themeItem.ToggleType = MenuItemToggleType.CheckBox;
-        _themeItem.IsChecked = !_settings.DarkTheme;
+        _themeItem.IsChecked = _settings.ThemeMode.Equals("light", StringComparison.OrdinalIgnoreCase);
         _themeItem.Click += (_, _) => ToggleTheme();
         items.Add(_themeItem);
         items.Add(Item("会话与锁…", () =>
@@ -2262,7 +2262,7 @@ internal sealed class ShellWindow : Window
     private void ToggleTheme()
     {
         var mode = ThemeManager.Toggle(_settings);
-        _themeItem.IsChecked = !_settings.DarkTheme;
+        _themeItem.IsChecked = _settings.ThemeMode.Equals("light", StringComparison.OrdinalIgnoreCase);
         SetStatus("已切换到" + mode + "模式");
         _editor.TextArea.TextView.InvalidateVisual();
         InvalidateVisual();
@@ -2278,7 +2278,7 @@ internal sealed class ShellWindow : Window
     {
         _editor.FontSize = _settings.EditorFontSize;
         _editor.ShowLineNumbers = _settings.ShowLineNumbers;
-        _themeItem.IsChecked = !_settings.DarkTheme;
+        _themeItem.IsChecked = _settings.ThemeMode.Equals("light", StringComparison.OrdinalIgnoreCase);
         RunDiagnostics(silent: true);
         _editor.TextArea.TextView.InvalidateVisual();
         InvalidateVisual();
@@ -2862,7 +2862,7 @@ internal sealed class ShellWindow : Window
             return _tableDocs[existing];
         }
 
-        var document = new TableDocument(session, container, table);
+        var document = new TableDocument(session, container, table, _settings.DefaultRowLimit);
         document.ForeignKeyJumpRequested += (foreignKey, value) => _ = JumpToForeignKeyAsync(foreignKey, value);
         document.ExportRequested += (format, result) => _ = ExportAsync(format, result);
         _tableDocs.Add(document);
@@ -4149,3 +4149,5 @@ internal sealed class ShellWindow : Window
 
     internal string StatusText => _status.Text ?? string.Empty;
 }
+
+

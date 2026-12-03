@@ -41,11 +41,12 @@ internal sealed class TableDocument : UserControl
     private bool _freezeFirst;
     private readonly List<(string Column, bool Descending)> _orders = new();
 
-    public TableDocument(IDbSession session, string schema, string table)
+    public TableDocument(IDbSession session, string schema, string table, int defaultLimit = DefaultLimit)
     {
         _session = session;
         _schema = schema;
         _table = table;
+        _rowLimit = Math.Max(50, defaultLimit);
         Key = string.IsNullOrEmpty(schema) ? table : schema + "." + table;
 
         _grid.FilterChanged += UpdateSummary;
@@ -64,7 +65,13 @@ internal sealed class TableDocument : UserControl
         _refresh.Click += async (_, _) => await ReloadAsync();
 
         _limit.ItemsSource = new[] { "100", "500", "1 000", "5 000" };
-        _limit.SelectedIndex = 1;
+        _limit.SelectedIndex = _rowLimit switch
+        {
+            >= 5000 => 3,
+            >= 1000 => 2,
+            <= 100 => 0,
+            _ => 1,
+        };
         _limit.VerticalAlignment = VerticalAlignment.Center;
         _limit.SelectionChanged += async (_, _) =>
         {
@@ -740,4 +747,5 @@ internal sealed class TableDocument : UserControl
     private static string Quote(string identifier) =>
         "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 }
+
 

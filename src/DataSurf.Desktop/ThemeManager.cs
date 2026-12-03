@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Platform;
 using Avalonia.Styling;
 using DataSurf.Core.Settings;
 
@@ -7,6 +8,14 @@ namespace DataSurf.Desktop;
 /// <summary>主题切换：FluentAvalonia 变体与自有配色一起换。</summary>
 internal static class ThemeManager
 {
+    /// <summary>按偏好算实际明暗；“跟随系统”读平台主题，读不到按深色。</summary>
+    public static bool ResolveDark(UiSettings settings) => settings.ThemeMode.ToLowerInvariant() switch
+    {
+        "system" => SystemPrefersDark(),
+        "light" => false,
+        _ => true,
+    };
+
     public static void Apply(bool dark)
     {
         Palette.Apply(dark);
@@ -16,12 +25,30 @@ internal static class ThemeManager
         }
     }
 
-    /// <summary>切换并落盘，返回新的状态说明。</summary>
+    public static void Apply(UiSettings settings) => Apply(ResolveDark(settings));
+
+    /// <summary>切换并落盘，返回新的状态说明。跟随系统时切到显式浅色，避免点了没反应。</summary>
     public static string Toggle(UiSettings settings)
     {
-        settings.DarkTheme = !settings.DarkTheme;
-        Apply(settings.DarkTheme);
+        var dark = !ResolveDark(settings);
+        settings.ThemeMode = dark ? "dark" : "light";
+        settings.DarkTheme = dark;
+        Apply(dark);
         settings.Save();
-        return settings.DarkTheme ? "深色" : "浅色";
+        return dark ? "深色" : "浅色";
+    }
+
+    private static bool SystemPrefersDark()
+    {
+        try
+        {
+            var platform = Application.Current?.PlatformSettings;
+            return platform?.GetColorValues().ThemeVariant != PlatformThemeVariant.Light;
+        }
+        catch (Exception)
+        {
+            return true;
+        }
     }
 }
+

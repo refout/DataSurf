@@ -17,6 +17,12 @@ public sealed class UiSettings
 
     public bool DarkTheme { get; set; } = true;
 
+    /// <summary>主题口径：system / dark / light。旧配置只有 darkTheme 时按它折算。</summary>
+    public string ThemeMode { get; set; } = "dark";
+
+    /// <summary>表数据页默认取多少行；新开的页生效，已打开的不变。</summary>
+    public int DefaultRowLimit { get; set; } = 500;
+
     public bool DiagramShowsColumns { get; set; } = true;
 
     /// <summary>编辑器字号。</summary>
@@ -59,6 +65,18 @@ public sealed class UiSettings
             if (root.TryGetProperty("darkTheme", out var dark))
             {
                 settings.DarkTheme = dark.GetBoolean();
+                settings.ThemeMode = settings.DarkTheme ? "dark" : "light";
+            }
+
+            if (root.TryGetProperty("themeMode", out var mode) && mode.ValueKind == JsonValueKind.String)
+            {
+                settings.ThemeMode = mode.GetString() ?? settings.ThemeMode;
+                settings.DarkTheme = !settings.ThemeMode.Equals("light", StringComparison.OrdinalIgnoreCase);
+            }
+
+            if (root.TryGetProperty("defaultRowLimit", out var rowLimit) && rowLimit.TryGetInt32(out var limit))
+            {
+                settings.DefaultRowLimit = Math.Max(50, limit);
             }
 
             if (root.TryGetProperty("diagramShowsColumns", out var columns))
@@ -131,6 +149,8 @@ public sealed class UiSettings
             using var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true });
             writer.WriteStartObject();
             writer.WriteBoolean("darkTheme", DarkTheme);
+            writer.WriteString("themeMode", ThemeMode);
+            writer.WriteNumber("defaultRowLimit", DefaultRowLimit);
             writer.WriteBoolean("diagramShowsColumns", DiagramShowsColumns);
             writer.WriteNumber("editorFontSize", EditorFontSize);
             writer.WriteBoolean("showLineNumbers", ShowLineNumbers);
@@ -165,3 +185,4 @@ public sealed class UiSettings
 
     public string? LastError { get; private set; }
 }
+
