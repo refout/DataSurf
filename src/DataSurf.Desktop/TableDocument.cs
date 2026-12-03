@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
@@ -24,10 +25,12 @@ internal sealed class TableDocument : UserControl
     private readonly Button _refresh = new();
     private readonly ComboBox _limit = new();
     private readonly TextBox _filter = new();
+    private readonly TextBox _where = new();
     private int _rowLimit = DefaultLimit;
     private QueryResult? _lastResult;
     private string _baseSummary = string.Empty;
     private IReadOnlyList<ForeignKeyInfo> _foreignKeys = Array.Empty<ForeignKeyInfo>();
+    private string _whereClause = string.Empty;
 
     public TableDocument(IDbSession session, string schema, string table)
     {
@@ -75,6 +78,20 @@ internal sealed class TableDocument : UserControl
             UpdateSummary();
         };
 
+        _where.PlaceholderText = "WHERE 条件，回车生效";
+        _where.FontFamily = FontFamily.Parse(Palette.MonoFont);
+        _where.Width = 240;
+        _where.VerticalAlignment = VerticalAlignment.Center;
+        _where.KeyDown += async (_, e) =>
+        {
+            if (e.Key == Avalonia.Input.Key.Enter)
+            {
+                e.Handled = true;
+                _whereClause = (_where.Text ?? string.Empty).Trim();
+                await ReloadAsync();
+            }
+        };
+
         var left = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -101,6 +118,7 @@ internal sealed class TableDocument : UserControl
                 },
                 _limit,
                 _filter,
+                _where,
             },
         };
 
@@ -221,7 +239,9 @@ internal sealed class TableDocument : UserControl
         _summary.Text = "载入中…";
         try
         {
-            var sql = "select * from " + Quote(_schema) + "." + Quote(_table) + " limit " + limit + ";";
+            var sql = "select * from " + Quote(_schema) + "." + Quote(_table)
+                      + (string.IsNullOrEmpty(_whereClause) ? string.Empty : " where " + _whereClause)
+                      + " limit " + limit + ";";
             var result = await _session.ExecuteAsync(sql, CancellationToken.None);
             _grid.SetResult(result);
             _lastResult = result;
@@ -265,6 +285,15 @@ internal sealed class TableDocument : UserControl
         _summary.Text = string.IsNullOrWhiteSpace(_filter.Text)
             ? _baseSummary
             : _grid.VisibleRowCount + " / " + _lastResult.Rows.Count + " 行 · 本页筛选";
+    }
+
+    /// <summary>自检用：写入服务端 WHERE 并重新取数。</summary>
+    internal async Task SetWhereForTestAsync(string where)
+    {
+        _where.Text = where;
+        _whereClause = where.Trim();
+        await ReloadAsync();
+        Console.WriteLine("WHERE=" + _whereClause + " ROWS=" + (_lastResult?.Rows.Count ?? 0) + " SUMMARY=" + _summary.Text);
     }
 
     /// <summary>自检用：直接写入筛选词。</summary>

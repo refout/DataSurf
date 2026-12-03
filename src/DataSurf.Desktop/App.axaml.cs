@@ -170,6 +170,16 @@ public partial class App : Application
                 await window.QuickDocForTestAsync(qdParts.Length == 2 ? qdParts[0] : "public", qdParts[^1]);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_WHERE") is { Length: > 0 } whereClause)
+            {
+                var whereParts = whereClause.Split(':', 2);
+                var whereTarget = whereParts[0].Split('/', 2);
+                await window.WhereForTestAsync(
+                    whereTarget.Length == 2 ? whereTarget[0] : "public",
+                    whereTarget[^1],
+                    whereParts.Length == 2 ? whereParts[1] : string.Empty);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_FK") is { Length: > 0 } foreignKey)
             {
                 var fkParts = foreignKey.Split(':', 2);

@@ -2120,6 +2120,19 @@ internal sealed class ShellWindow : Window
         Console.WriteLine("QDOC=" + _quickDoc.IsVisible + " TITLE=" + _quickDoc.ObjectName);
     }
 
+    /// <summary>无人值守复核用：打开表并套一个服务端 WHERE。</summary>
+    internal async Task WhereForTestAsync(string schema, string table, string where)
+    {
+        var document = await OpenTableDocumentAsync(schema, table);
+        if (document is null)
+        {
+            Console.WriteLine("WHERE=NO_DOC");
+            return;
+        }
+
+        await document.SetWhereForTestAsync(where);
+    }
+
     /// <summary>无人值守复核用：打开表并把某一列当外键双击。</summary>
     internal async Task ForeignKeyForTestAsync(string schema, string table, string column)
     {
