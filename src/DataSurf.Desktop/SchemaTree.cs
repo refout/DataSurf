@@ -286,6 +286,7 @@ internal sealed class SchemaTree
     public async Task LoadAsync(
         IDbSession session,
         string title,
+        IReadOnlyList<SavedConnection>? saved = null,
         IReadOnlyList<string>? hidden = null,
         Action<IReadOnlyList<string>>? hiddenChanged = null)
     {
@@ -293,8 +294,29 @@ internal sealed class SchemaTree
         _hidden = hidden ?? Array.Empty<string>();
         _hiddenChanged = hiddenChanged;
         _view.Items.Clear();
-        var root = Node(title, Palette.Text, "database", bold: true, glyph: ProviderBrand.View(session.Descriptor.Id, 16));
-        _view.Items.Add(root);
+
+        // DataGrip 把每个数据源都留在树里：连上的那一条展开，其余仍然平铺在下面。
+        TreeViewItem? root = null;
+        foreach (var connection in (saved ?? Array.Empty<SavedConnection>())
+                     .OrderBy(static c => c.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            var active = connection.Name.Equals(title, StringComparison.OrdinalIgnoreCase);
+            var node = CreateSavedNode(connection, connectOnExpand: !active);
+            if (active)
+            {
+                node.Items.Clear();
+                node.Items.Add(Node("载入中…", Palette.Faint));
+                root = node;
+            }
+
+            _view.Items.Add(node);
+        }
+
+        if (root is null)
+        {
+            root = Node(title, Palette.Text, "database", bold: true, glyph: ProviderBrand.View(session.Descriptor.Id, 16));
+            _view.Items.Add(root);
+        }
 
         IReadOnlyList<ContainerInfo> containers;
         try
@@ -304,12 +326,18 @@ internal sealed class SchemaTree
         catch (ProviderException ex)
         {
             _report("读取容器失败：" + ex.Message);
+            root.Items.Clear();
+            root.Items.Add(FailureNode(root, "读取失败：" + ex.Message, () => LoadAsync(session, title, saved, hidden, hiddenChanged)));
+            root.IsExpanded = true;
             return;
         }
+
+        root.Items.Clear();
 
         if (containers.Count == 0)
         {
             root.Items.Add(Node("（无容器）", Palette.Muted));
+            root.IsExpanded = true;
             return;
         }
 
@@ -322,6 +350,7 @@ internal sealed class SchemaTree
         if (visible.Length == 0)
         {
             root.Items.Add(Node("（模式都被隐藏了，右键任一根节点可恢复）", Palette.Muted));
+            root.IsExpanded = true;
             return;
         }
 
@@ -369,34 +398,46 @@ internal sealed class SchemaTree
 
         foreach (var connection in saved.OrderBy(static c => c.Name, StringComparer.OrdinalIgnoreCase))
         {
-            var node = Node(
-                connection.Name,
-                Palette.Muted,
-                null,
-                glyph: ProviderBrand.View(connection.ProviderId, 16));
-            node.Tag = connection;
-            node.ContextMenu = BuildSavedMenu(connection);
-
-            // 连接数据源本身是可展开的：先挂一个占位子节点让三角常显，
-            // 展开即按保存的配置连接，连上后整棵树换成结构树。
-            node.Items.Add(Node("正在连接…", Palette.Muted));
-            var connecting = false;
-            node.Expanded += async (_, _) =>
-            {
-                if (connecting)
-                {
-                    return;
-                }
-
-                connecting = true;
-                if (_connectSaved is not null)
-                {
-                    await _connectSaved(connection);
-                }
-            };
-
-            _view.Items.Add(node);
+            _view.Items.Add(CreateSavedNode(connection, connectOnExpand: true));
         }
+    }
+
+    /// <summary>
+    /// 一条已保存的连接。没有子节点时模板不给展开三角，所以挂一个占位子节点；
+    /// 展开即按保存的配置连接。当前已连上的那一条不挂占位，由 LoadAsync 填结构。
+    /// </summary>
+    private TreeViewItem CreateSavedNode(SavedConnection connection, bool connectOnExpand)
+    {
+        var node = Node(
+            connection.Name,
+            Palette.Muted,
+            null,
+            glyph: ProviderBrand.View(connection.ProviderId, 16));
+        node.Tag = connection;
+        node.ContextMenu = BuildSavedMenu(connection);
+
+        if (!connectOnExpand)
+        {
+            return node;
+        }
+
+        node.Items.Add(Node("正在连接…", Palette.Muted));
+        var connecting = false;
+        node.Expanded += async (_, _) =>
+        {
+            if (connecting)
+            {
+                return;
+            }
+
+            connecting = true;
+            if (_connectSaved is not null)
+            {
+                await _connectSaved(connection);
+            }
+        };
+
+        return node;
     }
 
     private ContextMenu BuildSavedMenu(SavedConnection connection)
