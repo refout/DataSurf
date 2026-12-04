@@ -362,14 +362,14 @@ internal sealed class SchemaTree
         _view.Items.Clear();
         if (saved.Count == 0)
         {
-            _view.Items.Add(Node("数据库", Palette.Text, "database", bold: true));
-            _view.Items.Add(Node("没有已保存的连接，点上方“连接”新建", Palette.Muted));
+            _view.Items.Add(FlatNode("数据库", Palette.Text, "database", bold: true));
+            _view.Items.Add(FlatNode("没有已保存的连接，点上方“连接”新建", Palette.Muted));
             return;
         }
 
         foreach (var connection in saved.OrderBy(static c => c.Name, StringComparer.OrdinalIgnoreCase))
         {
-            var node = Node(
+            var node = FlatNode(
                 connection.Name,
                 Palette.Muted,
                 null,
@@ -924,6 +924,21 @@ internal sealed class SchemaTree
         };
 
         panel.Children.Add(button);
+        return node;
+    }
+
+    /// <summary>
+    /// 根层叶子节点没有展开三角，但模板仍给三角留了一列，会把文字推到下一层。
+    /// 这里把内容左移同样的宽度，让它和可展开的根节点对齐。
+    /// </summary>
+    private static TreeViewItem FlatNode(string text, IBrush brush, string? icon = null, bool bold = false, Control? glyph = null)
+    {
+        var node = Node(text, brush, icon, bold, glyph);
+        if (node.Header is Control header)
+        {
+            header.Margin = new Avalonia.Thickness(-16, 0, 2, 0);
+        }
+
         return node;
     }
 
