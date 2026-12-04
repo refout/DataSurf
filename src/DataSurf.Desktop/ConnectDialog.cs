@@ -16,6 +16,7 @@ internal sealed class ConnectDialog : Window
 {
     private readonly IReadOnlyList<ProviderDescriptor> _providers;
     private readonly IReadOnlyList<string> _existingNames;
+    private readonly string _dialogTitle;
     private readonly ComboBox _providerBox;
     private readonly TextBox _name;
     private readonly CheckBox _allowAgent = new() { Content = "允许智能体访问", FontSize = 12, IsChecked = true };
@@ -99,11 +100,14 @@ internal sealed class ConnectDialog : Window
         IReadOnlyList<ProviderDescriptor> providers,
         string? defaultProvider = null,
         ConnectionProfile? last = null,
-        IReadOnlyList<string>? existingNames = null)
+        IReadOnlyList<string>? existingNames = null,
+        string? title = null,
+        string? submitText = null)
     {
         _providers = providers;
         _existingNames = existingNames ?? Array.Empty<string>();
-        Title = "连接到数据源";
+        _dialogTitle = title ?? "连接到数据源";
+        Title = _dialogTitle;
         Width = 600;
         Height = 660;
         MinHeight = 480;
@@ -224,7 +228,7 @@ internal sealed class ConnectDialog : Window
             UpdateTitle();
         };
 
-        var connect = new Button { Content = "连接", IsDefault = true, MinWidth = 88 };
+        var connect = new Button { Content = submitText ?? "连接", IsDefault = true, MinWidth = 88 };
         var cancel = new Button { Content = "取消", IsCancel = true, MinWidth = 88 };
         connect.Click += (_, _) =>
         {
@@ -288,8 +292,11 @@ internal sealed class ConnectDialog : Window
         IReadOnlyList<ProviderDescriptor> providers,
         string? defaultProvider,
         ConnectionProfile? last = null,
-        IReadOnlyList<string>? existingNames = null)
-        => new ConnectDialog(providers, defaultProvider, last, existingNames).ShowDialog<ConnectionProfile?>(owner);
+        IReadOnlyList<string>? existingNames = null,
+        string? title = null,
+        string? submitText = null)
+        => new ConnectDialog(providers, defaultProvider, last, existingNames, title, submitText)
+            .ShowDialog<ConnectionProfile?>(owner);
 
     private string ProviderId =>
         _providers.Count == 0 ? "postgres" : _providers[Math.Clamp(_providerBox.SelectedIndex, 0, _providers.Count - 1)].Id;
@@ -305,7 +312,7 @@ internal sealed class ConnectDialog : Window
 
     private void UpdateTitle()
     {
-        Title = "连接到数据源 · " + ProviderId;
+        Title = _dialogTitle + " · " + ProviderId;
     }
 
     /// <summary>按类型拼连接串；必填项空着就留在对话框里提示。</summary>
@@ -495,6 +502,7 @@ internal sealed class ConnectDialog : Window
             _ => 0,
         };
         _timeZone.SelectedIndex = TimeZoneCatalog.Index(profile.TimeZone);
+        PrefillTransport(profile);
         if (profile.ProviderId.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
         {
             _file.Text = Value(profile.ConnectionString, "Data Source");
@@ -528,6 +536,48 @@ internal sealed class ConnectDialog : Window
         _database.Text = Value(profile.ConnectionString, "Database") ?? "postgres";
         _user.Text = Value(profile.ConnectionString, "Username") ?? "postgres";
         _password.Text = Value(profile.ConnectionString, "Password") ?? string.Empty;
+    }
+
+    private void PrefillTransport(ConnectionProfile profile)
+    {
+        if (profile.Tunnel is { } tunnel)
+        {
+            _useTunnel.IsChecked = true;
+            _sshHost.Text = tunnel.Host;
+            _sshPort.Text = tunnel.Port.ToString();
+            _sshUser.Text = tunnel.User ?? string.Empty;
+            var keyAuth = !string.IsNullOrWhiteSpace(tunnel.PrivateKeyPath);
+            _sshAuth.SelectedIndex = keyAuth ? 1 : 0;
+            _sshPassword.Text = tunnel.Password ?? string.Empty;
+            _sshKeyPath.Text = tunnel.PrivateKeyPath ?? string.Empty;
+            _sshPassphrase.Text = tunnel.PrivateKeyPassphrase ?? string.Empty;
+            _sshMfa.IsChecked = tunnel.OneTimeCode is { Length: > 0 };
+            _sshOtp.Text = tunnel.OneTimeCode ?? string.Empty;
+        }
+
+        if (profile.Tls is { } tls)
+        {
+            _useTls.IsChecked = true;
+            _tlsMode.SelectedIndex = tls.Mode switch
+            {
+                TlsMode.Prefer => 0,
+                TlsMode.Require => 1,
+                _ => 2,
+            };
+            _rootCert.Text = tls.RootCertificate ?? string.Empty;
+            _clientCert.Text = tls.ClientCertificate ?? string.Empty;
+            _clientKey.Text = tls.ClientKey ?? string.Empty;
+        }
+
+        if (profile.Proxy is { Kind: not ProxyKind.None } proxy)
+        {
+            _useProxy.IsChecked = true;
+            _proxyKind.SelectedIndex = proxy.Kind == ProxyKind.Socks5 ? 0 : 1;
+            _proxyHost.Text = proxy.Host;
+            _proxyPort.Text = proxy.Port.ToString();
+            _proxyUser.Text = proxy.User ?? string.Empty;
+            _proxyPassword.Text = proxy.Password ?? string.Empty;
+        }
     }
 
     private static ConnectionProfile? _lastUsed;

@@ -108,6 +108,8 @@ internal sealed class ShellWindow : Window
     private Control? _resultPanel;
     private GridSplitter? _resultSplitter;
     private readonly TextBlock _breadcrumb = new();
+    private readonly TextBlock _databaseLabel = new();
+    private readonly Border _databaseChip;
     private Button? _menuButton;
     private readonly TextBlock _tabTitle = new();
 
@@ -214,6 +216,7 @@ internal sealed class ShellWindow : Window
         ResultGridView.DisplayTimeZone = ResolveTimeZone(_settings.TimeZone);
         ResultGridView.DefaultExportFormat = _settings.ExportFormat;
         _providers = host.Providers;
+        _databaseChip = BuildDatabaseChip();
         _tree = new SchemaTree(
             message => SetStatus(message),
             OpenTable,
@@ -224,7 +227,13 @@ internal sealed class ShellWindow : Window
             (action, reference) => _ = RunActionAsync(action, reference),
             ReloadTreeAsync,
             ConnectSavedAsync,
-            InsertTextAtCaret);
+            InsertTextAtCaret,
+            EditConnectionAsync,
+            ChooseSchemasAsync,
+            RenameContainerAsync,
+            DropContainerAsync,
+            RenameObjectAsync,
+            DropObjectAsync);
         _tree.View.SelectionChanged += (_, _) => OnTreeSelectionChanged();
         _objectPanel.Closed += () => _showObjectDetail.IsChecked = false;
         _historyPanel = new HistoryPanel(_history, OpenHistoryEntry);
@@ -671,6 +680,7 @@ internal sealed class ShellWindow : Window
             Spacing = 2,
             VerticalAlignment = VerticalAlignment.Center,
         };
+        right.Children.Add(_databaseChip);
         right.Children.Add(BuildMenu());
 
         var bar = new DockPanel
@@ -685,10 +695,48 @@ internal sealed class ShellWindow : Window
         return bar;
     }
 
-    /// <summary>
-    /// 事务入口：一个按钮带菜单，标题显示当前状态。状态来自 session 的 InTransaction，
-    /// 不是界面自己记的布尔值。
-    /// </summary>
+    /// <summary>当前语句实际落在哪个库：DataGrip 把库名放在工具条上，这里做同样的常驻提示。</summary>
+    private Border BuildDatabaseChip()
+    {
+        _databaseLabel.Text = "未连接";
+        _databaseLabel.FontSize = 11;
+        _databaseLabel.Foreground = Palette.Muted;
+        _databaseLabel.VerticalAlignment = VerticalAlignment.Center;
+
+        var content = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 5,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children =
+            {
+                Icons.View("database", 12, Palette.Faint),
+                new TextBlock
+                {
+                    Text = "数据库",
+                    FontSize = 11,
+                    Foreground = Palette.Faint,
+                    VerticalAlignment = VerticalAlignment.Center,
+                },
+                _databaseLabel,
+            },
+        };
+
+        var chip = new Border
+        {
+            Background = Palette.SurfaceAlt,
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(3),
+            Padding = new Thickness(7, 3),
+            Margin = new Thickness(0, 0, 4, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Child = content,
+        };
+        ToolTip.SetTip(chip, "查询、脚本和单元格修改都在这个数据库里执行");
+        return chip;
+    }
+
     private Control BuildTransactionBar()
     {
         _beginTxItem.Header = "开始事务";
@@ -1197,12 +1245,15 @@ internal sealed class ShellWindow : Window
             {
                 IconButton("plug", "连接数据源", ShowConnectAsync),
                 IconButton("unplug", "断开连接", DisconnectAsync),
+                IconButton("settings", "编辑当前连接", EditCurrentConnectionAsync),
+                IconButton("filter", "选择显示的 schema", ChooseCurrentSchemasAsync),
                 Separator(),
                 IconButton("refresh", "重新载入结构", async () =>
                 {
                     if (_session is not null)
                     {
                         await _tree.LoadAsync(_session, _connectionName, SavedConnections(), _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
+                        SyncTreeConnectionStates();
                     }
                 }),
             },
@@ -1746,6 +1797,386 @@ internal sealed class ShellWindow : Window
         return new ProxyOptions(kind, hostPort[..colon], port);
     }
 
+    /// <summary>编辑已保存连接：同一 Id 覆盖，名字变了就迁移隐藏 schema 设置。</summary>
+    private async Task EditConnectionAsync(SavedConnection saved)
+    {
+        ConnectionProfile profile;
+        try
+        {
+            profile = ConnectionStore.Default.ToProfile(saved.Name);
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus("读取连接失败：" + ex.Message, error: true);
+            return;
+        }
+
+        var names = SavedConnections()
+            .Where(connection => !connection.Id.Equals(saved.Id, StringComparison.OrdinalIgnoreCase))
+            .Select(static connection => connection.Name)
+            .ToArray();
+        var edited = await ConnectDialog.ShowAsync(
+            this,
+            _providers,
+            profile.ProviderId,
+            profile,
+            names,
+            "编辑数据源",
+            "保存");
+        if (edited is null)
+        {
+            return;
+        }
+
+        try
+        {
+            var store = ConnectionStore.Default;
+            store.Save(
+                ToSaved(edited, saved.Id),
+                sshPassword: edited.Tunnel?.Password,
+                proxyPassword: edited.Proxy?.Password);
+
+            if (!saved.Name.Equals(edited.Name, StringComparison.OrdinalIgnoreCase))
+            {
+                if (_settings.HiddenSchemas.Remove(saved.Name, out var hidden))
+                {
+                    _settings.HiddenSchemas[edited.Name] = hidden;
+                    _settings.Save();
+                }
+            }
+
+            var wasActive = saved.Name.Equals(_connectionName, StringComparison.OrdinalIgnoreCase);
+            if (_openSessions.Remove(saved.Name, out var oldSession))
+            {
+                try
+                {
+                    await oldSession.DisposeAsync();
+                }
+                catch
+                {
+                    // 旧会话关不掉不影响保存后的重连
+                }
+            }
+
+            _openProfiles.Remove(saved.Name);
+            if (wasActive)
+            {
+                _session = null;
+                _connectionName = edited.Name;
+                await ConnectAsync(edited);
+            }
+            else
+            {
+                if (_session is not null)
+                {
+                    await _tree.LoadAsync(_session, _connectionName, SavedConnections(), _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
+                    SyncTreeConnectionStates();
+                }
+                else
+                {
+                    _tree.ShowSavedConnections(SavedConnections());
+                }
+
+                SetStatus("连接已更新：" + edited.Name);
+            }
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus("保存连接失败：" + ex.Message, error: true);
+        }
+    }
+
+    /// <summary>选择这条连接显示哪些 schema；未连接时临时开会话读列表，读完就关。</summary>
+    private async Task ChooseSchemasAsync(SavedConnection saved)
+    {
+        IDbSession? session = null;
+        var temporary = false;
+        try
+        {
+            if (saved.Name.Equals(_connectionName, StringComparison.OrdinalIgnoreCase))
+            {
+                session = _session;
+            }
+            else
+            {
+                _openSessions.TryGetValue(saved.Name, out session);
+            }
+
+            if (session is null)
+            {
+                session = await OpenWithTimeoutAsync(ConnectionStore.Default.ToProfile(saved.Name));
+                temporary = true;
+            }
+
+            var containers = await session.GetContainersAsync(CancellationToken.None);
+            var all = containers
+                .Where(static container => !container.Name.StartsWith("pg_toast", StringComparison.OrdinalIgnoreCase))
+                .Select(static container => container.Name)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(static name => name, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            var hidden = await SchemaPickerWindow.ShowAsync(this, saved.Name, all, HiddenSchemasFor(saved.Name));
+            if (hidden is null)
+            {
+                return;
+            }
+
+            PersistHiddenSchemas(saved.Name, hidden);
+            if (saved.Name.Equals(_connectionName, StringComparison.OrdinalIgnoreCase) && _session is not null)
+            {
+                _hiddenSchemas = hidden;
+                if (_tree.SavedNodeForTest(saved.Name) is { } activeNode)
+                {
+                    await _tree.LoadConnectionAsync(_session, activeNode, hidden);
+                }
+
+                SyncTreeConnectionStates();
+            }
+            else if (!temporary && _tree.SavedNodeForTest(saved.Name) is { } node)
+            {
+                await _tree.LoadConnectionAsync(session, node, hidden);
+                _tree.SetConnectionState(saved.Name, TreeConnectionState.Connected);
+            }
+
+            SetStatus(hidden.Count == 0 ? "已显示全部 schema" : "已隐藏 " + hidden.Count + " 个 schema");
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus("读取 schema 失败：" + ex.Message, error: true);
+        }
+        finally
+        {
+            if (temporary && session is not null)
+            {
+                await session.DisposeAsync();
+            }
+        }
+    }
+
+    /// <summary>隐藏集合按连接名写到设置；供 schema 选择器与右键隐藏共用。</summary>
+    private void PersistHiddenSchemas(string connectionName, IReadOnlyList<string> hidden)
+    {
+        if (hidden.Count == 0)
+        {
+            _settings.HiddenSchemas.Remove(connectionName);
+        }
+        else
+        {
+            _settings.HiddenSchemas[connectionName] = hidden.ToList();
+        }
+
+        _settings.Save();
+    }
+
+    private static bool CanEditSchema(IDbSession session) =>
+        session is { ReadOnly: false } && session.Descriptor.Has(Capabilities.SchemaEdit);
+
+    private async Task RenameContainerAsync(IDbSession session, string container)
+    {
+        if (!CanEditSchema(session) || !session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatus("当前连接不支持重命名 schema", error: true);
+            return;
+        }
+
+        var next = await PromptWindow.ShowAsync(this, "重命名模式", "新的模式名", container, "重命名");
+        if (next is null || next.Equals(container, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        await ExecuteDdlAsync(
+            session,
+            "alter schema " + Quote(container) + " rename to " + Quote(next),
+            "模式已重命名：" + container + " → " + next);
+    }
+
+    private async Task DropContainerAsync(IDbSession session, string container)
+    {
+        if (!CanEditSchema(session) || !session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatus("当前连接不支持删除 schema", error: true);
+            return;
+        }
+
+        var confirmed = await DropConfirmWindow.ShowAsync(
+            this,
+            "删除模式",
+            "确认删除这个模式？",
+            container,
+            "会连同模式里的表、视图、函数一起删除，且不能撤销。");
+        if (!confirmed)
+        {
+            return;
+        }
+
+        await ExecuteDdlAsync(
+            session,
+            "drop schema " + Quote(container) + " cascade",
+            "模式已删除：" + container);
+    }
+
+    private async Task RenameObjectAsync(IDbSession session, ObjectRef reference)
+    {
+        if (!CanEditSchema(session))
+        {
+            SetStatus("当前连接不支持修改对象", error: true);
+            return;
+        }
+
+        var isView = reference.Kind.Equals("view", StringComparison.OrdinalIgnoreCase);
+        if (isView && !session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatus("当前数据源不支持重命名视图", error: true);
+            return;
+        }
+
+        var next = await PromptWindow.ShowAsync(
+            this,
+            isView ? "重命名视图" : "重命名表",
+            "新名称",
+            reference.Name,
+            "重命名");
+        if (next is null || next.Equals(reference.Name, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        await ExecuteDdlAsync(
+            session,
+            "alter " + (isView ? "view" : "table") + " " + Qualified(reference) + " rename to " + Quote(next),
+            (isView ? "视图已重命名：" : "表已重命名：") + reference.Name + " → " + next);
+    }
+
+    private async Task DropObjectAsync(IDbSession session, ObjectRef reference)
+    {
+        if (!CanEditSchema(session))
+        {
+            SetStatus("当前连接不支持修改对象", error: true);
+            return;
+        }
+
+        var isView = reference.Kind.Equals("view", StringComparison.OrdinalIgnoreCase);
+        var confirmed = await DropConfirmWindow.ShowAsync(
+            this,
+            isView ? "删除视图" : "删除表",
+            isView ? "确认删除这个视图？" : "确认删除这张表？",
+            reference.Container + "." + reference.Name,
+            isView ? "视图定义会被删除，底层表不受影响。" : "表里的数据和索引会一起删除，且不能撤销。");
+        if (!confirmed)
+        {
+            return;
+        }
+
+        await ExecuteDdlAsync(
+            session,
+            "drop " + (isView ? "view" : "table") + " " + Qualified(reference),
+            (isView ? "视图已删除：" : "表已删除：") + reference.Name);
+    }
+
+    private async Task ExecuteDdlAsync(IDbSession session, string sql, string done)
+    {
+        try
+        {
+            await session.ExecuteAsync(sql, CancellationToken.None);
+            SetStatus(done);
+            AppendOutput(sql);
+            await ReloadConnectionAsync(session);
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus("执行失败：" + ex.Message, error: true);
+            AppendOutput("DDL 失败：" + sql + " · " + ex.Message);
+        }
+    }
+
+    /// <summary>DDL 后只重载这条连接对应的子树，不重建别的连接。</summary>
+    private async Task ReloadConnectionAsync(IDbSession session)
+    {
+        var name = _openSessions.FirstOrDefault(pair => ReferenceEquals(pair.Value, session)).Key;
+        if (name is null && ReferenceEquals(_session, session))
+        {
+            name = _connectionName;
+        }
+
+        if (name is null)
+        {
+            return;
+        }
+
+        if (_tree.SavedNodeForTest(name) is { } node)
+        {
+            await _tree.LoadConnectionAsync(session, node, HiddenSchemasFor(name));
+            _tree.SetConnectionState(name, TreeConnectionState.Connected);
+        }
+
+        if (!ReferenceEquals(_session, session))
+        {
+            return;
+        }
+
+        try
+        {
+            var container = await PickContainerAsync(session);
+            _schema = await SchemaSnapshot.LoadAsync(session, container, 500, CancellationToken.None);
+            _breadcrumb.Text = name + " / " + DatabaseName(_profile ?? new ConnectionProfile(session.Descriptor.Id, name, string.Empty)) + " / " + container;
+            _infoLabel.Text = _schema.TableCount + " 表 / " + _schema.ColumnCount + " 列";
+        }
+        catch (ProviderException)
+        {
+            // 结构变了但快照刷新失败，不影响树已经刷新
+        }
+    }
+
+    private static string Qualified(ObjectRef reference) =>
+        Quote(reference.Container) + "." + Quote(reference.Name);
+
+    private static string Quote(string identifier) =>
+        "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+
+    private static SavedConnection ToSaved(ConnectionProfile profile, string id) =>
+        new(
+            id,
+            profile.Name,
+            profile.ProviderId,
+            profile.ConnectionString,
+            profile.Environment,
+            profile.ReadOnly,
+            profile.Tunnel,
+            false,
+            profile.Tls,
+            profile.Proxy,
+            profile.AllowAgent,
+            profile.ConnectTimeoutSeconds,
+            profile.CommandTimeoutSeconds,
+            profile.TimeZone);
+
+    private SavedConnection? CurrentSavedConnection() =>
+        SavedConnections().FirstOrDefault(
+            connection => connection.Name.Equals(_connectionName, StringComparison.OrdinalIgnoreCase));
+
+    private async Task EditCurrentConnectionAsync()
+    {
+        if (CurrentSavedConnection() is not { } saved)
+        {
+            SetStatus("先连接一个已保存的数据源", error: true);
+            return;
+        }
+
+        await EditConnectionAsync(saved);
+    }
+
+    private async Task ChooseCurrentSchemasAsync()
+    {
+        if (CurrentSavedConnection() is not { } saved)
+        {
+            SetStatus("先连接一个已保存的数据源", error: true);
+            return;
+        }
+
+        await ChooseSchemasAsync(saved);
+    }
+
     private async Task ShowConnectAsync()
     {
         var profile = await ConnectDialog.ShowAsync(
@@ -1787,9 +2218,55 @@ internal sealed class ShellWindow : Window
         }
     }
 
+    /// <summary>当前会话实际连到的数据库名；SQLite 取文件名，Redis 取库号。</summary>
+    private string DatabaseName(ConnectionProfile profile)
+    {
+        if (profile.ProviderId.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
+        {
+            var file = ConnectionValue(profile.ConnectionString, "Data Source");
+            return string.IsNullOrWhiteSpace(file) ? "main" : Path.GetFileNameWithoutExtension(file);
+        }
+
+        if (profile.ProviderId.Equals("redis", StringComparison.OrdinalIgnoreCase))
+        {
+            var database = profile.ConnectionString
+                .Split(',')
+                .Select(static part => part.Split('=', 2))
+                .FirstOrDefault(static pair => pair.Length == 2
+                                               && pair[0].Trim().Equals("defaultDatabase", StringComparison.OrdinalIgnoreCase));
+            return "db" + (database is { Length: 2 } ? database[1].Trim() : "0");
+        }
+
+        return ConnectionValue(profile.ConnectionString, "Database") ?? "postgres";
+    }
+
+    private static string? ConnectionValue(string connection, string key)
+    {
+        foreach (var part in connection.Split(';'))
+        {
+            var pair = part.Split('=', 2);
+            if (pair.Length == 2 && pair[0].Trim().Equals(key, StringComparison.OrdinalIgnoreCase))
+            {
+                return pair[1].Trim();
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>工具条上的库名与页签提示一起换，避免查错库还不知道。</summary>
+    private void SetDatabaseContext(ConnectionProfile profile)
+    {
+        var database = DatabaseName(profile);
+        _databaseLabel.Text = database;
+        _databaseLabel.Foreground = Palette.Text;
+        ToolTip.SetTip(_databaseChip, profile.Name + " → " + database + "；查询、脚本和单元格修改都在这里执行");
+    }
+
     private async Task ConnectAsync(ConnectionProfile profile, bool remember = true)
     {
         await DisconnectAsync();
+        _tree.SetConnectionState(profile.Name, TreeConnectionState.Connecting);
         SetStatus("连接中：" + profile.Name);
 
         try
@@ -1806,6 +2283,7 @@ internal sealed class ShellWindow : Window
                 ex.Message);
             if (!accepted)
             {
+                _tree.SetConnectionState(profile.Name, TreeConnectionState.Failed);
                 SetStatus("已取消：主机指纹未确认", error: true);
                 return;
             }
@@ -1817,17 +2295,20 @@ internal sealed class ShellWindow : Window
             }
             catch (ProviderException retry)
             {
+                _tree.SetConnectionState(profile.Name, TreeConnectionState.Failed);
                 SetStatus("连接失败：" + retry.Message, error: true);
                 return;
             }
         }
         catch (ProviderException ex)
         {
+            _tree.SetConnectionState(profile.Name, TreeConnectionState.Failed);
             SetStatus("连接失败：" + ex.Message, error: true);
             return;
         }
         catch (Exception ex)
         {
+            _tree.SetConnectionState(profile.Name, TreeConnectionState.Failed);
             SetStatus("连接失败：" + ex.GetType().Name + "：" + ex.Message, error: true);
             return;
         }
@@ -1844,6 +2325,7 @@ internal sealed class ShellWindow : Window
         _extraSearchEntries.Clear();
         _tabTitle.Text = descriptor.DisplayName + " · " + profile.Name;
         _tabBrand.Content = ProviderBrand.View(descriptor.Id, 14);
+        SetDatabaseContext(profile);
         _environment = profile.Environment;
         _sessionId = Guid.NewGuid().ToString("N");
         _sessionStarted = DateTimeOffset.Now;
@@ -1860,6 +2342,7 @@ internal sealed class ShellWindow : Window
             RememberConnection(profile);
         }
         await _tree.LoadAsync(_session, profile.Name, SavedConnections(), _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
+        SyncTreeConnectionStates();
         SetStatus("已连接，正在载入元数据…");
 
         var session = _session;
@@ -1867,7 +2350,7 @@ internal sealed class ShellWindow : Window
         var snapshot = await SchemaSnapshot.LoadAsync(session, container, 500, CancellationToken.None);
         _schema = snapshot;
 
-        _breadcrumb.Text = profile.Name + " / " + container;
+        _breadcrumb.Text = profile.Name + " / " + DatabaseName(profile) + " / " + container;
         if (profile.Tunnel is { } tunnelPath)
         {
             _breadcrumb.Text += " · 经 SSH 隧道 " + tunnelPath.Host + ":" + tunnelPath.Port;
@@ -1911,7 +2394,7 @@ internal sealed class ShellWindow : Window
 
     private async Task DisconnectAsync()
     {
-        if (_session is null)
+        if (_session is null && _openSessions.Count == 0)
         {
             return;
         }
@@ -1951,6 +2434,9 @@ internal sealed class ShellWindow : Window
         _resultFlags.Text = string.Empty;
         _tabTitle.Text = "DataSurf";
         _tabBrand.Content = Icons.View("database", 13);
+        _databaseLabel.Text = "未连接";
+        _databaseLabel.Foreground = Palette.Muted;
+        ToolTip.SetTip(_databaseChip, "还没有连接数据源");
         _infoLabel.Text = string.Empty;
         _tree.ShowSavedConnections(SavedConnections());
         AppendOutput("已断开连接");
@@ -3052,6 +3538,7 @@ internal sealed class ShellWindow : Window
         }
 
         await _tree.LoadAsync(_session, _connectionName, SavedConnections(), _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
+        SyncTreeConnectionStates();
         _diagramContainer = _tree.CurrentContainer;
         SetStatus("结构已重新载入");
     }
@@ -3064,19 +3551,19 @@ internal sealed class ShellWindow : Window
     private async Task ApplyHiddenSchemasAsync(IReadOnlyList<string> hidden)
     {
         _hiddenSchemas = hidden;
-        if (hidden.Count == 0)
-        {
-            _settings.HiddenSchemas.Remove(_connectionName);
-        }
-        else
-        {
-            _settings.HiddenSchemas[_connectionName] = hidden.ToList();
-        }
-
-        _settings.Save();
+        PersistHiddenSchemas(_connectionName, hidden);
         if (_session is not null)
         {
-            await _tree.LoadAsync(_session, _connectionName, SavedConnections(), _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
+            if (_tree.SavedNodeForTest(_connectionName) is { } node)
+            {
+                await _tree.LoadConnectionAsync(_session, node, hidden);
+            }
+            else
+            {
+                await _tree.LoadAsync(_session, _connectionName, SavedConnections(), _hiddenSchemas, value => _ = ApplyHiddenSchemasAsync(value));
+            }
+
+            SyncTreeConnectionStates();
         }
 
         SetStatus(hidden.Count == 0 ? "已显示全部模式" : "已隐藏 " + hidden.Count + " 个模式");
@@ -3091,6 +3578,7 @@ internal sealed class ShellWindow : Window
         if (_session is not null && node is not null
             && !saved.Name.Equals(_connectionName, StringComparison.OrdinalIgnoreCase))
         {
+            _tree.SetConnectionState(saved.Name, TreeConnectionState.Connecting);
             try
             {
                 if (!_openSessions.TryGetValue(saved.Name, out var session))
@@ -3101,10 +3589,12 @@ internal sealed class ShellWindow : Window
                 }
 
                 await _tree.LoadConnectionAsync(session, node, HiddenSchemasFor(saved.Name));
+                _tree.SetConnectionState(saved.Name, TreeConnectionState.Connected);
                 await ActivateTreeConnectionAsync(saved.Name, session, profile);
             }
             catch (ProviderException ex)
             {
+                _tree.SetConnectionState(saved.Name, TreeConnectionState.Failed);
                 SetStatus("连接失败：" + ex.Message, error: true);
             }
 
@@ -3141,14 +3631,16 @@ internal sealed class ShellWindow : Window
             sessionId: _sessionId);
         _tabTitle.Text = session.Descriptor.DisplayName + " · " + name;
         _tabBrand.Content = ProviderBrand.View(session.Descriptor.Id, 14);
+        SetDatabaseContext(profile);
         ResultGridView.DisplayTimeZone = ResolveTimeZone(profile.TimeZone ?? _settings.TimeZone);
+        _tree.SetConnectionState(name, TreeConnectionState.Connected);
         SetStatus("已切换到 " + name);
 
         try
         {
             var container = await PickContainerAsync(session);
             _schema = await SchemaSnapshot.LoadAsync(session, container, 500, CancellationToken.None);
-            _breadcrumb.Text = name + " / " + container;
+            _breadcrumb.Text = name + " / " + DatabaseName(profile) + " / " + container;
             _infoLabel.Text = _schema.TableCount + " 表 / " + _schema.ColumnCount + " 列";
         }
         catch (ProviderException)
@@ -3170,6 +3662,20 @@ internal sealed class ShellWindow : Window
         _editor.Document.Insert(caret, text);
         _editor.CaretOffset = caret + text.Length;
         _editor.Focus();
+    }
+
+    /// <summary>树重建后把当前所有活着的会话重新点亮，非活动连接保持绿点。</summary>
+    private void SyncTreeConnectionStates()
+    {
+        foreach (var name in _openSessions.Keys)
+        {
+            _tree.SetConnectionState(name, TreeConnectionState.Connected);
+        }
+
+        if (_session is not null)
+        {
+            _tree.SetConnectionState(_connectionName, TreeConnectionState.Connected);
+        }
     }
 
     /// <summary>已保存的连接列表；读不出来就当空，不让列表错误影响主界面。</summary>
@@ -3195,21 +3701,8 @@ internal sealed class ShellWindow : Window
         {
             var store = ConnectionStore.Default;
             var existing = store.Find(profile.Name);
-            store.Save(new SavedConnection(
-                existing?.Id ?? string.Empty,
-                profile.Name,
-                profile.ProviderId,
-                profile.ConnectionString,
-                profile.Environment,
-                profile.ReadOnly,
-                profile.Tunnel,
-                false,
-                profile.Tls,
-                profile.Proxy,
-                profile.AllowAgent,
-                profile.ConnectTimeoutSeconds,
-                profile.CommandTimeoutSeconds,
-                profile.TimeZone),
+            store.Save(
+                ToSaved(profile, existing?.Id ?? string.Empty),
                 sshPassword: profile.Tunnel?.Password,
                 proxyPassword: profile.Proxy?.Password);
         }
@@ -3256,6 +3749,64 @@ internal sealed class ShellWindow : Window
     /// <summary>自检用：造一个连接对话框但不连，用来截图核对字段布局。</summary>
     internal ConnectDialog CreateConnectDialogForTest(string provider) =>
         new(_providers, provider, existingNames: SavedConnections().Select(static c => c.Name).ToArray());
+
+    /// <summary>自检用：按已保存连接造一个编辑对话框，检查回填与布局。</summary>
+    internal ConnectDialog? CreateEditDialogForTest(string connectionName)
+    {
+        var saved = SavedConnections().FirstOrDefault(
+            connection => connection.Name.Equals(connectionName, StringComparison.OrdinalIgnoreCase));
+        if (saved is null)
+        {
+            return null;
+        }
+
+        var profile = ConnectionStore.Default.ToProfile(saved.Name);
+        var names = SavedConnections()
+            .Where(connection => !connection.Id.Equals(saved.Id, StringComparison.OrdinalIgnoreCase))
+            .Select(static connection => connection.Name)
+            .ToArray();
+        return new ConnectDialog(_providers, profile.ProviderId, profile, names, "编辑数据源", "保存");
+    }
+
+    /// <summary>自检用：按库里的真实 schema 造一个选择窗，不写设置。</summary>
+    internal async Task<Window?> CreateSchemaPickerForTestAsync(string connectionName)
+    {
+        var saved = SavedConnections().FirstOrDefault(
+            connection => connection.Name.Equals(connectionName, StringComparison.OrdinalIgnoreCase));
+        if (saved is null)
+        {
+            return null;
+        }
+
+        var session = saved.Name.Equals(_connectionName, StringComparison.OrdinalIgnoreCase)
+            ? _session
+            : _openSessions.GetValueOrDefault(saved.Name);
+        var temporary = session is null;
+        if (session is null)
+        {
+            var profile = ConnectionStore.Default.ToProfile(saved.Name);
+            session = await _host.OpenAsync(profile, CancellationToken.None);
+        }
+        try
+        {
+            var containers = await session.GetContainersAsync(CancellationToken.None);
+            var all = containers
+                .Where(static container => !container.Name.StartsWith("pg_toast", StringComparison.OrdinalIgnoreCase))
+                .Select(static container => container.Name)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            var window = SchemaPickerWindow.ForTest(saved.Name, all, HiddenSchemasFor(saved.Name));
+            window.Show(this);
+            return window;
+        }
+        finally
+        {
+            if (temporary)
+            {
+                await session.DisposeAsync();
+            }
+        }
+    }
 
     /// <summary>自检用：给当前表数据页写入筛选词。</summary>
     internal void FilterTableForTest(string text)

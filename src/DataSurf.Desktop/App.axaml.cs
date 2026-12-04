@@ -303,6 +303,43 @@ public partial class App : Application
                 }
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_EDIT_CONN") is { Length: > 0 } editConnection)
+            {
+                var dialog = window.CreateEditDialogForTest(editConnection);
+                if (dialog is not null)
+                {
+                    dialog.Show();
+                    await Task.Delay(600);
+                    if (Environment.GetEnvironmentVariable("DS_UI_EDIT_CONN_SHOT") is { Length: > 0 } editShot)
+                    {
+                        using var editBitmap = new RenderTargetBitmap(new PixelSize(600, 660), new Vector(96, 96));
+                        editBitmap.Render(dialog);
+                        editBitmap.Save(editShot, PngBitmapEncoderOptions.Default);
+                        Console.WriteLine("SHOT=" + editShot + " 600x660 editconn");
+                    }
+
+                    dialog.Close();
+                }
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_SCHEMA_PICK") is { Length: > 0 } schemaPick)
+            {
+                var picker = await window.CreateSchemaPickerForTestAsync(schemaPick);
+                if (picker is not null)
+                {
+                    await Task.Delay(500);
+                    if (Environment.GetEnvironmentVariable("DS_UI_SCHEMA_PICK_SHOT") is { Length: > 0 } pickShot)
+                    {
+                        using var pickBitmap = new RenderTargetBitmap(new PixelSize(440, 540), new Vector(96, 96));
+                        pickBitmap.Render(picker);
+                        pickBitmap.Save(pickShot, PngBitmapEncoderOptions.Default);
+                        Console.WriteLine("SHOT=" + pickShot + " 440x540 schemapick");
+                    }
+
+                    picker.Close();
+                }
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_SCHEMA_EDIT") is { Length: > 0 } schemaTarget)
             {
                 var parts = schemaTarget.Split('/', 2);

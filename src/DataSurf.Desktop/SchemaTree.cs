@@ -10,6 +10,15 @@ namespace DataSurf.Desktop;
 /// <summary>树节点上挂的对象身份，右侧详情面板和“给这张表生成查询”都靠它。</summary>
 internal sealed record ObjectRef(string Container, string Name, string Kind);
 
+/// <summary>连接图标右下角状态点的四种状态，对应 DataGrip 的已连接/连接中/断开/失败。</summary>
+internal enum TreeConnectionState
+{
+    Idle,
+    Connecting,
+    Connected,
+    Failed,
+}
+
 /// <summary>
 /// 左侧结构树。按需展开：点开哪层才查哪层，
 /// 连上就全量拉一遍的做法在几千张表的库上会直接卡住。
@@ -30,7 +39,14 @@ internal sealed class SchemaTree
     private readonly Action<DataSurf.Core.Actions.CustomAction, ObjectRef>? _runAction;
     private readonly Func<Task>? _reload;
     private readonly Func<SavedConnection, TreeViewItem?, Task>? _connectSaved;
+    private readonly Func<SavedConnection, Task>? _editConnection;
+    private readonly Func<SavedConnection, Task>? _chooseSchemas;
+    private readonly Func<IDbSession, string, Task>? _renameContainer;
+    private readonly Func<IDbSession, string, Task>? _dropContainer;
+    private readonly Func<IDbSession, ObjectRef, Task>? _renameObject;
+    private readonly Func<IDbSession, ObjectRef, Task>? _dropObject;
     private readonly Action<string>? _insertText;
+    private readonly Dictionary<string, ConnectionRow> _connectionRows = new(StringComparer.OrdinalIgnoreCase);
     private IDbSession? _session;
 
     public SchemaTree(
@@ -43,7 +59,13 @@ internal sealed class SchemaTree
         Action<DataSurf.Core.Actions.CustomAction, ObjectRef>? runAction = null,
         Func<Task>? reload = null,
         Func<SavedConnection, TreeViewItem?, Task>? connectSaved = null,
-        Action<string>? insertText = null)
+        Action<string>? insertText = null,
+        Func<SavedConnection, Task>? editConnection = null,
+        Func<SavedConnection, Task>? chooseSchemas = null,
+        Func<IDbSession, string, Task>? renameContainer = null,
+        Func<IDbSession, string, Task>? dropContainer = null,
+        Func<IDbSession, ObjectRef, Task>? renameObject = null,
+        Func<IDbSession, ObjectRef, Task>? dropObject = null)
     {
         _report = report;
         _openTable = openTable;
@@ -54,6 +76,12 @@ internal sealed class SchemaTree
         _runAction = runAction;
         _reload = reload;
         _connectSaved = connectSaved;
+        _editConnection = editConnection;
+        _chooseSchemas = chooseSchemas;
+        _renameContainer = renameContainer;
+        _dropContainer = dropContainer;
+        _renameObject = renameObject;
+        _dropObject = dropObject;
         _insertText = insertText;
 
         // 双击挂在树这一层而不是每个节点上：TreeView 自己会吃掉节点上的按下事件，
@@ -294,6 +322,7 @@ internal sealed class SchemaTree
         _hidden = hidden ?? Array.Empty<string>();
         _hiddenChanged = hiddenChanged;
         _view.Items.Clear();
+        _connectionRows.Clear();
 
         // DataGrip 把每个数据源都留在树里：连上的那一条展开，其余仍然平铺在下面。
         TreeViewItem? root = null;
@@ -318,6 +347,7 @@ internal sealed class SchemaTree
             _view.Items.Add(root);
         }
 
+        SetConnectionState(title, TreeConnectionState.Connected);
         await LoadContainersAsync(session, root, () => LoadAsync(session, title, saved, hidden, hiddenChanged));
     }
 
@@ -378,7 +408,7 @@ internal sealed class SchemaTree
         foreach (var container in visible)
         {
             var containerNode = Node(container.Name, Palette.Text, "folder");
-            containerNode.ContextMenu = BuildContainerMenu(container);
+            containerNode.ContextMenu = BuildContainerMenu(container, session);
             root.Items.Add(containerNode);
 
             var loaded = false;
@@ -408,7 +438,9 @@ internal sealed class SchemaTree
     /// <summary>未连接时直接把已保存的连接平铺出来：双击或右键“连接”即可打开。</summary>
     public void ShowSavedConnections(IReadOnlyList<SavedConnection> saved)
     {
+        _session = null;
         _view.Items.Clear();
+        _connectionRows.Clear();
         if (saved.Count == 0)
         {
             _view.Items.Add(FlatNode("数据库", Palette.Text, "database", bold: true));
@@ -436,6 +468,48 @@ internal sealed class SchemaTree
         node.Tag = connection;
         node.ContextMenu = BuildSavedMenu(connection);
 
+        if (node.Header is StackPanel header)
+        {
+            var dot = new Border
+            {
+                Width = 7,
+                Height = 7,
+                CornerRadius = new Avalonia.CornerRadius(4),
+                Background = Palette.Faint,
+                BorderBrush = Palette.Surface,
+                BorderThickness = new Avalonia.Thickness(1),
+                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Bottom,
+                Margin = new Avalonia.Thickness(0, 0, -1, -1),
+            };
+
+            // DataGrip 的状态点是压在数据源图标右下角的小圆点，不额外占一列。
+            if (header.Children.Count > 0)
+            {
+                var glyph = header.Children[0];
+                header.Children.RemoveAt(0);
+                var badge = new Panel
+                {
+                    Width = 16,
+                    Height = 16,
+                    VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                    Children = { glyph, dot },
+                };
+                header.Children.Insert(0, badge);
+            }
+            else
+            {
+                header.Children.Insert(0, dot);
+            }
+
+            if (header.Children.OfType<TextBlock>().FirstOrDefault() is { } label)
+            {
+                _connectionRows[connection.Name] = new ConnectionRow(node, dot, label);
+            }
+        }
+
+        SetConnectionState(connection.Name, TreeConnectionState.Idle);
+
         if (!connectOnExpand)
         {
             return node;
@@ -451,6 +525,7 @@ internal sealed class SchemaTree
             }
 
             connecting = true;
+            SetConnectionState(connection.Name, TreeConnectionState.Connecting);
             if (_connectSaved is not null)
             {
                 await _connectSaved(connection, node);
@@ -458,6 +533,28 @@ internal sealed class SchemaTree
         };
 
         return node;
+    }
+
+    /// <summary>连接状态点：绿=已连接，黄=连接中，红=失败，灰=未连接。</summary>
+    public void SetConnectionState(string name, TreeConnectionState state)
+    {
+        if (!_connectionRows.TryGetValue(name, out var row))
+        {
+            return;
+        }
+
+        var (brush, tip) = state switch
+        {
+            TreeConnectionState.Connected => (Palette.Success, "已连接"),
+            TreeConnectionState.Connecting => (Palette.Warning, "正在连接"),
+            TreeConnectionState.Failed => (Palette.Error, "连接失败"),
+            _ => (Palette.Faint, "未连接"),
+        };
+
+        row.Dot.Background = brush;
+        row.Label.Foreground = state == TreeConnectionState.Idle ? Palette.Muted : Palette.Text;
+        ToolTip.SetTip(row.Dot, tip);
+        ToolTip.SetTip(row.Node, name + " · " + tip);
     }
 
     /// <summary>自检用：按名字找根层的已保存连接节点。</summary>
@@ -479,6 +576,20 @@ internal sealed class SchemaTree
             }
         };
         menu.Items.Add(connect);
+
+        if (_editConnection is not null)
+        {
+            var edit = new MenuItem { Header = "编辑连接…" };
+            edit.Click += async (_, _) => await _editConnection(connection);
+            menu.Items.Add(edit);
+        }
+
+        if (_chooseSchemas is not null)
+        {
+            var schemas = new MenuItem { Header = "选择显示的 schema…" };
+            schemas.Click += async (_, _) => await _chooseSchemas(connection);
+            menu.Items.Add(schemas);
+        }
 
         var copy = new MenuItem { Header = "复制名称" };
         copy.Click += async (_, _) =>
@@ -561,7 +672,7 @@ internal sealed class SchemaTree
                 var objectNode = Node(item.Name, Palette.Text, ObjectIcon(item.Kind));
                 var reference = new ObjectRef(container.Name, item.Name, item.Kind);
                 objectNode.Tag = reference;
-                objectNode.ContextMenu = BuildObjectMenu(reference);
+                objectNode.ContextMenu = BuildObjectMenu(reference, session);
 
                 // 序列和函数没有列可展开，直接在节点上留空，不给三角
                 if (!IsQueryable(item.Kind))
@@ -689,7 +800,7 @@ internal sealed class SchemaTree
         }
     }
 
-    private ContextMenu BuildContainerMenu(ContainerInfo container)
+    private ContextMenu BuildContainerMenu(ContainerInfo container, IDbSession session)
     {
         var menu = new ContextMenu();
 
@@ -737,6 +848,37 @@ internal sealed class SchemaTree
             menu.Items.Add(show);
         }
 
+        if (session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase)
+            && (_renameContainer is not null || _dropContainer is not null))
+        {
+            menu.Items.Add(new Separator());
+            if (_renameContainer is not null)
+            {
+                var rename = new MenuItem { Header = "重命名模式…" };
+                rename.Click += async (_, _) => await _renameContainer(session, container.Name);
+                menu.Items.Add(rename);
+            }
+
+            if (_dropContainer is not null)
+            {
+                var drop = new MenuItem { Header = "删除模式…" };
+                drop.Click += async (_, _) => await _dropContainer(session, container.Name);
+                menu.Items.Add(drop);
+            }
+
+            menu.Opening += (_, _) =>
+            {
+                var canEdit = session is { ReadOnly: false } && session.Descriptor.Has(Capabilities.SchemaEdit);
+                foreach (var item in menu.Items.OfType<MenuItem>())
+                {
+                    if (item.Header is "重命名模式…" or "删除模式…")
+                    {
+                        item.IsEnabled = canEdit;
+                    }
+                }
+            };
+        }
+
         return menu;
     }
 
@@ -760,7 +902,7 @@ internal sealed class SchemaTree
     }
 
     /// <summary>表/视图节点的右键菜单：打开数据、编辑数据、查询、复制名称、查看 DDL、刷新。</summary>
-    private ContextMenu BuildObjectMenu(ObjectRef reference)
+    private ContextMenu BuildObjectMenu(ObjectRef reference, IDbSession session)
     {
         var menu = new ContextMenu();
         var canQuery = reference.Kind.Equals("table", StringComparison.OrdinalIgnoreCase)
@@ -830,6 +972,36 @@ internal sealed class SchemaTree
                 var readOnly = _session is not { ReadOnly: false };
                 import.IsEnabled = !readOnly;
                 import.Header = readOnly ? "导入数据（连接为只读）" : "导入数据…";
+            };
+        }
+
+        if (canQuery && (_renameObject is not null || _dropObject is not null))
+        {
+            menu.Items.Add(new Separator());
+            if (_renameObject is not null)
+            {
+                var rename = new MenuItem { Header = reference.Kind.Equals("view", StringComparison.OrdinalIgnoreCase) ? "重命名视图…" : "重命名表…" };
+                rename.Click += async (_, _) => await _renameObject(session, reference);
+                menu.Items.Add(rename);
+            }
+
+            if (_dropObject is not null)
+            {
+                var drop = new MenuItem { Header = reference.Kind.Equals("view", StringComparison.OrdinalIgnoreCase) ? "删除视图…" : "删除表…" };
+                drop.Click += async (_, _) => await _dropObject(session, reference);
+                menu.Items.Add(drop);
+            }
+
+            menu.Opening += (_, _) =>
+            {
+                var canEdit = session is { ReadOnly: false } && session.Descriptor.Has(Capabilities.SchemaEdit);
+                foreach (var item in menu.Items.OfType<MenuItem>())
+                {
+                    if (item.Header is "重命名表…" or "删除表…" or "重命名视图…" or "删除视图…")
+                    {
+                        item.IsEnabled = canEdit;
+                    }
+                }
             };
         }
 
@@ -1100,6 +1272,8 @@ internal sealed class SchemaTree
 
     /// <summary>节点的显示名，过滤时按它匹配。</summary>
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TreeViewItem, string> Labels = new();
+
+    private sealed record ConnectionRow(TreeViewItem Node, Border Dot, TextBlock Label);
 }
 
 
