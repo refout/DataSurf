@@ -47,7 +47,7 @@ M22.71 13.145c-1.66 2.092-3.452 4.483-7.038 4.483-3.203 0-4.397-2.825-4.48-5.12.
             Data = geometry,
             Fill = brush,
             Stroke = brush,
-            StrokeThickness = providerId.Equals("postgres", StringComparison.OrdinalIgnoreCase) ? 0.7 : 0.2,
+            StrokeThickness = providerId.Equals("postgres", StringComparison.OrdinalIgnoreCase) ? 0.35 : 0.1,
             StrokeJoin = PenLineJoin.Round,
             Stretch = Stretch.Uniform,
             Width = size,

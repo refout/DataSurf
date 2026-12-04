@@ -24,6 +24,6 @@ internal static class Tokens
     public const double RadiusBrand = 4;
 
     // 图标
-    public const double Icon = 15;
+    public const double Icon = 16;
     public const double IconSmall = 14;
 }

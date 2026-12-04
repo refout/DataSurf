@@ -20,11 +20,14 @@
     <!-- AvaloniaEdit 的控件模板 -->
     <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
 
-    <!-- 图标按钮做成等边方块，边长跟文字按钮同高（Fluent 默认 32），图标居中 -->
+    <!-- 图标按钮：DataGrip 的工具栏按钮没有常驻边框和底色，只有悬停时才出现浅底 -->
     <Style Selector=":is(Button).icon">
       <Setter Property="Padding" Value="0" />
-      <Setter Property="Width" Value="32" />
-      <Setter Property="Height" Value="32" />
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="4" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>

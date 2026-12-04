@@ -293,7 +293,7 @@ internal sealed class SchemaTree
         _hidden = hidden ?? Array.Empty<string>();
         _hiddenChanged = hiddenChanged;
         _view.Items.Clear();
-        var root = Node(title, Palette.Text, "database", bold: true, glyph: ProviderBrand.View(session.Descriptor.Id, 14));
+        var root = Node(title, Palette.Text, "database", bold: true, glyph: ProviderBrand.View(session.Descriptor.Id, 16));
         _view.Items.Add(root);
 
         IReadOnlyList<ContainerInfo> containers;
@@ -369,13 +369,32 @@ internal sealed class SchemaTree
 
         foreach (var connection in saved.OrderBy(static c => c.Name, StringComparer.OrdinalIgnoreCase))
         {
-            var node = FlatNode(
+            var node = Node(
                 connection.Name,
                 Palette.Muted,
                 null,
-                glyph: ProviderBrand.View(connection.ProviderId, 14));
+                glyph: ProviderBrand.View(connection.ProviderId, 16));
             node.Tag = connection;
             node.ContextMenu = BuildSavedMenu(connection);
+
+            // 连接数据源本身是可展开的：先挂一个占位子节点让三角常显，
+            // 展开即按保存的配置连接，连上后整棵树换成结构树。
+            node.Items.Add(Node("正在连接…", Palette.Muted));
+            var connecting = false;
+            node.Expanded += async (_, _) =>
+            {
+                if (connecting)
+                {
+                    return;
+                }
+
+                connecting = true;
+                if (_connectSaved is not null)
+                {
+                    await _connectSaved(connection);
+                }
+            };
+
             _view.Items.Add(node);
         }
     }
@@ -462,9 +481,12 @@ internal sealed class SchemaTree
             return;
         }
 
-        foreach (var group in objects.GroupBy(static o => o.Kind).OrderBy(static g => g.Key))
+        foreach (var group in objects
+                     .GroupBy(static o => o.Kind)
+                     .OrderBy(static g => GroupRank(g.Key))
+                     .ThenBy(static g => g.Key, StringComparer.OrdinalIgnoreCase))
         {
-            var groupNode = Node(GroupLabel(group.Key) + " (" + group.Count() + ")", Palette.Muted, GroupIcon(group.Key));
+            var groupNode = Node(GroupLabel(group.Key), Palette.Muted, GroupIcon(group.Key), count: group.Count().ToString());
             parent.Items.Add(groupNode);
 
             foreach (var item in group.OrderBy(static o => o.Name))
@@ -527,7 +549,7 @@ internal sealed class SchemaTree
 
         objectNode.Items.Clear();
 
-        var columnsGroup = Node("列 (" + columns.Count + ")", Palette.Muted, "column");
+        var columnsGroup = Node("列", Palette.Muted, "column", count: columns.Count.ToString());
         foreach (var column in columns)
         {
             var label = column.Name + "  " + column.TypeName
@@ -564,7 +586,7 @@ internal sealed class SchemaTree
 
         if (foreignKeys.Count > 0)
         {
-            var foreignGroup = Node("外键 (" + foreignKeys.Count + ")", Palette.Muted, "link");
+            var foreignGroup = Node("外键", Palette.Muted, "link", count: foreignKeys.Count.ToString());
             foreach (var key in foreignKeys)
             {
                 foreignGroup.Items.Add(Node(
@@ -588,7 +610,7 @@ internal sealed class SchemaTree
 
         if (indexes.Count > 0)
         {
-            var indexGroup = Node("索引 (" + indexes.Count + ")", Palette.Muted, "index");
+            var indexGroup = Node("索引", Palette.Muted, "index", count: indexes.Count.ToString());
             foreach (var index in indexes)
             {
                 var label = index.Name + "  (" + string.Join(", ", index.Columns) + ")"
@@ -793,6 +815,17 @@ internal sealed class SchemaTree
         }
     }
 
+    /// <summary>DataGrip 的顺序：表在最前，其次视图、函数、序列，触发器收在最后。</summary>
+    private static int GroupRank(string kind) => kind.ToLowerInvariant() switch
+    {
+        "table" => 0,
+        "view" => 1,
+        "function" or "procedure" => 2,
+        "sequence" => 3,
+        "trigger" => 4,
+        _ => 5
+    };
+
     private static string GroupLabel(string kind) => kind.ToLowerInvariant() switch
     {
         "table" => "表",
@@ -927,14 +960,11 @@ internal sealed class SchemaTree
         return node;
     }
 
-    /// <summary>
-    /// 根层叶子节点没有展开三角，但模板仍给三角留了一列，会把文字推到下一层。
-    /// 这里把内容左移同样的宽度，让它和可展开的根节点对齐。
-    /// </summary>
+    /// <summary>根层叶子节点没有展开三角，模板仍给三角留了一列，内容左移一列对齐根节点。</summary>
     private static TreeViewItem FlatNode(string text, IBrush brush, string? icon = null, bool bold = false, Control? glyph = null)
     {
         var node = Node(text, brush, icon, bold, glyph);
-        if (node.Header is Control header)
+        if (node.Header is StackPanel header)
         {
             header.Margin = new Avalonia.Thickness(-16, 0, 2, 0);
         }
@@ -942,7 +972,13 @@ internal sealed class SchemaTree
         return node;
     }
 
-    private static TreeViewItem Node(string text, IBrush brush, string? icon = null, bool bold = false, Control? glyph = null)
+    private static TreeViewItem Node(
+        string text,
+        IBrush brush,
+        string? icon = null,
+        bool bold = false,
+        Control? glyph = null,
+        string? count = null)
     {
         var header = new StackPanel
         {
@@ -958,7 +994,7 @@ internal sealed class SchemaTree
         }
         else if (icon is not null)
         {
-            header.Children.Add(Icons.View(icon, 13, brush));
+            header.Children.Add(Icons.View(icon, 15, brush));
         }
 
         header.Children.Add(new TextBlock
@@ -969,6 +1005,26 @@ internal sealed class SchemaTree
             FontWeight = bold ? FontWeight.SemiBold : FontWeight.Normal,
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
         });
+
+        if (count is not null)
+        {
+            header.Children.Add(new Border
+            {
+                BorderBrush = Palette.Border,
+                BorderThickness = new Avalonia.Thickness(1),
+                CornerRadius = new Avalonia.CornerRadius(3),
+                Padding = new Avalonia.Thickness(4, 1),
+                Margin = new Avalonia.Thickness(2, 0, 0, 0),
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                Child = new TextBlock
+                {
+                    Text = count,
+                    FontSize = 11,
+                    Foreground = Palette.Faint,
+                    VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                },
+            });
+        }
 
         var item = new TreeViewItem { Header = header };
         Labels.AddOrUpdate(item, text);

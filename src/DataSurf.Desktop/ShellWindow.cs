@@ -1167,22 +1167,22 @@ internal sealed class ShellWindow : Window
     {
         var panel = new DockPanel { Width = 300 };
 
-        // 标题与动作同一行
-        var header = new DockPanel
+        // DataGrip 的左侧是两行：标题一行，工具栏单独一行，按钮左对齐
+        var titleRow = new Border
         {
-            Margin = new Thickness(Tokens.Space4, 0, Tokens.Space2, Tokens.Space2),
-            LastChildFill = false,
+            Height = 34,
+            Padding = new Thickness(10, 0),
+            Child = new TextBlock
+            {
+                Text = "数据库资源管理器",
+                FontSize = Tokens.FontBase,
+                FontWeight = FontWeight.SemiBold,
+                Foreground = Palette.TextStrong,
+                VerticalAlignment = VerticalAlignment.Center,
+            },
         };
-
-        var title = new TextBlock
-        {
-            Text = "数据库",
-            FontSize = 12,
-            FontWeight = FontWeight.SemiBold,
-            Foreground = Palette.Muted,
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        header.Children.Add(title);
+        DockPanel.SetDock(titleRow, Dock.Top);
+        panel.Children.Add(titleRow);
 
         var tools = new StackPanel
         {
@@ -1203,11 +1203,15 @@ internal sealed class ShellWindow : Window
                 }),
             },
         };
-        DockPanel.SetDock(tools, Dock.Right);
-        header.Children.Add(tools);
 
-        DockPanel.SetDock(header, Dock.Top);
-        panel.Children.Add(header);
+        var toolsRow = new Border
+        {
+            Height = 34,
+            Padding = new Thickness(6, 0),
+            Child = tools,
+        };
+        DockPanel.SetDock(toolsRow, Dock.Top);
+        panel.Children.Add(toolsRow);
 
         // 树内搜索：按名称模糊匹配，只改可见性，不重新拉结构
         _treeSearch.PlaceholderText = "按名称过滤…";
