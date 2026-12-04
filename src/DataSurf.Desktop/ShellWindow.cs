@@ -1198,7 +1198,7 @@ internal sealed class ShellWindow : Window
                 {
                     if (_session is not null)
                     {
-                        await _tree.LoadAsync(_session, _connectionName, SavedConnections(), _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
+                        await _tree.LoadAsync(_session, _connectionName, _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
                     }
                 }),
             },
@@ -1846,7 +1846,7 @@ internal sealed class ShellWindow : Window
         _envBadge.IsVisible = IsProduction;
 
         RememberConnection(profile);
-        await _tree.LoadAsync(_session, profile.Name, SavedConnections(), _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
+        await _tree.LoadAsync(_session, profile.Name, _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
         SetStatus("已连接，正在载入元数据…");
 
         var session = _session;
@@ -3027,7 +3027,7 @@ internal sealed class ShellWindow : Window
             return;
         }
 
-        await _tree.LoadAsync(_session, _connectionName, SavedConnections(), _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
+        await _tree.LoadAsync(_session, _connectionName, _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
         _diagramContainer = _tree.CurrentContainer;
         SetStatus("结构已重新载入");
     }
@@ -3052,7 +3052,7 @@ internal sealed class ShellWindow : Window
         _settings.Save();
         if (_session is not null)
         {
-            await _tree.LoadAsync(_session, _connectionName, SavedConnections(), _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
+            await _tree.LoadAsync(_session, _connectionName, _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
         }
 
         SetStatus(hidden.Count == 0 ? "已显示全部模式" : "已隐藏 " + hidden.Count + " 个模式");

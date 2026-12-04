@@ -286,7 +286,6 @@ internal sealed class SchemaTree
     public async Task LoadAsync(
         IDbSession session,
         string title,
-        IReadOnlyList<SavedConnection>? saved = null,
         IReadOnlyList<string>? hidden = null,
         Action<IReadOnlyList<string>>? hiddenChanged = null)
     {
@@ -355,10 +354,9 @@ internal sealed class SchemaTree
         }
 
         root.IsExpanded = true;
-        AddSavedConnections(title, saved);
     }
 
-    /// <summary>未连接时也把已保存的连接列出来：双击或右键“连接”即可直接打开。</summary>
+    /// <summary>未连接时直接把已保存的连接平铺出来：双击或右键“连接”即可打开。</summary>
     public void ShowSavedConnections(IReadOnlyList<SavedConnection> saved)
     {
         _view.Items.Clear();
@@ -369,35 +367,17 @@ internal sealed class SchemaTree
             return;
         }
 
-        AddSavedConnections(string.Empty, saved);
-    }
-
-    /// <summary>
-    /// 已保存的连接单独一组：换连接后之前的连接不会消失，双击即可切过去。
-    /// 当前在用的那条标一下，免得两份同名分不清。
-    /// </summary>
-    private void AddSavedConnections(string activeName, IReadOnlyList<SavedConnection>? saved)
-    {
-        if (saved is not { Count: > 0 })
-        {
-            return;
-        }
-
-        var group = Node("已保存的连接 (" + saved.Count + ")", Palette.Muted, "plug");
         foreach (var connection in saved.OrderBy(static c => c.Name, StringComparer.OrdinalIgnoreCase))
         {
-            var current = connection.Name.Equals(activeName, StringComparison.OrdinalIgnoreCase);
             var node = Node(
-                connection.Name + (current ? " · 当前" : string.Empty),
-                current ? Palette.TextStrong : Palette.Muted,
+                connection.Name,
+                Palette.Muted,
                 null,
                 glyph: ProviderBrand.View(connection.ProviderId, 14));
             node.Tag = connection;
             node.ContextMenu = BuildSavedMenu(connection);
-            group.Items.Add(node);
+            _view.Items.Add(node);
         }
-
-        _view.Items.Add(group);
     }
 
     private ContextMenu BuildSavedMenu(SavedConnection connection)
