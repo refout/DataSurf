@@ -29,7 +29,7 @@ internal sealed class SchemaTree
     private readonly Action<ObjectRef>? _editSchema;
     private readonly Action<DataSurf.Core.Actions.CustomAction, ObjectRef>? _runAction;
     private readonly Func<Task>? _reload;
-    private readonly Func<SavedConnection, Task>? _connectSaved;
+    private readonly Func<SavedConnection, TreeViewItem?, Task>? _connectSaved;
     private readonly Action<string>? _insertText;
     private IDbSession? _session;
 
@@ -42,7 +42,7 @@ internal sealed class SchemaTree
         Action<ObjectRef>? editSchema = null,
         Action<DataSurf.Core.Actions.CustomAction, ObjectRef>? runAction = null,
         Func<Task>? reload = null,
-        Func<SavedConnection, Task>? connectSaved = null,
+        Func<SavedConnection, TreeViewItem?, Task>? connectSaved = null,
         Action<string>? insertText = null)
     {
         _report = report;
@@ -74,7 +74,7 @@ internal sealed class SchemaTree
             e.Handled = true;
             if (_connectSaved is not null)
             {
-                _ = _connectSaved(saved);
+                _ = _connectSaved(saved, item);
             }
 
             return;
@@ -318,6 +318,26 @@ internal sealed class SchemaTree
             _view.Items.Add(root);
         }
 
+        await LoadContainersAsync(session, root, () => LoadAsync(session, title, saved, hidden, hiddenChanged));
+    }
+
+    /// <summary>展开另一条已经连上的连接：只填这一棵子树，不动其它连接。</summary>
+    public async Task LoadConnectionAsync(
+        IDbSession session,
+        TreeViewItem root,
+        IReadOnlyList<string>? hidden = null,
+        Action<IReadOnlyList<string>>? hiddenChanged = null)
+    {
+        _hidden = hidden ?? Array.Empty<string>();
+        _hiddenChanged = hiddenChanged;
+        await LoadContainersAsync(session, root, () => LoadConnectionAsync(session, root, hidden, hiddenChanged));
+    }
+
+    private async Task LoadContainersAsync(IDbSession session, TreeViewItem root, Func<Task> retry)
+    {
+        root.Items.Clear();
+        root.Items.Add(Node("载入中…", Palette.Faint));
+
         IReadOnlyList<ContainerInfo> containers;
         try
         {
@@ -327,7 +347,7 @@ internal sealed class SchemaTree
         {
             _report("读取容器失败：" + ex.Message);
             root.Items.Clear();
-            root.Items.Add(FailureNode(root, "读取失败：" + ex.Message, () => LoadAsync(session, title, saved, hidden, hiddenChanged)));
+            root.Items.Add(FailureNode(root, "读取失败：" + ex.Message, retry));
             root.IsExpanded = true;
             return;
         }
@@ -433,12 +453,18 @@ internal sealed class SchemaTree
             connecting = true;
             if (_connectSaved is not null)
             {
-                await _connectSaved(connection);
+                await _connectSaved(connection, node);
             }
         };
 
         return node;
     }
+
+    /// <summary>自检用：按名字找根层的已保存连接节点。</summary>
+    internal TreeViewItem? SavedNodeForTest(string name) =>
+        _view.Items.OfType<TreeViewItem>().FirstOrDefault(
+            node => node.Tag is SavedConnection saved
+                    && saved.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
 
     private ContextMenu BuildSavedMenu(SavedConnection connection)
     {
@@ -449,7 +475,7 @@ internal sealed class SchemaTree
         {
             if (_connectSaved is not null)
             {
-                await _connectSaved(connection);
+                await _connectSaved(connection, null);
             }
         };
         menu.Items.Add(connect);

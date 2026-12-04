@@ -623,6 +623,17 @@ public partial class App : Application
                 Console.WriteLine("SAVED=" + window.SavedConnectionNamesForTest());
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_CONNECT_SAVED") is { Length: > 0 } savedConnect)
+            {
+                foreach (var savedName in savedConnect.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    await window.ConnectSavedForTestAsync(savedName);
+                    await Task.Delay(1200);
+                }
+
+                await Task.Delay(1500);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_RECONNECT_FLOW") is { Length: > 0 } reconnectMode)
             {
                 var name = Environment.GetEnvironmentVariable("DS_UI_RECONNECT_NAME") ?? "reconn";

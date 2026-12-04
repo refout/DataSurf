@@ -186,6 +186,10 @@ internal sealed class ShellWindow : Window
 
     private IDbSession? _session;
     private ConnectionProfile? _profile;
+
+    /// <summary>树里已经展开过的连接，各自保留自己的会话，切换时不互相折叠。</summary>
+    private readonly Dictionary<string, IDbSession> _openSessions = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, ConnectionProfile> _openProfiles = new(StringComparer.OrdinalIgnoreCase);
     private DataSurf.Core.Tunneling.TunneledSession? _tunneled;
     private readonly Button _reconnect = new();
 
@@ -1830,6 +1834,8 @@ internal sealed class ShellWindow : Window
 
         var descriptor = _session.Descriptor;
         _profile = profile;
+        _openSessions[profile.Name] = _session;
+        _openProfiles[profile.Name] = profile;
         ResultGridView.DisplayTimeZone = ResolveTimeZone(profile.TimeZone ?? _settings.TimeZone);
         _tunneled = _session as DataSurf.Core.Tunneling.TunneledSession;
         _reconnect.IsVisible = false;
@@ -1910,15 +1916,26 @@ internal sealed class ShellWindow : Window
             return;
         }
 
-        try
+        var closing = new HashSet<IDbSession>(_openSessions.Values);
+        if (_session is not null)
         {
-            await _session.DisposeAsync();
-        }
-        catch
-        {
-            // 关闭失败不阻断后续重连
+            closing.Add(_session);
         }
 
+        foreach (var session in closing)
+        {
+            try
+            {
+                await session.DisposeAsync();
+            }
+            catch
+            {
+                // 关闭失败不阻断后续重连
+            }
+        }
+
+        _openSessions.Clear();
+        _openProfiles.Clear();
         _session = null;
         _profile = null;
         ResultGridView.DisplayTimeZone = ResolveTimeZone(_settings.TimeZone);
@@ -3065,16 +3082,78 @@ internal sealed class ShellWindow : Window
         SetStatus(hidden.Count == 0 ? "已显示全部模式" : "已隐藏 " + hidden.Count + " 个模式");
     }
 
-    /// <summary>树里双击一条已保存的连接：从凭据库还原配置再接。</summary>
-    private async Task ConnectSavedAsync(SavedConnection saved)
+    /// <summary>树里展开/双击一条已保存的连接：已有会话就直接展开，没有就新开一条，不动其它连接。</summary>
+    private async Task ConnectSavedAsync(SavedConnection saved, TreeViewItem? node)
     {
+        var profile = ConnectionStore.Default.ToProfile(saved.Name);
+
+        // 已经有一条连接时，展开别的连接只往那棵子树里填，不再重建整棵树。
+        if (_session is not null && node is not null
+            && !saved.Name.Equals(_connectionName, StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                if (!_openSessions.TryGetValue(saved.Name, out var session))
+                {
+                    session = await OpenWithTimeoutAsync(profile);
+                    _openSessions[saved.Name] = session;
+                    _openProfiles[saved.Name] = profile;
+                }
+
+                await _tree.LoadConnectionAsync(session, node, HiddenSchemasFor(saved.Name));
+                await ActivateTreeConnectionAsync(saved.Name, session, profile);
+            }
+            catch (ProviderException ex)
+            {
+                SetStatus("连接失败：" + ex.Message, error: true);
+            }
+
+            return;
+        }
+
         try
         {
-            await ConnectAsync(ConnectionStore.Default.ToProfile(saved.Name));
+            await ConnectAsync(profile);
         }
         catch (ProviderException ex)
         {
             SetStatus("连接失败：" + ex.Message, error: true);
+        }
+    }
+
+    /// <summary>树里切到另一条已经展开的连接，只换当前会话，不重画树。</summary>
+    private async Task ActivateTreeConnectionAsync(string name, IDbSession session, ConnectionProfile profile)
+    {
+        _session = session;
+        _profile = profile;
+        _connectionName = name;
+        _hiddenSchemas = HiddenSchemasFor(name);
+        _tunneled = session as DataSurf.Core.Tunneling.TunneledSession;
+        _reconnect.IsVisible = false;
+        _environment = profile.Environment;
+        _envBadge.IsVisible = IsProduction;
+        _sessionId = Guid.NewGuid().ToString("N");
+        _sessionStarted = DateTimeOffset.Now;
+        _pipeline = new ExecutionPipeline(
+            _environment,
+            audit: AuditStore.Default,
+            connectionName: name,
+            sessionId: _sessionId);
+        _tabTitle.Text = session.Descriptor.DisplayName + " · " + name;
+        _tabBrand.Content = ProviderBrand.View(session.Descriptor.Id, 14);
+        ResultGridView.DisplayTimeZone = ResolveTimeZone(profile.TimeZone ?? _settings.TimeZone);
+        SetStatus("已切换到 " + name);
+
+        try
+        {
+            var container = await PickContainerAsync(session);
+            _schema = await SchemaSnapshot.LoadAsync(session, container, 500, CancellationToken.None);
+            _breadcrumb.Text = name + " / " + container;
+            _infoLabel.Text = _schema.TableCount + " 表 / " + _schema.ColumnCount + " 列";
+        }
+        catch (ProviderException)
+        {
+            // 结构快照失败不影响已经展开的树
         }
     }
 
@@ -4546,7 +4625,7 @@ internal sealed class ShellWindow : Window
         var saved = SavedConnections().FirstOrDefault(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         if (saved is not null)
         {
-            await ConnectSavedAsync(saved);
+            await ConnectSavedAsync(saved, _tree.SavedNodeForTest(saved.Name));
         }
     }
 
