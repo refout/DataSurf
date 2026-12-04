@@ -1706,7 +1706,7 @@ internal sealed class ShellWindow : Window
         var environment = Environment.GetEnvironmentVariable("DS_ENV");
         var proxy = ParseProxyForTest(Environment.GetEnvironmentVariable("DS_PROXY"));
         await ConnectAsync(new ConnectionProfile(
-            provider, "默认连接", connection, _readOnly.IsChecked == true, environment, Proxy: proxy));
+            provider, "临时连接", connection, _readOnly.IsChecked == true, environment, Proxy: proxy), remember: false);
     }
 
     /// <summary>自检用代理串：socks5://host:port 或 http://host:port。</summary>
@@ -1779,7 +1779,7 @@ internal sealed class ShellWindow : Window
         }
     }
 
-    private async Task ConnectAsync(ConnectionProfile profile)
+    private async Task ConnectAsync(ConnectionProfile profile, bool remember = true)
     {
         await DisconnectAsync();
         SetStatus("连接中：" + profile.Name);
@@ -1845,7 +1845,10 @@ internal sealed class ShellWindow : Window
             sessionId: _sessionId);
         _envBadge.IsVisible = IsProduction;
 
-        RememberConnection(profile);
+        if (remember)
+        {
+            RememberConnection(profile);
+        }
         await _tree.LoadAsync(_session, profile.Name, _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
         SetStatus("已连接，正在载入元数据…");
 
