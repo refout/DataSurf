@@ -21,6 +21,9 @@ using DataSurf.Core.Values;
 
 namespace DataSurf.Desktop;
 
+/// <summary>追加一批服务器结果的结论：是否成功、失败原因、是否已到末页。</summary>
+public sealed record AppendResult(bool Ok, string? Reason, bool Ended);
+
 /// <summary>
 /// 结果网格。数据、列宽、排序、虚拟化、键盘导航和复制都交给
 /// Avalonia.Controls.DataGrid（FluentAvalonia 依赖里带的就是这个版本），
@@ -73,6 +76,11 @@ internal sealed partial class ResultGridView : UserControl
     private readonly Stack<Dictionary<DataRow, Dictionary<int, object?>>> _redoStack = new();
     private readonly Dictionary<int, double> _defaultWidths = new();
     private readonly Dictionary<int, string> _aliases = new();
+
+    /// <summary>服务端分批取数状态。</summary>
+    private bool _pagingCanPage;
+    private bool _pagingEnded;
+    private MenuItem? _fetchNextItem;
 
     /// <summary>DataGrip 工具条上的“过滤行”开关：关掉后保留勾选值但不筛行。</summary>
     public bool FiltersEnabled
@@ -707,6 +715,10 @@ internal sealed partial class ResultGridView : UserControl
         copy.Items.Add(delete);
         menu.Items.Add(copy);
 
+        _fetchNextItem = new MenuItem { Header = "取下一批（服务端）", IsEnabled = false };
+        _fetchNextItem.Click += (_, _) => FetchNextRequested?.Invoke();
+        menu.Items.Add(_fetchNextItem);
+
         var copyValue = new MenuItem { Header = "复制值" };
         var copyCell = new MenuItem { Header = "单元格" };
         copyCell.Click += async (_, _) => await CopyCellAsync();
@@ -1212,6 +1224,15 @@ internal sealed partial class ResultGridView : UserControl
     public event Action? EditsChanged;
 
     public QueryResult? Result => _result;
+
+    /// <summary>请求外壳向服务器取下一批；重新查库，不做本地切片。</summary>
+    public event Action? FetchNextRequested;
+
+    /// <summary>当前是否还能继续取下一批。</summary>
+    public bool CanFetchNext => _pagingCanPage && !_pagingEnded;
+
+    /// <summary>已载入的总行数（含已追加的批次）；按底层结果集口径，不受本地筛选/排序影响。</summary>
+    public int LoadedRowCount => _result?.Rows.Count ?? 0;
 
     public int SelectedRowIndex => _grid.SelectedIndex;
 
@@ -1777,6 +1798,9 @@ internal sealed partial class ResultGridView : UserControl
             _grid.Columns.Clear();
             _undoStack.Clear();
             _redoStack.Clear();
+            _pagingCanPage = false;
+            _pagingEnded = false;
+            RefreshPagingMenu();
 
             if (result is null)
             {
@@ -1844,6 +1868,96 @@ internal sealed partial class ResultGridView : UserControl
         {
             _suppressEdit = false;
         }
+    }
+
+    /// <summary>首屏装载后由外壳写入分批上下文；不可分批时菜单保持禁用，原因挂到菜单项提示。</summary>
+    public void SetPagingContext(bool canPage, string? reason)
+    {
+        _pagingCanPage = canPage;
+        _pagingEnded = false;
+        if (_fetchNextItem is not null)
+        {
+            ToolTip.SetTip(_fetchNextItem, string.IsNullOrWhiteSpace(reason) ? null : "不支持分批：" + reason);
+        }
+
+        RefreshPagingMenu();
+    }
+
+    /// <summary>
+    /// 把下一批服务器结果追加到现有行集合。列数或列名不一致时拒绝追加并返回原因；
+    /// 追加不清空列、别名与现有筛选。
+    /// </summary>
+    public AppendResult AppendPage(QueryResult next, int batchSize)
+    {
+        if (_result is null || _result.Columns.Count == 0)
+        {
+            return new AppendResult(false, "当前没有可追加的结果集", false);
+        }
+
+        if (next.Columns.Count != _result.Columns.Count)
+        {
+            return new AppendResult(
+                false,
+                "列数不一致：本页 " + _result.Columns.Count + " 列，下一批 " + next.Columns.Count + " 列，拒绝追加",
+                false);
+        }
+
+        for (var i = 0; i < _result.Columns.Count; i++)
+        {
+            if (!string.Equals(_result.Columns[i].Name, next.Columns[i].Name, StringComparison.Ordinal))
+            {
+                return new AppendResult(
+                    false,
+                    "列名不一致：第 " + (i + 1) + " 列本页为 “" + _result.Columns[i].Name + "”，下一批为 “" + next.Columns[i].Name + "”，拒绝追加",
+                    false);
+            }
+        }
+
+        var combined = new List<object?[]>(_result.Rows.Count + next.Rows.Count);
+        combined.AddRange(_result.Rows);
+        combined.AddRange(next.Rows);
+        _result = new QueryResult(
+            _result.Columns,
+            combined,
+            combined.Count,
+            next.Elapsed,
+            _result.Message,
+            _result.Truncated || next.Truncated);
+
+        if (HasLocalView)
+        {
+            RebuildRows();
+        }
+        else
+        {
+            // 行号以底层结果集下标为准；基准为合并前的旧行数（合并后总数减去本批行数），
+            // 不受筛选/排序后的可见子集影响。
+            var number = _result.Rows.Count - next.Rows.Count;
+            foreach (var values in next.Rows)
+            {
+                number++;
+                _rows.Add(new DataRow(values, number, _result.Columns.Count));
+            }
+        }
+
+        var ended = next.Rows.Count < batchSize;
+        if (ended)
+        {
+            _pagingEnded = true;
+        }
+
+        RefreshPagingMenu();
+        return new AppendResult(true, null, ended);
+    }
+
+    private void RefreshPagingMenu()
+    {
+        if (_fetchNextItem is null)
+        {
+            return;
+        }
+
+        _fetchNextItem.IsEnabled = CanFetchNext;
     }
 
     /// <summary>本页筛选：空格分隔的每个词都要落在某一列里；只筛已载入的行，不重新查库。</summary>

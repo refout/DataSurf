@@ -26,6 +26,7 @@ using DataSurf.Core.Connections;
 using DataSurf.Core.Editing;
 using DataSurf.Core.Export;
 using DataSurf.Core.History;
+using DataSurf.Core.Results;
 using DataSurf.Core.Safety;
 using DataSurf.Core.Settings;
 using DataSurf.Core.Sql;
@@ -231,6 +232,12 @@ internal sealed class ShellWindow : Window
     private string _targetTable = string.Empty;
     private string _lastSql = string.Empty;
     private string _lastGridFind = string.Empty;
+    private bool _pagingCanPage;
+    private string? _pagingReason;
+    private string _pagingOriginalSql = string.Empty;
+    private string? _pagingLastPageSql;
+    private bool _pagingEnded;
+    private ParameterPlan? _pagingPlan;
     private QueryHistoryBrowser? _historyBrowser;
     private readonly DispatcherTimer _checkTimer;
 
@@ -369,6 +376,7 @@ internal sealed class ShellWindow : Window
         _grid.CompareCellRequested += (column, text) => _ = CompareCurrentCellAsync(column, text);
         _grid.RenameColumnRequested += (index, current) => _ = RenameGridColumnAsync(index, current);
         _grid.GoToRowRequested += () => _ = GoToRowAsync();
+        _grid.FetchNextRequested += () => _ = FetchNextBatchAsync();
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         Opened += async (_, _) =>
         {
@@ -1898,6 +1906,16 @@ internal sealed class ShellWindow : Window
             Item("显示结果查询…", () =>
             {
                 new InfoWindow("结果查询", "生成当前结果的 SQL", string.IsNullOrWhiteSpace(_lastSql) ? "当前没有执行记录" : _lastSql).ShowDialog(this);
+                return Task.CompletedTask;
+            }),
+            Item("复制分页 SQL", () =>
+            {
+                _ = CopyGridTextAsync(_pagingLastPageSql ?? string.Empty, string.IsNullOrWhiteSpace(_pagingLastPageSql) ? "当前没有分页 SQL" : "已复制分页 SQL");
+                return Task.CompletedTask;
+            }),
+            Item("显示分页 SQL…", () =>
+            {
+                new InfoWindow("分页 SQL", "本页实际执行的 SQL", string.IsNullOrWhiteSpace(_pagingLastPageSql) ? "当前没有分页 SQL" : _pagingLastPageSql).ShowDialog(this);
                 return Task.CompletedTask;
             }),
             BuildGridBulkMenu(),
@@ -5146,6 +5164,7 @@ internal sealed class ShellWindow : Window
         _pipeline = new ExecutionPipeline();
         _envBadge.IsVisible = false;
         _grid.SetResult(null);
+        ResetPagingState();
         _resultSummary.Text = string.Empty;
         _resultFlags.Text = string.Empty;
         _tabTitle.Text = "DataSurf";
@@ -5222,6 +5241,7 @@ internal sealed class ShellWindow : Window
             QueryResult result;
             string statementText;
             TimeSpan total;
+            ParameterPlan? pagingPlan = null;
             var parameterKeys = SupportsParameters ? ParameterBinder.Describe(statement) : (IReadOnlyList<string>)Array.Empty<string>();
             if (parameterKeys.Count > 0)
             {
@@ -5235,8 +5255,8 @@ internal sealed class ShellWindow : Window
                     return;
                 }
 
-                var plan = ParameterBinder.Plan(statement, _session.Descriptor.Id, inputs);
-                var parameterOutcome = await _pipeline.RunWithParametersAsync(_session, statement, plan, token);
+                pagingPlan = ParameterBinder.Plan(statement, _session.Descriptor.Id, inputs);
+                var parameterOutcome = await _pipeline.RunWithParametersAsync(_session, statement, pagingPlan, token);
                 result = parameterOutcome.Result;
                 statementText = parameterOutcome.Statement;
                 total = parameterOutcome.Total;
@@ -5255,6 +5275,16 @@ internal sealed class ShellWindow : Window
             _lastSql = selection.IsEmpty
                 ? StatementAtCaret(_editor.Text ?? string.Empty, _editor.TextArea.Caret.Offset)
                 : executed;
+            // 分批上下文以实际执行的语句为准：参数化时用绑定占位符后的 plan.Sql，下一批按同一套值重新绑定。
+            var pagingSourceSql = pagingPlan?.Sql ?? statementText;
+            var pagingDecision = QueryPaging.Classify(pagingSourceSql, _session.Dialect);
+            _pagingCanPage = pagingDecision.CanPage;
+            _pagingReason = pagingDecision.Reason;
+            _pagingOriginalSql = pagingSourceSql;
+            _pagingLastPageSql = null;
+            _pagingEnded = false;
+            _pagingPlan = pagingPlan;
+            _grid.SetPagingContext(_pagingCanPage, _pagingReason);
             await RefreshEditabilityAsync(_lastSql);
 
             RecordHistory(statementText, total, ResultRowCount(result));
@@ -5287,6 +5317,7 @@ internal sealed class ShellWindow : Window
 
             RecordHistoryFailure(CurrentStatement(), ex.Message);
             _grid.SetResult(null);
+            ResetPagingState();
             _resultSummary.Text = string.Empty;
             _resultFlags.Text = string.Empty;
             SetStatus(ex.Message, error: true);
@@ -5297,6 +5328,7 @@ internal sealed class ShellWindow : Window
         {
             RecordHistoryFailure(CurrentStatement(), ex.Message);
             _grid.SetResult(null);
+            ResetPagingState();
             SetStatus(ex.GetType().Name + "：" + ex.Message, error: true);
             AppendOutput("失败：" + ex.GetType().Name + "：" + ex.Message);
             OfferReconnect(ex);
@@ -5339,6 +5371,7 @@ internal sealed class ShellWindow : Window
             WarnRisk(_editor.Text ?? string.Empty);
             var outcomes = await _pipeline.RunScriptAsync(_session, _editor.Text ?? string.Empty, _execution.Token);
             ShowScriptResults(outcomes);
+            ResetPagingState();
 
             foreach (var outcome in outcomes)
             {
@@ -5512,6 +5545,119 @@ internal sealed class ShellWindow : Window
               + result.Elapsed.TotalMilliseconds.ToString("F1") + " ms";
         _resultFlags.Text = result.Truncated ? "已截断" : string.Empty;
         UpdateResultSummary();
+    }
+
+    /// <summary>清空分批取数的上下文；换结果、断连或失败时调用。</summary>
+    private void ResetPagingState()
+    {
+        _pagingCanPage = false;
+        _pagingReason = null;
+        _pagingOriginalSql = string.Empty;
+        _pagingLastPageSql = null;
+        _pagingEnded = false;
+        _pagingPlan = null;
+    }
+
+    /// <summary>从服务器取下一批：offset=已加载行数，重新查库后追加到现有行集合。</summary>
+    private async Task FetchNextBatchAsync()
+    {
+        if (_session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        if (_busy)
+        {
+            SetStatus("已有语句在执行", error: true);
+            return;
+        }
+
+        if (!_pagingCanPage)
+        {
+            SetStatus(string.IsNullOrWhiteSpace(_pagingReason) ? "当前结果不支持分批取数" : _pagingReason, error: true);
+            return;
+        }
+
+        if (_pagingEnded)
+        {
+            SetStatus("已经是末页，没有更多行");
+            return;
+        }
+
+        var dialect = _session.Dialect;
+        var offset = _grid.LoadedRowCount;
+        var plan = QueryPaging.BuildPlan(_pagingOriginalSql, dialect, QueryPaging.DefaultBatchSize, offset);
+
+        _busy = true;
+        _execution = new CancellationTokenSource();
+        SetRunning(true);
+        var token = _execution.Token;
+        var execution = _execution;
+        try
+        {
+            // 参数化时必须为分页语句另建 plan：管道真正执行的是 plan.Sql（text 只用于留痕/风险判定），
+            // 沿用首屏 plan 会把原始语句再发一次，导致重复行。值/风格/键沿用首屏绑定。
+            var outcome = _pagingPlan is { Values.Count: > 0 }
+                ? await _pipeline.RunWithParametersAsync(
+                    _session,
+                    plan.PageSql,
+                    new ParameterPlan(plan.PageSql, _pagingPlan.Values, _pagingPlan.Style, _pagingPlan.Names),
+                    token)
+                : await _pipeline.RunAsync(_session, plan.PageSql, token);
+            var append = _grid.AppendPage(outcome.Result, QueryPaging.DefaultBatchSize);
+            if (!append.Ok)
+            {
+                var reason = append.Reason ?? "下一批结果列结构不一致，拒绝追加";
+                SetStatus(reason, error: true);
+                AppendOutput("下一批追加失败：" + reason);
+                return;
+            }
+
+            _pagingLastPageSql = plan.PageSql;
+            _pagingEnded = append.Ended;
+            var total = _grid.LoadedRowCount;
+            var columnCount = _grid.ColumnCount;
+            _resultBaseSummary = append.Ended
+                ? "已到末页 · 共 " + total + " 行 · " + columnCount + " 列"
+                : "已加载 " + total + " 行 · " + columnCount + " 列 · 可继续取下一批";
+            _resultFlags.Text = string.Empty;
+            _grid.RefreshAggregation();
+            UpdateResultSummary();
+            SetStatus(append.Ended
+                ? "已到末页 · 共 " + total + " 行"
+                : "已追加 " + outcome.Result.Rows.Count + " 行 · 共 " + total + " 行");
+            AppendOutput("下一批：offset=" + offset + "，取 " + outcome.Result.Rows.Count + " 行");
+        }
+        catch (OperationCanceledException)
+        {
+            SetStatus("已取消");
+            AppendOutput("取下一批已取消");
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus(ex.Message, error: true);
+            AppendOutput("失败：" + ex.Message);
+            OfferReconnect(ex);
+        }
+        catch (Exception ex)
+        {
+            SetStatus(ex.GetType().Name + "：" + ex.Message, error: true);
+            AppendOutput("失败：" + ex.GetType().Name + "：" + ex.Message);
+            OfferReconnect(ex);
+        }
+        finally
+        {
+            _busy = false;
+            SetRunning(false);
+            execution.Dispose();
+            if (ReferenceEquals(_execution, execution))
+            {
+                _execution = null;
+            }
+
+            UpdateTransactionBar();
+        }
     }
 
     /// <summary>筛选或本页排序生效时，把命中数与排序方向补在统计后面。</summary>
