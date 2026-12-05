@@ -967,6 +967,14 @@ public partial class App : Application
                 Console.WriteLine(window.DebugHistory());
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_REFERENCING") is { Length: > 0 } referencingTarget)
+            {
+                var referencingParts = referencingTarget.Split(':', 2);
+                Console.WriteLine(await window.DebugReferencingAsync(
+                    referencingParts.Length > 1 ? referencingParts[0] : "public",
+                    referencingParts.Length > 1 ? referencingParts[1] : referencingParts[0]));
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_GRIDVIEW") is { Length: > 0 } gridView)
             {
                 var parts = gridView.Split(':', 2);
@@ -987,6 +995,27 @@ public partial class App : Application
                 {
                     Console.WriteLine(window.DebugGroupSummary());
                 }
+
+                if (Environment.GetEnvironmentVariable("DS_UI_REFERENCING_SHOT") is { Length: > 0 } referencingShot)
+                {
+                    var referencingWindow = ReferencingWindow.ForTest(new[]
+                    {
+                        new ReferencingWindow.Option(
+                            "public.orders (user_id) · orders_user_id_fkey",
+                            "select * from \"public\".\"orders\" where \"user_id\" = 1 limit 200;"),
+                        new ReferencingWindow.Option(
+                            "public.order_items (order_id) · order_items_order_id_fkey",
+                            "select * from \"public\".\"order_items\" where \"order_id\" = 3 limit 200;"),
+                    });
+                    referencingWindow.Show();
+                    await Task.Delay(400);
+                    using var referencingBitmap = new RenderTargetBitmap(new PixelSize(520, 460), new Vector(96, 96));
+                    referencingBitmap.Render(referencingWindow);
+                    referencingBitmap.Save(referencingShot, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + referencingShot + " 520x460 referencing");
+                    referencingWindow.Close();
+                }
+
 
                 if (Environment.GetEnvironmentVariable("DS_UI_GROUP_SHOT") is { Length: > 0 } groupShot)
                 {

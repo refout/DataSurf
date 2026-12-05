@@ -8399,6 +8399,7 @@ internal sealed class ShellWindow : Window
         var document = new TableDocument(session, container, table, _settings.DefaultRowLimit);
         document.StatusSink = message => SetStatus(message);
         document.ForeignKeyJumpRequested += (foreignKey, value) => _ = JumpToForeignKeyAsync(foreignKey, value);
+        document.SqlRequested += sql => _ = RunSqlInNewTabAsync(sql);
         document.ExportRequested += (format, result) => _ = ExportAsync(format, result);
         document.DdlRequested += () => _ = ShowTableDdlAsync(container, table);
         _tableDocs.Add(document);
@@ -9604,6 +9605,14 @@ internal sealed class ShellWindow : Window
                              + " head=" + ddl.Split('\n')[0];
     }
 
+    private async Task RunSqlInNewTabAsync(string sql)
+    {
+        AddQueryTab();
+        SetSql(sql);
+        SetStatus("已生成反向引用查询，执行中");
+        await ExecuteAsync();
+    }
+
     internal string DebugShowInEditor(string column, string text)
     {
         ShowTextInEditor(column, text);
@@ -10314,6 +10323,18 @@ internal sealed class ShellWindow : Window
     }
 
     /// <summary>自检：结果查找、记录视图取值、列名与类型复制。</summary>
+    internal async Task<string> DebugReferencingAsync(string schema, string table)
+    {
+        var document = await OpenTableDocumentAsync(schema, table);
+        if (document is null)
+        {
+            return "REFERENCING NO_DOC";
+        }
+
+        document.Grid.SelectCell(0, 0);
+        return await document.DebugReferencingAsync();
+    }
+
     internal async Task<string> DebugGridViewAsync(string schema, string table)
     {
         var document = await OpenTableDocumentAsync(schema, table);

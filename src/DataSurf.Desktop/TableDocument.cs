@@ -64,6 +64,7 @@ internal sealed class TableDocument : UserControl
         Key = string.IsNullOrEmpty(schema) ? table : schema + "." + table;
 
         _grid.FilterChanged += UpdateSummary;
+        _grid.ReferencingRowsRequested += () => _ = FindReferencingAsync();
         _grid.SortRequested += (index, append) => _ = SortByColumnAsync(index, append);
         _grid.SortDirectionRequested += (index, descending) => _ = SortByColumnAsync(index, append: false, descending);
         _grid.ColumnOrderChanged += order =>
@@ -708,6 +709,104 @@ internal sealed class TableDocument : UserControl
 
     /// <summary>双击外键单元格：请求外壳打开被引用的那张表并定位到这一行。</summary>
     public event Action<ForeignKeyInfo, object?>? ForeignKeyJumpRequested;
+
+    /// <summary>反向引用：把生成好的 SELECT 交给外壳，在新查询页执行。</summary>
+    public event Action<string>? SqlRequested;
+
+    internal async Task<string> DebugReferencingAsync()
+    {
+        var rows = await _session.ExecuteAsync(
+            DataSurf.Core.Schema.ReferencingRows.SqlFor(_schema, _table),
+            CancellationToken.None);
+        var keys = DataSurf.Core.Schema.ReferencingRows.Parse(rows);
+        var values = SelectedRowValues();
+        var sql = keys.Count == 0 ? null : DataSurf.Core.Schema.ReferencingRows.SelectFor(keys[0], values);
+        return "REFERENCING count=" + keys.Count +
+               " first=" + (keys.Count > 0 ? keys[0].Schema + "." + keys[0].Table : "-") +
+               " hasSql=" + (sql is null ? 0 : 1) +
+               (sql is null ? string.Empty : " len=" + sql.Length);
+    }
+
+    private Dictionary<string, object?> SelectedRowValues()
+    {
+        var map = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+        var result = _grid.Result;
+        if (result is null)
+        {
+            return map;
+        }
+
+        for (var i = 0; i < result.Columns.Count; i++)
+        {
+            map[result.Columns[i].Name] = _grid.SelectedValue(i);
+        }
+
+        return map;
+    }
+
+    /// <summary>结果右键“查找引用当前行的表”：列出子表，选中后在新查询页执行。</summary>
+    private async Task FindReferencingAsync()
+    {
+        if (_grid.SelectedRowIndex < 0)
+        {
+            _summary.Foreground = Palette.Muted;
+            _summary.Text = "先选中一行，再查反向引用";
+            return;
+        }
+
+        QueryResult rows;
+        try
+        {
+            rows = await _session.ExecuteAsync(
+                DataSurf.Core.Schema.ReferencingRows.SqlFor(_schema, _table),
+                CancellationToken.None);
+        }
+        catch (Exception error)
+        {
+            _summary.Foreground = Palette.Error;
+            _summary.Text = "读取外键失败：" + error.Message;
+            return;
+        }
+
+        var keys = DataSurf.Core.Schema.ReferencingRows.Parse(rows);
+        if (keys.Count == 0)
+        {
+            _summary.Foreground = Palette.Muted;
+            _summary.Text = "没有其他表引用 " + _schema + "." + _table;
+            return;
+        }
+
+        var values = SelectedRowValues();
+        var options = new List<ReferencingWindow.Option>();
+        foreach (var key in keys)
+        {
+            var sql = DataSurf.Core.Schema.ReferencingRows.SelectFor(key, values);
+            if (sql is not null)
+            {
+                options.Add(new ReferencingWindow.Option(
+                    DataSurf.Core.Schema.ReferencingRows.Label(key),
+                    sql));
+            }
+        }
+
+        if (options.Count == 0)
+        {
+            _summary.Foreground = Palette.Muted;
+            _summary.Text = "当前行的键值不全，无法定位引用行";
+            return;
+        }
+
+        if (TopLevel.GetTopLevel(_grid) is not Window owner)
+        {
+            return;
+        }
+
+        var picked = await ReferencingWindow.ShowAsync(owner, options);
+        if (picked is not null)
+        {
+            SqlRequested?.Invoke(picked);
+        }
+    }
 
     private void OnCellActivated(int column)
     {

@@ -322,6 +322,9 @@ internal sealed partial class ResultGridView : UserControl
 
     public event Action<int, string>? RenameColumnRequested;
 
+    /// <summary>表数据页专用：查哪些子表引用了当前行。</summary>
+    public event Action? ReferencingRowsRequested;
+
     /// <summary>选中某一行（按可见顺序）。</summary>
     public void SelectRow(int index)
     {
@@ -840,6 +843,9 @@ internal sealed partial class ResultGridView : UserControl
         var duplicate = new MenuItem { Header = "复制行…" };
         duplicate.Click += (_, _) => DuplicateRowRequested?.Invoke();
         menu.Items.Add(duplicate);
+        var referencing = new MenuItem { Header = "查找引用当前行的表…" };
+        referencing.Click += (_, _) => ReferencingRowsRequested?.Invoke();
+        menu.Items.Add(referencing);
 
         menu.Items.Add(new Separator());
         var renameCurrent = new MenuItem { Header = "重命名列…" };
