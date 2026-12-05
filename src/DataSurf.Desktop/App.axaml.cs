@@ -963,6 +963,15 @@ public partial class App : Application
                     columnsWindow.Close();
                 }
 
+                if (Environment.GetEnvironmentVariable("DS_UI_DMLPREVIEW") is { Length: > 0 } dmlPreview)
+                {
+                    var dml = dmlPreview.Split(':', 3);
+                    Console.WriteLine("DML " + window.DebugDmlPreview(
+                        int.Parse(dml[0]),
+                        int.Parse(dml[1]),
+                        dml.Length > 2 ? dml[2] : "1"));
+                }
+
                 await Task.Delay(200);
             }
 

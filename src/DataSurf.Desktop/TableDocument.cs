@@ -980,6 +980,9 @@ internal sealed class TableDocument : UserControl
             _lastResult = result;
             KeyColumns = result.Columns.Where(static c => c.IsPrimaryKey).Select(static c => c.Name).ToArray();
             _columns = await LoadColumnsAsync();
+            _grid.TargetColumns = _columns;
+            _grid.TargetSchema = _schema;
+            _grid.TargetTable = _table;
             if (KeyColumns.Count == 0)
             {
                 KeyColumns = _columns.Where(static c => c.IsPrimaryKey).Select(static c => c.Name).ToArray();

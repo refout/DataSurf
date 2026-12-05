@@ -1839,6 +1839,23 @@ internal sealed class ShellWindow : Window
             Item("查找下一个", () => { FindNextInGrid(); return Task.CompletedTask; }),
             Item("记录视图…", () => { GridRecordWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
             Item("列…", () => { GridColumnsWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
+            Item("最大化当前单元格…", () => { ShowCurrentCell(); return Task.CompletedTask; }),
+            Item("单元格另存为…", () => { _ = SaveCurrentCellAsync(); return Task.CompletedTask; }),
+            Item("固定当前列", () => { SetStatus(ActiveGrid.PinCurrentColumn() ? "已固定当前列" : "没有可固定的列"); return Task.CompletedTask; }),
+            Item("取消全部固定", () => { ActiveGrid.UnpinAllColumns(); SetStatus("已取消列固定"); return Task.CompletedTask; }),
+            new MenuItem
+            {
+                Header = "分页",
+                Items =
+                {
+                    Item("第一页", () => { ActiveGrid.GoToPage(1); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
+                    Item("上一页", () => { ActiveGrid.GoToPage(ActiveGrid.CurrentPage - 1); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
+                    Item("下一页", () => { ActiveGrid.GoToPage(ActiveGrid.CurrentPage + 1); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
+                    Item("最后一页", () => { ActiveGrid.GoToPage(ActiveGrid.PageCount); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
+                    Item("分页状态", () => { SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
+                },
+            },
+            Item("预览 DML…", () => { ShowEditDmlPreview(); return Task.CompletedTask; }),
             Item("复制列名与类型", () => { _ = CopyGridTextAsync(ActiveGrid.ColumnNamesAndTypesText(), "已复制列名与类型"); return Task.CompletedTask; }),
             Item("复制结果查询", () => { _ = CopyGridTextAsync(_lastSql, "已复制结果查询"); return Task.CompletedTask; }),
             Item("显示结果查询…", () =>
@@ -9493,6 +9510,136 @@ internal sealed class ShellWindow : Window
             : "未找到：" + _lastGridFind, error: false);
     }
 
+    private void ShowCurrentCell()
+    {
+        if (!ActiveGrid.TryGetCurrentCell(out var column, out var value))
+        {
+            SetStatus("先选中一个单元格", error: true);
+            return;
+        }
+
+        CellTextWindow.ShowFor(column, ActiveGrid.CurrentRowNumber, value?.ToString() ?? string.Empty, this);
+    }
+
+    private async Task SaveCurrentCellAsync()
+    {
+        if (!ActiveGrid.TryGetCurrentCell(out var column, out var value))
+        {
+            SetStatus("先选中一个单元格", error: true);
+            return;
+        }
+
+        var safe = string.Concat(column.Split(Path.GetInvalidFileNameChars(), StringSplitOptions.RemoveEmptyEntries));
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "单元格另存为",
+            SuggestedFileName = string.IsNullOrWhiteSpace(safe) ? "cell.txt" : safe + ".txt",
+            DefaultExtension = "txt",
+            FileTypeChoices = new[]
+            {
+                new FilePickerFileType("文本") { Patterns = new[] { "*.txt" } },
+                new FilePickerFileType("全部文件") { Patterns = new[] { "*" } },
+            },
+        });
+        if (file is null)
+        {
+            return;
+        }
+
+        var text = value?.ToString() ?? string.Empty;
+        await using var stream = await file.OpenWriteAsync();
+        await using var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false));
+        await writer.WriteAsync(text);
+        SetStatus("已保存单元格到 " + file.Name + " · " + text.Length + " 字符");
+    }
+
+    private void ShowEditDmlPreview()
+    {
+        var (count, text) = BuildEditDmlPreview();
+        if (text.StartsWith("错误：", StringComparison.Ordinal))
+        {
+            SetStatus(text[3..], error: true);
+            return;
+        }
+
+        new InfoWindow(
+            "预览 DML",
+            count + " 条 UPDATE · 尚未执行",
+            count == 0 ? "没有待提交的修改" : text).ShowDialog(this);
+    }
+
+    private (int Count, string Text) BuildEditDmlPreview()
+    {
+        if (_session is null || !ActiveGrid.HasEdits)
+        {
+            return (0, "错误：没有待提交的修改");
+        }
+
+        if (_tableColumns.Count == 0 && ActiveGrid.TargetColumns.Count == 0)
+        {
+            return (0, "错误：没有读到目标表结构，无法生成 UPDATE");
+        }
+
+        var targetColumns = ActiveGrid.TargetColumns.Count > 0 ? ActiveGrid.TargetColumns : _tableColumns;
+        var targetSchema = ActiveGrid.TargetColumns.Count > 0 ? ActiveGrid.TargetSchema : _targetSchema;
+        var targetTable = ActiveGrid.TargetColumns.Count > 0 ? ActiveGrid.TargetTable : _targetTable;
+
+        var result = ActiveGrid.Result;
+        if (result is null)
+        {
+            return (0, "错误：当前没有结果");
+        }
+
+        var names = result.Columns.Select(static column => column.Name).ToArray();
+        var lines = new List<string>();
+        try
+        {
+            foreach (var (row, cells) in ActiveGrid.PendingEdits())
+            {
+                var changes = new List<CellChange>();
+                foreach (var (column, value) in cells)
+                {
+                    if (column >= 0 && column < names.Length)
+                    {
+                        changes.Add(new CellChange(names[column], value));
+                    }
+                }
+
+                if (changes.Count == 0)
+                {
+                    continue;
+                }
+
+                var originals = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+                for (var i = 0; i < names.Length && i < row.Length; i++)
+                {
+                    originals[names[i]] = row[i];
+                }
+
+                var plan = UpdatePlanner.Plan(targetSchema, targetTable, targetColumns, originals, changes);
+                lines.Add(plan.Sql);
+                lines.Add("-- 参数：" + string.Join(", ", plan.Parameters.Select(static parameter => parameter?.ToString() ?? "NULL")));
+            }
+        }
+        catch (ProviderException error)
+        {
+            return (0, "错误：" + error.Message);
+        }
+
+        return (lines.Count / 2, string.Join(Environment.NewLine + Environment.NewLine, lines));
+    }
+
+    internal string DebugDmlPreview(int row, int column, string value)
+    {
+        ActiveGrid.SetCellValue(row, column, value);
+        var (count, text) = BuildEditDmlPreview();
+        ActiveGrid.ClearEdits();
+        var first = text.Split('\n', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? string.Empty;
+        return "COUNT=" + count + " HAS_SET=" + (first.Contains("SET", StringComparison.OrdinalIgnoreCase) ? "1" : "0") +
+               " HAS_WHERE=" + (first.Contains("WHERE", StringComparison.OrdinalIgnoreCase) ? "1" : "0") +
+               " LEN=" + text.Length;
+    }
+
     private void GoToFirstDocument()
     {
         if (_docOrder.Count > 0)
@@ -9974,11 +10121,20 @@ internal sealed class ShellWindow : Window
         var values = grid.CurrentRowValues();
         var typed = grid.ColumnNamesAndTypesText().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
         var missing = grid.FindNext("__datasurf_no_such_value__", forward: true);
+        grid.GoToPage(1);
+        var page = grid.PageStatus();
+        var pin = grid.PinCurrentColumn();
+        grid.UnpinAllColumns();
+        var cellText = grid.CurrentCellText();
         return "GRIDVIEW FIND=" + (found ? "1" : "0") +
                " ROW=" + values.Count + "/" + grid.ColumnCount +
                " TYPES=" + typed.Length +
                " HEAD=" + (values.Count > 0 ? values[0].Column : "-") +
-               " MISS=" + (missing ? "1" : "0");
+               " MISS=" + (missing ? "1" : "0") +
+               " PAGE=" + grid.CurrentPage + "/" + grid.PageCount +
+               " PIN=" + (pin ? "1" : "0") +
+               " CELL=" + cellText.Length +
+               " STATUS=" + page;
     }
 
     /// <summary>自检：网格批量操作。</summary>

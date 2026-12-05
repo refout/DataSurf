@@ -1726,6 +1726,13 @@ internal sealed partial class ResultGridView : UserControl
 
     public int ColumnCount => _result?.Columns.Count ?? 0;
 
+    /// <summary>表数据页的目标表元数据；查询结果格为空，生成 DML 时回退到外壳状态。</summary>
+    public IReadOnlyList<ColumnInfo> TargetColumns { get; set; } = Array.Empty<ColumnInfo>();
+
+    public string TargetSchema { get; set; } = string.Empty;
+
+    public string TargetTable { get; set; } = string.Empty;
+
     public string ColumnNameAt(int index) =>
         _result is not null && index >= 0 && index < _result.Columns.Count
             ? _result.Columns[index].Name
@@ -2975,6 +2982,51 @@ internal sealed partial class ResultGridView : UserControl
         // DataGrid 的冻结靠 FrozenColumnCount，首列固定时横滚不动
         _grid.FrozenColumnCount = freeze ? 1 : 0;
     }
+
+    /// <summary>把当前列挪到最前并固定，等于 DataGrip 的 Pin 当前列。</summary>
+    public bool PinCurrentColumn()
+    {
+        var index = CurrentOutputColumn;
+        if (index < 0)
+        {
+            return false;
+        }
+
+        MoveColumn(index, 0);
+        FreezeColumns(1);
+        return true;
+    }
+
+    public void UnpinAllColumns() => FreezeColumns(0);
+
+    /// <summary>视图分页大小；0 表示不分页。分页只换选中与滚动位置，不改结果集。</summary>
+    public int PageSize { get; set; } = 100;
+
+    public int PageCount => PageSize <= 0 || _rows.Count == 0
+        ? 1
+        : (_rows.Count + PageSize - 1) / PageSize;
+
+    public int CurrentPage => PageSize <= 0 || _rows.Count == 0
+        ? 1
+        : Math.Clamp(_grid.SelectedIndex, 0, _rows.Count - 1) / PageSize + 1;
+
+    public bool GoToPage(int page)
+    {
+        if (PageSize <= 0 || _rows.Count == 0)
+        {
+            return false;
+        }
+
+        var target = Math.Clamp(page, 1, PageCount) - 1;
+        var row = Math.Min(target * PageSize, _rows.Count - 1);
+        _grid.SelectedIndex = row;
+        _grid.ScrollIntoView(_rows[row], null);
+        return true;
+    }
+
+    public string PageStatus() => PageSize <= 0
+        ? "未分页 · 共 " + _rows.Count + " 行"
+        : "第 " + CurrentPage + " / " + PageCount + " 页 · 每页 " + PageSize + " 行 · 共 " + _rows.Count + " 行";
 
     private void RebuildRows()
     {
