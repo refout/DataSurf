@@ -10,7 +10,9 @@ internal sealed record TextTransform(string Category, string Title, Func<string,
 /// <summary>批量文本变换：同一套变换既进菜单也进自检，避免菜单和实现对不上。</summary>
 internal static class TextTransformCatalog
 {
-    public static IReadOnlyList<TextTransform> All { get; } = new TextTransform[]
+    public static IReadOnlyList<TextTransform> All { get; private set; } = Array.Empty<TextTransform>();
+
+    private static readonly TextTransform[] Core = new TextTransform[]
     {
         new("空白", "去首尾空白", text => text.Trim()),
         new("空白", "去行首空白", text => PerLine(text, line => line.TrimStart())),
@@ -84,6 +86,11 @@ internal static class TextTransformCatalog
         new("清理", "去零宽字符", text => text.Replace("\u200B", string.Empty).Replace("\uFEFF", string.Empty).Replace("\u200C", string.Empty)),
         new("编码", "ROT13", text => new string(text.Select(Rot13).ToArray())),
     };
+
+    static TextTransformCatalog()
+    {
+        All = Core.Concat(TextTransformCatalogMore.All).ToArray();
+    }
 
     private static string PerLine(string text, Func<string, string> transform)
     {

@@ -2295,7 +2295,7 @@ internal sealed partial class ResultGridView : UserControl
             ("当前行 HTML", CurrentRowHtml),
             ("结果摘要", ResultSummary),
             ("结果 schema JSON", ResultSchemaJson),
-        }.Concat(ExtraFormats()).ToArray();
+        }.Concat(ExtraFormats()).Concat(MoreFormats()).ToArray();
     }
 
     private static string XmlEscape(string value) =>

@@ -1831,6 +1831,7 @@ internal sealed class ShellWindow : Window
             Item("复制当前列非空值", () => { _ = CopyGridTextAsync(ActiveGrid.NonNullValuesText(), "已复制非空值"); return Task.CompletedTask; }),
             Item("复制当前列 NULL 行号", () => { _ = CopyGridTextAsync(ActiveGrid.NullRowNumbersText(), "已复制 NULL 行号"); return Task.CompletedTask; }),
             BuildGridBulkMenu(),
+            BuildGridMoreMenu(),
             Item("全部展开", () =>
             {
                 _tree.SetExpanded(true);
@@ -2533,6 +2534,79 @@ internal sealed class ShellWindow : Window
         return root;
     }
 
+    private MenuItem BuildGridMoreMenu()
+    {
+        var root = new MenuItem { Header = "网格高级操作" };
+        var width = new MenuItem { Header = "列宽" };
+        foreach (var value in new double[] { 60, 80, 100, 120, 150, 180, 220, 300 })
+        {
+            var captured = value;
+            width.Items.Add(Item(captured.ToString("0") + " px", () => { ActiveGrid.SetColumnWidth(captured); return Task.CompletedTask; }));
+        }
+
+        root.Items.Add(width);
+
+        var height = new MenuItem { Header = "行高" };
+        foreach (var value in new double[] { 20, 22, 24, 26, 30, 34 })
+        {
+            var captured = value;
+            height.Items.Add(Item(captured.ToString("0") + " px", () => { ActiveGrid.SetRowHeight(captured); return Task.CompletedTask; }));
+        }
+
+        root.Items.Add(height);
+
+        var visibility = new MenuItem { Header = "列可见性" };
+        visibility.Items.Add(Item("显示全部列", () => { ActiveGrid.ShowAllColumns(); return Task.CompletedTask; }));
+        visibility.Items.Add(Item("隐藏空列", () => { SetStatus("已隐藏 " + ActiveGrid.HideEmptyColumns() + " 个空列"); return Task.CompletedTask; }));
+        visibility.Items.Add(Item("隐藏当前列", () => { ActiveGrid.SetColumnVisible(ActiveGrid.CurrentOutputColumn, false); return Task.CompletedTask; }));
+        visibility.Items.Add(Item("显示当前列", () => { ActiveGrid.SetColumnVisible(ActiveGrid.CurrentOutputColumn, true); return Task.CompletedTask; }));
+        root.Items.Add(visibility);
+
+        var data = new MenuItem { Header = "数据处理" };
+        data.Items.Add(Item("清除本地过滤", () => { ActiveGrid.ClearLocalView(); return Task.CompletedTask; }));
+        data.Items.Add(Item("清除本地排序", () => { ActiveGrid.ClearLocalSort(); return Task.CompletedTask; }));
+        data.Items.Add(Item("刷新聚合条", () => { ActiveGrid.RefreshAggregation(); return Task.CompletedTask; }));
+        data.Items.Add(Item("撤销单元格编辑", () => { ActiveGrid.Undo(); return Task.CompletedTask; }));
+        data.Items.Add(Item("重做单元格编辑", () => { ActiveGrid.Redo(); return Task.CompletedTask; }));
+        data.Items.Add(Item("选中当前列", () => { ActiveGrid.SelectAllInColumn(ActiveGrid.CurrentOutputColumn); return Task.CompletedTask; }));
+        data.Items.Add(Item("只保留当前值", () =>
+        {
+            if (ActiveGrid.TryGetCurrentCell(out var column, out var value))
+            {
+                ActiveGrid.FilterToValue(column, value);
+            }
+
+            return Task.CompletedTask;
+        }));
+        data.Items.Add(Item("清除当前列值过滤", () =>
+        {
+            ActiveGrid.SetValueFilter(ActiveGrid.CurrentOutputColumn, null);
+            return Task.CompletedTask;
+        }));
+        root.Items.Add(data);
+
+        var navigation = new MenuItem { Header = "定位" };
+        navigation.Items.Add(Item("第一行", () => { ActiveGrid.GoToFirstRow(); return Task.CompletedTask; }));
+        navigation.Items.Add(Item("最后一行", () => { ActiveGrid.GoToLastRow(); return Task.CompletedTask; }));
+        navigation.Items.Add(Item("下一行", () => { ActiveGrid.GoToNextRow(); return Task.CompletedTask; }));
+        navigation.Items.Add(Item("上一行", () => { ActiveGrid.GoToPreviousRow(); return Task.CompletedTask; }));
+        navigation.Items.Add(Item("第一列", () => { ActiveGrid.GoToFirstColumn(); return Task.CompletedTask; }));
+        navigation.Items.Add(Item("最后一列", () => { ActiveGrid.GoToLastColumn(); return Task.CompletedTask; }));
+        navigation.Items.Add(Item("下一列", () => { ActiveGrid.GoToNextColumn(); return Task.CompletedTask; }));
+        navigation.Items.Add(Item("上一列", () => { ActiveGrid.GoToPreviousColumn(); return Task.CompletedTask; }));
+        root.Items.Add(navigation);
+
+        var copy = new MenuItem { Header = "复制" };
+        copy.Items.Add(Item("当前单元格", () => { _ = CopyGridTextAsync(ActiveGrid.CurrentCellText(), "已复制单元格"); return Task.CompletedTask; }));
+        copy.Items.Add(Item("当前行", () => { _ = CopyGridTextAsync(ActiveGrid.CurrentRowText(), "已复制当前行"); return Task.CompletedTask; }));
+        copy.Items.Add(Item("当前列", () => { _ = CopyGridTextAsync(ActiveGrid.CurrentColumnText(), "已复制当前列"); return Task.CompletedTask; }));
+        copy.Items.Add(Item("列名", () => { _ = CopyGridTextAsync(ActiveGrid.ColumnNamesText(), "已复制列名"); return Task.CompletedTask; }));
+        copy.Items.Add(Item("选中行号", () => { _ = CopyGridTextAsync(ActiveGrid.SelectedRowNumbersText(), "已复制行号"); return Task.CompletedTask; }));
+        copy.Items.Add(Item("单元格坐标", () => { _ = CopyGridTextAsync(ActiveGrid.CurrentCoordinateText(), "已复制坐标"); return Task.CompletedTask; }));
+        root.Items.Add(copy);
+        return root;
+    }
+
     private MenuItem BuildGridBulkMenu()
     {
         var root = new MenuItem { Header = "网格批量操作" };
@@ -2618,7 +2692,7 @@ internal sealed class ShellWindow : Window
         var ok = 0;
         var changed = 0;
         var failed = new List<string>();
-        const string sample = "Hello, world!\norder_item 42 user@example.com https://example.com";
+        const string sample = "Hello, world!\norder_item 42 user@example.com https://example.com\n192.168.1.1 550e8400-e29b-41d4-a716-446655440000 2026-12-05 12:34:56 #a1b2c3\n{\"key\":1} (inner) 'quoted'";
         foreach (var transform in TextTransformCatalog.All)
         {
             try
@@ -9747,6 +9821,68 @@ internal sealed class ShellWindow : Window
                " SLOT=" + slotLine + "/" + slotJump + "/" + slotAfter +
                " BLANK=" + blank + " STMT=" + statement +
                " WORD=" + word + " EXPAND=" + expand1 + "<" + expand2;
+    }
+
+    /// <summary>自检：网格高级操作 40 项。</summary>
+    internal async Task<string> DebugGridMoreAsync(string schema, string table)
+    {
+        var document = await OpenTableDocumentAsync(schema, table);
+        if (document is null)
+        {
+            return "NO_DOC";
+        }
+
+        var grid = document.Grid;
+        grid.SelectCell(0, 0);
+        foreach (var width in new double[] { 60, 80, 100, 120, 150, 180, 220, 300 })
+        {
+            grid.SetColumnWidth(width);
+        }
+
+        foreach (var height in new double[] { 20, 22, 24, 26, 30, 34 })
+        {
+            grid.SetRowHeight(height);
+        }
+
+        var hidden = grid.HideEmptyColumns();
+        grid.ShowAllColumns();
+        grid.SetColumnVisible(grid.CurrentOutputColumn, false);
+        grid.SetColumnVisible(grid.CurrentOutputColumn, true);
+        grid.ClearLocalView();
+        grid.ClearLocalSort();
+        grid.RefreshAggregation();
+        grid.Undo();
+        grid.Redo();
+        grid.SelectAllInColumn(grid.CurrentOutputColumn);
+        if (grid.TryGetCurrentCell(out var column, out var value))
+        {
+            grid.FilterToValue(column, value);
+        }
+
+        for (var index = 0; index < 32; index++)
+        {
+            grid.SetValueFilter(index, null);
+        }
+
+        grid.ClearLocalView();
+        grid.GoToFirstRow();
+        var first = grid.CurrentCoordinateText();
+        grid.GoToLastRow();
+        grid.GoToPreviousRow();
+        grid.GoToNextRow();
+        grid.GoToFirstColumn();
+        grid.GoToLastColumn();
+        grid.GoToPreviousColumn();
+        grid.GoToNextColumn();
+        var cell = grid.CurrentCellText();
+        var row = grid.CurrentRowText();
+        var col = grid.CurrentColumnText();
+        var names = grid.ColumnNamesText();
+        var selected = grid.SelectedRowNumbersText();
+        var coordinate = grid.CurrentCoordinateText();
+        return "WIDTH=8 HEIGHT=6 HIDDEN=" + hidden +
+               " NAV=" + first + "/" + coordinate +
+               " COPY=" + cell.Length + "/" + row.Length + "/" + col.Length + "/" + names.Length + "/" + selected.Length;
     }
 
     /// <summary>自检：网格批量操作。</summary>

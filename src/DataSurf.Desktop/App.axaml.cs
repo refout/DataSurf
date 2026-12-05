@@ -886,6 +886,12 @@ public partial class App : Application
                 await Task.Delay(200);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_GRIDMORE") is { Length: > 0 } gridMore)
+            {
+                Console.WriteLine("GRIDMORE " + await window.DebugGridMoreAsync("public", gridMore));
+                await Task.Delay(200);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_GRIDBULK") is { Length: > 0 } gridBulk)
             {
                 Console.WriteLine("GRIDBULK " + await window.DebugGridBulkAsync("public", gridBulk));

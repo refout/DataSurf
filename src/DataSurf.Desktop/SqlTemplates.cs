@@ -63,6 +63,6 @@ internal static class SqlTemplates
 
     static SqlTemplates()
     {
-        All = Core.Concat(SqlTemplatesExtra.All).ToArray();
+        All = Core.Concat(SqlTemplatesExtra.All).Concat(SqlTemplatesMore.All).ToArray();
     }
 }
