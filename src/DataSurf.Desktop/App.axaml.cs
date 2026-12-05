@@ -1209,6 +1209,16 @@ public partial class App : Application
                 await Task.Delay(300);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_GOTOPAGE") is { Length: > 0 } gotoPageTarget)
+            {
+                var gotoParts = gotoPageTarget.Split(':', 2);
+                await window.PageToForTestAsync(
+                    "public",
+                    gotoParts[0],
+                    gotoParts.Length > 1 ? int.Parse(gotoParts[1]) : 1);
+                await Task.Delay(300);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_TABLE_COMMIT") == "1")
             {
                 await window.TableCommitForTestAsync();
@@ -1334,6 +1344,31 @@ public partial class App : Application
             {
                 window.ToggleThemeForTest();
                 await Task.Delay(600);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_CELLSQL") == "1")
+            {
+                window.CurrentGridForTest.SelectCell(0, 0);
+                Console.WriteLine(window.CurrentGridForTest.DebugCellSql());
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_EXTRACTOR") is { Length: > 0 })
+            {
+                var (extractorColumns, extractorRows, extractorIndex) = window.CurrentGridForTest.BuildExtractor();
+                var extractorWindow = GridExtractorWindow.ForTest(
+                    "结果", extractorColumns, extractorRows, extractorIndex);
+                extractorWindow.Show();
+                await Task.Delay(300);
+                Console.WriteLine("EXTRACTOR " + extractorWindow.SummaryForTest);
+                if (Environment.GetEnvironmentVariable("DS_UI_EXTRACTOR_SHOT") is { Length: > 0 } extractorShot)
+                {
+                    using var extractorBitmap = new RenderTargetBitmap(new PixelSize(640, 560), new Vector(96, 96));
+                    extractorBitmap.Render(extractorWindow);
+                    extractorBitmap.Save(extractorShot, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + extractorShot + " 640x560 extractor");
+                }
+
+                extractorWindow.Close();
             }
 
             if (Environment.GetEnvironmentVariable("DS_UI_CELLFMT") is { Length: > 0 } cellFormatInput)

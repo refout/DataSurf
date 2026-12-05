@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using System.Globalization;
 using DataSurf.Abstractions;
 using DataSurf.Core.Editing;
 using DataSurf.Core.Sql;
@@ -35,6 +36,7 @@ internal sealed class TableDocument : UserControl
     private readonly Button _more = new();
     private readonly Button _prev = new();
     private readonly TextBlock _pageLabel = new();
+    private readonly Button _gotoPage = new();
     private int _offset;
     private readonly TextBox _filter = new();
     private readonly SqlInlineEditor _where = new("筛选条件");
@@ -154,6 +156,30 @@ internal sealed class TableDocument : UserControl
         _pageLabel.Foreground = Palette.Muted;
         _pageLabel.FontSize = 11;
         _pageLabel.Text = "第 1 页";
+
+        _gotoPage.Content = "转到页…";
+        _gotoPage.VerticalAlignment = VerticalAlignment.Center;
+        ToolTip.SetTip(_gotoPage, "输入页码后按当前行数上限跳转");
+        _gotoPage.Click += async (_, _) =>
+        {
+            if (TopLevel.GetTopLevel(this) is not Window owner)
+            {
+                return;
+            }
+
+            var current = _offset / Math.Max(1, _rowLimit) + 1;
+            var input = await PromptWindow.ShowAsync(
+                owner,
+                "转到页",
+                "页码",
+                current.ToString(CultureInfo.InvariantCulture),
+                "跳转",
+                "按当前行数上限计算偏移。");
+            if (int.TryParse(input, NumberStyles.Integer, CultureInfo.InvariantCulture, out var page) && page > 0)
+            {
+                await GoToPageAsync(page);
+            }
+        };
 
         _summary.FontSize = 12;
         _summary.Foreground = Palette.Muted;
@@ -316,7 +342,7 @@ internal sealed class TableDocument : UserControl
             Spacing = 6,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, 12, 0),
-            Children = { Caption("行数"), _limit, _prev, _pageLabel, _more },
+            Children = { Caption("行数"), _limit, _prev, _pageLabel, _more, _gotoPage },
         };
         var bottomRow = new DockPanel { LastChildFill = false };
         DockPanel.SetDock(_summary, Dock.Left);
@@ -923,6 +949,25 @@ internal sealed class TableDocument : UserControl
         await LoadPageAsync(direction);
         return "PAGE offset=" + _offset + " rows=" + (_lastResult?.Rows.Count ?? 0)
                + " prev=" + (_prev.IsEnabled ? 1 : 0) + " label=" + _pageLabel.Text;
+    }
+
+    /// <summary>跳到指定页，页码从 1 开始；非法页码不动。</summary>
+    private async Task GoToPageAsync(int page)
+    {
+        if (page < 1)
+        {
+            return;
+        }
+
+        _offset = (page - 1) * Math.Max(1, _rowLimit);
+        await LoadAsync(_rowLimit);
+    }
+
+    internal async Task<string> DebugPageToAsync(int page)
+    {
+        await GoToPageAsync(page);
+        return "GOTOPAGE page=" + page + " offset=" + _offset
+               + " rows=" + (_lastResult?.Rows.Count ?? 0) + " label=" + _pageLabel.Text;
     }
 
     /// <summary>列管理的入口按钮：图标加隐藏数量，Flyout 每次打开按当前列重建。</summary>

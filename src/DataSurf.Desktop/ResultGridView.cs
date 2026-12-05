@@ -920,6 +920,15 @@ internal sealed partial class ResultGridView : UserControl
         var copyAggregate = new MenuItem { Header = "复制聚合结果" };
         copyAggregate.Click += (_, _) => _ = CopyAggregationAsync();
         menu.Items.Add(copyAggregate);
+        var copyRowValues = new MenuItem { Header = "复制当前行（制表分隔）" };
+        copyRowValues.Click += (_, _) => _ = CopyCurrentRowAsync();
+        menu.Items.Add(copyRowValues);
+        var copyColumnValues = new MenuItem { Header = "复制当前列（每行一个值）" };
+        copyColumnValues.Click += (_, _) => _ = CopyCurrentColumnAsync();
+        menu.Items.Add(copyColumnValues);
+        var copyCellSql = new MenuItem { Header = "复制为 SQL 表达式" };
+        copyCellSql.Click += (_, _) => _ = CopyCurrentCellSqlAsync();
+        menu.Items.Add(copyCellSql);
         menu.Items.Add(new Separator());
         var hideEmpty = new MenuItem { Header = "隐藏空列" };
         hideEmpty.Click += (_, _) => HideEmptyColumns();
@@ -949,6 +958,25 @@ internal sealed partial class ResultGridView : UserControl
             }
         };
         menu.Items.Add(treeTable);
+
+        var extractor = new MenuItem { Header = "以提取器查看…" };
+        extractor.Click += (_, _) =>
+        {
+            if (TopLevel.GetTopLevel(this) is not Window owner)
+            {
+                return;
+            }
+
+            var (columns, rows, index) = BuildExtractor();
+            if (columns.Length == 0)
+            {
+                StatusRequested?.Invoke("没有可展示的结果");
+                return;
+            }
+
+            GridExtractorWindow.ShowFor(owner, "结果", columns, rows, index);
+        };
+        menu.Items.Add(extractor);
 
         menu.Items.Add(new Separator());
         var formats = new[] { "CSV", "XLSX", "JSON", "INSERT" };
@@ -1984,6 +2012,84 @@ internal sealed partial class ResultGridView : UserControl
             ? "TREE n=0"
             : "TREE n=" + nodes.Length + " first=" + nodes[0].Value + "×" + nodes[0].Count +
               " line=" + (nodes[0].Lines.Count > 0 ? nodes[0].Lines[0] : "-");
+    }
+
+    /// <summary>提取器数据：可见列、可见行的显示值，以及当前行位置。</summary>
+    internal (string[] Columns, string[][] Rows, int Index) BuildExtractor()
+    {
+        if (_result is null)
+        {
+            return (Array.Empty<string>(), Array.Empty<string[]>(), 0);
+        }
+
+        var visible = Enumerable.Range(0, _result.Columns.Count).Where(IsColumnVisible).ToArray();
+        var columns = visible.Select(DisplayColumnNameAt).ToArray();
+        var rows = _rows.Select(row => visible.Select(index => Format(row.Current(index))).ToArray()).ToArray();
+        var index = _rows.Count == 0 ? 0 : Math.Clamp(_grid.SelectedIndex, 0, _rows.Count - 1);
+        return (columns, rows, index);
+    }
+
+    internal string DebugExtractor()
+    {
+        var (columns, rows, index) = BuildExtractor();
+        return columns.Length == 0
+            ? "EXTRACTOR empty"
+            : "EXTRACTOR cols=" + columns.Length + " rows=" + rows.Length
+              + " first=" + columns[0] + "=" + (rows.Length > 0 && rows[0].Length > 0 ? rows[0][0] : "-")
+              + " index=" + (index + 1);
+    }
+
+    internal string DebugCellSql()
+    {
+        var column = CurrentOutputColumn;
+        if (_result is null || column < 0 || _grid.SelectedIndex < 0 || _grid.SelectedIndex >= _rows.Count)
+        {
+            return "CELLSQL none";
+        }
+
+        var sql = SqlValue(_rows[_grid.SelectedIndex].Current(column));
+        return "CELLSQL len=" + sql.Length + " text=" + sql;
+    }
+
+    private async Task CopyCurrentCellSqlAsync()
+    {
+        var column = CurrentOutputColumn;
+        if (_result is null || column < 0 || _grid.SelectedIndex < 0 || _grid.SelectedIndex >= _rows.Count)
+        {
+            StatusRequested?.Invoke("先选中一个单元格");
+            return;
+        }
+
+        var sql = SqlValue(_rows[_grid.SelectedIndex].Current(column));
+        var ok = await ClipboardText.SetAsync(this, sql);
+        StatusRequested?.Invoke(ok ? "已复制 SQL 表达式" : "复制失败：剪贴板不可用");
+    }
+
+    private async Task CopyCurrentRowAsync()
+    {
+        var values = CurrentRowValues();
+        if (values.Count == 0)
+        {
+            StatusRequested?.Invoke("没有可复制的行");
+            return;
+        }
+
+        var ok = await ClipboardText.SetAsync(this, string.Join("\t", values.Select(value => value.Value)));
+        StatusRequested?.Invoke(ok ? "已复制当前行 " + values.Count + " 个值" : "复制失败：剪贴板不可用");
+    }
+
+    private async Task CopyCurrentColumnAsync()
+    {
+        var column = CurrentOutputColumn;
+        if (column < 0 || _rows.Count == 0)
+        {
+            StatusRequested?.Invoke("先选中要复制的列");
+            return;
+        }
+
+        var text = string.Join("\n", _rows.Select(row => Format(row.Current(column))));
+        var ok = await ClipboardText.SetAsync(this, text);
+        StatusRequested?.Invoke(ok ? "已复制第 " + (column + 1) + " 列 " + _rows.Count + " 个值" : "复制失败：剪贴板不可用");
     }
 
     internal GridGroupWindow.Group[] GroupSummaryForTest()    {
