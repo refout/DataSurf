@@ -4,6 +4,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using DataSurf.Abstractions;
 
 namespace DataSurf.Desktop;
@@ -45,6 +46,7 @@ internal sealed class ConnectDialog : Window
     private readonly TextBox _database = new() { Text = "postgres" };
     private readonly TextBox _user = new() { Text = "postgres" };
     private readonly TextBox _password = new() { PasswordChar = '•' };
+    private readonly CheckBox _savePassword = new() { Content = "保存密码", FontSize = 12, IsChecked = true, HorizontalAlignment = HorizontalAlignment.Left, HorizontalContentAlignment = HorizontalAlignment.Left };
     private readonly TextBox _file = new() { PlaceholderText = "例如 D:\\data\\app.db" };
     private readonly TextBox _redisHost = new() { Text = "localhost" };
     private readonly TextBox _redisPort = new() { Text = "6379" };
@@ -94,7 +96,17 @@ internal sealed class ConnectDialog : Window
     private readonly StackPanel _sshFields;
     private readonly StackPanel _tlsFields;
     private readonly StackPanel _proxyFields;
-    private readonly Expander _transportExpander;
+    private readonly ListBox _nav;
+    private readonly ScrollViewer[] _pages;
+    private IReadOnlyList<string>? _allSchemas;
+    private readonly HashSet<string> _hiddenSchemas;
+    private readonly Dictionary<string, CheckBox> _schemaChecks = new(StringComparer.OrdinalIgnoreCase);
+    private readonly IReadOnlyList<string>? _databases;
+    private readonly string? _currentDatabase;
+    private readonly Func<string, Task<IReadOnlyList<string>>>? _schemaLoader;
+    private readonly StackPanel _schemaListHost = new() { Spacing = 4 };
+    private readonly TextBlock _schemaStatus = new() { FontSize = 11, Foreground = Palette.Faint, IsVisible = false };
+    private ComboBox? _databaseChoice;
 
     public ConnectDialog(
         IReadOnlyList<ProviderDescriptor> providers,
@@ -102,15 +114,28 @@ internal sealed class ConnectDialog : Window
         ConnectionProfile? last = null,
         IReadOnlyList<string>? existingNames = null,
         string? title = null,
-        string? submitText = null)
+        string? submitText = null,
+        IReadOnlyList<string>? schemas = null,
+        IReadOnlyList<string>? hiddenSchemas = null,
+        bool savePassword = true,
+        IReadOnlyList<string>? databases = null,
+        string? currentDatabase = null,
+        Func<string, Task<IReadOnlyList<string>>>? schemaLoader = null)
     {
         _providers = providers;
         _existingNames = existingNames ?? Array.Empty<string>();
+        _allSchemas = schemas;
+        _databases = databases;
+        _currentDatabase = currentDatabase;
+        _schemaLoader = schemaLoader;
+        _savePassword.IsChecked = savePassword;
+        _hiddenSchemas = new HashSet<string>(hiddenSchemas ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
         _dialogTitle = title ?? "连接到数据源";
         Title = _dialogTitle;
-        Width = 600;
-        Height = 660;
-        MinHeight = 480;
+        Width = 820;
+        Height = 610;
+        MinWidth = 720;
+        MinHeight = 500;
         CanResize = true;
         Background = Palette.Surface;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
@@ -153,7 +178,13 @@ internal sealed class ConnectDialog : Window
         _postgres = Group(
             Pair("主机", _host, "端口", _port, 150),
             Row("数据库", _database),
-            Pair("用户名", _user, "密码", _password, 150));
+            Pair("用户名", _user, "密码", _password, 150),
+            new Avalonia.Controls.Grid
+            {
+                ColumnDefinitions = new ColumnDefinitions("150,*"),
+                Children = { _savePassword },
+            });
+        Avalonia.Controls.Grid.SetColumn(_savePassword, 1);
         _sqlite = Group(Row("数据库文件", _file));
         _redis = Group(
             Pair("主机", _redisHost, "端口", _redisPort, 150),
@@ -199,33 +230,147 @@ internal sealed class ConnectDialog : Window
             }
         };
 
-        var transport = new StackPanel
-        {
-            Spacing = 8,
-            Children =
-            {
-                _useTunnel,
-                _sshFields,
-                _useTls,
-                _tlsFields,
-                _useProxy,
-                _proxyFields,
-            },
-        };
-
         _error = new TextBlock { FontSize = 11, Foreground = Palette.Error, IsVisible = false };
 
-        _transportExpander = new Expander
-        {
-            Header = new TextBlock { Text = "隧道、证书与代理（可选）", FontSize = 12 },
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            Content = transport,
-        };
+        var generalPage = Page(
+            "常规",
+            "连接地址和登录凭据。",
+            Row("数据源类型", _providerBox),
+            Row("名称", _name),
+            Divider(),
+            _postgres,
+            _sqlite,
+            _redis);
 
-        _providerBox.SelectionChanged += (_, _) =>
+        var optionsPage = Page(
+            "选项",
+            "连接建立后使用的默认行为。",
+            Pair("连接超时", _connectTimeout, "命令超时", _commandTimeout, 150),
+            Row("时区", _timeZone),
+            new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 18,
+                Margin = new Thickness(0, 4, 0, 0),
+                Children = { _readOnly, _allowAgent },
+            });
+
+        var securityPage = Page(
+            "隧道与 TLS",
+            "需要跳板机、证书或代理时在这里配置，不启用就保持默认。",
+            Section("SSH 跳板机", _useTunnel, _sshFields),
+            Divider(),
+            Section("TLS", _useTls, _tlsFields),
+            Divider(),
+            Section("代理", _useProxy, _proxyFields));
+
+        var schemasPage = Page(
+            "架构",
+            "选择结构树里要显示的模式；取消勾选只是隐藏，不会删除数据库对象。",
+            BuildSchemaList());
+
+        var advancedPage = Page(
+            "高级",
+            "数据源标识与只读信息。连接参数请在上面的字段中修改。",
+            Row("数据源 ID", new TextBox
+            {
+                Text = ProviderId,
+                IsReadOnly = true,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+            }),
+            Row("密码存储", new TextBlock
+            {
+                Text = "密码单独写入系统凭据库，不进入连接配置。",
+                FontSize = 12,
+                Foreground = Palette.Faint,
+                TextWrapping = TextWrapping.Wrap,
+                VerticalAlignment = VerticalAlignment.Center,
+            }));
+
+        _pages = new[] { generalPage, optionsPage, securityPage, schemasPage, advancedPage };
+        _nav = new ListBox
         {
-            UpdateFields();
-            UpdateTitle();
+            Width = 168,
+            Background = Palette.SurfaceAlt,
+            BorderThickness = new Thickness(0),
+            Padding = new Thickness(6, 8),
+            ItemsSource = new[]
+            {
+                new NavEntry("常规", "database"),
+                new NavEntry("选项", "settings"),
+                new NavEntry("隧道与 TLS", "lock"),
+                new NavEntry("架构", "folder"),
+                new NavEntry("高级", "terminal"),
+            },
+            ItemTemplate = new FuncDataTemplate<NavEntry>((entry, _) => new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 8,
+                VerticalAlignment = VerticalAlignment.Center,
+                Children =
+                {
+                    Icons.View(entry.Icon, 14, Palette.Muted),
+                    new TextBlock
+                    {
+                        Text = entry.Title,
+                        FontSize = 12,
+                        VerticalAlignment = VerticalAlignment.Center,
+                    },
+                },
+            }, supportsRecycling: true),
+            SelectedIndex = 0,
+        };
+        _nav.SelectionChanged += (_, _) => ShowPage();
+        _nav.Styles.Add(new Style(x => x.OfType<ListBoxItem>())
+        {
+            Setters =
+            {
+                new Setter(ListBoxItem.MinHeightProperty, 30d),
+                new Setter(ListBoxItem.PaddingProperty, new Thickness(10, 0)),
+                new Setter(Avalonia.Controls.Primitives.TemplatedControl.FontSizeProperty, 12d),
+            },
+        });
+
+        var pageHost = new Avalonia.Controls.Grid();
+        for (var i = 0; i < _pages.Length; i++)
+        {
+            _pages[i].IsVisible = i == 0;
+            pageHost.Children.Add(_pages[i]);
+        }
+
+        var body = new Avalonia.Controls.Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("168,*"),
+        };
+        Avalonia.Controls.Grid.SetColumn(_nav, 0);
+        body.Children.Add(_nav);
+        Avalonia.Controls.Grid.SetColumn(pageHost, 1);
+        body.Children.Add(pageHost);
+
+        var header = new Border
+        {
+            Padding = new Thickness(18, 12),
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 0, 0, 1),
+            Child = new StackPanel
+            {
+                Spacing = 2,
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = "数据源属性",
+                        FontSize = 15,
+                        FontWeight = FontWeight.SemiBold,
+                    },
+                    new TextBlock
+                    {
+                        Text = "连接、凭据和网络设置",
+                        FontSize = 11,
+                        Foreground = Palette.Muted,
+                    },
+                },
+            },
         };
 
         var connect = new Button { Content = submitText ?? "连接", IsDefault = true, MinWidth = 88 };
@@ -238,44 +383,35 @@ internal sealed class ConnectDialog : Window
                 return;
             }
 
-            Close(profile);
+            Close(new ConnectionEditResult(profile, SelectedHiddenSchemas, _savePassword.IsChecked == true));
         };
         cancel.Click += (_, _) => Close(null);
 
-        Content = new ScrollViewer
+        var footerPanel = new StackPanel { Spacing = 8 };
+        footerPanel.Children.Add(_error);
+        footerPanel.Children.Add(new StackPanel
         {
-            Content = new StackPanel
-            {
-                Margin = new Thickness(20),
-                Spacing = 12,
-                Children =
-                {
-                    Row("数据源类型", _providerBox),
-                    Row("连接名", _name),
-                    new StackPanel
-                    {
-                        Orientation = Orientation.Horizontal,
-                        Spacing = 18,
-                        Children = { _allowAgent, _readOnly },
-                    },
-                    Pair("连接超时", _connectTimeout, "命令超时", _commandTimeout, 150),
-                    Row("时区", _timeZone),
-                    _postgres,
-                    _sqlite,
-                    _redis,
-                    _transportExpander,
-                    _error,
-                    new StackPanel
-                    {
-                        Orientation = Orientation.Horizontal,
-                        Spacing = 8,
-                        HorizontalAlignment = HorizontalAlignment.Right,
-                        Margin = new Thickness(0, 8, 0, 0),
-                        Children = { cancel, connect },
-                    },
-                },
-            },
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Children = { cancel, connect },
+        });
+
+        var footer = new Border
+        {
+            Padding = new Thickness(18, 10),
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 1, 0, 0),
+            Child = footerPanel,
         };
+
+        var root = new DockPanel();
+        DockPanel.SetDock(header, Dock.Top);
+        root.Children.Add(header);
+        DockPanel.SetDock(footer, Dock.Bottom);
+        root.Children.Add(footer);
+        root.Children.Add(body);
+        Content = root;
 
         var remembered = last ?? _lastUsed;
         if (remembered is not null)
@@ -285,18 +421,160 @@ internal sealed class ConnectDialog : Window
 
         UpdateFields();
         UpdateTitle();
+        _providerBox.SelectionChanged += (_, _) =>
+        {
+            UpdateFields();
+            UpdateTitle();
+        };
+        _nav.SelectedIndex = 0;
     }
 
-    public static Task<ConnectionProfile?> ShowAsync(
+    private IReadOnlyList<string>? SelectedHiddenSchemas =>
+        _allSchemas is null
+            ? null
+            : _allSchemas
+                .Where(schema => !_schemaChecks.TryGetValue(schema, out var check) || check.IsChecked != true)
+                .ToArray();
+
+    private Control BuildSchemaList()
+    {
+        var panel = new StackPanel { Spacing = 8 };
+        if (_databases is { Count: > 1 })
+        {
+            var database = new ComboBox
+            {
+                ItemsSource = _databases,
+                SelectedItem = _currentDatabase ?? _databases[0],
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+            };
+            _databaseChoice = database;
+            database.SelectionChanged += async (_, _) =>
+            {
+                if (database.SelectedItem is not string selected || _schemaLoader is null)
+                {
+                    return;
+                }
+
+                _database.Text = selected;
+                _schemaStatus.Text = "正在读取 " + selected + " 的模式…";
+                _schemaStatus.IsVisible = true;
+                try
+                {
+                    _allSchemas = await _schemaLoader(selected);
+                    _schemaStatus.IsVisible = false;
+                    RenderSchemas();
+                }
+                catch (Exception ex)
+                {
+                    _schemaStatus.Text = "读取模式失败：" + ex.Message;
+                    _schemaStatus.IsVisible = true;
+                }
+            };
+            panel.Children.Add(Row("数据库", database));
+        }
+
+        var selectAll = new Button
+        {
+            Content = "全选",
+            Height = 26,
+            MinHeight = 26,
+            Padding = new Thickness(10, 0),
+        };
+        selectAll.Click += (_, _) =>
+        {
+            foreach (var check in _schemaChecks.Values)
+            {
+                check.IsChecked = true;
+            }
+        };
+        var selectNone = new Button
+        {
+            Content = "全不选",
+            Height = 26,
+            MinHeight = 26,
+            Padding = new Thickness(10, 0),
+        };
+        selectNone.Click += (_, _) =>
+        {
+            foreach (var check in _schemaChecks.Values)
+            {
+                check.IsChecked = false;
+            }
+        };
+        panel.Children.Add(new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            Children = { selectAll, selectNone },
+        });
+        panel.Children.Add(_schemaStatus);
+        panel.Children.Add(_schemaListHost);
+        RenderSchemas();
+        return panel;
+    }
+
+    private void RenderSchemas()
+    {
+        _schemaChecks.Clear();
+        _schemaListHost.Children.Clear();
+        if (_allSchemas is null)
+        {
+            _schemaStatus.Text = "当前连接没有可读取的模式列表。保存后可在结构树里用“选择模式”调整。";
+            _schemaStatus.IsVisible = true;
+            return;
+        }
+
+        if (_allSchemas.Count == 0)
+        {
+            _schemaStatus.Text = "这个数据库没有模式。";
+            _schemaStatus.IsVisible = true;
+            return;
+        }
+
+        _schemaStatus.IsVisible = false;
+        foreach (var schema in _allSchemas)
+        {
+            var check = new CheckBox
+            {
+                Content = schema,
+                IsChecked = !_hiddenSchemas.Contains(schema),
+                FontSize = 12,
+                MinHeight = 26,
+            };
+            _schemaChecks[schema] = check;
+            _schemaListHost.Children.Add(check);
+        }
+    }
+
+    private void ShowPage()
+    {
+        var index = Math.Clamp(_nav.SelectedIndex, 0, _pages.Length - 1);
+        for (var i = 0; i < _pages.Length; i++)
+        {
+            _pages[i].IsVisible = i == index;
+        }
+    }
+
+    internal void SelectTabForDebug(int index) => _nav.SelectedIndex = index;
+
+    internal void SelectDatabaseForDebug(string database) => _databaseChoice!.SelectedItem = database;
+
+    public static Task<ConnectionEditResult?> ShowAsync(
         Window owner,
         IReadOnlyList<ProviderDescriptor> providers,
         string? defaultProvider,
         ConnectionProfile? last = null,
         IReadOnlyList<string>? existingNames = null,
         string? title = null,
-        string? submitText = null)
-        => new ConnectDialog(providers, defaultProvider, last, existingNames, title, submitText)
-            .ShowDialog<ConnectionProfile?>(owner);
+        string? submitText = null,
+        IReadOnlyList<string>? schemas = null,
+        IReadOnlyList<string>? hiddenSchemas = null,
+        bool savePassword = true,
+        IReadOnlyList<string>? databases = null,
+        string? currentDatabase = null,
+        Func<string, Task<IReadOnlyList<string>>>? schemaLoader = null)
+        => new ConnectDialog(providers, defaultProvider, last, existingNames, title, submitText, schemas, hiddenSchemas, savePassword, databases, currentDatabase, schemaLoader)
+            .ShowDialog<ConnectionEditResult?>(owner);
 
     private string ProviderId =>
         _providers.Count == 0 ? "postgres" : _providers[Math.Clamp(_providerBox.SelectedIndex, 0, _providers.Count - 1)].Id;
@@ -374,7 +652,7 @@ internal sealed class ConnectDialog : Window
             _name.SelectAll();
             return Fail(duplicate);
         }
-        var profile = new ConnectionProfile(id, name, connection, ReadOnly: _readOnly.IsChecked == true, Tls: ReadTls(), Proxy: ReadProxy(), AllowAgent: _allowAgent.IsChecked != false, ConnectTimeoutSeconds: TimeoutValue(_connectTimeout), CommandTimeoutSeconds: CommandTimeoutValue(), TimeZone: ConnectionTimeZone());
+        var profile = new ConnectionProfile(id, name, connection, ReadOnly: _readOnly.IsChecked == true, Tls: ReadTls(), Proxy: ReadProxy(), AllowAgent: _allowAgent.IsChecked != false, ConnectTimeoutSeconds: TimeoutValue(_connectTimeout), CommandTimeoutSeconds: CommandTimeoutValue(), TimeZone: ConnectionTimeZone(), SavePassword: _savePassword.IsChecked == true);
         if (_useTunnel.IsChecked == true)
         {
             if (Blank(_sshHost.Text))
@@ -582,13 +860,16 @@ internal sealed class ConnectDialog : Window
 
     private static ConnectionProfile? _lastUsed;
 
-    /// <summary>自检用：展开隧道与证书分组。</summary>
-    internal void ExpandTransport() => _transportExpander.IsExpanded = true;
+    /// <summary>自检用：切到指定分类页。</summary>
+    internal void ShowPageForTest(int index) => _nav.SelectedIndex = Math.Clamp(index, 0, _pages.Length - 1);
+
+    /// <summary>自检用：切到隧道与 TLS 页。</summary>
+    internal void ExpandTransport() => _nav.SelectedIndex = 2;
 
     /// <summary>自检用：把三组开关都打开，检查字段排版。</summary>
     internal void EnableTransportGroups()
     {
-        _transportExpander.IsExpanded = true;
+        _nav.SelectedIndex = 2;
         _useTunnel.IsChecked = true;
         _useTls.IsChecked = true;
         _useProxy.IsChecked = true;
@@ -645,6 +926,69 @@ internal sealed class ConnectDialog : Window
         var value = TimeZoneCatalog.Value(_timeZone.SelectedIndex);
         return value.Length == 0 ? null : value;
     }
+
+    private sealed record NavEntry(string Title, string Icon);
+
+    internal sealed record ConnectionEditResult(
+        ConnectionProfile Profile,
+        IReadOnlyList<string>? HiddenSchemas,
+        bool SavePassword = true);
+
+    private static ScrollViewer Page(string title, string subtitle, params Control[] children)    {
+        var panel = new StackPanel
+        {
+            Margin = new Thickness(20, 16),
+            Spacing = 14,
+        };
+        panel.Children.Add(new TextBlock
+        {
+            Text = title,
+            FontSize = 15,
+            FontWeight = FontWeight.SemiBold,
+        });
+        panel.Children.Add(new TextBlock
+        {
+            Text = subtitle,
+            FontSize = 11,
+            Foreground = Palette.Muted,
+            TextWrapping = TextWrapping.Wrap,
+        });
+        foreach (var child in children)
+        {
+            panel.Children.Add(child);
+        }
+
+        return new ScrollViewer
+        {
+            Content = panel,
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+        };
+    }
+
+    private static Control Section(string title, params Control[] children)
+    {
+        var panel = new StackPanel { Spacing = 8 };
+        panel.Children.Add(new TextBlock
+        {
+            Text = title,
+            FontSize = 12,
+            FontWeight = FontWeight.SemiBold,
+            Foreground = Palette.Text,
+        });
+        foreach (var child in children)
+        {
+            panel.Children.Add(child);
+        }
+
+        return panel;
+    }
+
+    private static Border Divider() => new()
+    {
+        Height = 1,
+        Background = Palette.Border,
+        Margin = new Thickness(0, 2),
+    };
 
     private static StackPanel Group(params Control[] children)
     {

@@ -16,6 +16,10 @@
   </Application.Resources>
 
   <Application.Styles>
+    <!-- 基础 Fluent 主题先兜住 ContextMenu / MenuItem 这类控件的模板，
+         FluentAvalonia 再覆盖颜色和控件外观。之前只挂 FluentAvaloniaTheme，
+         右键菜单能 Open 但没有模板，弹出来是一个 196×0 的空窗。 -->
+    <FluentTheme />
     <sty:FluentAvaloniaTheme />
     <!-- AvaloniaEdit 的控件模板 -->
     <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
@@ -30,6 +34,16 @@
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- 右键菜单：DataGrip 的行高约 28，字号 12，分组之间靠分隔线，而不是把命令全平铺 -->
+    <Style Selector="ContextMenu">
+      <Setter Property="MinWidth" Value="196" />
+    </Style>
+    <Style Selector="MenuItem">
+      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="8,0" />
     </Style>
 
     <!-- 状态栏里的图标开关：状态栏只有 28 高，用 24 的方框，别顶出去 -->
@@ -90,6 +104,13 @@
 
     <Style Selector="DataGridRowHeader">
       <Setter Property="Padding" Value="0,0,8,0" />
+    </Style>
+
+    <!-- 表头内容铺满整列，漏斗和排序图标才能贴到列右边，和 DataGrip 一致 -->
+    <Style Selector="DataGridColumnHeader">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="MinHeight" Value="30" />
     </Style>
   </Application.Styles>
 

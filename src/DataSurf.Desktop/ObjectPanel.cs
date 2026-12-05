@@ -23,8 +23,16 @@ internal sealed class ObjectPanel : Border
     private readonly ScrollViewer _ddlScroll;
     private readonly TextBlock _columnTab = new() { Text = "列", FontSize = 12 };
     private readonly TextBlock _ddlTab = new() { Text = "DDL", FontSize = 12 };
+    private readonly TextBlock _privilegeTab = new() { Text = "权限", FontSize = 12 };
+    private readonly TextBlock _dependencyTab = new() { Text = "依赖", FontSize = 12 };
     private readonly Border _columnTabHost;
     private readonly Border _ddlTabHost;
+    private readonly Border _privilegeTabHost;
+    private readonly Border _dependencyTabHost;
+    private readonly TextBlock _privilegeText = new();
+    private readonly TextBlock _dependencyText = new();
+    private readonly ScrollViewer _privilegeScroll = new();
+    private readonly ScrollViewer _dependencyScroll = new();
     private IDbSession? _session;
     private string _container = string.Empty;
     private string _name = string.Empty;
@@ -66,14 +74,16 @@ internal sealed class ObjectPanel : Border
         DockPanel.SetDock(close, Dock.Right);
         header.Children.Add(close);
 
-        _columnTabHost = Tab(_columnTab, () => ShowTab(columns: true));
-        _ddlTabHost = Tab(_ddlTab, () => ShowTab(columns: false));
+        _columnTabHost = Tab(_columnTab, () => ShowTab(DetailTab.Columns));
+        _ddlTabHost = Tab(_ddlTab, () => ShowTab(DetailTab.Ddl));
+        _privilegeTabHost = Tab(_privilegeTab, () => ShowTab(DetailTab.Privileges));
+        _dependencyTabHost = Tab(_dependencyTab, () => ShowTab(DetailTab.Dependencies));
 
         var tabs = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Background = Palette.SurfaceAlt,
-            Children = { _columnTabHost, _ddlTabHost },
+            Children = { _columnTabHost, _ddlTabHost, _privilegeTabHost, _dependencyTabHost },
         };
 
         _columns.Margin = new Thickness(0, 4, 0, 8);
@@ -118,7 +128,20 @@ internal sealed class ObjectPanel : Border
         ddlBody.Children.Add(ddlActions);
         ddlBody.Children.Add(_ddlScroll);
 
-        var body = new Panel { Children = { _columnScroll, ddlBody } };
+        foreach (var block in new[] { _privilegeText, _dependencyText })
+        {
+            block.FontFamily = FontFamily.Parse(Palette.MonoFont);
+            block.FontSize = 11;
+            block.Foreground = Palette.Text;
+            block.TextWrapping = TextWrapping.Wrap;
+            block.Margin = new Thickness(10, 8);
+        }
+
+        _privilegeScroll.Content = _privilegeText;
+        _privilegeScroll.IsVisible = false;
+        _dependencyScroll.Content = _dependencyText;
+        _dependencyScroll.IsVisible = false;
+        var body = new Panel { Children = { _columnScroll, ddlBody, _privilegeScroll, _dependencyScroll } };
         _ddlHost = ddlBody;
 
         var root = new DockPanel { LastChildFill = true };
@@ -129,7 +152,7 @@ internal sealed class ObjectPanel : Border
         root.Children.Add(body);
 
         Child = root;
-        ShowTab(columns: true);
+        ShowTab(DetailTab.Columns);
     }
 
     /// <summary>面板自己关掉时通知外壳，让菜单里的勾选状态跟着复位。</summary>
@@ -215,7 +238,7 @@ internal sealed class ObjectPanel : Border
         _columns.Children.Clear();
         _ddl.Text = string.Empty;
         IsVisible = true;
-        ShowTab(columns: true);
+        ShowTab(DetailTab.Columns);
 
         SetStatus("读取列定义…");
         try
@@ -259,15 +282,25 @@ internal sealed class ObjectPanel : Border
         }
     }
 
-    public async Task ShowDdlAsync()
+    internal void ShowDetailTabForDebug(string tab)
     {
+        ShowTab(tab.ToLowerInvariant() switch
+        {
+            "ddl" => DetailTab.Ddl,
+            "privilege" or "privileges" => DetailTab.Privileges,
+            "dependency" or "dependencies" => DetailTab.Dependencies,
+            _ => DetailTab.Columns,
+        });
+    }
+
+    public async Task ShowDdlAsync()    {
         if (_session is null || _loadingDdl)
         {
             return;
         }
 
         _loadingDdl = true;
-        ShowTab(columns: false);
+        ShowTab(DetailTab.Ddl);
         _loadingDdl = false;
         if (!string.IsNullOrWhiteSpace(_ddl.Text))
         {
@@ -320,20 +353,41 @@ internal sealed class ObjectPanel : Border
 
     private void SetStatus(string message) => _subtitle.Text = message;
 
-    private void ShowTab(bool columns)
+    private enum DetailTab
     {
-        _columnScroll.IsVisible = columns;
-        _ddlScroll.IsVisible = !columns;
+        Columns,
+        Ddl,
+        Privileges,
+        Dependencies,
+    }
+
+    private void ShowTab(DetailTab tab)
+    {
+        _columnScroll.IsVisible = tab == DetailTab.Columns;
+        _ddlScroll.IsVisible = tab == DetailTab.Ddl;
         if (_ddlHost is not null)
         {
-            _ddlHost.IsVisible = !columns;
+            _ddlHost.IsVisible = tab == DetailTab.Ddl;
         }
-        Paint(_columnTab, _columnTabHost, columns);
-        Paint(_ddlTab, _ddlTabHost, !columns);
 
-        if (!columns)
+        _privilegeScroll.IsVisible = tab == DetailTab.Privileges;
+        _dependencyScroll.IsVisible = tab == DetailTab.Dependencies;
+        Paint(_columnTab, _columnTabHost, tab == DetailTab.Columns);
+        Paint(_ddlTab, _ddlTabHost, tab == DetailTab.Ddl);
+        Paint(_privilegeTab, _privilegeTabHost, tab == DetailTab.Privileges);
+        Paint(_dependencyTab, _dependencyTabHost, tab == DetailTab.Dependencies);
+
+        if (tab == DetailTab.Ddl)
         {
             _ = ShowDdlAsync();
+        }
+        else if (tab == DetailTab.Privileges)
+        {
+            _ = LoadPrivilegesAsync();
+        }
+        else if (tab == DetailTab.Dependencies)
+        {
+            _ = LoadDependenciesAsync();
         }
 
         static void Paint(TextBlock label, Border host, bool selected)
@@ -342,6 +396,121 @@ internal sealed class ObjectPanel : Border
             host.Background = selected ? Palette.Surface : Brushes.Transparent;
             host.BorderThickness = new Thickness(0, 0, 0, selected ? 2 : 0);
             host.BorderBrush = Palette.Accent;
+        }
+    }
+
+    private async Task LoadPrivilegesAsync()
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        _privilegeText.Text = "读取中…";
+        if (_kind is not ("table" or "view"))
+        {
+            _privilegeText.Text = "该对象没有表级权限视图。";
+            return;
+        }
+
+        try
+        {
+            var owner = await _session.ExecuteWithParametersAsync(
+                """
+                select pg_get_userbyid(c.relowner)
+                from pg_class c
+                join pg_namespace n on n.oid = c.relnamespace
+                where n.nspname = @p1 and c.relname = @p2
+                """,
+                new object?[] { _container, _name },
+                DataSurf.Abstractions.SqlParameterStyle.Named,
+                CancellationToken.None);
+            var grants = await _session.ExecuteWithParametersAsync(
+                """
+                select grantee, privilege_type, is_grantable
+                from information_schema.role_table_grants
+                where table_schema = @p1 and table_name = @p2
+                order by grantee, privilege_type
+                """,
+                new object?[] { _container, _name },
+                DataSurf.Abstractions.SqlParameterStyle.Named,
+                CancellationToken.None);
+
+            var lines = new List<string>();
+            if (owner.Rows.Count > 0)
+            {
+                lines.Add("所有者  " + Convert.ToString(owner.Rows[0][0]));
+            }
+
+            if (grants.Rows.Count == 0)
+            {
+                lines.Add("没有显式授权");
+            }
+            else
+            {
+                foreach (var row in grants.Rows)
+                {
+                    var grantable = Convert.ToString(row[2])?.Equals("YES", StringComparison.OrdinalIgnoreCase) == true
+                        ? " (可转授)"
+                        : string.Empty;
+                    lines.Add(Convert.ToString(row[0]) + "  " + Convert.ToString(row[1]) + grantable);
+                }
+            }
+
+            _privilegeText.Text = string.Join("\n", lines);
+        }
+        catch (Exception ex)
+        {
+            _privilegeText.Text = ex.Message;
+        }
+    }
+
+    private async Task LoadDependenciesAsync()
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        if (_kind is not ("table" or "view"))
+        {
+            _dependencyText.Text = "该对象没有依赖视图。";
+            return;
+        }
+
+        _dependencyText.Text = "读取中…";
+        try
+        {
+            var result = await _session.ExecuteWithParametersAsync(
+                """
+                select distinct vn.nspname || '.' || v.relname, '视图'
+                from pg_depend d
+                join pg_rewrite r on r.oid = d.objid
+                join pg_class v on v.oid = r.ev_class
+                join pg_namespace vn on vn.oid = v.relnamespace
+                where d.refobjid = to_regclass(format('%I.%I', @p1, @p2))
+                  and v.oid <> d.refobjid
+                union all
+                select fn.nspname || '.' || t.relname, '外键'
+                from pg_constraint f
+                join pg_class t on t.oid = f.conrelid
+                join pg_namespace fn on fn.oid = t.relnamespace
+                where f.contype = 'f'
+                  and f.confrelid = to_regclass(format('%I.%I', @p1, @p2))
+                order by 2, 1
+                """,
+                new object?[] { _container, _name },
+                DataSurf.Abstractions.SqlParameterStyle.Named,
+                CancellationToken.None);
+
+            _dependencyText.Text = result.Rows.Count == 0
+                ? "没有依赖此对象的视图或外键。"
+                : string.Join("\n", result.Rows.Select(row =>
+                    Convert.ToString(row[1]) + "  " + Convert.ToString(row[0])));
+        }
+        catch (Exception ex)
+        {
+            _dependencyText.Text = ex.Message;
         }
     }
 

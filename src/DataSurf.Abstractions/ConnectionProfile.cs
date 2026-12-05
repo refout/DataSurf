@@ -13,4 +13,5 @@ public sealed record ConnectionProfile(
     bool AllowAgent = true,
     int? ConnectTimeoutSeconds = null,
     int? CommandTimeoutSeconds = null,
-    string? TimeZone = null);
+    string? TimeZone = null,
+    bool SavePassword = true);

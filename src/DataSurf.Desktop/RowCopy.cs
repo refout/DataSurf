@@ -69,6 +69,19 @@ internal static class RowCopy
                 return ("结果里找不到主键列，只能生成 INSERT", true);
             }
         }
+        else if (mode == "delete")
+        {
+            if (keyColumns.Count == 0)
+            {
+                return ("该表没有主键，无法生成 DELETE", true);
+            }
+
+            statements = CopyAsSql.DeleteMany(schema, table, result, rows, keyColumns, dialect);
+            if (statements is null)
+            {
+                return ("结果里找不到主键列，无法生成 DELETE", true);
+            }
+        }
         else
         {
             var columns = mode == "insert-selected" && selectedNames.Count > 0

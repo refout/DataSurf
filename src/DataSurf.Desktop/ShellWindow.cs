@@ -1,9 +1,13 @@
 using System.Text;
+using System.Text.RegularExpressions;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -41,16 +45,35 @@ internal sealed class ShellWindow : Window
     private ExecutionPipeline _pipeline = new();
     private string? _environment;
     private readonly SqlLineColorizer _colorizer = new();
+    private readonly BookmarkLineColorizer _bookmarkColorizer = new();
+    private readonly BookmarkMargin _bookmarkMargin;
+    private readonly Dictionary<QueryDocument, HashSet<int>> _bookmarks = new();
+    private readonly Dictionary<QueryDocument, Dictionary<int, int>> _bookmarkSlots = new();
+    private readonly List<(QueryDocument Doc, int Line, int Column)> _navPoints = new();
+    private readonly List<(int Start, int Length)> _selectionPath = new();
+    private int _navIndex = -1;
+    private bool _navRestoring;
+    private int _navGuardOffset = -1;
+    private int _navGuardLine = -1;
+    private (QueryDocument? Doc, int Offset)? _lastEdit;
     private readonly SqlDiagnosticOverlay _overlay;
     private readonly ResultGridView _grid = new();
     private readonly TextEditor _editor = new();
+    private Border? _findBar;
+    private Control? _findReplaceRow;
+    private TextBox _findBox = new();
+    private TextBox _replaceBox = new();
+    private TextBlock _findStatus = new();
+    private CheckBox _findCase = new();
+    private CheckBox _findRegex = new();
+    private CheckBox _findWhole = new();
+    private readonly List<(int Start, int Length)> _findMatches = new();
+    private int _findIndex = -1;
     private readonly TextBlock _status = new();
     private readonly TextBlock _envBadge = new();
     private readonly TextBlock _infoLabel = new();
     private readonly TextBlock _resultSummary = new();
     private readonly TextBlock _resultFlags = new();
-    private readonly TextBox _resultFilter = new();
-    private readonly CheckBox _resultFilterRows = new() { Content = "过滤行", IsChecked = true };
     private string _resultBaseSummary = string.Empty;
     private int _querySortIndex = -1;
     private bool _querySortDesc;
@@ -78,17 +101,22 @@ internal sealed class ShellWindow : Window
     private readonly TextBlock _toastText = new();
     private IDisposable? _toastTimer;
     private readonly Panel _docHost = new();
+    private AvaloniaGrid? _workGrid;
     private readonly List<TableDocument> _tableDocs = new();
 
     /// <summary>页签顺序：元素是 QueryDocument 或 TableDocument。查询页共用同一个编辑器，切换时换文本。</summary>
     private readonly List<object> _docOrder = new();
     private readonly List<QueryDocument> _queryDocs = new();
+    private readonly List<QueryDocument> _closedDocuments = new();
     private QueryDocument? _activeQuery;
 
     /// <summary>一个查询页：自己的文本与文件状态，切走时存回来。</summary>
     private sealed class QueryDocument
     {
         public string Title { get; set; } = "查询";
+
+        /// <summary>固定页签：批量关闭时跳过。</summary>
+        public bool Pinned { get; set; }
 
         public string Text { get; set; } = string.Empty;
 
@@ -106,10 +134,32 @@ internal sealed class ShellWindow : Window
     private Control? _queryDoc;
     private Control? _emptyDoc;
     private Control? _resultPanel;
+    private Control? _resultBody;
     private GridSplitter? _resultSplitter;
+    private bool _resultCollapsed;
+    private bool _aggregateEnabled;
+    private Button? _aggregateButton;
+    private readonly StackPanel _resultSetStrip = new()
+    {
+        Orientation = Orientation.Horizontal,
+        Spacing = 2,
+        Margin = new Thickness(6, 0),
+    };
+    private Border? _resultSetStripHost;
+    private readonly List<(string Label, QueryResult Result)> _scriptResults = new();
+    private readonly Dictionary<int, int> _scriptSelections = new();
+    private int _activeScriptResult = -1;
+    private double _resultHeight = 320;
+    private Button? _resultCollapseButton;
     private readonly TextBlock _breadcrumb = new();
     private readonly TextBlock _databaseLabel = new();
-    private readonly Border _databaseChip;
+    private readonly Button _databaseChip;
+    private readonly TextBlock _windowDatabaseLabel = new();
+    private Button? _windowDatabaseChip;
+    private IReadOnlyList<string> _databaseNames = Array.Empty<string>();
+    private IReadOnlyList<string> _schemaNames = Array.Empty<string>();
+    private bool _databaseListLoaded;
+    private string _currentSchema = "public";
     private Button? _menuButton;
     private readonly TextBlock _tabTitle = new();
 
@@ -120,13 +170,7 @@ internal sealed class ShellWindow : Window
         VerticalAlignment = VerticalAlignment.Center,
     };
     private readonly SelectableTextBlock _outputLog = new();
-    private readonly SelectableTextBlock _planLog = new();
-    private readonly ScrollViewer _planScroll = new()
-    {
-        HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
-        VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
-        Background = Palette.Background,
-    };
+    private readonly PlanView _planView = new() { IsVisible = false };
     private readonly ScrollViewer _outputScroll = new()
     {
         HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
@@ -142,6 +186,8 @@ internal sealed class ShellWindow : Window
         Margin = new Thickness(6, 0, 0, 0),
     };
     private readonly Button _txButton = new();
+    private readonly Button _commitButton = new();
+    private readonly Button _rollbackButton = new();
     private readonly MenuItem _beginTxItem = new();
     private readonly MenuItem _commitTxItem = new();
     private readonly MenuItem _rollbackTxItem = new();
@@ -155,7 +201,6 @@ internal sealed class ShellWindow : Window
     private readonly QuickDocPanel _quickDoc = new();
     private readonly FileHistoryStore _fileHistory = FileHistoryStore.CreateDefault();
     private readonly UiSettings _settings;
-    private readonly TextBox _treeSearch = new();
     private string _diagramContainer = "public";
     private DiagramWindow? _diagramWindow;
     private readonly MenuItem _themeItem = new();
@@ -197,6 +242,9 @@ internal sealed class ShellWindow : Window
 
     /// <summary>自检取当前会话用，界面本身不读这个属性。</summary>
     internal IDbSession? SessionForDebug => _session;
+
+    internal bool HasQueryForDebug => _activeQuery is not null;
+    internal Window? DebugConnectionDialog { get; private set; }
     private SchemaSnapshot _schema = SchemaSnapshot.Empty;
     private CancellationTokenSource? _execution;
     private bool _commandTimedOut;
@@ -209,6 +257,7 @@ internal sealed class ShellWindow : Window
     {
         _host = host;
         _settings = settings ?? UiSettings.CreateDefault();
+        _bookmarkMargin = new BookmarkMargin(() => ActiveBookmarkLines().ToArray());
 
         // 网格密度与时区在网格创建前落到静态口径，改完设置新开的结果页立即生效
         ResultGridView.RowHeight = _settings.GridRowHeight;
@@ -227,13 +276,33 @@ internal sealed class ShellWindow : Window
             (action, reference) => _ = RunActionAsync(action, reference),
             ReloadTreeAsync,
             ConnectSavedAsync,
+            DisconnectAsync,
+            () => _profile is null ? string.Empty : DatabaseName(_profile),
             InsertTextAtCaret,
             EditConnectionAsync,
             ChooseSchemasAsync,
             RenameContainerAsync,
             DropContainerAsync,
             RenameObjectAsync,
-            DropObjectAsync);
+            DropObjectAsync,
+            schema => CreateTableInteractiveAsync(schema),
+            CreateDatabaseInteractiveAsync,
+            ModifyDatabaseInteractiveAsync,
+            schema => CreateViewInteractiveAsync(schema),
+            ModifyViewInteractiveAsync,
+            schema => CreateSequenceInteractiveAsync(schema),
+            ModifySequenceInteractiveAsync,
+            CreateRoutineInteractiveAsync,
+            ModifyRoutineInteractiveAsync,
+            CreateSchemaInteractiveAsync,
+            ModifySchemaInteractiveAsync,
+            CreateTriggerInteractiveAsync,
+            ModifyTriggerInteractiveAsync,
+            DropTriggerInteractiveAsync,
+            CreateTypeInteractiveAsync,
+            ModifyTypeInteractiveAsync,
+            DropTypeInteractiveAsync,
+            ShowRoleManagerAsync);
         _tree.View.SelectionChanged += (_, _) => OnTreeSelectionChanged();
         _objectPanel.Closed += () => _showObjectDetail.IsChecked = false;
         _historyPanel = new HistoryPanel(_history, OpenHistoryEntry);
@@ -277,14 +346,20 @@ internal sealed class ShellWindow : Window
         _editor.TextArea.LostFocus += (_, _) => FlushQueuedDrafts();
 
         _colorizer.Refresh(string.Empty);
+        _editor.TextArea.LeftMargins.Insert(0, _bookmarkMargin);
+        _editor.TextArea.TextView.LineTransformers.Add(_bookmarkColorizer);
         _editor.TextArea.TextView.LineTransformers.Add(_colorizer);
+        _editor.TextArea.Caret.PositionChanged += (_, _) => TrackNavigationPoint();
         _overlay = new SqlDiagnosticOverlay(_editor);
         _editor.TextArea.TextEntered += OnTextEntered;
         _editor.Text = DefaultQueryText;
+        _savedText = DefaultQueryText;
 
         _grid.EditsChanged += UpdateEditBar;
+        _grid.StatusRequested += message => SetStatus(message);
         _grid.ExportRequested += format => _ = ExportAsync(format);
         _grid.InspectRequested += (column, value) => ShowLargeObject(column, value);
+        _grid.GoToRowRequested += () => _ = GoToRowAsync();
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         Opened += async (_, _) =>
         {
@@ -302,7 +377,10 @@ internal sealed class ShellWindow : Window
                 ShowToast("偏好文件损坏，已回退默认设置");
             }
 
-            await RestoreRecoveryAsync();
+            if (Environment.GetEnvironmentVariable("DS_UI_SKIP_RECOVERY") != "1")
+            {
+                await RestoreRecoveryAsync();
+            }
             _recoveryTimer.Tick += (_, _) => SaveRecoverySnapshot();
             _recoveryTimer.Start();
             await AutoConnectAsync();
@@ -335,6 +413,10 @@ internal sealed class ShellWindow : Window
         DockPanel.SetDock(statusBar, Dock.Bottom);
         root.Children.Add(statusBar);
 
+        var mainBar = BuildMainToolbar();
+        DockPanel.SetDock(mainBar, Dock.Top);
+        root.Children.Add(mainBar);
+
         var left = BuildLeftPanel();
         DockPanel.SetDock(left, Dock.Left);
         root.Children.Add(left);
@@ -355,6 +437,79 @@ internal sealed class ShellWindow : Window
 
         // 搜索面板浮在工作区之上，隐藏时不占位也不吃鼠标
         return new Avalonia.Controls.Grid { Children = { root, _search, _quickDoc, _toast } };
+    }
+
+    /// <summary>
+    /// 窗口级工具条：DataGrip 把主菜单、搜索、设置和全局动作放在标题栏下面一条。
+    /// 编辑器自己的执行/事务工具条仍留在编辑页签下面，两层不混。
+    /// </summary>
+    private Control BuildMainToolbar()
+    {
+        var menu = BuildMenu();
+        var left = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 2,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        left.Children.Add(new Border { Width = 1, Height = 16, Background = Palette.Border, Margin = new Thickness(4, 0) });
+        left.Children.Add(BuildWindowDatabaseChip());
+        left.Children.Add(new Border { Width = 1, Height = 16, Background = Palette.Border, Margin = new Thickness(4, 0) });
+        left.Children.Add(IconButton("search", "搜索对象和命令（Ctrl+K）", () =>
+        {
+            OpenSearch();
+            return Task.CompletedTask;
+        }));
+        left.Children.Add(IconButton("settings", "设置", () =>
+        {
+            ShowSettings();
+            return Task.CompletedTask;
+        }));
+
+        var barPanel = new DockPanel
+        {
+            Height = 34,
+            Background = Palette.Toolbar,
+            Margin = new Thickness(0),
+        };
+        DockPanel.SetDock(menu, Dock.Left);
+        barPanel.Children.Add(menu);
+        DockPanel.SetDock(left, Dock.Left);
+        barPanel.Children.Add(left);
+
+        var right = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 2,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 8, 0),
+        };
+        right.Children.Add(IconButton("history", "执行历史", () =>
+        {
+            ToggleHistoryPanel();
+            return Task.CompletedTask;
+        }));
+        right.Children.Add(IconButton("activity", "服务器状态", () =>
+        {
+            var live = _session;
+            if (live is null)
+            {
+                SetStatus("尚未连接，无法查看服务器状态");
+                return Task.CompletedTask;
+            }
+
+            StatusWindow.For(live, live.Descriptor).Show(this);
+            return Task.CompletedTask;
+        }));
+        DockPanel.SetDock(right, Dock.Right);
+        barPanel.Children.Add(right);
+
+        return new Border
+        {
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 0, 0, 1),
+            Child = barPanel,
+        };
     }
 
     /// <summary>右下角的轻提示：不抢焦点、不拦鼠标，几秒后自己消失。</summary>
@@ -613,7 +768,13 @@ internal sealed class ShellWindow : Window
 
         var tabs = _docTabs;
         tabs.Margin = new Thickness(6, 0, 0, 0);
-        _activeQuery = new QueryDocument { Title = "查询", HeaderText = _tabTitle };
+        _activeQuery = new QueryDocument
+        {
+            Title = "查询",
+            HeaderText = _tabTitle,
+            Text = DefaultQueryText,
+            SavedText = DefaultQueryText,
+        };
         _queryDocs.Add(_activeQuery);
         _docOrder.Add(_activeQuery);
         tabs.Add(header, closable: true);
@@ -671,7 +832,6 @@ internal sealed class ShellWindow : Window
         }));
         left.Children.Add(IconButton("history", "本地历史（Ctrl+Shift+H）", ShowFileHistoryAsync));
         left.Children.Add(BuildActionsButton());
-        left.Children.Add(BuildTransactionBar());
         left.Children.Add(BuildReconnectButton());
 
         var right = new StackPanel
@@ -681,7 +841,7 @@ internal sealed class ShellWindow : Window
             VerticalAlignment = VerticalAlignment.Center,
         };
         right.Children.Add(_databaseChip);
-        right.Children.Add(BuildMenu());
+        right.Children.Add(BuildTransactionBar());
 
         var bar = new DockPanel
         {
@@ -695,15 +855,73 @@ internal sealed class ShellWindow : Window
         return bar;
     }
 
-    /// <summary>当前语句实际落在哪个库：DataGrip 把库名放在工具条上，这里做同样的常驻提示。</summary>
-    private Border BuildDatabaseChip()
+    /// <summary>窗口级数据库入口：DataGrip 的库名一直在左上角，不跟随编辑器页签消失。</summary>
+    private Button BuildWindowDatabaseChip()
+    {
+        _windowDatabaseLabel.Text = "未连接";
+        _windowDatabaseLabel.FontSize = 12;
+        _windowDatabaseLabel.Foreground = Palette.Muted;
+        _windowDatabaseLabel.VerticalAlignment = VerticalAlignment.Center;
+        _windowDatabaseLabel.TextTrimming = TextTrimming.CharacterEllipsis;
+        _windowDatabaseLabel.MaxWidth = 150;
+
+        var content = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 6,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children =
+            {
+                Icons.View("database", 13, Palette.Accent),
+                _windowDatabaseLabel,
+                Icons.View("chevron-down", 10, Palette.Faint),
+            },
+        };
+
+        var button = new Button
+        {
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Height = 28,
+            MinHeight = 28,
+            MinWidth = 92,
+            MaxWidth = 220,
+            Padding = new Thickness(8, 0, 6, 0),
+            Margin = new Thickness(2, 0, 2, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalContentAlignment = HorizontalAlignment.Left,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            Content = content,
+        };
+        ToolTip.SetTip(button, "当前数据源和数据库；点击切换");
+        AutomationProperties.SetName(button, "当前数据库");
+        button.Click += async (_, _) => await ShowDatabasePickerAsync(button);
+        _windowDatabaseChip = button;
+        return button;
+    }
+
+    /// <summary>
+    /// 编辑器上方的数据源/数据库选择器。DataGrip 这里不是一块静态文字：
+    /// 点开能换数据源、换库、编辑连接，连未连接时也能从这里直接选一条连接。
+    /// </summary>
+    private Button BuildDatabaseChip()
     {
         _databaseLabel.Text = "未连接";
         _databaseLabel.FontSize = 11;
         _databaseLabel.Foreground = Palette.Muted;
         _databaseLabel.VerticalAlignment = VerticalAlignment.Center;
+        _databaseLabel.TextTrimming = TextTrimming.CharacterEllipsis;
 
-        var content = new StackPanel
+        var content = new DockPanel
+        {
+            VerticalAlignment = VerticalAlignment.Center,
+            LastChildFill = true,
+        };
+
+        var chevron = Icons.View("chevron-down", 10, Palette.Faint);
+        DockPanel.SetDock(chevron, Dock.Right);
+        content.Children.Add(chevron);
+        content.Children.Add(new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 5,
@@ -711,30 +929,376 @@ internal sealed class ShellWindow : Window
             Children =
             {
                 Icons.View("database", 12, Palette.Faint),
-                new TextBlock
-                {
-                    Text = "数据库",
-                    FontSize = 11,
-                    Foreground = Palette.Faint,
-                    VerticalAlignment = VerticalAlignment.Center,
-                },
                 _databaseLabel,
             },
-        };
+        });
 
-        var chip = new Border
+        var chip = new Button
         {
             Background = Palette.SurfaceAlt,
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(3),
-            Padding = new Thickness(7, 3),
+            Height = 24,
+            MinHeight = 24,
+            MaxWidth = 228,
+            Padding = new Thickness(7, 0, 6, 0),
             Margin = new Thickness(0, 0, 4, 0),
             VerticalAlignment = VerticalAlignment.Center,
-            Child = content,
+            HorizontalContentAlignment = HorizontalAlignment.Left,
+            VerticalContentAlignment = VerticalAlignment.Center,
+            Content = content,
         };
-        ToolTip.SetTip(chip, "查询、脚本和单元格修改都在这个数据库里执行");
+        ToolTip.SetTip(chip, "选择数据源和数据库");
+        AutomationProperties.SetName(chip, "数据源和数据库");
+        chip.Click += async (_, _) => await ShowDatabasePickerAsync();
         return chip;
+    }
+
+    /// <summary>点数据库胶囊：先列数据源，再列当前数据源里的库；所有项都能直接落下去。</summary>
+    private async Task ShowDatabasePickerAsync(Button? anchor = null)
+    {
+        if (_session is not null && (!_databaseListLoaded || _databaseNames.Count == 0))
+        {
+            await RefreshDatabaseListAsync();
+        }
+
+        var flyout = new MenuFlyout();
+        var saved = SavedConnections();
+        flyout.Items.Add(new MenuItem
+        {
+            Header = "数据源",
+            IsEnabled = false,
+            FontSize = 11,
+            Foreground = Palette.Faint,
+        });
+
+        if (saved.Count == 0)
+        {
+            flyout.Items.Add(new MenuItem { Header = "还没有保存的数据源", IsEnabled = false });
+        }
+        else
+        {
+            foreach (var connection in saved)
+            {
+                var active = _session is not null
+                             && connection.Name.Equals(_connectionName, StringComparison.OrdinalIgnoreCase);
+                var item = new MenuItem
+                {
+                    Header = new TextBlock { Text = connection.Name, FontSize = 12 },
+                    Icon = active
+                        ? Icons.View("check", 13, Palette.Accent)
+                        : Icons.View("database", 13, Palette.Muted),
+                };
+                AutomationProperties.SetName(item, connection.Name);
+                item.Click += async (_, _) => await ActivateDataSourceAsync(connection);
+                flyout.Items.Add(item);
+            }
+        }
+
+        flyout.Items.Add(new Separator());
+        if (_session is null)
+        {
+            var connect = new MenuItem
+            {
+                Header = "连接数据源…",
+                Icon = Icons.View("plug", 13, Palette.Muted),
+            };
+            connect.Click += (_, _) => _ = ShowConnectAsync();
+            flyout.Items.Add(connect);
+        }
+        else
+        {
+            flyout.Items.Add(new MenuItem
+            {
+                Header = "数据库",
+                IsEnabled = false,
+                FontSize = 11,
+                Foreground = Palette.Faint,
+            });
+
+            var currentDatabase = _profile is null ? string.Empty : DatabaseName(_profile);
+            foreach (var database in _databaseNames)
+            {
+                var item = new MenuItem
+                {
+                    Header = new TextBlock { Text = database, FontSize = 12 },
+                    Icon = database.Equals(currentDatabase, StringComparison.OrdinalIgnoreCase)
+                        ? Icons.View("check", 13, Palette.Accent)
+                        : Icons.View("database", 13, Palette.Faint),
+                };
+                AutomationProperties.SetName(item, database);
+                item.Click += async (_, _) => await SwitchDatabaseAsync(database);
+                flyout.Items.Add(item);
+            }
+
+            if (_databaseNames.Count == 0)
+            {
+                flyout.Items.Add(new MenuItem { Header = "未读到数据库列表", IsEnabled = false });
+            }
+
+            if (_schemaNames.Count > 0)
+            {
+                flyout.Items.Add(new Separator());
+                flyout.Items.Add(new MenuItem
+                {
+                    Header = "当前 schema",
+                    IsEnabled = false,
+                    FontSize = 11,
+                    Foreground = Palette.Faint,
+                });
+                foreach (var schema in _schemaNames)
+                {
+                    var item = new MenuItem
+                    {
+                        Header = new TextBlock { Text = schema, FontSize = 12 },
+                        Icon = schema.Equals(_currentSchema, StringComparison.OrdinalIgnoreCase)
+                            ? Icons.View("check", 13, Palette.Accent)
+                            : Icons.View("folder", 13, Palette.Faint),
+                    };
+                    AutomationProperties.SetName(item, schema);
+                    item.Click += async (_, _) => await SwitchSchemaAsync(schema);
+                    flyout.Items.Add(item);
+                }
+            }
+        }
+
+        flyout.Items.Add(new Separator());
+        var edit = new MenuItem
+        {
+            Header = "编辑当前数据源…",
+            Icon = Icons.View("settings", 13, Palette.Muted),
+            IsEnabled = CurrentSavedConnection() is not null,
+        };
+        edit.Click += async (_, _) => await EditCurrentConnectionAsync();
+        flyout.Items.Add(edit);
+
+        var schemas = new MenuItem
+        {
+            Header = "选择显示的 schema…",
+            IsEnabled = _session is not null && CurrentSavedConnection() is not null,
+        };
+        schemas.Click += async (_, _) => await ChooseCurrentSchemasAsync();
+        flyout.Items.Add(schemas);
+
+        var add = new MenuItem
+        {
+            Header = "新建数据源…",
+            Icon = Icons.View("plus", 13, Palette.Muted),
+        };
+        add.Click += (_, _) => _ = ShowConnectAsync();
+        flyout.Items.Add(add);
+
+        if (_session is not null)
+        {
+            var disconnect = new MenuItem
+            {
+                Header = "断开连接",
+                Icon = Icons.View("unplug", 13, Palette.Muted),
+            };
+            disconnect.Click += async (_, _) => await DisconnectAsync();
+            flyout.Items.Add(disconnect);
+        }
+
+        var target = anchor ?? _databaseChip;
+        target.Flyout = flyout;
+        flyout.ShowAt(target);
+    }
+
+    private async Task ActivateDataSourceAsync(SavedConnection saved)
+    {
+        if (_session is not null && saved.Name.Equals(_connectionName, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        if (_openSessions.TryGetValue(saved.Name, out var openSession)
+            && _openProfiles.TryGetValue(saved.Name, out var openProfile))
+        {
+            await ActivateTreeConnectionAsync(saved.Name, openSession, openProfile);
+            return;
+        }
+
+        await ConnectSavedAsync(saved, _tree.SavedNodeForTest(saved.Name));
+    }
+
+    /// <summary>数据源切换后读库名；失败只影响下拉里的库列表，不打断当前查询。</summary>
+    private async Task RefreshDatabaseListAsync()
+    {
+        var session = _session;
+        var profile = _profile;
+        if (session is null || profile is null)
+        {
+            _databaseNames = Array.Empty<string>();
+            _schemaNames = Array.Empty<string>();
+            _databaseListLoaded = false;
+            return;
+        }
+
+        try
+        {
+            var names = await LoadDatabaseNamesAsync(session, profile);
+            var containers = await session.GetContainersAsync(CancellationToken.None);
+            var schemas = containers
+                .Where(static container => !container.Name.StartsWith("pg_toast", StringComparison.OrdinalIgnoreCase))
+                .Select(static container => container.Name)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderByDescending(static name => name.Equals("public", StringComparison.OrdinalIgnoreCase))
+                .ThenBy(static name => name, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            if (ReferenceEquals(_session, session))
+            {
+                _databaseNames = names;
+                _schemaNames = schemas;
+                _databaseListLoaded = true;
+                if (schemas.Length > 0
+                    && !schemas.Contains(_currentSchema, StringComparer.OrdinalIgnoreCase))
+                {
+                    _currentSchema = schemas[0];
+                }
+            }
+        }
+        catch (ProviderException)
+        {
+            _databaseNames = new[] { DatabaseName(profile) };
+            _databaseListLoaded = false;
+        }
+        catch (Exception)
+        {
+            _databaseNames = new[] { DatabaseName(profile) };
+            _databaseListLoaded = false;
+        }
+    }
+
+    private static async Task<IReadOnlyList<string>> LoadDatabaseNamesAsync(
+        IDbSession session,
+        ConnectionProfile profile)
+    {
+        var current = DatabaseName(profile);
+        var sql = profile.ProviderId.ToLowerInvariant() switch
+        {
+            "postgres" or "postgresql" =>
+                "select datname from pg_database where datistemplate = false order by datname",
+            _ => string.Empty,
+        };
+        if (sql.Length == 0)
+        {
+            return new[] { current };
+        }
+
+        var result = await session.ExecuteAsync(sql, CancellationToken.None);
+        var names = result.Rows
+            .Select(row => row.Length == 0 ? null : Convert.ToString(row[0]))
+            .Where(name => !string.IsNullOrWhiteSpace(name))
+            .Select(name => name!)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        return names.Length == 0 ? new[] { current } : names;
+    }
+
+    private async Task SwitchDatabaseAsync(string database)
+    {
+        if (_profile is null)
+        {
+            await ShowConnectAsync();
+            return;
+        }
+
+        if (database.Equals(DatabaseName(_profile), StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var changed = _profile with { ConnectionString = ReplaceDatabase(_profile, database) };
+        await ConnectAsync(changed, remember: false);
+    }
+
+    /// <summary>
+    /// 切当前 schema。除了改标题，PostgreSQL 还真的改会话的 search_path，
+    /// 这样未写 schema 的 SQL 也会落到用户刚选的 schema，而不是继续用 public。
+    /// </summary>
+    private async Task SwitchSchemaAsync(string schema)
+    {
+        if (_session is null || _profile is null)
+        {
+            return;
+        }
+
+        var session = _session;
+        var profile = _profile;
+        _currentSchema = schema;
+        if (profile.ProviderId.Equals("postgres", StringComparison.OrdinalIgnoreCase)
+            || profile.ProviderId.Equals("postgresql", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                var quoted = "\"" + schema.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+                await session.ExecuteAsync("set search_path to " + quoted + ", public", CancellationToken.None);
+            }
+            catch (ProviderException ex)
+            {
+                SetStatus("切换 schema 失败：" + ex.Message, error: true);
+                return;
+            }
+        }
+
+        try
+        {
+            // 结构快照跟着当前 schema 走，右下角的表/列计数和补全才知道切到了哪一层。
+            var snapshot = await SchemaSnapshot.LoadAsync(session, schema, 500, CancellationToken.None);
+            if (ReferenceEquals(_session, session)
+                && schema.Equals(_currentSchema, StringComparison.OrdinalIgnoreCase))
+            {
+                _schema = snapshot;
+                _infoLabel.Text = snapshot.TableCount + " 表 / " + snapshot.ColumnCount + " 列";
+                RunDiagnostics(silent: true);
+            }
+        }
+        catch (ProviderException)
+        {
+            // schema 已切过去；元数据读取失败不回滚 search_path，也不挡住标题更新。
+        }
+
+        var database = DatabaseName(profile);
+        _breadcrumb.Text = "Database > " + _connectionName + " > " + database + " > " + schema;
+        _databaseLabel.Text = database;
+        UpdateDatabaseChipTip();
+        SetStatus("当前 schema：" + schema);
+    }
+
+    /// <summary>把连接串里的库名换掉；不重新拼整条串，密码、TLS、代理参数都原样保留。</summary>
+    private static string ReplaceDatabase(ConnectionProfile profile, string database)
+    {
+        if (profile.ProviderId.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
+        {
+            return profile.ConnectionString;
+        }
+
+        var key = profile.ProviderId.Equals("redis", StringComparison.OrdinalIgnoreCase)
+            ? "defaultDatabase"
+            : "Database";
+        var parts = profile.ConnectionString.Split(';').ToList();
+        var found = false;
+        for (var i = 0; i < parts.Count; i++)
+        {
+            var pair = parts[i].Split('=', 2);
+            if (pair.Length != 2 || !pair[0].Trim().Equals(key, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            parts[i] = pair[0].Trim() + "=" + database;
+            found = true;
+            break;
+        }
+
+        if (!found && parts.Count > 0 && !string.IsNullOrWhiteSpace(parts[^1]))
+        {
+            parts.Add(key + "=" + database);
+        }
+
+        return string.Join(';', parts);
     }
 
     private Control BuildTransactionBar()
@@ -747,13 +1311,37 @@ internal sealed class ShellWindow : Window
         _rollbackTxItem.Click += async (_, _) => await RunTransactionAsync("已回滚", static (s, t) => s.RollbackAsync(t));
 
         _txButton.VerticalAlignment = VerticalAlignment.Center;
-        _txButton.MinHeight = 30;
-        _txButton.Padding = new Thickness(10, 0, 10, 0);
+        _txButton.Height = 24;
+        _txButton.MinHeight = 24;
+        _txButton.Padding = new Thickness(6, 0, 6, 0);
+        _txButton.FontSize = 11;
+        _txButton.Background = Brushes.Transparent;
+        _txButton.BorderThickness = new Thickness(0);
+        _txButton.HorizontalContentAlignment = HorizontalAlignment.Center;
+        _txButton.VerticalContentAlignment = VerticalAlignment.Center;
         _txButton.Flyout = new MenuFlyout { Items = { _beginTxItem, _commitTxItem, _rollbackTxItem } };
         ToolTip.SetTip(_txButton, "事务：开始、提交或回滚");
 
+        _commitButton.Content = Icons.View("check", Tokens.Icon, Palette.Success);
+        _commitButton.Classes.Add("icon");
+        _commitButton.VerticalAlignment = VerticalAlignment.Center;
+        ToolTip.SetTip(_commitButton, "提交当前事务");
+        _commitButton.Click += async (_, _) => await RunTransactionAsync("已提交", static (s, t) => s.CommitAsync(t));
+
+        _rollbackButton.Content = Icons.View("undo", Tokens.Icon, Palette.Muted);
+        _rollbackButton.Classes.Add("icon");
+        _rollbackButton.VerticalAlignment = VerticalAlignment.Center;
+        ToolTip.SetTip(_rollbackButton, "回滚当前事务");
+        _rollbackButton.Click += async (_, _) => await RunTransactionAsync("已回滚", static (s, t) => s.RollbackAsync(t));
+
         UpdateTransactionBar();
-        return _txButton;
+        return new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 2,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children = { _txButton, _commitButton, _rollbackButton },
+        };
     }
 
     private async Task RunTransactionAsync(string done, Func<IDbSession, CancellationToken, Task> action)
@@ -791,6 +1379,8 @@ internal sealed class ShellWindow : Window
         _beginTxItem.IsEnabled = enabled && !inTransaction;
         _commitTxItem.IsEnabled = enabled && inTransaction;
         _rollbackTxItem.IsEnabled = enabled && inTransaction;
+        _commitButton.IsEnabled = enabled && inTransaction;
+        _rollbackButton.IsEnabled = enabled && inTransaction;
     }
 
     /// <summary>隧道断了才出现；没有未提交事务时才允许点。</summary>
@@ -884,26 +1474,260 @@ internal sealed class ShellWindow : Window
                || message.Contains("已关闭", StringComparison.Ordinal);
     }
 
-    /// <summary>全局命令菜单：搜索、导出、执行、视图、会话、树展开、退出。</summary>
+    /// <summary>
+    /// DataGrip 的新版主菜单：入口是左上角的导航图标，展开后按“文件 / 编辑 / 视图 /
+    /// 运行 / 数据源 / 工具 / 帮助”分组，而不是把二十多条命令平铺成一张长单。
+    /// </summary>
     private Control BuildMenu()
     {
-        var items = new List<object>
+        MenuItem Group(string header, params object[] children)
         {
+            var group = new MenuItem { Header = header };
+            foreach (var child in children)
+            {
+                group.Items.Add(child);
+            }
+
+            return group;
+        }
+
+        var export = Group(
+            "导出结果",
+            Item("CSV…", () => ExportAsync("csv")),
+            Item("Excel 工作簿…", () => ExportAsync("xlsx")),
+            Item("JSON…", () => ExportAsync("json")),
+            Item("INSERT 语句…", () => ExportAsync("insert")));
+
+        var file = Group(
+            "文件",
+            Item("新建查询页", () =>
+            {
+                AddQueryTab();
+                return Task.CompletedTask;
+            }),
+            Item("打开 SQL 文件…\tCtrl+O", OpenFileAsync),
+            Item("保存\tCtrl+S", () => SaveFileAsync(saveAs: false)),
+            Item("另存为…", () => SaveFileAsync(saveAs: true)),
+            Item("全部保存", SaveAllAsync),
+            Item("从磁盘重新载入", ReloadFileFromDiskAsync),
+            new Separator(),
+            Item("复制文件路径", () => { _ = CopyFilePathAsync(); return Task.CompletedTask; }),
+            Item("在文件管理器中显示", () => { RevealFileInExplorer(); return Task.CompletedTask; }),
+            Item("复制当前查询页", () => { DuplicateCurrentDocument(); return Task.CompletedTask; }),
+            Item("从剪贴板新建查询页", () => { _ = NewQueryFromClipboardAsync(); return Task.CompletedTask; }),
+            new Separator(),
+            Item("本地历史…\tCtrl+Shift+H", ShowFileHistoryAsync),
+            export,
+            new Separator(),
+            Item("恢复关闭的查询页\tCtrl+Shift+T", () => { ReopenClosedDocument(); return Task.CompletedTask; }),
+            Item("下一个页签\tCtrl+Tab", () => { CycleDocument(1); return Task.CompletedTask; }),
+            Item("上一个页签\tCtrl+Shift+Tab", () => { CycleDocument(-1); return Task.CompletedTask; }),
+            Item("关闭右侧页签", () => { CloseDocumentsToRight(); return Task.CompletedTask; }),
+            Item("关闭左侧页签", () => { CloseDocumentsToLeft(); return Task.CompletedTask; }),
+            Item("关闭未修改页签", () => { CloseUnmodifiedDocuments(); return Task.CompletedTask; }),
+            Item("关闭重复页签", () => { CloseDuplicateDocuments(); return Task.CompletedTask; }),
+            Item("按标题排序页签", () => { SortDocumentsByTitle(); return Task.CompletedTask; }),
+            Item("页签左移", () => { MoveCurrentDocument(-1); return Task.CompletedTask; }),
+            Item("页签右移", () => { MoveCurrentDocument(1); return Task.CompletedTask; }),
+            Item("第一个页签", () => { GoToFirstDocument(); return Task.CompletedTask; }),
+            Item("最后一个页签", () => { GoToLastDocument(); return Task.CompletedTask; }),
+            Item("下一个修改页", () => { CycleModifiedDocument(1); return Task.CompletedTask; }),
+            Item("上一个修改页", () => { CycleModifiedDocument(-1); return Task.CompletedTask; }),
+            new MenuItem
+            {
+                Header = "转到页签",
+                Items =
+                {
+                    TabNumberItem(1), TabNumberItem(2), TabNumberItem(3), TabNumberItem(4), TabNumberItem(5),
+                    TabNumberItem(6), TabNumberItem(7), TabNumberItem(8), TabNumberItem(9),
+                },
+            },
+            Item("固定 / 取消固定页签", () => { TogglePinnedDocument(); return Task.CompletedTask; }),
+            Item("固定全部页签", () => { PinAllDocuments(true); return Task.CompletedTask; }),
+            Item("取消固定全部页签", () => { PinAllDocuments(false); return Task.CompletedTask; }),
+            Item("重命名页签…", () => { _ = RenameCurrentDocumentAsync(); return Task.CompletedTask; }),
+            Item("页签移到最前", () => { MoveCurrentDocumentToEdge(last: false); return Task.CompletedTask; }),
+            Item("页签移到最后", () => { MoveCurrentDocumentToEdge(last: true); return Task.CompletedTask; }),
+            Item("复制页签标题", () => { _ = CopyTabTitleAsync(); return Task.CompletedTask; }),
+            Item("关闭其他页", () => { CloseOtherDocuments(); return Task.CompletedTask; }),
+            Item("关闭全部页", () => { CloseAllDocuments(); return Task.CompletedTask; }),
+            Item("关闭当前页", () =>
+            {
+                if (_docOrder.Count > 0)
+                {
+                    CloseDocument(Math.Clamp(_docTabs.SelectedIndex, 0, _docOrder.Count - 1));
+                }
+
+                return Task.CompletedTask;
+            }),
+            Item("退出", () =>
+            {
+                Close();
+                return Task.CompletedTask;
+            }));
+
+        var navigate = Group(
+            "导航",
+            Item("后退\tAlt+Left", () => { NavigateBack(); return Task.CompletedTask; }),
+            Item("前进\tAlt+Right", () => { NavigateForward(); return Task.CompletedTask; }),
+            Item("导航历史…", () => { ShowNavigationHistory(); return Task.CompletedTask; }),
+            Item("清除导航历史", () => { ClearNavigationHistory(); return Task.CompletedTask; }),
+            Item("上次编辑位置", () => { GoToLastEdit(); return Task.CompletedTask; }),
+            new Separator(),
+            Item("切换书签\tF11", () => { ToggleBookmark(); return Task.CompletedTask; }),
+            Item("下一个书签\tCtrl+F11", () => { GoToAdjacentBookmark(forward: true); return Task.CompletedTask; }),
+            Item("上一个书签\tCtrl+Shift+F11", () => { GoToAdjacentBookmark(forward: false); return Task.CompletedTask; }),
+            Item("书签列表…", () => { ShowBookmarks(); return Task.CompletedTask; }),
+            Item("清除当前页书签", () => { ClearBookmarks(); return Task.CompletedTask; }),
+            BuildBookmarkSlotMenu(),
+            new Separator(),
+            Item("下一条语句", () => { GoToAdjacentStatement(forward: true); return Task.CompletedTask; }),
+            Item("上一条语句", () => { GoToAdjacentStatement(forward: false); return Task.CompletedTask; }),
+            Item("下一个空行", () => { GoToAdjacentBlankLine(forward: true); return Task.CompletedTask; }),
+            Item("上一个空行", () => { GoToAdjacentBlankLine(forward: false); return Task.CompletedTask; }),
+            Item("文档第一行", () => { GoToDocumentEdge(last: false); return Task.CompletedTask; }),
+            Item("文档最后一行", () => { GoToDocumentEdge(last: true); return Task.CompletedTask; }),
+            new Separator(),
+            Item("选中当前单词", () => { SelectCurrentWord(); return Task.CompletedTask; }),
+            Item("扩大选区", () => { ExpandSelection(); return Task.CompletedTask; }),
+            Item("缩小选区", () => { ShrinkSelection(); return Task.CompletedTask; }),
+            Item("下一个相同单词", () => { GoToAdjacentOccurrence(forward: true); return Task.CompletedTask; }),
+            Item("上一个相同单词", () => { GoToAdjacentOccurrence(forward: false); return Task.CompletedTask; }));
+
+        var edit = Group(
+            "编辑",
+            Item("撤销\tCtrl+Z", () =>
+            {
+                _editor.Undo();
+                return Task.CompletedTask;
+            }),
+            Item("重做\tCtrl+Y", () =>
+            {
+                _editor.Redo();
+                return Task.CompletedTask;
+            }),
+            new Separator(),
+            Item("剪切\tCtrl+X", () =>
+            {
+                _editor.Cut();
+                return Task.CompletedTask;
+            }),
+            Item("复制\tCtrl+C", () =>
+            {
+                _editor.Copy();
+                return Task.CompletedTask;
+            }),
+            Item("粘贴\tCtrl+V", () =>
+            {
+                _editor.Paste();
+                return Task.CompletedTask;
+            }),
+            Item("全选\tCtrl+A", () =>
+            {
+                _editor.SelectAll();
+                return Task.CompletedTask;
+            }),
+            new Separator(),
+            Item("查找…\tCtrl+F", () =>
+            {
+                ShowFind(replace: false);
+                return Task.CompletedTask;
+            }),
+            Item("替换…\tCtrl+H", () =>
+            {
+                ShowFind(replace: true);
+                return Task.CompletedTask;
+            }),
+            Item("查找下一个\tF3", () =>
+            {
+                FindNext(forward: true);
+                return Task.CompletedTask;
+            }),
+            Item("查找上一个\tShift+F3", () =>
+            {
+                FindNext(forward: false);
+                return Task.CompletedTask;
+            }),
+            new Separator(),
+            Item("格式化 SQL\tCtrl+Alt+L", () =>
+            {
+                FormatSql();
+                return Task.CompletedTask;
+            }),
+            BuildSqlTemplateMenu(),
+            BuildTextTransformMenu(),
+            new MenuItem
+            {
+                Header = "行操作",
+                Items =
+                {
+                    Item("复制选中或当前行\tCtrl+D", () => { DuplicateSelectionOrLine(); return Task.CompletedTask; }),
+                    Item("删除当前行\tCtrl+Shift+K", () => { DeleteCurrentLine(); return Task.CompletedTask; }),
+                    Item("上移当前行\tAlt+Up", () => { MoveCurrentLine(up: true); return Task.CompletedTask; }),
+                    Item("下移当前行\tAlt+Down", () => { MoveCurrentLine(up: false); return Task.CompletedTask; }),
+                    Item("在下方插入新行\tShift+Enter", () => { InsertLineBelow(); return Task.CompletedTask; }),
+                    Item("在上方插入新行\tCtrl+Alt+Enter", () => { InsertLineAbove(); return Task.CompletedTask; }),
+                    Item("删除到行尾\tCtrl+Shift+Delete", () => { DeleteToLineEnd(); return Task.CompletedTask; }),
+                    new Separator(),
+                    Item("切换行注释\tCtrl+/", () => { ToggleLineComment(); return Task.CompletedTask; }),
+                    Item("插入当前时间", () => { InsertTimestamp(); return Task.CompletedTask; }),
+                    new Separator(),
+                    Item("转到行…\tCtrl+L", () => { _ = GoToEditorLineAsync(); return Task.CompletedTask; }),
+                },
+            },
+            new MenuItem
+            {
+                Header = "语句",
+                Items =
+                {
+                    Item("选中当前语句", () => { SelectCurrentStatement(); return Task.CompletedTask; }),
+                    Item("复制当前语句", () => { _ = CopyCurrentStatementAsync(); return Task.CompletedTask; }),
+                    Item("格式化当前语句\tCtrl+Alt+Shift+L", () => { FormatSelectionOrStatement(); return Task.CompletedTask; }),
+                },
+            },
+            new MenuItem
+            {
+                Header = "文本操作",
+                Items =
+                {
+                    Item("复制当前行\tCtrl+C（无选中）", () => { _ = CopyCurrentLineAsync(); return Task.CompletedTask; }),
+                    Item("切换块注释\tCtrl+Shift+/", () => { ToggleBlockComment(); return Task.CompletedTask; }),
+                    Item("切换大小写\tCtrl+Shift+U", () => { ToggleCase(); return Task.CompletedTask; }),
+                    Item("合并行\tCtrl+Shift+J", () => { JoinLines(); return Task.CompletedTask; }),
+                    Item("在光标处断行", () => { SplitLine(); return Task.CompletedTask; }),
+                    Item("按字母排序选中行", () => { SortSelectedLines(); return Task.CompletedTask; }),
+                    Item("按字母降序排序选中行", () => { SortSelectedLines(descending: true); return Task.CompletedTask; }),
+                    Item("删除选中重复行", () => { RemoveDuplicateLines(); return Task.CompletedTask; }),
+                    Item("删除连续重复行", () => { RemoveConsecutiveDuplicateLines(); return Task.CompletedTask; }),
+                    Item("选中行末尾加逗号", () => { AppendToSelectedLines(","); return Task.CompletedTask; }),
+                    Item("选中行末尾加分号", () => { AppendToSelectedLines(";"); return Task.CompletedTask; }),
+                    Item("选中行转 SQL 字符串", () => { QuoteSelectedLines(); return Task.CompletedTask; }),
+                    Item("转 snake_case", () => { ToSnakeCase(); return Task.CompletedTask; }),
+                    Item("转 UPPER_SNAKE", () => { ToUpperSnakeCase(); return Task.CompletedTask; }),
+                    Item("转 camelCase", () => { ToCamelCase(); return Task.CompletedTask; }),
+                    Item("转义 SQL 单引号", () => { EscapeSqlText(); return Task.CompletedTask; }),
+                    Item("还原 SQL 单引号", () => { UnescapeSqlText(); return Task.CompletedTask; }),
+                    Item("清理选中行缩进", () => { TrimLeadingWhitespace(); return Task.CompletedTask; }),
+                    Item("压缩连续空行", () => { CollapseBlankLines(); return Task.CompletedTask; }),
+                    Item("切换 LF / CRLF", () => { ToggleLineEndings(); return Task.CompletedTask; }),
+                    Item("Tab 转 4 空格", () => { TabsToSpaces(); return Task.CompletedTask; }),
+                    Item("4 空格转 Tab", () => { SpacesToTabs(); return Task.CompletedTask; }),
+                    Item("反转选中行", () => { ReverseSelectedLines(); return Task.CompletedTask; }),
+                    Item("删除空白行", () => { DeleteBlankLines(); return Task.CompletedTask; }),
+                    Item("清理行尾空白", () => { TrimTrailingWhitespace(); return Task.CompletedTask; }),
+                    new Separator(),
+                    Item("增加缩进\tCtrl+]", () => { IndentSelection(outdent: false); return Task.CompletedTask; }),
+                    Item("减少缩进\tCtrl+[", () => { IndentSelection(outdent: true); return Task.CompletedTask; }),
+                    Item("选中当前行\tAlt+L", () => { SelectCurrentLine(); return Task.CompletedTask; }),
+                    Item("向上复制当前行", () => { DuplicateLineAbove(); return Task.CompletedTask; }),
+                    Item("跳到匹配括号\tCtrl+Shift+M", () => { GoToMatchingBracket(); return Task.CompletedTask; }),
+                },
+            },
             Item("搜索…\tCtrl+K", () =>
             {
                 OpenSearch();
                 return Task.CompletedTask;
             }),
-            new Separator(),
-            Item("打开 SQL 文件…\tCtrl+O", OpenFileAsync),
-            Item("保存\tCtrl+S", () => SaveFileAsync(saveAs: false)),
-            Item("另存为…", () => SaveFileAsync(saveAs: true)),
-            Item("本地历史…`tCtrl+Shift+H", ShowFileHistoryAsync),
-            Item("数据库图表…", ShowDiagramAsync),
-            new Separator(),
-            Item("导出结果为 CSV…", () => ExportAsync("csv")),
-            Item("导出结果为 JSON…", () => ExportAsync("json")),
-            Item("导出为 INSERT 语句…", () => ExportAsync("insert")),
             new Separator(),
             Item("设为比较基准", () =>
             {
@@ -921,15 +1745,49 @@ internal sealed class ShellWindow : Window
                 _baselineLabel = string.Empty;
                 SetStatus("已清除比较基准");
                 return Task.CompletedTask;
-            }),
-            new Separator(),
-            Item("格式化 SQL\tCtrl+Alt+L", () =>
+            }));
+
+        _showObjectDetail.Header = "对象详情";
+        _showObjectDetail.ToggleType = MenuItemToggleType.CheckBox;
+        _showObjectDetail.IsChecked = false;
+        _showObjectDetail.Click += (_, _) => ToggleObjectPanel();
+
+        _showOutline.Header = "文件大纲";
+        _showOutline.ToggleType = MenuItemToggleType.CheckBox;
+        _showOutline.IsChecked = false;
+        _showOutline.Click += (_, _) => ToggleOutlinePanel();
+
+        _showHistory.Header = "执行历史";
+        _showHistory.ToggleType = MenuItemToggleType.CheckBox;
+        _showHistory.IsChecked = false;
+        _showHistory.Click += (_, _) => ToggleHistoryPanel();
+
+        _showAudit.Header = "审计";
+        _showAudit.ToggleType = MenuItemToggleType.CheckBox;
+        _showAudit.IsChecked = false;
+        _showAudit.Click += (_, _) =>
+        {
+            if (_showAudit.IsChecked == true)
             {
-                FormatSql();
-                return Task.CompletedTask;
-            }),
-            Item("执行光标处语句\tF5", ExecuteAsync),
-            Item("执行整个脚本", ExecuteScriptAsync),
+                _auditPanel.ShowPanel();
+            }
+            else
+            {
+                _auditPanel.HidePanel();
+            }
+        };
+
+        _themeItem.Header = "浅色模式";
+        _themeItem.ToggleType = MenuItemToggleType.CheckBox;
+        _themeItem.IsChecked = _settings.ThemeMode.Equals("light", StringComparison.OrdinalIgnoreCase);
+        _themeItem.Click += (_, _) => ToggleTheme();
+
+        var view = Group(
+            "视图",
+            _showObjectDetail,
+            _showOutline,
+            _showHistory,
+            _showAudit,
             new Separator(),
             Item("显示结果", () =>
             {
@@ -946,118 +1804,213 @@ internal sealed class ShellWindow : Window
                 ShowResultTab(ResultTab.Plan);
                 return Task.CompletedTask;
             }),
+            Item("最小化 / 展开结果区", () =>
+            {
+                ToggleResultCollapsed();
+                return Task.CompletedTask;
+            }),
+            new Separator(),
+            _themeItem,
+            Item("显示 / 隐藏行号", () => { ToggleLineNumbers(); return Task.CompletedTask; }),
+            Item("高亮 / 取消当前行", () => { ToggleCurrentLineHighlight(); return Task.CompletedTask; }),
+            Item("放大编辑器\tCtrl+=", () => { ZoomEditor(1); return Task.CompletedTask; }),
+            Item("缩小编辑器\tCtrl+-", () => { ZoomEditor(-1); return Task.CompletedTask; }),
+            Item("重置编辑器字号\tCtrl+0", () => { ResetEditorZoom(); return Task.CompletedTask; }),
+            new Separator(),
+            Item("当前列值分布…", () => { ShowFrequencyWindow(); return Task.CompletedTask; }),
+            Item("复制值分布", () => { _ = CopyFrequencyAsync(); return Task.CompletedTask; }),
+            Item("转置结果…", () => { ShowTransposeWindow(); return Task.CompletedTask; }),
+            Item("复制转置 TSV", () => { _ = CopyTransposeAsync(); return Task.CompletedTask; }),
+            Item("跳到下一个 NULL", () => { ActiveGrid.GoToAdjacentNull(forward: true, nonNull: false); return Task.CompletedTask; }),
+            Item("跳到上一个 NULL", () => { ActiveGrid.GoToAdjacentNull(forward: false, nonNull: false); return Task.CompletedTask; }),
+            Item("跳到下一个非 NULL", () => { ActiveGrid.GoToAdjacentNull(forward: true, nonNull: true); return Task.CompletedTask; }),
+            Item("跳到上一个非 NULL", () => { ActiveGrid.GoToAdjacentNull(forward: false, nonNull: true); return Task.CompletedTask; }),
+            Item("当前列第一个值", () => { ActiveGrid.GoToColumnEdge(last: false); return Task.CompletedTask; }),
+            Item("当前列最后一个值", () => { ActiveGrid.GoToColumnEdge(last: true); return Task.CompletedTask; }),
+            Item("复制当前列唯一值", () => { _ = CopyGridTextAsync(ActiveGrid.UniqueValuesText(), "已复制唯一值"); return Task.CompletedTask; }),
+            Item("复制当前列非空值", () => { _ = CopyGridTextAsync(ActiveGrid.NonNullValuesText(), "已复制非空值"); return Task.CompletedTask; }),
+            Item("复制当前列 NULL 行号", () => { _ = CopyGridTextAsync(ActiveGrid.NullRowNumbersText(), "已复制 NULL 行号"); return Task.CompletedTask; }),
+            BuildGridBulkMenu(),
+            Item("全部展开", () =>
+            {
+                _tree.SetExpanded(true);
+                return Task.CompletedTask;
+            }),
+            Item("全部折叠", () =>
+            {
+                _tree.SetExpanded(false);
+                return Task.CompletedTask;
+            }));
+
+        var run = Group(
+            "运行",
+            Item("执行光标处语句\tF5", ExecuteAsync),
+            Item("执行整个脚本", ExecuteScriptAsync),
+            Item("执行计划…", ExplainAsync),
+            Item("执行计划（Analyze + Buffers）…", ExplainAnalyzeAsync),
+            Item("停止执行", () =>
+            {
+                if (_execution is null)
+                {
+                    SetStatus("当前没有正在执行的语句");
+                    return Task.CompletedTask;
+                }
+
+                _execution.Cancel();
+                SetStatus("正在停止执行…");
+                return Task.CompletedTask;
+            }),
+            new Separator(),
             Item("执行计划对比…", () =>
             {
                 ComparePlans();
                 return Task.CompletedTask;
+            }));
+
+        var refactor = Group(
+            "重构",
+            Item("重命名对象…", RenameObjectAtCaretAsync),
+            Item("关键字转大写", () =>
+            {
+                ChangeKeywordCase(upper: true);
+                return Task.CompletedTask;
             }),
-        };
-
-        _showObjectDetail.Header = "对象详情";        _showObjectDetail.ToggleType = MenuItemToggleType.CheckBox;
-        _showObjectDetail.IsChecked = false;
-        _showObjectDetail.Click += (_, _) => ToggleObjectPanel();
-        items.Add(_showObjectDetail);
-
-        _showOutline.Header = "文件大纲";
-        _showOutline.ToggleType = MenuItemToggleType.CheckBox;
-        _showOutline.IsChecked = false;
-        _showOutline.Click += (_, _) => ToggleOutlinePanel();
-        items.Add(_showOutline);
-
-        _showHistory.Header = "执行历史";
-        _showHistory.ToggleType = MenuItemToggleType.CheckBox;
-        _showHistory.IsChecked = false;
-        _showHistory.Click += (_, _) => ToggleHistoryPanel();
-        items.Add(_showHistory);
-
-        _showAudit.Header = "审计";
-        _showAudit.ToggleType = MenuItemToggleType.CheckBox;
-        _showAudit.IsChecked = false;
-        _showAudit.Click += (_, _) =>
-        {
-            if (_showAudit.IsChecked == true)
+            Item("关键字转小写", () =>
             {
-                _auditPanel.ShowPanel();
-            }
-            else
+                ChangeKeywordCase(upper: false);
+                return Task.CompletedTask;
+            }),
+            Item("复制限定名", () =>
             {
-                _auditPanel.HidePanel();
-            }
-        };
-        items.Add(_showAudit);
+                _ = CopyQualifiedNameAtCaretAsync();
+                return Task.CompletedTask;
+            }));
 
-        _themeItem.Header = "浅色模式";
-        _themeItem.ToggleType = MenuItemToggleType.CheckBox;
-        _themeItem.IsChecked = _settings.ThemeMode.Equals("light", StringComparison.OrdinalIgnoreCase);
-        _themeItem.Click += (_, _) => ToggleTheme();
-        items.Add(_themeItem);
+        var data = Group(
+            "数据源",
+            Item("连接数据源…", ShowConnectAsync),
+            Item("选择数据源或数据库…", () => ShowDatabasePickerAsync()),
+            Item("编辑当前数据源…", EditCurrentConnectionAsync),
+            Item("选择显示的 schema…", ChooseCurrentSchemasAsync),
+            Item("刷新数据库列表", async () =>
+            {
+                await RefreshDatabaseListAsync();
+                SetStatus("数据库列表已刷新");
+            }),
+            Item("重新载入结构", ReloadTreeAsync),
+            new Separator(),
+            Item("数据库图表…", ShowDiagramAsync),
+            Item("断开连接", DisconnectAsync));
+
         var sessionsItem = Item("会话与锁…", () =>
         {
             SessionsWindow.ShowAsync(this, _session, _connectionName);
             return Task.CompletedTask;
         });
         sessionsItem.IsEnabled = _session?.Descriptor.Has(Capabilities.SessionMonitor) == true;
-        items.Add(sessionsItem);
-        items.Add(Item("服务器状态…", () =>
-        {
-            var live = _session;
-            if (live is null)
-            {
-                SetStatus("尚未连接，无法查看服务器状态");
-                return Task.CompletedTask;
-            }
 
-            StatusWindow.For(live, live.Descriptor).Show(this);
-            return Task.CompletedTask;
-        }));
-        items.Add(Item("设置…", () =>
-        {
-            ShowSettings();
-            return Task.CompletedTask;
-        }));
-        items.Add(Item("自定义动作…", () =>
-        {
-            DebugShowActions().Show(this);
-            return Task.CompletedTask;
-        }));
-        items.Add(Item("比较结构…", () =>
-        {
-            new SchemaCompareWindow(_host, text =>
+        var tools = Group(
+            "工具",
+            Item("设置…", () =>
             {
-                AddQueryTab();
-                _editor.Document.Replace(0, _editor.Document.TextLength, text);
-                _editor.Focus();
-            }).Show(this);
-            return Task.CompletedTask;
-        }));
-        items.Add(Item("导出诊断包…", () =>
-        {
-            new DiagnosticsWindow().Show(this);
-            return Task.CompletedTask;
-        }));
-        items.Add(new Separator());
-        items.Add(Item("全部展开", () =>
-        {
-            _tree.SetExpanded(true);
-            return Task.CompletedTask;
-        }));
-        items.Add(Item("全部折叠", () =>
-        {
-            _tree.SetExpanded(false);
-            return Task.CompletedTask;
-        }));
-        items.Add(new Separator());
-        items.Add(Item("退出", () =>
-        {
-            Close();
-            return Task.CompletedTask;
-        }));
+                ShowSettings();
+                return Task.CompletedTask;
+            }),
+            Item("服务器状态…", () =>
+            {
+                var live = _session;
+                if (live is null)
+                {
+                    SetStatus("尚未连接，无法查看服务器状态");
+                    return Task.CompletedTask;
+                }
+
+                StatusWindow.For(live, live.Descriptor).Show(this);
+                return Task.CompletedTask;
+            }),
+            sessionsItem,
+            new Separator(),
+            Item("自定义动作…", () =>
+            {
+                DebugShowActions().Show(this);
+                return Task.CompletedTask;
+            }),
+            Item("比较结构…", () =>
+            {
+                new SchemaCompareWindow(_host, text =>
+                {
+                    AddQueryTab();
+                    _editor.Document.Replace(0, _editor.Document.TextLength, text);
+                    _editor.Focus();
+                }).Show(this);
+                return Task.CompletedTask;
+            }),
+            Item("导出诊断包…", () =>
+            {
+                new DiagnosticsWindow().Show(this);
+                return Task.CompletedTask;
+            }));
+
+        var help = Group(
+            "帮助",
+            Item("快捷键…", () =>
+            {
+                new InfoWindow(
+                    "快捷键",
+                    "DataSurf 键位",
+                    "F5            执行光标处语句\n" +
+                    "Ctrl+Enter    执行光标处语句\n" +
+                    "Ctrl+Shift+Enter  执行整个脚本\n" +
+                    "Ctrl+Alt+L    格式化 SQL\n" +
+                    "Ctrl+Alt+Shift+L  格式化选中/当前语句\n" +
+                    "Ctrl+D        复制选中或当前行\n" +
+                    "Ctrl+C        无选中时复制当前行\n" +
+                    "Ctrl+Shift+K  删除当前行\n" +
+                    "Alt+Up/Down   上移/下移当前行\n" +
+                    "Ctrl+/        切换行注释\n" +
+                    "Ctrl+Shift+/  切换块注释\n" +
+                    "Ctrl+Shift+U  切换大小写\n" +
+                    "Ctrl+Shift+J  合并行\n" +
+                    "Ctrl+L        转到编辑器行\n" +
+                    "Alt+Left      导航后退\n" +
+                    "Alt+Right     导航前进\n" +
+                    "F11           切换书签\n" +
+                    "Ctrl+F11      下一个书签\n" +
+                    "Ctrl+Shift+F11 上一个书签\n" +
+                    "Ctrl+G        转到结果行\n" +
+                    "Ctrl+Shift+T  恢复关闭的查询页\n" +
+                    "Ctrl+Tab      下一个页签\n" +
+                    "Ctrl+K        搜索对象和命令\n" +
+                    "Ctrl+O        打开 SQL 文件\n" +
+                    "Ctrl+S        保存\n" +
+                    "Ctrl+Shift+H  本地历史\n" +
+                    "Ctrl+Space    打开补全").ShowDialog(this);
+                return Task.CompletedTask;
+            }),
+            Item("关于 DataSurf", () =>
+            {
+                var version = typeof(ShellWindow).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
+                new InfoWindow(
+                    "关于 DataSurf",
+                    "DataSurf " + version,
+                    "跨平台数据库工作台\n\n" +
+                    "PostgreSQL · SQLite · Redis\n" +
+                    "Avalonia + FluentAvaloniaUI\n\n" +
+                    "界面按 DataGrip 的日常操作路径组织：左侧对象树、\n" +
+                    "中间 SQL 编辑器、下方结果网格、顶部数据源上下文。").ShowDialog(this);
+                return Task.CompletedTask;
+            }));
 
         var flyout = new MenuFlyout();
-        foreach (var entry in items)
-        {
-            flyout.Items.Add(entry);
-        }
+        flyout.Items.Add(file);
+        flyout.Items.Add(navigate);
+        flyout.Items.Add(edit);
+        flyout.Items.Add(refactor);
+        flyout.Items.Add(view);
+        flyout.Items.Add(run);
+        flyout.Items.Add(data);
+        flyout.Items.Add(tools);
+        flyout.Items.Add(help);
 
         var button = new Button
         {
@@ -1065,7 +2018,8 @@ internal sealed class ShellWindow : Window
             Content = Icons.View("menu", Tokens.Icon),
             Flyout = flyout,
         };
-        ToolTip.SetTip(button, "菜单");
+        ToolTip.SetTip(button, "主菜单");
+        AutomationProperties.SetName(button, "主菜单");
         _menuButton = button;
         return button;
     }
@@ -1074,6 +2028,51 @@ internal sealed class ShellWindow : Window
     {
         var item = new MenuItem { Header = header };
         item.Click += async (_, _) => await action();
+        return item;
+    }
+
+    private static int? DigitSlot(Key key) => key switch
+    {
+        Key.D1 => 1,
+        Key.D2 => 2,
+        Key.D3 => 3,
+        Key.D4 => 4,
+        Key.D5 => 5,
+        Key.D6 => 6,
+        Key.D7 => 7,
+        Key.D8 => 8,
+        Key.D9 => 9,
+        _ => null,
+    };
+
+    private MenuItem BuildBookmarkSlotMenu()
+    {
+        var root = new MenuItem { Header = "编号书签" };
+        var set = new MenuItem { Header = "设置书签" };
+        var go = new MenuItem { Header = "跳到书签" };
+        for (var slot = 1; slot <= 9; slot++)
+        {
+            var captured = slot;
+            var setItem = new MenuItem { Header = "Ctrl+Shift+" + slot };
+            setItem.Click += (_, _) => SetBookmarkSlot(captured);
+            set.Items.Add(setItem);
+            var goItem = new MenuItem { Header = "Ctrl+" + slot };
+            goItem.Click += (_, _) => GoToBookmarkSlot(captured);
+            go.Items.Add(goItem);
+        }
+
+        root.Items.Add(set);
+        root.Items.Add(go);
+        root.Items.Add(new Separator());
+        root.Items.Add(Item("编号书签列表…", () => { ShowBookmarkSlots(); return Task.CompletedTask; }));
+        root.Items.Add(Item("清除编号书签", () => { ClearBookmarkSlots(); return Task.CompletedTask; }));
+        return root;
+    }
+
+    private MenuItem TabNumberItem(int number)
+    {
+        var item = new MenuItem { Header = "第 " + number + " 个页签" };
+        item.Click += (_, _) => GoToDocumentNumber(number);
         return item;
     }
 
@@ -1090,7 +2089,13 @@ internal sealed class ShellWindow : Window
             return;
         }
 
-        var extension = format switch { "json" => "json", "insert" => "sql", _ => "csv" };
+        var extension = format switch
+        {
+            "json" => "json",
+            "insert" => "sql",
+            "xlsx" => "xlsx",
+            _ => "csv",
+        };
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = "导出结果",
@@ -1104,6 +2109,15 @@ internal sealed class ShellWindow : Window
 
         if (file is null)
         {
+            return;
+        }
+
+        if (format == "xlsx")
+        {
+            await using var workbook = await file.OpenWriteAsync();
+            await workbook.WriteAsync(DataSurf.Core.Export.ExcelResultWriter.ToBytes(result));
+            SetStatus("已导出 " + result.Rows.Count + " 行到 " + file.Name);
+            AppendOutput("导出 XLSX：" + file.Path.LocalPath);
             return;
         }
 
@@ -1128,7 +2142,9 @@ internal sealed class ShellWindow : Window
         AppendOutput("导出 " + format.ToUpperInvariant() + "：" + file.Path.LocalPath);
     }
 
-    private string GuessSchema() => string.IsNullOrEmpty(_breadcrumb.Text) ? "public" : _breadcrumb.Text.Split('/')[^1].Trim();
+    private string GuessSchema() => string.IsNullOrEmpty(_breadcrumb.Text)
+        ? "public"
+        : _breadcrumb.Text.Split(new[] { '/', '>' }, StringSplitOptions.RemoveEmptyEntries)[^1].Trim();
 
     /// <summary>从当前语句里猜表名，猜不到就叫 exported_rows——INSERT 导出需要个落点。</summary>
     private string GuessTable()
@@ -1219,22 +2235,95 @@ internal sealed class ShellWindow : Window
     {
         var panel = new DockPanel { Width = 300 };
 
-        // DataGrip 的左侧是两行：标题一行，工具栏单独一行，按钮左对齐
-        var titleRow = new Border
+        var header = new Border
         {
-            Height = 34,
-            Padding = new Thickness(10, 0),
+            Height = 30,
+            Padding = new Thickness(10, 0, 8, 0),
+            Background = Palette.Surface,
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 0, 0, 1),
             Child = new TextBlock
             {
                 Text = "数据库资源管理器",
-                FontSize = Tokens.FontBase,
+                FontSize = 12,
                 FontWeight = FontWeight.SemiBold,
                 Foreground = Palette.TextStrong,
                 VerticalAlignment = VerticalAlignment.Center,
             },
         };
-        DockPanel.SetDock(titleRow, Dock.Top);
-        panel.Children.Add(titleRow);
+        DockPanel.SetDock(header, Dock.Top);
+        panel.Children.Add(header);
+
+        // 顶栏只留工具栏，不再单独占一行标题；顺序照 DataGrip：
+        // 新建、数据源属性 | 刷新、折叠 | 控制台、新建表、DDL、跳转 | 视图选项
+        var ddl = new Button
+        {
+            Classes = { "icon" },
+            Width = 32,
+            Content = new TextBlock
+            {
+                Text = "DDL",
+                FontSize = 10,
+                Foreground = Palette.Text,
+                VerticalAlignment = VerticalAlignment.Center,
+            },
+        };
+        ToolTip.SetTip(ddl, "查看选中对象的 DDL");
+        ddl.Click += (_, _) =>
+        {
+            if (_tree.SelectedObject is { } reference)
+            {
+                ShowDefinition(reference);
+            }
+            else
+            {
+                SetStatus("先在结构树里选中一个对象", error: true);
+            }
+        };
+
+        var newItem = new MenuItem { Header = "数据源…", Icon = Icons.View("database", 14, Palette.Muted) };
+        newItem.Click += (_, _) => _ = ShowConnectAsync();
+        var newQueryItem = new MenuItem { Header = "查询控制台", Icon = Icons.View("terminal", 14, Palette.Muted) };
+        newQueryItem.Click += (_, _) => AddQueryTab();
+        var newTableItem = new MenuItem { Header = "表…", Icon = Icons.View("table", 14, Palette.Muted) };
+        newTableItem.Click += (_, _) => _ = CreateTableInteractiveAsync();
+        var newDatabaseItem = new MenuItem { Header = "数据库…", Icon = Icons.View("database", 14, Palette.Muted) };
+        newDatabaseItem.Click += (_, _) => _ = CreateDatabaseInteractiveAsync();
+        var newSchemaItem = new MenuItem { Header = "架构…", Icon = Icons.View("folder", 14, Palette.Muted) };
+        newSchemaItem.Click += (_, _) => _ = CreateSchemaInteractiveAsync();
+        var newViewItem = new MenuItem { Header = "视图…", Icon = Icons.View("view", 14, Palette.Muted) };
+        newViewItem.Click += (_, _) => _ = CreateViewInteractiveAsync();
+        var newSequenceItem = new MenuItem { Header = "序列…", Icon = Icons.View("sequence", 14, Palette.Muted) };
+        newSequenceItem.Click += (_, _) => _ = CreateSequenceInteractiveAsync();
+        var newFunctionItem = new MenuItem { Header = "函数…", Icon = Icons.View("function", 14, Palette.Muted) };
+        newFunctionItem.Click += (_, _) => _ = CreateRoutineInteractiveAsync(null, procedure: false);
+        var newProcedureItem = new MenuItem { Header = "过程…", Icon = Icons.View("function", 14, Palette.Muted) };
+        newProcedureItem.Click += (_, _) => _ = CreateRoutineInteractiveAsync(null, procedure: true);
+        var newTriggerItem = new MenuItem { Header = "触发器…", Icon = Icons.View("trigger", 14, Palette.Muted) };
+        newTriggerItem.Click += (_, _) => _ = CreateTriggerInteractiveAsync();
+        var newButton = new Button
+        {
+            Classes = { "icon" },
+            Content = IconWithCorner("plus", "chevron-down", Palette.Muted, 6),
+            Flyout = new MenuFlyout
+            {
+                Items =
+                {
+                    newItem,
+                    newQueryItem,
+                    new Separator(),
+                    newTableItem,
+                    newViewItem,
+                    newSequenceItem,
+                    newFunctionItem,
+                    newProcedureItem,
+                    newTriggerItem,
+                    newDatabaseItem,
+                    newSchemaItem,
+                },
+            },
+        };
+        ToolTip.SetTip(newButton, "新建");
 
         var tools = new StackPanel
         {
@@ -1243,10 +2332,8 @@ internal sealed class ShellWindow : Window
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
-                IconButton("plug", "连接数据源", ShowConnectAsync),
-                IconButton("unplug", "断开连接", DisconnectAsync),
-                IconButton("settings", "编辑当前连接", EditCurrentConnectionAsync),
-                IconButton("filter", "选择显示的 schema", ChooseCurrentSchemasAsync),
+                newButton,
+                DatabasePropertiesButton(),
                 Separator(),
                 IconButton("refresh", "重新载入结构", async () =>
                 {
@@ -1255,7 +2342,40 @@ internal sealed class ShellWindow : Window
                         await _tree.LoadAsync(_session, _connectionName, SavedConnections(), _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
                         SyncTreeConnectionStates();
                     }
-                }),
+                }, Palette.Text),
+                IconButton("chevron-up", "全部折叠", () =>
+                {
+                    _tree.CollapseAll();
+                    return Task.CompletedTask;
+                }, Palette.Text),
+                Separator(),
+                IconButton("terminal", "新建查询控制台", () =>
+                {
+                    AddQueryTab();
+                    return Task.CompletedTask;
+                }, Palette.Text),
+                IconButton("table", "新建表", () =>
+                {
+                    _ = CreateTableInteractiveAsync();
+                    return Task.CompletedTask;
+                }, Palette.Text),
+                ddl,
+                IconButton("chevron-right", "在查询控制台中打开", () =>
+                {
+                    AddQueryTab();
+                    if (_tree.SelectedObject is { } reference)
+                    {
+                        GenerateSelect(reference);
+                    }
+                    else
+                    {
+                        SetStatus("已新建查询页");
+                    }
+
+                    return Task.CompletedTask;
+                }, Palette.Text),
+                Separator(),
+                BuildViewOptionsButton(),
             },
         };
 
@@ -1263,24 +2383,12 @@ internal sealed class ShellWindow : Window
         {
             Height = 34,
             Padding = new Thickness(6, 0),
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 0, 0, 1),
             Child = tools,
         };
         DockPanel.SetDock(toolsRow, Dock.Top);
         panel.Children.Add(toolsRow);
-
-        // 树内搜索：按名称模糊匹配，只改可见性，不重新拉结构
-        _treeSearch.PlaceholderText = "按名称过滤…";
-        _treeSearch.FontSize = 12;
-        _treeSearch.Margin = new Thickness(8, 0, 8, 6);
-        _treeSearch.TextChanged += (_, _) => ApplyTreeFilter(_treeSearch.Text);
-        var searchHost = new Border
-        {
-            Background = Palette.Surface,
-            Padding = new Thickness(0, 2, 0, 0),
-            Child = _treeSearch,
-        };
-        DockPanel.SetDock(searchHost, Dock.Top);
-        panel.Children.Add(searchHost);
 
         var scroll = new ScrollViewer { Content = _tree.View, Padding = new Thickness(0, 0, 0, 8) };
         panel.Children.Add(scroll);
@@ -1294,6 +2402,649 @@ internal sealed class ShellWindow : Window
         };
     }
 
+    private Button DatabasePropertiesButton()
+    {
+        var button = new Button
+        {
+            Classes = { "icon" },
+            Content = IconWithCorner("database", "settings", Palette.Accent, 8),
+        };
+        ToolTip.SetTip(button, "数据源属性");
+        button.Click += async (_, _) => await EditCurrentConnectionAsync();
+        return button;
+    }
+
+    private static Control IconWithCorner(string icon, string corner, IBrush cornerBrush, double cornerSize)
+    {
+        var grid = new Avalonia.Controls.Grid { Width = Tokens.Icon, Height = Tokens.Icon };
+        grid.Children.Add(Icons.View(icon, Tokens.Icon, Palette.Text));
+        var badge = Icons.View(corner, cornerSize, cornerBrush);
+        badge.HorizontalAlignment = HorizontalAlignment.Right;
+        badge.VerticalAlignment = VerticalAlignment.Bottom;
+        badge.Margin = new Thickness(0, 0, -1, -1);
+        grid.Children.Add(badge);
+        return grid;
+    }
+
+    /// <summary>
+     /// DataGrip 的眼睛按钮是“视图选项”，不是预览数据。
+     /// 这里只放已经能工作的项：筛选、显示全部模式、全部折叠。
+     /// </summary>
+    private Button BuildViewOptionsButton()
+    {
+        var filter = new MenuItem { Header = "筛选…", Icon = Icons.View("filter", 14, Palette.Muted) };
+        filter.Click += async (_, _) =>
+        {
+            var text = await PromptWindow.ShowAsync(
+                this,
+                "筛选对象",
+                "包含文本",
+                string.Empty,
+                "筛选",
+                "按对象名过滤结构树；取消不会改动。");
+            if (text is null)
+            {
+                return;
+            }
+
+            var hits = _tree.ApplyFilter(text);
+            SetStatus(text.Length == 0 ? "已清除筛选" : "筛选“" + text + "”：" + hits + " 项");
+        };
+
+        var clearFilter = new MenuItem { Header = "清除筛选", Icon = Icons.View("close", 14, Palette.Muted) };
+        clearFilter.Click += (_, _) =>
+        {
+            _tree.ApplyFilter(string.Empty);
+            SetStatus("已清除筛选");
+        };
+
+        var showAll = new MenuItem { Header = "显示全部模式", Icon = Icons.View("database", 14, Palette.Muted) };        showAll.Click += async (_, _) =>
+        {
+            if (_session is null)
+            {
+                SetStatus("先连接一个数据源", error: true);
+                return;
+            }
+
+            await ApplyHiddenSchemasAsync(Array.Empty<string>());
+            SetStatus("已显示全部模式");
+        };
+
+        var collapse = new MenuItem { Header = "全部折叠", Icon = Icons.View("chevron-up", 14, Palette.Muted) };
+        collapse.Click += (_, _) => _tree.CollapseAll();
+
+        var button = new Button
+        {
+            Classes = { "icon" },
+            Content = IconWithCorner("view", "chevron-down", Palette.Muted, 6),
+            Flyout = new MenuFlyout
+            {
+                Items =
+                {
+                    filter,
+                    clearFilter,
+                    new Separator(),
+                    showAll,
+                    collapse,
+                },
+            },
+        };
+        ToolTip.SetTip(button, "视图选项");
+        return button;
+    }
+
+    private MenuItem BuildSqlTemplateMenu()
+    {
+        var root = new MenuItem { Header = "SQL 模板" };
+        foreach (var group in SqlTemplates.All.GroupBy(static template => template.Category))
+        {
+            var category = new MenuItem { Header = group.Key };
+            foreach (var template in group)
+            {
+                var captured = template;
+                var item = new MenuItem { Header = captured.Title };
+                item.Click += (_, _) => InsertSqlTemplate(captured);
+                category.Items.Add(item);
+            }
+
+            root.Items.Add(category);
+        }
+
+        return root;
+    }
+
+    private MenuItem BuildTextTransformMenu()
+    {
+        var root = new MenuItem { Header = "批量文本" };
+        foreach (var group in TextTransformCatalog.All.GroupBy(static transform => transform.Category))
+        {
+            var category = new MenuItem { Header = group.Key };
+            foreach (var transform in group)
+            {
+                var captured = transform;
+                var item = new MenuItem { Header = captured.Title };
+                item.Click += (_, _) => ApplyTextTransform(captured);
+                category.Items.Add(item);
+            }
+
+            root.Items.Add(category);
+        }
+
+        return root;
+    }
+
+    private MenuItem BuildGridBulkMenu()
+    {
+        var root = new MenuItem { Header = "网格批量操作" };
+        var position = new MenuItem { Header = "列位置" };
+        position.Items.Add(Item("当前列移到最前", () => { ActiveGrid.MoveColumnToEdge(false); return Task.CompletedTask; }));
+        position.Items.Add(Item("当前列移到最后", () => { ActiveGrid.MoveColumnToEdge(true); return Task.CompletedTask; }));
+        root.Items.Add(position);
+
+        var freeze = new MenuItem { Header = "冻结列" };
+        for (var count = 1; count <= 5; count++)
+        {
+            var captured = count;
+            freeze.Items.Add(Item("冻结前 " + count + " 列", () => { ActiveGrid.FreezeColumns(captured); return Task.CompletedTask; }));
+        }
+
+        freeze.Items.Add(Item("取消冻结", () => { ActiveGrid.FreezeColumns(0); return Task.CompletedTask; }));
+        root.Items.Add(freeze);
+
+        var width = new MenuItem { Header = "列宽" };
+        width.Items.Add(Item("窄（90）", () => { ActiveGrid.SetColumnWidth(90); return Task.CompletedTask; }));
+        width.Items.Add(Item("中（160）", () => { ActiveGrid.SetColumnWidth(160); return Task.CompletedTask; }));
+        width.Items.Add(Item("宽（260）", () => { ActiveGrid.SetColumnWidth(260); return Task.CompletedTask; }));
+        root.Items.Add(width);
+
+        var height = new MenuItem { Header = "行高" };
+        height.Items.Add(Item("紧凑（22）", () => { ActiveGrid.SetRowHeight(22); return Task.CompletedTask; }));
+        height.Items.Add(Item("默认（28）", () => { ActiveGrid.SetRowHeight(28); return Task.CompletedTask; }));
+        height.Items.Add(Item("舒适（34）", () => { ActiveGrid.SetRowHeight(34); return Task.CompletedTask; }));
+        root.Items.Add(height);
+
+        var visibility = new MenuItem { Header = "列可见" };
+        visibility.Items.Add(Item("只显示当前列", () => { ActiveGrid.ShowOnlyCurrentColumn(); return Task.CompletedTask; }));
+        visibility.Items.Add(Item("隐藏左侧列", () => { ActiveGrid.HideColumnsBeforeCurrent(); return Task.CompletedTask; }));
+        visibility.Items.Add(Item("隐藏右侧列", () => { ActiveGrid.HideColumnsAfterCurrent(); return Task.CompletedTask; }));
+        root.Items.Add(visibility);
+
+        var select = new MenuItem { Header = "选择行" };
+        select.Items.Add(Item("反向选择", () => { ActiveGrid.InvertSelection(); return Task.CompletedTask; }));
+        select.Items.Add(Item("选择奇数行", () => { ActiveGrid.SelectRowsByParity(false); return Task.CompletedTask; }));
+        select.Items.Add(Item("选择偶数行", () => { ActiveGrid.SelectRowsByParity(true); return Task.CompletedTask; }));
+        select.Items.Add(Item("选择前 10 行", () => { ActiveGrid.SelectEdgeRows(false, 10); return Task.CompletedTask; }));
+        select.Items.Add(Item("选择后 10 行", () => { ActiveGrid.SelectEdgeRows(true, 10); return Task.CompletedTask; }));
+        root.Items.Add(select);
+
+        var extreme = new MenuItem { Header = "极值" };
+        extreme.Items.Add(Item("跳到最大值行", () => { ActiveGrid.GoToExtremeValue(true); return Task.CompletedTask; }));
+        extreme.Items.Add(Item("跳到最小值行", () => { ActiveGrid.GoToExtremeValue(false); return Task.CompletedTask; }));
+        extreme.Items.Add(Item("复制最大值", () => { _ = CopyGridTextAsync(ActiveGrid.ExtremeValueText(true), "已复制最大值"); return Task.CompletedTask; }));
+        extreme.Items.Add(Item("复制最小值", () => { _ = CopyGridTextAsync(ActiveGrid.ExtremeValueText(false), "已复制最小值"); return Task.CompletedTask; }));
+        root.Items.Add(extreme);
+
+        root.Items.Add(Item("显示可见/总行数", () =>
+        {
+            SetStatus(ActiveGrid.DimensionStatus());
+            return Task.CompletedTask;
+        }));
+        return root;
+    }
+
+    private void ApplyTextTransform(TextTransform transform)
+    {
+        var selection = _editor.TextArea.Selection;
+        if (selection.IsEmpty)
+        {
+            SetStatus("先选中要处理的文本", error: true);
+            return;
+        }
+
+        var start = selection.SurroundingSegment.Offset;
+        var length = selection.SurroundingSegment.Length;
+        var source = selection.GetText();
+        var result = transform.Run(source);
+        _editor.Document.Replace(start, length, result);
+        _editor.Select(start, result.Length);
+        _editor.TextArea.Caret.Offset = start + result.Length;
+        _editor.Focus();
+        SetStatus("已执行：" + transform.Title);
+    }
+
+    /// <summary>自检：63 个文本变换全部跑一遍，统计不抛异常且输出非空的数量。</summary>
+    internal string DebugTextTransforms()
+    {
+        var ok = 0;
+        var changed = 0;
+        var failed = new List<string>();
+        const string sample = "Hello, world!\norder_item 42 user@example.com https://example.com";
+        foreach (var transform in TextTransformCatalog.All)
+        {
+            try
+            {
+                var result = transform.Run(sample);
+                if (result.Length > 0)
+                {
+                    ok++;
+                }
+                else
+                {
+                    failed.Add(transform.Title);
+                }
+
+                if (!string.Equals(result, sample, StringComparison.Ordinal))
+                {
+                    changed++;
+                }
+            }
+            catch (Exception)
+            {
+                failed.Add(transform.Title + "!");
+            }
+        }
+
+        return "TEXT=" + ok + "/" + TextTransformCatalog.All.Count + " CHANGED=" + changed +
+               (failed.Count == 0 ? string.Empty : " FAILED=" + string.Join(",", failed));
+    }
+
+    private void InsertSqlTemplate(SqlTemplate template)
+    {
+        var start = _editor.SelectionStart;
+        if (_editor.SelectionLength > 0)
+        {
+            _editor.Document.Remove(start, _editor.SelectionLength);
+        }
+
+        var line = _editor.Document.GetLineByOffset(Math.Clamp(start, 0, _editor.Document.TextLength));
+        var lineText = _editor.Document.GetText(line.Offset, line.Length);
+        var indent = new string(' ', lineText.Length - lineText.TrimStart(' ').Length);
+        var body = template.Body.ReplaceLineEndings("\n");
+        var lines = body.Split('\n');
+        for (var index = 1; index < lines.Length; index++)
+        {
+            if (lines[index].Length > 0)
+            {
+                lines[index] = indent + lines[index];
+            }
+        }
+
+        body = string.Join(Environment.NewLine, lines);
+        var marker = body.IndexOf("$0", StringComparison.Ordinal);
+        if (marker >= 0)
+        {
+            body = body.Remove(marker, 2);
+        }
+
+        _editor.Document.Insert(start, body);
+        _editor.TextArea.Caret.Offset = start + (marker >= 0 ? marker : body.Length);
+        _editor.Focus();
+        SetStatus("已插入模板：" + template.Title);
+    }
+
+    private Border BuildFindBar()
+    {
+        _findBox = new TextBox
+        {
+            PlaceholderText = "查找",
+            Width = 220,
+            Height = 26,
+            FontSize = 12,
+            VerticalContentAlignment = VerticalAlignment.Center,
+        };
+        _replaceBox = new TextBox
+        {
+            PlaceholderText = "替换为",
+            Width = 220,
+            Height = 26,
+            FontSize = 12,
+            VerticalContentAlignment = VerticalAlignment.Center,
+        };
+        _findStatus = new TextBlock
+        {
+            FontSize = 11,
+            Foreground = Palette.Muted,
+            VerticalAlignment = VerticalAlignment.Center,
+            MinWidth = 54,
+        };
+        _findCase = new CheckBox { Content = "Aa", FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
+        ToolTip.SetTip(_findCase, "区分大小写");
+        _findRegex = new CheckBox { Content = ".*", FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
+        ToolTip.SetTip(_findRegex, "正则表达式");
+        _findWhole = new CheckBox { Content = "全词", FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
+        ToolTip.SetTip(_findWhole, "全词匹配");
+
+        Button Step(string glyph, string tip, Action action)
+        {
+            var button = new Button
+            {
+                Content = glyph,
+                Width = glyph.Length > 1 ? 48 : 26,
+                Height = 24,
+                FontSize = 12,
+                Padding = new Thickness(0),
+                Classes = { "icon" },
+            };
+            ToolTip.SetTip(button, tip);
+            button.Click += (_, _) => action();
+            return button;
+        }
+
+        var close = Step("×", "关闭查找", CloseFindBar);
+        close.Margin = new Thickness(6, 0, 0, 0);
+
+        var firstRow = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 6,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children =
+            {
+                new TextBlock
+                {
+                    Text = "查找",
+                    FontSize = 12,
+                    Foreground = Palette.Muted,
+                    VerticalAlignment = VerticalAlignment.Center,
+                },
+                _findBox,
+                Step("↑", "上一个（Shift+F3）", () => FindNext(forward: false)),
+                Step("↓", "下一个（F3）", () => FindNext(forward: true)),
+                _findStatus,
+                _findCase,
+                _findRegex,
+                _findWhole,
+                close,
+            },
+        };
+
+        var replaceRow = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 6,
+            Margin = new Thickness(0, 5, 0, 0),
+            Children =
+            {
+                new TextBlock
+                {
+                    Text = "替换",
+                    FontSize = 12,
+                    Foreground = Palette.Muted,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Width = 28,
+                },
+                _replaceBox,
+                Step("替换", "替换当前匹配", ReplaceCurrentMatch),
+                Step("全部", "替换全部匹配", ReplaceAllMatches),
+            },
+        };
+        _findReplaceRow = replaceRow;
+
+        _findBox.TextChanged += (_, _) =>
+        {
+            _findIndex = -1;
+            RefreshFindMatches();
+        };
+        _findCase.IsCheckedChanged += (_, _) => RefreshFindMatches();
+        _findRegex.IsCheckedChanged += (_, _) => RefreshFindMatches();
+        _findWhole.IsCheckedChanged += (_, _) => RefreshFindMatches();
+        _findBox.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter)
+            {
+                e.Handled = true;
+                FindNext(forward: !e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+            }
+        };
+        _replaceBox.KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.Enter)
+            {
+                e.Handled = true;
+                ReplaceCurrentMatch();
+            }
+        };
+
+        return new Border
+        {
+            Background = Palette.SurfaceAlt,
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 0, 0, 1),
+            Padding = new Thickness(8, 5, 8, 6),
+            IsVisible = false,
+            Child = new StackPanel
+            {
+                Children = { firstRow, replaceRow },
+            },
+        };
+    }
+
+    private void ShowFind(bool replace)
+    {
+        if (_findBar is null)
+        {
+            return;
+        }
+
+        var selected = _editor.SelectedText ?? string.Empty;
+        if (selected.Length is > 0 and < 200 && !selected.Contains('\n') && !selected.Contains('\r'))
+        {
+            _findBox.Text = selected;
+        }
+
+        if (_findReplaceRow is not null)
+        {
+            _findReplaceRow.IsVisible = replace;
+        }
+
+        _findBar.IsVisible = true;
+        _findBox.Focus();
+        _findBox.SelectAll();
+        RefreshFindMatches();
+        if (!replace && _findMatches.Count > 0 && _findIndex < 0)
+        {
+            FindNext(forward: true);
+        }
+    }
+
+    private void CloseFindBar()
+    {
+        if (_findBar is null)
+        {
+            return;
+        }
+
+        _findBar.IsVisible = false;
+        _editor.Focus();
+    }
+
+    private Regex? BuildFindRegex(out string? error)
+    {
+        error = null;
+        var pattern = _findBox.Text ?? string.Empty;
+        if (pattern.Length == 0)
+        {
+            return null;
+        }
+
+        if (_findRegex.IsChecked != true)
+        {
+            pattern = Regex.Escape(pattern);
+        }
+
+        if (_findWhole.IsChecked == true)
+        {
+            pattern = "(?<![\\w])" + pattern + "(?![\\w])";
+        }
+
+        var options = RegexOptions.CultureInvariant | RegexOptions.Multiline;
+        if (_findCase.IsChecked != true)
+        {
+            options |= RegexOptions.IgnoreCase;
+        }
+
+        try
+        {
+            return new Regex(pattern, options, TimeSpan.FromSeconds(1));
+        }
+        catch (ArgumentException)
+        {
+            error = "正则无效";
+            _findStatus.Text = error;
+            _findStatus.Foreground = Palette.Error;
+            _findMatches.Clear();
+            _findIndex = -1;
+            return null;
+        }
+    }
+
+    private void RefreshFindMatches()
+    {
+        _findMatches.Clear();
+        _findIndex = -1;
+        var regex = BuildFindRegex(out var error);
+        if (regex is null)
+        {
+            if (error is null)
+            {
+                _findStatus.Text = string.Empty;
+            }
+
+            return;
+        }
+
+        var text = _editor.Text ?? string.Empty;
+        try
+        {
+            foreach (Match match in regex.Matches(text))
+            {
+                _findMatches.Add((match.Index, match.Length));
+            }
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            _findStatus.Text = "匹配超时";
+            _findStatus.Foreground = Palette.Error;
+            return;
+        }
+
+        _findStatus.Foreground = Palette.Muted;
+        _findStatus.Text = _findMatches.Count == 0 ? "无结果" : _findMatches.Count + " 项";
+    }
+
+    private void FindNext(bool forward)
+    {
+        if (_findBar?.IsVisible != true)
+        {
+            ShowFind(replace: false);
+            return;
+        }
+
+        RefreshFindMatches();
+        if (_findMatches.Count == 0)
+        {
+            return;
+        }
+
+        if (forward)
+        {
+            var reference = _editor.SelectionStart + _editor.SelectionLength;
+            var next = _findMatches.FindIndex(match => match.Start >= reference);
+            _findIndex = next >= 0 ? next : 0;
+        }
+        else
+        {
+            var reference = _editor.SelectionStart;
+            _findIndex = -1;
+            for (var index = _findMatches.Count - 1; index >= 0; index--)
+            {
+                if (_findMatches[index].Start < reference)
+                {
+                    _findIndex = index;
+                    break;
+                }
+            }
+
+            if (_findIndex < 0)
+            {
+                _findIndex = _findMatches.Count - 1;
+            }
+        }
+
+        var target = _findMatches[_findIndex];
+        _editor.Select(target.Start, target.Length);
+        _editor.TextArea.Caret.Offset = target.Start + target.Length;
+        _editor.TextArea.Caret.BringCaretToView();
+        _findStatus.Foreground = Palette.Muted;
+        _findStatus.Text = (_findIndex + 1) + "/" + _findMatches.Count;
+    }
+
+    private void ReplaceCurrentMatch()
+    {
+        if (_findMatches.Count == 0 || _findIndex < 0 || _findIndex >= _findMatches.Count)
+        {
+            FindNext(forward: true);
+        }
+
+        if (_findMatches.Count == 0)
+        {
+            return;
+        }
+
+        var target = _findMatches[Math.Clamp(_findIndex, 0, _findMatches.Count - 1)];
+        if (_editor.SelectionStart != target.Start || _editor.SelectionLength != target.Length)
+        {
+            _editor.Select(target.Start, target.Length);
+        }
+
+        _editor.Document.Replace(target.Start, target.Length, _replaceBox.Text ?? string.Empty);
+        SetFindStatus("已替换 1 处");
+        FindNext(forward: true);
+    }
+
+    private void ReplaceAllMatches()
+    {
+        var regex = BuildFindRegex(out _);
+        if (regex is null)
+        {
+            return;
+        }
+
+        var text = _editor.Text ?? string.Empty;
+        var replacement = _replaceBox.Text ?? string.Empty;
+        var count = 0;
+        string result;
+        try
+        {
+            result = regex.Replace(text, _ =>
+            {
+                count++;
+                return replacement;
+            });
+        }
+        catch (RegexMatchTimeoutException)
+        {
+            SetFindStatus("替换超时", error: true);
+            return;
+        }
+
+        if (count == 0)
+        {
+            SetFindStatus("没有匹配");
+            return;
+        }
+
+        _editor.Document.Replace(0, _editor.Document.TextLength, result);
+        SetFindStatus("已替换 " + count + " 处");
+        RefreshFindMatches();
+    }
+
+    private void SetFindStatus(string text, bool error = false)
+    {
+        _findStatus.Text = text;
+        _findStatus.Foreground = error ? Palette.Error : Palette.Success;
+    }
+
     private Control BuildWorkArea()
     {
         _editor.FontFamily = FontFamily.Parse(Palette.MonoFont);
@@ -1301,6 +3052,7 @@ internal sealed class ShellWindow : Window
         _editor.ShowLineNumbers = _settings.ShowLineNumbers;
         _editor.Background = Palette.Background;
         _editor.Padding = new Thickness(6, 6, 0, 6);
+        EditorGutterStyle.Attach(_editor);
 
         // 当前行高亮与行号配色跟着主题走
         _editor.Options.HighlightCurrentLine = true;
@@ -1308,6 +3060,9 @@ internal sealed class ShellWindow : Window
         _editor.TextArea.TextView.CurrentLineBorder = new Pen(Palette.Border, 1);
         _editor.TextChanged += (_, _) =>
         {
+            _lastEdit = (_activeQuery, _editor.TextArea.Caret.Offset);
+            _selectionPath.Clear();
+            RefreshBookmarks();
             _colorizer.Refresh(_editor.Text ?? string.Empty);
             _editor.TextArea.TextView.InvalidateVisual();
             _outlineTimer.Stop();
@@ -1328,9 +3083,12 @@ internal sealed class ShellWindow : Window
         var tabs = BuildEditorTabs();
 
         var toolbar = BuildEditorToolbar();
+        _findBar = BuildFindBar();
         var queryDoc = new DockPanel();
         DockPanel.SetDock(toolbar, Dock.Top);
         queryDoc.Children.Add(toolbar);
+        DockPanel.SetDock(_findBar, Dock.Top);
+        queryDoc.Children.Add(_findBar);
         queryDoc.Children.Add(_editor);
         _queryDoc = queryDoc;
         _docHost.Children.Add(_queryDoc);
@@ -1382,6 +3140,13 @@ internal sealed class ShellWindow : Window
             ResizeDirection = GridResizeDirection.Rows,
             HorizontalAlignment = HorizontalAlignment.Stretch
         };
+        _resultSplitter.DragCompleted += (_, _) =>
+        {
+            if (_workGrid is not null && _workGrid.RowDefinitions[2].ActualHeight > 60)
+            {
+                _resultHeight = _workGrid.RowDefinitions[2].ActualHeight;
+            }
+        };
 
         _resultPanel = BuildResultPanel();
 
@@ -1393,6 +3158,7 @@ internal sealed class ShellWindow : Window
         AvaloniaGrid.SetRow(work, 0);
         AvaloniaGrid.SetRow(_resultSplitter, 1);
         AvaloniaGrid.SetRow(_resultPanel, 2);
+        _workGrid = grid;
 
         return grid;
     }
@@ -1435,29 +3201,25 @@ internal sealed class ShellWindow : Window
             Orientation = Orientation.Horizontal,
             Spacing = 8,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, 12, 0),
+            Margin = new Thickness(0, 0, 6, 0),
             Children = { _editSummary, _commitEditsButton, _revertEditsButton, _resultSummary, _resultFlags },
         };
 
+        _resultCollapseButton = IconButton("chevron-down", "收起结果", () =>
+        {
+            ToggleResultCollapsed();
+            return Task.CompletedTask;
+        });
+        _aggregateButton = IconButton("aggregate", "显示聚合", () =>
+        {
+            ToggleAggregation();
+            return Task.CompletedTask;
+        });
+        stats.Children.Add(_aggregateButton);
+        stats.Children.Add(_resultCollapseButton);
+
         var tabs = _resultTabs;
         tabs.VerticalAlignment = VerticalAlignment.Bottom;
-        _resultFilter.Width = 120;
-        _resultFilter.FontSize = 12;
-        _resultFilter.PlaceholderText = "过滤本页";
-        _resultFilter.VerticalAlignment = VerticalAlignment.Center;
-        _resultFilter.Margin = new Thickness(12, 0, 6, 0);
-        _resultFilter.TextChanged += (_, _) =>
-        {
-            _grid.SetFilter(_resultFilterRows.IsChecked == true ? _resultFilter.Text : null);
-            UpdateResultSummary();
-        };
-        _resultFilterRows.FontSize = 12;
-        _resultFilterRows.VerticalAlignment = VerticalAlignment.Center;
-        _resultFilterRows.IsCheckedChanged += (_, _) =>
-        {
-            _grid.SetFilter(_resultFilterRows.IsChecked == true ? _resultFilter.Text : null);
-            UpdateResultSummary();
-        };
         _grid.SortRequested += (index, append) =>
         {
             if (append && index != _querySortIndex)
@@ -1479,20 +3241,17 @@ internal sealed class ShellWindow : Window
             _grid.SortLocal(index, _querySortDesc);
             UpdateResultSummary();
         };
-
-        var resultFilter = new StackPanel
+        _grid.SortDirectionRequested += (index, descending) =>
         {
-            Orientation = Orientation.Horizontal,
-            Spacing = 6,
-            VerticalAlignment = VerticalAlignment.Bottom,
-            Children = { _resultFilter, _resultFilterRows },
+            _querySortIndex = index;
+            _querySortDesc = descending;
+            _grid.SortLocal(index, descending);
+            UpdateResultSummary();
         };
 
         var header = new DockPanel { LastChildFill = false };
         DockPanel.SetDock(tabs, Dock.Left);
         header.Children.Add(tabs);
-        DockPanel.SetDock(resultFilter, Dock.Left);
-        header.Children.Add(resultFilter);
         DockPanel.SetDock(stats, Dock.Right);
         header.Children.Add(stats);
 
@@ -1520,17 +3279,24 @@ internal sealed class ShellWindow : Window
         _outputScroll.Content = _outputLog;
         _outputScroll.IsVisible = false;
 
-        _planLog.FontFamily = FontFamily.Parse(Palette.MonoFont);
-        _planLog.FontSize = 12;
-        _planLog.Foreground = Palette.Code;
-        _planLog.Margin = new Thickness(10, 6);
-        _planLog.TextWrapping = TextWrapping.NoWrap;
-        _planScroll.Content = _planLog;
-        _planScroll.IsVisible = false;
+        var body = new Panel { Children = { _grid, _outputScroll, _planView } };
+        _resultBody = body;
 
-        var body = new Panel { Children = { _grid, _outputScroll, _planScroll } };
+        _resultSetStripHost = new Border
+        {
+            Background = Palette.SurfaceAlt,
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 0, 0, 1),
+            Child = _resultSetStrip,
+            IsVisible = false,
+        };
 
-        var panel = new DockPanel { Background = Palette.Background, Children = { headerHost, body } };
+        var bodyHost = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(_resultSetStripHost, Dock.Top);
+        bodyHost.Children.Add(_resultSetStripHost);
+        bodyHost.Children.Add(body);
+
+        var panel = new DockPanel { Background = Palette.Background, Children = { headerHost, bodyHost } };
         DockPanel.SetDock(headerHost, Dock.Top);
 
         ShowResultTab(ResultTab.Data);
@@ -1542,6 +3308,91 @@ internal sealed class ShellWindow : Window
         Data,
         Output,
         Plan,
+    }
+
+    /// <summary>结果区折叠只留标题行；展开时恢复用户拖过的高度。</summary>
+    private void ToggleResultCollapsed()
+    {
+        if (_workGrid is null)
+        {
+            return;
+        }
+
+        if (!_resultCollapsed)
+        {
+            var actual = _workGrid.RowDefinitions[2].ActualHeight;
+            if (actual > 60)
+            {
+                _resultHeight = actual;
+            }
+
+            _resultCollapsed = true;
+        }
+        else
+        {
+            _resultCollapsed = false;
+        }
+
+        ApplyResultLayout();
+    }
+
+    /// <summary>结果区底部的聚合条，和 DataGrip 一样按当前列统计。</summary>
+    private void ToggleAggregation()
+    {
+        _aggregateEnabled = !_aggregateEnabled;
+        _grid.AggregationVisible = _aggregateEnabled;
+        if (_aggregateButton is not null)
+        {
+            _aggregateButton.Content = Icons.View(
+                "aggregate",
+                Tokens.Icon,
+                _aggregateEnabled ? Palette.Accent : Palette.Muted);
+            ToolTip.SetTip(_aggregateButton, _aggregateEnabled ? "隐藏聚合" : "显示聚合");
+        }
+
+        if (_resultCollapsed)
+        {
+            ToggleResultCollapsed();
+        }
+    }
+
+    private void ApplyResultLayout()
+    {
+        if (_workGrid is null)
+        {
+            return;
+        }
+
+        var query = _activeQuery is not null;
+        if (_resultBody is not null)
+        {
+            _resultBody.IsVisible = query && !_resultCollapsed;
+        }
+
+        if (_resultSplitter is not null)
+        {
+            _resultSplitter.IsVisible = query && !_resultCollapsed;
+        }
+
+        if (_resultCollapseButton is not null)
+        {
+            _resultCollapseButton.Content = Icons.View(
+                _resultCollapsed ? "chevron-up" : "chevron-down",
+                Tokens.Icon,
+                Palette.Muted);
+            ToolTip.SetTip(_resultCollapseButton, _resultCollapsed ? "展开结果" : "收起结果");
+        }
+
+        if (query)
+        {
+            _workGrid.RowDefinitions[1].Height = _resultCollapsed ? new GridLength(0) : new GridLength(3);
+            _workGrid.RowDefinitions[2].Height = new GridLength(_resultCollapsed ? 34 : _resultHeight);
+        }
+        else
+        {
+            _workGrid.RowDefinitions[1].Height = new GridLength(0);
+            _workGrid.RowDefinitions[2].Height = new GridLength(0);
+        }
     }
 
     private static TextBlock TabLabel(string text) => new()
@@ -1556,7 +3407,7 @@ internal sealed class ShellWindow : Window
         _showingOutput = tab == ResultTab.Output;
         _grid.IsVisible = tab == ResultTab.Data;
         _outputScroll.IsVisible = tab == ResultTab.Output;
-        _planScroll.IsVisible = tab == ResultTab.Plan;
+        _planView.IsVisible = tab == ResultTab.Plan;
 
         if (_resultTabs is not null && _resultTabs.SelectedIndex != (int)tab)
         {
@@ -1566,11 +3417,24 @@ internal sealed class ShellWindow : Window
 
     private void ShowPlan(string sql, QueryResult plan)
     {
+        string? json = null;
+        if (plan.Rows.Count == 1
+            && plan.Rows[0].Length == 1
+            && plan.Rows[0][0] is string text
+            && text.TrimStart().StartsWith('['))
+        {
+            json = text;
+        }
+
         var lines = new System.Text.StringBuilder();
         lines.Append("语句  ").Append(Preview(sql)).Append('\n').Append('\n');
         if (plan.Columns.Count == 0)
         {
             lines.Append(plan.Message ?? "（没有返回执行计划）");
+        }
+        else if (json is not null)
+        {
+            lines.Append(PlanView.Pretty(json));
         }
         else
         {
@@ -1581,7 +3445,7 @@ internal sealed class ShellWindow : Window
         }
 
         lines.Append('\n').Append("耗时 ").Append(plan.Elapsed.TotalMilliseconds.ToString("F1")).Append(" ms");
-        _planLog.Text = lines.ToString();
+        _planView.Show(lines.ToString(), json);
         ShowResultTab(ResultTab.Plan);
     }
 
@@ -1644,6 +3508,8 @@ internal sealed class ShellWindow : Window
     }
 
     /// <summary>执行键：16 号实心三角，颜色 #4B7D4F。</summary>
+    private Button? _runButton;
+
     private Button RunButton()
     {
         var button = new Button
@@ -1653,7 +3519,21 @@ internal sealed class ShellWindow : Window
         };
         ToolTip.SetTip(button, "执行光标处语句或选中内容（F5 / Ctrl+Enter）");
         button.Click += async (_, _) => await ExecuteAsync();
+        _runButton = button;
         return button;
+    }
+
+    private void SetRunning(bool running)
+    {
+        if (_runButton is null)
+        {
+            return;
+        }
+
+        _runButton.Content = running
+            ? Icons.Solid("stop", Tokens.Icon, Palette.Error)
+            : Icons.Solid("play", Tokens.Icon, Palette.Run);
+        ToolTip.SetTip(_runButton, running ? "停止当前执行" : "执行光标处语句或选中内容（F5 / Ctrl+Enter）");
     }
 
     /// <summary>工具栏的动作区：只列连接级动作，末尾给管理入口。</summary>
@@ -1705,6 +3585,7 @@ internal sealed class ShellWindow : Window
             Content = Icons.View(icon, Tokens.Icon, brush),
         };
         ToolTip.SetTip(button, tooltip);
+        AutomationProperties.SetName(button, tooltip);
         button.Click += async (_, _) => await onClick();
         return button;
     }
@@ -1739,6 +3620,7 @@ internal sealed class ShellWindow : Window
         }
 
         ToolTip.SetTip(button, tooltip);
+        AutomationProperties.SetName(button, tooltip);
         button.Click += async (_, _) => await onClick();
         return button;
     }
@@ -1815,15 +3697,90 @@ internal sealed class ShellWindow : Window
             .Where(connection => !connection.Id.Equals(saved.Id, StringComparison.OrdinalIgnoreCase))
             .Select(static connection => connection.Name)
             .ToArray();
-        var edited = await ConnectDialog.ShowAsync(
-            this,
+        IReadOnlyList<string>? schemas = null;
+        IDbSession? editSession = null;
+        if (saved.Name.Equals(_connectionName, StringComparison.OrdinalIgnoreCase) && _session is not null)
+        {
+            editSession = _session;
+            try
+            {
+                var containers = await _session.GetContainersAsync(CancellationToken.None);
+                schemas = containers
+                    .Where(static container => !container.Name.StartsWith("pg_toast", StringComparison.OrdinalIgnoreCase))
+                    .Select(static container => container.Name)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(static name => name, StringComparer.OrdinalIgnoreCase)
+                    .ToArray();
+            }
+            catch (ProviderException)
+            {
+                // 读不到模式列表时，属性窗退化成“连接后到结构树里选”
+            }
+        }
+
+        IReadOnlyList<string>? databases = null;
+        Func<string, Task<IReadOnlyList<string>>>? schemaLoader = null;
+        if (editSession is not null)
+        {
+            try
+            {
+                databases = await LoadDatabaseNamesAsync(editSession, profile);
+            }
+            catch (ProviderException)
+            {
+                // 列不出库时只显示当前库，模式页仍可手改连接里的数据库
+            }
+
+            schemaLoader = async database =>
+            {
+                IReadOnlyList<ContainerInfo> containers;
+                if (database.Equals(DatabaseName(profile), StringComparison.OrdinalIgnoreCase))
+                {
+                    containers = await editSession.GetContainersAsync(CancellationToken.None);
+                }
+                else
+                {
+                    var tempProfile = profile with
+                    {
+                        ConnectionString = ReplaceDatabase(profile, database),
+                        ConnectTimeoutSeconds = 8,
+                    };
+                    await using var temp = await OpenWithTimeoutAsync(tempProfile);
+                    containers = await temp.GetContainersAsync(CancellationToken.None);
+                }
+
+                return containers
+                    .Where(static container => !container.Name.StartsWith("pg_toast", StringComparison.OrdinalIgnoreCase))
+                    .Select(static container => container.Name)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderByDescending(static name => name.Equals("public", StringComparison.OrdinalIgnoreCase))
+                    .ThenBy(static name => name, StringComparer.OrdinalIgnoreCase)
+                    .ToArray();
+            };
+        }
+
+        var dialog = new ConnectDialog(
             _providers,
             profile.ProviderId,
             profile,
             names,
             "编辑数据源",
-            "保存");
-        if (edited is null)
+            "保存",
+            schemas,
+            HiddenSchemasFor(saved.Name),
+            saved.SavePassword,
+            databases,
+            DatabaseName(profile),
+            schemaLoader);
+        if (Environment.GetEnvironmentVariable("DS_UI_CONN_EDIT") is { Length: > 0 })
+        {
+            dialog.Show(this);
+            DebugConnectionDialog = dialog;
+            return;
+        }
+
+        var result = await dialog.ShowDialog<ConnectDialog.ConnectionEditResult?>(this);
+        if (result?.Profile is not { } edited)
         {
             return;
         }
@@ -1832,9 +3789,10 @@ internal sealed class ShellWindow : Window
         {
             var store = ConnectionStore.Default;
             store.Save(
-                ToSaved(edited, saved.Id),
+                ToSaved(edited, saved.Id) with { SavePassword = edited.SavePassword },
                 sshPassword: edited.Tunnel?.Password,
-                proxyPassword: edited.Proxy?.Password);
+                proxyPassword: edited.Proxy?.Password,
+                saveDatabasePassword: edited.SavePassword);
 
             if (!saved.Name.Equals(edited.Name, StringComparison.OrdinalIgnoreCase))
             {
@@ -1843,6 +3801,11 @@ internal sealed class ShellWindow : Window
                     _settings.HiddenSchemas[edited.Name] = hidden;
                     _settings.Save();
                 }
+            }
+
+            if (result.HiddenSchemas is not null)
+            {
+                PersistHiddenSchemas(edited.Name, result.HiddenSchemas);
             }
 
             var wasActive = saved.Name.Equals(_connectionName, StringComparison.OrdinalIgnoreCase);
@@ -2016,6 +3979,562 @@ internal sealed class ShellWindow : Window
             "模式已删除：" + container);
     }
 
+    private async Task DropTriggerInteractiveAsync(IDbSession session, ObjectRef reference)
+    {
+        if (!session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatus("当前数据源不支持触发器", error: true);
+            return;
+        }
+
+        if (!CanEditSchema(session))
+        {
+            SetStatus("当前连接不支持删除触发器", error: true);
+            return;
+        }
+
+        var result = await session.ExecuteWithParametersAsync(
+            """
+            select c.relname
+            from pg_trigger t
+            join pg_class c on c.oid = t.tgrelid
+            join pg_namespace n on n.oid = c.relnamespace
+            where n.nspname = @p1 and t.tgname = @p2 and not t.tgisinternal
+            """,
+            new object?[] { reference.Container, reference.Name },
+            DataSurf.Abstractions.SqlParameterStyle.Named,
+            CancellationToken.None);
+        var tables = result.Rows.Select(static row => row[0]?.ToString() ?? string.Empty)
+            .Where(static name => name.Length > 0)
+            .Distinct(StringComparer.Ordinal)
+            .ToArray();
+        if (tables.Length != 1)
+        {
+            SetStatus(tables.Length == 0
+                ? "找不到触发器：" + reference.Name
+                : "存在多个同名触发器，请先在修改对话框确认表：" + reference.Name,
+                error: true);
+            return;
+        }
+
+        var confirmed = await DropConfirmWindow.ShowAsync(
+            this,
+            "删除触发器",
+            "确认删除这个触发器？",
+            reference.Container + "." + tables[0] + "." + reference.Name,
+            "触发器会被删除，不会影响表和函数本身。");
+        if (!confirmed)
+        {
+            return;
+        }
+
+        await ExecuteDdlAsync(
+            session,
+            "drop trigger " + Quote(reference.Name) + " on " + Quote(reference.Container) + "." + Quote(tables[0]),
+            "触发器已删除：" + reference.Name);
+    }
+
+    private async Task CreateTriggerInteractiveAsync(string? requestedSchema = null)
+    {
+        var session = _session;
+        if (session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        if (!session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatus("当前数据源不支持触发器", error: true);
+            return;
+        }
+
+        if (!CanEditSchema(session))
+        {
+            SetStatus("当前连接不支持新建触发器", error: true);
+            return;
+        }
+
+        var schema = requestedSchema ?? _tree.SelectedObject?.Container ?? _currentSchema;
+        var created = await TriggerEditorWindow.ShowCreateAsync(this, session, schema, OpenSqlInConsole);
+        if (!created)
+        {
+            return;
+        }
+
+        SetStatus("触发器已创建：" + schema);
+        await ReloadTreeAsync();
+    }
+
+    private async Task ModifyTriggerInteractiveAsync(IDbSession session, ObjectRef reference)
+    {
+        if (!session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatus("当前数据源不支持触发器", error: true);
+            return;
+        }
+
+        if (!CanEditSchema(session))
+        {
+            SetStatus("当前连接不支持修改触发器", error: true);
+            return;
+        }
+
+        var changed = await TriggerEditorWindow.ShowModifyAsync(
+            this,
+            session,
+            reference.Container,
+            reference.Name,
+            null,
+            OpenSqlInConsole);
+        if (!changed)
+        {
+            return;
+        }
+
+        SetStatus("触发器已修改：" + reference.Name);
+        await ReloadTreeAsync();
+    }
+
+    private async Task CreateTypeInteractiveAsync(string? requestedSchema, string kind)
+    {
+        var session = _session;
+        if (session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        if (!session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase) || !CanEditSchema(session))
+        {
+            SetStatus("当前连接不支持新建类型", error: true);
+            return;
+        }
+
+        var schema = string.IsNullOrWhiteSpace(requestedSchema)
+            ? _tree.SelectedObject?.Container ?? _currentSchema
+            : requestedSchema;
+        var created = await TypeEditorWindow.ShowCreateAsync(this, session, schema, kind, OpenSqlInConsole);
+        if (!created)
+        {
+            return;
+        }
+
+        SetStatus("类型已创建");
+        await ReloadTreeAsync();
+    }
+
+    private async Task ModifyTypeInteractiveAsync(IDbSession session, ObjectRef reference)
+    {
+        if (!session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase) || !CanEditSchema(session))
+        {
+            SetStatus("当前连接不支持修改类型", error: true);
+            return;
+        }
+
+        var changed = await TypeEditorWindow.ShowModifyAsync(
+            this,
+            session,
+            reference.Container,
+            reference.Name,
+            reference.Kind,
+            OpenSqlInConsole);
+        if (changed)
+        {
+            SetStatus("类型已修改：" + reference.Name);
+            await ReloadTreeAsync();
+        }
+    }
+
+    private async Task DropTypeInteractiveAsync(IDbSession session, ObjectRef reference)
+    {
+        if (!session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase) || !CanEditSchema(session))
+        {
+            SetStatus("当前连接不支持删除类型", error: true);
+            return;
+        }
+
+        var domain = reference.Kind.Equals("domain", StringComparison.OrdinalIgnoreCase);
+        var confirmed = await DropConfirmWindow.ShowAsync(
+            this,
+            domain ? "删除域" : "删除类型",
+            "确认删除这个" + (domain ? "域" : "类型") + "？",
+            reference.Container + "." + reference.Name,
+            "如果列、函数或其他对象仍在使用它，PostgreSQL 会拒绝删除。");
+        if (!confirmed)
+        {
+            return;
+        }
+
+        await ExecuteDdlAsync(
+            session,
+            "drop " + (domain ? "domain " : "type ") + Quote(reference.Container) + "." + Quote(reference.Name),
+            (domain ? "域" : "类型") + "已删除：" + reference.Name);
+    }
+
+    private async Task ShowRoleManagerAsync(IDbSession session)
+    {
+        if (!session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatus("当前数据源不支持角色管理", error: true);
+            return;
+        }
+
+        await RoleManagerWindow.ShowAsync(this, session);
+        await ReloadTreeAsync();
+    }
+
+    private async Task CreateSchemaInteractiveAsync()
+    {
+        var session = _session;
+        if (session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        if (!session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase) || !CanEditSchema(session))
+        {
+            SetStatus("当前连接不支持新建模式", error: true);
+            return;
+        }
+
+        var created = await SchemaEditorWindow.ShowCreateAsync(this, session, OpenSqlInConsole);
+        if (!created)
+        {
+            return;
+        }
+
+        SetStatus("模式已创建");
+        await ReloadTreeAsync();
+    }
+
+    private async Task CreateTableInteractiveAsync(string? requestedSchema = null)
+    {
+        var session = _session;
+        if (session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        if (session.Descriptor.Id.Equals("redis", StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatus("当前数据源没有表结构", error: true);
+            return;
+        }
+
+        if (!CanEditSchema(session))
+        {
+            SetStatus("当前连接不支持新建表", error: true);
+            return;
+        }
+
+        var schema = requestedSchema ?? _tree.SelectedObject?.Container ?? _currentSchema;
+        var created = await TableEditorWindow.ShowCreateAsync(
+            this,
+            session,
+            schema,
+            OpenSqlInConsole);
+        if (!created)
+        {
+            return;
+        }
+
+        SetStatus("表已创建：" + schema);
+        await ReloadTreeAsync();
+        await RefreshDatabaseListAsync();
+        AppendOutput("表已创建（schema " + schema + "）");
+    }
+
+    private async Task CreateDatabaseInteractiveAsync()
+    {
+        var session = _session;
+        if (session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        if (!session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatus("当前数据源不支持新建数据库", error: true);
+            return;
+        }
+
+        if (session.ReadOnly)
+        {
+            SetStatus("连接为只读，不能新建数据库", error: true);
+            return;
+        }
+
+        var created = await DatabaseEditorWindow.ShowCreateAsync(this, session, OpenSqlInConsole);
+        if (!created)
+        {
+            return;
+        }
+
+        SetStatus("数据库已创建");
+        _databaseListLoaded = false;
+        await RefreshDatabaseListAsync();
+        AppendOutput("数据库已创建（当前连接仍停留在原库）");
+    }
+
+    private async Task ModifyDatabaseInteractiveAsync()
+    {
+        var session = _session;
+        var profile = _profile;
+        if (session is null || profile is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        if (!session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatus("当前数据源不支持修改数据库属性", error: true);
+            return;
+        }
+
+        if (session.ReadOnly)
+        {
+            SetStatus("连接为只读，不能修改数据库", error: true);
+            return;
+        }
+
+        var database = DatabaseName(profile);
+        if (string.IsNullOrWhiteSpace(database))
+        {
+            SetStatus("当前连接没有数据库名", error: true);
+            return;
+        }
+
+        var changed = await DatabaseEditorWindow.ShowModifyAsync(this, session, database, OpenSqlInConsole);
+        if (!changed)
+        {
+            return;
+        }
+
+        SetStatus("数据库属性已更新：" + database);
+        _databaseListLoaded = false;
+        await RefreshDatabaseListAsync();
+        await ReloadTreeAsync();
+    }
+
+    private async Task ModifySchemaInteractiveAsync(IDbSession session, string schema)
+    {
+        if (!session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatus("当前数据源不支持修改模式", error: true);
+            return;
+        }
+
+        if (!CanEditSchema(session))
+        {
+            SetStatus("当前连接不支持修改模式", error: true);
+            return;
+        }
+
+        var changed = await SchemaEditorWindow.ShowModifyAsync(this, session, schema, OpenSqlInConsole);
+        if (!changed)
+        {
+            return;
+        }
+
+        SetStatus("模式已修改：" + schema);
+        await ReloadTreeAsync();
+    }
+
+    private async Task CreateRoutineInteractiveAsync(string? requestedSchema, bool procedure)
+    {
+        var session = _session;
+        if (session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        if (!session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatus("当前数据源不支持函数或过程", error: true);
+            return;
+        }
+
+        if (!CanEditSchema(session))
+        {
+            SetStatus("当前连接不支持新建函数或过程", error: true);
+            return;
+        }
+
+        var schema = requestedSchema ?? _tree.SelectedObject?.Container ?? _currentSchema;
+        var created = await RoutineEditorWindow.ShowCreateAsync(
+            this,
+            session,
+            schema,
+            procedure,
+            OpenSqlInConsole);
+        if (!created)
+        {
+            return;
+        }
+
+        SetStatus((procedure ? "过程已创建：" : "函数已创建：") + schema);
+        await ReloadTreeAsync();
+    }
+
+    private async Task ModifyRoutineInteractiveAsync(IDbSession session, ObjectRef reference)
+    {
+        if (!session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatus("当前数据源不支持函数或过程", error: true);
+            return;
+        }
+
+        if (!CanEditSchema(session))
+        {
+            SetStatus("当前连接不支持修改函数或过程", error: true);
+            return;
+        }
+
+        var procedure = reference.Kind.Equals("procedure", StringComparison.OrdinalIgnoreCase);
+        var changed = await RoutineEditorWindow.ShowModifyAsync(
+            this,
+            session,
+            reference.Container,
+            reference.Name,
+            procedure,
+            OpenSqlInConsole);
+        if (!changed)
+        {
+            return;
+        }
+
+        SetStatus((procedure ? "过程已修改：" : "函数已修改：") + reference.Name);
+        await ReloadTreeAsync();
+    }
+
+    private async Task CreateSequenceInteractiveAsync(string? requestedSchema = null)
+    {
+        var session = _session;
+        if (session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        if (!session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatus("当前数据源不支持序列", error: true);
+            return;
+        }
+
+        if (!CanEditSchema(session))
+        {
+            SetStatus("当前连接不支持新建序列", error: true);
+            return;
+        }
+
+        var schema = requestedSchema ?? _tree.SelectedObject?.Container ?? _currentSchema;
+        var created = await SequenceEditorWindow.ShowCreateAsync(this, session, schema, OpenSqlInConsole);
+        if (!created)
+        {
+            return;
+        }
+
+        SetStatus("序列已创建：" + schema);
+        await ReloadTreeAsync();
+        AppendOutput("序列已创建（schema " + schema + "）");
+    }
+
+    private async Task ModifySequenceInteractiveAsync(IDbSession session, ObjectRef reference)
+    {
+        if (!session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatus("当前数据源不支持序列", error: true);
+            return;
+        }
+
+        if (!CanEditSchema(session))
+        {
+            SetStatus("当前连接不支持修改序列", error: true);
+            return;
+        }
+
+        var changed = await SequenceEditorWindow.ShowModifyAsync(
+            this,
+            session,
+            reference.Container,
+            reference.Name,
+            OpenSqlInConsole);
+        if (!changed)
+        {
+            return;
+        }
+
+        SetStatus("序列已修改：" + reference.Name);
+        await ReloadTreeAsync();
+    }
+
+    private async Task CreateViewInteractiveAsync(string? requestedSchema = null)
+    {
+        var session = _session;
+        if (session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        if (session.Descriptor.Id.Equals("redis", StringComparison.OrdinalIgnoreCase))
+        {
+            SetStatus("当前数据源没有视图", error: true);
+            return;
+        }
+
+        if (!CanEditSchema(session))
+        {
+            SetStatus("当前连接不支持新建视图", error: true);
+            return;
+        }
+
+        var schema = requestedSchema ?? _tree.SelectedObject?.Container ?? _currentSchema;
+        var created = await ViewEditorWindow.ShowCreateAsync(
+            this,
+            session,
+            schema,
+            OpenSqlInConsole);
+        if (!created)
+        {
+            return;
+        }
+
+        SetStatus("视图已创建：" + schema);
+        await ReloadTreeAsync();
+        AppendOutput("视图已创建（schema " + schema + "）");
+    }
+
+    private async Task ModifyViewInteractiveAsync(IDbSession session, ObjectRef reference)
+    {
+        if (!CanEditSchema(session))
+        {
+            SetStatus("当前连接不支持修改视图", error: true);
+            return;
+        }
+
+        var changed = await ViewEditorWindow.ShowModifyAsync(
+            this,
+            session,
+            reference.Container,
+            reference.Name,
+            OpenSqlInConsole);
+        if (!changed)
+        {
+            return;
+        }
+
+        SetStatus("视图已修改：" + reference.Name);
+        await ReloadTreeAsync();
+    }
+
     private async Task RenameObjectAsync(IDbSession session, ObjectRef reference)
     {
         if (!CanEditSchema(session))
@@ -2057,12 +4576,20 @@ internal sealed class ShellWindow : Window
         }
 
         var isView = reference.Kind.Equals("view", StringComparison.OrdinalIgnoreCase);
+        var isSequence = reference.Kind.Equals("sequence", StringComparison.OrdinalIgnoreCase);
+        var title = isSequence ? "删除序列" : isView ? "删除视图" : "删除表";
+        var question = isSequence ? "确认删除这个序列？" : isView ? "确认删除这个视图？" : "确认删除这张表？";
+        var warning = isSequence
+            ? "序列对象会被删除；如果仍被列的默认值引用，数据库会拒绝删除。"
+            : isView
+                ? "视图定义会被删除，底层表不受影响。"
+                : "表里的数据和索引会一起删除，且不能撤销。";
         var confirmed = await DropConfirmWindow.ShowAsync(
             this,
-            isView ? "删除视图" : "删除表",
-            isView ? "确认删除这个视图？" : "确认删除这张表？",
+            title,
+            question,
             reference.Container + "." + reference.Name,
-            isView ? "视图定义会被删除，底层表不受影响。" : "表里的数据和索引会一起删除，且不能撤销。");
+            warning);
         if (!confirmed)
         {
             return;
@@ -2070,8 +4597,8 @@ internal sealed class ShellWindow : Window
 
         await ExecuteDdlAsync(
             session,
-            "drop " + (isView ? "view" : "table") + " " + Qualified(reference),
-            (isView ? "视图已删除：" : "表已删除：") + reference.Name);
+            "drop " + (isSequence ? "sequence" : isView ? "view" : "table") + " " + Qualified(reference),
+            (isSequence ? "序列已删除：" : isView ? "视图已删除：" : "表已删除：") + reference.Name);
     }
 
     private async Task ExecuteDdlAsync(IDbSession session, string sql, string done)
@@ -2119,7 +4646,7 @@ internal sealed class ShellWindow : Window
         {
             var container = await PickContainerAsync(session);
             _schema = await SchemaSnapshot.LoadAsync(session, container, 500, CancellationToken.None);
-            _breadcrumb.Text = name + " / " + DatabaseName(_profile ?? new ConnectionProfile(session.Descriptor.Id, name, string.Empty)) + " / " + container;
+            _breadcrumb.Text = "Database > " + name + " > " + DatabaseName(_profile ?? new ConnectionProfile(session.Descriptor.Id, name, string.Empty)) + " > " + container;
             _infoLabel.Text = _schema.TableCount + " 表 / " + _schema.ColumnCount + " 列";
         }
         catch (ProviderException)
@@ -2149,7 +4676,8 @@ internal sealed class ShellWindow : Window
             profile.AllowAgent,
             profile.ConnectTimeoutSeconds,
             profile.CommandTimeoutSeconds,
-            profile.TimeZone);
+            profile.TimeZone,
+            profile.SavePassword);
 
     private SavedConnection? CurrentSavedConnection() =>
         SavedConnections().FirstOrDefault(
@@ -2179,12 +4707,12 @@ internal sealed class ShellWindow : Window
 
     private async Task ShowConnectAsync()
     {
-        var profile = await ConnectDialog.ShowAsync(
+        var result = await ConnectDialog.ShowAsync(
             this,
             _providers,
             "postgres",
             existingNames: SavedConnections().Select(static c => c.Name).ToArray());
-        if (profile is null)
+        if (result?.Profile is not { } profile)
         {
             return;
         }
@@ -2219,7 +4747,7 @@ internal sealed class ShellWindow : Window
     }
 
     /// <summary>当前会话实际连到的数据库名；SQLite 取文件名，Redis 取库号。</summary>
-    private string DatabaseName(ConnectionProfile profile)
+    private static string DatabaseName(ConnectionProfile profile)
     {
         if (profile.ProviderId.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
         {
@@ -2260,7 +4788,32 @@ internal sealed class ShellWindow : Window
         var database = DatabaseName(profile);
         _databaseLabel.Text = database;
         _databaseLabel.Foreground = Palette.Text;
-        ToolTip.SetTip(_databaseChip, profile.Name + " → " + database + "；查询、脚本和单元格修改都在这里执行");
+        _windowDatabaseLabel.Text = database;
+        _windowDatabaseLabel.Foreground = Palette.TextStrong;
+        _databaseNames = _databaseNames.Count == 0 ? new[] { database } : _databaseNames;
+        UpdateDatabaseChipTip();
+    }
+
+    private void UpdateDatabaseChipTip()
+    {
+        if (_profile is null)
+        {
+            ToolTip.SetTip(_databaseChip, "还没有连接数据源，点这里选择");
+            if (_windowDatabaseChip is not null)
+            {
+                ToolTip.SetTip(_windowDatabaseChip, "还没有连接数据源，点这里选择");
+            }
+
+            return;
+        }
+
+        var tip = _connectionName + " → " + DatabaseName(_profile) + " / " + _currentSchema
+                  + "；点这里切换数据源、数据库或当前 schema";
+        ToolTip.SetTip(_databaseChip, tip);
+        if (_windowDatabaseChip is not null)
+        {
+            ToolTip.SetTip(_windowDatabaseChip, tip);
+        }
     }
 
     private async Task ConnectAsync(ConnectionProfile profile, bool remember = true)
@@ -2323,7 +4876,8 @@ internal sealed class ShellWindow : Window
         _connectionName = profile.Name;
         _hiddenSchemas = HiddenSchemasFor(profile.Name);
         _extraSearchEntries.Clear();
-        _tabTitle.Text = descriptor.DisplayName + " · " + profile.Name;
+        _databaseListLoaded = false;
+        _tabTitle.Text = DatabaseName(profile) + " [" + profile.Name + "]";
         _tabBrand.Content = ProviderBrand.View(descriptor.Id, 14);
         SetDatabaseContext(profile);
         _environment = profile.Environment;
@@ -2347,11 +4901,12 @@ internal sealed class ShellWindow : Window
 
         var session = _session;
         var container = await PickContainerAsync(session);
+        _currentSchema = container;
+        UpdateDatabaseChipTip();
         var snapshot = await SchemaSnapshot.LoadAsync(session, container, 500, CancellationToken.None);
         _schema = snapshot;
 
-        _breadcrumb.Text = profile.Name + " / " + DatabaseName(profile) + " / " + container;
-        if (profile.Tunnel is { } tunnelPath)
+        _breadcrumb.Text = "Database > " + profile.Name + " > " + DatabaseName(profile) + " > " + container;        if (profile.Tunnel is { } tunnelPath)
         {
             _breadcrumb.Text += " · 经 SSH 隧道 " + tunnelPath.Host + ":" + tunnelPath.Port;
         }
@@ -2365,6 +4920,7 @@ internal sealed class ShellWindow : Window
         AppendOutput("已连接 " + descriptor.DisplayName + " · " + container + " · " + snapshot.TableCount + " 表 / " + snapshot.ColumnCount + " 列 · 元数据 "
                      + snapshot.LoadedIn.TotalMilliseconds.ToString("F0") + " ms");
         RunDiagnostics(silent: true);
+        _ = RefreshDatabaseListAsync();
     }
 
     /// <summary>
@@ -2436,7 +4992,17 @@ internal sealed class ShellWindow : Window
         _tabBrand.Content = Icons.View("database", 13);
         _databaseLabel.Text = "未连接";
         _databaseLabel.Foreground = Palette.Muted;
-        ToolTip.SetTip(_databaseChip, "还没有连接数据源");
+        _windowDatabaseLabel.Text = "未连接";
+        _windowDatabaseLabel.Foreground = Palette.Muted;
+        _databaseNames = Array.Empty<string>();
+        _databaseListLoaded = false;
+        _schemaNames = Array.Empty<string>();
+        _currentSchema = "public";
+        ToolTip.SetTip(_databaseChip, "还没有连接数据源，点这里选择");
+        if (_windowDatabaseChip is not null)
+        {
+            ToolTip.SetTip(_windowDatabaseChip, "还没有连接数据源，点这里选择");
+        }
         _infoLabel.Text = string.Empty;
         _tree.ShowSavedConnections(SavedConnections());
         AppendOutput("已断开连接");
@@ -2459,6 +5025,7 @@ internal sealed class ShellWindow : Window
 
         _busy = true;
         _execution = new CancellationTokenSource();
+        SetRunning(true);
         var token = _execution.Token;
         var execution = _execution;
         _commandTimedOut = false;
@@ -2577,6 +5144,7 @@ internal sealed class ShellWindow : Window
         finally
         {
             _busy = false;
+            SetRunning(false);
             deadline?.Dispose();
             _execution?.Dispose();
             _execution = null;
@@ -2601,6 +5169,7 @@ internal sealed class ShellWindow : Window
 
         _busy = true;
         _execution = new CancellationTokenSource();
+        SetRunning(true);
         ShowQueryEditor();
         SetStatus("执行脚本…");
         AppendOutput("执行脚本：" + Preview(_editor.Text ?? string.Empty));
@@ -2609,10 +5178,7 @@ internal sealed class ShellWindow : Window
         {
             WarnRisk(_editor.Text ?? string.Empty);
             var outcomes = await _pipeline.RunScriptAsync(_session, _editor.Text ?? string.Empty, _execution.Token);
-            var last = outcomes[^1];
-            _grid.SetResult(last.Result);
-            _resultSummary.Text = "脚本 " + outcomes.Count + " 条 · 最后一条 " + last.Result.Elapsed.TotalMilliseconds.ToString("F1") + " ms";
-            _resultFlags.Text = string.Empty;
+            ShowScriptResults(outcomes);
 
             foreach (var outcome in outcomes)
             {
@@ -2642,6 +5208,7 @@ internal sealed class ShellWindow : Window
         finally
         {
             _busy = false;
+            SetRunning(false);
             _execution?.Dispose();
             _execution = null;
             UpdateTransactionBar();
@@ -2652,7 +5219,128 @@ internal sealed class ShellWindow : Window
     /// <summary>把一次执行结果铺到界面上：网格、统计、截断标记，顺带复位待提交条。</summary>
     private void ApplyResult(QueryResult result)
     {
-        _grid.ClearLocalView();
+        _scriptResults.Clear();
+        _scriptSelections.Clear();
+        _activeScriptResult = -1;
+        UpdateResultSetStrip();
+        ShowResultInGrid(result);
+    }
+
+    /// <summary>脚本结果多于一条时，在结果区上方排一行结果集切换。</summary>
+    private void ShowScriptResults(IReadOnlyList<ExecutionOutcome> outcomes)
+    {
+        _scriptResults.Clear();
+        _scriptSelections.Clear();
+        for (var index = 0; index < outcomes.Count; index++)
+        {
+            var result = outcomes[index].Result;
+            if (result.Columns.Count == 0)
+            {
+                continue;
+            }
+
+            _scriptResults.Add(("结果 " + (_scriptResults.Count + 1), result));
+        }
+
+        if (_scriptResults.Count == 0)
+        {
+            ApplyResult(outcomes[^1].Result);
+            return;
+        }
+
+        _activeScriptResult = _scriptResults.Count - 1;
+        UpdateResultSetStrip();
+        ShowScriptResult(_activeScriptResult);
+    }
+
+    private void UpdateResultSetStrip()
+    {
+        _resultSetStrip.Children.Clear();
+        if (_resultSetStripHost is not null)
+        {
+            _resultSetStripHost.IsVisible = _scriptResults.Count > 1;
+        }
+
+        for (var index = 0; index < _scriptResults.Count; index++)
+        {
+            var captured = index;
+            var selected = index == _activeScriptResult;
+            var button = new Button
+            {
+                Content = _scriptResults[index].Label,
+                FontSize = 12,
+                Padding = new Thickness(9, 2),
+                MinHeight = 24,
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Foreground = selected ? Palette.Accent : Palette.Muted,
+            };
+            ToolTip.SetTip(button, "切换到 " + _scriptResults[index].Label);
+            button.Click += (_, _) => ShowScriptResult(captured);
+            _resultSetStrip.Children.Add(new Border
+            {
+                BorderBrush = selected ? Palette.Accent : Brushes.Transparent,
+                BorderThickness = new Thickness(0, 0, 0, 2),
+                Child = button,
+            });
+        }
+    }
+
+    private void ShowScriptResult(int index)
+    {
+        if (index < 0 || index >= _scriptResults.Count)
+        {
+            return;
+        }
+
+        if (_activeScriptResult >= 0)
+        {
+            _scriptSelections[_activeScriptResult] = _grid.SelectedRowIndex;
+        }
+
+        _activeScriptResult = index;
+        UpdateResultSetStrip();
+        ShowResultInGrid(_scriptResults[index].Result);
+        if (_scriptSelections.TryGetValue(index, out var row))
+        {
+            _grid.RestoreRow(row);
+        }
+
+        ShowResultTab(ResultTab.Data);
+    }
+
+    /// <summary>Ctrl+G：按当前页的可见行号定位。</summary>
+    private async Task GoToRowAsync()
+    {
+        if (_grid.VisibleRowCount == 0)
+        {
+            SetStatus("当前结果没有可定位的行", error: true);
+            return;
+        }
+
+        var text = await PromptWindow.ShowAsync(
+            this,
+            "转到行",
+            "行号（1 - " + _grid.VisibleRowCount + "）",
+            string.Empty,
+            "转到",
+            "只在本页已加载并显示的行里定位，不重新查库。");
+        if (text is null)
+        {
+            return;
+        }
+
+        if (!int.TryParse(text, out var number) || !_grid.GoToRow(number))
+        {
+            SetStatus("行号超出范围：1 - " + _grid.VisibleRowCount, error: true);
+            return;
+        }
+
+        SetStatus("已定位到第 " + number + " 行");
+    }
+
+    private void ShowResultInGrid(QueryResult result)
+    {        _grid.ClearLocalView();
         _querySortIndex = -1;
         _querySortDesc = false;
         _grid.SetResult(result);
@@ -2663,7 +5351,6 @@ internal sealed class ShellWindow : Window
             : "影响 " + result.AffectedRows + " 行 · "
               + result.Elapsed.TotalMilliseconds.ToString("F1") + " ms";
         _resultFlags.Text = result.Truncated ? "已截断" : string.Empty;
-        _resultFilter.Text = string.Empty;
         UpdateResultSummary();
     }
 
@@ -2753,9 +5440,1327 @@ internal sealed class ShellWindow : Window
         }
     }
 
-    private void FormatSql()
+    private void ChangeKeywordCase(bool upper)
     {
         var text = _editor.Text ?? string.Empty;
+        if (text.Length == 0)
+        {
+            return;
+        }
+
+        var selected = _editor.SelectedText ?? string.Empty;
+        var start = selected.Length > 0 ? _editor.SelectionStart : 0;
+        var length = selected.Length > 0 ? selected.Length : text.Length;
+        var slice = selected.Length > 0 ? selected : text;
+
+        var tokens = SqlLexer.Tokenize(slice);
+        var builder = new StringBuilder(slice.Length);
+        var cursor = 0;
+        var keywords = SqlKeywordSet;
+        foreach (var token in tokens.Where(static t => t.Kind == SqlTokenKind.Word))
+        {
+            builder.Append(slice, cursor, token.Start - cursor);
+            var word = token.TextOf(slice);
+            builder.Append(keywords.Contains(word.ToUpperInvariant())
+                ? upper ? word.ToUpperInvariant() : word.ToLowerInvariant()
+                : word);
+            cursor = token.Start + token.Length;
+        }
+
+        builder.Append(slice, cursor, slice.Length - cursor);
+        var result = builder.ToString();
+        if (string.Equals(result, slice, StringComparison.Ordinal))
+        {
+            SetStatus("关键字大小写没有变化");
+            return;
+        }
+
+        _suppressAutoComplete = true;
+        _editor.Document.Replace(start, length, result);
+        _editor.SelectionStart = start;
+        _editor.SelectionLength = result.Length;
+        _suppressAutoComplete = false;
+        SetStatus(upper ? "关键字已转大写" : "关键字已转小写");
+    }
+
+    private static readonly HashSet<string> SqlKeywordSet = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "ADD", "ALTER", "AND", "AS", "ASC", "BEGIN", "BETWEEN", "BY", "CASCADE", "CASE",
+        "CHECK", "COLUMN", "COMMIT", "CONSTRAINT", "CREATE", "CROSS", "DEFAULT", "DELETE",
+        "DESC", "DISTINCT", "DO", "DROP", "ELSE", "END", "EXCEPT", "EXISTS", "FALSE",
+        "FETCH", "FOR", "FOREIGN", "FROM", "FULL", "GRANT", "GROUP", "HAVING", "IF",
+        "IN", "INDEX", "INNER", "INSERT", "INTERSECT", "INTO", "IS", "JOIN", "KEY",
+        "LATERAL", "LEFT", "LIKE", "LIMIT", "NOT", "NULL", "OFFSET", "ON", "OR",
+        "ORDER", "OUTER", "PRIMARY", "REFERENCES", "RETURNING", "REVOKE", "RIGHT",
+        "ROLLBACK", "SELECT", "SET", "TABLE", "THEN", "TRUE", "UNION", "UNIQUE",
+        "UPDATE", "USING", "VALUES", "VIEW", "WHEN", "WHERE", "WITH",
+    };
+
+    private async Task CopyQualifiedNameAtCaretAsync()
+    {
+        var (schema, name) = IdentifierAtCaret();
+        if (name.Length == 0)
+        {
+            SetStatus("光标处没有可复制的对象名", error: true);
+            return;
+        }
+
+        var text = string.IsNullOrEmpty(schema) ? name : schema + "." + name;
+        var ok = await ClipboardText.SetAsync(this, text);
+        SetStatus(ok ? "已复制 " + text : "复制失败：剪贴板不可用");
+    }
+
+    /// <summary>把光标处标识符当作对象名，查一次元数据后执行对应的 RENAME。</summary>
+    private async Task RenameObjectAtCaretAsync()
+    {
+        if (_session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        var (schema, name) = IdentifierAtCaret();
+        if (name.Length == 0)
+        {
+            SetStatus("光标处没有可重命名的对象名", error: true);
+            return;
+        }
+
+        if (schema.Length == 0)
+        {
+            schema = _currentSchema;
+        }
+
+        try
+        {
+            var found = await _session.ExecuteWithParametersAsync(
+                """
+                select case c.relkind when 'v' then 'view' when 'm' then 'view' when 'S' then 'sequence' else 'table' end
+                from pg_class c join pg_namespace n on n.oid = c.relnamespace
+                where n.nspname = @p1 and c.relname = @p2 and c.relkind in ('r','p','v','m','S')
+                union all
+                select case t.typtype when 'd' then 'domain' else 'type' end
+                from pg_type t join pg_namespace n on n.oid = t.typnamespace
+                where n.nspname = @p1 and t.typname = @p2 and t.typtype in ('e','d','r')
+                limit 1
+                """,
+                new object?[] { schema, name },
+                DataSurf.Abstractions.SqlParameterStyle.Named,
+                CancellationToken.None);
+            if (found.Rows.Count == 0)
+            {
+                SetStatus("找不到对象：" + schema + "." + name, error: true);
+                return;
+            }
+
+            var kind = Convert.ToString(found.Rows[0][0]) ?? "table";
+            var newName = await PromptWindow.ShowAsync(
+                this,
+                "重命名对象",
+                "新名称",
+                name,
+                "重命名",
+                "会执行 " + kind + " " + schema + "." + name + " 的重命名语句。");
+            if (string.IsNullOrWhiteSpace(newName) || newName.Equals(name, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            var keyword = kind switch
+            {
+                "view" => "view",
+                "sequence" => "sequence",
+                "type" => "type",
+                "domain" => "domain",
+                _ => "table",
+            };
+            await ExecuteDdlAsync(
+                _session,
+                "alter " + keyword + " " + Quote(schema) + "." + Quote(name)
+                + " rename to " + Quote(newName.Trim()),
+                "已重命名：" + name + " → " + newName.Trim());
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus("重命名失败：" + ex.Message, error: true);
+        }
+    }
+
+    private (string Schema, string Name) IdentifierAtCaret()
+    {
+        var text = _editor.Text ?? string.Empty;
+        if (text.Length == 0)
+        {
+            return (string.Empty, string.Empty);
+        }
+
+        var offset = Math.Clamp(_editor.TextArea.Caret.Offset, 0, text.Length);
+        var start = offset;
+        while (start > 0 && (char.IsLetterOrDigit(text[start - 1]) || text[start - 1] is '_' or '.' or '"'))
+        {
+            start--;
+        }
+
+        var end = offset;
+        while (end < text.Length && (char.IsLetterOrDigit(text[end]) || text[end] is '_' or '.' or '"'))
+        {
+            end++;
+        }
+
+        var candidate = text[start..end].Trim('"');
+        if (candidate.Length == 0)
+        {
+            return (string.Empty, string.Empty);
+        }
+
+        var parts = candidate.Split('.', StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length >= 2
+            ? (parts[^2].Trim('"'), parts[^1].Trim('"'))
+            : (string.Empty, parts[^1].Trim('"'));
+    }
+
+    private async Task ExplainAnalyzeAsync()
+    {
+        if (_session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        var document = _editor.Text ?? string.Empty;
+        var sql = StatementAtCaret(document, _editor.TextArea.Caret.Offset);
+        if (string.IsNullOrWhiteSpace(sql))
+        {
+            SetStatus("光标处没有可分析的语句", error: true);
+            return;
+        }
+
+        try
+        {
+            var plan = await _session.ExecuteAsync(
+                "explain (analyze true, buffers true, verbose false, format json) " + sql.Trim().TrimEnd(';'),
+                CancellationToken.None);
+            ShowPlan(sql, plan);
+            KeepPlan(sql, plan);
+            SetStatus("执行计划（Analyze + Buffers）· " + plan.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus(ex.Message, error: true);
+            AppendOutput("执行计划失败：" + ex.Message);
+        }
+    }
+
+    private bool EditorHasFocus => _editor.IsFocused || _editor.TextArea.IsFocused;
+
+    private void DuplicateCurrentLine()
+    {
+        var document = _editor.Document;
+        var line = document.GetLineByNumber(_editor.TextArea.Caret.Line);
+        var text = document.GetText(line.Offset, line.Length);
+        var insertAt = line.EndOffset;
+        document.Insert(insertAt, Environment.NewLine + text);
+        _editor.TextArea.Caret.Offset = insertAt + Environment.NewLine.Length + text.Length;
+    }
+
+    private void DeleteCurrentLine()
+    {
+        var document = _editor.Document;
+        var line = document.GetLineByNumber(_editor.TextArea.Caret.Line);
+        var caret = line.Offset;
+        if (document.LineCount == 1)
+        {
+            document.Remove(0, document.TextLength);
+            caret = 0;
+        }
+        else if (line.LineNumber < document.LineCount)
+        {
+            document.Remove(line.Offset, line.TotalLength);
+        }
+        else
+        {
+            var previous = document.GetLineByNumber(line.LineNumber - 1);
+            document.Remove(previous.EndOffset, document.TextLength - previous.EndOffset);
+            caret = previous.Offset;
+        }
+
+        _editor.TextArea.Caret.Offset = Math.Clamp(caret, 0, document.TextLength);
+    }
+
+    private void MoveCurrentLine(bool up)
+    {
+        var document = _editor.Document;
+        var line = document.GetLineByNumber(_editor.TextArea.Caret.Line);
+        var column = Math.Max(0, _editor.TextArea.Caret.Offset - line.Offset);
+        if (up && line.LineNumber <= 1)
+        {
+            return;
+        }
+
+        if (!up && line.LineNumber >= document.LineCount)
+        {
+            return;
+        }
+
+        var text = document.GetText(line.Offset, line.Length);
+        var other = document.GetLineByNumber(line.LineNumber + (up ? -1 : 1));
+        var otherText = document.GetText(other.Offset, other.Length);
+        var start = up ? other.Offset : line.Offset;
+        var end = up ? line.EndOffset : other.EndOffset;
+        var replacement = up
+            ? text + Environment.NewLine + otherText
+            : otherText + Environment.NewLine + text;
+        document.Replace(start, end - start, replacement);
+        var caret = up
+            ? start + Math.Min(column, text.Length)
+            : start + otherText.Length + Environment.NewLine.Length + Math.Min(column, text.Length);
+        _editor.TextArea.Caret.Offset = Math.Clamp(caret, 0, document.TextLength);
+    }
+
+    private void ToggleLineComment()
+    {
+        var document = _editor.Document;
+        var selectionStart = _editor.SelectionStart;
+        var selectionLength = _editor.SelectionLength;
+        var startLine = document.GetLineByOffset(Math.Clamp(selectionStart, 0, document.TextLength)).LineNumber;
+        var endOffset = selectionLength == 0
+            ? _editor.TextArea.Caret.Offset
+            : Math.Clamp(selectionStart + selectionLength - 1, 0, document.TextLength);
+        var endLine = document.GetLineByOffset(endOffset).LineNumber;
+
+        var lines = new List<AvaloniaEdit.Document.DocumentLine>();
+        var allCommented = true;
+        for (var number = startLine; number <= endLine; number++)
+        {
+            var line = document.GetLineByNumber(number);
+            lines.Add(line);
+            var text = document.GetText(line.Offset, line.Length);
+            if (text.Length > 0 && !text.StartsWith("--", StringComparison.Ordinal))
+            {
+                allCommented = false;
+            }
+        }
+
+        for (var index = lines.Count - 1; index >= 0; index--)
+        {
+            var line = lines[index];
+            var text = document.GetText(line.Offset, line.Length);
+            if (allCommented)
+            {
+                if (text.StartsWith("-- ", StringComparison.Ordinal))
+                {
+                    document.Remove(line.Offset, 3);
+                }
+                else if (text.StartsWith("--", StringComparison.Ordinal))
+                {
+                    document.Remove(line.Offset, 2);
+                }
+            }
+            else if (text.Length > 0)
+            {
+                document.Insert(line.Offset, "-- ");
+            }
+        }
+
+        _editor.TextArea.Caret.Offset = Math.Clamp(selectionStart, 0, document.TextLength);
+    }
+
+    private void InsertTimestamp()
+    {
+        var text = "-- " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + Environment.NewLine;
+        _editor.Document.Insert(_editor.TextArea.Caret.Offset, text);
+    }
+
+    /// <summary>有选区复制选区，没有选区复制光标所在整行。</summary>
+    private async Task CopyCurrentLineAsync()
+    {
+        var text = _editor.SelectionLength > 0
+            ? _editor.SelectedText ?? string.Empty
+            : _editor.Document.GetText(
+                _editor.Document.GetLineByNumber(_editor.TextArea.Caret.Line).Offset,
+                _editor.Document.GetLineByNumber(_editor.TextArea.Caret.Line).Length);
+        var copied = await ClipboardText.SetAsync(this, text);
+        SetStatus(copied ? "已复制 " + text.Length + " 个字符" : "复制失败：剪贴板不可用", error: !copied);
+    }
+
+    /// <summary>有选区复制选区，否则复制整行，和 IntelliJ 的 Ctrl+D 一致。</summary>
+    private void DuplicateSelectionOrLine()
+    {
+        if (_editor.SelectionLength > 0)
+        {
+            var start = _editor.SelectionStart;
+            var text = _editor.SelectedText ?? string.Empty;
+            _editor.Document.Insert(start + text.Length, text);
+            _editor.Select(start + text.Length, text.Length);
+            return;
+        }
+
+        DuplicateCurrentLine();
+    }
+
+    private void ToggleBlockComment()
+    {
+        var document = _editor.Document;
+        var hasSelection = _editor.SelectionLength > 0;
+        var start = hasSelection
+            ? _editor.SelectionStart
+            : document.GetLineByNumber(_editor.TextArea.Caret.Line).Offset;
+        var length = hasSelection
+            ? _editor.SelectionLength
+            : document.GetLineByNumber(_editor.TextArea.Caret.Line).Length;
+        var text = document.GetText(start, length);
+        if (text.Length == 0)
+        {
+            SetStatus("当前行没有内容可注释");
+            return;
+        }
+
+        string replacement;
+        if (text.StartsWith("/*", StringComparison.Ordinal) && text.EndsWith("*/", StringComparison.Ordinal))
+        {
+            replacement = text.Length > 4 ? text[2..^2].Trim() : string.Empty;
+        }
+        else
+        {
+            replacement = "/* " + text + " */";
+        }
+
+        document.Replace(start, length, replacement);
+        _editor.Select(start, replacement.Length);
+    }
+
+    /// <summary>只格式化选区或光标所在语句，保留文件其余部分。</summary>
+    private void FormatSelectionOrStatement()
+    {
+        var document = _editor.Document;
+        var full = _editor.Text ?? string.Empty;
+        var start = 0;
+        var length = 0;
+        if (_editor.SelectionLength > 0)
+        {
+            start = _editor.SelectionStart;
+            length = _editor.SelectionLength;
+        }
+        else if (CurrentStatementRange() is { } statement)
+        {
+            start = statement.Start;
+            length = statement.Length;
+        }
+        else
+        {
+            SetStatus("光标不在可格式化的语句上");
+            return;
+        }
+
+        if (length <= 0)
+        {
+            return;
+        }
+
+        var original = document.GetText(start, length);
+        var formatted = SqlFormatter.Format(original).TrimEnd();
+        if (string.Equals(original, formatted, StringComparison.Ordinal))
+        {
+            SetStatus("这段已经排好");
+            return;
+        }
+
+        document.Replace(start, length, formatted);
+        _editor.Select(start, formatted.Length);
+        SetStatus("已格式化选区");
+    }
+
+    private void ToggleCase()
+    {
+        var document = _editor.Document;
+        var text = _editor.Text ?? string.Empty;
+        var start = _editor.SelectionStart;
+        var length = _editor.SelectionLength;
+        if (length == 0)
+        {
+            var caret = Math.Clamp(_editor.TextArea.Caret.Offset, 0, text.Length);
+            start = caret;
+            while (start > 0 && IsWordChar(text[start - 1]))
+            {
+                start--;
+            }
+
+            var end = caret;
+            while (end < text.Length && IsWordChar(text[end]))
+            {
+                end++;
+            }
+
+            length = end - start;
+        }
+
+        if (length == 0)
+        {
+            return;
+        }
+
+        var original = document.GetText(start, length);
+        var upper = original.Any(char.IsLower);
+        var replacement = upper ? original.ToUpperInvariant() : original.ToLowerInvariant();
+        if (string.Equals(original, replacement, StringComparison.Ordinal))
+        {
+            return;
+        }
+
+        document.Replace(start, length, replacement);
+        _editor.Select(start, replacement.Length);
+    }
+
+    /// <summary>把选中行或当前行与下一行并成一行，行首尾空白收掉。</summary>
+    private void JoinLines()
+    {
+        var document = _editor.Document;
+        var selectionStart = _editor.SelectionStart;
+        var first = document.GetLineByOffset(Math.Clamp(selectionStart, 0, document.TextLength));
+        var endOffset = _editor.SelectionLength > 0
+            ? Math.Clamp(selectionStart + _editor.SelectionLength - 1, 0, document.TextLength)
+            : first.EndOffset;
+        var last = document.GetLineByOffset(endOffset);
+        if (last.LineNumber == first.LineNumber)
+        {
+            if (first.LineNumber >= document.LineCount)
+            {
+                SetStatus("最后一行没有可合并的下一行");
+                return;
+            }
+
+            last = document.GetLineByNumber(first.LineNumber + 1);
+        }
+
+        var lines = new List<string>();
+        for (var number = first.LineNumber; number <= last.LineNumber; number++)
+        {
+            var line = document.GetLineByNumber(number);
+            lines.Add(document.GetText(line.Offset, line.Length).Trim());
+        }
+
+        var joined = string.Join(" ", lines).Trim();
+        document.Replace(first.Offset, last.EndOffset - first.Offset, joined);
+        _editor.TextArea.Caret.Offset = first.Offset + joined.Length;
+    }
+
+    private void SplitLine()
+    {
+        var offset = _editor.TextArea.Caret.Offset;
+        _editor.Document.Insert(offset, Environment.NewLine);
+        _editor.TextArea.Caret.Offset = offset + Environment.NewLine.Length;
+    }
+
+    private void SortSelectedLines(bool descending = false)
+    {
+        var document = _editor.Document;
+        if (_editor.SelectionLength == 0)
+        {
+            SetStatus("先选中要排序的多行");
+            return;
+        }
+
+        var start = _editor.SelectionStart;
+        var end = Math.Clamp(start + _editor.SelectionLength - 1, 0, document.TextLength);
+        var first = document.GetLineByOffset(start);
+        var last = document.GetLineByOffset(end);
+        if (last.LineNumber <= first.LineNumber)
+        {
+            SetStatus("至少选中两行才能排序");
+            return;
+        }
+
+        var lines = SelectedLineTexts(first, last);
+        lines.Sort(StringComparer.OrdinalIgnoreCase);
+        if (descending)
+        {
+            lines.Reverse();
+        }
+
+        var replacement = string.Join(Environment.NewLine, lines);
+        document.Replace(first.Offset, last.EndOffset - first.Offset, replacement);
+        _editor.Select(first.Offset, replacement.Length);
+    }
+
+    private List<string> SelectedLineTexts(AvaloniaEdit.Document.DocumentLine first, AvaloniaEdit.Document.DocumentLine last)
+    {
+        var document = _editor.Document;
+        var lines = new List<string>();
+        for (var number = first.LineNumber; number <= last.LineNumber; number++)
+        {
+            var line = document.GetLineByNumber(number);
+            lines.Add(document.GetText(line.Offset, line.Length));
+        }
+
+        return lines;
+    }
+
+    private bool TryGetSelectedLineRange(out AvaloniaEdit.Document.DocumentLine first, out AvaloniaEdit.Document.DocumentLine last)
+    {
+        var document = _editor.Document;
+        first = document.GetLineByOffset(Math.Clamp(_editor.SelectionStart, 0, document.TextLength));
+        last = first;
+        if (_editor.SelectionLength == 0)
+        {
+            return false;
+        }
+
+        var end = Math.Clamp(_editor.SelectionStart + _editor.SelectionLength - 1, 0, document.TextLength);
+        last = document.GetLineByOffset(end);
+        return true;
+    }
+
+    /// <summary>选中行去重，保留第一次出现的行。</summary>
+    private void RemoveDuplicateLines()
+    {
+        if (!TryGetSelectedLineRange(out var first, out var last))
+        {
+            SetStatus("至少选中两行才能去重");
+            return;
+        }
+
+        var lines = SelectedLineTexts(first, last);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var kept = lines.Where(seen.Add).ToList();
+        var replacement = string.Join(Environment.NewLine, kept);
+        _editor.Document.Replace(first.Offset, last.EndOffset - first.Offset, replacement);
+        _editor.Select(first.Offset, replacement.Length);
+        SetStatus("已移除 " + (lines.Count - kept.Count) + " 行重复内容");
+    }
+
+    /// <summary>只删除相邻重复行，间隔出现的相同行保留。</summary>
+    private void RemoveConsecutiveDuplicateLines()
+    {
+        if (!TryGetSelectedLineRange(out var first, out var last))
+        {
+            SetStatus("至少选中两行才能去重");
+            return;
+        }
+
+        var lines = SelectedLineTexts(first, last);
+        var kept = new List<string>(lines.Count);
+        string? previous = null;
+        foreach (var line in lines)
+        {
+            if (!string.Equals(line, previous, StringComparison.Ordinal))
+            {
+                kept.Add(line);
+                previous = line;
+            }
+        }
+
+        var replacement = string.Join(Environment.NewLine, kept);
+        _editor.Document.Replace(first.Offset, last.EndOffset - first.Offset, replacement);
+        _editor.Select(first.Offset, replacement.Length);
+        SetStatus("已移除 " + (lines.Count - kept.Count) + " 行连续重复");
+    }
+
+    /// <summary>给选中每一行末尾追加后缀，已有该后缀的行跳过。</summary>
+    private void AppendToSelectedLines(string suffix)
+    {
+        if (!TryGetSelectedLineRange(out var first, out var last))
+        {
+            SetStatus("先选中要处理的多行");
+            return;
+        }
+
+        var lines = SelectedLineTexts(first, last);
+        for (var index = 0; index < lines.Count; index++)
+        {
+            if (lines[index].Length > 0 && !lines[index].EndsWith(suffix, StringComparison.Ordinal))
+            {
+                lines[index] += suffix;
+            }
+        }
+
+        var replacement = string.Join(Environment.NewLine, lines);
+        _editor.Document.Replace(first.Offset, last.EndOffset - first.Offset, replacement);
+        _editor.Select(first.Offset, replacement.Length);
+    }
+
+    /// <summary>把选中每行包成 SQL 单引号字符串，内部单引号翻倍。</summary>
+    private void QuoteSelectedLines()
+    {
+        if (!TryGetSelectedLineRange(out var first, out var last))
+        {
+            SetStatus("先选中要转成字符串的多行");
+            return;
+        }
+
+        var lines = SelectedLineTexts(first, last)
+            .Select(line => "'" + line.Replace("'", "''", StringComparison.Ordinal) + "'")
+            .ToList();
+        var replacement = string.Join(Environment.NewLine, lines);
+        _editor.Document.Replace(first.Offset, last.EndOffset - first.Offset, replacement);
+        _editor.Select(first.Offset, replacement.Length);
+    }
+
+    /// <summary>把选中文本交给转换函数，结果整体替换并保持选中。</summary>
+    private void TransformSelection(Func<string, string> transform, string action)
+    {
+        if (_editor.SelectionLength == 0)
+        {
+            SetStatus("先选中要" + action + "的文本");
+            return;
+        }
+
+        var start = _editor.SelectionStart;
+        var selected = _editor.SelectedText ?? string.Empty;
+        var replaced = transform(selected);
+        _editor.Document.Replace(start, selected.Length, replaced);
+        _editor.Select(start, replaced.Length);
+    }
+
+    private void ToSnakeCase() =>
+        TransformSelection(
+            value => Regex.Replace(value.Trim().Replace('-', '_').Replace(' ', '_'), "([a-z0-9])([A-Z])", "$1_$2")
+                .ToLowerInvariant(),
+            "转 snake_case");
+
+    private void ToUpperSnakeCase() =>
+        TransformSelection(
+            value => Regex.Replace(value.Trim().Replace('-', '_').Replace(' ', '_'), "([a-z0-9])([A-Z])", "$1_$2")
+                .ToUpperInvariant(),
+            "转 UPPER_SNAKE");
+
+    private void ToCamelCase() => TransformSelection(value =>
+    {
+        var parts = Regex.Split(value.Trim(), "[_\\-\\s]+");
+        var builder = new StringBuilder();
+        for (var index = 0; index < parts.Length; index++)
+        {
+            if (parts[index].Length == 0)
+            {
+                continue;
+            }
+
+            var part = parts[index];
+            builder.Append(index == 0
+                ? char.ToLowerInvariant(part[0]) + part[1..]
+                : char.ToUpperInvariant(part[0]) + part[1..]);
+        }
+
+        return builder.ToString();
+    }, "转 camelCase");
+
+    private void EscapeSqlText() =>
+        TransformSelection(value => value.Replace("'", "''", StringComparison.Ordinal), "转义 SQL 字符串");
+
+    private void UnescapeSqlText() =>
+        TransformSelection(value => value.Replace("''", "'", StringComparison.Ordinal), "还原 SQL 字符串");
+
+    private void TrimLeadingWhitespace()
+    {
+        if (!TryGetSelectedLineRange(out var first, out var last))
+        {
+            SetStatus("先选中要清理缩进的多行");
+            return;
+        }
+
+        var lines = SelectedLineTexts(first, last).Select(static line => line.TrimStart()).ToList();
+        var replacement = string.Join(Environment.NewLine, lines);
+        _editor.Document.Replace(first.Offset, last.EndOffset - first.Offset, replacement);
+        _editor.Select(first.Offset, replacement.Length);
+    }
+
+    private void CollapseBlankLines()
+    {
+        var text = _editor.Text ?? string.Empty;
+        var collapsed = Regex.Replace(
+            text,
+            "([ \\t]*\\r?\\n){3,}",
+            Environment.NewLine + Environment.NewLine);
+        if (string.Equals(text, collapsed, StringComparison.Ordinal))
+        {
+            SetStatus("没有连续空行");
+            return;
+        }
+
+        _editor.Text = collapsed;
+        SetStatus("已压缩连续空行");
+    }
+
+    private void ToggleLineEndings()
+    {
+        var text = _editor.Text ?? string.Empty;
+        var useCrLf = !text.Contains("\r\n", StringComparison.Ordinal);
+        var normalized = text.Replace("\r\n", "\n", StringComparison.Ordinal);
+        var converted = useCrLf
+            ? normalized.Replace("\n", "\r\n", StringComparison.Ordinal)
+            : normalized;
+        var caret = Math.Clamp(_editor.TextArea.Caret.Offset, 0, converted.Length);
+        _editor.Text = converted;
+        _editor.TextArea.Caret.Offset = caret;
+        SetStatus(useCrLf ? "已转为 CRLF" : "已转为 LF");
+    }
+
+    private void TabsToSpaces()
+    {
+        if (!TryGetSelectedLineRange(out var first, out var last))
+        {
+            SetStatus("先选中要转换缩进的多行");
+            return;
+        }
+
+        var lines = SelectedLineTexts(first, last)
+            .Select(static line => Regex.Replace(line, "^\\t+", match => new string(' ', match.Length * 4)))
+            .ToList();
+        var replacement = string.Join(Environment.NewLine, lines);
+        _editor.Document.Replace(first.Offset, last.EndOffset - first.Offset, replacement);
+        _editor.Select(first.Offset, replacement.Length);
+    }
+
+    private void SpacesToTabs()
+    {
+        if (!TryGetSelectedLineRange(out var first, out var last))
+        {
+            SetStatus("先选中要转换缩进的多行");
+            return;
+        }
+
+        var lines = SelectedLineTexts(first, last)
+            .Select(static line => Regex.Replace(line, "^((?:    )+)", match =>
+                new string('\t', match.Length / 4)))
+            .ToList();
+        var replacement = string.Join(Environment.NewLine, lines);
+        _editor.Document.Replace(first.Offset, last.EndOffset - first.Offset, replacement);
+        _editor.Select(first.Offset, replacement.Length);
+    }
+
+    private void InsertLineBelow()
+    {
+        var line = _editor.Document.GetLineByNumber(_editor.TextArea.Caret.Line);
+        var offset = line.EndOffset;
+        _editor.Document.Insert(offset, Environment.NewLine);
+        _editor.TextArea.Caret.Offset = offset + Environment.NewLine.Length;
+    }
+
+    private void InsertLineAbove()
+    {
+        var line = _editor.Document.GetLineByNumber(_editor.TextArea.Caret.Line);
+        _editor.Document.Insert(line.Offset, Environment.NewLine);
+        _editor.TextArea.Caret.Offset = line.Offset;
+    }
+
+    private void DeleteToLineEnd()
+    {
+        var line = _editor.Document.GetLineByNumber(_editor.TextArea.Caret.Line);
+        var caret = _editor.TextArea.Caret.Offset;
+        if (caret < line.EndOffset)
+        {
+            _editor.Document.Remove(caret, line.EndOffset - caret);
+        }
+    }
+
+    private void TrimTrailingWhitespace()
+    {
+        var document = _editor.Document;
+        var text = _editor.Text ?? string.Empty;
+        var trimmed = Regex.Replace(text, "[ \t]+(?=\r?$)", string.Empty, RegexOptions.Multiline);
+        if (string.Equals(text, trimmed, StringComparison.Ordinal))
+        {
+            SetStatus("没有行尾空白");
+            return;
+        }
+
+        var caret = _editor.TextArea.Caret.Offset;
+        _editor.Text = trimmed;
+        _editor.TextArea.Caret.Offset = Math.Clamp(caret, 0, trimmed.Length);
+        SetStatus("已清理行尾空白");
+    }
+
+    private void IndentSelection(bool outdent)
+    {
+        var document = _editor.Document;
+        var first = document.GetLineByOffset(Math.Clamp(_editor.SelectionStart, 0, document.TextLength));
+        var end = _editor.SelectionLength > 0
+            ? Math.Clamp(_editor.SelectionStart + _editor.SelectionLength - 1, 0, document.TextLength)
+            : first.EndOffset;
+        var last = document.GetLineByOffset(end);
+        for (var number = last.LineNumber; number >= first.LineNumber; number--)
+        {
+            var line = document.GetLineByNumber(number);
+            if (line.Length == 0)
+            {
+                continue;
+            }
+
+            if (outdent)
+            {
+                var text = document.GetText(line.Offset, line.Length);
+                var remove = text.StartsWith('\t') ? 1 : text.Length - text.TrimStart(' ').Length;
+                if (remove > 4)
+                {
+                    remove = 4;
+                }
+
+                if (remove > 0)
+                {
+                    document.Remove(line.Offset, remove);
+                }
+            }
+            else
+            {
+                document.Insert(line.Offset, "    ");
+            }
+        }
+
+        var newFirst = document.GetLineByNumber(first.LineNumber);
+        var newLast = document.GetLineByNumber(Math.Min(last.LineNumber, document.LineCount));
+        _editor.Select(newFirst.Offset, Math.Max(0, newLast.EndOffset - newFirst.Offset));
+    }
+
+    private void SelectCurrentLine()
+    {
+        var line = _editor.Document.GetLineByNumber(_editor.TextArea.Caret.Line);
+        _editor.Select(line.Offset, line.Length);
+    }
+
+    /// <summary>在光标上方复制整行，原行不动。</summary>
+    private void DuplicateLineAbove()
+    {
+        var document = _editor.Document;
+        var line = document.GetLineByNumber(_editor.TextArea.Caret.Line);
+        var text = document.GetText(line.Offset, line.Length);
+        document.Insert(line.Offset, text + Environment.NewLine);
+        _editor.TextArea.Caret.Offset = line.Offset + text.Length;
+    }
+
+    private void ReverseSelectedLines()
+    {
+        var document = _editor.Document;
+        if (_editor.SelectionLength == 0)
+        {
+            SetStatus("先选中要反转的多行");
+            return;
+        }
+
+        var first = document.GetLineByOffset(_editor.SelectionStart);
+        var last = document.GetLineByOffset(Math.Clamp(
+            _editor.SelectionStart + _editor.SelectionLength - 1, 0, document.TextLength));
+        if (last.LineNumber <= first.LineNumber)
+        {
+            SetStatus("至少选中两行才能反转");
+            return;
+        }
+
+        var lines = new List<string>();
+        for (var number = first.LineNumber; number <= last.LineNumber; number++)
+        {
+            var line = document.GetLineByNumber(number);
+            lines.Add(document.GetText(line.Offset, line.Length));
+        }
+
+        lines.Reverse();
+        var replacement = string.Join(Environment.NewLine, lines);
+        document.Replace(first.Offset, last.EndOffset - first.Offset, replacement);
+        _editor.Select(first.Offset, replacement.Length);
+    }
+
+    private void DeleteBlankLines()
+    {
+        var text = _editor.Text ?? string.Empty;
+        var lines = text.ReplaceLineEndings("\n").Split('\n');
+        var kept = lines.Where((line, index) => line.Trim().Length > 0 || index == lines.Length - 1).ToList();
+        var result = string.Join(Environment.NewLine, kept);
+        if (string.Equals(text, result, StringComparison.Ordinal))
+        {
+            SetStatus("没有空白行");
+            return;
+        }
+
+        _editor.Text = result;
+        SetStatus("已删除空白行");
+    }
+
+    /// <summary>光标在括号上或紧邻括号时，跳到匹配的另一半。</summary>
+    private void GoToMatchingBracket()
+    {
+        var text = _editor.Text ?? string.Empty;
+        var caret = Math.Clamp(_editor.TextArea.Caret.Offset, 0, Math.Max(0, text.Length - 1));
+        var index = -1;
+        if (caret < text.Length && IsBracket(text[caret]))
+        {
+            index = caret;
+        }
+        else if (caret > 0 && IsBracket(text[caret - 1]))
+        {
+            index = caret - 1;
+        }
+
+        if (index < 0)
+        {
+            SetStatus("光标不在括号上");
+            return;
+        }
+
+        var open = text[index] switch
+        {
+            ')' => '(',
+            ']' => '[',
+            '}' => '{',
+            var value => value,
+        };
+        var close = open switch { '(' => ')', '[' => ']', '{' => '}', _ => '\0' };
+        var forward = text[index] == open;
+        var depth = 0;
+        for (var offset = index; offset >= 0 && offset < text.Length; offset += forward ? 1 : -1)
+        {
+            var character = text[offset];
+            if (character == open)
+            {
+                depth += forward ? 1 : -1;
+            }
+            else if (character == close)
+            {
+                depth += forward ? -1 : 1;
+            }
+
+            if (depth == 0 && offset != index)
+            {
+                _editor.TextArea.Caret.Offset = offset;
+                _editor.Focus();
+                SetStatus("已跳到匹配括号");
+                return;
+            }
+        }
+
+        SetStatus("没有找到匹配括号", error: true);
+    }
+
+    private static bool IsBracket(char value) => value is '(' or ')' or '[' or ']' or '{' or '}';
+
+    private async Task GoToEditorLineAsync()
+    {
+        var document = _editor.Document;
+        var text = await PromptWindow.ShowAsync(
+            this,
+            "转到行",
+            "行号（1 - " + document.LineCount + "）",
+            _editor.TextArea.Caret.Line.ToString(),
+            "转到",
+            "只移动光标，不修改文本。");
+        if (text is null)
+        {
+            return;
+        }
+
+        if (!int.TryParse(text, out var number) || number < 1 || number > document.LineCount)
+        {
+            SetStatus("行号超出范围：1 - " + document.LineCount, error: true);
+            return;
+        }
+
+        var line = document.GetLineByNumber(number);
+        _editor.Select(line.Offset, line.Length);
+        _editor.Focus();
+        SetStatus("已定位到第 " + number + " 行");
+    }
+
+    private TextRange? CurrentStatementRange()
+    {
+        var text = _editor.Text ?? string.Empty;
+        var caret = _editor.TextArea.Caret.Offset;
+        var statements = StatementSplitter.Split(text);
+        foreach (var statement in statements)
+        {
+            if (caret >= statement.Start && caret <= statement.Start + statement.Length)
+            {
+                return statement;
+            }
+        }
+
+        return statements.Count > 0 ? statements[^1] : null;
+    }
+
+    private void SelectCurrentStatement()
+    {
+        if (CurrentStatementRange() is not { } range)
+        {
+            return;
+        }
+
+        _editor.Select(range.Start, range.Length);
+        _editor.Focus();
+        SetStatus("已选中当前语句");
+    }
+
+    private async Task CopyCurrentStatementAsync()
+    {
+        if (CurrentStatementRange() is not { } range)
+        {
+            return;
+        }
+
+        var text = range.Slice(_editor.Text ?? string.Empty);
+        var copied = await ClipboardText.SetAsync(this, text);
+        SetStatus(copied ? "已复制当前语句" : "复制失败：剪贴板不可用", error: !copied);
+    }
+
+    /// <summary>自检：打开结果网格右键菜单，供截图核对入口。</summary>
+    internal void DebugOpenResultMenu() => _grid.DebugOpenContextMenu();
+
+    /// <summary>自检：结果网格列宽、排序方向、隐藏列的综合快照。</summary>
+    internal string DebugResultGridActions()
+    {
+        _grid.DebugSelectFirstCell();
+        var before = _grid.DebugColumnWidths();
+        var copy = _grid.DebugCopySamples();
+        _grid.DebugAutoFitColumns();
+        var auto = _grid.DebugColumnWidths();
+        _grid.DebugResetColumnWidths();
+        var reset = _grid.DebugColumnWidths();
+        _grid.DebugSortCurrentColumn(descending: true);
+        var first = _grid.DebugFirstRow();
+        var hit = _grid.DebugHitTestColumns();
+        _grid.DebugSelectFirstCell();
+        _grid.DebugHideCurrentColumn();
+        var visible = _grid.DebugVisibleColumns();
+        return "BEFORE=" + before + " AUTO=" + auto + " RESET=" + reset + " DESC_FIRST=" + first + " VISIBLE=" + visible + " HIT=" + hit + " COPY=" + copy;
+    }
+
+    /// <summary>自检：逐项跑行操作与语句识别，返回可断言的文本快照。</summary>
+    internal string DebugEditorOps()
+    {
+        var report = new List<string>();
+        _editor.Text = "select 1;\nselect 2;\nselect 3;";
+        _editor.TextArea.Caret.Offset = _editor.Text.IndexOf("select 2", StringComparison.Ordinal);
+        DuplicateCurrentLine();
+        report.Add("DUP=" + _editor.Text.Replace("\r", string.Empty).Replace("\n", "|"));
+        DeleteCurrentLine();
+        report.Add("DEL=" + _editor.Text.Replace("\r", string.Empty).Replace("\n", "|"));
+        MoveCurrentLine(up: true);
+        report.Add("UP=" + _editor.Text.Replace("\r", string.Empty).Replace("\n", "|"));
+        MoveCurrentLine(up: false);
+        report.Add("DOWN=" + _editor.Text.Replace("\r", string.Empty).Replace("\n", "|"));
+        _editor.SelectAll();
+        ToggleLineComment();
+        report.Add("COMMENT=" + _editor.Text.Replace("\r", string.Empty).Replace("\n", "|"));
+        ToggleLineComment();
+        report.Add("UNCOMMENT=" + _editor.Text.Replace("\r", string.Empty).Replace("\n", "|"));
+
+        _editor.Text = "select 1;\nselect 2;";
+        _editor.TextArea.Caret.Offset = _editor.Text.IndexOf("select 2", StringComparison.Ordinal);
+        var range = CurrentStatementRange();
+        if (range is { } found)
+        {
+            report.Add("STMT=" + found.Start + "," + found.Length + "," + found.Slice(_editor.Text));
+        }
+        else
+        {
+            report.Add("STMT=none");
+        }
+
+        _editor.Text = "abc";
+        _editor.Select(0, 3);
+        DuplicateSelectionOrLine();
+        report.Add("DUP_SEL=" + _editor.Text);
+
+        _editor.Text = "select 1;";
+        _editor.TextArea.Caret.Offset = 0;
+        ToggleBlockComment();
+        report.Add("BLOCK=" + _editor.Text);
+        ToggleBlockComment();
+        report.Add("UNBLOCK=" + _editor.Text);
+
+        _editor.Text = "select name";
+        _editor.Select(7, 4);
+        ToggleCase();
+        report.Add("CASE=" + _editor.Text);
+
+        _editor.Text = "select 1" + Environment.NewLine + "from t";
+        _editor.TextArea.Caret.Offset = 0;
+        JoinLines();
+        report.Add("JOIN=" + _editor.Text.ReplaceLineEndings("|"));
+
+        _editor.Text = "select 1";
+        _editor.TextArea.Caret.Offset = 6;
+        SplitLine();
+        report.Add("SPLIT=" + _editor.Text.ReplaceLineEndings("|"));
+
+        _editor.Text = "b" + Environment.NewLine + "a" + Environment.NewLine + "c";
+        _editor.SelectAll();
+        SortSelectedLines();
+        report.Add("SORT=" + _editor.Text.ReplaceLineEndings("|"));
+
+        _editor.Text = "a  " + Environment.NewLine + "b\t" + Environment.NewLine;
+        TrimTrailingWhitespace();
+        report.Add("TRIM=" + _editor.Text.ReplaceLineEndings("|"));
+
+        _editor.Text = "select a,b from t";
+        _editor.SelectAll();
+        FormatSelectionOrStatement();
+        report.Add("FORMAT=" + _editor.Text.ReplaceLineEndings("|"));
+
+        _editor.Text = "a" + Environment.NewLine + "b";
+        _editor.SelectAll();
+        IndentSelection(outdent: false);
+        report.Add("INDENT=" + _editor.Text.ReplaceLineEndings("|"));
+        IndentSelection(outdent: true);
+        report.Add("OUTDENT=" + _editor.Text.ReplaceLineEndings("|"));
+
+        _editor.Text = "a" + Environment.NewLine + "b";
+        _editor.TextArea.Caret.Offset = _editor.Document.GetLineByNumber(2).Offset;
+        SelectCurrentLine();
+        report.Add("LINE=" + (_editor.SelectedText ?? string.Empty));
+
+        _editor.Text = "a" + Environment.NewLine + "b";
+        _editor.TextArea.Caret.Offset = _editor.Document.GetLineByNumber(2).Offset;
+        DuplicateLineAbove();
+        report.Add("DUP_ABOVE=" + _editor.Text.ReplaceLineEndings("|"));
+
+        _editor.Text = "a" + Environment.NewLine + "b" + Environment.NewLine + "c";
+        _editor.SelectAll();
+        ReverseSelectedLines();
+        report.Add("REVERSE=" + _editor.Text.ReplaceLineEndings("|"));
+
+        _editor.Text = "a" + Environment.NewLine + Environment.NewLine + "b" + Environment.NewLine + Environment.NewLine + "c";
+        DeleteBlankLines();
+        report.Add("BLANK=" + _editor.Text.ReplaceLineEndings("|"));
+
+        _editor.Text = "select (1 + 2)";
+        _editor.TextArea.Caret.Offset = _editor.Text.IndexOf('(');
+        GoToMatchingBracket();
+        report.Add("BRACKET=" + _editor.TextArea.Caret.Offset + ":" + _editor.Text[_editor.TextArea.Caret.Offset]);
+        _editor.TextArea.Caret.Offset = _editor.Text.IndexOf(')');
+        GoToMatchingBracket();
+        report.Add("BRACKET_BACK=" + _editor.TextArea.Caret.Offset + ":" + _editor.Text[_editor.TextArea.Caret.Offset]);
+
+        _editor.Text = "a" + Environment.NewLine + "b" + Environment.NewLine + "c";
+        _editor.SelectAll();
+        SortSelectedLines(descending: true);
+        report.Add("SORT_DESC=" + _editor.Text.ReplaceLineEndings("|"));
+
+        _editor.Text = "a" + Environment.NewLine + "b" + Environment.NewLine + "a" + Environment.NewLine + "c";
+        _editor.SelectAll();
+        RemoveDuplicateLines();
+        report.Add("DEDUP=" + _editor.Text.ReplaceLineEndings("|"));
+
+        _editor.Text = "a" + Environment.NewLine + "a" + Environment.NewLine + "b" + Environment.NewLine + "b"
+                       + Environment.NewLine + "a";
+        _editor.SelectAll();
+        RemoveConsecutiveDuplicateLines();
+        report.Add("DEDUP_CONSEC=" + _editor.Text.ReplaceLineEndings("|"));
+
+        _editor.Text = "a" + Environment.NewLine + "b";
+        _editor.SelectAll();
+        AppendToSelectedLines(",");
+        report.Add("COMMA=" + _editor.Text.ReplaceLineEndings("|"));
+
+        _editor.Text = "a" + Environment.NewLine + "b";
+        _editor.SelectAll();
+        AppendToSelectedLines(";");
+        report.Add("SEMI=" + _editor.Text.ReplaceLineEndings("|"));
+
+        _editor.Text = "a" + Environment.NewLine + "o'brien";
+        _editor.SelectAll();
+        QuoteSelectedLines();
+        report.Add("QUOTE=" + _editor.Text.ReplaceLineEndings("|"));
+
+        _editor.Text = "a" + Environment.NewLine + "b";
+        _editor.TextArea.Caret.Offset = 0;
+        InsertLineBelow();
+        report.Add("NEW_BELOW=" + _editor.Text.ReplaceLineEndings("|"));
+        _editor.Text = "a" + Environment.NewLine + "b";
+        _editor.TextArea.Caret.Offset = _editor.Document.GetLineByNumber(2).Offset + 1;
+        InsertLineAbove();
+        report.Add("NEW_ABOVE=" + _editor.Text.ReplaceLineEndings("|"));
+        _editor.Text = "abc";
+        _editor.TextArea.Caret.Offset = 1;
+        DeleteToLineEnd();
+        report.Add("DEL_END=" + _editor.Text);
+
+        _editor.Text = "OrderItem";
+        _editor.SelectAll();
+        ToSnakeCase();
+        report.Add("SNAKE=" + _editor.Text);
+        _editor.Text = "orderItem";
+        _editor.SelectAll();
+        ToUpperSnakeCase();
+        report.Add("UPPER_SNAKE=" + _editor.Text);
+        _editor.Text = "order_item";
+        _editor.SelectAll();
+        ToCamelCase();
+        report.Add("CAMEL=" + _editor.Text);
+        _editor.Text = "o'brien";
+        _editor.SelectAll();
+        EscapeSqlText();
+        report.Add("ESCAPE=" + _editor.Text);
+        UnescapeSqlText();
+        report.Add("UNESCAPE=" + _editor.Text);
+        _editor.Text = "  a" + Environment.NewLine + "    b";
+        _editor.SelectAll();
+        TrimLeadingWhitespace();
+        report.Add("TRIM_LEFT=" + _editor.Text.ReplaceLineEndings("|"));
+        _editor.Text = "a" + Environment.NewLine + Environment.NewLine + Environment.NewLine + "b";
+        CollapseBlankLines();
+        report.Add("COLLAPSE=" + _editor.Text.ReplaceLineEndings("|"));
+        _editor.Text = "a\nb";
+        ToggleLineEndings();
+        report.Add("EOL_CRLF=" + _editor.Text.Contains("\r\n", StringComparison.Ordinal));
+        ToggleLineEndings();
+        report.Add("EOL_LF=" + !_editor.Text.Contains("\r\n", StringComparison.Ordinal));
+        _editor.Text = "\ta";
+        _editor.SelectAll();
+        TabsToSpaces();
+        report.Add("TABS=" + _editor.Text);
+        _editor.Text = "    a";
+        _editor.SelectAll();
+        SpacesToTabs();
+        report.Add("SPACES=" + _editor.Text);
+
+        return string.Join(Environment.NewLine, report);
+    }
+
+    internal string DebugFindReplace()
+    {
+        _editor.Text = "select a, A, ab, a1 from t";
+        _editor.Select(0, 0);
+        _findBox.Text = "a";
+        _findCase.IsChecked = false;
+        _findRegex.IsChecked = false;
+        _findWhole.IsChecked = false;
+        ShowFind(replace: true);
+        var all = _findMatches.Count;
+        _findCase.IsChecked = true;
+        var caseSensitive = _findMatches.Count;
+        _findWhole.IsChecked = true;
+        var whole = _findMatches.Count;
+        _findWhole.IsChecked = false;
+        _findRegex.IsChecked = true;
+        _findBox.Text = "a\\d";
+        RefreshFindMatches();
+        var regexCount = _findMatches.Count;
+        _findRegex.IsChecked = false;
+        _findCase.IsChecked = false;
+        _findBox.Text = "a";
+        RefreshFindMatches();
+        _editor.Select(0, 0);
+        _findIndex = -1;
+        FindNext(forward: true);
+        var navFirst = _editor.SelectionStart;
+        FindNext(forward: true);
+        var navSecond = _editor.SelectionStart;
+        FindNext(forward: false);
+        var navBack = _editor.SelectionStart;
+        _replaceBox.Text = "x";
+        ReplaceAllMatches();
+        var replaced = _editor.Text;
+        _editor.Text = "select a, A, ab, a1 from t";
+        _editor.Select(0, 0);
+        _findBox.Text = "a";
+        _findIndex = -1;
+        FindNext(forward: true);
+        ReplaceCurrentMatch();
+        var replacedOne = _editor.Text;
+        _findBar!.IsVisible = true;
+        return "ALL=" + all + " CASE=" + caseSensitive + " WHOLE=" + whole + " REGEX=" + regexCount +
+               " NAV=" + navFirst + ">" + navSecond + ">" + navBack +
+               " ALL_REPLACED=" + replaced + " ONE=" + replacedOne;
+    }
+
+    private void FormatSql()
+    {        var text = _editor.Text ?? string.Empty;
         if (string.IsNullOrWhiteSpace(text))
         {
             return;
@@ -3040,6 +7045,190 @@ internal sealed class ShellWindow : Window
         }
     }
 
+    /// <summary>保存所有已绑定磁盘路径的查询页；未命名页跳过并报数量。</summary>
+    private async Task SaveAllAsync()
+    {
+        StashActiveQuery();
+        var saved = 0;
+        var failed = 0;
+        foreach (var doc in _queryDocs)
+        {
+            if (doc.FilePath is null)
+            {
+                continue;
+            }
+
+            try
+            {
+                await File.WriteAllTextAsync(doc.FilePath, doc.Text);
+                doc.SavedText = doc.Text;
+                doc.FileStamp = File.GetLastWriteTimeUtc(doc.FilePath);
+                _fileHistory.Snapshot(doc.FilePath, doc.Text, DateTimeOffset.Now);
+                saved++;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                failed++;
+            }
+        }
+
+        if (_activeQuery?.FilePath is not null)
+        {
+            _savedText = _activeQuery.Text;
+        }
+
+        UpdateFileTitle();
+        var skipped = _queryDocs.Count(static doc => doc.FilePath is null);
+        SetStatus("已保存 " + saved + " 个文件"
+                  + (skipped > 0 ? "，跳过 " + skipped + " 个未命名页" : string.Empty)
+                  + (failed > 0 ? "，失败 " + failed + " 个" : string.Empty),
+            error: failed > 0);
+    }
+
+    private async Task ReloadFileFromDiskAsync()
+    {
+        if (_filePath is null)
+        {
+            SetStatus("当前页没有磁盘文件", error: true);
+            return;
+        }
+
+        if (HasUnsavedChanges && TopLevel.GetTopLevel(this) is Window owner)
+        {
+            var confirmed = await DropConfirmWindow.ShowAsync(
+                owner,
+                "重新载入",
+                "放弃未保存的改动并重新读取磁盘？",
+                Path.GetFileName(_filePath),
+                "重新载入后，编辑器内容会被磁盘上的版本覆盖。");
+            if (!confirmed)
+            {
+                return;
+            }
+        }
+
+        try
+        {
+            var text = await File.ReadAllTextAsync(_filePath);
+            _editor.Text = text;
+            _savedText = text;
+            _fileStamp = File.GetLastWriteTimeUtc(_filePath);
+            UpdateFileTitle();
+            SetStatus("已从磁盘重新载入 " + Path.GetFileName(_filePath));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            SetStatus("重新载入失败：" + ex.Message, error: true);
+        }
+    }
+
+    private async Task CopyFilePathAsync()
+    {
+        if (_filePath is null)
+        {
+            SetStatus("当前页没有磁盘文件", error: true);
+            return;
+        }
+
+        var copied = await ClipboardText.SetAsync(this, _filePath);
+        SetStatus(copied ? "已复制文件路径" : "复制失败：剪贴板不可用", error: !copied);
+    }
+
+    private void RevealFileInExplorer()
+    {
+        if (_filePath is null || !File.Exists(_filePath))
+        {
+            SetStatus("当前页没有可定位的磁盘文件", error: true);
+            return;
+        }
+
+        try
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                Process.Start(new ProcessStartInfo("explorer.exe", "/select,\"" + _filePath + "\"")
+                {
+                    UseShellExecute = true,
+                });
+            }
+            else if (OperatingSystem.IsMacOS())
+            {
+                Process.Start(new ProcessStartInfo("open", "-R \"" + _filePath + "\"")
+                {
+                    UseShellExecute = true,
+                });
+            }
+            else
+            {
+                Process.Start(new ProcessStartInfo("xdg-open", Path.GetDirectoryName(_filePath) ?? ".")
+                {
+                    UseShellExecute = true,
+                });
+            }
+
+            SetStatus("已在文件管理器中定位");
+        }
+        catch (Exception ex)
+        {
+            SetStatus("定位失败：" + ex.Message, error: true);
+        }
+    }
+
+    private void DuplicateCurrentDocument()
+    {
+        if (_activeQuery is null)
+        {
+            SetStatus("当前没有查询页", error: true);
+            return;
+        }
+
+        StashActiveQuery();
+        var index = AttachQueryDocument(new QueryDocument
+        {
+            Title = _activeQuery.Title + " 副本",
+            Text = _editor.Text ?? string.Empty,
+        });
+        ShowDocument(index);
+        SetStatus("已复制当前查询页");
+    }
+
+    private async Task NewQueryFromClipboardAsync()
+    {
+        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clipboard is null)
+        {
+            SetStatus("剪贴板不可用", error: true);
+            return;
+        }
+
+        string? text;
+        try
+        {
+            text = await clipboard.TryGetTextAsync();
+        }
+        catch (Exception ex) when (ex is COMException or InvalidOperationException)
+        {
+            SetStatus("读取剪贴板失败：" + ex.Message, error: true);
+            return;
+        }
+
+        if (string.IsNullOrEmpty(text))
+        {
+            SetStatus("剪贴板里没有文本");
+            return;
+        }
+
+        CreateQueryFromText(text);
+        SetStatus("已从剪贴板新建查询页");
+    }
+
+    private void CreateQueryFromText(string text)
+    {
+        AddQueryTab();
+        _editor.Text = text;
+        _editor.TextArea.Caret.Offset = text.Length;
+    }
+
     /// <summary>本地历史窗口：当前编辑器内容作为 diff 的“现在”。</summary>
     private async Task ShowFileHistoryAsync()
     {
@@ -3074,19 +7263,6 @@ internal sealed class ShellWindow : Window
         SetStatus("已恢复版本，当前内容也已留档");
     }
 
-    /// <summary>树内搜索：写入过滤词并回一条命中数，供状态栏与自检用。</summary>
-    private void ApplyTreeFilter(string? text)
-    {
-        var hits = _tree.ApplyFilter(text);
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            SetStatus("结构已重新载入");
-            return;
-        }
-
-        SetStatus(hits == 0 ? "没有匹配 “" + text + "” 的对象" : "匹配 " + hits + " 个对象", error: hits == 0);
-    }
-
     /// <summary>明暗切换：FluentAvalonia 变体与自有配色一起换，选择落盘。</summary>
     private void ToggleTheme()
     {
@@ -3102,7 +7278,13 @@ internal sealed class ShellWindow : Window
     {
         try
         {
-            await SettingsWindow.ShowAsync(this, _settings, ApplySettings);
+            await SettingsWindow.ShowAsync(
+                this,
+                _settings,
+                ApplySettings,
+                SavedConnections(),
+                saved => _ = EditConnectionAsync(saved),
+                () => _ = ShowConnectAsync());
         }
         catch (Exception ex)
         {
@@ -3140,6 +7322,7 @@ internal sealed class ShellWindow : Window
         _grid.ApplyDensity();
         _editor.FontSize = _settings.EditorFontSize;
         _editor.ShowLineNumbers = _settings.ShowLineNumbers;
+        EditorGutterStyle.Apply(_editor);
         _themeItem.IsChecked = _settings.ThemeMode.Equals("light", StringComparison.OrdinalIgnoreCase);
         RunDiagnostics(silent: true);
         _editor.TextArea.TextView.InvalidateVisual();
@@ -3213,10 +7396,22 @@ internal sealed class ShellWindow : Window
     private void UpdateFileTitle()
     {
         Title = _filePath is null ? "DataSurf" : "DataSurf — " + Path.GetFileName(_filePath);
-        if (_activeQuery?.HeaderText is { } label)
+        if (_activeQuery is { HeaderText: not null })
         {
-            label.Text = _filePath is null ? _activeQuery.Title : Path.GetFileName(_filePath);
+            RefreshQueryHeader(_activeQuery);
         }
+    }
+
+    /// <summary>页签标题：固定标记 + 文件名或页名。</summary>
+    private static void RefreshQueryHeader(QueryDocument doc)
+    {
+        if (doc.HeaderText is not { } label)
+        {
+            return;
+        }
+
+        var title = doc.FilePath is null ? doc.Title : Path.GetFileName(doc.FilePath);
+        label.Text = doc.Pinned ? "📌 " + title : title;
     }
 
     /// <summary>自检用：按路径打开、保存，避免依赖文件选择框。</summary>
@@ -3456,7 +7651,89 @@ internal sealed class ShellWindow : Window
         entries.Add(new SearchEntry("命令", "执行脚本", "遇错中断", () => _ = ExecuteScriptAsync()));
         entries.Add(new SearchEntry("命令", "执行计划", "当前语句", () => _ = ExplainAsync()));
         entries.Add(new SearchEntry("命令", "格式化 SQL", "Ctrl+Alt+L", FormatSql));
+        entries.Add(new SearchEntry("命令", "复制选中或当前行", "Ctrl+D", DuplicateSelectionOrLine));
+        entries.Add(new SearchEntry("命令", "删除当前行", "Ctrl+Shift+K", DeleteCurrentLine));
+        entries.Add(new SearchEntry("命令", "上移当前行", "Alt+Up", () => MoveCurrentLine(up: true)));
+        entries.Add(new SearchEntry("命令", "下移当前行", "Alt+Down", () => MoveCurrentLine(up: false)));
+        entries.Add(new SearchEntry("命令", "切换行注释", "Ctrl+/", ToggleLineComment));
+        entries.Add(new SearchEntry("命令", "插入当前时间", "SQL 注释", InsertTimestamp));
+        entries.Add(new SearchEntry("命令", "转到编辑器行", "Ctrl+L", () => _ = GoToEditorLineAsync()));
+        entries.Add(new SearchEntry("命令", "选中当前语句", "编辑器", SelectCurrentStatement));
+        entries.Add(new SearchEntry("命令", "复制当前语句", "编辑器", () => _ = CopyCurrentStatementAsync()));
+        entries.Add(new SearchEntry("命令", "关闭其他页", "页签", CloseOtherDocuments));
+        entries.Add(new SearchEntry("命令", "关闭全部页", "页签", CloseAllDocuments));
+        entries.Add(new SearchEntry("命令", "恢复关闭的查询页", "Ctrl+Shift+T", ReopenClosedDocument));
+        entries.Add(new SearchEntry("命令", "导航后退", "Alt+Left", NavigateBack));
+        entries.Add(new SearchEntry("命令", "导航前进", "Alt+Right", NavigateForward));
+        entries.Add(new SearchEntry("命令", "导航历史", "窗口", ShowNavigationHistory));
+        entries.Add(new SearchEntry("命令", "上次编辑位置", "导航", GoToLastEdit));
+        entries.Add(new SearchEntry("命令", "切换书签", "F11", ToggleBookmark));
+        entries.Add(new SearchEntry("命令", "下一个书签", "Ctrl+F11", () => GoToAdjacentBookmark(true)));
+        entries.Add(new SearchEntry("命令", "上一个书签", "Ctrl+Shift+F11", () => GoToAdjacentBookmark(false)));
+        entries.Add(new SearchEntry("命令", "书签列表", "窗口", ShowBookmarks));
+        entries.Add(new SearchEntry("命令", "重命名页签", "页签", () => _ = RenameCurrentDocumentAsync()));
+        entries.Add(new SearchEntry("命令", "页签移到最前", "页签", () => MoveCurrentDocumentToEdge(false)));
+        entries.Add(new SearchEntry("命令", "页签移到最后", "页签", () => MoveCurrentDocumentToEdge(true)));
+        entries.Add(new SearchEntry("命令", "当前列值分布", "结果", ShowFrequencyWindow));
+        entries.Add(new SearchEntry("命令", "转置结果", "结果", ShowTransposeWindow));
+        entries.Add(new SearchEntry("命令", "跳到下一个 NULL", "结果", () => ActiveGrid.GoToAdjacentNull(true, false)));
+        entries.Add(new SearchEntry("命令", "跳到下一个非 NULL", "结果", () => ActiveGrid.GoToAdjacentNull(true, true)));
+        entries.Add(new SearchEntry("命令", "下一个页签", "Ctrl+Tab", () => CycleDocument(1)));
+        entries.Add(new SearchEntry("命令", "上一个页签", "Ctrl+Shift+Tab", () => CycleDocument(-1)));
+        entries.Add(new SearchEntry("命令", "关闭右侧页签", "页签", CloseDocumentsToRight));
+        entries.Add(new SearchEntry("命令", "关闭左侧页签", "页签", CloseDocumentsToLeft));
+        entries.Add(new SearchEntry("命令", "关闭未修改页签", "页签", CloseUnmodifiedDocuments));
+        entries.Add(new SearchEntry("命令", "固定页签", "页签", TogglePinnedDocument));
+        entries.Add(new SearchEntry("命令", "复制页签标题", "页签", () => _ = CopyTabTitleAsync()));
+        entries.Add(new SearchEntry("命令", "显示或隐藏行号", "视图", ToggleLineNumbers));
+        entries.Add(new SearchEntry("命令", "高亮当前行", "视图", ToggleCurrentLineHighlight));
+        entries.Add(new SearchEntry("命令", "复制当前行", "Ctrl+C", () => _ = CopyCurrentLineAsync()));
+        entries.Add(new SearchEntry("命令", "切换块注释", "Ctrl+Shift+/", ToggleBlockComment));
+        entries.Add(new SearchEntry("命令", "格式化当前语句", "Ctrl+Alt+Shift+L", FormatSelectionOrStatement));
+        entries.Add(new SearchEntry("命令", "切换大小写", "Ctrl+Shift+U", ToggleCase));
+        entries.Add(new SearchEntry("命令", "合并行", "Ctrl+Shift+J", JoinLines));
+        entries.Add(new SearchEntry("命令", "在光标处断行", "文本操作", SplitLine));
+        entries.Add(new SearchEntry("命令", "查找", "Ctrl+F", () => ShowFind(replace: false)));
+        entries.Add(new SearchEntry("命令", "替换", "Ctrl+H", () => ShowFind(replace: true)));
+        entries.Add(new SearchEntry("命令", "查找下一个", "F3", () => FindNext(forward: true)));
+        entries.Add(new SearchEntry("命令", "查找上一个", "Shift+F3", () => FindNext(forward: false)));
+        entries.Add(new SearchEntry("命令", "转 snake_case", "文本操作", ToSnakeCase));
+        entries.Add(new SearchEntry("命令", "转 camelCase", "文本操作", ToCamelCase));
+        entries.Add(new SearchEntry("命令", "转 UPPER_SNAKE", "文本操作", ToUpperSnakeCase));
+        entries.Add(new SearchEntry("命令", "转义 SQL 单引号", "文本操作", EscapeSqlText));
+        entries.Add(new SearchEntry("命令", "还原 SQL 单引号", "文本操作", UnescapeSqlText));
+        entries.Add(new SearchEntry("命令", "清理选中行缩进", "文本操作", TrimLeadingWhitespace));
+        entries.Add(new SearchEntry("命令", "压缩连续空行", "文本操作", CollapseBlankLines));
+        entries.Add(new SearchEntry("命令", "切换 LF / CRLF", "文本操作", ToggleLineEndings));
+        entries.Add(new SearchEntry("命令", "Tab 转空格", "文本操作", TabsToSpaces));
+        entries.Add(new SearchEntry("命令", "空格转 Tab", "文本操作", SpacesToTabs));
+        entries.Add(new SearchEntry("命令", "按字母排序选中行", "文本操作", () => SortSelectedLines()));
+        entries.Add(new SearchEntry("命令", "反转选中行", "文本操作", ReverseSelectedLines));
+        entries.Add(new SearchEntry("命令", "删除空白行", "文本操作", DeleteBlankLines));
+        entries.Add(new SearchEntry("命令", "增加缩进", "Ctrl+]", () => IndentSelection(outdent: false)));
+        entries.Add(new SearchEntry("命令", "减少缩进", "Ctrl+[", () => IndentSelection(outdent: true)));
+        entries.Add(new SearchEntry("命令", "选中当前行", "Alt+L", SelectCurrentLine));
+        entries.Add(new SearchEntry("命令", "向上复制当前行", "文本操作", DuplicateLineAbove));
+        entries.Add(new SearchEntry("命令", "跳到匹配括号", "Ctrl+Shift+M", GoToMatchingBracket));
+        entries.Add(new SearchEntry("命令", "清理行尾空白", "文本操作", TrimTrailingWhitespace));
+        entries.Add(new SearchEntry("命令", "全部保存", "文件", () => _ = SaveAllAsync()));
+        entries.Add(new SearchEntry("命令", "从磁盘重新载入", "文件", () => _ = ReloadFileFromDiskAsync()));
+        entries.Add(new SearchEntry("命令", "复制文件路径", "文件", () => _ = CopyFilePathAsync()));
+        entries.Add(new SearchEntry("命令", "在文件管理器中显示", "文件", RevealFileInExplorer));
+        entries.Add(new SearchEntry("命令", "复制当前查询页", "文件", DuplicateCurrentDocument));
+        entries.Add(new SearchEntry("命令", "从剪贴板新建查询页", "文件", () => _ = NewQueryFromClipboardAsync()));
+        entries.Add(new SearchEntry("命令", "聚合视图", "统计当前列", () =>
+        {
+            ToggleAggregation();
+        }));
+        entries.Add(new SearchEntry("命令", "转到行", "Ctrl+G", () => _ = GoToRowAsync()));
+        entries.Add(new SearchEntry("命令", "隐藏空列", "当前结果", () =>        {
+            var hidden = _grid.HideEmptyColumns();
+            SetStatus(hidden > 0 ? "已隐藏 " + hidden + " 个空列" : "没有全空列可隐藏");
+        }));
+        entries.Add(new SearchEntry("命令", "显示全部列", "当前结果", _grid.ShowAllColumns));
         entries.Add(new SearchEntry("命令", "导出 CSV", "当前结果", () => _ = ExportAsync("csv")));
+        entries.Add(new SearchEntry("命令", "导出 Excel", "当前结果", () => _ = ExportAsync("xlsx")));
         entries.Add(new SearchEntry("命令", "导出 JSON", "当前结果", () => _ = ExportAsync("json")));
         entries.Add(new SearchEntry("命令", "导出 INSERT", "当前结果", () => _ = ExportAsync("insert")));
         entries.Add(new SearchEntry("命令", "连接数据源", "连接", () => _ = ShowConnectAsync()));
@@ -3629,8 +7906,12 @@ internal sealed class ShellWindow : Window
             audit: AuditStore.Default,
             connectionName: name,
             sessionId: _sessionId);
-        _tabTitle.Text = session.Descriptor.DisplayName + " · " + name;
+        _tabTitle.Text = DatabaseName(profile) + " [" + name + "]";
         _tabBrand.Content = ProviderBrand.View(session.Descriptor.Id, 14);
+        _databaseNames = Array.Empty<string>();
+        _databaseListLoaded = false;
+        _schemaNames = Array.Empty<string>();
+        _currentSchema = "public";
         SetDatabaseContext(profile);
         ResultGridView.DisplayTimeZone = ResolveTimeZone(profile.TimeZone ?? _settings.TimeZone);
         _tree.SetConnectionState(name, TreeConnectionState.Connected);
@@ -3639,9 +7920,12 @@ internal sealed class ShellWindow : Window
         try
         {
             var container = await PickContainerAsync(session);
+            _currentSchema = container;
+            UpdateDatabaseChipTip();
             _schema = await SchemaSnapshot.LoadAsync(session, container, 500, CancellationToken.None);
             _breadcrumb.Text = name + " / " + DatabaseName(profile) + " / " + container;
             _infoLabel.Text = _schema.TableCount + " 表 / " + _schema.ColumnCount + " 列";
+            _ = RefreshDatabaseListAsync();
         }
         catch (ProviderException)
         {
@@ -3661,6 +7945,15 @@ internal sealed class ShellWindow : Window
         var caret = Math.Clamp(_editor.CaretOffset, 0, length);
         _editor.Document.Insert(caret, text);
         _editor.CaretOffset = caret + text.Length;
+        _editor.Focus();
+    }
+
+    /// <summary>Create/Modify 对话框的“在查询控制台中打开”：开新页并整段放入预览 SQL。</summary>
+    private void OpenSqlInConsole(string sql)
+    {
+        AddQueryTab();
+        _editor.Document.Replace(0, _editor.Document.TextLength, sql);
+        _editor.CaretOffset = 0;
         _editor.Focus();
     }
 
@@ -3704,7 +7997,8 @@ internal sealed class ShellWindow : Window
             store.Save(
                 ToSaved(profile, existing?.Id ?? string.Empty),
                 sshPassword: profile.Tunnel?.Password,
-                proxyPassword: profile.Proxy?.Password);
+                proxyPassword: profile.Proxy?.Password,
+                saveDatabasePassword: profile.SavePassword);
         }
         catch (Exception ex)
         {
@@ -3715,7 +8009,6 @@ internal sealed class ShellWindow : Window
     /// <summary>自检用：写入树内搜索词，打印命中数。</summary>
     internal void TreeFilterForTest(string text)
     {
-        _treeSearch.Text = text;
         var hits = _tree.ApplyFilter(text);
         Console.WriteLine("TREE_FILTER=" + text + " hits=" + hits);
     }
@@ -3751,7 +8044,9 @@ internal sealed class ShellWindow : Window
         new(_providers, provider, existingNames: SavedConnections().Select(static c => c.Name).ToArray());
 
     /// <summary>自检用：按已保存连接造一个编辑对话框，检查回填与布局。</summary>
-    internal ConnectDialog? CreateEditDialogForTest(string connectionName)
+    internal ConnectDialog? CreateEditDialogForTest(
+        string connectionName,
+        IReadOnlyList<string>? schemas = null)
     {
         var saved = SavedConnections().FirstOrDefault(
             connection => connection.Name.Equals(connectionName, StringComparison.OrdinalIgnoreCase));
@@ -3765,7 +8060,15 @@ internal sealed class ShellWindow : Window
             .Where(connection => !connection.Id.Equals(saved.Id, StringComparison.OrdinalIgnoreCase))
             .Select(static connection => connection.Name)
             .ToArray();
-        return new ConnectDialog(_providers, profile.ProviderId, profile, names, "编辑数据源", "保存");
+        return new ConnectDialog(
+            _providers,
+            profile.ProviderId,
+            profile,
+            names,
+            "编辑数据源",
+            "保存",
+            schemas,
+            schemas is null ? null : new[] { "pg_catalog" });
     }
 
     /// <summary>自检用：按库里的真实 schema 造一个选择窗，不写设置。</summary>
@@ -3931,6 +8234,7 @@ internal sealed class ShellWindow : Window
         document.StatusSink = message => SetStatus(message);
         document.ForeignKeyJumpRequested += (foreignKey, value) => _ = JumpToForeignKeyAsync(foreignKey, value);
         document.ExportRequested += (format, result) => _ = ExportAsync(format, result);
+        document.DdlRequested += () => _ = ShowTableDdlAsync(container, table);
         _tableDocs.Add(document);
         _docOrder.Add(document);
         _docHost.Children.Add(document);
@@ -4137,6 +8441,42 @@ internal sealed class ShellWindow : Window
         Console.WriteLine("TABLE_EDIT " + document.DebugEditCell(row, column, value));
     }
 
+    /// <summary>无人值守复核用：复制查询页与从剪贴板新建。</summary>
+    internal async Task<string> DebugWorkspaceAsync()
+    {
+        var before = _queryDocs.Count;
+        DuplicateCurrentDocument();
+        var afterDup = _queryDocs.Count;
+        var duplicatedTitle = _activeQuery?.Title;
+        var clipboardWrite = await ClipboardText.SetAsync(this, "select 42 as answer");
+        await NewQueryFromClipboardAsync();
+        var clipboardText = _editor.Text;
+        return "TABS=" + before + "->" + afterDup + " DUP_TITLE=" + duplicatedTitle +
+               " CLIP_WRITE=" + (clipboardWrite ? "PASS" : "FAIL") +
+               " CLIP=" + clipboardText.ReplaceLineEndings("|");
+    }
+
+    /// <summary>无人值守复核用：表数据页的 25 种扩展复制格式。</summary>
+    internal async Task<string> DebugExtendedFormatsAsync(string schema, string table)
+    {
+        var document = await OpenTableDocumentAsync(schema, table);
+        return document is null ? "NO_DOC" : document.DebugExtendedFormats();
+    }
+
+    /// <summary>无人值守复核用：表数据页的列冻结/移动/排序/设 NULL/撤销。</summary>
+    internal async Task TableGridOpsForTestAsync(string schema, string table)
+    {
+        var document = await OpenTableDocumentAsync(schema, table);
+        if (document is null)
+        {
+            Console.WriteLine("TABLE_GRID=NO_DOC");
+            return;
+        }
+
+        Console.WriteLine("TABLE_GRID " + document.DebugGridColumnOps());
+        Console.WriteLine("TABLE_EDITOPS " + document.DebugEditableOps());
+    }
+
     /// <summary>无人值守复核用：把表数据页的改动提交回库。</summary>
     internal async Task TableCommitForTestAsync()
     {
@@ -4238,7 +8578,7 @@ internal sealed class ShellWindow : Window
             }
         }
 
-        // 结果区只在查询页显示
+        // 结果区只在查询页显示；表数据页要占满整高，不能留着查询结果那条 320px 的空槽。
         if (_resultPanel is not null)
         {
             _resultPanel.IsVisible = query;
@@ -4246,8 +8586,10 @@ internal sealed class ShellWindow : Window
 
         if (_resultSplitter is not null)
         {
-            _resultSplitter.IsVisible = query;
+            _resultSplitter.IsVisible = query && !_resultCollapsed;
         }
+
+        ApplyResultLayout();
 
         if (query)
         {
@@ -4283,9 +8625,18 @@ internal sealed class ShellWindow : Window
     /// <summary>新建一个空白查询页并切过去。</summary>
     private int AddQueryTab()
     {
+        var doc = new QueryDocument { Title = "查询 " + (_queryDocs.Count + 1) };
+        var index = AttachQueryDocument(doc);
+        _editor.Text = string.Empty;
+        _editor.Focus();
+        return index;
+    }
+
+    /// <summary>把查询文档挂到页签条并切过去，恢复关闭页与新建共用。</summary>
+    private int AttachQueryDocument(QueryDocument doc)
+    {
         StashActiveQuery();
 
-        var doc = new QueryDocument { Title = "查询 " + (_queryDocs.Count + 1) };
         var text = new TextBlock
         {
             Text = doc.Title,
@@ -4294,6 +8645,7 @@ internal sealed class ShellWindow : Window
             VerticalAlignment = VerticalAlignment.Center,
         };
         doc.HeaderText = text;
+        RefreshQueryHeader(doc);
 
         var header = new StackPanel
         {
@@ -4307,9 +8659,1183 @@ internal sealed class ShellWindow : Window
         _docOrder.Add(doc);
         var index = _docTabs.Add(header, closable: true);
         ShowDocument(index);
-        _editor.Text = string.Empty;
-        _editor.Focus();
         return index;
+    }
+
+    /// <summary>关页时留一份快照，Ctrl+Shift+T 可以按后进先出恢复。</summary>
+    private void RememberClosedDocument(QueryDocument query)
+    {
+        _closedDocuments.Insert(0, new QueryDocument
+        {
+            Title = query.Title,
+            Text = query.Text,
+            FilePath = query.FilePath,
+            SavedText = query.SavedText,
+            FileStamp = query.FileStamp,
+        });
+        if (_closedDocuments.Count > 10)
+        {
+            _closedDocuments.RemoveAt(_closedDocuments.Count - 1);
+        }
+    }
+
+    private void ReopenClosedDocument()
+    {
+        if (_closedDocuments.Count == 0)
+        {
+            SetStatus("没有可恢复的查询页");
+            return;
+        }
+
+        var closed = _closedDocuments[0];
+        _closedDocuments.RemoveAt(0);
+        var index = AttachQueryDocument(new QueryDocument
+        {
+            Title = closed.Title,
+            Text = closed.Text,
+            FilePath = closed.FilePath,
+            SavedText = closed.SavedText,
+            FileStamp = closed.FileStamp,
+        });
+        ShowDocument(index);
+        SetStatus("已恢复 " + closed.Title);
+    }
+
+    private void CycleDocument(int delta)
+    {
+        if (_docOrder.Count < 2)
+        {
+            return;
+        }
+
+        var next = (_docTabs.SelectedIndex + delta + _docOrder.Count) % _docOrder.Count;
+        ShowDocument(next);
+    }
+
+    private void TrackNavigationPoint()
+    {
+        if (_navRestoring || _activeQuery is null)
+        {
+            return;
+        }
+
+        var offset = _editor.TextArea.Caret.Offset;
+        var line = _editor.TextArea.Caret.Line;
+        if (offset == _navGuardOffset && line == _navGuardLine)
+        {
+            return;
+        }
+
+        _navGuardOffset = -1;
+        _navGuardLine = -1;
+        if (_navIndex >= 0 && _navIndex < _navPoints.Count)
+        {
+            var last = _navPoints[_navIndex];
+            if (ReferenceEquals(last.Doc, _activeQuery) && last.Line == line)
+            {
+                return;
+            }
+        }
+
+        if (_navIndex < _navPoints.Count - 1)
+        {
+            _navPoints.RemoveRange(_navIndex + 1, _navPoints.Count - _navIndex - 1);
+        }
+
+        _navPoints.Add((_activeQuery, line, _editor.TextArea.Caret.Column));
+        if (_navPoints.Count > 100)
+        {
+            _navPoints.RemoveAt(0);
+        }
+
+        _navIndex = _navPoints.Count - 1;
+    }
+
+    private void NavigateBack()
+    {
+        if (_navIndex <= 0)
+        {
+            SetStatus("没有更早的导航位置");
+            return;
+        }
+
+        _navIndex--;
+        ApplyNavigationPoint(_navPoints[_navIndex]);
+    }
+
+    private void NavigateForward()
+    {
+        if (_navIndex < 0 || _navIndex >= _navPoints.Count - 1)
+        {
+            SetStatus("没有更晚的导航位置");
+            return;
+        }
+
+        _navIndex++;
+        ApplyNavigationPoint(_navPoints[_navIndex]);
+    }
+
+    private void ApplyNavigationPoint((QueryDocument Doc, int Line, int Column) point)
+    {
+        var index = _docOrder.IndexOf(point.Doc);
+        if (index < 0)
+        {
+            return;
+        }
+
+        if (_docTabs.SelectedIndex != index)
+        {
+            ShowDocument(index);
+        }
+
+        _navRestoring = true;
+        try
+        {
+            var line = Math.Clamp(point.Line, 1, _editor.Document.LineCount);
+            _editor.TextArea.Caret.Line = line;
+            _editor.TextArea.Caret.Column = Math.Clamp(point.Column, 1,
+                _editor.Document.GetLineByNumber(line).Length + 1);
+            _navGuardOffset = _editor.TextArea.Caret.Offset;
+            _navGuardLine = _editor.TextArea.Caret.Line;
+            _editor.TextArea.Caret.BringCaretToView();
+            _editor.Focus();
+        }
+        finally
+        {
+            _navRestoring = false;
+        }
+
+        SetStatus(DocumentTitle(point.Doc) + " · 第 " + point.Line + " 行");
+    }
+
+    private void ShowNavigationHistory()
+    {
+        var text = _navPoints.Count == 0
+            ? "还没有导航记录。在编辑器里移动光标或切换页签后会自动记录。"
+            : string.Join(Environment.NewLine, _navPoints.Select((point, index) =>
+                (index == _navIndex ? "→ " : "  ") + DocumentTitle(point.Doc) + " : 第 " + point.Line + " 行"));
+        _ = new InfoWindow("导航历史", _navPoints.Count + " 个位置", text).ShowDialog(this);
+    }
+
+    private void ClearNavigationHistory()
+    {
+        _navPoints.Clear();
+        _navIndex = -1;
+        SetStatus("导航历史已清除");
+    }
+
+    private void GoToLastEdit()
+    {
+        if (_lastEdit is not { } edit)
+        {
+            SetStatus("还没有编辑记录");
+            return;
+        }
+
+        if (edit.Doc is not null)
+        {
+            var index = _docOrder.IndexOf(edit.Doc);
+            if (index >= 0 && _docTabs.SelectedIndex != index)
+            {
+                ShowDocument(index);
+            }
+        }
+
+        _navRestoring = true;
+        try
+        {
+            _editor.TextArea.Caret.Offset = Math.Clamp(edit.Offset, 0, _editor.Document.TextLength);
+            _navGuardOffset = _editor.TextArea.Caret.Offset;
+            _navGuardLine = _editor.TextArea.Caret.Line;
+            _editor.TextArea.Caret.BringCaretToView();
+            _editor.Focus();
+        }
+        finally
+        {
+            _navRestoring = false;
+        }
+
+        SetStatus("已回到上次编辑位置");
+    }
+
+    private HashSet<int> ActiveBookmarks()
+    {
+        if (_activeQuery is null)
+        {
+            return new HashSet<int>();
+        }
+
+        if (!_bookmarks.TryGetValue(_activeQuery, out var lines))
+        {
+            lines = new HashSet<int>();
+            _bookmarks[_activeQuery] = lines;
+        }
+
+        return lines;
+    }
+
+    private void ToggleBookmark()
+    {
+        if (_activeQuery is null)
+        {
+            SetStatus("表数据页不能加书签", error: true);
+            return;
+        }
+
+        var line = _editor.TextArea.Caret.Line;
+        var lines = ActiveBookmarks();
+        var added = lines.Add(line);
+        if (!added)
+        {
+            lines.Remove(line);
+        }
+
+        RefreshBookmarks();
+        SetStatus(added ? "已加书签：第 " + line + " 行" : "已移除书签：第 " + line + " 行");
+    }
+
+    private void RefreshBookmarks()
+    {
+        _bookmarkColorizer.SetLines(ActiveBookmarkLines());
+        _bookmarkMargin.InvalidateVisual();
+        _editor.TextArea.TextView.InvalidateVisual();
+    }
+
+    private void GoToAdjacentBookmark(bool forward)
+    {
+        var lines = ActiveBookmarks();
+        if (lines.Count == 0)
+        {
+            SetStatus("当前页没有书签");
+            return;
+        }
+
+        var current = _editor.TextArea.Caret.Line;
+        var ordered = lines.OrderBy(item => item).ToList();
+        var target = forward
+            ? ordered.FirstOrDefault(item => item > current, ordered[0])
+            : ordered.LastOrDefault(item => item < current, ordered[^1]);
+        _editor.TextArea.Caret.Line = target;
+        _editor.TextArea.Caret.Column = 1;
+        _editor.TextArea.Caret.BringCaretToView();
+        _editor.Focus();
+        SetStatus("书签：第 " + target + " 行");
+    }
+
+    private void ClearBookmarks()
+    {
+        if (_activeQuery is not null)
+        {
+            _bookmarks.Remove(_activeQuery);
+        }
+
+        RefreshBookmarks();
+        SetStatus("当前页书签已清除");
+    }
+
+    private Dictionary<int, int> ActiveSlots()
+    {
+        if (_activeQuery is null)
+        {
+            return new Dictionary<int, int>();
+        }
+
+        if (!_bookmarkSlots.TryGetValue(_activeQuery, out var slots))
+        {
+            slots = new Dictionary<int, int>();
+            _bookmarkSlots[_activeQuery] = slots;
+        }
+
+        return slots;
+    }
+
+    private IReadOnlyCollection<int> ActiveBookmarkLines()
+    {
+        var lines = new HashSet<int>(ActiveBookmarks());
+        foreach (var line in ActiveSlots().Values)
+        {
+            lines.Add(line);
+        }
+
+        return lines;
+    }
+
+    private void SetBookmarkSlot(int slot)
+    {
+        if (_activeQuery is null)
+        {
+            SetStatus("表数据页不能加书签", error: true);
+            return;
+        }
+
+        ActiveSlots()[slot] = _editor.TextArea.Caret.Line;
+        RefreshBookmarks();
+        SetStatus("书签 " + slot + " → 第 " + _editor.TextArea.Caret.Line + " 行");
+    }
+
+    private void GoToBookmarkSlot(int slot)
+    {
+        if (!ActiveSlots().TryGetValue(slot, out var line))
+        {
+            SetStatus("书签 " + slot + " 未设置");
+            return;
+        }
+
+        _editor.TextArea.Caret.Line = Math.Clamp(line, 1, _editor.Document.LineCount);
+        _editor.TextArea.Caret.Column = 1;
+        _editor.TextArea.Caret.BringCaretToView();
+        _editor.Focus();
+        SetStatus("跳到书签 " + slot);
+    }
+
+    private void ClearBookmarkSlots()
+    {
+        if (_activeQuery is not null)
+        {
+            _bookmarkSlots.Remove(_activeQuery);
+        }
+
+        RefreshBookmarks();
+        SetStatus("编号书签已清除");
+    }
+
+    private void ShowBookmarkSlots()
+    {
+        var slots = ActiveSlots().OrderBy(pair => pair.Key).ToList();
+        var text = slots.Count == 0
+            ? "还没有编号书签。按 Ctrl+Shift+1 到 Ctrl+Shift+9 设置。"
+            : string.Join(Environment.NewLine, slots.Select(pair =>
+                "Ctrl+" + pair.Key + "  →  第 " + pair.Value + " 行  " +
+                _editor.Document.GetText(_editor.Document.GetLineByNumber(
+                    Math.Clamp(pair.Value, 1, _editor.Document.LineCount))).Trim()));
+        _ = new InfoWindow("编号书签", slots.Count + " 个", text).ShowDialog(this);
+    }
+
+    private void ShowBookmarks()
+    {
+        var lines = ActiveBookmarks().OrderBy(item => item).ToList();
+        var text = lines.Count == 0
+            ? "当前页没有书签。按 F11 在当前行加书签。"
+            : string.Join(Environment.NewLine, lines.Select(line =>
+                "第 " + line + " 行  " + _editor.Document.GetText(_editor.Document.GetLineByNumber(line)).Trim()));
+        _ = new InfoWindow("书签", lines.Count + " 个书签", text).ShowDialog(this);
+    }
+
+    private void GoToAdjacentBlankLine(bool forward)
+    {
+        var document = _editor.Document;
+        if (document.LineCount == 0)
+        {
+            return;
+        }
+
+        var line = _editor.TextArea.Caret.Line;
+        for (var step = 1; step <= document.LineCount; step++)
+        {
+            var number = forward
+                ? (line + step - 1) % document.LineCount + 1
+                : (line - step - 1 + document.LineCount * 2) % document.LineCount + 1;
+            if (_editor.Document.GetText(_editor.Document.GetLineByNumber(number)).Trim().Length == 0)
+            {
+                _editor.TextArea.Caret.Line = number;
+                _editor.TextArea.Caret.Column = 1;
+                _editor.TextArea.Caret.BringCaretToView();
+                _editor.Focus();
+                SetStatus("空行：第 " + number + " 行");
+                return;
+            }
+        }
+
+        SetStatus("没有空行");
+    }
+
+    private void GoToAdjacentStatement(bool forward)
+    {
+        var text = _editor.Text ?? string.Empty;
+        var range = CurrentStatementRange();
+        if (forward)
+        {
+            var from = range?.End ?? _editor.TextArea.Caret.Offset;
+            var semi = text.IndexOf(';', Math.Clamp(from, 0, text.Length));
+            if (semi < 0)
+            {
+                SetStatus("已经是最后一条语句");
+                return;
+            }
+
+            var start = semi + 1;
+            while (start < text.Length && char.IsWhiteSpace(text[start]))
+            {
+                start++;
+            }
+
+            MoveCaretTo(start);
+            SetStatus("下一条语句");
+        }
+        else
+        {
+            var from = range?.Start ?? _editor.TextArea.Caret.Offset;
+            var semi = text.LastIndexOf(';', Math.Max(0, from - 1));
+            if (semi < 0)
+            {
+                SetStatus("已经是第一条语句");
+                return;
+            }
+
+            var previous = text.LastIndexOf(';', Math.Max(0, semi - 1));
+            var start = previous + 1;
+            while (start < text.Length && char.IsWhiteSpace(text[start]))
+            {
+                start++;
+            }
+
+            MoveCaretTo(start);
+            SetStatus("上一条语句");
+        }
+    }
+
+    private void GoToDocumentEdge(bool last)
+    {
+        var document = _editor.Document;
+        var line = last ? document.LineCount : 1;
+        _editor.TextArea.Caret.Line = line;
+        _editor.TextArea.Caret.Column = last
+            ? Math.Max(1, document.GetLineByNumber(line).Length + 1)
+            : 1;
+        _editor.TextArea.Caret.BringCaretToView();
+        _editor.Focus();
+    }
+
+    private (int Start, int Length) CurrentWordRange()
+    {
+        var text = _editor.Text ?? string.Empty;
+        var caret = Math.Clamp(_editor.TextArea.Caret.Offset, 0, text.Length);
+        var start = caret;
+        var end = caret;
+        while (start > 0 && IsWordChar(text[start - 1]))
+        {
+            start--;
+        }
+
+        while (end < text.Length && IsWordChar(text[end]))
+        {
+            end++;
+        }
+
+        return (start, Math.Max(1, end - start));
+    }
+
+    private void SelectCurrentWord()
+    {
+        var (start, length) = CurrentWordRange();
+        _editor.Select(start, length);
+        _editor.Focus();
+    }
+
+    private void ExpandSelection()
+    {
+        var selection = _editor.TextArea.Selection;
+        var current = selection.IsEmpty
+            ? (Start: -1, Length: 0)
+            : (Start: selection.SurroundingSegment.Offset, Length: selection.SurroundingSegment.Length);
+        if (_selectionPath.Count == 0
+            || current.Start != _selectionPath[^1].Start
+            || current.Length != _selectionPath[^1].Length)
+        {
+            _selectionPath.Clear();
+            if (!selection.IsEmpty)
+            {
+                _selectionPath.Add(current);
+            }
+        }
+
+        var baseRange = _selectionPath.Count > 0 ? _selectionPath[^1] : CurrentWordRange();
+        var next = NextSelectionRange(baseRange);
+        if (next.Length <= baseRange.Length && next.Length < _editor.Document.TextLength)
+        {
+            next = (0, _editor.Document.TextLength);
+        }
+
+        if (next == baseRange && _selectionPath.Count > 0)
+        {
+            SetStatus("已经选到整篇");
+            return;
+        }
+
+        _selectionPath.Add(next);
+        _editor.Select(next.Start, next.Length);
+        _editor.TextArea.Caret.Offset = next.Start + next.Length;
+        SetStatus("已扩大选区");
+    }
+
+    private (int Start, int Length) NextSelectionRange((int Start, int Length) range)
+    {
+        var document = _editor.Document;
+        var line = document.GetLineByOffset(Math.Clamp(range.Start, 0, document.TextLength));
+        var lineRange = (Start: line.Offset, Length: line.Length);
+        var statement = CurrentStatementRange();
+        if (statement is { } found)
+        {
+            if (range.Start == found.Start && range.Length == found.Length)
+            {
+                return (0, document.TextLength);
+            }
+
+            if (range.Start == lineRange.Start && range.Length >= lineRange.Length)
+            {
+                return (found.Start, found.Length);
+            }
+        }
+
+        if (range.Start >= lineRange.Start && range.Start + range.Length <= line.Offset + line.Length)
+        {
+            return lineRange;
+        }
+
+        return (0, document.TextLength);
+    }
+
+    private void ShrinkSelection()
+    {
+        if (_selectionPath.Count == 0)
+        {
+            SetStatus("没有可缩小的选区");
+            return;
+        }
+
+        _selectionPath.RemoveAt(_selectionPath.Count - 1);
+        if (_selectionPath.Count == 0)
+        {
+            _editor.Select(_editor.TextArea.Caret.Offset, 0);
+        }
+        else
+        {
+            var range = _selectionPath[^1];
+            _editor.Select(range.Start, range.Length);
+            _editor.TextArea.Caret.Offset = range.Start + range.Length;
+        }
+
+        _editor.Focus();
+    }
+
+    private void GoToAdjacentOccurrence(bool forward)
+    {
+        var selection = _editor.TextArea.Selection;
+        var needle = selection.IsEmpty ? CurrentWordText() : selection.GetText();
+        if (string.IsNullOrEmpty(needle))
+        {
+            SetStatus("先选中要查找的文本");
+            return;
+        }
+
+        var text = _editor.Text ?? string.Empty;
+        var anchor = selection.IsEmpty
+            ? _editor.TextArea.Caret.Offset
+            : (forward ? selection.SurroundingSegment.Offset + selection.SurroundingSegment.Length : selection.SurroundingSegment.Offset);
+        var index = forward
+            ? text.IndexOf(needle, Math.Clamp(anchor, 0, text.Length), StringComparison.Ordinal)
+            : text.LastIndexOf(needle, Math.Clamp(anchor - 1, 0, Math.Max(0, text.Length - 1)), StringComparison.Ordinal);
+        if (index < 0)
+        {
+            index = forward
+                ? text.IndexOf(needle, 0, StringComparison.Ordinal)
+                : text.LastIndexOf(needle, Math.Max(0, text.Length - 1), StringComparison.Ordinal);
+        }
+
+        if (index < 0)
+        {
+            SetStatus("没有其他匹配");
+            return;
+        }
+
+        _editor.Select(index, needle.Length);
+        _editor.TextArea.Caret.Offset = index + needle.Length;
+        _editor.TextArea.Caret.BringCaretToView();
+        _editor.Focus();
+    }
+
+    private string CurrentWordText()
+    {
+        var (start, length) = CurrentWordRange();
+        var text = _editor.Text ?? string.Empty;
+        return start >= 0 && start + length <= text.Length ? text.Substring(start, length) : string.Empty;
+    }
+
+    private void MoveCaretTo(int offset)
+    {
+        _editor.TextArea.Caret.Offset = Math.Clamp(offset, 0, _editor.Document.TextLength);
+        _editor.TextArea.Caret.BringCaretToView();
+        _editor.Focus();
+    }
+
+    private ResultGridView ActiveGrid
+    {
+        get
+        {
+            var index = _docTabs.SelectedIndex;
+            return index >= 0 && index < _docOrder.Count && _docOrder[index] is TableDocument table
+                ? table.Grid
+                : _grid;
+        }
+    }
+
+    private void ShowFrequencyWindow()
+    {
+        var text = ActiveGrid.FrequencyText();
+        if (text.Length == 0)
+        {
+            SetStatus("先定位到有结果的列");
+            return;
+        }
+
+        var column = ActiveGrid.CurrentOutputColumn;
+        var result = ActiveGrid.Result;
+        var name = result is not null && column >= 0 && column < result.Columns.Count
+            ? result.Columns[column].Name
+            : "当前列";
+        _ = new InfoWindow("值分布 · " + name, "按出现次数排序", text).ShowDialog(this);
+    }
+
+    private async Task CopyFrequencyAsync()
+    {
+        var text = ActiveGrid.FrequencyText();
+        if (text.Length == 0)
+        {
+            SetStatus("先定位到有结果的列");
+            return;
+        }
+
+        var copied = await ClipboardText.SetAsync(this, text);
+        SetStatus(copied ? "已复制值分布" : "复制失败：剪贴板不可用", error: !copied);
+    }
+
+    private void ShowTransposeWindow()
+    {
+        var text = ActiveGrid.TransposeText();
+        if (text.Length == 0)
+        {
+            SetStatus("没有可转置的结果");
+            return;
+        }
+
+        _ = new InfoWindow("转置结果", "列变成行，最多 200 行", text).ShowDialog(this);
+    }
+
+    private async Task CopyTransposeAsync()
+    {
+        var text = ActiveGrid.TransposeText();
+        if (text.Length == 0)
+        {
+            SetStatus("没有可转置的结果");
+            return;
+        }
+
+        var copied = await ClipboardText.SetAsync(this, text);
+        SetStatus(copied ? "已复制转置 TSV" : "复制失败：剪贴板不可用", error: !copied);
+    }
+
+    private async Task CopyGridTextAsync(string text, string success)
+    {
+        if (text.Length == 0)
+        {
+            SetStatus("当前列没有可复制的内容");
+            return;
+        }
+
+        var copied = await ClipboardText.SetAsync(this, text);
+        SetStatus(copied ? success : "复制失败：剪贴板不可用", error: !copied);
+    }
+
+    private void GoToFirstDocument()
+    {
+        if (_docOrder.Count > 0)
+        {
+            ShowDocument(0);
+        }
+    }
+
+    private void GoToLastDocument()
+    {
+        if (_docOrder.Count > 0)
+        {
+            ShowDocument(_docOrder.Count - 1);
+        }
+    }
+
+    private void GoToDocumentNumber(int number)
+    {
+        if (number >= 1 && number <= _docOrder.Count)
+        {
+            ShowDocument(number - 1);
+        }
+    }
+
+    private void CycleModifiedDocument(int delta)
+    {
+        if (_docOrder.Count < 2)
+        {
+            return;
+        }
+
+        var start = _docTabs.SelectedIndex;
+        for (var step = 1; step <= _docOrder.Count; step++)
+        {
+            var index = (start + delta * step + _docOrder.Count * 2) % _docOrder.Count;
+            if (IsDocumentModified(_docOrder[index]))
+            {
+                ShowDocument(index);
+                return;
+            }
+        }
+
+        SetStatus("没有其他修改过的页");
+    }
+
+    private void MoveCurrentDocument(int delta)
+    {
+        var from = _docTabs.SelectedIndex;
+        var to = from + delta;
+        if (from < 0 || to < 0 || to >= _docOrder.Count)
+        {
+            return;
+        }
+
+        var doc = _docOrder[from];
+        _docOrder.RemoveAt(from);
+        _docOrder.Insert(to, doc);
+        _docTabs.Move(from, to);
+        ShowDocument(to);
+    }
+
+    private async Task RenameCurrentDocumentAsync()
+    {
+        if (_activeQuery is not { } doc)
+        {
+            SetStatus("当前页签不能重命名", error: true);
+            return;
+        }
+
+        var title = await PromptWindow.ShowAsync(this, "重命名页签", "页签标题", doc.Title, "重命名");
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            return;
+        }
+
+        doc.Title = title.Trim();
+        RefreshQueryHeader(doc);
+        SetStatus("页签已重命名");
+    }
+
+    private void MoveCurrentDocumentToEdge(bool last)
+    {
+        var from = _docTabs.SelectedIndex;
+        if (from < 0 || _docOrder.Count == 0)
+        {
+            return;
+        }
+
+        MoveCurrentDocument(last ? _docOrder.Count - 1 - from : -from);
+    }
+
+    private void PinAllDocuments(bool pinned)
+    {
+        var count = 0;
+        foreach (var doc in _docOrder.OfType<QueryDocument>())
+        {
+            if (doc.Pinned != pinned)
+            {
+                doc.Pinned = pinned;
+                RefreshQueryHeader(doc);
+                count++;
+            }
+        }
+
+        SetStatus(count == 0 ? "没有需要变更的页签" : (pinned ? "已固定 " : "已取消固定 ") + count + " 个页签");
+    }
+
+    private void CloseDuplicateDocuments()
+    {
+        var firstIndex = new Dictionary<string, int>(StringComparer.Ordinal);
+        for (var index = 0; index < _docOrder.Count; index++)
+        {
+            var title = DocumentTitle(_docOrder[index]);
+            if (title.Length > 0)
+            {
+                firstIndex.TryAdd(title, index);
+            }
+        }
+
+        var active = _activeQuery;
+        var closed = 0;
+        for (var index = _docOrder.Count - 1; index >= 0; index--)
+        {
+            var doc = _docOrder[index];
+            var title = DocumentTitle(doc);
+            if (title.Length == 0
+                || ReferenceEquals(doc, active)
+                || doc is QueryDocument { Pinned: true }
+                || IsDocumentModified(doc)
+                || !firstIndex.TryGetValue(title, out var first)
+                || first == index)
+            {
+                continue;
+            }
+
+            CloseDocument(index);
+            closed++;
+        }
+
+        SetStatus(closed == 0 ? "没有可关闭的重复页" : "已关闭 " + closed + " 个重复页");
+    }
+
+    private static string DocumentTitle(object doc) => doc switch
+    {
+        QueryDocument query => query.Title,
+        TableDocument table => table.Table,
+        _ => string.Empty,
+    };
+
+    private void SortDocumentsByTitle()
+    {
+        if (_docOrder.Count < 2)
+        {
+            return;
+        }
+
+        var ordered = _docOrder
+            .Select((doc, index) => (Doc: doc, Index: index, Title: DocumentTitle(doc)))
+            .OrderBy(item => item.Title, StringComparer.OrdinalIgnoreCase)
+            .Select(static item => item.Doc)
+            .ToList();
+        for (var target = 0; target < ordered.Count; target++)
+        {
+            var current = _docOrder.IndexOf(ordered[target]);
+            if (current != target)
+            {
+                MoveDocument(current, target);
+            }
+        }
+
+        var active = _activeQuery is not null ? _docOrder.IndexOf(_activeQuery) : 0;
+        ShowDocument(Math.Clamp(active, 0, _docOrder.Count - 1));
+        SetStatus("已按标题排序页签");
+    }
+
+    private void MoveDocument(int from, int to)
+    {
+        if (from < 0 || from >= _docOrder.Count || to < 0 || to >= _docOrder.Count || from == to)
+        {
+            return;
+        }
+
+        var doc = _docOrder[from];
+        _docOrder.RemoveAt(from);
+        _docOrder.Insert(to, doc);
+        _docTabs.Move(from, to);
+    }
+
+    private void CloseDocumentsToRight()
+    {
+        var current = _docTabs.SelectedIndex;
+        if (current < 0 || current >= _docOrder.Count - 1)
+        {
+            return;
+        }
+
+        for (var index = _docOrder.Count - 1; index > current; index--)
+        {
+            CloseDocument(index);
+        }
+
+        ShowDocument(current);
+    }
+
+    private void CloseDocumentsToLeft()
+    {
+        var current = _docTabs.SelectedIndex;
+        if (current <= 0)
+        {
+            return;
+        }
+
+        for (var index = current - 1; index >= 0; index--)
+        {
+            if (_docOrder[index] is not QueryDocument { Pinned: true })
+            {
+                CloseDocument(index);
+            }
+        }
+
+        var active = _activeQuery is not null ? _docOrder.IndexOf(_activeQuery) : _docTabs.SelectedIndex;
+        ShowDocument(Math.Clamp(active, 0, _docOrder.Count - 1));
+    }
+
+    /// <summary>关闭除当前页外所有未修改的页，未命名空白页也算未修改。</summary>
+    private void CloseUnmodifiedDocuments()
+    {
+        var keep = _activeQuery ?? (_docTabs.SelectedIndex >= 0 && _docTabs.SelectedIndex < _docOrder.Count
+            ? _docOrder[_docTabs.SelectedIndex]
+            : null);
+        var closed = 0;
+        for (var index = _docOrder.Count - 1; index >= 0; index--)
+        {
+            var doc = _docOrder[index];
+            if (ReferenceEquals(doc, keep) || doc is QueryDocument { Pinned: true } || IsDocumentModified(doc))
+            {
+                continue;
+            }
+
+            CloseDocument(index);
+            closed++;
+        }
+
+        SetStatus(closed == 0 ? "没有可关闭的未修改页" : "已关闭 " + closed + " 个未修改页");
+    }
+
+    private bool IsDocumentModified(object document)
+    {
+        if (document is not QueryDocument query)
+        {
+            return true;
+        }
+
+        if (ReferenceEquals(query, _activeQuery))
+        {
+            return HasUnsavedChanges;
+        }
+
+        return !string.Equals(query.Text, query.SavedText, StringComparison.Ordinal);
+    }
+
+    private void TogglePinnedDocument()
+    {
+        if (_activeQuery is not { } doc)
+        {
+            SetStatus("当前页签不可固定");
+            return;
+        }
+
+        doc.Pinned = !doc.Pinned;
+        RefreshQueryHeader(doc);
+        SetStatus(doc.Pinned ? "已固定页签" : "已取消固定");
+    }
+
+    private async Task CopyTabTitleAsync()
+    {
+        var title = _activeQuery?.Title
+                    ?? (_docTabs.SelectedIndex >= 0 && _docTabs.SelectedIndex < _docOrder.Count
+                        ? _docOrder[_docTabs.SelectedIndex] switch
+                        {
+                            QueryDocument query => query.Title,
+                            TableDocument table => table.Table,
+                            _ => string.Empty,
+                        }
+                        : string.Empty);
+        if (string.IsNullOrEmpty(title))
+        {
+            SetStatus("当前没有页签");
+            return;
+        }
+
+        var copied = await ClipboardText.SetAsync(this, title);
+        SetStatus(copied ? "已复制页签标题" : "复制失败：剪贴板不可用", error: !copied);
+    }
+
+    private void ZoomEditor(double delta)
+    {
+        _settings.EditorFontSize = Math.Clamp(_settings.EditorFontSize + delta, 9, 32);
+        _editor.FontSize = _settings.EditorFontSize;
+        _settings.Save();
+        SetStatus("编辑器字号 " + _settings.EditorFontSize.ToString("0"));
+    }
+
+    private void ResetEditorZoom()
+    {
+        _settings.EditorFontSize = 13;
+        _editor.FontSize = _settings.EditorFontSize;
+        _settings.Save();
+        SetStatus("编辑器字号已重置为 13");
+    }
+
+    private void ToggleLineNumbers()
+    {
+        _settings.ShowLineNumbers = !_settings.ShowLineNumbers;
+        _editor.ShowLineNumbers = _settings.ShowLineNumbers;
+        _settings.Save();
+        SetStatus(_settings.ShowLineNumbers ? "已显示行号" : "已隐藏行号");
+    }
+
+    private void ToggleCurrentLineHighlight()
+    {
+        _editor.Options.HighlightCurrentLine = !_editor.Options.HighlightCurrentLine;
+        _editor.TextArea.TextView.InvalidateVisual();
+        SetStatus(_editor.Options.HighlightCurrentLine ? "已高亮当前行" : "已取消当前行高亮");
+    }
+
+    /// <summary>自检：固定页签、关闭未修改、关闭左侧与关闭全部。</summary>
+    internal string DebugTabPolicies()
+    {
+        AddQueryTab();
+        AddQueryTab();
+        TogglePinnedDocument();
+        var pinnedTitle = _activeQuery?.HeaderText?.Text ?? string.Empty;
+        var before = _docOrder.Count;
+        CloseUnmodifiedDocuments();
+        var afterUnmodified = _docOrder.Count;
+        CloseAllDocuments();
+        var afterAll = _docOrder.Count;
+        TogglePinnedDocument();
+        CloseAllDocuments();
+        var afterUnpin = _docOrder.Count;
+        AddQueryTab();
+        return "BEFORE=" + before + " PINNED=" + pinnedTitle + " UNMODIFIED=" + afterUnmodified +
+               " ALL_KEEP_PIN=" + afterAll + " UNPIN_ALL=" + afterUnpin;
+    }
+
+    /// <summary>自检：导航历史、书签、语句/空行跳转、扩选与同词跳转。</summary>
+    internal string DebugNavigation()
+    {
+        _editor.Text = "select alpha;\n\nselect beta;\nselect alpha;";
+        _editor.TextArea.Caret.Offset = 0;
+        _editor.TextArea.Caret.Line = 3;
+        _editor.TextArea.Caret.Line = 4;
+        NavigateBack();
+        var back1 = _editor.TextArea.Caret.Line;
+        NavigateBack();
+        var back2 = _editor.TextArea.Caret.Line;
+        NavigateForward();
+        var forward = _editor.TextArea.Caret.Line;
+
+        _editor.TextArea.Caret.Line = 2;
+        _editor.TextArea.Caret.Column = 1;
+        ToggleBookmark();
+        var bookmarks = ActiveBookmarks().Count;
+        GoToAdjacentBookmark(forward: true);
+        var bookmarkLine = _editor.TextArea.Caret.Line;
+        ClearBookmarks();
+        var afterClear = ActiveBookmarks().Count;
+        SetBookmarkSlot(1);
+        var slotLine = ActiveSlots()[1];
+        GoToBookmarkSlot(1);
+        var slotJump = _editor.TextArea.Caret.Line;
+        ClearBookmarkSlots();
+        var slotAfter = ActiveSlots().Count;
+
+        _editor.TextArea.Caret.Line = 1;
+        _editor.TextArea.Caret.Column = 1;
+        GoToAdjacentBlankLine(forward: true);
+        var blank = _editor.TextArea.Caret.Line;
+        _editor.TextArea.Caret.Offset = 0;
+        GoToAdjacentStatement(forward: true);
+        var statement = _editor.TextArea.Caret.Offset;
+
+        _editor.TextArea.Caret.Offset = 7;
+        SelectCurrentWord();
+        var word = _editor.TextArea.Selection.GetText();
+        _selectionPath.Clear();
+        ExpandSelection();
+        var expand1 = _editor.TextArea.Selection.SurroundingSegment.Length;
+        ExpandSelection();
+        var expand2 = _editor.TextArea.Selection.SurroundingSegment.Length;
+        _editor.Select(0, 0);
+        _editor.TextArea.Caret.Line = 3;
+        _editor.TextArea.Caret.Column = 1;
+        ToggleBookmark();
+        _editor.Focus();
+        return "BACK=" + back1 + "/" + back2 + " FWD=" + forward +
+               " BOOK=" + bookmarks + "/" + bookmarkLine + "/" + afterClear +
+               " SLOT=" + slotLine + "/" + slotJump + "/" + slotAfter +
+               " BLANK=" + blank + " STMT=" + statement +
+               " WORD=" + word + " EXPAND=" + expand1 + "<" + expand2;
+    }
+
+    /// <summary>自检：网格批量操作。</summary>
+    internal async Task<string> DebugGridBulkAsync(string schema, string table)
+    {
+        var document = await OpenTableDocumentAsync(schema, table);
+        if (document is null)
+        {
+            return "NO_DOC";
+        }
+
+        document.Grid.SelectCell(0, 0);
+        return document.Grid.DebugBulkGrid();
+    }
+
+    /// <summary>自检：当前列值分布、转置与唯一值。</summary>
+    internal async Task<string> DebugGridAnalyticsAsync(string schema, string table)
+    {
+        var document = await OpenTableDocumentAsync(schema, table);
+        if (document is null)
+        {
+            return "NO_DOC";
+        }
+
+        var grid = document.Grid;
+        grid.SelectCell(0, 0);
+        var frequency = grid.CurrentColumnFrequency();
+        var transpose = grid.TransposeText().Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        var unique = grid.UniqueValuesText().Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        return "FREQ=" + frequency.Count + " TOP=" + frequency[0].Value + ":" + frequency[0].Count +
+               " TRANS=" + transpose.Length + " HEAD=" + transpose[0].Trim() +
+               " UNIQUE=" + unique.Length;
+    }
+
+    /// <summary>自检：43 个 SQL 模板逐个插入，确认 $0 被移除且正文非空。</summary>
+    internal string DebugSqlTemplates()
+    {
+        var ok = 0;
+        foreach (var template in SqlTemplates.All)
+        {
+            _editor.Text = string.Empty;
+            InsertSqlTemplate(template);
+            if (_editor.Text is { Length: > 0 } text && !text.Contains("$0", StringComparison.Ordinal))
+            {
+                ok++;
+            }
+        }
+
+        _editor.Text = string.Empty;
+        return "TEMPLATES=" + ok + "/" + SqlTemplates.All.Count;
+    }
+
+    /// <summary>自检：页签批量导航、移动、排序与字号。</summary>
+    internal string DebugBulkTabs()
+    {
+        AddQueryTab();
+        AddQueryTab();
+        AddQueryTab();
+        AddQueryTab();
+        var total = _docOrder.Count;
+        var numbers = 0;
+        for (var number = 1; number <= 9; number++)
+        {
+            GoToDocumentNumber(number);
+            if (number > total || _docTabs.SelectedIndex == number - 1)
+            {
+                numbers++;
+            }
+        }
+
+        GoToFirstDocument();
+        var first = _docTabs.SelectedIndex;
+        GoToLastDocument();
+        var last = _docTabs.SelectedIndex;
+        GoToDocumentNumber(2);
+        var second = _docTabs.SelectedIndex;
+        MoveCurrentDocument(1);
+        var moved = _docTabs.SelectedIndex;
+        SortDocumentsByTitle();
+        var sorted = string.Join("|", _docOrder.Select(DocumentTitle));
+        CloseDuplicateDocuments();
+        var deduped = _docOrder.Count;
+        var beforeZoom = _settings.EditorFontSize;
+        ZoomEditor(1);
+        ZoomEditor(-1);
+        ResetEditorZoom();
+        return "NUMBERS=" + numbers + "/9 TOTAL=" + total + " FIRST=" + first + " LAST=" + last + " SECOND=" + second +
+               " MOVED=" + moved + " SORTED=" + sorted + " DEDUP=" + deduped +
+               " ZOOM=" + beforeZoom + "/" + _settings.EditorFontSize;
     }
 
     /// <summary>关页签：数据页连控件一起撤掉；最后一个也允许关，关完显示空态。</summary>
@@ -4325,9 +9851,11 @@ internal sealed class ShellWindow : Window
         {
             if (ReferenceEquals(query, _activeQuery))
             {
+                StashActiveQuery();
                 _activeQuery = null;
             }
 
+            RememberClosedDocument(query);
             _queryDocs.Remove(query);
         }
         else if (doc is TableDocument table)
@@ -4346,6 +9874,88 @@ internal sealed class ShellWindow : Window
         }
 
         ShowDocument(Math.Clamp(index, 0, _docOrder.Count - 1));
+    }
+
+    /// <summary>关闭除当前页之外的所有页；当前页保持不动。</summary>
+    private void CloseOtherDocuments()
+    {
+        var keepIndex = _activeQuery is not null ? _docOrder.IndexOf(_activeQuery) : _docTabs.SelectedIndex;
+        if (keepIndex < 0 || keepIndex >= _docOrder.Count || _docOrder.Count <= 1)
+        {
+            return;
+        }
+
+        var keep = _docOrder[keepIndex];
+        for (var index = _docOrder.Count - 1; index >= 0; index--)
+        {
+            if (!ReferenceEquals(_docOrder[index], keep) && _docOrder[index] is not QueryDocument { Pinned: true })
+            {
+                CloseDocument(index);
+            }
+        }
+
+        var newIndex = _docOrder.IndexOf(keep);
+        if (newIndex >= 0)
+        {
+            ShowDocument(newIndex);
+        }
+    }
+
+    /// <summary>关闭全部文档，留下空态。</summary>
+    private void CloseAllDocuments()
+    {
+        while (true)
+        {
+            var index = -1;
+            for (var candidate = _docOrder.Count - 1; candidate >= 0; candidate--)
+            {
+                if (_docOrder[candidate] is not QueryDocument { Pinned: true })
+                {
+                    index = candidate;
+                    break;
+                }
+            }
+
+            if (index < 0)
+            {
+                break;
+            }
+
+            CloseDocument(index);
+        }
+    }
+
+    /// <summary>自检：开三个查询页，关闭其他页后只留当前页，再全部关闭。</summary>
+    internal string DebugCloseTabs()
+    {
+        AddQueryTab();
+        AddQueryTab();
+        var before = _docOrder.Count;
+        CloseOtherDocuments();
+        var afterOther = _docOrder.Count;
+        CloseAllDocuments();
+        var afterAll = _docOrder.Count;
+        AddQueryTab();
+        return "BEFORE=" + before + " OTHER=" + afterOther + " ALL=" + afterAll;
+    }
+
+    /// <summary>自检：页签循环、关闭右侧、关到空后恢复。</summary>
+    internal string DebugTabNavigation()
+    {
+        AddQueryTab();
+        AddQueryTab();
+        var before = _docOrder.Count;
+        ShowDocument(0);
+        CycleDocument(1);
+        var next = _docTabs.SelectedIndex;
+        ShowDocument(0);
+        CloseDocumentsToRight();
+        var right = _docOrder.Count;
+        CloseDocument(0);
+        var all = _docOrder.Count;
+        ReopenClosedDocument();
+        var reopened = _docOrder.Count;
+        return "BEFORE=" + before + " NEXT=" + next + " RIGHT=" + right + " ALL=" + all + " REOPEN=" + reopened;
     }
 
     /// <summary>一个页签都不剩时，把编辑器和结果区都收起来，只留空态提示。</summary>
@@ -4548,10 +10158,13 @@ internal sealed class ShellWindow : Window
 
         try
         {
-            var columns = await _session.GetColumnsAsync(reference.Container, reference.Name, CancellationToken.None);
-            var indexes = await _session.GetIndexesAsync(reference.Container, reference.Name, CancellationToken.None);
-            var window = new SchemaEditorWindow(_session, reference.Container, reference.Name, columns, indexes);
-            if (await window.ShowDialog<bool>(this))
+            var changed = await TableEditorWindow.ShowModifyAsync(
+                this,
+                _session,
+                reference.Container,
+                reference.Name,
+                OpenSqlInConsole);
+            if (changed)
             {
                 await ReloadTreeAsync();
                 await ShowObjectDetailAsync(reference.Container, reference.Name);
@@ -4572,9 +10185,181 @@ internal sealed class ShellWindow : Window
             return null;
         }
 
-        var columns = await _session.GetColumnsAsync(schema, table, CancellationToken.None);
-        var indexes = await _session.GetIndexesAsync(schema, table, CancellationToken.None);
-        var window = new SchemaEditorWindow(_session, schema, table, columns, indexes);
+        var window = await TableEditorWindow.CreateForDebugAsync(_session, false, schema, table);
+        window.Show(this);
+        return window;
+    }
+
+    /// <summary>自检：新建表对话框。</summary>
+    internal async Task<Window?> DebugShowCreateTableAsync(string schema)
+    {
+        if (_session is null)
+        {
+            return null;
+        }
+
+        var window = await TableEditorWindow.CreateForDebugAsync(_session, true, schema, string.Empty);
+        window.Show(this);
+        return window;
+    }
+
+    /// <summary>自检：触发器对话框。</summary>
+    internal async Task<Window?> DebugShowTriggerEditorAsync(bool create, string schema, string trigger)
+    {
+        if (_session is null)
+        {
+            return null;
+        }
+
+        var window = TriggerEditorWindow.CreateForDebug(_session, create, schema, trigger);
+        await window.InitializeForDebugAsync();
+        window.Show(this);
+        return window;
+    }
+
+    /// <summary>自检：模式对话框。</summary>
+    internal async Task<Window?> DebugShowSchemaDialogAsync(bool create, string schema)
+    {
+        if (_session is null)
+        {
+            return null;
+        }
+
+        var window = SchemaEditorWindow.CreateForDebug(_session, create, schema);
+        await window.InitializeForDebugAsync();
+        window.Show(this);
+        return window;
+    }
+
+    /// <summary>自检：函数/过程对话框。</summary>
+    internal async Task<Window?> DebugShowRoutineEditorAsync(bool create, bool procedure, string schema, string name)
+    {
+        if (_session is null)
+        {
+            return null;
+        }
+
+        var window = RoutineEditorWindow.CreateForDebug(_session, create, procedure, schema, name);
+        await window.InitializeForDebugAsync();
+        window.Show(this);
+        return window;
+    }
+
+    /// <summary>自检：序列对话框。</summary>
+    internal async Task<Window?> DebugShowSequenceEditorAsync(bool create, string schema, string sequence)
+    {
+        if (_session is null)
+        {
+            return null;
+        }
+
+        var window = SequenceEditorWindow.CreateForDebug(_session, create, schema, sequence);
+        await window.InitializeForDebugAsync();
+        window.Show(this);
+        return window;
+    }
+
+    /// <summary>自检：切换对象详情页签。</summary>
+    internal void ShowDetailTabForDebug(string tab) => _objectPanel.ShowDetailTabForDebug(tab);
+
+    /// <summary>自检：类型/域对话框。</summary>
+    internal async Task<Window?> DebugShowTypeEditorAsync(bool create, string schema, string name, string kind)
+    {
+        if (_session is null)
+        {
+            return null;
+        }
+
+        var window = TypeEditorWindow.CreateForDebug(_session, create, schema, create ? null : name, kind);
+        await window.InitializeForDebugAsync();
+        window.Show(this);
+        return window;
+    }
+
+    /// <summary>自检：角色编辑器。</summary>
+    internal async Task<Window?> DebugShowRoleEditorAsync(bool create, string role)
+    {
+        if (_session is null)
+        {
+            return null;
+        }
+
+        var window = RoleEditorWindow.CreateForDebug(_session, create, role);
+        await window.InitializeForDebugAsync();
+        window.Show(this);
+        return window;
+    }
+
+    /// <summary>自检：角色管理窗口。</summary>
+    internal async Task<Window?> DebugShowRoleManagerAsync()
+    {
+        if (_session is null)
+        {
+            return null;
+        }
+
+        var window = RoleManagerWindow.CreateForDebug(_session);
+        await window.LoadForDebugAsync();
+        window.Show(this);
+        return window;
+    }
+
+    /// <summary>自检：折叠结果区。</summary>
+    internal void DebugToggleResultCollapsed() => ToggleResultCollapsed();
+
+    /// <summary>自检：打开聚合条并把当前单元格定到第一列。</summary>
+    internal void DebugToggleAggregation()
+    {
+        if (!_aggregateEnabled)
+        {
+            ToggleAggregation();
+        }
+
+        _grid.SelectAllInColumn(0);
+    }
+
+    internal void DebugKeywordCase(bool upper) => ChangeKeywordCase(upper);
+
+    internal Task DebugExplainAnalyzeAsync() => ExplainAnalyzeAsync();
+
+    internal Task DebugCopyQualifiedNameAsync() => CopyQualifiedNameAtCaretAsync();
+
+    /// <summary>自检：数据源属性对话框。</summary>
+    internal async Task DebugEditConnectionAsync(string name)
+    {
+        var saved = SavedConnections()
+            .FirstOrDefault(connection => connection.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+        if (saved is null)
+        {
+            Console.WriteLine("CONN_EDIT=NOT_FOUND " + name);
+            return;
+        }
+
+        await EditConnectionAsync(saved);
+    }
+
+    /// <summary>自检：数据库属性对话框。</summary>
+    internal async Task<Window?> DebugShowDatabaseEditorAsync(bool create, string database)
+    {
+        if (_session is null)
+        {
+            return null;
+        }
+
+        var window = await DatabaseEditorWindow.CreateForDebugAsync(_session, create, database);
+        window.Show(this);
+        return window;
+    }
+
+    /// <summary>自检：视图编辑器。</summary>
+    internal async Task<Window?> DebugShowViewEditorAsync(bool create, string schema, string view)
+    {
+        if (_session is null)
+        {
+            return null;
+        }
+
+        var window = await ViewEditorWindow.CreateForDebugAsync(_session, create, schema, view);
         window.Show(this);
         return window;
     }
@@ -4861,6 +10646,13 @@ internal sealed class ShellWindow : Window
 
     private async void OnTreeSelectionChanged()
     {
+        var selected = _tree.View.SelectedItem as TreeViewItem;
+        if (selected?.Tag is SchemaRef schema)
+        {
+            await SwitchSchemaAsync(schema.Name);
+            return;
+        }
+
         var session = _session;
         if (_showObjectDetail.IsChecked != true || session is null)
         {
@@ -5082,6 +10874,20 @@ internal sealed class ShellWindow : Window
     /// <summary>自检：直接切到 DDL 页，验证重建标注与动作按钮。</summary>
     internal Task DebugShowDdlAsync() => _objectPanel.ShowDdlAsync();
 
+    /// <summary>表数据页的 DDL 按钮：打开右侧对象详情并直接切到 DDL。</summary>
+    private async Task ShowTableDdlAsync(string schema, string table)
+    {
+        if (_session is null)
+        {
+            return;
+        }
+
+        _showObjectDetail.IsChecked = true;
+        _objectPanel.IsVisible = true;
+        await _objectPanel.ShowAsync(_session, schema, table, "table");
+        await _objectPanel.ShowDdlAsync();
+    }
+
     /// <summary>自检：假装改了一格，检查绿色角标与待提交条。</summary>
     internal void DebugEditCell(int row, int column, string value)
     {
@@ -5252,13 +11058,20 @@ internal sealed class ShellWindow : Window
         return items.Count;
     }
 
+    /// <summary>自检：隐藏全空列。</summary>
+    internal int DebugHideEmptyColumns() => _grid.HideEmptyColumns();
+
+    internal bool DebugGoToRow(int number) => _grid.GoToRow(number);
+
     internal Task RunVisibleAsync() => ExecuteAsync();
+
+    /// <summary>自检：执行整段脚本，检查多结果集切换。</summary>
+    internal Task DebugExecuteScriptAsync() => ExecuteScriptAsync();
 
     /// <summary>自检：在查询结果上方输入本页过滤词并回读命中数。</summary>
     internal void DebugFilterResult(string text)
     {
-        _resultFilter.Text = text;
-        _grid.SetFilter(_resultFilterRows.IsChecked == true ? text : null);
+        _grid.SetFilter(text);
         UpdateResultSummary();
         Console.WriteLine("RFILTER=" + _grid.VisibleRowCount + "/" + _grid.TotalRowCount + " SUMMARY=" + _resultSummary.Text);
     }
@@ -5284,6 +11097,27 @@ internal sealed class ShellWindow : Window
             return;
         }
 
+        if (EditorHasFocus && ctrl && e.KeyModifiers.HasFlag(KeyModifiers.Alt) && e.Key == Key.Enter)
+        {
+            e.Handled = true;
+            InsertLineAbove();
+            return;
+        }
+
+        if (EditorHasFocus && e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.Shift)
+        {
+            e.Handled = true;
+            InsertLineBelow();
+            return;
+        }
+
+        if (EditorHasFocus && ctrl && e.KeyModifiers.HasFlag(KeyModifiers.Shift) && e.Key == Key.Delete)
+        {
+            e.Handled = true;
+            DeleteToLineEnd();
+            return;
+        }
+
         if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Alt))
         {
             e.Handled = true;
@@ -5298,6 +11132,99 @@ internal sealed class ShellWindow : Window
             return;
         }
 
+        if (ctrl && e.Key == Key.OemPlus)
+        {
+            e.Handled = true;
+            ZoomEditor(1);
+            return;
+        }
+
+        if (ctrl && e.Key == Key.OemMinus)
+        {
+            e.Handled = true;
+            ZoomEditor(-1);
+            return;
+        }
+
+        if (ctrl && e.Key == Key.D0)
+        {
+            e.Handled = true;
+            ResetEditorZoom();
+            return;
+        }
+
+        if (EditorHasFocus && ctrl && DigitSlot(e.Key) is { } slot)
+        {
+            e.Handled = true;
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+            {
+                SetBookmarkSlot(slot);
+            }
+            else
+            {
+                GoToBookmarkSlot(slot);
+            }
+
+            return;
+        }
+
+        if (EditorHasFocus && !ctrl && e.KeyModifiers == KeyModifiers.Alt && e.Key == Key.Left)
+        {
+            e.Handled = true;
+            NavigateBack();
+            return;
+        }
+
+        if (EditorHasFocus && !ctrl && e.KeyModifiers == KeyModifiers.Alt && e.Key == Key.Right)
+        {
+            e.Handled = true;
+            NavigateForward();
+            return;
+        }
+
+        if (EditorHasFocus && e.Key == Key.F11)
+        {
+            e.Handled = true;
+            if (ctrl)
+            {
+                GoToAdjacentBookmark(forward: !e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+            }
+            else
+            {
+                ToggleBookmark();
+            }
+
+            return;
+        }
+
+        if (ctrl && e.Key == Key.F && !e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+        {
+            e.Handled = true;
+            ShowFind(replace: false);
+            return;
+        }
+
+        if (ctrl && e.Key == Key.H)
+        {
+            e.Handled = true;
+            ShowFind(replace: true);
+            return;
+        }
+
+        if (e.Key == Key.F3)
+        {
+            e.Handled = true;
+            FindNext(forward: !e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+            return;
+        }
+
+        if (e.Key == Key.Escape && _findBar?.IsVisible == true)
+        {
+            e.Handled = true;
+            CloseFindBar();
+            return;
+        }
+
         if (e.Key == Key.Escape && _quickDoc.IsVisible)
         {
             e.Handled = true;
@@ -5305,10 +11232,25 @@ internal sealed class ShellWindow : Window
             return;
         }
 
-        if (ctrl && (e.Key == Key.K || (e.Key == Key.F && e.KeyModifiers.HasFlag(KeyModifiers.Shift))))
+        if (ctrl && ((e.Key == Key.K && !e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+            || (e.Key == Key.F && e.KeyModifiers.HasFlag(KeyModifiers.Shift))))
         {
             e.Handled = true;
             OpenSearch();
+            return;
+        }
+
+        if (ctrl && e.Key == Key.Tab)
+        {
+            e.Handled = true;
+            CycleDocument(e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? -1 : 1);
+            return;
+        }
+
+        if (ctrl && e.KeyModifiers.HasFlag(KeyModifiers.Shift) && e.Key == Key.T)
+        {
+            e.Handled = true;
+            ReopenClosedDocument();
             return;
         }
 
@@ -5337,6 +11279,105 @@ internal sealed class ShellWindow : Window
         {
             e.Handled = true;
             _ = SaveFileAsync(saveAs: e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+            return;
+        }
+
+        if (EditorHasFocus && ctrl && !e.KeyModifiers.HasFlag(KeyModifiers.Shift) && e.Key == Key.D)
+        {
+            e.Handled = true;
+            DuplicateSelectionOrLine();
+            return;
+        }
+
+        if (EditorHasFocus && ctrl && e.Key == Key.C && _editor.SelectionLength == 0)
+        {
+            e.Handled = true;
+            _ = CopyCurrentLineAsync();
+            return;
+        }
+
+        if (EditorHasFocus && ctrl && e.KeyModifiers.HasFlag(KeyModifiers.Shift) && e.Key == Key.U)
+        {
+            e.Handled = true;
+            ToggleCase();
+            return;
+        }
+
+        if (EditorHasFocus && ctrl && e.KeyModifiers.HasFlag(KeyModifiers.Shift) && e.Key == Key.J)
+        {
+            e.Handled = true;
+            JoinLines();
+            return;
+        }
+
+        if (EditorHasFocus && ctrl && e.Key == Key.OemCloseBrackets)
+        {
+            e.Handled = true;
+            IndentSelection(outdent: false);
+            return;
+        }
+
+        if (EditorHasFocus && ctrl && e.Key == Key.OemOpenBrackets)
+        {
+            e.Handled = true;
+            IndentSelection(outdent: true);
+            return;
+        }
+
+        if (EditorHasFocus && e.KeyModifiers == KeyModifiers.Alt && e.Key == Key.L)
+        {
+            e.Handled = true;
+            SelectCurrentLine();
+            return;
+        }
+
+        if (EditorHasFocus && ctrl && e.KeyModifiers.HasFlag(KeyModifiers.Shift) && e.Key == Key.M)
+        {
+            e.Handled = true;
+            GoToMatchingBracket();
+            return;
+        }
+
+        if (EditorHasFocus && ctrl && e.KeyModifiers.HasFlag(KeyModifiers.Shift) && e.Key == Key.K)
+        {
+            e.Handled = true;
+            DeleteCurrentLine();
+            return;
+        }
+
+        if (EditorHasFocus && e.KeyModifiers.HasFlag(KeyModifiers.Alt) && e.Key == Key.Up)
+        {
+            e.Handled = true;
+            MoveCurrentLine(up: true);
+            return;
+        }
+
+        if (EditorHasFocus && e.KeyModifiers.HasFlag(KeyModifiers.Alt) && e.Key == Key.Down)
+        {
+            e.Handled = true;
+            MoveCurrentLine(up: false);
+            return;
+        }
+
+        if (EditorHasFocus && ctrl && (e.Key == Key.OemQuestion || e.Key == Key.Oem2))
+        {
+            e.Handled = true;
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+            {
+                ToggleBlockComment();
+            }
+            else
+            {
+                ToggleLineComment();
+            }
+
+            return;
+        }
+
+        if (EditorHasFocus && ctrl && !e.KeyModifiers.HasFlag(KeyModifiers.Alt) && e.Key == Key.L)
+        {
+            e.Handled = true;
+            _ = GoToEditorLineAsync();
             return;
         }
 
@@ -5375,7 +11416,14 @@ internal sealed class ShellWindow : Window
         if (e.Key == Key.L && e.KeyModifiers.HasFlag(KeyModifiers.Control) && e.KeyModifiers.HasFlag(KeyModifiers.Alt))
         {
             e.Handled = true;
-            FormatSql();
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+            {
+                FormatSelectionOrStatement();
+            }
+            else
+            {
+                FormatSql();
+            }
         }
     }
 
@@ -5388,6 +11436,7 @@ internal sealed class ShellWindow : Window
 
     internal string StatusText => _status.Text ?? string.Empty;
 }
+
 
 
 

@@ -10,7 +10,7 @@ internal sealed class PromptWindow : Window
 {
     private readonly TextBox _value;
 
-    private PromptWindow(string title, string label, string value, string submit)
+    private PromptWindow(string title, string label, string value, string submit, string? note)
     {
         Title = title;
         Width = 440;
@@ -49,7 +49,7 @@ internal sealed class PromptWindow : Window
                 _value,
                 new TextBlock
                 {
-                    Text = "只改名称，不会复制或移动对象。",
+                    Text = note ?? "只改名称，不会复制或移动对象。",
                     FontSize = 11,
                     Foreground = Palette.Faint,
                 },
@@ -71,6 +71,12 @@ internal sealed class PromptWindow : Window
         };
     }
 
-    public static Task<string?> ShowAsync(Window owner, string title, string label, string value, string submit = "确定") =>
-        new PromptWindow(title, label, value, submit).ShowDialog<string?>(owner);
+    public static Task<string?> ShowAsync(
+        Window owner,
+        string title,
+        string label,
+        string value,
+        string submit = "确定",
+        string? note = null) =>
+        new PromptWindow(title, label, value, submit, note).ShowDialog<string?>(owner);
 }

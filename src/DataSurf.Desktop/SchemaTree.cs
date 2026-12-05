@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DataSurf.Abstractions;
 
@@ -9,6 +10,9 @@ namespace DataSurf.Desktop;
 
 /// <summary>树节点上挂的对象身份，右侧详情面板和“给这张表生成查询”都靠它。</summary>
 internal sealed record ObjectRef(string Container, string Name, string Kind);
+
+/// <summary>树里的 schema 节点；选中它时切换会话的当前 schema，而不是当普通文件夹。</summary>
+internal sealed record SchemaRef(string Name);
 
 /// <summary>连接图标右下角状态点的四种状态，对应 DataGrip 的已连接/连接中/断开/失败。</summary>
 internal enum TreeConnectionState
@@ -39,12 +43,32 @@ internal sealed class SchemaTree
     private readonly Action<DataSurf.Core.Actions.CustomAction, ObjectRef>? _runAction;
     private readonly Func<Task>? _reload;
     private readonly Func<SavedConnection, TreeViewItem?, Task>? _connectSaved;
+    private readonly Func<Task>? _disconnect;
+    private readonly Func<string>? _databaseName;
     private readonly Func<SavedConnection, Task>? _editConnection;
     private readonly Func<SavedConnection, Task>? _chooseSchemas;
     private readonly Func<IDbSession, string, Task>? _renameContainer;
     private readonly Func<IDbSession, string, Task>? _dropContainer;
     private readonly Func<IDbSession, ObjectRef, Task>? _renameObject;
     private readonly Func<IDbSession, ObjectRef, Task>? _dropObject;
+    private readonly Func<string, Task>? _newTable;
+    private readonly Func<string, Task>? _newView;
+    private readonly Func<IDbSession, ObjectRef, Task>? _modifyView;
+    private readonly Func<string, Task>? _newSequence;
+    private readonly Func<IDbSession, ObjectRef, Task>? _modifySequence;
+    private readonly Func<string, bool, Task>? _newRoutine;
+    private readonly Func<IDbSession, ObjectRef, Task>? _modifyRoutine;
+    private readonly Func<Task>? _newSchema;
+    private readonly Func<IDbSession, string, Task>? _modifySchema;
+    private readonly Func<string, Task>? _newTrigger;
+    private readonly Func<IDbSession, ObjectRef, Task>? _modifyTrigger;
+    private readonly Func<IDbSession, ObjectRef, Task>? _dropTrigger;
+    private readonly Func<string, string, Task>? _newType;
+    private readonly Func<IDbSession, ObjectRef, Task>? _modifyType;
+    private readonly Func<IDbSession, ObjectRef, Task>? _dropType;
+    private readonly Func<IDbSession, Task>? _manageRoles;
+    private readonly Func<Task>? _newDatabase;
+    private readonly Func<Task>? _modifyDatabase;
     private readonly Action<string>? _insertText;
     private readonly Dictionary<string, ConnectionRow> _connectionRows = new(StringComparer.OrdinalIgnoreCase);
     private IDbSession? _session;
@@ -59,13 +83,33 @@ internal sealed class SchemaTree
         Action<DataSurf.Core.Actions.CustomAction, ObjectRef>? runAction = null,
         Func<Task>? reload = null,
         Func<SavedConnection, TreeViewItem?, Task>? connectSaved = null,
+        Func<Task>? disconnect = null,
+        Func<string>? databaseName = null,
         Action<string>? insertText = null,
         Func<SavedConnection, Task>? editConnection = null,
         Func<SavedConnection, Task>? chooseSchemas = null,
         Func<IDbSession, string, Task>? renameContainer = null,
         Func<IDbSession, string, Task>? dropContainer = null,
         Func<IDbSession, ObjectRef, Task>? renameObject = null,
-        Func<IDbSession, ObjectRef, Task>? dropObject = null)
+        Func<IDbSession, ObjectRef, Task>? dropObject = null,
+        Func<string, Task>? newTable = null,
+        Func<Task>? newDatabase = null,
+        Func<Task>? modifyDatabase = null,
+        Func<string, Task>? newView = null,
+        Func<IDbSession, ObjectRef, Task>? modifyView = null,
+        Func<string, Task>? newSequence = null,
+        Func<IDbSession, ObjectRef, Task>? modifySequence = null,
+        Func<string, bool, Task>? newRoutine = null,
+        Func<IDbSession, ObjectRef, Task>? modifyRoutine = null,
+        Func<Task>? newSchema = null,
+        Func<IDbSession, string, Task>? modifySchema = null,
+        Func<string, Task>? newTrigger = null,
+        Func<IDbSession, ObjectRef, Task>? modifyTrigger = null,
+        Func<IDbSession, ObjectRef, Task>? dropTrigger = null,
+        Func<string, string, Task>? newType = null,
+        Func<IDbSession, ObjectRef, Task>? modifyType = null,
+        Func<IDbSession, ObjectRef, Task>? dropType = null,
+        Func<IDbSession, Task>? manageRoles = null)
     {
         _report = report;
         _openTable = openTable;
@@ -76,17 +120,232 @@ internal sealed class SchemaTree
         _runAction = runAction;
         _reload = reload;
         _connectSaved = connectSaved;
+        _disconnect = disconnect;
+        _databaseName = databaseName;
         _editConnection = editConnection;
         _chooseSchemas = chooseSchemas;
         _renameContainer = renameContainer;
         _dropContainer = dropContainer;
         _renameObject = renameObject;
         _dropObject = dropObject;
+        _newTable = newTable;
+        _newView = newView;
+        _modifyView = modifyView;
+        _newSequence = newSequence;
+        _modifySequence = modifySequence;
+        _newRoutine = newRoutine;
+        _modifyRoutine = modifyRoutine;
+        _newSchema = newSchema;
+        _modifySchema = modifySchema;
+        _newTrigger = newTrigger;
+        _modifyTrigger = modifyTrigger;
+        _dropTrigger = dropTrigger;
+        _newType = newType;
+        _modifyType = modifyType;
+        _dropType = dropType;
+        _manageRoles = manageRoles;
+        _newDatabase = newDatabase;
+        _modifyDatabase = modifyDatabase;
         _insertText = insertText;
 
         // 双击挂在树这一层而不是每个节点上：TreeView 自己会吃掉节点上的按下事件，
         // 逐节点订阅时灵时不灵；挂在这里从事件源往上找节点，稳定得多。
         _view.AddHandler(InputElement.DoubleTappedEvent, OnTreeDoubleTapped, RoutingStrategies.Bubble);
+        // TreeViewItem 模板会吃掉右键，只挂 ContextMenu 属性在实机上不弹；这里统一在树上接管。
+        _view.AddHandler(Control.ContextRequestedEvent, OnTreeContextRequested, RoutingStrategies.Tunnel);
+        _view.AddHandler(InputElement.PointerPressedEvent, OnTreePointerPressed, RoutingStrategies.Tunnel);
+        _view.AddHandler(InputElement.PointerReleasedEvent, OnTreePointerReleased, RoutingStrategies.Tunnel);
+        // DataGrip 的结构树没有常驻搜索框：聚焦树后直接敲字，就地选中第一个匹配项。
+        _view.AddHandler(InputElement.KeyDownEvent, OnTreeKeyDown, RoutingStrategies.Tunnel);
+        _typeSearchReset.Tick += (_, _) =>
+        {
+            _typeSearchReset.Stop();
+            _typeSearch = string.Empty;
+        };
+    }
+
+    private TreeViewItem? _rightPressedItem;
+    private readonly DispatcherTimer _typeSearchReset = new() { Interval = TimeSpan.FromSeconds(1.4) };
+    private string _typeSearch = string.Empty;
+
+    /// <summary>当前在树里选中的表/视图等对象；工具栏的 DDL、预览按钮靠它取目标。</summary>
+    public ObjectRef? SelectedObject =>
+        _view.SelectedItem is TreeViewItem { Tag: ObjectRef reference } ? reference : null;
+
+    /// <summary>全部折叠到连接层，对应 DataGrip 工具栏的折叠按钮。</summary>
+    public void CollapseAll()
+    {
+        foreach (var item in _view.Items.OfType<TreeViewItem>())
+        {
+            item.IsExpanded = false;
+        }
+    }
+
+    private void OnTreeKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && _typeSearch.Length > 0)
+        {
+            _typeSearch = string.Empty;
+            _typeSearchReset.Stop();
+            _report(string.Empty);
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.Back && _typeSearch.Length > 0)
+        {
+            _typeSearch = _typeSearch[..^1];
+            _typeSearchReset.Stop();
+            if (_typeSearch.Length == 0)
+            {
+                _report(string.Empty);
+            }
+            else
+            {
+                _typeSearchReset.Start();
+                TypeSearchSelect();
+            }
+
+            e.Handled = true;
+            return;
+        }
+
+        if ((e.KeyModifiers & ~KeyModifiers.Shift) != 0)
+        {
+            return;
+        }
+
+        var ch = KeyChar(e.Key);
+        if (ch == '\0')
+        {
+            return;
+        }
+
+        _typeSearch += ch;
+        _typeSearchReset.Stop();
+        _typeSearchReset.Start();
+        TypeSearchSelect();
+        e.Handled = true;
+    }
+
+    private static char KeyChar(Key key) => key switch
+    {
+        >= Key.A and <= Key.Z => (char)('a' + (key - Key.A)),
+        >= Key.D0 and <= Key.D9 => (char)('0' + (key - Key.D0)),
+        >= Key.NumPad0 and <= Key.NumPad9 => (char)('0' + (key - Key.NumPad0)),
+        Key.OemMinus => '-',
+        Key.OemPeriod => '.',
+        Key.Space => ' ',
+        _ => '\0'
+    };
+
+    private void TypeSearchSelect()
+    {
+        var token = _typeSearch.Trim();
+        if (token.Length == 0)
+        {
+            return;
+        }
+
+        var hit = FindFirst(_view.Items, token);
+        if (hit is null)
+        {
+            _report("搜索：" + token + "（无匹配）");
+            return;
+        }
+
+        hit.IsSelected = true;
+        hit.BringIntoView();
+        _report("搜索：" + token);
+    }
+
+    private TreeViewItem? FindFirst(IEnumerable<object?> items, string token)
+    {
+        foreach (var entry in items)
+        {
+            if (entry is not TreeViewItem node)
+            {
+                continue;
+            }
+
+            if (Labels.TryGetValue(node, out var label)
+                && label.Contains(token, StringComparison.OrdinalIgnoreCase))
+            {
+                return node;
+            }
+
+            if (node.Items.Count == 0)
+            {
+                continue;
+            }
+
+            var nested = FindFirst(node.Items.Cast<object?>(), token);
+            if (nested is not null)
+            {
+                node.IsExpanded = true;
+                return nested;
+            }
+        }
+
+        return null;
+    }
+
+    private void OnTreePointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(_view).Properties.IsRightButtonPressed
+            || e.Source is not Control source)
+        {
+            return;
+        }
+
+        _rightPressedItem = source.FindAncestorOfType<TreeViewItem>(includeSelf: true);
+    }
+
+    private void OnTreePointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        if (e.InitialPressMouseButton != MouseButton.Right || _rightPressedItem is not { } item)
+        {
+            return;
+        }
+
+        _rightPressedItem = null;
+        if (item.ContextMenu is not { } menu)
+        {
+            return;
+        }
+
+        // 两个坑叠在一起：一是在 PointerReleased 的调用栈里 Open，菜单会被同一次右键释放
+        // 当成“点到外面”立刻关掉；二是按 TreeViewItem 定位会被树里的负边距带偏，
+        // 菜单开到屏幕外。排到本次输入处理之后再开，并固定按鼠标位置展开。
+        item.IsSelected = true;
+        e.Handled = true;
+        Dispatcher.UIThread.Post(
+            () =>
+            {
+                menu.Placement = PlacementMode.Pointer;
+                menu.Open(item);
+            },
+            DispatcherPriority.Background);
+    }
+
+    private void OnTreeContextRequested(object? sender, ContextRequestedEventArgs e)
+    {
+        if (e.Source is not Control source
+            || source.FindAncestorOfType<TreeViewItem>(includeSelf: true) is not { } item
+            || item.ContextMenu is not { } menu)
+        {
+            return;
+        }
+
+        item.IsSelected = true;
+        e.Handled = true;
+        Dispatcher.UIThread.Post(
+            () =>
+            {
+                menu.Placement = PlacementMode.Pointer;
+                menu.Open(item);
+            },
+            DispatcherPriority.Background);
     }
 
     private void OnTreeDoubleTapped(object? sender, TappedEventArgs e)
@@ -115,6 +374,12 @@ internal sealed class SchemaTree
 
         if (!IsQueryable(reference.Kind))
         {
+            if (reference.Kind.Equals("role", StringComparison.OrdinalIgnoreCase) && _manageRoles is not null)
+            {
+                e.Handled = true;
+                _ = _manageRoles(_session!);
+            }
+
             return;
         }
 
@@ -173,21 +438,43 @@ internal sealed class SchemaTree
         TreeViewItem? containerNode = null;
         foreach (var root in _view.Items)
         {
-            if (root is not TreeViewItem parent)
+            if (root is TreeViewItem parent)
             {
-                continue;
-            }
-
-            foreach (var child in parent.Items)
-            {
-                if (child is TreeViewItem candidate
-                    && Labels.TryGetValue(candidate, out var label)
-                    && label.Equals(schema, StringComparison.OrdinalIgnoreCase))
+                containerNode = FindContainer(parent, 0);
+                if (containerNode is not null)
                 {
-                    containerNode = candidate;
                     break;
                 }
             }
+        }
+
+        TreeViewItem? FindContainer(TreeViewItem node, int depth)
+        {
+            if (depth > 3)
+            {
+                return null;
+            }
+
+            foreach (var child in node.Items)
+            {
+                if (child is not TreeViewItem candidate)
+                {
+                    continue;
+                }
+
+                if (Labels.TryGetValue(candidate, out var label)
+                    && label.Equals(schema, StringComparison.OrdinalIgnoreCase))
+                {
+                    return candidate;
+                }
+
+                if (FindContainer(candidate, depth + 1) is { } nested)
+                {
+                    return nested;
+                }
+            }
+
+            return null;
         }
 
         if (containerNode is null)
@@ -405,11 +692,30 @@ internal sealed class SchemaTree
         }
 
         CurrentContainer = visible[0].Name;
+        var parent = root;
+
+        // DataGrip 是 连接 → 数据库 → schema；PostgreSQL 连接固定在当前库上，这里把库这一层补出来。
+        var database = _databaseName?.Invoke();
+        if (session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase)
+            && !string.IsNullOrWhiteSpace(database))
+        {
+            var databaseNode = Node(database, Palette.Text, "database", count: visible.Length.ToString(),
+                tip: "数据库 " + database + " · " + visible.Length + " 个 schema");
+            databaseNode.ContextMenu = BuildDatabaseMenu(database);
+            databaseNode.IsExpanded = true;
+            root.Items.Add(databaseNode);
+            parent = databaseNode;
+        }
+
         foreach (var container in visible)
         {
-            var containerNode = Node(container.Name, Palette.Text, "folder");
+            var containerNode = Node(container.Name, Palette.Text, "folder",
+                tip: "schema " + container.Name + " · 单击设为当前 schema");
+            containerNode.Tag = new SchemaRef(container.Name);
             containerNode.ContextMenu = BuildContainerMenu(container, session);
-            root.Items.Add(containerNode);
+            // 先挂占位，模板才会给 schema 画出展开三角；展开时再换成真实对象组。
+            containerNode.Items.Add(Node("载入中…", Palette.Faint));
+            parent.Items.Add(containerNode);
 
             var loaded = false;
             containerNode.Expanded += async (_, _) =>
@@ -425,14 +731,184 @@ internal sealed class SchemaTree
             };
         }
 
+        if (session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase)
+            && _manageRoles is not null)
+        {
+            var roleNode = Node("角色", Palette.Text, "role", tip: "登录角色和用户 · 展开读取 pg_roles");
+            roleNode.ContextMenu = BuildRoleGroupMenu(session);
+            roleNode.Items.Add(Node("载入中…", Palette.Faint));
+            var rolesLoaded = false;
+            roleNode.Expanded += async (_, _) =>
+            {
+                if (rolesLoaded)
+                {
+                    return;
+                }
+
+                rolesLoaded = true;
+                roleNode.Items.Clear();
+                await LoadRolesAsync(session, roleNode);
+            };
+            parent.Items.Add(roleNode);
+        }
+
         // 默认展开唯一容器，省一次点击
         if (visible.Length == 1)
         {
-            var only = (TreeViewItem)root.Items[0]!;
+            var only = (TreeViewItem)parent.Items[0]!;
             only.IsExpanded = true;
         }
 
         root.IsExpanded = true;
+    }
+
+    private ContextMenu BuildRoleGroupMenu(IDbSession session)
+    {
+        var menu = new ContextMenu();
+        var manage = new MenuItem { Header = "管理角色和用户…", Icon = Icons.View("role", 14, Palette.Muted) };
+        manage.Click += async (_, _) => await _manageRoles!(session);
+        menu.Items.Add(manage);
+        var refresh = new MenuItem { Header = "刷新", Icon = Icons.View("refresh", 14, Palette.Muted) };
+        refresh.Click += async (_, _) =>
+        {
+            if (_reload is not null)
+            {
+                await _reload();
+            }
+        };
+        menu.Items.Add(refresh);
+        return menu;
+    }
+
+    private async Task LoadRolesAsync(IDbSession session, TreeViewItem roleNode)
+    {
+        try
+        {
+            var result = await session.ExecuteAsync(
+                "select rolname, rolcanlogin from pg_roles order by rolname",
+                CancellationToken.None);
+            foreach (var row in result.Rows)
+            {
+                var name = Convert.ToString(row[0]) ?? string.Empty;
+                if (name.Length == 0)
+                {
+                    continue;
+                }
+
+                var login = Convert.ToBoolean(row[1]);
+                var node = Node(name, login ? Palette.Text : Palette.Muted, "role",
+                    tip: (login ? "登录角色" : "组角色") + " " + name);
+                node.Tag = new ObjectRef(string.Empty, name, "role");
+                var menu = new ContextMenu();
+                var manage = new MenuItem { Header = "修改角色…", Icon = Icons.View("role", 14, Palette.Muted) };
+                manage.Click += async (_, _) => await _manageRoles!(session);
+                menu.Items.Add(manage);
+                var copy = new MenuItem { Header = "复制名称" };
+                copy.Click += async (_, _) =>
+                {
+                    var ok = await ClipboardText.SetAsync(_view, name);
+                    _report(ok ? "已复制 " + name : "复制失败：剪贴板不可用");
+                };
+                menu.Items.Add(copy);
+                node.ContextMenu = menu;
+                roleNode.Items.Add(node);
+            }
+
+            if (roleNode.Items.Count == 0)
+            {
+                roleNode.Items.Add(Node("（没有角色）", Palette.Muted));
+            }
+        }
+        catch (ProviderException ex)
+        {
+            roleNode.Items.Add(Node("读取失败：" + ex.Message, Palette.Error));
+        }
+    }
+
+    private ContextMenu BuildDatabaseMenu(string database)
+    {
+        var menu = new ContextMenu();
+        var refresh = new MenuItem { Header = "刷新", Icon = Icons.View("refresh", 14, Palette.Muted) };
+        refresh.Click += async (_, _) =>
+        {
+            if (_reload is not null)
+            {
+                await _reload();
+            }
+        };
+        menu.Items.Add(refresh);
+
+        var create = new MenuItem { Header = "新建", Icon = Icons.View("plus", 14, Palette.Muted) };
+        if (_newTable is not null)
+        {
+            var table = new MenuItem { Header = "表…", Icon = Icons.View("table", 14, Palette.Muted) };
+            table.Click += async (_, _) => await _newTable(string.Empty);
+            create.Items.Add(table);
+        }
+
+        if (_newDatabase is not null)
+        {
+            var newDatabaseItem = new MenuItem { Header = "数据库…", Icon = Icons.View("database", 14, Palette.Muted) };
+            newDatabaseItem.Click += async (_, _) => await _newDatabase();
+            create.Items.Add(newDatabaseItem);
+        }
+
+        if (_newSchema is not null)
+        {
+            var newSchemaItem = new MenuItem { Header = "模式…", Icon = Icons.View("folder", 14, Palette.Muted) };
+            newSchemaItem.Click += async (_, _) => await _newSchema();
+            create.Items.Add(newSchemaItem);
+        }
+
+        if (_newSequence is not null)
+        {
+            var newSequenceItem = new MenuItem { Header = "序列…", Icon = Icons.View("sequence", 14, Palette.Muted) };
+            newSequenceItem.Click += async (_, _) => await _newSequence(string.Empty);
+            create.Items.Add(newSequenceItem);
+        }
+
+        if (_newRoutine is not null)
+        {
+            var functionItem = new MenuItem { Header = "函数…", Icon = Icons.View("function", 14, Palette.Muted) };
+            functionItem.Click += async (_, _) => await _newRoutine(string.Empty, false);
+            var procedureItem = new MenuItem { Header = "过程…", Icon = Icons.View("function", 14, Palette.Muted) };
+            procedureItem.Click += async (_, _) => await _newRoutine(string.Empty, true);
+            create.Items.Add(functionItem);
+            create.Items.Add(procedureItem);
+        }
+
+        if (_newType is not null)
+        {
+            var typeItem = new MenuItem { Header = "类型…", Icon = Icons.View("tag", 14, Palette.Muted) };
+            typeItem.Click += async (_, _) => await _newType(string.Empty, "type");
+            var domainItem = new MenuItem { Header = "域…", Icon = Icons.View("tag", 14, Palette.Muted) };
+            domainItem.Click += async (_, _) => await _newType(string.Empty, "domain");
+            create.Items.Add(typeItem);
+            create.Items.Add(domainItem);
+        }
+
+        if (create.Items.Count > 0)
+        {
+            menu.Items.Add(create);
+        }
+
+        if (_modifyDatabase is not null)
+        {
+            var modify = new MenuItem { Header = "修改数据库…", Icon = Icons.View("settings", 14, Palette.Muted) };
+            modify.Click += async (_, _) => await _modifyDatabase();
+            menu.Items.Add(modify);
+        }
+
+        var clipboard = new MenuItem { Header = "复制/粘贴", Icon = Icons.View("file-text", 14, Palette.Muted) };
+        var copy = new MenuItem { Header = "复制名称" };
+        copy.Click += async (_, _) =>
+        {
+            var ok = await ClipboardText.SetAsync(_view, database);
+            _report(ok ? "已复制 " + database : "复制失败：剪贴板不可用");
+        };
+        clipboard.Items.Add(copy);
+        menu.Items.Add(clipboard);
+        return menu;
     }
 
     /// <summary>未连接时直接把已保存的连接平铺出来：双击或右键“连接”即可打开。</summary>
@@ -567,7 +1043,7 @@ internal sealed class SchemaTree
     {
         var menu = new ContextMenu();
 
-        var connect = new MenuItem { Header = "连接" };
+        var connect = new MenuItem { Header = "连接", Icon = Icons.View("plug", 14, Palette.Muted) };
         connect.Click += async (_, _) =>
         {
             if (_connectSaved is not null)
@@ -579,25 +1055,60 @@ internal sealed class SchemaTree
 
         if (_editConnection is not null)
         {
-            var edit = new MenuItem { Header = "编辑连接…" };
+            var edit = new MenuItem { Header = "编辑连接…", Icon = Icons.View("settings", 14, Palette.Muted) };
             edit.Click += async (_, _) => await _editConnection(connection);
             menu.Items.Add(edit);
         }
 
-        if (_chooseSchemas is not null)
+        if (_newDatabase is not null)
         {
-            var schemas = new MenuItem { Header = "选择显示的 schema…" };
-            schemas.Click += async (_, _) => await _chooseSchemas(connection);
-            menu.Items.Add(schemas);
+            var newDatabase = new MenuItem { Header = "新建数据库…", Icon = Icons.View("database", 14, Palette.Muted) };
+            newDatabase.Click += async (_, _) => await _newDatabase();
+            menu.Items.Add(newDatabase);
         }
 
+        var refresh = new MenuItem { Header = "刷新", Icon = Icons.View("refresh", 14, Palette.Muted) };
+        refresh.Click += async (_, _) =>
+        {
+            if (_reload is not null)
+            {
+                await _reload();
+            }
+        };
+        menu.Items.Add(refresh);
+
+        menu.Items.Add(new Separator());
+
+        if (_chooseSchemas is not null)
+        {
+            var contentLevel = new MenuItem { Header = "内容级别", Icon = Icons.View("folder", 14, Palette.Muted) };
+            var schemas = new MenuItem { Header = "选择显示的 schema…" };
+            schemas.Click += async (_, _) => await _chooseSchemas(connection);
+            contentLevel.Items.Add(schemas);
+            menu.Items.Add(contentLevel);
+        }
+
+        var clipboard = new MenuItem { Header = "复制/粘贴", Icon = Icons.View("file-text", 14, Palette.Muted) };
         var copy = new MenuItem { Header = "复制名称" };
         copy.Click += async (_, _) =>
         {
             var ok = await ClipboardText.SetAsync(_view, connection.Name);
             _report(ok ? "已复制 " + connection.Name : "复制失败：剪贴板不可用");
         };
-        menu.Items.Add(copy);
+        clipboard.Items.Add(copy);
+        menu.Items.Add(clipboard);
+
+        menu.Items.Add(new Separator());
+
+        var disconnect = new MenuItem { Header = "断开连接", Icon = Icons.View("unplug", 14, Palette.Muted) };
+        disconnect.Click += async (_, _) =>
+        {
+            if (_disconnect is not null)
+            {
+                await _disconnect();
+            }
+        };
+        menu.Items.Add(disconnect);
 
         return menu;
     }
@@ -664,12 +1175,14 @@ internal sealed class SchemaTree
                      .OrderBy(static g => GroupRank(g.Key))
                      .ThenBy(static g => g.Key, StringComparer.OrdinalIgnoreCase))
         {
-            var groupNode = Node(GroupLabel(group.Key), Palette.Muted, GroupIcon(group.Key), count: group.Count().ToString());
+            var groupNode = Node(GroupLabel(group.Key), Palette.Muted, GroupIcon(group.Key), count: group.Count().ToString(),
+                tip: GroupLabel(group.Key) + " · " + group.Count() + " 项");
             parent.Items.Add(groupNode);
 
             foreach (var item in group.OrderBy(static o => o.Name))
             {
-                var objectNode = Node(item.Name, Palette.Text, ObjectIcon(item.Kind));
+                var objectNode = Node(item.Name, Palette.Text, ObjectIcon(item.Kind),
+                    tip: GroupLabel(item.Kind) + " " + item.Name + " · " + container.Name);
                 var reference = new ObjectRef(container.Name, item.Name, item.Kind);
                 objectNode.Tag = reference;
                 objectNode.ContextMenu = BuildObjectMenu(reference, session);
@@ -733,7 +1246,10 @@ internal sealed class SchemaTree
             var label = column.Name + "  " + column.TypeName
                         + (column.IsPrimaryKey ? "  PK" : string.Empty)
                         + (column.Nullable ? string.Empty : "  NOT NULL");
-            var columnNode = Node(label, column.IsPrimaryKey ? Palette.TextStrong : Palette.Muted, "column");
+            var columnNode = Node(label, column.IsPrimaryKey ? Palette.TextStrong : Palette.Muted, "column",
+                tip: "列 " + column.Name + " · " + column.TypeName
+                     + (column.IsPrimaryKey ? " · 主键" : string.Empty)
+                     + (column.Nullable ? string.Empty : " · 非空"));
             columnNode.ContextMenu = BuildColumnMenu(column.Name);
             columnsGroup.Items.Add(columnNode);
         }
@@ -804,7 +1320,73 @@ internal sealed class SchemaTree
     {
         var menu = new ContextMenu();
 
-        var refresh = new MenuItem { Header = "刷新" };
+        var query = new MenuItem { Header = "新建查询", Icon = Icons.View("plus", 14, Palette.Muted) };
+        query.Click += (_, _) => _insertText?.Invoke("select * from \"" + container.Name + "\".\"\"");
+        menu.Items.Add(query);
+
+        if (_modifySchema is not null)
+        {
+            var modifySchema = new MenuItem { Header = "修改模式…", Icon = Icons.View("settings", 14, Palette.Muted) };
+            modifySchema.Click += async (_, _) => await _modifySchema(session, container.Name);
+            menu.Opening += (_, _) =>
+            {
+                modifySchema.IsEnabled = session is { ReadOnly: false }
+                                         && session.Descriptor.Has(Capabilities.SchemaEdit);
+            };
+            menu.Items.Add(modifySchema);
+        }
+
+        if (_newTable is not null)
+        {
+            var table = new MenuItem { Header = "新建表…", Icon = Icons.View("table", 14, Palette.Muted) };
+            table.Click += async (_, _) => await _newTable(container.Name);
+            menu.Items.Add(table);
+        }
+
+        if (_newView is not null)
+        {
+            var view = new MenuItem { Header = "新建视图…", Icon = Icons.View("view", 14, Palette.Muted) };
+            view.Click += async (_, _) => await _newView(container.Name);
+            menu.Items.Add(view);
+        }
+
+        if (_newSequence is not null)
+        {
+            var sequence = new MenuItem { Header = "新建序列…", Icon = Icons.View("sequence", 14, Palette.Muted) };
+            sequence.Click += async (_, _) => await _newSequence(container.Name);
+            menu.Items.Add(sequence);
+        }
+
+        if (_newRoutine is not null)
+        {
+            var routine = new MenuItem { Header = "新建例程", Icon = Icons.View("function", 14, Palette.Muted) };
+            var function = new MenuItem { Header = "函数…" };
+            function.Click += async (_, _) => await _newRoutine(container.Name, false);
+            var procedure = new MenuItem { Header = "过程…" };
+            procedure.Click += async (_, _) => await _newRoutine(container.Name, true);
+            routine.Items.Add(function);
+            routine.Items.Add(procedure);
+            menu.Items.Add(routine);
+        }
+
+        if (_newTrigger is not null)
+        {
+            var trigger = new MenuItem { Header = "新建触发器…", Icon = Icons.View("trigger", 14, Palette.Muted) };
+            trigger.Click += async (_, _) => await _newTrigger(container.Name);
+            menu.Items.Add(trigger);
+        }
+
+        if (_newType is not null)
+        {
+            var type = new MenuItem { Header = "新建类型…", Icon = Icons.View("type", 14, Palette.Muted) };
+            type.Click += async (_, _) => await _newType(container.Name, "type");
+            menu.Items.Add(type);
+            var domain = new MenuItem { Header = "新建域…", Icon = Icons.View("domain", 14, Palette.Muted) };
+            domain.Click += async (_, _) => await _newType(container.Name, "domain");
+            menu.Items.Add(domain);
+        }
+
+        var refresh = new MenuItem { Header = "刷新", Icon = Icons.View("refresh", 14, Palette.Muted) };
         refresh.Click += async (_, _) =>
         {
             if (_reload is not null)
@@ -814,20 +1396,9 @@ internal sealed class SchemaTree
         };
         menu.Items.Add(refresh);
 
-        var query = new MenuItem { Header = "新建查询" };
-        query.Click += (_, _) => _insertText?.Invoke("select * from \"" + container.Name + "\".\"\"");
-        menu.Items.Add(query);
-
-        var copy = new MenuItem { Header = "复制名称" };
-        copy.Click += async (_, _) =>
-        {
-            var ok = await ClipboardText.SetAsync(_view, container.Name);
-            _report(ok ? "已复制 " + container.Name : "复制失败：剪贴板不可用");
-        };
-        menu.Items.Add(copy);
-
         menu.Items.Add(new Separator());
 
+        var contentLevel = new MenuItem { Header = "内容级别", Icon = Icons.View("folder", 14, Palette.Muted) };
         var hide = new MenuItem { Header = "隐藏此模式" };
         hide.Click += (_, _) =>
         {
@@ -839,45 +1410,55 @@ internal sealed class SchemaTree
             var next = _hidden.Append(container.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
             _hiddenChanged(next);
         };
-        menu.Items.Add(hide);
+        contentLevel.Items.Add(hide);
 
         if (_hidden.Count > 0)
         {
             var show = new MenuItem { Header = "显示全部模式 (" + _hidden.Count + ")" };
             show.Click += (_, _) => _hiddenChanged?.Invoke(Array.Empty<string>());
-            menu.Items.Add(show);
+            contentLevel.Items.Add(show);
         }
+
+        menu.Items.Add(contentLevel);
 
         if (session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase)
             && (_renameContainer is not null || _dropContainer is not null))
         {
-            menu.Items.Add(new Separator());
+            var objectOps = new MenuItem { Header = "对象操作", Icon = Icons.View("settings", 14, Palette.Muted) };
             if (_renameContainer is not null)
             {
                 var rename = new MenuItem { Header = "重命名模式…" };
                 rename.Click += async (_, _) => await _renameContainer(session, container.Name);
-                menu.Items.Add(rename);
+                objectOps.Items.Add(rename);
             }
 
             if (_dropContainer is not null)
             {
                 var drop = new MenuItem { Header = "删除模式…" };
                 drop.Click += async (_, _) => await _dropContainer(session, container.Name);
-                menu.Items.Add(drop);
+                objectOps.Items.Add(drop);
             }
 
             menu.Opening += (_, _) =>
             {
                 var canEdit = session is { ReadOnly: false } && session.Descriptor.Has(Capabilities.SchemaEdit);
-                foreach (var item in menu.Items.OfType<MenuItem>())
+                foreach (var item in objectOps.Items.OfType<MenuItem>())
                 {
-                    if (item.Header is "重命名模式…" or "删除模式…")
-                    {
-                        item.IsEnabled = canEdit;
-                    }
+                    item.IsEnabled = canEdit;
                 }
             };
+            menu.Items.Add(objectOps);
         }
+
+        var clipboard = new MenuItem { Header = "复制/粘贴", Icon = Icons.View("file-text", 14, Palette.Muted) };
+        var copy = new MenuItem { Header = "复制名称" };
+        copy.Click += async (_, _) =>
+        {
+            var ok = await ClipboardText.SetAsync(_view, container.Name);
+            _report(ok ? "已复制 " + container.Name : "复制失败：剪贴板不可用");
+        };
+        clipboard.Items.Add(copy);
+        menu.Items.Add(clipboard);
 
         return menu;
     }
@@ -901,19 +1482,157 @@ internal sealed class SchemaTree
         return menu;
     }
 
-    /// <summary>表/视图节点的右键菜单：打开数据、编辑数据、查询、复制名称、查看 DDL、刷新。</summary>
+    /// <summary>
+    /// 表/视图右键。按 DataGrip 的分组来，不把十几个命令平铺成一列：
+    /// 新建、修改表、复制/粘贴、编辑数据、刷新、重命名，后面才是文档、SQL 脚本、对象操作和导入导出。
+    /// </summary>
     private ContextMenu BuildObjectMenu(ObjectRef reference, IDbSession session)
     {
         var menu = new ContextMenu();
         var canQuery = reference.Kind.Equals("table", StringComparison.OrdinalIgnoreCase)
                        || reference.Kind.Equals("view", StringComparison.OrdinalIgnoreCase);
+        var isView = reference.Kind.Equals("view", StringComparison.OrdinalIgnoreCase);
+        var isSequence = reference.Kind.Equals("sequence", StringComparison.OrdinalIgnoreCase);
+        var isRoutine = reference.Kind.Equals("function", StringComparison.OrdinalIgnoreCase)
+                        || reference.Kind.Equals("procedure", StringComparison.OrdinalIgnoreCase);
+        var isTrigger = reference.Kind.Equals("trigger", StringComparison.OrdinalIgnoreCase);
+        var isType = reference.Kind.Equals("type", StringComparison.OrdinalIgnoreCase)
+                     || reference.Kind.Equals("domain", StringComparison.OrdinalIgnoreCase);
 
-        var open = new MenuItem { Header = "打开数据", IsVisible = canQuery };
-        open.Click += (_, _) => _openTable(reference.Container, reference.Name);
-        menu.Items.Add(open);
+        var create = new MenuItem { Header = "新建", Icon = Icons.View("plus", 14, Palette.Muted) };
+        var newQuery = new MenuItem { Header = "新建查询" };
+        newQuery.Click += (_, _) => _insertText?.Invoke("select * from " + Qualified(reference.Container, reference.Name));
+        create.Items.Add(newQuery);
+        if (_newTable is not null && !isView)
+        {
+            var table = new MenuItem { Header = "表…", Icon = Icons.View("table", 14, Palette.Muted) };
+            table.Click += async (_, _) => await _newTable(reference.Container);
+            create.Items.Add(table);
+        }
 
-        // 能不能编辑要先问库：只读连接或没有主键的表，这一项根本不出现
-        var edit = new MenuItem { Header = "编辑数据", IsVisible = false };
+        if (_newView is not null && !isView)
+        {
+            var view = new MenuItem { Header = "视图…", Icon = Icons.View("view", 14, Palette.Muted) };
+            view.Click += async (_, _) => await _newView(reference.Container);
+            create.Items.Add(view);
+        }
+
+        menu.Items.Add(create);
+
+        if (!isView && _editSchema is not null)
+        {
+            var editSchema = new MenuItem { Header = "修改表…", Icon = Icons.View("table", 14, Palette.Muted) };
+            editSchema.Click += (_, _) => _editSchema(reference);
+            menu.Opening += (_, _) =>
+            {
+                var canEdit = _session is { ReadOnly: false }
+                              && _session.Descriptor.Has(Capabilities.SchemaEdit);
+                editSchema.IsEnabled = canEdit;
+            };
+            menu.Items.Add(editSchema);
+        }
+        else if (isView && _modifyView is not null)
+        {
+            var modifyView = new MenuItem { Header = "修改视图…", Icon = Icons.View("view", 14, Palette.Muted) };
+            modifyView.Click += async (_, _) => await _modifyView(session, reference);
+            menu.Opening += (_, _) =>
+            {
+                modifyView.IsEnabled = session is { ReadOnly: false }
+                                       && session.Descriptor.Has(Capabilities.SchemaEdit);
+            };
+            menu.Items.Add(modifyView);
+        }
+        else if (isSequence && _modifySequence is not null)
+        {
+            var modifySequence = new MenuItem { Header = "修改序列…", Icon = Icons.View("sequence", 14, Palette.Muted) };
+            modifySequence.Click += async (_, _) => await _modifySequence(session, reference);
+            menu.Opening += (_, _) =>
+            {
+                modifySequence.IsEnabled = session is { ReadOnly: false }
+                                           && session.Descriptor.Has(Capabilities.SchemaEdit);
+            };
+            menu.Items.Add(modifySequence);
+        }
+        else if (isRoutine && _modifyRoutine is not null)        {
+            var isProcedure = reference.Kind.Equals("procedure", StringComparison.OrdinalIgnoreCase);
+            var modifyRoutine = new MenuItem
+            {
+                Header = isProcedure ? "修改过程…" : "修改函数…",
+                Icon = Icons.View("function", 14, Palette.Muted),
+            };
+            modifyRoutine.Click += async (_, _) => await _modifyRoutine(session, reference);
+            menu.Opening += (_, _) =>
+            {
+                modifyRoutine.IsEnabled = session is { ReadOnly: false }
+                                          && session.Descriptor.Has(Capabilities.SchemaEdit);
+            };
+            menu.Items.Add(modifyRoutine);
+        }
+        else if (isType && _modifyType is not null)
+        {
+            var modifyType = new MenuItem
+            {
+                Header = reference.Kind.Equals("domain", StringComparison.OrdinalIgnoreCase) ? "修改域…" : "修改类型…",
+                Icon = Icons.View(reference.Kind.Equals("domain", StringComparison.OrdinalIgnoreCase) ? "domain" : "type", 14, Palette.Muted),
+            };
+            modifyType.Click += async (_, _) => await _modifyType(session, reference);
+            menu.Opening += (_, _) =>
+            {
+                modifyType.IsEnabled = session is { ReadOnly: false }
+                                       && session.Descriptor.Has(Capabilities.SchemaEdit);
+            };
+            menu.Items.Add(modifyType);
+
+            if (_dropType is not null)
+            {
+                var dropType = new MenuItem { Header = "删除…", Icon = Icons.View("trash", 14, Palette.Muted) };
+                dropType.Click += async (_, _) => await _dropType(session, reference);
+                menu.Opening += (_, _) =>
+                {
+                    dropType.IsEnabled = session is { ReadOnly: false }
+                                         && session.Descriptor.Has(Capabilities.SchemaEdit);
+                };
+                menu.Items.Add(dropType);
+            }
+        }
+        else if (isTrigger && _modifyTrigger is not null)
+        {
+            var modifyTrigger = new MenuItem { Header = "修改触发器…", Icon = Icons.View("trigger", 14, Palette.Muted) };
+            modifyTrigger.Click += async (_, _) => await _modifyTrigger(session, reference);
+            menu.Opening += (_, _) =>
+            {
+                modifyTrigger.IsEnabled = session is { ReadOnly: false }
+                                          && session.Descriptor.Has(Capabilities.SchemaEdit);
+            };
+            menu.Items.Add(modifyTrigger);
+
+            if (_dropTrigger is not null)
+            {
+                var dropTrigger = new MenuItem { Header = "删除触发器…", Icon = Icons.View("trash", 14, Palette.Muted) };
+                dropTrigger.Click += async (_, _) => await _dropTrigger(session, reference);
+                menu.Opening += (_, _) =>
+                {
+                    dropTrigger.IsEnabled = session is { ReadOnly: false }
+                                             && session.Descriptor.Has(Capabilities.SchemaEdit);
+                };
+                menu.Items.Add(dropTrigger);
+            }
+        }
+
+        var clipboard = new MenuItem { Header = "复制/粘贴", Icon = Icons.View("file-text", 14, Palette.Muted) };
+        var copy = new MenuItem { Header = "复制名称" };
+        copy.Click += async (_, _) =>
+        {
+            var text = string.IsNullOrEmpty(reference.Container)
+                ? reference.Name
+                : reference.Container + "." + reference.Name;
+            var ok = await ClipboardText.SetAsync(_view, text);
+            _report(ok ? "已复制 " + text : "复制失败：剪贴板不可用");
+        };
+        clipboard.Items.Add(copy);
+        menu.Items.Add(clipboard);
+
+        var edit = new MenuItem { Header = "编辑数据", IsVisible = false, Icon = Icons.View("table", 14, Palette.Muted) };
         edit.Click += (_, _) => _openTable(reference.Container, reference.Name);
         menu.Items.Add(edit);
         menu.Opening += async (_, _) =>
@@ -924,104 +1643,7 @@ internal sealed class SchemaTree
             }
         };
 
-        var select = new MenuItem { Header = "生成 SELECT", IsVisible = canQuery };
-        select.Click += (_, _) => _generateSelect(reference);
-        menu.Items.Add(select);
-
-        var copy = new MenuItem { Header = "复制名称" };
-        copy.Click += async (_, _) =>
-        {
-            var text = string.IsNullOrEmpty(reference.Container)
-                ? reference.Name
-                : reference.Container + "." + reference.Name;
-            var ok = await ClipboardText.SetAsync(_view, text);
-            _report(ok ? "已复制 " + text : "复制失败：剪贴板不可用");
-        };
-        menu.Items.Add(copy);
-
-        var ddl = new MenuItem { Header = "查看定义" };
-        ddl.Click += (_, _) => _openDefinition(reference);
-        menu.Items.Add(ddl);
-
-        if (reference.Kind.Equals("table", StringComparison.OrdinalIgnoreCase) && _editSchema is not null)
-        {
-            var editSchema = new MenuItem { Header = "修改表结构…" };
-            editSchema.Click += (_, _) => _editSchema(reference);
-            menu.Items.Add(editSchema);
-            menu.Opening += (_, _) =>
-            {
-                var canEdit = _session is { ReadOnly: false }
-                              && _session.Descriptor.Has(Capabilities.SchemaEdit);
-                editSchema.IsEnabled = canEdit;
-                editSchema.Header = canEdit
-                    ? "修改表结构…"
-                    : _session is { ReadOnly: true }
-                        ? "修改表结构（连接为只读）"
-                        : "修改表结构（此数据源不支持）";
-            };
-        }
-
-        if (reference.Kind.Equals("table", StringComparison.OrdinalIgnoreCase) && _importData is not null)
-        {
-            var import = new MenuItem { Header = "导入数据…" };
-            import.Click += (_, _) => _importData(reference);
-            menu.Items.Add(import);
-            menu.Opening += (_, _) =>
-            {
-                // 只读连接不藏入口，置灰并写明原因
-                var readOnly = _session is not { ReadOnly: false };
-                import.IsEnabled = !readOnly;
-                import.Header = readOnly ? "导入数据（连接为只读）" : "导入数据…";
-            };
-        }
-
-        if (canQuery && (_renameObject is not null || _dropObject is not null))
-        {
-            menu.Items.Add(new Separator());
-            if (_renameObject is not null)
-            {
-                var rename = new MenuItem { Header = reference.Kind.Equals("view", StringComparison.OrdinalIgnoreCase) ? "重命名视图…" : "重命名表…" };
-                rename.Click += async (_, _) => await _renameObject(session, reference);
-                menu.Items.Add(rename);
-            }
-
-            if (_dropObject is not null)
-            {
-                var drop = new MenuItem { Header = reference.Kind.Equals("view", StringComparison.OrdinalIgnoreCase) ? "删除视图…" : "删除表…" };
-                drop.Click += async (_, _) => await _dropObject(session, reference);
-                menu.Items.Add(drop);
-            }
-
-            menu.Opening += (_, _) =>
-            {
-                var canEdit = session is { ReadOnly: false } && session.Descriptor.Has(Capabilities.SchemaEdit);
-                foreach (var item in menu.Items.OfType<MenuItem>())
-                {
-                    if (item.Header is "重命名表…" or "删除表…" or "重命名视图…" or "删除视图…")
-                    {
-                        item.IsEnabled = canEdit;
-                    }
-                }
-            };
-        }
-
-        if (_runAction is not null)
-        {
-            var bound = DataSurf.Core.Actions.CustomActionStore.Default.List()
-                .Where(action => action.Scope == "node"
-                                 && string.Equals(action.Schema, reference.Container, StringComparison.OrdinalIgnoreCase)
-                                 && string.Equals(action.Table, reference.Name, StringComparison.OrdinalIgnoreCase))
-                .ToArray();
-            foreach (var action in bound)
-            {
-                var item = new MenuItem { Header = action.Name };
-                var captured = action;
-                item.Click += (_, _) => _runAction(captured, reference);
-                menu.Items.Add(item);
-            }
-        }
-
-        var refresh = new MenuItem { Header = "刷新" };
+        var refresh = new MenuItem { Header = "刷新", Icon = Icons.View("refresh", 14, Palette.Muted) };
         refresh.Click += async (_, _) =>
         {
             if (_reload is not null)
@@ -1031,8 +1653,107 @@ internal sealed class SchemaTree
         };
         menu.Items.Add(refresh);
 
+        menu.Items.Add(new Separator());
+
+        var objectOps = new MenuItem { Header = "对象操作", Icon = Icons.View("settings", 14, Palette.Muted) };
+        if (canQuery && _renameObject is not null)
+        {
+            var rename = new MenuItem { Header = isView ? "重命名视图…" : "重命名表…" };
+            rename.Click += async (_, _) => await _renameObject(session, reference);
+            objectOps.Items.Add(rename);
+        }
+
+        if ((canQuery || isSequence) && _dropObject is not null)
+        {
+            var drop = new MenuItem
+            {
+                Header = isSequence ? "删除序列…" : isView ? "删除视图…" : "删除表…",
+            };
+            drop.Click += async (_, _) => await _dropObject(session, reference);
+            objectOps.Items.Add(drop);
+        }
+
+        if (objectOps.Items.Count > 0)
+        {
+            menu.Opening += (_, _) =>
+            {
+                var canEdit = session is { ReadOnly: false } && session.Descriptor.Has(Capabilities.SchemaEdit);
+                foreach (var item in objectOps.Items.OfType<MenuItem>())
+                {
+                    item.IsEnabled = canEdit;
+                }
+            };
+            menu.Items.Add(objectOps);
+        }
+
+        menu.Items.Add(new Separator());
+
+        var docs = new MenuItem { Header = "快速文档", Icon = Icons.View("file-text", 14, Palette.Muted) };
+        docs.Click += (_, _) => _openDefinition(reference);
+        menu.Items.Add(docs);
+
+        var navigation = new MenuItem { Header = "导航", Icon = Icons.View("folder", 14, Palette.Muted) };
+        var open = new MenuItem { Header = "打开数据", IsVisible = canQuery };
+        open.Click += (_, _) => _openTable(reference.Container, reference.Name);
+        navigation.Items.Add(open);
+        menu.Items.Add(navigation);
+
+        menu.Items.Add(new Separator());
+
+        var scripts = new MenuItem { Header = "SQL 脚本", Icon = Icons.View("terminal", 14, Palette.Muted) };
+        if (canQuery)
+        {
+            var select = new MenuItem { Header = "生成 SELECT" };
+            select.Click += (_, _) => _generateSelect(reference);
+            scripts.Items.Add(select);
+        }
+
+        if (scripts.Items.Count > 0)
+        {
+            menu.Items.Add(scripts);
+        }
+
+        if (canQuery && _importData is not null)
+        {
+            var importExport = new MenuItem { Header = "导入/导出", Icon = Icons.View("download", 14, Palette.Muted) };
+            var import = new MenuItem { Header = "导入数据…" };
+            import.Click += (_, _) => _importData(reference);
+            importExport.Items.Add(import);
+            menu.Opening += (_, _) =>
+            {
+                import.IsEnabled = _session is { ReadOnly: false };
+            };
+            menu.Items.Add(importExport);
+        }
+
+        if (_runAction is not null)
+        {
+            var bound = DataSurf.Core.Actions.CustomActionStore.Default.List()
+                .Where(action => action.Scope == "node"
+                                 && string.Equals(action.Schema, reference.Container, StringComparison.OrdinalIgnoreCase)
+                                 && string.Equals(action.Table, reference.Name, StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+            if (bound.Length > 0)
+            {
+                var tools = new MenuItem { Header = "自定义动作" };
+                foreach (var action in bound)
+                {
+                    var item = new MenuItem { Header = action.Name };
+                    var captured = action;
+                    item.Click += (_, _) => _runAction(captured, reference);
+                    tools.Items.Add(item);
+                }
+
+                menu.Items.Add(tools);
+            }
+        }
+
         return menu;
     }
+
+    private static string Qualified(string container, string name) =>
+        "\"" + container.Replace("\"", "\"\"", StringComparison.Ordinal)
+        + "\".\"" + name.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 
     /// <summary>可编辑 = 非只读会话 + 表（不是视图）+ 有主键；查不到就当不能改。</summary>
     private async Task<bool> CanEditAsync(ObjectRef reference)
@@ -1061,8 +1782,9 @@ internal sealed class SchemaTree
         "view" => 1,
         "function" or "procedure" => 2,
         "sequence" => 3,
-        "trigger" => 4,
-        _ => 5
+        "type" or "domain" => 4,
+        "trigger" => 5,
+        _ => 6
     };
 
     private static string GroupLabel(string kind) => kind.ToLowerInvariant() switch
@@ -1074,6 +1796,8 @@ internal sealed class SchemaTree
         "function" => "函数",
         "trigger" => "触发器",
         "procedure" => "存储过程",
+        "type" => "类型",
+        "domain" => "域",
         _ => kind
     };
 
@@ -1086,6 +1810,8 @@ internal sealed class SchemaTree
         "function" => "function",
         "procedure" => "function",
         "trigger" => "trigger",
+        "type" => "type",
+        "domain" => "domain",
         _ => "folder"
     };
 
@@ -1097,6 +1823,8 @@ internal sealed class SchemaTree
         "function" => "function",
         "procedure" => "function",
         "trigger" => "trigger",
+        "type" => "type",
+        "domain" => "domain",
         _ => "file-text"
     };
 
@@ -1131,6 +1859,10 @@ internal sealed class SchemaTree
 
             var visible = isRoot || selfMatch || childMatch;
             node.IsVisible = visible;
+            if (token.Length > 0 && selfMatch)
+            {
+                hits++;
+            }
 
             // 只展开容器与分组：展开对象节点会去拉列，搜索时不该顺手打一堆结构查询
             if (token.Length > 0 && !isRoot && (selfMatch || childMatch) && node.Tag is not ObjectRef)
@@ -1217,7 +1949,8 @@ internal sealed class SchemaTree
         string? icon = null,
         bool bold = false,
         Control? glyph = null,
-        string? count = null)
+        string? count = null,
+        string? tip = null)
     {
         var header = new StackPanel
         {
@@ -1267,6 +2000,8 @@ internal sealed class SchemaTree
 
         var item = new TreeViewItem { Header = header };
         Labels.AddOrUpdate(item, text);
+        // 每个节点都挂自己的说明，否则 Avalonia 会把连接节点的“已连接”提示继承给整棵子树。
+        ToolTip.SetTip(item, tip ?? text);
         return item;
     }
 

@@ -123,6 +123,42 @@ internal sealed class DockTabStrip : UserControl
         return index;
     }
 
+    /// <summary>移动页签位置，选中项跟着走。</summary>
+    public void Move(int from, int to)
+    {
+        if (from < 0 || from >= _buttons.Count || to < 0 || to >= _buttons.Count || from == to)
+        {
+            return;
+        }
+
+        var button = _buttons[from];
+        var surface = _surfaces[from];
+        var indicator = _indicators[from];
+        _buttons.RemoveAt(from);
+        _surfaces.RemoveAt(from);
+        _indicators.RemoveAt(from);
+        _buttons.Insert(to, button);
+        _surfaces.Insert(to, surface);
+        _indicators.Insert(to, indicator);
+        _items.Children.RemoveAt(from);
+        _items.Children.Insert(to, button);
+
+        if (_selectedIndex == from)
+        {
+            _selectedIndex = to;
+        }
+        else if (from < _selectedIndex && to >= _selectedIndex)
+        {
+            _selectedIndex--;
+        }
+        else if (from > _selectedIndex && to <= _selectedIndex)
+        {
+            _selectedIndex++;
+        }
+
+        Select(Math.Clamp(_selectedIndex, 0, _buttons.Count - 1), raise: false);
+    }
+
     /// <summary>去掉一个页签；调用方负责把对应内容也撤掉。</summary>
     public void Remove(int index)
     {

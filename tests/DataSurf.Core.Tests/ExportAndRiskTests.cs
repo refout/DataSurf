@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using DataSurf.Abstractions;
 using DataSurf.Core.Export;
 using DataSurf.Core.Safety;
@@ -23,6 +24,35 @@ public sealed class ExportAndRiskTests
         0,
         TimeSpan.FromMilliseconds(1),
         null);
+
+    [Fact]
+    public void ExcelWorkbookKeepsCellTypesAndHeader()
+    {
+        var bytes = ExcelResultWriter.ToBytes(Sample());
+        using var archive = new ZipArchive(new MemoryStream(bytes), ZipArchiveMode.Read);
+        Assert.NotNull(archive.GetEntry("[Content_Types].xml"));
+        Assert.NotNull(archive.GetEntry("xl/workbook.xml"));
+        Assert.NotNull(archive.GetEntry("xl/styles.xml"));
+        var sheet = archive.GetEntry("xl/worksheets/sheet1.xml");
+        Assert.NotNull(sheet);
+
+        using var stream = sheet.Open();
+        var document = System.Xml.Linq.XDocument.Load(stream);
+        System.Xml.Linq.XNamespace ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+        var cells = document.Descendants(ns + "c").ToList();
+        Assert.Equal("id", cells[0].Value);
+        Assert.Equal("inlineStr", cells[0].Attribute("t")?.Value);
+
+        var idCell = cells.Single(cell => cell.Attribute("r")?.Value == "A2");
+        Assert.Equal("1", idCell.Element(ns + "v")?.Value);
+
+        var nameCell = cells.Single(cell => cell.Attribute("r")?.Value == "B2");
+        Assert.Equal("a,b", nameCell.Value);
+
+        var flagCell = cells.Single(cell => cell.Attribute("r")?.Value == "C2");
+        Assert.Equal("b", flagCell.Attribute("t")?.Value);
+        Assert.Equal("1", flagCell.Element(ns + "v")?.Value);
+    }
 
     [Fact]
     public void CsvQuotesCommasQuotesAndNulls()

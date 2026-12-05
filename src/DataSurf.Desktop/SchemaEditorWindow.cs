@@ -1,369 +1,497 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using AvaloniaEdit;
 using DataSurf.Abstractions;
-using DataSurf.Core.Schema;
+using AvaloniaGrid = Avalonia.Controls.Grid;
 
 namespace DataSurf.Desktop;
 
 /// <summary>
-/// 表结构编辑：左侧当前结构，右侧将要执行的 DDL；提交前核对结构摘要，
-/// 有变化就中止，执行放在一个事务里。
+/// DataGrip 的 Create / Modify Schema 对话框。
+/// 模式本身只有名称、所有者和注释，预览与执行共用同一份 DDL。
 /// </summary>
 internal sealed class SchemaEditorWindow : Window
 {
     private readonly IDbSession _session;
-    private readonly string _schema;
-    private readonly string _table;
-    private readonly IReadOnlyList<ColumnInfo> _current;
-    private readonly IReadOnlyList<IndexInfo> _currentIndexes;
-    private readonly string _fingerprint;
-    private readonly List<ColumnRow> _rows = new();
-    private readonly List<IndexRow> _indexRows = new();
-    private readonly StackPanel _columnsPanel = new() { Spacing = 6 };
-    private readonly StackPanel _indexesPanel = new() { Spacing = 6 };
-    private readonly TextBox _ddl = new()
-    {
-        IsReadOnly = true,
-        AcceptsReturn = true,
-        FontFamily = FontFamily.Parse(Palette.MonoFont),
-        FontSize = 12,
-        TextWrapping = TextWrapping.NoWrap,
-        Height = 180,
-    };
-    private readonly TextBlock _status = new() { FontSize = 12, Foreground = Palette.Muted };
-    private readonly TextBox _newName = new() { PlaceholderText = "新列名", Width = 140 };
-    private readonly TextBox _newType = new() { PlaceholderText = "类型，例如 text / int4", Width = 160 };
-    private readonly CheckBox _newNullable = new() { Content = "可空", IsChecked = true, FontSize = 12 };
-    private readonly TextBox _indexName = new() { PlaceholderText = "索引名", Width = 140 };
-    private readonly TextBox _indexColumns = new() { PlaceholderText = "列名，逗号分隔", Width = 200 };
-    private readonly CheckBox _indexUnique = new() { Content = "唯一", FontSize = 12 };
-    private readonly Button _submit = new() { Content = "提交变更", MinWidth = 96 };
+    private readonly bool _create;
+    private readonly string? _originalName;
+    private readonly Action<string>? _openInConsole;
 
-    private sealed record ColumnRow(ColumnInfo? Original, TextBox Name, TextBox Type, CheckBox Nullable, CheckBox Drop);
+    private readonly TextBox _name = new();
+    private readonly ComboBox _owner = new();
+    private readonly TextBox _comment = new();
+    private readonly TextEditor _preview = new();
+    private readonly TextBlock _error = new();
+    private readonly Button _ok = new();
+    private readonly TextBlock _headerTitle = new();
 
-    private sealed record IndexRow(IndexInfo Original, CheckBox Keep);
+    private string _originalOwner = string.Empty;
+    private string _originalComment = string.Empty;
+    private bool _busy;
 
-    public SchemaEditorWindow(
+    private SchemaEditorWindow(
         IDbSession session,
-        string schema,
-        string table,
-        IReadOnlyList<ColumnInfo> columns,
-        IReadOnlyList<IndexInfo> indexes)
+        bool create,
+        string? schema,
+        Action<string>? openInConsole)
     {
         _session = session;
-        _schema = schema;
-        _table = table;
-        _current = columns;
-        _currentIndexes = indexes;
-        _fingerprint = SchemaDiff.Fingerprint(columns, indexes);
+        _create = create;
+        _originalName = schema;
+        _openInConsole = openInConsole;
 
-        Title = "修改表结构 · " + table;
-        Width = 860;
-        Height = 720;
-        MinHeight = 560;
+        Title = create ? "新建模式" : "修改模式";
+        Width = 680;
+        Height = 540;
+        MinWidth = 620;
+        MinHeight = 480;
         CanResize = true;
-        Background = Palette.Surface;
+        Background = Palette.Background;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-        foreach (var column in columns)
+        _name.FontSize = 12;
+        _name.Height = 28;
+        _name.Padding = new Thickness(6, 0, 6, 0);
+        _name.Text = schema ?? string.Empty;
+        _name.TextChanged += (_, _) =>
         {
-            _rows.Add(BuildRow(column));
-        }
+            _headerTitle.Text = string.IsNullOrWhiteSpace(_name.Text) ? "(未命名)" : _name.Text;
+            UpdatePreview();
+        };
 
-        foreach (var index in indexes.Where(index => !index.IsPrimary))
+        _owner.FontSize = 12;
+        _owner.Height = 28;
+        _owner.IsEditable = true;
+        _owner.SelectionChanged += (_, _) => UpdatePreview();
+        _owner.LostFocus += (_, _) => UpdatePreview();
+
+        _comment.FontSize = 12;
+        _comment.Height = 54;
+        _comment.AcceptsReturn = true;
+        _comment.TextWrapping = TextWrapping.Wrap;
+        _comment.Padding = new Thickness(6, 4, 6, 4);
+        _comment.TextChanged += (_, _) => UpdatePreview();
+
+        _preview.IsReadOnly = true;
+        _preview.ShowLineNumbers = false;
+        _preview.FontFamily = FontFamily.Parse(Palette.MonoFont);
+        _preview.FontSize = 12;
+        _preview.Background = Palette.SurfaceAlt;
+        _preview.Foreground = Palette.Code;
+        _preview.Padding = new Thickness(8, 6, 8, 6);
+
+        _error.FontSize = 11;
+        _error.Foreground = Palette.Error;
+        _error.TextWrapping = TextWrapping.Wrap;
+        _error.VerticalAlignment = VerticalAlignment.Center;
+        _error.Margin = new Thickness(12, 0, 12, 0);
+        _error.IsVisible = false;
+
+        var root = new DockPanel { Background = Palette.Background };
+        root.Children.Add(BuildFooter());
+        root.Children.Add(BuildContent());
+        Content = root;
+        ClientSize = new Size(680, 540);
+        KeyDown += OnKeyDown;
+    }
+
+    public static async Task<bool> ShowCreateAsync(
+        Window owner,
+        IDbSession session,
+        Action<string>? openInConsole = null)
+    {
+        var window = new SchemaEditorWindow(session, true, null, openInConsole);
+        await window.InitializeAsync();
+        return await window.ShowDialog<bool>(owner);
+    }
+
+    public static async Task<bool> ShowModifyAsync(
+        Window owner,
+        IDbSession session,
+        string schema,
+        Action<string>? openInConsole = null)
+    {
+        var window = new SchemaEditorWindow(session, false, schema, openInConsole);
+        await window.InitializeAsync();
+        return await window.ShowDialog<bool>(owner);
+    }
+
+    internal static SchemaEditorWindow CreateForDebug(IDbSession session, bool create, string schema)
+        => new(session, create, create ? null : schema, null);
+
+    internal Task InitializeForDebugAsync() => InitializeAsync();
+
+    internal void SetNameForDebug(string name)
+    {
+        _name.Text = name;
+        _comment.Text = "DataSurf probe schema";
+    }
+
+    internal Task SubmitForDebugAsync() => SubmitAsync();
+
+    private Control BuildContent()
+    {
+        _headerTitle.FontSize = 15;
+        _headerTitle.FontWeight = FontWeight.SemiBold;
+        _headerTitle.Text = _create ? "新建模式" : (_originalName ?? string.Empty);
+
+        var header = new StackPanel
         {
-            _indexRows.Add(BuildIndexRow(index));
-        }
-
-        _submit.Click += async (_, _) => await SubmitAsync();
-        var close = new Button { Content = "关闭", IsCancel = true, MinWidth = 80 };
-        close.Click += (_, _) => Close();
-
-        var addColumn = new Button { Content = "添加列", MinHeight = 0, Padding = new Thickness(10, 4) };
-        addColumn.Click += (_, _) => AddColumn();
-        var addIndex = new Button { Content = "添加索引", MinHeight = 0, Padding = new Thickness(10, 4) };
-        addIndex.Click += (_, _) => AddIndex();
-
-        var body = new StackPanel
-        {
-            Spacing = 10,
+            Margin = new Thickness(16, 12, 16, 10),
+            Spacing = 2,
             Children =
             {
-                Label("列（类型与原表一致，删除即生成 drop column）"),
-                new Border
+                _headerTitle,
+                new TextBlock
                 {
-                    BorderBrush = Palette.Border,
-                    BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(4),
-                    Padding = new Thickness(8),
-                    Child = new ScrollViewer { Content = _columnsPanel, MaxHeight = 260 },
-                },
-                new StackPanel
-                {
-                    Orientation = Orientation.Horizontal,
-                    Spacing = 8,
-                    Children = { _newName, _newType, _newNullable, addColumn },
-                },
-                Label("索引"),
-                new Border
-                {
-                    BorderBrush = Palette.Border,
-                    BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(4),
-                    Padding = new Thickness(8),
-                    Child = new ScrollViewer { Content = _indexesPanel, MaxHeight = 140 },
-                },
-                new StackPanel
-                {
-                    Orientation = Orientation.Horizontal,
-                    Spacing = 8,
-                    Children = { _indexName, _indexColumns, _indexUnique, addIndex },
-                },
-                Label("将要执行"),
-                new Border
-                {
-                    BorderBrush = Palette.Border,
-                    BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(4),
-                    Child = _ddl,
-                },
-                new StackPanel
-                {
-                    Orientation = Orientation.Horizontal,
-                    Spacing = 8,
-                    HorizontalAlignment = HorizontalAlignment.Right,
-                    Children = { _status, close, _submit },
+                    Text = _create ? "在当前数据库中创建模式" : "模式名称、所有者和注释",
+                    FontSize = 11,
+                    Foreground = Palette.Muted,
                 },
             },
         };
 
-        Content = new ScrollViewer { Content = body, Margin = new Thickness(16) };
-        Rebuild();
+        var form = new StackPanel
+        {
+            Spacing = 8,
+            Margin = new Thickness(16, 0, 16, 12),
+            Children =
+            {
+                Row("名称", _name),
+                Row("所有者", _owner),
+                Row("注释", _comment),
+            },
+        };
+
+        var preview = new Border
+        {
+            Background = Palette.Surface,
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 1, 0, 0),
+            Child = new DockPanel
+            {
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = "预览",
+                        FontSize = 11,
+                        Foreground = Palette.Muted,
+                        Margin = new Thickness(12, 6, 0, 6),
+                    },
+                    _preview,
+                },
+            },
+        };
+        DockPanel.SetDock(((DockPanel)preview.Child!).Children[0], Dock.Top);
+
+        var grid = new AvaloniaGrid
+        {
+            RowDefinitions = new RowDefinitions("Auto,Auto,*"),
+            Children = { header, form, preview },
+        };
+        AvaloniaGrid.SetRow(header, 0);
+        AvaloniaGrid.SetRow(form, 1);
+        AvaloniaGrid.SetRow(preview, 2);
+        return grid;
     }
 
-    private ColumnRow BuildRow(ColumnInfo? column)
+    private Control BuildFooter()
     {
-        var name = new TextBox
-        {
-            Text = column?.Name ?? string.Empty,
-            Width = 150,
-            IsReadOnly = column is not null,
-        };
-        var type = new TextBox { Text = column?.TypeName ?? string.Empty, Width = 170 };
-        var nullable = new CheckBox { Content = "可空", IsChecked = column?.Nullable ?? true, FontSize = 12 };
-        var drop = new CheckBox { Content = "删除", FontSize = 12 };
-        foreach (var control in new Control[] { name, type, nullable, drop })
-        {
-            Attach(control);
-        }
+        var cancel = new Button { Content = "取消", IsCancel = true, MinWidth = 88 };
+        cancel.Click += (_, _) => Close(false);
 
-        var row = new StackPanel
+        var console = new Button { Content = "在控制台打开", MinWidth = 112 };
+        console.Click += (_, _) =>
+        {
+            var statements = BuildStatements();
+            if (statements.Count > 0)
+            {
+                _openInConsole?.Invoke(string.Join(Environment.NewLine + Environment.NewLine, statements));
+            }
+        };
+
+        _ok.Content = _create ? "创建" : "保存";
+        _ok.IsDefault = true;
+        _ok.MinWidth = 88;
+        _ok.Click += async (_, _) => await SubmitAsync();
+
+        var right = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 8,
-            Children =
-            {
-                name,
-                type,
-                nullable,
-                drop,
-                new TextBlock
-                {
-                    Text = column?.IsPrimaryKey == true ? "PK" : string.Empty,
-                    FontSize = 11,
-                    Foreground = Palette.Faint,
-                    VerticalAlignment = VerticalAlignment.Center,
-                },
-            },
+            Children = { console, cancel, _ok },
         };
-        _columnsPanel.Children.Add(row);
-        return new ColumnRow(column, name, type, nullable, drop);
-    }
-
-    private IndexRow BuildIndexRow(IndexInfo index)
-    {
-        var keep = new CheckBox
+        var footer = new DockPanel
         {
-            Content = index.Name + " (" + string.Join(", ", index.Columns) + (index.IsUnique ? "，唯一" : string.Empty) + ")",
-            IsChecked = true,
-            FontSize = 12,
+            Height = 52,
+            Background = Palette.Surface,
+            LastChildFill = false,
         };
-        keep.IsCheckedChanged += (_, _) => Rebuild();
-        _indexesPanel.Children.Add(keep);
-        return new IndexRow(index, keep);
+        DockPanel.SetDock(_error, Dock.Left);
+        footer.Children.Add(_error);
+        DockPanel.SetDock(right, Dock.Right);
+        footer.Children.Add(right);
+        var border = new Border
+        {
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 1, 0, 0),
+            Child = footer,
+        };
+        DockPanel.SetDock(border, Dock.Bottom);
+        return border;
     }
 
-    private void Attach(Control control)
-    {
-        switch (control)
-        {
-            case TextBox textBox:
-                textBox.TextChanged += (_, _) => Rebuild();
-                break;
-            case CheckBox checkBox:
-                checkBox.IsCheckedChanged += (_, _) => Rebuild();
-                break;
-        }
-    }
-
-    private void AddColumn()
-    {
-        if (string.IsNullOrWhiteSpace(_newName.Text) || string.IsNullOrWhiteSpace(_newType.Text))
-        {
-            _status.Text = "新列要有名字和类型";
-            return;
-        }
-
-        _rows.Add(BuildRow(new ColumnInfo(_newName.Text.Trim(), _newType.Text.Trim(), _newNullable.IsChecked == true, _rows.Count + 1)));
-        // 新列要能编辑名字：上面按“已有列”建会把名字锁住，这里放开
-        var last = _columnsPanel.Children[^1] as StackPanel;
-        if (last?.Children[0] is TextBox nameBox)
-        {
-            nameBox.IsReadOnly = false;
-        }
-
-        _newName.Text = string.Empty;
-        _newType.Text = string.Empty;
-        Rebuild();
-    }
-
-    private void AddIndex()
-    {
-        if (string.IsNullOrWhiteSpace(_indexName.Text) || string.IsNullOrWhiteSpace(_indexColumns.Text))
-        {
-            _status.Text = "索引要有名字和列";
-            return;
-        }
-
-        var columns = _indexColumns.Text.Split(',', StringSplitOptions.RemoveEmptyEntries)
-            .Select(static part => part.Trim())
-            .ToArray();
-        _indexRows.Add(BuildIndexRow(new IndexInfo(_indexName.Text.Trim(), columns, _indexUnique.IsChecked == true, false)));
-        _indexName.Text = string.Empty;
-        _indexColumns.Text = string.Empty;
-        Rebuild();
-    }
-
-    private IReadOnlyList<ColumnSpec> DesiredColumns() => _rows
-        .Select(row => new ColumnSpec(
-            row.Name.Text?.Trim() ?? string.Empty,
-            row.Type.Text?.Trim() ?? string.Empty,
-            row.Nullable.IsChecked == true,
-            row.Original is not null && row.Drop.IsChecked == true))
-        .Where(spec => spec.Name.Length > 0 && spec.TypeName.Length > 0)
-        .ToArray();
-
-    private IReadOnlyList<IndexSpec> DesiredIndexes() => _indexRows
-        .Where(row => row.Keep.IsChecked == true)
-        .Select(row => new IndexSpec(row.Original.Name, row.Original.Columns, row.Original.IsUnique))
-        .ToArray();
-
-    private void Rebuild()
+    private async Task InitializeAsync()
     {
         try
         {
-            var statements = SchemaDiff.Build(
-                _session.Descriptor.Id,
-                _schema,
-                _table,
-                _current,
-                DesiredColumns(),
-                _currentIndexes,
-                DesiredIndexes());
-            _ddl.Text = statements.Count == 0 ? "-- 还没有变更" : string.Join(";\n\n", statements) + ";";
-            _status.Text = statements.Count == 0 ? "没有变更" : statements.Count + " 条 DDL";
-            _submit.IsEnabled = statements.Count > 0;
+            var owners = await _session.ExecuteAsync(
+                "select rolname from pg_roles order by rolname",
+                CancellationToken.None);
+            _owner.ItemsSource = owners.Rows
+                .Select(static row => row[0]?.ToString() ?? string.Empty)
+                .Where(static name => name.Length > 0)
+                .ToArray();
         }
-        catch (ProviderException ex)
+        catch (ProviderException)
         {
-            _ddl.Text = "-- " + ex.Message;
-            _status.Text = ex.Message;
-            _submit.IsEnabled = false;
+            // 没有权限读角色列表时仍允许手工输入所有者。
+        }
+
+        if (_create)
+        {
+            try
+            {
+                var user = await _session.ExecuteAsync("select current_user", CancellationToken.None);
+                if (user.Rows.Count > 0)
+                {
+                    _owner.Text = Text(user.Rows[0][0]);
+                }
+            }
+            catch (ProviderException)
+            {
+                // 取不到当前用户时仍允许手工填写所有者。
+            }
+
+            UpdatePreview();
+            _name.Focus();
+            return;
+        }
+
+        try
+        {
+            var result = await _session.ExecuteWithParametersAsync(
+                """
+                select pg_get_userbyid(n.nspowner),
+                       coalesce(obj_description(n.oid, 'pg_namespace'), '')
+                from pg_namespace n
+                where n.nspname = @p1
+                """,
+                new object?[] { _originalName },
+                SqlParameterStyle.Named,
+                CancellationToken.None);
+
+            if (result.Rows.Count == 0)
+            {
+                ShowError("模式不存在或无权查看：" + _originalName);
+                _ok.IsEnabled = false;
+                return;
+            }
+
+            _originalOwner = Text(result.Rows[0][0]);
+            _originalComment = Text(result.Rows[0][1]);
+            _owner.SelectedItem = _originalOwner;
+            _owner.Text = _originalOwner;
+            _comment.Text = _originalComment;
+            UpdatePreview();
+        }
+        catch (Exception ex)
+        {
+            ShowError("读取模式失败：" + ex.Message);
+            _ok.IsEnabled = false;
         }
     }
 
     private async Task SubmitAsync()
     {
-        var desired = DesiredColumns();
-        var statements = SchemaDiff.Build(
-            _session.Descriptor.Id,
-            _schema,
-            _table,
-            _current,
-            desired,
-            _currentIndexes,
-            DesiredIndexes());
+        if (_busy)
+        {
+            return;
+        }
+
+        var statements = BuildStatements();
         if (statements.Count == 0)
         {
+            ShowError("名称不能为空");
             return;
         }
 
-        var hasRows = false;
+        _busy = true;
+        _ok.IsEnabled = false;
+        _error.IsVisible = false;
         try
         {
-            var count = await _session.ExecuteAsync("select count(*) from \"" + _schema + "\".\"" + _table + "\"", CancellationToken.None);
-            hasRows = count.Rows.Count > 0 && Convert.ToInt64(count.Rows[0][0], System.Globalization.CultureInfo.InvariantCulture) > 0;
-            SchemaDiff.EnsureAddable(_current, desired, hasRows);
-        }
-        catch (ProviderException ex)
-        {
-            _status.Text = ex.Message;
-            return;
-        }
-
-        // 提交前重读结构：别人加过列就整体中止
-        var freshColumns = await _session.GetColumnsAsync(_schema, _table, CancellationToken.None);
-        var freshIndexes = await _session.GetIndexesAsync(_schema, _table, CancellationToken.None);
-        if (SchemaDiff.Fingerprint(freshColumns, freshIndexes) != _fingerprint)
-        {
-            _status.Text = "表结构已变化，已中止；请关闭后重新打开编辑器";
-            return;
-        }
-
-        var approved = await ConfirmWindow.ShowAsync(
-            this,
-            "提交结构变更",
-            "以下 DDL 将在单个事务内对 " + _schema + "." + _table + " 执行，批准只对本次有效。",
-            string.Join(";\n", statements));
-        if (!approved)
-        {
-            _status.Text = "未获批准，未执行任何 DDL";
-            return;
-        }
-
-        _submit.IsEnabled = false;
-        try
-        {
-            await _session.BeginAsync(CancellationToken.None);
-            foreach (var statement in statements)
+            var began = false;
+            try
             {
-                await _session.ExecuteAsync(statement, CancellationToken.None);
+                await _session.BeginAsync(CancellationToken.None);
+                began = true;
+            }
+            catch (ProviderException)
+            {
+                // 单语句 provider 直接执行。
             }
 
-            await _session.CommitAsync(CancellationToken.None);
-            _status.Text = "已执行 " + statements.Count + " 条 DDL";
+            try
+            {
+                foreach (var statement in statements)
+                {
+                    await _session.ExecuteAsync(statement, CancellationToken.None);
+                }
+
+                if (began)
+                {
+                    await _session.CommitAsync(CancellationToken.None);
+                }
+            }
+            catch
+            {
+                if (began)
+                {
+                    try
+                    {
+                        await _session.RollbackAsync(CancellationToken.None);
+                    }
+                    catch (Exception)
+                    {
+                        // 回滚失败不能掩盖原始错误。
+                    }
+                }
+
+                throw;
+            }
+
             Close(true);
         }
-        catch (ProviderException ex)
+        catch (Exception ex)
         {
-            if (_session.InTransaction)
-            {
-                await _session.RollbackAsync(CancellationToken.None);
-            }
-
-            _status.Text = "已回滚：" + ex.Message;
-            _submit.IsEnabled = true;
+            ShowError("执行失败：" + ex.Message);
+        }
+        finally
+        {
+            _busy = false;
+            _ok.IsEnabled = true;
         }
     }
 
-    private static TextBlock Label(string text) => new()
+    private List<string> BuildStatements()
     {
-        Text = text,
-        FontSize = 12,
-        Foreground = Palette.Muted,
-    };
+        var statements = new List<string>();
+        var name = (_name.Text ?? string.Empty).Trim();
+        if (name.Length == 0)
+        {
+            return statements;
+        }
+
+        var owner = (_owner.Text ?? string.Empty).Trim();
+        var comment = (_comment.Text ?? string.Empty).Trim();
+        if (_create)
+        {
+            statements.Add("create schema " + Quote(name)
+                           + (owner.Length > 0 ? " authorization " + Quote(owner) : string.Empty)
+                           + ";");
+            if (comment.Length > 0)
+            {
+                statements.Add("comment on schema " + Quote(name) + " is " + Literal(comment) + ";");
+            }
+
+            return statements;
+        }
+
+        if (!name.Equals(_originalName, StringComparison.Ordinal))
+        {
+            statements.Add("alter schema " + Quote(_originalName!) + " rename to " + Quote(name) + ";");
+        }
+
+        if (owner.Length > 0 && !owner.Equals(_originalOwner, StringComparison.Ordinal))
+        {
+            statements.Add("alter schema " + Quote(name) + " owner to " + Quote(owner) + ";");
+        }
+
+        if (!comment.Equals(_originalComment, StringComparison.Ordinal))
+        {
+            statements.Add("comment on schema " + Quote(name) + " is " + Literal(comment) + ";");
+        }
+
+        return statements;
+    }
+
+    private void UpdatePreview()
+    {
+        var statements = BuildStatements();
+        _preview.Text = statements.Count == 0
+            ? string.Empty
+            : string.Join(Environment.NewLine + Environment.NewLine, statements);
+        if (statements.Count > 0)
+        {
+            _error.IsVisible = false;
+            _ok.IsEnabled = true;
+        }
+    }
+
+    private void ShowError(string message)
+    {
+        _error.Text = message;
+        _error.IsVisible = true;
+    }
+
+    private void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+        {
+            Close(false);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        {
+            _ = SubmitAsync();
+            e.Handled = true;
+        }
+    }
+
+    private static Control Row(string label, Control control)
+    {
+        var grid = new AvaloniaGrid
+        {
+            ColumnDefinitions = new ColumnDefinitions("110,*"),
+            Children =
+            {
+                new TextBlock
+                {
+                    Text = label,
+                    FontSize = 12,
+                    Foreground = Palette.Muted,
+                    VerticalAlignment = label == "注释" ? VerticalAlignment.Top : VerticalAlignment.Center,
+                    Margin = label == "注释" ? new Thickness(0, 6, 0, 0) : default,
+                },
+                control,
+            },
+        };
+        AvaloniaGrid.SetColumn(control, 1);
+        return grid;
+    }
+
+    private static string Text(object? value) =>
+        value is null or DBNull ? string.Empty : Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
+
+    private static string Quote(string identifier) =>
+        "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+
+    private static string Literal(string value) =>
+        value.Length == 0 ? "null" : "'" + value.Replace("'", "''", StringComparison.Ordinal) + "'";
 }
-
-

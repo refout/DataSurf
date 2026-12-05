@@ -18,4 +18,5 @@ public sealed record SavedConnection(
     bool AllowAgent = true,
     int? ConnectTimeoutSeconds = null,
     int? CommandTimeoutSeconds = null,
-    string? TimeZone = null);
+    string? TimeZone = null,
+    bool SavePassword = true);

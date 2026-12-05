@@ -135,6 +135,19 @@ internal sealed class PostgresSession : RelationalSession
             join pg_namespace n on n.oid = c.relnamespace
             where n.nspname = @schema
               and not t.tgisinternal
+            union all
+            select n.nspname,
+                   t.typname,
+                   case when t.typtype = 'd' then 'domain' else 'type' end
+            from pg_type t
+            join pg_namespace n on n.oid = t.typnamespace
+            left join pg_class c on c.oid = t.typrelid
+            where n.nspname = @schema
+              and (
+                  t.typtype in ('e', 'd', 'r')
+                  or (t.typtype = 'c' and c.relkind = 'c')
+              )
+              and t.typname not like '\\_%'
         ) objects
         order by kind, object_name
         """;
@@ -367,6 +380,11 @@ internal sealed class PostgresSession : RelationalSession
             }
         }
 
+        if (await LoadTypeDefinitionAsync(container, objectName, cancellationToken) is { } typeDefinition)
+        {
+            return typeDefinition;
+        }
+
         var columns = await LoadColumnsAsync(container, objectName, cancellationToken);
         if (columns.Count == 0)
         {
@@ -397,6 +415,110 @@ internal sealed class PostgresSession : RelationalSession
         return "-- 由列元数据生成，非服务器原始 DDL\ncreate table " + Quote(container) + "." + Quote(objectName) + " (\n"
             + string.Join(",\n", lines) + "\n);";
     }
+
+    /// <summary>枚举、域、复合类型和范围类型的服务器定义；界面编辑器和对象详情共用。</summary>
+    private async Task<string?> LoadTypeDefinitionAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        await using var command = Connection.CreateCommand();
+        command.CommandText = """
+            select t.typtype,
+                   format_type(t.typbasetype, t.typtypmod),
+                   t.typnotnull,
+                   t.typdefault,
+                   obj_description(t.oid, 'pg_type'),
+                   (
+                       select string_agg(quote_literal(e.enumlabel), ', ' order by e.enumsortorder)
+                       from pg_enum e
+                       where e.enumtypid = t.oid
+                   ),
+                   (
+                       select string_agg(
+                                  quote_ident(a.attname) || ' ' || format_type(a.atttypid, a.atttypmod),
+                                  ', ' order by a.attnum)
+                       from pg_attribute a
+                       where a.attrelid = t.typrelid and a.attnum > 0 and not a.attisdropped
+                   ),
+                   (select format_type(r.rngsubtype, null) from pg_range r where r.rngtypid = t.oid),
+                   (
+                       select string_agg(
+                                  '    constraint ' || quote_ident(con.conname) || ' ' ||
+                                  pg_get_constraintdef(con.oid, true),
+                                  E'\n' order by con.conname)
+                       from pg_constraint con
+                       where con.contypid = t.oid
+                   )
+            from pg_type t
+            join pg_namespace n on n.oid = t.typnamespace
+            left join pg_class c on c.oid = t.typrelid
+            where n.nspname = @schema
+              and t.typname = @name
+              and (
+                  t.typtype in ('e', 'd', 'r')
+                  or (t.typtype = 'c' and c.relkind = 'c')
+              )
+            """;
+        AddParameter(command, "schema", container);
+        AddParameter(command, "name", objectName);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken))
+        {
+            return null;
+        }
+
+        var kind = reader.GetString(0);
+        var fullName = Quote(container) + "." + Quote(objectName);
+        var comment = reader.IsDBNull(4) ? null : reader.GetString(4);
+        var ddl = kind switch
+        {
+            "e" => "create type " + fullName + " as enum ("
+                   + (reader.IsDBNull(5) ? string.Empty : reader.GetString(5)) + ");",
+            "d" => BuildDomain(fullName, reader),
+            "c" => "create type " + fullName + " as (\n    "
+                   + (reader.IsDBNull(6) ? string.Empty : reader.GetString(6)) + "\n);",
+            "r" => "create type " + fullName + " as range (subtype = "
+                   + (reader.IsDBNull(7) ? "text" : reader.GetString(7)) + ");",
+            _ => string.Empty,
+        };
+        if (ddl.Length == 0)
+        {
+            return null;
+        }
+
+        if (!string.IsNullOrEmpty(comment))
+        {
+            ddl += "\n\ncomment on " + (kind == "d" ? "domain " : "type ") + fullName
+                   + " is " + QuoteLiteral(comment) + ";";
+        }
+
+        return ddl;
+
+        static string BuildDomain(string fullName, System.Data.Common.DbDataReader reader)
+        {
+            var ddl = "create domain " + fullName + " as " + reader.GetString(1);
+            if (!reader.IsDBNull(3))
+            {
+                ddl += " default " + reader.GetString(3);
+            }
+
+            if (reader.GetBoolean(2))
+            {
+                ddl += " not null";
+            }
+
+            if (!reader.IsDBNull(8))
+            {
+                ddl += "\n" + reader.GetString(8);
+            }
+
+            return ddl + ";";
+        }
+    }
+
+    private static string QuoteLiteral(string value) =>
+        "'" + value.Replace("'", "''", StringComparison.Ordinal) + "'";
 
     private static string Quote(string identifier) => '"' + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + '"';
 

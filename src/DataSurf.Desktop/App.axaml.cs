@@ -1,7 +1,9 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media.Imaging;
+using DataSurf.Abstractions;
 using DataSurf.Core;
 using DataSurf.Core.Settings;
 
@@ -73,8 +75,75 @@ public partial class App : Application
                 await window.RunVisibleAsync();
             }
 
-            if (Environment.GetEnvironmentVariable("DS_UI_RESULTFILTER") is { Length: > 0 } resultFilter)
+            if (Environment.GetEnvironmentVariable("DS_UI_SCRIPT_RUN") == "1")
             {
+                for (var wait = 0; wait < 60 && window.SessionForDebug is null; wait++)
+                {
+                    await Task.Delay(100);
+                }
+
+                await window.DebugExecuteScriptAsync();
+                await Task.Delay(300);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_RESULTMENU") == "1")
+            {
+                await Task.Delay(300);
+                window.DebugOpenResultMenu();
+                await Task.Delay(500);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_RESULTACTIONS") == "1")
+            {
+                await Task.Delay(400);
+                Console.WriteLine("RESULT_ACTIONS=" + window.DebugResultGridActions());
+                await Task.Delay(300);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_TABS") == "1")
+            {
+                await Task.Delay(200);
+                Console.WriteLine("TABS=" + window.DebugCloseTabs());
+                await Task.Delay(300);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_TABNAV") == "1")
+            {
+                await Task.Delay(200);
+                Console.WriteLine("TABNAV=" + window.DebugTabNavigation());
+                await Task.Delay(300);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_EDITOR") == "1")
+            {
+                await Task.Delay(200);
+                Console.WriteLine("EDITOR_OPS=" + window.DebugEditorOps());
+                await Task.Delay(300);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_GOTOROW") is { Length: > 0 } gotoRow
+                && int.TryParse(gotoRow, out var rowNumber))
+            {
+                await Task.Delay(200);
+                Console.WriteLine("GOTO_ROW=" + window.DebugGoToRow(rowNumber));
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_HIDEEMPTY") == "1")
+            {
+                await Task.Delay(300);
+                var hidden = window.DebugHideEmptyColumns();
+                Console.WriteLine("HIDE_EMPTY=" + hidden);
+                await Task.Delay(300);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_AGGREGATE") == "1")
+            {
+                await Task.Delay(400);
+                window.DebugToggleAggregation();
+                await Task.Delay(400);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_RESULTFILTER") is { Length: > 0 } resultFilter)            {
                 await Task.Delay(300);
                 window.DebugFilterResult(resultFilter);
             }
@@ -100,12 +169,6 @@ public partial class App : Application
             {
                 window.ShowHistoryForTest();
                 await Task.Delay(300);
-            }
-
-            if (Environment.GetEnvironmentVariable("DS_UI_TREE_MENU") == "1")
-            {
-                await window.OpenTreeMenuForTestAsync();
-                await Task.Delay(600);
             }
 
             if (Environment.GetEnvironmentVariable("DS_UI_COMPLETE") == "1")
@@ -208,6 +271,12 @@ public partial class App : Application
             {
                 var parts = target.Split('/', 2);
                 await window.ShowObjectDetailAsync(parts.Length == 2 ? parts[0] : "public", parts[^1]);
+                if (Environment.GetEnvironmentVariable("DS_UI_DETAIL_TAB") is { Length: > 0 } detailTab)
+                {
+                    await Task.Delay(500);
+                    window.ShowDetailTabForDebug(detailTab);
+                    await Task.Delay(2000);
+                }
             }
 
             if (Environment.GetEnvironmentVariable("DS_UI_DDL") == "1")
@@ -303,19 +372,431 @@ public partial class App : Application
                 }
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_NEW_TABLE") is { Length: > 0 } newTableShot)
+            {
+                for (var wait = 0; wait < 60 && window.SessionForDebug is null; wait++)
+                {
+                    await Task.Delay(500);
+                }
+
+                var schema = Environment.GetEnvironmentVariable("DS_UI_NEW_TABLE_SCHEMA") ?? "public";
+                var tableDialog = await window.DebugShowCreateTableAsync(schema);
+                if (tableDialog is TableEditorWindow tableEditor)
+                {
+                    if (Environment.GetEnvironmentVariable("DS_UI_SEED") is { Length: > 0 })
+                    {
+                        tableEditor.SeedSampleForDebug();
+                    }
+
+                    await Task.Delay(600);
+                    using var tableBitmap = new RenderTargetBitmap(new PixelSize(920, 690), new Vector(96, 96));
+                    tableBitmap.Render(tableDialog);
+                    tableBitmap.Save(newTableShot, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + newTableShot + " 920x690 newtable");
+                    tableDialog.Close();
+                }
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_SEQUENCE") is { Length: > 0 } sequenceMode)
+            {
+                for (var wait = 0; wait < 60 && window.SessionForDebug is null; wait++)
+                {
+                    await Task.Delay(500);
+                }
+
+                var create = sequenceMode.Equals("new", StringComparison.OrdinalIgnoreCase);
+                var schema = Environment.GetEnvironmentVariable("DS_UI_SEQUENCE_SCHEMA") ?? "public";
+                var sequenceName = Environment.GetEnvironmentVariable("DS_UI_SEQUENCE_NAME") ?? "ds_sequence";
+                var sequenceDialog = await window.DebugShowSequenceEditorAsync(create, schema, sequenceName);
+                if (sequenceDialog is SequenceEditorWindow sequenceEditor)
+                {
+                    if (Environment.GetEnvironmentVariable("DS_UI_SEED") is { Length: > 0 })
+                    {
+                        sequenceEditor.SeedSampleForDebug();
+                    }
+
+                    await Task.Delay(700);
+                    if (Environment.GetEnvironmentVariable("DS_UI_SEQUENCE_SAVE") == "1")
+                    {
+                        await sequenceEditor.SubmitForDebugAsync();
+                        await Task.Delay(900);
+                    }
+
+                    if (Environment.GetEnvironmentVariable("DS_UI_SEQUENCE_SHOT") is { Length: > 0 } sequenceShot)
+                    {
+                        using var sequenceBitmap = new RenderTargetBitmap(new PixelSize(760, 620), new Vector(96, 96));
+                        sequenceBitmap.Render(sequenceDialog);
+                        sequenceBitmap.Save(sequenceShot, PngBitmapEncoderOptions.Default);
+                        Console.WriteLine("SHOT=" + sequenceShot + " 760x620 sequence");
+                    }
+
+                    sequenceDialog.Close();
+                }
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_ROUTINE") is { Length: > 0 } routineMode)
+            {
+                for (var wait = 0; wait < 60 && window.SessionForDebug is null; wait++)
+                {
+                    await Task.Delay(500);
+                }
+
+                var create = routineMode.Equals("new", StringComparison.OrdinalIgnoreCase);
+                var procedure = routineMode.Contains("procedure", StringComparison.OrdinalIgnoreCase);
+                var schema = Environment.GetEnvironmentVariable("DS_UI_ROUTINE_SCHEMA") ?? "public";
+                var routineName = Environment.GetEnvironmentVariable("DS_UI_ROUTINE_NAME") ?? "ds_probe_fn";
+                var routineDialog = await window.DebugShowRoutineEditorAsync(create, procedure, schema, routineName);
+                if (routineDialog is RoutineEditorWindow routineEditor)
+                {
+                    await Task.Delay(700);
+                    if (Environment.GetEnvironmentVariable("DS_UI_ROUTINE_SAVE") == "1")
+                    {
+                        await routineEditor.SubmitForDebugAsync();
+                        await Task.Delay(900);
+                    }
+
+                    if (Environment.GetEnvironmentVariable("DS_UI_ROUTINE_SHOT") is { Length: > 0 } routineShot)
+                    {
+                        using var routineBitmap = new RenderTargetBitmap(new PixelSize(920, 700), new Vector(96, 96));
+                        routineBitmap.Render(routineDialog);
+                        routineBitmap.Save(routineShot, PngBitmapEncoderOptions.Default);
+                        Console.WriteLine("SHOT=" + routineShot + " 920x700 routine");
+                    }
+
+                    routineDialog.Close();
+                }
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_TRIGGER") is { Length: > 0 } triggerMode)
+            {
+                for (var wait = 0; wait < 60 && window.SessionForDebug is null; wait++)
+                {
+                    await Task.Delay(500);
+                }
+
+                var create = triggerMode.Equals("new", StringComparison.OrdinalIgnoreCase);
+                var schema = Environment.GetEnvironmentVariable("DS_UI_TRIGGER_SCHEMA") ?? "public";
+                var triggerName = Environment.GetEnvironmentVariable("DS_UI_TRIGGER_NAME") ?? "ds_probe_trg";
+                var triggerDialog = await window.DebugShowTriggerEditorAsync(create, schema, triggerName);
+                if (triggerDialog is TriggerEditorWindow triggerEditor)
+                {
+                    if (create && Environment.GetEnvironmentVariable("DS_UI_TRIGGER_SEED") is { Length: > 0 })
+                    {
+                        var table = Environment.GetEnvironmentVariable("DS_UI_TRIGGER_TABLE") ?? "users";
+                        var function = Environment.GetEnvironmentVariable("DS_UI_TRIGGER_FUNCTION") ?? "ds_trg_fn";
+                        triggerEditor.SeedNewForDebug(triggerName, table, function);
+                    }
+
+                    await Task.Delay(700);
+                    if (Environment.GetEnvironmentVariable("DS_UI_TRIGGER_SAVE") == "1")
+                    {
+                        await triggerEditor.SubmitForDebugAsync();
+                        await Task.Delay(900);
+                    }
+
+                    if (Environment.GetEnvironmentVariable("DS_UI_TRIGGER_SHOT") is { Length: > 0 } triggerShot)
+                    {
+                        using var triggerBitmap = new RenderTargetBitmap(new PixelSize(840, 700), new Vector(96, 96));
+                        triggerBitmap.Render(triggerDialog);
+                        triggerBitmap.Save(triggerShot, PngBitmapEncoderOptions.Default);
+                        Console.WriteLine("SHOT=" + triggerShot + " 840x700 trigger");
+                    }
+
+                    triggerDialog.Close();
+                }
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_TYPE") is { Length: > 0 } typeMode)
+            {
+                for (var wait = 0; wait < 60 && window.SessionForDebug is null; wait++)
+                {
+                    await Task.Delay(500);
+                }
+
+                await Task.Delay(1500);
+                var create = typeMode.Equals("new", StringComparison.OrdinalIgnoreCase);
+                var schema = Environment.GetEnvironmentVariable("DS_UI_TYPE_SCHEMA") ?? "public";
+                var typeName = Environment.GetEnvironmentVariable("DS_UI_TYPE_NAME") ?? "ds_mood";
+                var typeKind = Environment.GetEnvironmentVariable("DS_UI_TYPE_KIND") ?? "type";
+                var typeDialog = await window.DebugShowTypeEditorAsync(create, schema, typeName, typeKind);
+                if (typeDialog is TypeEditorWindow typeEditor)
+                {
+                    if (create && Environment.GetEnvironmentVariable("DS_UI_TYPE_SEED") is { Length: > 0 })
+                    {
+                        if (typeKind.Equals("domain", StringComparison.OrdinalIgnoreCase))
+                        {
+                            typeEditor.SeedDomainForDebug();
+                        }
+                        else
+                        {
+                            typeEditor.SeedSampleForDebug();
+                        }
+                    }
+
+                    await Task.Delay(700);
+                    if (Environment.GetEnvironmentVariable("DS_UI_TYPE_SAVE") == "1")
+                    {
+                        await typeEditor.SubmitForDebugAsync();
+                        await Task.Delay(900);
+                    }
+
+                    if (Environment.GetEnvironmentVariable("DS_UI_TYPE_SHOT") is { Length: > 0 } typeShot)
+                    {
+                        using var typeBitmap = new RenderTargetBitmap(new PixelSize(740, 680), new Vector(96, 96));
+                        typeBitmap.Render(typeDialog);
+                        typeBitmap.Save(typeShot, PngBitmapEncoderOptions.Default);
+                        Console.WriteLine("SHOT=" + typeShot + " 740x680 type");
+                    }
+
+                    typeDialog.Close();
+                }
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_ROLE_EDIT") is { Length: > 0 } roleEditMode)
+            {
+                for (var wait = 0; wait < 60 && window.SessionForDebug is null; wait++)
+                {
+                    await Task.Delay(500);
+                }
+
+                var create = roleEditMode.Equals("new", StringComparison.OrdinalIgnoreCase);
+                var roleName = Environment.GetEnvironmentVariable("DS_UI_ROLE_NAME") ?? "ds_role_probe";
+                var roleEditorDialog = await window.DebugShowRoleEditorAsync(create, roleName);
+                if (roleEditorDialog is RoleEditorWindow roleEditor)
+                {
+                    if (create && Environment.GetEnvironmentVariable("DS_UI_ROLE_SEED") is { Length: > 0 })
+                    {
+                        roleEditor.SeedSampleForDebug();
+                    }
+
+                    await Task.Delay(700);
+                    if (Environment.GetEnvironmentVariable("DS_UI_ROLE_SAVE") == "1")
+                    {
+                        await roleEditor.SubmitForDebugAsync();
+                        await Task.Delay(900);
+                    }
+
+                    if (Environment.GetEnvironmentVariable("DS_UI_ROLE_EDIT_SHOT") is { Length: > 0 } roleEditShot)
+                    {
+                        using var roleEditBitmap = new RenderTargetBitmap(new PixelSize(720, 680), new Vector(96, 96));
+                        roleEditBitmap.Render(roleEditorDialog);
+                        roleEditBitmap.Save(roleEditShot, PngBitmapEncoderOptions.Default);
+                        Console.WriteLine("SHOT=" + roleEditShot + " 720x680 role-editor");
+                    }
+
+                    roleEditorDialog.Close();
+                }
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_ROLE") is { Length: > 0 })
+            {
+                for (var wait = 0; wait < 60 && window.SessionForDebug is null; wait++)
+                {
+                    await Task.Delay(500);
+                }
+
+                var roleDialog = await window.DebugShowRoleManagerAsync();
+                if (roleDialog is not null)
+                {
+                    await Task.Delay(700);
+                    if (Environment.GetEnvironmentVariable("DS_UI_ROLE_SHOT") is { Length: > 0 } roleShot)
+                    {
+                        using var roleBitmap = new RenderTargetBitmap(new PixelSize(760, 620), new Vector(96, 96));
+                        roleBitmap.Render(roleDialog);
+                        roleBitmap.Save(roleShot, PngBitmapEncoderOptions.Default);
+                        Console.WriteLine("SHOT=" + roleShot + " 760x620 role");
+                    }
+
+                    roleDialog.Close();
+                }
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_RESULT_COLLAPSE") == "1")
+            {
+                for (var wait = 0; wait < 60 && window.SessionForDebug is null; wait++)
+                {
+                    await Task.Delay(500);
+                }
+
+                await Task.Delay(2000);
+                window.DebugToggleResultCollapsed();
+                await Task.Delay(500);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_KEYCASE") is { Length: > 0 } keyCase)
+            {
+                window.DebugKeywordCase(keyCase.Equals("upper", StringComparison.OrdinalIgnoreCase));
+                await Task.Delay(500);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_EXPLAIN") == "1")
+            {
+                for (var wait = 0; wait < 60 && window.SessionForDebug is null; wait++)
+                {
+                    await Task.Delay(200);
+                }
+
+                await window.DebugExplainAnalyzeAsync();
+                await Task.Delay(800);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_COPYNAME") == "1")
+            {
+                for (var wait = 0; wait < 60 && window.SessionForDebug is null; wait++)
+                {
+                    await Task.Delay(200);
+                }
+
+                await window.DebugCopyQualifiedNameAsync();
+                await Task.Delay(300);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_SCHEMA_OBJECT") is { Length: > 0 } schemaMode)
+            {
+                for (var wait = 0; wait < 60 && window.SessionForDebug is null; wait++)
+                {
+                    await Task.Delay(500);
+                }
+
+                var create = schemaMode.Equals("new", StringComparison.OrdinalIgnoreCase);
+                var schemaName = Environment.GetEnvironmentVariable("DS_UI_SCHEMA_OBJECT_NAME") ?? "ds_schema";
+                var schemaDialog = await window.DebugShowSchemaDialogAsync(create, schemaName);
+                if (schemaDialog is SchemaEditorWindow schemaEditor)
+                {
+                    if (create)
+                    {
+                        schemaEditor.SetNameForDebug(schemaName);
+                    }
+
+                    await Task.Delay(700);
+                    if (Environment.GetEnvironmentVariable("DS_UI_SCHEMA_OBJECT_SAVE") == "1")
+                    {
+                        await schemaEditor.SubmitForDebugAsync();
+                        await Task.Delay(900);
+                    }
+
+                    if (Environment.GetEnvironmentVariable("DS_UI_SCHEMA_OBJECT_SHOT") is { Length: > 0 } schemaShot)
+                    {
+                        using var schemaBitmap = new RenderTargetBitmap(new PixelSize(680, 540), new Vector(96, 96));
+                        schemaBitmap.Render(schemaDialog);
+                        schemaBitmap.Save(schemaShot, PngBitmapEncoderOptions.Default);
+                        Console.WriteLine("SHOT=" + schemaShot + " 680x540 schema");
+                    }
+
+                    schemaDialog.Close();
+                }
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_DB_EDIT") is { Length: > 0 } databaseEdit)
+            {
+                for (var wait = 0; wait < 60 && window.SessionForDebug is null; wait++)
+                {
+                    await Task.Delay(500);
+                }
+
+                var create = databaseEdit.Equals("new", StringComparison.OrdinalIgnoreCase);
+                var databaseDialog = await window.DebugShowDatabaseEditorAsync(create, create ? string.Empty : databaseEdit);
+                if (databaseDialog is not null)
+                {
+                    if (Environment.GetEnvironmentVariable("DS_UI_SEED") is { Length: > 0 }
+                        && databaseDialog is DatabaseEditorWindow databaseEditor)
+                    {
+                        databaseEditor.SeedSampleForDebug();
+                    }
+
+                    await Task.Delay(600);
+                    if (Environment.GetEnvironmentVariable("DS_UI_DB_EDIT_SHOT") is { Length: > 0 } databaseShot)
+                    {
+                        using var databaseBitmap = new RenderTargetBitmap(new PixelSize(760, 610), new Vector(96, 96));
+                        databaseBitmap.Render(databaseDialog);
+                        databaseBitmap.Save(databaseShot, PngBitmapEncoderOptions.Default);
+                        Console.WriteLine("SHOT=" + databaseShot + " 760x610 database");
+                    }
+
+                    databaseDialog.Close();
+                }
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_VIEW_EDIT") is { Length: > 0 } viewEdit)
+            {
+                for (var wait = 0; wait < 60 && window.SessionForDebug is null; wait++)
+                {
+                    await Task.Delay(500);
+                }
+
+                var create = viewEdit.Equals("new", StringComparison.OrdinalIgnoreCase);
+                var parts = viewEdit.Split('/', 2);
+                var viewDialog = await window.DebugShowViewEditorAsync(
+                    create,
+                    create ? "public" : parts.Length == 2 ? parts[0] : "public",
+                    create ? string.Empty : parts[^1]);
+                if (viewDialog is not null)
+                {
+                    if (Environment.GetEnvironmentVariable("DS_UI_SEED") is { Length: > 0 }
+                        && viewDialog is ViewEditorWindow viewEditor)
+                    {
+                        viewEditor.SeedSampleForDebug();
+                    }
+
+                    await Task.Delay(600);
+                    if (Environment.GetEnvironmentVariable("DS_UI_VIEW_SHOT") is { Length: > 0 } viewShot)
+                    {
+                        using var viewBitmap = new RenderTargetBitmap(
+                            new PixelSize(
+                                Math.Max(1, (int)Math.Round(viewDialog.Bounds.Width)),
+                                Math.Max(1, (int)Math.Round(viewDialog.Bounds.Height))),
+                            new Vector(96, 96));
+                        viewBitmap.Render(viewDialog);
+                        viewBitmap.Save(viewShot, PngBitmapEncoderOptions.Default);
+                        Console.WriteLine("SHOT=" + viewShot + " " + viewBitmap.PixelSize.Width + "x"
+                                          + viewBitmap.PixelSize.Height + " view");
+                    }
+
+                    viewDialog.Close();
+                }
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_INSERT_ROW") is { Length: > 0 } insertShot)
+            {
+                ColumnInfo[] columns =
+                [
+                    new("id", "bigint", false, 0, IsPrimaryKey: true, IsIdentity: true),
+                    new("name", "text", false, 1),
+                    new("status", "text", true, 2, DefaultValue: "'active'"),
+                    new("created_at", "timestamptz", true, 3, DefaultValue: "now()"),
+                ];
+                var insertDialog = InsertRowWindow.ForTest("public", "users", columns);
+                insertDialog.Show();
+                await Task.Delay(600);
+                using var insertBitmap = new RenderTargetBitmap(new PixelSize(680, 600), new Vector(96, 96));
+                insertBitmap.Render(insertDialog);
+                insertBitmap.Save(insertShot, PngBitmapEncoderOptions.Default);
+                Console.WriteLine("SHOT=" + insertShot + " 660x600 insertrow");
+                insertDialog.Close();
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_EDIT_CONN") is { Length: > 0 } editConnection)
             {
-                var dialog = window.CreateEditDialogForTest(editConnection);
+                var schemaList = Environment.GetEnvironmentVariable("DS_UI_EDIT_CONN_SCHEMAS") is { Length: > 0 } schemaText
+                    ? schemaText.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    : null;
+                var dialog = window.CreateEditDialogForTest(editConnection, schemaList);
                 if (dialog is not null)
                 {
                     dialog.Show();
+                    if (Environment.GetEnvironmentVariable("DS_UI_EDIT_CONN_PAGE") is { Length: > 0 } pageIndex
+                        && int.TryParse(pageIndex, out var page))
+                    {
+                        dialog.ShowPageForTest(page);
+                    }
+
                     await Task.Delay(600);
                     if (Environment.GetEnvironmentVariable("DS_UI_EDIT_CONN_SHOT") is { Length: > 0 } editShot)
                     {
-                        using var editBitmap = new RenderTargetBitmap(new PixelSize(600, 660), new Vector(96, 96));
+                        using var editBitmap = new RenderTargetBitmap(new PixelSize(820, 610), new Vector(96, 96));
                         editBitmap.Render(dialog);
                         editBitmap.Save(editShot, PngBitmapEncoderOptions.Default);
-                        Console.WriteLine("SHOT=" + editShot + " 600x660 editconn");
+                        Console.WriteLine("SHOT=" + editShot + " 820x610 editconn");
                     }
 
                     dialog.Close();
@@ -397,6 +878,73 @@ public partial class App : Application
                 var parts = tableEdit.Split(':', 2);
                 await window.TableEditForTestAsync("public", parts[0], 0, int.Parse((parts.Length > 1 ? parts[1] : "1")), "edited-by-selfcheck");
                 await Task.Delay(200);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_TEXT") == "1")
+            {
+                Console.WriteLine("TEXT " + window.DebugTextTransforms());
+                await Task.Delay(200);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_GRIDBULK") is { Length: > 0 } gridBulk)
+            {
+                Console.WriteLine("GRIDBULK " + await window.DebugGridBulkAsync("public", gridBulk));
+                await Task.Delay(200);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_NAV") == "1")
+            {
+                Console.WriteLine("NAV " + window.DebugNavigation());
+                await Task.Delay(200);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_ANALYTICS") is { Length: > 0 } analytics)
+            {
+                Console.WriteLine("ANALYTICS " + await window.DebugGridAnalyticsAsync("public", analytics));
+                await Task.Delay(200);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_SQLTEMPLATES") == "1")
+            {
+                Console.WriteLine("SQLTEMPLATES " + window.DebugSqlTemplates());
+                await Task.Delay(200);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_BULKTABS") == "1")
+            {
+                Console.WriteLine("BULKTABS " + window.DebugBulkTabs());
+                await Task.Delay(200);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_EXTFMT") is { Length: > 0 } extFormat)
+            {
+                Console.WriteLine("EXTFMT " + await window.DebugExtendedFormatsAsync("public", extFormat));
+                await Task.Delay(200);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_FIND") == "1")
+            {
+                Console.WriteLine("FIND " + window.DebugFindReplace());
+                await Task.Delay(400);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_TABPOLICY") == "1")
+            {
+                Console.WriteLine("TABPOLICY " + window.DebugTabPolicies());
+                await Task.Delay(300);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_WORKSPACE") == "1")
+            {
+                Console.WriteLine("WORKSPACE " + await window.DebugWorkspaceAsync());
+                await Task.Delay(300);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_TABLE_GRID") is { Length: > 0 } tableGrid)
+            {
+                var parts = tableGrid.Split(':', 2);
+                await window.TableGridOpsForTestAsync("public", parts[0]);
+                await Task.Delay(300);
             }
 
             if (Environment.GetEnvironmentVariable("DS_UI_TABLE_COMMIT") == "1")
@@ -530,11 +1078,17 @@ public partial class App : Application
             {
                 var dialog = window.CreateSettingsForTest();
                 dialog.Show();
+                if (Environment.GetEnvironmentVariable("DS_UI_SETTINGS_PAGE") is { Length: > 0 } settingsPage
+                    && dialog is SettingsWindow settingsWindow)
+                {
+                    settingsWindow.SelectPageForTest(settingsPage);
+                }
+
                 await Task.Delay(500);
-                using var settingsBitmap = new RenderTargetBitmap(new PixelSize(520, 780), new Vector(96, 96));
+                using var settingsBitmap = new RenderTargetBitmap(new PixelSize(860, 640), new Vector(96, 96));
                 settingsBitmap.Render(dialog);
                 settingsBitmap.Save(path, PngBitmapEncoderOptions.Default);
-                Console.WriteLine("SHOT=" + path + " 520x780 settings");
+                Console.WriteLine("SHOT=" + path + " 860x640 settings");
                 dialog.Close();
                 Console.WriteLine("UI_SHOT=PASS");
                 desktop.Shutdown(0);
@@ -649,17 +1203,6 @@ public partial class App : Application
                 await Task.Delay(600);
             }
 
-            if (Environment.GetEnvironmentVariable("DS_UI_TREE_EXPAND") == "1")
-            {
-                window.ExpandTreeForTest();
-                await Task.Delay(900);
-            }
-
-            if (Environment.GetEnvironmentVariable("DS_UI_SAVED") == "1")
-            {
-                Console.WriteLine("SAVED=" + window.SavedConnectionNamesForTest());
-            }
-
             if (Environment.GetEnvironmentVariable("DS_UI_CONNECT_SAVED") is { Length: > 0 } savedConnect)
             {
                 foreach (var savedName in savedConnect.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
@@ -669,6 +1212,125 @@ public partial class App : Application
                 }
 
                 await Task.Delay(1500);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_CONN_EDIT") is { Length: > 0 } connectionEdit)
+            {
+                for (var wait = 0; wait < 60 && window.SessionForDebug is null; wait++)
+                {
+                    await Task.Delay(500);
+                }
+
+                await window.DebugEditConnectionAsync(connectionEdit);
+                await Task.Delay(700);
+                if (window.DebugConnectionDialog is { } connectionDialog)
+                {
+                    if (Environment.GetEnvironmentVariable("DS_UI_CONN_TAB") is { Length: > 0 } tabText
+                        && int.TryParse(tabText, out var tab)
+                        && connectionDialog is ConnectDialog connectDialog)
+                    {
+                        connectDialog.SelectTabForDebug(tab);
+                        await Task.Delay(500);
+                    }
+
+                    if (Environment.GetEnvironmentVariable("DS_UI_CONN_DB") is { Length: > 0 } databaseName
+                        && connectionDialog is ConnectDialog databaseDialog)
+                    {
+                        databaseDialog.SelectDatabaseForDebug(databaseName);
+                        await Task.Delay(1800);
+                    }
+
+                    if (Environment.GetEnvironmentVariable("DS_UI_CONN_EDIT_SHOT") is { Length: > 0 } connectionShot)
+                    {
+                        using var connectionBitmap = new RenderTargetBitmap(new PixelSize(820, 610), new Vector(96, 96));
+                        connectionBitmap.Render(connectionDialog);
+                        connectionBitmap.Save(connectionShot, PngBitmapEncoderOptions.Default);
+                        Console.WriteLine("SHOT=" + connectionShot + " 820x610 connection");
+                    }
+                }
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_OPEN_AFTER_CONNECT") is { Length: > 0 } openAfter)
+            {
+                var openParts = openAfter.Split('/', 2);
+                await window.OpenTableDocumentForTestAsync(
+                    openParts.Length == 2 ? openParts[0] : "public",
+                    openParts[^1]);
+                await Task.Delay(1200);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_WHERE_AFTER_CONNECT") is { Length: > 0 } whereAfter)
+            {
+                var whereParts = whereAfter.Split(':', 2);
+                var whereTarget = whereParts[0].Split('/', 2);
+                await window.WhereForTestAsync(
+                    whereTarget.Length == 2 ? whereTarget[0] : "public",
+                    whereTarget[^1],
+                    whereParts.Length == 2 ? whereParts[1] : string.Empty);
+                await Task.Delay(800);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_HEADER_FILTER") is { Length: > 0 } headerFilterShot)
+            {
+                var filterParts = headerFilterShot.Split(':', 3);
+                var filterTarget = filterParts[0].Split('/', 2);
+                var document = await window.OpenTableDocumentForTestAsync(
+                    filterTarget.Length == 2 ? filterTarget[0] : "public",
+                    filterTarget[^1]);
+                await Task.Delay(900);
+                if (document is not null)
+                {
+                    var column = filterParts.Length > 1 ? int.Parse(filterParts[1]) : 0;
+                    var filterPath = filterParts.Length > 2 ? filterParts[2] : Path.Combine(Path.GetTempPath(), "ds-header-filter.png");
+                    var panel = document.DebugFilterPanel(column);
+                    var host = new Window
+                    {
+                        Width = 480,
+                        Height = 600,
+                        Background = Palette.Background,
+                        Content = panel,
+                    };
+                    host.Show();
+                    await Task.Delay(500);
+                    using var filterBitmap = new RenderTargetBitmap(new PixelSize(480, 600), new Vector(96, 96));
+                    filterBitmap.Render(host);
+                    filterBitmap.Save(filterPath, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + filterPath + " 480x600 headerfilter");
+                    host.Close();
+                    var opened = document.DebugOpenHeaderFilter(column);
+                    await Task.Delay(300);
+                    Console.WriteLine("HEADERFILTER_OPENED=" + opened);
+                    if (Environment.GetEnvironmentVariable("DS_UI_HEADER_FILTER_CHECK") is { Length: > 0 } checkValue)
+                    {
+                        var checkedValue = document.DebugCheckHeaderFilterValue(checkValue);
+                        await Task.Delay(500);
+                        Console.WriteLine("HEADERFILTER_CHECKED=" + checkedValue + " " + document.DebugFilterState);
+                    }
+                }
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_TREE_EXPAND") == "1")
+            {
+                window.ExpandTreeForTest();
+                await Task.Delay(900);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_TREE_MENU") == "1")
+            {
+                await window.OpenTreeMenuForTestAsync();
+                await Task.Delay(600);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_HOLD") is { Length: > 0 } hold
+                && int.TryParse(hold, out var holdSeconds) && holdSeconds > 0)
+            {
+                Console.WriteLine("HOLD=" + holdSeconds);
+                await Task.Delay(TimeSpan.FromSeconds(holdSeconds));
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_SAVED") == "1")
+            {
+                Console.WriteLine("SAVED=" + window.SavedConnectionNamesForTest());
             }
 
             if (Environment.GetEnvironmentVariable("DS_UI_RECONNECT_FLOW") is { Length: > 0 } reconnectMode)
@@ -784,6 +1446,11 @@ public partial class App : Application
         }
 
         Console.WriteLine(failed == 0 ? "UI_SHOT=PASS" : "UI_SHOT=FAIL");
+        if (Environment.GetEnvironmentVariable("DS_UI_HOLD") == "1")
+        {
+            return;
+        }
+
         desktop.Shutdown(failed);
     }
 }

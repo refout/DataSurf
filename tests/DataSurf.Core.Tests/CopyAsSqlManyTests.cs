@@ -50,6 +50,22 @@ public sealed class CopyAsSqlManyTests
     }
 
     [Fact]
+    public void DeleteRequiresKey()
+    {
+        Assert.Null(CopyAsSql.DeleteMany(null, "t", Sample(), new[] { 0 }, Array.Empty<string>()));
+    }
+
+    [Fact]
+    public void DeleteUsesPrimaryKeyInWhere()
+    {
+        var statements = CopyAsSql.DeleteMany(null, "t", Sample(), new[] { 0, 1 }, new[] { "id" });
+        Assert.NotNull(statements);
+        Assert.Equal(2, statements!.Count);
+        Assert.Equal("delete from \"t\" where \"id\" = 1;", statements[0]);
+        Assert.Contains("where \"id\" = 2", statements[1], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void SelectedColumnsOnly()
     {
         var statements = CopyAsSql.InsertMany(null, "t", Sample(), new[] { 0 }, new[] { 1 });

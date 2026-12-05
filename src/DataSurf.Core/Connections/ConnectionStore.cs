@@ -56,8 +56,10 @@ public sealed class ConnectionStore
         SavedConnection connection,
         string? databasePassword = null,
         string? sshPassword = null,
-        string? proxyPassword = null)
-    {        var (sanitized, inlineDatabasePassword) = ConnectionSecretSplitter.Split(connection.ProviderId, connection.ConnectionString);
+        string? proxyPassword = null,
+        bool saveDatabasePassword = true)
+    {
+        var (sanitized, inlineDatabasePassword) = ConnectionSecretSplitter.Split(connection.ProviderId, connection.ConnectionString);
         var effectiveDatabasePassword = databasePassword ?? inlineDatabasePassword;
 
         var stored = connection with
@@ -71,9 +73,13 @@ public sealed class ConnectionStore
         entries.Add(stored);
         WriteConnections(entries);
 
-        if (effectiveDatabasePassword is { Length: > 0 })
+        if (saveDatabasePassword && effectiveDatabasePassword is { Length: > 0 })
         {
             SetSecret(Key(stored.Id, "db"), effectiveDatabasePassword);
+        }
+        else if (!saveDatabasePassword)
+        {
+            RemoveSecret(Key(stored.Id, "db"));
         }
 
         if (sshPassword is { Length: > 0 })
@@ -88,7 +94,7 @@ public sealed class ConnectionStore
 
         return stored with
         {
-            HasSecret = effectiveDatabasePassword is { Length: > 0 }
+            HasSecret = saveDatabasePassword && effectiveDatabasePassword is { Length: > 0 }
                         || sshPassword is { Length: > 0 }
                         || proxyPassword is { Length: > 0 },
         };
@@ -154,7 +160,8 @@ public sealed class ConnectionStore
             saved.AllowAgent,
             saved.ConnectTimeoutSeconds,
             saved.CommandTimeoutSeconds,
-            saved.TimeZone);
+            saved.TimeZone,
+            saved.SavePassword);
     }
 
     /// <summary>当前平台的密码是否真的加密了，用于如实提示。</summary>

@@ -1,11 +1,13 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
 using DataSurf.Core.Editing;
 using DataSurf.Core.Sql;
+using AvaloniaGrid = Avalonia.Controls.Grid;
 
 namespace DataSurf.Desktop;
 
@@ -23,13 +25,20 @@ internal sealed class TableDocument : UserControl
     private readonly string _table;
     private readonly ResultGridView _grid = new();
     private readonly TextBlock _summary = new();
-    private readonly TextBlock _title = new();
     private readonly Button _refresh = new();
+    private readonly Button _history = new();
+    private readonly Button _stop = new();
+    private readonly Button _undo = new();
+    private readonly Button _redo = new();
+    private CancellationTokenSource? _loadCts;
     private readonly ComboBox _limit = new();
     private readonly Button _more = new();
     private readonly TextBox _filter = new();
-    private readonly TextBox _where = new();
-    private readonly CheckBox _filterRows = new() { Content = "过滤行", IsChecked = true, VerticalAlignment = VerticalAlignment.Center };
+    private readonly SqlInlineEditor _where = new("筛选条件");
+    private readonly SqlInlineEditor _orderBy = new("排序列", orderBy: true);
+    private readonly Border _searchHost = new();
+    private readonly Button _searchButton = new();
+    private readonly Button _filterButton = new();
     private readonly Button _columnsButton = new();
     private readonly TextBlock _hiddenBadge = new();
     private readonly Border _editBar = new();
@@ -40,8 +49,10 @@ internal sealed class TableDocument : UserControl
     private IReadOnlyList<ForeignKeyInfo> _foreignKeys = Array.Empty<ForeignKeyInfo>();
     private IReadOnlyList<ColumnInfo> _columns = Array.Empty<ColumnInfo>();
     private string _whereClause = string.Empty;
+    private string _orderByClause = string.Empty;
     private bool _freezeFirst;
     private bool _applyingLayout;
+    private readonly List<(string Where, string Order)> _historyEntries = new();
     private readonly List<(string Column, bool Descending)> _orders = new();
 
     public TableDocument(IDbSession session, string schema, string table, int defaultLimit = DefaultLimit)
@@ -54,6 +65,7 @@ internal sealed class TableDocument : UserControl
 
         _grid.FilterChanged += UpdateSummary;
         _grid.SortRequested += (index, append) => _ = SortByColumnAsync(index, append);
+        _grid.SortDirectionRequested += (index, descending) => _ = SortByColumnAsync(index, append: false, descending);
         _grid.ColumnOrderChanged += order =>
         {
             if (!_applyingLayout)
@@ -62,17 +74,44 @@ internal sealed class TableDocument : UserControl
             }
         };
 
-        _title.Text = Key;
-        _title.FontSize = 12;
-        _title.FontFamily = FontFamily.Parse(Palette.MonoFont);
-        _title.Foreground = Palette.TextStrong;
-        _title.VerticalAlignment = VerticalAlignment.Center;
+        IReadOnlyList<string> ColumnNames() => _columns.Select(static column => column.Name).ToArray();
+        _where.Assistant = new SqlInlineAssistant(_table, ColumnNames);
+        _orderBy.Assistant = new SqlInlineAssistant(_table, ColumnNames);
 
-        _refresh.Content = Icons.View("refresh", Tokens.Icon, Palette.Muted);
+        _refresh.Content = Icons.View("refresh", Tokens.Icon, Palette.Text);
         _refresh.Classes.Add("icon");
         _refresh.VerticalAlignment = VerticalAlignment.Center;
         ToolTip.SetTip(_refresh, "重新载入数据");
         _refresh.Click += async (_, _) => await ReloadAsync();
+
+        _stop.Classes.Add("icon");
+        _stop.Content = Icons.View("stop", Tokens.Icon, Palette.Text);
+        _stop.VerticalAlignment = VerticalAlignment.Center;
+        _stop.IsEnabled = false;
+        ToolTip.SetTip(_stop, "停止当前读取");
+        _stop.Click += (_, _) => _loadCts?.Cancel();
+
+        _history.Classes.Add("icon");
+        _history.Content = Icons.View("history", Tokens.Icon, Palette.Text);
+        _history.VerticalAlignment = VerticalAlignment.Center;
+        ToolTip.SetTip(_history, "这张表的 WHERE / ORDER BY 历史");
+        var historyFlyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedLeft };
+        historyFlyout.Opening += (_, _) => historyFlyout.Content = BuildHistoryPanel(historyFlyout);
+        _history.Flyout = historyFlyout;
+
+        _undo.Classes.Add("icon");
+        _undo.Content = Icons.View("undo", Tokens.Icon, Palette.Text);
+        _undo.VerticalAlignment = VerticalAlignment.Center;
+        _undo.IsEnabled = false;
+        ToolTip.SetTip(_undo, "撤销未提交的单元格改动");
+        _undo.Click += (_, _) => _grid.Undo();
+
+        _redo.Classes.Add("icon");
+        _redo.Content = Icons.View("redo", Tokens.Icon, Palette.Text);
+        _redo.VerticalAlignment = VerticalAlignment.Center;
+        _redo.IsEnabled = false;
+        ToolTip.SetTip(_redo, "重做未提交的单元格改动");
+        _redo.Click += (_, _) => _grid.Redo();
 
         _limit.ItemsSource = new[] { "100", "500", "1 000", "5 000", "20 000" };
         _limit.SelectedIndex = _rowLimit switch
@@ -94,7 +133,7 @@ internal sealed class TableDocument : UserControl
             }
         };
 
-        _more.Content = "取更多";
+        _more.Content = "获取下一页";
         _more.VerticalAlignment = VerticalAlignment.Center;
         _more.IsVisible = false;
         ToolTip.SetTip(_more, "按当前上限再取下一档；本地筛选继续作用于新取到的行");
@@ -111,36 +150,74 @@ internal sealed class TableDocument : UserControl
         _summary.FontSize = 12;
         _summary.Foreground = Palette.Muted;
         _summary.VerticalAlignment = VerticalAlignment.Center;
-        _summary.Margin = new Thickness(0, 0, 12, 0);
+        _summary.Margin = new Thickness(8, 0, 0, 0);
 
-        _filter.PlaceholderText = "输入文本";
-        _filter.Width = 110;
+        _filter.PlaceholderText = "搜索当前结果";
+        _filter.Width = 220;
         _filter.VerticalAlignment = VerticalAlignment.Center;
         _filter.TextChanged += (_, _) =>
         {
-            _grid.SetFilter(_filterRows.IsChecked == true ? _filter.Text : null);
+            _grid.SetFilter(_filter.Text);
             UpdateSummary();
         };
 
-        _filterRows.IsCheckedChanged += (_, _) =>
-        {
-            _grid.SetFilter(_filterRows.IsChecked == true ? _filter.Text : null);
-            UpdateSummary();
-        };
+        _searchHost.IsVisible = false;
+        _searchHost.VerticalAlignment = VerticalAlignment.Center;
+        _searchHost.Margin = new Thickness(4, 0, 0, 0);
+        _searchHost.Child = _filter;
 
-        _where.PlaceholderText = "status = 'active'";
-        _where.FontFamily = FontFamily.Parse(Palette.MonoFont);
-        _where.Width = 180;
-        _where.VerticalAlignment = VerticalAlignment.Center;
-        _where.KeyDown += async (_, e) =>
+        _searchButton.Classes.Add("icon");
+        _searchButton.Content = Icons.View("search", Tokens.Icon, Palette.Text);
+        _searchButton.VerticalAlignment = VerticalAlignment.Center;
+        ToolTip.SetTip(_searchButton, "搜索当前结果");
+        _searchButton.Click += (_, _) =>
         {
-            if (e.Key == Avalonia.Input.Key.Enter)
+            _searchHost.IsVisible = !_searchHost.IsVisible;
+            if (_searchHost.IsVisible)
             {
-                e.Handled = true;
-                _whereClause = (_where.Text ?? string.Empty).Trim();
-                await ReloadAsync();
+                _filter.Focus();
             }
         };
+
+        _filterButton.Classes.Add("icon");
+        _filterButton.Content = Icons.View("filter", Tokens.Icon, Palette.Accent);
+        _filterButton.VerticalAlignment = VerticalAlignment.Center;
+        ToolTip.SetTip(_filterButton, "启用/停用表头本地筛选");
+        _filterButton.Click += (_, _) =>
+        {
+            _grid.FiltersEnabled = !_grid.FiltersEnabled;
+            _filterButton.Content = Icons.View(
+                "filter",
+                Tokens.Icon,
+                _grid.FiltersEnabled ? Palette.Accent : Palette.Muted);
+        };
+
+        _where.VerticalAlignment = VerticalAlignment.Center;
+        _where.Submitted += async (_, _) =>
+        {
+            _whereClause = _where.Text.Trim();
+            await ReloadAsync();
+        };
+
+        _orderBy.VerticalAlignment = VerticalAlignment.Center;
+        _orderBy.Submitted += async (_, _) =>
+        {
+            _orderByClause = _orderBy.Text.Trim();
+            _orders.Clear();
+            await ReloadAsync();
+        };
+
+        var ddl = new Button
+        {
+            Content = "DDL",
+            FontSize = 12,
+            Padding = new Thickness(6, 2, 6, 2),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        ToolTip.SetTip(ddl, "查看这张表的 DDL");
+        ddl.Click += (_, _) => DdlRequested?.Invoke();
 
         var left = new StackPanel
         {
@@ -148,32 +225,41 @@ internal sealed class TableDocument : UserControl
             Spacing = 4,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(6, 0, 0, 0),
-            Children = { _title, _refresh, Divider() },
-        };
-
-        // 过滤分两种：本页只在已取到的行里筛文本，条件会回库重查
-        var tools = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 6,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(2, 0, 0, 0),
+            Background = Brushes.Transparent,
             Children =
             {
-                Caption("列"),
+                _refresh,
+                _history,
+                _stop,
+                BuildInsertButton(),
+                BuildDeleteButton(),
+                _undo,
+                _redo,
+                TxLabel(),
+                Divider(),
                 BuildColumnsButton(),
+                ddl,
                 Divider(),
-                Caption("行数"),
-                _limit,
-                _more,
-                Divider(),
-                Caption("本页"),
-                _filter,
-                _filterRows,
-                Divider(),
-                Caption("条件"),
-                _where,
+                _searchButton,
+                _filterButton,
+                _searchHost,
             },
+        };
+
+        // DataGrip 把 CSV / SQL 放在工具条最右侧；左侧只放数据操作。
+        var exportCsv = ToolTextButton("CSV", "导出为 CSV");
+        exportCsv.Click += (_, _) => Export("csv");
+        var exportExcel = ToolTextButton("Excel", "导出为 Excel 工作簿");
+        exportExcel.Click += (_, _) => Export("xlsx");
+        var exportSql = ToolTextButton("SQL", "导出为 INSERT 语句");
+        exportSql.Click += (_, _) => Export("insert");
+        var exportGroup = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 4,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 8, 0),
+            Children = { exportCsv, exportExcel, exportSql },
         };
 
         var row = new DockPanel
@@ -183,16 +269,58 @@ internal sealed class TableDocument : UserControl
         };
         DockPanel.SetDock(left, Dock.Left);
         row.Children.Add(left);
-        DockPanel.SetDock(tools, Dock.Left);
-        row.Children.Add(tools);
-        DockPanel.SetDock(_summary, Dock.Right);
-        row.Children.Add(_summary);
+        DockPanel.SetDock(exportGroup, Dock.Right);
+        row.Children.Add(exportGroup);
 
         var bar = new Border
         {
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(0, 0, 0, 1),
             Child = row,
+        };
+
+        // DataGrip 的 WHERE / ORDER BY 是网格上方独立的一行，不挤在工具条里。
+        var queryBar = new Border
+        {
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 0, 0, 1),
+            Background = Palette.Background,
+            Padding = new Thickness(8, 4),
+            Child = new AvaloniaGrid
+            {
+                ColumnDefinitions = new ColumnDefinitions("42,*,16,64,300"),
+                Children =
+                {
+                    At(Caption("WHERE"), 0),
+                    At(_where, 1),
+                    At(Caption("ORDER BY"), 3),
+                    At(_orderBy, 4),
+                },
+            },
+        };
+
+        // DataGrip 的行数上限和取下一页在底部状态条，不占上方工具条。
+        var pagination = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 6,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(0, 0, 12, 0),
+            Children = { Caption("行数"), _limit, _more },
+        };
+        var bottomRow = new DockPanel { LastChildFill = false };
+        DockPanel.SetDock(_summary, Dock.Left);
+        bottomRow.Children.Add(_summary);
+        DockPanel.SetDock(pagination, Dock.Right);
+        bottomRow.Children.Add(pagination);
+        var bottomBar = new Border
+        {
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 1, 0, 0),
+            Background = Palette.SurfaceAlt,
+            Padding = new Thickness(0, 2, 0, 2),
+            Height = 30,
+            Child = bottomRow,
         };
 
         // 改动栏平时不占位置，一格一格改完才出现，提交前不碰库
@@ -224,6 +352,10 @@ internal sealed class TableDocument : UserControl
         var body = new DockPanel { Background = Palette.Background };
         DockPanel.SetDock(bar, Dock.Top);
         body.Children.Add(bar);
+        DockPanel.SetDock(queryBar, Dock.Top);
+        body.Children.Add(queryBar);
+        DockPanel.SetDock(bottomBar, Dock.Bottom);
+        body.Children.Add(bottomBar);
         DockPanel.SetDock(_editBar, Dock.Bottom);
         body.Children.Add(_editBar);
         body.Children.Add(_grid);
@@ -233,6 +365,7 @@ internal sealed class TableDocument : UserControl
         _grid.EditsChanged += UpdateEditBar;
         _grid.CopySqlRequested += (mode, _, _) => _ = CopySqlAsync(mode);
         _grid.CellActivated += OnCellActivated;
+        _grid.DuplicateRowRequested += () => _ = DuplicateRowAsync();
         _grid.ExportRequested += format =>
         {
             if (_lastResult is not null)
@@ -244,6 +377,309 @@ internal sealed class TableDocument : UserControl
 
     /// <summary>本表数据导出，写文件由外壳做。</summary>
     public event Action<string, QueryResult>? ExportRequested;
+
+    /// <summary>点 DDL：外壳打开右侧对象详情并切到 DDL 页。</summary>
+    public event Action? DdlRequested;
+
+    /// <summary>WHERE / ORDER BY 历史，点一条就恢复当时的条件重新取数。</summary>
+    private Control BuildHistoryPanel(Flyout flyout)
+    {
+        var list = new StackPanel { Spacing = 1, Width = 360 };
+        if (_historyEntries.Count == 0)
+        {
+            list.Children.Add(new TextBlock
+            {
+                Text = "还没有历史条件",
+                FontSize = 12,
+                Foreground = Palette.Muted,
+                Margin = new Thickness(8, 6),
+            });
+        }
+
+        foreach (var entry in _historyEntries.Take(10).ToArray())
+        {
+            var parts = new List<string>(2);
+            if (!string.IsNullOrEmpty(entry.Where))
+            {
+                parts.Add("WHERE " + entry.Where);
+            }
+
+            if (!string.IsNullOrEmpty(entry.Order))
+            {
+                parts.Add("ORDER BY " + entry.Order);
+            }
+
+            var text = parts.Count == 0 ? "全部行" : string.Join(" · ", parts);
+            var item = new Button
+            {
+                Content = new TextBlock
+                {
+                    Text = text,
+                    FontSize = 12,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                },
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Padding = new Thickness(8, 5),
+            };
+            ToolTip.SetTip(item, text);
+            item.Click += async (_, _) =>
+            {
+                _where.Text = entry.Where;
+                _orderBy.Text = entry.Order;
+                _whereClause = entry.Where;
+                _orderByClause = entry.Order;
+                _orders.Clear();
+                flyout.Hide();
+                await ReloadAsync();
+            };
+            list.Children.Add(item);
+        }
+
+        return new Border
+        {
+            Padding = new Thickness(4),
+            Background = Palette.Surface,
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(1),
+            Child = list,
+        };
+    }
+
+    /// <summary>DataGrip 的 Tx 状态位；当前会话按自动提交工作，不放假开关。</summary>
+    private static TextBlock TxLabel()
+    {
+        var label = new TextBlock
+        {
+            Text = "Tx: 自动",
+            FontSize = 11,
+            Foreground = Palette.Muted,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(4, 0, 4, 0),
+        };
+        ToolTip.SetTip(label, "自动提交：提交后的改动立即写库");
+        return label;
+    }
+
+    /// <summary>工具条右侧的纯文字按钮，样式和 DDL 一致。</summary>
+    private static Button ToolTextButton(string text, string tip)
+    {
+        var button = new Button
+        {
+            Content = text,
+            FontSize = 12,
+            Padding = new Thickness(6, 2, 6, 2),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        ToolTip.SetTip(button, tip);
+        return button;
+    }
+
+    private void Export(string format)
+    {
+        if (_lastResult is null)
+        {
+            _summary.Text = "表还没有加载";
+            _summary.Foreground = Palette.Error;
+            return;
+        }
+
+        ExportRequested?.Invoke(format, _lastResult);
+    }
+
+    private Button BuildInsertButton()
+    {
+        var button = new Button
+        {
+            Classes = { "icon" },
+            Content = Icons.View("plus", Tokens.Icon, Palette.Text),
+        };
+        ToolTip.SetTip(button, "插入行");
+        button.Click += async (_, _) => await InsertRowAsync();
+        return button;
+    }
+
+    private Button BuildDeleteButton()
+    {
+        var button = new Button
+        {
+            Classes = { "icon" },
+            Content = Icons.View("minus", Tokens.Icon, Palette.Text),
+        };
+        ToolTip.SetTip(button, "删除选中的行");
+        button.Click += async (_, _) => await DeleteSelectedRowsAsync();
+        return button;
+    }
+
+    private async Task InsertRowAsync()
+    {
+        if (_lastResult is null)
+        {
+            _summary.Foreground = Palette.Error;
+            _summary.Text = "表还没有加载";
+            return;
+        }
+
+        if (_columns.Count == 0)
+        {
+            _summary.Foreground = Palette.Error;
+            _summary.Text = "没有读到表结构，无法插入";
+            return;
+        }
+
+        if (TopLevel.GetTopLevel(this) is not Window owner)
+        {
+            return;
+        }
+
+        var values = await InsertRowWindow.ShowAsync(owner, _schema, _table, _columns);
+        if (values is null)
+        {
+            return;
+        }
+
+        await ApplyInsertAsync(values);
+    }
+
+    /// <summary>右键「复制行」：用当前行原值预填插入窗口，主键/自增仍留给用户改。</summary>
+    private async Task DuplicateRowAsync()
+    {
+        if (_lastResult is null || _columns.Count == 0)
+        {
+            _summary.Foreground = Palette.Error;
+            _summary.Text = "表还没有加载";
+            return;
+        }
+
+        var index = _grid.SelectedRowIndex;
+        if (index < 0 || index >= _lastResult.Rows.Count)
+        {
+            _summary.Foreground = Palette.Error;
+            _summary.Text = "先选中要复制的行";
+            return;
+        }
+
+        if (TopLevel.GetTopLevel(this) is not Window owner)
+        {
+            return;
+        }
+
+        var source = _lastResult.Rows[index];
+        var initial = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < _columns.Count && i < source.Length; i++)
+        {
+            initial[_columns[i].Name] = source[i];
+        }
+
+        var values = await InsertRowWindow.ShowAsync(owner, _schema, _table, _columns, initial);
+        if (values is null)
+        {
+            return;
+        }
+
+        await ApplyInsertAsync(values);
+    }
+
+    private async Task ApplyInsertAsync(IReadOnlyList<CellChange> values)
+    {
+        try
+        {
+            var plan = InsertPlanner.Plan(_schema, _table, _columns, values);
+            var outcome = await _session.ExecuteWithParametersAsync(
+                plan.Sql,
+                plan.Parameters,
+                SqlParameterStyle.Named,
+                CancellationToken.None);
+            await ReloadAsync();
+            _summary.Foreground = Palette.Success;
+            _summary.Text = "已插入 " + Math.Max(1, outcome.AffectedRows) + " 行";
+        }
+        catch (ProviderException ex)
+        {
+            _summary.Foreground = Palette.Error;
+            _summary.Text = "插入失败：" + ex.Message;
+        }
+    }
+
+    private async Task DeleteSelectedRowsAsync()
+    {
+        if (_lastResult is null || _columns.Count == 0)
+        {
+            _summary.Foreground = Palette.Error;
+            _summary.Text = _columns.Count == 0 ? "没有读到表结构，无法删除" : "表还没有加载";
+            return;
+        }
+
+        if (_grid.SelectedRowIndex < 0)
+        {
+            _summary.Foreground = Palette.Error;
+            _summary.Text = "先在网格里选中要删除的行";
+            return;
+        }
+
+        var indexes = _grid.SelectedRowIndexes
+            .Where(index => index >= 0 && index < _lastResult.Rows.Count)
+            .Distinct()
+            .ToArray();
+        if (indexes.Length == 0)
+        {
+            _summary.Foreground = Palette.Error;
+            _summary.Text = "没有可删除的已选行";
+            return;
+        }
+
+        if (TopLevel.GetTopLevel(this) is not Window owner)
+        {
+            return;
+        }
+
+        var confirmed = await DropConfirmWindow.ShowAsync(
+            owner,
+            "删除行",
+            "确认删除选中的 " + indexes.Length + " 行？",
+            Key + " · 按主键定位，删除后不能撤销",
+            "这次删除会直接执行，不进入待提交栏。");
+        if (!confirmed)
+        {
+            return;
+        }
+
+        var names = _lastResult.Columns.Select(static column => column.Name).ToArray();
+        var affected = 0;
+        try
+        {
+            foreach (var index in indexes)
+            {
+                var row = _lastResult.Rows[index];
+                var originals = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+                for (var i = 0; i < names.Length && i < row.Length; i++)
+                {
+                    originals[names[i]] = row[i];
+                }
+
+                var plan = DeletePlanner.Plan(_schema, _table, _columns, originals);
+                var outcome = await _session.ExecuteWithParametersAsync(
+                    plan.Sql,
+                    plan.Parameters,
+                    SqlParameterStyle.Named,
+                    CancellationToken.None);
+                affected += Math.Max(0, outcome.AffectedRows);
+            }
+
+            await ReloadAsync();
+            _summary.Foreground = Palette.Success;
+            _summary.Text = "已删除 " + affected + " 行";
+        }
+        catch (ProviderException ex)
+        {
+            _summary.Foreground = Palette.Error;
+            _summary.Text = "删除失败：" + ex.Message;
+        }
+    }
 
     /// <summary>小标签：给过滤输入框标一个词，省得两个输入框分不清。</summary>
     private static TextBlock Caption(string text) => new()
@@ -263,6 +699,12 @@ internal sealed class TableDocument : UserControl
         Background = Palette.Border,
         VerticalAlignment = VerticalAlignment.Center,
     };
+
+    private static Control At(Control control, int column)
+    {
+        AvaloniaGrid.SetColumn(control, column);
+        return control;
+    }
 
     /// <summary>双击外键单元格：请求外壳打开被引用的那张表并定位到这一行。</summary>
     public event Action<ForeignKeyInfo, object?>? ForeignKeyJumpRequested;
@@ -367,7 +809,7 @@ internal sealed class TableDocument : UserControl
         {
             Orientation = Orientation.Horizontal,
             Spacing = 2,
-            Children = { Icons.View("columns", Tokens.Icon, Palette.Muted), _hiddenBadge },
+            Children = { Icons.View("columns", Tokens.Icon, Palette.Text), _hiddenBadge },
         };
         ToolTip.SetTip(_columnsButton, "列管理：显隐、排序、固定首列");
 
@@ -515,16 +957,24 @@ internal sealed class TableDocument : UserControl
 
     private async Task LoadAsync(int limit)
     {
+        _loadCts?.Cancel();
+        _loadCts = new CancellationTokenSource();
+        var token = _loadCts.Token;
+        _stop.IsEnabled = true;
         _summary.Text = "载入中…";
         try
         {
+            var orderBy = !string.IsNullOrEmpty(_orderByClause)
+                ? _orderByClause
+                : _orders.Count == 0
+                    ? string.Empty
+                    : string.Join(", ", _orders.Select(order => Quote(order.Column) + (order.Descending ? " desc" : " asc")));
             var sql = "select * from " + Quote(_schema) + "." + Quote(_table)
                       + (string.IsNullOrEmpty(_whereClause) ? string.Empty : " where " + _whereClause)
-                      + (_orders.Count == 0
-                          ? string.Empty
-                          : " order by " + string.Join(", ", _orders.Select(order => Quote(order.Column) + (order.Descending ? " desc" : " asc"))))
+                      + (string.IsNullOrEmpty(orderBy) ? string.Empty : " order by " + orderBy)
                       + " limit " + limit + ";";
-            var result = await _session.ExecuteAsync(sql, CancellationToken.None);
+            var result = await _session.ExecuteAsync(sql, token);
+            _grid.SortOrders = _orders.ToArray();
             _grid.SetResult(result);
             ApplyColumnLayout();
             _lastResult = result;
@@ -549,8 +999,22 @@ internal sealed class TableDocument : UserControl
 
             _baseSummary = text;
             _more.IsVisible = result.Rows.Count >= limit && _limit.SelectedIndex < _limit.ItemCount - 1;
+            var signature = (_whereClause, _orderByClause);
+            if (_historyEntries.Count == 0 || _historyEntries[0] != signature)
+            {
+                _historyEntries.Insert(0, signature);
+                if (_historyEntries.Count > 12)
+                {
+                    _historyEntries.RemoveAt(_historyEntries.Count - 1);
+                }
+            }
+
             UpdateSummary();
             StatusSink?.Invoke("已打开 " + _schema + "/" + _table + " · " + _baseSummary);
+        }
+        catch (OperationCanceledException)
+        {
+            _summary.Text = "已取消读取";
         }
         catch (ProviderException ex)
         {
@@ -560,11 +1024,15 @@ internal sealed class TableDocument : UserControl
         {
             _summary.Text = ex.Message;
         }
+        finally
+        {
+            _stop.IsEnabled = false;
+        }
     }
 
     /// <summary>筛选生效时在统计前补“x / y 行”，清空后回到原始统计。</summary>
     /// <summary>点列头按该列回库排序，Shift 追加为多列；只改 ORDER BY，条件保持原样。</summary>
-    private async Task SortByColumnAsync(int index, bool append)
+    private async Task SortByColumnAsync(int index, bool append, bool? descending = null)
     {
         var names = _grid.ColumnNames;
         if (index < 0 || index >= names.Count)
@@ -576,9 +1044,9 @@ internal sealed class TableDocument : UserControl
         var existing = _orders.FindIndex(order => order.Column.Equals(name, StringComparison.OrdinalIgnoreCase));
         if (!append)
         {
-            var descending = existing >= 0 && !_orders[existing].Descending;
+            var target = descending ?? (existing >= 0 && !_orders[existing].Descending);
             _orders.Clear();
-            _orders.Add((name, descending));
+            _orders.Add((name, target));
         }
         else if (existing >= 0)
         {
@@ -589,6 +1057,8 @@ internal sealed class TableDocument : UserControl
             _orders.Add((name, false));
         }
 
+        _orderByClause = string.Empty;
+        _orderBy.Text = string.Join(", ", _orders.Select(order => Quote(order.Column) + (order.Descending ? " desc" : " asc")));
         await ReloadAsync();
     }
 
@@ -613,6 +1083,14 @@ internal sealed class TableDocument : UserControl
 
     /// <summary>自检：列头点击的回库排序。</summary>
     internal Task DebugSortColumnAsync(int column) => SortByColumnAsync(column, false);
+
+    internal ResultGridView Grid => _grid;
+
+    internal string DebugGridColumnOps() => _grid.DebugGridColumnOps();
+
+    internal string DebugEditableOps() => _grid.DebugEditableOps();
+
+    internal string DebugExtendedFormats() => _grid.DebugExtendedFormats();
 
     /// <summary>自检：点「取更多」升一档并重载。</summary>
     internal async Task DebugTakeMoreAsync()
@@ -646,9 +1124,17 @@ internal sealed class TableDocument : UserControl
     }
 
     /// <summary>自检用：写入服务端 WHERE 并重新取数。</summary>
+    internal Control DebugFilterPanel(int index) => _grid.DebugFilterPanel(index);
+
+    internal bool DebugOpenHeaderFilter(int index) => _grid.DebugOpenHeaderFilter(index);
+
+    internal bool DebugCheckHeaderFilterValue(string value) => _grid.DebugCheckHeaderFilterValue(value);
+
+    internal string DebugFilterState =>
+        "VISIBLE=" + _grid.VisibleRowCount + " HASFILTER=" + _grid.HasLocalView + " SUMMARY=" + _summary.Text;
+
     internal async Task SetWhereForTestAsync(string where)
-    {
-        _where.Text = where;
+    {        _where.Text = where;
         _whereClause = where.Trim();
         await ReloadAsync();
         Console.WriteLine("WHERE=" + _whereClause + " ROWS=" + (_lastResult?.Rows.Count ?? 0) + " SUMMARY=" + _summary.Text);
@@ -690,6 +1176,8 @@ internal sealed class TableDocument : UserControl
     {
         _editBar.IsVisible = _grid.HasEdits;
         _editSummary.Text = _grid.EditCount + " 处改动 · 提交前不写库";
+        _undo.IsEnabled = _grid.CanUndo;
+        _redo.IsEnabled = _grid.CanRedo;
     }
 
     /// <summary>把待提交的改动逐行写成 UPDATE，成功后重新取数。</summary>

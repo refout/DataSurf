@@ -1,14 +1,19 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
+using System.Text;
 using Avalonia;
+using Avalonia.Automation.Peers;
+using Avalonia.Automation.Provider;
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.VisualTree;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
@@ -21,7 +26,7 @@ namespace DataSurf.Desktop;
 /// Avalonia.Controls.DataGrid（FluentAvalonia 依赖里带的就是这个版本），
 /// 这里只做三件事：按结果集生成列、把单元格渲染成 DataGrip 那套密度、记账待提交的修改。
 /// </summary>
-internal sealed class ResultGridView : UserControl
+internal sealed partial class ResultGridView : UserControl
 {
     private static readonly FontFamily MonoFamily = FontFamily.Parse(Palette.MonoFont);
     private static readonly IBrush EditBrush = Palette.Edit;
@@ -48,9 +53,47 @@ internal sealed class ResultGridView : UserControl
         IsVisible = false,
     };
 
+    private readonly TextBlock _aggregateText = new()
+    {
+        FontFamily = MonoFamily,
+        FontSize = 11,
+        Foreground = Palette.Muted,
+        VerticalAlignment = VerticalAlignment.Center,
+        Margin = new Thickness(10, 0),
+        TextTrimming = TextTrimming.CharacterEllipsis,
+    };
+
+    private readonly Border _aggregateBar;
+
     private QueryResult? _result;
     private bool _suppressEdit;
     private string _filter = string.Empty;
+    private bool _filtersEnabled = true;
+    private readonly Stack<Dictionary<DataRow, Dictionary<int, object?>>> _undoStack = new();
+    private readonly Stack<Dictionary<DataRow, Dictionary<int, object?>>> _redoStack = new();
+    private readonly Dictionary<int, double> _defaultWidths = new();
+
+    /// <summary>DataGrip 工具条上的“过滤行”开关：关掉后保留勾选值但不筛行。</summary>
+    public bool FiltersEnabled
+    {
+        get => _filtersEnabled;
+        set
+        {
+            if (_filtersEnabled == value)
+            {
+                return;
+            }
+
+            _filtersEnabled = value;
+            RebuildRows();
+            foreach (var hook in _filterHooks)
+            {
+                hook();
+            }
+
+            FilterChanged?.Invoke();
+        }
+    }
 
     private DataKind[] _kinds = Array.Empty<DataKind>();
 
@@ -60,19 +103,148 @@ internal sealed class ResultGridView : UserControl
         // 行高、表头高、行线、底色、字号这些都吃 FluentAvalonia 的默认值。
         _grid.AutoGenerateColumns = false;
         _grid.HeadersVisibility = DataGridHeadersVisibility.All;
+        _grid.SelectionMode = DataGridSelectionMode.Extended;
         _grid.IsReadOnly = true;
         _grid.RowHeight = RowHeight;
+        _grid.ColumnHeaderHeight = 32;
+        _grid.RowHeaderWidth = 34;
+        _grid.GridLinesVisibility = DataGridGridLinesVisibility.All;
+        _grid.HorizontalGridLinesBrush = Palette.Border;
+        _grid.VerticalGridLinesBrush = Palette.Border;
         _grid.FontSize = CellFontSize;
         _grid.ItemsSource = _rows;
         _grid.CellEditEnding += OnCellEditEnding;
         _grid.LoadingRow += OnLoadingRow;
         _grid.ContextMenu = BuildContextMenu();
         _grid.CanUserReorderColumns = true;
+        // 排序由列头自己回库发 ORDER BY，DataGrid 内置排序只会在本页重排，会和服务器结果打架。
+        // 关掉后列头里的筛选按钮也不会再被表头的排序手势截走。
+        _grid.CanUserSortColumns = false;
         _grid.ColumnReordered += (_, _) => ColumnOrderChanged?.Invoke(DisplayColumnNames);
         _grid.AddHandler(InputElement.DoubleTappedEvent, OnGridDoubleTapped, RoutingStrategies.Bubble);
+        _grid.AddHandler(InputElement.PointerPressedEvent, OnGridPointerPressed, RoutingStrategies.Tunnel);
+        _grid.AddHandler(InputElement.KeyDownEvent, OnGridKeyDown, RoutingStrategies.Tunnel);
+        // 表头模板默认把内容靠左量，DockPanel 拿不到整列宽度，漏斗就贴不到右边。
+        _grid.Styles.Add(new Style(x => x.OfType<DataGridColumnHeader>())
+        {
+            Setters =
+            {
+                new Setter(ContentControl.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch),
+                new Setter(ContentControl.PaddingProperty, new Thickness(8, 0)),
+                new Setter(DataGridColumnHeader.FontSizeProperty, 13.0),
+                new Setter(DataGridColumnHeader.BackgroundProperty, Palette.SurfaceAlt),
+            },
+        });
 
-        Content = new AvaloniaGrid { Children = { _grid, _empty } };
+        _grid.SelectionChanged += (_, _) => UpdateAggregation();
+
+        _aggregateBar = new Border
+        {
+            Background = Palette.SurfaceAlt,
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 1, 0, 0),
+            MinHeight = 26,
+            IsVisible = false,
+            Child = new DockPanel
+            {
+                LastChildFill = true,
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = "聚合",
+                        FontSize = 11,
+                        Foreground = Palette.Muted,
+                        VerticalAlignment = VerticalAlignment.Center,
+                        Margin = new Thickness(10, 0, 0, 0),
+                    },
+                    _aggregateText,
+                },
+            },
+        };
+        DockPanel.SetDock(((DockPanel)_aggregateBar.Child!).Children[0], Dock.Left);
+
+        var content = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(_aggregateBar, Dock.Bottom);
+        content.Children.Add(_aggregateBar);
+        content.Children.Add(new AvaloniaGrid { Children = { _grid, _empty } });
+        Content = content;
     }
+
+    /// <summary>DataGrip 结果区底部的聚合条：按当前列统计行数、去重值、求和与极值。</summary>
+    public bool AggregationVisible
+    {
+        get => _aggregateBar.IsVisible;
+        set
+        {
+            _aggregateBar.IsVisible = value;
+            UpdateAggregation();
+        }
+    }
+
+    private void UpdateAggregation()
+    {
+        if (!_aggregateBar.IsVisible)
+        {
+            return;
+        }
+
+        var result = _result;
+        if (result is null || _rows.Count == 0)
+        {
+            _aggregateText.Text = "没有可统计的行";
+            return;
+        }
+
+        var selected = _grid.SelectedItems?.OfType<DataRow>().ToList() ?? new List<DataRow>();
+        var rows = selected.Count > 0 ? selected : _rows.ToList();
+        var column = _grid.CurrentColumn?.Tag is int index && index < result.Columns.Count ? index : -1;
+
+        var counts = new List<string>
+        {
+            selected.Count > 0 ? "选中 " + rows.Count + " / " + _rows.Count + " 行" : "行 " + rows.Count,
+        };
+
+        if (column < 0)
+        {
+            counts.Add("选择一列查看统计");
+            _aggregateText.Text = string.Join("  ·  ", counts);
+            return;
+        }
+
+        var values = rows.Select(row => row.Current(column)).ToList();
+        var present = values.Where(static value => value is not null and not DBNull).ToList();
+        counts.Add("非空 " + present.Count);
+        counts.Add("去重 " + present.Select(Format).Distinct(StringComparer.Ordinal).Count());
+
+        if (IsNumericColumn(result, column) && present.Count > 0)
+        {
+            var numbers = new List<decimal>();
+            foreach (var value in present)
+            {
+                if (decimal.TryParse(Format(value), NumberStyles.Any, CultureInfo.InvariantCulture, out var number))
+                {
+                    numbers.Add(number);
+                }
+            }
+
+            if (numbers.Count > 0)
+            {
+                counts.Add("求和 " + FormatNumber(numbers.Sum()));
+                counts.Add("平均 " + FormatNumber(numbers.Sum() / numbers.Count));
+                counts.Add("最小 " + FormatNumber(numbers.Min()));
+                counts.Add("最大 " + FormatNumber(numbers.Max()));
+            }
+        }
+
+        _aggregateText.Text = result.Columns[column].Name + "  ·  " + string.Join("  ·  ", counts);
+    }
+
+    private static string FormatNumber(decimal value) =>
+        value.ToString("0.############", CultureInfo.InvariantCulture);
+
+    /// <summary>修改单元格后重算聚合。</summary>
+    public void RefreshAggregation() => UpdateAggregation();
 
     /// <summary>右键「复制为 INSERT」。</summary>
     /// <summary>设置页改完行高/字号后，把当前网格按新口径重排一次。</summary>
@@ -115,12 +287,63 @@ internal sealed class ResultGridView : UserControl
     /// <summary>只读时双击单元格：把列号报给外壳，用外键跳转。</summary>
     public event Action<int>? CellActivated;
 
+    /// <summary>右键「复制行」：把当前行交给外壳预填插入对话框。</summary>
+    public event Action? DuplicateRowRequested;
+
     /// <summary>选中某一行（按可见顺序）。</summary>
     public void SelectRow(int index)
     {
         if (index >= 0 && index < _rows.Count)
         {
             _grid.SelectedIndex = index;
+        }
+    }
+
+    /// <summary>切回某个结果集时恢复选中行。</summary>
+    public void RestoreRow(int index) => SelectRow(index);
+
+    /// <summary>Ctrl+G：按可见行号定位。返回是否命中。</summary>
+    public bool GoToRow(int number)
+    {
+        if (number < 1 || number > _rows.Count)
+        {
+            return false;
+        }
+
+        _grid.SelectedIndex = number - 1;
+        _grid.ScrollIntoView(_rows[number - 1], null);
+        return true;
+    }
+
+    public event Action? GoToRowRequested;
+
+    /// <summary>自检：把当前单元格定到某行某列，聚合条据此取列。</summary>
+    public void SelectCell(int row, int column)
+    {
+        if (row >= 0 && row < _rows.Count && column >= 0 && column < _grid.Columns.Count)
+        {
+            _grid.SelectedIndex = row;
+            _grid.CurrentColumn = _grid.Columns[column];
+            UpdateAggregation();
+        }
+    }
+
+    /// <summary>自检：选中全部行并定位某列，聚合条按整页统计。</summary>
+    public void SelectAllInColumn(int column)
+    {
+        if (column >= 0 && column < _grid.Columns.Count && _rows.Count > 0)
+        {
+            _grid.SelectedIndex = 0;
+            try
+            {
+                _grid.CurrentColumn = _grid.Columns[column];
+            }
+            catch (InvalidOperationException)
+            {
+                // 行还没装载时没有 current row，聚合按已选行计算即可
+            }
+
+            UpdateAggregation();
         }
     }
 
@@ -173,6 +396,147 @@ internal sealed class ResultGridView : UserControl
         return _rows.Count > 0;
     }
 
+    /// <summary>右键落在哪个单元格，就把它设为当前单元格，避免复制/排序作用到上一次选中列。</summary>
+    private void OnGridPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (!e.GetCurrentPoint(_grid).Properties.IsRightButtonPressed || e.Source is not Visual source)
+        {
+            return;
+        }
+
+        if (source.FindAncestorOfType<DataGridRow>(includeSelf: true) is { } row)
+        {
+            _grid.SelectedIndex = row.Index;
+        }
+
+        var x = e.GetPosition(_grid).X - _grid.RowHeaderWidth +
+            (_grid.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault()?.Offset.X ?? 0);
+        if (ColumnAt(x) is { } column)
+        {
+            _grid.CurrentColumn = column;
+        }
+    }
+
+    /// <summary>按内容坐标 x 找列；右键与自检共用，避免两套命中口径。</summary>
+    private DataGridColumn? ColumnAt(double x)
+    {
+        var left = 0d;
+        foreach (var column in _grid.Columns.OrderBy(static item => item.DisplayIndex))
+        {
+            if (!column.IsVisible || column.ActualWidth <= 0)
+            {
+                continue;
+            }
+
+            if (x >= left && x < left + column.ActualWidth)
+            {
+                return column;
+            }
+
+            left += column.ActualWidth;
+        }
+
+        return null;
+    }
+
+    internal string DebugHitTestColumns()
+    {
+        var visible = _grid.Columns.Where(static column => column.IsVisible && column.ActualWidth > 0)
+            .OrderBy(static column => column.DisplayIndex)
+            .ToArray();
+        if (visible.Length < 2)
+        {
+            return "not-enough-columns";
+        }
+
+        var first = ColumnAt(1);
+        var second = ColumnAt(visible[0].ActualWidth + 1);
+        return (first?.Tag as int? ?? -1) + ":" + (second?.Tag as int? ?? -1);
+    }
+
+    internal string DebugExtendedFormats()
+    {
+        if (_grid.ItemsSource is { } source && source.Cast<object>().Any())
+        {
+            _grid.SelectedIndex = 0;
+        }
+
+        var formats = ExtendedFormats();
+        var filled = 0;
+        string? sample = null;
+        var empty = new List<string>();
+        foreach (var (title, format) in formats)
+        {
+            var text = format();
+            if (text.Length > 0)
+            {
+                filled++;
+            }
+            else
+            {
+                empty.Add(title);
+            }
+
+            sample ??= title + "=" + (text.Length > 40 ? text[..40].ReplaceLineEndings("|") : text.ReplaceLineEndings("|"));
+        }
+
+        return "FILLED=" + filled + "/" + formats.Count + " EMPTY=" + string.Join(",", empty) + " SAMPLE=" + sample;
+    }
+
+    internal string DebugGridColumnOps()
+    {
+        DebugSelectFirstCell();
+        FreezeThroughCurrent();
+        var frozen = _grid.FrozenColumnCount;
+        UnfreezeColumns();
+        MoveCurrentColumn(1);
+        var moved = string.Join(",", DisplayColumnNames);
+        MoveCurrentColumn(-1);
+        var restored = string.Join(",", DisplayColumnNames);
+        SortLocal(0, descending: true);
+        var sorted = DebugFirstRow();
+        ClearLocalSort();
+        var cleared = DebugFirstRow();
+        DebugSelectFirstCell();
+        var firstRow = CurrentRowNumber;
+        GoToEdgeRow(last: true);
+        var lastRow = CurrentRowNumber;
+        GoToEdgeRow(last: false);
+        var coordinate = CurrentCellCoordinate();
+        var definition = CurrentColumnDefinition();
+        FilterCurrentValue(exclude: false);
+        var keep = VisibleRowCount;
+        ClearAllFilters();
+        DebugSelectFirstCell();
+        FilterCurrentValue(exclude: true);
+        var exclude = VisibleRowCount;
+        ClearAllFilters();
+        var all = VisibleRowCount;
+        DebugSelectFirstCell();
+        SelectCurrentColumn();
+        var selected = SelectedRowIndexes.Count;
+        return "FROZEN=" + frozen + " MOVED=" + moved + " RESTORED=" + restored +
+               " SORTED=" + sorted + " CLEARED=" + cleared +
+               " FIRST=" + firstRow + " LAST=" + lastRow + " COORD=" + coordinate + " DEF=" + definition +
+               " KEEP=" + keep + " EXCLUDE=" + exclude + " ALL=" + all + " SELECTED=" + selected;
+    }
+
+    internal string DebugEditableOps()
+    {
+        DebugSelectFirstCell();
+        if (!Editable)
+        {
+            return "READONLY";
+        }
+
+        var before = EditCount;
+        SetCurrentCellValue(null, "debug-null");
+        var afterSet = EditCount;
+        RevertCurrentRow();
+        var afterRevert = EditCount;
+        return "BEFORE=" + before + " SET=" + afterSet + " REVERT=" + afterRevert;
+    }
+
     private void OnGridDoubleTapped(object? sender, TappedEventArgs e)
     {
         if (!_grid.IsReadOnly || e.Source is not Control source)
@@ -193,8 +557,21 @@ internal sealed class ResultGridView : UserControl
         }
     }
 
-    private ContextMenu BuildContextMenu()
+    private void OnGridKeyDown(object? sender, KeyEventArgs e)
     {
+        if (e.Key == Key.D && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        {
+            e.Handled = true;
+            DuplicateRowRequested?.Invoke();
+        }
+        else if (e.Key == Key.G && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        {
+            e.Handled = true;
+            GoToRowRequested?.Invoke();
+        }
+    }
+
+    private ContextMenu BuildContextMenu()    {
         var menu = new ContextMenu();
 
         var copy = new MenuItem { Header = "复制为" };
@@ -219,7 +596,113 @@ internal sealed class ResultGridView : UserControl
 
         update.Click += (_, _) => CopySqlRequested?.Invoke("update", SelectedRowIndexes, Array.Empty<string>());
         copy.Items.Add(update);
+        var delete = new MenuItem
+        {
+            Header = "DELETE（按主键）",
+            IsEnabled = UpdateCopyEnabled,
+        };
+        if (!UpdateCopyEnabled)
+        {
+            ToolTip.SetTip(delete, UpdateCopyHint);
+        }
+
+        delete.Click += (_, _) => CopySqlRequested?.Invoke("delete", SelectedRowIndexes, Array.Empty<string>());
+        copy.Items.Add(delete);
         menu.Items.Add(copy);
+
+        var copyValue = new MenuItem { Header = "复制值" };
+        var copyCell = new MenuItem { Header = "单元格" };
+        copyCell.Click += async (_, _) => await CopyCellAsync();
+        copyValue.Items.Add(copyCell);
+        var copyRow = new MenuItem { Header = "整行（制表符）" };
+        copyRow.Click += async (_, _) => await CopyRowAsync();
+        copyValue.Items.Add(copyRow);
+        var copyColumn = new MenuItem { Header = "当前列全部值" };
+        copyColumn.Click += async (_, _) => await CopyColumnAsync();
+        copyValue.Items.Add(copyColumn);
+        var copyNames = new MenuItem { Header = "列名（制表符）" };
+        copyNames.Click += async (_, _) => await CopyTextAsync(string.Join("\t", ColumnNames));
+        copyValue.Items.Add(copyNames);
+        var copyMarkdown = new MenuItem { Header = "Markdown 表格" };
+        copyMarkdown.Click += async (_, _) => await CopyTextAsync(MarkdownTable());
+        copyValue.Items.Add(copyMarkdown);
+        var copyTsv = new MenuItem { Header = "文本（含表头，制表符）" };
+        copyTsv.Click += async (_, _) => await CopyTextAsync(TsvWithHeader());
+        copyValue.Items.Add(copyTsv);
+        var copyCsv = new MenuItem { Header = "CSV（含表头）" };
+        copyCsv.Click += async (_, _) => await CopyTextAsync(CsvText());
+        copyValue.Items.Add(copyCsv);
+        var copyHtml = new MenuItem { Header = "HTML 表格" };
+        copyHtml.Click += async (_, _) => await CopyTextAsync(HtmlTable());
+        copyValue.Items.Add(copyHtml);
+        var copyJson = new MenuItem { Header = "JSON 数组" };
+        copyJson.Click += async (_, _) => await CopyTextAsync(JsonArray());
+        copyValue.Items.Add(copyJson);
+        var copyJsonRow = new MenuItem { Header = "当前行 JSON" };
+        copyJsonRow.Click += async (_, _) => await CopyTextAsync(JsonFirstRow());
+        copyValue.Items.Add(copyJsonRow);
+        var copyInList = new MenuItem { Header = "当前列 IN 列表" };
+        copyInList.Click += async (_, _) => await CopyTextAsync(CurrentColumnInList());
+        copyValue.Items.Add(copyInList);
+        var copyColumnList = new MenuItem { Header = "列名（逗号分隔）" };
+        copyColumnList.Click += async (_, _) => await CopyTextAsync(string.Join(", ", ColumnNames));
+        copyValue.Items.Add(copyColumnList);
+        var copyValues = new MenuItem { Header = "SQL VALUES 列表" };
+        copyValues.Click += async (_, _) => await CopyTextAsync(ValuesList());
+        copyValue.Items.Add(copyValues);
+        var copyCoordinate = new MenuItem { Header = "单元格坐标（列[行]）" };
+        copyCoordinate.Click += async (_, _) => await CopyTextAsync(CurrentCellCoordinate());
+        copyValue.Items.Add(copyCoordinate);
+        var copyType = new MenuItem { Header = "当前列定义（名 类型）" };
+        copyType.Click += async (_, _) => await CopyTextAsync(CurrentColumnDefinition());
+        copyValue.Items.Add(copyType);
+        menu.Items.Add(copyValue);
+
+        var extended = new MenuItem { Header = "复制为扩展格式" };
+        foreach (var (title, format) in ExtendedFormats())
+        {
+            var captured = format;
+            var item = new MenuItem { Header = title };
+            item.Click += async (_, _) => await CopyTextAsync(captured());
+            extended.Items.Add(item);
+        }
+
+        menu.Items.Add(extended);
+
+        var copySort = new MenuItem { Header = "按当前列排序" };
+        var ascending = new MenuItem { Header = "升序" };
+        ascending.Click += (_, _) => SortCurrentColumn(descending: false);
+        copySort.Items.Add(ascending);
+        var descending = new MenuItem { Header = "降序" };
+        descending.Click += (_, _) => SortCurrentColumn(descending: true);
+        copySort.Items.Add(descending);
+        menu.Items.Add(copySort);
+        var filter = new MenuItem { Header = "筛选" };
+        var keepValue = new MenuItem { Header = "只保留当前值" };
+        keepValue.Click += (_, _) => FilterCurrentValue(exclude: false);
+        filter.Items.Add(keepValue);
+        var dropValue = new MenuItem { Header = "排除当前值" };
+        dropValue.Click += (_, _) => FilterCurrentValue(exclude: true);
+        filter.Items.Add(dropValue);
+        filter.Items.Add(new Separator());
+        var clearColumn = new MenuItem { Header = "清除当前列筛选" };
+        clearColumn.Click += (_, _) => ClearCurrentColumnFilter();
+        filter.Items.Add(clearColumn);
+        var clearAll = new MenuItem { Header = "清除全部筛选" };
+        clearAll.Click += (_, _) => ClearAllFilters();
+        filter.Items.Add(clearAll);
+        menu.Items.Add(filter);
+        var navigate = new MenuItem { Header = "导航" };
+        var firstRow = new MenuItem { Header = "转到首行" };
+        firstRow.Click += (_, _) => GoToEdgeRow(last: false);
+        navigate.Items.Add(firstRow);
+        var lastRow = new MenuItem { Header = "转到末行" };
+        lastRow.Click += (_, _) => GoToEdgeRow(last: true);
+        navigate.Items.Add(lastRow);
+        var selectColumn = new MenuItem { Header = "选中当前列所有行" };
+        selectColumn.Click += (_, _) => SelectCurrentColumn();
+        navigate.Items.Add(selectColumn);
+        menu.Items.Add(navigate);
         var inspect = new MenuItem { Header = "查看大对象…" };
         inspect.Click += (_, _) =>
         {
@@ -229,9 +712,57 @@ internal sealed class ResultGridView : UserControl
             }
         };
         menu.Items.Add(inspect);
+        var editValue = new MenuItem { Header = "编辑值", IsEnabled = Editable };
+        var setNull = new MenuItem { Header = "设为 NULL" };
+        setNull.Click += (_, _) => SetCurrentCellValue(null, "已设为 NULL，待提交");
+        editValue.Items.Add(setNull);
+        var setEmpty = new MenuItem { Header = "设为空字符串" };
+        setEmpty.Click += (_, _) => SetCurrentCellValue(string.Empty, "已设为空字符串，待提交");
+        editValue.Items.Add(setEmpty);
+        editValue.Items.Add(new Separator());
+        var revertRow = new MenuItem { Header = "撤销当前行改动" };
+        revertRow.Click += (_, _) => RevertCurrentRow();
+        editValue.Items.Add(revertRow);
+        menu.Items.Add(editValue);
+        var duplicate = new MenuItem { Header = "复制行…" };
+        duplicate.Click += (_, _) => DuplicateRowRequested?.Invoke();
+        menu.Items.Add(duplicate);
 
         menu.Items.Add(new Separator());
-        var formats = new[] { "CSV", "JSON", "INSERT" };
+        var hideCurrent = new MenuItem { Header = "隐藏当前列" };
+        hideCurrent.Click += (_, _) => HideCurrentColumn();
+        menu.Items.Add(hideCurrent);
+        var autoFit = new MenuItem { Header = "自动列宽" };
+        autoFit.Click += (_, _) => AutoFitColumns();
+        menu.Items.Add(autoFit);
+        var resetWidths = new MenuItem { Header = "恢复默认列宽" };
+        resetWidths.Click += (_, _) => ResetColumnWidths();
+        menu.Items.Add(resetWidths);
+        var freeze = new MenuItem { Header = "冻结到当前列" };
+        freeze.Click += (_, _) => FreezeThroughCurrent();
+        menu.Items.Add(freeze);
+        var unfreeze = new MenuItem { Header = "取消冻结" };
+        unfreeze.Click += (_, _) => UnfreezeColumns();
+        menu.Items.Add(unfreeze);
+        var moveLeft = new MenuItem { Header = "当前列左移" };
+        moveLeft.Click += (_, _) => MoveCurrentColumn(-1);
+        menu.Items.Add(moveLeft);
+        var moveRight = new MenuItem { Header = "当前列右移" };
+        moveRight.Click += (_, _) => MoveCurrentColumn(1);
+        menu.Items.Add(moveRight);
+        var clearSort = new MenuItem { Header = "清除本地排序" };
+        clearSort.Click += (_, _) => ClearLocalSort();
+        menu.Items.Add(clearSort);
+        menu.Items.Add(new Separator());
+        var hideEmpty = new MenuItem { Header = "隐藏空列" };
+        hideEmpty.Click += (_, _) => HideEmptyColumns();
+        menu.Items.Add(hideEmpty);
+        var showAll = new MenuItem { Header = "显示全部列" };
+        showAll.Click += (_, _) => ShowAllColumns();
+        menu.Items.Add(showAll);
+
+        menu.Items.Add(new Separator());
+        var formats = new[] { "CSV", "XLSX", "JSON", "INSERT" };
         var ordered = formats.OrderByDescending(format =>
             format.Equals(DefaultExportFormat, StringComparison.OrdinalIgnoreCase));
         foreach (var format in ordered)
@@ -249,8 +780,18 @@ internal sealed class ResultGridView : UserControl
     /// <summary>右键导出结果，交给外壳写文件。</summary>
     public event Action<string>? ExportRequested;
 
+    /// <summary>复制、列宽这类轻动作的状态提示，交给外壳统一显示。</summary>
+    public event Action<string>? StatusRequested;
+
     /// <summary>列头点击：按该列回库排序；按住 Shift 追加为多列。</summary>
     public event Action<int, bool>? SortRequested;
+
+    /// <summary>右键指定绝对排序方向，不经过“点一次翻一次”的状态。</summary>
+    public event Action<int, bool>? SortDirectionRequested;
+
+    /// <summary>当前回库排序，列头据此显示 ↑ / ↓。</summary>
+    public IReadOnlyList<(string Column, bool Descending)> SortOrders { get; set; } =
+        Array.Empty<(string Column, bool Descending)>();
 
     /// <summary>本地筛选变化，外壳据此刷新“本页命中”数字。</summary>
     public event Action? FilterChanged;
@@ -260,6 +801,7 @@ internal sealed class ResultGridView : UserControl
 
     private readonly Dictionary<int, HashSet<string>> _valueFilters = new();
     private readonly List<Action> _filterHooks = new();
+    private readonly List<Button> _headerFilters = new();
     private int _localSortIndex = -1;
     private bool _localSortDesc;
 
@@ -299,6 +841,32 @@ internal sealed class ResultGridView : UserControl
         }
 
         return count;
+    }
+
+    public IReadOnlyList<(string Value, int Count)> ValueCounts(int index, int max = 500)
+    {
+        if (_result is null || index >= _result.Columns.Count)
+        {
+            return [];
+        }
+
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var values in _result.Rows)
+        {
+            if (index >= values.Length)
+            {
+                continue;
+            }
+
+            var text = Format(values[index]);
+            counts[text] = counts.TryGetValue(text, out var count) ? count + 1 : 1;
+        }
+
+        return counts
+            .OrderBy(static pair => pair.Key, StringComparer.OrdinalIgnoreCase)
+            .Take(max)
+            .Select(static pair => (pair.Key, pair.Value))
+            .ToArray();
     }
 
     public IReadOnlyList<string> DistinctValues(int index, int max = 50)
@@ -354,10 +922,15 @@ internal sealed class ResultGridView : UserControl
     public bool HasValueFilter(int index) => _valueFilters.ContainsKey(index);
 
     /// <summary>本页是否还有额外筛选/排序，仅影响提示文案。</summary>
-    public bool HasLocalView => _filter.Length > 0 || _valueFilters.Count > 0 || _localSortIndex >= 0;
+    public bool HasLocalView => _filter.Length > 0 || (_filtersEnabled && _valueFilters.Count > 0) || _localSortIndex >= 0;
 
     private bool PassesColumnFilters(object?[] values)
     {
+        if (!_filtersEnabled)
+        {
+            return true;
+        }
+
         foreach (var (index, allowed) in _valueFilters)
         {
             if (index >= values.Length || !allowed.Contains(Format(values[index])))
@@ -402,16 +975,78 @@ internal sealed class ResultGridView : UserControl
         }
     }
 
+    /// <summary>列类型的小标记，按 DataGrip 的读法用最少的字符区分数值/文本/时间/布尔/JSON。</summary>
+    private static string TypeGlyph(string typeName)
+    {
+        var type = typeName.ToLowerInvariant();
+        if (type.Contains("bool", StringComparison.Ordinal))
+        {
+            return "◑";
+        }
+
+        if (type.Contains("date", StringComparison.Ordinal) || type.Contains("time", StringComparison.Ordinal))
+        {
+            return "◷";
+        }
+
+        if (type.Contains("json", StringComparison.Ordinal))
+        {
+            return "{}";
+        }
+
+        if (type.Contains("int", StringComparison.Ordinal) || type.Contains("numeric", StringComparison.Ordinal)
+            || type.Contains("decimal", StringComparison.Ordinal) || type.Contains("real", StringComparison.Ordinal)
+            || type.Contains("double", StringComparison.Ordinal) || type.Contains("serial", StringComparison.Ordinal))
+        {
+            return "#";
+        }
+
+        if (type.Contains("bytea", StringComparison.Ordinal) || type.Contains("blob", StringComparison.Ordinal))
+        {
+            return "▣";
+        }
+
+        return "A";
+    }
+
+    /// <summary>列宽按表头和本页内容估一个稳定的像素值，别让 DataGrid 的 Auto 把表头图标挤在左边。</summary>
+    private static double MeasureColumnWidth(QueryResult result, int index, string name)
+    {
+        var widest = name.Length;
+        foreach (var row in result.Rows)
+        {
+            var text = row[index]?.ToString();
+            if (text is { Length: > 0 } && text.Length > widest)
+            {
+                widest = Math.Min(text.Length, 48);
+            }
+        }
+
+        return Math.Clamp(widest * 7.8 + 92, 110, 360);
+    }
+
     /// <summary>
     /// 列头：名称点一下回库排序（Shift 追加多列），右侧漏斗打开本页取值筛选，
     /// 筛选生效时名称后面挂上本页命中数。整块头部都是本地行为，不额外发查询。
     /// </summary>
-    private Control BuildHeader(int index, string name)
+    private Control BuildHeader(int index, string name, string typeName)
     {
+        var order = SortOrders.FirstOrDefault(pair => pair.Column.Equals(name, StringComparison.OrdinalIgnoreCase));
+        var typeGlyph = new TextBlock
+        {
+            Text = TypeGlyph(typeName),
+            FontSize = 9,
+            Foreground = Palette.Faint,
+            Width = 12,
+            Margin = new Thickness(0, 0, 2, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            TextAlignment = TextAlignment.Center,
+        };
+        ToolTip.SetTip(typeGlyph, typeName);
         var label = new TextBlock
         {
             Text = name,
-            FontSize = 11,
+            FontSize = 13,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
         };
@@ -422,26 +1057,58 @@ internal sealed class ResultGridView : UserControl
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(4, 0, 0, 0),
         };
+
+        // DataGrip 的表头漏斗是常驻的，不是点开列名后才出现的排序箭头。
         var filter = new Button
         {
             Classes = { "icon" },
-            Content = Icons.View("chevron-down", 12, Palette.Muted),
+            Width = 22,
+            Height = 22,
+            Padding = new Thickness(0),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Content = FunnelGlyph(Palette.Text),
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(2, 0, 0, 0),
+            Margin = new Thickness(2, 0, 2, 0),
         };
-        ToolTip.SetTip(filter, "本页取值筛选");
+        ToolTip.SetTip(filter, "筛选此列…");
+
+        var flyout = new Flyout
+        {
+            Placement = PlacementMode.BottomEdgeAlignedLeft,
+        };
+        flyout.Opening += (_, _) => flyout.Content = BuildValueFilterPanel(index, name);
+        filter.Flyout = flyout;
+        _headerFilters.Add(filter);
+
+        // DataGrip 表头右侧是“排序 ⇅”加“筛选漏斗”两个常驻小按钮。
+        var sortButton = new Button
+        {
+            Classes = { "icon" },
+            Width = 20,
+            Height = 22,
+            Padding = new Thickness(0),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Content = SortGlyph(order.Column is not null, order.Column is not null && order.Descending),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        ToolTip.SetTip(sortButton, "排序此列");
+        sortButton.PointerPressed += (_, e) =>
+        {
+            SortRequested?.Invoke(index, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+            e.Handled = true;
+        };
 
         void RefreshHit()
         {
-            hit.Text = HasValueFilter(index) ? ColumnHitCount(index).ToString(CultureInfo.InvariantCulture) : string.Empty;
+            var active = _filtersEnabled && HasValueFilter(index);
+            hit.Text = active ? ColumnHitCount(index).ToString(CultureInfo.InvariantCulture) : string.Empty;
+            filter.Content = active ? FunnelGlyph(Palette.Accent, true) : FunnelGlyph(Palette.Text);
         }
 
         RefreshHit();
         _filterHooks.Add(RefreshHit);
-
-        var flyout = new MenuFlyout();
-        flyout.Opening += (_, _) => FillValueFilter(flyout, index);
-        filter.Flyout = flyout;
 
         label.PointerPressed += (_, e) =>
         {
@@ -450,17 +1117,229 @@ internal sealed class ResultGridView : UserControl
             e.Handled = true;
         };
 
-        var header = new DockPanel { LastChildFill = true };
+        var header = new DockPanel
+        {
+            LastChildFill = true,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
         DockPanel.SetDock(filter, Dock.Right);
         header.Children.Add(filter);
+        DockPanel.SetDock(sortButton, Dock.Right);
+        header.Children.Add(sortButton);
         header.Children.Add(new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 0,
             VerticalAlignment = VerticalAlignment.Center,
-            Children = { label, hit },
+            Children = { typeGlyph, label, hit },
         });
         return header;
+    }
+
+    /// <summary>DataGrip 表头那种小漏斗；启用筛选时填色，未启用只描边。</summary>
+    private static Control FunnelGlyph(IBrush brush, bool filled = false) => new Avalonia.Controls.Shapes.Path
+    {
+        Data = Geometry.Parse("M1.5,2.5 L14.5,2.5 L9.4,8.6 L9.4,13.4 L6.6,11.9 L6.6,8.6 Z"),
+        Stroke = brush,
+        StrokeThickness = 1.1,
+        Fill = filled ? brush : null,
+        Stretch = Stretch.Uniform,
+        Width = 14,
+        Height = 14,
+    };
+
+    /// <summary>上下两个实心小三角，替代字体里的 ⇅，避免 10px 下糊成两条竖线。</summary>
+    private static Control SortGlyph(bool active, bool descending)
+    {
+        var canvas = new Canvas { Width = 10, Height = 16, VerticalAlignment = VerticalAlignment.Center };
+        var up = new Avalonia.Controls.Shapes.Path
+        {
+            Data = Geometry.Parse("M0,6 L5,0 L10,6 Z"),
+            Fill = active && !descending ? Palette.Accent : Palette.Text,
+            Width = 10,
+            Height = 6,
+            Stretch = Stretch.Fill,
+        };
+        var down = new Avalonia.Controls.Shapes.Path
+        {
+            Data = Geometry.Parse("M0,10 L5,16 L10,10 Z"),
+            Fill = active && descending ? Palette.Accent : Palette.Text,
+            Width = 10,
+            Height = 6,
+            Stretch = Stretch.Fill,
+        };
+        Canvas.SetTop(up, 0);
+        Canvas.SetTop(down, 10);
+        canvas.Children.Add(up);
+        canvas.Children.Add(down);
+        return canvas;
+    }
+
+    /// <summary>
+    /// DataGrip 的“本地筛选器”浮层：搜索框、值/计数两列表格、复选框。
+    /// 只筛当前已载入的结果，勾选会立即叠加到这一列的取值筛选上，浮层不关闭。
+    /// </summary>
+    private Control BuildValueFilterPanel(int index, string columnName)
+    {
+        var counts = ValueCounts(index);
+        // DataGrip 打开本地筛选器时默认全勾：取消某个值才开始筛，全部勾回来就清掉该列筛选。
+        var selected = HasValueFilter(index)
+            ? new HashSet<string>(_valueFilters[index], StringComparer.Ordinal)
+            : new HashSet<string>(counts.Select(static pair => pair.Value), StringComparer.Ordinal);
+
+        var rows = new List<(string Value, CheckBox Box, Control Row)>();
+        var list = new StackPanel { Spacing = 0 };
+        var empty = new TextBlock
+        {
+            Text = "没有匹配的值",
+            FontSize = 11,
+            Foreground = Palette.Faint,
+            Margin = new Thickness(8, 10, 8, 10),
+            IsVisible = false,
+        };
+
+        void Apply()
+        {
+            var keep = rows.Where(pair => pair.Box.IsChecked == true).Select(pair => pair.Value).ToArray();
+            SetValueFilter(index, keep.Length == 0 || keep.Length == counts.Count ? null : keep);
+        }
+
+        foreach (var (value, count) in counts)
+        {
+            var box = new CheckBox
+            {
+                IsChecked = selected.Contains(value),
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0),
+            };
+            box.IsCheckedChanged += (_, _) => Apply();
+
+            var text = new TextBlock
+            {
+                Text = value,
+                FontSize = 12,
+                VerticalAlignment = VerticalAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+            };
+            ToolTip.SetTip(text, value);
+            var number = new TextBlock
+            {
+                Text = count.ToString(CultureInfo.InvariantCulture),
+                FontSize = 11,
+                Foreground = Palette.Faint,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+
+            var row = new AvaloniaGrid
+            {
+                ColumnDefinitions = new ColumnDefinitions("26,*,54"),
+                Height = 28,
+            };
+            AvaloniaGrid.SetColumn(box, 0);
+            row.Children.Add(box);
+            AvaloniaGrid.SetColumn(text, 1);
+            row.Children.Add(text);
+            AvaloniaGrid.SetColumn(number, 2);
+            row.Children.Add(number);
+
+            rows.Add((value, box, row));
+            list.Children.Add(row);
+        }
+
+        var search = new TextBox
+        {
+            Height = 30,
+            PlaceholderText = "搜索",
+            Padding = new Thickness(28, 0, 6, 0),
+            VerticalContentAlignment = VerticalAlignment.Center,
+        };
+        var searchIcon = Icons.View("search", 13, Palette.Faint);
+        searchIcon.HorizontalAlignment = HorizontalAlignment.Left;
+        searchIcon.VerticalAlignment = VerticalAlignment.Center;
+        searchIcon.Margin = new Thickness(9, 0, 0, 0);
+        searchIcon.IsHitTestVisible = false;
+        var searchBox = new Panel { Children = { search, searchIcon } };
+        search.TextChanged += (_, _) =>
+        {
+            var query = (search.Text ?? string.Empty).Trim();
+            var any = false;
+            foreach (var (value, _, row) in rows)
+            {
+                var visible = query.Length == 0 || value.Contains(query, StringComparison.OrdinalIgnoreCase);
+                row.IsVisible = visible;
+                any |= visible;
+            }
+
+            empty.IsVisible = !any;
+        };
+
+        var head = new AvaloniaGrid
+        {
+            ColumnDefinitions = new ColumnDefinitions("26,*,54"),
+            Height = 26,
+            Margin = new Thickness(0, 2, 0, 2),
+        };
+        var valueHead = new TextBlock { Text = "值", FontSize = 11, Foreground = Palette.Muted, VerticalAlignment = VerticalAlignment.Center };
+        var countHead = new TextBlock
+        {
+            Text = "计数",
+            FontSize = 11,
+            Foreground = Palette.Muted,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        AvaloniaGrid.SetColumn(valueHead, 1);
+        head.Children.Add(valueHead);
+        AvaloniaGrid.SetColumn(countHead, 2);
+        head.Children.Add(countHead);
+
+        var headerLine = new Border
+        {
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 0, 0, 1),
+            Child = head,
+        };
+
+        var body = new StackPanel { Children = { headerLine, list, empty } };
+        var scroller = new ScrollViewer
+        {
+            Content = body,
+            MaxHeight = 420,
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+        };
+
+        return new Border
+        {
+            Width = 460,
+            Background = Palette.Surface,
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(6),
+            BoxShadow = BoxShadows.Parse("0 8 24 0 #33000000"),
+            Padding = new Thickness(12, 10, 12, 8),
+            Child = new StackPanel
+            {
+                Spacing = 8,
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = "'" + columnName + "' 的本地筛选器",
+                        FontSize = 12,
+                        FontWeight = FontWeight.SemiBold,
+                    },
+                    searchBox,
+                    scroller,
+                    new TextBlock
+                    {
+                        Text = "选择一个复选框来筛选行",
+                        FontSize = 10,
+                        Foreground = Palette.Faint,
+                    },
+                },
+            },
+        };
     }
 
     private void FillValueFilter(MenuFlyout flyout, int index)
@@ -470,6 +1349,33 @@ internal sealed class ResultGridView : UserControl
         var allowed = HasValueFilter(index) ? _valueFilters[index] : new HashSet<string>(values, StringComparer.Ordinal);
 
         var boxes = new List<(CheckBox Box, string Value)>();
+
+        void Apply()
+        {
+            var keep = boxes.Where(pair => pair.Box.IsChecked == true).Select(pair => pair.Value).ToArray();
+            SetValueFilter(index, keep.Length == values.Count ? null : keep);
+        }
+
+        var all = new MenuItem { Header = "全选" };
+        all.Click += (_, _) =>
+        {
+            foreach (var (box, _) in boxes)
+            {
+                box.IsChecked = true;
+            }
+        };
+        var none = new MenuItem { Header = "全不选" };
+        none.Click += (_, _) =>
+        {
+            foreach (var (box, _) in boxes)
+            {
+                box.IsChecked = false;
+            }
+        };
+        flyout.Items.Add(all);
+        flyout.Items.Add(none);
+        flyout.Items.Add(new Separator());
+
         foreach (var value in values)
         {
             var box = new CheckBox
@@ -479,19 +1385,8 @@ internal sealed class ResultGridView : UserControl
                 Margin = new Thickness(0, 1, 0, 1),
             };
             boxes.Add((box, value));
-            flyout.Items.Add(new MenuItem { Header = box });
-        }
-
-        void Apply()
-        {
-            var keep = boxes.Where(pair => pair.Box.IsChecked == true).Select(pair => pair.Value).ToArray();
-            SetValueFilter(index, keep.Length == values.Count ? null : keep);
-            flyout.Hide();
-        }
-
-        foreach (var (box, _) in boxes)
-        {
             box.IsCheckedChanged += (_, _) => Apply();
+            flyout.Items.Add(new MenuItem { Header = box });
         }
 
         flyout.Items.Add(new Separator());
@@ -513,6 +1408,59 @@ internal sealed class ResultGridView : UserControl
         var clear = new MenuItem { Header = "清除本列筛选" };
         clear.Click += (_, _) => SetValueFilter(index, null);
         flyout.Items.Add(clear);
+    }
+
+    /// <summary>自检：把一列的表头筛选浮层内容取出来，供离线截图。</summary>
+    internal Control DebugFilterPanel(int index) =>
+        BuildValueFilterPanel(index, index >= 0 && index < ColumnNames.Count ? ColumnNames[index] : "column");
+
+    /// <summary>自检：像鼠标一样打开某列表头的筛选浮层，验证按钮确实挂在表头上。</summary>
+    internal bool DebugOpenHeaderFilter(int index)
+    {
+        if (index < 0 || index >= _headerFilters.Count || _headerFilters[index].Flyout is not { } flyout)
+        {
+            return false;
+        }
+
+        // 走按钮的自动化 Invoke，等价于鼠标点击，验证 Flyout 真的挂在表头按钮上。
+        var peer = new ButtonAutomationPeer(_headerFilters[index]);
+        if (peer is IInvokeProvider invoke)
+        {
+            invoke.Invoke();
+        }
+
+        return flyout.IsOpen;
+    }
+
+    /// <summary>自检：在已打开的表头筛选浮层里勾一个值，验证勾选真的会筛行。</summary>
+    internal bool DebugCheckHeaderFilterValue(string value)
+    {
+        foreach (var filterButton in _headerFilters)
+        {
+            if (filterButton.Flyout is not Flyout { IsOpen: true } flyout
+                || flyout.Content is not Control panel)
+            {
+                continue;
+            }
+
+            var boxes = panel.GetVisualDescendants().OfType<CheckBox>().ToArray();
+            var target = boxes.FirstOrDefault(box =>
+                box.Parent is AvaloniaGrid row
+                && row.Children.OfType<TextBlock>().FirstOrDefault()?.Text == value);
+            if (target is null)
+            {
+                continue;
+            }
+
+            foreach (var box in boxes)
+            {
+                box.IsChecked = ReferenceEquals(box, target);
+            }
+
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary>当前列名；没选中列就是空，调用方按全部列处理。</summary>
@@ -557,12 +1505,17 @@ internal sealed class ResultGridView : UserControl
             _result = result;
 
             _filterHooks.Clear();
+            _headerFilters.Clear();
+            _defaultWidths.Clear();
             _rows.Clear();
             _grid.Columns.Clear();
+            _undoStack.Clear();
+            _redoStack.Clear();
 
             if (result is null)
             {
                 ShowEmpty("执行后在此显示结果");
+                UpdateAggregation();
                 return;
             }
 
@@ -572,6 +1525,7 @@ internal sealed class ResultGridView : UserControl
                     ? "影响行数 " + result.AffectedRows
                     : result.Message ?? "语句已执行";
                 ShowEmpty(text + " · " + result.Elapsed.TotalMilliseconds.ToString("F1", CultureInfo.InvariantCulture) + " ms");
+                UpdateAggregation();
                 return;
             }
 
@@ -582,10 +1536,21 @@ internal sealed class ResultGridView : UserControl
             {
                 var index = i;
                 var numeric = IsNumericColumn(result, index);
+                var name = result.Columns[index].Name;
+                var width = MeasureColumnWidth(result, index, name);
+                _defaultWidths[index] = width;
+                var header = BuildHeader(index, name, result.Columns[index].TypeName);
+                if (header is Control headerControl)
+                {
+                    // 表头内容显式铺到列宽，漏斗和排序图标才能贴住列右边。
+                    headerControl.Width = width - 12;
+                    headerControl.HorizontalAlignment = HorizontalAlignment.Left;
+                }
+
                 var column = new DataGridTemplateColumn
                 {
-                    Header = BuildHeader(index, result.Columns[index].Name),
-                    Width = DataGridLength.Auto,
+                    Header = header,
+                    Width = new DataGridLength(width),
                     Tag = index,
                     SortMemberPath = "Cells[" + index + "]",
                     CellTemplate = new FuncDataTemplate<DataRow>((_, _) => BuildCell(index, numeric), true),
@@ -605,6 +1570,8 @@ internal sealed class ResultGridView : UserControl
             {
                 RebuildRows();
             }
+
+            UpdateAggregation();
         }
         finally
         {
@@ -707,6 +1674,1217 @@ internal sealed class ResultGridView : UserControl
     public bool IsColumnVisible(int index) =>
         _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index)?.IsVisible ?? true;
 
+    /// <summary>当前列的原始下标；没有选中列返回 -1。</summary>
+    private int CurrentColumnIndex => _grid.CurrentColumn?.Tag is int index ? index : -1;
+
+    private async Task CopyCellAsync()
+    {
+        if (TryGetCurrentCell(out _, out var value))
+        {
+            await CopyTextAsync(Format(value));
+        }
+    }
+
+    private async Task CopyRowAsync()
+    {
+        var index = _grid.SelectedIndex;
+        if (index < 0 || index >= _rows.Count)
+        {
+            StatusRequested?.Invoke("先选中一行再复制");
+            return;
+        }
+
+        var row = _rows[index];
+        var values = Enumerable.Range(0, row.Values.Length)
+            .Select(column => Format(row.Current(column)));
+        await CopyTextAsync(string.Join("\t", values));
+    }
+
+    private async Task CopyColumnAsync()
+    {
+        var column = CurrentColumnIndex;
+        if (column < 0)
+        {
+            StatusRequested?.Invoke("先选中一列再复制");
+            return;
+        }
+
+        await CopyTextAsync(string.Join(Environment.NewLine,
+            _rows.Select(row => Format(row.Current(column)))));
+    }
+
+    private async Task CopyTextAsync(string text)
+    {
+        var copied = await ClipboardText.SetAsync(this, text);
+        StatusRequested?.Invoke(copied ? "已复制 " + text.Length + " 个字符" : "复制失败：剪贴板不可用");
+    }
+
+    private string MarkdownTable()
+    {
+        var result = _result;
+        if (result is null)
+        {
+            return string.Empty;
+        }
+
+        var builder = new System.Text.StringBuilder();
+        builder.Append("| ").Append(string.Join(" | ", ColumnNames.Select(EscapeMarkdown))).AppendLine(" |");
+        builder.Append('|').Append(string.Join('|', ColumnNames.Select(static _ => " --- "))).AppendLine("|");
+        foreach (var row in _rows)
+        {
+            builder.Append("| ")
+                .Append(string.Join(" | ", Enumerable.Range(0, result.Columns.Count)
+                    .Select(column => EscapeMarkdown(Format(row.Current(column))))))
+                .AppendLine(" |");
+        }
+
+        return builder.ToString();
+    }
+
+    private static string EscapeMarkdown(string value) =>
+        value.Replace("|", "\\|", StringComparison.Ordinal).ReplaceLineEndings("<br>");
+
+    /// <summary>整页复制为 JSON 数组，列名做键；重复列名追加序号，避免丢列。</summary>
+    private string JsonArray()
+    {
+        var result = _result;
+        if (result is null)
+        {
+            return "[]";
+        }
+
+        var builder = new System.Text.StringBuilder();
+        builder.AppendLine("[");
+        for (var rowIndex = 0; rowIndex < _rows.Count; rowIndex++)
+        {
+            builder.AppendLine("  {");
+            var used = new HashSet<string>(StringComparer.Ordinal);
+            for (var column = 0; column < result.Columns.Count; column++)
+            {
+                var name = result.Columns[column].Name;
+                var unique = name;
+                for (var suffix = 2; !used.Add(unique); suffix++)
+                {
+                    unique = name + "#" + suffix;
+                }
+
+                builder.Append("    ").Append(JsonString(unique)).Append(": ")
+                    .Append(JsonValue(_rows[rowIndex].Current(column)));
+                builder.AppendLine(column == result.Columns.Count - 1 ? string.Empty : ",");
+            }
+
+            builder.Append("  }").AppendLine(rowIndex == _rows.Count - 1 ? string.Empty : ",");
+        }
+
+        builder.AppendLine("]");
+        return builder.ToString();
+    }
+
+    private string JsonFirstRow()
+    {
+        var result = _result;
+        if (result is null || _rows.Count == 0)
+        {
+            return "{}";
+        }
+
+        var row = _rows[Math.Clamp(_grid.SelectedIndex, 0, _rows.Count - 1)];
+        var builder = new System.Text.StringBuilder();
+        builder.AppendLine("{");
+        for (var column = 0; column < result.Columns.Count; column++)
+        {
+            builder.Append("  ").Append(JsonString(result.Columns[column].Name)).Append(": ")
+                .Append(JsonValue(row.Current(column)));
+            builder.AppendLine(column == result.Columns.Count - 1 ? string.Empty : ",");
+        }
+
+        builder.AppendLine("}");
+        return builder.ToString();
+    }
+
+    /// <summary>不依赖反射序列化，AOT 下也能复制 JSON。</summary>
+    private static string JsonValue(object? value)
+    {
+        switch (value)
+        {
+            case null:
+                return "null";
+            case bool flag:
+                return flag ? "true" : "false";
+            case byte[] bytes:
+                return JsonString(System.Convert.ToBase64String(bytes));
+            case sbyte or byte or short or ushort or int or uint or long or ulong:
+                return System.Convert.ToString(value, CultureInfo.InvariantCulture) ?? "0";
+            case float single when float.IsFinite(single):
+                return single.ToString("R", CultureInfo.InvariantCulture);
+            case double number when double.IsFinite(number):
+                return number.ToString("R", CultureInfo.InvariantCulture);
+            case decimal decimalValue:
+                return decimalValue.ToString(CultureInfo.InvariantCulture);
+            case DateTime dateTime:
+                return JsonString(dateTime.ToString("O", CultureInfo.InvariantCulture));
+            case DateTimeOffset offset:
+                return JsonString(offset.ToString("O", CultureInfo.InvariantCulture));
+            case DateOnly date:
+                return JsonString(date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+            case TimeOnly time:
+                return JsonString(time.ToString("HH:mm:ss.fffffff", CultureInfo.InvariantCulture));
+            case Guid guid:
+                return JsonString(guid.ToString());
+            default:
+                return JsonString(Format(value));
+        }
+    }
+
+    private static string JsonString(string value)
+    {
+        var builder = new System.Text.StringBuilder(value.Length + 2);
+        builder.Append('"');
+        foreach (var character in value)
+        {
+            switch (character)
+            {
+                case '"':
+                    builder.Append("\\\"");
+                    break;
+                case '\\':
+                    builder.Append("\\\\");
+                    break;
+                case '\n':
+                    builder.Append("\\n");
+                    break;
+                case '\r':
+                    builder.Append("\\r");
+                    break;
+                case '\t':
+                    builder.Append("\\t");
+                    break;
+                default:
+                    if (character < 0x20)
+                    {
+                        builder.Append("\\u").Append(((int)character).ToString("x4", CultureInfo.InvariantCulture));
+                    }
+                    else
+                    {
+                        builder.Append(character);
+                    }
+
+                    break;
+            }
+        }
+
+        builder.Append('"');
+        return builder.ToString();
+    }
+
+    /// <summary>带表头的 CSV；字段含逗号、引号或换行时按 RFC 4180 转义。</summary>
+    private string CsvText()
+    {
+        if (_result is null)
+        {
+            return string.Empty;
+        }
+
+        var builder = new System.Text.StringBuilder();
+        builder.AppendLine(string.Join(",", ColumnNames.Select(CsvField)));
+        foreach (var row in _rows)
+        {
+            builder.AppendLine(string.Join(",", Enumerable.Range(0, _result.Columns.Count)
+                .Select(column => CsvField(Format(row.Current(column))))));
+        }
+
+        return builder.ToString();
+    }
+
+    private static string CsvField(string value) =>
+        value.IndexOfAny([',', '"', '\r', '\n']) >= 0
+            ? "\"" + value.Replace("\"", "\"\"", StringComparison.Ordinal) + "\""
+            : value;
+
+    /// <summary>带表头的制表符文本，粘到 Excel 直接分列。</summary>
+    private string TsvWithHeader()
+    {
+        if (_result is null)
+        {
+            return string.Empty;
+        }
+
+        var builder = new System.Text.StringBuilder();
+        builder.AppendLine(string.Join("\t", ColumnNames));
+        foreach (var row in _rows)
+        {
+            builder.AppendLine(string.Join("\t", Enumerable.Range(0, _result.Columns.Count)
+                .Select(column => Format(row.Current(column)))));
+        }
+
+        return builder.ToString();
+    }
+
+    private string HtmlTable()
+    {
+        if (_result is null)
+        {
+            return string.Empty;
+        }
+
+        var builder = new System.Text.StringBuilder();
+        builder.AppendLine("<table>").AppendLine("  <thead>").AppendLine("    <tr>");
+        foreach (var name in ColumnNames)
+        {
+            builder.Append("      <th>").Append(EscapeHtml(name)).AppendLine("</th>");
+        }
+
+        builder.AppendLine("    </tr>").AppendLine("  </thead>").AppendLine("  <tbody>");
+        foreach (var row in _rows)
+        {
+            builder.AppendLine("    <tr>");
+            for (var column = 0; column < _result.Columns.Count; column++)
+            {
+                builder.Append("      <td>").Append(EscapeHtml(Format(row.Current(column)))).AppendLine("</td>");
+            }
+
+            builder.AppendLine("    </tr>");
+        }
+
+        builder.AppendLine("  </tbody>").AppendLine("</table>");
+        return builder.ToString();
+    }
+
+    private static string EscapeHtml(string value) => value
+        .Replace("&", "&amp;", StringComparison.Ordinal)
+        .Replace("<", "&lt;", StringComparison.Ordinal)
+        .Replace(">", "&gt;", StringComparison.Ordinal)
+        .Replace("\"", "&quot;", StringComparison.Ordinal);
+
+    private string CurrentColumnInList()
+    {
+        var column = CurrentColumnIndex;
+        if (column < 0)
+        {
+            return string.Empty;
+        }
+
+        return "(" + string.Join(", ", _rows.Select(row => SqlValue(row.Current(column)))) + ")";
+    }
+
+    private string ValuesList()
+    {
+        if (_result is null)
+        {
+            return string.Empty;
+        }
+
+        return string.Join("," + Environment.NewLine, _rows.Select(row =>
+            "(" + string.Join(", ", Enumerable.Range(0, _result.Columns.Count)
+                .Select(column => SqlValue(row.Current(column)))) + ")"));
+    }
+
+    private static string SqlValue(object? value) => value switch
+    {
+        null => "NULL",
+        bool flag => flag ? "true" : "false",
+        sbyte or byte or short or ushort or int or uint or long or ulong =>
+            System.Convert.ToString(value, CultureInfo.InvariantCulture) ?? "0",
+        float single when float.IsFinite(single) => single.ToString("R", CultureInfo.InvariantCulture),
+        double number when double.IsFinite(number) => number.ToString("R", CultureInfo.InvariantCulture),
+        decimal decimalValue => decimalValue.ToString(CultureInfo.InvariantCulture),
+        _ => TableDdlBuilder.Literal(Format(value)),
+    };
+
+    /// <summary>当前列下标；没有结果或未定位列时返回 -1。</summary>
+    public int CurrentOutputColumn => _grid.CurrentColumn is { Tag: int index } ? index : -1;
+
+    /// <summary>当前行的原始行号（从 1 开始）。</summary>
+    public int CurrentRowNumber
+    {
+        get
+        {
+            var index = _grid.SelectedIndex;
+            return index >= 0 && index < _rows.Count ? _rows[index].Number : 0;
+        }
+    }
+
+    /// <summary>当前列的值分布，按次数倒序；只看当前可见行。</summary>
+    public IReadOnlyList<(string Value, int Count, double Percent)> CurrentColumnFrequency()
+    {
+        var column = CurrentOutputColumn;
+        if (column < 0 || _rows.Count == 0)
+        {
+            return Array.Empty<(string, int, double)>();
+        }
+
+        var total = _rows.Count;
+        return _rows
+            .Select(row => Format(row.Current(column)))
+            .GroupBy(value => value, StringComparer.Ordinal)
+            .Select(group => (Value: group.Key, Count: group.Count(), Percent: group.Count() * 100.0 / total))
+            .OrderByDescending(item => item.Count)
+            .ThenBy(item => item.Value, StringComparer.Ordinal)
+            .ToArray();
+    }
+
+    public string FrequencyText()
+    {
+        var frequency = CurrentColumnFrequency();
+        if (frequency.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var builder = new StringBuilder();
+        builder.AppendLine("值\t次数\t占比\t分布");
+        foreach (var (value, count, percent) in frequency)
+        {
+            builder.Append(value).Append('\t').Append(count).Append('\t')
+                .Append(percent.ToString("0.0", CultureInfo.InvariantCulture)).Append("%\t")
+                .Append(new string('█', Math.Clamp((int)Math.Round(percent / 4), 1, 30)))
+                .AppendLine();
+        }
+
+        return builder.ToString();
+    }
+
+    /// <summary>结果转置：列为字段，行为原结果的行；超过 200 行只取前 200 行。</summary>
+    public string TransposeText()
+    {
+        if (_result is null || _result.Columns.Count == 0 || _rows.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var rows = _rows.Take(200).ToList();
+        var builder = new StringBuilder();
+        builder.Append("字段");
+        foreach (var row in rows)
+        {
+            builder.Append('\t').Append('#').Append(row.Number);
+        }
+
+        builder.AppendLine();
+        for (var column = 0; column < _result.Columns.Count; column++)
+        {
+            builder.Append(_result.Columns[column].Name);
+            foreach (var row in rows)
+            {
+                builder.Append('\t').Append(Format(row.Current(column)).ReplaceLineEndings(" "));
+            }
+
+            builder.AppendLine();
+        }
+
+        return builder.ToString();
+    }
+
+    public void GoToAdjacentNull(bool forward, bool nonNull)
+    {
+        var column = CurrentOutputColumn;
+        if (column < 0 || _rows.Count == 0)
+        {
+            StatusRequested?.Invoke("先定位到有结果的列");
+            return;
+        }
+
+        var start = Math.Clamp(_grid.SelectedIndex, 0, _rows.Count - 1);
+        for (var step = 1; step <= _rows.Count; step++)
+        {
+            var index = forward
+                ? (start + step) % _rows.Count
+                : (start - step + _rows.Count * 2) % _rows.Count;
+            var isNull = _rows[index].Current(column) is null or DBNull;
+            if (isNull == !nonNull)
+            {
+                _grid.SelectedIndex = index;
+                _grid.CurrentColumn = _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == column);
+                _grid.ScrollIntoView(_rows[index], _grid.CurrentColumn!);
+                StatusRequested?.Invoke((nonNull ? "非 NULL" : "NULL") + "：第 " + _rows[index].Number + " 行");
+                return;
+            }
+        }
+
+        StatusRequested?.Invoke(nonNull ? "当前列没有非 NULL 值" : "当前列没有 NULL 值");
+    }
+
+    public void GoToColumnEdge(bool last)
+    {
+        var column = CurrentOutputColumn;
+        if (column < 0 || _rows.Count == 0)
+        {
+            StatusRequested?.Invoke("先定位到有结果的列");
+            return;
+        }
+
+        var index = last ? _rows.Count - 1 : 0;
+        _grid.SelectedIndex = index;
+        _grid.CurrentColumn = _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == column);
+        _grid.ScrollIntoView(_rows[index], _grid.CurrentColumn!);
+        StatusRequested?.Invoke((last ? "当前列最后一个值" : "当前列第一个值") + "：第 " + _rows[index].Number + " 行");
+    }
+
+    public string UniqueValuesText()
+    {
+        var column = CurrentOutputColumn;
+        if (column < 0)
+        {
+            return string.Empty;
+        }
+
+        return string.Join(Environment.NewLine, _rows
+            .Select(row => Format(row.Current(column)))
+            .Distinct(StringComparer.Ordinal));
+    }
+
+    public string NonNullValuesText()
+    {
+        var column = CurrentOutputColumn;
+        if (column < 0)
+        {
+            return string.Empty;
+        }
+
+        return string.Join(Environment.NewLine, _rows
+            .Where(row => row.Current(column) is not null and not DBNull)
+            .Select(row => Format(row.Current(column))));
+    }
+
+    public string NullRowNumbersText()
+    {
+        var column = CurrentOutputColumn;
+        if (column < 0)
+        {
+            return string.Empty;
+        }
+
+        return string.Join(", ", _rows
+            .Where(row => row.Current(column) is null or DBNull)
+            .Select(row => row.Number));
+    }
+
+    private void FilterCurrentValue(bool exclude)
+    {
+        if (!TryGetCurrentCell(out var column, out var value) || CurrentOutputColumn < 0)
+        {
+            StatusRequested?.Invoke("先定位到有结果的单元格");
+            return;
+        }
+
+        var text = Format(value);
+        var all = _result is null || CurrentOutputColumn >= _result.Columns.Count
+            ? new[] { text }
+            : _result.Rows.Select(row => Format(row[CurrentOutputColumn]))
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+        var allowed = exclude
+            ? all.Where(item => !string.Equals(item, text, StringComparison.Ordinal))
+            : new[] { text };
+        SetValueFilter(CurrentOutputColumn, allowed);
+        StatusRequested?.Invoke((exclude ? "已排除 " : "只保留 ") + column + " = " + text);
+    }
+
+    private void ClearCurrentColumnFilter()
+    {
+        var index = CurrentColumnIndex;
+        if (index < 0 || !HasValueFilter(index))
+        {
+            StatusRequested?.Invoke("当前列没有筛选");
+            return;
+        }
+
+        SetValueFilter(index, null);
+        StatusRequested?.Invoke("已清除当前列筛选");
+    }
+
+    private void ClearAllFilters()
+    {
+        if (_valueFilters.Count == 0 && _filter.Length == 0)
+        {
+            StatusRequested?.Invoke("没有筛选");
+            return;
+        }
+
+        _valueFilters.Clear();
+        _filter = string.Empty;
+        RebuildRows();
+        foreach (var hook in _filterHooks)
+        {
+            hook();
+        }
+
+        FilterChanged?.Invoke();
+        StatusRequested?.Invoke("已清除全部筛选");
+    }
+
+    private void GoToEdgeRow(bool last)
+    {
+        if (_rows.Count == 0)
+        {
+            return;
+        }
+
+        var index = last ? _rows.Count - 1 : 0;
+        _grid.SelectedIndex = index;
+        _grid.ScrollIntoView(_rows[index], null);
+    }
+
+    private void SelectCurrentColumn()
+    {
+        if (_rows.Count == 0 || CurrentColumnIndex < 0)
+        {
+            return;
+        }
+
+        _grid.SelectedItems.Clear();
+        foreach (var row in _rows)
+        {
+            _grid.SelectedItems.Add(row);
+        }
+
+        _grid.CurrentColumn = _grid.Columns[CurrentColumnIndex];
+        UpdateAggregation();
+    }
+
+    private string CurrentCellCoordinate()
+    {
+        if (!TryGetCurrentCell(out var column, out _) || CurrentRowNumber <= 0)
+        {
+            return string.Empty;
+        }
+
+        return column + "[" + CurrentRowNumber + "]";
+    }
+
+    private string CurrentColumnDefinition()
+    {
+        var index = CurrentColumnIndex;
+        var result = _result;
+        if (result is null || index < 0 || index >= result.Columns.Count)
+        {
+            return string.Empty;
+        }
+
+        var info = result.Columns[index];
+        return QuoteIdentifier(info.Name) + " " + info.TypeName + (info.Nullable ? " null" : " not null");
+    }
+
+    private static string QuoteIdentifier(string name) => "\"" + name.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+
+    private IReadOnlyList<(string Title, Func<string> Format)> ExtendedFormats()
+    {
+        return new (string, Func<string>)[]
+        {
+            ("XML 表格", XmlTable),            ("YAML 表格", YamlTable),
+            ("JSON Lines", JsonLines),
+            ("HTML 列表", HtmlList),
+            ("Markdown 列表", MarkdownList),
+            ("CSV（无表头）", CsvWithoutHeader),
+            ("TSV（无表头）", TsvWithoutHeader),
+            ("固定宽度", FixedWidth),
+            ("SQL SELECT 列表", SqlSelectList),
+            ("SQL 引号 SELECT 列表", SqlQuotedSelectList),
+            ("当前行 key=value", CurrentRowKeyValue),
+            ("当前行 XML", CurrentRowXml),
+            ("当前列 JSON 数组", CurrentColumnJson),
+            ("当前列逗号引号", CurrentColumnCommaQuoted),
+            ("当前列换行引号", CurrentColumnLineQuoted),
+            ("当前列长度统计", CurrentColumnLengthStats),
+            ("当前列 NULL 数", CurrentColumnNullCount),
+            ("当前列去重数", CurrentColumnDistinctCount),
+            ("列定义表", ColumnDefinitionTable),
+            ("当前单元格长度", CurrentCellLength),
+            ("当前列统计 JSON", CurrentColumnStatsJson),
+            ("当前行 YAML", CurrentRowYaml),
+            ("当前行 HTML", CurrentRowHtml),
+            ("结果摘要", ResultSummary),
+            ("结果 schema JSON", ResultSchemaJson),
+        }.Concat(ExtraFormats()).ToArray();
+    }
+
+    private static string XmlEscape(string value) =>
+        value.Replace("&", "&amp;", StringComparison.Ordinal)
+            .Replace("<", "&lt;", StringComparison.Ordinal)
+            .Replace(">", "&gt;", StringComparison.Ordinal)
+            .Replace("\"", "&quot;", StringComparison.Ordinal)
+            .Replace("'", "&apos;", StringComparison.Ordinal);
+
+    private static string YamlQuote(string value) =>
+        "\"" + value.Replace("\\", "\\\\", StringComparison.Ordinal)
+            .Replace("\"", "\\\"", StringComparison.Ordinal)
+            .Replace("\n", "\\n", StringComparison.Ordinal) + "\"";
+
+    private DataRow? CurrentRow()
+    {
+        var index = _grid.SelectedIndex;
+        return index >= 0 && index < _rows.Count ? _rows[index] : null;
+    }
+
+    private int CurrentColumn()
+    {
+        var index = CurrentColumnIndex;
+        return index >= 0 && _result is not null && index < _result.Columns.Count ? index : 0;
+    }
+
+    private string CellText(DataRow row, int column) => column < row.Values.Length ? Format(row.Current(column)) : string.Empty;
+
+    private string XmlTable()
+    {
+        if (_result is null)
+        {
+            return string.Empty;
+        }
+
+        var builder = new StringBuilder("<table>\n");
+        builder.Append("  <columns>").Append(string.Join(",", ColumnNames.Select(name => "<column>" + XmlEscape(name) + "</column>"))).AppendLine("</columns>");
+        foreach (var row in _rows)
+        {
+            builder.Append("  <row>");
+            for (var column = 0; column < _result.Columns.Count; column++)
+            {
+                builder.Append("<c>").Append(XmlEscape(CellText(row, column))).Append("</c>");
+            }
+
+            builder.AppendLine("</row>");
+        }
+
+        builder.Append("</table>");
+        return builder.ToString();
+    }
+
+    private string YamlTable()
+    {
+        if (_result is null)
+        {
+            return string.Empty;
+        }
+
+        var builder = new StringBuilder("columns:\n");
+        foreach (var column in ColumnNames)
+        {
+            builder.Append("  - ").AppendLine(YamlQuote(column));
+        }
+
+        builder.AppendLine("rows:");
+        foreach (var row in _rows)
+        {
+            builder.AppendLine("  -");
+            for (var column = 0; column < _result.Columns.Count; column++)
+            {
+                builder.Append("    ").Append(ColumnNames[column]).Append(": ").AppendLine(YamlQuote(CellText(row, column)));
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    private string JsonLines()
+    {
+        if (_result is null)
+        {
+            return string.Empty;
+        }
+
+        var lines = _rows.Select(row =>
+        {
+            var pairs = Enumerable.Range(0, _result.Columns.Count)
+                .Select(column => JsonProperty(_result.Columns[column].Name) + ":" + JsonValue(row.Current(column)));
+            return "{" + string.Join(",", pairs) + "}";
+        });
+        return string.Join(Environment.NewLine, lines);
+    }
+
+    private string HtmlList()
+    {
+        var builder = new StringBuilder("<ul>\n");
+        foreach (var row in _rows)
+        {
+            builder.Append("  <li>").Append(XmlEscape(string.Join(" | ", Enumerable.Range(0, _result?.Columns.Count ?? 0).Select(column => CellText(row, column))))).AppendLine("</li>");
+        }
+
+        builder.Append("</ul>");
+        return builder.ToString();
+    }
+
+    private string MarkdownList()
+    {
+        var builder = new StringBuilder();
+        foreach (var row in _rows)
+        {
+            builder.Append("- ").AppendLine(string.Join(" | ", Enumerable.Range(0, _result?.Columns.Count ?? 0).Select(column => CellText(row, column))));
+        }
+
+        return builder.ToString();
+    }
+
+    private string CsvWithoutHeader()
+    {
+        var builder = new StringBuilder();
+        foreach (var row in _rows)
+        {
+            builder.AppendLine(string.Join(",", Enumerable.Range(0, _result?.Columns.Count ?? 0).Select(column => CsvField(CellText(row, column)))));
+        }
+
+        return builder.ToString();
+    }
+
+    private string TsvWithoutHeader()
+    {
+        var builder = new StringBuilder();
+        foreach (var row in _rows)
+        {
+            builder.AppendLine(string.Join("\t", Enumerable.Range(0, _result?.Columns.Count ?? 0).Select(column => CellText(row, column))));
+        }
+
+        return builder.ToString();
+    }
+
+    private string FixedWidth()
+    {
+        var rows = _rows.Select(row => Enumerable.Range(0, _result?.Columns.Count ?? 0).Select(column => CellText(row, column)).ToArray()).ToArray();
+        if (rows.Length == 0)
+        {
+            return string.Empty;
+        }
+
+        var widths = Enumerable.Range(0, rows[0].Length)
+            .Select(column => rows.Max(values => values[column].Length))
+            .ToArray();
+        var builder = new StringBuilder();
+        foreach (var values in rows)
+        {
+            builder.AppendLine(string.Join("  ", values.Select((value, column) => value.PadRight(widths[column]))));
+        }
+
+        return builder.ToString();
+    }
+
+    private string SqlSelectList()
+    {
+        var names = ColumnNames;
+        var lines = new List<string>(names.Count);
+        for (var index = 0; index < names.Count; index++)
+        {
+            lines.Add(index == names.Count - 1 ? names[index] : names[index] + ",");
+        }
+
+        return string.Join(Environment.NewLine, lines);
+    }
+
+    private string SqlQuotedSelectList() =>
+        string.Join("," + Environment.NewLine, ColumnNames.Select(QuoteIdentifier));
+
+    private string CurrentRowKeyValue()
+    {
+        var row = CurrentRow();
+        if (row is null || _result is null)
+        {
+            return string.Empty;
+        }
+
+        return string.Join(Environment.NewLine,
+            Enumerable.Range(0, _result.Columns.Count)
+                .Select(column => _result.Columns[column].Name + " = " + CellText(row, column)));
+    }
+
+    private string CurrentRowXml()
+    {
+        var row = CurrentRow();
+        if (row is null || _result is null)
+        {
+            return string.Empty;
+        }
+
+        var builder = new StringBuilder("<row>\n");
+        for (var column = 0; column < _result.Columns.Count; column++)
+        {
+            builder.Append("  <c name=\"").Append(XmlEscape(_result.Columns[column].Name)).Append("\">")
+                .Append(XmlEscape(CellText(row, column))).AppendLine("</c>");
+        }
+
+        builder.Append("</row>");
+        return builder.ToString();
+    }
+
+    private string CurrentColumnJson()
+    {
+        var column = CurrentColumn();
+        var values = _rows.Select(row => JsonValue(row.Current(column)));
+        return "[" + string.Join(",", values) + "]";
+    }
+
+    private string CurrentColumnCommaQuoted()
+    {
+        var column = CurrentColumn();
+        return string.Join(", ", _rows.Select(row => "'" + CellText(row, column).Replace("'", "''", StringComparison.Ordinal) + "'"));
+    }
+
+    private string CurrentColumnLineQuoted()
+    {
+        var column = CurrentColumn();
+        return string.Join(Environment.NewLine, _rows.Select(row => "'" + CellText(row, column).Replace("'", "''", StringComparison.Ordinal) + "'"));
+    }
+
+    private string CurrentColumnLengthStats()
+    {
+        var column = CurrentColumn();
+        var lengths = _rows.Select(row => CellText(row, column).Length).ToArray();
+        if (lengths.Length == 0)
+        {
+            return string.Empty;
+        }
+
+        return "count=" + lengths.Length + " min=" + lengths.Min() + " max=" + lengths.Max() +
+               " avg=" + lengths.Average().ToString("0.##", CultureInfo.InvariantCulture);
+    }
+
+    private string CurrentColumnNullCount()
+    {
+        var column = CurrentColumn();
+        return _rows.Count(row => row.Current(column) is null or DBNull).ToString(CultureInfo.InvariantCulture);
+    }
+
+    private string CurrentColumnDistinctCount()
+    {
+        var column = CurrentColumn();
+        return _rows.Select(row => CellText(row, column)).Distinct(StringComparer.Ordinal).Count().ToString(CultureInfo.InvariantCulture);
+    }
+
+    private string ColumnDefinitionTable()
+    {
+        if (_result is null)
+        {
+            return string.Empty;
+        }
+
+        var builder = new StringBuilder("name\ttype\tnullable\n");
+        foreach (var column in _result.Columns)
+        {
+            builder.Append(column.Name).Append('\t').Append(column.TypeName).Append('\t').AppendLine(column.Nullable ? "null" : "not null");
+        }
+
+        return builder.ToString();
+    }
+
+    private string CurrentCellLength()
+    {
+        var row = CurrentRow();
+        return row is null ? "0" : CellText(row, CurrentColumn()).Length.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private string CurrentColumnStatsJson()
+    {
+        var column = CurrentColumn();
+        var values = _rows.Select(row => row.Current(column)).ToArray();
+        return "{\"count\":" + values.Length +
+               ",\"nulls\":" + values.Count(static value => value is null or DBNull) +
+               ",\"distinct\":" + _rows.Select(row => CellText(row, column)).Distinct(StringComparer.Ordinal).Count() +
+               "}";
+    }
+
+    private string CurrentRowYaml()
+    {
+        var row = CurrentRow();
+        if (row is null || _result is null)
+        {
+            return string.Empty;
+        }
+
+        var builder = new StringBuilder();
+        for (var column = 0; column < _result.Columns.Count; column++)
+        {
+            builder.Append(_result.Columns[column].Name).Append(": ").AppendLine(YamlQuote(CellText(row, column)));
+        }
+
+        return builder.ToString();
+    }
+
+    private string CurrentRowHtml()
+    {
+        var row = CurrentRow();
+        if (row is null || _result is null)
+        {
+            return string.Empty;
+        }
+
+        var builder = new StringBuilder("<tr>");
+        for (var column = 0; column < _result.Columns.Count; column++)
+        {
+            builder.Append("<td>").Append(XmlEscape(CellText(row, column))).Append("</td>");
+        }
+
+        builder.Append("</tr>");
+        return builder.ToString();
+    }
+
+    private string ResultSummary() =>
+        "rows=" + _rows.Count + " columns=" + ColumnNames.Count + " total=" + (_result?.Rows.Count ?? 0);
+
+    private string ResultSchemaJson()
+    {
+        if (_result is null)
+        {
+            return "[]";
+        }
+
+        var columns = _result.Columns.Select(column =>
+            "{\"name\":" + JsonString(column.Name) +
+            ",\"type\":" + JsonString(column.TypeName) +
+            ",\"nullable\":" + (column.Nullable ? "true" : "false") +
+            ",\"primaryKey\":" + (column.IsPrimaryKey ? "true" : "false") + "}");
+        return "[" + string.Join(",", columns) + "]";
+    }
+
+    private static string JsonProperty(string name) => JsonString(name) + ":";
+
+
+    private void SortCurrentColumn(bool descending)
+    {        var column = CurrentColumnIndex;
+        if (column >= 0)
+        {
+            SortDirectionRequested?.Invoke(column, descending);
+        }
+    }
+
+    private void HideCurrentColumn()
+    {
+        var column = CurrentColumnIndex;
+        if (column >= 0)
+        {
+            SetColumnVisible(column, false);
+            StatusRequested?.Invoke("已隐藏当前列");
+        }
+    }
+
+    /// <summary>把当前列及其左侧所有列冻结，横向滚动时保持可见。</summary>
+    private void FreezeThroughCurrent()
+    {
+        var column = _grid.CurrentColumn;
+        if (column is null)
+        {
+            StatusRequested?.Invoke("先选中一列再冻结");
+            return;
+        }
+
+        _grid.FrozenColumnCount = Math.Max(0, column.DisplayIndex + 1);
+        StatusRequested?.Invoke("已冻结左侧 " + _grid.FrozenColumnCount + " 列");
+    }
+
+    private void UnfreezeColumns()
+    {
+        _grid.FrozenColumnCount = 0;
+        StatusRequested?.Invoke("已取消冻结");
+    }
+
+    private void MoveCurrentColumn(int delta)
+    {
+        var column = _grid.CurrentColumn;
+        if (column is null)
+        {
+            StatusRequested?.Invoke("先选中一列再移动");
+            return;
+        }
+
+        var target = column.DisplayIndex + delta;
+        if (target < 0 || target >= _grid.Columns.Count)
+        {
+            return;
+        }
+
+        var other = _grid.Columns.FirstOrDefault(item => item.DisplayIndex == target);
+        if (other is null)
+        {
+            return;
+        }
+
+        var current = column.DisplayIndex;
+        column.DisplayIndex = target;
+        other.DisplayIndex = current;
+        ColumnOrderChanged?.Invoke(DisplayColumnNames);
+        StatusRequested?.Invoke(delta < 0 ? "已左移当前列" : "已右移当前列");
+    }
+
+    /// <summary>清除本页排序，恢复查询返回的原始行顺序。</summary>
+    public void ClearLocalSort()
+    {
+        if (_localSortIndex < 0)
+        {
+            StatusRequested?.Invoke("当前没有本地排序");
+            return;
+        }
+
+        _localSortIndex = -1;
+        _localSortDesc = false;
+        RebuildRows();
+        FilterChanged?.Invoke();
+        StatusRequested?.Invoke("已清除本地排序");
+    }
+
+    private void SetCurrentCellValue(object? value, string message)
+    {
+        if (!Editable)
+        {
+            StatusRequested?.Invoke("当前结果不可编辑");
+            return;
+        }
+
+        var row = _grid.SelectedIndex;
+        var column = CurrentColumnIndex;
+        if (row < 0 || row >= _rows.Count || column < 0)
+        {
+            StatusRequested?.Invoke("先选中一个单元格");
+            return;
+        }
+
+        SetCellValue(row, column, value);
+        StatusRequested?.Invoke(message);
+    }
+
+    private void RevertCurrentRow()
+    {
+        var index = _grid.SelectedIndex;
+        if (index < 0 || index >= _rows.Count)
+        {
+            StatusRequested?.Invoke("先选中一行");
+            return;
+        }
+
+        var row = _rows[index];
+        if (row.Pending.Count == 0)
+        {
+            StatusRequested?.Invoke("当前行没有待提交改动");
+            return;
+        }
+
+        PushUndo();
+        row.Pending.Clear();
+        foreach (var cell in row.Cells)
+        {
+            cell.Refresh();
+        }
+
+        EditsChanged?.Invoke();
+        StatusRequested?.Invoke("已撤销当前行的待提交改动");
+    }
+
+    private void AutoFitColumns()
+    {
+        foreach (var column in _grid.Columns)
+        {
+            column.Width = DataGridLength.Auto;
+        }
+
+        StatusRequested?.Invoke("已按内容自动列宽");
+    }
+
+    private void ResetColumnWidths()
+    {
+        foreach (var column in _grid.Columns)
+        {
+            if (column.Tag is int index && _defaultWidths.TryGetValue(index, out var width))
+            {
+                column.Width = new DataGridLength(width);
+            }
+        }
+
+        StatusRequested?.Invoke("已恢复默认列宽");
+    }
+
+    internal void DebugAutoFitColumns() => AutoFitColumns();
+
+    internal void DebugSelectFirstCell()
+    {
+        if (_grid.Columns.Count > 0)
+        {
+            _grid.SelectedIndex = 0;
+            _grid.CurrentColumn = _grid.Columns[0];
+        }
+    }
+
+    internal void DebugOpenContextMenu()
+    {
+        DebugSelectFirstCell();
+        _grid.ContextMenu?.Open(_grid);
+    }
+
+    internal void DebugResetColumnWidths() => ResetColumnWidths();
+
+    internal void DebugHideCurrentColumn() => HideCurrentColumn();
+
+    internal void DebugSortCurrentColumn(bool descending) => SortCurrentColumn(descending);
+
+    internal string DebugColumnWidths() =>
+        string.Join(",", _grid.Columns.Select(column => column.Width.DisplayValue.ToString("0.#")));
+
+    internal string DebugVisibleColumns() =>
+        _grid.Columns.Count(column => column.IsVisible) + ":" +
+        string.Join("|", _grid.Columns.Select((column, index) => column.IsVisible ? index.ToString() : "-"));
+
+    internal string DebugFirstRow() => _rows.Count == 0
+        ? "empty"
+        : string.Join("|", _rows[0].Values.Select(value => value?.ToString() ?? "NULL"));
+
+    internal string DebugCopySamples()
+    {
+        if (_result is null || _rows.Count == 0)
+        {
+            return "empty";
+        }
+
+        var row = _rows[0];
+        var rowText = string.Join("\t", Enumerable.Range(0, _result.Columns.Count)
+            .Select(column => Format(row.Current(column))));
+        var columnText = string.Join(";", _rows.Select(item => Format(item.Current(0))));
+        return "ROW=" + rowText.ReplaceLineEndings("<br>") +
+               " NAMES=" + string.Join("\t", ColumnNames) +
+               " COL0=" + columnText.ReplaceLineEndings("<br>") +
+               " MD=" + MarkdownTable().ReplaceLineEndings("<br>") +
+               " CSV=" + CsvText().ReplaceLineEndings("<br>") +
+               " TSV=" + TsvWithHeader().ReplaceLineEndings("<br>") +
+               " HTML=" + HtmlTable().ReplaceLineEndings("<br>") +
+               " JSON=" + JsonArray().ReplaceLineEndings("<br>") +
+               " JSONROW=" + JsonFirstRow().ReplaceLineEndings("<br>") +
+               " IN=" + CurrentColumnInList() +
+               " VALUES=" + ValuesList().ReplaceLineEndings("<br>");
+    }
+
+    /// <summary>把整页都是 NULL/空串的列收起来，和 DataGrip 的“隐藏空列”一致。返回隐藏数量。</summary>
+    public int HideEmptyColumns()
+    {
+        var result = _result;
+        if (result is null || _rows.Count == 0)
+        {
+            return 0;
+        }
+
+        var hidden = 0;
+        foreach (var column in _grid.Columns)
+        {
+            if (column.Tag is not int index || index < 0 || index >= result.Columns.Count)
+            {
+                continue;
+            }
+
+            var empty = _rows.All(row => row.Current(index) switch
+            {
+                null or DBNull => true,
+                string text => text.Length == 0,
+                _ => false,
+            });
+            if (empty && column.IsVisible)
+            {
+                column.IsVisible = false;
+                hidden++;
+            }
+        }
+
+        return hidden;
+    }
+
+    public void ShowAllColumns()
+    {
+        foreach (var column in _grid.Columns)
+        {
+            column.IsVisible = true;
+        }
+    }
+
     /// <summary>某列当前在屏幕上的位置；列管理里的上移/下移按它算。</summary>
     public int DisplayPosition(int index) =>
         _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index)?.DisplayIndex ?? -1;
@@ -789,6 +2967,8 @@ internal sealed class ResultGridView : UserControl
 
             _rows.Add(row);
         }
+
+        UpdateAggregation();
     }
 
     private static int CompareValues(object? left, object? right)
@@ -852,8 +3032,68 @@ internal sealed class ResultGridView : UserControl
             return;
         }
 
+        PushUndo();
         row.Pending[column] = value;
         row.Cells[column].Refresh();
+        EditsChanged?.Invoke();
+    }
+
+    /// <summary>撤销/重做只回滚界面里待提交的改动，不碰数据库。</summary>
+    public bool CanUndo => _undoStack.Count > 0;
+
+    public bool CanRedo => _redoStack.Count > 0;
+
+    public void Undo()
+    {
+        if (_undoStack.Count == 0)
+        {
+            return;
+        }
+
+        _redoStack.Push(Snapshot());
+        Restore(_undoStack.Pop());
+    }
+
+    public void Redo()
+    {
+        if (_redoStack.Count == 0)
+        {
+            return;
+        }
+
+        _undoStack.Push(Snapshot());
+        Restore(_redoStack.Pop());
+    }
+
+    private Dictionary<DataRow, Dictionary<int, object?>> Snapshot() =>
+        _rows.Where(static row => row.Pending.Count > 0)
+             .ToDictionary(static row => row, static row => new Dictionary<int, object?>(row.Pending));
+
+    private void PushUndo()
+    {
+        _undoStack.Push(Snapshot());
+        _redoStack.Clear();
+    }
+
+    private void Restore(Dictionary<DataRow, Dictionary<int, object?>> snapshot)
+    {
+        foreach (var row in _rows)
+        {
+            row.Pending.Clear();
+            if (snapshot.TryGetValue(row, out var pending))
+            {
+                foreach (var pair in pending)
+                {
+                    row.Pending[pair.Key] = pair.Value;
+                }
+            }
+
+            foreach (var cell in row.Cells)
+            {
+                cell.Refresh();
+            }
+        }
+
         EditsChanged?.Invoke();
     }
 
@@ -874,6 +3114,8 @@ internal sealed class ResultGridView : UserControl
             }
         }
 
+        _undoStack.Clear();
+        _redoStack.Clear();
         EditsChanged?.Invoke();
     }
 
@@ -886,10 +3128,17 @@ internal sealed class ResultGridView : UserControl
 
     private void OnLoadingRow(object? sender, DataGridRowEventArgs e)
     {
-        // 行号走 DataGrid 自己的行头（gutter），跟滚动同步，不额外造一列
+        // 行头只保留行号；DataGrip 没有把复选框塞进表格行头。
         if (e.Row.DataContext is DataRow row)
         {
-            e.Row.Header = row.Number.ToString(CultureInfo.InvariantCulture);
+            e.Row.Header = new TextBlock
+            {
+                Text = row.Number.ToString(CultureInfo.InvariantCulture),
+                FontSize = 11,
+                Foreground = Palette.RowNumber,
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Right,
+            };
         }
     }
 
@@ -924,6 +3173,7 @@ internal sealed class ResultGridView : UserControl
             row.Invalid[column] = problem;
         }
 
+        PushUndo();
         row.Pending[column] = shape == ValueShape.Binary ? text : Convert(text, row.Values[column]);
         row.Cells[column].Refresh();
         EditsChanged?.Invoke();

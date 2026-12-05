@@ -78,8 +78,36 @@ public static class CopyAsSql
         return statements;
     }
 
-    public static string Insert(string? schema, string table, QueryResult result, int rowIndex)
+    /// <summary>按主键生成 DELETE；没有键列时返回 null。</summary>
+    public static IReadOnlyList<string>? DeleteMany(
+        string? schema,
+        string table,
+        QueryResult result,
+        IEnumerable<int> rows,
+        IReadOnlyCollection<string> keyColumns,
+        SqlDialect dialect = SqlDialect.Postgres)
     {
+        var keys = Enumerable.Range(0, result.Columns.Count)
+            .Where(index => keyColumns.Contains(result.Columns[index].Name, StringComparer.OrdinalIgnoreCase))
+            .ToArray();
+        if (keys.Length == 0)
+        {
+            return null;
+        }
+
+        var statements = new List<string>();
+        foreach (var rowIndex in rows)
+        {
+            var row = Row(result, rowIndex);
+            var where = keys.Select(index => Quote(result.Columns[index].Name) + " = " + Literal(row[index], dialect));
+            statements.Add("delete from " + Qualified(schema, table)
+                           + " where " + string.Join(" and ", where) + ";");
+        }
+
+        return statements;
+    }
+
+    public static string Insert(string? schema, string table, QueryResult result, int rowIndex)    {
         var row = Row(result, rowIndex);
         var columns = result.Columns.Select(static c => Quote(c.Name));
         var values = new List<string>(row.Length);

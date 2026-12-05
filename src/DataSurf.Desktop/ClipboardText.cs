@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Avalonia.Controls;
 using Avalonia.Input;
 
@@ -16,7 +17,14 @@ internal static class ClipboardText
 
         var transfer = new DataTransfer();
         transfer.Add(DataTransferItem.CreateText(text));
-        await top.Clipboard.SetDataAsync(transfer);
-        return true;
+        try
+        {
+            await top.Clipboard.SetDataAsync(transfer);
+            return true;
+        }
+        catch (Exception ex) when (ex is COMException or InvalidOperationException)
+        {
+            return false;
+        }
     }
 }
