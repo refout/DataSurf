@@ -956,8 +956,7 @@ internal sealed class TableDocument : UserControl
     /// <summary>按 limit/offset 翻页；负方向到第一页为止。</summary>
     private async Task LoadPageAsync(int direction)
     {
-        var next = _offset + direction * Math.Max(1, _rowLimit);
-        if (next < 0)
+        var next = _offset + direction * Math.Max(1, _rowLimit);        if (next < 0)
         {
             return;
         }
@@ -969,7 +968,11 @@ internal sealed class TableDocument : UserControl
     internal async Task<string> DebugPageAsync(int direction)
     {
         await LoadPageAsync(direction);
+        var first = _lastResult is { Rows.Count: > 0 } loaded && loaded.Rows[0].Length > 0
+            ? loaded.Rows[0][0]?.ToString() ?? "null"
+            : "-";
         return "PAGE offset=" + _offset + " rows=" + (_lastResult?.Rows.Count ?? 0)
+               + " first=" + first
                + " prev=" + (_prev.IsEnabled ? 1 : 0) + " label=" + _pageLabel.Text;
     }
 
@@ -1235,11 +1238,21 @@ internal sealed class TableDocument : UserControl
         _summary.Text = "载入中…";
         try
         {
+            if (_columns.Count == 0)
+            {
+                _columns = await LoadColumnsAsync();
+            }
+
+            var keyOrder = _columns.Where(static column => column.IsPrimaryKey)
+                .OrderBy(static column => column.Ordinal)
+                .Select(column => Quote(column.Name))
+                .ToArray();
             var orderBy = !string.IsNullOrEmpty(_orderByClause)
                 ? _orderByClause
-                : _orders.Count == 0
-                    ? string.Empty
-                    : string.Join(", ", _orders.Select(order => Quote(order.Column) + (order.Descending ? " desc" : " asc")));
+                : _orders.Count > 0
+                    ? string.Join(", ", _orders.Select(order => Quote(order.Column) + (order.Descending ? " desc" : " asc")))
+                    // 翻页必须稳定：用户没指定排序时按主键排，避免 offset 跨页重复或漏行。
+                    : string.Join(", ", keyOrder);
             var sql = "select * from " + Quote(_schema) + "." + Quote(_table)
                       + (string.IsNullOrEmpty(_whereClause) ? string.Empty : " where " + _whereClause)
                       + (string.IsNullOrEmpty(orderBy) ? string.Empty : " order by " + orderBy)
@@ -1250,7 +1263,10 @@ internal sealed class TableDocument : UserControl
             ApplyColumnLayout();
             _lastResult = result;
             KeyColumns = result.Columns.Where(static c => c.IsPrimaryKey).Select(static c => c.Name).ToArray();
-            _columns = await LoadColumnsAsync();
+            if (_columns.Count == 0)
+            {
+                _columns = await LoadColumnsAsync();
+            }
             _grid.TargetColumns = _columns;
             _grid.TargetSchema = _schema;
             _grid.TargetTable = _table;
