@@ -303,6 +303,8 @@ public partial class App : Application
                 packWindow.Close();
             }
 
+            await GridActionSelfCheck.RunAsync(window);
+
             if (Environment.GetEnvironmentVariable("DS_UI_STATUS") == "1" && window.SessionForDebug is { } statusSession)
             {
                 var statusWindow = StatusWindow.For(statusSession, statusSession.Descriptor);
