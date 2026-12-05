@@ -40,6 +40,8 @@ internal sealed class TableDocument : UserControl
     private readonly Button _firstPage = new();
     private readonly Button _lastPage = new();
     private readonly Button _countRows = new();
+
+    private CancellationTokenSource? _countCancel;
     private long? _totalRows;
     private string _lastSql = string.Empty;
     private int _offset;
@@ -200,7 +202,16 @@ internal sealed class TableDocument : UserControl
         _countRows.Content = "总行数";
         _countRows.VerticalAlignment = VerticalAlignment.Center;
         ToolTip.SetTip(_countRows, "执行 count(*) 统计当前筛选下的总行数");
-        _countRows.Click += async (_, _) => await CountRowsAsync(showStatus: true);
+        _countRows.Click += async (_, _) =>
+        {
+            if (_countCancel is { } running)
+            {
+                running.Cancel();
+                return;
+            }
+
+            await CountRowsAsync(showStatus: true);
+        };
 
         _summary.FontSize = 12;
         _summary.Foreground = Palette.Muted;
@@ -1037,10 +1048,12 @@ internal sealed class TableDocument : UserControl
 
     private async Task<long?> CountRowsAsync(bool showStatus)
     {
+        using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        _countCancel = cancel;
+        _countRows.Content = "取消统计";
         try
         {
-            _countRows.IsEnabled = false;
-            var result = await _session.ExecuteAsync(CountSql(), CancellationToken.None);
+            var result = await _session.ExecuteAsync(CountSql(), cancel.Token);
             if (result.Rows.Count == 0 || result.Rows[0].Length == 0)
             {
                 return _totalRows;
@@ -1058,6 +1071,11 @@ internal sealed class TableDocument : UserControl
 
             return total;
         }
+        catch (OperationCanceledException)
+        {
+            StatusSink?.Invoke("统计总行数已取消或超过 20 秒");
+            return null;
+        }
         catch (ProviderException ex)
         {
             StatusSink?.Invoke("统计总行数失败：" + ex.Message);
@@ -1065,7 +1083,8 @@ internal sealed class TableDocument : UserControl
         }
         finally
         {
-            _countRows.IsEnabled = true;
+            _countCancel = null;
+            _countRows.Content = "总行数";
         }
     }
 

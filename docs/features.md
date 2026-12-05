@@ -2077,7 +2077,7 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 | F02 凭据与降级 | F02-1 至 F02-5 | M1 |
 | F03 结构浏览 | F03-1 至 F03-17 | M1 |
 | F04 编辑器与执行 | F04-1 至 F04-1970 | M1 |
-| F05 结果网格 | F05-1 至 F05-286 | M1 |
+| F05 结果网格 | F05-1 至 F05-287 | M1 |
 | F06 导出 | F06-1 至 F06-5 | M1 |
 | F07 文档与工作区 | F07-1 至 F07-42 | M1 |
 | F08 表数据编辑 | F08-1 至 F08-5 | M2 |
@@ -2273,3 +2273,4 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 
 再补 2 项（F03-16、F05-285）：结构树脚本与反向引用 SELECT 走会话方言，SQLite 用 delete 代替 truncate；新增 1 条 SQLite 方言测试（共 224 项全绿），自检 `REFERENCING count=1 first=public.orders hasSql=1 len=62`。功能编号累计 2322。
 再补 2 项（F03-17、F05-286）：CREATE TABLE 生成接会话方言，自增列按库输出 identity/auto_increment，SQLite 不补句子；反向引用与对象依赖的 PG 目录查询加能力位，非 PG 连接直接说明不支持而不是发错 SQL。新增 2 条测试（共 226 项全绿），自检 DDL lines=6 columns=3 pk=1 head=create table "public"."orders" ( 与 REFERENCING count=1 first=public.orders hasSql=1 len=62。功能编号累计 2324。
+再补 1 项（F05-287）：表数据页统计总行数改为可取消，二次点击立即取消，默认 20 秒超时，按钮文案在“总行数/取消统计”间切换。自检 `COUNT total=3 label=第 1 页 · 共 3 行`，功能编号累计 2325。
