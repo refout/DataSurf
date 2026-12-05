@@ -130,6 +130,8 @@ internal sealed class CatalogWindow : Window
 
         var copy = new Button { Content = "复制名称" };
         copy.Click += async (_, _) => await CopyAsync();
+        var copyQuoted = new Button { Content = "复制带引号名称" };
+        copyQuoted.Click += async (_, _) => await CopyQuotedAsync();
         var insert = new Button { Content = "插入编辑器" };
         insert.Click += (_, _) =>
         {
@@ -152,7 +154,7 @@ internal sealed class CatalogWindow : Window
                 {
                     Orientation = Orientation.Horizontal,
                     Spacing = 6,
-                    Children = { copy, insert },
+                    Children = { copy, copyQuoted, insert },
                 },
             },
         };
@@ -258,6 +260,24 @@ internal sealed class CatalogWindow : Window
         }
 
         var name = item.Name;
+        if (await ClipboardText.SetAsync(this, name))
+        {
+            _status.Text = "已复制 " + name;
+        }
+        else
+        {
+            _status.Text = "剪贴板不可用";
+        }
+    }
+
+    private async Task CopyQuotedAsync()
+    {
+        if (_list.SelectedItem is not CatalogItem item)
+        {
+            return;
+        }
+
+        var name = _session.Dialect.Quote(item.Name);
         if (await ClipboardText.SetAsync(this, name))
         {
             _status.Text = "已复制 " + name;

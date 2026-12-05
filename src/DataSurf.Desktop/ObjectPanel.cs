@@ -282,6 +282,11 @@ internal sealed class ObjectPanel : Border
         }
     }
 
+    /// <summary>自检用：当前面板展示的对象名与类型，只读状态回读。</summary>
+    internal string CurrentNameForTest => _name;
+
+    internal string CurrentKindForTest => _kind;
+
     internal void ShowDetailTabForDebug(string tab)
     {
         ShowTab(tab.ToLowerInvariant() switch
