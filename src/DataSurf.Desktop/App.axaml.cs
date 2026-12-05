@@ -1329,6 +1329,17 @@ public partial class App : Application
                 await Task.Delay(600);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_CELLFMT") is { Length: > 0 } cellFormatInput)
+            {
+                var jsonOk = CellTextWindow.TryFormat(cellFormatInput, out var jsonText);
+                var xmlOk = CellTextWindow.TryFormat("<a><b>1</b></a>", out _);
+                var plainOk = CellTextWindow.TryFormat("plain", out _);
+                Console.WriteLine("CELLFMT json=" + (jsonOk ? 1 : 0)
+                                                   + " lines=" + jsonText.Split('\n').Length
+                                                   + " xml=" + (xmlOk ? 1 : 0)
+                                                   + " plain=" + (plainOk ? 1 : 0));
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_SETTINGS") == "1")
             {
                 var dialog = window.CreateSettingsForTest();

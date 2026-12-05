@@ -9667,6 +9667,8 @@ internal sealed class ShellWindow : Window
         SetStatus("页签已重命名为 " + _activeQuery.Title);
     }
 
+    internal void ShowCellTextInEditor(string text) => ShowTextInEditor("单元格", text);
+
     internal string DebugShowInEditor(string column, string text)
     {
         ShowTextInEditor(column, text);
