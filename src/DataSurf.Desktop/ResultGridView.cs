@@ -302,6 +302,66 @@ internal sealed partial class ResultGridView : UserControl
     /// <summary>切回某个结果集时恢复选中行。</summary>
     public void RestoreRow(int index) => SelectRow(index);
 
+    /// <summary>在当前结果里按单元格文本查找，命中即选中；从当前单元格之后开始，找不到返回 false。</summary>
+    public bool FindNext(string needle, bool forward)
+    {
+        if (string.IsNullOrWhiteSpace(needle) || _result is null || _rows.Count == 0 || _result.Columns.Count == 0)
+        {
+            return false;
+        }
+
+        var columns = _result.Columns.Count;
+        var total = _rows.Count * columns;
+        var row = Math.Clamp(_grid.SelectedIndex, 0, _rows.Count - 1);
+        var column = Math.Clamp(CurrentOutputColumn, 0, columns - 1);
+        var origin = row * columns + column;
+        for (var step = 1; step <= total; step++)
+        {
+            var position = forward ? (origin + step) % total : ((origin - step) % total + total) % total;
+            var candidateRow = position / columns;
+            var candidateColumn = position % columns;
+            var text = Format(_rows[candidateRow].Current(candidateColumn));
+            if (text.Contains(needle.Trim(), StringComparison.OrdinalIgnoreCase))
+            {
+                SelectCell(candidateRow, candidateColumn);
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>当前行的列名与显示值，供记录视图纵向展示。</summary>
+    public IReadOnlyList<(string Column, string Value)> CurrentRowValues()
+    {
+        if (_result is null || _rows.Count == 0)
+        {
+            return Array.Empty<(string, string)>();
+        }
+
+        var row = _rows[Math.Clamp(_grid.SelectedIndex, 0, _rows.Count - 1)];
+        var values = new List<(string, string)>(_result.Columns.Count);
+        for (var index = 0; index < _result.Columns.Count; index++)
+        {
+            values.Add((_result.Columns[index].Name, Format(row.Current(index))));
+        }
+
+        return values;
+    }
+
+    /// <summary>列名与声明类型，一行一列，供复制到文档或建表脚本。</summary>
+    public string ColumnNamesAndTypesText()
+    {
+        if (_result is null)
+        {
+            return string.Empty;
+        }
+
+        return string.Join(
+            Environment.NewLine,
+            _result.Columns.Select(static column => column.Name + "\t" + column.TypeName));
+    }
+
     /// <summary>Ctrl+G：按可见行号定位。返回是否命中。</summary>
     public bool GoToRow(int number)
     {
@@ -1663,6 +1723,13 @@ internal sealed partial class ResultGridView : UserControl
             : string.Empty;
 
     public int HiddenColumnCount => _grid.Columns.Count(static column => !column.IsVisible);
+
+    public int ColumnCount => _result?.Columns.Count ?? 0;
+
+    public string ColumnNameAt(int index) =>
+        _result is not null && index >= 0 && index < _result.Columns.Count
+            ? _result.Columns[index].Name
+            : string.Empty;
 
     public void SetColumnVisible(int index, bool visible)
     {

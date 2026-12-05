@@ -230,6 +230,7 @@ internal sealed class ShellWindow : Window
     private string _targetSchema = string.Empty;
     private string _targetTable = string.Empty;
     private string _lastSql = string.Empty;
+    private string _lastGridFind = string.Empty;
     private readonly DispatcherTimer _checkTimer;
 
     private IDbSession? _session;
@@ -243,6 +244,8 @@ internal sealed class ShellWindow : Window
 
     /// <summary>自检取当前会话用，界面本身不读这个属性。</summary>
     internal IDbSession? SessionForDebug => _session;
+
+    internal ResultGridView CurrentGridForTest => ActiveGrid;
 
     internal bool HasQueryForDebug => _activeQuery is not null;
     internal Window? DebugConnectionDialog { get; private set; }
@@ -1831,6 +1834,18 @@ internal sealed class ShellWindow : Window
             Item("复制当前列唯一值", () => { _ = CopyGridTextAsync(ActiveGrid.UniqueValuesText(), "已复制唯一值"); return Task.CompletedTask; }),
             Item("复制当前列非空值", () => { _ = CopyGridTextAsync(ActiveGrid.NonNullValuesText(), "已复制非空值"); return Task.CompletedTask; }),
             Item("复制当前列 NULL 行号", () => { _ = CopyGridTextAsync(ActiveGrid.NullRowNumbersText(), "已复制 NULL 行号"); return Task.CompletedTask; }),
+            new Separator(),
+            Item("在结果中查找…", () => { _ = FindInGridAsync(); return Task.CompletedTask; }),
+            Item("查找下一个", () => { FindNextInGrid(); return Task.CompletedTask; }),
+            Item("记录视图…", () => { GridRecordWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
+            Item("列…", () => { GridColumnsWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
+            Item("复制列名与类型", () => { _ = CopyGridTextAsync(ActiveGrid.ColumnNamesAndTypesText(), "已复制列名与类型"); return Task.CompletedTask; }),
+            Item("复制结果查询", () => { _ = CopyGridTextAsync(_lastSql, "已复制结果查询"); return Task.CompletedTask; }),
+            Item("显示结果查询…", () =>
+            {
+                new InfoWindow("结果查询", "生成当前结果的 SQL", string.IsNullOrWhiteSpace(_lastSql) ? "当前没有执行记录" : _lastSql).ShowDialog(this);
+                return Task.CompletedTask;
+            }),
             BuildGridBulkMenu(),
             BuildGridMoreMenu(),
             Item("全部展开", () =>
@@ -9441,6 +9456,43 @@ internal sealed class ShellWindow : Window
         SetStatus(copied ? success : "复制失败：剪贴板不可用", error: !copied);
     }
 
+    private async Task FindInGridAsync()
+    {
+        if (ActiveGrid.TotalRowCount == 0)
+        {
+            SetStatus("当前没有结果可查找", error: true);
+            return;
+        }
+
+        var needle = await PromptWindow.ShowAsync(
+            this,
+            "在结果中查找",
+            "按单元格文本查找，不区分大小写",
+            _lastGridFind,
+            "查找",
+            "从当前单元格之后开始，命中即选中；不会过滤结果。");
+        if (needle is null)
+        {
+            return;
+        }
+
+        _lastGridFind = needle;
+        FindNextInGrid();
+    }
+
+    private void FindNextInGrid()
+    {
+        if (_lastGridFind.Length == 0)
+        {
+            SetStatus("先输入要查找的文本", error: true);
+            return;
+        }
+
+        SetStatus(ActiveGrid.FindNext(_lastGridFind, forward: true)
+            ? "已定位：" + _lastGridFind
+            : "未找到：" + _lastGridFind, error: false);
+    }
+
     private void GoToFirstDocument()
     {
         if (_docOrder.Count > 0)
@@ -9904,6 +9956,29 @@ internal sealed class ShellWindow : Window
         return "WIDTH=8 HEIGHT=6 HIDDEN=" + hidden +
                " NAV=" + first + "/" + coordinate +
                " COPY=" + cell.Length + "/" + row.Length + "/" + col.Length + "/" + names.Length + "/" + selected.Length;
+    }
+
+    /// <summary>自检：结果查找、记录视图取值、列名与类型复制。</summary>
+    internal async Task<string> DebugGridViewAsync(string schema, string table)
+    {
+        var document = await OpenTableDocumentAsync(schema, table);
+        if (document is null)
+        {
+            return "NO_DOC";
+        }
+
+        var grid = document.Grid;
+        grid.SelectCell(0, 0);
+        var needle = grid.CurrentCellText();
+        var found = grid.FindNext(needle, forward: true);
+        var values = grid.CurrentRowValues();
+        var typed = grid.ColumnNamesAndTypesText().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        var missing = grid.FindNext("__datasurf_no_such_value__", forward: true);
+        return "GRIDVIEW FIND=" + (found ? "1" : "0") +
+               " ROW=" + values.Count + "/" + grid.ColumnCount +
+               " TYPES=" + typed.Length +
+               " HEAD=" + (values.Count > 0 ? values[0].Column : "-") +
+               " MISS=" + (missing ? "1" : "0");
     }
 
     /// <summary>自检：网格批量操作。</summary>

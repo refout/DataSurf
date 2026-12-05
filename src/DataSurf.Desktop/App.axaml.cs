@@ -933,6 +933,39 @@ public partial class App : Application
                 await Task.Delay(200);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_GRIDVIEW") is { Length: > 0 } gridView)
+            {
+                var parts = gridView.Split(':', 2);
+                Console.WriteLine("GRIDVIEW " + await window.DebugGridViewAsync(
+                    parts.Length > 1 ? parts[0] : "public",
+                    parts.Length > 1 ? parts[1] : parts[0]));
+                if (Environment.GetEnvironmentVariable("DS_UI_RECORD_SHOT") is { Length: > 0 } recordShot)
+                {
+                    var recordWindow = GridRecordWindow.ForTest(window.CurrentGridForTest);
+                    recordWindow.Show();
+                    await Task.Delay(400);
+                    using var recordBitmap = new RenderTargetBitmap(new PixelSize(620, 560), new Vector(96, 96));
+                    recordBitmap.Render(recordWindow);
+                    recordBitmap.Save(recordShot, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + recordShot + " 620x560 record");
+                    recordWindow.Close();
+                }
+
+                if (Environment.GetEnvironmentVariable("DS_UI_COLUMNS_SHOT") is { Length: > 0 } columnsShot)
+                {
+                    var columnsWindow = GridColumnsWindow.ForTest(window.CurrentGridForTest);
+                    columnsWindow.Show();
+                    await Task.Delay(400);
+                    using var columnsBitmap = new RenderTargetBitmap(new PixelSize(420, 560), new Vector(96, 96));
+                    columnsBitmap.Render(columnsWindow);
+                    columnsBitmap.Save(columnsShot, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + columnsShot + " 420x560 columns");
+                    columnsWindow.Close();
+                }
+
+                await Task.Delay(200);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_NAV") == "1")
             {
                 Console.WriteLine("NAV " + window.DebugNavigation());
