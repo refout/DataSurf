@@ -30,6 +30,14 @@ public class AnsiSqlDialect : ISqlDialect
     public virtual string Truncate(string qualifiedTable) => "truncate table " + qualifiedTable + ";";
 }
 
+/// <summary>SQLite：双引号标识符，没有 truncate，清空用 delete。</summary>
+public sealed class SqliteSqlDialect : AnsiSqlDialect
+{
+    public override string Id => "sqlite";
+
+    public override string Truncate(string qualifiedTable) => "delete from " + qualifiedTable + ";";
+}
+
 /// <summary>MySQL/MariaDB：反引号，limit 后置 offset。</summary>
 public sealed class MySqlDialect : ISqlDialect
 {
@@ -63,6 +71,7 @@ public static class SqlDialects
 {
     public static ISqlDialect For(string providerId) => providerId?.ToLowerInvariant() switch
     {
+        "sqlite" => new SqliteSqlDialect(),
         "mysql" or "mariadb" => new MySqlDialect(),
         "sqlserver" or "mssql" => new SqlServerDialect(),
         _ => new AnsiSqlDialect(),

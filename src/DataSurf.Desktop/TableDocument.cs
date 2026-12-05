@@ -800,7 +800,7 @@ internal sealed class TableDocument : UserControl
             CancellationToken.None);
         var keys = DataSurf.Core.Schema.ReferencingRows.Parse(rows);
         var values = SelectedRowValues();
-        var sql = keys.Count == 0 ? null : DataSurf.Core.Schema.ReferencingRows.SelectFor(keys[0], values);
+        var sql = keys.Count == 0 ? null : DataSurf.Core.Schema.ReferencingRows.SelectFor(keys[0], values, dialect: _session.Dialect);
         return "REFERENCING count=" + keys.Count +
                " first=" + (keys.Count > 0 ? keys[0].Schema + "." + keys[0].Table : "-") +
                " hasSql=" + (sql is null ? 0 : 1) +
@@ -860,7 +860,7 @@ internal sealed class TableDocument : UserControl
         var options = new List<ReferencingWindow.Option>();
         foreach (var key in keys)
         {
-            var sql = DataSurf.Core.Schema.ReferencingRows.SelectFor(key, values);
+            var sql = DataSurf.Core.Schema.ReferencingRows.SelectFor(key, values, dialect: _session.Dialect);
             if (sql is not null)
             {
                 options.Add(new ReferencingWindow.Option(

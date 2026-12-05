@@ -1804,19 +1804,21 @@ internal sealed class SchemaTree
             select.Click += (_, _) => _generateSelect(reference);
             scripts.Items.Add(select);
 
+            var dialect = session.Dialect;
+            var scriptTarget = dialect.Quote(reference.Container) + "." + dialect.Quote(reference.Name);
+
             var count = new MenuItem { Header = "生成 COUNT(*)" };
             count.Click += (_, _) => _insertText?.Invoke(
-                "select count(*) from " + Qualified(reference.Container, reference.Name) + ";");
+                "select count(*) from " + scriptTarget + ";");
             scripts.Items.Add(count);
 
             var preview = new MenuItem { Header = "生成前 100 行" };
             preview.Click += (_, _) => _insertText?.Invoke(
-                "select * from " + Qualified(reference.Container, reference.Name) + " limit 100;");
+                dialect.Page("select * from " + scriptTarget, 100, 0) + ";");
             scripts.Items.Add(preview);
 
             var truncate = new MenuItem { Header = "生成 TRUNCATE" };
-            truncate.Click += (_, _) => _insertText?.Invoke(
-                "truncate table " + Qualified(reference.Container, reference.Name) + ";");
+            truncate.Click += (_, _) => _insertText?.Invoke(dialect.Truncate(scriptTarget));
             scripts.Items.Add(truncate);
 
             if (_insertText is not null)

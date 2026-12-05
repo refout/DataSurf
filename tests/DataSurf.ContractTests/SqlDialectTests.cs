@@ -38,4 +38,13 @@ public sealed class SqlDialectTests
         Assert.IsType<AnsiSqlDialect>(dialect);
         Assert.Equal("truncate table \"public\".\"orders\";", dialect.Truncate("\"public\".\"orders\""));
     }
+
+    [Fact]
+    public void SqliteUsesDeleteInsteadOfTruncate()
+    {
+        var dialect = SqlDialects.For("sqlite");
+        Assert.IsType<SqliteSqlDialect>(dialect);
+        Assert.Equal("delete from \"orders\";", dialect.Truncate("\"orders\""));
+        Assert.Equal("select 1 limit 10 offset 20", dialect.Page("select 1", 10, 20));
+    }
 }

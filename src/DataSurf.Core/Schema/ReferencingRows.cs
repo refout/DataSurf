@@ -1,4 +1,3 @@
-using System.Text;
 using DataSurf.Abstractions;
 using DataSurf.Core.Sql;
 
@@ -86,13 +85,15 @@ public static class ReferencingRows
     public static string? SelectFor(
         ReferencingForeignKey foreignKey,
         IReadOnlyDictionary<string, object?> parentValues,
-        int limit = 200)
+        int limit = 200,
+        ISqlDialect? dialect = null)
     {
         if (foreignKey.Columns.Count == 0 || foreignKey.Columns.Count != foreignKey.ReferencedColumns.Count)
         {
             return null;
         }
 
+        dialect ??= new AnsiSqlDialect();
         var conditions = new List<string>();
         for (var i = 0; i < foreignKey.Columns.Count; i++)
         {
@@ -101,20 +102,16 @@ public static class ReferencingRows
                 return null;
             }
 
-            conditions.Add(CopyAsSql.Quote(foreignKey.Columns[i]) + " = " + CopyAsSql.Literal(value));
+            conditions.Add(dialect.Quote(foreignKey.Columns[i]) + " = " + CopyAsSql.Literal(value));
         }
 
-        var builder = new StringBuilder();
-        builder.Append("select * from ")
-            .Append(CopyAsSql.Quote(foreignKey.Schema))
-            .Append('.')
-            .Append(CopyAsSql.Quote(foreignKey.Table))
-            .Append(" where ")
-            .Append(string.Join(" and ", conditions))
-            .Append(" limit ")
-            .Append(limit)
-            .Append(';');
-        return builder.ToString();
+        var body = "select * from "
+                   + dialect.Quote(foreignKey.Schema)
+                   + "."
+                   + dialect.Quote(foreignKey.Table)
+                   + " where "
+                   + string.Join(" and ", conditions);
+        return dialect.Page(body, limit, 0) + ";";
     }
 
     public static string Label(ReferencingForeignKey foreignKey) =>
