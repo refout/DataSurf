@@ -13,18 +13,20 @@
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 版本控制与本地历史 | 329 | 0 | 1 | 328 | 0.2% |
 | 调试与运行 | 154 | 0 | 0 | 154 | 0% |
-| 结果网格 | 128 | 64 | 3 | 61 | 51.2% |
+| 结果网格 | 128 | 73 | 4 | 51 | 58.6% |
 | 控制台与 SQL 执行 | 39 | 11 | 3 | 25 | 32.1% |
 | 内置文本编辑 | 8 | 0 | 0 | 8 | 0% |
 | 平台通用编辑器动作 | 1085 | 20 | 1 | 1064 | 1.9% |
-| 数据库结构浏览 | 154 | 11 | 1 | 142 | 7.5% |
+| 数据库结构浏览 | 154 | 20 | 1 | 133 | 13.3% |
 | 搜索与导航 | 217 | 24 | 2 | 191 | 11.5% |
 | 图表与图示 | 121 | 0 | 0 | 121 | 0% |
 | 外部系统与构建 | 263 | 0 | 0 | 263 | 0% |
 | 文档与富文本 | 77 | 0 | 0 | 77 | 0% |
 | 终端 | 57 | 0 | 0 | 57 | 0% |
 | AI 助手与会话 | 234 | 0 | 0 | 234 | 0% |
-| **合计** | **2866** | **130** | **11** | **2725** | **4.7%** |
+| **合计** | **2866** | **148** | **12** | **2706** | **5.4%** |
+
+回填记录：2026-12-05 波次 2（基线 `try/fluentavalonia@77c20de` 合并后）新增 18 条已实现、1 条部分——结果网格 9 条（Reload、ColumnLocalFilter、RestoreOriginalOrder、UnpinSelected、ClearCell、SetDefault、SubmitAndCommit、ShowQueryForResultSet.Execute、ShowQueryForResultSet.Highlight）与 1 条部分（ToggleFilters：只切换表头漏斗入口，不是完整筛选行）；数据库结构浏览 9 条（QuoteIdentifierAction、UnquoteIdentifierAction、CopyDdlFromDbAction、ExecuteRoutine、ExpandColumnList、ForceRefresh、ShowContentDiff、CopyTable、ModelStatistics）。`Console.TableResult.SetNull` 基线已由结果网格“设为 NULL”覆盖，本轮只是补了走 DML 预览的入口，不重复计数。
 
 
 ## 2. 分组规则与复算方法
@@ -225,6 +227,25 @@ $actions.Count   # 必须为 2866
 | ToggleBookmark7 | 设置编号书签 7 | ShellWindow.cs:2142 “Ctrl+Shift+7” | — |
 | ToggleBookmark8 | 设置编号书签 8 | ShellWindow.cs:2142 “Ctrl+Shift+8” | — |
 | ToggleBookmark9 | 设置编号书签 9 | ShellWindow.cs:2142 “Ctrl+Shift+9” | — |
+| Console.TableResult.Reload | 重新执行结果查询 | ShellWindow.cs:1905 菜单；`ReloadCurrentResultAsync` | F05-290 |
+| Console.TableResult.ToggleFilters | 显示 / 隐藏筛选行 | ShellWindow.cs:1910；ResultGridView.cs:131（仅表头漏斗入口显隐） | F05-291 |
+| Console.TableResult.ColumnLocalFilter | 按列条件筛选… | ShellWindow.cs:1909；ResultGridView.cs:867、SetColumnCondition | F05-292 |
+| Console.TableResult.ColumnsList.RestoreOriginalOrder | 恢复列原始顺序 | ShellWindow.cs:1906；ResultGridView.cs:1007、RestoreOriginalOrder | F05-293 |
+| Console.TableResult.ColumnsList.UnpinSelected | 取消当前列固定 | ShellWindow.cs:1907；ResultGridView.cs:1010、UnpinSelectedColumn | F05-294 |
+| Console.TableResult.ClearCell | 清空当前单元格改动 | ShellWindow.cs:1908；ResultGridView.cs:1013、ClearCurrentCellEdit | F05-295 |
+| Console.TableResult.SetDefault | 置默认值（预览 UPDATE，提交走 `col = DEFAULT`） | ShellWindow.cs:1912；ResultGridView.cs:31 DefaultCellValue；UpdatePlanner.PlanWithDefaults | F05-296 |
+| Console.TableResult.SubmitAndCommit | 提交修改并结束事务 | ShellWindow.cs:1913、SubmitAndCommitAsync | F05-297 |
+| Console.TableResult.ShowQueryForResultSet.Execute | 在编辑器打开并执行结果查询 | ShellWindow.cs:1914、OpenAndExecuteResultSetQueryAsync | F05-298 |
+| Console.TableResult.ShowQueryForResultSet.Highlight | 高亮编辑器中的结果查询 | ShellWindow.cs:1915、HighlightResultSetQuery | F05-299 |
+| DatabaseView.QuoteIdentifierAction | 复制带引号限定名 / 列名 / 名称 | SchemaTree.cs:1659、:1489；CatalogWindow.cs:133 | F03-19 |
+| DatabaseView.UnquoteIdentifierAction | 去除名称引号 | SchemaTree.cs:1668 | F03-20 |
+| DatabaseView.CopyDdlFromDbAction | 复制服务器原文 DDL | SchemaTree.cs:1681 | F03-21 |
+| DatabaseView.ExecuteRoutine | 生成调用语句 | SchemaTree.cs:1937、:1940；SchemaActions.RoutineCall | F03-22 |
+| DatabaseView.ExpandColumnList | 展开列清单 | SchemaTree.cs:1863、ExpandColumnsAsync | F03-23 |
+| DatabaseView.ForceRefresh | 强制刷新（重读元数据） | SchemaTree.cs:1767、ForceRefreshAsync | F03-24 |
+| DatabaseView.ShowContentDiff | 与另一张表比较内容… | SchemaTree.cs:1867；TableDocument.cs:318 | F03-25 |
+| DatabaseView.CopyTable | 复制表 → 建表脚本（空表 / 含数据） | SchemaTree.cs:1924/1926；SchemaActions.CopyTableAs | F03-26 |
+| DatabaseView.ModelStatistics | 模型统计… | SchemaTree.cs:1401；SchemaActions.CountByKind | F03-27 |
 
 
 ## 4. 未实现清单
@@ -233,11 +254,11 @@ $actions.Count   # 必须为 2866
 
 - **版本控制与本地历史**：未实现 328 条 ；代表性 id：ActivityView.CreatePatch、ActivityView.Revert、ActivityView.RevertDifferences、ActivityView.ShowSystemLabelsAction、Annotate、AnnotateStackTraceAction.show.files.modification.info、ChangesView.AddUnversioned、ChangesView.ApplyPatch
 - **调试与运行**：未实现 154 条 （整模块未实现）；代表性 id：AddBreakpoint、AddConditionalBreakpoint、AddLoggingBreakpoint、AllRunConfigurationsToggle、AnalyzeHeapDumpSnapshot、AttachProfilerToLocalProcess、CaptureCPUUsageData、CaptureMemorySnapShot
-- **结果网格**：未实现 61 条 ；代表性 id：Console.TableResult.AddColumn、Console.TableResult.ChangeCellEditorFileEncoding、Console.TableResult.ChangeCellEditorLanguage、Console.TableResult.ChangeColumnLanguage、Console.TableResult.ClearCell、Console.TableResult.CloneColumn、Console.TableResult.CloseChart、Console.TableResult.ColumnLocalFilter
+- **结果网格**：未实现 51 条 ；代表性 id：Console.TableResult.AddColumn、Console.TableResult.ChangeCellEditorFileEncoding、Console.TableResult.ChangeCellEditorLanguage、Console.TableResult.ChangeColumnLanguage、Console.TableResult.CloneColumn、Console.TableResult.CloseChart、Console.TableResult.CopyAggregator、Console.TableResult.CopyAggregator.Settings
 - **控制台与 SQL 执行**：未实现 25 条 ；代表性 id：Console.DbmsOutput、Console.Execute.Multiline、Console.File.Duplicate、Console.Jdbc.BrowseHistory、Console.Jdbc.Debug、Console.Jdbc.Execute.2、Console.Jdbc.Execute.3、Console.Jdbc.Execute.Snippet
 - **内置文本编辑**：未实现 8 条 （整模块未实现）；代表性 id：$Copy、$Cut、$Delete、$Paste、$Redo、$SearchWeb、$SelectAll、$Undo
 - **平台通用编辑器动作**：未实现 1064 条 ；代表性 id：About、AddAfterLineEndInlayInternal、AddBom、AddCellPromoAction、AddGroupToTestSchemeAction、AddInlayBlockInternal、AddInlayInternal、ApplyFixedWindowSize
-- **数据库结构浏览**：未实现 142 条 ；代表性 id：Database.DdlEditor.HideDdlOptions、Database.DdlEditor.ResetDdlOptions、Database.DdlEditor.Schema.CopyToClipboard、Database.DdlEditor.Schema.OpenInConsole、Database.DdlEditor.Schema.SaveToFile、Database.DdlEditor.ToggleDdlOptionsVisibility、Database.JoinAcrossDataSources、Database.Output.ChooseClient
+- **数据库结构浏览**：未实现 133 条 ；代表性 id：Database.DdlEditor.HideDdlOptions、Database.DdlEditor.ResetDdlOptions、Database.DdlEditor.Schema.CopyToClipboard、Database.DdlEditor.Schema.OpenInConsole、Database.DdlEditor.Schema.SaveToFile、Database.DdlEditor.ToggleDdlOptionsVisibility、Database.JoinAcrossDataSources、Database.Output.ChooseClient
 - **搜索与导航**：未实现 191 条 ；代表性 id：ActivateAIAssistantToolWindow、ActivateBookmarksToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateFindToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
 - **图表与图示**：未实现 121 条 （整模块未实现）；代表性 id：chart-demo、Charts.ExportChartToPng、Charts.ShowChartSettings、Charts.ShowSeriesSettings、Diagram.AnalyzeGraph.AutoClustering、Diagram.AnalyzeGraph.DropCentralityValues、Diagram.AnalyzeGraph.DropClustering、Diagram.AnalyzeGraph.DropFocus
 - **外部系统与构建**：未实现 263 条 （整模块未实现）；代表性 id：Arrangement.Alias.Rule.Add、Arrangement.Alias.Rule.Edit、Arrangement.Alias.Rule.Match.Condition.Move.Down、Arrangement.Alias.Rule.Match.Condition.Move.Up、Arrangement.Alias.Rule.Remove、Arrangement.Custom.Token.Rule.Edit、Arrangement.Rule.Add、Arrangement.Rule.Edit
@@ -821,11 +842,11 @@ $actions.Count   # 必须为 2866
 | Console.TableResult.ChangeCellEditorFileEncoding | 结果网格 | 未实现 |
 | Console.TableResult.ChangeCellEditorLanguage | 结果网格 | 未实现 |
 | Console.TableResult.ChangeColumnLanguage | 结果网格 | 未实现 |
-| Console.TableResult.ClearCell | 结果网格 | 未实现 |
+| Console.TableResult.ClearCell | 结果网格 | 已实现 |
 | Console.TableResult.CloneColumn | 结果网格 | 未实现 |
 | Console.TableResult.CloneRow | 结果网格 | 已实现 |
 | Console.TableResult.CloseChart | 结果网格 | 未实现 |
-| Console.TableResult.ColumnLocalFilter | 结果网格 | 未实现 |
+| Console.TableResult.ColumnLocalFilter | 结果网格 | 已实现 |
 | Console.TableResult.ColumnLocalFilterClearAll | 结果网格 | 已实现 |
 | Console.TableResult.ColumnLocalFilterToggle | 结果网格 | 未实现 |
 | Console.TableResult.ColumnLocalFilterWithCell | 结果网格 | 已实现 |
@@ -834,9 +855,9 @@ $actions.Count   # 必须为 2866
 | Console.TableResult.ColumnsList.CopyNamesAndTypes | 结果网格 | 已实现 |
 | Console.TableResult.ColumnsList.PinSelected | 结果网格 | 已实现 |
 | Console.TableResult.ColumnsList.PinUpToHere | 结果网格 | 未实现 |
-| Console.TableResult.ColumnsList.RestoreOriginalOrder | 结果网格 | 未实现 |
+| Console.TableResult.ColumnsList.RestoreOriginalOrder | 结果网格 | 已实现 |
 | Console.TableResult.ColumnsList.UnpinAll | 结果网格 | 已实现 |
-| Console.TableResult.ColumnsList.UnpinSelected | 结果网格 | 未实现 |
+| Console.TableResult.ColumnsList.UnpinSelected | 结果网格 | 已实现 |
 | Console.TableResult.ColumnSortAddAsc | 结果网格 | 已实现 |
 | Console.TableResult.ColumnSortAddDesc | 结果网格 | 已实现 |
 | Console.TableResult.ColumnSortAsc | 结果网格 | 已实现 |
@@ -902,7 +923,7 @@ $actions.Count   # 必须为 2866
 | Console.TableResult.PinColumnsUpToHere | 结果网格 | 已实现 |
 | Console.TableResult.PreviewDml | 结果网格 | 已实现 |
 | Console.TableResult.PreviousPage | 结果网格 | 已实现 |
-| Console.TableResult.Reload | 结果网格 | 未实现 |
+| Console.TableResult.Reload | 结果网格 | 已实现 |
 | Console.TableResult.RenameColumn | 结果网格 | 已实现 |
 | Console.TableResult.RenameTab | 结果网格 | 已实现 |
 | Console.TableResult.ResetView | 结果网格 | 已实现 |
@@ -910,7 +931,7 @@ $actions.Count   # 必须为 2866
 | Console.TableResult.SaveLobAs | 结果网格 | 已实现 |
 | Console.TableResult.SelectColumn | 结果网格 | 已实现 |
 | Console.TableResult.SelectRow | 结果网格 | 已实现 |
-| Console.TableResult.SetDefault | 结果网格 | 未实现 |
+| Console.TableResult.SetDefault | 结果网格 | 已实现 |
 | Console.TableResult.SetDefault.Fallback | 结果网格 | 未实现 |
 | Console.TableResult.SetNull | 结果网格 | 已实现 |
 | Console.TableResult.SetNull.Fallback | 结果网格 | 未实现 |
@@ -924,17 +945,17 @@ $actions.Count   # 必须为 2866
 | Console.TableResult.ShowQuery | 结果网格 | 已实现 |
 | Console.TableResult.ShowQueryForResultSet | 结果网格 | 已实现 |
 | Console.TableResult.ShowQueryForResultSet.Copy | 结果网格 | 未实现 |
-| Console.TableResult.ShowQueryForResultSet.Execute | 结果网格 | 未实现 |
-| Console.TableResult.ShowQueryForResultSet.Highlight | 结果网格 | 未实现 |
+| Console.TableResult.ShowQueryForResultSet.Execute | 结果网格 | 已实现 |
+| Console.TableResult.ShowQueryForResultSet.Highlight | 结果网格 | 已实现 |
 | Console.TableResult.ShowRecordView | 结果网格 | 已实现 |
 | Console.TableResult.SkipComputedColumns | 结果网格 | 未实现 |
 | Console.TableResult.SkipGeneratedColumns | 结果网格 | 未实现 |
 | Console.TableResult.Submit | 结果网格 | 部分 |
-| Console.TableResult.SubmitAndCommit | 结果网格 | 未实现 |
+| Console.TableResult.SubmitAndCommit | 结果网格 | 已实现 |
 | Console.TableResult.SwitchTo.ChartView | 结果网格 | 已实现 |
 | Console.TableResult.SwitchTo.TableView | 结果网格 | 未实现 |
 | Console.TableResult.ToggleFilterComponent | 结果网格 | 未实现 |
-| Console.TableResult.ToggleFilters | 结果网格 | 未实现 |
+| Console.TableResult.ToggleFilters | 结果网格 | 部分 |
 | Console.TableResult.ToggleRecordView | 结果网格 | 已实现 |
 | Console.TableResult.ToggleSqlExpressionMode | 结果网格 | 未实现 |
 | Console.TableResult.Transpose | 结果网格 | 已实现 |
@@ -1023,8 +1044,8 @@ $actions.Count   # 必须为 2866
 | DatabaseView.ConvertToSubqueryAction | 数据库结构浏览 | 未实现 |
 | DatabaseView.CopyAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.CopyDdlAction | 数据库结构浏览 | 已实现 |
-| DatabaseView.CopyDdlFromDbAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.CopyTable | 数据库结构浏览 | 未实现 |
+| DatabaseView.CopyDdlFromDbAction | 数据库结构浏览 | 已实现 |
+| DatabaseView.CopyTable | 数据库结构浏览 | 已实现 |
 | DatabaseView.CreateDataSourceFromSettings | 数据库结构浏览 | 未实现 |
 | DatabaseView.CreateDdlMapping | 数据库结构浏览 | 未实现 |
 | DatabaseView.CreateNewFolder | 数据库结构浏览 | 未实现 |
@@ -1059,14 +1080,14 @@ $actions.Count   # 必须为 2866
 | DatabaseView.EmptyState.CreateMySqlDemoDataSource | 数据库结构浏览 | 未实现 |
 | DatabaseView.EmptyState.CreatePostgresDemoDataSource | 数据库结构浏览 | 未实现 |
 | DatabaseView.EmptyState.CreateSqliteDemoDataSource | 数据库结构浏览 | 未实现 |
-| DatabaseView.ExecuteRoutine | 数据库结构浏览 | 未实现 |
-| DatabaseView.ExpandColumnList | 数据库结构浏览 | 未实现 |
+| DatabaseView.ExecuteRoutine | 数据库结构浏览 | 已实现 |
+| DatabaseView.ExpandColumnList | 数据库结构浏览 | 已实现 |
 | DatabaseView.FillCache | 数据库结构浏览 | 未实现 |
 | DatabaseView.Filter | 数据库结构浏览 | 未实现 |
 | DatabaseView.FilterAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.FlipExpressionAction | 数据库结构浏览 | 未实现 |
 | DatabaseView.ForceLoadModel | 数据库结构浏览 | 未实现 |
-| DatabaseView.ForceRefresh | 数据库结构浏览 | 未实现 |
+| DatabaseView.ForceRefresh | 数据库结构浏览 | 已实现 |
 | DatabaseView.ForceUnloadModel | 数据库结构浏览 | 未实现 |
 | DatabaseView.ForestNodeMoveToTheTopLevelAction | 数据库结构浏览 | 未实现 |
 | DatabaseView.ForestNodeShiftDownAction | 数据库结构浏览 | 未实现 |
@@ -1086,7 +1107,7 @@ $actions.Count   # 必须为 2866
 | DatabaseView.LinkedDataSource.ClearMapping | 数据库结构浏览 | 未实现 |
 | DatabaseView.LinkedDataSource.CreateDataSource | 数据库结构浏览 | 未实现 |
 | DatabaseView.LinkedDataSource.Navigate | 数据库结构浏览 | 未实现 |
-| DatabaseView.ModelStatistics | 数据库结构浏览 | 未实现 |
+| DatabaseView.ModelStatistics | 数据库结构浏览 | 已实现 |
 | DatabaseView.MoveToGroup | 数据库结构浏览 | 未实现 |
 | DatabaseView.OpenDataSourcesXml | 数据库结构浏览 | 未实现 |
 | DatabaseView.OpenDdlInConsole | 数据库结构浏览 | 未实现 |
@@ -1095,7 +1116,7 @@ $actions.Count   # 必须为 2866
 | DatabaseView.OpenSqlResolutionScopes | 数据库结构浏览 | 未实现 |
 | DatabaseView.PropertiesAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.QualifyIdentifierAction | 数据库结构浏览 | 已实现 |
-| DatabaseView.QuoteIdentifierAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.QuoteIdentifierAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.Refresh | 数据库结构浏览 | 已实现 |
 | DatabaseView.RefreshFragment | 数据库结构浏览 | 未实现 |
 | DatabaseView.Restore.Native | 数据库结构浏览 | 未实现 |
@@ -1108,7 +1129,7 @@ $actions.Count   # 必须为 2866
 | DatabaseView.SetIntrospectionLevel1Action | 数据库结构浏览 | 未实现 |
 | DatabaseView.SetIntrospectionLevel2Action | 数据库结构浏览 | 未实现 |
 | DatabaseView.SetIntrospectionLevel3Action | 数据库结构浏览 | 未实现 |
-| DatabaseView.ShowContentDiff | 数据库结构浏览 | 未实现 |
+| DatabaseView.ShowContentDiff | 数据库结构浏览 | 已实现 |
 | DatabaseView.ShowDiff | 数据库结构浏览 | 已实现 |
 | DatabaseView.ShowDiff.Configured | 数据库结构浏览 | 未实现 |
 | DatabaseView.ShowNewImport | 数据库结构浏览 | 未实现 |
@@ -1119,7 +1140,7 @@ $actions.Count   # 必须为 2866
 | DatabaseView.Tools.SubmitChanges | 数据库结构浏览 | 未实现 |
 | DatabaseView.UnInjectLanguage | 数据库结构浏览 | 未实现 |
 | DatabaseView.UnqualifyIdentifierAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.UnquoteIdentifierAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.UnquoteIdentifierAction | 数据库结构浏览 | 已实现 |
 | DataSharingOptions | 平台通用编辑器动作 | 未实现 |
 | DataSource.History.Clear | 数据库结构浏览 | 未实现 |
 | DataSource.History.Restore.Missing | 数据库结构浏览 | 未实现 |

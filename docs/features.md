@@ -2075,9 +2075,9 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 | --- | --- | --- |
 | F01 连接管理 | F01-1 至 F01-6 | M1 |
 | F02 凭据与降级 | F02-1 至 F02-5 | M1 |
-| F03 结构浏览 | F03-1 至 F03-18 | M1 |
+| F03 结构浏览 | F03-1 至 F03-27 | M1 |
 | F04 编辑器与执行 | F04-1 至 F04-1970 | M1 |
-| F05 结果网格 | F05-1 至 F05-289 | M1 |
+| F05 结果网格 | F05-1 至 F05-299 | M1 |
 | F06 导出 | F06-1 至 F06-5 | M1 |
 | F07 文档与工作区 | F07-1 至 F07-42 | M1 |
 | F08 表数据编辑 | F08-1 至 F08-5 | M2 |
@@ -2120,7 +2120,7 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 | F45 编辑器内检查 | F45-1 至 F45-11 | M2 |
 | F46 服务器目录 | F46-1 至 F46-4 | M2 |
 
-合计 248 条验收断言（原 228 条，F20 两条迁出、新增 F45 十一条、F20 三条、F28 一条与 F16 两条、F46 四条、F03 一条与 F05 一条，迁出的按新归属只计一次）。
+合计 268 条验收断言（原 228 条，F20 两条迁出、新增 F45 十一条、F20 三条、F28 一条与 F16 两条、F46 四条、F03 十条、F05 十二条，迁出的按新归属只计一次）。
 
 ---
 
@@ -2279,4 +2279,6 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 再补 1 项（F05-289）：查询结果区服务端取下一批。单条 SELECT（含 WITH）包成 `select * from (<原 SQL>) ds_page` 后按方言分页；SQL Server 只在有顶层 ORDER BY 时直挂 offset/fetch，否则拒绝；参数化查询沿用首屏绑定值重新绑定；多语句、写语句、explain/pragma、FOR UPDATE/FOR SHARE、结尾未闭合注释一律拒绝并说明原因。offset 按已加载总量而非可见子集，筛选态追加不重复。自检 `第一页 2 行 / 第二页 2 行 / 无重叠 / PAGE_PROBE=PASS`，测试 250 项全绿。功能编号累计 2327。
 再补 1 项（F03-18）：SQLite 反向引用改走 `sqlite_master join pragma_foreign_key_list(m.name)` 目录，六列与 PG 同序（约束名、schema、子表、子列、父列、序号），组合外键按 seq 保序，schema 固定 main；mysql/sqlserver 等仍明确不支持。自检 `child_a#0|main|child_a|parent_id|id|0`、`child_b#0|main|child_b|tenant|code|1`，测试 228 项全绿。功能编号累计 2328。
 
-另增 `docs/datagrip-coverage.md`：DataGrip 2026.3 的 2866 条 action 逐条台账，按 13 个模块分组，已实现 130 / 部分 11 / 未实现 2725，覆盖率 4.7%；附录 2866 行与 `docs/datagrip-actions.txt` 逐条对齐（id 集合与顺序 0 差异），已实现项均带 file:line 或菜单文案证据。该台账只表示动作面映射，不等于逐条行为等价。
+另增 `docs/datagrip-coverage.md`：DataGrip 2026.3 的 2866 条 action 逐条台账，按 13 个模块分组，已实现 130 / 部分 11 / 未实现 2725，覆盖率 4.7%；附录 2866 行与 `docs/datagrip-actions.txt` 逐条对齐（id 集合与顺序 0 差异），已实现项均带 file:line 或菜单文案证据。该台账只表示动作面映射，不等于逐条行为等价。波次 2 合并后回填为 148 / 12 / 2706，覆盖 5.4%。
+再补 10 项（F05-290 至 F05-299）：结果网格动作面补齐——重新执行结果查询（保留列序/别名/筛选）、按列条件筛选、恢复列原始顺序、取消当前列固定、清空单元格改动、置默认值（提交时 `col = DEFAULT`，SQLite 预检拒绝且一条 UPDATE 都不发）、提交并结束事务、在编辑器打开并执行结果查询、高亮结果查询；筛选行显隐只收起表头漏斗入口，按部分计入台账。自检 `GRIDACT reload=1 order=1 pin=1 clear=1 nullPrev=1 defaultPrev=1 submitCommit=1 filterRow=1 columnFilter=1 openExecute=1 highlight=1`，截图 `ds-gridact.png`，测试 268 项全绿。功能编号累计 2338。
+再补 9 项（F03-19 至 F03-27）：结构树动作面补齐——复制带引号限定名/列名/名称、去除名称引号、复制服务器原文 DDL、生成例程调用语句、展开列清单、强制刷新（丢缓存重读元数据）、与另一张表比较内容、复制表（CTAS 空表/含数据）、模型统计（按对象类型计数，只查当前容器）。probe 无例程，例程调用只做单测与 synthetic 自检。自检 `SCHEMAACT cmodel=1 copy=1 ddl=1 diff=1 expand=1 filter=1 menu=1 model=1 quote=1 refresh=1 routine=1 unquote=1`、`COPY_CTAS=create table "demo"."t1_copy" as select * from "demo"."t1" where 1=0;`，截图 `ds-schemaact.png`。功能编号累计 2347。
