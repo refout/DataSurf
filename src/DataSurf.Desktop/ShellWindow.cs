@@ -367,6 +367,7 @@ internal sealed class ShellWindow : Window
         _grid.TransposeRequested += () => GridTransposeWindow.ShowFor(_grid, this);
         _grid.EditInEditorRequested += ShowTextInEditor;
         _grid.CompareCellRequested += (column, text) => _ = CompareCurrentCellAsync(column, text);
+        _grid.RenameColumnRequested += (index, current) => _ = RenameGridColumnAsync(index, current);
         _grid.GoToRowRequested += () => _ = GoToRowAsync();
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         Opened += async (_, _) =>
@@ -1861,6 +1862,16 @@ internal sealed class ShellWindow : Window
                 if (ActiveGrid.TryGetCurrentCellText(out var column, out var text))
                 {
                     _ = CompareCurrentCellAsync(column, text);
+                }
+
+                return Task.CompletedTask;
+            }),
+            Item("重命名当前列…", () =>
+            {
+                var index = ActiveGrid.CurrentOutputColumn;
+                if (index >= 0)
+                {
+                    _ = RenameGridColumnAsync(index, ActiveGrid.DisplayColumnNameAt(index));
                 }
 
                 return Task.CompletedTask;
@@ -9538,6 +9549,12 @@ internal sealed class ShellWindow : Window
             : "未找到：" + _lastGridFind, error: false);
     }
 
+    internal string DebugRenameColumn(string alias)
+    {
+        ActiveGrid.RenameColumn(0, alias);
+        return "RENAMECOL " + ActiveGrid.DisplayColumnNameAt(0) + " RAW=" + ActiveGrid.ColumnNameAt(0);
+    }
+
     internal async Task<string> DebugUsagesAsync(string schema, string table)
     {
         if (_session is null)
@@ -9655,6 +9672,23 @@ internal sealed class ShellWindow : Window
     {
         var clipboard = await ClipboardText.TryGetAsync(this) ?? string.Empty;
         CellCompareWindow.ShowFor(column, text, clipboard, this);
+    }
+
+    private async Task RenameGridColumnAsync(int index, string current)
+    {
+        var name = await PromptWindow.ShowAsync(
+            this,
+            "重命名列",
+            "列头显示名称",
+            current,
+            "确定",
+            "只改列头显示，不改结果列、排序与 SQL；留空恢复原名。");
+        if (name is null)
+        {
+            return;
+        }
+
+        ActiveGrid.RenameColumn(index, name);
     }
 
     /// <summary>把单元格值放进一个新查询页，只做文本承载，不自动执行。</summary>

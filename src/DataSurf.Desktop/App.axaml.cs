@@ -973,6 +973,11 @@ public partial class App : Application
                 Console.WriteLine("GRIDVIEW " + await window.DebugGridViewAsync(
                     parts.Length > 1 ? parts[0] : "public",
                     parts.Length > 1 ? parts[1] : parts[0]));
+                if (Environment.GetEnvironmentVariable("DS_UI_RENAMECOL") is { Length: > 0 } renameAlias)
+                {
+                    Console.WriteLine(window.DebugRenameColumn(renameAlias));
+                }
+
                 if (Environment.GetEnvironmentVariable("DS_UI_RECORD_SHOT") is { Length: > 0 } recordShot)
                 {
                     var recordWindow = GridRecordWindow.ForTest(window.CurrentGridForTest);

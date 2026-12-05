@@ -72,6 +72,7 @@ internal sealed partial class ResultGridView : UserControl
     private readonly Stack<Dictionary<DataRow, Dictionary<int, object?>>> _undoStack = new();
     private readonly Stack<Dictionary<DataRow, Dictionary<int, object?>>> _redoStack = new();
     private readonly Dictionary<int, double> _defaultWidths = new();
+    private readonly Dictionary<int, string> _aliases = new();
 
     /// <summary>DataGrip 工具条上的“过滤行”开关：关掉后保留勾选值但不筛行。</summary>
     public bool FiltersEnabled
@@ -318,6 +319,8 @@ internal sealed partial class ResultGridView : UserControl
     public event Action<string, string>? EditInEditorRequested;
 
     public event Action<string, string>? CompareCellRequested;
+
+    public event Action<int, string>? RenameColumnRequested;
 
     /// <summary>选中某一行（按可见顺序）。</summary>
     public void SelectRow(int index)
@@ -839,6 +842,16 @@ internal sealed partial class ResultGridView : UserControl
         menu.Items.Add(duplicate);
 
         menu.Items.Add(new Separator());
+        var renameCurrent = new MenuItem { Header = "重命名列…" };
+        renameCurrent.Click += (_, _) =>
+        {
+            var index = CurrentOutputColumn;
+            if (index >= 0)
+            {
+                RenameColumnRequested?.Invoke(index, DisplayColumnNameAt(index));
+            }
+        };
+        menu.Items.Add(renameCurrent);
         var hideCurrent = new MenuItem { Header = "隐藏当前列" };
         hideCurrent.Click += (_, _) => HideCurrentColumn();
         menu.Items.Add(hideCurrent);
@@ -1623,6 +1636,7 @@ internal sealed partial class ResultGridView : UserControl
             _filterHooks.Clear();
             _headerFilters.Clear();
             _defaultWidths.Clear();
+            _aliases.Clear();
             _rows.Clear();
             _grid.Columns.Clear();
             _undoStack.Clear();
@@ -1653,9 +1667,10 @@ internal sealed partial class ResultGridView : UserControl
                 var index = i;
                 var numeric = IsNumericColumn(result, index);
                 var name = result.Columns[index].Name;
+                var displayName = _aliases.TryGetValue(index, out var alias) ? alias : name;
                 var width = MeasureColumnWidth(result, index, name);
                 _defaultWidths[index] = width;
-                var header = BuildHeader(index, name, result.Columns[index].TypeName);
+                var header = BuildHeader(index, displayName, result.Columns[index].TypeName);
                 if (header is Control headerControl)
                 {
                     // 表头内容显式铺到列宽，漏斗和排序图标才能贴住列右边。
@@ -1849,6 +1864,62 @@ internal sealed partial class ResultGridView : UserControl
         _result is not null && index >= 0 && index < _result.Columns.Count
             ? _result.Columns[index].Name
             : string.Empty;
+
+    /// <summary>显示名：改过就是别名，否则是原列名。</summary>
+    public string DisplayColumnNameAt(int index) =>
+        _aliases.TryGetValue(index, out var alias) ? alias : ColumnNameAt(index);
+
+    /// <summary>只改列头显示名，不动结果列和 SQL；空名恢复原名。</summary>
+    public void RenameColumn(int index, string? displayName)
+    {
+        if (_result is null || index < 0 || index >= _result.Columns.Count)
+        {
+            return;
+        }
+
+        var original = _result.Columns[index].Name;
+        var next = displayName?.Trim();
+        if (string.IsNullOrEmpty(next) || string.Equals(next, original, StringComparison.Ordinal))
+        {
+            _aliases.Remove(index);
+            next = original;
+        }
+        else
+        {
+            _aliases[index] = next;
+        }
+
+        var column = _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index);
+        if (column is null)
+        {
+            return;
+        }
+
+        var header = BuildHeader(index, next, _result.Columns[index].TypeName);
+        if (header is Control headerControl)
+        {
+            headerControl.Width = column.Width.DisplayValue - 12;
+            headerControl.HorizontalAlignment = HorizontalAlignment.Left;
+        }
+
+        column.Header = header;
+        StatusRequested?.Invoke("列 " + original + " 显示为 " + next);
+    }
+
+    public void ResetColumnAliases()
+    {
+        if (_result is null || _aliases.Count == 0)
+        {
+            return;
+        }
+
+        var indexes = _aliases.Keys.ToArray();
+        _aliases.Clear();
+        foreach (var index in indexes)
+        {
+            RenameColumn(index, null);
+        }
+    }
 
     public void SetColumnVisible(int index, bool visible)
     {
