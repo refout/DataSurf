@@ -880,6 +880,12 @@ public partial class App : Application
                 await Task.Delay(200);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_KEYWORDS") == "1")
+            {
+                Console.WriteLine("KEYWORDS " + window.DebugKeywords());
+                await Task.Delay(200);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_FUNCS") == "1")
             {
                 Console.WriteLine("FUNCS " + window.DebugFunctions());

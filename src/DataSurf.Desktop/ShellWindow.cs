@@ -9919,6 +9919,19 @@ internal sealed class ShellWindow : Window
     }
 
     /// <summary>自检：43 个 SQL 模板逐个插入，确认 $0 被移除且正文非空。</summary>
+    internal string DebugKeywords()
+    {
+        var all = SqlKeywordCatalog.All;
+        var duplicates = all.GroupBy(static keyword => keyword.Name).Count(group => group.Count() > 1);
+        var categories = all.Select(static keyword => keyword.Category).Distinct().Count();
+        var completion = new SqlCompletionProvider(_schema.Tables)
+            .GetAsync(new CompletionRequest("select gr", 9, null, null), CancellationToken.None)
+            .GetAwaiter()
+            .GetResult();
+        var matched = completion.Count(item => item.Kind == "keyword");
+        return "KEYWORDS=" + all.Count + " DUP=" + duplicates + " CATS=" + categories + " GR=" + matched;
+    }
+
     internal string DebugFunctions()
     {
         var all = SqlFunctionCatalog.All;
