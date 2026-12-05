@@ -1231,6 +1231,12 @@ public partial class App : Application
                 await Task.Delay(300);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_TABLESQL") is { Length: > 0 } tableSqlTarget)
+            {
+                await window.TableSqlForTestAsync("public", tableSqlTarget);
+                await Task.Delay(200);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_TABLE_COMMIT") == "1")
             {
                 await window.TableCommitForTestAsync();

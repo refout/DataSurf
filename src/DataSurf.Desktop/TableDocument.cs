@@ -41,6 +41,7 @@ internal sealed class TableDocument : UserControl
     private readonly Button _lastPage = new();
     private readonly Button _countRows = new();
     private long? _totalRows;
+    private string _lastSql = string.Empty;
     private int _offset;
     private readonly TextBox _filter = new();
     private readonly SqlInlineEditor _where = new("筛选条件");
@@ -277,6 +278,27 @@ internal sealed class TableDocument : UserControl
         ToolTip.SetTip(ddl, "查看这张表的 DDL");
         ddl.Click += (_, _) => DdlRequested?.Invoke();
 
+        var showSql = new Button
+        {
+            Content = "查看 SQL",
+            FontSize = 12,
+            Padding = new Thickness(6, 2, 6, 2),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        ToolTip.SetTip(showSql, "查看当前页实际执行的 SELECT，含筛选、排序与分页");
+        showSql.Click += (_, _) =>
+        {
+            if (TopLevel.GetTopLevel(this) is Window owner)
+            {
+                _ = StatementWindow.ShowAsync(
+                    owner,
+                    "表数据查询 · " + _schema + "." + _table,
+                    _lastSql.Length == 0 ? "还没有执行过查询" : _lastSql);
+            }
+        };
+
         var left = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -297,6 +319,7 @@ internal sealed class TableDocument : UserControl
                 Divider(),
                 BuildColumnsButton(),
                 ddl,
+                showSql,
                 Divider(),
                 _searchButton,
                 _filterButton,
@@ -948,6 +971,8 @@ internal sealed class TableDocument : UserControl
     /// <summary>工具条右侧那行统计，外壳把它顺手拿去写状态栏。</summary>
     public string RowSummary => _summary.Text ?? string.Empty;
 
+    internal string LastSqlForTest => _lastSql;
+
     /// <summary>载入完成后把行数摘要回写给主窗状态栏。</summary>
     internal Action<string>? StatusSink { get; set; }
 
@@ -1257,6 +1282,7 @@ internal sealed class TableDocument : UserControl
                               + (string.IsNullOrEmpty(_whereClause) ? string.Empty : " where " + _whereClause)
                               + (string.IsNullOrEmpty(orderBy) ? string.Empty : " order by " + orderBy);
             var sql = _session.Dialect.Page(baseSelect, limit, _offset) + ";";
+            _lastSql = sql;
             var result = await _session.ExecuteAsync(sql, token);
             _grid.SortOrders = _orders.ToArray();
             _grid.SetResult(result);

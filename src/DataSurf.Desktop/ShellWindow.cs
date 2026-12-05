@@ -8700,6 +8700,19 @@ internal sealed class ShellWindow : Window
         Console.WriteLine(await document.DebugLastPageAsync());
     }
 
+    /// <summary>无人值守复核用：打印表数据页最近一次执行的 SQL。</summary>
+    internal async Task TableSqlForTestAsync(string schema, string table)
+    {
+        var document = await OpenTableDocumentAsync(schema, table);
+        if (document is null)
+        {
+            Console.WriteLine("TABLESQL=NO_DOC");
+            return;
+        }
+
+        Console.WriteLine("TABLESQL " + document.LastSqlForTest);
+    }
+
     /// <summary>无人值守复核用：把表数据页的改动提交回库。</summary>
     internal async Task TableCommitForTestAsync()
     {
