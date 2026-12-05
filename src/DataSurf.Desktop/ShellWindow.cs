@@ -9518,6 +9518,24 @@ internal sealed class ShellWindow : Window
             : "未找到：" + _lastGridFind, error: false);
     }
 
+    internal async Task<string> DebugUsagesAsync(string schema, string table)
+    {
+        if (_session is null)
+        {
+            return "USAGE 尚未连接";
+        }
+
+        var result = await _session.ExecuteAsync(
+            DataSurf.Core.Schema.SchemaUsage.FindingsSql(schema, table),
+            CancellationToken.None);
+        var rows = result.Rows
+            .Select(static row => (
+                Kind: Convert.ToString(row.Length > 0 ? row[0] : null) ?? string.Empty,
+                Name: Convert.ToString(row.Length > 1 ? row[1] : null) ?? string.Empty))
+            .ToArray();
+        return "USAGE count=" + rows.Length + " first=" + (rows.Length == 0 ? "-" : rows[0].Name);
+    }
+
     internal async Task<string> DebugInsertTemplateAsync(string schema, string table)
     {
         if (_session is null)
