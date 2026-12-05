@@ -25,6 +25,23 @@ namespace DataSurf.Desktop;
 public sealed record AppendResult(bool Ok, string? Reason, bool Ended);
 
 /// <summary>
+/// 单元格“置为列默认值”的占位标记。只参与 DML 预览，预览语句里写成 <c>col = DEFAULT</c>，
+/// 不落到普通参数值上；与 SQL NULL 区分开。
+/// </summary>
+public sealed class DefaultCellValue
+{
+    /// <summary>全局唯一实例。</summary>
+    public static readonly DefaultCellValue Instance = new();
+
+    private DefaultCellValue()
+    {
+    }
+
+    /// <summary>单元格里显示成 DEFAULT。</summary>
+    public override string ToString() => "DEFAULT";
+}
+
+/// <summary>
 /// 结果网格。数据、列宽、排序、虚拟化、键盘导航和复制都交给
 /// Avalonia.Controls.DataGrid（FluentAvalonia 依赖里带的就是这个版本），
 /// 这里只做三件事：按结果集生成列、把单元格渲染成 DataGrip 那套密度、记账待提交的修改。
@@ -77,6 +94,12 @@ internal sealed partial class ResultGridView : UserControl
     private readonly Dictionary<int, double> _defaultWidths = new();
     private readonly Dictionary<int, string> _aliases = new();
 
+    /// <summary>筛选行（表头漏斗与条件输入入口）是否可见；纯 UI 状态，不影响已存的筛选值。</summary>
+    private bool _filterRowVisible = true;
+
+    /// <summary>按列录入的本地条件（包含、忽略大小写），键为结果列下标。</summary>
+    private readonly Dictionary<int, string> _columnConditions = new();
+
     /// <summary>服务端分批取数状态。</summary>
     private bool _pagingCanPage;
     private bool _pagingEnded;
@@ -103,6 +126,54 @@ internal sealed partial class ResultGridView : UserControl
             FilterChanged?.Invoke();
         }
     }
+
+    /// <summary>筛选行（表头漏斗与条件入口）是否可见；隐藏只收起入口，不清除已存筛选。</summary>
+    public bool FilterRowVisible
+    {
+        get => _filterRowVisible;
+        set
+        {
+            if (_filterRowVisible == value)
+            {
+                return;
+            }
+
+            _filterRowVisible = value;
+            foreach (var button in _headerFilters)
+            {
+                button.IsVisible = value;
+            }
+
+            FilterChanged?.Invoke();
+        }
+    }
+
+    /// <summary>当前列顺序是否与查询返回的原始顺序一致；供“恢复列原始顺序”与自检断言。</summary>
+    public bool OrderIsOriginal
+    {
+        get
+        {
+            var original = ColumnNames;
+            var display = DisplayColumnNames;
+            if (original.Count != display.Count)
+            {
+                return false;
+            }
+
+            for (var i = 0; i < original.Count; i++)
+            {
+                if (!original[i].Equals(display[i], StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    }
+
+    /// <summary>当前固定（冻结）的列数；0 表示没有固定列。</summary>
+    public int PinnedColumnCount => _grid.FrozenColumnCount;
 
     private DataKind[] _kinds = Array.Empty<DataKind>();
 
@@ -793,6 +864,22 @@ internal sealed partial class ResultGridView : UserControl
         var dropValue = new MenuItem { Header = "排除当前值" };
         dropValue.Click += (_, _) => FilterCurrentValue(exclude: true);
         filter.Items.Add(dropValue);
+        var conditionItem = new MenuItem { Header = "按列条件筛选…" };
+        conditionItem.Click += (_, _) =>
+        {
+            var index = CurrentOutputColumn;
+            if (index >= 0)
+            {
+                ColumnConditionRequested?.Invoke(index);
+            }
+        };
+        filter.Items.Add(conditionItem);
+        var toggleFilterRow = new MenuItem
+        {
+            Header = FilterRowVisible ? "隐藏筛选行" : "显示筛选行",
+        };
+        toggleFilterRow.Click += (_, _) => FilterRowVisible = !FilterRowVisible;
+        filter.Items.Add(toggleFilterRow);
         filter.Items.Add(new Separator());
         var clearColumn = new MenuItem { Header = "清除当前列筛选" };
         clearColumn.Click += (_, _) => ClearCurrentColumnFilter();
@@ -917,6 +1004,15 @@ internal sealed partial class ResultGridView : UserControl
         var moveRight = new MenuItem { Header = "当前列右移" };
         moveRight.Click += (_, _) => MoveCurrentColumn(1);
         menu.Items.Add(moveRight);
+        var restoreOrder = new MenuItem { Header = "恢复列原始顺序" };
+        restoreOrder.Click += (_, _) => RestoreOriginalOrder();
+        menu.Items.Add(restoreOrder);
+        var unpinSelected = new MenuItem { Header = "取消当前列固定" };
+        unpinSelected.Click += (_, _) => UnpinSelectedColumn();
+        menu.Items.Add(unpinSelected);
+        var clearCell = new MenuItem { Header = "清空当前单元格改动" };
+        clearCell.Click += (_, _) => ClearCurrentCellEdit();
+        menu.Items.Add(clearCell);
         var clearSort = new MenuItem { Header = "清除本地排序" };
         clearSort.Click += (_, _) => ClearLocalSort();
         menu.Items.Add(clearSort);
@@ -1030,6 +1126,9 @@ internal sealed partial class ResultGridView : UserControl
 
     /// <summary>本地筛选变化，外壳据此刷新“本页命中”数字。</summary>
     public event Action? FilterChanged;
+
+    /// <summary>右键“按列条件筛选”：外壳弹输入框，拿到条件后回写 SetColumnCondition。</summary>
+    public event Action<int>? ColumnConditionRequested;
 
     /// <summary>拖动列头后把新顺序交出去，数据页据此记住布局。</summary>
     public event Action<IReadOnlyList<string>>? ColumnOrderChanged;
@@ -1205,6 +1304,30 @@ internal sealed partial class ResultGridView : UserControl
         foreach (var (index, allowed) in _valueFilters)
         {
             if (index >= values.Length || !allowed.Contains(Format(values[index])))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /// <summary>按列录入的包含条件逐列比对；筛选行关闭时同样不生效。</summary>
+    private bool PassesColumnConditions(object?[] values)
+    {
+        if (!_filtersEnabled)
+        {
+            return true;
+        }
+
+        foreach (var (index, condition) in _columnConditions)
+        {
+            if (index >= values.Length)
+            {
+                return false;
+            }
+
+            if (!Format(values[index]).Contains(condition, StringComparison.OrdinalIgnoreCase))
             {
                 return false;
             }
@@ -1794,6 +1917,7 @@ internal sealed partial class ResultGridView : UserControl
             _headerFilters.Clear();
             _defaultWidths.Clear();
             _aliases.Clear();
+            _columnConditions.Clear();
             _rows.Clear();
             _grid.Columns.Clear();
             _undoStack.Clear();
@@ -1988,6 +2112,7 @@ internal sealed partial class ResultGridView : UserControl
     {
         _filter = string.Empty;
         _valueFilters.Clear();
+        _columnConditions.Clear();
         _localSortIndex = -1;
         _localSortDesc = false;
         _localSortMore.Clear();
@@ -2047,6 +2172,7 @@ internal sealed partial class ResultGridView : UserControl
     {
         _filter = string.Empty;
         _valueFilters.Clear();
+        _columnConditions.Clear();
         _localSortIndex = -1;
         _localSortDesc = false;
         _localSortMore.Clear();
@@ -2942,6 +3068,7 @@ internal sealed partial class ResultGridView : UserControl
         }
 
         _valueFilters.Clear();
+        _columnConditions.Clear();
         _filter = string.Empty;
         RebuildRows();
         foreach (var hook in _filterHooks)
@@ -3515,6 +3642,111 @@ internal sealed partial class ResultGridView : UserControl
         }
     }
 
+    /// <summary>恢复列到查询返回的原始顺序；不改变可见性、别名与筛选。</summary>
+    public void RestoreOriginalOrder()
+    {
+        if (_grid.Columns.Count == 0)
+        {
+            return;
+        }
+
+        var sorted = _grid.Columns
+            .OrderBy(static column => column.Tag is int tag ? tag : int.MaxValue)
+            .ToArray();
+        for (var target = 0; target < sorted.Length; target++)
+        {
+            sorted[target].DisplayIndex = target;
+        }
+
+        ColumnOrderChanged?.Invoke(DisplayColumnNames);
+        StatusRequested?.Invoke("已恢复列原始顺序");
+    }
+
+    /// <summary>取消当前列的固定：当前列若在固定区内，把固定区收缩到它左侧。</summary>
+    public void UnpinSelectedColumn()
+    {
+        var current = _grid.CurrentColumn;
+        if (current is null)
+        {
+            StatusRequested?.Invoke("先选中一列再取消固定");
+            return;
+        }
+
+        if (current.DisplayIndex >= _grid.FrozenColumnCount)
+        {
+            StatusRequested?.Invoke("当前列本来就没有固定");
+            return;
+        }
+
+        _grid.FrozenColumnCount = Math.Max(0, current.DisplayIndex);
+        StatusRequested?.Invoke("已取消当前列固定");
+    }
+
+    /// <summary>清空当前单元格的待提交改动，回到原始值；不动其他单元格。</summary>
+    public bool ClearCurrentCellEdit()
+    {
+        var rowIndex = _grid.SelectedIndex;
+        var column = CurrentOutputColumn;
+        if (rowIndex < 0 || rowIndex >= _rows.Count || column < 0)
+        {
+            StatusRequested?.Invoke("先选中一个单元格");
+            return false;
+        }
+
+        var row = _rows[rowIndex];
+        if (!row.Pending.Remove(column))
+        {
+            StatusRequested?.Invoke("当前单元格没有待提交改动");
+            return false;
+        }
+
+        row.Cells[column].Refresh();
+        EditsChanged?.Invoke();
+        StatusRequested?.Invoke("已清空当前单元格改动");
+        return true;
+    }
+
+    /// <summary>给某一列录入本地包含条件；传 null 或空串清除该列条件。</summary>
+    public void SetColumnCondition(int index, string? condition)
+    {
+        if (_result is null || index < 0 || index >= _result.Columns.Count)
+        {
+            return;
+        }
+
+        var next = condition?.Trim();
+        if (string.IsNullOrEmpty(next))
+        {
+            _columnConditions.Remove(index);
+        }
+        else
+        {
+            _columnConditions[index] = next;
+        }
+
+        RebuildRows();
+        foreach (var hook in _filterHooks)
+        {
+            hook();
+        }
+
+        FilterChanged?.Invoke();
+    }
+
+    /// <summary>重新执行前快照列别名，重载后按下标还原。</summary>
+    public IReadOnlyList<(int Index, string Alias)> AliasEntries() =>
+        _aliases.Select(static pair => (pair.Key, pair.Value)).ToArray();
+
+    /// <summary>重新执行前快照取值筛选，重载后还原。</summary>
+    public IReadOnlyList<(int Index, IReadOnlyList<string> Allowed)> SnapshotValueFilters() =>
+        _valueFilters
+            .Select(static pair => (pair.Key, (IReadOnlyList<string>)pair.Value.ToArray()))
+            .ToArray();
+
+    /// <summary>重新执行前快照按列条件，重载后还原。</summary>
+    public IReadOnlyList<(int Index, string Condition)> SnapshotColumnConditions() =>
+        _columnConditions.Select(static pair => (pair.Key, pair.Value)).ToArray();
+
     /// <summary>把当前列及其左侧所有列冻结，横向滚动时保持可见。</summary>
     private void FreezeThroughCurrent()
     {
@@ -3893,7 +4125,7 @@ internal sealed partial class ResultGridView : UserControl
         for (var i = 0; i < _result.Rows.Count; i++)
         {
             var values = _result.Rows[i];
-            if (!Passes(values, tokens) || !PassesColumnFilters(values))
+            if (!Passes(values, tokens) || !PassesColumnFilters(values) || !PassesColumnConditions(values))
             {
                 continue;
             }

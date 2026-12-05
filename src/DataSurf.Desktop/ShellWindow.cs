@@ -377,6 +377,7 @@ internal sealed class ShellWindow : Window
         _grid.RenameColumnRequested += (index, current) => _ = RenameGridColumnAsync(index, current);
         _grid.GoToRowRequested += () => _ = GoToRowAsync();
         _grid.FetchNextRequested += () => _ = FetchNextBatchAsync();
+        _grid.ColumnConditionRequested += index => _ = PromptColumnConditionAsync(index);
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         Opened += async (_, _) =>
         {
@@ -1901,6 +1902,17 @@ internal sealed class ShellWindow : Window
                 },
             },
             Item("预览 DML…", () => { ShowEditDmlPreview(); return Task.CompletedTask; }),
+            Item("重新执行结果查询", ReloadCurrentResultAsync),
+            Item("恢复列原始顺序", () => { ActiveGrid.RestoreOriginalOrder(); return Task.CompletedTask; }),
+            Item("取消当前列固定", () => { ActiveGrid.UnpinSelectedColumn(); return Task.CompletedTask; }),
+            Item("清空当前单元格改动", () => { ActiveGrid.ClearCurrentCellEdit(); return Task.CompletedTask; }),
+            Item("按列条件筛选…", () => PromptColumnConditionAsync(ActiveGrid.CurrentOutputColumn)),
+            Item("显示 / 隐藏筛选行", () => { ActiveGrid.FilterRowVisible = !ActiveGrid.FilterRowVisible; return Task.CompletedTask; }),
+            Item("置 NULL（预览 UPDATE）", () => { PreviewSetCurrentCellAsync(null); return Task.CompletedTask; }),
+            Item("置默认值（预览 UPDATE）", () => { PreviewSetCurrentCellAsync(DefaultCellValue.Instance); return Task.CompletedTask; }),
+            Item("提交修改并结束事务", SubmitAndCommitAsync),
+            Item("在编辑器打开并执行结果查询", OpenAndExecuteResultSetQueryAsync),
+            Item("高亮编辑器中的结果查询", () => { HighlightResultSetQuery(); return Task.CompletedTask; }),
             Item("复制列名与类型", () => { _ = CopyGridTextAsync(ActiveGrid.ColumnNamesAndTypesText(), "已复制列名与类型"); return Task.CompletedTask; }),
             Item("复制结果查询", () => { _ = CopyGridTextAsync(_lastSql, "已复制结果查询"); return Task.CompletedTask; }),
             Item("显示结果查询…", () =>
@@ -10106,16 +10118,26 @@ internal sealed class ShellWindow : Window
         {
             foreach (var (row, cells) in ActiveGrid.PendingEdits())
             {
-                var changes = new List<CellChange>();
+                var normalChanges = new List<CellChange>();
+                var defaultColumns = new List<string>();
                 foreach (var (column, value) in cells)
                 {
-                    if (column >= 0 && column < names.Length)
+                    if (column < 0 || column >= names.Length)
                     {
-                        changes.Add(new CellChange(names[column], value));
+                        continue;
+                    }
+
+                    if (value is DefaultCellValue)
+                    {
+                        defaultColumns.Add(names[column]);
+                    }
+                    else
+                    {
+                        normalChanges.Add(new CellChange(names[column], value));
                     }
                 }
 
-                if (changes.Count == 0)
+                if (normalChanges.Count == 0 && defaultColumns.Count == 0)
                 {
                     continue;
                 }
@@ -10126,9 +10148,22 @@ internal sealed class ShellWindow : Window
                     originals[names[i]] = row[i];
                 }
 
-                var plan = UpdatePlanner.Plan(targetSchema, targetTable, targetColumns, originals, changes);
-                lines.Add(plan.Sql);
-                lines.Add("-- 参数：" + string.Join(", ", plan.Parameters.Select(static parameter => parameter?.ToString() ?? "NULL")));
+                var parameters = new List<object?>();
+                string sql;
+                if (normalChanges.Count > 0)
+                {
+                    var plan = UpdatePlanner.PlanWithDefaults(targetSchema, targetTable, targetColumns, originals, normalChanges, defaultColumns);
+                    sql = plan.Sql;
+                    parameters = plan.Parameters.ToList();
+                }
+                else
+                {
+                    var defaultPlan = BuildDefaultUpdateSql(targetSchema, targetTable, targetColumns, originals, defaultColumns);
+                    sql = defaultPlan.Sql;
+                }
+
+                lines.Add(sql);
+                lines.Add("-- 参数：" + string.Join(", ", parameters.Select(static parameter => parameter?.ToString() ?? "NULL")));
             }
         }
         catch (ProviderException error)
@@ -10138,6 +10173,197 @@ internal sealed class ShellWindow : Window
 
         return (lines.Count / 2, string.Join(Environment.NewLine + Environment.NewLine, lines));
     }
+
+    /// <summary>整行都置默认值时的预览 UPDATE：标识符与主键条件复用 planner 的方言口径，值关键字 DEFAULT 为标准 SQL。</summary>
+    private static (string Sql, IReadOnlyList<object?> Parameters) BuildDefaultUpdateSql(
+        string schema,
+        string table,
+        IReadOnlyList<ColumnInfo> columns,
+        IReadOnlyDictionary<string, object?> originals,
+        IReadOnlyList<string> defaultColumns)
+    {
+        var assignments = defaultColumns
+            .Select(static column => UpdatePlanner.Quote(column) + " = DEFAULT");
+        var keys = columns.Where(static column => column.IsPrimaryKey).ToArray();
+        var conditions = new List<string>();
+        var parameters = new List<object?>();
+        foreach (var key in keys)
+        {
+            if (!originals.TryGetValue(key.Name, out var keyValue) || keyValue is null)
+            {
+                throw new ProviderException(ProviderErrorKind.Unknown, "缺少主键值：" + key.Name + "，无法定位要修改的行");
+            }
+
+            parameters.Add(keyValue);
+            conditions.Add(UpdatePlanner.Quote(key.Name) + " = @p" + parameters.Count);
+        }
+
+        var sql = "update " + UpdatePlanner.Qualified(schema, table)
+            + " set " + string.Join(", ", assignments)
+            + " where " + string.Join(" and ", conditions);
+        return (sql, parameters);
+    }
+
+    /// <summary>重新执行产生当前结果的 SQL，重载后还原列顺序、别名、取值筛选与按列条件。</summary>
+    private async Task ReloadCurrentResultAsync()
+    {
+        if (_session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_lastSql))
+        {
+            SetStatus("当前没有可重新执行的结果查询", error: true);
+            return;
+        }
+
+        var grid = ActiveGrid;
+        var order = grid.DisplayColumnNames.ToList();
+        var aliases = grid.AliasEntries().ToList();
+        var valueFilters = grid.SnapshotValueFilters();
+        var conditions = grid.SnapshotColumnConditions();
+        var filtersEnabled = grid.FiltersEnabled;
+
+        await RerunAsync(_lastSql);
+
+        grid.ReorderByNames(order);
+        foreach (var (index, alias) in aliases)
+        {
+            grid.RenameColumn(index, alias);
+        }
+
+        foreach (var (index, allowed) in valueFilters)
+        {
+            grid.SetValueFilter(index, allowed);
+        }
+
+        foreach (var (index, condition) in conditions)
+        {
+            grid.SetColumnCondition(index, condition);
+        }
+
+        grid.FiltersEnabled = filtersEnabled;
+        SetStatus("已重新执行结果查询，保留列顺序 / 别名 / 筛选");
+    }
+
+    /// <summary>弹输入框给当前列录本地包含条件；空串清除该列条件。</summary>
+    private async Task PromptColumnConditionAsync(int index)
+    {
+        var grid = ActiveGrid;
+        if (index < 0)
+        {
+            SetStatus("先选中一列", error: true);
+            return;
+        }
+
+        var name = grid.ColumnNameAt(index);
+        var current = grid.SnapshotColumnConditions().FirstOrDefault(pair => pair.Index == index).Condition;
+        var text = await PromptWindow.ShowAsync(
+            this,
+            "按列条件筛选",
+            "列 " + name + " 包含（忽略大小写）",
+            current ?? string.Empty,
+            "筛选",
+            "留空则清除该列条件");
+        grid.SetColumnCondition(index, text);
+    }
+
+    /// <summary>把当前单元格改成指定值后打开 DML 预览；不直接写库。</summary>
+    private void PreviewSetCurrentCellAsync(object? value)
+    {
+        var grid = ActiveGrid;
+        var row = grid.SelectedRowIndex;
+        var column = grid.CurrentOutputColumn;
+        if (row < 0 || row >= grid.LoadedRowCount || column < 0)
+        {
+            SetStatus("先选中一个单元格", error: true);
+            return;
+        }
+
+        grid.SetCellValue(row, column, value);
+        ShowEditDmlPreview();
+    }
+
+    /// <summary>先提交待保存的单元格修改，再在事务进行中时提交并结束事务态。</summary>
+    private async Task SubmitAndCommitAsync()
+    {
+        if (_session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        if (_grid.HasEdits)
+        {
+            await CommitEditsAsync();
+        }
+
+        if (_session.InTransaction)
+        {
+            await RunTransactionAsync("已提交并结束事务", static (session, token) => session.CommitAsync(token));
+            SetStatus("修改已提交，事务已结束");
+        }
+        else
+        {
+            SetStatus("没有进行中的事务，待保存的修改已提交");
+        }
+    }
+
+    /// <summary>把结果集查询塞进编辑器并立即执行。</summary>
+    private async Task OpenAndExecuteResultSetQueryAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_lastSql))
+        {
+            SetStatus("当前没有结果查询", error: true);
+            return;
+        }
+
+        SetSql(_lastSql);
+        ShowQueryEditor();
+        await ExecuteAsync();
+    }
+
+    /// <summary>在编辑器里定位并选中结果集对应的查询语句，滚动到可见位置。</summary>
+    private void HighlightResultSetQuery()
+    {
+        if (string.IsNullOrWhiteSpace(_lastSql))
+        {
+            SetStatus("当前没有结果查询", error: true);
+            return;
+        }
+
+        var text = _editor.Text ?? string.Empty;
+        var target = _lastSql.Trim();
+        var offset = text.IndexOf(target, StringComparison.OrdinalIgnoreCase);
+        if (offset < 0)
+        {
+            SetStatus("编辑器里找不到对应的结果查询", error: true);
+            return;
+        }
+
+        _editor.Select(offset, target.Length);
+        _editor.TextArea.Caret.Offset = offset;
+        _editor.TextArea.Caret.BringCaretToView();
+        _editor.Focus();
+        SetStatus("已高亮编辑器中的结果查询");
+    }
+
+    /// <summary>自检：重新执行结果查询。</summary>
+    internal Task DebugReloadResultAsync() => ReloadCurrentResultAsync();
+
+    /// <summary>自检：提交修改并结束事务。</summary>
+    internal Task DebugSubmitAndCommitAsync() => SubmitAndCommitAsync();
+
+    /// <summary>自检：在编辑器打开并执行结果查询。</summary>
+    internal Task DebugOpenExecuteResultSetQueryAsync() => OpenAndExecuteResultSetQueryAsync();
+
+    /// <summary>自检：高亮编辑器中的结果查询。</summary>
+    internal void DebugHighlightResultSetQuery() => HighlightResultSetQuery();
+
+    /// <summary>自检：取当前待提交改动的 DML 预览文本。</summary>
+    internal string DebugBuildDmlPreview() => BuildEditDmlPreview().Text;
 
     internal string DebugDmlPreview(int row, int column, string value)
     {
@@ -11672,9 +11898,26 @@ internal sealed class ShellWindow : Window
         var affected = 0;
         try
         {
+            var sqlite = _session.Descriptor.Id.Equals("sqlite", StringComparison.OrdinalIgnoreCase);
+            // 提交前先预检：SQLite 不支持 UPDATE ... SET col = DEFAULT。先扫一遍全部待提交改动，
+            // 只要含默认列就直接拒绝，保证一条 UPDATE 都不发，避免前面行已落库的半提交。
+            if (sqlite)
+            {
+                foreach (var (_, cells) in _grid.PendingEdits())
+                {
+                    if (cells.Any(static pair => pair.Value is DefaultCellValue))
+                    {
+                        throw new ProviderException(
+                            ProviderErrorKind.Unknown,
+                            "SQLite 不支持把列置为 DEFAULT，已保留待提交改动");
+                    }
+                }
+            }
+
             foreach (var (row, cells) in _grid.PendingEdits())
             {
-                var changes = new List<CellChange>();
+                var normalChanges = new List<CellChange>();
+                var defaultColumns = new List<string>();
                 foreach (var (column, value) in cells)
                 {
                     if (column < 0 || column >= names.Length)
@@ -11682,10 +11925,17 @@ internal sealed class ShellWindow : Window
                         continue;
                     }
 
-                    changes.Add(new CellChange(names[column], value));
+                    if (value is DefaultCellValue)
+                    {
+                        defaultColumns.Add(names[column]);
+                    }
+                    else
+                    {
+                        normalChanges.Add(new CellChange(names[column], value));
+                    }
                 }
 
-                if (changes.Count == 0)
+                if (normalChanges.Count == 0 && defaultColumns.Count == 0)
                 {
                     continue;
                 }
@@ -11696,14 +11946,28 @@ internal sealed class ShellWindow : Window
                     originals[names[i]] = row[i];
                 }
 
-                var plan = UpdatePlanner.Plan(_targetSchema, _targetTable, _tableColumns, originals, changes);
+                string sql;
+                IReadOnlyList<object?> parameters;
+                if (normalChanges.Count > 0)
+                {
+                    var plan = UpdatePlanner.PlanWithDefaults(_targetSchema, _targetTable, _tableColumns, originals, normalChanges, defaultColumns);
+                    sql = plan.Sql;
+                    parameters = plan.Parameters;
+                }
+                else
+                {
+                    var defaultPlan = BuildDefaultUpdateSql(_targetSchema, _targetTable, _tableColumns, originals, defaultColumns);
+                    sql = defaultPlan.Sql;
+                    parameters = defaultPlan.Parameters;
+                }
+
                 var outcome = await _session.ExecuteWithParametersAsync(
-                    plan.Sql,
-                    plan.Parameters,
+                    sql,
+                    parameters,
                     DataSurf.Abstractions.SqlParameterStyle.Named,
                     CancellationToken.None);
                 affected += Math.Max(0, outcome.AffectedRows);
-                AppendOutput("UPDATE：" + Preview(plan.Sql));
+                AppendOutput("UPDATE：" + Preview(sql));
             }
 
             _grid.ClearEdits();
