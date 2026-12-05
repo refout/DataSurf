@@ -365,6 +365,7 @@ internal sealed class ShellWindow : Window
         _grid.ExportRequested += format => _ = ExportAsync(format);
         _grid.InspectRequested += (column, value) => ShowLargeObject(column, value);
         _grid.TransposeRequested += () => GridTransposeWindow.ShowFor(_grid, this);
+        _grid.EditInEditorRequested += ShowTextInEditor;
         _grid.GoToRowRequested += () => _ = GoToRowAsync();
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         Opened += async (_, _) =>
@@ -1845,6 +1846,15 @@ internal sealed class ShellWindow : Window
             Item("重置视图", () => { ActiveGrid.ResetView(); return Task.CompletedTask; }),
             Item("列…", () => { GridColumnsWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
             Item("最大化当前单元格…", () => { ShowCurrentCell(); return Task.CompletedTask; }),
+            Item("在编辑器中打开单元格…", () =>
+            {
+                if (ActiveGrid.TryGetCurrentCell(out var column, out var value))
+                {
+                    ShowTextInEditor(column, System.Convert.ToString(value) ?? "NULL");
+                }
+
+                return Task.CompletedTask;
+            }),
             Item("单元格另存为…", () => { _ = SaveCurrentCellAsync(); return Task.CompletedTask; }),
             Item("固定当前列", () => { SetStatus(ActiveGrid.PinCurrentColumn() ? "已固定当前列" : "没有可固定的列"); return Task.CompletedTask; }),
             Item("取消全部固定", () => { ActiveGrid.UnpinAllColumns(); SetStatus("已取消列固定"); return Task.CompletedTask; }),
@@ -9563,6 +9573,12 @@ internal sealed class ShellWindow : Window
                              + " head=" + ddl.Split('\n')[0];
     }
 
+    internal string DebugShowInEditor(string column, string text)
+    {
+        ShowTextInEditor(column, text);
+        return "EDITOROPEN tabs=" + _docOrder.Count + " len=" + _editor.Document.TextLength;
+    }
+
     internal string DebugHistory()
     {
         var original = _editor.Text ?? string.Empty;
@@ -9623,6 +9639,16 @@ internal sealed class ShellWindow : Window
         SetStatus(_historyBrowser.AtDraft
             ? "已回到翻历史前的草稿"
             : "历史 " + _historyBrowser.Position + " / " + _historyBrowser.Count);
+    }
+
+    /// <summary>把单元格值放进一个新查询页，只做文本承载，不自动执行。</summary>
+    private void ShowTextInEditor(string column, string text)
+    {
+        AddQueryTab();
+        _editor.Document.Text = text;
+        _editor.TextArea.Caret.Offset = 0;
+        _editor.Focus();
+        SetStatus("已在编辑器中打开 " + column + " · " + text.Length + " 字符");
     }
 
     private void ShowCurrentCell()

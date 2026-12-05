@@ -292,6 +292,8 @@ internal sealed partial class ResultGridView : UserControl
 
     public event Action? TransposeRequested;
 
+    public event Action<string, string>? EditInEditorRequested;
+
     /// <summary>选中某一行（按可见顺序）。</summary>
     public void SelectRow(int index)
     {
@@ -776,6 +778,28 @@ internal sealed partial class ResultGridView : UserControl
             }
         };
         menu.Items.Add(inspect);
+        var showInEditor = new MenuItem { Header = "在编辑器中打开" };
+        showInEditor.Click += (_, _) =>
+        {
+            if (!TryGetCurrentCell(out var column, out var value))
+            {
+                return;
+            }
+
+            var text = value switch
+            {
+                null => "NULL",
+                byte[] bytes => System.Convert.ToHexString(bytes),
+                _ => System.Convert.ToString(value) ?? string.Empty,
+            };
+            if (text.Length > 100_000)
+            {
+                text = text[..100_000] + Environment.NewLine + "-- 已截断，仅显示前 100000 字符";
+            }
+
+            EditInEditorRequested?.Invoke(column, text);
+        };
+        menu.Items.Add(showInEditor);
         var editValue = new MenuItem { Header = "编辑值", IsEnabled = Editable };
         var setNull = new MenuItem { Header = "设为 NULL" };
         setNull.Click += (_, _) => SetCurrentCellValue(null, "已设为 NULL，待提交");

@@ -933,6 +933,11 @@ public partial class App : Application
                 await Task.Delay(200);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_EDITOROPEN") is { Length: > 0 } editorText)
+            {
+                Console.WriteLine(window.DebugShowInEditor("note", editorText));
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_USAGE") is { Length: > 0 } usageTarget)
             {
                 var usageParts = usageTarget.Split(':', 2);
