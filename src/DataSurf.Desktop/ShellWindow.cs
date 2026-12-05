@@ -9515,6 +9515,21 @@ internal sealed class ShellWindow : Window
             : "未找到：" + _lastGridFind, error: false);
     }
 
+    internal async Task<string> DebugDdlAsync(string schema, string table)
+    {
+        if (_session is null)
+        {
+            return "DDL 尚未连接";
+        }
+
+        var columns = await _session.GetColumnsAsync(schema, table, CancellationToken.None);
+        var ddl = DataSurf.Core.Schema.TableDdlGenerator.CreateTable(schema, table, columns);
+        return "DDL lines=" + ddl.Split('\n').Length
+                             + " columns=" + columns.Count
+                             + " pk=" + columns.Count(static column => column.IsPrimaryKey)
+                             + " head=" + ddl.Split('\n')[0];
+    }
+
     internal string DebugHistory()
     {
         var original = _editor.Text ?? string.Empty;

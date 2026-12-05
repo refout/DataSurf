@@ -933,6 +933,14 @@ public partial class App : Application
                 await Task.Delay(200);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_DDL") is { Length: > 0 } ddlTarget)
+            {
+                var ddlParts = ddlTarget.Split(':', 2);
+                Console.WriteLine(await window.DebugDdlAsync(
+                    ddlParts.Length > 1 ? ddlParts[0] : "public",
+                    ddlParts.Length > 1 ? ddlParts[1] : ddlParts[0]));
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_HISTORY") is { Length: > 0 })
             {
                 Console.WriteLine(window.DebugHistory());

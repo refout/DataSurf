@@ -1630,6 +1630,39 @@ internal sealed class SchemaTree
             _report(ok ? "已复制 " + text : "复制失败：剪贴板不可用");
         };
         clipboard.Items.Add(copy);
+
+        var copyQualified = new MenuItem { Header = "复制限定名" };
+        copyQualified.Click += async (_, _) =>
+        {
+            var text = Qualified(reference.Container, reference.Name);
+            var ok = await ClipboardText.SetAsync(_view, text);
+            _report(ok ? "已复制 " + text : "复制失败：剪贴板不可用");
+        };
+        clipboard.Items.Add(copyQualified);
+
+        if (canQuery)
+        {
+            var copyDdl = new MenuItem { Header = "复制 DDL" };
+            copyDdl.Click += async (_, _) =>
+            {
+                try
+                {
+                    var columns = await session.GetColumnsAsync(reference.Container, reference.Name, CancellationToken.None);
+                    var ddl = DataSurf.Core.Schema.TableDdlGenerator.CreateTable(
+                        reference.Container,
+                        reference.Name,
+                        columns);
+                    var ok = await ClipboardText.SetAsync(_view, ddl);
+                    _report(ok ? "已复制 " + reference.Name + " 的 DDL" : "复制失败：剪贴板不可用");
+                }
+                catch (ProviderException ex)
+                {
+                    _report("生成 DDL 失败：" + ex.Message);
+                }
+            };
+            clipboard.Items.Add(copyDdl);
+        }
+
         menu.Items.Add(clipboard);
 
         var edit = new MenuItem { Header = "编辑数据", IsVisible = false, Icon = Icons.View("table", 14, Palette.Muted) };
