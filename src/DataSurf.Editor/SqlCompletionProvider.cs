@@ -46,6 +46,14 @@ public sealed class SqlCompletionProvider : ICompletionProvider
             }
         }
 
+        foreach (var function in SqlFunctionCatalog.All)
+        {
+            if (Accept(function.Name, prefix) && seen.Add("f:" + function.Name))
+            {
+                items.Add(new CompletionItem(function.Name, "function", function.Category, Rank: 3));
+            }
+        }
+
         foreach (var keyword in Spelling.Keywords)
         {
             if (Accept(keyword, prefix) && seen.Add("k:" + keyword))
