@@ -33,6 +33,9 @@ internal sealed class TableDocument : UserControl
     private CancellationTokenSource? _loadCts;
     private readonly ComboBox _limit = new();
     private readonly Button _more = new();
+    private readonly Button _prev = new();
+    private readonly TextBlock _pageLabel = new();
+    private int _offset;
     private readonly TextBox _filter = new();
     private readonly SqlInlineEditor _where = new("筛选条件");
     private readonly SqlInlineEditor _orderBy = new("排序列", orderBy: true);
@@ -130,23 +133,27 @@ internal sealed class TableDocument : UserControl
             if (int.TryParse(text, out var limit) && limit > 0 && limit != _rowLimit)
             {
                 _rowLimit = limit;
+                _offset = 0;
                 await ReloadAsync();
             }
         };
 
-        _more.Content = "获取下一页";
+        _more.Content = "下一页";
         _more.VerticalAlignment = VerticalAlignment.Center;
         _more.IsVisible = false;
-        ToolTip.SetTip(_more, "按当前上限再取下一档；本地筛选继续作用于新取到的行");
-        _more.Click += async (_, _) =>
-        {
-            if (_limit.SelectedIndex >= 0 && _limit.SelectedIndex < _limit.ItemCount - 1)
-            {
-                _limit.SelectedIndex++;
-            }
+        ToolTip.SetTip(_more, "按当前行数上限向后翻一页");
+        _more.Click += async (_, _) => await LoadPageAsync(1);
 
-            await Task.CompletedTask;
-        };
+        _prev.Content = "上一页";
+        _prev.VerticalAlignment = VerticalAlignment.Center;
+        _prev.IsEnabled = false;
+        ToolTip.SetTip(_prev, "回到上一页；已在本页左上角时不可用");
+        _prev.Click += async (_, _) => await LoadPageAsync(-1);
+
+        _pageLabel.VerticalAlignment = VerticalAlignment.Center;
+        _pageLabel.Foreground = Palette.Muted;
+        _pageLabel.FontSize = 11;
+        _pageLabel.Text = "第 1 页";
 
         _summary.FontSize = 12;
         _summary.Foreground = Palette.Muted;
@@ -197,6 +204,7 @@ internal sealed class TableDocument : UserControl
         _where.Submitted += async (_, _) =>
         {
             _whereClause = _where.Text.Trim();
+            _offset = 0;
             await ReloadAsync();
         };
 
@@ -205,6 +213,7 @@ internal sealed class TableDocument : UserControl
         {
             _orderByClause = _orderBy.Text.Trim();
             _orders.Clear();
+            _offset = 0;
             await ReloadAsync();
         };
 
@@ -307,7 +316,7 @@ internal sealed class TableDocument : UserControl
             Spacing = 6,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, 12, 0),
-            Children = { Caption("行数"), _limit, _more },
+            Children = { Caption("行数"), _limit, _prev, _pageLabel, _more },
         };
         var bottomRow = new DockPanel { LastChildFill = false };
         DockPanel.SetDock(_summary, Dock.Left);
@@ -896,6 +905,26 @@ internal sealed class TableDocument : UserControl
 
     public Task ReloadAsync() => LoadAsync(_rowLimit);
 
+    /// <summary>按 limit/offset 翻页；负方向到第一页为止。</summary>
+    private async Task LoadPageAsync(int direction)
+    {
+        var next = _offset + direction * Math.Max(1, _rowLimit);
+        if (next < 0)
+        {
+            return;
+        }
+
+        _offset = next;
+        await LoadAsync(_rowLimit);
+    }
+
+    internal async Task<string> DebugPageAsync(int direction)
+    {
+        await LoadPageAsync(direction);
+        return "PAGE offset=" + _offset + " rows=" + (_lastResult?.Rows.Count ?? 0)
+               + " prev=" + (_prev.IsEnabled ? 1 : 0) + " label=" + _pageLabel.Text;
+    }
+
     /// <summary>列管理的入口按钮：图标加隐藏数量，Flyout 每次打开按当前列重建。</summary>
     private Control BuildColumnsButton()
     {
@@ -1071,7 +1100,7 @@ internal sealed class TableDocument : UserControl
             var sql = "select * from " + Quote(_schema) + "." + Quote(_table)
                       + (string.IsNullOrEmpty(_whereClause) ? string.Empty : " where " + _whereClause)
                       + (string.IsNullOrEmpty(orderBy) ? string.Empty : " order by " + orderBy)
-                      + " limit " + limit + ";";
+                      + " limit " + limit + (_offset > 0 ? " offset " + _offset : string.Empty) + ";";
             var result = await _session.ExecuteAsync(sql, token);
             _grid.SortOrders = _orders.ToArray();
             _grid.SetResult(result);
@@ -1100,7 +1129,9 @@ internal sealed class TableDocument : UserControl
             }
 
             _baseSummary = text;
-            _more.IsVisible = result.Rows.Count >= limit && _limit.SelectedIndex < _limit.ItemCount - 1;
+            _more.IsVisible = result.Rows.Count >= limit;
+            _prev.IsEnabled = _offset > 0;
+            _pageLabel.Text = "第 " + (_offset / Math.Max(1, limit) + 1) + " 页";
             var signature = (_whereClause, _orderByClause);
             if (_historyEntries.Count == 0 || _historyEntries[0] != signature)
             {
@@ -1160,6 +1191,7 @@ internal sealed class TableDocument : UserControl
         }
 
         _orderByClause = string.Empty;
+        _offset = 0;
         _orderBy.Text = string.Join(", ", _orders.Select(order => Quote(order.Column) + (order.Descending ? " desc" : " asc")));
         await ReloadAsync();
     }
@@ -1236,8 +1268,10 @@ internal sealed class TableDocument : UserControl
         "VISIBLE=" + _grid.VisibleRowCount + " HASFILTER=" + _grid.HasLocalView + " SUMMARY=" + _summary.Text;
 
     internal async Task SetWhereForTestAsync(string where)
-    {        _where.Text = where;
+    {
+        _where.Text = where;
         _whereClause = where.Trim();
+        _offset = 0;
         await ReloadAsync();
         Console.WriteLine("WHERE=" + _whereClause + " ROWS=" + (_lastResult?.Rows.Count ?? 0) + " SUMMARY=" + _summary.Text);
     }

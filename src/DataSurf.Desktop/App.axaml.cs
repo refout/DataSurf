@@ -1202,6 +1202,13 @@ public partial class App : Application
                 await Task.Delay(300);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_PAGE") is { Length: > 0 } pageTarget)
+            {
+                var pageParts = pageTarget.Split(':', 2);
+                await window.PageForTestAsync("public", pageParts[0], pageParts.Length > 1 ? int.Parse(pageParts[1]) : 1);
+                await Task.Delay(300);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_TABLE_COMMIT") == "1")
             {
                 await window.TableCommitForTestAsync();

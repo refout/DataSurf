@@ -8646,6 +8646,19 @@ internal sealed class ShellWindow : Window
         Console.WriteLine("TABLE_EDITOPS " + document.DebugEditableOps());
     }
 
+    /// <summary>无人值守复核用：打开表数据页并翻一页。</summary>
+    internal async Task PageForTestAsync(string schema, string table, int direction)
+    {
+        var document = await OpenTableDocumentAsync(schema, table);
+        if (document is null)
+        {
+            Console.WriteLine("PAGE=NO_DOC");
+            return;
+        }
+
+        Console.WriteLine(await document.DebugPageAsync(direction));
+    }
+
     /// <summary>无人值守复核用：把表数据页的改动提交回库。</summary>
     internal async Task TableCommitForTestAsync()
     {
