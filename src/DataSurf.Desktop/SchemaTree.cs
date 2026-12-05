@@ -5,6 +5,8 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DataSurf.Abstractions;
+using DataSurf.Core.Results;
+using DataSurf.Core.Schema;
 
 namespace DataSurf.Desktop;
 
@@ -1396,6 +1398,10 @@ internal sealed class SchemaTree
         };
         menu.Items.Add(refresh);
 
+        var statistics = new MenuItem { Header = "模型统计…", Icon = Icons.View("folder", 14, Palette.Muted) };
+        statistics.Click += async (_, _) => await ShowModelStatistics(container, session);
+        menu.Items.Add(statistics);
+
         menu.Items.Add(new Separator());
 
         var contentLevel = new MenuItem { Header = "内容级别", Icon = Icons.View("folder", 14, Palette.Muted) };
@@ -1478,6 +1484,16 @@ internal sealed class SchemaTree
         var insert = new MenuItem { Header = "插入到编辑器" };
         insert.Click += (_, _) => _insertText?.Invoke(column);
         menu.Items.Add(insert);
+
+        var dialect = _session?.Dialect ?? SqlDialects.For("ansi");
+        var copyQuoted = new MenuItem { Header = "复制带引号列名" };
+        copyQuoted.Click += async (_, _) =>
+        {
+            var text = dialect.Quote(column);
+            var ok = await ClipboardText.SetAsync(_view, text);
+            _report(ok ? "已复制 " + text : "复制失败：剪贴板不可用");
+        };
+        menu.Items.Add(copyQuoted);
 
         return menu;
     }
@@ -1640,6 +1656,50 @@ internal sealed class SchemaTree
         };
         clipboard.Items.Add(copyQualified);
 
+        var copyQuoted = new MenuItem { Header = "复制带引号限定名" };
+        copyQuoted.Click += async (_, _) =>
+        {
+            var text = SchemaActions.QuoteQualified(session.Dialect, reference.Container, reference.Name);
+            var ok = await ClipboardText.SetAsync(_view, text);
+            _report(ok ? "已复制 " + text : "复制失败：剪贴板不可用");
+        };
+        clipboard.Items.Add(copyQuoted);
+
+        var unquote = new MenuItem { Header = "去除名称引号" };
+        unquote.Click += async (_, _) =>
+        {
+            var clipboardText = await ClipboardText.TryGetAsync(_view);
+            var source = string.IsNullOrWhiteSpace(clipboardText)
+                ? SchemaActions.QuoteQualified(session.Dialect, reference.Container, reference.Name)
+                : clipboardText!;
+            var plain = SchemaActions.Unquote(source);
+            var ok = await ClipboardText.SetAsync(_view, plain);
+            _report(ok ? "已去除引号：" + plain : "复制失败：剪贴板不可用");
+        };
+        clipboard.Items.Add(unquote);
+
+        var copyServerDdl = new MenuItem { Header = "复制服务器原文 DDL" };
+        copyServerDdl.Click += async (_, _) =>
+        {
+            try
+            {
+                var definition = await session.GetObjectDefinitionAsync(reference.Container, reference.Name, CancellationToken.None);
+                if (string.IsNullOrWhiteSpace(definition))
+                {
+                    _report("服务器没有返回 " + reference.Name + " 的原文定义");
+                    return;
+                }
+
+                var ok = await ClipboardText.SetAsync(_view, definition);
+                _report(ok ? "已复制服务器原文 DDL：" + reference.Name : "复制失败：剪贴板不可用");
+            }
+            catch (ProviderException ex)
+            {
+                _report("读取原文定义失败：" + ex.Message);
+            }
+        };
+        clipboard.Items.Add(copyServerDdl);
+
         if (canQuery)
         {
             var copyColumns = new MenuItem { Header = "复制列清单" };
@@ -1703,6 +1763,10 @@ internal sealed class SchemaTree
             }
         };
         menu.Items.Add(refresh);
+
+        var forceRefresh = new MenuItem { Header = "强制刷新（重读元数据）", Icon = Icons.View("refresh", 14, Palette.Muted) };
+        forceRefresh.Click += async (_, _) => await ForceRefreshAsync();
+        menu.Items.Add(forceRefresh);
 
         menu.Items.Add(new Separator());
 
@@ -1794,6 +1858,17 @@ internal sealed class SchemaTree
             navigation.Items.Add(usages);
         }
 
+        if (canQuery)
+        {
+            var expand = new MenuItem { Header = "展开列清单" };
+            expand.Click += async (_, _) => await ExpandColumnsAsync(reference);
+            navigation.Items.Add(expand);
+
+            var diff = new MenuItem { Header = "与另一张表比较内容…" };
+            diff.Click += async (_, _) => await CompareWithOtherTableAsync(reference, session);
+            navigation.Items.Add(diff);
+        }
+
         menu.Items.Add(navigation);
 
         menu.Items.Add(new Separator());
@@ -1843,6 +1918,30 @@ internal sealed class SchemaTree
                 };
                 scripts.Items.Add(insert);
             }
+
+            if (!isView)
+            {
+                var copyTable = new MenuItem { Header = "复制表" };
+                var copyEmpty = new MenuItem { Header = "生成建表脚本（空表）…" };
+                copyEmpty.Click += async (_, _) => await CopyTableAsync(reference, session, withData: false);
+                var copyData = new MenuItem { Header = "生成建表脚本（含数据）…" };
+                copyData.Click += async (_, _) => await CopyTableAsync(reference, session, withData: true);
+                copyTable.Items.Add(copyEmpty);
+                copyTable.Items.Add(copyData);
+                scripts.Items.Add(copyTable);
+            }
+        }
+
+        if (isRoutine)
+        {
+            var call = new MenuItem { Header = "生成调用语句" };
+            call.Click += (_, _) =>
+            {
+                var statement = SchemaActions.RoutineCall(session.Dialect, reference.Container, reference.Name, reference.Kind);
+                _insertText?.Invoke(statement);
+                _report("已生成 " + reference.Name + " 的调用语句");
+            };
+            scripts.Items.Add(call);
         }
 
         if (scripts.Items.Count > 0)
@@ -1909,6 +2008,266 @@ internal sealed class SchemaTree
         catch (ProviderException)
         {
             return false;
+        }
+    }
+
+    /// <summary>丢掉树里已加载的子节点与本地筛选，再从服务器重读元数据；对应强制刷新。</summary>
+    public async Task ForceRefreshAsync()
+    {
+        DiscardChildrenCache(_view.Items);
+        ApplyFilter(string.Empty);
+        if (_reload is not null)
+        {
+            await _reload();
+        }
+    }
+
+    private static void DiscardChildrenCache(IEnumerable<object?> items)
+    {
+        foreach (var entry in items)
+        {
+            if (entry is not TreeViewItem node)
+            {
+                continue;
+            }
+
+            if (node.Tag is ObjectRef)
+            {
+                node.Items.Clear();
+                continue;
+            }
+
+            DiscardChildrenCache(node.Items);
+        }
+    }
+
+    /// <summary>展开目标对象节点并把“列”分组一并展开；子节点按需异步加载，最多等 3 秒。</summary>
+    internal async Task<bool> ExpandColumnsAsync(ObjectRef reference)
+    {
+        var node = FindNode(_view.Items, reference);
+        if (node is null)
+        {
+            return false;
+        }
+
+        node.IsExpanded = true;
+        for (var attempt = 0; attempt < 25; attempt++)
+        {
+            await Task.Delay(120);
+            var loading = node.Items.OfType<TreeViewItem>()
+                .Any(child => Labels.TryGetValue(child, out var label) && label == "载入中…");
+            if (node.Items.Count > 0 && !loading)
+            {
+                break;
+            }
+        }
+
+        foreach (var child in node.Items)
+        {
+            if (child is TreeViewItem group
+                && Labels.TryGetValue(group, out var label)
+                && label == "列")
+            {
+                group.IsExpanded = true;
+            }
+        }
+
+        return true;
+    }
+
+    private TreeViewItem? FindNode(IEnumerable<object?> items, ObjectRef reference)
+    {
+        foreach (var entry in items)
+        {
+            if (entry is not TreeViewItem node)
+            {
+                continue;
+            }
+
+            if (node.Tag is ObjectRef found
+                && found.Container == reference.Container
+                && found.Name == reference.Name
+                && found.Kind == reference.Kind)
+            {
+                return node;
+            }
+
+            var nested = FindNode(node.Items, reference);
+            if (nested is not null)
+            {
+                return nested;
+            }
+        }
+
+        return null;
+    }
+
+    private async Task CompareWithOtherTableAsync(ObjectRef reference, IDbSession session)
+    {
+        if (TopLevel.GetTopLevel(_view) is not Window owner)
+        {
+            _report("没有可挂载的窗口");
+            return;
+        }
+
+        var other = await PromptWindow.ShowAsync(
+            owner,
+            "比较内容",
+            "另一张表（同一 schema 下的表名）",
+            reference.Name,
+            "比较",
+            "各取前 500 行做行级比较；列结构不同时按列名交集比较。");
+        if (string.IsNullOrWhiteSpace(other))
+        {
+            return;
+        }
+
+        var dialect = session.Dialect;
+        var leftSql = dialect.Page(
+            "select * from " + SchemaActions.QuoteQualified(dialect, reference.Container, reference.Name),
+            500, 0);
+        var rightSql = dialect.Page(
+            "select * from " + SchemaActions.QuoteQualified(dialect, reference.Container, other),
+            500, 0);
+
+        QueryResult left;
+        QueryResult right;
+        try
+        {
+            left = await session.ExecuteAsync(leftSql, CancellationToken.None);
+        }
+        catch (ProviderException ex)
+        {
+            _report("读取 " + reference.Name + " 失败：" + ex.Message);
+            return;
+        }
+
+        try
+        {
+            right = await session.ExecuteAsync(rightSql, CancellationToken.None);
+        }
+        catch (ProviderException ex)
+        {
+            _report("读取 " + other + " 失败：" + ex.Message);
+            return;
+        }
+
+        var diff = ResultSetDiff.Compare(left, right);
+        var window = new ResultCompareWindow(diff, reference.Name, other);
+        window.Show(owner);
+        _report("比较 " + reference.Name + " 与 " + other + "：" + diff.Rows.Count + " 处差异");
+    }
+
+    private async Task CopyTableAsync(ObjectRef reference, IDbSession session, bool withData)
+    {
+        if (TopLevel.GetTopLevel(_view) is not Window owner)
+        {
+            _report("没有可挂载的窗口");
+            return;
+        }
+
+        var target = await PromptWindow.ShowAsync(
+            owner,
+            "复制表",
+            "新表名",
+            reference.Name + "_copy",
+            "生成脚本",
+            "只生成 CTAS 脚本到编辑器，不直接建表；空表只搬结构，含数据连行一起复制。");
+        if (string.IsNullOrWhiteSpace(target))
+        {
+            return;
+        }
+
+        var statement = SchemaActions.CopyTableAs(session.Dialect, reference.Container, reference.Name, target, withData);
+        _insertText?.Invoke(statement);
+        _report("已生成 " + reference.Name + " → " + target + " 的建表脚本");
+    }
+
+    /// <summary>模型统计：先数树里已加载的本容器对象；没加载过才补查这一个容器，不扫全库。</summary>
+    private async Task ShowModelStatistics(ContainerInfo container, IDbSession session)
+    {
+        var loaded = LoadedObjects()
+            .Where(o => o.Container.Equals(container.Name, StringComparison.OrdinalIgnoreCase))
+            .ToArray();
+
+        IEnumerable<string> kinds = loaded.Select(static o => o.Kind);
+        if (loaded.Length == 0)
+        {
+            IReadOnlyList<DbObject> fetched;
+            try
+            {
+                fetched = await session.GetObjectsAsync(container.Name, CancellationToken.None);
+            }
+            catch (ProviderException ex)
+            {
+                _report("读取 " + container.Name + " 失败：" + ex.Message);
+                return;
+            }
+
+            kinds = fetched.Select(static o => o.Kind);
+        }
+
+        var counts = SchemaActions.CountByKind(kinds);
+        var total = counts.Values.Sum();
+        var lines = new List<string> { "模式 " + container.Name + " · " + total + " 个对象" };
+        foreach (var (kind, count) in counts)
+        {
+            lines.Add(GroupLabel(kind) + "  " + count);
+        }
+
+        var owner = TopLevel.GetTopLevel(_view) as Window;
+        var window = new InfoWindow("模型统计", container.Name, string.Join("\n", lines));
+        if (owner is null)
+        {
+            window.Show();
+        }
+        else
+        {
+            window.Show(owner);
+        }
+
+        _report("模型统计：" + total + " 个对象");
+    }
+
+    /// <summary>自检用：列出对象右键菜单的全部文案，核对动作确实挂出。</summary>
+    internal IReadOnlyList<string> ObjectMenuHeadersForTest(ObjectRef reference, IDbSession session)
+    {
+        var menu = BuildObjectMenu(reference, session);
+        var headers = new List<string>();
+        CollectHeaders(menu.Items);
+        return headers;
+
+        void CollectHeaders(System.Collections.IEnumerable menuItems)
+        {
+            foreach (var entry in menuItems)
+            {
+                if (entry is MenuItem item)
+                {
+                    headers.Add(item.Header?.ToString() ?? string.Empty);
+                    CollectHeaders(item.Items);
+                }
+            }
+        }
+    }
+
+    /// <summary>自检用：列出模式右键菜单的全部文案。</summary>
+    internal IReadOnlyList<string> ContainerMenuHeadersForTest(ContainerInfo container, IDbSession session)
+    {
+        var menu = BuildContainerMenu(container, session);
+        var headers = new List<string>();
+        CollectHeaders(menu.Items);
+        return headers;
+
+        void CollectHeaders(System.Collections.IEnumerable menuItems)
+        {
+            foreach (var entry in menuItems)
+            {
+                if (entry is MenuItem item)
+                {
+                    headers.Add(item.Header?.ToString() ?? string.Empty);
+                    CollectHeaders(item.Items);
+                }
+            }
         }
     }
 

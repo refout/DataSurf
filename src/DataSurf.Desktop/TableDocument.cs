@@ -7,6 +7,7 @@ using Avalonia.Media;
 using System.Globalization;
 using DataSurf.Abstractions;
 using DataSurf.Core.Editing;
+using DataSurf.Core.Results;
 using DataSurf.Core.Sql;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
@@ -314,6 +315,9 @@ internal sealed class TableDocument : UserControl
             }
         };
 
+        var compare = ToolTextButton("比较…", "与另一张表比较内容");
+        compare.Click += async (_, _) => await CompareWithOtherAsync();
+
         var left = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -335,6 +339,7 @@ internal sealed class TableDocument : UserControl
                 BuildColumnsButton(),
                 ddl,
                 showSql,
+                compare,
                 Divider(),
                 _searchButton,
                 _filterButton,
@@ -1163,6 +1168,60 @@ internal sealed class TableDocument : UserControl
             _countCancel = null;
             _countRows.Content = "总行数";
         }
+    }
+
+    /// <summary>与同 schema 下另一张表做行级内容比较；各取前 500 行，结果进比较窗。</summary>
+    private async Task CompareWithOtherAsync()
+    {
+        if (TopLevel.GetTopLevel(this) is not Window owner)
+        {
+            return;
+        }
+
+        var other = await PromptWindow.ShowAsync(
+            owner,
+            "比较内容",
+            "另一张表（同一 schema 下的表名）",
+            _table,
+            "比较",
+            "各取前 500 行做行级比较；列结构不同时按列名交集比较。");
+        if (string.IsNullOrWhiteSpace(other))
+        {
+            return;
+        }
+
+        var dialect = _session.Dialect;
+        var leftSql = dialect.Page("select * from " + Qualified(_schema, _table), 500, 0);
+        var rightQualified = string.IsNullOrEmpty(_schema)
+            ? dialect.Quote(other)
+            : dialect.Quote(_schema) + "." + dialect.Quote(other);
+        var rightSql = dialect.Page("select * from " + rightQualified, 500, 0);
+
+        QueryResult left;
+        QueryResult right;
+        try
+        {
+            left = await _session.ExecuteAsync(leftSql, CancellationToken.None);
+        }
+        catch (ProviderException ex)
+        {
+            StatusSink?.Invoke("读取 " + _table + " 失败：" + ex.Message);
+            return;
+        }
+
+        try
+        {
+            right = await _session.ExecuteAsync(rightSql, CancellationToken.None);
+        }
+        catch (ProviderException ex)
+        {
+            StatusSink?.Invoke("读取 " + other + " 失败：" + ex.Message);
+            return;
+        }
+
+        var diff = ResultSetDiff.Compare(left, right);
+        new ResultCompareWindow(diff, _schema + "." + _table, other).Show(owner);
+        StatusSink?.Invoke("比较完成：" + diff.Rows.Count + " 处差异");
     }
 
     private async Task GoToLastPageAsync()
