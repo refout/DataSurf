@@ -996,6 +996,28 @@ public partial class App : Application
                     Console.WriteLine(window.DebugGroupSummary());
                 }
 
+                if (Environment.GetEnvironmentVariable("DS_UI_MULTISORT") is { Length: > 0 })
+                {
+                    Console.WriteLine(window.DebugMultiSort());
+                }
+
+                if (Environment.GetEnvironmentVariable("DS_UI_TREE") is { Length: > 0 })
+                {
+                    Console.WriteLine(window.DebugTreeTable());
+                }
+
+                if (Environment.GetEnvironmentVariable("DS_UI_TREE_SHOT") is { Length: > 0 } treeShot)
+                {
+                    var treeWindow = GridTreeWindow.ForTest("id", window.CurrentGridForTest.BuildTreeNodes(0));
+                    treeWindow.Show();
+                    await Task.Delay(400);
+                    using var treeBitmap = new RenderTargetBitmap(new PixelSize(680, 560), new Vector(96, 96));
+                    treeBitmap.Render(treeWindow);
+                    treeBitmap.Save(treeShot, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + treeShot + " 680x560 tree");
+                    treeWindow.Close();
+                }
+
                 if (Environment.GetEnvironmentVariable("DS_UI_REFERENCING_SHOT") is { Length: > 0 } referencingShot)
                 {
                     var referencingWindow = ReferencingWindow.ForTest(new[]

@@ -9558,6 +9558,10 @@ internal sealed class ShellWindow : Window
 
     internal string DebugGroupSummary() => ActiveGrid.DebugGroupSummary();
 
+    internal string DebugMultiSort() => ActiveGrid.DebugMultiSort();
+
+    internal string DebugTreeTable() => ActiveGrid.DebugTreeTable();
+
     internal string DebugHideOtherColumns() => ActiveGrid.DebugHideOtherColumns();
 
     internal async Task<string> DebugUsagesAsync(string schema, string table)

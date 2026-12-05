@@ -915,6 +915,22 @@ internal sealed partial class ResultGridView : UserControl
         var transpose = new MenuItem { Header = "转置视图…" };
         transpose.Click += (_, _) => TransposeRequested?.Invoke();
         menu.Items.Add(transpose);
+        var treeTable = new MenuItem { Header = "树形表视图…" };
+        treeTable.Click += (_, _) =>
+        {
+            var index = CurrentOutputColumn;
+            if (index < 0)
+            {
+                StatusRequested?.Invoke("先选中要分组的列");
+                return;
+            }
+
+            if (TopLevel.GetTopLevel(this) is Window owner)
+            {
+                GridTreeWindow.ShowFor(DisplayColumnNameAt(index), BuildTreeNodes(index), owner);
+            }
+        };
+        menu.Items.Add(treeTable);
 
         menu.Items.Add(new Separator());
         var formats = new[] { "CSV", "XLSX", "JSON", "INSERT" };
@@ -959,17 +975,53 @@ internal sealed partial class ResultGridView : UserControl
     private readonly List<Button> _headerFilters = new();
     private int _localSortIndex = -1;
     private bool _localSortDesc;
+    private readonly List<(int Index, bool Desc)> _localSortMore = new();
 
-    /// <summary>本页排序（不动数据库），只对已载入的行生效。</summary>
-    public void SortLocal(int index, bool descending)
+    /// <summary>本页排序（不动数据库），只对已载入的行生效；append 追加为次级排序。</summary>
+    public void SortLocal(int index, bool descending, bool append = false)
     {
-        _localSortIndex = index;
-        _localSortDesc = descending;
+        if (append && _localSortIndex >= 0 && index != _localSortIndex)
+        {
+            var existing = _localSortMore.FindIndex(pair => pair.Index == index);
+            if (existing >= 0)
+            {
+                _localSortMore[existing] = (index, descending);
+            }
+            else
+            {
+                _localSortMore.Add((index, descending));
+            }
+        }
+        else
+        {
+            _localSortIndex = index;
+            _localSortDesc = descending;
+            _localSortMore.Clear();
+        }
+
         RebuildRows();
         FilterChanged?.Invoke();
+        StatusRequested?.Invoke("本页排序：" + LocalSortText());
     }
 
-    public bool IsLocalSorted(int index) => _localSortIndex == index;
+    public bool IsLocalSorted(int index) =>
+        _localSortIndex == index || _localSortMore.Any(pair => pair.Index == index);
+
+    /// <summary>当前本地排序的描述，按生效顺序。</summary>
+    public string LocalSortText()
+    {
+        if (_localSortIndex < 0)
+        {
+            return "无";
+        }
+
+        var parts = new List<string> { ColumnNameAt(_localSortIndex) + (_localSortDesc ? " 降序" : " 升序") };
+        parts.AddRange(_localSortMore.Select(pair =>
+            ColumnNameAt(pair.Index) + (pair.Desc ? " 降序" : " 升序")));
+        return string.Join("，", parts);
+    }
+
+    public void AddLocalSort(int index, bool descending) => SortLocal(index, descending, append: true);
 
     /// <summary>某列在“已载入的行里”命中多少行，供列头显示命中数。</summary>
     public int ColumnHitCount(int index)
@@ -1559,6 +1611,12 @@ internal sealed partial class ResultGridView : UserControl
         };
         flyout.Items.Add(sortAsc);
         flyout.Items.Add(sortDesc);
+        var sortAppendAsc = new MenuItem { Header = "追加本页升序" };
+        sortAppendAsc.Click += (_, _) => AddLocalSort(index, false);
+        var sortAppendDesc = new MenuItem { Header = "追加本页降序" };
+        sortAppendDesc.Click += (_, _) => AddLocalSort(index, true);
+        flyout.Items.Add(sortAppendAsc);
+        flyout.Items.Add(sortAppendDesc);
 
         var clear = new MenuItem { Header = "清除本列筛选" };
         clear.Click += (_, _) => SetValueFilter(index, null);
@@ -1766,6 +1824,7 @@ internal sealed partial class ResultGridView : UserControl
         _valueFilters.Clear();
         _localSortIndex = -1;
         _localSortDesc = false;
+        _localSortMore.Clear();
         _suppressEdit = true;
         try
         {
@@ -1824,21 +1883,68 @@ internal sealed partial class ResultGridView : UserControl
         _valueFilters.Clear();
         _localSortIndex = -1;
         _localSortDesc = false;
+        _localSortMore.Clear();
     }
 
     /// <summary>当前显示的行数（筛选后）。</summary>
     public int VisibleRowCount => _rows.Count;
 
-    internal string DebugGroupSummary()
+    internal string DebugMultiSort()
     {
+        if (_result is null || _result.Columns.Count < 3)
+        {
+            return "MULTISORT no_columns";
+        }
+
+        SortLocal(1, descending: false);
+        AddLocalSort(2, descending: true);
+        var sample = string.Join(" | ", _rows.Take(3).Select(row =>
+            Format(row.Current(0)) + "/" + Format(row.Current(1)) + "/" + Format(row.Current(2))));
+        return "MULTISORT " + LocalSortText() + " SAMPLE=" + sample;
+    }
+
+    internal string DebugGroupSummary()    {
         var groups = GroupSummaryForTest();
         return groups.Length == 0
             ? "GROUPS n=0"
             : "GROUPS n=" + groups.Length + " top=" + groups[0].Value + "×" + groups[0].Count;
     }
 
-    internal GridGroupWindow.Group[] GroupSummaryForTest()
+    /// <summary>按某列分组，生成树形表节点；组内每行写成“#行号 列=值”一行。</summary>
+    internal GridTreeWindow.Node[] BuildTreeNodes(int column)
     {
+        if (_result is null || column < 0 || column >= _result.Columns.Count)
+        {
+            return Array.Empty<GridTreeWindow.Node>();
+        }
+
+        var visible = Enumerable.Range(0, _result.Columns.Count)
+            .Where(index => index != column && IsColumnVisible(index))
+            .ToArray();
+        return _rows
+            .GroupBy(row => Format(row.Current(column)), StringComparer.Ordinal)
+            .OrderByDescending(group => group.Count())
+            .ThenBy(group => group.Key, StringComparer.Ordinal)
+            .Select(group => new GridTreeWindow.Node(
+                group.Key,
+                group.Count(),
+                group.Take(500)
+                    .Select(row => "#" + row.Number + "  " + string.Join(" · ", visible.Select(index =>
+                        DisplayColumnNameAt(index) + "=" + Format(row.Current(index)))))
+                    .ToArray()))
+            .ToArray();
+    }
+
+    internal string DebugTreeTable()
+    {
+        var nodes = BuildTreeNodes(0);
+        return nodes.Length == 0
+            ? "TREE n=0"
+            : "TREE n=" + nodes.Length + " first=" + nodes[0].Value + "×" + nodes[0].Count +
+              " line=" + (nodes[0].Lines.Count > 0 ? nodes[0].Lines[0] : "-");
+    }
+
+    internal GridGroupWindow.Group[] GroupSummaryForTest()    {
         if (_result is null || _result.Columns.Count == 0)
         {
             return Array.Empty<GridGroupWindow.Group>();
@@ -3088,6 +3194,7 @@ internal sealed partial class ResultGridView : UserControl
 
         _localSortIndex = -1;
         _localSortDesc = false;
+        _localSortMore.Clear();
         RebuildRows();
         FilterChanged?.Invoke();
         StatusRequested?.Invoke("已清除本地排序");
@@ -3416,13 +3523,22 @@ internal sealed partial class ResultGridView : UserControl
 
         if (_localSortIndex >= 0)
         {
-            var index = _localSortIndex;
+            var sorts = new List<(int Index, bool Desc)> { (_localSortIndex, _localSortDesc) };
+            sorts.AddRange(_localSortMore);
             ordered.Sort((left, right) =>
             {
-                var a = index < left.Values.Length ? left.Values[index] : null;
-                var b = index < right.Values.Length ? right.Values[index] : null;
-                var compared = CompareValues(a, b);
-                return _localSortDesc ? -compared : compared;
+                foreach (var (index, desc) in sorts)
+                {
+                    var a = index < left.Values.Length ? left.Values[index] : null;
+                    var b = index < right.Values.Length ? right.Values[index] : null;
+                    var compared = CompareValues(a, b);
+                    if (compared != 0)
+                    {
+                        return desc ? -compared : compared;
+                    }
+                }
+
+                return left.Number.CompareTo(right.Number);
             });
         }
 
