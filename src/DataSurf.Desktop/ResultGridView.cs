@@ -290,6 +290,8 @@ internal sealed partial class ResultGridView : UserControl
     /// <summary>右键「复制行」：把当前行交给外壳预填插入对话框。</summary>
     public event Action? DuplicateRowRequested;
 
+    public event Action? TransposeRequested;
+
     /// <summary>选中某一行（按可见顺序）。</summary>
     public void SelectRow(int index)
     {
@@ -822,6 +824,12 @@ internal sealed partial class ResultGridView : UserControl
         var showAll = new MenuItem { Header = "显示全部列" };
         showAll.Click += (_, _) => ShowAllColumns();
         menu.Items.Add(showAll);
+        var resetView = new MenuItem { Header = "重置视图" };
+        resetView.Click += (_, _) => ResetView();
+        menu.Items.Add(resetView);
+        var transpose = new MenuItem { Header = "转置视图…" };
+        transpose.Click += (_, _) => TransposeRequested?.Invoke();
+        menu.Items.Add(transpose);
 
         menu.Items.Add(new Separator());
         var formats = new[] { "CSV", "XLSX", "JSON", "INSERT" };
@@ -1663,6 +1671,64 @@ internal sealed partial class ResultGridView : UserControl
 
         EditsChanged?.Invoke();
     }
+
+    /// <summary>整表重置：清筛选、本地排序、隐藏列、冻结与列宽，回到刚加载的样子。</summary>
+    public void ResetView()
+    {
+        _filter = string.Empty;
+        _valueFilters.Clear();
+        _localSortIndex = -1;
+        _localSortDesc = false;
+        _suppressEdit = true;
+        try
+        {
+            RebuildRows();
+        }
+        finally
+        {
+            _suppressEdit = false;
+        }
+
+        ShowAllColumns();
+        ResetColumnWidths();
+        _grid.FrozenColumnCount = 0;
+        EditsChanged?.Invoke();
+        StatusRequested?.Invoke("已重置视图");
+    }
+
+    /// <summary>转置当前可见行：第一列是原列名，后面每列对应一行数据。只读，最多 200 行。</summary>
+    public string TransposeText(int maxRows = 200)
+    {
+        if (_result is null || _result.Columns.Count == 0 || _rows.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var rows = _rows.Take(Math.Max(1, maxRows)).ToArray();
+        var builder = new System.Text.StringBuilder();
+        builder.Append("column");
+        for (var i = 0; i < rows.Length; i++)
+        {
+            builder.Append('\t').Append("row ").Append(i + 1);
+        }
+
+        for (var column = 0; column < _result.Columns.Count; column++)
+        {
+            builder.AppendLine();
+            builder.Append(_result.Columns[column].Name);
+            foreach (var row in rows)
+            {
+                builder.Append('\t').Append(OneLine(CellText(row, column)));
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    private static string OneLine(string value) =>
+        value.Replace("\r", " ", StringComparison.Ordinal)
+             .Replace("\n", " ", StringComparison.Ordinal)
+             .Replace("\t", " ", StringComparison.Ordinal);
 
     /// <summary>清掉本页筛选、取值筛选与本地排序；新执行的结果从干净状态开始。</summary>
     public void ClearLocalView()

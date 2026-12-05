@@ -995,6 +995,20 @@ public partial class App : Application
                     chartWindow.Close();
                 }
 
+                if (Environment.GetEnvironmentVariable("DS_UI_TRANSPOSE_SHOT") is { Length: > 0 } transposeShot)
+                {
+                    var transposeWindow = GridTransposeWindow.ForTest(window.CurrentGridForTest);
+                    transposeWindow.Show();
+                    await Task.Delay(400);
+                    Console.WriteLine("TRANSPOSE lines=" + transposeWindow.TextForTest.Split('\n').Length
+                                                       + " chars=" + transposeWindow.TextForTest.Length);
+                    using var transposeBitmap = new RenderTargetBitmap(new PixelSize(880, 560), new Vector(96, 96));
+                    transposeBitmap.Render(transposeWindow);
+                    transposeBitmap.Save(transposeShot, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + transposeShot + " 880x560 transpose");
+                    transposeWindow.Close();
+                }
+
                 if (Environment.GetEnvironmentVariable("DS_UI_DMLPREVIEW") is { Length: > 0 } dmlPreview)
                 {
                     var dml = dmlPreview.Split(':', 3);

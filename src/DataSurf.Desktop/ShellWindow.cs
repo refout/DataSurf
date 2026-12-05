@@ -364,6 +364,7 @@ internal sealed class ShellWindow : Window
         _grid.StatusRequested += message => SetStatus(message);
         _grid.ExportRequested += format => _ = ExportAsync(format);
         _grid.InspectRequested += (column, value) => ShowLargeObject(column, value);
+        _grid.TransposeRequested += () => GridTransposeWindow.ShowFor(_grid, this);
         _grid.GoToRowRequested += () => _ = GoToRowAsync();
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         Opened += async (_, _) =>
@@ -1840,6 +1841,8 @@ internal sealed class ShellWindow : Window
             Item("查找下一个", () => { FindNextInGrid(); return Task.CompletedTask; }),
             Item("记录视图…", () => { GridRecordWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
             Item("图表视图…", () => { GridChartWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
+            Item("转置视图…", () => { GridTransposeWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
+            Item("重置视图", () => { ActiveGrid.ResetView(); return Task.CompletedTask; }),
             Item("列…", () => { GridColumnsWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
             Item("最大化当前单元格…", () => { ShowCurrentCell(); return Task.CompletedTask; }),
             Item("单元格另存为…", () => { _ = SaveCurrentCellAsync(); return Task.CompletedTask; }),
