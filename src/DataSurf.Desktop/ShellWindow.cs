@@ -21,6 +21,7 @@ using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
 using DataSurf.Core;
 using DataSurf.Core.Audit;
+using DataSurf.Core.Catalog;
 using DataSurf.Core.Connections;
 using DataSurf.Core.Editing;
 using DataSurf.Core.Export;
@@ -1930,6 +1931,18 @@ internal sealed class ShellWindow : Window
                 return Task.CompletedTask;
             }),
             sessionsItem,
+            Item("数据库目录…", () =>
+            {
+                var live = _session;
+                if (live is null)
+                {
+                    SetStatus("尚未连接，无法读取服务器目录");
+                    return Task.CompletedTask;
+                }
+
+                CatalogWindow.ShowFor(live, this, InsertTextAtCaret);
+                return Task.CompletedTask;
+            }),
             new Separator(),
             Item("自定义动作…", () =>
             {
@@ -7827,6 +7840,13 @@ internal sealed class ShellWindow : Window
             ToggleHistoryPanel();
         }));
         entries.Add(new SearchEntry("命令", "会话与锁", "窗口", () => _ = SessionsWindow.ShowAsync(this, _session, _connectionName)));
+        entries.Add(new SearchEntry("命令", "数据库目录", "函数、设置、排序规则、类型", () =>
+        {
+            if (_session is { } live)
+            {
+                CatalogWindow.ShowFor(live, this, InsertTextAtCaret);
+            }
+        }));
         entries.Add(new SearchEntry("命令", "退出", "关闭窗口", Close));
 
         _search.SetEntries(entries);
@@ -9932,9 +9952,32 @@ internal sealed class ShellWindow : Window
         return "KEYWORDS=" + all.Count + " DUP=" + duplicates + " CATS=" + categories + " GR=" + matched;
     }
 
-    internal string DebugFunctions()
+    /// <summary>自检：服务器目录四类条目数量与筛选结果。</summary>
+    internal async Task<string> DebugCatalogAsync()
     {
-        var all = SqlFunctionCatalog.All.Concat(SqlFunctionCatalogMore.All).ToArray();
+        if (_session is null)
+        {
+            return "NO_SESSION";
+        }
+
+        var catalog = await DatabaseCatalog.LoadPostgresAsync(_session, CancellationToken.None);
+        var st = DatabaseCatalog.Filter(catalog.Functions, "st_").Count;
+        var timeout = DatabaseCatalog.Filter(catalog.Settings, "timeout").Count;
+        var icu = DatabaseCatalog.Filter(catalog.Collations, "icu").Count;
+        var enumTypes = DatabaseCatalog.Filter(catalog.Types, "enum").Count;
+        return "FUNCS=" + catalog.Functions.Count +
+               " SETTINGS=" + catalog.Settings.Count +
+               " COLLATIONS=" + catalog.Collations.Count +
+               " TYPES=" + catalog.Types.Count +
+               " TOTAL=" + catalog.Total +
+               " FILTER_ST=" + st +
+               " FILTER_TIMEOUT=" + timeout +
+               " FILTER_ICU=" + icu +
+               " FILTER_ENUM=" + enumTypes;
+    }
+
+    internal string DebugFunctions()
+    {        var all = SqlFunctionCatalog.All.Concat(SqlFunctionCatalogMore.All).ToArray();
         var duplicates = all.GroupBy(static function => function.Name).Count(group => group.Count() > 1);
         var categories = all.Select(static function => function.Category).Distinct().Count();
         var postgis = all.Count(static function => function.Name.StartsWith("ST_", StringComparison.Ordinal));

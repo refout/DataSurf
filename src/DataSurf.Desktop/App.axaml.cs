@@ -892,6 +892,29 @@ public partial class App : Application
                 await Task.Delay(200);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_CATALOG") == "1")
+            {
+                Console.WriteLine("CATALOG " + await window.DebugCatalogAsync());
+                if (window.SessionForDebug is { } catalogSession)
+                {
+                    var catalogWindow = CatalogWindow.ForTest(catalogSession, _ => { });
+                    catalogWindow.Show();
+                    await Task.Delay(2500);
+                    Console.WriteLine("CATALOG_UI=" + catalogWindow.SummaryForTest + " SHOWN=" + catalogWindow.ShownForTest);
+                    if (Environment.GetEnvironmentVariable("DS_UI_CATALOG_SHOT") is { Length: > 0 } catalogShot)
+                    {
+                        using var catalogBitmap = new RenderTargetBitmap(new PixelSize(1040, 680), new Vector(96, 96));
+                        catalogBitmap.Render(catalogWindow);
+                        catalogBitmap.Save(catalogShot, PngBitmapEncoderOptions.Default);
+                        Console.WriteLine("SHOT=" + catalogShot + " 1040x680 catalog");
+                    }
+
+                    catalogWindow.Close();
+                }
+
+                await Task.Delay(200);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_TEXT") == "1")
             {
                 Console.WriteLine("TEXT " + window.DebugTextTransforms());
