@@ -1838,6 +1838,7 @@ internal sealed class ShellWindow : Window
             Item("在结果中查找…", () => { _ = FindInGridAsync(); return Task.CompletedTask; }),
             Item("查找下一个", () => { FindNextInGrid(); return Task.CompletedTask; }),
             Item("记录视图…", () => { GridRecordWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
+            Item("图表视图…", () => { GridChartWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
             Item("列…", () => { GridColumnsWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
             Item("最大化当前单元格…", () => { ShowCurrentCell(); return Task.CompletedTask; }),
             Item("单元格另存为…", () => { _ = SaveCurrentCellAsync(); return Task.CompletedTask; }),

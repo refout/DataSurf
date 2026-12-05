@@ -89,7 +89,7 @@ internal static class TextTransformCatalog
 
     static TextTransformCatalog()
     {
-        All = Core.Concat(TextTransformCatalogMore.All).ToArray();
+        All = Core.Concat(TextTransformCatalogMore.All).Concat(TextTransformCatalogLines.All).ToArray();
     }
 
     private static string PerLine(string text, Func<string, string> transform)

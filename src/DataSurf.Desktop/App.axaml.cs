@@ -963,6 +963,19 @@ public partial class App : Application
                     columnsWindow.Close();
                 }
 
+                if (Environment.GetEnvironmentVariable("DS_UI_CHART_SHOT") is { Length: > 0 } chartShot)
+                {
+                    var chartWindow = GridChartWindow.ForTest(window.CurrentGridForTest);
+                    chartWindow.Show();
+                    await Task.Delay(500);
+                    Console.WriteLine("CHART " + chartWindow.SummaryForTest);
+                    using var chartBitmap = new RenderTargetBitmap(new PixelSize(820, 620), new Vector(96, 96));
+                    chartBitmap.Render(chartWindow);
+                    chartBitmap.Save(chartShot, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + chartShot + " 820x620 chart");
+                    chartWindow.Close();
+                }
+
                 if (Environment.GetEnvironmentVariable("DS_UI_DMLPREVIEW") is { Length: > 0 } dmlPreview)
                 {
                     var dml = dmlPreview.Split(':', 3);

@@ -3028,6 +3028,61 @@ internal sealed partial class ResultGridView : UserControl
         ? "未分页 · 共 " + _rows.Count + " 行"
         : "第 " + CurrentPage + " / " + PageCount + " 页 · 每页 " + PageSize + " 行 · 共 " + _rows.Count + " 行";
 
+    /// <summary>当前结果里可以画图的数值列。</summary>
+    public IReadOnlyList<(int Index, string Name)> NumericColumns()
+    {
+        if (_result is null)
+        {
+            return Array.Empty<(int, string)>();
+        }
+
+        var list = new List<(int, string)>();
+        for (var index = 0; index < _result.Columns.Count; index++)
+        {
+            if (IsNumericColumn(_result, index))
+            {
+                list.Add((index, _result.Columns[index].Name));
+            }
+        }
+
+        return list;
+    }
+
+    /// <summary>按当前可见行取某列数值，跳过 NULL 与非数值；最多取 limit 条。</summary>
+    public IReadOnlyList<(string Label, double Value)> ChartBars(int column, int limit = 30)
+    {
+        var bars = new List<(string, double)>();
+        if (_result is null || column < 0 || column >= _result.Columns.Count)
+        {
+            return bars;
+        }
+
+        foreach (var row in _rows)
+        {
+            if (bars.Count >= limit)
+            {
+                break;
+            }
+
+            var value = row.Current(column);
+            if (value is null || value is DBNull)
+            {
+                continue;
+            }
+
+            try
+            {
+                bars.Add((row.Number.ToString(CultureInfo.InvariantCulture), System.Convert.ToDouble(value, CultureInfo.InvariantCulture)));
+            }
+            catch (Exception error) when (error is FormatException or InvalidCastException or OverflowException)
+            {
+                // 非数值单元格不参与图表
+            }
+        }
+
+        return bars;
+    }
+
     private void RebuildRows()
     {
         var pending = new Dictionary<int, Dictionary<int, object?>>();
