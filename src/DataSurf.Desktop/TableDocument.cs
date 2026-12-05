@@ -1253,10 +1253,10 @@ internal sealed class TableDocument : UserControl
                     ? string.Join(", ", _orders.Select(order => Quote(order.Column) + (order.Descending ? " desc" : " asc")))
                     // 翻页必须稳定：用户没指定排序时按主键排，避免 offset 跨页重复或漏行。
                     : string.Join(", ", keyOrder);
-            var sql = "select * from " + Quote(_schema) + "." + Quote(_table)
-                      + (string.IsNullOrEmpty(_whereClause) ? string.Empty : " where " + _whereClause)
-                      + (string.IsNullOrEmpty(orderBy) ? string.Empty : " order by " + orderBy)
-                      + " limit " + limit + (_offset > 0 ? " offset " + _offset : string.Empty) + ";";
+            var baseSelect = "select * from " + Quote(_schema) + "." + Quote(_table)
+                              + (string.IsNullOrEmpty(_whereClause) ? string.Empty : " where " + _whereClause)
+                              + (string.IsNullOrEmpty(orderBy) ? string.Empty : " order by " + orderBy);
+            var sql = _session.Dialect.Page(baseSelect, limit, _offset) + ";";
             var result = await _session.ExecuteAsync(sql, token);
             _grid.SortOrders = _orders.ToArray();
             _grid.SetResult(result);
@@ -1596,11 +1596,10 @@ internal sealed class TableDocument : UserControl
     internal IReadOnlyList<ForeignKeyInfo> ForeignKeysForTest => _foreignKeys;
 
     /// <summary>限定名：把 schema 与表名都加引号，避免大小写与关键字冲突。</summary>
-    internal static string Qualified(string schema, string table) =>
+    internal string Qualified(string schema, string table) =>
         string.IsNullOrEmpty(schema) ? Quote(table) : Quote(schema) + "." + Quote(table);
 
-    private static string Quote(string identifier) =>
-        "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+    private string Quote(string identifier) => _session.Dialect.Quote(identifier);
 }
 
 

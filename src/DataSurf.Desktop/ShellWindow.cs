@@ -8342,7 +8342,9 @@ internal sealed class ShellWindow : Window
         }
 
         ShowQueryEditor();
-        var sql = "select * from " + TableDocument.Qualified(reference.Container, reference.Name) + " limit 500;";
+        var dialect = _session?.Dialect ?? SqlDialects.For("postgres");
+        var qualified = dialect.Quote(reference.Container) + "." + dialect.Quote(reference.Name);
+        var sql = dialect.Page("select * from " + qualified, 500, 0) + ";";
         var document = _editor.Document;
         var offset = document.TextLength;
         var prefix = offset == 0 ? string.Empty : Environment.NewLine + Environment.NewLine;

@@ -8,6 +8,9 @@ public interface IDbSession : IAsyncDisposable
 {
     ProviderDescriptor Descriptor { get; }
 
+    /// <summary>本会话的方言；默认按 provider id 选，特殊 provider 可覆盖。</summary>
+    ISqlDialect Dialect => SqlDialects.For(Descriptor.Id);
+
     bool ReadOnly { get; }
 
     Task<QueryResult> ExecuteAsync(string text, CancellationToken cancellationToken);
