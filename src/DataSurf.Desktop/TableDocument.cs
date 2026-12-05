@@ -37,6 +37,10 @@ internal sealed class TableDocument : UserControl
     private readonly Button _prev = new();
     private readonly TextBlock _pageLabel = new();
     private readonly Button _gotoPage = new();
+    private readonly Button _firstPage = new();
+    private readonly Button _lastPage = new();
+    private readonly Button _countRows = new();
+    private long? _totalRows;
     private int _offset;
     private readonly TextBox _filter = new();
     private readonly SqlInlineEditor _where = new("筛选条件");
@@ -136,6 +140,7 @@ internal sealed class TableDocument : UserControl
             {
                 _rowLimit = limit;
                 _offset = 0;
+            _totalRows = null;
                 await ReloadAsync();
             }
         };
@@ -180,6 +185,21 @@ internal sealed class TableDocument : UserControl
                 await GoToPageAsync(page);
             }
         };
+
+        _firstPage.Content = "首页";
+        _firstPage.VerticalAlignment = VerticalAlignment.Center;
+        ToolTip.SetTip(_firstPage, "回到第 1 页");
+        _firstPage.Click += async (_, _) => await GoToPageAsync(1);
+
+        _lastPage.Content = "末页";
+        _lastPage.VerticalAlignment = VerticalAlignment.Center;
+        ToolTip.SetTip(_lastPage, "按总行数跳到最后一页；未知时先统计");
+        _lastPage.Click += async (_, _) => await GoToLastPageAsync();
+
+        _countRows.Content = "总行数";
+        _countRows.VerticalAlignment = VerticalAlignment.Center;
+        ToolTip.SetTip(_countRows, "执行 count(*) 统计当前筛选下的总行数");
+        _countRows.Click += async (_, _) => await CountRowsAsync(showStatus: true);
 
         _summary.FontSize = 12;
         _summary.Foreground = Palette.Muted;
@@ -231,6 +251,7 @@ internal sealed class TableDocument : UserControl
         {
             _whereClause = _where.Text.Trim();
             _offset = 0;
+            _totalRows = null;
             await ReloadAsync();
         };
 
@@ -240,6 +261,7 @@ internal sealed class TableDocument : UserControl
             _orderByClause = _orderBy.Text.Trim();
             _orders.Clear();
             _offset = 0;
+            _totalRows = null;
             await ReloadAsync();
         };
 
@@ -342,7 +364,7 @@ internal sealed class TableDocument : UserControl
             Spacing = 6,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, 12, 0),
-            Children = { Caption("行数"), _limit, _prev, _pageLabel, _more, _gotoPage },
+            Children = { Caption("行数"), _limit, _firstPage, _prev, _pageLabel, _more, _lastPage, _gotoPage, _countRows },
         };
         var bottomRow = new DockPanel { LastChildFill = false };
         DockPanel.SetDock(_summary, Dock.Left);
@@ -963,6 +985,82 @@ internal sealed class TableDocument : UserControl
         await LoadAsync(_rowLimit);
     }
 
+    private void UpdatePageLabel()
+    {
+        var page = _offset / Math.Max(1, _rowLimit) + 1;
+        _pageLabel.Text = _totalRows is { } total
+            ? "第 " + page + " 页 · 共 " + total + " 行"
+            : "第 " + page + " 页";
+    }
+
+    private string CountSql() =>
+        "select count(*) from " + Quote(_schema) + "." + Quote(_table)
+        + (string.IsNullOrEmpty(_whereClause) ? string.Empty : " where " + _whereClause) + ";";
+
+    private async Task<long?> CountRowsAsync(bool showStatus)
+    {
+        try
+        {
+            _countRows.IsEnabled = false;
+            var result = await _session.ExecuteAsync(CountSql(), CancellationToken.None);
+            if (result.Rows.Count == 0 || result.Rows[0].Length == 0)
+            {
+                return _totalRows;
+            }
+
+            var total = System.Convert.ToInt64(result.Rows[0][0], CultureInfo.InvariantCulture);
+            _totalRows = total;
+            UpdatePageLabel();
+            _lastPage.IsEnabled = _offset + (_lastResult?.Rows.Count ?? 0) < total;
+            _more.IsVisible = _lastPage.IsEnabled && (_lastResult?.Rows.Count ?? 0) >= _rowLimit;
+            if (showStatus)
+            {
+                StatusSink?.Invoke("总行数 " + total);
+            }
+
+            return total;
+        }
+        catch (ProviderException ex)
+        {
+            StatusSink?.Invoke("统计总行数失败：" + ex.Message);
+            return null;
+        }
+        finally
+        {
+            _countRows.IsEnabled = true;
+        }
+    }
+
+    private async Task GoToLastPageAsync()
+    {
+        var total = _totalRows ?? await CountRowsAsync(showStatus: false);
+        if (total is not { } known || known <= 0)
+        {
+            if (total == 0)
+            {
+                await GoToPageAsync(1);
+            }
+
+            return;
+        }
+
+        _offset = (int)((known - 1) / Math.Max(1, _rowLimit) * Math.Max(1, _rowLimit));
+        await LoadAsync(_rowLimit);
+    }
+
+    internal async Task<string> DebugCountAsync()
+    {
+        var total = await CountRowsAsync(showStatus: false);
+        return "COUNT total=" + (total?.ToString(CultureInfo.InvariantCulture) ?? "-") + " label=" + _pageLabel.Text;
+    }
+
+    internal async Task<string> DebugLastPageAsync()
+    {
+        await GoToLastPageAsync();
+        return "LASTPAGE offset=" + _offset + " rows=" + (_lastResult?.Rows.Count ?? 0)
+               + " more=" + (_more.IsVisible ? 1 : 0) + " label=" + _pageLabel.Text;
+    }
+
     internal async Task<string> DebugPageToAsync(int page)
     {
         await GoToPageAsync(page);
@@ -1174,9 +1272,12 @@ internal sealed class TableDocument : UserControl
             }
 
             _baseSummary = text;
-            _more.IsVisible = result.Rows.Count >= limit;
+            _more.IsVisible = result.Rows.Count >= limit
+                              && (_totalRows is not { } knownTotal || _offset + result.Rows.Count < knownTotal);
             _prev.IsEnabled = _offset > 0;
-            _pageLabel.Text = "第 " + (_offset / Math.Max(1, limit) + 1) + " 页";
+            _firstPage.IsEnabled = _offset > 0;
+            _lastPage.IsEnabled = _totalRows is not { } lastTotal || _offset + result.Rows.Count < lastTotal;
+            UpdatePageLabel();
             var signature = (_whereClause, _orderByClause);
             if (_historyEntries.Count == 0 || _historyEntries[0] != signature)
             {
@@ -1237,6 +1338,7 @@ internal sealed class TableDocument : UserControl
 
         _orderByClause = string.Empty;
         _offset = 0;
+            _totalRows = null;
         _orderBy.Text = string.Join(", ", _orders.Select(order => Quote(order.Column) + (order.Descending ? " desc" : " asc")));
         await ReloadAsync();
     }
@@ -1317,6 +1419,7 @@ internal sealed class TableDocument : UserControl
         _where.Text = where;
         _whereClause = where.Trim();
         _offset = 0;
+            _totalRows = null;
         await ReloadAsync();
         Console.WriteLine("WHERE=" + _whereClause + " ROWS=" + (_lastResult?.Rows.Count ?? 0) + " SUMMARY=" + _summary.Text);
     }

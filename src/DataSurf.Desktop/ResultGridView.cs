@@ -929,6 +929,12 @@ internal sealed partial class ResultGridView : UserControl
         var copyCellSql = new MenuItem { Header = "复制为 SQL 表达式" };
         copyCellSql.Click += (_, _) => _ = CopyCurrentCellSqlAsync();
         menu.Items.Add(copyCellSql);
+        var copyWhere = new MenuItem { Header = "复制为 WHERE 条件" };
+        copyWhere.Click += (_, _) => _ = CopyCurrentCellWhereAsync();
+        menu.Items.Add(copyWhere);
+        var copyColumnNames = new MenuItem { Header = "复制列名清单" };
+        copyColumnNames.Click += (_, _) => _ = CopyColumnNamesAsync();
+        menu.Items.Add(copyColumnNames);
         menu.Items.Add(new Separator());
         var hideEmpty = new MenuItem { Header = "隐藏空列" };
         hideEmpty.Click += (_, _) => HideEmptyColumns();
@@ -2049,6 +2055,57 @@ internal sealed partial class ResultGridView : UserControl
 
         var sql = SqlValue(_rows[_grid.SelectedIndex].Current(column));
         return "CELLSQL len=" + sql.Length + " text=" + sql;
+    }
+
+    internal string DebugCellWhere()
+    {
+        var where = CurrentCellWhere();
+        return where.Length == 0 ? "CELLWHERE none" : "CELLWHERE len=" + where.Length + " text=" + where;
+    }
+
+    private string CurrentCellWhere()
+    {
+        var column = CurrentOutputColumn;
+        if (_result is null || column < 0 || _grid.SelectedIndex < 0 || _grid.SelectedIndex >= _rows.Count)
+        {
+            return string.Empty;
+        }
+
+        return QuoteIdentifier(_result.Columns[column].Name) + " = "
+               + SqlValue(_rows[_grid.SelectedIndex].Current(column));
+    }
+
+    private async Task CopyCurrentCellWhereAsync()
+    {
+        var where = CurrentCellWhere();
+        if (where.Length == 0)
+        {
+            StatusRequested?.Invoke("先选中一个单元格");
+            return;
+        }
+
+        var ok = await ClipboardText.SetAsync(this, where);
+        StatusRequested?.Invoke(ok ? "已复制 WHERE 条件" : "复制失败：剪贴板不可用");
+    }
+
+    internal string ColumnNameListText() =>
+        _result is null
+            ? string.Empty
+            : string.Join(", ", Enumerable.Range(0, _result.Columns.Count)
+                .Where(IsColumnVisible)
+                .Select(DisplayColumnNameAt));
+
+    private async Task CopyColumnNamesAsync()
+    {
+        var text = ColumnNameListText();
+        if (text.Length == 0)
+        {
+            StatusRequested?.Invoke("没有可复制的列名");
+            return;
+        }
+
+        var ok = await ClipboardText.SetAsync(this, text);
+        StatusRequested?.Invoke(ok ? "已复制列名清单" : "复制失败：剪贴板不可用");
     }
 
     private async Task CopyCurrentCellSqlAsync()

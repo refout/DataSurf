@@ -8672,6 +8672,32 @@ internal sealed class ShellWindow : Window
         Console.WriteLine(await document.DebugPageToAsync(page));
     }
 
+    /// <summary>无人值守复核用：统计表数据页当前筛选下的总行数。</summary>
+    internal async Task CountForTestAsync(string schema, string table)
+    {
+        var document = await OpenTableDocumentAsync(schema, table);
+        if (document is null)
+        {
+            Console.WriteLine("COUNT=NO_DOC");
+            return;
+        }
+
+        Console.WriteLine(await document.DebugCountAsync());
+    }
+
+    /// <summary>无人值守复核用：跳到表数据页最后一页。</summary>
+    internal async Task LastPageForTestAsync(string schema, string table)
+    {
+        var document = await OpenTableDocumentAsync(schema, table);
+        if (document is null)
+        {
+            Console.WriteLine("LASTPAGE=NO_DOC");
+            return;
+        }
+
+        Console.WriteLine(await document.DebugLastPageAsync());
+    }
+
     /// <summary>无人值守复核用：把表数据页的改动提交回库。</summary>
     internal async Task TableCommitForTestAsync()
     {

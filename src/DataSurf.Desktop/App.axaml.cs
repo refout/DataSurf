@@ -1219,6 +1219,18 @@ public partial class App : Application
                 await Task.Delay(300);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_COUNT") is { Length: > 0 } countTarget)
+            {
+                await window.CountForTestAsync("public", countTarget);
+                await Task.Delay(200);
+            }
+
+            if (Environment.GetEnvironmentVariable("DS_UI_LASTPAGE") is { Length: > 0 } lastPageTarget)
+            {
+                await window.LastPageForTestAsync("public", lastPageTarget);
+                await Task.Delay(300);
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_TABLE_COMMIT") == "1")
             {
                 await window.TableCommitForTestAsync();
@@ -1350,6 +1362,8 @@ public partial class App : Application
             {
                 window.CurrentGridForTest.SelectCell(0, 0);
                 Console.WriteLine(window.CurrentGridForTest.DebugCellSql());
+                Console.WriteLine(window.CurrentGridForTest.DebugCellWhere());
+                Console.WriteLine("COLNAMES " + window.CurrentGridForTest.ColumnNameListText());
             }
 
             if (Environment.GetEnvironmentVariable("DS_UI_EXTRACTOR") is { Length: > 0 })
