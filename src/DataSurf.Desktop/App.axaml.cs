@@ -933,6 +933,14 @@ public partial class App : Application
                 await Task.Delay(200);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_INSERTTPL") is { Length: > 0 } insertTarget)
+            {
+                var insertParts = insertTarget.Split(':', 2);
+                Console.WriteLine(await window.DebugInsertTemplateAsync(
+                    insertParts.Length > 1 ? insertParts[0] : "public",
+                    insertParts.Length > 1 ? insertParts[1] : insertParts[0]));
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_DDL") is { Length: > 0 } ddlTarget)
             {
                 var ddlParts = ddlTarget.Split(':', 2);

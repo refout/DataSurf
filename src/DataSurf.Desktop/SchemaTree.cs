@@ -1739,6 +1739,28 @@ internal sealed class SchemaTree
             var select = new MenuItem { Header = "生成 SELECT" };
             select.Click += (_, _) => _generateSelect(reference);
             scripts.Items.Add(select);
+
+            if (_insertText is not null)
+            {
+                var insert = new MenuItem { Header = "生成 INSERT" };
+                insert.Click += async (_, _) =>
+                {
+                    try
+                    {
+                        var columns = await session.GetColumnsAsync(reference.Container, reference.Name, CancellationToken.None);
+                        _insertText(DataSurf.Core.Schema.InsertTemplateGenerator.Create(
+                            reference.Container,
+                            reference.Name,
+                            columns));
+                        _report("已生成 " + reference.Name + " 的 INSERT");
+                    }
+                    catch (ProviderException ex)
+                    {
+                        _report("生成 INSERT 失败：" + ex.Message);
+                    }
+                };
+                scripts.Items.Add(insert);
+            }
         }
 
         if (scripts.Items.Count > 0)

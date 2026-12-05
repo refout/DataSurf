@@ -9518,6 +9518,18 @@ internal sealed class ShellWindow : Window
             : "未找到：" + _lastGridFind, error: false);
     }
 
+    internal async Task<string> DebugInsertTemplateAsync(string schema, string table)
+    {
+        if (_session is null)
+        {
+            return "INSERT 尚未连接";
+        }
+
+        var columns = await _session.GetColumnsAsync(schema, table, CancellationToken.None);
+        var sql = DataSurf.Core.Schema.InsertTemplateGenerator.Create(schema, table, columns);
+        return "INSERT len=" + sql.Length + " head=" + sql.Split('\n')[0];
+    }
+
     internal async Task<string> DebugDdlAsync(string schema, string table)
     {
         if (_session is null)
