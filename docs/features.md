@@ -2165,4 +2165,4 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 
 证据：单元与契约测试 197 项全绿；真实 PG 19 上验证事务提交/回滚、视图定义、执行计划、会话查询、生产门禁、权限与依赖、类型/域/角色；SQLite 上验证事务、脚本、定义；MCP `tools/list` 返回 14 项。本次新增 500 项，功能编号累计 2240；自检 `FUNCS=1000 NEW=500 DUP=0 CATS=16 ST=270`、`KEYWORDS=500 DUP=0 CATS=7 GR=5`、`TEXT=133/133`、`TEMPLATES=223/223`、`EXTFMT 125/125`、`GRIDMORE WIDTH=8 HEIGHT=6`、`GRIDBULK MOVE=2 FREEZE=2 ONLY=1`、`NAV SLOT=2/2/0`。AOT 由 CI 四平台门禁验证，本机无 MSVC 不产出 AOT 产物。
 
-本次新增服务器目录：4 条验收、5400 条 `pg_catalog` 条目；自检 `CATALOG FUNCS=3433 SETTINGS=420 COLLATIONS=880 TYPES=667 TOTAL=5400 FILTER_ST=90 FILTER_TIMEOUT=15 FILTER_ICU=871`，截图 `ds-catalog.png`。
+本次新增服务器目录：4 条验收、5400 条 `pg_catalog` 条目；自检 `CATALOG FUNCS=3433 SETTINGS=420 COLLATIONS=880 TYPES=667 TOTAL=5400 FILTER_ST=90 FILTER_TIMEOUT=15 FILTER_ICU=871`，截图 `ds-catalog.png`。另从本机 DataGrip 2026.3 安装包导出内置 action id 2866 条，作为 1:1 对照基线，见 `docs/datagrip-actions.txt`；该清单只表示 DataGrip 的动作面，不等于 DataSurf 已实现。
