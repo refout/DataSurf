@@ -9555,6 +9555,10 @@ internal sealed class ShellWindow : Window
         return "RENAMECOL " + ActiveGrid.DisplayColumnNameAt(0) + " RAW=" + ActiveGrid.ColumnNameAt(0);
     }
 
+    internal string DebugGroupSummary() => ActiveGrid.DebugGroupSummary();
+
+    internal string DebugHideOtherColumns() => ActiveGrid.DebugHideOtherColumns();
+
     internal async Task<string> DebugUsagesAsync(string schema, string table)
     {
         if (_session is null)

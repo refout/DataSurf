@@ -855,6 +855,26 @@ internal sealed partial class ResultGridView : UserControl
         var hideCurrent = new MenuItem { Header = "隐藏当前列" };
         hideCurrent.Click += (_, _) => HideCurrentColumn();
         menu.Items.Add(hideCurrent);
+        var hideOthers = new MenuItem { Header = "隐藏其他列" };
+        hideOthers.Click += (_, _) => HideOtherColumns();
+        menu.Items.Add(hideOthers);
+        var filterByCell = new MenuItem { Header = "只显示当前单元格值" };
+        filterByCell.Click += (_, _) => FilterByCurrentCell();
+        menu.Items.Add(filterByCell);
+        var clearColumnFilter = new MenuItem { Header = "清除当前列筛选" };
+        clearColumnFilter.Click += (_, _) =>
+        {
+            var index = CurrentOutputColumn;
+            if (index >= 0 && HasValueFilter(index))
+            {
+                SetValueFilter(index, null);
+                StatusRequested?.Invoke("已清除 " + ColumnNameAt(index) + " 的筛选");
+            }
+        };
+        menu.Items.Add(clearColumnFilter);
+        var groupSummary = new MenuItem { Header = "按当前列分组统计…" };
+        groupSummary.Click += (_, _) => _ = ShowGroupSummaryAsync();
+        menu.Items.Add(groupSummary);
         var autoFit = new MenuItem { Header = "自动列宽" };
         autoFit.Click += (_, _) => AutoFitColumns();
         menu.Items.Add(autoFit);
@@ -1802,6 +1822,36 @@ internal sealed partial class ResultGridView : UserControl
 
     /// <summary>当前显示的行数（筛选后）。</summary>
     public int VisibleRowCount => _rows.Count;
+
+    internal string DebugGroupSummary()
+    {
+        var groups = GroupSummaryForTest();
+        return groups.Length == 0
+            ? "GROUPS n=0"
+            : "GROUPS n=" + groups.Length + " top=" + groups[0].Value + "×" + groups[0].Count;
+    }
+
+    internal GridGroupWindow.Group[] GroupSummaryForTest()
+    {
+        if (_result is null || _result.Columns.Count == 0)
+        {
+            return Array.Empty<GridGroupWindow.Group>();
+        }
+
+        return _rows
+            .GroupBy(row => Format(row.Current(0)), StringComparer.Ordinal)
+            .Select(pair => new GridGroupWindow.Group(pair.Key, pair.Count()))
+            .OrderByDescending(item => item.Count)
+            .ThenBy(item => item.Value, StringComparer.Ordinal)
+            .ToArray();
+    }
+
+    internal string DebugHideOtherColumns()
+    {
+        _grid.CurrentColumn = _grid.Columns.FirstOrDefault();
+        HideOtherColumns();
+        return "HIDECOLS visible=" + _grid.Columns.Count(column => column.IsVisible) + " total=" + _grid.Columns.Count;
+    }
 
     /// <summary>结果集原始行数，筛选提示里的分母。</summary>
     public int TotalRowCount => _result?.Rows.Count ?? 0;
@@ -2894,7 +2944,8 @@ internal sealed partial class ResultGridView : UserControl
 
 
     private void SortCurrentColumn(bool descending)
-    {        var column = CurrentColumnIndex;
+    {
+        var column = CurrentColumnIndex;
         if (column >= 0)
         {
             SortDirectionRequested?.Invoke(column, descending);
@@ -2908,6 +2959,67 @@ internal sealed partial class ResultGridView : UserControl
         {
             SetColumnVisible(column, false);
             StatusRequested?.Invoke("已隐藏当前列");
+        }
+    }
+
+    /// <summary>只留当前列，其余全隐；列头和值都还在，随时能全部显示回来。</summary>
+    private void HideOtherColumns()
+    {
+        var keep = CurrentColumnIndex;
+        if (keep < 0)
+        {
+            StatusRequested?.Invoke("先选中要保留的列");
+            return;
+        }
+
+        var hidden = 0;
+        foreach (var column in _grid.Columns)
+        {
+            if (column.Tag is int index && index != keep && column.IsVisible)
+            {
+                column.IsVisible = false;
+                hidden++;
+            }
+        }
+
+        StatusRequested?.Invoke(hidden == 0 ? "已只剩当前列" : "已隐藏其他 " + hidden + " 列");
+    }
+
+    private void FilterByCurrentCell()
+    {
+        var column = CurrentColumnIndex;
+        if (column < 0)
+        {
+            StatusRequested?.Invoke("先选中一个单元格");
+            return;
+        }
+
+        var value = SelectedValue(column);
+        SetValueFilter(column, new[] { Format(value) });
+        StatusRequested?.Invoke("只显示 " + ColumnNameAt(column) + " = " + Format(value));
+    }
+
+    /// <summary>Distinct 值计数窗：双击某个值就把本页过滤到该值。</summary>
+    private async Task ShowGroupSummaryAsync()
+    {
+        var column = CurrentColumnIndex;
+        if (column < 0 || _result is null)
+        {
+            StatusRequested?.Invoke("先选中要分组的列");
+            return;
+        }
+
+        if (TopLevel.GetTopLevel(this) is not Window owner)
+        {
+            return;
+        }
+
+        var groups = GroupSummaryForTest();
+        var picked = await GridGroupWindow.ShowAsync(owner, DisplayColumnNameAt(column), groups);
+        if (picked is not null)
+        {
+            SetValueFilter(column, new[] { picked });
+            StatusRequested?.Invoke("只显示 " + ColumnNameAt(column) + " = " + picked);
         }
     }
 

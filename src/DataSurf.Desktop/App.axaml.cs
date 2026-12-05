@@ -978,6 +978,28 @@ public partial class App : Application
                     Console.WriteLine(window.DebugRenameColumn(renameAlias));
                 }
 
+                if (Environment.GetEnvironmentVariable("DS_UI_HIDECOLS") is { Length: > 0 })
+                {
+                    Console.WriteLine(window.DebugHideOtherColumns());
+                }
+
+                if (Environment.GetEnvironmentVariable("DS_UI_GROUPS") is { Length: > 0 })
+                {
+                    Console.WriteLine(window.DebugGroupSummary());
+                }
+
+                if (Environment.GetEnvironmentVariable("DS_UI_GROUP_SHOT") is { Length: > 0 } groupShot)
+                {
+                    var groupWindow = GridGroupWindow.ForTest("id", window.CurrentGridForTest.GroupSummaryForTest());
+                    groupWindow.Show();
+                    await Task.Delay(400);
+                    using var groupBitmap = new RenderTargetBitmap(new PixelSize(460, 520), new Vector(96, 96));
+                    groupBitmap.Render(groupWindow);
+                    groupBitmap.Save(groupShot, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + groupShot + " 460x520 groups");
+                    groupWindow.Close();
+                }
+
                 if (Environment.GetEnvironmentVariable("DS_UI_RECORD_SHOT") is { Length: > 0 } recordShot)
                 {
                     var recordWindow = GridRecordWindow.ForTest(window.CurrentGridForTest);
