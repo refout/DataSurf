@@ -9934,15 +9934,17 @@ internal sealed class ShellWindow : Window
 
     internal string DebugFunctions()
     {
-        var all = SqlFunctionCatalog.All;
+        var all = SqlFunctionCatalog.All.Concat(SqlFunctionCatalogMore.All).ToArray();
         var duplicates = all.GroupBy(static function => function.Name).Count(group => group.Count() > 1);
         var categories = all.Select(static function => function.Category).Distinct().Count();
+        var postgis = all.Count(static function => function.Name.StartsWith("ST_", StringComparison.Ordinal));
         var completion = new SqlCompletionProvider(_schema.Tables)
             .GetAsync(new CompletionRequest("select st_", 10, null, null), CancellationToken.None)
             .GetAwaiter()
             .GetResult();
-        var postgis = completion.Count(item => item.Kind == "function");
-        return "FUNCS=" + all.Count + " DUP=" + duplicates + " CATS=" + categories + " ST=" + postgis;
+        var matched = completion.Count(item => item.Kind == "function");
+        return "FUNCS=" + all.Length + " NEW=" + SqlFunctionCatalogMore.All.Count + " DUP=" + duplicates +
+               " CATS=" + categories + " ST=" + postgis + " MATCH=" + matched;
     }
 
     internal string DebugSqlTemplates()
