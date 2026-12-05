@@ -1668,7 +1668,8 @@ internal sealed class SchemaTree
                     var ddl = DataSurf.Core.Schema.TableDdlGenerator.CreateTable(
                         reference.Container,
                         reference.Name,
-                        columns);
+                        columns,
+                        session.Dialect);
                     var ok = await ClipboardText.SetAsync(_view, ddl);
                     _report(ok ? "已复制 " + reference.Name + " 的 DDL" : "复制失败：剪贴板不可用");
                 }

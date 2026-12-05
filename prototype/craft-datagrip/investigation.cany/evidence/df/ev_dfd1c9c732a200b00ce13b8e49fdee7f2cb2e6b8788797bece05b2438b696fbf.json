@@ -1,0 +1,59 @@
+{
+  "id": "ev_dfd1c9c732a200b00ce13b8e49fdee7f2cb2e6b8788797bece05b2438b696fbf",
+  "subject": {
+    "kind": "jar",
+    "sha256": "e5644f29d2fa3286bb6e4c61b8ccaf227d0108e67233e10110a465359a2f2ecc",
+    "name": "intellij.datagrip.jar"
+  },
+  "operation": "java_archive_show",
+  "params": {
+    "path": "C:\\Users\\xizxi\\AppData\\Local\\Programs\\DataGrip\\lib\\intellij.datagrip.jar"
+  },
+  "result": {
+    "class_file_versions": {
+      "Java 25": 4
+    },
+    "class_path": [],
+    "classes_total": 4,
+    "entries": 88,
+    "kind": "JAR",
+    "main_class": null,
+    "manifest": {},
+    "native_libraries": [],
+    "nested_jars": [],
+    "packages": [
+      {
+        "classes": 4,
+        "package": "com.intellij.database.ide"
+      }
+    ],
+    "resources": 84
+  },
+  "summary": "intellij.datagrip.jar (JAR): 4 classes in 1 package(s), main class (none declared), 0 nested jar(s), 0 native lib(s), 84 resource(s).",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "dependencies_from_manifest",
+      "message": "Dependencies are taken from the manifest Class-Path and bundled jars/native libraries; dependencies resolved at run time (module path, classloaders, reflection) are not listed."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 88,
+    "total": 88
+  },
+  "locations": [
+    {
+      "kind": "path",
+      "value": "C:\\Users\\xizxi\\AppData\\Local\\Programs\\DataGrip\\lib\\intellij.datagrip.jar"
+    }
+  ],
+  "links": []
+}

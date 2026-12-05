@@ -1,0 +1,21 @@
+{
+  "mode": "mono",
+  "monoColor": "#3E7CB1",
+  "grid": false,
+  "vignette": false,
+  "engines": [
+    {
+      "id": "all",
+      "name": "all",
+      "weight": 1
+    }
+  ],
+  "bgColor": "#3596CF",
+  "halo": true,
+  "rail": [
+    "#FFFFFF",
+    "#CDE9FF",
+    "#C7B7FF"
+  ],
+  "waveWidth": 10
+}

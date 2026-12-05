@@ -9689,7 +9689,7 @@ internal sealed class ShellWindow : Window
         }
 
         var columns = await _session.GetColumnsAsync(schema, table, CancellationToken.None);
-        var ddl = DataSurf.Core.Schema.TableDdlGenerator.CreateTable(schema, table, columns);
+        var ddl = DataSurf.Core.Schema.TableDdlGenerator.CreateTable(schema, table, columns, _session.Dialect);
         return "DDL lines=" + ddl.Split('\n').Length
                              + " columns=" + columns.Count
                              + " pk=" + columns.Count(static column => column.IsPrimaryKey)

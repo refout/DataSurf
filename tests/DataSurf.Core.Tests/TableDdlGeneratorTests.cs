@@ -29,6 +29,24 @@ public sealed class TableDdlGeneratorTests
     }
 
     [Fact]
+    public void MySqlUsesBackticksAndAutoIncrement()
+    {
+        var ddl = TableDdlGenerator.CreateTable(
+            "shop",
+            "orders",
+            new[]
+            {
+                new ColumnInfo("id", "bigint", false, 1, IsPrimaryKey: true, IsIdentity: true),
+                new ColumnInfo("amount", "decimal(12,2)", false, 2),
+            },
+            SqlDialects.For("mysql"));
+
+        Assert.Contains("create table `shop`.`orders`", ddl);
+        Assert.Contains("`id` bigint auto_increment not null", ddl);
+        Assert.Contains("primary key (`id`)", ddl);
+    }
+
+    [Fact]
     public void EscapesQuotesInIdentifiers()
     {
         var ddl = TableDdlGenerator.CreateTable(

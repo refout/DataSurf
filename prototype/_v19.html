@@ -244,12 +244,28 @@
   <button data-go="v16">结构比较</button>
   <button data-go="v17">Redis</button>
   <button data-go="v18">表结构编辑</button>
-  <button data-go="v19">ER 图</button>
-  <button data-go="v20">结果集比较</button>
-  <button data-go="v21">SQL 文件</button>
-  <button data-go="v22">终端 CLI</button>
-  <button data-go="v23">诊断与支持</button>
-  <button data-go="v24">复制为 INSERT</button>
+  <button data-go="v19">结果集比较</button>
+  <button data-go="v20">SQL 文件</button>
+  <button data-go="v21">终端 CLI</button>
+  <button data-go="v22">诊断与支持</button>
+  <button data-go="v23">复制为 INSERT</button>
+  <button data-go="v24">MCP 服务</button>
+  <button data-go="v25">企业环境</button>
+  <button data-go="v26">智能补全</button>
+  <button data-go="v27">批量填充</button>
+  <button data-go="v28">危险语句预检</button>
+  <button data-go="v29">两层筛排</button>
+  <button data-go="v30">外键跳转</button>
+  <button data-go="v31">格式化</button>
+  <button data-go="v32">工作区·冲突</button>
+  <button data-go="v33">动作参数</button>
+  <button data-go="v34">JSON 编辑</button>
+  <button data-go="v35">配置包导入</button>
+  <button data-go="v36">DDL 面板</button>
+  <button data-go="v37">本地历史 diff</button>
+  <button data-go="v38">固定列</button>
+  <button data-go="v39">空结果·超时</button>
+  <button data-go="v40">连接断开</button>
 </div>
 
 <div class="app">
@@ -552,7 +568,7 @@
           <div class="li on">◆ postgres@10.0.0.10 <span class="r">PG 19</span></div>
           <div class="li">◆ local <span class="r">PG 17</span></div>
           <div class="li">◆ llm_docs@localhost <span class="r">SQLite</span></div>
-          <div class="li">◆ redis@10.0.0.10 <span class="r">Redis 7</span></div>
+          <div class="li">◆ redis@10.0.0.10 <span class="r">Redis 8.12 :63791</span></div>
           <div class="li" style="color:var(--red)">◆ 0@10.0.0.10 <span class="r">失败</span></div>
         </div>
       </div>
@@ -618,7 +634,6 @@
           <div class="mi">导出数据…</div>
           <div class="mi">导入数据…</div>
           <div class="mi">复制为 INSERT</div>
-          <div class="mi">生成 ER 图</div>
           <div class="sep"></div>
           <div class="mi">结构比较…</div>
           <div class="mi">会话与锁</div>
@@ -1095,8 +1110,11 @@ ALTER TABLE public."user" DROP COLUMN is_active;</pre>
   <section class="view" data-v="v17" hidden>
     <div class="body">
       <div class="panel left">
-        <div class="panel-h">键空间<span class="r">redis@10.0.0.10 · db0</span></div>
+        <div class="panel-h">键空间<span class="r">redis@10.0.0.10:63791 · db0</span></div>
         <div class="panel-tools"><div class="g">↻</div><div class="g">⌕</div><div class="g">＋</div><div class="g">－</div></div>
+        <div style="margin:2px 8px 6px;padding:5px 8px;border:1px solid #4a3f22;background:#2b2517;border-radius:4px;color:#d9b371;font-size:11.5px;line-height:1.5">
+          实测：Redis 8.12.0 · standalone · 无认证 · DBSIZE 0（空库）。下方为示例键，非真实数据。
+        </div>
         <div class="tree" style="font-size:12.5px">
           <div class="n" style="padding-left:6px"><span class="ch">▾</span><span class="ic" style="color:#db5c5c">◆</span><span>user:</span><span class="cnt">1 284</span></div>
           <div class="n sel" style="padding-left:26px"><span class="ch"></span><span class="ic" style="color:#8c8f94">H</span><span>user:2</span></div>
@@ -1136,6 +1154,8 @@ ALTER TABLE public."user" DROP COLUMN is_active;</pre>
           <div class="kv"><span class="k">TTL</span><span>1 800 s（可改 / 持久化）</span></div>
           <div class="kv"><span class="k">内存</span><span>512 B</span></div>
           <div class="kv"><span class="k">命令</span><span>HGETALL / HSET</span></div>
+          <div class="kv"><span class="k">服务端</span><span>8.12.0 · standalone</span></div>
+          <div class="kv"><span class="k">认证</span><span>无（内网端口映射 6379→63791）</span></div>
           <div style="margin-top:8px;color:#6f7377;font-size:11.5px">写操作在生产连接上同样需要确认。</div>
         </div>
       </div>
@@ -1156,12 +1176,12 @@ ALTER TABLE public."user" DROP COLUMN is_active;</pre>
           <table class="grid" style="width:100%;table-layout:fixed">
             <thead><tr>
               <th style="width:34px"><div class="h"></div></th>
-              <th style="width:180px"><div class="h">名称</div></th>
-              <th style="width:170px"><div class="h">类型</div></th>
-              <th style="width:80px"><div class="h">非空</div></th>
-              <th style="width:190px"><div class="h">默认值</div></th>
-              <th style="width:70px"><div class="h">主键</div></th>
-              <th><div class="h">注释</div></th>
+              <th style="width:18%"><div class="h">名称</div></th>
+              <th style="width:20%"><div class="h">类型</div></th>
+              <th style="width:9%"><div class="h">非空</div></th>
+              <th style="width:26%"><div class="h">默认值</div></th>
+              <th style="width:8%"><div class="h">主键</div></th>
+              <th style="width:19%"><div class="h">注释</div></th>
             </tr></thead>
             <tbody>
               <tr><td class="gutter">1</td><td>id</td><td>bigint</td><td>☑</td><td>nextval('user_id_seq')</td><td>🔑</td><td>主键</td></tr>
@@ -1191,78 +1211,8 @@ COMMENT ON COLUMN public."user".is_active IS '启用标记';</pre>
     </div>
   </section>
 
-  <!-- ================= V19 ER 图 ================= -->
+  <!-- ================= V19 结果集比较 / 大对象 ================= -->
   <section class="view" data-v="v19" hidden>
-    <div class="body">
-      <div class="panel left">
-        <div class="panel-h">数据库资源管理器</div>
-        <div class="panel-tools"><div class="g">＋</div><div class="g">↻</div><div class="g">⤢</div></div>
-        <div class="tree mount-tree"></div>
-      </div>
-      <div class="center">
-        <div class="tabs"><div class="tab on">ER 图 · public</div><div class="tab">表 user</div></div>
-        <div class="edbar">
-          <div class="g play">⇱</div><span class="dd">自动布局：正交</span><span class="dd">显示：列 / 类型 / 注释</span>
-          <span class="dd">范围：public（3 张表）</span>
-          <div class="scope"><span>缩放 100%</span><span class="caret">▾</span></div>
-        </div>
-        <div style="flex:1;position:relative;overflow:hidden;background:#1c1d20">
-          <!-- 连线 -->
-          <div style="position:absolute;left:216px;top:150px;width:119px;height:2px;background:#4a4d52"></div>
-          <div style="position:absolute;left:439px;top:264px;width:2px;height:74px;background:#4a4d52"></div>
-          <div style="position:absolute;left:439px;top:336px;width:33px;height:2px;background:#4a4d52"></div>
-
-          <!-- 实体：user -->
-          <div style="position:absolute;left:20px;top:56px;width:196px;background:#212327;border:1px solid #3f6bb5;border-radius:5px;overflow:hidden">
-            <div style="height:26px;display:flex;align-items:center;gap:6px;padding:0 8px;background:#233558;font-size:12px;color:#e6e8ec">▦ user <span style="margin-left:auto;color:#8c8f94;font-size:10.5px">3 行</span></div>
-            <div style="font:11.5px/20px 'JetBrains Mono',monospace;padding:4px 0">
-              <div style="padding:0 8px;color:#e6e8ec">🔑 id <span style="color:#8c8f94">bigint</span></div>
-              <div style="padding:0 8px">name <span style="color:#8c8f94">text</span></div>
-              <div style="padding:0 8px">status <span style="color:#8c8f94">text</span></div>
-              <div style="padding:0 8px">is_active <span style="color:#8c8f94">bool</span></div>
-              <div style="padding:0 8px">created_at <span style="color:#8c8f94">timestamptz</span></div>
-            </div>
-          </div>
-
-          <!-- 实体：orders -->
-          <div style="position:absolute;left:335px;top:150px;width:210px;background:#212327;border:1px solid #34363a;border-radius:5px;overflow:hidden">
-            <div style="height:26px;display:flex;align-items:center;gap:6px;padding:0 8px;background:#26282c;font-size:12px;color:#e6e8ec">▦ orders <span style="margin-left:auto;color:#8c8f94;font-size:10.5px">12 840</span></div>
-            <div style="font:11.5px/20px 'JetBrains Mono',monospace;padding:4px 0">
-              <div style="padding:0 8px;color:#e6e8ec">🔑 id <span style="color:#8c8f94">bigint</span></div>
-              <div style="padding:0 8px">user_id <span style="color:#d9a05b">FK → user.id</span></div>
-              <div style="padding:0 8px">amount <span style="color:#8c8f94">numeric</span></div>
-              <div style="padding:0 8px">created_at <span style="color:#8c8f94">timestamptz</span></div>
-            </div>
-          </div>
-
-          <!-- 实体：order_items -->
-          <div style="position:absolute;left:470px;top:332px;width:214px;background:#212327;border:1px solid #34363a;border-radius:5px;overflow:hidden">
-            <div style="height:26px;display:flex;align-items:center;gap:6px;padding:0 8px;background:#26282c;font-size:12px;color:#e6e8ec">▦ order_items <span style="margin-left:auto;color:#8c8f94;font-size:10.5px">41 002</span></div>
-            <div style="font:11.5px/20px 'JetBrains Mono',monospace;padding:4px 0">
-              <div style="padding:0 8px;color:#e6e8ec">🔑 id <span style="color:#8c8f94">bigint</span></div>
-              <div style="padding:0 8px">order_id <span style="color:#d9a05b">FK → orders.id</span></div>
-              <div style="padding:0 8px">qty <span style="color:#8c8f94">int</span></div>
-            </div>
-          </div>
-
-          <div style="position:absolute;left:20px;bottom:14px;color:#6f7377;font-size:11.5px;line-height:1.7">
-            2 条外键关系 · 双击表跳到表结构<br>导出 PNG / SVG · 只在本地生成，不改库
-          </div>
-        </div>
-      </div>
-      <div class="panel right">
-        <div class="panel-h">关系</div>
-        <div class="tree" style="font-size:12px">
-          <div class="n" style="padding-left:10px"><span class="ic" style="color:#d9a05b">→</span><span>orders.user_id → user.id</span></div>
-          <div class="n" style="padding-left:10px"><span class="ic" style="color:#d9a05b">→</span><span>order_items.order_id → orders.id</span></div>
-          <div style="padding:10px;color:#6f7377;font-size:11.5px;line-height:1.6">外键由结构摘要解析；缺失外键的表显示为孤立节点。</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= V20 结果集比较 / 大对象 ================= -->
-  <section class="view" data-v="v20" hidden>
     <div class="body">
       <div class="panel left"><div class="panel-h">数据库资源管理器</div><div class="tree mount-tree"></div></div>
       <div class="center">
@@ -1314,8 +1264,8 @@ id=3  UPDATE  name: '王五五' → '王五'</pre>
     </div>
   </section>
 
-  <!-- ================= V21 SQL 文件 ================= -->
-  <section class="view" data-v="v21" hidden>
+  <!-- ================= V20 SQL 文件 ================= -->
+  <section class="view" data-v="v20" hidden>
     <div class="body">
       <div class="panel left">
         <div class="panel-h">文件<span class="r">本地</span></div>
@@ -1364,8 +1314,8 @@ id=3  UPDATE  name: '王五五' → '王五'</pre>
     </div>
   </section>
 
-  <!-- ================= V22 终端 CLI ================= -->
-  <section class="view" data-v="v22" hidden>
+  <!-- ================= V21 终端 CLI ================= -->
+  <section class="view" data-v="v21" hidden>
     <div class="body">
       <div class="panel left">
         <div class="panel-h">终端<span class="r">本地 PowerShell</span></div>
@@ -1382,7 +1332,7 @@ id=3  UPDATE  name: '王五五' → '王五'</pre>
           <div>NAME                 ENGINE   HOST          STATE</div>
           <div>postgres@10.0.0.10   pg19     10.0.0.10     <span style="color:#9fce8f">connected</span></div>
           <div>local                pg17     localhost     <span style="color:#8c8f94">idle</span></div>
-          <div>redis@10.0.0.10      redis7   10.0.0.10     <span style="color:#9fce8f">connected</span></div>
+          <div>redis@10.0.0.10:63791 redis8  10.0.0.10     <span style="color:#9fce8f">connected</span>  <span style="color:#6f7377">0 keys</span></div>
           <div style="height:8px"></div>
           <div style="color:#6f7377">PS&gt; <span style="color:#d6d8dc">datasurf query "select id,name from \"user\" where id &lt; 3" --format table</span></div>
           <div>id | name</div>
@@ -1414,8 +1364,8 @@ id=3  UPDATE  name: '王五五' → '王五'</pre>
     </div>
   </section>
 
-  <!-- ================= V23 诊断与支持 ================= -->
-  <section class="view" data-v="v23" hidden>
+  <!-- ================= V22 诊断与支持 ================= -->
+  <section class="view" data-v="v22" hidden>
     <div class="body">
       <div class="panel left"><div class="panel-h">分类</div>
         <div class="tree" style="font-size:12.5px">
@@ -1463,8 +1413,8 @@ id=3  UPDATE  name: '王五五' → '王五'</pre>
     </div>
   </section>
 
-  <!-- ================= V24 复制为 INSERT ================= -->
-  <section class="view" data-v="v24" hidden>
+  <!-- ================= V23 复制为 INSERT ================= -->
+  <section class="view" data-v="v23" hidden>
     <div class="body">
       <div class="panel left"><div class="panel-h">数据库资源管理器</div><div class="tree mount-tree"></div></div>
       <div class="center">
@@ -1512,6 +1462,978 @@ VALUES
     </div>
   </section>
 
+  <!-- ================= V24 MCP 服务（F12） ================= -->
+  <section class="view" data-v="v24" hidden>
+    <div class="body">
+      <div class="panel left">
+        <div class="panel-h">工具<span class="r">14 个</span></div>
+        <div class="panel-tools"><div class="g">↻</div><div class="g">⌕</div><div class="g">⤢</div></div>
+        <div class="tree" style="font-size:12px">
+          <div class="n" style="padding-left:8px"><span class="ic" style="color:#5aa860">✓</span><span>list_schemas</span><span class="cnt">只读</span></div>
+          <div class="n" style="padding-left:8px"><span class="ic" style="color:#5aa860">✓</span><span>list_tables</span><span class="cnt">只读</span></div>
+          <div class="n" style="padding-left:8px"><span class="ic" style="color:#5aa860">✓</span><span>describe_table</span><span class="cnt">只读</span></div>
+          <div class="n sel" style="padding-left:8px"><span class="ic" style="color:#5aa860">✓</span><span>run_query</span><span class="cnt">只读</span></div>
+          <div class="n" style="padding-left:8px"><span class="ic" style="color:#e0a33e">◐</span><span>explain_query</span><span class="cnt">只读</span></div>
+          <div class="n" style="padding-left:8px"><span class="ic" style="color:#e0a33e">◐</span><span>draft_mutation</span><span class="cnt">需审批</span></div>
+          <div class="n" style="padding-left:8px"><span class="ic" style="color:#db5c5c">✕</span><span>execute_mutation</span><span class="cnt">关闭</span></div>
+          <div class="n" style="padding-left:8px"><span class="ic" style="color:#5aa860">✓</span><span>export_result</span><span class="cnt">只读</span></div>
+          <div style="padding:10px;color:#6f7377;font-size:11.5px;line-height:1.6">关闭的工具不出现在 tools/list 里，不是靠调用时拒绝。</div>
+        </div>
+      </div>
+      <div class="center">
+        <div class="tabs"><div class="tab on">MCP 服务</div><div class="tab">调用日志</div></div>
+        <div class="edbar">
+          <div class="g play">▶</div><span class="dd">传输：stdio</span><span class="dd">连接：postgres@10.0.0.10</span>
+          <div class="scope"><span>运行中 · 14 / 16 工具</span></div>
+        </div>
+        <div class="gridwrap" style="padding:0">
+          <div style="padding:10px 12px;border-bottom:1px solid #2a2c30">
+            <div style="font-size:12px;color:#8c8f94;margin-bottom:6px">客户端接入（把这段贴到任意支持 MCP 的客户端）</div>
+            <pre class="sql" style="height:74px;overflow:hidden">{
+  "mcpServers": {
+    "datasurf": { "command": "datasurf", "args": ["mcp", "serve", "--read-only"] }
+  }
+}</pre>
+          </div>
+          <table class="grid" style="width:100%;table-layout:fixed">
+            <thead><tr>
+              <th style="width:34px"><div class="h"></div></th>
+              <th style="width:150px"><div class="h">工具</div></th>
+              <th><div class="h">用途</div></th>
+              <th style="width:100px"><div class="h">策略</div></th>
+              <th style="width:110px"><div class="h">最近调用</div></th>
+            </tr></thead>
+            <tbody>
+              <tr style="background:#2b3a55"><td class="gutter">1</td><td>run_query</td><td>执行只读 SQL，返回行集与耗时</td><td><span class="tag g">只读</span></td><td>12:41:08</td></tr>
+              <tr><td class="gutter">2</td><td>describe_table</td><td>返回列、索引、约束、注释</td><td><span class="tag g">只读</span></td><td>12:40:52</td></tr>
+              <tr><td class="gutter">3</td><td>draft_mutation</td><td>生成 DML 草稿，交人工审批</td><td><span class="tag b">需审批</span></td><td>12:39:31</td></tr>
+              <tr><td class="gutter">4</td><td>execute_mutation</td><td>直接写库</td><td><span class="tag r">已关闭</span></td><td>—</td></tr>
+            </tbody>
+          </table>
+          <div class="pager"><span>14 个工具</span><span class="c">⋮</span></div>
+        </div>
+      </div>
+      <div class="panel right">
+        <div class="panel-h">暴露范围</div>
+        <div class="tree" style="padding:8px 10px">
+          <div class="kv"><span class="k">连接</span><span>postgres@10.0.0.10</span></div>
+          <div class="kv"><span class="k">库</span><span>datasurf_probe · public</span></div>
+          <div class="kv"><span class="k">模式</span><span>只读（写操作只出草稿）</span></div>
+          <div class="kv"><span class="k">上限</span><span>1 000 行 / 30 s / 20 并发</span></div>
+          <div class="kv"><span class="k">采样</span><span>结构摘要 + 每列 5 行样例</span></div>
+          <div style="margin-top:10px;display:flex;gap:8px"><span class="btn">停止服务</span><span class="btn">复制命令</span></div>
+          <div style="margin-top:8px;color:#6f7377;font-size:11.5px;line-height:1.6">MCP 的调用与人工操作写同一条审计链，来源标记 agent。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= V25 企业环境（F16） ================= -->
+  <section class="view" data-v="v25" hidden>
+    <div class="body">
+      <div class="panel left">
+        <div class="panel-h">分类</div>
+        <div class="tree" style="font-size:12.5px">
+          <div class="n sel" style="padding-left:10px">身份与登录</div>
+          <div class="n" style="padding-left:10px">网络与代理</div>
+          <div class="n" style="padding-left:10px">密级与合规</div>
+          <div class="n" style="padding-left:10px">更新与分发</div>
+          <div class="n" style="padding-left:10px">遥测</div>
+        </div>
+      </div>
+      <div class="center">
+        <div class="tabs"><div class="tab on">身份与登录</div><div class="tab">生效范围</div></div>
+        <div class="gridwrap" style="padding:0">
+          <table class="grid" style="width:100%;table-layout:fixed">
+            <thead><tr>
+              <th style="width:170px"><div class="h">项</div></th>
+              <th><div class="h">值</div></th>
+              <th style="width:150px"><div class="h">来源</div></th>
+            </tr></thead>
+            <tbody>
+              <tr><td>单点登录</td><td>已启用 · 飞书 / OIDC</td><td><span class="tag b">团队配置包</span></td></tr>
+              <tr><td>强制登录</td><td>开启（本地连接也需登录）</td><td><span class="tag b">团队配置包</span></td></tr>
+              <tr><td>会话有效期</td><td>8 小时，超时重新认证</td><td><span class="tag b">团队配置包</span></td></tr>
+              <tr><td>HTTP 代理</td><td>http://proxy.corp:8080</td><td><span class="tag">系统</span></td></tr>
+              <tr><td>自定义 CA</td><td>corp-root-ca.pem（已信任）</td><td><span class="tag">系统</span></td></tr>
+              <tr><td>密级标签</td><td>内部 · 禁止导出到个人目录</td><td><span class="tag b">团队配置包</span></td></tr>
+              <tr><td>更新通道</td><td>内网镜像 · 手动确认</td><td><span class="tag">用户</span></td></tr>
+              <tr><td>遥测</td><td>关闭</td><td><span class="tag b">团队配置包</span></td></tr>
+            </tbody>
+          </table>
+          <div class="pager"><span>8 项</span><span class="c">⋮</span></div>
+        </div>
+      </div>
+      <div class="panel right">
+        <div class="panel-h">生效方式</div>
+        <div class="tree" style="padding:8px 10px;font-size:12px;color:#a9adb2;line-height:1.9">
+          <div class="kv"><span class="k">优先级</span><span>配置包 &gt; 系统 &gt; 用户</span></div>
+          <div class="kv"><span class="k">分发</span><span>URL / 本地文件 / 注册表</span></div>
+          <div class="kv"><span class="k">冲突</span><span>以更严一档为准</span></div>
+          <div style="margin-top:8px;color:#6f7377;font-size:11.5px;line-height:1.6">配置包锁定项在设置里只读，标注来源与管理员。断开配置包不回收已下发的锁。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= V26 智能补全（F20） ================= -->
+  <section class="view" data-v="v26" hidden>
+    <div class="body">
+      <div class="panel left"><div class="panel-h">数据库资源管理器</div><div class="tree mount-tree"></div></div>
+      <div class="center">
+        <div class="tabs"><div class="tab on">console [postgres@10.0.0.10]<span class="x">✕</span></div><div class="tab-hover" style="margin-left:auto;padding-right:6px">⋮</div></div>
+        <div class="edbar"><div class="g play">▶</div><div class="g">◔</div><span class="dd">Tx: 自动</span>
+          <div class="scope"><span>postgres.public</span><span class="caret">▾</span></div></div>
+        <div style="flex:1;position:relative;min-height:0">
+          <div class="editor" style="height:100%">
+            <div class="lines">
+              <div class="line"><span class="ln">1</span><span class="ok"></span><span class="code"><span class="kw">select</span> * <span class="kw">from</span> us<span style="background:#2b3a55">▏</span></span></div>
+              <div class="line"><span class="ln">2</span><span class="ok"></span><span class="code"><span class="kw">where</span> is_active = <span class="kw">true</span></span></div>
+              <div class="line cur"><span class="ln">3</span><span class="ok"></span><span class="code"><span class="kw">order by</span> created_at <span class="kw">desc</span>;</span></div>
+            </div>
+          </div>
+          <div class="menu" style="position:absolute;left:96px;top:62px;width:360px;z-index:6">
+            <div style="padding:2px 8px 5px;color:#6f7377;font-size:10.5px">表 · 2 项 · 按相关性</div>
+            <div class="mi" style="background:#2e4d89;color:#fff"><span style="color:#9fce8f">▦</span><span>user</span><span style="margin-left:auto;color:#c9d6ea;font-size:10.5px">public · 3 行</span></div>
+            <div class="mi"><span style="color:#4a9dc7">▦</span><span>users_archive</span><span style="margin-left:auto;color:#8c8f94;font-size:10.5px">archive · 1.2 M</span></div>
+            <div class="sep"></div>
+            <div style="padding:2px 8px 5px;color:#6f7377;font-size:10.5px">列 · user</div>
+            <div class="mi"><span style="color:#8c8f94">#</span><span>user_id</span><span style="margin-left:auto;color:#8c8f94;font-size:10.5px">bigint</span></div>
+            <div class="mi"><span style="color:#8c8f94">#</span><span>username</span><span style="margin-left:auto;color:#8c8f94;font-size:10.5px">text</span></div>
+            <div style="margin-top:4px;border-top:1px solid #3a3d42;padding:6px 8px 2px;color:#8c8f94;font-size:10.5px">
+              Enter 接受 · Tab 替换 · ↑↓ 选择 · 前缀匹配不区分大小写
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel right">
+        <div class="panel-h">补全设置</div>
+        <div class="tree" style="padding:8px 10px;font-size:12px">
+          <div class="kv"><span class="k">触发</span><span>输入即补全（延迟 120 ms）</span></div>
+          <div class="kv"><span class="k">范围</span><span>表 / 列 / 函数 / 关键字 / 别名</span></div>
+          <div class="kv"><span class="k">排序</span><span>相关性 &gt; 字母序</span></div>
+          <div class="kv"><span class="k">数据源</span><span>结构摘要 + 当前语句作用域</span></div>
+          <div class="kv"><span class="k">大小写</span><span>关键字大写，标识符保原样</span></div>
+          <div class="kv"><span class="k">格式化</span><span>Ctrl+Alt+L · 2 空格缩进</span></div>
+          <div style="margin-top:8px;color:#6f7377;font-size:11.5px;line-height:1.6">补全只读本地结构缓存，不逐键打字查库；缓存过期后按连接串刷新。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= V27 数据编辑增强（F21） ================= -->
+  <section class="view" data-v="v27" hidden>
+    <div class="body">
+      <div class="panel left"><div class="panel-h">数据库资源管理器</div><div class="tree mount-tree"></div></div>
+      <div class="center">
+        <div class="tabs"><div class="tab on"><span class="ic" style="color:#5aa860">▦</span><span>user [postgres@10.0.0.10]</span><span class="x">✕</span></div></div>
+        <div class="rtools">
+          <div class="g">▦</div><div class="g">↻</div><div class="g">＋</div><div class="g">－</div>
+          <div class="act"><span class="txt">撤销所选</span><span class="txt">预览语句</span><span class="commit">提交 12</span></div>
+          <div class="right"><div class="txt">SQL</div><div class="g">⇩</div><div class="txt">CSV</div><div class="g">▾</div></div>
+        </div>
+        <div class="wobar"><span class="lab">WHERE</span><input class="w1" value="id &lt;= 20"><span class="lab" style="margin-left:10px">已选</span><span style="color:#a9adb2">12 格 · 2 行 × 6 列</span></div>
+        <div class="gridwrap">
+          <table class="grid" style="width:100%;table-layout:fixed">
+            <thead><tr>
+              <th style="width:34px"><div class="h"></div></th>
+              <th style="width:90px"><div class="h">id</div></th>
+              <th style="width:150px"><div class="h">name</div></th>
+              <th style="width:130px"><div class="h">status</div></th>
+              <th style="width:110px"><div class="h">is_active</div></th>
+              <th><div class="h">created_at</div></th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="gutter">1</td><td>1</td><td>张三</td><td>active</td><td>true</td><td>2026-12-02 15:40:12+00</td></tr>
+              <tr><td class="gutter">2</td><td>2</td><td style="background:#2e4d89"><span style="color:#fff">李四</span></td><td style="background:#2e4d89"><span style="color:#fff">disabled</span></td><td style="background:#2e4d89"><span style="color:#fff">true</span></td><td style="background:#2e4d89"><span style="color:#fff">2026-12-02 15:40:12+00</span></td></tr>
+              <tr><td class="gutter">3</td><td>3</td><td style="background:#2e4d89"><span style="color:#fff">王五</span></td><td style="background:#2e4d89"><span style="color:#fff">active</span></td><td style="background:#2e4d89"><span style="color:#fff">false</span></td><td style="background:#2e4d89"><span style="color:#fff">2026-12-02 15:41:03+00</span></td></tr>
+              <tr><td class="gutter">4</td><td>4</td><td>赵六</td><td><span class="edit" style="background:#3a2f1c;border-color:#7a5a2a;color:#e0b786">active</span></td><td>true</td><td>2026-12-03 09:12:44+00</td></tr>
+            </tbody>
+          </table>
+          <div class="menu" style="position:absolute;left:250px;top:150px;width:250px;z-index:6">
+            <div style="padding:3px 8px 6px;color:#8c8f94;font-size:11px">选中 12 格 · 将覆盖 2 行</div>
+            <div class="mi" style="background:#2e4d89;color:#fff">批量填充<span class="k">Ctrl+D</span></div>
+            <div class="mi">复制为 INSERT</div>
+            <div class="sep"></div>
+            <div class="mi">撤销所选<span class="k">Ctrl+Z</span></div>
+          </div>
+          <div class="pager"><span>20 行</span><span class="c">▾</span><span class="c">⋮</span></div>
+        </div>
+      </div>
+      <div class="panel right">
+        <div class="panel-h">批量填充</div>
+        <div class="tree" style="padding:8px 10px;font-size:12px;color:#a9adb2">
+          <div class="kv"><span class="k">列</span><span>status</span></div>
+          <div class="kv"><span class="k">范围</span><span>2 行（id 2–3）</span></div>
+          <div style="margin:8px 0 4px"><input class="inp" value="active" style="width:100%"></div>
+          <div style="display:flex;gap:8px;margin-top:6px"><span class="btn">应用</span><span class="btn">取消</span></div>
+          <div style="margin-top:10px;color:#6f7377;font-size:11.5px;line-height:1.6">
+            12 处改动仍走同一条待提交队列：撤销所选 / 预览语句 / 提交 12，预览会给逐行 DML。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= V28 危险语句预检（F31） ================= -->
+  <section class="view" data-v="v28" hidden>
+    <div class="body">
+      <div class="panel left"><div class="panel-h">数据库资源管理器</div><div class="tree mount-tree"></div></div>
+      <div class="center">
+        <div class="tabs"><div class="tab on"><span class="ic" style="color:#db5c5c">▤</span><span>console [postgres@10.0.0.10]</span><span class="x">✕</span></div></div>
+        <div class="edbar"><div class="g play">▶</div><div class="g">◔</div><span class="dd">Tx: 自动</span><span class="dd">环境：生产</span>
+          <div class="scope" style="color:#e0a33e"><span>预检：1 处阻断</span></div></div>
+        <div style="flex:1;min-height:0;display:flex;flex-direction:column">
+          <div class="editor" style="flex:0 0 auto;height:150px">
+            <div class="lines">
+              <div class="line"><span class="ln">1</span><span class="ok"></span><span class="code"><span class="kw">delete</span> <span class="kw">from</span> <span class="str">"user"</span><span class="warn">;</span></span></div>
+              <div class="line cur"><span class="ln">2</span><span class="ok"></span><span class="code"></span></div>
+            </div>
+          </div>
+          <div style="margin:8px 10px;padding:10px 12px;border:1px solid #7a3a3a;background:#2a1a1a;border-radius:5px">
+            <div style="display:flex;align-items:center;gap:8px;color:#e8a5a0;font-size:12.5px;font-weight:600">
+              <span>⛔</span><span>预检阻断：DELETE 没有 WHERE，将删除整表 3 行</span>
+            </div>
+            <div style="margin-top:6px;color:#c8cace;font-size:12px;line-height:1.7">
+              生产连接 · 影响行数 3 · 无事务包裹 · 不可撤销<br>
+              建议：先 <span style="color:#a8c1e8">SELECT count(*) FROM "user"</span> 确认范围，或加 WHERE 后重跑。
+            </div>
+            <div style="margin-top:9px;display:flex;gap:8px;align-items:center">
+              <span class="btn" style="background:#33353b">改为 SELECT 预演</span>
+              <span class="btn" style="background:#33353b">加 LIMIT 1 试试</span>
+              <span class="btn" style="border-color:#7a3a3a;color:#e8a5a0">仍要执行</span>
+              <span style="color:#6f7377;font-size:11.5px">需手输表名 user 解锁</span>
+            </div>
+          </div>
+          <div class="gridwrap" style="padding:0">
+            <table class="grid" style="width:100%;table-layout:fixed">
+              <thead><tr>
+                <th style="width:60px"><div class="h">等级</div></th>
+                <th style="width:230px"><div class="h">规则</div></th>
+                <th><div class="h">命中情况</div></th>
+              </tr></thead>
+              <tbody>
+                <tr style="background:#2a1a1a"><td><span class="tag r">阻断</span></td><td>无 WHERE 的 DELETE / UPDATE</td><td>第 1 行命中</td></tr>
+                <tr><td><span class="tag">提醒</span></td><td>DROP / TRUNCATE</td><td>未命中</td></tr>
+                <tr><td><span class="tag">提醒</span></td><td>锁表类 DDL</td><td>未命中</td></tr>
+                <tr><td><span class="tag">提醒</span></td><td>全表 UPDATE（WHERE 恒真）</td><td>未命中</td></tr>
+                <tr><td><span class="tag">提醒</span></td><td>预计影响行数 &gt; 10 000</td><td>未命中</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="panel right">
+        <div class="panel-h">预检策略</div>
+        <div class="tree" style="padding:8px 10px;font-size:12px;color:#a9adb2;line-height:1.9">
+          <div class="kv"><span class="k">强度</span><span>生产：阻断 + 手输解锁</span></div>
+          <div class="kv"><span class="k">开发</span><span>只提醒，不阻断</span></div>
+          <div class="kv"><span class="k">只读</span><span>直接拒绝写语句</span></div>
+          <div class="kv"><span class="k">行数估算</span><span>先 EXPLAIN，超阈值升级为阻断</span></div>
+          <div style="margin-top:8px;color:#6f7377;font-size:11.5px;line-height:1.6">预检在客户端完成，不依赖服务端；估算失败时按最坏情况提示。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= V29 两层筛排（F21） ================= -->
+  <section class="view" data-v="v29" hidden>
+    <div class="body">
+      <div class="panel left"><div class="panel-h">数据库资源管理器</div><div class="tree mount-tree"></div></div>
+      <div class="center">
+        <div class="tabs"><div class="tab on"><span class="ic" style="color:#5aa860">▦</span><span>user [postgres@10.0.0.10]</span><span class="x">✕</span></div></div>
+        <div class="rtools">
+          <div class="g">▦</div><div class="g">↻</div>
+          <div class="g" style="width:auto;padding:0 6px;font-size:11px;gap:4px;display:flex">列管理<span class="tag b" style="padding:0 5px">2</span></div>
+          <div class="g" style="width:150px;font-size:11px;color:#8c8f94;border:1px solid #34363a;border-radius:3px;background:#212327;justify-content:flex-start;padding:0 6px">⌕ 搜索本页…</div>
+          <div class="g" style="width:auto;padding:0 6px;font-size:11px">取更多</div>
+          <div class="right"><div class="txt">SQL</div><div class="g">⇩</div><div class="txt">CSV</div><div class="g">▾</div></div>
+        </div>
+        <div style="height:26px;display:flex;align-items:center;gap:6px;padding:0 8px;border-bottom:1px solid #222427;font-size:11.5px;color:#a9adb2">
+          <span style="color:#8c8f94">排序</span>
+          <span style="display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border:1px solid #3f6bb5;border-radius:10px;color:#c9d6ea">1 created_at ↓<span style="color:#6f7377">✕</span></span>
+          <span style="display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border:1px solid #34363a;border-radius:10px">2 name ↑<span style="color:#6f7377">✕</span></span>
+          <span style="color:#6f7377;margin-left:6px">拖动调整优先级 · Shift+点击列头追加</span>
+        </div>
+        <div class="wobar">
+          <span class="lab">WHERE</span><input class="w1" value="is_active = true">
+          <span class="lab" style="margin-left:8px">本页</span><span style="color:#a9adb2">命中 2 / 20</span>
+        </div>
+        <div style="height:22px;display:flex;align-items:center;padding:0 9px;font:11px 'JetBrains Mono',monospace;color:#6f7377;border-bottom:1px solid #222427">
+          <span>合并后：WHERE is_active = true ORDER BY created_at DESC, name ASC</span>
+        </div>
+        <div class="gridwrap">
+          <table class="grid" style="width:100%;table-layout:fixed">
+            <thead><tr>
+              <th style="width:34px"><div class="h"></div></th>
+              <th style="width:80px"><div class="h">id</div></th>
+              <th style="width:150px"><div class="h">name<span class="ic">▽</span></div></th>
+              <th style="width:130px"><div class="h">status<span class="ic" style="color:#4a9dc7">▽</span><span style="font-size:9px;color:#4a9dc7">2</span></div></th>
+              <th style="width:110px"><div class="h">is_active<span class="ic" style="color:#4a9dc7">▽</span></div></th>
+              <th><div class="h">created_at</div></th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="gutter">1</td><td>1</td><td>张三</td><td>active</td><td>true</td><td>2026-12-02 15:40:12+00</td></tr>
+              <tr style="background:#1f2a1d"><td class="gutter">2</td><td>3</td><td>王五</td><td>active</td><td>true</td><td>2026-12-02 15:41:03+00</td></tr>
+              <tr style="background:#1f2a1d"><td class="gutter">3</td><td>4</td><td>赵六</td><td>active</td><td>true</td><td>2026-12-03 09:12:44+00</td></tr>
+            </tbody>
+          </table>
+          <div style="position:absolute;left:10px;bottom:44px;padding:5px 9px;background:#2b2d31;border:1px solid #3a3d42;border-radius:4px;font-size:11.5px;color:#c8cace">
+            本页筛选：2 / 20 行（未发送请求）· 另有 18 行被本地隐藏
+          </div>
+          <div class="pager"><span>20 行</span><span class="c">▾</span><span class="c">⋮</span></div>
+        </div>
+      </div>
+      <div class="panel right">
+        <div class="panel-h">列管理<span class="r">3 隐藏</span></div>
+        <div class="tree" style="padding:6px 0;font-size:12px">
+          <div class="n" style="padding-left:10px"><span class="ic">☑</span><span>id</span><span class="cnt">固定</span></div>
+          <div class="n" style="padding-left:10px"><span class="ic">☑</span><span>name</span></div>
+          <div class="n" style="padding-left:10px"><span class="ic">☑</span><span>status</span><span class="cnt">本页 2</span></div>
+          <div class="n" style="padding-left:10px"><span class="ic">☑</span><span>is_active</span></div>
+          <div class="n" style="padding-left:10px"><span class="ic">☑</span><span>created_at</span></div>
+          <div class="n" style="padding-left:10px;color:#6f7377"><span class="ic">☐</span><span>email</span></div>
+          <div class="n" style="padding-left:10px;color:#6f7377"><span class="ic">☐</span><span>avatar</span></div>
+          <div class="n" style="padding-left:10px;color:#6f7377"><span class="ic">☐</span><span>updated_at</span></div>
+          <div style="padding:8px 10px;color:#6f7377;font-size:11.5px;line-height:1.6">
+            显隐 / 顺序 / 固定按会话保存；固定列在横向滚动时保持可见。
+          </div>
+          <div style="padding:0 10px;color:#6f7377;font-size:11.5px;line-height:1.6">
+            查询结果集只给本地这一层：要全量请“把条件送入编辑器重新执行”，不自动包子查询。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= V30 外键跳转（F32） ================= -->
+  <section class="view" data-v="v30" hidden>
+    <div class="body">
+      <div class="panel left"><div class="panel-h">数据库资源管理器</div><div class="tree mount-tree"></div></div>
+      <div class="center">
+        <div class="tabs">
+          <div class="tab">▦ orders [postgres@10.0.0.10]<span class="x">✕</span></div>
+          <div class="tab on">▦ user · 来自外键<span class="x">✕</span></div>
+        </div>
+        <div style="height:28px;display:flex;align-items:center;gap:8px;padding:0 9px;border-bottom:1px solid #222427;font-size:11.5px;color:#a9adb2">
+          <span style="color:#8c8f94">来源</span>
+          <span style="color:#c9d6ea">orders.user_id = 2</span>
+          <span style="color:#6f7377">→</span>
+          <span style="color:#c9d6ea">user.id</span>
+          <span style="margin-left:auto;display:flex;gap:8px;color:#8c8f94">
+            <span>← 原路返回</span><span>在新标签打开</span>
+          </span>
+        </div>
+        <div class="wobar"><span class="lab">WHERE</span><input class="w1" value="id = 2" style="color:#8c8f94"><span class="lab">只读</span><span style="color:#a9adb2">外键定位查询</span></div>
+        <div class="gridwrap">
+          <table class="grid" style="width:100%;table-layout:fixed">
+            <thead><tr>
+              <th style="width:34px"><div class="h"></div></th>
+              <th style="width:80px"><div class="h">id<span class="ic">▽</span></div></th>
+              <th style="width:160px"><div class="h">name<span class="ic">▽</span></div></th>
+              <th style="width:140px"><div class="h">status<span class="ic">▽</span></div></th>
+              <th><div class="h">created_at<span class="ic">▽</span></div></th>
+            </tr></thead>
+            <tbody>
+              <tr style="background:#1e2a3d"><td class="gutter">1</td><td>2</td><td><span style="color:#fff">李四</span></td><td><span style="color:#fff">disabled</span></td><td><span style="color:#fff">2026-12-02 15:40:12+00</span></td></tr>
+            </tbody>
+          </table>
+          <div style="position:absolute;left:10px;bottom:44px;padding:5px 9px;background:#233558;border:1px solid #3f6bb5;border-radius:4px;font-size:11.5px;color:#c9d6ea">
+            外键命中 1 行 · orders.user_id = 2
+          </div>
+          <div class="pager"><span>1 行</span><span class="c">▾</span><span class="c">⋮</span></div>
+        </div>
+      </div>
+      <div class="panel right">
+        <div class="panel-h">跳转路径</div>
+        <div class="tree" style="padding:8px 10px;font-size:12px;color:#a9adb2;line-height:1.9">
+          <div class="kv"><span class="k">来自表</span><span>public.orders</span></div>
+          <div class="kv"><span class="k">外键</span><span>orders_user_id_fkey</span></div>
+          <div class="kv"><span class="k">取值</span><span>user_id = 2</span></div>
+          <div class="kv"><span class="k">目标</span><span>public.user.id</span></div>
+          <div class="kv"><span class="k">模式</span><span>只读定位，不改数据</span></div>
+          <div style="margin-top:10px;border-top:1px solid #2a2c30;padding-top:8px">
+            <div class="kv"><span class="k">反向</span><span>查看引用它的表</span></div>
+            <div style="color:#6f7377;font-size:11.5px;line-height:1.6">表节点右键列出引用方（如 orders.user_id、order_items.order_id），按当前行主键查。</div>
+          </div>
+          <div style="margin-top:10px;color:#6f7377;font-size:11.5px;line-height:1.6">
+            复合外键按整组列匹配，缺列时菜单禁用并说明原因；目标行不存在时提示“外键值指向的行不存在”，不显示空表。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= V31 格式化（F20） ================= -->
+  <section class="view" data-v="v31" hidden>
+    <div class="body">
+      <div class="panel left"><div class="panel-h">数据库资源管理器</div><div class="tree mount-tree"></div></div>
+      <div class="center">
+        <div class="tabs"><div class="tab on">console [postgres@10.0.0.10]<span class="x">✕</span></div><div class="tab">report.sql<span class="x">✕</span></div></div>
+        <div class="edbar">
+          <div class="g play">▶</div><span class="dd">格式化 Ctrl+Alt+L</span><span class="dd">范围：整个文件</span>
+          <div class="scope"><span>将重排 1 处语句 · 语义不变</span></div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;min-height:0">
+          <div style="height:26px;display:flex;align-items:center;padding:0 9px;color:#8c8f94;font-size:11.5px;border-bottom:1px solid #222427">
+            格式化前 · 单行 214 字符
+          </div>
+          <div style="flex:0 0 auto;padding:8px 10px;border-bottom:1px solid #2a2c30">
+            <pre class="sql" style="height:58px;overflow:hidden;margin:0;white-space:pre-wrap">SELECT u.id,u.name,o.amount FROM public."user" u JOIN orders o ON o.user_id=u.id WHERE u.is_active=true AND o.created_at&gt;='2026-12-01' ORDER BY o.created_at DESC;</pre>
+          </div>
+          <div style="height:26px;display:flex;align-items:center;padding:0 9px;color:#8c8f94;font-size:11.5px;border-bottom:1px solid #222427;gap:8px">
+            <span>格式化后 · 11 行</span><span style="color:#62b543">✓ 关键字大写 · 缩进 2 · ON 换行</span>
+          </div>
+          <div style="flex:1;min-height:0;padding:8px 10px;overflow:hidden">
+            <pre class="sql" style="height:100%;overflow:hidden;margin:0"><span class="kw">SELECT</span>
+  u.id,
+  u.name,
+  o.amount
+<span class="kw">FROM</span> public.<span class="str">"user"</span> <span class="kw">AS</span> u
+<span class="kw">JOIN</span> orders <span class="kw">AS</span> o
+  <span class="kw">ON</span> o.user_id = u.id
+<span class="kw">WHERE</span> u.is_active = <span class="kw">true</span>
+  <span class="kw">AND</span> o.created_at &gt;= <span class="str">'2026-12-01'</span>
+<span class="kw">ORDER BY</span> o.created_at <span class="kw">DESC</span>;</pre>
+          </div>
+          <div style="height:34px;display:flex;align-items:center;gap:8px;padding:0 10px;border-top:1px solid #2a2c30">
+            <span class="btn" style="background:#3574f0;border-color:#3574f0;color:#fff">应用</span>
+            <span class="btn">撤销本次格式化</span>
+            <span style="color:#6f7377;font-size:11.5px">只改空白与关键字大小写，不增删括号、不改列顺序、不拆子查询</span>
+          </div>
+        </div>
+      </div>
+      <div class="panel right">
+        <div class="panel-h">格式化规则</div>
+        <div class="tree" style="padding:8px 10px;font-size:12px">
+          <div class="kv"><span class="k">关键字</span><span>大写</span></div>
+          <div class="kv"><span class="k">标识符</span><span>保持原样（含引号）</span></div>
+          <div class="kv"><span class="k">缩进</span><span>2 空格</span></div>
+          <div class="kv"><span class="k">逗号</span><span>后置，每列一行</span></div>
+          <div class="kv"><span class="k">JOIN</span><span>ON 换行并缩进 2</span></div>
+          <div class="kv"><span class="k">对齐</span><span>比较符不对齐</span></div>
+          <div class="kv"><span class="k">范围</span><span>选区 / 当前语句 / 整文件</span></div>
+          <div style="margin-top:8px;color:#6f7377;font-size:11.5px;line-height:1.6">
+            格式化不承担语义改写：不补别名、不展开 *、不重排 WHERE 条件。语法错误时整段不动并提示。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= V32 工作区与写入冲突（F07） ================= -->
+  <section class="view" data-v="v32" hidden>
+    <div class="body">
+      <div class="panel left">
+        <div class="panel-h">工作区<span class="r">default</span></div>
+        <div class="panel-tools"><div class="g">＋</div><div class="g">↻</div><div class="g">⤢</div></div>
+        <div class="tree" style="font-size:12.5px">
+          <div class="n" style="padding-left:6px"><span class="ch">▾</span><span class="ic i-folder">▭</span><span>default</span><span class="cnt">3 未保存</span></div>
+          <div class="n" style="padding-left:22px"><span class="ch"></span><span class="ic" style="color:#4a9dc7">▭</span><span>console 1</span><span class="cnt" style="color:#e0a33e">●</span></div>
+          <div class="n sel" style="padding-left:22px"><span class="ch"></span><span class="ic" style="color:#4a9dc7">▭</span><span>report.sql</span><span class="cnt" style="color:#e0a33e">●</span></div>
+          <div class="n" style="padding-left:22px"><span class="ch"></span><span class="ic" style="color:#4a9dc7">▭</span><span>maintenance.sql</span><span class="cnt" style="color:#e0a33e">●</span></div>
+          <div class="n" style="padding-left:22px"><span class="ch"></span><span class="ic i-db">▭</span><span>scratch.sql</span></div>
+          <div style="padding:10px;color:#6f7377;font-size:11.5px;line-height:1.6">● 未保存。关闭窗口前统一提示，不静默丢弃。</div>
+        </div>
+      </div>
+      <div class="center">
+        <div class="tabs">
+          <div class="tab">console 1<span class="cnt" style="color:#e0a33e">●</span><span class="x">✕</span></div>
+          <div class="tab on">report.sql<span class="cnt" style="color:#e0a33e">●</span><span class="x">✕</span></div>
+          <div class="tab">maintenance.sql<span class="cnt" style="color:#e0a33e">●</span><span class="x">✕</span></div>
+          <div class="tab-hover" style="margin-left:auto;padding-right:6px">⋮</div>
+        </div>
+        <div style="margin:8px 10px 0;padding:9px 11px;border:1px solid #7a5a2a;background:#2b2517;border-radius:5px">
+          <div style="display:flex;align-items:center;gap:8px;color:#e0b786;font-size:12.5px;font-weight:600">
+            <span>⚠</span><span>智能体试图写入 report.sql，而你在本文件有未保存修改</span>
+          </div>
+          <div style="margin-top:5px;color:#c8cace;font-size:12px;line-height:1.7">
+            智能体写入内容 12 行 · 你的未保存修改 4 处 · 磁盘版本 14:02 保存<br>
+            默认不覆盖你的改动；任何一方落盘前都需要你选一次。
+          </div>
+          <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+            <span class="btn" style="background:#33353b">查看差异</span>
+            <span class="btn" style="background:#33353b">以我的为准（丢弃智能体写入）</span>
+            <span class="btn" style="background:#33353b">另存为 report.agent.sql</span>
+            <span style="color:#6f7377;font-size:11.5px">3 个出口，没有「自动合并」</span>
+          </div>
+        </div>
+        <div class="editor" style="flex:1;margin-top:8px;min-height:0">
+          <div class="lines">
+            <div class="line"><span class="ln">1</span><span class="ok"></span><span class="code" style="color:#6f7377">-- 日报：用户增量</span></div>
+            <div class="line"><span class="ln">2</span><span class="ok"></span><span class="code"><span class="kw">select</span> <span class="fn">date_trunc</span>(<span class="str">'day'</span>, created_at) <span class="kw">as</span> d,</span></div>
+            <div class="line"><span class="ln">3</span><span class="ok"></span><span class="code">       <span class="fn">count</span>(*) <span class="kw">as</span> n</span></div>
+            <div class="line"><span class="ln">4</span><span class="ok"></span><span class="code"><span class="kw">from</span> <span class="str">"user"</span></span></div>
+            <div class="line"><span class="ln">5</span><span class="ok"></span><span class="code"><span class="kw">group by</span> 1 <span class="kw">order by</span> 1 <span class="kw">desc</span>;</span></div>
+            <div class="line cur"><span class="ln">6</span><span class="ok"></span><span class="code"><span class="kw">select</span> * <span class="kw">from</span> <span class="str">"user"</span> <span class="kw">where</span> is_active = <span class="kw">true</span>;</span></div>
+            <div class="line"><span class="ln">7</span><span class="ok"></span><span class="code" style="color:#e0a33e">-- 你新增的一行（未保存）</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel right">
+        <div class="panel-h">文档状态</div>
+        <div class="tree" style="padding:8px 10px;font-size:12px;color:#a9adb2;line-height:1.9">
+          <div class="kv"><span class="k">文件</span><span>report.sql（本地）</span></div>
+          <div class="kv"><span class="k">未保存</span><span style="color:#e0a33e">4 处修改</span></div>
+          <div class="kv"><span class="k">磁盘版本</span><span>14:02 保存 · UTF-8 · LF</span></div>
+          <div class="kv"><span class="k">自动保存</span><span>关闭（可开，间隔 30 s）</span></div>
+          <div class="kv"><span class="k">外部改动</span><span>未检测到</span></div>
+          <div class="kv"><span class="k">智能体</span><span style="color:#9a7ad1">1 次待处理写入</span></div>
+          <div style="margin-top:10px;display:flex;gap:8px"><span class="btn">本地历史</span><span class="btn">在磁盘打开</span></div>
+          <div style="margin-top:8px;color:#6f7377;font-size:11.5px;line-height:1.6">
+            磁盘被外部改过时同样走这条提示，不自动重载；「智能体写入」与「外部改动」两种情况在文案上分开。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= V33 动作参数（F22） ================= -->
+  <section class="view" data-v="v33" hidden>
+    <div class="body">
+      <div class="panel left"><div class="panel-h">数据库资源管理器</div><div class="tree mount-tree"></div></div>
+      <div class="center">
+        <div class="tabs"><div class="tab on">动作 · 近 N 天订单</div><div class="tab">动作定义</div></div>
+        <div class="edbar"><span class="dd">连接：postgres@10.0.0.10</span><span class="dd">上下文：public</span>
+          <div class="scope"><span>参数 3 个 · 绑定执行</span></div></div>
+        <div style="flex:1;position:relative;min-height:0;background:#1c1d20;display:flex;justify-content:center;align-items:flex-start;padding-top:26px">
+          <div style="width:640px;background:#212327;border:1px solid #3a3d42;border-radius:6px;box-shadow:0 16px 40px #000a;overflow:hidden">
+            <div style="height:30px;display:flex;align-items:center;padding:0 12px;border-bottom:1px solid #2f3134;font-size:12.5px;color:#e6e8ec">
+              <span>执行动作</span><span style="margin-left:auto;color:#6f7377;font-size:11.5px">近 N 天订单</span>
+            </div>
+            <div style="padding:12px 14px">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:9px">
+                <span style="width:90px;color:#8c8f94;font-size:12px">:days</span>
+                <input class="inp" value="7" style="width:110px">
+                <span style="color:#6f7377;font-size:11.5px">bigint · 必填 · 1–365</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:9px">
+                <span style="width:90px;color:#8c8f94;font-size:12px">:status</span>
+                <select class="inp" style="width:130px"><option>active</option><option>disabled</option><option>NULL</option></select>
+                <span style="color:#6f7377;font-size:11.5px">text · 可选 · 默认 active</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px">
+                <span style="width:90px;color:#8c8f94;font-size:12px">:region</span>
+                <input class="inp" value="cn-south" style="width:180px">
+                <span class="tag">来自连接默认值</span>
+              </div>
+              <div style="margin-top:12px;font-size:11.5px;color:#8c8f94">将执行的语句（参数以绑定变量下发，不拼字符串）</div>
+              <pre class="sql" style="margin-top:6px;height:92px;overflow:hidden"><span class="kw">select</span> o.id, o.amount, o.created_at
+<span class="kw">from</span> orders o
+<span class="kw">where</span> o.created_at &gt;= <span class="fn">now</span>() - <span class="str">$1</span> * <span class="str">'1 day'</span>::interval
+  <span class="kw">and</span> (o.status = <span class="str">$2</span> <span class="kw">or</span> <span class="str">$2</span> <span class="kw">is null</span>)
+  <span class="kw">and</span> o.region = <span class="str">$3</span>;</pre>
+            </div>
+            <div style="height:42px;display:flex;align-items:center;gap:8px;padding:0 14px;border-top:1px solid #2f3134;background:#1e2023">
+              <span class="btn" style="background:#3574f0;border-color:#3574f0;color:#fff">执行</span>
+              <span class="btn">取消</span>
+              <span class="btn">在编辑器中打开</span>
+              <span style="margin-left:auto;color:#6f7377;font-size:11.5px">$1=7 · $2='active' · $3='cn-south'</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel right">
+        <div class="panel-h">参数</div>
+        <div class="tree" style="padding:8px 10px;font-size:12px">
+          <div class="kv"><span class="k">位置参数</span><span>$1 $2 $3 顺序绑定</span></div>
+          <div class="kv"><span class="k">命名参数</span><span>:days / :status / :region</span></div>
+          <div class="kv"><span class="k">校验</span><span>类型不符时不发请求</span></div>
+          <div class="kv"><span class="k">历史</span><span>记住上次取值（按动作）</span></div>
+          <div class="kv"><span class="k">只读</span><span>动作不改变写权限</span></div>
+          <div style="margin-top:8px;color:#6f7377;font-size:11.5px;line-height:1.6">
+            参数只做值替换的语义，不参与 SQL 结构；缺参数时「执行」置灰并标出缺哪个。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= V34 JSON 编辑（F29） ================= -->
+  <section class="view" data-v="v34" hidden>
+    <div class="body">
+      <div class="panel left"><div class="panel-h">数据库资源管理器</div><div class="tree mount-tree"></div></div>
+      <div class="center">
+        <div class="tabs"><div class="tab on"><span class="ic" style="color:#5aa860">▦</span><span>user [postgres@10.0.0.10]</span><span class="x">✕</span></div></div>
+        <div class="rtools">
+          <div class="g">▦</div><div class="g">↻</div>
+          <div class="act"><span class="txt">撤销所选</span><span class="txt">预览语句</span><span class="commit">提交 1</span></div>
+          <div class="right"><div class="txt">SQL</div><div class="g">⇩</div></div>
+        </div>
+        <div class="wobar"><span class="lab">WHERE</span><input class="w1" value="id = 2"></div>
+        <div class="gridwrap">
+          <table class="grid" style="width:100%;table-layout:fixed">
+            <thead><tr>
+              <th style="width:34px"><div class="h"></div></th>
+              <th style="width:80px"><div class="h">id</div></th>
+              <th style="width:150px"><div class="h">name</div></th>
+              <th><div class="h">profile <span class="ic">jsonb</span></div></th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="gutter">1</td><td>1</td><td>张三</td><td style="color:#8c8f94">{"city":"攀枝花","tags":["vip"]} · 42 B</td></tr>
+              <tr style="background:#2b3a55"><td class="gutter">2</td><td><span style="color:#fff">2</span></td><td><span style="color:#fff">李四</span></td><td><span style="color:#fff">{"city":"成都","tags":["vip","beta"],"prefs":{"lang":"zh"}}</span></td></tr>
+            </tbody>
+          </table>
+          <div class="menu" style="position:absolute;left:300px;top:90px;width:420px;z-index:6">
+            <div style="display:flex;align-items:center;gap:8px;padding:3px 8px 7px;color:#8c8f94;font-size:11px">
+              <span>profile · jsonb</span>
+              <span class="tag g" style="margin-left:auto">校验通过</span>
+              <span style="color:#6f7377">68 / 4 096 B</span>
+            </div>
+            <pre class="sql" style="margin:0;height:126px;overflow:hidden">{ "city": "成都",
+  "tags": ["vip", "beta"],
+  "prefs": { "lang": "zh" } }</pre>
+            <div style="display:flex;align-items:center;gap:6px;padding:8px 4px 2px">
+              <span class="btn" style="background:#3574f0;border-color:#3574f0;color:#fff">应用</span>
+              <span class="btn">格式化</span>
+              <span class="btn">折叠</span>
+              <span style="margin-left:auto;color:#6f7377;font-size:11px">Ctrl+Enter 应用 · Esc 取消</span>
+            </div>
+          </div>
+          <div class="pager"><span>2 行</span><span class="c">▾</span><span class="c">⋮</span></div>
+        </div>
+      </div>
+      <div class="panel right">
+        <div class="panel-h">校验</div>
+        <div class="tree" style="padding:8px 10px;font-size:12px">
+          <div class="kv"><span class="k">语法</span><span style="color:#9fce8f">✓ 合法 JSON</span></div>
+          <div class="kv"><span class="k">结构</span><span>3 个顶层键</span></div>
+          <div class="kv"><span class="k">大小</span><span>68 B（上限 4 KB 内联编辑）</span></div>
+          <div class="kv"><span class="k">超限</span><span>&gt; 4 KB 转只读 + 另存</span></div>
+          <div style="margin-top:10px;border-top:1px solid #2a2c30;padding-top:8px;color:#8c8f94;font-size:11.5px">各类型的编辑器</div>
+          <div class="kv"><span class="k">日期</span><span>日历 + 可手输</span></div>
+          <div class="kv"><span class="k">布尔</span><span>true / false / NULL</span></div>
+          <div class="kv"><span class="k">枚举</span><span>下拉 + 允许自定义</span></div>
+          <div class="kv"><span class="k">bytea</span><span>hex / 文本 / 图片预览</span></div>
+          <div class="kv"><span class="k">数组</span><span>逐元素编辑</span></div>
+          <div style="margin-top:8px;color:#6f7377;font-size:11.5px;line-height:1.6">校验失败时不阻断输入，只在「应用」时拦下并指出行列。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= V35 配置包导入（F39） ================= -->
+  <section class="view" data-v="v35" hidden>
+    <div class="body">
+      <div class="panel left"><div class="panel-h">数据库资源管理器</div><div class="tree mount-tree"></div></div>
+      <div class="center">
+        <div class="tabs"><div class="tab on">导入团队配置包</div><div class="tab">设置</div></div>
+        <div class="gridwrap" style="padding:0">
+          <div style="padding:12px 14px;border-bottom:1px solid #2a2c30">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="tag b">team-config.yaml</span>
+              <span style="color:#8c8f94;font-size:11.5px">4.2 KB · 签名 ✓ your-org · 签发 2026-11-28</span>
+              <span style="margin-left:auto;color:#6f7377;font-size:11.5px">只读预览，未应用</span>
+            </div>
+          </div>
+          <table class="grid" style="width:100%;table-layout:fixed">
+            <thead><tr>
+              <th style="width:34px"><div class="h"></div></th>
+              <th style="width:150px"><div class="h">内容</div></th>
+              <th style="width:110px"><div class="h">数量</div></th>
+              <th><div class="h">校验结果</div></th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="gutter">1</td><td>连接</td><td>3</td><td><span class="tag g">✓</span> 新增 2 · 更新 1（密码不随包下发）</td></tr>
+              <tr><td class="gutter">2</td><td>自定义动作</td><td>5</td><td><span class="tag g">✓</span> 全部合法</td></tr>
+              <tr><td class="gutter">3</td><td>设置</td><td>12</td><td><span class="tag" style="border-color:#7a5a2a;color:#e0b786">⚠ 2 冲突</span> 其余 10 项可应用</td></tr>
+              <tr><td class="gutter">4</td><td>密级策略</td><td>1</td><td><span class="tag g">✓</span> 将锁定，界面只读</td></tr>
+            </tbody>
+          </table>
+          <div style="padding:12px 14px;border-top:1px solid #2a2c30">
+            <div style="font-size:12px;color:#8c8f94;margin-bottom:8px">冲突项（逐项选择，不提供「全部覆盖」）</div>
+            <div style="display:flex;align-items:center;gap:10px;padding:7px 10px;background:#212327;border:1px solid #34363a;border-radius:4px;margin-bottom:6px">
+              <span style="width:120px;color:#c8cace;font-size:12px">检查强度</span>
+              <span style="color:#6f7377;font-size:11.5px">本地 标准</span>
+              <span style="color:#6f7377">→</span>
+              <span style="color:#e0b786;font-size:11.5px">包内 严格</span>
+              <span style="margin-left:auto;display:flex;gap:6px">
+                <span class="tag b">采用包内</span><span class="tag">保留本地</span>
+              </span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:7px 10px;background:#212327;border:1px solid #34363a;border-radius:4px">
+              <span style="width:120px;color:#c8cace;font-size:12px">默认只读</span>
+              <span style="color:#6f7377;font-size:11.5px">本地 开</span>
+              <span style="color:#6f7377">→</span>
+              <span style="color:#e0b786;font-size:11.5px">包内 关</span>
+              <span style="margin-left:auto;display:flex;gap:6px">
+                <span class="tag">采用包内</span><span class="tag b">保留本地</span>
+              </span>
+            </div>
+          </div>
+          <div style="height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border-top:1px solid #2a2c30;background:#1e2023">
+            <span class="btn" style="background:#3574f0;border-color:#3574f0;color:#fff">应用 19 项</span>
+            <span class="btn">取消</span>
+            <span class="btn">查看原始文件</span>
+            <span style="margin-left:auto;color:#6f7377;font-size:11.5px">应用后来源标记写入每项设置</span>
+          </div>
+        </div>
+      </div>
+      <div class="panel right">
+        <div class="panel-h">来源与生效</div>
+        <div class="tree" style="padding:8px 10px;font-size:12px;color:#a9adb2;line-height:1.9">
+          <div class="kv"><span class="k">签名</span><span>ed25519 · 已验证</span></div>
+          <div class="kv"><span class="k">签发者</span><span>your-org · 管理员</span></div>
+          <div class="kv"><span class="k">有效期</span><span>2026-11-28 ~ 2027-11-28</span></div>
+          <div class="kv"><span class="k">优先级</span><span>包 &gt; 系统 &gt; 用户</span></div>
+          <div class="kv"><span class="k">撤销</span><span>断开包不回收已下发锁</span></div>
+          <div style="margin-top:8px;color:#6f7377;font-size:11.5px;line-height:1.6">
+            签名不通过时整包拒绝并显示原因，不进入逐项选择。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= V36 DDL 面板（F40） ================= -->
+  <section class="view" data-v="v36" hidden>
+    <div class="body">
+      <div class="panel left"><div class="panel-h">数据库资源管理器</div><div class="tree mount-tree"></div></div>
+      <div class="center">
+        <div class="tabs"><div class="tab on">user · DDL</div><div class="tab">索引</div><div class="tab">约束</div><div class="tab">权限</div></div>
+        <div class="edbar">
+          <div class="g">⧉</div><span class="dd">复制</span><span class="dd">另存为 .sql</span><span class="dd">格式化</span>
+          <div class="scope"><span>只读视图 · 不执行</span></div>
+        </div>
+        <div style="flex:1;min-height:0;padding:10px 12px;overflow:hidden">
+          <pre class="sql" style="height:100%;overflow:hidden;margin:0">-- public."user" · PostgreSQL 19.0
+<span class="kw">CREATE TABLE</span> public.<span class="str">"user"</span> (
+  id          bigint <span class="kw">NOT NULL DEFAULT</span> <span class="fn">nextval</span>(<span class="str">'user_id_seq'</span>::regclass),
+  name        text   <span class="kw">NOT NULL</span>,
+  status      text   <span class="kw">DEFAULT</span> <span class="str">'active'</span>,
+  is_active   boolean <span class="kw">NOT NULL DEFAULT</span> <span class="kw">true</span>,
+  profile     jsonb,
+  created_at  timestamptz <span class="kw">NOT NULL DEFAULT</span> <span class="fn">now</span>()
+);
+
+<span class="kw">ALTER TABLE</span> public.<span class="str">"user"</span> <span class="kw">ADD CONSTRAINT</span> user_pkey <span class="kw">PRIMARY KEY</span> (id);
+
+<span class="kw">CREATE INDEX</span> idx_user_status <span class="kw">ON</span> public.<span class="str">"user"</span> <span class="kw">USING</span> btree (status)
+  <span class="kw">WHERE</span> (is_active = <span class="kw">true</span>);
+
+<span class="kw">COMMENT ON TABLE</span> public.<span class="str">"user"</span> <span class="kw">IS</span> <span class="str">'演示用户表'</span>;
+<span class="kw">COMMENT ON COLUMN</span> public.<span class="str">"user"</span>.is_active <span class="kw">IS</span> <span class="str">'启用标记'</span>;</pre>
+        </div>
+      </div>
+      <div class="panel right">
+        <div class="panel-h">对象信息</div>
+        <div class="tree" style="padding:8px 10px;font-size:12px">
+          <div class="kv"><span class="k">对象</span><span>public."user"（表）</span></div>
+          <div class="kv"><span class="k">属主</span><span>postgres</span></div>
+          <div class="kv"><span class="k">行数</span><span>3（统计值）</span></div>
+          <div class="kv"><span class="k">大小</span><span>16 kB · 索引 16 kB</span></div>
+          <div class="kv"><span class="k">依赖</span><span>user_id_seq · idx_user_status</span></div>
+          <div class="kv"><span class="k">被引用</span><span>orders.user_id · order_items</span></div>
+          <div style="margin-top:10px;display:flex;gap:8px"><span class="btn">刷新定义</span><span class="btn">结构比较</span></div>
+          <div style="margin-top:8px;color:#6f7377;font-size:11.5px;line-height:1.6">定义取自服务端原文，不做美化重写；格式化只是显示层排版。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= V37 本地历史 diff（F44） ================= -->
+  <section class="view" data-v="v37" hidden>
+    <div class="body">
+      <div class="panel left"><div class="panel-h">文件</div>
+        <div class="tree" style="font-size:12.5px">
+          <div class="n" style="padding-left:6px"><span class="ch">▾</span><span class="ic i-folder">▭</span><span>sql</span></div>
+          <div class="n sel" style="padding-left:22px"><span class="ic" style="color:#4a9dc7">▭</span><span>report.sql</span><span class="cnt" style="color:#e0a33e">●</span></div>
+          <div style="padding:10px;color:#6f7377;font-size:11.5px;line-height:1.6">本地历史保留最近 30 个版本，只存本机，不依赖 Git。</div>
+        </div>
+      </div>
+      <div class="center">
+        <div class="tabs"><div class="tab on">report.sql · 本地历史</div></div>
+        <div class="edbar">
+          <span class="dd">版本：14:02 保存</span><span class="dd">对比：当前缓冲</span>
+          <div class="scope"><span>+3 / −1 行</span></div>
+        </div>
+        <div style="flex:1;min-height:0;padding:8px 0;overflow:hidden;font:12px/19px 'JetBrains Mono',Consolas,monospace">
+          <div style="display:flex;padding:0 10px;color:#6f7377"><span style="width:34px"></span><span style="width:34px"></span><span>-- 日报：用户增量</span></div>
+          <div style="display:flex;padding:0 10px"><span style="width:34px;color:#6f7377">1</span><span style="width:34px;color:#6f7377">1</span><span style="color:#c8cace">  <span class="kw">select</span> <span class="fn">date_trunc</span>(<span class="str">'day'</span>, created_at) <span class="kw">as</span> d,</span></div>
+          <div style="display:flex;padding:0 10px"><span style="width:34px;color:#6f7377">2</span><span style="width:34px;color:#6f7377">2</span><span style="color:#c8cace">         <span class="fn">count</span>(*) <span class="kw">as</span> n</span></div>
+          <div style="display:flex;padding:0 10px"><span style="width:34px;color:#6f7377">3</span><span style="width:34px;color:#6f7377">3</span><span style="color:#c8cace">  <span class="kw">from</span> <span class="str">"user"</span></span></div>
+          <div style="display:flex;padding:0 10px;background:#3a2224"><span style="width:34px;color:#e8a5a0">4</span><span style="width:34px;color:#e8a5a0">−</span><span style="color:#e8a5a0">  <span class="kw">group by</span> 1 <span class="kw">order by</span> 1 <span class="kw">desc</span>;</span></div>
+          <div style="display:flex;padding:0 10px;background:#1f2a1d"><span style="width:34px;color:#9fce8f">+</span><span style="width:34px;color:#9fce8f">4</span><span style="color:#9fce8f">  <span class="kw">group by</span> 1</span></div>
+          <div style="display:flex;padding:0 10px;background:#1f2a1d"><span style="width:34px;color:#9fce8f">+</span><span style="width:34px;color:#9fce8f">5</span><span style="color:#9fce8f">  <span class="kw">order by</span> 1 <span class="kw">desc</span>;</span></div>
+          <div style="display:flex;padding:0 10px;background:#1f2a1d"><span style="width:34px;color:#9fce8f">+</span><span style="width:34px;color:#9fce8f">6</span><span style="color:#9fce8f"> </span></div>
+          <div style="display:flex;padding:0 10px;background:#1f2a1d"><span style="width:34px;color:#9fce8f">+</span><span style="width:34px;color:#9fce8f">7</span><span style="color:#9fce8f">  <span class="kw">select</span> * <span class="kw">from</span> <span class="str">"user"</span> <span class="kw">where</span> is_active = <span class="kw">true</span>;</span></div>
+        </div>
+        <div style="height:44px;display:flex;align-items:center;gap:8px;padding:0 12px;border-top:1px solid #2a2c30;background:#1e2023">
+          <span class="btn" style="background:#3574f0;border-color:#3574f0;color:#fff">回滚到此版本</span>
+          <span class="btn">另存为副本</span>
+          <span class="btn">在标签打开该版本</span>
+          <span style="margin-left:auto;color:#6f7377;font-size:11.5px">回滚前自动存一份当前内容，可再回来</span>
+        </div>
+      </div>
+      <div class="panel right">
+        <div class="panel-h">版本<span class="r">3 / 30</span></div>
+        <div class="tree" style="font-size:12px">
+          <div class="n sel" style="padding-left:10px"><span class="ic" style="color:#8c8f94">◷</span><span>14:02 · 保存</span><span class="cnt">当前对比</span></div>
+          <div class="n" style="padding-left:10px"><span class="ic" style="color:#8c8f94">◷</span><span>13:41 · 自动保存</span></div>
+          <div class="n" style="padding-left:10px"><span class="ic" style="color:#8c8f94">◷</span><span>11:20 · 自动保存</span></div>
+          <div style="padding:10px;color:#6f7377;font-size:11.5px;line-height:1.6">
+            只保留本机版本，与磁盘文件和 Git 都无关；超过 30 个按时间淘汰。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= V38 固定列（F21） ================= -->
+  <section class="view" data-v="v38" hidden>
+    <div class="body">
+      <div class="panel left"><div class="panel-h">数据库资源管理器</div><div class="tree mount-tree"></div></div>
+      <div class="center">
+        <div class="tabs"><div class="tab on"><span class="ic" style="color:#5aa860">▦</span><span>user [postgres@10.0.0.10]</span><span class="x">✕</span></div></div>
+        <div class="rtools">
+          <div class="g">▦</div><div class="g">↻</div>
+          <div class="g" style="width:auto;padding:0 6px;font-size:11px;gap:4px;display:flex">列管理<span class="tag b" style="padding:0 5px">2</span></div>
+          <div class="scope" style="margin-left:auto"><span>横向滚动 320 px · 固定 2 列</span></div>
+        </div>
+        <div class="wobar"><span class="lab">WHERE</span><input class="w1" value="id &lt;= 20"></div>
+        <div class="gridwrap">
+          <table class="grid" style="width:100%;table-layout:fixed">
+            <thead><tr>
+              <th style="width:34px"><div class="h"></div></th>
+              <th style="width:110px"><div class="h">id<span style="font-size:9px;color:#4a9dc7">▣</span></div></th>
+              <th style="width:170px"><div class="h">name<span style="font-size:9px;color:#4a9dc7">▣</span></div></th>
+              <th style="width:150px"><div class="h">status</div></th>
+              <th style="width:150px"><div class="h">is_active</div></th>
+              <th><div class="h">created_at</div></th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="gutter">1</td><td>1</td><td>张三</td><td>active</td><td>true</td><td>2026-12-02 15:40</td></tr>
+              <tr><td class="gutter">2</td><td>2</td><td>李四</td><td>disabled</td><td>true</td><td>2026-12-02 15:40</td></tr>
+              <tr><td class="gutter">3</td><td>3</td><td>王五</td><td>active</td><td>false</td><td>2026-12-02 15:41</td></tr>
+              <tr><td class="gutter">4</td><td>4</td><td>赵六</td><td>active</td><td>true</td><td>2026-12-03 09:12</td></tr>
+            </tbody>
+          </table>
+          <div style="position:absolute;left:316px;top:0;bottom:34px;width:1px;background:#3d4045;pointer-events:none"></div>
+          <div style="position:absolute;left:317px;top:0;bottom:34px;width:14px;pointer-events:none;background:linear-gradient(90deg,#00000055,#00000000)"></div>
+          <div style="position:absolute;left:0;right:0;bottom:34px;height:8px;background:#1c1d20">
+            <div style="position:absolute;left:320px;width:300px;height:6px;top:1px;background:#3a3d42;border-radius:3px"></div>
+          </div>
+          <div class="pager"><span>20 行</span><span class="c">▾</span><span class="c">⋮</span></div>
+        </div>
+      </div>
+      <div class="panel right">
+        <div class="panel-h">列管理</div>
+        <div class="tree" style="padding:6px 0;font-size:12px">
+          <div class="n" style="padding-left:10px"><span class="ic" style="color:#4a9dc7">▣</span><span>id</span><span class="cnt">固定 1</span></div>
+          <div class="n" style="padding-left:10px"><span class="ic" style="color:#4a9dc7">▣</span><span>name</span><span class="cnt">固定 2</span></div>
+          <div class="n" style="padding-left:10px"><span class="ic" style="color:#6f7377">☐</span><span>status</span></div>
+          <div class="n" style="padding-left:10px"><span class="ic" style="color:#6f7377">☐</span><span>is_active</span></div>
+          <div class="n" style="padding-left:10px"><span class="ic" style="color:#6f7377">☐</span><span>created_at</span></div>
+          <div style="padding:8px 10px;color:#6f7377;font-size:11.5px;line-height:1.6">
+            固定顺序与列顺序一致；固定列不参与横向滚动，右侧出现分隔阴影。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= V39 空结果与超时（F05） ================= -->
+  <section class="view" data-v="v39" hidden>
+    <div class="body">
+      <div class="panel left"><div class="panel-h">数据库资源管理器</div><div class="tree mount-tree"></div></div>
+      <div class="center">
+        <div class="tabs"><div class="tab on">console [postgres@10.0.0.10]</div></div>
+        <div class="edbar"><div class="g play">▶</div><span class="dd">Tx: 自动</span><span class="dd">已执行 12 ms</span>
+          <div class="scope"><span>postgres.public</span><span class="caret">▾</span></div></div>
+        <div class="editor" style="flex:0 0 auto;height:74px">
+          <div class="lines">
+            <div class="line cur"><span class="ln">1</span><span class="ok"></span><span class="code"><span class="kw">select</span> * <span class="kw">from</span> <span class="str">"user"</span> <span class="kw">where</span> id &gt; <span class="num">1000</span>;</span></div>
+          </div>
+        </div>
+        <div class="results grow" style="margin-top:6px">
+          <div class="rtabs">
+            <span class="cap">数据库输出</span>
+            <div class="rtab on"><span class="ic" style="color:#5aa860">▦</span><span>user · 0 行</span><span class="x">✕</span></div>
+            <div class="rtab">user · 超时</div>
+            <div class="rmeta"><span>12 ms</span><span>↓</span><span>⋮</span></div>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#8c8f94">
+            <div style="font-size:26px;color:#4a4d52">▦</div>
+            <div style="font-size:14px;color:#d1d3d9">查询成功，返回 0 行</div>
+            <div style="font-size:12px;color:#6f7377">条件 id &gt; 1000 在当前已加载缓冲内无匹配，不是错误。</div>
+            <div style="display:flex;gap:8px;margin-top:6px">
+              <span class="btn">修改条件</span><span class="btn">查看执行计划</span><span class="btn">在编辑器打开</span>
+            </div>
+          </div>
+          <div class="pager"><span>0 行</span><span class="c">▾</span><span class="c">⋮</span></div>
+        </div>
+      </div>
+      <div class="panel right">
+        <div class="panel-h">空态与异常</div>
+        <div class="tree" style="padding:8px 10px;font-size:12px;color:#a9adb2;line-height:1.9">
+          <div class="kv"><span class="k">0 行</span><span>正常态，给出改条件入口</span></div>
+          <div class="kv"><span class="k">超时</span><span>可取消/延长，保留已取部分</span></div>
+          <div class="kv"><span class="k">取消</span><span>标注「用户取消」，行数保留</span></div>
+          <div class="kv"><span class="k">语法错</span><span>服务端原文，不美化</span></div>
+          <div class="kv"><span class="k">权限错</span><span>指出缺哪个权限</span></div>
+          <div style="margin-top:10px;padding:7px 9px;background:#2b2517;border:1px solid #4a3f22;border-radius:4px;color:#d9b371;font-size:11.5px;line-height:1.6">
+            超时不是空结果：网格保留已取到的行并标注「未完成」，不给 0 行文案。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= V40 连接断开（F01/F05） ================= -->
+  <section class="view" data-v="v40" hidden>
+    <div class="body">
+      <div class="panel left">
+        <div class="panel-h">数据库资源管理器</div>
+        <div class="tree mount-tree"></div>
+      </div>
+      <div class="center">
+        <div class="tabs"><div class="tab on">console [postgres@10.0.0.10]<span class="x">✕</span></div></div>
+        <div style="margin:8px 10px 0;padding:9px 11px;border:1px solid #7a3a3a;background:#2a1a1a;border-radius:5px;display:flex;align-items:center;gap:10px">
+          <span style="color:#e8a5a0;font-size:12.5px;font-weight:600">✕ 连接已断开</span>
+          <span style="color:#c8cace;font-size:12px">server closed the connection unexpectedly · 已重试 3 次（1s/2s/4s 退避）</span>
+          <span style="margin-left:auto;display:flex;gap:8px">
+            <span class="btn" style="background:#33353b">重新连接</span>
+            <span class="btn" style="background:#33353b">查看诊断</span>
+          </span>
+        </div>
+        <div class="editor" style="flex:0 0 auto;height:96px;opacity:.55">
+          <div class="lines">
+            <div class="line"><span class="ln">1</span><span class="ok"></span><span class="code"><span class="kw">select</span> * <span class="kw">from</span> <span class="str">"user"</span>;</span></div>
+            <div class="line cur"><span class="ln">2</span><span class="ok"></span><span class="code"><span class="kw">update</span> <span class="str">"user"</span> <span class="kw">set</span> status = <span class="str">'active'</span> <span class="kw">where</span> id = <span class="num">2</span>;</span></div>
+          </div>
+        </div>
+        <div class="results grow" style="margin-top:6px;opacity:.5">
+          <div class="rtabs"><span class="cap">数据库输出</span><div class="rtab">postgres.public.user</div>
+            <div class="rmeta"><span style="color:#e0a33e">上次结果 · 已过期</span></div></div>
+          <div class="gridwrap">
+            <table class="grid" style="width:100%;table-layout:fixed">
+              <thead><tr><th style="width:34px"><div class="h"></div></th><th style="width:80px"><div class="h">id</div></th><th><div class="h">name</div></th></tr></thead>
+              <tbody>
+                <tr><td class="gutter">1</td><td>1</td><td>张三</td></tr>
+                <tr><td class="gutter">2</td><td>2</td><td>李四</td></tr>
+                <tr><td class="gutter">3</td><td>3</td><td>王五</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="panel right">
+        <div class="panel-h">断线处理</div>
+        <div class="tree" style="padding:8px 10px;font-size:12px;color:#a9adb2;line-height:1.9">
+          <div class="kv"><span class="k">状态</span><span style="color:#e8a5a0">断开</span></div>
+          <div class="kv"><span class="k">未提交</span><span>2 处改动保留在本地，不丢</span></div>
+          <div class="kv"><span class="k">重连</span><span>自动退避 1s/2s/4s，之后手动</span></div>
+          <div class="kv"><span class="k">只读降级</span><span>重连后先只读，确认再放开写</span></div>
+          <div class="kv"><span class="k">事务</span><span>原事务已失效，需重新提交</span></div>
+          <div style="margin-top:10px;display:flex;gap:8px"><span class="btn">重新连接</span><span class="btn">导出诊断包</span></div>
+          <div style="margin-top:8px;color:#6f7377;font-size:11.5px;line-height:1.6">
+            断线不弹模态框打断编辑器；改动与光标位置都保留，重连后可直接再执行。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- 状态栏（共用，内容随视图切换） -->
   <div class="statusbar">
     <div class="bc"><span id="sb1">数据库控制台</span><span class="sep">›</span><span id="sb2">postgres@10.0.0.10</span><span class="sep">›</span><span id="sb3">console [postgres@10.0.0.10]</span></div>
@@ -1545,14 +2467,30 @@ VALUES
     navs.forEach(function(b){ b.classList.toggle('on', b.dataset.go === v); });
     var sb1 = document.getElementById('sb1'), sb2 = document.getElementById('sb2'),
         sb3 = document.getElementById('sb3'), sbb = document.getElementById('sbb');
-    if(v === 'v17'){ sb1.textContent='Redis'; sb2.textContent='redis@10.0.0.10'; sb3.textContent='db0 · H user:2'; }
+    if(v === 'v17'){ sb1.textContent='Redis'; sb2.textContent='redis@10.0.0.10:63791'; sb3.textContent='db0 · 0 keys · 8.12.0'; }
     else if(v === 'v5'){ sb1.textContent='数据源'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='连接设置 · 生产'; sbb.textContent='生产环境'; }
-    else if(v === 'v19'){ sb1.textContent='ER 图'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='public · 3 张表'; }
-    else if(v === 'v20'){ sb1.textContent='结果集比较'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='2 处差异'; }
-    else if(v === 'v21'){ sb1.textContent='report.sql'; sb2.textContent='本地文件'; sb3.textContent='已保存 · UTF-8 · LF'; }
-    else if(v === 'v22'){ sb1.textContent='datasurf'; sb2.textContent='CLI'; sb3.textContent='postgres@10.0.0.10'; }
-    else if(v === 'v23'){ sb1.textContent='诊断与支持'; sb2.textContent='环境体检'; sb3.textContent='9 项 · 1 异常'; }
-    else if(v === 'v24'){ sb1.textContent='表数据'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='已选 2 行'; }
+    else if(v === 'v19'){ sb1.textContent='结果集比较'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='2 处差异'; }
+    else if(v === 'v20'){ sb1.textContent='report.sql'; sb2.textContent='本地文件'; sb3.textContent='已保存 · UTF-8 · LF'; }
+    else if(v === 'v21'){ sb1.textContent='datasurf'; sb2.textContent='CLI'; sb3.textContent='postgres@10.0.0.10'; }
+    else if(v === 'v22'){ sb1.textContent='诊断与支持'; sb2.textContent='环境体检'; sb3.textContent='9 项 · 1 异常'; }
+    else if(v === 'v23'){ sb1.textContent='表数据'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='已选 2 行'; }
+    else if(v === 'v24'){ sb1.textContent='MCP 服务'; sb2.textContent='stdio'; sb3.textContent='14 / 16 工具 · 只读'; }
+    else if(v === 'v25'){ sb1.textContent='企业环境'; sb2.textContent='身份与登录'; sb3.textContent='配置包已生效'; sbb.textContent='企业策略'; }
+    else if(v === 'v26'){ sb1.textContent='console'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='补全中 · 2 表 / 6 列'; }
+    else if(v === 'v27'){ sb1.textContent='表数据'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='已选 12 格 · 待提交 12'; }
+    else if(v === 'v28'){ sb1.textContent='console'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='预检阻断 1 处'; sbb.textContent='生产环境'; }
+    else if(v === 'v29'){ sb1.textContent='表数据'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='服务端条件 1 · 本页命中 2 / 20'; }
+    else if(v === 'v30'){ sb1.textContent='外键跳转'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='orders.user_id → user.id · 1 行'; }
+    else if(v === 'v31'){ sb1.textContent='console'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='格式化预览 · 1 处语句'; }
+    else if(v === 'v32'){ sb1.textContent='工作区'; sb2.textContent='default'; sb3.textContent='3 未保存 · 1 待处理写入'; }
+    else if(v === 'v33'){ sb1.textContent='动作'; sb2.textContent='近 N 天订单'; sb3.textContent='参数 3 · 绑定执行'; }
+    else if(v === 'v34'){ sb1.textContent='表数据'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='jsonb · 校验通过 · 待提交 1'; }
+    else if(v === 'v35'){ sb1.textContent='团队配置包'; sb2.textContent='team-config.yaml'; sb3.textContent='19 项可应用 · 2 冲突'; }
+    else if(v === 'v36'){ sb1.textContent='对象定义'; sb2.textContent='public."user"'; sb3.textContent='只读 · PostgreSQL 19.0'; }
+    else if(v === 'v37'){ sb1.textContent='本地历史'; sb2.textContent='report.sql'; sb3.textContent='14:02 对比当前 · +3 −1'; }
+    else if(v === 'v38'){ sb1.textContent='表数据'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='横向 320 px · 固定 2 列'; }
+    else if(v === 'v39'){ sb1.textContent='console'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='0 行 · 12 ms'; }
+    else if(v === 'v40'){ sb1.textContent='console'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='连接已断开 · 重试 3 次'; sbb.textContent='生产环境'; }
     else { sb1.textContent='数据库控制台'; sb2.textContent='postgres@10.0.0.10'; sb3.textContent='console [postgres@10.0.0.10]'; sbb.textContent='非商业用途'; }
   }
   navs.forEach(function(b){ b.addEventListener('click', function(){ go(b.dataset.go); }); });

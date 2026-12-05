@@ -1,0 +1,44 @@
+{
+  "id": "ev_e71825ce2dd1614bee41aebb43c35c6a678ad69390e045743decc14516dce0d1",
+  "subject": {
+    "kind": "jar",
+    "sha256": "79ca7668f584e24fb6aa2b44e6c26712392af17192e97b0751ea09df8a56f3bd",
+    "name": "intellij.database.impl.jar"
+  },
+  "operation": "java_classes_find",
+  "params": {
+    "include_methods": false,
+    "limit": 40,
+    "offset": 0,
+    "path": "C:\\Users\\xizxi\\AppData\\Local\\Programs\\DataGrip\\plugins\\DatabaseTools\\lib\\modules\\intellij.database.impl.jar",
+    "query": "ColumnEditor"
+  },
+  "result": {
+    "classes": [],
+    "classes_total": 2406,
+    "matches": 0,
+    "query": "ColumnEditor"
+  },
+  "summary": "0 of 2406 classes match \"ColumnEditor\" ; showing 0.",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "windows-x86_64"
+  },
+  "limitations": [],
+  "coverage": {
+    "status": "complete",
+    "examined": 0,
+    "total": 0
+  },
+  "locations": [
+    {
+      "kind": "path",
+      "value": "C:\\Users\\xizxi\\AppData\\Local\\Programs\\DataGrip\\plugins\\DatabaseTools\\lib\\modules\\intellij.database.impl.jar"
+    }
+  ],
+  "links": []
+}
