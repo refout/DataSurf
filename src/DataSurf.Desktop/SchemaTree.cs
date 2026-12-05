@@ -1642,6 +1642,23 @@ internal sealed class SchemaTree
 
         if (canQuery)
         {
+            var copyColumns = new MenuItem { Header = "复制列清单" };
+            copyColumns.Click += async (_, _) =>
+            {
+                try
+                {
+                    var columns = await session.GetColumnsAsync(reference.Container, reference.Name, CancellationToken.None);
+                    var text = string.Join(", ", columns.Select(column => column.Name));
+                    var ok = await ClipboardText.SetAsync(_view, text);
+                    _report(ok ? "已复制 " + columns.Count + " 个列名" : "复制失败：剪贴板不可用");
+                }
+                catch (ProviderException ex)
+                {
+                    _report("读取列失败：" + ex.Message);
+                }
+            };
+            clipboard.Items.Add(copyColumns);
+
             var copyDdl = new MenuItem { Header = "复制 DDL" };
             copyDdl.Click += async (_, _) =>
             {
@@ -1786,6 +1803,21 @@ internal sealed class SchemaTree
             var select = new MenuItem { Header = "生成 SELECT" };
             select.Click += (_, _) => _generateSelect(reference);
             scripts.Items.Add(select);
+
+            var count = new MenuItem { Header = "生成 COUNT(*)" };
+            count.Click += (_, _) => _insertText?.Invoke(
+                "select count(*) from " + Qualified(reference.Container, reference.Name) + ";");
+            scripts.Items.Add(count);
+
+            var preview = new MenuItem { Header = "生成前 100 行" };
+            preview.Click += (_, _) => _insertText?.Invoke(
+                "select * from " + Qualified(reference.Container, reference.Name) + " limit 100;");
+            scripts.Items.Add(preview);
+
+            var truncate = new MenuItem { Header = "生成 TRUNCATE" };
+            truncate.Click += (_, _) => _insertText?.Invoke(
+                "truncate table " + Qualified(reference.Container, reference.Name) + ";");
+            scripts.Items.Add(truncate);
 
             if (_insertText is not null)
             {

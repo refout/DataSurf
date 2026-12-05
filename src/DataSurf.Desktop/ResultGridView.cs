@@ -839,6 +839,12 @@ internal sealed partial class ResultGridView : UserControl
         var revertRow = new MenuItem { Header = "撤销当前行改动" };
         revertRow.Click += (_, _) => RevertCurrentRow();
         editValue.Items.Add(revertRow);
+        var revertAll = new MenuItem { Header = "撤销所有单元格改动" };
+        revertAll.Click += (_, _) => RevertAllEdits();
+        editValue.Items.Add(revertAll);
+        var insertUuid = new MenuItem { Header = "插入随机 UUID", IsEnabled = Editable };
+        insertUuid.Click += (_, _) => InsertRandomUuid();
+        editValue.Items.Add(insertUuid);
         menu.Items.Add(editValue);
         var duplicate = new MenuItem { Header = "复制行…" };
         duplicate.Click += (_, _) => DuplicateRowRequested?.Invoke();
@@ -902,6 +908,18 @@ internal sealed partial class ResultGridView : UserControl
         var clearSort = new MenuItem { Header = "清除本地排序" };
         clearSort.Click += (_, _) => ClearLocalSort();
         menu.Items.Add(clearSort);
+        var countRows = new MenuItem { Header = "统计行数" };
+        countRows.Click += (_, _) => ReportRowCount();
+        menu.Items.Add(countRows);
+        var toggleAggregate = new MenuItem
+        {
+            Header = _aggregateBar?.IsVisible == true ? "隐藏聚合条" : "显示聚合条",
+        };
+        toggleAggregate.Click += (_, _) => ToggleAggregation();
+        menu.Items.Add(toggleAggregate);
+        var copyAggregate = new MenuItem { Header = "复制聚合结果" };
+        copyAggregate.Click += (_, _) => _ = CopyAggregationAsync();
+        menu.Items.Add(copyAggregate);
         menu.Items.Add(new Separator());
         var hideEmpty = new MenuItem { Header = "隐藏空列" };
         hideEmpty.Click += (_, _) => HideEmptyColumns();
@@ -1889,8 +1907,32 @@ internal sealed partial class ResultGridView : UserControl
     /// <summary>当前显示的行数（筛选后）。</summary>
     public int VisibleRowCount => _rows.Count;
 
-    internal string DebugMultiSort()
+    /// <summary>自检：撤销全部、插入 UUID、行数统计、聚合条开关与复制文本。</summary>
+    internal string DebugGridActions()
     {
+        if (_result is null)
+        {
+            return "ACTIONS no_result";
+        }
+
+        DebugSelectFirstCell();
+        var before = EditCount;
+        InsertRandomUuid();
+        var afterUuid = EditCount;
+        ReportRowCount();
+        AggregationVisible = true;
+        var shown = AggregationVisible;
+        RefreshAggregation();
+        var aggregate = (_aggregateText.Text ?? string.Empty).Length;
+        RevertAllEdits();
+        var afterRevert = EditCount;
+        AggregationVisible = false;
+        return "ACTIONS before=" + before + " uuid=" + afterUuid + " revert=" + afterRevert +
+               " aggregateLen=" + aggregate + " aggShown=" + (shown ? 1 : 0) +
+               " rows=" + _result.Rows.Count + " visible=" + _rows.Count;
+    }
+
+    internal string DebugMultiSort()    {
         if (_result is null || _result.Columns.Count < 3)
         {
             return "MULTISORT no_columns";
@@ -3062,6 +3104,67 @@ internal sealed partial class ResultGridView : UserControl
         {
             SortDirectionRequested?.Invoke(column, descending);
         }
+    }
+
+    private void RevertAllEdits()
+    {
+        var count = EditCount;
+        if (count == 0)
+        {
+            StatusRequested?.Invoke("没有待提交的改动");
+            return;
+        }
+
+        ClearEdits();
+        StatusRequested?.Invoke("已撤销全部 " + count + " 处改动");
+    }
+
+    private void InsertRandomUuid()
+    {
+        if (!Editable)
+        {
+            StatusRequested?.Invoke("当前结果不可编辑");
+            return;
+        }
+
+        SetCurrentCellValue(Guid.NewGuid().ToString(), "已插入随机 UUID，待提交");
+    }
+
+    private void ReportRowCount()
+    {
+        if (_result is null)
+        {
+            StatusRequested?.Invoke("还没有结果集");
+            return;
+        }
+
+        StatusRequested?.Invoke(
+            "结果共 " + _result.Rows.Count + " 行 · 当前显示 " + _rows.Count + " 行 · 待提交 " + EditCount + " 格");
+    }
+
+    private void ToggleAggregation()
+    {
+        AggregationVisible = !AggregationVisible;
+        StatusRequested?.Invoke(AggregationVisible ? "已显示聚合条" : "已隐藏聚合条");
+    }
+
+    private async Task CopyAggregationAsync()
+    {
+        if (!AggregationVisible)
+        {
+            StatusRequested?.Invoke("聚合条未显示，先显示再复制");
+            return;
+        }
+
+        var text = _aggregateText.Text ?? string.Empty;
+        if (text.Length == 0)
+        {
+            StatusRequested?.Invoke("聚合条没有内容");
+            return;
+        }
+
+        var ok = TopLevel.GetTopLevel(this) is Window owner && await ClipboardText.SetAsync(owner, text);
+        StatusRequested?.Invoke(ok ? "已复制聚合结果" : "剪贴板不可用");
     }
 
     private void HideCurrentColumn()

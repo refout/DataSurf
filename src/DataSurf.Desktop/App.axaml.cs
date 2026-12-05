@@ -1006,6 +1006,17 @@ public partial class App : Application
                     Console.WriteLine(window.DebugTreeTable());
                 }
 
+                if (Environment.GetEnvironmentVariable("DS_UI_ACTIONS") is { Length: > 0 })
+                {
+                    Console.WriteLine(window.DebugGridActions());
+                }
+
+                if (Environment.GetEnvironmentVariable("DS_UI_RENAMETAB") is { Length: > 0 } tabName)
+                {
+                    window.AddQueryTabForTest(string.Empty);
+                    Console.WriteLine(window.DebugRenameTab(tabName));
+                }
+
                 if (Environment.GetEnvironmentVariable("DS_UI_TREE_SHOT") is { Length: > 0 } treeShot)
                 {
                     var treeWindow = GridTreeWindow.ForTest("id", window.CurrentGridForTest.BuildTreeNodes(0));

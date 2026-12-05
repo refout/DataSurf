@@ -1531,6 +1531,7 @@ internal sealed class ShellWindow : Window
             Item("恢复关闭的查询页\tCtrl+Shift+T", () => { ReopenClosedDocument(); return Task.CompletedTask; }),
             Item("下一个页签\tCtrl+Tab", () => { CycleDocument(1); return Task.CompletedTask; }),
             Item("上一个页签\tCtrl+Shift+Tab", () => { CycleDocument(-1); return Task.CompletedTask; }),
+            Item("重命名当前页签…", () => RenameActiveTabAsync()),
             Item("关闭右侧页签", () => { CloseDocumentsToRight(); return Task.CompletedTask; }),
             Item("关闭左侧页签", () => { CloseDocumentsToLeft(); return Task.CompletedTask; }),
             Item("关闭未修改页签", () => { CloseUnmodifiedDocuments(); return Task.CompletedTask; }),
@@ -7838,6 +7839,7 @@ internal sealed class ShellWindow : Window
         entries.Add(new SearchEntry("命令", "跳到下一个 NULL", "结果", () => ActiveGrid.GoToAdjacentNull(true, false)));
         entries.Add(new SearchEntry("命令", "跳到下一个非 NULL", "结果", () => ActiveGrid.GoToAdjacentNull(true, true)));
         entries.Add(new SearchEntry("命令", "下一个页签", "Ctrl+Tab", () => CycleDocument(1)));
+        entries.Add(new SearchEntry("命令", "重命名页签", "页签", () => _ = RenameActiveTabAsync()));
         entries.Add(new SearchEntry("命令", "上一个页签", "Ctrl+Shift+Tab", () => CycleDocument(-1)));
         entries.Add(new SearchEntry("命令", "关闭右侧页签", "页签", CloseDocumentsToRight));
         entries.Add(new SearchEntry("命令", "关闭左侧页签", "页签", CloseDocumentsToLeft));
@@ -9562,6 +9564,24 @@ internal sealed class ShellWindow : Window
 
     internal string DebugTreeTable() => ActiveGrid.DebugTreeTable();
 
+    internal string DebugGridActions() => ActiveGrid.DebugGridActions();
+
+    internal string DebugRenameTab(string name)
+    {
+        if (_activeQuery is null)
+        {
+            return "RENAMETAB no_query";
+        }
+
+        _activeQuery.Title = name;
+        if (_activeQuery.HeaderText is { } label)
+        {
+            label.Text = name;
+        }
+
+        return "RENAMETAB " + _activeQuery.Title + " header=" + (_activeQuery.HeaderText?.Text ?? "-");
+    }
+
     internal string DebugHideOtherColumns() => ActiveGrid.DebugHideOtherColumns();
 
     internal async Task<string> DebugUsagesAsync(string schema, string table)
@@ -9615,6 +9635,36 @@ internal sealed class ShellWindow : Window
         SetSql(sql);
         SetStatus("已生成反向引用查询，执行中");
         await ExecuteAsync();
+    }
+
+    /// <summary>重命名当前查询页签；表页签名称跟表走，不在这里改。</summary>
+    private async Task RenameActiveTabAsync()
+    {
+        if (_activeQuery is null)
+        {
+            SetStatus(CurrentTableDoc is null ? "没有活动页签" : "表页签名称跟表名走，不能单独改名", error: true);
+            return;
+        }
+
+        var name = await PromptWindow.ShowAsync(
+            this,
+            "重命名页签",
+            "页签名称",
+            _activeQuery.Title,
+            "确定",
+            "只改页签显示名，不影响文件与 SQL。");
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return;
+        }
+
+        _activeQuery.Title = name.Trim();
+        if (_activeQuery.HeaderText is { } label)
+        {
+            label.Text = _activeQuery.Title;
+        }
+
+        SetStatus("页签已重命名为 " + _activeQuery.Title);
     }
 
     internal string DebugShowInEditor(string column, string text)
