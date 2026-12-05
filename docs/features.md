@@ -2075,9 +2075,9 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 | --- | --- | --- |
 | F01 连接管理 | F01-1 至 F01-6 | M1 |
 | F02 凭据与降级 | F02-1 至 F02-5 | M1 |
-| F03 结构浏览 | F03-1 至 F03-17 | M1 |
+| F03 结构浏览 | F03-1 至 F03-18 | M1 |
 | F04 编辑器与执行 | F04-1 至 F04-1970 | M1 |
-| F05 结果网格 | F05-1 至 F05-288 | M1 |
+| F05 结果网格 | F05-1 至 F05-289 | M1 |
 | F06 导出 | F06-1 至 F06-5 | M1 |
 | F07 文档与工作区 | F07-1 至 F07-42 | M1 |
 | F08 表数据编辑 | F08-1 至 F08-5 | M2 |
@@ -2120,7 +2120,7 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 | F45 编辑器内检查 | F45-1 至 F45-11 | M2 |
 | F46 服务器目录 | F46-1 至 F46-4 | M2 |
 
-合计 246 条验收断言（原 228 条，F20 两条迁出、新增 F45 十一条、F20 三条、F28 一条与 F16 两条、F46 四条，迁出的按新归属只计一次）。
+合计 248 条验收断言（原 228 条，F20 两条迁出、新增 F45 十一条、F20 三条、F28 一条与 F16 两条、F46 四条、F03 一条与 F05 一条，迁出的按新归属只计一次）。
 
 ---
 
@@ -2275,3 +2275,8 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 再补 2 项（F03-17、F05-286）：CREATE TABLE 生成接会话方言，自增列按库输出 identity/auto_increment，SQLite 不补句子；反向引用与对象依赖的 PG 目录查询加能力位，非 PG 连接直接说明不支持而不是发错 SQL。新增 2 条测试（共 226 项全绿），自检 DDL lines=6 columns=3 pk=1 head=create table "public"."orders" ( 与 REFERENCING count=1 first=public.orders hasSql=1 len=62。功能编号累计 2324。
 再补 1 项（F05-287）：表数据页统计总行数改为可取消，二次点击立即取消，默认 20 秒超时，按钮文案在“总行数/取消统计”间切换。自检 `COUNT total=3 label=第 1 页 · 共 3 行`，功能编号累计 2325。
 再补 1 项（F05-288）：表数据页 Tx 位从只读文字改为真实事务控制，点击开始事务后出现“提交事务/回滚事务”，所有语句挂在同一 DbTransaction 上。自检 `TX began=1 after=0 remaining=0`（事务内插入后回滚，表内 0 行），截图 `ds-tx-ui.png`。功能编号累计 2326。
+
+再补 1 项（F05-289）：查询结果区服务端取下一批。单条 SELECT（含 WITH）包成 `select * from (<原 SQL>) ds_page` 后按方言分页；SQL Server 只在有顶层 ORDER BY 时直挂 offset/fetch，否则拒绝；参数化查询沿用首屏绑定值重新绑定；多语句、写语句、explain/pragma、FOR UPDATE/FOR SHARE、结尾未闭合注释一律拒绝并说明原因。offset 按已加载总量而非可见子集，筛选态追加不重复。自检 `第一页 2 行 / 第二页 2 行 / 无重叠 / PAGE_PROBE=PASS`，测试 250 项全绿。功能编号累计 2327。
+再补 1 项（F03-18）：SQLite 反向引用改走 `sqlite_master join pragma_foreign_key_list(m.name)` 目录，六列与 PG 同序（约束名、schema、子表、子列、父列、序号），组合外键按 seq 保序，schema 固定 main；mysql/sqlserver 等仍明确不支持。自检 `child_a#0|main|child_a|parent_id|id|0`、`child_b#0|main|child_b|tenant|code|1`，测试 228 项全绿。功能编号累计 2328。
+
+另增 `docs/datagrip-coverage.md`：DataGrip 2026.3 的 2866 条 action 逐条台账，按 13 个模块分组，已实现 130 / 部分 11 / 未实现 2725，覆盖率 4.7%；附录 2866 行与 `docs/datagrip-actions.txt` 逐条对齐（id 集合与顺序 0 差异），已实现项均带 file:line 或菜单文案证据。该台账只表示动作面映射，不等于逐条行为等价。
