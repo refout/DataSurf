@@ -480,7 +480,9 @@ internal sealed partial class ResultGridView : UserControl
             sample ??= title + "=" + (text.Length > 40 ? text[..40].ReplaceLineEndings("|") : text.ReplaceLineEndings("|"));
         }
 
-        return "FILLED=" + filled + "/" + formats.Count + " EMPTY=" + string.Join(",", empty) + " SAMPLE=" + sample;
+        var duplicates = formats.GroupBy(static format => format.Title).Count(group => group.Count() > 1);
+        return "FILLED=" + filled + "/" + formats.Count + " EMPTY=" + string.Join(",", empty) +
+               " DUP=" + duplicates + " SAMPLE=" + sample;
     }
 
     internal string DebugGridColumnOps()

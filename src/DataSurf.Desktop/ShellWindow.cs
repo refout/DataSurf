@@ -2719,6 +2719,7 @@ internal sealed class ShellWindow : Window
         }
 
         return "TEXT=" + ok + "/" + TextTransformCatalog.All.Count + " CHANGED=" + changed +
+               " DUP=" + TextTransformCatalog.All.GroupBy(static transform => transform.Title).Count(group => group.Count() > 1) +
                (failed.Count == 0 ? string.Empty : " FAILED=" + string.Join(",", failed));
     }
 
@@ -9932,7 +9933,8 @@ internal sealed class ShellWindow : Window
         }
 
         _editor.Text = string.Empty;
-        return "TEMPLATES=" + ok + "/" + SqlTemplates.All.Count;
+        var duplicates = SqlTemplates.All.GroupBy(static template => template.Title).Count(group => group.Count() > 1);
+        return "TEMPLATES=" + ok + "/" + SqlTemplates.All.Count + " DUP=" + duplicates;
     }
 
     /// <summary>自检：页签批量导航、移动、排序与字号。</summary>

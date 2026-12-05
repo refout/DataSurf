@@ -67,7 +67,7 @@ internal static class SqlTemplatesExtra
 
         new("DML", "INSERT DEFAULT VALUES", "insert into table_name default values;"),
         new("DML", "INSERT RETURNING", "insert into table_name (column1, column2)\nvalues ($0, value2)\nreturning *;"),
-        new("DML", "UPDATE FROM", "update target_table t\nset column1 = s.column1\nfrom source_table s\nwhere s.id = t.id\nreturning t.*;"),
+        new("DML", "UPDATE FROM 返回", "update target_table t\nset column1 = s.column1\nfrom source_table s\nwhere s.id = t.id\nreturning t.*;"),
         new("DML", "UPDATE RETURNING", "update table_name\nset column1 = $0\nwhere condition\nreturning *;"),
         new("DML", "DELETE RETURNING", "delete from table_name\nwhere $0\nreturning *;"),
         new("DML", "MERGE", "merge into target_table t\nusing source_table s on s.id = t.id\nwhen matched then update set column1 = s.column1\nwhen not matched then insert (id, column1) values (s.id, s.column1);"),
