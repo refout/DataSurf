@@ -7,8 +7,26 @@ namespace DataSurf.Desktop;
 /// <summary>往系统剪贴板写纯文本。</summary>
 internal static class ClipboardText
 {
-    public static async Task<bool> SetAsync(Control owner, string text)
+    public static async Task<string?> TryGetAsync(Control owner)
     {
+        var top = TopLevel.GetTopLevel(owner);
+        if (top?.Clipboard is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            var data = await top.Clipboard.TryGetDataAsync();
+            return data is null ? null : await data.TryGetTextAsync();
+        }
+        catch (Exception ex) when (ex is COMException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    public static async Task<bool> SetAsync(Control owner, string text)    {
         var top = TopLevel.GetTopLevel(owner);
         if (top?.Clipboard is null)
         {

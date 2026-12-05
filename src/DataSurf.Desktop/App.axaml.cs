@@ -1016,6 +1016,22 @@ public partial class App : Application
                     chartWindow.Close();
                 }
 
+                if (Environment.GetEnvironmentVariable("DS_UI_CELLCMP_SHOT") is { Length: > 0 } cellCompareShot)
+                {
+                    var cellCompare = CellCompareWindow.ForTest(
+                        "note",
+                        Environment.GetEnvironmentVariable("DS_UI_CELLCMP_LEFT") ?? "select 1",
+                        Environment.GetEnvironmentVariable("DS_UI_CELLCMP_RIGHT") ?? "select 2");
+                    cellCompare.Show();
+                    await Task.Delay(300);
+                    Console.WriteLine("CELLCMP " + cellCompare.SummaryForTest);
+                    using var cellCompareBitmap = new RenderTargetBitmap(new PixelSize(980, 560), new Vector(96, 96));
+                    cellCompareBitmap.Render(cellCompare);
+                    cellCompareBitmap.Save(cellCompareShot, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + cellCompareShot + " 980x560 cellcmp");
+                    cellCompare.Close();
+                }
+
                 if (Environment.GetEnvironmentVariable("DS_UI_TRANSPOSE_SHOT") is { Length: > 0 } transposeShot)
                 {
                     var transposeWindow = GridTransposeWindow.ForTest(window.CurrentGridForTest);

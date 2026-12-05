@@ -276,6 +276,29 @@ internal sealed partial class ResultGridView : UserControl
         return true;
     }
 
+    /// <summary>当前单元格按显示规则转文本；二进制转十六进制，超长截断。</summary>
+    public bool TryGetCurrentCellText(out string column, out string text)
+    {
+        if (!TryGetCurrentCell(out column, out var value))
+        {
+            text = string.Empty;
+            return false;
+        }
+
+        text = value switch
+        {
+            null => "NULL",
+            byte[] bytes => System.Convert.ToHexString(bytes),
+            _ => System.Convert.ToString(value) ?? string.Empty,
+        };
+        if (text.Length > 100_000)
+        {
+            text = text[..100_000] + Environment.NewLine + "-- 已截断，仅显示前 100000 字符";
+        }
+
+        return true;
+    }
+
     /// <summary>复制为语句：模式 + 选中行 + 选中列名。</summary>
     public event Action<string, IReadOnlyList<int>, IReadOnlyList<string>>? CopySqlRequested;
 
@@ -293,6 +316,8 @@ internal sealed partial class ResultGridView : UserControl
     public event Action? TransposeRequested;
 
     public event Action<string, string>? EditInEditorRequested;
+
+    public event Action<string, string>? CompareCellRequested;
 
     /// <summary>选中某一行（按可见顺序）。</summary>
     public void SelectRow(int index)
@@ -781,25 +806,22 @@ internal sealed partial class ResultGridView : UserControl
         var showInEditor = new MenuItem { Header = "在编辑器中打开" };
         showInEditor.Click += (_, _) =>
         {
-            if (!TryGetCurrentCell(out var column, out var value))
+            if (TryGetCurrentCellText(out var column, out var text))
             {
-                return;
+                EditInEditorRequested?.Invoke(column, text);
             }
-
-            var text = value switch
-            {
-                null => "NULL",
-                byte[] bytes => System.Convert.ToHexString(bytes),
-                _ => System.Convert.ToString(value) ?? string.Empty,
-            };
-            if (text.Length > 100_000)
-            {
-                text = text[..100_000] + Environment.NewLine + "-- 已截断，仅显示前 100000 字符";
-            }
-
-            EditInEditorRequested?.Invoke(column, text);
         };
         menu.Items.Add(showInEditor);
+
+        var compareCell = new MenuItem { Header = "比较单元格…" };
+        compareCell.Click += (_, _) =>
+        {
+            if (TryGetCurrentCellText(out var column, out var text))
+            {
+                CompareCellRequested?.Invoke(column, text);
+            }
+        };
+        menu.Items.Add(compareCell);
         var editValue = new MenuItem { Header = "编辑值", IsEnabled = Editable };
         var setNull = new MenuItem { Header = "设为 NULL" };
         setNull.Click += (_, _) => SetCurrentCellValue(null, "已设为 NULL，待提交");

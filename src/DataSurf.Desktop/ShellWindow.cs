@@ -366,6 +366,7 @@ internal sealed class ShellWindow : Window
         _grid.InspectRequested += (column, value) => ShowLargeObject(column, value);
         _grid.TransposeRequested += () => GridTransposeWindow.ShowFor(_grid, this);
         _grid.EditInEditorRequested += ShowTextInEditor;
+        _grid.CompareCellRequested += (column, text) => _ = CompareCurrentCellAsync(column, text);
         _grid.GoToRowRequested += () => _ = GoToRowAsync();
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         Opened += async (_, _) =>
@@ -1851,6 +1852,15 @@ internal sealed class ShellWindow : Window
                 if (ActiveGrid.TryGetCurrentCell(out var column, out var value))
                 {
                     ShowTextInEditor(column, System.Convert.ToString(value) ?? "NULL");
+                }
+
+                return Task.CompletedTask;
+            }),
+            Item("比较当前单元格…", () =>
+            {
+                if (ActiveGrid.TryGetCurrentCellText(out var column, out var text))
+                {
+                    _ = CompareCurrentCellAsync(column, text);
                 }
 
                 return Task.CompletedTask;
@@ -9639,6 +9649,12 @@ internal sealed class ShellWindow : Window
         SetStatus(_historyBrowser.AtDraft
             ? "已回到翻历史前的草稿"
             : "历史 " + _historyBrowser.Position + " / " + _historyBrowser.Count);
+    }
+
+    private async Task CompareCurrentCellAsync(string column, string text)
+    {
+        var clipboard = await ClipboardText.TryGetAsync(this) ?? string.Empty;
+        CellCompareWindow.ShowFor(column, text, clipboard, this);
     }
 
     /// <summary>把单元格值放进一个新查询页，只做文本承载，不自动执行。</summary>
