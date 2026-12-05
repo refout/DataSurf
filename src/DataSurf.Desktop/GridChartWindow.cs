@@ -11,6 +11,7 @@ internal sealed class GridChartWindow : Window
 {
     private readonly ResultGridView _grid;
     private readonly ComboBox _columns = new();
+    private readonly ComboBox _order = new();
     private readonly Canvas _canvas = new();
     private readonly TextBlock _summary = new();
 
@@ -33,10 +34,21 @@ internal sealed class GridChartWindow : Window
 
     internal string SummaryForTest => _summary.Text ?? string.Empty;
 
+    internal int OrderForTest
+    {
+        get => _order.SelectedIndex;
+        set => _order.SelectedIndex = value;
+    }
+
     private Control BuildLayout()
     {
         _columns.MinWidth = 180;
         _columns.SelectionChanged += (_, _) => Draw();
+
+        _order.ItemsSource = new[] { "行序", "值升序", "值降序" };
+        _order.SelectedIndex = 0;
+        _order.MinWidth = 100;
+        _order.SelectionChanged += (_, _) => Draw();
 
         _summary.FontSize = 11;
         _summary.Foreground = Palette.Muted;
@@ -58,6 +70,7 @@ internal sealed class GridChartWindow : Window
                     VerticalAlignment = VerticalAlignment.Center,
                 },
                 _columns,
+                _order,
                 _summary,
             },
         };
@@ -105,6 +118,14 @@ internal sealed class GridChartWindow : Window
         }
 
         var bars = _grid.ChartBars(columns[selected].Index);
+        if (_order.SelectedIndex == 1)
+        {
+            bars = bars.OrderBy(static bar => bar.Value).ToArray();
+        }
+        else if (_order.SelectedIndex == 2)
+        {
+            bars = bars.OrderByDescending(static bar => bar.Value).ToArray();
+        }
         var max = bars.Count == 0 ? 1 : Math.Max(1, bars.Max(static bar => Math.Abs(bar.Value)));
         const double labelWidth = 46;
         const double barMax = 560;

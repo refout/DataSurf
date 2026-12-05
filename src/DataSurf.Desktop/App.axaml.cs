@@ -933,6 +933,11 @@ public partial class App : Application
                 await Task.Delay(200);
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_HISTORY") is { Length: > 0 })
+            {
+                Console.WriteLine(window.DebugHistory());
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_GRIDVIEW") is { Length: > 0 } gridView)
             {
                 var parts = gridView.Split(':', 2);
@@ -966,6 +971,12 @@ public partial class App : Application
                 if (Environment.GetEnvironmentVariable("DS_UI_CHART_SHOT") is { Length: > 0 } chartShot)
                 {
                     var chartWindow = GridChartWindow.ForTest(window.CurrentGridForTest);
+                    if (Environment.GetEnvironmentVariable("DS_UI_CHART_ORDER") is { Length: > 0 } chartOrder
+                        && int.TryParse(chartOrder, out var orderIndex))
+                    {
+                        chartWindow.OrderForTest = orderIndex;
+                    }
+
                     chartWindow.Show();
                     await Task.Delay(500);
                     Console.WriteLine("CHART " + chartWindow.SummaryForTest);

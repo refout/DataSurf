@@ -231,6 +231,7 @@ internal sealed class ShellWindow : Window
     private string _targetTable = string.Empty;
     private string _lastSql = string.Empty;
     private string _lastGridFind = string.Empty;
+    private QueryHistoryBrowser? _historyBrowser;
     private readonly DispatcherTimer _checkTimer;
 
     private IDbSession? _session;
@@ -1895,6 +1896,9 @@ internal sealed class ShellWindow : Window
                 SetStatus("正在停止执行…");
                 return Task.CompletedTask;
             }),
+            new Separator(),
+            Item("上一条历史语句", () => { NavigateHistory(-1); return Task.CompletedTask; }),
+            Item("下一条历史语句", () => { NavigateHistory(1); return Task.CompletedTask; }),
             new Separator(),
             Item("执行计划对比…", () =>
             {
@@ -9511,9 +9515,70 @@ internal sealed class ShellWindow : Window
             : "未找到：" + _lastGridFind, error: false);
     }
 
-    private void ShowCurrentCell()
+    internal string DebugHistory()
     {
-        if (!ActiveGrid.TryGetCurrentCell(out var column, out var value))
+        var original = _editor.Text ?? string.Empty;
+        NavigateHistory(-1);
+        var first = _editor.Text ?? string.Empty;
+        NavigateHistory(-1);
+        var second = _editor.Text ?? string.Empty;
+        NavigateHistory(1);
+        var back = _editor.Text ?? string.Empty;
+        NavigateHistory(1);
+        var draft = _editor.Text ?? string.Empty;
+        var result = "HISTORY count=" + (_historyBrowser?.Count ?? 0)
+                                    + " first=" + first.Length
+                                    + " second=" + second.Length
+                                    + " back=" + back.Length
+                                    + " draft=" + draft.Length
+                                    + " restored=" + (draft == original ? 1 : 0);
+        _editor.Document.Replace(0, _editor.Document.TextLength, original);
+        return result;
+    }
+
+    /// <summary>在当前控制台里上下翻查询历史；翻到最新再往下回到翻之前的草稿。</summary>
+    private void NavigateHistory(int direction)
+    {
+        var entries = _history.Snapshot()
+            .Where(entry => string.IsNullOrEmpty(_connectionName)
+                            || entry.Connection.Equals(_connectionName, StringComparison.OrdinalIgnoreCase))
+            .Select(static entry => entry.Sql)
+            .ToArray();
+        if (entries.Length == 0)
+        {
+            entries = _history.Snapshot().Select(static entry => entry.Sql).ToArray();
+        }
+
+        if (entries.Length == 0)
+        {
+            SetStatus("当前连接没有查询历史", error: true);
+            return;
+        }
+
+        if (_historyBrowser is null || (_historyBrowser.AtDraft && direction < 0))
+        {
+            _historyBrowser = new QueryHistoryBrowser(entries);
+        }
+
+        var moved = direction < 0
+            ? _historyBrowser.Previous(_editor.Text ?? string.Empty)
+            : _historyBrowser.Next();
+        if (!moved)
+        {
+            SetStatus(direction < 0 ? "已经到最早一条历史语句" : "已经在最新草稿");
+            return;
+        }
+
+        var sql = _historyBrowser.Current;
+        _editor.Document.Replace(0, _editor.Document.TextLength, sql);
+        _editor.TextArea.Caret.Offset = sql.Length;
+        SetStatus(_historyBrowser.AtDraft
+            ? "已回到翻历史前的草稿"
+            : "历史 " + _historyBrowser.Position + " / " + _historyBrowser.Count);
+    }
+
+    private void ShowCurrentCell()
+    {        if (!ActiveGrid.TryGetCurrentCell(out var column, out var value))
         {
             SetStatus("先选中一个单元格", error: true);
             return;
@@ -9530,25 +9595,39 @@ internal sealed class ShellWindow : Window
             return;
         }
 
+        var binary = value as byte[];
         var safe = string.Concat(column.Split(Path.GetInvalidFileNameChars(), StringSplitOptions.RemoveEmptyEntries));
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "单元格另存为",
-            SuggestedFileName = string.IsNullOrWhiteSpace(safe) ? "cell.txt" : safe + ".txt",
-            DefaultExtension = "txt",
-            FileTypeChoices = new[]
-            {
-                new FilePickerFileType("文本") { Patterns = new[] { "*.txt" } },
-                new FilePickerFileType("全部文件") { Patterns = new[] { "*" } },
-            },
+            Title = binary is null ? "单元格另存为" : "LOB 另存为",
+            SuggestedFileName = (string.IsNullOrWhiteSpace(safe) ? "cell" : safe) + (binary is null ? ".txt" : ".bin"),
+            DefaultExtension = binary is null ? "txt" : "bin",
+            FileTypeChoices = binary is null
+                ? new[]
+                {
+                    new FilePickerFileType("文本") { Patterns = new[] { "*.txt" } },
+                    new FilePickerFileType("全部文件") { Patterns = new[] { "*" } },
+                }
+                : new[]
+                {
+                    new FilePickerFileType("二进制") { Patterns = new[] { "*.bin", "*.dat" } },
+                    new FilePickerFileType("全部文件") { Patterns = new[] { "*" } },
+                },
         });
         if (file is null)
         {
             return;
         }
 
-        var text = value?.ToString() ?? string.Empty;
         await using var stream = await file.OpenWriteAsync();
+        if (binary is not null)
+        {
+            await stream.WriteAsync(binary);
+            SetStatus("已保存 LOB 到 " + file.Name + " · " + binary.Length + " 字节");
+            return;
+        }
+
+        var text = value?.ToString() ?? string.Empty;
         await using var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false));
         await writer.WriteAsync(text);
         SetStatus("已保存单元格到 " + file.Name + " · " + text.Length + " 字符");
