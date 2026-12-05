@@ -42,6 +42,10 @@ internal sealed class TableDocument : UserControl
     private readonly Button _countRows = new();
 
     private CancellationTokenSource? _countCancel;
+
+    private readonly TextBlock _txLabel = new();
+    private readonly Button _txCommit = new();
+    private readonly Button _txRollback = new();
     private long? _totalRows;
     private string _lastSql = string.Empty;
     private int _offset;
@@ -326,7 +330,7 @@ internal sealed class TableDocument : UserControl
                 BuildDeleteButton(),
                 _undo,
                 _redo,
-                TxLabel(),
+                BuildTxControl(),
                 Divider(),
                 BuildColumnsButton(),
                 ddl,
@@ -453,6 +457,7 @@ internal sealed class TableDocument : UserControl
         body.Children.Add(_grid);
 
         Content = body;
+        UpdateTxControl();
 
         _grid.EditsChanged += UpdateEditBar;
         _grid.CopySqlRequested += (mode, _, _) => _ = CopySqlAsync(mode);
@@ -541,18 +546,90 @@ internal sealed class TableDocument : UserControl
     }
 
     /// <summary>DataGrip 的 Tx 状态位；当前会话按自动提交工作，不放假开关。</summary>
-    private static TextBlock TxLabel()
+    private Control BuildTxControl()
     {
-        var label = new TextBlock
+        _txLabel.Text = "Tx: 自动";
+        _txLabel.FontSize = 11;
+        _txLabel.Foreground = Palette.Muted;
+        _txLabel.VerticalAlignment = VerticalAlignment.Center;
+        _txLabel.Margin = new Thickness(4, 0, 4, 0);
+        _txLabel.Cursor = new Cursor(StandardCursorType.Hand);
+        ToolTip.SetTip(_txLabel, "点一下开始事务；手动后可用右侧按钮提交或回滚");
+        _txLabel.PointerPressed += async (_, _) => await ToggleTransactionAsync();
+
+        _txCommit.Content = "提交事务";
+        _txCommit.FontSize = 11;
+        _txCommit.Padding = new Thickness(6, 1, 6, 1);
+        _txCommit.IsVisible = false;
+        _txCommit.Click += async (_, _) => await FinishTransactionAsync(commit: true);
+        _txRollback.Content = "回滚事务";
+        _txRollback.FontSize = 11;
+        _txRollback.Padding = new Thickness(6, 1, 6, 1);
+        _txRollback.IsVisible = false;
+        _txRollback.Click += async (_, _) => await FinishTransactionAsync(commit: false);
+
+        return new StackPanel
         {
-            Text = "Tx: 自动",
-            FontSize = 11,
-            Foreground = Palette.Muted,
+            Orientation = Orientation.Horizontal,
+            Spacing = 2,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(4, 0, 4, 0),
+            Children = { _txLabel, _txCommit, _txRollback },
         };
-        ToolTip.SetTip(label, "自动提交：提交后的改动立即写库");
-        return label;
+    }
+
+    private void UpdateTxControl()
+    {
+        var manual = _session.InTransaction;
+        _txLabel.Text = manual ? "Tx: 手动" : "Tx: 自动";
+        _txLabel.Foreground = manual ? Palette.Accent : Palette.Muted;
+        _txCommit.IsVisible = manual;
+        _txRollback.IsVisible = manual;
+    }
+
+    private async Task ToggleTransactionAsync()
+    {
+        if (_session.InTransaction)
+        {
+            StatusSink?.Invoke("已在手动事务里，用“提交事务”或“回滚事务”结束");
+            return;
+        }
+
+        try
+        {
+            await _session.BeginAsync(CancellationToken.None);
+            UpdateTxControl();
+            StatusSink?.Invoke("已开始事务：之后的改动在提交前不落库");
+        }
+        catch (ProviderException ex)
+        {
+            StatusSink?.Invoke("开始事务失败：" + ex.Message);
+        }
+    }
+
+    private async Task FinishTransactionAsync(bool commit)
+    {
+        try
+        {
+            if (commit)
+            {
+                await _session.CommitAsync(CancellationToken.None);
+            }
+            else
+            {
+                await _session.RollbackAsync(CancellationToken.None);
+            }
+
+            StatusSink?.Invoke(commit ? "事务已提交" : "事务已回滚");
+            await ReloadAsync();
+        }
+        catch (ProviderException ex)
+        {
+            StatusSink?.Invoke((commit ? "提交" : "回滚") + "事务失败：" + ex.Message);
+        }
+        finally
+        {
+            UpdateTxControl();
+        }
     }
 
     /// <summary>工具条右侧的纯文字按钮，样式和 DDL 一致。</summary>

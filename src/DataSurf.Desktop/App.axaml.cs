@@ -962,6 +962,11 @@ public partial class App : Application
                     ddlParts.Length > 1 ? ddlParts[1] : ddlParts[0]));
             }
 
+            if (Environment.GetEnvironmentVariable("DS_UI_TX") is { Length: > 0 })
+            {
+                Console.WriteLine(await window.DebugTransactionAsync());
+            }
+
             if (Environment.GetEnvironmentVariable("DS_UI_HISTORY") is { Length: > 0 })
             {
                 Console.WriteLine(window.DebugHistory());

@@ -9696,6 +9696,30 @@ internal sealed class ShellWindow : Window
                              + " head=" + ddl.Split('\n')[0];
     }
 
+    internal async Task<string> DebugTransactionAsync()
+    {
+        if (_session is null)
+        {
+            return "TX 尚未连接";
+        }
+
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        var token = timeout.Token;
+        await _session.ExecuteAsync("create table if not exists ds_tx_probe(v int)", token);
+        await _session.ExecuteAsync("delete from ds_tx_probe", token);
+        await _session.BeginAsync(token);
+        var began = _session.InTransaction;
+        await _session.ExecuteAsync("insert into ds_tx_probe values (1)", token);
+        await _session.RollbackAsync(token);
+        var afterRollback = _session.InTransaction;
+        var rows = await _session.ExecuteAsync("select count(*) from ds_tx_probe", token);
+        var remaining = rows.Rows.Count > 0 && rows.Rows[0].Length > 0
+            ? System.Convert.ToString(rows.Rows[0][0], System.Globalization.CultureInfo.InvariantCulture)
+            : "?";
+        await _session.ExecuteAsync("drop table if exists ds_tx_probe", token);
+        return "TX began=" + (began ? 1 : 0) + " after=" + (afterRollback ? 1 : 0) + " remaining=" + remaining;
+    }
+
     private async Task RunSqlInNewTabAsync(string sql)
     {
         AddQueryTab();
