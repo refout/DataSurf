@@ -479,6 +479,12 @@ internal sealed class ObjectPanel : Border
         }
 
         _dependencyText.Text = "读取中…";
+        if (!DataSurf.Core.Schema.ReferencingRows.SupportsCatalog(_session.Dialect))
+        {
+            _dependencyText.Text = "当前连接（" + _session.Dialect.Id + "）不支持依赖目录查询。";
+            return;
+        }
+
         try
         {
             var result = await _session.ExecuteWithParametersAsync(

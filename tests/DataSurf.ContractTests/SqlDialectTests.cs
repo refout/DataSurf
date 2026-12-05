@@ -6,6 +6,13 @@ namespace DataSurf.ContractTests;
 public sealed class SqlDialectTests
 {
     [Fact]
+    public void ReferencingCatalogIsPostgresOnly()
+    {
+        Assert.NotNull(DataSurf.Core.Schema.ReferencingRows.CatalogSqlFor("public", "orders", SqlDialects.For("postgres")));
+        Assert.Null(DataSurf.Core.Schema.ReferencingRows.CatalogSqlFor("main", "orders", SqlDialects.For("sqlite")));
+        Assert.Null(DataSurf.Core.Schema.ReferencingRows.CatalogSqlFor("shop", "orders", SqlDialects.For("mysql")));
+    }
+    [Fact]
     public void AnsiQuotesEmbeddedQuotesAndPagesWithOffset()
     {
         var dialect = SqlDialects.For("postgres");

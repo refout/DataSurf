@@ -17,6 +17,24 @@ public sealed record ReferencingForeignKey(
 /// </summary>
 public static class ReferencingRows
 {
+    /// <summary>
+    /// 该方言是否有可用的外键目录查询。目前只有 PostgreSQL 目录实现了，其它库必须显式返回不支持，
+    /// 不能拿 pg_constraint 去别的库上碰运气。
+    /// </summary>
+    public static bool SupportsCatalog(ISqlDialect? dialect) =>
+        dialect is null || dialect.Id is "ansi" or "postgres";
+
+    /// <summary>反向引用目录查询；方言不支持时返回 null。</summary>
+    public static string? CatalogSqlFor(string schema, string table, ISqlDialect? dialect = null)
+    {
+        if (!SupportsCatalog(dialect))
+        {
+            return null;
+        }
+
+        return SqlFor(schema, table);
+    }
+
     /// <summary>按外键约束 + 列顺序展开，一行一对列，方便分组。</summary>
     public static string SqlFor(string schema, string table) =>
         """

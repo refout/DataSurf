@@ -795,9 +795,13 @@ internal sealed class TableDocument : UserControl
 
     internal async Task<string> DebugReferencingAsync()
     {
-        var rows = await _session.ExecuteAsync(
-            DataSurf.Core.Schema.ReferencingRows.SqlFor(_schema, _table),
-            CancellationToken.None);
+        var catalogSql = DataSurf.Core.Schema.ReferencingRows.CatalogSqlFor(_schema, _table, _session.Dialect);
+        if (catalogSql is null)
+        {
+            return "REFERENCING unsupported dialect=" + _session.Dialect.Id;
+        }
+
+        var rows = await _session.ExecuteAsync(catalogSql, CancellationToken.None);
         var keys = DataSurf.Core.Schema.ReferencingRows.Parse(rows);
         var values = SelectedRowValues();
         var sql = keys.Count == 0 ? null : DataSurf.Core.Schema.ReferencingRows.SelectFor(keys[0], values, dialect: _session.Dialect);
@@ -835,11 +839,17 @@ internal sealed class TableDocument : UserControl
         }
 
         QueryResult rows;
+        var catalogSql = DataSurf.Core.Schema.ReferencingRows.CatalogSqlFor(_schema, _table, _session.Dialect);
+        if (catalogSql is null)
+        {
+            _summary.Foreground = Palette.Muted;
+            _summary.Text = "当前连接（" + _session.Dialect.Id + "）不支持反向引用目录查询";
+            return;
+        }
+
         try
         {
-            rows = await _session.ExecuteAsync(
-                DataSurf.Core.Schema.ReferencingRows.SqlFor(_schema, _table),
-                CancellationToken.None);
+            rows = await _session.ExecuteAsync(catalogSql, CancellationToken.None);
         }
         catch (Exception error)
         {
