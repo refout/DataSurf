@@ -18,11 +18,11 @@ public sealed record ReferencingForeignKey(
 public static class ReferencingRows
 {
     /// <summary>
-    /// 该方言是否有可用的外键目录查询。目前只有 PostgreSQL 目录实现了，其它库必须显式返回不支持，
-    /// 不能拿 pg_constraint 去别的库上碰运气。
+    /// 该方言是否有可用的外键目录查询。PostgreSQL 与 SQLite 实现了；mysql/sqlserver 等其它库必须显式返回不支持，
+    /// 不能拿 pg_constraint 或 pragma 目录去别的库上碰运气。ansi 是 PG 连接回落的通用方言，仍走 PG 目录。
     /// </summary>
     public static bool SupportsCatalog(ISqlDialect? dialect) =>
-        dialect is null || dialect.Id is "ansi" or "postgres";
+        dialect?.Id is "ansi" or "postgres" or "sqlite";
 
     /// <summary>反向引用目录查询；方言不支持时返回 null。</summary>
     public static string? CatalogSqlFor(string schema, string table, ISqlDialect? dialect = null)
@@ -32,7 +32,11 @@ public static class ReferencingRows
             return null;
         }
 
-        return SqlFor(schema, table);
+        return dialect!.Id switch
+        {
+            "sqlite" => SqliteSqlFor(schema, table),
+            _ => SqlFor(schema, table),
+        };
     }
 
     /// <summary>按外键约束 + 列顺序展开，一行一对列，方便分组。</summary>
@@ -55,6 +59,26 @@ public static class ReferencingRows
         where con.contype = 'f'
           and fn.nspname = 
         """ + CopyAsSql.Literal(schema) + "\n  and fc.relname = " + CopyAsSql.Literal(table) + "\norder by con.conname, k.ord";
+
+    /// <summary>
+    /// SQLite 目录：pragma_foreign_key_list 是表值函数，按子表名相关连接。
+    /// 六列与 PostgreSQL 目录一致：约束名、schema、子表、子列、父列、序号；
+    /// 约束名按“子表#pragma id”合成，schema 固定 main，组合外键按 seq 保序。
+    /// </summary>
+    public static string SqliteSqlFor(string schema, string table) =>
+        $"""
+        select m.name || '#' || p.id,
+               {CopyAsSql.Literal(schema)},
+               m.name,
+               p."from",
+               p."to",
+               p.seq
+        from sqlite_master m
+        join pragma_foreign_key_list(m.name) p
+        where m.type = 'table'
+          and p."table" = {CopyAsSql.Literal(table)}
+        order by m.name, p.id, p.seq
+        """;
 
     public static IReadOnlyList<ReferencingForeignKey> Parse(QueryResult result)
     {
