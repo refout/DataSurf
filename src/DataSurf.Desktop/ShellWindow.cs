@@ -1747,6 +1747,7 @@ internal sealed class ShellWindow : Window
                 OpenSearch();
                 return Task.CompletedTask;
             }),
+            Item("对象检索…\tCtrl+Alt+O", () => ObjectSearchWindow.ShowAsync(this, _session)),
             new Separator(),
             Item("设为比较基准", () =>
             {
