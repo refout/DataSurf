@@ -433,6 +433,7 @@ internal sealed partial class ShellWindow : Window
             DropTypeInteractiveAsync,
             ShowRoleManagerAsync,
             openDdlInConsole: OpenDdlInTab);
+        TagSettingsBridge.Current = _settings;
         _tree.View.SelectionChanged += (_, _) => OnTreeSelectionChanged();
         _objectPanel.Closed += () => _showObjectDetail.IsChecked = false;
         _historyPanel = new HistoryPanel(_history, OpenHistoryEntry);
