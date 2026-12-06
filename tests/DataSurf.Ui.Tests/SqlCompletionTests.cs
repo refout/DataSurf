@@ -62,4 +62,56 @@ public sealed class SqlCompletionTests
 
         Assert.Contains(items, static item => item.Kind == "column");
     }
+
+    [Fact]
+    public async Task AliasQualifierResolvesToTableColumns()
+    {
+        var text = "select * from users u where u.";
+        var items = await CompleteAsync("postgres", text, text.Length);
+
+        Assert.Contains(items, static item => item.Kind == "column" && item.Text == "email");
+        Assert.DoesNotContain(items, static item => item.Kind == "column" && item.Text == "order_id");
+    }
+
+    [Fact]
+    public async Task CteNameIsSuggested()
+    {
+        var text = "with recent as (select id from users) select * from re";
+        var items = await CompleteAsync("postgres", text, text.Length);
+
+        Assert.Contains(items, static item => item.Kind == "cte" && item.Text == "recent");
+    }
+
+    [Fact]
+    public async Task DisconnectedStillSuggestsKeywordsWithoutTables()
+    {
+        var provider = new SqlCompletionProvider(
+            new Dictionary<string, IReadOnlyList<string>>(),
+            "postgres",
+            connected: false);
+
+        var items = await provider.GetAsync(new CompletionRequest("sel", 3, null, null), CancellationToken.None);
+
+        Assert.False(provider.HasSchema);
+        Assert.Contains(items, static item => item.Kind == "keyword" && item.Text == "select");
+        Assert.DoesNotContain(items, static item => item.Kind == "table");
+    }
+
+    [Fact]
+    public async Task TypedColumnShowsTypeNameInDetail()
+    {
+        var typed = new Dictionary<string, IReadOnlyList<EditorColumn>>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["users"] = new[] { new EditorColumn("id", "bigint"), new EditorColumn("name", "text") },
+        };
+        var provider = new SqlCompletionProvider(Schema, "postgres", typed);
+
+        var items = await provider.GetAsync(
+            new CompletionRequest("from users where id", "from users where id".Length, null, null),
+            CancellationToken.None);
+
+        var id = items.FirstOrDefault(static item => item.Text == "id");
+        Assert.NotNull(id);
+        Assert.Equal("bigint", id!.Detail);
+    }
 }

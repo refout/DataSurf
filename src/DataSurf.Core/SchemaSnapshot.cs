@@ -26,17 +26,20 @@ public sealed class SchemaSnapshot
     public static readonly SchemaSnapshot Empty = new(
         new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase),
         new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase),
+        new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase),
         IntrospectionLevel.Level3,
         TimeSpan.Zero);
 
     private SchemaSnapshot(
         IReadOnlyDictionary<string, IReadOnlyList<string>> tables,
         IReadOnlyDictionary<string, IReadOnlyList<string>> indexes,
+        IReadOnlyDictionary<string, IReadOnlyList<string>> columnTypes,
         IntrospectionLevel level,
         TimeSpan loadedIn)
     {
         Tables = tables;
         Indexes = indexes;
+        ColumnTypes = columnTypes;
         Level = level;
         LoadedIn = loadedIn;
     }
@@ -45,6 +48,9 @@ public sealed class SchemaSnapshot
 
     /// <summary>按表名归集的索引名；Level3 才填充，其余级别为空。</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<string>> Indexes { get; }
+
+    /// <summary>按表名对齐的列类型名，顺序与 <see cref="Tables"/> 中列名一一对应；缺级别为空。</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> ColumnTypes { get; }
 
     /// <summary>本次抓取实际采用的内省级别。</summary>
     public IntrospectionLevel Level { get; }
@@ -75,6 +81,7 @@ public sealed class SchemaSnapshot
         var effective = Resolve(level, inheritedDefault ?? IntrospectionLevel.Level2);
         var tables = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
         var indexes = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
+        var columnTypes = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var item in objects)
         {
@@ -94,11 +101,13 @@ public sealed class SchemaSnapshot
             {
                 var columns = await session.GetColumnsAsync(container, item.Name, cancellationToken);
                 tables[item.Name] = columns.Select(static c => c.Name).ToArray();
+                columnTypes[item.Name] = columns.Select(static c => c.TypeName).ToArray();
             }
             catch (ProviderException)
             {
                 // 一张表读不出列不影响其余表；缺的表在检查时不参与比对
                 tables[item.Name] = Array.Empty<string>();
+                columnTypes[item.Name] = Array.Empty<string>();
             }
 
             if (effective >= IntrospectionLevel.Level3)
@@ -119,7 +128,7 @@ public sealed class SchemaSnapshot
         }
 
         stopwatch.Stop();
-        return new SchemaSnapshot(tables, indexes, effective, stopwatch.Elapsed);
+        return new SchemaSnapshot(tables, indexes, columnTypes, effective, stopwatch.Elapsed);
     }
 
     /// <summary>兼容旧入口：按完整（Level3）级别抓取。</summary>

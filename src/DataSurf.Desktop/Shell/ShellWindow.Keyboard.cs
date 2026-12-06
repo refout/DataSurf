@@ -95,6 +95,15 @@ internal sealed partial class ShellWindow
             return;
         }
 
+        if (EditorHasFocus && e.Key == Key.Tab && e.KeyModifiers == KeyModifiers.None)
+        {
+            if (TryHandleEditorTab())
+            {
+                e.Handled = true;
+                return;
+            }
+        }
+
         if (EditorHasFocus && ctrl && e.KeyModifiers.HasFlag(KeyModifiers.Shift) && e.Key == Key.Delete)
         {
             e.Handled = true;

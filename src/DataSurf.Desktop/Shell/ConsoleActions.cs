@@ -470,7 +470,11 @@ internal sealed partial class ShellWindow
 
     internal string EditorTextForTest => _editor.Text ?? string.Empty;
 
-    internal void SetEditorTextForTest(string text) => SetSql(text);
+    internal void SetEditorTextForTest(string text)
+    {
+        ClearSnippetStateForTest();
+        SetSql(text);
+    }
 
     internal void OpenConsoleInPathForTest(string? path) => OpenConsoleInPath(path);
 
