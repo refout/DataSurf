@@ -1,0 +1,11 @@
+﻿SMOKE step=connect ok=1 detail=version=PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit user=postgres persisted=1
+SMOKE step=connect-fail ok=1 detail=err=password authentication failed for user "postgres"
+SMOKE step=tree ok=1 detail=objects=45 after=45 headers=60 menuOk=1 refreshEqual=1
+SMOKE step=open-table ok=1 detail=rows=4 cols=2
+SMOKE step=grid-sort ok=1 detail=asc=alpha,beta,delta,gamma desc=gamma,delta,beta,alpha none=alpha,beta,gamma,delta
+SMOKE step=grid-filter ok=1 detail=total=4 filtered=1 restored=4
+SMOKE step=grid-edit ok=1 detail=original=alpha afterCommit=alpha-committed afterRevert=alpha-committed
+SMOKE step=settings ok=1 detail=rowHeight=34 connectTimeout=30 theme=dark
+SMOKE step=console ok=1 detail=run=1 cancelStopped=1 cancelMs=328 planRows=1
+SMOKE step=error ok=1 detail=err=Failed to connect to 10.0.0.10:59999
+SMOKE total=10 pass=10 fail=0
