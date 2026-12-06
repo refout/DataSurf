@@ -23,7 +23,23 @@ public sealed class MySqlProviderFactory : RelationalProviderFactory
     public override ProviderDescriptor Descriptor => MySqlDescriptor;
 
     protected override DbConnection CreateConnection(string connectionString) =>
-        new MySqlConnection(connectionString);
+        new MySqlConnection(WithPlaintextAuthFallback(connectionString));
+
+    /// <summary>
+    /// MySQL 8 默认用 caching_sha2_password。明文连接下客户端要先向服务器取 RSA 公钥才能完成
+    /// 密码校验，MySqlConnector 默认拒绝这一步，报 "Authentication method ... failed"。
+    /// 只在 SslMode=None 时打开 AllowPublicKeyRetrieval，走 TLS 的连接串保持原样。
+    /// </summary>
+    public static string WithPlaintextAuthFallback(string connectionString)
+    {
+        var builder = new MySqlConnectionStringBuilder(connectionString);
+        if (builder.SslMode == MySqlSslMode.None)
+        {
+            builder.AllowPublicKeyRetrieval = true;
+        }
+
+        return builder.ConnectionString;
+    }
 
     /// <summary>TLS 选项并进连接串；证书文件不存在当场报，不等到握手才失败。</summary>
     protected override DbConnection CreateConnection(ConnectionProfile profile)

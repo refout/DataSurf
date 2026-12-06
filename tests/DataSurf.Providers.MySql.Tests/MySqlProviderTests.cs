@@ -135,6 +135,27 @@ public class MySqlProviderTests
         Assert.Equal(15u, builder.ConnectionTimeout);
     }
 
+    /// <summary>
+    /// 明文连接要允许客户端取 RSA 公钥，否则 MySQL 8 的 caching_sha2_password 直接认证失败；
+    /// 走 TLS 的连接串不能被改写。
+    /// </summary>
+    [Fact]
+    public void PlaintextConnection_EnablesPublicKeyRetrieval_ButTlsStringStaysUntouched()
+    {
+        var plaintext = MySqlProviderFactory.WithPlaintextAuthFallback(
+            "Server=db.local;Port=3306;User ID=root;Password=p@ss;SslMode=None");
+        var plaintextBuilder = new MySqlConnectionStringBuilder(plaintext);
+        Assert.Equal(MySqlSslMode.None, plaintextBuilder.SslMode);
+        Assert.True(plaintextBuilder.AllowPublicKeyRetrieval);
+        Assert.Equal("db.local", plaintextBuilder.Server);
+
+        var tls = MySqlProviderFactory.WithPlaintextAuthFallback(
+            "Server=db.local;Port=3306;User ID=root;Password=p@ss;SslMode=Required");
+        var tlsBuilder = new MySqlConnectionStringBuilder(tls);
+        Assert.Equal(MySqlSslMode.Required, tlsBuilder.SslMode);
+        Assert.False(tlsBuilder.AllowPublicKeyRetrieval);
+    }
+
     /// <summary>门控集成：DS_MYSQL_CONN 存在才跑真实库，缺失时明确跳过而不是假装通过。</summary>
     [Fact]
     public async Task RealInstance_CatalogAndPaging_WhenConnectionProvided()
