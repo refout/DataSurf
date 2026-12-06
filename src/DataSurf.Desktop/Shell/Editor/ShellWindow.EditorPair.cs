@@ -1,5 +1,3 @@
-using DataSurf.Desktop.Editors;
-
 namespace DataSurf.Desktop.Shell.Chrome;
 
 /// <summary>
