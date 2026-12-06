@@ -2476,31 +2476,31 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Profiler.OpenBackTracesAction | 调试与运行 | 不做（边界） |
 | Profiler.OpenMergedCalleesAction | 调试与运行 | 不做（边界） |
 | Profiler.RevealSnapshotAction | 调试与运行 | 不做（边界） |
-| ProjectView.AbbreviatePackageNames | 搜索与导航 | 未实现 |
-| ProjectView.AutoscrollFromSource | 搜索与导航 | 未实现 |
-| ProjectView.AutoscrollToSource | 搜索与导航 | 未实现 |
-| ProjectView.CompactDirectories | 搜索与导航 | 未实现 |
-| ProjectView.CustomizeTrees | 搜索与导航 | 未实现 |
-| ProjectView.FileNesting | 搜索与导航 | 未实现 |
-| ProjectView.FlattenModules | 搜索与导航 | 未实现 |
-| ProjectView.FlattenPackages | 搜索与导航 | 未实现 |
-| ProjectView.FoldersAlwaysOnTop | 搜索与导航 | 未实现 |
-| ProjectView.HideEmptyMiddlePackages | 搜索与导航 | 未实现 |
-| ProjectView.ManualOrder | 搜索与导航 | 未实现 |
-| ProjectView.OpenDirectoriesWithSingleClick | 搜索与导航 | 未实现 |
-| ProjectView.OpenInPreviewTab | 搜索与导航 | 未实现 |
-| ProjectView.ShowExcludedFiles | 搜索与导航 | 未实现 |
-| ProjectView.ShowLibraryContents | 搜索与导航 | 未实现 |
-| ProjectView.ShowMembers | 搜索与导航 | 未实现 |
-| ProjectView.ShowModules | 搜索与导航 | 未实现 |
-| ProjectView.ShowScratchesAndConsoles | 搜索与导航 | 未实现 |
-| ProjectView.ShowVisibilityIcons | 搜索与导航 | 未实现 |
-| ProjectView.SortByName | 搜索与导航 | 未实现 |
-| ProjectView.SortByTimeAscending | 搜索与导航 | 未实现 |
-| ProjectView.SortByTimeDescending | 搜索与导航 | 未实现 |
-| ProjectView.SortByType | 搜索与导航 | 未实现 |
-| ProjectViewEditSource | 搜索与导航 | 未实现 |
-| ProjectViewExpandAll | 搜索与导航 | 未实现 |
+| ProjectView.AbbreviatePackageNames | 搜索与导航 | 不做（边界）：关系对象树无包 / 路径层级，长名缩写无适用对象 |
+| ProjectView.AutoscrollFromSource | 搜索与导航 | 已实现 |
+| ProjectView.AutoscrollToSource | 搜索与导航 | 已实现 |
+| ProjectView.CompactDirectories | 搜索与导航 | 不做（边界）：无文件目录层级，紧凑目录不适用 |
+| ProjectView.CustomizeTrees | 搜索与导航 | 不做（边界）：无树配置持久化体系，定制对话框无落点 |
+| ProjectView.FileNesting | 搜索与导航 | 不做（边界）：无文件系统父子嵌套概念 |
+| ProjectView.FlattenModules | 搜索与导航 | 不做（边界）：无模块层级 |
+| ProjectView.FlattenPackages | 搜索与导航 | 不做（边界）：无包层级 |
+| ProjectView.FoldersAlwaysOnTop | 搜索与导航 | 已实现 |
+| ProjectView.HideEmptyMiddlePackages | 搜索与导航 | 已实现（关系库口径：隐藏空 schema） |
+| ProjectView.ManualOrder | 搜索与导航 | 不做（边界）：未实现拖拽手动排序 |
+| ProjectView.OpenDirectoriesWithSingleClick | 搜索与导航 | 已实现 |
+| ProjectView.OpenInPreviewTab | 搜索与导航 | 不做（边界）：文档模型无预览页口径 |
+| ProjectView.ShowExcludedFiles | 搜索与导航 | 不做（边界）：无排除文件概念 |
+| ProjectView.ShowLibraryContents | 搜索与导航 | 不做（边界）：无依赖库内容概念 |
+| ProjectView.ShowMembers | 搜索与导航 | 不做（边界）：列成员按需展开，不做内联成员开关 |
+| ProjectView.ShowModules | 搜索与导航 | 不做（边界）：无模块节点 |
+| ProjectView.ShowScratchesAndConsoles | 搜索与导航 | 不做（边界）：无脚本 / 控制台收藏节点 |
+| ProjectView.ShowVisibilityIcons | 搜索与导航 | 不做（边界）：对象无 private/public 可见性修饰 |
+| ProjectView.SortByName | 搜索与导航 | 已实现 |
+| ProjectView.SortByTimeAscending | 搜索与导航 | 不做（边界）：目录元数据不提供对象修改时间字段 |
+| ProjectView.SortByTimeDescending | 搜索与导航 | 不做（边界）：目录元数据不提供对象修改时间字段 |
+| ProjectView.SortByType | 搜索与导航 | 已实现 |
+| ProjectViewEditSource | 搜索与导航 | 已实现 |
+| ProjectViewExpandAll | 搜索与导航 | 已实现 |
 | PruneEmptyDirectories | 平台通用编辑器动作 | 不做（边界） |
 | PsiViewer | 平台通用编辑器动作 | 不做（边界） |
 | PsiViewerForContext | 平台通用编辑器动作 | 不做（边界） |

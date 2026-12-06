@@ -730,6 +730,11 @@ public partial class App
             await SchemaDdlOpsSelfCheck.RunAsync(window);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_PROJVIEW") == "1")
+        {
+            await ProjectViewSelfCheck.RunAsync(window);
+        }
+
         return (false, selfCheckFailed);
     }
 }

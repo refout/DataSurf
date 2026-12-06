@@ -753,6 +753,7 @@ internal sealed partial class ShellWindow
         root.Items.Add(Item("导航历史", () => { ActivateNavigationHistory(); return Task.CompletedTask; }));
         root.Items.Add(Item("切换器", () => { ActivateSwitcher(); return Task.CompletedTask; }));
         root.Items.Add(Item("命令搜索", () => { ActivateSearchPalette(); return Task.CompletedTask; }));
+        root.Items.Add(Item("项目视图", () => { ActivateProjectView(); return Task.CompletedTask; }));
         return root;
     }
 

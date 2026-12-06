@@ -48,6 +48,9 @@ internal sealed partial class ShellWindow
         DockPanel.SetDock(_objectPanel, Dock.Right);
         root.Children.Add(_objectPanel);
 
+        DockPanel.SetDock(_projectView!, Dock.Right);
+        root.Children.Add(_projectView!);
+
         root.Children.Add(BuildWorkArea());
 
         // 搜索面板浮在工作区之上，隐藏时不占位也不吃鼠标
