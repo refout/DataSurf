@@ -5,6 +5,13 @@ namespace DataSurf.Abstractions;
 /// </summary>
 public static class TlsFailureHint
 {
+    /// <summary>
+    /// 把 TLS 完全校验失败翻译成分类明确的异常文案；非完全校验模式或无法识别原因时返回 null。
+    /// </summary>
+    /// <param name="mode">当前 TLS 校验强度。</param>
+    /// <param name="message">驱动原始错误消息。</param>
+    /// <param name="inner">原始异常，可选。</param>
+    /// <returns>面向调用方的异常；不构成证书链/TLS 问题时返回 null。</returns>
     public static ProviderException? Explain(TlsMode mode, string message, Exception? inner)
     {
         if (mode != TlsMode.VerifyFull)

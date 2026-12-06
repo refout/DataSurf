@@ -6,13 +6,20 @@ namespace DataSurf.Abstractions;
 /// </summary>
 public interface ISqlDialect
 {
+    /// <summary>方言标识。</summary>
     string Id { get; }
 
+    /// <summary>把标识符按方言规则加上引号。</summary>
+    /// <param name="identifier">原始标识符。</param>
+    /// <returns>可嵌入 SQL 的引号包裹形式。</returns>
     string Quote(string identifier);
 
     /// <summary>在给定的 select 主体后补分页；主体不带分号。</summary>
     string Page(string body, int limit, int offset);
 
+    /// <summary>生成清空指定表的语句。</summary>
+    /// <param name="qualifiedTable">限定表名。</param>
+    /// <returns>清空语句文本。</returns>
     string Truncate(string qualifiedTable);
 
     /// <summary>自增列的列尾子句；方言不支持时返回空串。</summary>
@@ -114,6 +121,9 @@ public sealed class SqlServerDialect : ISqlDialect
 /// <summary>按 provider id 选择方言；未知 provider 退回 ANSI，不假装支持。</summary>
 public static class SqlDialects
 {
+    /// <summary>按 provider id 选择方言。</summary>
+    /// <param name="providerId">provider 标识。</param>
+    /// <returns>对应的方言实例；未知 provider 退回 ANSI。</returns>
     public static ISqlDialect For(string providerId) => providerId?.ToLowerInvariant() switch
     {
         "postgres" or "postgresql" => new PostgresSqlDialect(),

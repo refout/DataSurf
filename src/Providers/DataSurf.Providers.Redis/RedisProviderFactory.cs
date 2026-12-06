@@ -5,6 +5,7 @@ using StackExchange.Redis;
 
 namespace DataSurf.Providers.Redis;
 
+/// <summary>Redis 的 provider 入口；按命令清单区分只读与写入命令。</summary>
 public sealed class RedisProviderFactory : IProviderFactory
 {
     public static readonly ProviderDescriptor RedisDescriptor = new(

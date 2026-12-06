@@ -5,6 +5,7 @@ using Microsoft.Data.Sqlite;
 
 namespace DataSurf.Providers.Sqlite;
 
+/// <summary>SQLite 的 provider 入口；复用关系型公共骨架，本地文件连接直接打开。</summary>
 public sealed class SqliteProviderFactory : RelationalProviderFactory
 {
     public static readonly ProviderDescriptor SqliteDescriptor = new(

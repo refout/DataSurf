@@ -363,7 +363,8 @@ internal sealed class SqlServerSession : RelationalSession
         {
             if (reader.IsDBNull(0))
             {
-                continue; // 堆表没有索引名
+                // 堆表没有索引名。
+                continue;
             }
 
             rows.Add((reader.GetString(0), reader.GetString(1), reader.GetBoolean(2), reader.GetBoolean(3)));
