@@ -117,66 +117,41 @@ internal sealed partial class SettingsWindow
     }
 
     /// <summary>
-    /// 嵌入宿主：连接表单由数据源 worker 的 <c>Connections\DataSourceSettingsPage.cs</c> 提供，
-    /// 本页只挂宿主与跳转。组件未落地时显示占位与 TODO，不在这里重写连接表单。
+    /// 嵌入宿主：连接表单由 <c>Connections\DataSourceSettingsPage.cs</c> 提供，
+    /// 本页只挂宿主与跳转。直接静态构造而不用反射，NativeAOT 发布下 IL2070 不会命中。
     /// </summary>
     private Control BuildEmbeddedDataSourceHost()
     {
         var host = new StackPanel { Spacing = 10 };
-        var pageType = Type.GetType("DataSurf.Desktop.Connections.DataSourceSettingsPage", throwOnError: false);
-        if (pageType is null)
-        {
-            host.Children.Add(new TextBlock
-            {
-                Text = "数据源属性嵌入页由数据源模块提供；待 DataSourceSettingsPage 落地后在此挂载。",
-                FontSize = 12,
-                Foreground = Palette.Muted,
-                TextWrapping = TextWrapping.Wrap,
-            });
-            host.Children.Add(new TextBlock
-            {
-                // TODO(数据源 worker)：组件落地后，把这里换成 TryCreateEmbeddedPage 的返回值。
-                Text = "TODO：期望构造签名为 DataSourceSettingsPage(Window owner, IReadOnlyList<SavedConnection> connections, Action<SavedConnection>? edit, Action? add)。",
-                FontSize = 11,
-                Foreground = Palette.Faint,
-                TextWrapping = TextWrapping.Wrap,
-            });
-            return host;
-        }
+        host.Children.Add(BuildConnectionSummary());
 
-        try
-        {
-            if (TryCreateEmbeddedPage(pageType) is { } embedded)
+        var page = new DataSurf.Desktop.Connections.DataSourceSettingsPage(
+            _connections,
+            onEdit: connection =>
             {
-                host.Children.Add(embedded);
-                return host;
-            }
-        }
-        catch (Exception ex)
-        {
-            host.Children.Add(new TextBlock
+                Close();
+                _editConnection?.Invoke(connection);
+            },
+            onAdd: () =>
             {
-                Text = "嵌入页创建失败：" + ex.Message,
-                FontSize = 11,
-                Foreground = Palette.Error,
-                TextWrapping = TextWrapping.Wrap,
-            });
-        }
+                Close();
+                _addConnection?.Invoke();
+            },
+            ownerWindow: () => this);
 
+        host.Children.Add(page);
         return host;
     }
 
-    private Control? TryCreateEmbeddedPage(Type pageType)
+    private Control BuildConnectionSummary()
     {
-        // 候选构造按位置填：宿主窗口在前，连接列表与回调在后；参数不足的位置传 null。
-        var ctor = pageType.GetConstructors().FirstOrDefault(c => c.GetParameters().Length is 3 or 4);
-        if (ctor is null)
+        return new TextBlock
         {
-            return null;
-        }
-
-        var args = new object?[ctor.GetParameters().Length];
-        args[0] = this;
-        return ctor.Invoke(args) as Control;
+            Text = (_connections.Count == 0 ? "当前没有已保存的数据源。" : $"当前已保存 {_connections.Count} 个数据源。")
+                + " 下方列表由数据源模块提供，点行内按钮即可编辑或新建。",
+            FontSize = 11,
+            Foreground = Palette.Faint,
+            TextWrapping = TextWrapping.Wrap,
+        };
     }
 }
