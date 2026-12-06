@@ -2295,6 +2295,8 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 
 再补 21 项（F05-337 至 F05-357）：搜索与导航 17 项、结构浏览 4 项。字母书签 A/B 的设置与跳转挂在编号书签子菜单的字母项上；C–Z 共用同一字母引擎，未逐条自检，台账记部分。助记符书签弹窗列出 A–Z 并标注已占用槽位；切换器浮层候选取自打开页签与已加载对象，支持前后步进并在两端回退；命令面板支持跳到下一组/上一组首项、类型标签页前后循环；书签列表窗提供定位预览、选中项上移/下移、按行号排序与删除选中。结构浏览侧补复制未限定名、对象 DDL 放入新查询页、DDL 面板清缓存后重读定义、对象级刷新列元数据。自检入口 NAVREST（bookmarkA、gotoA、bookmarkB、gotoB、mnemonic、switcher、switcherFwd、switcherBack、paletteNextGroup、palettePrevGroup、paletteTabNext、paletteTabPrev、bmvPreview、bmvMoveUp、bmvMoveDown、bmvSort、bmvDelete）与 TREEREST（unqualify、openddl、regen、fragment）。本轮拆分：ShellWindow 12746 行拆为 16 个分部，SchemaTree 2654 行拆为 7 个文件，TableEditorWindow 2237 行拆为 6 个，TableDocument 1810 行拆为 5 个，App 1585 行拆为 6 个，ConnectDialog 1156 行拆为 5 个，每个文件不超过 1000 行。全量测试 305 项全绿（Contract 27 / Core 204 / MySql 11 / SqlServer 10 / Sql.Structure 40 / Ui 13）。功能编号累计 2407。
 
+再补 2 项（F05-358、F05-359）：工具窗子菜单挂出书签列表与查找栏独立入口，分别复用既有书签列表窗与查找栏。另有三个入口只记部分、不立功能条目：对象详情接通的是对象详情侧栏而非工程视图窗，执行历史接通的是查询历史面板而非运行结果窗，审计面板是操作留痕而非诊断问题列表；文件大纲对应既有大纲面板，维持部分；切换器、命令搜索复用已有条目；导航历史在附录 A 无对应 id，不计入分母。自检 NAVREST 九个 tool* flag（toolObject、toolOutline、toolHistory、toolAudit、toolBookmarks、toolFind、toolNavHistory、toolSwitcher、toolSearch），PG / MySQL / SQL Server 三库实测 26 项全 1，`UI_SHOT=PASS`。功能编号累计 2409。
+
 | 编号 | action id | 入口 | 落点 |
 | --- | --- | --- | --- |
 | F05-305 | GotoDatabaseObject | 菜单“对象检索… Ctrl+Alt+O” | Schema/ObjectSearchWindow.cs:48、:187；Shell/ShellWindow.cs:1756 |
@@ -2350,3 +2352,5 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 | F05-355 | DatabaseView.OpenDdlInConsole | 结构树菜单“在控制台打开 DDL” | Schema/SchemaTree.Menus.cs:707；Schema/SchemaTree.Actions.cs:44 |
 | F05-356 | DDL.Editor.Regenerate | DDL 面板“重新生成”按钮 | Schema/ObjectPanel.cs:115、:379 |
 | F05-357 | DatabaseView.RefreshFragment | 结构树菜单“刷新此对象” | Schema/SchemaTree.Menus.cs:649；Schema/SchemaTree.Expand.cs:176 |
+| F05-358 | ActivateBookmarksToolWindow | 工具窗菜单“书签列表” | Shell/ShellWindow.Menus.cs:717；Shell/ShellWindow.ToolWindows.cs:29 ActivateBookmarksList |
+| F05-359 | ActivateFindToolWindow | 工具窗菜单“查找栏” | Shell/ShellWindow.Menus.cs:718；Shell/ShellWindow.ToolWindows.cs:31 ActivateFindBar |

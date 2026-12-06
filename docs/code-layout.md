@@ -41,9 +41,9 @@
 
 单文件上限 1000 行，超出按职责再拆为 partial 分部。本轮完成的拆分如下，行数为当前工作树实测。
 
-### 4.1 ShellWindow（原 12746 行；主文件 388 行 + 19 个分部，共 20 个文件）
+### 4.1 ShellWindow（原 12746 行；主文件 388 行 + 20 个分部，共 21 个文件）
 
-首轮按职责落地 16 个分部，后续导航轮补入 BookmarkLetters、NavRest、Switcher 3 个：
+首轮按职责落地 16 个分部，后续导航轮补入 BookmarkLetters、NavRest、Switcher 3 个，工具窗轮补入 ToolWindows 1 个：
 
 - `Shell/ShellWindow.cs`：主类字段、构造与跨分部共享状态（388 行）。
 - `Shell/ShellWindow.BookmarkLetters.cs`：A–Z 字母书签设置/跳转与助记符入口（81 行）。
@@ -56,7 +56,7 @@
 - `Shell/ShellWindow.GridOps.cs`：结果网格命令与行列操作（640 行）。
 - `Shell/ShellWindow.Keyboard.cs`：快捷键绑定与命令分发（303 行）。
 - `Shell/ShellWindow.Layout.cs`：分栏、停靠与工作区布局装配（827 行）。
-- `Shell/ShellWindow.Menus.cs`：顶层菜单与右键菜单组装（815 行）。
+- `Shell/ShellWindow.Menus.cs`：顶层菜单与右键菜单组装（918 行）。
 - `Shell/ShellWindow.NavRest.cs`：导航/书签/切换器/命令面板动作与自检桥接（76 行）。
 - `Shell/ShellWindow.ResultEdit.cs`：结果单元格编辑与提交（832 行）。
 - `Shell/ShellWindow.Results.cs`：结果区、消息面板与图表窗引用（867 行）。
@@ -64,6 +64,7 @@
 - `Shell/ShellWindow.Sessions.cs`：会话标签与会话列表窗（850 行）。
 - `Shell/ShellWindow.Status.cs`：状态栏更新与连接状态（382 行）。
 - `Shell/ShellWindow.Switcher.cs`：切换器浮层打开与步进（53 行）。
+- `Shell/ShellWindow.ToolWindows.cs`：工具窗激活封装与自检读属性（70 行）。
 - `Shell/ShellWindow.Tree.cs`：结构树装配、选中项与滚动定位（770 行）。
 
 ### 4.2 SchemaTree（原 2654 行；7 个文件）
