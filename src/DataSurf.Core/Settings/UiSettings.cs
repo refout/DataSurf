@@ -152,6 +152,78 @@ public sealed class UiSettings
     /// <summary>SQL 解析作用域里被关闭的 schema 搜索路径名。</summary>
     public List<string> ResolveDisabledPaths { get; set; } = new();
 
+    /// <summary>界面字号，9–20。</summary>
+    public double UiFontSize { get; set; } = 12;
+
+    /// <summary>工具窗字体族；空串表示跟随系统默认字体。</summary>
+    public string ToolWindowFont { get; set; } = string.Empty;
+
+    /// <summary>编辑器字体族。</summary>
+    public string EditorFontFamily { get; set; } = "Cascadia Code, Consolas, Menlo, monospace";
+
+    /// <summary>编辑器行高倍率，1.0–2.5。</summary>
+    public double EditorLineHeight { get; set; } = 1.5;
+
+    /// <summary>编辑器是否启用连字。</summary>
+    public bool EditorLigatures { get; set; }
+
+    /// <summary>光标样式：line / block / underscore。</summary>
+    public string CursorStyle { get; set; } = "line";
+
+    /// <summary>光标是否闪烁。</summary>
+    public bool CursorBlink { get; set; } = true;
+
+    /// <summary>默认是否开启代码折叠。</summary>
+    public bool FoldingEnabled { get; set; } = true;
+
+    /// <summary>智能键：自动补全。</summary>
+    public bool SmartCompletion { get; set; } = true;
+
+    /// <summary>智能键：自动闭合括号。</summary>
+    public bool SmartBrackets { get; set; } = true;
+
+    /// <summary>智能键：自动闭合引号。</summary>
+    public bool SmartQuotes { get; set; } = true;
+
+    /// <summary>驱动目录；空串表示使用内置驱动。</summary>
+    public string DriverDirectory { get; set; } = string.Empty;
+
+    /// <summary>新建连接的默认 Schema；空串表示跟随数据源。</summary>
+    public string DefaultSchema { get; set; } = string.Empty;
+
+    /// <summary>默认 SQL 方言；空串表示跟随数据源类型。</summary>
+    public string DefaultDialect { get; set; } = string.Empty;
+
+    /// <summary>解析作用域（schema 搜索路径），逗号分隔。</summary>
+    public string SchemaSearchPath { get; set; } = string.Empty;
+
+    /// <summary>事务控制：auto 自动提交 / manual 手动提交。</summary>
+    public string TransactionMode { get; set; } = "auto";
+
+    /// <summary>执行前是否要求确认。</summary>
+    public bool ConfirmBeforeExecute { get; set; }
+
+    /// <summary>值编辑器是否自动换行。</summary>
+    public bool ValueEditorWrap { get; set; } = true;
+
+    /// <summary>值编辑器最大行数，4–200。</summary>
+    public int ValueEditorMaxLines { get; set; } = 20;
+
+    /// <summary>网格 NULL 值显示文本。</summary>
+    public string NullDisplay { get; set; } = "NULL";
+
+    /// <summary>二进制显示：hex / base64 / decimal。</summary>
+    public string BinaryDisplay { get; set; } = "hex";
+
+    /// <summary>独立日志目录；空串表示使用默认 logs 目录。</summary>
+    public string LogDirectory { get; set; } = string.Empty;
+
+    /// <summary>是否允许导出诊断信息包。</summary>
+    public bool ExportDiagnostics { get; set; }
+
+    /// <summary>动作 id → 快捷键文本的用户覆盖；空表用方案默认。</summary>
+    public Dictionary<string, string> ShortcutOverrides { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>默认落在 %APPDATA%\DataSurf\ui.json。</summary>
     public static UiSettings CreateDefault()
     {
@@ -461,6 +533,13 @@ public sealed class UiSettings
                     .Select(static entry => entry!)
                     .ToList();
             }
+            LoadAppearance(root, settings);
+            LoadEditor(root, settings);
+            LoadDataSources(root, settings);
+            LoadSqlExecution(root, settings);
+            LoadGridExport(root, settings);
+            LoadDiagnostics(root, settings);
+            LoadShortcutOverrides(root, settings);
         }
         catch (JsonException)
         {
@@ -473,6 +552,160 @@ public sealed class UiSettings
         }
 
         return settings;
+    }
+
+    /// <summary>外观偏好回读：界面字号与工具窗字体。</summary>
+    private static void LoadAppearance(JsonElement root, UiSettings settings)
+    {
+        if (root.TryGetProperty("uiFontSize", out var uiFont) && uiFont.TryGetDouble(out var fontSize))
+        {
+            settings.UiFontSize = Math.Clamp(fontSize, 9, 20);
+        }
+
+        if (root.TryGetProperty("toolWindowFont", out var toolFont) && toolFont.ValueKind == JsonValueKind.String)
+        {
+            settings.ToolWindowFont = toolFont.GetString() ?? string.Empty;
+        }
+    }
+
+    /// <summary>编辑器偏好回读：字体、行高、连字、光标、折叠与智能键。</summary>
+    private static void LoadEditor(JsonElement root, UiSettings settings)
+    {
+        if (root.TryGetProperty("editorFontFamily", out var family) && family.ValueKind == JsonValueKind.String)
+        {
+            settings.EditorFontFamily = family.GetString() ?? settings.EditorFontFamily;
+        }
+
+        if (root.TryGetProperty("editorLineHeight", out var lineHeight) && lineHeight.TryGetDouble(out var height))
+        {
+            settings.EditorLineHeight = Math.Clamp(height, 1.0, 2.5);
+        }
+
+        if (root.TryGetProperty("editorLigatures", out var ligatures))
+        {
+            settings.EditorLigatures = ligatures.GetBoolean();
+        }
+
+        if (root.TryGetProperty("cursorStyle", out var cursor) && cursor.ValueKind == JsonValueKind.String)
+        {
+            settings.CursorStyle = cursor.GetString() ?? "line";
+        }
+
+        if (root.TryGetProperty("cursorBlink", out var blink))
+        {
+            settings.CursorBlink = blink.GetBoolean();
+        }
+
+        if (root.TryGetProperty("foldingEnabled", out var folding))
+        {
+            settings.FoldingEnabled = folding.GetBoolean();
+        }
+
+        if (root.TryGetProperty("smartCompletion", out var completion))
+        {
+            settings.SmartCompletion = completion.GetBoolean();
+        }
+
+        if (root.TryGetProperty("smartBrackets", out var brackets))
+        {
+            settings.SmartBrackets = brackets.GetBoolean();
+        }
+
+        if (root.TryGetProperty("smartQuotes", out var quotes))
+        {
+            settings.SmartQuotes = quotes.GetBoolean();
+        }
+    }
+
+    /// <summary>数据源默认偏好回读。</summary>
+    private static void LoadDataSources(JsonElement root, UiSettings settings)
+    {
+        if (root.TryGetProperty("driverDirectory", out var driver) && driver.ValueKind == JsonValueKind.String)
+        {
+            settings.DriverDirectory = driver.GetString() ?? string.Empty;
+        }
+
+        if (root.TryGetProperty("defaultSchema", out var schema) && schema.ValueKind == JsonValueKind.String)
+        {
+            settings.DefaultSchema = schema.GetString() ?? string.Empty;
+        }
+
+        if (root.TryGetProperty("defaultDialect", out var dialect) && dialect.ValueKind == JsonValueKind.String)
+        {
+            settings.DefaultDialect = dialect.GetString() ?? string.Empty;
+        }
+
+        if (root.TryGetProperty("schemaSearchPath", out var searchPath) && searchPath.ValueKind == JsonValueKind.String)
+        {
+            settings.SchemaSearchPath = searchPath.GetString() ?? string.Empty;
+        }
+    }
+
+    /// <summary>SQL 执行偏好回读：事务模式与执行前确认。</summary>
+    private static void LoadSqlExecution(JsonElement root, UiSettings settings)
+    {
+        if (root.TryGetProperty("transactionMode", out var transaction) && transaction.ValueKind == JsonValueKind.String)
+        {
+            settings.TransactionMode = transaction.GetString() == "manual" ? "manual" : "auto";
+        }
+
+        if (root.TryGetProperty("confirmBeforeExecute", out var confirm))
+        {
+            settings.ConfirmBeforeExecute = confirm.GetBoolean();
+        }
+    }
+
+    /// <summary>网格与值编辑器偏好回读。</summary>
+    private static void LoadGridExport(JsonElement root, UiSettings settings)
+    {
+        if (root.TryGetProperty("valueEditorWrap", out var wrap))
+        {
+            settings.ValueEditorWrap = wrap.GetBoolean();
+        }
+
+        if (root.TryGetProperty("valueEditorMaxLines", out var maxLines) && maxLines.TryGetInt32(out var lines))
+        {
+            settings.ValueEditorMaxLines = Math.Clamp(lines, 4, 200);
+        }
+
+        if (root.TryGetProperty("nullDisplay", out var nullText) && nullText.ValueKind == JsonValueKind.String)
+        {
+            settings.NullDisplay = nullText.GetString() ?? "NULL";
+        }
+
+        if (root.TryGetProperty("binaryDisplay", out var binary) && binary.ValueKind == JsonValueKind.String)
+        {
+            settings.BinaryDisplay = binary.GetString() ?? "hex";
+        }
+    }
+
+    /// <summary>诊断偏好回读：独立日志目录与诊断导出开关。</summary>
+    private static void LoadDiagnostics(JsonElement root, UiSettings settings)
+    {
+        if (root.TryGetProperty("logDirectory", out var logDir) && logDir.ValueKind == JsonValueKind.String)
+        {
+            settings.LogDirectory = logDir.GetString() ?? string.Empty;
+        }
+
+        if (root.TryGetProperty("exportDiagnostics", out var export))
+        {
+            settings.ExportDiagnostics = export.GetBoolean();
+        }
+    }
+
+    /// <summary>快捷键用户覆盖回读：动作 id → 快捷键文本。</summary>
+    private static void LoadShortcutOverrides(JsonElement root, UiSettings settings)
+    {
+        if (root.TryGetProperty("shortcutOverrides", out var overrides) && overrides.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var entry in overrides.EnumerateObject())
+            {
+                if (entry.Value.ValueKind == JsonValueKind.String)
+                {
+                    settings.ShortcutOverrides[entry.Name] = entry.Value.GetString() ?? string.Empty;
+                }
+            }
+        }
     }
 
     /// <summary>落盘；失败只记在 LastError，不打断界面。</summary>
@@ -592,6 +825,36 @@ public sealed class UiSettings
             }
 
             writer.WriteEndArray();
+            writer.WriteNumber("uiFontSize", UiFontSize);
+            writer.WriteString("toolWindowFont", ToolWindowFont);
+            writer.WriteString("editorFontFamily", EditorFontFamily);
+            writer.WriteNumber("editorLineHeight", EditorLineHeight);
+            writer.WriteBoolean("editorLigatures", EditorLigatures);
+            writer.WriteString("cursorStyle", CursorStyle);
+            writer.WriteBoolean("cursorBlink", CursorBlink);
+            writer.WriteBoolean("foldingEnabled", FoldingEnabled);
+            writer.WriteBoolean("smartCompletion", SmartCompletion);
+            writer.WriteBoolean("smartBrackets", SmartBrackets);
+            writer.WriteBoolean("smartQuotes", SmartQuotes);
+            writer.WriteString("driverDirectory", DriverDirectory);
+            writer.WriteString("defaultSchema", DefaultSchema);
+            writer.WriteString("defaultDialect", DefaultDialect);
+            writer.WriteString("schemaSearchPath", SchemaSearchPath);
+            writer.WriteString("transactionMode", TransactionMode);
+            writer.WriteBoolean("confirmBeforeExecute", ConfirmBeforeExecute);
+            writer.WriteBoolean("valueEditorWrap", ValueEditorWrap);
+            writer.WriteNumber("valueEditorMaxLines", ValueEditorMaxLines);
+            writer.WriteString("nullDisplay", NullDisplay);
+            writer.WriteString("binaryDisplay", BinaryDisplay);
+            writer.WriteString("logDirectory", LogDirectory);
+            writer.WriteBoolean("exportDiagnostics", ExportDiagnostics);
+            writer.WriteStartObject("shortcutOverrides");
+            foreach (var (actionId, shortcut) in ShortcutOverrides)
+            {
+                writer.WriteString(actionId, shortcut);
+            }
+
+            writer.WriteEndObject();
             writer.WriteString("savedAt", DateTimeOffset.Now.ToString("O", CultureInfo.InvariantCulture));
             writer.WriteEndObject();
             writer.Flush();
@@ -607,5 +870,8 @@ public sealed class UiSettings
     }
 
     public string? LastError { get; private set; }
+
+    /// <summary>偏好文件落盘路径；自检与诊断包回读用。</summary>
+    public string FilePath => _path;
 }
 

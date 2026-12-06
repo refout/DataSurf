@@ -6,7 +6,12 @@ internal sealed partial class SettingsWindow
 {
     private ComboBox _gridRowHeight = null!;
 
-    private Control BuildGridExportPage()
+    private Control BuildGridExportPage() => Page(
+        BuildGridCard(),
+        BuildValueEditorCard(),
+        BuildExportCard());
+
+    private Control BuildGridCard()
     {
         _gridRowHeight = Choice(new[] { "24", "28", "32", "36" }, GridHeightIndex(_draft.GridRowHeight));
         _gridRowHeight.SelectionChanged += (_, _) =>
@@ -33,6 +38,62 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
+        return Card("结果网格",
+            RegisterRow(GridExportPageKey, "行高", _gridRowHeight, "gridRowHeight",
+                new[] { "行高", "网格", "row height" }),
+            RegisterRow(GridExportPageKey, "字号", gridFontSize, "gridFontSize",
+                new[] { "字号", "网格", "grid font" }));
+    }
+
+    private Control BuildValueEditorCard()
+    {
+        var valueEditorWrap = Check("值编辑器自动换行", _draft.ValueEditorWrap);
+        valueEditorWrap.IsCheckedChanged += (_, _) =>
+        {
+            _draft.ValueEditorWrap = valueEditorWrap.IsChecked == true;
+            MarkDirty();
+        };
+        var valueEditorWrapRow = RegisterCheck(GridExportPageKey, valueEditorWrap, new[] { "值编辑器", "换行", "wrap" });
+
+        var maxLines = Choice(new[] { "5", "10", "20", "50", "100" }, MaxLinesIndex(_draft.ValueEditorMaxLines));
+        maxLines.SelectionChanged += (_, _) =>
+        {
+            _draft.ValueEditorMaxLines = MaxLinesValue(maxLines.SelectedIndex);
+            MarkDirty();
+        };
+
+        var nullDisplay = TextBoxInput(_draft.NullDisplay);
+        nullDisplay.TextChanged += (_, _) =>
+        {
+            var raw = nullDisplay.Text?.Trim() ?? string.Empty;
+            _draft.NullDisplay = string.IsNullOrEmpty(raw) ? "NULL" : raw;
+            MarkDirty();
+        };
+
+        var binaryDisplay = Choice(new[] { "十六进制", "Base64", "十进制" }, BinaryIndex(_draft.BinaryDisplay));
+        binaryDisplay.SelectionChanged += (_, _) =>
+        {
+            _draft.BinaryDisplay = binaryDisplay.SelectedIndex switch
+            {
+                1 => "base64",
+                2 => "decimal",
+                _ => "hex",
+            };
+            MarkDirty();
+        };
+
+        return Card("值编辑器",
+            valueEditorWrapRow,
+            RegisterRow(GridExportPageKey, "最大行数", maxLines, null,
+                new[] { "值编辑器", "行数", "max lines" }),
+            RegisterRow(GridExportPageKey, "NULL 显示", nullDisplay, null,
+                new[] { "NULL", "空值", "null display" }),
+            RegisterRow(GridExportPageKey, "二进制显示", binaryDisplay, null,
+                new[] { "二进制", "binary", "blob" }));
+    }
+
+    private Control BuildExportCard()
+    {
         var exportFormat = Choice(new[] { "CSV", "XLSX", "JSON", "INSERT" }, ExportFormatIndex(_draft.ExportFormat));
         exportFormat.SelectionChanged += (_, _) =>
         {
@@ -58,18 +119,37 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        return Page(
-            Card("结果网格",
-                RegisterRow(GridExportPageKey, "行高", _gridRowHeight, "gridRowHeight",
-                    new[] { "行高", "网格", "row height" }),
-                RegisterRow(GridExportPageKey, "字号", gridFontSize, "gridFontSize",
-                    new[] { "字号", "网格", "grid font" })),
-            Card("导出",
-                RegisterRow(GridExportPageKey, "默认格式", exportFormat, "exportFormat",
-                    new[] { "导出", "格式", "export", "format" }),
-                RegisterRow(GridExportPageKey, "编码", exportEncoding, "exportEncoding",
-                    new[] { "导出", "编码", "encoding" })));
+        return Card("导出",
+            RegisterRow(GridExportPageKey, "默认格式", exportFormat, "exportFormat",
+                new[] { "导出", "格式", "export", "format" }),
+            RegisterRow(GridExportPageKey, "编码", exportEncoding, "exportEncoding",
+                new[] { "导出", "编码", "encoding" }));
     }
+
+    private static int MaxLinesIndex(int lines) => lines switch
+    {
+        <= 5 => 0,
+        <= 10 => 1,
+        <= 20 => 2,
+        <= 50 => 3,
+        _ => 4,
+    };
+
+    private static int MaxLinesValue(int index) => index switch
+    {
+        0 => 5,
+        1 => 10,
+        2 => 20,
+        3 => 50,
+        _ => 100,
+    };
+
+    private static int BinaryIndex(string binary) => binary.ToLowerInvariant() switch
+    {
+        "base64" => 1,
+        "decimal" => 2,
+        _ => 0,
+    };
 
     private static int ExportFormatIndex(string format) => format.ToLowerInvariant() switch
     {

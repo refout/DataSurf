@@ -4,14 +4,34 @@ namespace DataSurf.Desktop.Shell;
 
 internal sealed partial class SettingsWindow
 {
-    private Control BuildEditorPage()
+    private Control BuildEditorPage() => Page(BuildEditorFontCard(), BuildEditorSmartCard());
+
+    /// <summary>智能键、行号与输入检查卡片。</summary>
+    private Control BuildEditorSmartCard()
     {
-        var fontSize = Choice(new[] { "12", "13", "14", "15" }, Math.Clamp((int)_draft.EditorFontSize - 12, 0, 3));
-        fontSize.SelectionChanged += (_, _) =>
+        var completion = Check("自动补全", _draft.SmartCompletion);
+        completion.IsCheckedChanged += (_, _) =>
         {
-            _draft.EditorFontSize = 12 + Math.Clamp(fontSize.SelectedIndex, 0, 3);
+            _draft.SmartCompletion = completion.IsChecked == true;
             MarkDirty();
         };
+        var completionRow = RegisterCheck(EditorPageKey, completion, new[] { "补全", "智能键", "completion" });
+
+        var brackets = Check("自动闭合括号", _draft.SmartBrackets);
+        brackets.IsCheckedChanged += (_, _) =>
+        {
+            _draft.SmartBrackets = brackets.IsChecked == true;
+            MarkDirty();
+        };
+        var bracketsRow = RegisterCheck(EditorPageKey, brackets, new[] { "括号", "智能键", "brackets" });
+
+        var quotes = Check("自动闭合引号", _draft.SmartQuotes);
+        quotes.IsCheckedChanged += (_, _) =>
+        {
+            _draft.SmartQuotes = quotes.IsChecked == true;
+            MarkDirty();
+        };
+        var quotesRow = RegisterCheck(EditorPageKey, quotes, new[] { "引号", "智能键", "quotes" });
 
         var lineNumbers = Check("显示行号", _draft.ShowLineNumbers);
         lineNumbers.IsCheckedChanged += (_, _) =>
@@ -19,7 +39,7 @@ internal sealed partial class SettingsWindow
             _draft.ShowLineNumbers = lineNumbers.IsChecked == true;
             MarkDirty();
         };
-        RegisterCheck(EditorPageKey, lineNumbers, new[] { "行号", "line numbers" });
+        var lineNumbersRow = RegisterCheck(EditorPageKey, lineNumbers, new[] { "行号", "line numbers" });
 
         var checkErrors = Check("检查错误（表名、列名、括号）", _draft.CheckErrors);
         checkErrors.IsCheckedChanged += (_, _) =>
@@ -27,7 +47,7 @@ internal sealed partial class SettingsWindow
             _draft.CheckErrors = checkErrors.IsChecked == true;
             MarkDirty();
         };
-        RegisterCheck(EditorPageKey, checkErrors, new[] { "检查", "错误", "errors" });
+        var checkErrorsRow = RegisterCheck(EditorPageKey, checkErrors, new[] { "检查", "错误", "errors" });
 
         var checkWarnings = Check("检查关键字拼写（警告）", _draft.CheckWarnings);
         checkWarnings.IsCheckedChanged += (_, _) =>
@@ -35,14 +55,10 @@ internal sealed partial class SettingsWindow
             _draft.CheckWarnings = checkWarnings.IsChecked == true;
             MarkDirty();
         };
-        RegisterCheck(EditorPageKey, checkWarnings, new[] { "检查", "拼写", "警告", "warnings" });
+        var checkWarningsRow = RegisterCheck(EditorPageKey, checkWarnings, new[] { "检查", "拼写", "警告", "warnings" });
 
         return Page(
-            Card("显示",
-                RegisterRow(EditorPageKey, "字号", fontSize, null, new[] { "字号", "字体", "font", "editor font" }),
-                lineNumbers),
-            Card("输入检查",
-                checkErrors,
-                checkWarnings));
+            Card("智能键", completionRow, bracketsRow, quotesRow),
+            Card("显示与检查", lineNumbersRow, checkErrorsRow, checkWarningsRow));
     }
 }

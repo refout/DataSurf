@@ -34,7 +34,14 @@ internal sealed partial class SettingsWindow
     }
 
     /// <summary>右侧设置项注册记录：归属页、标签、关键词与行容器。</summary>
-    internal sealed record SettingEntry(string PageKey, string Label, string[] Keywords, Control Row, Control Field);
+    internal sealed record SettingEntry(string PageKey, string Label, string[] Keywords, Control Row, Control Field)
+    {
+        /// <summary>未保存改动的左侧竖条标记；未登记标记的行为空。</summary>
+        public Border? MarkerBar { get; init; }
+
+        /// <summary>草稿相对开窗时是否被改过；Apply / Cancel / Reset 后清空。</summary>
+        public bool Changed { get; set; }
+    }
 }
 
 /// <summary>设置搜索的纯匹配逻辑：节点过滤与命中项判定，不依赖界面控件。</summary>

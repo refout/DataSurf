@@ -10,7 +10,13 @@ internal sealed partial class SettingsWindow
 {
     private TextBlock _lockSummary = null!;
 
-    private Control BuildDiagnosticsPage()
+    private Control BuildDiagnosticsPage() => Page(
+        BuildDiagnosticsRuntimeCard(),
+        BuildDiagnosticsLogCard(),
+        BuildDiagnosticsConfigCard(),
+        BuildDiagnosticsLockCard());
+
+    private Control BuildDiagnosticsRuntimeCard()
     {
         var logLevel = Choice(new[] { "错误", "警告", "信息", "调试" }, LogLevelIndex(_draft.LogLevel));
         logLevel.SelectionChanged += (_, _) =>
@@ -37,7 +43,7 @@ internal sealed partial class SettingsWindow
             ToolTip.SetTip(restoreSession, "已被策略锁定：" + _policy.Value("restoreSession"));
         }
 
-        RegisterCheck(DiagnosticsPageKey, restoreSession, new[] { "恢复", "会话", "restore" });
+        var restoreSessionRow = RegisterCheck(DiagnosticsPageKey, restoreSession, new[] { "恢复", "会话", "restore" });
 
         var timeZone = Choice(TimeZoneCatalog.Names, TimeZoneCatalog.Index(_draft.TimeZone));
         timeZone.SelectionChanged += (_, _) =>
@@ -46,6 +52,39 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
+        return Card("运行",
+            RegisterRow(DiagnosticsPageKey, "日志级别", logLevel, "logLevel",
+                new[] { "日志", "级别", "log", "level" }),
+            restoreSessionRow,
+            RegisterRow(DiagnosticsPageKey, "默认时区", timeZone, "timeZone",
+                new[] { "时区", "timezone" }));
+    }
+
+    private Control BuildDiagnosticsLogCard()
+    {
+        var logDirectory = TextBoxInput(_draft.LogDirectory);
+        logDirectory.TextChanged += (_, _) =>
+        {
+            _draft.LogDirectory = logDirectory.Text?.Trim() ?? string.Empty;
+            MarkDirty();
+        };
+
+        var exportDiagnostics = Check("允许导出诊断信息包", _draft.ExportDiagnostics);
+        exportDiagnostics.IsCheckedChanged += (_, _) =>
+        {
+            _draft.ExportDiagnostics = exportDiagnostics.IsChecked == true;
+            MarkDirty();
+        };
+        var exportDiagnosticsRow = RegisterCheck(DiagnosticsPageKey, exportDiagnostics, new[] { "诊断", "导出", "diagnostics" });
+
+        return Card("日志与诊断",
+            RegisterRow(DiagnosticsPageKey, "日志目录", logDirectory, null,
+                new[] { "日志", "目录", "log directory" }, "留空使用默认 logs 目录。"),
+            exportDiagnosticsRow);
+    }
+
+    private Control BuildDiagnosticsConfigCard()
+    {
         var pathRow = new DockPanel { LastChildFill = true };
         var folderButton = OpenFolderButton();
         DockPanel.SetDock(folderButton, Dock.Right);
@@ -57,9 +96,14 @@ internal sealed partial class SettingsWindow
             Foreground = Palette.Muted,
             TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, 8, 0),
+            Margin = new Thickness(0, 0, 12, 0),
         });
 
+        return Card("配置文件", pathRow, ConfigPackButton());
+    }
+
+    private Control BuildDiagnosticsLockCard()
+    {
         _lockSummary = new TextBlock
         {
             Text = SettingLocks.Describe(_policy),
@@ -68,18 +112,7 @@ internal sealed partial class SettingsWindow
             TextWrapping = TextWrapping.Wrap,
         };
 
-        return Page(
-            Card("运行",
-                RegisterRow(DiagnosticsPageKey, "日志级别", logLevel, "logLevel",
-                    new[] { "日志", "级别", "log", "level" }),
-                restoreSession,
-                RegisterRow(DiagnosticsPageKey, "默认时区", timeZone, "timeZone",
-                    new[] { "时区", "timezone" })),
-            Card("配置文件",
-                pathRow,
-                ConfigPackButton()),
-            Card("锁定来源",
-                _lockSummary));
+        return Card("锁定来源", _lockSummary);
     }
 
     private static int LogLevelIndex(string level) => level.ToLowerInvariant() switch

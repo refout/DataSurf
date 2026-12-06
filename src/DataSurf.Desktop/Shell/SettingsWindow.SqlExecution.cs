@@ -40,6 +40,21 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
+        var transactionMode = Choice(new[] { "自动提交", "手动提交" }, TransactionModeIndex(_draft.TransactionMode));
+        transactionMode.SelectionChanged += (_, _) =>
+        {
+            _draft.TransactionMode = transactionMode.SelectedIndex == 1 ? "manual" : "auto";
+            MarkDirty();
+        };
+
+        var confirmBeforeExecute = Check("执行前要求确认", _draft.ConfirmBeforeExecute);
+        confirmBeforeExecute.IsCheckedChanged += (_, _) =>
+        {
+            _draft.ConfirmBeforeExecute = confirmBeforeExecute.IsChecked == true;
+            MarkDirty();
+        };
+        var confirmRow = RegisterCheck(SqlExecutionPageKey, confirmBeforeExecute, new[] { "确认", "执行前", "confirm" });
+
         return Page(
             Card("查询",
                 RegisterRow(SqlExecutionPageKey, "默认行数上限", rowLimit, "defaultRowLimit",
@@ -48,7 +63,11 @@ internal sealed partial class SettingsWindow
                 RegisterRow(SqlExecutionPageKey, "连接超时", connectTimeout, "connectTimeout",
                     new[] { "连接超时", "timeout", "connect" }),
                 RegisterRow(SqlExecutionPageKey, "命令超时", commandTimeout, "commandTimeout",
-                    new[] { "命令超时", "timeout", "command" })));
+                    new[] { "命令超时", "timeout", "command" })),
+            Card("事务",
+                RegisterRow(SqlExecutionPageKey, "事务控制", transactionMode, null,
+                    new[] { "事务", "自动提交", "手动", "transaction" }),
+                confirmRow));
     }
 
     private static int RowLimitIndex(int limit) => limit switch
@@ -74,4 +93,7 @@ internal sealed partial class SettingsWindow
         <= 60 => 2,
         _ => 3,
     };
+
+    private static int TransactionModeIndex(string mode) =>
+        mode.Equals("manual", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
 }
