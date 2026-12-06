@@ -2,7 +2,7 @@ using DataSurf.Abstractions;
 using DataSurf.Core.Actions;
 using DataSurf.Core.Schema;
 using DataSurf.Core.Sql;
-using SchemaObjectRef = DataSurf.Desktop.Schema.ObjectRef;
+using SchemaObjectRef = DataSurf.Desktop.Schema.Tree.ObjectRef;
 
 namespace DataSurf.Desktop.Shell;
 
