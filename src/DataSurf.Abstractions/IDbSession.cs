@@ -6,13 +6,19 @@ namespace DataSurf.Abstractions;
 /// </summary>
 public interface IDbSession : IAsyncDisposable
 {
+    /// <summary>本会话所属 provider 的静态描述。</summary>
     ProviderDescriptor Descriptor { get; }
 
     /// <summary>本会话的方言；默认按 provider id 选，特殊 provider 可覆盖。</summary>
     ISqlDialect Dialect => SqlDialects.For(Descriptor.Id);
 
+    /// <summary>本会话是否以只读方式打开。</summary>
     bool ReadOnly { get; }
 
+    /// <summary>执行一条语句并返回结果集。</summary>
+    /// <param name="text">待执行的语句文本。</param>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>执行结果与受影响行数。</returns>
     Task<QueryResult> ExecuteAsync(string text, CancellationToken cancellationToken);
 
     /// <summary>
@@ -26,10 +32,22 @@ public interface IDbSession : IAsyncDisposable
         CancellationToken cancellationToken) =>
         throw new ProviderException(ProviderErrorKind.Unknown, "该 provider 不支持参数化执行");
 
+    /// <summary>列出当前数据源下的容器（schema、命名空间等）。</summary>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>容器信息列表。</returns>
     Task<IReadOnlyList<ContainerInfo>> GetContainersAsync(CancellationToken cancellationToken);
 
+    /// <summary>列出指定容器下的对象（表、视图、例程等）。</summary>
+    /// <param name="container">容器名。</param>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>对象信息列表。</returns>
     Task<IReadOnlyList<DbObject>> GetObjectsAsync(string container, CancellationToken cancellationToken);
 
+    /// <summary>列出指定对象的列清单。</summary>
+    /// <param name="container">容器名。</param>
+    /// <param name="objectName">对象名。</param>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>列信息列表。</returns>
     Task<IReadOnlyList<ColumnInfo>> GetColumnsAsync(string container, string objectName, CancellationToken cancellationToken);
 
     /// <summary>外键关系；没有外键概念的 provider 返回空列表。</summary>
@@ -46,6 +64,8 @@ public interface IDbSession : IAsyncDisposable
         CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<IndexInfo>>(Array.Empty<IndexInfo>());
 
+    /// <summary>探活：确认连接仍然可用。</summary>
+    /// <param name="cancellationToken">取消令牌。</param>
     Task PingAsync(CancellationToken cancellationToken);
 
     /// <summary>当前会话是否在一个未提交的事务里。</summary>
@@ -55,9 +75,13 @@ public interface IDbSession : IAsyncDisposable
     Task BeginAsync(CancellationToken cancellationToken) =>
         throw new ProviderException(ProviderErrorKind.Unknown, "该 provider 不支持显式事务");
 
+    /// <summary>提交当前显式事务。</summary>
+    /// <param name="cancellationToken">取消令牌。</param>
     Task CommitAsync(CancellationToken cancellationToken) =>
         throw new ProviderException(ProviderErrorKind.Unknown, "该 provider 不支持显式事务");
 
+    /// <summary>回滚当前显式事务。</summary>
+    /// <param name="cancellationToken">取消令牌。</param>
     Task RollbackAsync(CancellationToken cancellationToken) =>
         throw new ProviderException(ProviderErrorKind.Unknown, "该 provider 不支持显式事务");
 
@@ -87,7 +111,12 @@ public enum SqlParameterStyle
 /// <summary>provider 的创建入口。可执行项目的组合根是唯一注册点。</summary>
 public interface IProviderFactory
 {
+    /// <summary>本工厂对应的 provider 静态描述。</summary>
     ProviderDescriptor Descriptor { get; }
 
+    /// <summary>按连接定义打开一个新会话。</summary>
+    /// <param name="profile">连接定义与选项。</param>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>打开后的会话。</returns>
     Task<IDbSession> OpenAsync(ConnectionProfile profile, CancellationToken cancellationToken);
 }
