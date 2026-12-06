@@ -110,6 +110,7 @@ internal sealed class QuickDocPanel : Border
         : Quote(Container) + "." + Quote(ObjectName)
           + (ColumnName is { Length: > 0 } column2 ? "." + Quote(column2) : string.Empty);
 
+    /// <summary>隐藏快速文档面板。</summary>
     public void Hide() => IsVisible = false;
 
     /// <summary>拉一次结构并渲染；取不到元数据时留提示和重试按钮。</summary>
