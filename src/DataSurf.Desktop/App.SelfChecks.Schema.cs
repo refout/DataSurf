@@ -39,6 +39,8 @@ public partial class App
             await ObjectSearchSelfCheck.RunAsync(window);
         if (Environment.GetEnvironmentVariable("DS_UI_SCHEMAREST") == "1")
             await SchemaRestSelfCheck.RunAsync(window);
+        if (Environment.GetEnvironmentVariable("DS_UI_ALTER") == "1")
+            await AlterationSelfCheck.RunAsync(window);
         if (Environment.GetEnvironmentVariable("DS_UI_CONSOLEREST") == "1")
             await ConsoleRestSelfCheck.RunAsync(window);
         if (Environment.GetEnvironmentVariable("DS_UI_TREEREST") == "1")
