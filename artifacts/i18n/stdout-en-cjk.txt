@@ -1,0 +1,23 @@
+i18n cjk=54
+i18n cjk: 未自动连接：点“连接”选择数据源，或设置 DS_CONN 环境变量
+i18n cjk: 生产
+i18n cjk: 未连接
+i18n cjk: 数据库资源管理器
+i18n cjk: 数据库
+i18n cjk: 没有已保存的连接，点上方“连接”新建
+i18n cjk: 开始使用 DataSurf
+i18n cjk: 还没有已保存的数据源。选一个入口新建连接，或直接打开内置示例库浏览结构与数据。
+i18n cjk: 新建数据源
+i18n cjk: 新建 SQL Server 数据源
+i18n cjk: 连接到本机或远程 SQL Server 实例
+i18n cjk: 新建 PostgreSQL 数据源
+i18n cjk: 连接到本机或远程 PostgreSQL 实例
+i18n cjk: 示例库
+i18n cjk: 打开 MySQL 示例库
+i18n cjk: 用探测参数连接 MySQL 演示数据
+i18n cjk: 打开 PostgreSQL 示例库
+i18n cjk: 用探测参数连接 PostgreSQL 演示数据
+i18n cjk: 打开 SQLite 示例库
+i18n cjk: 内置样例库，免服务端，一键浏览
+SHOT=C:\ds-wt-i18n\artifacts\i18n\_throwaway-main.png 1440x900
+UI_SHOT=PASS

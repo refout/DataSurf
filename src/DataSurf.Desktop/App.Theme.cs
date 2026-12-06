@@ -1,3 +1,4 @@
+using DataSurf.Core.Localization;
 using DataSurf.Core.Settings;
 
 namespace DataSurf.Desktop;
@@ -14,6 +15,7 @@ public partial class App
             settings.DarkTheme = !theme.Equals("light", StringComparison.OrdinalIgnoreCase);
         }
 
+        LocalizationService.Instance.Apply(settings.Language);
         ThemeManager.Apply(settings);
         DataSurf.Core.Diagnostics.Log.SetLevel(settings.LogLevel);
         return settings;

@@ -802,6 +802,47 @@ public partial class App
             await ToolWindowSelfCheck.RunAsync(window);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_I18N") == "1")
+        {
+            await DataSurf.Desktop.Localization.I18nSelfCheck.RunAsync(
+                window,
+                Environment.GetEnvironmentVariable("DS_UI_I18N_SHOT"));
+        }
+
+        if (Environment.GetEnvironmentVariable("DS_UI_I18N_CJK") == "1")
+        {
+            var cjk = DataSurf.Desktop.Localization.I18nSelfCheck.CollectCjkTexts(window);
+            Console.WriteLine($"i18n cjk={cjk.Count}");
+            foreach (var item in cjk.Take(20))
+            {
+                Console.WriteLine("i18n cjk: " + item);
+            }
+        }
+
+        if (Environment.GetEnvironmentVariable("DS_UI_SETTINGS_SHOT") is { Length: > 0 } settingsShot)
+        {
+            var settingsWindow = window.OpenSettingsWindowForTest();
+            settingsWindow.Show();
+            await Task.Delay(600);
+            using var settingsBitmap = new RenderTargetBitmap(new PixelSize(920, 660), new Vector(96, 96));
+            settingsBitmap.Render(settingsWindow);
+            settingsBitmap.Save(settingsShot, PngBitmapEncoderOptions.Default);
+            Console.WriteLine("SHOT=" + settingsShot + " 920x660 settings");
+            settingsWindow.Close();
+        }
+
+        if (Environment.GetEnvironmentVariable("DS_UI_CONN_SHOT") is { Length: > 0 } connShot)
+        {
+            var dialog = window.CreateConnectDialogForTest("postgres");
+            dialog.Show();
+            await Task.Delay(600);
+            using var connBitmap = new RenderTargetBitmap(new PixelSize(880, 640), new Vector(96, 96));
+            connBitmap.Render(dialog);
+            connBitmap.Save(connShot, PngBitmapEncoderOptions.Default);
+            Console.WriteLine("SHOT=" + connShot + " 880x640 connect-dialog");
+            dialog.Close();
+        }
+
         return (false, selfCheckFailed);
     }
 }
