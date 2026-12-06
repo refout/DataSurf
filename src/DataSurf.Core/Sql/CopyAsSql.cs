@@ -4,19 +4,31 @@ using DataSurf.Abstractions;
 
 namespace DataSurf.Core.Sql;
 
-/// <summary>生成字面量的方言；只有引用方式与时间/二进制的写法不同。</summary>
+/// <summary>生成字面量与标识符引用的方言；只有引用方式与时间/二进制的写法不同。</summary>
 public enum SqlDialect
 {
     Postgres,
     Sqlite,
+    MySql,
+    SqlServer,
 }
 
 /// <summary>
 /// 把结果集里的行还原成 INSERT / UPDATE 文本。
-/// 值按类型写成字面量，标识符加双引号，SQLite 与 PostgreSQL 都认这套写法。
+/// 值按类型写成字面量；标识符按方言引用：PG/SQLite 双引号、MySQL 反引号、SQL Server 方括号。
 /// </summary>
 public static class CopyAsSql
 {
+    /// <summary>按 provider id 解析方言；未知退回 PostgreSQL 口径。</summary>
+    public static SqlDialect FromProviderId(string? providerId) =>
+        (providerId ?? string.Empty).ToLowerInvariant() switch
+        {
+            "sqlite" => SqlDialect.Sqlite,
+            "mysql" or "mariadb" => SqlDialect.MySql,
+            "sqlserver" or "mssql" => SqlDialect.SqlServer,
+            _ => SqlDialect.Postgres,
+        };
+
     /// <summary>多行 INSERT；columns 为空表示全部列。</summary>
     public static IReadOnlyList<string> InsertMany(
         string? schema,
@@ -29,8 +41,8 @@ public static class CopyAsSql
         var indexes = columns is { Count: > 0 }
             ? columns.ToArray()
             : Enumerable.Range(0, result.Columns.Count).ToArray();
-        var names = indexes.Select(index => Quote(result.Columns[index].Name));
-        var head = "insert into " + Qualified(schema, table) + " (" + string.Join(", ", names) + ") values (";
+        var names = indexes.Select(index => Quote(result.Columns[index].Name, dialect));
+        var head = "insert into " + Qualified(schema, table, dialect) + " (" + string.Join(", ", names) + ") values (";
         var statements = new List<string>();
         foreach (var rowIndex in rows)
         {
@@ -68,9 +80,9 @@ public static class CopyAsSql
         foreach (var rowIndex in rows)
         {
             var row = Row(result, rowIndex);
-            var set = targets.Select(index => Quote(result.Columns[index].Name) + " = " + Literal(row[index], dialect));
-            var where = keys.Select(index => Quote(result.Columns[index].Name) + " = " + Literal(row[index], dialect));
-            statements.Add("update " + Qualified(schema, table)
+            var set = targets.Select(index => Quote(result.Columns[index].Name, dialect) + " = " + Literal(row[index], dialect));
+            var where = keys.Select(index => Quote(result.Columns[index].Name, dialect) + " = " + Literal(row[index], dialect));
+            statements.Add("update " + Qualified(schema, table, dialect)
                            + " set " + string.Join(", ", set)
                            + " where " + string.Join(" and ", where) + ";");
         }
@@ -99,8 +111,8 @@ public static class CopyAsSql
         foreach (var rowIndex in rows)
         {
             var row = Row(result, rowIndex);
-            var where = keys.Select(index => Quote(result.Columns[index].Name) + " = " + Literal(row[index], dialect));
-            statements.Add("delete from " + Qualified(schema, table)
+            var where = keys.Select(index => Quote(result.Columns[index].Name, dialect) + " = " + Literal(row[index], dialect));
+            statements.Add("delete from " + Qualified(schema, table, dialect)
                            + " where " + string.Join(" and ", where) + ";");
         }
 
@@ -162,15 +174,13 @@ public static class CopyAsSql
             case null or DBNull:
                 return "NULL";
             case bool flag:
-                return flag ? "true" : "false";
+                return flag ? BooleanTrue(dialect) : BooleanFalse(dialect);
             case string text:
                 return QuoteText(text);
             case char ch:
                 return QuoteText(ch.ToString());
             case byte[] bytes:
-                return dialect == SqlDialect.Sqlite
-                    ? "X'" + Convert.ToHexString(bytes) + "'"
-                    : QuoteText("\\x" + Convert.ToHexString(bytes).ToLowerInvariant()) + "::bytea";
+                return BlobLiteral(bytes, dialect);
             case DateTime time:
                 return QuoteText(time.ToString("yyyy-MM-dd HH:mm:ss.ffffff", CultureInfo.InvariantCulture)) + Cast(dialect, "timestamp");
             case DateTimeOffset offset:
@@ -189,15 +199,50 @@ public static class CopyAsSql
         }
     }
 
-    /// <summary>SQLite 用动态类型，不做显式转换；PostgreSQL 补上类型避免时区歧义。</summary>
+    /// <summary>SQLite 用动态类型，不做显式转换；PostgreSQL 补上类型避免时区歧义；MySQL/SQL Server 不补。</summary>
     private static string Cast(SqlDialect dialect, string type) =>
         dialect == SqlDialect.Postgres ? "::" + type : string.Empty;
 
-    public static string Quote(string identifier) =>
-        "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
+    private static string BooleanTrue(SqlDialect dialect) => dialect switch
+    {
+        SqlDialect.SqlServer => "1",
+        _ => "true",
+    };
 
-    private static string Qualified(string? schema, string table) =>
-        string.IsNullOrEmpty(schema) ? Quote(table) : Quote(schema) + "." + Quote(table);
+    private static string BooleanFalse(SqlDialect dialect) => dialect switch
+    {
+        SqlDialect.SqlServer => "0",
+        _ => "false",
+    };
+
+    private static string BlobLiteral(byte[] bytes, SqlDialect dialect) => dialect switch
+    {
+        SqlDialect.Sqlite or SqlDialect.MySql => "X'" + Convert.ToHexString(bytes) + "'",
+        SqlDialect.SqlServer => "0x" + Convert.ToHexString(bytes),
+        _ => QuoteText("\\x" + Convert.ToHexString(bytes).ToLowerInvariant()) + "::bytea",
+    };
+
+    /// <summary>标识符按方言加引号；PostgreSQL/SQLite 双引号，MySQL 反引号，SQL Server 方括号。</summary>
+    public static string Quote(string identifier, SqlDialect dialect) => dialect switch
+    {
+        SqlDialect.MySql => "`" + identifier.Replace("`", "``", StringComparison.Ordinal) + "`",
+        SqlDialect.SqlServer => "[" + identifier.Replace("]", "]]", StringComparison.Ordinal) + "]",
+        _ => "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"",
+    };
+
+    /// <summary>PostgreSQL 口径的双引号引用，供既有单条复制链路沿用。</summary>
+    public static string Quote(string identifier) => Quote(identifier, SqlDialect.Postgres);
+
+    private static string Qualified(string? schema, string table, SqlDialect dialect) =>
+        string.IsNullOrEmpty(schema)
+            ? Quote(table, dialect)
+            : Quote(schema, dialect) + "." + Quote(table, dialect);
+
+    /// <summary>对外暴露的限定表名引用（按方言）。</summary>
+    public static string QualifiedInternal(string? schema, string table, SqlDialect dialect) =>
+        Qualified(schema, table, dialect);
+
+    private static string Qualified(string? schema, string table) => Qualified(schema, table, SqlDialect.Postgres);
 
     private static string QuoteText(string value)
     {

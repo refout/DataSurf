@@ -48,6 +48,9 @@ internal sealed class NavigationHistory
         _index = _entries.Count - 1;
     }
 
+    /// <summary>后退到上一个对象；没有更早落点时返回 <see langword="false"/>。</summary>
+    /// <param name="target">后退后的落点对象。</param>
+    /// <returns>能后退返回 <see langword="true"/>，否则返回 <see langword="false"/>。</returns>
     public bool GoBack(out ObjectTarget? target)
     {
         target = null;
@@ -61,6 +64,9 @@ internal sealed class NavigationHistory
         return true;
     }
 
+    /// <summary>前进到下一个对象；没有更前落点时返回 <see langword="false"/>。</summary>
+    /// <param name="target">前进后的落点对象。</param>
+    /// <returns>能前进返回 <see langword="true"/>，否则返回 <see langword="false"/>。</returns>
     public bool GoForward(out ObjectTarget? target)
     {
         target = null;

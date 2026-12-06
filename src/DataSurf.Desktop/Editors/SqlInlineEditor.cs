@@ -190,6 +190,7 @@ internal sealed class SqlInlineEditor : UserControl
         }
     }
 
+    /// <summary>编辑器当前正文。</summary>
     public string Text
     {
         get => _box.Text ?? string.Empty;
@@ -204,6 +205,7 @@ internal sealed class SqlInlineEditor : UserControl
 
     public IReadOnlyList<SqlDiagnostic> Diagnostics { get; private set; } = Array.Empty<SqlDiagnostic>();
 
+    /// <summary>把焦点交给编辑器输入框。</summary>
     public void FocusEditor() => _box.Focus();
 
     private void OnKeyDown(object? sender, KeyEventArgs e)

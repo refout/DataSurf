@@ -2293,6 +2293,14 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 
 自检 `OBJSEARCH hit_demo=2 hit_email=1 enter=1 esc=1 back=1 forward=1 palette=1 catalog=97`；`SCHEMAREST ddlcopy=1 ddlsave=1 ddlconsole=1 options=1 crosssource=1 rename=1 count=9 objects=1`（MENU rename=True drop=True family=True cross=True，FAMILY rows=0）；`CONSOLEREST analyzeraw=1 clearall=1 dbmsout=1 duplicate=1 execute2=1 execute3=1 fold=1 history=1 json=1 missingplan=1 multiline=1 open=1 opengenerate=1 openinpath=1 opennew=1 revert=1 shorten=1 snippet=1 split=1 workspacehint=1`，会话 PostgreSQL（REALTABLE=public.demo_customer OK rows=5，OUTPUT_BYTES=397）。全量测试 295 项全绿（Contract 27 / Core 204 / MySQL 11 / SqlServer 10 / Sql.Structure 40 / Ui 3），构建 0 警告 0 错误。功能编号累计 2386。
 
+再补 21 项（F05-337 至 F05-357）：搜索与导航 17 项、结构浏览 4 项。字母书签 A/B 的设置与跳转挂在编号书签子菜单的字母项上；C–Z 共用同一字母引擎，未逐条自检，台账记部分。助记符书签弹窗列出 A–Z 并标注已占用槽位；切换器浮层候选取自打开页签与已加载对象，支持前后步进并在两端回退；命令面板支持跳到下一组/上一组首项、类型标签页前后循环；书签列表窗提供定位预览、选中项上移/下移、按行号排序与删除选中。结构浏览侧补复制未限定名、对象 DDL 放入新查询页、DDL 面板清缓存后重读定义、对象级刷新列元数据。自检入口 NAVREST（bookmarkA、gotoA、bookmarkB、gotoB、mnemonic、switcher、switcherFwd、switcherBack、paletteNextGroup、palettePrevGroup、paletteTabNext、paletteTabPrev、bmvPreview、bmvMoveUp、bmvMoveDown、bmvSort、bmvDelete）与 TREEREST（unqualify、openddl、regen、fragment）。本轮拆分：ShellWindow 12746 行拆为 16 个分部，SchemaTree 2654 行拆为 7 个文件，TableEditorWindow 2237 行拆为 6 个，TableDocument 1810 行拆为 5 个，App 1585 行拆为 6 个，ConnectDialog 1156 行拆为 5 个，每个文件不超过 1000 行。全量测试 305 项全绿（Contract 27 / Core 204 / MySql 11 / SqlServer 10 / Sql.Structure 40 / Ui 13）。功能编号累计 2407。P1 入口批次合并后基线刷新：全量测试 324 项全绿（Contract 27 / Core 204 / MySql 11 / SqlServer 10 / Sql.Structure 40 / Ui 32），Ui 增量 19 项来自连接对话框模型、设置窗交互与自检钩子。
+
+再补 2 项（F05-358、F05-359）：工具窗子菜单挂出书签列表与查找栏独立入口，分别复用既有书签列表窗与查找栏。另有三个入口只记部分、不立功能条目：对象详情接通的是对象详情侧栏而非工程视图窗，执行历史接通的是查询历史面板而非运行结果窗，审计面板是操作留痕而非诊断问题列表；文件大纲对应既有大纲面板，维持部分；切换器、命令搜索复用已有条目；导航历史在附录 A 无对应 id，不计入分母。自检 NAVREST 九个 tool* flag（toolObject、toolOutline、toolHistory、toolAudit、toolBookmarks、toolFind、toolNavHistory、toolSwitcher、toolSearch），PG / MySQL / SQL Server 三库实测 26 项全 1，`UI_SHOT=PASS`。功能编号累计 2409。
+
+再补 31 项（F05-360 至 F05-390）：结构浏览 4 项、搜索与导航 13 项、结果网格 14 项。结构树补数据源摘要复制、元数据预取、本地缓存丢弃与对象查询入控制台；书签列表补新建书签、分配下一个书签槽、收藏全部打开页签、重命名、打开选中、删除前确认、双向自动滚动与按行分组；切换器补迭代激活与仅显示修改页过滤；全局搜索补工具条入口；文件内补当前单词/选中文本匹配列表。网格补 CSV 导出设置面板与首行表头开关、列语言/编码标记、克隆列与删除克隆列、固定到此列、取消冻结、本地筛选开关、DEFAULT 回退、分页状态、查询回送控制台、结果集查询复制与表头语言后缀。自检 TREEOPS（copyconn、fillcache、unload、openconsole）、NAVP2（bmvCreate、bmvAnother、bmvOpenTabs、bmvRename、bmvOpen、bmvAskDelete、bmvToSource、bmvFromSource、bmvGroup、switcherIterate、switcherChanged、searchToolbar、occurrences）、GRIDP2（csvComma、csvSemicolon、csvTab、csvHeader、csvPersist、clone、cloneRemove、language、encoding、queryToConsole）。SetDefault.Fallback 在 MySQL / SQL Server 便携结果集无主键，DML 预览不出 DEFAULT 子句，该两库默认值 flag 实测 0。全量测试 345 项全绿（Contract 27 / Core 204 / MySql 11 / SqlServer 10 / Sql.Structure 40 / Ui 53），构建 0 警告 0 错误。功能编号累计 2440。
+
+再补 2 项（F05-391、F05-392）：结构浏览例程重编译与物化视图刷新。重编译仅 SQL Server 走 `exec sp_recompile`，PG/MySQL 目录不支持并如实提示；物化视图刷新仅 PG 走 `refresh materialized view`，其余方言提示不支持。另有三个入口在附录 A 无独立 id，不立功能条目：对象 DDL 定义预览、依赖关系弹窗、同库同类型 DDL 比较（行级 LCS Diff）。自检 DDLOPS PG `ddl_view=1 ddl_routine=1 ddl_index=1 ddl_table=1 deps=1`，MySQL/MSSQL `ddl_routine=1 ddl_table=1 deps=1`（探针库无视图/索引对象，`ddl_view=0`、`ddl_index=0` 不是路径失败）。全量测试 355 项全绿（Contract 27 / Core 204 / MySql 11 / SqlServer 10 / Sql.Structure 40 / Ui 63），构建 0 警告 0 错误。功能编号累计 2442。
+
 | 编号 | action id | 入口 | 落点 |
 | --- | --- | --- | --- |
 | F05-305 | GotoDatabaseObject | 菜单“对象检索… Ctrl+Alt+O” | Schema/ObjectSearchWindow.cs:48、:187；Shell/ShellWindow.cs:1756 |
@@ -2327,3 +2335,59 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 | F05-334 | Database.JoinAcrossDataSources | 结构树菜单“跨数据源联表…” | Schema/SchemaTree.cs:1867；Schema/DdlRestGuard.cs:14 |
 | F05-335 | DatabaseView.DropAction | 结构树菜单“删除表…/删除视图…/删除序列…” | Schema/SchemaTree.cs:1786、:1790 |
 | F05-336 | DatabaseView.OpenFamilyAction | 结构树菜单“相关对象（家族）…” | Schema/SchemaTree.cs:1863、:1864；Schema/SchemaRestFamily.cs:13 |
+| F05-337 | ToggleBookmarkA | 字母书签菜单 A 设置项 | Shell/ShellWindow.Menus.cs:797；Shell/ShellWindow.BookmarkLetters.cs:70、:79、:29 SetBookmarkLetter |
+| F05-338 | GotoBookmarkA | 字母书签菜单 A 跳转项 | Shell/ShellWindow.Menus.cs:797；Shell/ShellWindow.BookmarkLetters.cs:70、:83、:43 GoToBookmarkLetter |
+| F05-339 | ToggleBookmarkB | 字母书签菜单 B 设置项 | Shell/ShellWindow.Menus.cs:797；Shell/ShellWindow.BookmarkLetters.cs:70、:79、:29 SetBookmarkLetter |
+| F05-340 | GotoBookmarkB | 字母书签菜单 B 跳转项 | Shell/ShellWindow.Menus.cs:797；Shell/ShellWindow.BookmarkLetters.cs:70、:83、:43 GoToBookmarkLetter |
+| F05-341 | ToggleBookmarkWithMnemonic | 菜单“助记符书签…” | Shell/ShellWindow.Menus.cs:135；Shell/ShellWindow.NavRest.cs:9；Shell/ShellWindow.BookmarkLetters.cs:29、:98；Workspace/MnemonicBookmarkWindow.cs:17 |
+| F05-342 | Switcher | 菜单“切换器…” | Shell/ShellWindow.Switcher.cs:11；Workspace/SwitcherOverlay.cs:73 |
+| F05-343 | SwitcherForward | 菜单“切换器下一个” | Shell/ShellWindow.Switcher.cs:27；Workspace/SwitcherOverlay.cs:86 |
+| F05-344 | SwitcherBackward | 菜单“切换器上一个” | Shell/ShellWindow.Switcher.cs:29；Workspace/SwitcherOverlay.cs:86 |
+| F05-345 | SearchEverywhere.NavigateToNextGroup | 菜单“下一候选分组” | Shell/ShellWindow.NavRest.cs:78；Workspace/SearchPalette.cs:78 |
+| F05-346 | SearchEverywhere.NavigateToPrevGroup | 菜单“上一候选分组” | Shell/ShellWindow.NavRest.cs:78；Workspace/SearchPalette.cs:78 |
+| F05-347 | SearchEverywhere.NextTab | 菜单“候选下一标签页” | Shell/ShellWindow.NavRest.cs:80；Workspace/SearchPalette.cs:90 |
+| F05-348 | SearchEverywhere.PrevTab | 菜单“候选上一标签页” | Shell/ShellWindow.NavRest.cs:80；Workspace/SearchPalette.cs:90 |
+| F05-349 | BookmarksView.ShowPreview | 书签列表“定位预览”按钮 | Workspace/BookmarksListView.cs:45、:99；Shell/ShellWindow.NavRest.cs:41、:46 |
+| F05-350 | BookmarksView.MoveUp | 书签列表“上移”按钮 | Workspace/BookmarksListView.cs:47、:110 |
+| F05-351 | BookmarksView.MoveDown | 书签列表“下移”按钮 | Workspace/BookmarksListView.cs:49、:110 |
+| F05-352 | BookmarksView.SortGroupBookmarks | 书签列表“按行号排序”按钮 | Workspace/BookmarksListView.cs:51、:129 |
+| F05-353 | BookmarksView.Delete | 书签列表“删除选中”按钮 | Workspace/BookmarksListView.cs:53、:135；Shell/ShellWindow.NavRest.cs:42、:54 |
+| F05-354 | DatabaseView.UnqualifyIdentifierAction | 结构树菜单“复制未限定名” | Schema/SchemaTree.Menus.cs:529、:530 |
+| F05-355 | DatabaseView.OpenDdlInConsole | 结构树菜单“在控制台打开 DDL” | Schema/SchemaTree.Menus.cs:707；Schema/SchemaTree.Actions.cs:44 |
+| F05-356 | DDL.Editor.Regenerate | DDL 面板“重新生成”按钮 | Schema/ObjectPanel.cs:115、:379 |
+| F05-357 | DatabaseView.RefreshFragment | 结构树菜单“刷新此对象” | Schema/SchemaTree.Menus.cs:649；Schema/SchemaTree.Expand.cs:176 |
+| F05-358 | ActivateBookmarksToolWindow | 工具窗菜单“书签列表” | Shell/ShellWindow.Menus.cs:717；Shell/ShellWindow.ToolWindows.cs:29 ActivateBookmarksList |
+| F05-359 | ActivateFindToolWindow | 工具窗菜单“查找栏” | Shell/ShellWindow.Menus.cs:718；Shell/ShellWindow.ToolWindows.cs:31 ActivateFindBar |
+| F05-360 | DatabaseView.DataSourceCopyAction | 结构树菜单“复制数据源摘要” | Schema/SchemaTree.Menus.cs:137；Schema/SchemaTree.ObjectActions.cs:13 BuildConnectionSummary |
+| F05-361 | DatabaseView.FillCache | 结构树菜单“预取对象元数据” | Schema/SchemaTree.Menus.cs:283；Schema/SchemaTree.ObjectActions.cs:51 PrefetchContainerAsync |
+| F05-362 | DatabaseView.ForceUnloadModel | 结构树菜单“丢弃已加载缓存” | Schema/SchemaTree.Menus.cs:287；Schema/SchemaTree.ObjectActions.cs:71 DiscardLoadedCache |
+| F05-363 | Jdbc.OpenEditor.Console | 结构树菜单“在控制台打开查询” | Schema/SchemaTree.Menus.cs:728；Schema/SchemaTree.ObjectActions.cs:78 OpenObjectQueryInConsole |
+| F05-364 | BookmarksView.Create | 菜单“新建书签” | Shell/ShellWindow.Menus.cs:137；Shell/ShellWindow.NavRest.cs:153 CreateBookmarkOnCaret |
+| F05-365 | AddAnotherBookmark | 菜单“分配下一个书签槽” | Shell/ShellWindow.Menus.cs:138；Shell/ShellWindow.NavRest.cs:169 AddAnotherBookmarkSlot |
+| F05-366 | BookmarkOpenTabs | 菜单“收藏全部打开页签” | Shell/ShellWindow.Menus.cs:139；Shell/ShellWindow.NavRest.cs:202 BookmarkOpenTabs |
+| F05-367 | BookmarksView.Rename | 书签列表“重命名”按钮 | Workspace/BookmarksListView.cs:90、:215 RenameSelected、:226 ApplyRename |
+| F05-368 | BookmarksView.OpenInPreviewTab | 书签列表“打开”按钮 | Workspace/BookmarksListView.cs:88、:204 OpenSelected |
+| F05-369 | BookmarksView.AskBeforeDeletingLists | 菜单“删除前确认”复选 | Shell/ShellWindow.Menus.cs:728；Workspace/BookmarksListView.cs:19 AskBeforeDelete |
+| F05-370 | BookmarksView.AutoscrollToSource | 菜单“定位到源”复选 | Shell/ShellWindow.Menus.cs:731；Workspace/BookmarksListView.cs:22 AutoscrollToSource |
+| F05-371 | BookmarksView.AutoscrollFromSource | 菜单“从源回写选中”复选 | Shell/ShellWindow.Menus.cs:734；Workspace/BookmarksListView.cs:25 AutoscrollFromSource |
+| F05-372 | BookmarksView.GroupLineBookmarks | 菜单“按行分组”复选 | Shell/ShellWindow.Menus.cs:737；Workspace/BookmarksListView.cs:28 GroupByLine |
+| F05-373 | SwitcherIterateItems | 菜单“循环选择下一项” | Shell/ShellWindow.Menus.cs:145；Shell/ShellWindow.NavRest.cs:218 SwitcherIterate；Workspace/SwitcherOverlay.cs:120 ActivateNext |
+| F05-374 | SwitcherRecentEditedChangedToggleCheckBox | 菜单“仅显示修改页”复选 | Shell/ShellWindow.Menus.cs:146；Shell/ShellWindow.NavRest.cs:221 ToggleSwitcherChangedOnly；Workspace/SwitcherOverlay.cs:62 ChangedOnly |
+| F05-375 | SearchEverywhereNewToolbarAction | 菜单“全局搜索工具条” | Shell/ShellWindow.Menus.cs:151；Shell/ShellWindow.NavRest.cs:229 OpenSearchEverywhereToolbar |
+| F05-376 | FindUsagesInFile | 菜单“文件内查找用法” | Shell/ShellWindow.Menus.cs:152；Shell/ShellWindow.NavRest.cs:232 ShowOccurrencesInFile；Workspace/OccurrenceFinder.cs:17；Workspace/OccurrenceListWindow.cs |
+| F05-377 | Console.TableResult.Copy.Csv.Settings | 网格菜单“CSV 导出设置…” | Grid/ResultGridView.Interaction.cs:326；Grid/CsvExportOptionsWindow.cs:11；Grid/ResultGridView.CsvOptions.cs:10 |
+| F05-378 | Console.TableResult.Csv.SetFirstRowIsHeader | 网格菜单“CSV 含表头” | Grid/ResultGridView.Interaction.cs:337、:340；Grid/CsvExportOptions.cs:12 IncludeHeader |
+| F05-379 | Console.TableResult.ChangeColumnLanguage | 网格“列语言”菜单 | Grid/ResultGridView.Interaction.cs:516；Grid/ResultGridView.ColumnMarkers.cs:17 SetColumnLanguage |
+| F05-380 | Console.TableResult.ChangeCellEditorFileEncoding | 网格“列编码”菜单 | Grid/ResultGridView.Interaction.cs:531；Grid/ResultGridView.ColumnMarkers.cs:32 SetColumnEncoding |
+| F05-381 | Console.TableResult.CloneColumn | 网格菜单“克隆此列” | Grid/ResultGridView.Interaction.cs:509；Grid/ResultGridView.CloneColumns.cs:17 CloneCurrentColumn |
+| F05-382 | Console.TableResult.DeleteColumns | 网格菜单“删除克隆列” | Grid/ResultGridView.Interaction.cs:512；Grid/ResultGridView.CloneColumns.cs:38 RemoveCurrentCloneColumn |
+| F05-383 | Console.TableResult.ColumnsList.PinUpToHere | 网格“冻结到当前列”/列面板“固定到此列” | Grid/ResultGridView.Interaction.cs:575；Grid/GridColumnsWindow.cs:99；Grid/ResultGridView.Columns.cs:215、:235 |
+| F05-384 | Console.TableResult.UnpinColumns | 网格“取消冻结”/“取消全部固定” | Grid/ResultGridView.Interaction.cs:578、:580；Grid/ResultGridView.Columns.cs:228、:388 |
+| F05-385 | Console.TableResult.ColumnLocalFilterToggle | 网格“启用/停用本地筛选” | Grid/ResultGridView.Interaction.cs:412；Grid/ResultGridView.Filter.cs:17 FiltersEnabled |
+| F05-386 | Console.TableResult.SetDefault.Fallback | 网格菜单“设为 DEFAULT” | Grid/ResultGridView.Interaction.cs:487；Grid/ResultGridView.cs:27 DefaultCellValue.Instance |
+| F05-387 | Console.TableResult.ShowPaginationAction | 网格菜单“分页状态” | Grid/ResultGridView.Interaction.cs:604；Grid/ResultGridView.Paging.cs:123 PageStatus |
+| F05-388 | Console.TableResult.CopyQueryToConsole | 网格菜单“发送查询到控制台（不执行）” | Grid/ResultGridView.Interaction.cs:457；Grid/ResultGridView.QuerySource.cs:37 CopyQueryToConsoleAsync |
+| F05-389 | Console.TableResult.ShowQueryForResultSet.Copy | 网格菜单“复制结果查询” | Grid/ResultGridView.Interaction.cs:454；Grid/ResultGridView.QuerySource.cs:56 CopyResultSetQueryAsync |
+| F05-390 | Console.TableResult.Header.ChangeColumnLanguage | 表头列名后缀展示语言标记 | Grid/ResultGridView.Rendering.cs:85；Grid/ResultGridView.ColumnMarkers.cs:47 MarkerSuffix、:17 |
+| F05-391 | DatabaseView.Alterations.RecompileAction | 结构树菜单“重新编译”（仅 SQL Server 执行 `exec sp_recompile`，其余方言如实提示不支持） | Schema/SchemaTree.DdlMenus.cs:42；Schema/SchemaTree.Ddl.cs:139 RecompileRoutineAsync |
+| F05-392 | DatabaseView.Alterations.RefreshMatViewAction | 结构树菜单“刷新物化视图”（仅 PG 执行 `refresh materialized view`，其余方言如实提示不支持） | Schema/SchemaTree.DdlMenus.cs:50；Schema/SchemaTree.Ddl.cs:160 RefreshMatViewAsync |

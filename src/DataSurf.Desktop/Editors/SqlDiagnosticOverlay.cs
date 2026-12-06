@@ -31,6 +31,8 @@ internal sealed class SqlDiagnosticOverlay : IBackgroundRenderer
 
     public KnownLayer Layer => KnownLayer.Selection;
 
+    /// <summary>替换当前诊断集合并按起始位置保留仍在的提示，随后重画。</summary>
+    /// <param name="diagnostics">最新的诊断列表。</param>
     public void SetDiagnostics(IReadOnlyList<SqlDiagnostic> diagnostics)
     {
         _diagnostics = diagnostics;
@@ -42,6 +44,9 @@ internal sealed class SqlDiagnosticOverlay : IBackgroundRenderer
 
         Redraw();
     }
+
+    /// <summary>当前诊断快照；问题项切换器按这份真实诊断列表遍历。</summary>
+    public IReadOnlyList<SqlDiagnostic> CurrentDiagnostics => _diagnostics;
 
     /// <summary>给自检用：直接把第一条诊断的说明画出来，用来截图核对内容。</summary>
     public void ShowFirst()

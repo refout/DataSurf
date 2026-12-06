@@ -8,7 +8,7 @@ namespace DataSurf.Desktop.Shell;
 /// </summary>
 internal sealed partial class ShellWindow
 {
-    // --- 控制台打开：Console.Open / Jdbc.OpenConsole.* ---
+    #region 控制台打开
 
     /// <summary>Console.Open：确保编辑器可见并落到当前查询页。</summary>
     private void OpenConsole()
@@ -86,7 +86,9 @@ internal sealed partial class ShellWindow
     /// <summary>Console.SplitLine：光标处断行（包装既有断行动作）。</summary>
     private void ConsoleSplitLine() => SplitLine();
 
-    // --- 历史与工作区提示 ---
+    #endregion
+
+    #region 历史与工作区提示
 
     /// <summary>Console.Jdbc.BrowseHistory：展开历史面板并回读条数。</summary>
     private void BrowseQueryHistory()
@@ -106,7 +108,9 @@ internal sealed partial class ShellWindow
         SetStatus(hint);
     }
 
-    // --- 执行变体 ---
+    #endregion
+
+    #region 执行变体
 
     /// <summary>Console.Execute.Multiline：优先跑选中块（可跨多行），没有选中跑光标语句。</summary>
     private async Task ExecuteMultilineAsync()
@@ -253,7 +257,9 @@ internal sealed partial class ShellWindow
         return null;
     }
 
-    // --- 执行计划 ---
+    #endregion
+
+    #region 执行计划
 
     /// <summary>Console.Jdbc.ExplainAnalyse.Raw：Analyze 计划取文本原文；方言不支持时明确提示，不发错 SQL。</summary>
     private async Task ExplainAnalyzeRawAsync()
@@ -338,7 +344,9 @@ internal sealed partial class ShellWindow
     private static bool PlanIsMissing(QueryResult plan) =>
         plan.Columns.Count == 0 && plan.Rows.Count == 0 && string.IsNullOrWhiteSpace(plan.Message);
 
-    // --- 事务 ---
+    #endregion
+
+    #region 事务
 
     /// <summary>Console.Transaction.RevertAndRollback：先放弃网格待提交改动，再回滚事务。</summary>
     private async Task RevertAndRollbackAsync()
@@ -368,7 +376,9 @@ internal sealed partial class ShellWindow
         }
     }
 
-    // --- 自检回读 ---
+    #endregion
+
+    #region 自检回读
 
     internal int QueryDocumentCountForTest => _queryDocs.Count;
 
@@ -407,4 +417,6 @@ internal sealed partial class ShellWindow
     internal Task ShowMissingPlanForTestAsync() => ShowMissingPlanAsync();
 
     internal Task RevertAndRollbackForTestAsync() => RevertAndRollbackAsync();
+
+    #endregion
 }

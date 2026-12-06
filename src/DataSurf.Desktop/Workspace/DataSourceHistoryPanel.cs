@@ -1,0 +1,251 @@
+using System.Globalization;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using DataSurf.Core.History;
+
+namespace DataSurf.Desktop.Workspace;
+
+/// <summary>
+/// 数据源 / 文件本地历史面板：复用 <see cref="FileHistoryStore"/> 的真实快照，
+/// 列出版本、对比差异，支持还原到当前文档、把缺失 / 已删对象还原到新页，以及清除历史。
+/// 没有文件路径或没有快照时如实提示，不编造历史条目。
+/// </summary>
+internal sealed class DataSourceHistoryPanel : Window
+{
+    private readonly FileHistoryStore _store;
+    private readonly Func<string?> _filePath;
+    private readonly Func<string> _currentText;
+    private readonly Func<string, Task> _restoreOverCurrent;
+    private readonly Func<string, Task> _restoreAsNew;
+    private readonly Action<string> _report;
+
+    private readonly ListBox _list = new();
+    private readonly TextBox _diff = new();
+    private readonly TextBlock _hint = new();
+    private readonly TextBlock _summary = new();
+    private readonly Button _restoreCurrentButton;
+    private readonly Button _restoreNewButton;
+    private readonly Button _clearButton;
+    private IReadOnlyList<FileVersionInfo> _versions = Array.Empty<FileVersionInfo>();
+
+    public DataSourceHistoryPanel(
+        FileHistoryStore store,
+        Func<string?> filePath,
+        Func<string> currentText,
+        Func<string, Task> restoreOverCurrent,
+        Func<string, Task> restoreAsNew,
+        Action<string> report)
+    {
+        _store = store;
+        _filePath = filePath;
+        _currentText = currentText;
+        _restoreOverCurrent = restoreOverCurrent;
+        _restoreAsNew = restoreAsNew;
+        _report = report;
+
+        Title = "数据源历史";
+        Width = 880;
+        Height = 560;
+        MinWidth = 620;
+        MinHeight = 380;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner;
+        Background = Palette.Background;
+
+        _hint.FontSize = 11;
+        _hint.Foreground = Palette.Muted;
+        _hint.Margin = new Thickness(12, 8, 12, 0);
+        _hint.TextTrimming = TextTrimming.CharacterEllipsis;
+
+        _summary.FontSize = 11;
+        _summary.Foreground = Palette.Faint;
+        _summary.Margin = new Thickness(12, 4, 12, 6);
+
+        _list.SelectionChanged += (_, _) => ShowSelected();
+
+        _diff.FontFamily = FontFamily.Parse(Palette.MonoFont);
+        _diff.FontSize = 12;
+        _diff.IsReadOnly = true;
+        _diff.AcceptsReturn = true;
+        _diff.TextWrapping = TextWrapping.NoWrap;
+        _diff.Background = Palette.Surface;
+        _diff.Foreground = Palette.Text;
+        _diff.BorderThickness = new Thickness(1);
+        _diff.BorderBrush = Palette.Border;
+
+        _restoreCurrentButton = MakeButton("还原到当前文档", () => _ = RestoreSelectedAsync(overCurrent: true));
+        _restoreNewButton = MakeButton("还原缺失 / 已删对象到新页", () => _ = RestoreSelectedAsync(overCurrent: false));
+        _clearButton = MakeButton("清除该文件历史", () => ClearHistory());
+        _restoreCurrentButton.IsEnabled = false;
+        _restoreNewButton.IsEnabled = false;
+
+        var listHost = new DockPanel { Width = 260, LastChildFill = true };
+        DockPanel.SetDock(_summary, Dock.Top);
+        listHost.Children.Add(_summary);
+        listHost.Children.Add(_list);
+
+        var actions = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Spacing = 8,
+            Margin = new Thickness(0, 8, 0, 0),
+            Children = { _restoreCurrentButton, _restoreNewButton, _clearButton },
+        };
+
+        var right = new DockPanel { Margin = new Thickness(12, 8, 12, 12), LastChildFill = true };
+        DockPanel.SetDock(actions, Dock.Bottom);
+        right.Children.Add(actions);
+        right.Children.Add(_diff);
+
+        var body = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(_hint, Dock.Top);
+        body.Children.Add(_hint);
+        DockPanel.SetDock(listHost, Dock.Left);
+        body.Children.Add(listHost);
+        body.Children.Add(right);
+        Content = body;
+
+        Loaded += (_, _) => Load();
+    }
+
+    /// <summary>当前版本条数，自检回读用。</summary>
+    internal int VersionCountForTest => _versions.Count;
+
+    internal string? HintForTest => _hint.Text;
+
+    internal void SelectForTest(int index)
+    {
+        if (index >= 0 && index < _versions.Count)
+        {
+            _list.SelectedIndex = index;
+        }
+    }
+
+    internal Task RestoreCurrentForTestAsync() => RestoreSelectedAsync(overCurrent: true);
+
+    internal Task RestoreNewForTestAsync() => RestoreSelectedAsync(overCurrent: false);
+
+    internal void ClearHistoryForTest() => ClearHistory();
+
+    internal void LoadForTest() => Load();
+
+    private void Load()
+    {
+        var path = _filePath();
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            _hint.Text = "先保存一次文件，本地历史按文件留快照；当前没有可追溯的文件路径";
+            _versions = Array.Empty<FileVersionInfo>();
+            _list.ItemsSource = null;
+            _diff.Text = string.Empty;
+            _summary.Text = "0 个版本";
+            return;
+        }
+
+        _versions = _store.List(path);
+        _list.ItemsSource = _versions.Select(static version => new ListBoxItem
+        {
+            Content = new StackPanel
+            {
+                Spacing = 1,
+                Children =
+                {
+                    new TextBlock
+                    {
+                        Text = version.SavedAt.ToLocalTime().ToString("MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture),
+                        FontSize = 12,
+                        Foreground = Palette.TextStrong,
+                    },
+                    new TextBlock
+                    {
+                        Text = version.LineCount + " 行 · +" + version.Added + " −" + version.Removed,
+                        FontSize = 11,
+                        Foreground = Palette.Faint,
+                    },
+                },
+            },
+        }).ToArray();
+
+        _summary.Text = "共 " + _versions.Count + " 个版本";
+        _hint.Text = string.IsNullOrWhiteSpace(path) ? string.Empty : path;
+        if (_versions.Count > 0)
+        {
+            _list.SelectedIndex = 0;
+        }
+        else
+        {
+            _diff.Text = string.Empty;
+            _hint.Text = "还没有历史版本，保存一次后才会留下快照";
+        }
+    }
+
+    private void ShowSelected()
+    {
+        var index = _list.SelectedIndex;
+        if (index < 0 || index >= _versions.Count)
+        {
+            _restoreCurrentButton.IsEnabled = false;
+            _restoreNewButton.IsEnabled = false;
+            return;
+        }
+
+        var version = _versions[index];
+        var content = _store.Read(_filePath() ?? string.Empty, version.Id) ?? string.Empty;
+        _diff.Text = LineDiff.ToText(LineDiff.Compare(content, _currentText()));
+        _restoreCurrentButton.IsEnabled = true;
+        _restoreNewButton.IsEnabled = true;
+    }
+
+    private async Task RestoreSelectedAsync(bool overCurrent)
+    {
+        var index = _list.SelectedIndex;
+        var path = _filePath();
+        if (index < 0 || index >= _versions.Count || string.IsNullOrWhiteSpace(path))
+        {
+            return;
+        }
+
+        var content = _store.Read(path, _versions[index].Id);
+        if (content is null)
+        {
+            _hint.Text = "这个版本的内容读不到了";
+            return;
+        }
+
+        if (overCurrent)
+        {
+            await _restoreOverCurrent(content);
+            _report("已还原到当前文档");
+        }
+        else
+        {
+            await _restoreAsNew(content);
+            _report("已把历史版本还原到新页");
+        }
+
+        Load();
+    }
+
+    private void ClearHistory()
+    {
+        var path = _filePath();
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            _report("当前没有可清除的文件历史");
+            return;
+        }
+
+        _store.Clear(path);
+        _report("已清除该文件的本地历史");
+        Load();
+    }
+
+    private static Button MakeButton(string content, Action onClick) => new Button
+    {
+        Content = content,
+        FontSize = 12,
+        Padding = new Thickness(10, 5),
+    }.WithClick(onClick);
+}

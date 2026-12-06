@@ -5,6 +5,15 @@ namespace DataSurf.Desktop.Grid;
 /// <summary>把结果网格选中的行变成 INSERT / UPDATE：先预览，确认后进剪贴板，不执行。</summary>
 internal static class RowCopy
 {
+    /// <summary>把选中行生成单条 INSERT 或 UPDATE 语句并写入剪贴板，不执行。</summary>
+    /// <param name="owner">用来定位顶层窗口的控件。</param>
+    /// <param name="grid">结果网格。</param>
+    /// <param name="schema">所在 schema，可为空。</param>
+    /// <param name="table">表名。</param>
+    /// <param name="keyColumns">主键列名。</param>
+    /// <param name="asUpdate">为 <see langword="true"/> 生成 UPDATE，否则生成 INSERT。</param>
+    /// <param name="dialect">SQL 方言。</param>
+    /// <returns>提示消息与是否出错。</returns>
     public static async Task<(string Message, bool Error)> CopyAsync(
         Control owner,
         ResultGridView grid,

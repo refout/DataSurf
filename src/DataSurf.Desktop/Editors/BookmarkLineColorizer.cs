@@ -10,6 +10,8 @@ internal sealed class BookmarkLineColorizer : DocumentColorizingTransformer
 
     private HashSet<int> _lines = new();
 
+    /// <summary>替换当前标书签的行号集合。</summary>
+    /// <param name="lines">书签所在行号。</param>
     public void SetLines(IEnumerable<int> lines)
     {
         _lines = new HashSet<int>(lines);

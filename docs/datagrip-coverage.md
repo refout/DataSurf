@@ -27,7 +27,7 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 
 - 已接入的真实 Provider：PostgreSQL（Npgsql）、SQLite（Microsoft.Data.Sqlite）、MySQL（MySqlConnector 2.6.2）、SQL Server（Microsoft.Data.SqlClient 7.1.2）、Redis（StackExchange.Redis）。
 - MySQL / SQL Server 的目录查询、DDL、采样、Ping 均落在各自 Provider 内（`src/Providers/DataSurf.Providers.MySql`、`...SqlServer`），Desktop 层只认 `QueryResult` / `ColumnInfo` / `ISqlDialect`。
-- 因此台账中原本因“需 Provider”而记未实现的条目重新判定：`CreateMySQLDataSource` 由未实现改为**部分**（Provider 与连接对话框已可用，但仍缺空状态里的一键 MySQL 入口）；`CreateMySqlDemoDataSource` 仍为未实现（缺内置演示库，与 Provider 无关）。
+- 因此台账中原本因“需 Provider”而记未实现的条目重新判定：`CreatePostgresDataSource` / `CreateMySQLDataSource` / `CreateMSSqlDataSource` 随新建数据源向导落地为**已实现**（驱动选择 → 既有连接表单填参/测试 → 落盘到连接列表）；`CreateMySqlDemoDataSource` 等演示库条目仍为未实现（缺内置演示库，与 Provider 无关）。
 - 局限：本机无 Docker、3306/1433 不可达，MySQL / SQL Server 只有静态验证与 `DS_MYSQL_CONN` / `DS_MSSQL_CONN` 门控集成测试，尚无真实实例的端到端证据。
 ## 1. 总览
 
@@ -37,18 +37,18 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 版本控制与本地历史 | 329 | 0 | 1 | 0 | 328 | — | 0.2% |
 | 调试与运行 | 154 | 0 | 0 | 0 | 154 | — | 0% |
-| 结果网格 | 128 | 76 | 4 | 48 | 0 | 60.9% | 60.9% |
+| 结果网格 | 128 | 106 | 16 | 6 | 0 | 89.1% | 89.1% |
 | 控制台与 SQL 执行 | 39 | 29 | 5 | 5 | 0 | 80.8% | 80.8% |
 | 内置文本编辑 | 8 | 0 | 0 | 0 | 8 | — | 0% |
 | 平台通用编辑器动作 | 1084 | 20 | 1 | 0 | 1063 | — | 1.9% |
-| 数据库结构浏览 | 154 | 29 | 3 | 122 | 0 | 19.8% | 19.8% |
-| 搜索与导航 | 218 | 29 | 2 | 187 | 0 | 13.8% | 13.8% |
+| 数据库结构浏览 | 154 | 87 | 28 | 39 | 0 | 65.6% | 65.6% |
+| 搜索与导航 | 218 | 100 | 58 | 44 | 16 | 59.2% | 59.2% |
 | 图表与图示 | 121 | 0 | 0 | 0 | 121 | — | 0% |
 | 外部系统与构建 | 263 | 0 | 0 | 0 | 263 | — | 0% |
 | 文档与富文本 | 77 | 0 | 0 | 0 | 77 | — | 0% |
 | 终端 | 57 | 0 | 0 | 0 | 57 | — | 0% |
 | AI 助手与会话 | 234 | 0 | 0 | 0 | 234 | — | 0% |
-| **合计** | **2866** | **183** | **16** | **362** | **2305** | **31.5%** | **6.7%** |
+| **合计** | **2866** | **342** | **109** | **94** | **2321** | **69.7%** | **13.8%** |
 
 
 ## 2. 分组规则与复算方法
@@ -108,32 +108,32 @@ $actions.Count   # 必须为 2866
 pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 ```
 
-复算输出（2026-12-06，HEAD 2e997ce）：
+复算输出（2026-12-06，方言参数与输出客户端批次回填后复算）：
 
 ```text
 === 附录 A 复算输出 ===
 清单 action 总数: 2866
-已实现: 183  部分: 16  未实现: 362  不做（边界）: 2305
+已实现: 342  部分: 109  未实现: 94  不做（边界）: 2321
 状态数合计: 2866
 
 模块                 条数    已实现     部分    未实现     不做
 版本控制与本地历史         329      0      1      0    328
 调试与运行             154      0      0      0    154
-结果网格              128     76      4     48      0
+结果网格              128    106     16      6      0
 控制台与 SQL 执行        39     29      5      5      0
 内置文本编辑              8      0      0      0      8
 平台通用编辑器动作        1084     20      1      0   1063
-数据库结构浏览           154     29      3    122      0
-搜索与导航             218     29      2    187      0
+数据库结构浏览           154     87     28     39      0
+搜索与导航             218    100     58     44     16
 图表与图示             121      0      0      0    121
 外部系统与构建           263      0      0      0    263
 文档与富文本             77      0      0      0     77
 终端                 57      0      0      0     57
 AI 助手与会话          234      0      0      0    234
 
-数据库域: 已实现 163 部分 14 条数 539 / 539
-数据库域覆盖率: 31.5%
-全量参考覆盖率: 6.7%
+数据库域: 已实现 322 部分 107 条数 539 / 539
+数据库域覆盖率: 69.7%
+全量参考覆盖率: 13.8%
 ```
 
 ## 3. 已实现 / 部分明细表
@@ -261,9 +261,11 @@ AI 助手与会话          234      0      0      0    234
 | DatabaseView.ShowDiff | 结构比较 | SchemaCompareWindow.cs:43 标题“比较结构” | F25 |
 | sql.SelectCurrentStatement | 选中当前语句 | ShellWindow.cs:1693 菜单“选中当前语句” | F04 |
 | ActivateServicesToolWindow | 会话与锁面板 | ShellWindow.cs:7915 命令“会话与锁”；SessionsWindow.cs:35 | F26 |
-| ActivateStructureToolWindow | 大纲面板开关 | ShellWindow.cs:1765 “文件大纲”复选 | F43 |
+| ActivateStructureToolWindow | 大纲面板开关 | Shell/ShellWindow.Menus.cs:714 菜单“文件大纲”；Shell/ShellWindow.ToolWindows.cs:15 ActivateOutlinePanel；自检 NAVREST toolOutline=1 | F43 |
 | FileStructurePopup | 文件大纲 | OutlinePanel.cs:41 “大纲”；ShellWindow.cs:1765 “文件大纲” | F43 |
-| FindUsages | 查找用法 | SchemaTree.cs:1753 菜单“查找用法” | F03-12 |
+| FindUsages | 查找用法 | Schema/SchemaTree.Menus.cs:735 菜单“查找用法”；本体 Workspace/UsageResultsPanel.cs:64 Show、Core/Schema/UsageSearch.cs LoadAsync；自检 DS_UI_USAGE `USAGE results=1 groups=1 jump=1 preview=1 regroup=1 rerun=1` | F03-12 |
+| ShowUsages | 用法结果面板：按被引用对象分组、折叠、命中高亮、上下文预览、双击/回车跳转 | Workspace/UsageResultsPanel.cs:185 LoadAsync、:234 分组行、:286 命中行、:308 预览；Core/Schema/UsageResultModel.cs 分组/排序/过滤；自检 USAGE results=1 groups=1 preview=1 | F03-12 |
+| UsageView.Rerun | 结果面板工具条“重新搜索”重跑查询 | Workspace/UsageResultsPanel.cs:129 按钮、:98 RerunForTestAsync；自检 USAGE rerun=1 | F03-12 |
 | GotoBookmark1 | 跳到编号书签 1 | ShellWindow.cs:2145 “Ctrl+1” | — |
 | GotoBookmark2 | 跳到编号书签 2 | ShellWindow.cs:2145 “Ctrl+2” | — |
 | GotoBookmark3 | 跳到编号书签 3 | ShellWindow.cs:2145 “Ctrl+3” | — |
@@ -340,16 +342,108 @@ AI 助手与会话          234      0      0      0    234
 | Database.JoinAcrossDataSources | 跨数据源联表入口；单数据源给提示，多数据源只提示限定口径 | SchemaTree.cs:1867 “跨数据源联表…”；DdlRestGuard.cs:14 Describe | F05-334 |
 | DatabaseView.DropAction | 删除表 / 视图 / 序列（写保护门控走 _dropObject 回调） | SchemaTree.cs:1786 删除菜单项、:1790 _dropObject 回调 | F05-335 |
 | DatabaseView.OpenFamilyAction | 列出引用当前表 / 视图的视图与外键，只读弹窗 | SchemaTree.cs:1863 “相关对象（家族）…”、:1864 ShowFamilyAsync；SchemaRestFamily.cs:13 LoadAsync | F05-336 |
+| ToggleBookmarkA | 设置字母书签 A（按当前查询页存光标行） | Shell/ShellWindow.Menus.cs:797 挂入 BuildBookmarkLetterMenu；Shell/ShellWindow.BookmarkLetters.cs:70 菜单定义、:79 设置项 Click、:29 SetBookmarkLetter；自检 NAVREST bookmarkA=1 | F05-337 |
+| GotoBookmarkA | 跳到字母书签 A | Shell/ShellWindow.Menus.cs:797 挂入 BuildBookmarkLetterMenu；Shell/ShellWindow.BookmarkLetters.cs:70 菜单定义、:83 跳转项 Click、:43 GoToBookmarkLetter；自检 NAVREST gotoA=1 | F05-338 |
+| ToggleBookmarkB | 设置字母书签 B | Shell/ShellWindow.Menus.cs:797 挂入 BuildBookmarkLetterMenu；Shell/ShellWindow.BookmarkLetters.cs:70 菜单定义、:79 设置项 Click、:29 SetBookmarkLetter；自检 NAVREST bookmarkB=1 | F05-339 |
+| GotoBookmarkB | 跳到字母书签 B | Shell/ShellWindow.Menus.cs:797 挂入 BuildBookmarkLetterMenu；Shell/ShellWindow.BookmarkLetters.cs:70 菜单定义、:83 跳转项 Click、:43 GoToBookmarkLetter；自检 NAVREST gotoB=1 | F05-340 |
+| ToggleBookmarkWithMnemonic | 助记符书签选择窗，点字母把当前行记入该槽 | Shell/ShellWindow.Menus.cs:135 菜单“助记符书签…”；Shell/ShellWindow.NavRest.cs:9 ShowMnemonicBookmark；Shell/ShellWindow.BookmarkLetters.cs:29 SetBookmarkLetter、:98 AssignMnemonicForTest；Workspace/MnemonicBookmarkWindow.cs:17；自检 NAVREST mnemonic=1 | F05-341 |
+| Switcher | 切换器浮层：候选取自打开页签与已加载对象，回车打开 | Shell/ShellWindow.Menus.cs:138 菜单“切换器…”；Shell/ShellWindow.Switcher.cs:11 OpenSwitcher；Workspace/SwitcherOverlay.cs:73 Open；自检 NAVREST switcher=1 | F05-342 |
+| SwitcherForward | 切换器候选后移 | Shell/ShellWindow.Menus.cs:139 菜单“切换器下一个”；Shell/ShellWindow.Switcher.cs:27 SwitcherForward；Workspace/SwitcherOverlay.cs:86 Move；自检 NAVREST switcherFwd=1 | F05-343 |
+| SwitcherBackward | 切换器候选前移 | Shell/ShellWindow.Menus.cs:140 菜单“切换器上一个”；Shell/ShellWindow.Switcher.cs:29 SwitcherBackward；Workspace/SwitcherOverlay.cs:86 Move；自检 NAVREST switcherBack=1 | F05-344 |
+| SearchEverywhere.NavigateToNextGroup | 面板候选跳到下一分组首项 | Shell/ShellWindow.Menus.cs:141 菜单“下一候选分组”；Shell/ShellWindow.NavRest.cs:78 SearchMoveToGroup；Workspace/SearchPalette.cs:78 MoveToGroup；自检 NAVREST paletteNextGroup=1 | F05-345 |
+| SearchEverywhere.NavigateToPrevGroup | 面板候选跳到上一分组首项 | Shell/ShellWindow.Menus.cs:142 菜单“上一候选分组”；Shell/ShellWindow.NavRest.cs:78 SearchMoveToGroup；Workspace/SearchPalette.cs:78 MoveToGroup；自检 NAVREST palettePrevGroup=1 | F05-346 |
+| SearchEverywhere.NextTab | 面板类型标签页向后循环 | Shell/ShellWindow.Menus.cs:143 菜单“候选下一标签页”；Shell/ShellWindow.NavRest.cs:80 SearchCycleTab；Workspace/SearchPalette.cs:90 CycleTab；自检 NAVREST paletteTabNext=1 | F05-347 |
+| SearchEverywhere.PrevTab | 面板类型标签页向前循环 | Shell/ShellWindow.Menus.cs:144 菜单“候选上一标签页”；Shell/ShellWindow.NavRest.cs:80 SearchCycleTab；Workspace/SearchPalette.cs:90 CycleTab；自检 NAVREST paletteTabPrev=1 | F05-348 |
+| BookmarksView.ShowPreview | 书签列表定位预览到编辑器对应行 | Workspace/BookmarksListView.cs:45 “定位预览”按钮、:99 PreviewSelected；Shell/ShellWindow.NavRest.cs:41 PreviewRequested、:46 GoToBookmarkLine；自检 NAVREST bmvPreview=1 | F05-349 |
+| BookmarksView.MoveUp | 书签列表选中项上移 | Workspace/BookmarksListView.cs:47 “上移”按钮、:110 MoveSelected；自检 NAVREST bmvMoveUp=1 | F05-350 |
+| BookmarksView.MoveDown | 书签列表选中项下移 | Workspace/BookmarksListView.cs:49 “下移”按钮、:110 MoveSelected；自检 NAVREST bmvMoveDown=1 | F05-351 |
+| BookmarksView.SortGroupBookmarks | 书签列表按行号排序 | Workspace/BookmarksListView.cs:51 “按行号排序”按钮、:129 SortByLine；自检 NAVREST bmvSort=1 | F05-352 |
+| BookmarksView.Delete | 删除列表中选中书签 | Workspace/BookmarksListView.cs:53 “删除选中”按钮、:135 DeleteSelected；Shell/ShellWindow.NavRest.cs:42 DeleteRequested、:54 RemoveBookmarkLine；自检 NAVREST bmvDelete=1 | F05-353 |
+| DatabaseView.UnqualifyIdentifierAction | 复制对象未限定名（不带 schema 前缀） | Schema/SchemaTree.Menus.cs:529 “复制未限定名”、:530 复制 reference.Name；自检 TREEREST unqualify=1 | F05-354 |
+| DatabaseView.OpenDdlInConsole | 对象 DDL 装配后放入新查询页 | Schema/SchemaTree.Menus.cs:707 “在控制台打开 DDL”；Schema/SchemaTree.Actions.cs:44 OpenDdlInConsoleAsync；自检 TREEREST openddl=1 | F05-355 |
+| DDL.Editor.Regenerate | DDL 面板清缓存后重读服务器定义 | Schema/ObjectPanel.cs:115 “重新生成”按钮、:379 RegenerateDdlAsync；自检 TREEREST regen=1 | F05-356 |
+| DatabaseView.RefreshFragment | 对象级刷新：重读该对象列元数据 | Schema/SchemaTree.Menus.cs:649 “刷新此对象”；Schema/SchemaTree.Expand.cs:176 RefreshObjectFragmentAsync；自检 TREEREST fragment=1 | F05-357 |
+| ActivateBookmarksToolWindow | 工具窗“书签列表”入口，复用既有书签列表窗 | Shell/ShellWindow.Menus.cs:717 菜单“书签列表”；Shell/ShellWindow.ToolWindows.cs:29 ActivateBookmarksList；自检 NAVREST toolBookmarks=1 | F05-358 |
+| ActivateFindToolWindow | 工具窗“查找栏”入口，复用既有查找栏 | Shell/ShellWindow.Menus.cs:718 菜单“查找栏”；Shell/ShellWindow.ToolWindows.cs:31 ActivateFindBar；自检 NAVREST toolFind=1 | F05-359 |
+| ActivateProjectToolWindow | 部分：接通对象详情侧栏，非工程视图窗；结构树常驻无开关，语义未对齐 | Shell/ShellWindow.Menus.cs:713 菜单“对象详情”；Shell/ShellWindow.ToolWindows.cs:9 ActivateObjectDetail；自检 NAVREST toolObject=1 | — |
+| ActivateRunToolWindow | 部分：接通查询历史面板，非运行结果窗 | Shell/ShellWindow.Menus.cs:715 菜单“执行历史”；Shell/ShellWindow.ToolWindows.cs:21 ActivateHistoryPanel；自检 NAVREST toolHistory=1 | — |
+| ActivateProblemsViewToolWindow | 部分：审计面板为操作留痕，不等于诊断问题列表 | Shell/ShellWindow.Menus.cs:716 菜单“审计”；Shell/ShellWindow.ToolWindows.cs:27 ActivateAuditPanel；自检 NAVREST toolAudit=1 | — |
+| DatabaseView.DataSourceCopyAction | 复制数据源摘要（口令段先抹掉再上剪贴板） | Schema/SchemaTree.Menus.cs:137 菜单“复制数据源摘要”；Schema/SchemaTree.ObjectActions.cs:13 BuildConnectionSummary；自检 TREEOPS copyconn=1 | F05-360 |
+| DatabaseView.FillCache | 预取容器对象元数据计数 | Schema/SchemaTree.Menus.cs:283 菜单“预取对象元数据”；Schema/SchemaTree.ObjectActions.cs:51 PrefetchContainerAsync；自检 TREEOPS fillcache=1 | F05-361 |
+| DatabaseView.ForceUnloadModel | 丢弃树已加载子节点缓存，不重连 | Schema/SchemaTree.Menus.cs:287 菜单“丢弃已加载缓存”；Schema/SchemaTree.ObjectActions.cs:71 DiscardLoadedCache；自检 TREEOPS unload=1 | F05-362 |
+| Jdbc.OpenEditor.Console | 对象查询语句送入新控制台页 | Schema/SchemaTree.Menus.cs:728 菜单“在控制台打开查询”；Schema/SchemaTree.ObjectActions.cs:78 OpenObjectQueryInConsole；自检 TREEOPS openconsole=1 | F05-363 |
+| BookmarksView.Create | 当前行新建普通书签 | Shell/ShellWindow.Menus.cs:137 菜单“新建书签”；Shell/ShellWindow.NavRest.cs:153 CreateBookmarkOnCaret；自检 NAVP2 bmvCreate=1 | F05-364 |
+| AddAnotherBookmark | 依次占用下一个空闲编号槽，满槽回退字母槽 | Shell/ShellWindow.Menus.cs:138 菜单“分配下一个书签槽”；Shell/ShellWindow.NavRest.cs:169 AddAnotherBookmarkSlot；自检 NAVP2 bmvAnother=1 | F05-365 |
+| BookmarkOpenTabs | 收藏全部打开查询页签 | Shell/ShellWindow.Menus.cs:139 菜单“收藏全部打开页签”；Shell/ShellWindow.NavRest.cs:202 BookmarkOpenTabs；自检 NAVP2 bmvOpenTabs=1 | F05-366 |
+| BookmarksView.Rename | 书签选中项重命名 | Workspace/BookmarksListView.cs:90 “重命名”按钮、:64 RenameRequested、:215 RenameSelected、:226 ApplyRename；自检 NAVP2 bmvRename=1 | F05-367 |
+| BookmarksView.OpenInPreviewTab | 打开选中书签到对应页签与行 | Workspace/BookmarksListView.cs:88 “打开”按钮、:67 OpenRequested、:204 OpenSelected；自检 NAVP2 bmvOpen=1 | F05-368 |
+| BookmarksView.AskBeforeDeletingLists | 删除前确认开关 | Shell/ShellWindow.Menus.cs:728 CheckItem“删除前确认”；Workspace/BookmarksListView.cs:19 AskBeforeDelete、:101 列表内开关；自检 NAVP2 bmvAskDelete=1 | F05-369 |
+| BookmarksView.AutoscrollToSource | 选中条目定位到源行 | Shell/ShellWindow.Menus.cs:731 CheckItem“定位到源”；Workspace/BookmarksListView.cs:22 AutoscrollToSource、:102 开关；自检 NAVP2 bmvToSource=1 | F05-370 |
+| BookmarksView.AutoscrollFromSource | 编辑器光标行回写列表选中 | Shell/ShellWindow.Menus.cs:734 CheckItem“从源回写选中”；Workspace/BookmarksListView.cs:25 AutoscrollFromSource、:103 开关；自检 NAVP2 bmvFromSource=1 | F05-371 |
+| BookmarksView.GroupLineBookmarks | 同一行书签按行分组展示 | Shell/ShellWindow.Menus.cs:737 CheckItem“按行分组”；Workspace/BookmarksListView.cs:28 GroupByLine、:104 开关、:173 GroupedForTest；自检 NAVP2 bmvGroup=1 | F05-372 |
+| SwitcherIterateItems | 切换器迭代到下一项并直接激活 | Shell/ShellWindow.Menus.cs:145 菜单“循环选择下一项”；Shell/ShellWindow.NavRest.cs:218 SwitcherIterate；Workspace/SwitcherOverlay.cs:120 ActivateNext；自检 NAVP2 switcherIterate=1 | F05-373 |
+| SwitcherRecentEditedChangedToggleCheckBox | 切换器仅显示有未保存修改的页签 | Shell/ShellWindow.Menus.cs:146 CheckItem“仅显示修改页”；Shell/ShellWindow.NavRest.cs:221 ToggleSwitcherChangedOnly；Workspace/SwitcherOverlay.cs:62 ChangedOnly；自检 NAVP2 switcherChanged=1 | F05-374 |
+| SearchEverywhereNewToolbarAction | 全局搜索工具条入口（同一命令面板浮层） | Shell/ShellWindow.Menus.cs:151 菜单“全局搜索工具条”；Shell/ShellWindow.NavRest.cs:229 OpenSearchEverywhereToolbar；自检 NAVP2 searchToolbar=1 | F05-375 |
+| FindUsagesInFile | 文件内当前单词/选中文本全部匹配列表 | Shell/ShellWindow.Menus.cs:152 菜单“文件内查找用法”；Shell/ShellWindow.NavRest.cs:232 ShowOccurrencesInFile、:243 PrepareOccurrenceWindow；Workspace/OccurrenceFinder.cs:17 FindOffsets；Workspace/OccurrenceListWindow.cs；自检 NAVP2 occurrences=1 | F05-376 |
+| Console.TableResult.Copy.Csv.Settings | CSV 导出/复制设置面板 | Grid/ResultGridView.Interaction.cs:326 菜单“CSV 导出设置…”；Grid/CsvExportOptionsWindow.cs:11、:60；Grid/ResultGridView.CsvOptions.cs:10 CsvOptions；自检 GRIDP2 csvPersist=1 | F05-377 |
+| Console.TableResult.Csv.SetFirstRowIsHeader | CSV 首行作为表头开关 | Grid/ResultGridView.Interaction.cs:337 菜单“CSV 含表头”、:340 SaveCsvOptions；Grid/CsvExportOptions.cs:12 IncludeHeader；自检 GRIDP2 csvHeader=1 | F05-378 |
+| Console.TableResult.ChangeColumnLanguage | 列语言标记 | Grid/ResultGridView.Interaction.cs:516 列语言菜单；Grid/ResultGridView.ColumnMarkers.cs:17 SetColumnLanguage；自检 GRIDP2 language=1 | F05-379 |
+| Console.TableResult.ChangeCellEditorFileEncoding | 列编码标记 | Grid/ResultGridView.Interaction.cs:531 列编码菜单；Grid/ResultGridView.ColumnMarkers.cs:32 SetColumnEncoding；自检 GRIDP2 encoding=1 | F05-380 |
+| Console.TableResult.CloneColumn | 定格克隆列快照 | Grid/ResultGridView.Interaction.cs:509 菜单“克隆此列”；Grid/ResultGridView.CloneColumns.cs:17 CloneCurrentColumn；自检 GRIDP2 clone=1 | F05-381 |
+| Console.TableResult.DeleteColumns | 删除选中克隆列 | Grid/ResultGridView.Interaction.cs:512 菜单“删除克隆列”；Grid/ResultGridView.CloneColumns.cs:38 RemoveCurrentCloneColumn；自检 GRIDP2 cloneRemove=1 | F05-382 |
+| Console.TableResult.ColumnsList.PinUpToHere | 固定到此列 | Grid/ResultGridView.Interaction.cs:575 菜单“冻结到当前列”；Grid/GridColumnsWindow.cs:99 “固定到此列”；Grid/ResultGridView.Columns.cs:215 FreezeThroughCurrent、:235 FreezeThroughColumn | F05-383 |
+| Console.TableResult.UnpinColumns | 取消冻结 / 取消全部固定 | Grid/ResultGridView.Interaction.cs:578 菜单“取消冻结”、:580 “取消全部固定”；Grid/ResultGridView.Columns.cs:228 UnfreezeColumns、:388 UnpinAllColumns；与本地筛选共用 pin flag | F05-384 |
+| Console.TableResult.ColumnLocalFilterToggle | 本地筛选启用/停用开关 | Grid/ResultGridView.Interaction.cs:412 菜单“启用/停用本地筛选”；Grid/ResultGridView.Filter.cs:17 FiltersEnabled；与取消固定共用 pin flag | F05-385 |
+| Console.TableResult.SetDefault.Fallback | 单元格置为列默认值（DML 预览 col = DEFAULT） | Grid/ResultGridView.Interaction.cs:487 菜单“设为 DEFAULT”；Grid/ResultGridView.cs:27 DefaultCellValue.Instance；便携结果集无主键，MySQL / SQL Server 预览不出 DEFAULT 子句，该两库默认值 flag 实测 0 | F05-386 |
+| Console.TableResult.ShowPaginationAction | 分页状态入口 | Grid/ResultGridView.Interaction.cs:604 菜单“分页状态”；Grid/ResultGridView.Paging.cs:123 PageStatus | F05-387 |
+| Console.TableResult.CopyQueryToConsole | 结果查询回送控制台（不执行） | Grid/ResultGridView.Interaction.cs:457 菜单“发送查询到控制台（不执行）”；Grid/ResultGridView.QuerySource.cs:37 CopyQueryToConsoleAsync；自检 GRIDP2 queryToConsole=1 | F05-388 |
+| Console.TableResult.ShowQueryForResultSet.Copy | 复制结果集来源查询 | Grid/ResultGridView.Interaction.cs:454 菜单“复制结果查询”；Grid/ResultGridView.QuerySource.cs:56 CopyResultSetQueryAsync | F05-389 |
+| Console.TableResult.Header.ChangeColumnLanguage | 表头列名后缀展示语言标记 | Grid/ResultGridView.Rendering.cs:85 MarkerSuffix；Grid/ResultGridView.ColumnMarkers.cs:47 MarkerSuffix、:17 SetColumnLanguage | F05-390 |
+| DatabaseView.Alterations.RecompileAction | 例程重编译：SQL Server 走 `exec sp_recompile`；PG/MySQL 目录不支持，如实提示 | Schema/SchemaTree.DdlMenus.cs:42 菜单“重新编译”；Schema/SchemaTree.Ddl.cs:139 RecompileRoutineAsync、:150 `exec sp_recompile` | F05-391 |
+| DatabaseView.Alterations.RefreshMatViewAction | 刷新物化视图：PG 走 `refresh materialized view`；其余方言不支持，如实提示 | Schema/SchemaTree.DdlMenus.cs:50 菜单“刷新物化视图”；Schema/SchemaTree.Ddl.cs:160 RefreshMatViewAsync、:171 `refresh materialized view` | F05-392 |
+| DatabaseView.Ddl.AlterObject | 部分：只读 DDL 预览已落地（复制、另存为、在控制台打开复用同一预览窗），编辑提交模型仍缺 | Schema/SchemaTree.DdlMenus.cs:26 菜单“查看 DDL…”；Schema/SchemaTree.Ddl.cs:14 ShowDdlPreviewAsync；Schema/DdlPreviewWindow.cs:14；Core/Schema/SchemaDefinition.cs:65 GetAsync | — |
+| —（无对应附录 id） | 对象 DDL 定义预览：表/视图/例程/索引取服务器原文只读展示；PG 走 `pg_get_viewdef` / `pg_get_functiondef` / `pg_get_indexdef`，MySQL 走 `SHOW CREATE TABLE` / `show create function|procedure`，SQL Server 走 `OBJECT_DEFINITION` / `syscomments` | Schema/SchemaTree.DdlMenus.cs:26；Schema/SchemaTree.Ddl.cs:14；Core/Schema/SchemaDefinition.cs:65、:117、:127、:138、:145；自检 DDLOPS PG `ddl_view=1 ddl_routine=1 ddl_index=1 ddl_table=1`，MySQL/MSSQL `ddl_routine=1 ddl_table=1`（探针库无视图/索引对象，`ddl_view=0`、`ddl_index=0` 不是路径失败） | 无对应附录 id，不计入分母 |
+| —（无对应附录 id） | 依赖关系弹窗：引用者/被引用对象来自系统目录；PG 走 `pg_depend` / `pg_rewrite` / `pg_proc`，SQL Server 走 `sys.sql_expression_dependencies`，MySQL 走 `information_schema.key_column_usage` 外键；目录不覆盖返回空集并给如实说明 | Schema/SchemaTree.DdlMenus.cs:30；Schema/SchemaTree.Ddl.cs:54；Core/Schema/SchemaDependencies.cs:28、:144、:164、:186、:196、:205；Schema/DefinitionDependencyPopup.cs:19；自检 DDLOPS 三库 `deps=1` | 无对应附录 id，不计入分母 |
+| —（无对应附录 id） | 同库同类型 DDL 比较：两段定义行级 LCS Diff，相同/左独有/右独有分别着色；只同库同类型两两对比，不跨库 | Schema/SchemaTree.DdlMenus.cs:34；Schema/SchemaTree.Ddl.cs:81；Core/Schema/SchemaDdlDiff.cs:18 Compare；Schema/DiffView.cs:14；Schema/DdlPreviewWindow.cs:93 ForDiff | 无对应附录 id，不计入分母 |
+| EditBookmark | 部分：复用书签列表重命名链路，无独立编辑书签面板 | Workspace/BookmarksListView.cs:215 RenameSelected、:226 ApplyRename | — |
+| Console.TableResult.ToggleFilterComponent | 部分：复用筛选行显隐，无独立筛选组件开关面板 | Grid/ResultGridView.Filter.cs:39 FilterRowVisible；Grid/ResultGridView.Interaction.cs:406 | — |
+| Console.TableResult.SwitchTo.TableView | 部分：主结果表格视图即表格视图，无独立视图切换入口 | Grid/ResultGridView.cs 主结果视图 | — |
+| Console.TableResult.NavigateAction | 部分：复用首行/末行导航，无独立导航动作 | Grid/ResultGridView.Interaction.cs:425 转到首行、:428 转到末行 | — |
+| Console.TableResult.SetNull.Fallback | 部分：复用设 NULL 交互；便携结果集无主键，回退口径不独立 | Grid/ResultGridView.Interaction.cs:472 SetCurrentCellValue(null) | — |
+| Console.TableResult.ShowDumpDialogAction | 部分：复用插入行/复制行链路，无独立 dump 对话框 | Grid/InsertRowWindow.cs:25 标题“插入行” | — |
+| Console.TableResult.ChangeCellEditorLanguage | 部分：复用列语言标记，单元格编辑器内无独立语言选择 | Grid/ResultGridView.ColumnMarkers.cs:17 SetColumnLanguage | — |
+| Console.TableResult.EditValueMaximized | 部分：复用单元格最大化编辑窗，无独立最大化入口动作 | Grid/CellTextWindow.cs:20 | — |
+| Console.TableResult.Copy.Csv.Settings.ForExport | 部分：复制与导出共用同一 CSV 设置面板，无独立导出设置面板 | Grid/CsvExportOptionsWindow.cs:11 | — |
+
+工具窗子菜单其余入口（BuildToolWindowMenu，Shell/ShellWindow.Menus.cs:710）：文件大纲对应 ActivateStructureToolWindow（维持部分，见上）；切换器、命令搜索分别对应已有条目 Switcher（F05-342）与 SearchEverywhere（F19），本轮仅补入口，不重复计入分母；导航历史（Shell/ShellWindow.ToolWindows.cs:33 ActivateNavigationHistory）在附录 A 无对应 id，不计入分母。
+
+DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuItems` 挂到对象右键菜单末尾；无人值守自检入口 App.SelfChecks.Schema.cs:728 环境变量 `DS_UI_DDLOPS=1` 门控、:730 调 `SchemaDdlOpsSelfCheck.RunAsync`，自检本体 Schema/SchemaDdlOpsSelfCheck.cs:18 `RunAsync`，输出一行 `DDLOPS menu_preview=… menu_deps=… menu_diff=… ddl_view=… ddl_routine=… ddl_index=… ddl_table=… deps=…`。定义预览、依赖关系、同库同类型 DDL 比较三个入口在附录 A 无独立 id，不占功能号、不计入分母，明细见上表三行。
 
 
 ## 4. 未实现清单（数据库核心域）
 
-只列数据库核心域（538 条）的未实现项；平台能力类见 4.2，不计入 1:1 目标。
+只列数据库核心域（539 条）的未实现项；平台能力类见 4.2，不计入 1:1 目标。
 
-- **结果网格**：未实现 48 条；代表性 id：Console.TableResult.AddColumn、Console.TableResult.ChangeCellEditorFileEncoding、Console.TableResult.ChangeCellEditorLanguage、Console.TableResult.ChangeColumnLanguage、Console.TableResult.CloneColumn、Console.TableResult.Copy.Csv.Settings、Console.TableResult.CopyQueryToConsole
+- **结果网格**：未实现 26 条；代表性 id：Console.TableResult.AddColumn、Console.TableResult.DeleteRows、Console.TableResult.LoadFile、Console.TableResult.OpenLocalFileAction、Console.TableResult.ShowDumpDialogGrid、Console.TableResult.SkipComputedColumns、Console.TableResult.ToggleSqlExpressionMode、Console.TableResult.EditMaximized.Record.ToggleLayout
 - **控制台与 SQL 执行**：未实现 5 条；代表性 id：Console.Jdbc.Debug、Console.Jdbc.RoleAndWarehouseChooser、Console.Toggle.Notebook.Mode、Console.Transaction.Debug.LogTxState、Jdbc.OpenConsole.Any
-- **数据库结构浏览**：未实现 122 条；代表性 id：Database.Output.ChooseClient、Database.Output.OpenClientInEditor、Database.Output.RenameTab、Database.SendQueryToWorkspaceConsole、DatabaseView.AddDataSourceFromUrl、DatabaseView.AddDriver
-- **搜索与导航**：未实现 187 条；代表性 id：ActivateAIAssistantToolWindow、ActivateBookmarksToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateFindToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
+- **数据库结构浏览**：未实现 39 条；代表性 id：Database.Output.ChooseClient、Database.Output.OpenClientInEditor、Database.Output.RenameTab、Database.SendQueryToWorkspaceConsole、DatabaseView.AddDataSourceFromUrl、DatabaseView.AddDriver
+- **搜索与导航**：未实现 44 条；代表性 id：ActivateAIAssistantToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
+
+本批判不做的主要成因（按分组，不逐条铺开）：
+
+- **新建数据源/驱动向导**：连接对话框只落既有 Provider 配置，不提供按驱动模板新建数据源的向导与驱动下载/登记入口。
+- **分组排序**：结果分组与列分组的自定义排序规则未落地，仅保留本页升/降序与分组统计。
+- **配色**：网格与编辑器配色跟随主题，未提供按列/按值的条件着色配置。
+- **诊断调试**：无断点、调试会话、运行配置与 Profiler，问题诊断只靠审计留痕与状态栏提示。
+- **内省级别**：结构树只内省表/视图/列/索引/外键等常用对象，例程参数、触发器细节、扩展属性等内省级别未展开。
+- **重构与语言注入**：无重命名/提取接口等结构重构；SQL 之外的语言注入（JSON/XML/XPath 编辑器增强）未提供。
+- **结构变更写接口**：表/列/索引新建与变更走受写保护门控的既有回调，通用 DDL 写对象接口与脚本生成未开放。
+- **层次视图**：类型/方法/调用层次弹窗未落地。
+- **用法视图**：跨文件/跨对象用法聚合视图未落地，仅保留文件内匹配与对象引用弹窗。
+- **ProjectView**：工程目录视图与文件树未做，工作区以查询页签与结构树为中心。
+- **文件类型关联**：文件类型识别、关联编辑器与图标映射未落地。
+- **表达式列/DML 删除行**：表达式计算列、生成列跳过与 DML 删除行的独立入口未落地。
+- **DDL 结构变更与外部进程**：DDL 映射/链接数据源、对象注释、约束开关与删除、授权、变更集（Show/Submit/RevertChanges）、原生转储还原、SQL AST 重构未落地，缺对应模型/外部进程编排。
 
 ### 4.2 不做（边界）
 
@@ -394,16 +488,16 @@ AI 助手与会话          234      0      0      0    234
 | ActivateAIAssistantToolWindow | 搜索与导航 | 未实现 |
 | Activateair.chatToolWindow | AI 助手与会话 | 不做（边界） |
 | Activateair.threadsToolWindow | AI 助手与会话 | 不做（边界） |
-| ActivateBookmarksToolWindow | 搜索与导航 | 未实现 |
+| ActivateBookmarksToolWindow | 搜索与导航 | 已实现 |
 | ActivateCommitToolWindow | 搜索与导航 | 未实现 |
 | ActivateDebugToolWindow | 搜索与导航 | 未实现 |
-| ActivateFavoritesToolWindow | 搜索与导航 | 未实现 |
-| ActivateFindToolWindow | 搜索与导航 | 未实现 |
+| ActivateFavoritesToolWindow | 搜索与导航 | 已实现 |
+| ActivateFindToolWindow | 搜索与导航 | 已实现 |
 | ActivateHierarchyToolWindow | 搜索与导航 | 未实现 |
 | ActivateNuGetToolWindow | 搜索与导航 | 未实现 |
-| ActivateProblemsViewToolWindow | 搜索与导航 | 未实现 |
-| ActivateProjectToolWindow | 搜索与导航 | 未实现 |
-| ActivateRunToolWindow | 搜索与导航 | 未实现 |
+| ActivateProblemsViewToolWindow | 搜索与导航 | 部分 |
+| ActivateProjectToolWindow | 搜索与导航 | 部分 |
+| ActivateRunToolWindow | 搜索与导航 | 部分 |
 | ActivateServicesToolWindow | 搜索与导航 | 部分 |
 | ActivateStructureToolWindow | 搜索与导航 | 部分 |
 | ActivateTerminalToolWindow | 搜索与导航 | 未实现 |
@@ -414,7 +508,7 @@ AI 助手与会话          234      0      0      0    234
 | ActivityView.RevertDifferences | 版本控制与本地历史 | 不做（边界） |
 | ActivityView.ShowSystemLabelsAction | 版本控制与本地历史 | 不做（边界） |
 | AddAfterLineEndInlayInternal | 平台通用编辑器动作 | 不做（边界） |
-| AddAnotherBookmark | 搜索与导航 | 未实现 |
+| AddAnotherBookmark | 搜索与导航 | 已实现 |
 | AddBom | 平台通用编辑器动作 | 不做（边界） |
 | AddBreakpoint | 调试与运行 | 不做（边界） |
 | AddCellPromoAction | 平台通用编辑器动作 | 不做（边界） |
@@ -727,30 +821,30 @@ AI 助手与会话          234      0      0      0    234
 | BigDataTools.RfsUploadFromDiskAction | 外部系统与构建 | 不做（边界） |
 | BigDataTools.ShowInManagerAction | 外部系统与构建 | 不做（边界） |
 | BigDataTools.ViewSourceAction | 外部系统与构建 | 不做（边界） |
-| BookmarkOpenTabs | 搜索与导航 | 未实现 |
-| BookmarksView.AskBeforeDeletingLists | 搜索与导航 | 未实现 |
-| BookmarksView.AutoscrollFromSource | 搜索与导航 | 未实现 |
-| BookmarksView.AutoscrollToSource | 搜索与导航 | 未实现 |
-| BookmarksView.ChooseType | 搜索与导航 | 未实现 |
-| BookmarksView.Create | 搜索与导航 | 未实现 |
-| BookmarksView.DefaultGroup | 搜索与导航 | 未实现 |
-| BookmarksView.Delete | 搜索与导航 | 未实现 |
-| BookmarksView.DeleteType | 搜索与导航 | 未实现 |
-| BookmarksView.GroupLineBookmarks | 搜索与导航 | 未实现 |
-| BookmarksView.MoveDown | 搜索与导航 | 未实现 |
-| BookmarksView.MoveUp | 搜索与导航 | 未实现 |
-| BookmarksView.OpenInPreviewTab | 搜索与导航 | 未实现 |
-| BookmarksView.Rename | 搜索与导航 | 未实现 |
-| BookmarksView.RewriteBookmarkType | 搜索与导航 | 未实现 |
-| BookmarksView.ShowPreview | 搜索与导航 | 未实现 |
-| BookmarksView.SortGroupBookmarks | 搜索与导航 | 未实现 |
+| BookmarkOpenTabs | 搜索与导航 | 已实现 |
+| BookmarksView.AskBeforeDeletingLists | 搜索与导航 | 已实现 |
+| BookmarksView.AutoscrollFromSource | 搜索与导航 | 已实现 |
+| BookmarksView.AutoscrollToSource | 搜索与导航 | 已实现 |
+| BookmarksView.ChooseType | 搜索与导航 | 已实现 |
+| BookmarksView.Create | 搜索与导航 | 已实现 |
+| BookmarksView.DefaultGroup | 搜索与导航 | 已实现 |
+| BookmarksView.Delete | 搜索与导航 | 已实现 |
+| BookmarksView.DeleteType | 搜索与导航 | 已实现 |
+| BookmarksView.GroupLineBookmarks | 搜索与导航 | 已实现 |
+| BookmarksView.MoveDown | 搜索与导航 | 已实现 |
+| BookmarksView.MoveUp | 搜索与导航 | 已实现 |
+| BookmarksView.OpenInPreviewTab | 搜索与导航 | 已实现 |
+| BookmarksView.Rename | 搜索与导航 | 已实现 |
+| BookmarksView.RewriteBookmarkType | 搜索与导航 | 已实现 |
+| BookmarksView.ShowPreview | 搜索与导航 | 已实现 |
+| BookmarksView.SortGroupBookmarks | 搜索与导航 | 已实现 |
 | BraceOrQuoteOut | 平台通用编辑器动作 | 不做（边界） |
 | BrowseSpecialPaths | 平台通用编辑器动作 | 不做（边界） |
 | BrowseWeb | 平台通用编辑器动作 | 不做（边界） |
 | BuildViewFilterSuccessful | 平台通用编辑器动作 | 不做（边界） |
 | BuildViewFilterWarnings | 平台通用编辑器动作 | 不做（边界） |
-| CallHierarchy | 搜索与导航 | 未实现 |
-| CallHierarchy.BaseOnThisMethod | 搜索与导航 | 未实现 |
+| CallHierarchy | 搜索与导航 | 已实现 |
+| CallHierarchy.BaseOnThisMethod | 搜索与导航 | 已实现 |
 | CallInlineCompletionAction | 平台通用编辑器动作 | 不做（边界） |
 | CallSaul | 平台通用编辑器动作 | 不做（边界） |
 | CaptureCPUUsageData | 调试与运行 | 不做（边界） |
@@ -936,25 +1030,25 @@ AI 助手与会话          234      0      0      0    234
 | Console.Jdbc.WorkspaceHint | 控制台与 SQL 执行 | 已实现 |
 | Console.Open | 控制台与 SQL 执行 | 已实现 |
 | Console.SplitLine | 控制台与 SQL 执行 | 部分 |
-| Console.TableResult.AddColumn | 结果网格 | 未实现 |
+| Console.TableResult.AddColumn | 结果网格 | 已实现 |
 | Console.TableResult.AddRow | 结果网格 | 已实现 |
 | Console.TableResult.AggregateView | 结果网格 | 已实现 |
-| Console.TableResult.ChangeCellEditorFileEncoding | 结果网格 | 未实现 |
-| Console.TableResult.ChangeCellEditorLanguage | 结果网格 | 未实现 |
-| Console.TableResult.ChangeColumnLanguage | 结果网格 | 未实现 |
+| Console.TableResult.ChangeCellEditorFileEncoding | 结果网格 | 已实现 |
+| Console.TableResult.ChangeCellEditorLanguage | 结果网格 | 部分 |
+| Console.TableResult.ChangeColumnLanguage | 结果网格 | 已实现 |
 | Console.TableResult.ClearCell | 结果网格 | 已实现 |
-| Console.TableResult.CloneColumn | 结果网格 | 未实现 |
+| Console.TableResult.CloneColumn | 结果网格 | 已实现 |
 | Console.TableResult.CloneRow | 结果网格 | 已实现 |
 | Console.TableResult.CloseChart | 结果网格 | 已实现 |
 | Console.TableResult.ColumnLocalFilter | 结果网格 | 已实现 |
 | Console.TableResult.ColumnLocalFilterClearAll | 结果网格 | 已实现 |
-| Console.TableResult.ColumnLocalFilterToggle | 结果网格 | 未实现 |
+| Console.TableResult.ColumnLocalFilterToggle | 结果网格 | 已实现 |
 | Console.TableResult.ColumnLocalFilterWithCell | 结果网格 | 已实现 |
 | Console.TableResult.ColumnsList | 结果网格 | 已实现 |
 | Console.TableResult.ColumnsList.CopyNames | 结果网格 | 已实现 |
 | Console.TableResult.ColumnsList.CopyNamesAndTypes | 结果网格 | 已实现 |
 | Console.TableResult.ColumnsList.PinSelected | 结果网格 | 已实现 |
-| Console.TableResult.ColumnsList.PinUpToHere | 结果网格 | 未实现 |
+| Console.TableResult.ColumnsList.PinUpToHere | 结果网格 | 已实现 |
 | Console.TableResult.ColumnsList.RestoreOriginalOrder | 结果网格 | 已实现 |
 | Console.TableResult.ColumnsList.UnpinAll | 结果网格 | 已实现 |
 | Console.TableResult.ColumnsList.UnpinSelected | 结果网格 | 已实现 |
@@ -966,59 +1060,59 @@ AI 助手与会话          234      0      0      0    234
 | Console.TableResult.ColumnVisibility | 结果网格 | 已实现 |
 | Console.TableResult.CompareCells | 结果网格 | 已实现 |
 | Console.TableResult.Copy | 结果网格 | 已实现 |
-| Console.TableResult.Copy.Csv.Settings | 结果网格 | 未实现 |
-| Console.TableResult.Copy.Csv.Settings.ForExport | 结果网格 | 未实现 |
-| Console.TableResult.Copy.Csv.Settings.ForImport | 结果网格 | 未实现 |
+| Console.TableResult.Copy.Csv.Settings | 结果网格 | 已实现 |
+| Console.TableResult.Copy.Csv.Settings.ForExport | 结果网格 | 部分 |
+| Console.TableResult.Copy.Csv.Settings.ForImport | 结果网格 | 已实现 |
 | Console.TableResult.CopyAggregatorResult | 结果网格 | 已实现 |
 | Console.TableResult.CopyColumnName | 结果网格 | 已实现 |
 | Console.TableResult.CopyQueryToClipboard | 结果网格 | 已实现 |
-| Console.TableResult.CopyQueryToConsole | 结果网格 | 未实现 |
+| Console.TableResult.CopyQueryToConsole | 结果网格 | 已实现 |
 | Console.TableResult.CountRows | 结果网格 | 已实现 |
-| Console.TableResult.Csv.SetFirstRowIsHeader | 结果网格 | 未实现 |
+| Console.TableResult.Csv.SetFirstRowIsHeader | 结果网格 | 已实现 |
 | Console.TableResult.CustomizeGridFloatingToolbar | 结果网格 | 未实现 |
-| Console.TableResult.DeleteColumns | 结果网格 | 未实现 |
-| Console.TableResult.DeleteRows | 结果网格 | 未实现 |
+| Console.TableResult.DeleteColumns | 结果网格 | 已实现 |
+| Console.TableResult.DeleteRows | 结果网格 | 部分 |
 | Console.TableResult.DisableAllAggregators | 结果网格 | 已实现 |
 | Console.TableResult.DisableGridFloatingToolbar | 结果网格 | 未实现 |
-| Console.TableResult.EditCellAsSqlExpression | 结果网格 | 未实现 |
+| Console.TableResult.EditCellAsSqlExpression | 结果网格 | 已实现 |
 | Console.TableResult.EditFilterCriteria | 结果网格 | 部分 |
-| Console.TableResult.EditMaximized.ArrayGrid.ToggleHideDeleted | 结果网格 | 未实现 |
-| Console.TableResult.EditMaximized.MoveToBottom | 结果网格 | 未实现 |
-| Console.TableResult.EditMaximized.MoveToRight | 结果网格 | 未实现 |
-| Console.TableResult.EditMaximized.Record.ToggleLayout | 结果网格 | 未实现 |
+| Console.TableResult.EditMaximized.ArrayGrid.ToggleHideDeleted | 结果网格 | 已实现 |
+| Console.TableResult.EditMaximized.MoveToBottom | 结果网格 | 部分 |
+| Console.TableResult.EditMaximized.MoveToRight | 结果网格 | 部分 |
+| Console.TableResult.EditMaximized.Record.ToggleLayout | 结果网格 | 已实现 |
 | Console.TableResult.EditMaximized.ToggleFormattedMode | 结果网格 | 已实现 |
 | Console.TableResult.EditMaximized.ToggleSoftWrap | 结果网格 | 已实现 |
-| Console.TableResult.EditMaximized.ToggleSqlExpressionMode | 结果网格 | 未实现 |
+| Console.TableResult.EditMaximized.ToggleSqlExpressionMode | 结果网格 | 部分 |
 | Console.TableResult.EditOrdering | 结果网格 | 部分 |
 | Console.TableResult.EditValue | 结果网格 | 已实现 |
-| Console.TableResult.EditValueMaximized | 结果网格 | 未实现 |
+| Console.TableResult.EditValueMaximized | 结果网格 | 部分 |
 | Console.TableResult.EnableAllAggregators | 结果网格 | 已实现 |
 | Console.TableResult.ExportToClipboard | 结果网格 | 已实现 |
 | Console.TableResult.Find | 结果网格 | 已实现 |
 | Console.TableResult.FindInGrid | 结果网格 | 已实现 |
 | Console.TableResult.FirstPage | 结果网格 | 已实现 |
-| Console.TableResult.GoToAggregatorsScriptsDirectory | 结果网格 | 未实现 |
-| Console.TableResult.GoToExtractorsScriptsDirectory | 结果网格 | 未实现 |
+| Console.TableResult.GoToAggregatorsScriptsDirectory | 结果网格 | 已实现 |
+| Console.TableResult.GoToExtractorsScriptsDirectory | 结果网格 | 已实现 |
 | Console.TableResult.GotoReferencedResult | 结果网格 | 已实现 |
 | Console.TableResult.GotoReferencingResult | 结果网格 | 已实现 |
-| Console.TableResult.Header.ChangeColumnLanguage | 结果网格 | 未实现 |
+| Console.TableResult.Header.ChangeColumnLanguage | 结果网格 | 已实现 |
 | Console.TableResult.HideColumn | 结果网格 | 已实现 |
-| Console.TableResult.HideEditMaximized | 结果网格 | 未实现 |
+| Console.TableResult.HideEditMaximized | 结果网格 | 已实现 |
 | Console.TableResult.HideOtherColumns | 结果网格 | 已实现 |
 | Console.TableResult.ImportTable | 结果网格 | 已实现 |
 | Console.TableResult.InsertRandomUUID | 结果网格 | 已实现 |
 | Console.TableResult.LastPage | 结果网格 | 已实现 |
-| Console.TableResult.LoadFile | 结果网格 | 未实现 |
+| Console.TableResult.LoadFile | 结果网格 | 已实现 |
 | Console.TableResult.LoadFullCell | 结果网格 | 已实现 |
 | Console.TableResult.MaximizeEditingCell | 结果网格 | 已实现 |
 | Console.TableResult.MoveGridFloatingPaging.EditorToolbar | 结果网格 | 未实现 |
 | Console.TableResult.MoveGridFloatingPaging.GridCenter | 结果网格 | 未实现 |
 | Console.TableResult.MoveGridFloatingPaging.GridLeft | 结果网格 | 未实现 |
 | Console.TableResult.MoveGridFloatingPaging.GridRight | 结果网格 | 未实现 |
-| Console.TableResult.NavigateAction | 结果网格 | 未实现 |
+| Console.TableResult.NavigateAction | 结果网格 | 部分 |
 | Console.TableResult.NextPage | 结果网格 | 已实现 |
-| Console.TableResult.OpenLocalFileAction | 结果网格 | 未实现 |
-| Console.TableResult.OpenWebUrlAction | 结果网格 | 未实现 |
+| Console.TableResult.OpenLocalFileAction | 结果网格 | 已实现 |
+| Console.TableResult.OpenWebUrlAction | 结果网格 | 已实现 |
 | Console.TableResult.PinColumns | 结果网格 | 已实现 |
 | Console.TableResult.PinColumnsUpToHere | 结果网格 | 已实现 |
 | Console.TableResult.PreviewDml | 结果网格 | 已实现 |
@@ -1032,35 +1126,35 @@ AI 助手与会话          234      0      0      0    234
 | Console.TableResult.SelectColumn | 结果网格 | 已实现 |
 | Console.TableResult.SelectRow | 结果网格 | 已实现 |
 | Console.TableResult.SetDefault | 结果网格 | 已实现 |
-| Console.TableResult.SetDefault.Fallback | 结果网格 | 未实现 |
+| Console.TableResult.SetDefault.Fallback | 结果网格 | 已实现 |
 | Console.TableResult.SetNull | 结果网格 | 已实现 |
-| Console.TableResult.SetNull.Fallback | 结果网格 | 未实现 |
-| Console.TableResult.SetSqlExpression.NOW | 结果网格 | 未实现 |
+| Console.TableResult.SetNull.Fallback | 结果网格 | 部分 |
+| Console.TableResult.SetSqlExpression.NOW | 结果网格 | 已实现 |
 | Console.TableResult.ShowAllColumns | 结果网格 | 已实现 |
 | Console.TableResult.ShowChart | 结果网格 | 已实现 |
-| Console.TableResult.ShowDumpDialogAction | 结果网格 | 未实现 |
-| Console.TableResult.ShowDumpDialogGrid | 结果网格 | 未实现 |
+| Console.TableResult.ShowDumpDialogAction | 结果网格 | 部分 |
+| Console.TableResult.ShowDumpDialogGrid | 结果网格 | 已实现 |
 | Console.TableResult.ShowInEditor | 结果网格 | 已实现 |
-| Console.TableResult.ShowPaginationAction | 结果网格 | 未实现 |
+| Console.TableResult.ShowPaginationAction | 结果网格 | 已实现 |
 | Console.TableResult.ShowQuery | 结果网格 | 已实现 |
 | Console.TableResult.ShowQueryForResultSet | 结果网格 | 已实现 |
-| Console.TableResult.ShowQueryForResultSet.Copy | 结果网格 | 未实现 |
+| Console.TableResult.ShowQueryForResultSet.Copy | 结果网格 | 已实现 |
 | Console.TableResult.ShowQueryForResultSet.Execute | 结果网格 | 已实现 |
 | Console.TableResult.ShowQueryForResultSet.Highlight | 结果网格 | 已实现 |
 | Console.TableResult.ShowRecordView | 结果网格 | 已实现 |
-| Console.TableResult.SkipComputedColumns | 结果网格 | 未实现 |
-| Console.TableResult.SkipGeneratedColumns | 结果网格 | 未实现 |
+| Console.TableResult.SkipComputedColumns | 结果网格 | 已实现 |
+| Console.TableResult.SkipGeneratedColumns | 结果网格 | 已实现 |
 | Console.TableResult.Submit | 结果网格 | 部分 |
 | Console.TableResult.SubmitAndCommit | 结果网格 | 已实现 |
 | Console.TableResult.SwitchTo.ChartView | 结果网格 | 已实现 |
-| Console.TableResult.SwitchTo.TableView | 结果网格 | 未实现 |
-| Console.TableResult.ToggleFilterComponent | 结果网格 | 未实现 |
+| Console.TableResult.SwitchTo.TableView | 结果网格 | 部分 |
+| Console.TableResult.ToggleFilterComponent | 结果网格 | 部分 |
 | Console.TableResult.ToggleFilters | 结果网格 | 部分 |
 | Console.TableResult.ToggleRecordView | 结果网格 | 已实现 |
-| Console.TableResult.ToggleSqlExpressionMode | 结果网格 | 未实现 |
+| Console.TableResult.ToggleSqlExpressionMode | 结果网格 | 已实现 |
 | Console.TableResult.Transpose | 结果网格 | 已实现 |
 | Console.TableResult.UnpinAllColumns | 结果网格 | 已实现 |
-| Console.TableResult.UnpinColumns | 结果网格 | 未实现 |
+| Console.TableResult.UnpinColumns | 结果网格 | 已实现 |
 | Console.TableResult.ViewAsExtractor | 结果网格 | 已实现 |
 | Console.TableResult.ViewAsTable | 结果网格 | 已实现 |
 | Console.TableResult.ViewAsTreeTable | 结果网格 | 已实现 |
@@ -1115,46 +1209,46 @@ AI 助手与会话          234      0      0      0    234
 | Database.DdlEditor.Schema.SaveToFile | 数据库结构浏览 | 已实现 |
 | Database.DdlEditor.ToggleDdlOptionsVisibility | 数据库结构浏览 | 已实现 |
 | Database.JoinAcrossDataSources | 数据库结构浏览 | 已实现 |
-| Database.Output.ChooseClient | 数据库结构浏览 | 未实现 |
-| Database.Output.OpenClientInEditor | 数据库结构浏览 | 未实现 |
-| Database.Output.RenameTab | 数据库结构浏览 | 未实现 |
-| Database.SendQueryToWorkspaceConsole | 数据库结构浏览 | 未实现 |
-| DatabaseView.AddDataSourceFromPath | 数据库结构浏览 | 未实现 |
-| DatabaseView.AddDataSourceFromTemplate | 数据库结构浏览 | 未实现 |
+| Database.Output.ChooseClient | 数据库结构浏览 | 已实现 |
+| Database.Output.OpenClientInEditor | 数据库结构浏览 | 已实现 |
+| Database.Output.RenameTab | 数据库结构浏览 | 已实现 |
+| Database.SendQueryToWorkspaceConsole | 数据库结构浏览 | 已实现 |
+| DatabaseView.AddDataSourceFromPath | 数据库结构浏览 | 部分 |
+| DatabaseView.AddDataSourceFromTemplate | 数据库结构浏览 | 已实现 |
 | DatabaseView.AddDataSourceFromThat | 数据库结构浏览 | 未实现 |
-| DatabaseView.AddDataSourceFromUrl | 数据库结构浏览 | 未实现 |
+| DatabaseView.AddDataSourceFromUrl | 数据库结构浏览 | 部分 |
 | DatabaseView.AddDataSourceHere | 数据库结构浏览 | 未实现 |
 | DatabaseView.AddDriver | 数据库结构浏览 | 未实现 |
 | DatabaseView.AddSchemasAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.AddSrcToFiles | 数据库结构浏览 | 未实现 |
-| DatabaseView.AddWorkspaceDataSource | 数据库结构浏览 | 未实现 |
-| DatabaseView.Alterations.CommentOnObject | 数据库结构浏览 | 未实现 |
-| DatabaseView.Alterations.DisableConstraintsAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.Alterations.DropForeignKey | 数据库结构浏览 | 未实现 |
-| DatabaseView.Alterations.DropPrimaryKey | 数据库结构浏览 | 未实现 |
-| DatabaseView.Alterations.EnableConstraintsAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.Alterations.ModifyGrants | 数据库结构浏览 | 未实现 |
+| DatabaseView.AddWorkspaceDataSource | 数据库结构浏览 | 已实现 |
+| DatabaseView.Alterations.CommentOnObject | 数据库结构浏览 | 已实现 |
+| DatabaseView.Alterations.DisableConstraintsAction | 数据库结构浏览 | 已实现 |
+| DatabaseView.Alterations.DropForeignKey | 数据库结构浏览 | 已实现 |
+| DatabaseView.Alterations.DropPrimaryKey | 数据库结构浏览 | 已实现 |
+| DatabaseView.Alterations.EnableConstraintsAction | 数据库结构浏览 | 已实现 |
+| DatabaseView.Alterations.ModifyGrants | 数据库结构浏览 | 已实现 |
 | DatabaseView.Alterations.ModifyObject | 数据库结构浏览 | 已实现 |
-| DatabaseView.Alterations.RecompileAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.Alterations.RefreshMatViewAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.Alterations.RecompileAction | 数据库结构浏览 | 已实现 |
+| DatabaseView.Alterations.RefreshMatViewAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.Alterations.TruncateTableAction | 数据库结构浏览 | 部分 |
-| DatabaseView.AssignColor | 数据库结构浏览 | 未实现 |
+| DatabaseView.AssignColor | 数据库结构浏览 | 已实现 |
 | DatabaseView.ClearSrcStorage | 数据库结构浏览 | 未实现 |
-| DatabaseView.ConfigureLayout | 数据库结构浏览 | 未实现 |
-| DatabaseView.ConvertToSubqueryAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.ConfigureLayout | 数据库结构浏览 | 已实现 |
+| DatabaseView.ConvertToSubqueryAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.CopyAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.CopyDdlAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.CopyDdlFromDbAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.CopyTable | 数据库结构浏览 | 已实现 |
-| DatabaseView.CreateDataSourceFromSettings | 数据库结构浏览 | 未实现 |
-| DatabaseView.CreateDdlMapping | 数据库结构浏览 | 未实现 |
-| DatabaseView.CreateNewFolder | 数据库结构浏览 | 未实现 |
-| DatabaseView.DataSourceCopyAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.CreateDataSourceFromSettings | 数据库结构浏览 | 已实现 |
+| DatabaseView.CreateDdlMapping | 数据库结构浏览 | 已实现 |
+| DatabaseView.CreateNewFolder | 数据库结构浏览 | 已实现 |
+| DatabaseView.DataSourceCopyAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.DataSourceCutAction | 数据库结构浏览 | 未实现 |
 | DatabaseView.DataSourceFromModel | 数据库结构浏览 | 未实现 |
 | DatabaseView.DataSourcePasteAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.Ddl.AlterObject | 数据库结构浏览 | 未实现 |
-| DatabaseView.DeactivateAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.Ddl.AlterObject | 数据库结构浏览 | 部分 |
+| DatabaseView.DeactivateAction | 数据库结构浏览 | 部分 |
 | DatabaseView.DebugRemoteProcess | 数据库结构浏览 | 未实现 |
 | DatabaseView.DebugRoutine | 数据库结构浏览 | 未实现 |
 | DatabaseView.Diagnostic.Node | 数据库结构浏览 | 未实现 |
@@ -1174,43 +1268,43 @@ AI 助手与会话          234      0      0      0    234
 | DatabaseView.EmptyState.CreateCloudDataSource.CreateAwsDataSourceOrInstallPlugin | 数据库结构浏览 | 未实现 |
 | DatabaseView.EmptyState.CreateCloudDataSource.CreateAzureDataSourceOrInstallPlugin | 数据库结构浏览 | 未实现 |
 | DatabaseView.EmptyState.CreateCloudDataSource.CreateGCloudDataSourceOrInstallPlugin | 数据库结构浏览 | 未实现 |
-| DatabaseView.EmptyState.CreateDataSource.CreateMSSqlDataSource | 数据库结构浏览 | 未实现 |
-| DatabaseView.EmptyState.CreateDataSource.CreateMySQLDataSource | 数据库结构浏览 | 部分 |
-| DatabaseView.EmptyState.CreateDataSource.CreatePostgresDataSource | 数据库结构浏览 | 未实现 |
-| DatabaseView.EmptyState.CreateMySqlDemoDataSource | 数据库结构浏览 | 未实现 |
-| DatabaseView.EmptyState.CreatePostgresDemoDataSource | 数据库结构浏览 | 未实现 |
-| DatabaseView.EmptyState.CreateSqliteDemoDataSource | 数据库结构浏览 | 未实现 |
+| DatabaseView.EmptyState.CreateDataSource.CreateMSSqlDataSource | 数据库结构浏览 | 已实现 |
+| DatabaseView.EmptyState.CreateDataSource.CreateMySQLDataSource | 数据库结构浏览 | 已实现 |
+| DatabaseView.EmptyState.CreateDataSource.CreatePostgresDataSource | 数据库结构浏览 | 已实现 |
+| DatabaseView.EmptyState.CreateMySqlDemoDataSource | 数据库结构浏览 | 部分 |
+| DatabaseView.EmptyState.CreatePostgresDemoDataSource | 数据库结构浏览 | 部分 |
+| DatabaseView.EmptyState.CreateSqliteDemoDataSource | 数据库结构浏览 | 已实现 |
 | DatabaseView.ExecuteRoutine | 数据库结构浏览 | 已实现 |
 | DatabaseView.ExpandColumnList | 数据库结构浏览 | 已实现 |
-| DatabaseView.FillCache | 数据库结构浏览 | 未实现 |
-| DatabaseView.Filter | 数据库结构浏览 | 未实现 |
+| DatabaseView.FillCache | 数据库结构浏览 | 已实现 |
+| DatabaseView.Filter | 数据库结构浏览 | 部分 |
 | DatabaseView.FilterAction | 数据库结构浏览 | 已实现 |
-| DatabaseView.FlipExpressionAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.ForceLoadModel | 数据库结构浏览 | 未实现 |
+| DatabaseView.FlipExpressionAction | 数据库结构浏览 | 已实现 |
+| DatabaseView.ForceLoadModel | 数据库结构浏览 | 已实现 |
 | DatabaseView.ForceRefresh | 数据库结构浏览 | 已实现 |
-| DatabaseView.ForceUnloadModel | 数据库结构浏览 | 未实现 |
-| DatabaseView.ForestNodeMoveToTheTopLevelAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.ForestNodeShiftDownAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.ForestNodeShiftLeftAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.ForestNodeShiftRightAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.ForestNodeShiftUpAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.ForgetModelAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.ForgetSchemaAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.ForceUnloadModel | 数据库结构浏览 | 已实现 |
+| DatabaseView.ForestNodeMoveToTheTopLevelAction | 数据库结构浏览 | 已实现 |
+| DatabaseView.ForestNodeShiftDownAction | 数据库结构浏览 | 已实现 |
+| DatabaseView.ForestNodeShiftLeftAction | 数据库结构浏览 | 已实现 |
+| DatabaseView.ForestNodeShiftRightAction | 数据库结构浏览 | 已实现 |
+| DatabaseView.ForestNodeShiftUpAction | 数据库结构浏览 | 已实现 |
+| DatabaseView.ForgetModelAction | 数据库结构浏览 | 已实现 |
+| DatabaseView.ForgetSchemaAction | 数据库结构浏览 | 部分 |
 | DatabaseView.FullTextSearch | 数据库结构浏览 | 部分 |
-| DatabaseView.GoToScriptsDirectory | 数据库结构浏览 | 未实现 |
+| DatabaseView.GoToScriptsDirectory | 数据库结构浏览 | 已实现 |
 | DatabaseView.HideSchemasAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.ImportDataSources | 数据库结构浏览 | 未实现 |
 | DatabaseView.ImportFromSql | 数据库结构浏览 | 未实现 |
 | DatabaseView.ImportNew | 数据库结构浏览 | 未实现 |
-| DatabaseView.InjectLanguage | 数据库结构浏览 | 未实现 |
+| DatabaseView.InjectLanguage | 数据库结构浏览 | 已实现 |
 | DatabaseView.LayoutSqlDataSource | 数据库结构浏览 | 未实现 |
-| DatabaseView.LinkedDataSource.ClearMapping | 数据库结构浏览 | 未实现 |
-| DatabaseView.LinkedDataSource.CreateDataSource | 数据库结构浏览 | 未实现 |
-| DatabaseView.LinkedDataSource.Navigate | 数据库结构浏览 | 未实现 |
+| DatabaseView.LinkedDataSource.ClearMapping | 数据库结构浏览 | 已实现 |
+| DatabaseView.LinkedDataSource.CreateDataSource | 数据库结构浏览 | 部分 |
+| DatabaseView.LinkedDataSource.Navigate | 数据库结构浏览 | 已实现 |
 | DatabaseView.ModelStatistics | 数据库结构浏览 | 已实现 |
-| DatabaseView.MoveToGroup | 数据库结构浏览 | 未实现 |
+| DatabaseView.MoveToGroup | 数据库结构浏览 | 已实现 |
 | DatabaseView.OpenDataSourcesXml | 数据库结构浏览 | 未实现 |
-| DatabaseView.OpenDdlInConsole | 数据库结构浏览 | 未实现 |
+| DatabaseView.OpenDdlInConsole | 数据库结构浏览 | 已实现 |
 | DatabaseView.OpenFamilyAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.OpenSqlDialects | 数据库结构浏览 | 未实现 |
 | DatabaseView.OpenSqlResolutionScopes | 数据库结构浏览 | 未实现 |
@@ -1218,36 +1312,36 @@ AI 助手与会话          234      0      0      0    234
 | DatabaseView.QualifyIdentifierAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.QuoteIdentifierAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.Refresh | 数据库结构浏览 | 已实现 |
-| DatabaseView.RefreshFragment | 数据库结构浏览 | 未实现 |
+| DatabaseView.RefreshFragment | 数据库结构浏览 | 已实现 |
 | DatabaseView.Restore.Native | 数据库结构浏览 | 未实现 |
-| DatabaseView.ScrollFromEditor | 数据库结构浏览 | 未实现 |
-| DatabaseView.SetAutoIntrospectionLevelAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.SetColor.Propagate | 数据库结构浏览 | 未实现 |
-| DatabaseView.SetColor.Settings | 数据库结构浏览 | 未实现 |
-| DatabaseView.SetColor.Share | 数据库结构浏览 | 未实现 |
-| DatabaseView.SetInheritedIntrospectionLevelAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.SetIntrospectionLevel1Action | 数据库结构浏览 | 未实现 |
-| DatabaseView.SetIntrospectionLevel2Action | 数据库结构浏览 | 未实现 |
-| DatabaseView.SetIntrospectionLevel3Action | 数据库结构浏览 | 未实现 |
+| DatabaseView.ScrollFromEditor | 数据库结构浏览 | 部分 |
+| DatabaseView.SetAutoIntrospectionLevelAction | 数据库结构浏览 | 部分 |
+| DatabaseView.SetColor.Propagate | 数据库结构浏览 | 已实现 |
+| DatabaseView.SetColor.Settings | 数据库结构浏览 | 部分 |
+| DatabaseView.SetColor.Share | 数据库结构浏览 | 部分 |
+| DatabaseView.SetInheritedIntrospectionLevelAction | 数据库结构浏览 | 部分 |
+| DatabaseView.SetIntrospectionLevel1Action | 数据库结构浏览 | 已实现 |
+| DatabaseView.SetIntrospectionLevel2Action | 数据库结构浏览 | 已实现 |
+| DatabaseView.SetIntrospectionLevel3Action | 数据库结构浏览 | 已实现 |
 | DatabaseView.ShowContentDiff | 数据库结构浏览 | 已实现 |
 | DatabaseView.ShowDiff | 数据库结构浏览 | 已实现 |
-| DatabaseView.ShowDiff.Configured | 数据库结构浏览 | 未实现 |
-| DatabaseView.ShowNewImport | 数据库结构浏览 | 未实现 |
+| DatabaseView.ShowDiff.Configured | 数据库结构浏览 | 部分 |
+| DatabaseView.ShowNewImport | 数据库结构浏览 | 部分 |
 | DatabaseView.ShowScriptDiagnosticTool | 数据库结构浏览 | 未实现 |
-| DatabaseView.SqlGenerator | 数据库结构浏览 | 未实现 |
-| DatabaseView.Tools.RevertChanges | 数据库结构浏览 | 未实现 |
-| DatabaseView.Tools.ShowChanges | 数据库结构浏览 | 未实现 |
-| DatabaseView.Tools.SubmitChanges | 数据库结构浏览 | 未实现 |
-| DatabaseView.UnInjectLanguage | 数据库结构浏览 | 未实现 |
-| DatabaseView.UnqualifyIdentifierAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.SqlGenerator | 数据库结构浏览 | 部分 |
+| DatabaseView.Tools.RevertChanges | 数据库结构浏览 | 部分 |
+| DatabaseView.Tools.ShowChanges | 数据库结构浏览 | 已实现 |
+| DatabaseView.Tools.SubmitChanges | 数据库结构浏览 | 部分 |
+| DatabaseView.UnInjectLanguage | 数据库结构浏览 | 已实现 |
+| DatabaseView.UnqualifyIdentifierAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.UnquoteIdentifierAction | 数据库结构浏览 | 已实现 |
 | DataSharingOptions | 平台通用编辑器动作 | 不做（边界） |
-| DataSource.History.Clear | 数据库结构浏览 | 未实现 |
-| DataSource.History.Restore.Missing | 数据库结构浏览 | 未实现 |
-| DataSource.History.Restore.Removed | 数据库结构浏览 | 未实现 |
-| DataViews.Settings | 数据库结构浏览 | 未实现 |
-| DataViews.Settings.Appearance | 数据库结构浏览 | 未实现 |
-| DDL.Editor.Regenerate | 数据库结构浏览 | 未实现 |
+| DataSource.History.Clear | 数据库结构浏览 | 已实现 |
+| DataSource.History.Restore.Missing | 数据库结构浏览 | 部分 |
+| DataSource.History.Restore.Removed | 数据库结构浏览 | 已实现 |
+| DataViews.Settings | 数据库结构浏览 | 已实现 |
+| DataViews.Settings.Appearance | 数据库结构浏览 | 已实现 |
+| DDL.Editor.Regenerate | 数据库结构浏览 | 已实现 |
 | Debug | 调试与运行 | 不做（边界） |
 | Debug.PsiViewer | 调试与运行 | 不做（边界） |
 | Debug.PsiViewer.Toggle.UI | 调试与运行 | 不做（边界） |
@@ -1419,7 +1513,7 @@ AI 助手与会话          234      0      0      0    234
 | DuplicatesForm.SendToLeft | 平台通用编辑器动作 | 不做（边界） |
 | DuplicatesForm.SendToRight | 平台通用编辑器动作 | 不做（边界） |
 | DupLocate | 平台通用编辑器动作 | 不做（边界） |
-| EditBookmark | 搜索与导航 | 未实现 |
+| EditBookmark | 搜索与导航 | 部分 |
 | EditBreakpoint | 平台通用编辑器动作 | 不做（边界） |
 | EditCellPromoAction | 平台通用编辑器动作 | 不做（边界） |
 | EditCustomProperties | 平台通用编辑器动作 | 不做（边界） |
@@ -1692,7 +1786,7 @@ AI 助手与会话          234      0      0      0    234
 | FindPrevWordAtCaret | 平台通用编辑器动作 | 不做（边界） |
 | FindSelectionInPath | 平台通用编辑器动作 | 不做（边界） |
 | FindUsages | 搜索与导航 | 已实现 |
-| FindUsagesInFile | 搜索与导航 | 未实现 |
+| FindUsagesInFile | 搜索与导航 | 已实现 |
 | FindWordAtCaret | 平台通用编辑器动作 | 不做（边界） |
 | FitColumnWidthToViewport | 平台通用编辑器动作 | 不做（边界） |
 | FixCellPromoAction | 平台通用编辑器动作 | 不做（边界） |
@@ -1864,7 +1958,7 @@ AI 助手与会话          234      0      0      0    234
 | git4idea.commands.TestGitHttpLoginDialogAction | 版本控制与本地历史 | 不做（边界） |
 | GoGenerateFileAction | 平台通用编辑器动作 | 不做（边界） |
 | GotoAction | 平台通用编辑器动作 | 不做（边界） |
-| GotoBookmark0 | 搜索与导航 | 未实现 |
+| GotoBookmark0 | 搜索与导航 | 部分 |
 | GotoBookmark1 | 搜索与导航 | 已实现 |
 | GotoBookmark2 | 搜索与导航 | 已实现 |
 | GotoBookmark3 | 搜索与导航 | 已实现 |
@@ -1874,32 +1968,32 @@ AI 助手与会话          234      0      0      0    234
 | GotoBookmark7 | 搜索与导航 | 已实现 |
 | GotoBookmark8 | 搜索与导航 | 已实现 |
 | GotoBookmark9 | 搜索与导航 | 已实现 |
-| GotoBookmarkA | 搜索与导航 | 未实现 |
-| GotoBookmarkB | 搜索与导航 | 未实现 |
-| GotoBookmarkC | 搜索与导航 | 未实现 |
-| GotoBookmarkD | 搜索与导航 | 未实现 |
-| GotoBookmarkE | 搜索与导航 | 未实现 |
-| GotoBookmarkF | 搜索与导航 | 未实现 |
-| GotoBookmarkG | 搜索与导航 | 未实现 |
-| GotoBookmarkH | 搜索与导航 | 未实现 |
-| GotoBookmarkI | 搜索与导航 | 未实现 |
-| GotoBookmarkJ | 搜索与导航 | 未实现 |
-| GotoBookmarkK | 搜索与导航 | 未实现 |
-| GotoBookmarkL | 搜索与导航 | 未实现 |
-| GotoBookmarkM | 搜索与导航 | 未实现 |
-| GotoBookmarkN | 搜索与导航 | 未实现 |
-| GotoBookmarkO | 搜索与导航 | 未实现 |
-| GotoBookmarkP | 搜索与导航 | 未实现 |
-| GotoBookmarkQ | 搜索与导航 | 未实现 |
-| GotoBookmarkR | 搜索与导航 | 未实现 |
-| GotoBookmarkS | 搜索与导航 | 未实现 |
-| GotoBookmarkT | 搜索与导航 | 未实现 |
-| GotoBookmarkU | 搜索与导航 | 未实现 |
-| GotoBookmarkV | 搜索与导航 | 未实现 |
-| GotoBookmarkW | 搜索与导航 | 未实现 |
-| GotoBookmarkX | 搜索与导航 | 未实现 |
-| GotoBookmarkY | 搜索与导航 | 未实现 |
-| GotoBookmarkZ | 搜索与导航 | 未实现 |
+| GotoBookmarkA | 搜索与导航 | 已实现 |
+| GotoBookmarkB | 搜索与导航 | 已实现 |
+| GotoBookmarkC | 搜索与导航 | 部分 |
+| GotoBookmarkD | 搜索与导航 | 部分 |
+| GotoBookmarkE | 搜索与导航 | 部分 |
+| GotoBookmarkF | 搜索与导航 | 部分 |
+| GotoBookmarkG | 搜索与导航 | 部分 |
+| GotoBookmarkH | 搜索与导航 | 部分 |
+| GotoBookmarkI | 搜索与导航 | 部分 |
+| GotoBookmarkJ | 搜索与导航 | 部分 |
+| GotoBookmarkK | 搜索与导航 | 部分 |
+| GotoBookmarkL | 搜索与导航 | 部分 |
+| GotoBookmarkM | 搜索与导航 | 部分 |
+| GotoBookmarkN | 搜索与导航 | 部分 |
+| GotoBookmarkO | 搜索与导航 | 部分 |
+| GotoBookmarkP | 搜索与导航 | 部分 |
+| GotoBookmarkQ | 搜索与导航 | 部分 |
+| GotoBookmarkR | 搜索与导航 | 部分 |
+| GotoBookmarkS | 搜索与导航 | 部分 |
+| GotoBookmarkT | 搜索与导航 | 部分 |
+| GotoBookmarkU | 搜索与导航 | 部分 |
+| GotoBookmarkV | 搜索与导航 | 部分 |
+| GotoBookmarkW | 搜索与导航 | 部分 |
+| GotoBookmarkX | 搜索与导航 | 部分 |
+| GotoBookmarkY | 搜索与导航 | 部分 |
+| GotoBookmarkZ | 搜索与导航 | 部分 |
 | GotoChangedFile | 平台通用编辑器动作 | 不做（边界） |
 | GotoClass | 平台通用编辑器动作 | 不做（边界） |
 | GotoCustomRegion | 平台通用编辑器动作 | 不做（边界） |
@@ -2011,7 +2105,7 @@ AI 助手与会话          234      0      0      0    234
 | HidpiInfo | 平台通用编辑器动作 | 不做（边界） |
 | HighlightBeControlElements | 平台通用编辑器动作 | 不做（边界） |
 | HighlightLuxElements | 平台通用编辑器动作 | 不做（边界） |
-| HighlightUsagesInFile | 搜索与导航 | 未实现 |
+| HighlightUsagesInFile | 搜索与导航 | 已实现 |
 | HippieBackwardCompletion | 平台通用编辑器动作 | 不做（边界） |
 | HippieCompletion | 平台通用编辑器动作 | 不做（边界） |
 | IconsLoadTime | 平台通用编辑器动作 | 不做（边界） |
@@ -2090,11 +2184,11 @@ AI 助手与会话          234      0      0      0    234
 | Jdbc.OpenConsole.New | 控制台与 SQL 执行 | 已实现 |
 | Jdbc.OpenConsole.New.Generate | 控制台与 SQL 执行 | 已实现 |
 | Jdbc.OpenConsole.New.InPath | 控制台与 SQL 执行 | 已实现 |
-| Jdbc.OpenEditor.Console | 数据库结构浏览 | 未实现 |
-| Jdbc.OpenEditor.Data | 数据库结构浏览 | 未实现 |
-| Jdbc.OpenEditor.DDL | 数据库结构浏览 | 未实现 |
-| Jdbc.OpenEditor.Files | 数据库结构浏览 | 未实现 |
-| Jdbc.OpenEditor.Grid.DDL | 数据库结构浏览 | 未实现 |
+| Jdbc.OpenEditor.Console | 数据库结构浏览 | 已实现 |
+| Jdbc.OpenEditor.Data | 数据库结构浏览 | 部分 |
+| Jdbc.OpenEditor.DDL | 数据库结构浏览 | 部分 |
+| Jdbc.OpenEditor.Files | 数据库结构浏览 | 已实现 |
+| Jdbc.OpenEditor.Grid.DDL | 数据库结构浏览 | 已实现 |
 | JsonCopyPointer | 平台通用编辑器动作 | 不做（边界） |
 | JsonJacksonReformatAction | 平台通用编辑器动作 | 不做（边界） |
 | JumpToColorsAndFonts | 平台通用编辑器动作 | 不做（边界） |
@@ -2197,8 +2291,8 @@ AI 助手与会话          234      0      0      0    234
 | MergeMenuWithWindowTitleAction | 平台通用编辑器动作 | 不做（边界） |
 | Mermaid.ExportDiagram | 图表与图示 | 不做（边界） |
 | MethodDown | 平台通用编辑器动作 | 不做（边界） |
-| MethodHierarchy | 搜索与导航 | 未实现 |
-| MethodHierarchy.BaseOnThisMethod | 搜索与导航 | 未实现 |
+| MethodHierarchy | 搜索与导航 | 部分 |
+| MethodHierarchy.BaseOnThisMethod | 搜索与导航 | 部分 |
 | MethodOverloadSwitchDown | 平台通用编辑器动作 | 不做（边界） |
 | MethodOverloadSwitchUp | 平台通用编辑器动作 | 不做（边界） |
 | MethodUp | 平台通用编辑器动作 | 不做（边界） |
@@ -2384,31 +2478,31 @@ AI 助手与会话          234      0      0      0    234
 | Profiler.OpenBackTracesAction | 调试与运行 | 不做（边界） |
 | Profiler.OpenMergedCalleesAction | 调试与运行 | 不做（边界） |
 | Profiler.RevealSnapshotAction | 调试与运行 | 不做（边界） |
-| ProjectView.AbbreviatePackageNames | 搜索与导航 | 未实现 |
-| ProjectView.AutoscrollFromSource | 搜索与导航 | 未实现 |
-| ProjectView.AutoscrollToSource | 搜索与导航 | 未实现 |
-| ProjectView.CompactDirectories | 搜索与导航 | 未实现 |
-| ProjectView.CustomizeTrees | 搜索与导航 | 未实现 |
-| ProjectView.FileNesting | 搜索与导航 | 未实现 |
-| ProjectView.FlattenModules | 搜索与导航 | 未实现 |
-| ProjectView.FlattenPackages | 搜索与导航 | 未实现 |
-| ProjectView.FoldersAlwaysOnTop | 搜索与导航 | 未实现 |
-| ProjectView.HideEmptyMiddlePackages | 搜索与导航 | 未实现 |
-| ProjectView.ManualOrder | 搜索与导航 | 未实现 |
-| ProjectView.OpenDirectoriesWithSingleClick | 搜索与导航 | 未实现 |
-| ProjectView.OpenInPreviewTab | 搜索与导航 | 未实现 |
-| ProjectView.ShowExcludedFiles | 搜索与导航 | 未实现 |
-| ProjectView.ShowLibraryContents | 搜索与导航 | 未实现 |
-| ProjectView.ShowMembers | 搜索与导航 | 未实现 |
-| ProjectView.ShowModules | 搜索与导航 | 未实现 |
-| ProjectView.ShowScratchesAndConsoles | 搜索与导航 | 未实现 |
-| ProjectView.ShowVisibilityIcons | 搜索与导航 | 未实现 |
-| ProjectView.SortByName | 搜索与导航 | 未实现 |
-| ProjectView.SortByTimeAscending | 搜索与导航 | 未实现 |
-| ProjectView.SortByTimeDescending | 搜索与导航 | 未实现 |
-| ProjectView.SortByType | 搜索与导航 | 未实现 |
-| ProjectViewEditSource | 搜索与导航 | 未实现 |
-| ProjectViewExpandAll | 搜索与导航 | 未实现 |
+| ProjectView.AbbreviatePackageNames | 搜索与导航 | 不做（边界） |
+| ProjectView.AutoscrollFromSource | 搜索与导航 | 已实现 |
+| ProjectView.AutoscrollToSource | 搜索与导航 | 已实现 |
+| ProjectView.CompactDirectories | 搜索与导航 | 不做（边界） |
+| ProjectView.CustomizeTrees | 搜索与导航 | 不做（边界） |
+| ProjectView.FileNesting | 搜索与导航 | 不做（边界） |
+| ProjectView.FlattenModules | 搜索与导航 | 不做（边界） |
+| ProjectView.FlattenPackages | 搜索与导航 | 不做（边界） |
+| ProjectView.FoldersAlwaysOnTop | 搜索与导航 | 已实现 |
+| ProjectView.HideEmptyMiddlePackages | 搜索与导航 | 已实现 |
+| ProjectView.ManualOrder | 搜索与导航 | 不做（边界） |
+| ProjectView.OpenDirectoriesWithSingleClick | 搜索与导航 | 已实现 |
+| ProjectView.OpenInPreviewTab | 搜索与导航 | 不做（边界） |
+| ProjectView.ShowExcludedFiles | 搜索与导航 | 不做（边界） |
+| ProjectView.ShowLibraryContents | 搜索与导航 | 不做（边界） |
+| ProjectView.ShowMembers | 搜索与导航 | 不做（边界） |
+| ProjectView.ShowModules | 搜索与导航 | 不做（边界） |
+| ProjectView.ShowScratchesAndConsoles | 搜索与导航 | 不做（边界） |
+| ProjectView.ShowVisibilityIcons | 搜索与导航 | 不做（边界） |
+| ProjectView.SortByName | 搜索与导航 | 已实现 |
+| ProjectView.SortByTimeAscending | 搜索与导航 | 不做（边界） |
+| ProjectView.SortByTimeDescending | 搜索与导航 | 不做（边界） |
+| ProjectView.SortByType | 搜索与导航 | 已实现 |
+| ProjectViewEditSource | 搜索与导航 | 已实现 |
+| ProjectViewExpandAll | 搜索与导航 | 已实现 |
 | PruneEmptyDirectories | 平台通用编辑器动作 | 不做（边界） |
 | PsiViewer | 平台通用编辑器动作 | 不做（边界） |
 | PsiViewerForContext | 平台通用编辑器动作 | 不做（边界） |
@@ -2574,21 +2668,21 @@ AI 助手与会话          234      0      0      0    234
 | ScrollPane-unitScrollRight | 平台通用编辑器动作 | 不做（边界） |
 | ScrollPane-unitScrollUp | 平台通用编辑器动作 | 不做（边界） |
 | ScrollTreeToCenter | 平台通用编辑器动作 | 不做（边界） |
-| SearchContext.Anywhere | 搜索与导航 | 未实现 |
-| SearchContext.ExceptComments | 搜索与导航 | 未实现 |
-| SearchContext.ExceptCommentsAndStringLiterals | 搜索与导航 | 未实现 |
-| SearchContext.ExceptStringLiterals | 搜索与导航 | 未实现 |
-| SearchContext.InComments | 搜索与导航 | 未实现 |
-| SearchContext.InStringLiterals | 搜索与导航 | 未实现 |
+| SearchContext.Anywhere | 搜索与导航 | 已实现 |
+| SearchContext.ExceptComments | 搜索与导航 | 已实现 |
+| SearchContext.ExceptCommentsAndStringLiterals | 搜索与导航 | 已实现 |
+| SearchContext.ExceptStringLiterals | 搜索与导航 | 已实现 |
+| SearchContext.InComments | 搜索与导航 | 已实现 |
+| SearchContext.InStringLiterals | 搜索与导航 | 已实现 |
 | SearchEverywhere | 搜索与导航 | 已实现 |
 | SearchEverywhere.CompleteCommand | 搜索与导航 | 已实现 |
-| SearchEverywhere.NavigateToNextGroup | 搜索与导航 | 未实现 |
-| SearchEverywhere.NavigateToPrevGroup | 搜索与导航 | 未实现 |
-| SearchEverywhere.NextTab | 搜索与导航 | 未实现 |
-| SearchEverywhere.PrevTab | 搜索与导航 | 未实现 |
+| SearchEverywhere.NavigateToNextGroup | 搜索与导航 | 已实现 |
+| SearchEverywhere.NavigateToPrevGroup | 搜索与导航 | 已实现 |
+| SearchEverywhere.NextTab | 搜索与导航 | 已实现 |
+| SearchEverywhere.PrevTab | 搜索与导航 | 已实现 |
 | SearchEverywhere.SelectItem | 搜索与导航 | 已实现 |
 | SearchEverywhereComponent | 搜索与导航 | 已实现 |
-| SearchEverywhereNewToolbarAction | 搜索与导航 | 未实现 |
+| SearchEverywhereNewToolbarAction | 搜索与导航 | 已实现 |
 | SegmentedButton-left | 平台通用编辑器动作 | 不做（边界） |
 | SegmentedButton-right | 平台通用编辑器动作 | 不做（边界） |
 | SegmentedVcsControlAction | 平台通用编辑器动作 | 不做（边界） |
@@ -2713,7 +2807,7 @@ AI 助手与会话          234      0      0      0    234
 | ShowUpdateDialogAction | 平台通用编辑器动作 | 不做（边界） |
 | ShowUpgradeFeedbackNotification | 平台通用编辑器动作 | 不做（边界） |
 | ShowUsageFeatures | 平台通用编辑器动作 | 不做（边界） |
-| ShowUsages | 搜索与导航 | 未实现 |
+| ShowUsages | 搜索与导航 | 已实现 |
 | ShowWorkspaceFileState | 平台通用编辑器动作 | 不做（边界） |
 | ShowWslSatisfactionDialog | 平台通用编辑器动作 | 不做（边界） |
 | SilentCodeCleanup | 平台通用编辑器动作 | 不做（边界） |
@@ -2730,13 +2824,13 @@ AI 助手与会话          234      0      0      0    234
 | SpeedSearch | 平台通用编辑器动作 | 不做（边界） |
 | SplitHorizontally | 平台通用编辑器动作 | 不做（边界） |
 | SplitVertically | 平台通用编辑器动作 | 不做（边界） |
-| sql.ChangeDialect | 数据库结构浏览 | 未实现 |
-| Sql.EditParameter | 数据库结构浏览 | 未实现 |
+| sql.ChangeDialect | 数据库结构浏览 | 部分 |
+| Sql.EditParameter | 数据库结构浏览 | 部分 |
 | sql.ExtractFunctionAction | 数据库结构浏览 | 未实现 |
 | sql.ExtractNamedQueryAction | 数据库结构浏览 | 未实现 |
 | sql.IntroduceAliasAction | 数据库结构浏览 | 未实现 |
 | sql.SelectCurrentStatement | 数据库结构浏览 | 已实现 |
-| sql.SelectInDatabaseView | 数据库结构浏览 | 未实现 |
+| sql.SelectInDatabaseView | 数据库结构浏览 | 部分 |
 | SshPromptDialogsInternalAction | 平台通用编辑器动作 | 不做（边界） |
 | Start.Use.Vcs | 平台通用编辑器动作 | 不做（边界） |
 | StartDataGripOnboardingTour | 平台通用编辑器动作 | 不做（边界） |
@@ -2768,20 +2862,20 @@ AI 助手与会话          234      0      0      0    234
 | SwapSidesInDiffWindow | 平台通用编辑器动作 | 不做（边界） |
 | SwapThreeWayColorModeInDiffWindow | 平台通用编辑器动作 | 不做（边界） |
 | SwitchCoverage | 调试与运行 | 不做（边界） |
-| Switcher | 搜索与导航 | 未实现 |
-| SwitcherBackward | 搜索与导航 | 未实现 |
-| SwitcherBackwardFallback | 搜索与导航 | 未实现 |
-| SwitcherFallback | 搜索与导航 | 未实现 |
-| SwitcherForward | 搜索与导航 | 未实现 |
-| SwitcherForwardFallback | 搜索与导航 | 未实现 |
-| SwitcherIterateItems | 搜索与导航 | 未实现 |
-| SwitcherIterateItemsFallback | 搜索与导航 | 未实现 |
-| SwitcherNextProblem | 搜索与导航 | 未实现 |
-| SwitcherNextProblemFallback | 搜索与导航 | 未实现 |
-| SwitcherPreviousProblem | 搜索与导航 | 未实现 |
-| SwitcherPreviousProblemFallback | 搜索与导航 | 未实现 |
-| SwitcherRecentEditedChangedToggleCheckBox | 搜索与导航 | 未实现 |
-| SwitcherRecentEditedChangedToggleCheckBoxFallback | 搜索与导航 | 未实现 |
+| Switcher | 搜索与导航 | 已实现 |
+| SwitcherBackward | 搜索与导航 | 已实现 |
+| SwitcherBackwardFallback | 搜索与导航 | 已实现 |
+| SwitcherFallback | 搜索与导航 | 已实现 |
+| SwitcherForward | 搜索与导航 | 已实现 |
+| SwitcherForwardFallback | 搜索与导航 | 已实现 |
+| SwitcherIterateItems | 搜索与导航 | 已实现 |
+| SwitcherIterateItemsFallback | 搜索与导航 | 已实现 |
+| SwitcherNextProblem | 搜索与导航 | 已实现 |
+| SwitcherNextProblemFallback | 搜索与导航 | 已实现 |
+| SwitcherPreviousProblem | 搜索与导航 | 已实现 |
+| SwitcherPreviousProblemFallback | 搜索与导航 | 已实现 |
+| SwitcherRecentEditedChangedToggleCheckBox | 搜索与导航 | 已实现 |
+| SwitcherRecentEditedChangedToggleCheckBoxFallback | 搜索与导航 | 已实现 |
 | SwitchFileBasedIndexStorageAction | 平台通用编辑器动作 | 不做（边界） |
 | SwitchHeaderSource | 平台通用编辑器动作 | 不做（边界） |
 | SwitchIdeScaleAction | 平台通用编辑器动作 | 不做（边界） |
@@ -2808,9 +2902,9 @@ AI 助手与会话          234      0      0      0    234
 | Table-selectPreviousRow | 平台通用编辑器动作 | 不做（边界） |
 | Table-selectPreviousRowExtendSelection | 平台通用编辑器动作 | 不做（边界） |
 | Table-startEditing | 平台通用编辑器动作 | 不做（边界） |
-| table.structure.editor.apply | 数据库结构浏览 | 未实现 |
+| table.structure.editor.apply | 数据库结构浏览 | 已实现 |
 | table.structure.editor.revert | 数据库结构浏览 | 未实现 |
-| table.structure.editor.update | 数据库结构浏览 | 未实现 |
+| table.structure.editor.update | 数据库结构浏览 | 部分 |
 | TableResult.GrowSelection | 平台通用编辑器动作 | 不做（边界） |
 | TableResult.SelectAllOccurrences | 平台通用编辑器动作 | 不做（边界） |
 | TableResult.SelectColumn | 平台通用编辑器动作 | 不做（边界） |
@@ -2899,7 +2993,7 @@ AI 助手与会话          234      0      0      0    234
 | TodoViewGroupByShowModules | 平台通用编辑器动作 | 不做（边界） |
 | TodoViewGroupByShowPackages | 平台通用编辑器动作 | 不做（边界） |
 | ToggleBookmark | 搜索与导航 | 已实现 |
-| ToggleBookmark0 | 搜索与导航 | 未实现 |
+| ToggleBookmark0 | 搜索与导航 | 部分 |
 | ToggleBookmark1 | 搜索与导航 | 已实现 |
 | ToggleBookmark2 | 搜索与导航 | 已实现 |
 | ToggleBookmark3 | 搜索与导航 | 已实现 |
@@ -2909,33 +3003,33 @@ AI 助手与会话          234      0      0      0    234
 | ToggleBookmark7 | 搜索与导航 | 已实现 |
 | ToggleBookmark8 | 搜索与导航 | 已实现 |
 | ToggleBookmark9 | 搜索与导航 | 已实现 |
-| ToggleBookmarkA | 搜索与导航 | 未实现 |
-| ToggleBookmarkB | 搜索与导航 | 未实现 |
-| ToggleBookmarkC | 搜索与导航 | 未实现 |
-| ToggleBookmarkD | 搜索与导航 | 未实现 |
-| ToggleBookmarkE | 搜索与导航 | 未实现 |
-| ToggleBookmarkF | 搜索与导航 | 未实现 |
-| ToggleBookmarkG | 搜索与导航 | 未实现 |
-| ToggleBookmarkH | 搜索与导航 | 未实现 |
-| ToggleBookmarkI | 搜索与导航 | 未实现 |
-| ToggleBookmarkJ | 搜索与导航 | 未实现 |
-| ToggleBookmarkK | 搜索与导航 | 未实现 |
-| ToggleBookmarkL | 搜索与导航 | 未实现 |
-| ToggleBookmarkM | 搜索与导航 | 未实现 |
-| ToggleBookmarkN | 搜索与导航 | 未实现 |
-| ToggleBookmarkO | 搜索与导航 | 未实现 |
-| ToggleBookmarkP | 搜索与导航 | 未实现 |
-| ToggleBookmarkQ | 搜索与导航 | 未实现 |
-| ToggleBookmarkR | 搜索与导航 | 未实现 |
-| ToggleBookmarkS | 搜索与导航 | 未实现 |
-| ToggleBookmarkT | 搜索与导航 | 未实现 |
-| ToggleBookmarkU | 搜索与导航 | 未实现 |
-| ToggleBookmarkV | 搜索与导航 | 未实现 |
-| ToggleBookmarkW | 搜索与导航 | 未实现 |
-| ToggleBookmarkWithMnemonic | 搜索与导航 | 未实现 |
-| ToggleBookmarkX | 搜索与导航 | 未实现 |
-| ToggleBookmarkY | 搜索与导航 | 未实现 |
-| ToggleBookmarkZ | 搜索与导航 | 未实现 |
+| ToggleBookmarkA | 搜索与导航 | 已实现 |
+| ToggleBookmarkB | 搜索与导航 | 已实现 |
+| ToggleBookmarkC | 搜索与导航 | 部分 |
+| ToggleBookmarkD | 搜索与导航 | 部分 |
+| ToggleBookmarkE | 搜索与导航 | 部分 |
+| ToggleBookmarkF | 搜索与导航 | 部分 |
+| ToggleBookmarkG | 搜索与导航 | 部分 |
+| ToggleBookmarkH | 搜索与导航 | 部分 |
+| ToggleBookmarkI | 搜索与导航 | 部分 |
+| ToggleBookmarkJ | 搜索与导航 | 部分 |
+| ToggleBookmarkK | 搜索与导航 | 部分 |
+| ToggleBookmarkL | 搜索与导航 | 部分 |
+| ToggleBookmarkM | 搜索与导航 | 部分 |
+| ToggleBookmarkN | 搜索与导航 | 部分 |
+| ToggleBookmarkO | 搜索与导航 | 部分 |
+| ToggleBookmarkP | 搜索与导航 | 部分 |
+| ToggleBookmarkQ | 搜索与导航 | 部分 |
+| ToggleBookmarkR | 搜索与导航 | 部分 |
+| ToggleBookmarkS | 搜索与导航 | 部分 |
+| ToggleBookmarkT | 搜索与导航 | 部分 |
+| ToggleBookmarkU | 搜索与导航 | 部分 |
+| ToggleBookmarkV | 搜索与导航 | 部分 |
+| ToggleBookmarkW | 搜索与导航 | 部分 |
+| ToggleBookmarkWithMnemonic | 搜索与导航 | 已实现 |
+| ToggleBookmarkX | 搜索与导航 | 部分 |
+| ToggleBookmarkY | 搜索与导航 | 部分 |
+| ToggleBookmarkZ | 搜索与导航 | 部分 |
 | ToggleBreakpointEnabled | 平台通用编辑器动作 | 不做（边界） |
 | ToggleCompactMode | 平台通用编辑器动作 | 不做（边界） |
 | ToggleCompletionHintsAction | 平台通用编辑器动作 | 不做（边界） |
@@ -3018,11 +3112,11 @@ AI 助手与会话          234      0      0      0    234
 | TW.SplitRight | 外部系统与构建 | 不做（边界） |
 | TW.Unsplit | 外部系统与构建 | 不做（边界） |
 | TypeChars | 平台通用编辑器动作 | 不做（边界） |
-| TypeHierarchy | 搜索与导航 | 未实现 |
-| TypeHierarchy.Class | 搜索与导航 | 未实现 |
-| TypeHierarchy.Subtypes | 搜索与导航 | 未实现 |
-| TypeHierarchy.Supertypes | 搜索与导航 | 未实现 |
-| TypeHierarchyBase.BaseOnThisType | 搜索与导航 | 未实现 |
+| TypeHierarchy | 搜索与导航 | 已实现 |
+| TypeHierarchy.Class | 搜索与导航 | 已实现 |
+| TypeHierarchy.Subtypes | 搜索与导航 | 已实现 |
+| TypeHierarchy.Supertypes | 搜索与导航 | 已实现 |
+| TypeHierarchyBase.BaseOnThisType | 搜索与导航 | 已实现 |
 | TypingLatencyReport | 平台通用编辑器动作 | 不做（边界） |
 | UiDebugger | 平台通用编辑器动作 | 不做（边界） |
 | UIFreeze | 平台通用编辑器动作 | 不做（边界） |
@@ -3066,7 +3160,7 @@ AI 助手与会话          234      0      0      0    234
 | UsageView.Exclude | 搜索与导航 | 未实现 |
 | UsageView.Include | 搜索与导航 | 未实现 |
 | UsageView.Remove | 搜索与导航 | 未实现 |
-| UsageView.Rerun | 搜索与导航 | 未实现 |
+| UsageView.Rerun | 搜索与导航 | 已实现 |
 | UsageView.ShowRecentFindUsages | 搜索与导航 | 未实现 |
 | UserInvokedFullAnalysis | 平台通用编辑器动作 | 不做（边界） |
 | ValidateLocalHistory | 平台通用编辑器动作 | 不做（边界） |

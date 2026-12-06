@@ -13,12 +13,23 @@ internal static class NavRestSelfCheck
         "switcher", "switcherFwd", "switcherBack",
         "paletteNextGroup", "palettePrevGroup", "paletteTabNext", "paletteTabPrev",
         "bmvPreview", "bmvMoveUp", "bmvMoveDown", "bmvSort", "bmvDelete",
+        "toolObject", "toolOutline", "toolHistory", "toolAudit", "toolBookmarks",
+        "toolFind", "toolNavHistory", "toolSwitcher", "toolSearch",
     };
 
+    /// <summary>自检入口：环境变量未开启时直接返回，不影响正常启动。</summary>
+    /// <param name="window">主窗口。</param>
     public static async Task RunAsync(ShellWindow window)
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         var flags = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        // 先等启动期的自动连接落定，再跑界面动作：远程库（尤其 MySQL 首次握手）
+        // 要 7 秒以上，先做界面动作会把连接完成时间挤出等待窗口。
+        for (var wait = 0; wait < 150 && window.SessionForDebug is null; wait++)
+        {
+            await Task.Delay(200);
+        }
 
         window.SetEditorTextForTest("select alpha;\nselect beta;\nselect gamma;");
 
@@ -61,6 +72,26 @@ internal static class NavRestSelfCheck
         window.SearchCycleTabForTest(false);
         flags["paletteTabPrev"] = window.SearchActiveKindFilterForTest == filterBefore ? 1 : 0;
 
+        // 工具窗激活：既有面板 / 浮层各走独立入口，打开状态或菜单文案回读即链路跑通。
+        window.ActivateObjectDetailForTest();
+        flags["toolObject"] = window.ObjectDetailPanelOpenForTest ? 1 : 0;
+        window.ActivateOutlinePanelForTest();
+        flags["toolOutline"] = window.OutlinePanelOpenForTest ? 1 : 0;
+        window.ActivateHistoryPanelForTest();
+        flags["toolHistory"] = window.HistoryPanelOpenForTest ? 1 : 0;
+        window.ActivateAuditPanelForTest();
+        flags["toolAudit"] = window.AuditPanelOpenForTest ? 1 : 0;
+        window.ActivateFindBarForTest();
+        flags["toolFind"] = window.FindBarOpenForTest ? 1 : 0;
+        window.ActivateSearchPaletteForTest();
+        flags["toolSearch"] = window.SearchPaletteOpenForTest ? 1 : 0;
+        window.ActivateSwitcherForTest();
+        flags["toolSwitcher"] = window.SwitcherOpenForTest ? 1 : 0;
+
+        var toolHeaders = window.MenuHeadersForTest();
+        flags["toolBookmarks"] = toolHeaders.Contains("书签列表", StringComparer.Ordinal) ? 1 : 0;
+        flags["toolNavHistory"] = toolHeaders.Contains("导航历史", StringComparer.Ordinal) ? 1 : 0;
+
         // 书签列表窗：定位预览、上下移动、按行号排序、删除选中。
         var view = window.BuildBookmarksListViewForTest();
         var baselineCount = view.CountForTest;
@@ -71,7 +102,9 @@ internal static class NavRestSelfCheck
         var afterDelete = view.CountForTest;
         flags["bmvDelete"] = view.DeleteSelectedForTest() && view.CountForTest == afterDelete - 1 ? 1 : 0;
 
-        for (var wait = 0; wait < 30 && window.SessionForDebug is null; wait++)
+        // 远程库（尤其 MySQL 首次握手）连接可能要 7 秒以上，等 60 轮共 12 秒，
+        // 和 Schema 侧 TREEREST 自检的等待窗口保持一致。
+        for (var wait = 0; wait < 150 && window.SessionForDebug is null; wait++)
         {
             await Task.Delay(200);
         }

@@ -35,7 +35,7 @@ internal sealed partial class ShellWindow
             var index = i;
             var doc = _docOrder[i];
             var title = doc is QueryDocument query ? query.Title : ((TableDocument)doc).Key;
-            yield return new SwitcherItem(title, "页签", () => ShowDocument(index));
+            yield return new SwitcherItem(title, "页签", () => ShowDocument(index), IsDocumentModified(doc));
         }
 
         foreach (var reference in _tree.LoadedObjects())

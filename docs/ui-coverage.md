@@ -1,7 +1,7 @@
 # DataSurf 界面覆盖矩阵
 
 版本 v1.1（40 屏）· 2026-12-03 · 上一版 v1.0 为 33 屏
-对照：`docs/features.md` v2.5（F01–F45）× `prototype/main-window.html`（40 屏）
+对照：`docs/features.md` v2.5（F01–F45）× 本文 40 屏清单（旧 `prototype/main-window.html` 已从仓库移除，历史版本见 git 记录）
 
 ## 覆盖度定义
 

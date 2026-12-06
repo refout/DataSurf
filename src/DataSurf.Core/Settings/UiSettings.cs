@@ -56,6 +56,30 @@ public sealed class UiSettings
     /// <summary>导出默认编码：utf-8 / utf-8-bom / utf-16。</summary>
     public string ExportEncoding { get; set; } = "utf-8";
 
+    /// <summary>CSV 导出分隔符：, / ; / \t / |。</summary>
+    public string CsvDelimiter { get; set; } = ",";
+
+    /// <summary>CSV 导出引号字符：" / ' / 空串表示不加引号。</summary>
+    public string CsvQuoteChar { get; set; } = "\"";
+
+    /// <summary>CSV 导出是否带表头行。</summary>
+    public bool CsvIncludeHeader { get; set; } = true;
+
+    /// <summary>CSV 导出编码：utf-8 / utf-8-bom / utf-16。</summary>
+    public string CsvEncoding { get; set; } = "utf-8";
+
+    /// <summary>CSV 导出换行符：crlf / lf。</summary>
+    public string CsvLineEnding { get; set; } = "crlf";
+
+    /// <summary>CSV 导出 NULL 占位文本；空串表示留空。</summary>
+    public string CsvNullText { get; set; } = string.Empty;
+
+    /// <summary>生成 INSERT / 导入时是否跳过计算列（表达式生成的值不能由客户端写入）。</summary>
+    public bool GridSkipComputedColumns { get; set; } = true;
+
+    /// <summary>生成 INSERT / 导入时是否跳过生成列（数据库生成的标识/默认列）。</summary>
+    public bool GridSkipGeneratedColumns { get; set; } = true;
+
     /// <summary>偏好文件读坏过，界面启动时提示一次。</summary>
     public bool LoadFailed { get; private set; }
 
@@ -74,6 +98,21 @@ public sealed class UiSettings
 
     /// <summary>结构树里被隐藏的模式，按连接名分开存；没有条目就是全显示。</summary>
     public Dictionary<string, List<string>> HiddenSchemas { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>对象标记色：键 容器/对象（schema 节点键为 @容器），值为 #RRGGBB；空表表示未标记。</summary>
+    public Dictionary<string, string> ObjectColorTags { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>标记色是否向同 schema 下未单独着色的对象传播（继承）。</summary>
+    public bool ColorPropagateToSchema { get; set; }
+
+    /// <summary>标记色是否跨数据源按对象名共享。</summary>
+    public bool ColorShareAcrossConnections { get; set; }
+
+    /// <summary>列内容语言标记：键 表/列，值 json/sql/xml/text；空表表示未标记。</summary>
+    public Dictionary<string, string> ColumnLanguageTags { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>收藏对象清单（编码后的引用串），由收藏模型读写。</summary>
+    public List<string> FavoriteRefs { get; set; } = new();
 
     /// <summary>默认落在 %APPDATA%\DataSurf\ui.json。</summary>
     public static UiSettings CreateDefault()
@@ -197,6 +236,46 @@ public sealed class UiSettings
                 settings.ExportEncoding = (exportEncoding.GetString() ?? "utf-8").ToLowerInvariant();
             }
 
+            if (root.TryGetProperty("csvDelimiter", out var csvDelimiter) && csvDelimiter.ValueKind == JsonValueKind.String)
+            {
+                settings.CsvDelimiter = csvDelimiter.GetString() ?? ",";
+            }
+
+            if (root.TryGetProperty("csvQuoteChar", out var csvQuote) && csvQuote.ValueKind == JsonValueKind.String)
+            {
+                settings.CsvQuoteChar = csvQuote.GetString() ?? "\"";
+            }
+
+            if (root.TryGetProperty("csvIncludeHeader", out var csvHeader) && csvHeader.ValueKind == JsonValueKind.True)
+            {
+                settings.CsvIncludeHeader = csvHeader.GetBoolean();
+            }
+
+            if (root.TryGetProperty("csvEncoding", out var csvEncoding) && csvEncoding.ValueKind == JsonValueKind.String)
+            {
+                settings.CsvEncoding = (csvEncoding.GetString() ?? "utf-8").ToLowerInvariant();
+            }
+
+            if (root.TryGetProperty("csvLineEnding", out var csvEnding) && csvEnding.ValueKind == JsonValueKind.String)
+            {
+                settings.CsvLineEnding = (csvEnding.GetString() ?? "crlf").ToLowerInvariant();
+            }
+
+            if (root.TryGetProperty("csvNullText", out var csvNull) && csvNull.ValueKind == JsonValueKind.String)
+            {
+                settings.CsvNullText = csvNull.GetString() ?? string.Empty;
+            }
+
+            if (root.TryGetProperty("gridSkipComputedColumns", out var skipComputed))
+            {
+                settings.GridSkipComputedColumns = skipComputed.GetBoolean();
+            }
+
+            if (root.TryGetProperty("gridSkipGeneratedColumns", out var skipGenerated))
+            {
+                settings.GridSkipGeneratedColumns = skipGenerated.GetBoolean();
+            }
+
             if (root.TryGetProperty("hiddenSchemas", out var hidden) && hidden.ValueKind == JsonValueKind.Object)
             {
                 foreach (var connection in hidden.EnumerateObject())
@@ -213,6 +292,47 @@ public sealed class UiSettings
                         .ToList();
                     settings.HiddenSchemas[connection.Name] = names;
                 }
+            }
+
+            if (root.TryGetProperty("objectColorTags", out var colorTags) && colorTags.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var entry in colorTags.EnumerateObject())
+                {
+                    if (entry.Value.ValueKind == JsonValueKind.String)
+                    {
+                        settings.ObjectColorTags[entry.Name] = entry.Value.GetString() ?? string.Empty;
+                    }
+                }
+            }
+
+            if (root.TryGetProperty("colorPropagateToSchema", out var propagate))
+            {
+                settings.ColorPropagateToSchema = propagate.GetBoolean();
+            }
+
+            if (root.TryGetProperty("colorShareAcrossConnections", out var share))
+            {
+                settings.ColorShareAcrossConnections = share.GetBoolean();
+            }
+
+            if (root.TryGetProperty("columnLanguageTags", out var languageTags) && languageTags.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var entry in languageTags.EnumerateObject())
+                {
+                    if (entry.Value.ValueKind == JsonValueKind.String)
+                    {
+                        settings.ColumnLanguageTags[entry.Name] = entry.Value.GetString() ?? string.Empty;
+                    }
+                }
+            }
+
+            if (root.TryGetProperty("favoriteRefs", out var favorites) && favorites.ValueKind == JsonValueKind.Array)
+            {
+                settings.FavoriteRefs = favorites.EnumerateArray()
+                    .Select(static item => item.GetString())
+                    .Where(static reference => !string.IsNullOrWhiteSpace(reference))
+                    .Select(static reference => reference!)
+                    .ToList();
             }
         }
         catch (JsonException)
@@ -256,6 +376,14 @@ public sealed class UiSettings
             writer.WriteNumber("gridFontSize", GridFontSize);
             writer.WriteString("exportFormat", ExportFormat);
             writer.WriteString("exportEncoding", ExportEncoding);
+            writer.WriteString("csvDelimiter", CsvDelimiter);
+            writer.WriteString("csvQuoteChar", CsvQuoteChar);
+            writer.WriteBoolean("csvIncludeHeader", CsvIncludeHeader);
+            writer.WriteString("csvEncoding", CsvEncoding);
+            writer.WriteString("csvLineEnding", CsvLineEnding);
+            writer.WriteString("csvNullText", CsvNullText);
+            writer.WriteBoolean("gridSkipComputedColumns", GridSkipComputedColumns);
+            writer.WriteBoolean("gridSkipGeneratedColumns", GridSkipGeneratedColumns);
             writer.WriteBoolean("diagramShowsColumns", DiagramShowsColumns);
             writer.WriteNumber("editorFontSize", EditorFontSize);
             writer.WriteBoolean("showLineNumbers", ShowLineNumbers);
@@ -274,6 +402,29 @@ public sealed class UiSettings
             }
 
             writer.WriteEndObject();
+            writer.WriteStartObject("objectColorTags");
+            foreach (var (tagged, color) in ObjectColorTags)
+            {
+                writer.WriteString(tagged, color);
+            }
+
+            writer.WriteEndObject();
+            writer.WriteBoolean("colorPropagateToSchema", ColorPropagateToSchema);
+            writer.WriteBoolean("colorShareAcrossConnections", ColorShareAcrossConnections);
+            writer.WriteStartObject("columnLanguageTags");
+            foreach (var (tagged, language) in ColumnLanguageTags)
+            {
+                writer.WriteString(tagged, language);
+            }
+
+            writer.WriteEndObject();
+            writer.WriteStartArray("favoriteRefs");
+            foreach (var reference in FavoriteRefs)
+            {
+                writer.WriteStringValue(reference);
+            }
+
+            writer.WriteEndArray();
             writer.WriteString("savedAt", DateTimeOffset.Now.ToString("O", CultureInfo.InvariantCulture));
             writer.WriteEndObject();
             writer.Flush();

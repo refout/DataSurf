@@ -4,22 +4,50 @@ using DataSurf.Abstractions;
 namespace DataSurf.Core;
 
 /// <summary>
-/// 元数据快照：把“当前连接里有哪些表、每张表有哪些列”抓成一份内存字典。
+/// 内省级别：决定下一次抓取模型时拉到多深。
+/// Level1 只取对象名；Level2 追加列；Level3 再追加索引与外键。
+/// Auto 按完整级别抓取，Inherited 沿用上一级（缺省按 Level2）。
+/// </summary>
+public enum IntrospectionLevel
+{
+    Auto,
+    Inherited,
+    Level1,
+    Level2,
+    Level3,
+}
+
+/// <summary>
+/// 元数据快照：把“当前连接里有哪些表、每张表有哪些列/索引”抓成一份内存字典。
 /// 结构检查与补全都读这一份，跨网一次抓完（本机实测元数据往返 748ms，逐条问会卡）。
 /// </summary>
 public sealed class SchemaSnapshot
 {
     public static readonly SchemaSnapshot Empty = new(
         new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase),
+        new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase),
+        IntrospectionLevel.Level3,
         TimeSpan.Zero);
 
-    private SchemaSnapshot(IReadOnlyDictionary<string, IReadOnlyList<string>> tables, TimeSpan loadedIn)
+    private SchemaSnapshot(
+        IReadOnlyDictionary<string, IReadOnlyList<string>> tables,
+        IReadOnlyDictionary<string, IReadOnlyList<string>> indexes,
+        IntrospectionLevel level,
+        TimeSpan loadedIn)
     {
         Tables = tables;
+        Indexes = indexes;
+        Level = level;
         LoadedIn = loadedIn;
     }
 
     public IReadOnlyDictionary<string, IReadOnlyList<string>> Tables { get; }
+
+    /// <summary>按表名归集的索引名；Level3 才填充，其余级别为空。</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> Indexes { get; }
+
+    /// <summary>本次抓取实际采用的内省级别。</summary>
+    public IntrospectionLevel Level { get; }
 
     public TimeSpan LoadedIn { get; }
 
@@ -27,24 +55,37 @@ public sealed class SchemaSnapshot
 
     public int ColumnCount => Tables.Values.Sum(static columns => columns.Count);
 
+    public int IndexCount => Indexes.Values.Sum(static indexes => indexes.Count);
+
     /// <summary>
-    /// 抓取一个容器下的表与列。表多时按 MaxTables 截断并如实标注，
+    /// 抓取一个容器下的表与列，按内省级别控制取数深度。表多时按 MaxTables 截断并如实标注，
     /// 不假装“全库已就绪”。
     /// </summary>
     public static async Task<SchemaSnapshot> LoadAsync(
         IDbSession session,
         string container,
+        IntrospectionLevel level,
         int maxTables = 500,
         CancellationToken cancellationToken = default)
     {
         var stopwatch = Stopwatch.StartNew();
         var objects = await session.GetObjectsAsync(container, cancellationToken);
 
+        var effective = Resolve(level);
         var tables = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
+        var indexes = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var item in objects)
         {
             if (!IsTableLike(item.Kind) || tables.Count >= maxTables)
             {
+                continue;
+            }
+
+            if (effective <= IntrospectionLevel.Level1)
+            {
+                // Level1 只登记对象名，不拉列、不拉索引。
+                tables[item.Name] = Array.Empty<string>();
                 continue;
             }
 
@@ -56,12 +97,45 @@ public sealed class SchemaSnapshot
             catch (ProviderException)
             {
                 // 一张表读不出列不影响其余表；缺的表在检查时不参与比对
+                tables[item.Name] = Array.Empty<string>();
+            }
+
+            if (effective >= IntrospectionLevel.Level3)
+            {
+                try
+                {
+                    var indexList = await session.GetIndexesAsync(container, item.Name, cancellationToken);
+                    var foreignKeys = await session.GetForeignKeysAsync(container, item.Name, cancellationToken);
+                    indexes[item.Name] = indexList.Select(static i => i.Name)
+                        .Concat(foreignKeys.Select(static f => f.Name))
+                        .ToArray();
+                }
+                catch (ProviderException)
+                {
+                    indexes[item.Name] = Array.Empty<string>();
+                }
             }
         }
 
         stopwatch.Stop();
-        return new SchemaSnapshot(tables, stopwatch.Elapsed);
+        return new SchemaSnapshot(tables, indexes, effective, stopwatch.Elapsed);
     }
+
+    /// <summary>兼容旧入口：按完整（Level3）级别抓取。</summary>
+    public static Task<SchemaSnapshot> LoadAsync(
+        IDbSession session,
+        string container,
+        int maxTables = 500,
+        CancellationToken cancellationToken = default) =>
+        LoadAsync(session, container, IntrospectionLevel.Level3, maxTables, cancellationToken);
+
+    /// <summary>把 Auto / Inherited 归一到实际生效级别。</summary>
+    public static IntrospectionLevel Resolve(IntrospectionLevel level) => level switch
+    {
+        IntrospectionLevel.Inherited => IntrospectionLevel.Level2,
+        IntrospectionLevel.Auto => IntrospectionLevel.Level3,
+        _ => level,
+    };
 
     private static bool IsTableLike(string kind) =>
         kind.Equals("table", StringComparison.OrdinalIgnoreCase)
