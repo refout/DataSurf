@@ -8546,6 +8546,8 @@ internal sealed class ShellWindow : Window
             return null;
         }
 
+        SharedObjectHistory.Instance.Record(new ObjectTarget(container, table));
+
         var key = string.IsNullOrEmpty(container) ? table : container + "." + table;
         var existing = _tableDocs.FindIndex(doc => string.Equals(doc.Key, key, StringComparison.Ordinal));
         if (existing >= 0)
@@ -9148,6 +9150,15 @@ internal sealed class ShellWindow : Window
 
     private void NavigateBack()
     {
+        // 对象历史优先：刚在结构树或对象检索里跳过去，后退应该先回到上一个对象，
+        // 对象历史走完了再退回编辑器光标位置。
+        if (SharedObjectHistory.Instance.GoBack(out ObjectTarget? target) && target is not null)
+        {
+            _ = OpenTableDocumentAsync(target.Schema, target.Name);
+            SetStatus("对象导航后退：" + target.Qualified);
+            return;
+        }
+
         if (_navIndex <= 0)
         {
             SetStatus("没有更早的导航位置");
@@ -9160,6 +9171,13 @@ internal sealed class ShellWindow : Window
 
     private void NavigateForward()
     {
+        if (SharedObjectHistory.Instance.GoForward(out ObjectTarget? target) && target is not null)
+        {
+            _ = OpenTableDocumentAsync(target.Schema, target.Name);
+            SetStatus("对象导航前进：" + target.Qualified);
+            return;
+        }
+
         if (_navIndex < 0 || _navIndex >= _navPoints.Count - 1)
         {
             SetStatus("没有更晚的导航位置");
