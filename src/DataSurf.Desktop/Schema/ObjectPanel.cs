@@ -292,12 +292,18 @@ internal sealed class ObjectPanel : Border
 
     private Task SaveDdlToPathAsync(string path) => File.WriteAllTextAsync(path, _ddl.Text);
 
+    /// <summary>关闭对象面板并触发 <see cref="Closed"/>。</summary>
     public void Hide()
     {
         IsVisible = false;
         Closed?.Invoke();
     }
 
+    /// <summary>在面板中打开指定对象，载入列、DDL 等详情。</summary>
+    /// <param name="session">当前会话。</param>
+    /// <param name="container">对象所在容器（schema 等）。</param>
+    /// <param name="name">对象名。</param>
+    /// <param name="kind">对象类型。</param>
     public async Task ShowAsync(IDbSession session, string container, string name, string kind)
     {
         _session = session;
@@ -393,6 +399,7 @@ internal sealed class ObjectPanel : Border
         });
     }
 
+    /// <summary>拉取并展示对象的服务器定义 DDL。</summary>
     public async Task ShowDdlAsync()
     {
         if (_session is null || _loadingDdl)
