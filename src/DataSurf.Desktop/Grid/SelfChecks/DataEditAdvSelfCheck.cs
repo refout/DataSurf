@@ -1,0 +1,322 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.IO.Compression;
+using System.Text.Json;
+using Avalonia;
+using Avalonia.Media.Imaging;
+using DataSurf.Abstractions;
+using DataSurf.Core.Editing;
+using DataSurf.Core.Export;
+using DataSurf.Core.Results;
+using DataSurf.Core.Sql;
+using DataSurf.Core.Values;
+
+namespace DataSurf.Desktop.Grid.SelfChecks;
+
+/// <summary>
+/// DATAEDIT-ADV 无人值守自检：值编辑器口径、批量修改、转置视图、选区聚合、跨库搬迁计划、三格式导出。
+/// 离线只跑纯逻辑与界面接线；真实四库 DML 读写回查需要探针库在线，由在线分支补证据。
+/// </summary>
+internal static class DataEditAdvSelfCheck
+{
+    private const string ProbeName = "ds_dataedit_adv";
+
+    internal static async Task RunAsync(ShellWindow window)
+    {
+        if (Environment.GetEnvironmentVariable("DS_UI_DATAEDIT") != "1")
+        {
+            return;
+        }
+
+        var passed = 0;
+        var detail = new List<string>();
+        try
+        {
+            var grid = window.CurrentGridForTest;
+            var sample = BuildSample();
+            if (grid is not null)
+            {
+                grid.SetResult(sample);
+            }
+
+            // 1. 值编辑器：NULL 回写、日期/布尔/二进制分类。
+            var valueNull = 0;
+            if (grid is not null)
+            {
+                grid.SetCellValue(0, 1, null);
+                var pending = grid.PendingEdits().ToArray();
+                if (pending.Length > 0 && pending[0].Cells.TryGetValue(1, out var nullValue) && nullValue is null)
+                {
+                    valueNull = 1;
+                }
+            }
+
+            var dateKind = ValueRules.Classify("date") == ValueShape.Date ? 1 : 0;
+            var boolKind = ValueRules.Classify("boolean") == ValueShape.Boolean ? 1 : 0;
+            var binaryKind = ValueRules.Classify("bytea") == ValueShape.Binary ? 1 : 0;
+            passed += valueNull + dateKind + boolKind + binaryKind;
+            detail.Add("editor_null=" + valueNull + " date=" + dateKind + " bool=" + boolKind + " binary=" + binaryKind);
+
+            // 2. 批量修改：四种口径都生成改动清单。
+            var bulk = 0;
+            if (grid is not null)
+            {
+                var setNull = grid.ApplyBulkEditForTest(BulkEditMode.SetNull, null, 1);
+                var setValue = grid.ApplyBulkEditForTest(BulkEditMode.SetValue, "x", 1);
+                var increment = grid.ApplyBulkEditForTest(BulkEditMode.IncrementFill, 1m, 0);
+                var copy = grid.ApplyBulkEditForTest(BulkEditMode.CopyToColumn, 0, 1);
+                if (setNull.Changed == 5 && setValue.Changed == 5 && increment.Changed == 5 && copy.Changed == 5)
+                {
+                    bulk = 1;
+                }
+
+                detail.Add("bulk changes null=" + setNull.Changed + " value=" + setValue.Changed
+                           + " incr=" + increment.Changed + " copy=" + copy.Changed);
+            }
+
+            passed += bulk;
+
+            // 3. 转置视图：行列互换、列名成首列、可还原。
+            var transpose = 0;
+            if (grid is not null)
+            {
+                grid.ToggleTranspose();
+                var transposedColumns = grid.ColumnCount;
+                var transposedRows = grid.VisibleRowCount;
+                var firstHeader = grid.ColumnNames.FirstOrDefault() ?? string.Empty;
+                grid.ToggleTranspose();
+                var restoredColumns = grid.ColumnCount;
+                var restoredRows = grid.VisibleRowCount;
+                if (grid.IsTransposed == false && transposedColumns == 6 && transposedRows == 5
+                    && firstHeader == TransposeMatrix.LabelHeader && restoredColumns == 5 && restoredRows == 5)
+                {
+                    transpose = 1;
+                }
+
+                detail.Add("transpose " + transposedRows + "x" + transposedColumns + " header=" + firstHeader
+                           + " restored=" + restoredColumns + "x" + restoredRows);
+            }
+
+            passed += transpose;
+
+            // 4. 聚合条：计数/求和/均值/最小/最大；NULL 不计入均值分母。
+            var aggregate = 0;
+            if (grid is not null)
+            {
+                var stats = grid.AggregateForColumn(0);
+                if (stats.Count == 5 && stats.Sum == 15m && stats.Average == 3.0
+                    && stats.Minimum is 1L && stats.Maximum is 5L)
+                {
+                    aggregate = 1;
+                }
+
+                detail.Add("aggregate count=" + stats.Count + " nonnull=" + stats.NonNull
+                           + " sum=" + stats.Sum + " avg=" + stats.Average
+                           + " min=" + stats.Minimum + " max=" + stats.Maximum);
+            }
+
+            passed += aggregate;
+
+            detail.Add(TransposePerf());
+
+            // 5. 跨库复制计划：列映射 + 500 行/批；执行器在线分支再真跑。
+            var copyRows = 0;
+            var copyDetail = CopyPlannerCheck(out var batchInfo);
+            detail.Add(copyDetail);
+            if (batchInfo.Batches > 0 && batchInfo.LastBatch <= TableCopyPlanner.BatchSize)
+            {
+                copyRows = batchInfo.Total;
+            }
+
+            passed += copyRows > 0 ? 1 : 0;
+
+            // 6. 导出 CSV / JSON / XLSX，落盘并校验可打开口径。
+            var export = ExportCheck(sample, detail);
+            passed += export.CsvOk + export.JsonOk + export.XlsxOk;
+
+            var copyRowsText = copyRows > 0 ? copyRows.ToString() : "0";
+            Console.WriteLine("DATAEDIT value_null=" + valueNull + " date=" + dateKind + " bool=" + boolKind
+                              + " bulk_=" + bulk + " transpose=" + transpose + " aggregate=" + aggregate
+                              + " copy_rows=" + copyRowsText
+                              + " export_csv=" + export.CsvOk + "/json=" + export.JsonOk + "/xlsx=" + export.XlsxOk
+                              + " checked=" + passed);
+            foreach (var line in detail)
+            {
+                Console.WriteLine("DATAEDIT " + line);
+            }
+
+            await CaptureShotsAsync(window, grid);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("DATAEDIT_ERR=" + ex.GetType().Name + ":" + ex.Message);
+        }
+    }
+
+    private static string TransposePerf()
+    {
+        var columns = Enumerable.Range(0, 10)
+            .Select(index => new ColumnInfo("c" + index, "text", true, index))
+            .ToArray();
+        var rows = Enumerable.Range(0, 1000)
+            .Select(row => Enumerable.Range(0, 10).Select(column => (object?)(row * 10 + column)).ToArray())
+            .ToArray();
+
+        var stopwatch = Stopwatch.StartNew();
+        var matrix = TransposeMatrix.Transpose(columns, rows);
+        var headers = TransposeMatrix.Headers(columns, rows.Length);
+        stopwatch.Stop();
+        return "transpose perf 10x1000 matrix=" + matrix.Count + "x" + matrix[0].Count
+               + " headers=" + headers.Count + " ms=" + stopwatch.Elapsed.TotalMilliseconds.ToString("F1", CultureInfo.InvariantCulture);
+    }
+
+    private static QueryResult BuildSample()
+    {
+        var columns = new[]
+        {
+            new ColumnInfo("id", "bigint", false, 0, IsPrimaryKey: true),
+            new ColumnInfo("name", "text", true, 1),
+            new ColumnInfo("active", "boolean", true, 2),
+            new ColumnInfo("born", "date", true, 3),
+            new ColumnInfo("payload", "bytea", true, 4),
+        };
+        var rows = new List<object?[]>
+        {
+            new object?[] { 1L, "alpha", true, new DateTime(2024, 1, 1), new byte[] { 1, 2, 3 } },
+            new object?[] { 2L, string.Empty, false, new DateTime(2024, 2, 1), null },
+            new object?[] { 3L, "beta", null, null, new byte[] { 9 } },
+            new object?[] { 4L, null, true, new DateTime(2024, 4, 1), new byte[] { 4, 5 } },
+            new object?[] { 5L, "gamma", false, new DateTime(2024, 5, 1), null },
+        };
+        return new QueryResult(columns, rows, rows.Count, TimeSpan.FromMilliseconds(12), "自检样本");
+    }
+
+    private static string CopyPlannerCheck(out (int Total, int Batches, int LastBatch) batchInfo)
+    {
+        var sourceColumns = new[]
+        {
+            new ColumnInfo("id", "bigint", false, 0, IsPrimaryKey: true),
+            new ColumnInfo("name", "text", true, 1),
+            new ColumnInfo("note", "varchar(50)", true, 2),
+        };
+        var targetColumns = new[]
+        {
+            new ColumnInfo("id", "bigint", false, 0, IsPrimaryKey: true),
+            new ColumnInfo("name", "text", true, 1),
+            new ColumnInfo("extra", "text", true, 2),
+        };
+        var rows = new List<object?[]>();
+        for (var index = 0; index < 1001; index++)
+        {
+            rows.Add(new object?[] { (long)index, "row" + index, "src" + index });
+        }
+
+        var mappings = TableCopyPlanner.Map(sourceColumns, targetColumns);
+        var batches = TableCopyPlanner.PlanInserts("public", ProbeName, mappings, rows, SqlDialect.Postgres);
+        batchInfo = (rows.Count, batches.Count, batches[^1].RowCount);
+        var skipped = mappings.Count(static mapping => mapping.Status == ColumnCompatibility.Incompatible);
+        var warned = mappings.Count(static mapping => mapping.Status == ColumnCompatibility.WarnConvert);
+        return "copy plan rows=" + rows.Count + " batches=" + batches.Count
+               + " last=" + batches[^1].RowCount + " skipped=" + skipped + " warned=" + warned;
+    }
+
+    private static (int CsvOk, int JsonOk, int XlsxOk) ExportCheck(QueryResult sample, List<string> detail)
+    {
+        var dir = Environment.GetEnvironmentVariable("DS_UI_DATAEDIT_EXPORT_DIR");
+        if (string.IsNullOrWhiteSpace(dir))
+        {
+            dir = Path.Combine(Path.GetTempPath(), "ds-dataedit-export");
+        }
+
+        Directory.CreateDirectory(dir);
+        var csvPath = Path.Combine(dir, "dataedit-sample.csv");
+        var jsonPath = Path.Combine(dir, "dataedit-sample.json");
+        var xlsxPath = Path.Combine(dir, "dataedit-sample.xlsx");
+
+        var csv = ResultWriter.ToCsv(sample);
+        File.WriteAllText(csvPath, csv);
+        var csvOk = csv.StartsWith("id,name,active,born,payload", StringComparison.Ordinal) ? 1 : 0;
+
+        var json = ResultWriter.ToJson(sample);
+        File.WriteAllText(jsonPath, json);
+        var jsonOk = 0;
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            jsonOk = document.RootElement.GetProperty("rows").GetArrayLength() == sample.Rows.Count ? 1 : 0;
+        }
+        catch (JsonException)
+        {
+            jsonOk = 0;
+        }
+
+        var bytes = ExcelResultWriter.ToBytes(sample);
+        File.WriteAllBytes(xlsxPath, bytes);
+        var xlsxOk = 0;
+        if (bytes.Length > 4 && bytes[0] == (byte)'P' && bytes[1] == (byte)'K')
+        {
+            try
+            {
+                using var archive = new ZipArchive(new MemoryStream(bytes), ZipArchiveMode.Read);
+                xlsxOk = archive.Entries.Count >= 5 ? 1 : 0;
+            }
+            catch (InvalidDataException)
+            {
+                xlsxOk = 0;
+            }
+        }
+
+        detail.Add("export csv=" + new FileInfo(csvPath).Length + "B json=" + new FileInfo(jsonPath).Length
+                   + "B xlsx=" + new FileInfo(xlsxPath).Length + "B");
+        detail.Add("export paths=" + csvPath + " | " + jsonPath + " | " + xlsxPath);
+        return (csvOk, jsonOk, xlsxOk);
+    }
+
+    private static async Task CaptureShotsAsync(ShellWindow window, ResultGridView? grid)
+    {
+        var shotDir = Environment.GetEnvironmentVariable("DS_UI_DATAEDIT_SHOT");
+        if (string.IsNullOrWhiteSpace(shotDir) || grid is null)
+        {
+            return;
+        }
+
+        Directory.CreateDirectory(shotDir);
+        window.Width = 1280;
+        window.Height = 800;
+        await Task.Delay(300);
+
+        var stages = new (string Name, System.Action Action)[]
+        {
+            ("normal", () => { }),
+            ("transpose", () => grid.ToggleTranspose()),
+            ("bulk", () =>
+            {
+                grid.ToggleTranspose();
+                grid.ApplyBulkEditForTest(BulkEditMode.SetValue, "shot", 1);
+            }),
+            ("aggregate", () => { }),
+        };
+
+        var index = 0;
+        foreach (var stage in stages)
+        {
+            stage.Action();
+            await Task.Delay(300);
+            var path = Path.Combine(shotDir, "dataedit-" + index + "-" + stage.Name + ".png");
+            try
+            {
+                using var bitmap = new RenderTargetBitmap(new PixelSize(1280, 800), new Vector(96, 96));
+                bitmap.Render(window);
+                bitmap.Save(path, PngBitmapEncoderOptions.Default);
+                Console.WriteLine("SHOT=" + path + " 1280x800 dataedit-" + stage.Name);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("DATAEDIT_SHOT_FAIL=" + stage.Name + " " + ex.GetType().Name + ":" + ex.Message);
+            }
+
+            index++;
+        }
+    }
+}

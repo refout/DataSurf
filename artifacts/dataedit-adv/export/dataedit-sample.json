@@ -1,0 +1,63 @@
+{
+  "columns": [
+    {
+      "name": "id",
+      "type": "bigint"
+    },
+    {
+      "name": "name",
+      "type": "text"
+    },
+    {
+      "name": "active",
+      "type": "boolean"
+    },
+    {
+      "name": "born",
+      "type": "date"
+    },
+    {
+      "name": "payload",
+      "type": "bytea"
+    }
+  ],
+  "rows": [
+    [
+      1,
+      "alpha",
+      true,
+      "2024-01-01T00:00:00",
+      "AQID"
+    ],
+    [
+      2,
+      "",
+      false,
+      "2024-02-01T00:00:00",
+      null
+    ],
+    [
+      3,
+      "beta",
+      null,
+      null,
+      "CQ=="
+    ],
+    [
+      4,
+      null,
+      true,
+      "2024-04-01T00:00:00",
+      "BAU="
+    ],
+    [
+      5,
+      "gamma",
+      false,
+      "2024-05-01T00:00:00",
+      null
+    ]
+  ],
+  "affected": 5,
+  "truncated": false
+}

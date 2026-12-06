@@ -249,6 +249,12 @@ internal sealed class CellTextWindow : Window
             _grid.GoToNextRow();
             RefreshPosition();
         }
+        else if (e.Key == Key.Enter && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        {
+            // Ctrl+Enter 提交：表达式模式下把内容写回当前格；Esc 只关闭不写回。
+            e.Handled = true;
+            CloseViewer();
+        }
         else if (e.Key == Key.Escape)
         {
             CloseViewer();

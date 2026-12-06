@@ -29,6 +29,11 @@ public partial class App
             await Grid5SelfCheck.RunAsync(window);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_DATAEDIT") == "1")
+        {
+            await DataSurf.Desktop.Grid.SelfChecks.DataEditAdvSelfCheck.RunAsync(window);
+        }
+
         if (Environment.GetEnvironmentVariable("DS_UI_STATUS") == "1" && window.SessionForDebug is { } statusSession)
         {
             var statusWindow = StatusWindow.For(statusSession, statusSession.Descriptor);
