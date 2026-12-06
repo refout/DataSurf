@@ -188,7 +188,6 @@ internal sealed partial class ShellWindow
             return Task.CompletedTask;
         });
 
-        // 加号紧跟页签
         var strip = new StackPanel
         {
             Orientation = Orientation.Horizontal,
