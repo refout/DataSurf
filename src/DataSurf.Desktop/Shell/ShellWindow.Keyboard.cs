@@ -6,6 +6,42 @@ namespace DataSurf.Desktop.Shell;
 /// </summary>
 internal sealed partial class ShellWindow
 {
+    /// <summary>物理键位到书签槽位的静态映射：Ctrl+Shift+键打书，Ctrl+键跳回，不反射装配。</summary>
+    private static readonly IReadOnlyDictionary<Key, string> BookmarkSlotKeysByKey = BuildBookmarkSlotKeysByKey();
+
+    private static IReadOnlyDictionary<Key, string> BuildBookmarkSlotKeysByKey()
+    {
+        var map = new Dictionary<Key, string>
+        {
+            [Key.D0] = "0",
+            [Key.C] = "C",
+            [Key.D] = "D",
+            [Key.E] = "E",
+            [Key.F] = "F",
+            [Key.G] = "G",
+            [Key.H] = "H",
+            [Key.I] = "I",
+            [Key.J] = "J",
+            [Key.K] = "K",
+            [Key.L] = "L",
+            [Key.M] = "M",
+            [Key.N] = "N",
+            [Key.O] = "O",
+            [Key.P] = "P",
+            [Key.Q] = "Q",
+            [Key.R] = "R",
+            [Key.S] = "S",
+            [Key.T] = "T",
+            [Key.U] = "U",
+            [Key.V] = "V",
+            [Key.W] = "W",
+            [Key.X] = "X",
+            [Key.Y] = "Y",
+            [Key.Z] = "Z",
+        };
+        return map;
+    }
+
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
@@ -83,6 +119,21 @@ internal sealed partial class ShellWindow
             else
             {
                 GoToBookmarkSlot(slot);
+            }
+
+            return;
+        }
+
+        if (EditorHasFocus && ctrl && BookmarkSlotKeysByKey.TryGetValue(e.Key, out var bookmarkSlot))
+        {
+            e.Handled = true;
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+            {
+                ToggleBookmarkSlot(bookmarkSlot);
+            }
+            else
+            {
+                GoToBookmarkSlot(bookmarkSlot);
             }
 
             return;

@@ -54,6 +54,8 @@ public partial class App
             await TreeOpsSelfCheck.RunAsync(window);
         if (Environment.GetEnvironmentVariable("DS_UI_NAVREST") == "1")
             await NavRestSelfCheck.RunAsync(window);
+        if (Environment.GetEnvironmentVariable("DS_UI_BOOKMARKS") == "1")
+            await BookmarksSelfCheck.RunAsync(window);
         if (Environment.GetEnvironmentVariable("DS_UI_NAVP2") == "1")
         {
             await NavP2SelfCheck.RunAsync(window);

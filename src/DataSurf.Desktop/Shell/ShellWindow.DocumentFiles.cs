@@ -519,9 +519,9 @@ internal sealed partial class ShellWindow
             lines.Add(line);
         }
 
-        foreach (var line in ActiveLetterSlots().Values)
+        foreach (var entry in ActiveBookmarkSlots().Values)
         {
-            lines.Add(line);
+            lines.Add(entry.Line);
         }
 
         return lines;
