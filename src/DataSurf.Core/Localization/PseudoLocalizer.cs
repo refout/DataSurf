@@ -8,8 +8,16 @@ internal static class PseudoLocalizer
 {
     private static readonly Dictionary<char, char> Accents = new()
     {
-        ['a'] = 'ä', ['e'] = 'ë', ['i'] = 'ï', ['o'] = 'ö', ['u'] = 'ü',
-        ['A'] = 'Ä', ['E'] = 'Ë', ['I'] = 'Ï', ['O'] = 'Ö', ['U'] = 'Ü',
+        ['a'] = 'ä',
+        ['e'] = 'ë',
+        ['i'] = 'ï',
+        ['o'] = 'ö',
+        ['u'] = 'ü',
+        ['A'] = 'Ä',
+        ['E'] = 'Ë',
+        ['I'] = 'Ï',
+        ['O'] = 'Ö',
+        ['U'] = 'Ü',
     };
 
     private const string Filler = "ŵxyzż";
