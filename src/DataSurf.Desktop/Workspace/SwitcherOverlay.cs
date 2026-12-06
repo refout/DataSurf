@@ -53,6 +53,7 @@ internal sealed class SwitcherOverlay : Border
     /// <summary>选中一条后由外壳执行，浮层自己先关掉。</summary>
     public event Action<SwitcherItem>? Activated;
 
+    /// <summary>浮层当前是否可见。</summary>
     public bool IsOpen => IsVisible;
 
     internal int CountForTest => _items.Count;
@@ -62,6 +63,8 @@ internal sealed class SwitcherOverlay : Border
             ? _items[_list.SelectedIndex].Title
             : string.Empty;
 
+    /// <summary>替换候选项并选中第一项。</summary>
+    /// <param name="items">页签与最近对象候选项。</param>
     public void SetItems(IEnumerable<SwitcherItem> items)
     {
         _items.Clear();
@@ -70,12 +73,14 @@ internal sealed class SwitcherOverlay : Border
         _list.SelectedIndex = _items.Count > 0 ? 0 : -1;
     }
 
+    /// <summary>打开浮层并把选中项复位到第一条。</summary>
     public void Open()
     {
         IsVisible = true;
         _list.SelectedIndex = _items.Count > 0 ? 0 : -1;
     }
 
+    /// <summary>关闭浮层并清空候选列表。</summary>
     public void Close()
     {
         IsVisible = false;
