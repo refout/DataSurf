@@ -850,7 +850,6 @@ public partial class App
             await Tree5bSelfCheck.RunAsync(window);
         }
 
-
         if (Environment.GetEnvironmentVariable("DS_UI_SMOKE") == "1")
         {
             var smokeFailed = await UiSmokeRunner.RunAsync(window);
@@ -863,6 +862,15 @@ public partial class App
         if (Environment.GetEnvironmentVariable("DS_UI_SETTINGS1") == "1")
         {
             await Settings1SelfCheck.RunAsync(window);
+        }
+
+        if (Environment.GetEnvironmentVariable("DS_UI_MEMORY") == "1")
+        {
+            var memoryFailed = await UiMemoryRunner.RunAsync(window);
+            if (memoryFailed > 0)
+            {
+                selfCheckFailed = 1;
+            }
         }
 
         return (false, selfCheckFailed);
