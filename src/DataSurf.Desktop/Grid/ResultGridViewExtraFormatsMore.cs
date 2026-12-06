@@ -1,8 +1,6 @@
 using System.Globalization;
-using System.Text;
-using System.Text.RegularExpressions;
 
-namespace DataSurf.Desktop;
+namespace DataSurf.Desktop.Grid;
 
 internal sealed partial class ResultGridView
 {

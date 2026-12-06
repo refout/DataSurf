@@ -1,5 +1,4 @@
 using DataSurf.Core.Values;
-using Xunit;
 
 namespace DataSurf.Core.Tests;
 

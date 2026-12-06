@@ -4,8 +4,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Workspace;
 /// <summary>搜索面板里的一条：对象、文档或命令，Run 是选中后的动作。</summary>
 internal sealed record SearchEntry(string Kind, string Title, string Detail, Action Run);
 

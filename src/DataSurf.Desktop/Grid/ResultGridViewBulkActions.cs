@@ -1,7 +1,7 @@
 using System.Globalization;
 using Avalonia.Controls;
 
-namespace DataSurf.Desktop;
+namespace DataSurf.Desktop.Grid;
 
 internal sealed partial class ResultGridView
 {

@@ -2,8 +2,7 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using DataSurf.Sql.Structure;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Editors;
 /// <summary>
 /// 编辑器的着色器：一次切词给整篇上色。诊断不在这里画，交给 SqlDiagnosticOverlay。
 /// 不依赖 AvaloniaEdit 的 XSHD 语法定义（那是运行时反射加载的资源，

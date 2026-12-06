@@ -1,8 +1,7 @@
 using Avalonia;
 using Avalonia.Media.Imaging;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Grid;
 /// <summary>
 /// 结果网格新动作的无人值守自检。App 在 DS_UI_GRIDACT=1 时调用 <see cref="RunAsync"/>，
 /// 逐项驱动网格与外壳动作，把可断言的结果汇成一行 GRIDACT 输出；可选 DS_UI_GRIDACT_SHOT 截图。

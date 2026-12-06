@@ -5,8 +5,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using DataSurf.Core.Results;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Grid;
 /// <summary>
 /// 两个结果集的行级差异：只列出仅左有、仅右有和值不同的行，只能导出，没有执行入口。
 /// </summary>

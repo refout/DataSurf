@@ -4,8 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Core.Audit;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Workspace;
 /// <summary>
 /// 右侧审计页：只读列出写操作留痕，可按连接或语句过滤，并能导出 CSV。
 /// 不提供删除入口——审计只追加。

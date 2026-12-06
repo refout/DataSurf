@@ -1,5 +1,4 @@
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 搜索与导航动作无人值守自检：连库后跨 schema 检索对象名与列名，
 /// 回车跳转数据页、Esc 关闭、后退 / 前进重放落点，并命令面板过滤命中。

@@ -1,5 +1,4 @@
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Editors;
 /// <summary>设置页与连接表单共用同一份时区清单，避免两处可选值不一致。</summary>
 internal static class TimeZoneCatalog
 {

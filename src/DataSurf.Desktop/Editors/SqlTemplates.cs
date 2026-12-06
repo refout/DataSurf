@@ -1,5 +1,4 @@
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Editors;
 /// <summary>DataGrip 式 SQL 实时模板：插入骨架并把光标放到 $0。</summary>
 internal sealed record SqlTemplate(string Category, string Title, string Body);
 

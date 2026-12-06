@@ -5,8 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 数据库对象检索（GotoDatabaseObject）：跨 schema 模糊匹配表、视图、列与例程，
 /// 回车跳转到对象数据页并记入导航历史，Esc 关闭。入口固定为“搜索”菜单的

@@ -10,8 +10,7 @@ using DataSurf.Core.Actions;
 using DataSurf.Core.Connections;
 using DataSurf.Core.Settings;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>
 /// 设置页按 DataGrip 的组织方式分两栏：左侧是分类，右侧是当前分类的选项。
 /// 只保留能立即生效的项，保存后写回 ui.json，不要求重启。
@@ -527,7 +526,9 @@ internal sealed class SettingsWindow : Window
         }
     }
 
-    private void ShowPage(string name)    {        if (!_pages.TryGetValue(name, out var page))
+    private void ShowPage(string name)
+    {
+        if (!_pages.TryGetValue(name, out var page))
         {
             return;
         }

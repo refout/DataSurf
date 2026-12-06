@@ -4,8 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Core.History;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>一行的归属：两侧都有、只在左、只在右。</summary>
 internal enum PlanSide
 {

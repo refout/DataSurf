@@ -1,6 +1,5 @@
 using System.Data;
 using DataSurf.Abstractions;
-using DataSurf.Providers.SqlServer;
 using Microsoft.Data.SqlClient;
 
 namespace DataSurf.Providers.SqlServer.Tests;

@@ -1,7 +1,6 @@
 using Avalonia.Media;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>
 /// 配色集中在一处，两套值共用同一批画刷实例，切主题时改颜色而不是重建控件。
 /// 深色取自本机 DataGrip 2026.2 窗口的实测区域众数，浅色按同样的层级关系配对。

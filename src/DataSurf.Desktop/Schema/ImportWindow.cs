@@ -7,8 +7,7 @@ using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
 using DataSurf.Core.Import;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 导入数据：选文件、对列、看前 100 行预览、选错误策略，然后分批写。
 /// 执行中只显示已提交行数，取消即回滚单事务模式。

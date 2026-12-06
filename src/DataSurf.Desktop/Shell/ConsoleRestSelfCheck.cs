@@ -1,5 +1,4 @@
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>
 /// 控制台与 SQL 执行动作无人值守自检：先跑不依赖会话的打开 / 视图 / 编辑动作，
 /// 连上真实数据源后再跑执行、计划、事务变体，并回读输出面板内容。

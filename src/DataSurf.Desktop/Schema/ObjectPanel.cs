@@ -1,4 +1,3 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -6,8 +5,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 右侧对象详情。选中左树里的表或视图时出现，两个页签：
 /// 列（名称 / 类型 / 主键 / 可空）与 DDL（视图取服务器原文，表由 provider 汇总）。
@@ -387,7 +385,8 @@ internal sealed class ObjectPanel : Border
         });
     }
 
-    public async Task ShowDdlAsync()    {
+    public async Task ShowDdlAsync()
+    {
         if (_session is null || _loadingDdl)
         {
             return;

@@ -34,8 +34,7 @@ using DataSurf.Editor;
 using DataSurf.Sql.Structure;
 using DataSurf.Workspace;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>
 /// 主窗口：左边结构树，中间编辑器，下边结果网格，底下状态栏。
 /// 检查与补全都不设按钮——打字就自动检查，输入字母或点号就自动弹候选。
@@ -2562,9 +2561,9 @@ internal sealed partial class ShellWindow : Window
     }
 
     /// <summary>
-     /// DataGrip 的眼睛按钮是“视图选项”，不是预览数据。
-     /// 这里只放已经能工作的项：筛选、显示全部模式、全部折叠。
-     /// </summary>
+    /// DataGrip 的眼睛按钮是“视图选项”，不是预览数据。
+    /// 这里只放已经能工作的项：筛选、显示全部模式、全部折叠。
+    /// </summary>
     private Button BuildViewOptionsButton()
     {
         var filter = new MenuItem { Header = "筛选…", Icon = Icons.View("filter", 14, Palette.Muted) };
@@ -2593,7 +2592,8 @@ internal sealed partial class ShellWindow : Window
             SetStatus("已清除筛选");
         };
 
-        var showAll = new MenuItem { Header = "显示全部模式", Icon = Icons.View("database", 14, Palette.Muted) };        showAll.Click += async (_, _) =>
+        var showAll = new MenuItem { Header = "显示全部模式", Icon = Icons.View("database", 14, Palette.Muted) };
+        showAll.Click += async (_, _) =>
         {
             if (_session is null)
             {
@@ -5115,7 +5115,8 @@ internal sealed partial class ShellWindow : Window
         var snapshot = await SchemaSnapshot.LoadAsync(session, container, 500, CancellationToken.None);
         _schema = snapshot;
 
-        _breadcrumb.Text = "Database > " + profile.Name + " > " + DatabaseName(profile) + " > " + container;        if (profile.Tunnel is { } tunnelPath)
+        _breadcrumb.Text = "Database > " + profile.Name + " > " + DatabaseName(profile) + " > " + container;
+        if (profile.Tunnel is { } tunnelPath)
         {
             _breadcrumb.Text += " · 经 SSH 隧道 " + tunnelPath.Host + ":" + tunnelPath.Port;
         }
@@ -5564,7 +5565,8 @@ internal sealed partial class ShellWindow : Window
     }
 
     private void ShowResultInGrid(QueryResult result)
-    {        _grid.ClearLocalView();
+    {
+        _grid.ClearLocalView();
         _querySortIndex = -1;
         _querySortDesc = false;
         _grid.SetResult(result);
@@ -7105,7 +7107,8 @@ internal sealed partial class ShellWindow : Window
     }
 
     private void FormatSql()
-    {        var text = _editor.Text ?? string.Empty;
+    {
+        var text = _editor.Text ?? string.Empty;
         if (string.IsNullOrWhiteSpace(text))
         {
             return;
@@ -7990,7 +7993,8 @@ internal sealed partial class ShellWindow : Window
                 () => _ = LoadHiddenSchemasIntoSearchAsync()));
         }
 
-        entries.Add(new SearchEntry("文档", "查询编辑器", "编辑器", ShowQueryEditor));        for (var i = 0; i < _tableDocs.Count; i++)
+        entries.Add(new SearchEntry("文档", "查询编辑器", "编辑器", ShowQueryEditor));
+        for (var i = 0; i < _tableDocs.Count; i++)
         {
             var doc = _tableDocs[i];
             entries.Add(new SearchEntry("文档", doc.Key, "表数据", () => ShowDocument(_docOrder.IndexOf(doc))));
@@ -8078,7 +8082,8 @@ internal sealed partial class ShellWindow : Window
             ToggleAggregation();
         }));
         entries.Add(new SearchEntry("命令", "转到行", "Ctrl+G", () => _ = GoToRowAsync()));
-        entries.Add(new SearchEntry("命令", "隐藏空列", "当前结果", () =>        {
+        entries.Add(new SearchEntry("命令", "隐藏空列", "当前结果", () =>
+        {
             var hidden = _grid.HideEmptyColumns();
             SetStatus(hidden > 0 ? "已隐藏 " + hidden + " 个空列" : "没有全空列可隐藏");
         }));
@@ -10070,7 +10075,8 @@ internal sealed partial class ShellWindow : Window
     }
 
     private void ShowCurrentCell()
-    {        if (!ActiveGrid.TryGetCurrentCell(out var column, out var value))
+    {
+        if (!ActiveGrid.TryGetCurrentCell(out var column, out var value))
         {
             SetStatus("先选中一个单元格", error: true);
             return;
@@ -11006,7 +11012,8 @@ internal sealed partial class ShellWindow : Window
     }
 
     internal string DebugFunctions()
-    {        var all = SqlFunctionCatalog.All.Concat(SqlFunctionCatalogMore.All).ToArray();
+    {
+        var all = SqlFunctionCatalog.All.Concat(SqlFunctionCatalogMore.All).ToArray();
         var duplicates = all.GroupBy(static function => function.Name).Count(group => group.Count() > 1);
         var categories = all.Select(static function => function.Category).Distinct().Count();
         var postgis = all.Count(static function => function.Name.StartsWith("ST_", StringComparison.Ordinal));

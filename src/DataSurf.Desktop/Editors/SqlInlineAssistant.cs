@@ -1,8 +1,7 @@
 using DataSurf.Editor;
 using DataSurf.Sql.Structure;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Editors;
 /// <summary>
 /// WHERE / ORDER BY 这类“表内片段”的补全与结构检查。
 /// 片段本身没有 FROM，所以先把当前表补成一条完整 SELECT，再复用 SQL 结构层的诊断；

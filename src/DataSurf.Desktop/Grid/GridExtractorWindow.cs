@@ -3,8 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Grid;
 /// <summary>提取器视图：一行数据按“列 = 值”纵向展开，可逐行翻阅并整块复制。</summary>
 internal sealed class GridExtractorWindow : Window
 {

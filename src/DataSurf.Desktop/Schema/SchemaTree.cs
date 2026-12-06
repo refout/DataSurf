@@ -8,8 +8,7 @@ using DataSurf.Abstractions;
 using DataSurf.Core.Results;
 using DataSurf.Core.Schema;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>树节点上挂的对象身份，右侧详情面板和“给这张表生成查询”都靠它。</summary>
 internal sealed record ObjectRef(string Container, string Name, string Kind);
 
@@ -1572,7 +1571,8 @@ internal sealed class SchemaTree
             };
             menu.Items.Add(modifySequence);
         }
-        else if (isRoutine && _modifyRoutine is not null)        {
+        else if (isRoutine && _modifyRoutine is not null)
+        {
             var isProcedure = reference.Kind.Equals("procedure", StringComparison.OrdinalIgnoreCase);
             var modifyRoutine = new MenuItem
             {

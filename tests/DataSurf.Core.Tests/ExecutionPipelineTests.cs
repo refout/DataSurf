@@ -1,5 +1,4 @@
 using DataSurf.Abstractions;
-using DataSurf.Core;
 
 namespace DataSurf.Core.Tests;
 

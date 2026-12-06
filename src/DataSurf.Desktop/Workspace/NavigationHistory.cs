@@ -1,5 +1,4 @@
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Workspace;
 /// <summary>对象导航的一个落点：结构树或结果页能定位到的表或视图。</summary>
 internal sealed record ObjectTarget(string Schema, string Name)
 {

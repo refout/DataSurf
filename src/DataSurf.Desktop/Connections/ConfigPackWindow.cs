@@ -8,8 +8,7 @@ using DataSurf.Core.Actions;
 using DataSurf.Core.Config;
 using DataSurf.Core.Connections;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Connections;
 /// <summary>
 /// 团队配置包：导出挑条目、导入先验签再逐项挑。凭据永远不进包，
 /// 导入的连接首次连接时按“没有口令”处理，用户自己再输一次。

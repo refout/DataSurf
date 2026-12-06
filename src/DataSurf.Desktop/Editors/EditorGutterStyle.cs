@@ -2,8 +2,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Editors;
 /// <summary>
 /// AvaloniaEdit 行号栏右侧的分隔线默认用硬编码 Gray，深色主题下会突兀。
 /// 改成主题里的次级文字色并压低透明度，和面板分隔线保持同一套灰阶。

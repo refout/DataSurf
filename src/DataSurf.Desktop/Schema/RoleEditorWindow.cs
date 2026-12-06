@@ -6,8 +6,7 @@ using Avalonia.Media;
 using AvaloniaEdit;
 using DataSurf.Abstractions;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// PostgreSQL 角色/用户编辑器。角色属性全部落在 pg_roles 上，
 /// 密码只能写不能读，修改时留空表示保持原密码。

@@ -1,8 +1,7 @@
 using DataSurf.Abstractions;
 using DataSurf.Core.Schema;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 对象家族（相关对象）查询：被哪些视图引用、被哪些外键引用。
 /// 树菜单“相关对象（家族）”与详情面板“依赖”页共用同一份目录 SQL，避免两处口径漂移。

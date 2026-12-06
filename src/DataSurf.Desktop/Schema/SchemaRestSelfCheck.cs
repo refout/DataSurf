@@ -1,8 +1,7 @@
 using DataSurf.Abstractions;
 using DataSurf.Core.Schema;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 结构浏览剩余动作无人值守自检：DDL 复制 / 保存 / 控制台打开、DDL 选项重置隐藏切换、
 /// 跨数据源提示、对象重命名与删除菜单回读、家族依赖查询。输出一行

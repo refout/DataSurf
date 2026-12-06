@@ -197,7 +197,8 @@ public sealed class UiSettings
                 settings.ExportEncoding = (exportEncoding.GetString() ?? "utf-8").ToLowerInvariant();
             }
 
-            if (root.TryGetProperty("hiddenSchemas", out var hidden) && hidden.ValueKind == JsonValueKind.Object)            {
+            if (root.TryGetProperty("hiddenSchemas", out var hidden) && hidden.ValueKind == JsonValueKind.Object)
+            {
                 foreach (var connection in hidden.EnumerateObject())
                 {
                     if (connection.Value.ValueKind != JsonValueKind.Array)

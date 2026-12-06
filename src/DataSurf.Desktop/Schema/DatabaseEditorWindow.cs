@@ -7,7 +7,7 @@ using AvaloniaEdit;
 using DataSurf.Abstractions;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
-namespace DataSurf.Desktop;
+namespace DataSurf.Desktop.Schema;
 
 internal sealed class DatabaseDraft
 {

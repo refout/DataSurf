@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -11,8 +10,7 @@ using DataSurf.Core.Results;
 using DataSurf.Core.Sql;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 一张表的“数据”页：双击左树里的表/视图，开的是这张表的数据，不是一条 select 语句。
 /// 工具条只放这张表自己的动作（刷新、行数上限），数据区复用结果网格，
@@ -148,7 +146,7 @@ internal sealed class TableDocument : UserControl
             {
                 _rowLimit = limit;
                 _offset = 0;
-            _totalRows = null;
+                _totalRows = null;
                 await ReloadAsync();
             }
         };
@@ -1084,7 +1082,8 @@ internal sealed class TableDocument : UserControl
     /// <summary>按 limit/offset 翻页；负方向到第一页为止。</summary>
     private async Task LoadPageAsync(int direction)
     {
-        var next = _offset + direction * Math.Max(1, _rowLimit);        if (next < 0)
+        var next = _offset + direction * Math.Max(1, _rowLimit);
+        if (next < 0)
         {
             return;
         }
@@ -1455,7 +1454,8 @@ internal sealed class TableDocument : UserControl
             var baseSelect = "select * from " + Quote(_schema) + "." + Quote(_table)
                               + (string.IsNullOrEmpty(_whereClause) ? string.Empty : " where " + _whereClause)
                               + (string.IsNullOrEmpty(orderBy) ? string.Empty : " order by " + orderBy);
-            var sql = _session.Dialect.Page(baseSelect, limit, _offset) + ";";            _lastSql = sql;
+            var sql = _session.Dialect.Page(baseSelect, limit, _offset) + ";";
+            _lastSql = sql;
             var result = await _session.ExecuteAsync(sql, token);
             _grid.SortOrders = _orders.ToArray();
             _grid.SetResult(result);
@@ -1553,7 +1553,7 @@ internal sealed class TableDocument : UserControl
 
         _orderByClause = string.Empty;
         _offset = 0;
-            _totalRows = null;
+        _totalRows = null;
         _orderBy.Text = string.Join(", ", _orders.Select(order => Quote(order.Column) + (order.Descending ? " desc" : " asc")));
         await ReloadAsync();
     }
@@ -1634,7 +1634,7 @@ internal sealed class TableDocument : UserControl
         _where.Text = where;
         _whereClause = where.Trim();
         _offset = 0;
-            _totalRows = null;
+        _totalRows = null;
         await ReloadAsync();
         Console.WriteLine("WHERE=" + _whereClause + " ROWS=" + (_lastResult?.Rows.Count ?? 0) + " SUMMARY=" + _summary.Text);
     }

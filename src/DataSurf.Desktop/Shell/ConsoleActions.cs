@@ -1,9 +1,7 @@
 using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
-using DataSurf.Core;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>
 /// 控制台打开、语句执行变体、历史与工作区提示动作。方法挂在主窗口分部类上，
 /// 直接复用既有会话、管道与输出面板，不另起假会话。

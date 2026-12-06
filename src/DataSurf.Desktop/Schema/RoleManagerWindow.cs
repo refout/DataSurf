@@ -2,11 +2,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
-using Avalonia.Media;
 using DataSurf.Abstractions;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>角色/用户列表：查询 pg_roles，支持新建、修改、删除和刷新。</summary>
 internal sealed class RoleManagerWindow : Window
 {

@@ -3,7 +3,7 @@ using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace DataSurf.Desktop;
+namespace DataSurf.Desktop.Editors;
 
 internal sealed record TextTransform(string Category, string Title, Func<string, string> Run);
 

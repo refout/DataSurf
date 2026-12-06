@@ -1,12 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using AvaloniaGrid = Avalonia.Controls.Grid;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Grid;
 /// <summary>反向引用选择窗：列出指向当前表的子表，双击把生成的 SELECT 放进新查询页。</summary>
 internal sealed class ReferencingWindow : Window
 {

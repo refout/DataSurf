@@ -1,12 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Core.History;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Workspace;
 /// <summary>
 /// 右侧执行历史：按时间倒序列出最近的执行，可按语句或连接过滤，双击把语句放回编辑器。
 /// </summary>

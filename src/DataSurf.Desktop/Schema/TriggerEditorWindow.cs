@@ -8,8 +8,7 @@ using AvaloniaEdit;
 using DataSurf.Abstractions;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// DataGrip 的 Create / Modify Trigger 对话框。
 /// 触发器按 PostgreSQL 的 tgtype 位拆成时机、事件、行/语句和 WHEN 条件，

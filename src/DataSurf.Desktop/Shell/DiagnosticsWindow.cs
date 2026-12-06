@@ -5,8 +5,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using DataSurf.Core.Diagnostics;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>
 /// 导出诊断包：列清包里有什么，用户逐项剔除；勾了语句要先看风险提示才让导出。
 /// </summary>

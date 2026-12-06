@@ -6,8 +6,7 @@ using Avalonia.Media;
 using AvaloniaEdit;
 using DataSurf.Abstractions;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 枚举、复合、范围和域编辑器。PostgreSQL 不允许改类型种类，
 /// 修改枚举只能追加值；域可以通过 ALTER DOMAIN 改默认值、非空和约束。
@@ -529,7 +528,8 @@ internal sealed class TypeEditorWindow : Window
             }
         }
         else if (_originalKind == "domain")
-        {            var baseType = _domainBase.Text?.Trim() ?? string.Empty;
+        {
+            var baseType = _domainBase.Text?.Trim() ?? string.Empty;
             if (!baseType.Equals(_originalBase, StringComparison.OrdinalIgnoreCase))
             {
                 return "-- PostgreSQL 不支持修改域的基础类型；请新建域后迁移。";

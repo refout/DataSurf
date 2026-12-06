@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using AvaloniaEdit;
@@ -9,8 +8,7 @@ using DataSurf.Abstractions;
 using DataSurf.Core.Schema;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// DataGrip 的 Create / Modify 对话框。左上是结构树，右上是对象编辑器，底部是 Preview。
 /// 新建和修改共用同一套对象模型，预览与 OK 执行的是同一组语句。
@@ -1853,64 +1851,64 @@ internal sealed class TableEditorWindow : Window
         switch (kind)
         {
             case NodeKind.Column:
-            {
-                var name = UniqueName(_draft.Columns.Select(column => column.Name), "column");
-                _draft.Columns.Add(new ColumnDraft { Name = name, DataType = "bigint" });
-                RefreshTree(new EditorNode(NodeKind.Column, _draft.Columns.Count - 1));
-                break;
-            }
+                {
+                    var name = UniqueName(_draft.Columns.Select(column => column.Name), "column");
+                    _draft.Columns.Add(new ColumnDraft { Name = name, DataType = "bigint" });
+                    RefreshTree(new EditorNode(NodeKind.Column, _draft.Columns.Count - 1));
+                    break;
+                }
             case NodeKind.Key:
-            {
-                var name = UniqueName(_draft.Keys.Select(key => key.Name), _draft.Name + "_pkey");
-                var primary = !_draft.Keys.Any(key => key.Primary);
-                var key = new KeyDraft { Name = name, Primary = primary };
-                if (_draft.Columns.Count > 0)
                 {
-                    key.Columns.Add(_draft.Columns[0].Name);
-                }
+                    var name = UniqueName(_draft.Keys.Select(key => key.Name), _draft.Name + "_pkey");
+                    var primary = !_draft.Keys.Any(key => key.Primary);
+                    var key = new KeyDraft { Name = name, Primary = primary };
+                    if (_draft.Columns.Count > 0)
+                    {
+                        key.Columns.Add(_draft.Columns[0].Name);
+                    }
 
-                _draft.Keys.Add(key);
-                RefreshTree(new EditorNode(NodeKind.Key, _draft.Keys.Count - 1));
-                break;
-            }
+                    _draft.Keys.Add(key);
+                    RefreshTree(new EditorNode(NodeKind.Key, _draft.Keys.Count - 1));
+                    break;
+                }
             case NodeKind.Index:
-            {
-                var name = UniqueName(_draft.Indexes.Select(index => index.Name), _draft.Name + "_idx");
-                var index = new IndexDraft { Name = name };
-                if (_draft.Columns.Count > 0)
                 {
-                    index.Columns.Add(_draft.Columns[0].Name);
-                }
+                    var name = UniqueName(_draft.Indexes.Select(index => index.Name), _draft.Name + "_idx");
+                    var index = new IndexDraft { Name = name };
+                    if (_draft.Columns.Count > 0)
+                    {
+                        index.Columns.Add(_draft.Columns[0].Name);
+                    }
 
-                _draft.Indexes.Add(index);
-                RefreshTree(new EditorNode(NodeKind.Index, _draft.Indexes.Count - 1));
-                break;
-            }
+                    _draft.Indexes.Add(index);
+                    RefreshTree(new EditorNode(NodeKind.Index, _draft.Indexes.Count - 1));
+                    break;
+                }
             case NodeKind.ForeignKey:
-            {
-                var name = UniqueName(_draft.ForeignKeys.Select(key => key.Name), _draft.Name + "_fkey");
-                var key = new ForeignKeyDraft
                 {
-                    Name = name,
-                    RefSchema = _draft.Schema,
-                    RefTable = FirstTargetTable(),
-                };
-                if (_draft.Columns.Count > 0)
-                {
-                    key.Pairs.Add(new ForeignKeyColumnPair(_draft.Columns[0].Name, string.Empty));
-                }
+                    var name = UniqueName(_draft.ForeignKeys.Select(key => key.Name), _draft.Name + "_fkey");
+                    var key = new ForeignKeyDraft
+                    {
+                        Name = name,
+                        RefSchema = _draft.Schema,
+                        RefTable = FirstTargetTable(),
+                    };
+                    if (_draft.Columns.Count > 0)
+                    {
+                        key.Pairs.Add(new ForeignKeyColumnPair(_draft.Columns[0].Name, string.Empty));
+                    }
 
-                _draft.ForeignKeys.Add(key);
-                RefreshTree(new EditorNode(NodeKind.ForeignKey, _draft.ForeignKeys.Count - 1));
-                break;
-            }
+                    _draft.ForeignKeys.Add(key);
+                    RefreshTree(new EditorNode(NodeKind.ForeignKey, _draft.ForeignKeys.Count - 1));
+                    break;
+                }
             case NodeKind.Check:
-            {
-                var name = UniqueName(_draft.Checks.Select(check => check.Name), _draft.Name + "_check");
-                _draft.Checks.Add(new CheckDraft { Name = name, Expression = "true" });
-                RefreshTree(new EditorNode(NodeKind.Check, _draft.Checks.Count - 1));
-                break;
-            }
+                {
+                    var name = UniqueName(_draft.Checks.Select(check => check.Name), _draft.Name + "_check");
+                    _draft.Checks.Add(new CheckDraft { Name = name, Expression = "true" });
+                    RefreshTree(new EditorNode(NodeKind.Check, _draft.Checks.Count - 1));
+                    break;
+                }
         }
 
         RefreshEditor();
@@ -2024,81 +2022,81 @@ internal sealed class TableEditorWindow : Window
         switch (_selected.Kind)
         {
             case NodeKind.Column when _selected.Index >= 0 && _selected.Index < _draft.Columns.Count:
-            {
-                var source = _draft.Columns[_selected.Index];
-                _draft.Columns.Add(new ColumnDraft
                 {
-                    Name = UniqueName(_draft.Columns.Select(column => column.Name), source.Name + "_copy"),
-                    DataType = source.DataType,
-                    DefaultExpression = source.DefaultExpression,
-                    NotNull = source.NotNull,
-                    IdentityKind = source.IdentityKind,
-                    Comment = source.Comment,
-                });
-                _selected = new EditorNode(NodeKind.Column, _draft.Columns.Count - 1);
-                break;
-            }
+                    var source = _draft.Columns[_selected.Index];
+                    _draft.Columns.Add(new ColumnDraft
+                    {
+                        Name = UniqueName(_draft.Columns.Select(column => column.Name), source.Name + "_copy"),
+                        DataType = source.DataType,
+                        DefaultExpression = source.DefaultExpression,
+                        NotNull = source.NotNull,
+                        IdentityKind = source.IdentityKind,
+                        Comment = source.Comment,
+                    });
+                    _selected = new EditorNode(NodeKind.Column, _draft.Columns.Count - 1);
+                    break;
+                }
             case NodeKind.Key when _selected.Index >= 0 && _selected.Index < _draft.Keys.Count:
-            {
-                var source = _draft.Keys[_selected.Index];
-                var copy = new KeyDraft
                 {
-                    Name = UniqueName(_draft.Keys.Select(key => key.Name), source.Name + "_copy"),
-                    Primary = false,
-                    Deferrable = source.Deferrable,
-                    InitiallyDeferred = source.InitiallyDeferred,
-                    Comment = source.Comment,
-                };
-                copy.Columns.AddRange(source.Columns);
-                _draft.Keys.Add(copy);
-                _selected = new EditorNode(NodeKind.Key, _draft.Keys.Count - 1);
-                break;
-            }
+                    var source = _draft.Keys[_selected.Index];
+                    var copy = new KeyDraft
+                    {
+                        Name = UniqueName(_draft.Keys.Select(key => key.Name), source.Name + "_copy"),
+                        Primary = false,
+                        Deferrable = source.Deferrable,
+                        InitiallyDeferred = source.InitiallyDeferred,
+                        Comment = source.Comment,
+                    };
+                    copy.Columns.AddRange(source.Columns);
+                    _draft.Keys.Add(copy);
+                    _selected = new EditorNode(NodeKind.Key, _draft.Keys.Count - 1);
+                    break;
+                }
             case NodeKind.Index when _selected.Index >= 0 && _selected.Index < _draft.Indexes.Count:
-            {
-                var source = _draft.Indexes[_selected.Index];
-                var copy = new IndexDraft
                 {
-                    Name = UniqueName(_draft.Indexes.Select(index => index.Name), source.Name + "_copy"),
-                    Unique = source.Unique,
-                    Method = source.Method,
-                    Where = source.Where,
-                    Comment = source.Comment,
-                };
-                copy.Columns.AddRange(source.Columns);
-                _draft.Indexes.Add(copy);
-                _selected = new EditorNode(NodeKind.Index, _draft.Indexes.Count - 1);
-                break;
-            }
+                    var source = _draft.Indexes[_selected.Index];
+                    var copy = new IndexDraft
+                    {
+                        Name = UniqueName(_draft.Indexes.Select(index => index.Name), source.Name + "_copy"),
+                        Unique = source.Unique,
+                        Method = source.Method,
+                        Where = source.Where,
+                        Comment = source.Comment,
+                    };
+                    copy.Columns.AddRange(source.Columns);
+                    _draft.Indexes.Add(copy);
+                    _selected = new EditorNode(NodeKind.Index, _draft.Indexes.Count - 1);
+                    break;
+                }
             case NodeKind.ForeignKey when _selected.Index >= 0 && _selected.Index < _draft.ForeignKeys.Count:
-            {
-                var source = _draft.ForeignKeys[_selected.Index];
-                var copy = new ForeignKeyDraft
                 {
-                    Name = UniqueName(_draft.ForeignKeys.Select(key => key.Name), source.Name + "_copy"),
-                    RefSchema = source.RefSchema,
-                    RefTable = source.RefTable,
-                    OnDelete = source.OnDelete,
-                    OnUpdate = source.OnUpdate,
-                    Comment = source.Comment,
-                };
-                copy.Pairs.AddRange(source.Pairs);
-                _draft.ForeignKeys.Add(copy);
-                _selected = new EditorNode(NodeKind.ForeignKey, _draft.ForeignKeys.Count - 1);
-                break;
-            }
+                    var source = _draft.ForeignKeys[_selected.Index];
+                    var copy = new ForeignKeyDraft
+                    {
+                        Name = UniqueName(_draft.ForeignKeys.Select(key => key.Name), source.Name + "_copy"),
+                        RefSchema = source.RefSchema,
+                        RefTable = source.RefTable,
+                        OnDelete = source.OnDelete,
+                        OnUpdate = source.OnUpdate,
+                        Comment = source.Comment,
+                    };
+                    copy.Pairs.AddRange(source.Pairs);
+                    _draft.ForeignKeys.Add(copy);
+                    _selected = new EditorNode(NodeKind.ForeignKey, _draft.ForeignKeys.Count - 1);
+                    break;
+                }
             case NodeKind.Check when _selected.Index >= 0 && _selected.Index < _draft.Checks.Count:
-            {
-                var source = _draft.Checks[_selected.Index];
-                _draft.Checks.Add(new CheckDraft
                 {
-                    Name = UniqueName(_draft.Checks.Select(check => check.Name), source.Name + "_copy"),
-                    Expression = source.Expression,
-                    Comment = source.Comment,
-                });
-                _selected = new EditorNode(NodeKind.Check, _draft.Checks.Count - 1);
-                break;
-            }
+                    var source = _draft.Checks[_selected.Index];
+                    _draft.Checks.Add(new CheckDraft
+                    {
+                        Name = UniqueName(_draft.Checks.Select(check => check.Name), source.Name + "_copy"),
+                        Expression = source.Expression,
+                        Comment = source.Comment,
+                    });
+                    _selected = new EditorNode(NodeKind.Check, _draft.Checks.Count - 1);
+                    break;
+                }
             default:
                 return;
         }

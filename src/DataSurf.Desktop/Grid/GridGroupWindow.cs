@@ -1,12 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Grid;
 /// <summary>按列分组统计：显示每个值的行数，双击某个值就把结果过滤到该值。</summary>
 internal sealed class GridGroupWindow : Window
 {

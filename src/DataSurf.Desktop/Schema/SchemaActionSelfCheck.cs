@@ -4,8 +4,7 @@ using DataSurf.Abstractions;
 using DataSurf.Core.Results;
 using DataSurf.Core.Schema;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 结构化浏览动作无人值守自检：连库后逐项跑引号、去引号、原文 DDL、展开列、
 /// 例程调用、内容比较，并回读对象右键菜单文案。输出一行

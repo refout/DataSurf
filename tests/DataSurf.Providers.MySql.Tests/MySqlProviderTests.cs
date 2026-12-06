@@ -1,6 +1,5 @@
 using System.Data;
 using DataSurf.Abstractions;
-using DataSurf.Providers.MySql;
 using MySqlConnector;
 
 namespace DataSurf.Providers.MySql.Tests;

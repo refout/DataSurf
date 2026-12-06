@@ -7,8 +7,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Grid;
 /// <summary>单元格最大化：长文本按窗口宽度换行，只读，复制走系统剪贴板。</summary>
 internal sealed class CellTextWindow : Window
 {

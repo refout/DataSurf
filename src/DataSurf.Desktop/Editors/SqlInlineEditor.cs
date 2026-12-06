@@ -11,8 +11,7 @@ using Avalonia.Threading;
 using DataSurf.Editor;
 using DataSurf.Sql.Structure;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Editors;
 /// <summary>
 /// 工具条里的单行 SQL 输入框。DataGrip 的 WHERE / ORDER BY 是一行文本，
 /// 但关键字仍然要有颜色；这里把着色后的 TextBlock 垫在透明文字的 TextBox 下面，

@@ -1,5 +1,4 @@
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Editors;
 /// <summary>第二批实时模板：补齐日常查询、维护与诊断骨架。</summary>
 internal static class SqlTemplatesExtra
 {

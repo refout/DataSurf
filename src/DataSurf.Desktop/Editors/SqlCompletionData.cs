@@ -4,8 +4,7 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
 using DataSurf.Editor;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Editors;
 /// <summary>AvaloniaEdit 的候选条目。只带文本与类别，不挂图标资源。</summary>
 internal sealed class SqlCompletionData : ICompletionData
 {

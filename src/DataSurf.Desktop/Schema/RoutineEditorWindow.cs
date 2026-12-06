@@ -8,8 +8,7 @@ using AvaloniaEdit;
 using DataSurf.Abstractions;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// DataGrip 的 Create / Modify Function / Procedure 对话框。
 /// PostgreSQL 的函数体以 <c>pg_get_functiondef</c> 返回的完整 DDL 为准，

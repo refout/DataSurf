@@ -5,8 +5,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using DataSurf.Workspace;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>
 /// 智能体写操作的审批弹窗：显示连接、来源和完整语句，人点批准才继续。
 /// 关窗、超时都算拒绝，弹窗自己记着剩余秒数。

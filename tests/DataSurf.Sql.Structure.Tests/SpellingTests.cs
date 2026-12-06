@@ -1,5 +1,3 @@
-using DataSurf.Sql.Structure;
-
 namespace DataSurf.Sql.Structure.Tests;
 
 public sealed class SpellingTests

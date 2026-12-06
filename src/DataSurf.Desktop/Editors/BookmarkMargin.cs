@@ -3,8 +3,7 @@ using Avalonia.Media;
 using AvaloniaEdit.Editing;
 using AvaloniaEdit.Rendering;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Editors;
 /// <summary>书签边栏：在行号左边画一个圆点，空白行也能看见。</summary>
 internal sealed class BookmarkMargin : AbstractMargin
 {

@@ -8,8 +8,7 @@ using AvaloniaEdit;
 using DataSurf.Abstractions;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// DataGrip 的 Create / Modify Sequence 对话框。
 /// 序列没有列，属性就是增量、最小/最大值、起始值、缓存和循环；

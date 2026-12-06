@@ -1,6 +1,5 @@
 using System.Text.Json;
 using DataSurf.Core.Settings;
-using Xunit;
 
 namespace DataSurf.Core.Tests;
 

@@ -3,8 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>删除 schema/表前的确认。红字写出对象全名，避免点错。</summary>
 internal sealed class DropConfirmWindow : Window
 {

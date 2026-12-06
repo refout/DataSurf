@@ -1,5 +1,4 @@
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Grid;
 /// <summary>一张表数据页的列布局：隐藏哪些、顺序如何、首列是否固定。按连接+表名记住。</summary>
 internal sealed record ColumnLayout(HashSet<string> Hidden, List<string> Order, bool FreezeFirst);
 

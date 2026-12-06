@@ -5,8 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 大对象查看器：文本按块加载、二进制给十六进制，常见图片给缩略图。
 /// 只读，只有整体替换入口（交给外层），不做局部编辑。

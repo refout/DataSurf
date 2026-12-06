@@ -1,5 +1,3 @@
-using DataSurf.Abstractions;
-
 namespace DataSurf.Core.Diagnostics;
 
 /// <summary>

@@ -1,5 +1,4 @@
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Editors;
 /// <summary>第三批实时模板：继续补齐 DataGrip 日常骨架，覆盖查询、连接、聚合、窗口、DML、DDL、锁、权限与维护。</summary>
 internal static class SqlTemplatesMore
 {

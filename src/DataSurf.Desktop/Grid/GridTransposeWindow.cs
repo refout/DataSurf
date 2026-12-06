@@ -3,8 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Grid;
 /// <summary>转置视图：原列名变行标签，原行号变列标题；只读，不写回结果。</summary>
 internal sealed class GridTransposeWindow : Window
 {

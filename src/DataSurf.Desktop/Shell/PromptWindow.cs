@@ -1,10 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
-using Avalonia.Media;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>单行输入窗：重命名 schema/表这类只差一个名字的操作走这里。</summary>
 internal sealed class PromptWindow : Window
 {

@@ -3,8 +3,7 @@ using Avalonia.Platform;
 using Avalonia.Styling;
 using DataSurf.Core.Settings;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>主题切换：FluentAvalonia 变体与自有配色一起换。</summary>
 internal static class ThemeManager
 {

@@ -4,8 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Sql.Structure;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Editors;
 /// <summary>
 /// 参数面板：执行前逐项填值，每项可显式置 NULL。
 /// 取消返回 null，调用方据此不执行任何语句。

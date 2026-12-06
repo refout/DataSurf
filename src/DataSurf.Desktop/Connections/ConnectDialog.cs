@@ -7,8 +7,7 @@ using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using DataSurf.Abstractions;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Connections;
 /// <summary>
 /// 连接对话框：按数据源类型给字段，用户只填主机、端口、库名这类值，
 /// 连接串由对话框拼，不要求手写分号串。
@@ -1029,7 +1028,8 @@ internal sealed class ConnectDialog : Window
         IReadOnlyList<string>? HiddenSchemas,
         bool SavePassword = true);
 
-    private static ScrollViewer Page(string title, string subtitle, params Control[] children)    {
+    private static ScrollViewer Page(string title, string subtitle, params Control[] children)
+    {
         var panel = new StackPanel
         {
             Margin = new Thickness(20, 16),

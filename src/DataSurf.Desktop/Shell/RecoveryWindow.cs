@@ -3,8 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>启动时的恢复询问：恢复上次未保存的查询，或丢弃。</summary>
 internal sealed class RecoveryWindow : Window
 {

@@ -3,8 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Grid;
 /// <summary>列表面板：逐列勾选可见性，并可复制列名或列名加类型。</summary>
 internal sealed class GridColumnsWindow : Window
 {

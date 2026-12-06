@@ -3,8 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Editors;
 /// <summary>只读地摆出一段 SQL，用于从锁等待跳到阻塞语句。</summary>
 internal sealed class StatementWindow : Window
 {

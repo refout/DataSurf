@@ -4,8 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Core.Results;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Grid;
 /// <summary>比较当前单元格与另一段文本；只做逐字符统计，不写回结果。</summary>
 internal sealed class CellCompareWindow : Window
 {

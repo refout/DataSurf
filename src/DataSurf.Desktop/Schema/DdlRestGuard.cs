@@ -1,5 +1,4 @@
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 跨数据源动作的前置校验。单连接下给明确的中文提示，
 /// 而不是拼出跨库 SQL 再到执行期抛错；多数据源时只提示限定口径。

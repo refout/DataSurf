@@ -1,7 +1,6 @@
 using System.Text.Json;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>一次未保存查询的快照：正文、来源文件、上次保存的正文与光标位置。</summary>
 internal sealed record RecoverySnapshot(string Title, string Text, string? FilePath, string SavedText, int Caret);
 

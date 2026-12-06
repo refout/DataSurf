@@ -3,8 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>一次性的确认窗口：只在需要人看清一段内容再决定时使用。</summary>
 internal sealed class ConfirmWindow : Window
 {

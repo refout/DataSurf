@@ -2,8 +2,7 @@ using System.Runtime.InteropServices;
 using Avalonia.Controls;
 using Avalonia.Input;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Workspace;
 /// <summary>往系统剪贴板写纯文本。</summary>
 internal static class ClipboardText
 {
@@ -26,7 +25,8 @@ internal static class ClipboardText
         }
     }
 
-    public static async Task<bool> SetAsync(Control owner, string text)    {
+    public static async Task<bool> SetAsync(Control owner, string text)
+    {
         var top = TopLevel.GetTopLevel(owner);
         if (top?.Clipboard is null)
         {

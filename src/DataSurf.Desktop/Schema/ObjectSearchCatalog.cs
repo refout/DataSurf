@@ -1,7 +1,6 @@
 using DataSurf.Abstractions;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>对象检索命中：表 / 视图 / 例程本体，或挂在某张表上的列。</summary>
 internal sealed record ObjectSearchEntry(string Schema, string Name, string Kind, string? Column, string Detail)
 {

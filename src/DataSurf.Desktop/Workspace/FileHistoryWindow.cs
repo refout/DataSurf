@@ -5,8 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Core.History;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Workspace;
 /// <summary>
 /// 文件本地历史：左边版本列表，右边该版本与当前内容的 diff，底下恢复按钮。
 /// 恢复动作本身也留一份快照，误恢复还能退回来。

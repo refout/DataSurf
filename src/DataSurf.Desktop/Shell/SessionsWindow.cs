@@ -7,8 +7,7 @@ using DataSurf.Abstractions;
 using DataSurf.Core.Audit;
 using DataSurf.Core.Diagnostics;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>
 /// 会话与锁。两块网格上下摞着：上面是客户端连接，下面是拿不到锁的等待。
 /// 查询语句本身来自 Core.Diagnostics，界面只负责跑和画，不另编一份 SQL。

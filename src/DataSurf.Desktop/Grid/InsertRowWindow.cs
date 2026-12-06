@@ -6,8 +6,7 @@ using Avalonia.Media;
 using DataSurf.Abstractions;
 using DataSurf.Core.Editing;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Grid;
 /// <summary>
 /// 插入一行：按表结构给每个字段一个输入框。留空表示走默认值，勾 NULL 表示显式写空。
 /// 自增/有默认值的主键默认留空，避免和数据库生成值打架。

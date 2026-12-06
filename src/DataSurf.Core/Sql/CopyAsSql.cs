@@ -107,7 +107,8 @@ public static class CopyAsSql
         return statements;
     }
 
-    public static string Insert(string? schema, string table, QueryResult result, int rowIndex)    {
+    public static string Insert(string? schema, string table, QueryResult result, int rowIndex)
+    {
         var row = Row(result, rowIndex);
         var columns = result.Columns.Select(static c => Quote(c.Name));
         var values = new List<string>(row.Length);

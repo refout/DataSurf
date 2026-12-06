@@ -8,8 +8,7 @@ using DataSurf.Core;
 using DataSurf.Core.Connections;
 using DataSurf.Core.Schema;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 结构比较：选两条已保存连接，按“仅左 / 仅右 / 不同”列差异，
 /// 生成从左到右的迁移脚本；界面不提供执行按钮。

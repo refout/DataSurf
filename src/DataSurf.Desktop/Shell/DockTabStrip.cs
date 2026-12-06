@@ -3,8 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>
 /// 页签条容器：横向排列的按钮，选中项换底色。
 /// 底色画在按钮里那层 Border 上，按钮自己始终透明：

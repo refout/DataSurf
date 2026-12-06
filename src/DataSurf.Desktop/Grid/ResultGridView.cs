@@ -6,7 +6,6 @@ using Avalonia;
 using Avalonia.Automation.Peers;
 using Avalonia.Automation.Provider;
 using Avalonia.Controls;
-using Avalonia.Controls.Shapes;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -19,8 +18,7 @@ using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
 using DataSurf.Core.Values;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Grid;
 /// <summary>追加一批服务器结果的结论：是否成功、失败原因、是否已到末页。</summary>
 public sealed record AppendResult(bool Ok, string? Reason, bool Ended);
 
@@ -621,7 +619,8 @@ internal sealed partial class ResultGridView : UserControl
     }
 
     /// <summary>取当前选中行某一列的原始值。</summary>
-    public object? SelectedValue(int column)    {
+    public object? SelectedValue(int column)
+    {
         var index = _grid.SelectedIndex;
         if (index < 0 || index >= _rows.Count || column < 0 || column >= _rows[index].Values.Length)
         {
@@ -846,7 +845,8 @@ internal sealed partial class ResultGridView : UserControl
         }
     }
 
-    private ContextMenu BuildContextMenu()    {
+    private ContextMenu BuildContextMenu()
+    {
         var menu = new ContextMenu();
 
         var copy = new MenuItem { Header = "复制为" };
@@ -2317,7 +2317,8 @@ internal sealed partial class ResultGridView : UserControl
                " rows=" + _result.Rows.Count + " visible=" + _rows.Count;
     }
 
-    internal string DebugMultiSort()    {
+    internal string DebugMultiSort()
+    {
         if (_result is null || _result.Columns.Count < 3)
         {
             return "MULTISORT no_columns";
@@ -2330,7 +2331,8 @@ internal sealed partial class ResultGridView : UserControl
         return "MULTISORT " + LocalSortText() + " SAMPLE=" + sample;
     }
 
-    internal string DebugGroupSummary()    {
+    internal string DebugGroupSummary()
+    {
         var groups = GroupSummaryForTest();
         return groups.Length == 0
             ? "GROUPS n=0"
@@ -2500,7 +2502,8 @@ internal sealed partial class ResultGridView : UserControl
         StatusRequested?.Invoke(ok ? "已复制第 " + (column + 1) + " 列 " + _rows.Count + " 个值" : "复制失败：剪贴板不可用");
     }
 
-    internal GridGroupWindow.Group[] GroupSummaryForTest()    {
+    internal GridGroupWindow.Group[] GroupSummaryForTest()
+    {
         if (_result is null || _result.Columns.Count == 0)
         {
             return Array.Empty<GridGroupWindow.Group>();

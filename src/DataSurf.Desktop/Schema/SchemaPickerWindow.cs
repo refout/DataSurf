@@ -3,8 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 选择这条连接要显示哪些 schema。DataGrip 把这项放在数据源属性的 Schemas 页签里，
 /// 这里做成一个可复用的多选窗，勾选结果按连接名落到设置里。

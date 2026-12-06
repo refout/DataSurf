@@ -6,8 +6,7 @@ using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
 using DataSurf.Core.Actions;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>自定义动作管理：列出、编辑、保存、删除、导入导出，运行交给外壳的执行管道。</summary>
 internal sealed class ActionsWindow : Window
 {

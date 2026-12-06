@@ -6,8 +6,7 @@ using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 using DataSurf.Sql.Structure;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Editors;
 /// <summary>
 /// 诊断标记：有问题的地方在字下面压一条红色波浪线，鼠标停上去就在该位置下方展开说明。
 /// 提示跟着出错位置走，不把消息塞进底部状态栏——状态栏只留一个计数。

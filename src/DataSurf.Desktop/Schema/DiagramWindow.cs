@@ -10,8 +10,7 @@ using DataSurf.Abstractions;
 using DataSurf.Core.Diagram;
 using DataSurf.Core.Settings;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 数据库图表：一张 schema 内的表按网格摆开，外键画成连线。
 /// 只读，点表头打开对应表的数据页。

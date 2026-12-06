@@ -2,8 +2,7 @@ using Avalonia.Media;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Editors;
 /// <summary>书签行的底色。和语法着色分开，主题切换只改这里的刷子。</summary>
 internal sealed class BookmarkLineColorizer : DocumentColorizingTransformer
 {

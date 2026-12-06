@@ -3,8 +3,7 @@ using System.Text;
 using Avalonia.Controls;
 using AvaloniaEdit.Folding;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>
 /// 控制台视图动作：DBMS 输出面板、清空输出、转 JSON、折叠同类行、页签标题缩短。
 /// </summary>

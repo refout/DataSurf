@@ -4,8 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 光标停在对象名上时的浮层：身份、注释、列摘要、引用关系，末尾两个动作。
 /// 只读，不编辑元数据；列超过 20 行时截断并提示看完整定义。

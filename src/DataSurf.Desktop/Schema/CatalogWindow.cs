@@ -3,13 +3,11 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Threading;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
 using DataSurf.Core.Catalog;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 服务器目录：函数、设置、排序规则、类型全部来自 pg_catalog。
 /// 只读浏览，名称可复制或插入编辑器，不在这一层生成 DDL。

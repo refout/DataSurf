@@ -1,5 +1,4 @@
 using DataSurf.Abstractions;
-using DataSurf.Sql.Structure;
 
 namespace DataSurf.Sql.Structure.Tests;
 

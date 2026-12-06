@@ -1,8 +1,7 @@
 using Avalonia.Controls;
 using DataSurf.Core.Sql;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Grid;
 /// <summary>把结果网格选中的行变成 INSERT / UPDATE：先预览，确认后进剪贴板，不执行。</summary>
 internal static class RowCopy
 {

@@ -6,8 +6,7 @@ using Avalonia.Threading;
 using DataSurf.Abstractions;
 using DataSurf.Core.Diagnostics;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>
 /// 状态页。每张卡片对应一条指标查询：成功就写值并记采集时间，失败只黑这一张，
 /// 卡片上留重试。关闭窗口即停掉定时器，不再向服务器发任何周期查询。

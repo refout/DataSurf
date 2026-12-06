@@ -1,7 +1,6 @@
 using System.Text;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Editors;
 /// <summary>行级文本操作：排序、去重、反转、转置。保留原有换行风格，不补尾行。</summary>
 internal static class TextTransformCatalogLines
 {

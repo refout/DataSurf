@@ -4,8 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Sql.Structure;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 右侧大纲：把编辑器里的语句按顺序列出来，点一条把光标和选区落过去。
 /// 只做切分后的条目，不解析语法树。

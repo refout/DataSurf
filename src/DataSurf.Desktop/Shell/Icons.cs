@@ -3,8 +3,7 @@ using Avalonia.Media;
 using FluentIcons.Avalonia.Fluent;
 using FluentIcons.Common;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>
 /// 图标统一走 Fluent System Icons（FluentIcons.Avalonia，MIT，字形随包内嵌字体走，
 /// 不依赖系统装没装 Fluent 字体）。语义名到 <see cref="Icon"/> 的映射收在这里，

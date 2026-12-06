@@ -3,8 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Grid;
 /// <summary>复制为语句前先看一眼：列出全部语句，确认后进剪贴板。</summary>
 internal sealed class CopyPreviewWindow : Window
 {

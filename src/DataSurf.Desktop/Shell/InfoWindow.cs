@@ -3,8 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>
 /// 只读说明窗：快捷键、版本信息这类不需要编辑的内容走这里。
 /// 主菜单的“帮助”项用它，避免为了两段文字再造两个专用窗口。

@@ -7,8 +7,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 执行计划页：有 JSON 计划时先给树，原始文本留一个切页；
 /// 只有文本计划时直接显示原文。树节点按 DataGrip 的读法排：

@@ -4,8 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Grid;
 /// <summary>记录视图：把当前结果行按列纵向展开，长文本不再被列宽截断。</summary>
 internal sealed class GridRecordWindow : Window
 {
@@ -69,7 +68,8 @@ internal sealed class GridRecordWindow : Window
         header.Children.Add(_position);
 
         _list.Background = Brushes.Transparent;
-        _list.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<RowValue>((item, _) => new AvaloniaGrid        {
+        _list.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<RowValue>((item, _) => new AvaloniaGrid
+        {
             ColumnDefinitions = new ColumnDefinitions("180,*"),
             Children =
             {

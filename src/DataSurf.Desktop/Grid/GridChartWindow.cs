@@ -2,10 +2,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Layout;
-using Avalonia.Media;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Grid;
 /// <summary>结果图表：当前数值列按可见行画横向条形图，不聚合、不改结果。</summary>
 internal sealed class GridChartWindow : Window
 {

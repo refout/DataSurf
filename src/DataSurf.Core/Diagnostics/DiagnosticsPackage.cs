@@ -1,11 +1,9 @@
-using System.Diagnostics;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 using DataSurf.Core.Connections;
 using DataSurf.Core.History;
-using DataSurf.Core.Settings;
 
 namespace DataSurf.Core.Diagnostics;
 

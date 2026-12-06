@@ -1,7 +1,6 @@
 using DataSurf.Abstractions;
 using DataSurf.Core.Actions;
 using DataSurf.Core.Config;
-using Xunit;
 
 namespace DataSurf.Core.Tests;
 

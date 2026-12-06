@@ -1,5 +1,4 @@
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// DDL 编辑器选项：对应 DataGrip DDL 预览窗格顶部的选项行。
 /// 纯状态收口在这里，不碰剪贴板、文件与会话；重置、隐藏、切换都走同一组方法。

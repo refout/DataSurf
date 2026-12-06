@@ -1,8 +1,7 @@
 using Avalonia;
 using DataSurf.Core;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Shell;
 /// <summary>桌面入口：把组合根交出去，剩下交给 App。</summary>
 public static class DesktopShell
 {

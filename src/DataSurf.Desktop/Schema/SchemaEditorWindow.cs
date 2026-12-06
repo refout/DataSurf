@@ -8,8 +8,7 @@ using AvaloniaEdit;
 using DataSurf.Abstractions;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// DataGrip 的 Create / Modify Schema 对话框。
 /// 模式本身只有名称、所有者和注释，预览与执行共用同一份 DDL。

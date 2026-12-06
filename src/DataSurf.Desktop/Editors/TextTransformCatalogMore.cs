@@ -2,8 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Editors;
 /// <summary>第三批文本变换：行结构、符号转义、编码、命名、统计与提取。</summary>
 internal static class TextTransformCatalogMore
 {

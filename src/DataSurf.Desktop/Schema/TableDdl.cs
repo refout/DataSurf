@@ -1,8 +1,7 @@
 using System.Text;
 using DataSurf.Abstractions;
 
-namespace DataSurf.Desktop;
-
+namespace DataSurf.Desktop.Schema;
 /// <summary>
 /// 表结构编辑器里的草稿模型。界面只改这些对象，DDL 由 <see cref="TableDdlBuilder"/> 统一生成，
 /// 避免“点一下就拼一句 SQL”，预览和执行走同一份语句。
