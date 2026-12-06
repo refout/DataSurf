@@ -2293,6 +2293,8 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 
 自检 `OBJSEARCH hit_demo=2 hit_email=1 enter=1 esc=1 back=1 forward=1 palette=1 catalog=97`；`SCHEMAREST ddlcopy=1 ddlsave=1 ddlconsole=1 options=1 crosssource=1 rename=1 count=9 objects=1`（MENU rename=True drop=True family=True cross=True，FAMILY rows=0）；`CONSOLEREST analyzeraw=1 clearall=1 dbmsout=1 duplicate=1 execute2=1 execute3=1 fold=1 history=1 json=1 missingplan=1 multiline=1 open=1 opengenerate=1 openinpath=1 opennew=1 revert=1 shorten=1 snippet=1 split=1 workspacehint=1`，会话 PostgreSQL（REALTABLE=public.demo_customer OK rows=5，OUTPUT_BYTES=397）。全量测试 295 项全绿（Contract 27 / Core 204 / MySQL 11 / SqlServer 10 / Sql.Structure 40 / Ui 3），构建 0 警告 0 错误。功能编号累计 2386。
 
+再补 21 项（F05-337 至 F05-357）：搜索与导航 17 项、结构浏览 4 项。字母书签 A/B 的设置与跳转挂在编号书签子菜单的字母项上；C–Z 共用同一字母引擎，未逐条自检，台账记部分。助记符书签弹窗列出 A–Z 并标注已占用槽位；切换器浮层候选取自打开页签与已加载对象，支持前后步进并在两端回退；命令面板支持跳到下一组/上一组首项、类型标签页前后循环；书签列表窗提供定位预览、选中项上移/下移、按行号排序与删除选中。结构浏览侧补复制未限定名、对象 DDL 放入新查询页、DDL 面板清缓存后重读定义、对象级刷新列元数据。自检入口 NAVREST（bookmarkA、gotoA、bookmarkB、gotoB、mnemonic、switcher、switcherFwd、switcherBack、paletteNextGroup、palettePrevGroup、paletteTabNext、paletteTabPrev、bmvPreview、bmvMoveUp、bmvMoveDown、bmvSort、bmvDelete）与 TREEREST（unqualify、openddl、regen、fragment）。本轮拆分：ShellWindow 12746 行拆为 16 个分部，SchemaTree 2654 行拆为 7 个文件，TableEditorWindow 2237 行拆为 6 个，TableDocument 1810 行拆为 5 个，App 1585 行拆为 6 个，ConnectDialog 1156 行拆为 5 个，每个文件不超过 1000 行。全量测试 305 项全绿（Contract 27 / Core 204 / MySql 11 / SqlServer 10 / Sql.Structure 40 / Ui 13）。功能编号累计 2407。
+
 | 编号 | action id | 入口 | 落点 |
 | --- | --- | --- | --- |
 | F05-305 | GotoDatabaseObject | 菜单“对象检索… Ctrl+Alt+O” | Schema/ObjectSearchWindow.cs:48、:187；Shell/ShellWindow.cs:1756 |
@@ -2327,3 +2329,24 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 | F05-334 | Database.JoinAcrossDataSources | 结构树菜单“跨数据源联表…” | Schema/SchemaTree.cs:1867；Schema/DdlRestGuard.cs:14 |
 | F05-335 | DatabaseView.DropAction | 结构树菜单“删除表…/删除视图…/删除序列…” | Schema/SchemaTree.cs:1786、:1790 |
 | F05-336 | DatabaseView.OpenFamilyAction | 结构树菜单“相关对象（家族）…” | Schema/SchemaTree.cs:1863、:1864；Schema/SchemaRestFamily.cs:13 |
+| F05-337 | ToggleBookmarkA | 字母书签菜单 A 设置项 | Shell/ShellWindow.BookmarkLetters.cs:79、:29 SetBookmarkLetter |
+| F05-338 | GotoBookmarkA | 字母书签菜单 A 跳转项 | Shell/ShellWindow.BookmarkLetters.cs:83、:43 GoToBookmarkLetter |
+| F05-339 | ToggleBookmarkB | 字母书签菜单 B 设置项 | Shell/ShellWindow.BookmarkLetters.cs:79、:29 SetBookmarkLetter |
+| F05-340 | GotoBookmarkB | 字母书签菜单 B 跳转项 | Shell/ShellWindow.BookmarkLetters.cs:83、:43 GoToBookmarkLetter |
+| F05-341 | ToggleBookmarkWithMnemonic | 菜单“助记符书签…” | Shell/ShellWindow.Menus.cs:135；Shell/ShellWindow.NavRest.cs:9；Workspace/MnemonicBookmarkWindow.cs:17 |
+| F05-342 | Switcher | 菜单“切换器…” | Shell/ShellWindow.Switcher.cs:11；Workspace/SwitcherOverlay.cs:73 |
+| F05-343 | SwitcherForward | 菜单“切换器下一个” | Shell/ShellWindow.Switcher.cs:27；Workspace/SwitcherOverlay.cs:86 |
+| F05-344 | SwitcherBackward | 菜单“切换器上一个” | Shell/ShellWindow.Switcher.cs:29；Workspace/SwitcherOverlay.cs:86 |
+| F05-345 | SearchEverywhere.NavigateToNextGroup | 菜单“下一候选分组” | Shell/ShellWindow.NavRest.cs:78；Workspace/SearchPalette.cs:78 |
+| F05-346 | SearchEverywhere.NavigateToPrevGroup | 菜单“上一候选分组” | Shell/ShellWindow.NavRest.cs:78；Workspace/SearchPalette.cs:78 |
+| F05-347 | SearchEverywhere.NextTab | 菜单“候选下一标签页” | Shell/ShellWindow.NavRest.cs:80；Workspace/SearchPalette.cs:90 |
+| F05-348 | SearchEverywhere.PrevTab | 菜单“候选上一标签页” | Shell/ShellWindow.NavRest.cs:80；Workspace/SearchPalette.cs:90 |
+| F05-349 | BookmarksView.ShowPreview | 书签列表“定位预览”按钮 | Workspace/BookmarksListView.cs:45、:99；Shell/ShellWindow.NavRest.cs:41、:46 |
+| F05-350 | BookmarksView.MoveUp | 书签列表“上移”按钮 | Workspace/BookmarksListView.cs:47、:110 |
+| F05-351 | BookmarksView.MoveDown | 书签列表“下移”按钮 | Workspace/BookmarksListView.cs:49、:110 |
+| F05-352 | BookmarksView.SortGroupBookmarks | 书签列表“按行号排序”按钮 | Workspace/BookmarksListView.cs:51、:129 |
+| F05-353 | BookmarksView.Delete | 书签列表“删除选中”按钮 | Workspace/BookmarksListView.cs:53、:135；Shell/ShellWindow.NavRest.cs:42、:54 |
+| F05-354 | DatabaseView.UnqualifyIdentifierAction | 结构树菜单“复制未限定名” | Schema/SchemaTree.Menus.cs:529、:530 |
+| F05-355 | DatabaseView.OpenDdlInConsole | 结构树菜单“在控制台打开 DDL” | Schema/SchemaTree.Menus.cs:707；Schema/SchemaTree.Actions.cs:44 |
+| F05-356 | DDL.Editor.Regenerate | DDL 面板“重新生成”按钮 | Schema/ObjectPanel.cs:115、:379 |
+| F05-357 | DatabaseView.RefreshFragment | 结构树菜单“刷新此对象” | Schema/SchemaTree.Menus.cs:649；Schema/SchemaTree.Expand.cs:176 |

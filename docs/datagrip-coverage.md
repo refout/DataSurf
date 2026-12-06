@@ -41,14 +41,14 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | 控制台与 SQL 执行 | 39 | 29 | 5 | 5 | 0 | 80.8% | 80.8% |
 | 内置文本编辑 | 8 | 0 | 0 | 0 | 8 | — | 0% |
 | 平台通用编辑器动作 | 1084 | 20 | 1 | 0 | 1063 | — | 1.9% |
-| 数据库结构浏览 | 154 | 29 | 3 | 122 | 0 | 19.8% | 19.8% |
-| 搜索与导航 | 218 | 29 | 2 | 187 | 0 | 13.8% | 13.8% |
+| 数据库结构浏览 | 154 | 33 | 13 | 108 | 0 | 25.6% | 25.6% |
+| 搜索与导航 | 218 | 46 | 52 | 120 | 0 | 33.0% | 33.0% |
 | 图表与图示 | 121 | 0 | 0 | 0 | 121 | — | 0% |
 | 外部系统与构建 | 263 | 0 | 0 | 0 | 263 | — | 0% |
 | 文档与富文本 | 77 | 0 | 0 | 0 | 77 | — | 0% |
 | 终端 | 57 | 0 | 0 | 0 | 57 | — | 0% |
 | AI 助手与会话 | 234 | 0 | 0 | 0 | 234 | — | 0% |
-| **合计** | **2866** | **183** | **16** | **362** | **2305** | **31.5%** | **6.7%** |
+| **合计** | **2866** | **204** | **76** | **281** | **2305** | **41.0%** | **8.4%** |
 
 
 ## 2. 分组规则与复算方法
@@ -108,12 +108,12 @@ $actions.Count   # 必须为 2866
 pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 ```
 
-复算输出（2026-12-06，HEAD 2e997ce）：
+复算输出（2026-12-06，wt/docs2 本轮回填后）：
 
 ```text
 === 附录 A 复算输出 ===
 清单 action 总数: 2866
-已实现: 183  部分: 16  未实现: 362  不做（边界）: 2305
+已实现: 204  部分: 76  未实现: 281  不做（边界）: 2305
 状态数合计: 2866
 
 模块                 条数    已实现     部分    未实现     不做
@@ -123,17 +123,17 @@ pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 控制台与 SQL 执行        39     29      5      5      0
 内置文本编辑              8      0      0      0      8
 平台通用编辑器动作        1084     20      1      0   1063
-数据库结构浏览           154     29      3    122      0
-搜索与导航             218     29      2    187      0
+数据库结构浏览           154     33     13    108      0
+搜索与导航             218     46     52    120      0
 图表与图示             121      0      0      0    121
 外部系统与构建           263      0      0      0    263
 文档与富文本             77      0      0      0     77
 终端                 57      0      0      0     57
 AI 助手与会话          234      0      0      0    234
 
-数据库域: 已实现 163 部分 14 条数 539 / 539
-数据库域覆盖率: 31.5%
-全量参考覆盖率: 6.7%
+数据库域: 已实现 184 部分 74 条数 539 / 539
+数据库域覆盖率: 41.0%
+全量参考覆盖率: 8.4%
 ```
 
 ## 3. 已实现 / 部分明细表
@@ -340,16 +340,37 @@ AI 助手与会话          234      0      0      0    234
 | Database.JoinAcrossDataSources | 跨数据源联表入口；单数据源给提示，多数据源只提示限定口径 | SchemaTree.cs:1867 “跨数据源联表…”；DdlRestGuard.cs:14 Describe | F05-334 |
 | DatabaseView.DropAction | 删除表 / 视图 / 序列（写保护门控走 _dropObject 回调） | SchemaTree.cs:1786 删除菜单项、:1790 _dropObject 回调 | F05-335 |
 | DatabaseView.OpenFamilyAction | 列出引用当前表 / 视图的视图与外键，只读弹窗 | SchemaTree.cs:1863 “相关对象（家族）…”、:1864 ShowFamilyAsync；SchemaRestFamily.cs:13 LoadAsync | F05-336 |
+| ToggleBookmarkA | 设置字母书签 A（按当前查询页存光标行） | Shell/ShellWindow.BookmarkLetters.cs:79 字母菜单 A 设置项、:29 SetBookmarkLetter；自检 NAVREST bookmarkA=1 | F05-337 |
+| GotoBookmarkA | 跳到字母书签 A | Shell/ShellWindow.BookmarkLetters.cs:83 字母菜单 A 跳转项、:43 GoToBookmarkLetter；自检 NAVREST gotoA=1 | F05-338 |
+| ToggleBookmarkB | 设置字母书签 B | Shell/ShellWindow.BookmarkLetters.cs:79 字母菜单 B 设置项、:29 SetBookmarkLetter；自检 NAVREST bookmarkB=1 | F05-339 |
+| GotoBookmarkB | 跳到字母书签 B | Shell/ShellWindow.BookmarkLetters.cs:83 字母菜单 B 跳转项、:43 GoToBookmarkLetter；自检 NAVREST gotoB=1 | F05-340 |
+| ToggleBookmarkWithMnemonic | 助记符书签选择窗，点字母把当前行记入该槽 | Shell/ShellWindow.Menus.cs:135 菜单“助记符书签…”；Shell/ShellWindow.NavRest.cs:9 ShowMnemonicBookmark；Workspace/MnemonicBookmarkWindow.cs:17；自检 NAVREST mnemonic=1 | F05-341 |
+| Switcher | 切换器浮层：候选取自打开页签与已加载对象，回车打开 | Shell/ShellWindow.Menus.cs:138 菜单“切换器…”；Shell/ShellWindow.Switcher.cs:11 OpenSwitcher；Workspace/SwitcherOverlay.cs:73 Open；自检 NAVREST switcher=1 | F05-342 |
+| SwitcherForward | 切换器候选后移 | Shell/ShellWindow.Menus.cs:139 菜单“切换器下一个”；Shell/ShellWindow.Switcher.cs:27 SwitcherForward；Workspace/SwitcherOverlay.cs:86 Move；自检 NAVREST switcherFwd=1 | F05-343 |
+| SwitcherBackward | 切换器候选前移 | Shell/ShellWindow.Menus.cs:140 菜单“切换器上一个”；Shell/ShellWindow.Switcher.cs:29 SwitcherBackward；Workspace/SwitcherOverlay.cs:86 Move；自检 NAVREST switcherBack=1 | F05-344 |
+| SearchEverywhere.NavigateToNextGroup | 面板候选跳到下一分组首项 | Shell/ShellWindow.Menus.cs:141 菜单“下一候选分组”；Shell/ShellWindow.NavRest.cs:78 SearchMoveToGroup；Workspace/SearchPalette.cs:78 MoveToGroup；自检 NAVREST paletteNextGroup=1 | F05-345 |
+| SearchEverywhere.NavigateToPrevGroup | 面板候选跳到上一分组首项 | Shell/ShellWindow.Menus.cs:142 菜单“上一候选分组”；Shell/ShellWindow.NavRest.cs:78 SearchMoveToGroup；Workspace/SearchPalette.cs:78 MoveToGroup；自检 NAVREST palettePrevGroup=1 | F05-346 |
+| SearchEverywhere.NextTab | 面板类型标签页向后循环 | Shell/ShellWindow.Menus.cs:143 菜单“候选下一标签页”；Shell/ShellWindow.NavRest.cs:80 SearchCycleTab；Workspace/SearchPalette.cs:90 CycleTab；自检 NAVREST paletteTabNext=1 | F05-347 |
+| SearchEverywhere.PrevTab | 面板类型标签页向前循环 | Shell/ShellWindow.Menus.cs:144 菜单“候选上一标签页”；Shell/ShellWindow.NavRest.cs:80 SearchCycleTab；Workspace/SearchPalette.cs:90 CycleTab；自检 NAVREST paletteTabPrev=1 | F05-348 |
+| BookmarksView.ShowPreview | 书签列表定位预览到编辑器对应行 | Workspace/BookmarksListView.cs:45 “定位预览”按钮、:99 PreviewSelected；Shell/ShellWindow.NavRest.cs:41 PreviewRequested、:46 GoToBookmarkLine；自检 NAVREST bmvPreview=1 | F05-349 |
+| BookmarksView.MoveUp | 书签列表选中项上移 | Workspace/BookmarksListView.cs:47 “上移”按钮、:110 MoveSelected；自检 NAVREST bmvMoveUp=1 | F05-350 |
+| BookmarksView.MoveDown | 书签列表选中项下移 | Workspace/BookmarksListView.cs:49 “下移”按钮、:110 MoveSelected；自检 NAVREST bmvMoveDown=1 | F05-351 |
+| BookmarksView.SortGroupBookmarks | 书签列表按行号排序 | Workspace/BookmarksListView.cs:51 “按行号排序”按钮、:129 SortByLine；自检 NAVREST bmvSort=1 | F05-352 |
+| BookmarksView.Delete | 删除列表中选中书签 | Workspace/BookmarksListView.cs:53 “删除选中”按钮、:135 DeleteSelected；Shell/ShellWindow.NavRest.cs:42 DeleteRequested、:54 RemoveBookmarkLine；自检 NAVREST bmvDelete=1 | F05-353 |
+| DatabaseView.UnqualifyIdentifierAction | 复制对象未限定名（不带 schema 前缀） | Schema/SchemaTree.Menus.cs:529 “复制未限定名”、:530 复制 reference.Name；自检 TREEREST unqualify=1 | F05-354 |
+| DatabaseView.OpenDdlInConsole | 对象 DDL 装配后放入新查询页 | Schema/SchemaTree.Menus.cs:707 “在控制台打开 DDL”；Schema/SchemaTree.Actions.cs:44 OpenDdlInConsoleAsync；自检 TREEREST openddl=1 | F05-355 |
+| DDL.Editor.Regenerate | DDL 面板清缓存后重读服务器定义 | Schema/ObjectPanel.cs:115 “重新生成”按钮、:379 RegenerateDdlAsync；自检 TREEREST regen=1 | F05-356 |
+| DatabaseView.RefreshFragment | 对象级刷新：重读该对象列元数据 | Schema/SchemaTree.Menus.cs:649 “刷新此对象”；Schema/SchemaTree.Expand.cs:176 RefreshObjectFragmentAsync；自检 TREEREST fragment=1 | F05-357 |
 
 
 ## 4. 未实现清单（数据库核心域）
 
-只列数据库核心域（538 条）的未实现项；平台能力类见 4.2，不计入 1:1 目标。
+只列数据库核心域（539 条）的未实现项；平台能力类见 4.2，不计入 1:1 目标。
 
 - **结果网格**：未实现 48 条；代表性 id：Console.TableResult.AddColumn、Console.TableResult.ChangeCellEditorFileEncoding、Console.TableResult.ChangeCellEditorLanguage、Console.TableResult.ChangeColumnLanguage、Console.TableResult.CloneColumn、Console.TableResult.Copy.Csv.Settings、Console.TableResult.CopyQueryToConsole
 - **控制台与 SQL 执行**：未实现 5 条；代表性 id：Console.Jdbc.Debug、Console.Jdbc.RoleAndWarehouseChooser、Console.Toggle.Notebook.Mode、Console.Transaction.Debug.LogTxState、Jdbc.OpenConsole.Any
-- **数据库结构浏览**：未实现 122 条；代表性 id：Database.Output.ChooseClient、Database.Output.OpenClientInEditor、Database.Output.RenameTab、Database.SendQueryToWorkspaceConsole、DatabaseView.AddDataSourceFromUrl、DatabaseView.AddDriver
-- **搜索与导航**：未实现 187 条；代表性 id：ActivateAIAssistantToolWindow、ActivateBookmarksToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateFindToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
+- **数据库结构浏览**：未实现 108 条；代表性 id：Database.Output.ChooseClient、Database.Output.OpenClientInEditor、Database.Output.RenameTab、Database.SendQueryToWorkspaceConsole、DatabaseView.AddDataSourceFromUrl、DatabaseView.AddDriver
+- **搜索与导航**：未实现 120 条；代表性 id：ActivateAIAssistantToolWindow、ActivateBookmarksToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateFindToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
 
 ### 4.2 不做（边界）
 
@@ -734,16 +755,16 @@ AI 助手与会话          234      0      0      0    234
 | BookmarksView.ChooseType | 搜索与导航 | 未实现 |
 | BookmarksView.Create | 搜索与导航 | 未实现 |
 | BookmarksView.DefaultGroup | 搜索与导航 | 未实现 |
-| BookmarksView.Delete | 搜索与导航 | 未实现 |
+| BookmarksView.Delete | 搜索与导航 | 已实现 |
 | BookmarksView.DeleteType | 搜索与导航 | 未实现 |
 | BookmarksView.GroupLineBookmarks | 搜索与导航 | 未实现 |
-| BookmarksView.MoveDown | 搜索与导航 | 未实现 |
-| BookmarksView.MoveUp | 搜索与导航 | 未实现 |
+| BookmarksView.MoveDown | 搜索与导航 | 已实现 |
+| BookmarksView.MoveUp | 搜索与导航 | 已实现 |
 | BookmarksView.OpenInPreviewTab | 搜索与导航 | 未实现 |
 | BookmarksView.Rename | 搜索与导航 | 未实现 |
 | BookmarksView.RewriteBookmarkType | 搜索与导航 | 未实现 |
-| BookmarksView.ShowPreview | 搜索与导航 | 未实现 |
-| BookmarksView.SortGroupBookmarks | 搜索与导航 | 未实现 |
+| BookmarksView.ShowPreview | 搜索与导航 | 已实现 |
+| BookmarksView.SortGroupBookmarks | 搜索与导航 | 已实现 |
 | BraceOrQuoteOut | 平台通用编辑器动作 | 不做（边界） |
 | BrowseSpecialPaths | 平台通用编辑器动作 | 不做（边界） |
 | BrowseWeb | 平台通用编辑器动作 | 不做（边界） |
@@ -1154,7 +1175,7 @@ AI 助手与会话          234      0      0      0    234
 | DatabaseView.DataSourceFromModel | 数据库结构浏览 | 未实现 |
 | DatabaseView.DataSourcePasteAction | 数据库结构浏览 | 未实现 |
 | DatabaseView.Ddl.AlterObject | 数据库结构浏览 | 未实现 |
-| DatabaseView.DeactivateAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.DeactivateAction | 数据库结构浏览 | 部分 |
 | DatabaseView.DebugRemoteProcess | 数据库结构浏览 | 未实现 |
 | DatabaseView.DebugRoutine | 数据库结构浏览 | 未实现 |
 | DatabaseView.Diagnostic.Node | 数据库结构浏览 | 未实现 |
@@ -1183,7 +1204,7 @@ AI 助手与会话          234      0      0      0    234
 | DatabaseView.ExecuteRoutine | 数据库结构浏览 | 已实现 |
 | DatabaseView.ExpandColumnList | 数据库结构浏览 | 已实现 |
 | DatabaseView.FillCache | 数据库结构浏览 | 未实现 |
-| DatabaseView.Filter | 数据库结构浏览 | 未实现 |
+| DatabaseView.Filter | 数据库结构浏览 | 部分 |
 | DatabaseView.FilterAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.FlipExpressionAction | 数据库结构浏览 | 未实现 |
 | DatabaseView.ForceLoadModel | 数据库结构浏览 | 未实现 |
@@ -1195,7 +1216,7 @@ AI 助手与会话          234      0      0      0    234
 | DatabaseView.ForestNodeShiftRightAction | 数据库结构浏览 | 未实现 |
 | DatabaseView.ForestNodeShiftUpAction | 数据库结构浏览 | 未实现 |
 | DatabaseView.ForgetModelAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.ForgetSchemaAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.ForgetSchemaAction | 数据库结构浏览 | 部分 |
 | DatabaseView.FullTextSearch | 数据库结构浏览 | 部分 |
 | DatabaseView.GoToScriptsDirectory | 数据库结构浏览 | 未实现 |
 | DatabaseView.HideSchemasAction | 数据库结构浏览 | 已实现 |
@@ -1210,7 +1231,7 @@ AI 助手与会话          234      0      0      0    234
 | DatabaseView.ModelStatistics | 数据库结构浏览 | 已实现 |
 | DatabaseView.MoveToGroup | 数据库结构浏览 | 未实现 |
 | DatabaseView.OpenDataSourcesXml | 数据库结构浏览 | 未实现 |
-| DatabaseView.OpenDdlInConsole | 数据库结构浏览 | 未实现 |
+| DatabaseView.OpenDdlInConsole | 数据库结构浏览 | 已实现 |
 | DatabaseView.OpenFamilyAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.OpenSqlDialects | 数据库结构浏览 | 未实现 |
 | DatabaseView.OpenSqlResolutionScopes | 数据库结构浏览 | 未实现 |
@@ -1218,9 +1239,9 @@ AI 助手与会话          234      0      0      0    234
 | DatabaseView.QualifyIdentifierAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.QuoteIdentifierAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.Refresh | 数据库结构浏览 | 已实现 |
-| DatabaseView.RefreshFragment | 数据库结构浏览 | 未实现 |
+| DatabaseView.RefreshFragment | 数据库结构浏览 | 已实现 |
 | DatabaseView.Restore.Native | 数据库结构浏览 | 未实现 |
-| DatabaseView.ScrollFromEditor | 数据库结构浏览 | 未实现 |
+| DatabaseView.ScrollFromEditor | 数据库结构浏览 | 部分 |
 | DatabaseView.SetAutoIntrospectionLevelAction | 数据库结构浏览 | 未实现 |
 | DatabaseView.SetColor.Propagate | 数据库结构浏览 | 未实现 |
 | DatabaseView.SetColor.Settings | 数据库结构浏览 | 未实现 |
@@ -1231,15 +1252,15 @@ AI 助手与会话          234      0      0      0    234
 | DatabaseView.SetIntrospectionLevel3Action | 数据库结构浏览 | 未实现 |
 | DatabaseView.ShowContentDiff | 数据库结构浏览 | 已实现 |
 | DatabaseView.ShowDiff | 数据库结构浏览 | 已实现 |
-| DatabaseView.ShowDiff.Configured | 数据库结构浏览 | 未实现 |
-| DatabaseView.ShowNewImport | 数据库结构浏览 | 未实现 |
+| DatabaseView.ShowDiff.Configured | 数据库结构浏览 | 部分 |
+| DatabaseView.ShowNewImport | 数据库结构浏览 | 部分 |
 | DatabaseView.ShowScriptDiagnosticTool | 数据库结构浏览 | 未实现 |
-| DatabaseView.SqlGenerator | 数据库结构浏览 | 未实现 |
+| DatabaseView.SqlGenerator | 数据库结构浏览 | 部分 |
 | DatabaseView.Tools.RevertChanges | 数据库结构浏览 | 未实现 |
 | DatabaseView.Tools.ShowChanges | 数据库结构浏览 | 未实现 |
 | DatabaseView.Tools.SubmitChanges | 数据库结构浏览 | 未实现 |
 | DatabaseView.UnInjectLanguage | 数据库结构浏览 | 未实现 |
-| DatabaseView.UnqualifyIdentifierAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.UnqualifyIdentifierAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.UnquoteIdentifierAction | 数据库结构浏览 | 已实现 |
 | DataSharingOptions | 平台通用编辑器动作 | 不做（边界） |
 | DataSource.History.Clear | 数据库结构浏览 | 未实现 |
@@ -1247,7 +1268,7 @@ AI 助手与会话          234      0      0      0    234
 | DataSource.History.Restore.Removed | 数据库结构浏览 | 未实现 |
 | DataViews.Settings | 数据库结构浏览 | 未实现 |
 | DataViews.Settings.Appearance | 数据库结构浏览 | 未实现 |
-| DDL.Editor.Regenerate | 数据库结构浏览 | 未实现 |
+| DDL.Editor.Regenerate | 数据库结构浏览 | 已实现 |
 | Debug | 调试与运行 | 不做（边界） |
 | Debug.PsiViewer | 调试与运行 | 不做（边界） |
 | Debug.PsiViewer.Toggle.UI | 调试与运行 | 不做（边界） |
@@ -1864,7 +1885,7 @@ AI 助手与会话          234      0      0      0    234
 | git4idea.commands.TestGitHttpLoginDialogAction | 版本控制与本地历史 | 不做（边界） |
 | GoGenerateFileAction | 平台通用编辑器动作 | 不做（边界） |
 | GotoAction | 平台通用编辑器动作 | 不做（边界） |
-| GotoBookmark0 | 搜索与导航 | 未实现 |
+| GotoBookmark0 | 搜索与导航 | 部分 |
 | GotoBookmark1 | 搜索与导航 | 已实现 |
 | GotoBookmark2 | 搜索与导航 | 已实现 |
 | GotoBookmark3 | 搜索与导航 | 已实现 |
@@ -1874,32 +1895,32 @@ AI 助手与会话          234      0      0      0    234
 | GotoBookmark7 | 搜索与导航 | 已实现 |
 | GotoBookmark8 | 搜索与导航 | 已实现 |
 | GotoBookmark9 | 搜索与导航 | 已实现 |
-| GotoBookmarkA | 搜索与导航 | 未实现 |
-| GotoBookmarkB | 搜索与导航 | 未实现 |
-| GotoBookmarkC | 搜索与导航 | 未实现 |
-| GotoBookmarkD | 搜索与导航 | 未实现 |
-| GotoBookmarkE | 搜索与导航 | 未实现 |
-| GotoBookmarkF | 搜索与导航 | 未实现 |
-| GotoBookmarkG | 搜索与导航 | 未实现 |
-| GotoBookmarkH | 搜索与导航 | 未实现 |
-| GotoBookmarkI | 搜索与导航 | 未实现 |
-| GotoBookmarkJ | 搜索与导航 | 未实现 |
-| GotoBookmarkK | 搜索与导航 | 未实现 |
-| GotoBookmarkL | 搜索与导航 | 未实现 |
-| GotoBookmarkM | 搜索与导航 | 未实现 |
-| GotoBookmarkN | 搜索与导航 | 未实现 |
-| GotoBookmarkO | 搜索与导航 | 未实现 |
-| GotoBookmarkP | 搜索与导航 | 未实现 |
-| GotoBookmarkQ | 搜索与导航 | 未实现 |
-| GotoBookmarkR | 搜索与导航 | 未实现 |
-| GotoBookmarkS | 搜索与导航 | 未实现 |
-| GotoBookmarkT | 搜索与导航 | 未实现 |
-| GotoBookmarkU | 搜索与导航 | 未实现 |
-| GotoBookmarkV | 搜索与导航 | 未实现 |
-| GotoBookmarkW | 搜索与导航 | 未实现 |
-| GotoBookmarkX | 搜索与导航 | 未实现 |
-| GotoBookmarkY | 搜索与导航 | 未实现 |
-| GotoBookmarkZ | 搜索与导航 | 未实现 |
+| GotoBookmarkA | 搜索与导航 | 已实现 |
+| GotoBookmarkB | 搜索与导航 | 已实现 |
+| GotoBookmarkC | 搜索与导航 | 部分 |
+| GotoBookmarkD | 搜索与导航 | 部分 |
+| GotoBookmarkE | 搜索与导航 | 部分 |
+| GotoBookmarkF | 搜索与导航 | 部分 |
+| GotoBookmarkG | 搜索与导航 | 部分 |
+| GotoBookmarkH | 搜索与导航 | 部分 |
+| GotoBookmarkI | 搜索与导航 | 部分 |
+| GotoBookmarkJ | 搜索与导航 | 部分 |
+| GotoBookmarkK | 搜索与导航 | 部分 |
+| GotoBookmarkL | 搜索与导航 | 部分 |
+| GotoBookmarkM | 搜索与导航 | 部分 |
+| GotoBookmarkN | 搜索与导航 | 部分 |
+| GotoBookmarkO | 搜索与导航 | 部分 |
+| GotoBookmarkP | 搜索与导航 | 部分 |
+| GotoBookmarkQ | 搜索与导航 | 部分 |
+| GotoBookmarkR | 搜索与导航 | 部分 |
+| GotoBookmarkS | 搜索与导航 | 部分 |
+| GotoBookmarkT | 搜索与导航 | 部分 |
+| GotoBookmarkU | 搜索与导航 | 部分 |
+| GotoBookmarkV | 搜索与导航 | 部分 |
+| GotoBookmarkW | 搜索与导航 | 部分 |
+| GotoBookmarkX | 搜索与导航 | 部分 |
+| GotoBookmarkY | 搜索与导航 | 部分 |
+| GotoBookmarkZ | 搜索与导航 | 部分 |
 | GotoChangedFile | 平台通用编辑器动作 | 不做（边界） |
 | GotoClass | 平台通用编辑器动作 | 不做（边界） |
 | GotoCustomRegion | 平台通用编辑器动作 | 不做（边界） |
@@ -2091,8 +2112,8 @@ AI 助手与会话          234      0      0      0    234
 | Jdbc.OpenConsole.New.Generate | 控制台与 SQL 执行 | 已实现 |
 | Jdbc.OpenConsole.New.InPath | 控制台与 SQL 执行 | 已实现 |
 | Jdbc.OpenEditor.Console | 数据库结构浏览 | 未实现 |
-| Jdbc.OpenEditor.Data | 数据库结构浏览 | 未实现 |
-| Jdbc.OpenEditor.DDL | 数据库结构浏览 | 未实现 |
+| Jdbc.OpenEditor.Data | 数据库结构浏览 | 部分 |
+| Jdbc.OpenEditor.DDL | 数据库结构浏览 | 部分 |
 | Jdbc.OpenEditor.Files | 数据库结构浏览 | 未实现 |
 | Jdbc.OpenEditor.Grid.DDL | 数据库结构浏览 | 未实现 |
 | JsonCopyPointer | 平台通用编辑器动作 | 不做（边界） |
@@ -2582,10 +2603,10 @@ AI 助手与会话          234      0      0      0    234
 | SearchContext.InStringLiterals | 搜索与导航 | 未实现 |
 | SearchEverywhere | 搜索与导航 | 已实现 |
 | SearchEverywhere.CompleteCommand | 搜索与导航 | 已实现 |
-| SearchEverywhere.NavigateToNextGroup | 搜索与导航 | 未实现 |
-| SearchEverywhere.NavigateToPrevGroup | 搜索与导航 | 未实现 |
-| SearchEverywhere.NextTab | 搜索与导航 | 未实现 |
-| SearchEverywhere.PrevTab | 搜索与导航 | 未实现 |
+| SearchEverywhere.NavigateToNextGroup | 搜索与导航 | 已实现 |
+| SearchEverywhere.NavigateToPrevGroup | 搜索与导航 | 已实现 |
+| SearchEverywhere.NextTab | 搜索与导航 | 已实现 |
+| SearchEverywhere.PrevTab | 搜索与导航 | 已实现 |
 | SearchEverywhere.SelectItem | 搜索与导航 | 已实现 |
 | SearchEverywhereComponent | 搜索与导航 | 已实现 |
 | SearchEverywhereNewToolbarAction | 搜索与导航 | 未实现 |
@@ -2736,7 +2757,7 @@ AI 助手与会话          234      0      0      0    234
 | sql.ExtractNamedQueryAction | 数据库结构浏览 | 未实现 |
 | sql.IntroduceAliasAction | 数据库结构浏览 | 未实现 |
 | sql.SelectCurrentStatement | 数据库结构浏览 | 已实现 |
-| sql.SelectInDatabaseView | 数据库结构浏览 | 未实现 |
+| sql.SelectInDatabaseView | 数据库结构浏览 | 部分 |
 | SshPromptDialogsInternalAction | 平台通用编辑器动作 | 不做（边界） |
 | Start.Use.Vcs | 平台通用编辑器动作 | 不做（边界） |
 | StartDataGripOnboardingTour | 平台通用编辑器动作 | 不做（边界） |
@@ -2768,11 +2789,11 @@ AI 助手与会话          234      0      0      0    234
 | SwapSidesInDiffWindow | 平台通用编辑器动作 | 不做（边界） |
 | SwapThreeWayColorModeInDiffWindow | 平台通用编辑器动作 | 不做（边界） |
 | SwitchCoverage | 调试与运行 | 不做（边界） |
-| Switcher | 搜索与导航 | 未实现 |
-| SwitcherBackward | 搜索与导航 | 未实现 |
+| Switcher | 搜索与导航 | 已实现 |
+| SwitcherBackward | 搜索与导航 | 已实现 |
 | SwitcherBackwardFallback | 搜索与导航 | 未实现 |
 | SwitcherFallback | 搜索与导航 | 未实现 |
-| SwitcherForward | 搜索与导航 | 未实现 |
+| SwitcherForward | 搜索与导航 | 已实现 |
 | SwitcherForwardFallback | 搜索与导航 | 未实现 |
 | SwitcherIterateItems | 搜索与导航 | 未实现 |
 | SwitcherIterateItemsFallback | 搜索与导航 | 未实现 |
@@ -2899,7 +2920,7 @@ AI 助手与会话          234      0      0      0    234
 | TodoViewGroupByShowModules | 平台通用编辑器动作 | 不做（边界） |
 | TodoViewGroupByShowPackages | 平台通用编辑器动作 | 不做（边界） |
 | ToggleBookmark | 搜索与导航 | 已实现 |
-| ToggleBookmark0 | 搜索与导航 | 未实现 |
+| ToggleBookmark0 | 搜索与导航 | 部分 |
 | ToggleBookmark1 | 搜索与导航 | 已实现 |
 | ToggleBookmark2 | 搜索与导航 | 已实现 |
 | ToggleBookmark3 | 搜索与导航 | 已实现 |
@@ -2909,33 +2930,33 @@ AI 助手与会话          234      0      0      0    234
 | ToggleBookmark7 | 搜索与导航 | 已实现 |
 | ToggleBookmark8 | 搜索与导航 | 已实现 |
 | ToggleBookmark9 | 搜索与导航 | 已实现 |
-| ToggleBookmarkA | 搜索与导航 | 未实现 |
-| ToggleBookmarkB | 搜索与导航 | 未实现 |
-| ToggleBookmarkC | 搜索与导航 | 未实现 |
-| ToggleBookmarkD | 搜索与导航 | 未实现 |
-| ToggleBookmarkE | 搜索与导航 | 未实现 |
-| ToggleBookmarkF | 搜索与导航 | 未实现 |
-| ToggleBookmarkG | 搜索与导航 | 未实现 |
-| ToggleBookmarkH | 搜索与导航 | 未实现 |
-| ToggleBookmarkI | 搜索与导航 | 未实现 |
-| ToggleBookmarkJ | 搜索与导航 | 未实现 |
-| ToggleBookmarkK | 搜索与导航 | 未实现 |
-| ToggleBookmarkL | 搜索与导航 | 未实现 |
-| ToggleBookmarkM | 搜索与导航 | 未实现 |
-| ToggleBookmarkN | 搜索与导航 | 未实现 |
-| ToggleBookmarkO | 搜索与导航 | 未实现 |
-| ToggleBookmarkP | 搜索与导航 | 未实现 |
-| ToggleBookmarkQ | 搜索与导航 | 未实现 |
-| ToggleBookmarkR | 搜索与导航 | 未实现 |
-| ToggleBookmarkS | 搜索与导航 | 未实现 |
-| ToggleBookmarkT | 搜索与导航 | 未实现 |
-| ToggleBookmarkU | 搜索与导航 | 未实现 |
-| ToggleBookmarkV | 搜索与导航 | 未实现 |
-| ToggleBookmarkW | 搜索与导航 | 未实现 |
-| ToggleBookmarkWithMnemonic | 搜索与导航 | 未实现 |
-| ToggleBookmarkX | 搜索与导航 | 未实现 |
-| ToggleBookmarkY | 搜索与导航 | 未实现 |
-| ToggleBookmarkZ | 搜索与导航 | 未实现 |
+| ToggleBookmarkA | 搜索与导航 | 已实现 |
+| ToggleBookmarkB | 搜索与导航 | 已实现 |
+| ToggleBookmarkC | 搜索与导航 | 部分 |
+| ToggleBookmarkD | 搜索与导航 | 部分 |
+| ToggleBookmarkE | 搜索与导航 | 部分 |
+| ToggleBookmarkF | 搜索与导航 | 部分 |
+| ToggleBookmarkG | 搜索与导航 | 部分 |
+| ToggleBookmarkH | 搜索与导航 | 部分 |
+| ToggleBookmarkI | 搜索与导航 | 部分 |
+| ToggleBookmarkJ | 搜索与导航 | 部分 |
+| ToggleBookmarkK | 搜索与导航 | 部分 |
+| ToggleBookmarkL | 搜索与导航 | 部分 |
+| ToggleBookmarkM | 搜索与导航 | 部分 |
+| ToggleBookmarkN | 搜索与导航 | 部分 |
+| ToggleBookmarkO | 搜索与导航 | 部分 |
+| ToggleBookmarkP | 搜索与导航 | 部分 |
+| ToggleBookmarkQ | 搜索与导航 | 部分 |
+| ToggleBookmarkR | 搜索与导航 | 部分 |
+| ToggleBookmarkS | 搜索与导航 | 部分 |
+| ToggleBookmarkT | 搜索与导航 | 部分 |
+| ToggleBookmarkU | 搜索与导航 | 部分 |
+| ToggleBookmarkV | 搜索与导航 | 部分 |
+| ToggleBookmarkW | 搜索与导航 | 部分 |
+| ToggleBookmarkWithMnemonic | 搜索与导航 | 已实现 |
+| ToggleBookmarkX | 搜索与导航 | 部分 |
+| ToggleBookmarkY | 搜索与导航 | 部分 |
+| ToggleBookmarkZ | 搜索与导航 | 部分 |
 | ToggleBreakpointEnabled | 平台通用编辑器动作 | 不做（边界） |
 | ToggleCompactMode | 平台通用编辑器动作 | 不做（边界） |
 | ToggleCompletionHintsAction | 平台通用编辑器动作 | 不做（边界） |

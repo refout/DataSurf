@@ -39,4 +39,77 @@
 
 ## 4. 文件规模
 
-`ResultGridView` 已经有五个分部文件，仍接近五千行。新增网格能力优先落到 `Grid/` 下的新分部文件或独立窗口，不要继续往主文件堆。单个文件超过一千行时，按“渲染 / 交互 / 数据动作”拆开。
+单文件上限 1000 行，超出按职责再拆为 partial 分部。本轮完成的拆分如下，行数为当前工作树实测。
+
+### 4.1 ShellWindow（原 12746 行；主文件 388 行 + 19 个分部，共 20 个文件）
+
+首轮按职责落地 16 个分部，后续导航轮补入 BookmarkLetters、NavRest、Switcher 3 个：
+
+- `Shell/ShellWindow.cs`：主类字段、构造与跨分部共享状态（388 行）。
+- `Shell/ShellWindow.BookmarkLetters.cs`：A–Z 字母书签设置/跳转与助记符入口（81 行）。
+- `Shell/ShellWindow.Connections.cs`：连接列表、断开与连接对话框入口（541 行）。
+- `Shell/ShellWindow.DocumentFiles.cs`：外部 SQL 文件落盘与打开（521 行）。
+- `Shell/ShellWindow.Documents.cs`：查询页签、草稿与页签操作（834 行）。
+- `Shell/ShellWindow.Editor.cs`：编辑器装配、文本获取与占位提示（755 行）。
+- `Shell/ShellWindow.EditorCaret.cs`：光标定位与选区提取（642 行）。
+- `Shell/ShellWindow.EditorTools.cs`：编辑器行号、折叠与工具栏（678 行）。
+- `Shell/ShellWindow.GridOps.cs`：结果网格命令与行列操作（640 行）。
+- `Shell/ShellWindow.Keyboard.cs`：快捷键绑定与命令分发（303 行）。
+- `Shell/ShellWindow.Layout.cs`：分栏、停靠与工作区布局装配（827 行）。
+- `Shell/ShellWindow.Menus.cs`：顶层菜单与右键菜单组装（815 行）。
+- `Shell/ShellWindow.NavRest.cs`：导航/书签/切换器/命令面板动作与自检桥接（76 行）。
+- `Shell/ShellWindow.ResultEdit.cs`：结果单元格编辑与提交（832 行）。
+- `Shell/ShellWindow.Results.cs`：结果区、消息面板与图表窗引用（867 行）。
+- `Shell/ShellWindow.SchemaOps.cs`：结构树动作与对象操作桥接（839 行）。
+- `Shell/ShellWindow.Sessions.cs`：会话标签与会话列表窗（850 行）。
+- `Shell/ShellWindow.Status.cs`：状态栏更新与连接状态（382 行）。
+- `Shell/ShellWindow.Switcher.cs`：切换器浮层打开与步进（53 行）。
+- `Shell/ShellWindow.Tree.cs`：结构树装配、选中项与滚动定位（770 行）。
+
+### 4.2 SchemaTree（原 2654 行；7 个文件）
+
+- `Schema/SchemaTree.cs`：主类、字段与构造（236 行）。
+- `Schema/SchemaTree.Actions.cs`：对象动作派发，含内容比较、建表脚本、家族引用、模型统计、DDL 入控制台（199 行）。
+- `Schema/SchemaTree.DragDrop.cs`：树交互输入，含右键唤起、双击打开、按压与就地类型搜索（189 行）。
+- `Schema/SchemaTree.Expand.cs`：展开/收起与重读元数据，含定位展开、全展全收、缓存丢弃、对象列刷新（226 行）。
+- `Schema/SchemaTree.Menus.cs`：对象/容器右键菜单装配与回调派发（818 行）。
+- `Schema/SchemaTree.Nodes.cs`：节点构建与按需加载，含根层连接节点、容器/对象/子节点异步装配与重试占位（652 行）。
+- `Schema/SchemaTree.SelfTest.cs`：自检与无人值守校验入口，正式运行路径不直接调用（84 行）。
+
+### 4.3 TableEditorWindow（原 2237 行；6 个文件）
+
+- `Schema/TableEditorWindow.cs`：主类与对象模型，新建/修改共用（834 行）。
+- `Schema/TableEditorWindow.Columns.cs`：列配置面板（168 行）。
+- `Schema/TableEditorWindow.Ddl.cs`：DDL 预览选项与预览刷新（68 行）。
+- `Schema/TableEditorWindow.Keys.cs`：主键、外键与唯一约束编辑（350 行）。
+- `Schema/TableEditorWindow.Layout.cs`：结构树、对象编辑器与 Preview 三栏布局装配（641 行）。
+- `Schema/TableEditorWindow.Submit.cs`：提交前校验与语句执行（209 行）。
+
+### 4.4 TableDocument（原 1810 行；5 个文件）
+
+- `Schema/TableDocument.cs`：主类与共享状态（627 行）。
+- `Schema/TableDocument.DataPage.cs`：表数据页取值与渲染（339 行）。
+- `Schema/TableDocument.Editing.cs`：行编辑、改动跟踪与提交（308 行）。
+- `Schema/TableDocument.Paging.cs`：limit/offset 翻页（163 行）。
+- `Schema/TableDocument.StructurePage.cs`：列管理入口按钮与列显示结构（185 行）。
+
+### 4.5 App（原 1585 行；6 个文件）
+
+- `App.axaml.cs`：Application 入口与生命周期接线（75 行）。
+- `App.Startup.cs`：组合根与会话宿主装配（26 行）。
+- `App.Theme.cs`：主题变体、界面偏好与日志级别（17 行）。
+- `App.SelfChecks.Console.cs`：控制台相关无人值守自检（555 行）。
+- `App.SelfChecks.Grid.cs`：结果网格相关无人值守自检（391 行）。
+- `App.SelfChecks.Schema.cs`：结构树、导航、会话等其余无人值守自检（625 行）。
+
+### 4.6 ConnectDialog（原 1156 行；5 个文件）
+
+- `Connections/ConnectDialog.cs`：对话框主类与连接串拼装（652 行）。
+- `Connections/ConnectDialog.Form.cs`：表单字段、架构清单面板与静态排版构件（235 行）。
+- `Connections/ConnectDialog.Transport.cs`：SSH 跳板机、TLS 证书与代理配置读取及回填（89 行）。
+- `Connections/ConnectDialog.Validation.cs`：校验与默认端口/库/用户推导（81 行）。
+- `Connections/ConnectDialog.Test.cs`：自检/调试钩子与失败信息回显（29 行）。
+
+### 4.7 结果网格（待拆）
+
+`ResultGridView` 主文件 4210 行，另有 4 个分部文件，合计 5338 行。新增网格能力优先落到 `Grid/` 下的新分部文件或独立窗口，不要继续往主文件堆；单文件超过一千行时，按“渲染 / 交互 / 数据动作”拆开。
