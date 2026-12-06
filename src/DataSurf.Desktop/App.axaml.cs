@@ -330,6 +330,8 @@ public partial class App : Application
                 await ConsoleRestSelfCheck.RunAsync(window);
             if (Environment.GetEnvironmentVariable("DS_UI_TREEREST") == "1")
                 await TreeRestSelfCheck.RunAsync(window);
+            if (Environment.GetEnvironmentVariable("DS_UI_NAVREST") == "1")
+                await NavRestSelfCheck.RunAsync(window);
             if (Environment.GetEnvironmentVariable("DS_UI_SESSIONS") == "1")
             {
                 for (var wait = 0; wait < 30 && window.SessionForDebug is null; wait++)
