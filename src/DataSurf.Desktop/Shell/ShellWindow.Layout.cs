@@ -639,7 +639,10 @@ internal sealed partial class ShellWindow
         panel.Children.Add(toolsRow);
 
         var scroll = new ScrollViewer { Content = _tree.View, Padding = new Thickness(0, 0, 0, 8) };
-        panel.Children.Add(scroll);
+        var emptyState = BuildEmptyStatePanel();
+        var leftHost = new AvaloniaGrid { Children = { scroll, emptyState } };
+        panel.Children.Add(leftHost);
+        RefreshEmptyStateVisibility();
 
         return new Border
         {
