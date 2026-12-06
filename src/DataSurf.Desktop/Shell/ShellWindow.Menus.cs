@@ -134,14 +134,22 @@ internal sealed partial class ShellWindow
             BuildBookmarkSlotMenu(),
             Item("助记符书签…", () => { ShowMnemonicBookmark(); return Task.CompletedTask; }),
             Item("书签槽位列表…", () => { ShowBookmarksListView(); return Task.CompletedTask; }),
+            Item("新建书签", () => { CreateBookmarkOnCaret(); return Task.CompletedTask; }),
+            Item("分配下一个书签槽", () => { AddAnotherBookmarkSlot(); return Task.CompletedTask; }),
+            Item("收藏全部打开页签", () => { BookmarkOpenTabs(); return Task.CompletedTask; }),
+            BuildBookmarkOptionsMenu(),
             new Separator(),
             Item("切换器…", () => { OpenSwitcher(); return Task.CompletedTask; }),
             Item("切换器下一个", () => { SwitcherForward(); return Task.CompletedTask; }),
             Item("切换器上一个", () => { SwitcherBackward(); return Task.CompletedTask; }),
+            Item("循环选择下一项", () => { SwitcherIterate(); return Task.CompletedTask; }),
+            CheckItem("仅显示修改页", () => _switcher.ChangedOnly, () => ToggleSwitcherChangedOnly()),
             Item("下一候选分组", () => { SearchMoveToGroup(true); return Task.CompletedTask; }),
             Item("上一候选分组", () => { SearchMoveToGroup(false); return Task.CompletedTask; }),
             Item("候选下一标签页", () => { SearchCycleTab(true); return Task.CompletedTask; }),
             Item("候选上一标签页", () => { SearchCycleTab(false); return Task.CompletedTask; }),
+            Item("全局搜索工具条", () => { OpenSearchEverywhereToolbar(); return Task.CompletedTask; }),
+            Item("文件内查找用法", () => { ShowOccurrencesInFile(); return Task.CompletedTask; }),
             new Separator(),
             Item("下一条语句", () => { GoToAdjacentStatement(forward: true); return Task.CompletedTask; }),
             Item("上一条语句", () => { GoToAdjacentStatement(forward: false); return Task.CompletedTask; }),
@@ -704,6 +712,32 @@ internal sealed partial class ShellWindow
         var item = new MenuItem { Header = header };
         item.Click += async (_, _) => await action();
         return item;
+    }
+
+    private MenuItem CheckItem(string header, Func<bool> isChecked, Action toggle)
+    {
+        var item = new MenuItem { Header = header + (isChecked() ? "：开" : "：关") };
+        item.Click += (_, _) => toggle();
+        return item;
+    }
+
+    /// <summary>书签列表窗的展示选项子菜单：确认删除、双向滚动与按行分组。</summary>
+    private MenuItem BuildBookmarkOptionsMenu()
+    {
+        var root = new MenuItem { Header = "书签列表选项" };
+        root.Items.Add(CheckItem("删除前确认",
+            () => _bookmarkOptions.AskBeforeDelete,
+            () => _bookmarkOptions.AskBeforeDelete = !_bookmarkOptions.AskBeforeDelete));
+        root.Items.Add(CheckItem("定位到源",
+            () => _bookmarkOptions.AutoscrollToSource,
+            () => _bookmarkOptions.AutoscrollToSource = !_bookmarkOptions.AutoscrollToSource));
+        root.Items.Add(CheckItem("从源回写选中",
+            () => _bookmarkOptions.AutoscrollFromSource,
+            () => _bookmarkOptions.AutoscrollFromSource = !_bookmarkOptions.AutoscrollFromSource));
+        root.Items.Add(CheckItem("按行分组",
+            () => _bookmarkOptions.GroupByLine,
+            () => _bookmarkOptions.GroupByLine = !_bookmarkOptions.GroupByLine));
+        return root;
     }
 
     /// <summary>工具窗子菜单：把既有面板 / 浮层按工具窗口径挂出独立入口。</summary>
