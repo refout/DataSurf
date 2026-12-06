@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
 using DataSurf.Core.Actions;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell;
 /// <summary>自定义动作管理：列出、编辑、保存、删除、导入导出，运行交给外壳的执行管道。</summary>
@@ -13,22 +14,22 @@ internal sealed class ActionsWindow : Window
     private readonly CustomActionStore _store;
     private readonly Func<CustomAction, Task> _run;
     private readonly ListBox _list = new() { Width = 220 };
-    private readonly TextBox _name = new() { PlaceholderText = "动作名" };
-    private readonly TextBox _description = new() { PlaceholderText = "说明（可选）" };
+    private readonly TextBox _name = new() { PlaceholderText = Ui.T("Action Name") };
+    private readonly TextBox _description = new() { PlaceholderText = Ui.T("Description (optional)") };
     private readonly ComboBox _scope = new()
     {
-        ItemsSource = new[] { "连接级", "表节点" },
+        ItemsSource = new[] { Ui.T("Connection Scope"), Ui.T("Table Node Scope") },
         SelectedIndex = 0,
     };
-    private readonly TextBox _schema = new() { PlaceholderText = "模式（表节点动作）" };
-    private readonly TextBox _table = new() { PlaceholderText = "表名（表节点动作）" };
+    private readonly TextBox _schema = new() { PlaceholderText = Ui.T("Schema (Table Node Action)") };
+    private readonly TextBox _table = new() { PlaceholderText = Ui.T("Table Name (Table Node Action)") };
     private readonly TextBox _sql = new()
     {
         AcceptsReturn = true,
         FontFamily = FontFamily.Parse(Palette.MonoFont),
         FontSize = 12,
         Height = 220,
-        PlaceholderText = "语句，参数用 :name / @name / $1",
+        PlaceholderText = Ui.T("Action Sql Placeholder"),
     };
     private readonly TextBlock _status = new() { FontSize = 12, Foreground = Palette.Muted };
     private string _editingId = string.Empty;
@@ -37,7 +38,7 @@ internal sealed class ActionsWindow : Window
     {
         _store = store;
         _run = run;
-        Title = "自定义动作";
+        Title = Ui.T("Custom Actions");
         Width = 760;
         Height = 620;
         MinHeight = 480;
@@ -47,19 +48,19 @@ internal sealed class ActionsWindow : Window
 
         _list.SelectionChanged += (_, _) => LoadSelected();
 
-        var add = new Button { Content = "新建", MinWidth = 72 };
+        var add = new Button { Content = Ui.T("New"), MinWidth = 72 };
         add.Click += (_, _) => ClearEditor();
-        var save = new Button { Content = "保存", MinWidth = 72 };
+        var save = new Button { Content = Ui.T("Save"), MinWidth = 72 };
         save.Click += (_, _) => SaveCurrent();
-        var remove = new Button { Content = "删除", MinWidth = 72 };
+        var remove = new Button { Content = Ui.T("Delete"), MinWidth = 72 };
         remove.Click += (_, _) => DeleteCurrent();
-        var runButton = new Button { Content = "运行", MinWidth = 72 };
+        var runButton = new Button { Content = Ui.T("Run"), MinWidth = 72 };
         runButton.Click += async (_, _) => await RunCurrentAsync();
-        var export = new Button { Content = "导出", MinWidth = 72 };
+        var export = new Button { Content = Ui.T("Export"), MinWidth = 72 };
         export.Click += async (_, _) => await ExportAsync();
-        var import = new Button { Content = "导入", MinWidth = 72 };
+        var import = new Button { Content = Ui.T("Import"), MinWidth = 72 };
         import.Click += async (_, _) => await ImportAsync();
-        var close = new Button { Content = "关闭", IsCancel = true, MinWidth = 72 };
+        var close = new Button { Content = Ui.T("Close"), IsCancel = true, MinWidth = 72 };
         close.Click += (_, _) => Close();
 
         var editor = new StackPanel
@@ -68,14 +69,14 @@ internal sealed class ActionsWindow : Window
             Margin = new Thickness(0, 2, 4, 0),
             Children =
             {
-                Field("名称", _name),
-                Field("说明", _description),
+                Field(Ui.T("Name"), _name),
+                Field(Ui.T("Description"), _description),
                 new StackPanel
                 {
                     Spacing = 4,
                     Children =
                     {
-                        Label("作用域与绑定"),
+                        Label(Ui.T("Scope and Binding")),
                         new StackPanel
                         {
                             Orientation = Orientation.Horizontal,
@@ -87,7 +88,7 @@ internal sealed class ActionsWindow : Window
                 Field("SQL", _sql),
                 new TextBlock
                 {
-                    Text = "表节点动作只在对应表的右键菜单出现；连接级动作在动作列表里直接运行。",
+                    Text = Ui.T("Action Hint"),
                     FontSize = 11,
                     Foreground = Palette.Faint,
                     TextWrapping = TextWrapping.Wrap,
@@ -142,10 +143,10 @@ internal sealed class ActionsWindow : Window
     {
         var actions = _store.List();
         _list.ItemsSource = actions
-            .Select(action => action.Name + (action.Scope == "node" ? " · " + action.Schema + "." + action.Table : " · 连接"))
+            .Select(action => action.Name + (action.Scope == "node" ? " · " + action.Schema + "." + action.Table : " · " + Ui.T("Action Scope Connection")))
             .ToArray();
         _actions = actions;
-        _status.Text = actions.Count + " 个动作";
+        _status.Text = Ui.T("Actions Count", actions.Count);
     }
 
     private IReadOnlyList<CustomAction> _actions = Array.Empty<CustomAction>();
@@ -185,14 +186,14 @@ internal sealed class ActionsWindow : Window
     {
         if (string.IsNullOrWhiteSpace(_name.Text) || string.IsNullOrWhiteSpace(_sql.Text))
         {
-            _status.Text = "动作要有名字和语句";
+            _status.Text = Ui.T("Action Needs Name and Statement");
             return;
         }
 
         var scope = _scope.SelectedIndex == 1 ? "node" : "connection";
         if (scope == "node" && (string.IsNullOrWhiteSpace(_schema.Text) || string.IsNullOrWhiteSpace(_table.Text)))
         {
-            _status.Text = "表节点动作要填模式和表名";
+            _status.Text = Ui.T("Node Action Needs Schema and Table");
             return;
         }
 
@@ -205,7 +206,7 @@ internal sealed class ActionsWindow : Window
             scope == "node" ? _schema.Text!.Trim() : null,
             scope == "node" ? _table.Text!.Trim() : null,
             _sql.Text!));
-        _status.Text = "已保存";
+        _status.Text = Ui.T("Saved");
         Reload();
     }
 
@@ -219,7 +220,7 @@ internal sealed class ActionsWindow : Window
         _store.Remove(_editingId);
         ClearEditor();
         Reload();
-        _status.Text = "已删除";
+        _status.Text = Ui.T("Deleted");
     }
 
     private async Task RunCurrentAsync()
@@ -232,14 +233,14 @@ internal sealed class ActionsWindow : Window
         var action = _store.List().FirstOrDefault(item => item.Id == _editingId);
         if (action is null)
         {
-            _status.Text = "动作已不存在";
+            _status.Text = Ui.T("Action No Longer Exists");
             return;
         }
 
         try
         {
             await _run(action);
-            _status.Text = "已送入执行管道：" + action.Name;
+            _status.Text = Ui.T("Sent to Pipeline", action.Name);
         }
         catch (ProviderException ex)
         {
@@ -251,7 +252,7 @@ internal sealed class ActionsWindow : Window
     {
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "导出动作",
+            Title = Ui.T("Export Actions"),
             SuggestedFileName = "datasurf-actions.json",
             DefaultExtension = "json",
             FileTypeChoices = new[]
@@ -262,7 +263,7 @@ internal sealed class ActionsWindow : Window
         if (file?.TryGetLocalPath() is { } path)
         {
             _store.Export(path);
-            _status.Text = "已导出：" + path;
+            _status.Text = Ui.T("Exported Actions", path);
         }
     }
 
@@ -270,7 +271,7 @@ internal sealed class ActionsWindow : Window
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "导入动作",
+            Title = Ui.T("Import Actions"),
             AllowMultiple = false,
             FileTypeFilter = new[]
             {
@@ -286,7 +287,7 @@ internal sealed class ActionsWindow : Window
         {
             var added = _store.Import(path);
             Reload();
-            _status.Text = added == 0 ? "没有新增（同 id 已存在）" : "导入 " + added + " 个动作";
+            _status.Text = added == 0 ? Ui.T("No New Actions") : Ui.T("Imported Actions", added);
         }
         catch (ProviderException ex)
         {

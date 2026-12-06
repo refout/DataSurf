@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell;
 
@@ -10,6 +11,8 @@ internal sealed class ConfirmWindow : Window
 {
     private ConfirmWindow(string title, string headline, string detail, string? note, string confirmText)
     {
+        note ??= Ui.T("Confirm Host Note");
+        confirmText = string.IsNullOrWhiteSpace(confirmText) ? Ui.T("Confirm and Record") : confirmText;
         Title = title;
         Width = 520;
         Height = 260;
@@ -17,7 +20,7 @@ internal sealed class ConfirmWindow : Window
         Background = Palette.Surface;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-        var cancel = new Button { Content = "取消", IsCancel = true, MinWidth = 88, Height = 32 };
+        var cancel = new Button { Content = Ui.T("Cancel"), IsCancel = true, MinWidth = 88, Height = 32 };
         var confirm = new Button { Content = confirmText, IsDefault = true, MinWidth = 104, Height = 32 };
         cancel.Click += (_, _) => Close(false);
         confirm.Click += (_, _) => Close(true);
@@ -42,7 +45,7 @@ internal sealed class ConfirmWindow : Window
                 },
             },
         };
-        var resolvedNote = note ?? "确认后会写入已知主机记录；指纹变化时一律拒绝连接。";
+        var resolvedNote = note;
         children.Add(new TextBlock
         {
             Text = resolvedNote,
@@ -79,8 +82,8 @@ internal sealed class ConfirmWindow : Window
         string headline,
         string detail,
         string? note = null,
-        string confirmText = "确认并记录") =>
-        new ConfirmWindow(title, headline, detail, note, confirmText).ShowDialog<bool>(owner);
+        string? confirmText = null) =>
+        new ConfirmWindow(title, headline, detail, note, confirmText ?? string.Empty).ShowDialog<bool>(owner);
 
     /// <summary>自检截图用：直接构造确认框，不走模态等待。</summary>
     internal static ConfirmWindow Create(
@@ -88,6 +91,6 @@ internal sealed class ConfirmWindow : Window
         string headline,
         string detail,
         string? note = null,
-        string confirmText = "确认并记录") =>
-        new(title, headline, detail, note, confirmText);
+        string? confirmText = null) =>
+        new(title, headline, detail, note, confirmText ?? string.Empty);
 }

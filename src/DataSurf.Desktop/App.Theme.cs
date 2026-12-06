@@ -15,6 +15,12 @@ public partial class App
             settings.DarkTheme = !theme.Equals("light", StringComparison.OrdinalIgnoreCase);
         }
 
+        // 自检/截图用：用环境变量覆盖启动语言，便于在不写持久化设置的情况下核对 en-US / 伪本地化。
+        if (Environment.GetEnvironmentVariable("DS_LANGUAGE") is { Length: > 0 } language)
+        {
+            settings.Language = Languages.Normalize(language);
+        }
+
         LocalizationService.Instance.Apply(settings.Language);
         ThemeManager.Apply(settings);
         DataSurf.Core.Diagnostics.Log.SetLevel(settings.LogLevel);

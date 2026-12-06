@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell;
 /// <summary>
@@ -22,7 +23,7 @@ internal sealed class InfoWindow : Window
 
         var close = new Button
         {
-            Content = "关闭",
+            Content = Ui.T("Close"),
             IsDefault = true,
             MinWidth = 88,
             HorizontalAlignment = HorizontalAlignment.Right,

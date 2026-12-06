@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Threading;
 using DataSurf.Abstractions;
 using DataSurf.Core.Diagnostics;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell;
 /// <summary>
@@ -30,7 +31,7 @@ internal sealed class StatusWindow : Window
         _descriptor = descriptor;
         _metrics = ServerMetrics.For(descriptor.Id);
 
-        Title = "状态 · " + descriptor.DisplayName;
+        Title = Ui.T("Status") + " · " + descriptor.DisplayName;
         Width = 880;
         Height = 640;
         Background = Palette.Background;
@@ -40,18 +41,18 @@ internal sealed class StatusWindow : Window
         _summary.Foreground = Palette.Muted;
         _summary.VerticalAlignment = VerticalAlignment.Center;
 
-        _pause.Content = "暂停";
+        _pause.Content = Ui.T("Pause");
         _pause.Click += (_, _) =>
         {
             _paused = !_paused;
-            _pause.Content = _paused ? "继续" : "暂停";
+            _pause.Content = _paused ? Ui.T("Resume") : Ui.T("Pause");
             if (!_paused)
             {
                 _ = RefreshAsync();
             }
         };
 
-        _interval.ItemsSource = new[] { "5 秒", "15 秒", "60 秒" };
+        _interval.ItemsSource = new[] { Ui.T("Seconds 5"), Ui.T("Seconds 15"), Ui.T("Seconds 60") };
         _interval.SelectedIndex = 1;
         _interval.MinWidth = 90;
         _interval.SelectionChanged += (_, _) =>
@@ -95,7 +96,7 @@ internal sealed class StatusWindow : Window
     private Control BuildLayout()
     {
         var header = new DockPanel { Margin = new Thickness(12, 12, 12, 0) };
-        var refresh = new Button { Content = "刷新" };
+        var refresh = new Button { Content = Ui.T("Refresh") };
         refresh.Click += async (_, _) => await RefreshAsync();
         var right = new StackPanel
         {
@@ -106,7 +107,7 @@ internal sealed class StatusWindow : Window
             {
                 new TextBlock
                 {
-                    Text = "刷新间隔",
+                    Text = Ui.T("Refresh Interval"),
                     Foreground = Palette.Muted,
                     FontSize = 11,
                     VerticalAlignment = VerticalAlignment.Center,
@@ -120,7 +121,7 @@ internal sealed class StatusWindow : Window
         header.Children.Add(right);
         header.Children.Add(new TextBlock
         {
-            Text = _descriptor.DisplayName + " · " + (_metrics.Supported ? "服务器指标" : "无可采集指标"),
+            Text = _descriptor.DisplayName + " · " + (_metrics.Supported ? Ui.T("Server Metrics") : Ui.T("No Metrics")),
             Foreground = Palette.TextStrong,
             FontSize = 13,
             VerticalAlignment = VerticalAlignment.Center,
@@ -138,7 +139,7 @@ internal sealed class StatusWindow : Window
                 Padding = new Thickness(12),
                 Child = new TextBlock
                 {
-                    Text = _metrics.UnsupportedReason ?? "该连接没有可采集的指标",
+                    Text = _metrics.UnsupportedReason ?? Ui.T("No Metrics Reason"),
                     Foreground = Palette.Text,
                     FontSize = 12,
                     TextWrapping = TextWrapping.Wrap,
@@ -159,7 +160,7 @@ internal sealed class StatusWindow : Window
 
             var tablesHeader = new TextBlock
             {
-                Text = "前 20 大表（pg_total_relation_size，估算口径）",
+                Text = Ui.T("Top Tables Heading"),
                 Foreground = Palette.Muted,
                 FontSize = 11,
                 Margin = new Thickness(0, 4, 0, 0),
@@ -182,7 +183,7 @@ internal sealed class StatusWindow : Window
     {
         if (!_metrics.Supported)
         {
-            _summary.Text = "未采集：" + (_metrics.UnsupportedReason ?? "provider 未声明 Metrics");
+            _summary.Text = Ui.T("Not Collected", _metrics.UnsupportedReason ?? "provider has no Metrics declared");
             return;
         }
 
@@ -196,7 +197,7 @@ internal sealed class StatusWindow : Window
             }
             catch (ProviderException error)
             {
-                _topTables.SetResult(QueryResult.Empty(TimeSpan.Zero, "表占用采集失败：" + error.Message));
+                _topTables.SetResult(QueryResult.Empty(TimeSpan.Zero, Ui.T("Table Size Failed", error.Message)));
             }
         }
     }
@@ -207,17 +208,17 @@ internal sealed class StatusWindow : Window
         {
             var result = await _session.ExecuteAsync(metric.Sql, CancellationToken.None);
             card.ShowValue(Format(result), DateTime.Now);
-            _summary.Text = "采集于 " + DateTime.Now.ToString("HH:mm:ss") + "，来源见各卡片";
+            _summary.Text = Ui.T("Collected At", DateTime.Now.ToString("HH:mm:ss"));
         }
         catch (ProviderException error)
         {
             card.ShowError(error.Kind == ProviderErrorKind.Permission
-                ? "无权查看：" + error.Message
-                : "采集失败：" + error.Message);
+                ? Ui.T("Permission Denied", error.Message)
+                : Ui.T("Collection Failed", error.Message));
         }
         catch (Exception error)
         {
-            card.ShowError("采集失败：" + error.Message);
+            card.ShowError(Ui.T("Collection Failed", error.Message));
         }
     }
 
@@ -226,7 +227,7 @@ internal sealed class StatusWindow : Window
     {
         if (result.Rows.Count == 0)
         {
-            return "无数据";
+            return Ui.T("No Data");
         }
 
         var row = result.Rows[0];
@@ -238,12 +239,12 @@ internal sealed class StatusWindow : Window
         if (result.Columns.Count == 3
             && result.Columns[0].Name.Equals("active", StringComparison.OrdinalIgnoreCase))
         {
-            return "活动 " + S(row[0]) + " · 空闲 " + S(row[1]) + " · 上限 " + S(row[2]);
+            return Ui.T("Activity Summary", S(row[0]), S(row[1]), S(row[2]));
         }
 
         if (result.Columns.Count == 2 && result.Columns[0].Name.Equals("xact_commit", StringComparison.OrdinalIgnoreCase))
         {
-            return "提交 " + S(row[0]) + " · 回滚 " + S(row[1]);
+            return Ui.T("Xact Summary", S(row[0]), S(row[1]));
         }
 
         return string.Join(" · ", result.Columns.Select((column, index) => column.Name + " " + S(row[index])));
@@ -287,7 +288,7 @@ internal sealed class MetricCard : Border
         _source = metric.Source;
         _meta.Text = _source;
 
-        _retry.Content = "重试";
+        _retry.Content = Ui.T("Retry");
         _retry.IsVisible = false;
         _retry.FontSize = 11;
         _retry.Click += (_, _) =>
@@ -317,7 +318,7 @@ internal sealed class MetricCard : Border
         ToolTip.SetTip(_value, value);
         _value.Foreground = Palette.TextStrong;
         _retry.IsVisible = false;
-        _meta.Text = _source + " · 采集于 " + at.ToString("HH:mm:ss");
+        _meta.Text = Ui.T("Card Meta", _source, at.ToString("HH:mm:ss"));
     }
 
     /// <summary>展示采集失败信息，并露出重试入口。</summary>

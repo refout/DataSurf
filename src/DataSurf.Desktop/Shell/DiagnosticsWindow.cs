@@ -4,6 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using DataSurf.Core.Diagnostics;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell;
 /// <summary>
@@ -11,17 +12,17 @@ namespace DataSurf.Desktop.Shell;
 /// </summary>
 internal sealed class DiagnosticsWindow : Window
 {
-    private readonly CheckBox _logs = new() { Content = "最近 200 条日志", IsChecked = true };
-    private readonly CheckBox _connections = new() { Content = "连接配置（密码字段留空）", IsChecked = true };
-    private readonly CheckBox _settings = new() { Content = "界面设置", IsChecked = true };
-    private readonly CheckBox _localStore = new() { Content = "本地库结构版本与文件清单", IsChecked = true };
+    private readonly CheckBox _logs = new() { Content = Ui.T("Recent 200 Log Entries"), IsChecked = true };
+    private readonly CheckBox _connections = new() { Content = Ui.T("Connection Configuration Note"), IsChecked = true };
+    private readonly CheckBox _settings = new() { Content = Ui.T("Interface Settings"), IsChecked = true };
+    private readonly CheckBox _localStore = new() { Content = Ui.T("Local Store Structure"), IsChecked = true };
     private readonly CheckBox _statements = new();
     private readonly TextBlock _warning = new();
     private readonly TextBlock _result = new();
 
     public DiagnosticsWindow()
     {
-        Title = "导出诊断包";
+        Title = Ui.T("Export Diagnostics Bundle…");
         Width = 560;
         Height = 460;
         CanResize = false;
@@ -29,9 +30,9 @@ internal sealed class DiagnosticsWindow : Window
         Background = Palette.Background;
 
         var count = DiagnosticsPackage.StatementCount();
-        _statements.Content = "附加最近 " + count + " 条语句原文（默认不含）";
+        _statements.Content = Ui.T("Attach Recent Statements", count);
 
-        _warning.Text = "语句原文可能包含表名、字段值等业务信息，导出前请确认接收方；结果集任何情况下都不包含。";
+        _warning.Text = Ui.T("Statement Warning");
         _warning.FontSize = 11;
         _warning.Foreground = Palette.Error;
         _warning.TextWrapping = TextWrapping.Wrap;
@@ -46,7 +47,7 @@ internal sealed class DiagnosticsWindow : Window
 
         var heading = new TextBlock
         {
-            Text = "诊断包内容",
+            Text = Ui.T("Diagnostics Bundle Contents"),
             FontSize = 14,
             FontWeight = FontWeight.SemiBold,
             Foreground = Palette.TextStrong,
@@ -54,16 +55,16 @@ internal sealed class DiagnosticsWindow : Window
 
         var hint = new TextBlock
         {
-            Text = "版本 " + AppInfo.Version + " · 符号 " + AppInfo.SymbolsId + " · 不含语句原文与结果值",
+            Text = Ui.T("Bundle Version Hint", AppInfo.Version, AppInfo.SymbolsId),
             FontSize = 11,
             Foreground = Palette.Faint,
             Margin = new Thickness(0, 4, 0, 12),
         };
 
-        var cancel = new Button { Content = "取消", MinWidth = 80 };
+        var cancel = new Button { Content = Ui.T("Cancel"), MinWidth = 80 };
         cancel.Click += (_, _) => Close();
 
-        var export = new Button { Content = "导出…", MinWidth = 80 };
+        var export = new Button { Content = Ui.T("Export…"), MinWidth = 80 };
         export.Click += async (_, _) => await ExportAsync();
 
         var actions = new StackPanel
@@ -104,7 +105,7 @@ internal sealed class DiagnosticsWindow : Window
     {
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "保存诊断包",
+            Title = Ui.T("Save Diagnostics Bundle"),
             SuggestedFileName = "datasurf-diagnostics-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".zip",
             DefaultExtension = "zip",
             FileTypeChoices = new[]
@@ -129,12 +130,12 @@ internal sealed class DiagnosticsWindow : Window
                 _localStore.IsChecked == true,
                 _statements.IsChecked == true);
             var result = DiagnosticsPackage.Export(path, options, "desktop");
-            _result.Text = "已导出：" + result.Path + "（" + result.Bytes + " B）\n" + string.Join("\n", result.Items);
+            _result.Text = Ui.T("Exported Result", result.Path, result.Bytes) + "\n" + string.Join("\n", result.Items);
             _result.Foreground = Palette.Success;
         }
         catch (Exception ex)
         {
-            _result.Text = "导出失败：" + ex.Message;
+            _result.Text = Ui.T("Export Failed", ex.Message);
             _result.Foreground = Palette.Error;
         }
     }

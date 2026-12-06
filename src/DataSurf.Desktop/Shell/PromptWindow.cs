@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell;
 /// <summary>单行输入窗：重命名 schema/表这类只差一个名字的操作走这里。</summary>
@@ -10,6 +11,8 @@ internal sealed class PromptWindow : Window
 
     private PromptWindow(string title, string label, string value, string submit, string? note)
     {
+        note ??= Ui.T("Rename Note");
+        submit = string.IsNullOrWhiteSpace(submit) ? Ui.T("Submit") : submit;
         Title = title;
         Width = 440;
         Height = 190;
@@ -23,7 +26,7 @@ internal sealed class PromptWindow : Window
             HorizontalAlignment = HorizontalAlignment.Stretch,
         };
 
-        var cancel = new Button { Content = "取消", IsCancel = true, MinWidth = 80 };
+        var cancel = new Button { Content = Ui.T("Cancel"), IsCancel = true, MinWidth = 80 };
         var ok = new Button { Content = submit, IsDefault = true, MinWidth = 80 };
         cancel.Click += (_, _) => Close(null);
         ok.Click += (_, _) =>
@@ -47,7 +50,7 @@ internal sealed class PromptWindow : Window
                 _value,
                 new TextBlock
                 {
-                    Text = note ?? "只改名称，不会复制或移动对象。",
+                    Text = note,
                     FontSize = 11,
                     Foreground = Palette.Faint,
                 },
@@ -74,7 +77,7 @@ internal sealed class PromptWindow : Window
         string title,
         string label,
         string value,
-        string submit = "确定",
+        string? submit = null,
         string? note = null) =>
-        new PromptWindow(title, label, value, submit, note).ShowDialog<string?>(owner);
+        new PromptWindow(title, label, value, submit ?? string.Empty, note).ShowDialog<string?>(owner);
 }
