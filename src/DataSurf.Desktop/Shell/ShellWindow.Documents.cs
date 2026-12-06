@@ -48,6 +48,11 @@ internal sealed partial class ShellWindow
         document.SqlRequested += sql => _ = RunSqlInNewTabAsync(sql);
         document.ExportRequested += (format, result) => _ = ExportAsync(format, result);
         document.DdlRequested += () => _ = ShowTableDdlAsync(container, table);
+        // 表数据页网格复用与控制台结果网格同一组外壳处理器：事件直连，不复制第二套实现。
+        document.Grid.DumpRequested += (_, _) => _ = OpenGridDumpAsync();
+        document.Grid.AddColumnRequested += (_, _) => _ = OpenGridAddColumnAsync();
+        document.Grid.ImportCsvRequested += (_, _) => _ = OpenGridCsvImportAsync();
+        document.Grid.ColumnOptionsRequested += (_, _) => _ = OpenGridColumnOptionsAsync();
         _tableDocs.Add(document);
         _docOrder.Add(document);
         _docHost.Children.Add(document);
@@ -930,7 +935,7 @@ internal sealed partial class ShellWindow
     }
 
     /// <summary>当前页签对应的数据页，不是数据页则为空。</summary>
-    private TableDocument? CurrentTableDoc
+    internal TableDocument? CurrentTableDoc
     {
         get
         {
@@ -938,6 +943,18 @@ internal sealed partial class ShellWindow
             return index >= 0 && index < _docOrder.Count ? _docOrder[index] as TableDocument : null;
         }
     }
+
+    /// <summary>自检回读：当前打开的页签总数。</summary>
+    internal int DocumentCountForTest => _docOrder.Count;
+
+    /// <summary>自检回读：当前查询页签标题。</summary>
+    internal string ActiveQueryTitleForTest => _activeQuery?.Title ?? string.Empty;
+
+    /// <summary>自检回读：当前编辑器文本。</summary>
+    internal string ActiveQueryTextForTest => _editor.Text ?? string.Empty;
+
+    /// <summary>自检回读：当前会话是否处于已连接状态。</summary>
+    internal bool SessionConnectedForTest => _session is not null;
 
     /// <summary>把定义放进新查询页，不执行。</summary>
     private void OpenDdlInTab(string ddl)

@@ -355,7 +355,7 @@ internal sealed partial class TableDocument : UserControl
             Spacing = 4,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, 8, 0),
-            Children = { exportCsv, exportExcel, exportSql },
+            Children = { BuildGrid4Button(), exportCsv, exportExcel, exportSql },
         };
 
         var row = new DockPanel

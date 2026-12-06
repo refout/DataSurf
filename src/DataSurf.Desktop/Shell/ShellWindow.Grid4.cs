@@ -60,6 +60,10 @@ internal sealed partial class ShellWindow
             await _session.ExecuteAsync(plan.Ddl, CancellationToken.None);
             AppendOutput("ALTER TABLE：" + plan.Ddl);
             SetStatus("已加列 " + plan.ColumnName);
+            if (CurrentTableDoc is { } document)
+            {
+                await document.ReloadAsync();
+            }
         }
         catch (ProviderException ex)
         {
@@ -108,15 +112,21 @@ internal sealed partial class ShellWindow
             return;
         }
 
-        var columns = _tableColumns.Count > 0
-            ? _tableColumns
-            : await _session.GetColumnsAsync(schema, table, CancellationToken.None);
+        var columns = grid.TargetColumns.Count > 0
+            ? grid.TargetColumns
+            : _tableColumns.Count > 0
+                ? _tableColumns
+                : await _session.GetColumnsAsync(schema, table, CancellationToken.None);
         var report = await GridCsvImporter.ImportAsync(
             _session, schema, table, columns, path, options, CancellationToken.None);
         if (report.Error is null)
         {
             SetStatus("已导入 " + report.Inserted + " 行");
             AppendOutput("CSV 导入：" + report.Inserted + " 行");
+            if (CurrentTableDoc is { } document)
+            {
+                await document.ReloadAsync();
+            }
         }
         else
         {

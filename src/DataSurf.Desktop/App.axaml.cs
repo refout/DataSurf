@@ -70,6 +70,14 @@ public partial class App : Application
                 return;
             }
 
+            var b1Result = await RunB1ChecksAsync(window, path, desktop);
+            failed |= b1Result.Failed;
+            if (b1Result.Stop)
+            {
+                desktop.Shutdown(0);
+                return;
+            }
+
             await Task.Delay(800);
 
             var width = (int)Math.Max(window.Bounds.Width, 320);

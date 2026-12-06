@@ -294,6 +294,10 @@ internal sealed partial class ShellWindow
         }
     }
 
+    /// <summary>按当前会话 provider 解析 DML 标识符引用方言；未连接退回 PostgreSQL 口径。</summary>
+    private SqlDialect ActiveDialect =>
+        _session is null ? SqlDialect.Postgres : CopyAsSql.FromProviderId(_session.Descriptor.Id);
+
     internal void ShowCellTextInEditor(string text) => ShowTextInEditor("单元格", text);
 
     internal string DebugShowInEditor(string column, string text)
@@ -688,7 +692,7 @@ internal sealed partial class ShellWindow
                     }
                     else if (value is SqlExpressionCellValue expr)
                     {
-                        exprAssignments.Add(UpdatePlanner.Quote(names[column]) + " = " + ResolveExpression(expr));
+                        exprAssignments.Add(UpdatePlanner.Quote(names[column], ActiveDialect) + " = " + ResolveExpression(expr));
                     }
                     else
                     {
@@ -711,17 +715,17 @@ internal sealed partial class ShellWindow
                 IReadOnlyList<object?> parameters;
                 if (normalChanges.Count > 0)
                 {
-                    var plan = UpdatePlanner.PlanWithDefaults(_targetSchema, _targetTable, _tableColumns, originals, normalChanges, defaultColumns);
+                    var plan = UpdatePlanner.PlanWithDefaults(_targetSchema, _targetTable, _tableColumns, originals, normalChanges, defaultColumns, SqlParameterStyle.Named, ActiveDialect);
                     sql = MergeExpressionAssignments(plan.Sql, exprAssignments);
                     parameters = plan.Parameters;
                 }
                 else
                 {
                     var assignments = defaultColumns
-                        .Select(static column => UpdatePlanner.Quote(column) + " = DEFAULT")
+                        .Select(column => UpdatePlanner.Quote(column, ActiveDialect) + " = DEFAULT")
                         .Concat(exprAssignments)
                         .ToArray();
-                    var defaultPlan = BuildDefaultUpdateSql(_targetSchema, _targetTable, _tableColumns, originals, assignments);
+                    var defaultPlan = BuildDefaultUpdateSql(_targetSchema, _targetTable, _tableColumns, originals, assignments, ActiveDialect);
                     sql = defaultPlan.Sql;
                     parameters = defaultPlan.Parameters;
                 }

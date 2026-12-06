@@ -1,5 +1,6 @@
 using System.Text;
 using DataSurf.Abstractions;
+using DataSurf.Core.Sql;
 
 namespace DataSurf.Core.Editing;
 
@@ -13,7 +14,8 @@ public static class InsertPlanner
         string table,
         IReadOnlyList<ColumnInfo> columns,
         IReadOnlyList<CellChange> values,
-        SqlParameterStyle style = SqlParameterStyle.Named)
+        SqlParameterStyle style = SqlParameterStyle.Named,
+        SqlDialect dialect = SqlDialect.Postgres)
     {
         var byName = columns.ToDictionary(static column => column.Name, StringComparer.OrdinalIgnoreCase);
         var names = new List<string>();
@@ -25,11 +27,11 @@ public static class InsertPlanner
                 throw new ProviderException(ProviderErrorKind.Unknown, "表里没有这一列：" + value.Column);
             }
 
-            names.Add(Quote(column.Name));
+            names.Add(Quote(column.Name, dialect));
             parameters.Add(ValueCoercion.Coerce(value.Value, column));
         }
 
-        var target = Qualified(schema, table);
+        var target = Qualified(schema, table, dialect);
         var sql = names.Count == 0
             ? "insert into " + target + " default values"
             : new StringBuilder()
@@ -42,10 +44,10 @@ public static class InsertPlanner
         return new PlannedInsert(sql, parameters);
     }
 
-    private static string Qualified(string schema, string table) =>
-        string.IsNullOrWhiteSpace(schema) ? Quote(table) : Quote(schema) + "." + Quote(table);
+    private static string Qualified(string schema, string table, SqlDialect dialect) =>
+        string.IsNullOrWhiteSpace(schema) ? Quote(table, dialect) : Quote(schema, dialect) + "." + Quote(table, dialect);
 
-    private static string Quote(string identifier) => '"' + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + '"';
+    private static string Quote(string identifier, SqlDialect dialect) => CopyAsSql.Quote(identifier, dialect);
 
     private static string Placeholder(SqlParameterStyle style, int index) =>
         style == SqlParameterStyle.Named ? "@p" + index : "$" + index;

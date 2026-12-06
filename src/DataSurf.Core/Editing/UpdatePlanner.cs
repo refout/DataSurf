@@ -1,5 +1,6 @@
 using System.Text;
 using DataSurf.Abstractions;
+using DataSurf.Core.Sql;
 
 namespace DataSurf.Core.Editing;
 
@@ -22,7 +23,8 @@ public static class UpdatePlanner
         IReadOnlyList<ColumnInfo> columns,
         IReadOnlyDictionary<string, object?> originalValues,
         IReadOnlyList<CellChange> changes,
-        SqlParameterStyle style = SqlParameterStyle.Named)
+        SqlParameterStyle style = SqlParameterStyle.Named,
+        SqlDialect dialect = SqlDialect.Postgres)
     {
         if (changes.Count == 0)
         {
@@ -46,7 +48,7 @@ public static class UpdatePlanner
         var primaryKeys = columns.Where(static column => column.IsPrimaryKey).ToArray();
         if (primaryKeys.Length == 0)
         {
-            throw new ProviderException(ProviderErrorKind.Unknown, "表 " + Qualified(schema, table) + " 没有主键，无法定位要修改的行");
+            throw new ProviderException(ProviderErrorKind.Unknown, "表 " + Qualified(schema, table, dialect) + " 没有主键，无法定位要修改的行");
         }
 
         var parameters = new List<object?>();
@@ -54,7 +56,7 @@ public static class UpdatePlanner
         foreach (var change in changes)
         {
             parameters.Add(ValueCoercion.Coerce(change.Value, byName[change.Column]));
-            assignments.Add(Quote(change.Column) + " = " + Placeholder(style, parameters.Count));
+            assignments.Add(Quote(change.Column, dialect) + " = " + Placeholder(style, parameters.Count));
         }
 
         var conditions = new List<string>();
@@ -66,11 +68,11 @@ public static class UpdatePlanner
             }
 
             parameters.Add(ValueCoercion.Coerce(keyValue, key));
-            conditions.Add(Quote(key.Name) + " = " + Placeholder(style, parameters.Count));
+            conditions.Add(Quote(key.Name, dialect) + " = " + Placeholder(style, parameters.Count));
         }
 
         var sql = new StringBuilder()
-            .Append("update ").Append(Qualified(schema, table))
+            .Append("update ").Append(Qualified(schema, table, dialect))
             .Append(" set ").Append(string.Join(", ", assignments))
             .Append(" where ").Append(string.Join(" and ", conditions))
             .ToString();
@@ -90,24 +92,32 @@ public static class UpdatePlanner
         IReadOnlyDictionary<string, object?> originalValues,
         IReadOnlyList<CellChange> changes,
         IReadOnlyList<string> defaultColumns,
-        SqlParameterStyle style = SqlParameterStyle.Named)
+        SqlParameterStyle style = SqlParameterStyle.Named,
+        SqlDialect dialect = SqlDialect.Postgres)
     {
-        var plan = Plan(schema, table, columns, originalValues, changes, style);
+        var plan = Plan(schema, table, columns, originalValues, changes, style, dialect);
         if (defaultColumns.Count == 0)
         {
             return plan;
         }
 
-        var defaults = string.Join(", ", defaultColumns.Select(static column => Quote(column) + " = DEFAULT"));
+        var defaults = string.Join(", ", defaultColumns.Select(column => Quote(column, dialect) + " = DEFAULT"));
         var sql = plan.Sql.Replace(" where ", ", " + defaults + " where ", StringComparison.OrdinalIgnoreCase);
         return new PlannedUpdate(sql, plan.Parameters);
     }
 
-    /// <summary>标识符一律加双引号并把内部双引号翻倍；schema 为空时只写表名。</summary>
-    public static string Qualified(string schema, string table) =>
-        string.IsNullOrWhiteSpace(schema) ? Quote(table) : Quote(schema) + "." + Quote(table);
+    /// <summary>schema 为空时只写表名；标识符按方言引用。</summary>
+    public static string Qualified(string schema, string table, SqlDialect dialect) =>
+        string.IsNullOrWhiteSpace(schema) ? Quote(table, dialect) : Quote(schema, dialect) + "." + Quote(table, dialect);
 
-    public static string Quote(string identifier) => '"' + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + '"';
+    /// <summary>PostgreSQL 口径限定名，供既有单条调用方沿用。</summary>
+    public static string Qualified(string schema, string table) => Qualified(schema, table, SqlDialect.Postgres);
+
+    /// <summary>标识符按方言加引号：PG/SQLite 双引号、MySQL 反引号、SQL Server 方括号。</summary>
+    public static string Quote(string identifier, SqlDialect dialect) => CopyAsSql.Quote(identifier, dialect);
+
+    /// <summary>PostgreSQL 口径双引号，供既有单条调用方沿用。</summary>
+    public static string Quote(string identifier) => Quote(identifier, SqlDialect.Postgres);
 
     private static string Placeholder(SqlParameterStyle style, int index) =>
         style == SqlParameterStyle.Named ? "@p" + index : "$" + index;

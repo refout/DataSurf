@@ -23,14 +23,40 @@ internal sealed partial class ShellWindow
     internal async Task<(bool Ok, string Message)> SubmitPendingAsync()
     {
         var had = ActiveGrid.HasEdits;
-        await CommitEditsAsync();
-        return had && !ActiveGrid.HasEdits ? (true, "待提交变更已落库") : (false, "提交未完成或没有待提交变更");
+        if (!had)
+        {
+            return (false, "没有待提交变更");
+        }
+
+        // 活动页可能是表数据页（TableDocument），它的待提交改动走文档自己的提交链路；
+        // 查询结果页才走控制台结果网格的提交链路。两条链路写库后都会重新取数。
+        if (CurrentTableDoc is { } document)
+        {
+            await document.DebugCommitAsync();
+        }
+        else
+        {
+            await CommitEditsAsync();
+        }
+
+        var cleared = !ActiveGrid.HasEdits;
+        SetStatus(cleared ? "待提交变更已落库" : "还有待提交的改动未写回库", error: !cleared);
+        return cleared ? (true, "待提交变更已落库") : (false, "提交未完成或没有待提交变更");
     }
 
     internal (bool Ok, string Message) RevertPendingRecord(ChangeRecord record)
     {
         ActiveGrid.ClearEdits();
-        UpdateEditBar();
+        if (CurrentTableDoc is { } document)
+        {
+            document.RefreshEditBar();
+        }
+        else
+        {
+            UpdateEditBar();
+        }
+
+        SetStatus("已撤销待提交改动");
         return (true, "已撤销待提交修改：" + record.Display);
     }
 
@@ -109,14 +135,27 @@ internal sealed partial class ShellWindow
                 _editor.Text = content;
                 return Task.CompletedTask;
             },
-            content =>
-            {
-                AddQueryTab();
-                _editor.Text = content;
-                return Task.CompletedTask;
-            },
+            RestoreHistoryAsNewAsync,
             message => SetStatus(message));
         panel.Show(this);
+    }
+
+    /// <summary>历史版本还原到新页签：源文件已不存在时只能走这条路径，新页签带“历史还原”标题。</summary>
+    internal Task RestoreHistoryAsNewAsync(string content)
+    {
+        AddQueryTab();
+        _editor.Text = content;
+        if (_activeQuery is not null)
+        {
+            var source = Path.GetFileName(_filePath) ?? "history";
+            _activeQuery.Title = "历史还原 · " + source;
+            if (_activeQuery.HeaderText is { } label)
+            {
+                label.Text = _activeQuery.Title;
+            }
+        }
+
+        return Task.CompletedTask;
     }
 
     internal void ShowFavoritesToolWindow()
