@@ -37,18 +37,18 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 版本控制与本地历史 | 329 | 0 | 1 | 0 | 328 | — | 0.2% |
 | 调试与运行 | 154 | 0 | 0 | 0 | 154 | — | 0% |
-| 结果网格 | 128 | 95 | 12 | 21 | 0 | 78.9% | 78.9% |
+| 结果网格 | 128 | 97 | 12 | 19 | 0 | 80.5% | 80.5% |
 | 控制台与 SQL 执行 | 39 | 29 | 5 | 5 | 0 | 80.8% | 80.8% |
 | 内置文本编辑 | 8 | 0 | 0 | 0 | 8 | — | 0% |
 | 平台通用编辑器动作 | 1084 | 20 | 1 | 0 | 1063 | — | 1.9% |
-| 数据库结构浏览 | 154 | 47 | 15 | 92 | 0 | 35.4% | 35.4% |
+| 数据库结构浏览 | 154 | 52 | 18 | 84 | 0 | 39.6% | 39.6% |
 | 搜索与导航 | 218 | 79 | 58 | 65 | 16 | 49.5% | 49.5% |
 | 图表与图示 | 121 | 0 | 0 | 0 | 121 | — | 0% |
 | 外部系统与构建 | 263 | 0 | 0 | 0 | 263 | — | 0% |
 | 文档与富文本 | 77 | 0 | 0 | 0 | 77 | — | 0% |
 | 终端 | 57 | 0 | 0 | 0 | 57 | — | 0% |
 | AI 助手与会话 | 234 | 0 | 0 | 0 | 234 | — | 0% |
-| **合计** | **2866** | **270** | **92** | **183** | **2321** | **54.7%** | **11.0%** |
+| **合计** | **2866** | **277** | **95** | **173** | **2321** | **56.3%** | **11.3%** |
 
 
 ## 2. 分组规则与复算方法
@@ -108,22 +108,22 @@ $actions.Count   # 必须为 2866
 pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 ```
 
-复算输出（2026-12-06，结果网格第三批回填 5 条已实现后复算）：
+复算输出（2026-12-06，连接空态/链接数据源/脚本目录批次回填后复算）：
 
 ```text
 === 附录 A 复算输出 ===
 清单 action 总数: 2866
-已实现: 270  部分: 92  未实现: 183  不做（边界）: 2321
+已实现: 277  部分: 95  未实现: 173  不做（边界）: 2321
 状态数合计: 2866
 
 模块                 条数    已实现     部分    未实现     不做
 版本控制与本地历史         329      0      1      0    328
 调试与运行             154      0      0      0    154
-结果网格              128     95     12     21      0
+结果网格              128     97     12     19      0
 控制台与 SQL 执行        39     29      5      5      0
 内置文本编辑              8      0      0      0      8
 平台通用编辑器动作        1084     20      1      0   1063
-数据库结构浏览           154     47     15     92      0
+数据库结构浏览           154     52     18     84      0
 搜索与导航             218     79     58     65     16
 图表与图示             121      0      0      0    121
 外部系统与构建           263      0      0      0    263
@@ -131,9 +131,9 @@ pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 终端                 57      0      0      0     57
 AI 助手与会话          234      0      0      0    234
 
-数据库域: 已实现 250 部分 90 条数 539 / 539
-数据库域覆盖率: 54.7%
-全量参考覆盖率: 11.0%
+数据库域: 已实现 257 部分 93 条数 539 / 539
+数据库域覆盖率: 56.3%
+全量参考覆盖率: 11.3%
 ```
 
 ## 3. 已实现 / 部分明细表
@@ -426,7 +426,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 
 - **结果网格**：未实现 26 条；代表性 id：Console.TableResult.AddColumn、Console.TableResult.DeleteRows、Console.TableResult.LoadFile、Console.TableResult.OpenLocalFileAction、Console.TableResult.ShowDumpDialogGrid、Console.TableResult.SkipComputedColumns、Console.TableResult.ToggleSqlExpressionMode、Console.TableResult.EditMaximized.Record.ToggleLayout
 - **控制台与 SQL 执行**：未实现 5 条；代表性 id：Console.Jdbc.Debug、Console.Jdbc.RoleAndWarehouseChooser、Console.Toggle.Notebook.Mode、Console.Transaction.Debug.LogTxState、Jdbc.OpenConsole.Any
-- **数据库结构浏览**：未实现 92 条；代表性 id：Database.Output.ChooseClient、Database.Output.OpenClientInEditor、Database.Output.RenameTab、Database.SendQueryToWorkspaceConsole、DatabaseView.AddDataSourceFromUrl、DatabaseView.AddDriver
+- **数据库结构浏览**：未实现 84 条；代表性 id：Database.Output.ChooseClient、Database.Output.OpenClientInEditor、Database.Output.RenameTab、Database.SendQueryToWorkspaceConsole、DatabaseView.AddDataSourceFromUrl、DatabaseView.AddDriver
 - **搜索与导航**：未实现 65 条；代表性 id：ActivateAIAssistantToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
 
 本批判不做的主要成因（按分组，不逐条铺开）：
@@ -1091,8 +1091,8 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Console.TableResult.Find | 结果网格 | 已实现 |
 | Console.TableResult.FindInGrid | 结果网格 | 已实现 |
 | Console.TableResult.FirstPage | 结果网格 | 已实现 |
-| Console.TableResult.GoToAggregatorsScriptsDirectory | 结果网格 | 未实现 |
-| Console.TableResult.GoToExtractorsScriptsDirectory | 结果网格 | 未实现 |
+| Console.TableResult.GoToAggregatorsScriptsDirectory | 结果网格 | 已实现 |
+| Console.TableResult.GoToExtractorsScriptsDirectory | 结果网格 | 已实现 |
 | Console.TableResult.GotoReferencedResult | 结果网格 | 已实现 |
 | Console.TableResult.GotoReferencingResult | 结果网格 | 已实现 |
 | Console.TableResult.Header.ChangeColumnLanguage | 结果网格 | 已实现 |
@@ -1241,7 +1241,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.CopyDdlFromDbAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.CopyTable | 数据库结构浏览 | 已实现 |
 | DatabaseView.CreateDataSourceFromSettings | 数据库结构浏览 | 已实现 |
-| DatabaseView.CreateDdlMapping | 数据库结构浏览 | 未实现 |
+| DatabaseView.CreateDdlMapping | 数据库结构浏览 | 已实现 |
 | DatabaseView.CreateNewFolder | 数据库结构浏览 | 未实现 |
 | DatabaseView.DataSourceCopyAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.DataSourceCutAction | 数据库结构浏览 | 未实现 |
@@ -1271,9 +1271,9 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.EmptyState.CreateDataSource.CreateMSSqlDataSource | 数据库结构浏览 | 已实现 |
 | DatabaseView.EmptyState.CreateDataSource.CreateMySQLDataSource | 数据库结构浏览 | 已实现 |
 | DatabaseView.EmptyState.CreateDataSource.CreatePostgresDataSource | 数据库结构浏览 | 已实现 |
-| DatabaseView.EmptyState.CreateMySqlDemoDataSource | 数据库结构浏览 | 未实现 |
-| DatabaseView.EmptyState.CreatePostgresDemoDataSource | 数据库结构浏览 | 未实现 |
-| DatabaseView.EmptyState.CreateSqliteDemoDataSource | 数据库结构浏览 | 未实现 |
+| DatabaseView.EmptyState.CreateMySqlDemoDataSource | 数据库结构浏览 | 部分 |
+| DatabaseView.EmptyState.CreatePostgresDemoDataSource | 数据库结构浏览 | 部分 |
+| DatabaseView.EmptyState.CreateSqliteDemoDataSource | 数据库结构浏览 | 已实现 |
 | DatabaseView.ExecuteRoutine | 数据库结构浏览 | 已实现 |
 | DatabaseView.ExpandColumnList | 数据库结构浏览 | 已实现 |
 | DatabaseView.FillCache | 数据库结构浏览 | 已实现 |
@@ -1291,16 +1291,16 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.ForgetModelAction | 数据库结构浏览 | 未实现 |
 | DatabaseView.ForgetSchemaAction | 数据库结构浏览 | 部分 |
 | DatabaseView.FullTextSearch | 数据库结构浏览 | 部分 |
-| DatabaseView.GoToScriptsDirectory | 数据库结构浏览 | 未实现 |
+| DatabaseView.GoToScriptsDirectory | 数据库结构浏览 | 已实现 |
 | DatabaseView.HideSchemasAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.ImportDataSources | 数据库结构浏览 | 未实现 |
 | DatabaseView.ImportFromSql | 数据库结构浏览 | 未实现 |
 | DatabaseView.ImportNew | 数据库结构浏览 | 未实现 |
 | DatabaseView.InjectLanguage | 数据库结构浏览 | 未实现 |
 | DatabaseView.LayoutSqlDataSource | 数据库结构浏览 | 未实现 |
-| DatabaseView.LinkedDataSource.ClearMapping | 数据库结构浏览 | 未实现 |
-| DatabaseView.LinkedDataSource.CreateDataSource | 数据库结构浏览 | 未实现 |
-| DatabaseView.LinkedDataSource.Navigate | 数据库结构浏览 | 未实现 |
+| DatabaseView.LinkedDataSource.ClearMapping | 数据库结构浏览 | 已实现 |
+| DatabaseView.LinkedDataSource.CreateDataSource | 数据库结构浏览 | 部分 |
+| DatabaseView.LinkedDataSource.Navigate | 数据库结构浏览 | 已实现 |
 | DatabaseView.ModelStatistics | 数据库结构浏览 | 已实现 |
 | DatabaseView.MoveToGroup | 数据库结构浏览 | 未实现 |
 | DatabaseView.OpenDataSourcesXml | 数据库结构浏览 | 未实现 |
