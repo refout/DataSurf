@@ -20,6 +20,13 @@ internal static class NavRestSelfCheck
         Console.OutputEncoding = System.Text.Encoding.UTF8;
         var flags = new Dictionary<string, int>(StringComparer.Ordinal);
 
+        // 先等启动期的自动连接落定，再跑界面动作：远程库（尤其 MySQL 首次握手）
+        // 要 7 秒以上，先做界面动作会把连接完成时间挤出等待窗口。
+        for (var wait = 0; wait < 150 && window.SessionForDebug is null; wait++)
+        {
+            await Task.Delay(200);
+        }
+
         window.SetEditorTextForTest("select alpha;\nselect beta;\nselect gamma;");
 
         // 字母槽 A/B：设置后回读槽位行号，跳转后校验光标落在该行。
@@ -71,7 +78,9 @@ internal static class NavRestSelfCheck
         var afterDelete = view.CountForTest;
         flags["bmvDelete"] = view.DeleteSelectedForTest() && view.CountForTest == afterDelete - 1 ? 1 : 0;
 
-        for (var wait = 0; wait < 30 && window.SessionForDebug is null; wait++)
+        // 远程库（尤其 MySQL 首次握手）连接可能要 7 秒以上，等 60 轮共 12 秒，
+        // 和 Schema 侧 TREEREST 自检的等待窗口保持一致。
+        for (var wait = 0; wait < 150 && window.SessionForDebug is null; wait++)
         {
             await Task.Delay(200);
         }
