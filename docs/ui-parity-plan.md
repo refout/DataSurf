@@ -192,13 +192,327 @@
 
 ## 6. 现状测绘（代码侧）
 
-| 现状文件 | 行数级 | 现状 | 目标 |
-| --- | --- | --- | --- |
-| `Shell/SettingsWindow.cs` 及 7 个分部 | 见测绘结果 | 仅数据模型可用，布局未按 DataGrip 重排 | 按第 2 节重排，缺项补齐 |
-| `Connections/ConnectDialog*.cs` | 见测绘结果 | 字段不全、分页不全 | 按第 3 节补齐 |
-| `Connections/DataSourceSettingsPage.cs` | 见测绘结果 | 表单可用但不是 DataGrip 分页结构 | 作为两条线唯一接口，内部重排 |
+测绘基线：worktree `wt/p4-map`，代码对齐 `origin/main`（6690e00）；下列 file:line 均为该基线行号。结论分三档：已有 / 部分 / 缺失。
 
-测绘结果由 P4 测绘批次回填（逐项 字段 → 现有 file:line → 缺失项）。
+### 6.1 总览
+
+| 现状文件 | 行数 | 现状要点 | 目标 |
+| --- | --- | --- | --- |
+| `Shell/SettingsWindow.cs` 及 10 个分部 | 1349（主 408 + 分部 941） | 左树 + 搜索 + 卡片 + Apply/OK/Cancel 骨架已搭；7 页均为部分实现，缺项见 6.2 | 按第 2 节重排，缺项补齐 |
+| `Connections/ConnectDialog*.cs`（12 个分部） | 1927 | 五分页骨架已搭；General/Options/SSH-SSL/Schemas 部分实现，Advanced 仅只读回显 | 按第 3 节补齐 |
+| `Connections/DataSourceSettingsPage.cs` | 148 | 纯只读列表 UserControl，无分页表单结构 | 作为两条线唯一接口，内部重排 |
+| `Connections/NewDataSourceWizard.cs` + `NewDataSourceWizardModel.cs` | 249 + 49 | 单步 provider 选择 → 复用 ConnectDialog → 落盘；无独立字段 | 跟随弹窗线重排 |
+| `Core/Settings/UiSettings.cs` | 518 | 偏好字段齐全但近半数无设置窗界面；落盘/读取闭环 | 缺界面项补绑定 |
+| `Core/Connections/ConnectionStore.cs` | 505 | 连接/凭据落盘闭环；第 3 节部分字段尚无持久化位置 | 随弹窗字段补模型 |
+
+### 6.2 设置窗 `Shell/SettingsWindow*.cs`
+
+**窗口骨架（`SettingsWindow.cs`，408 行）**
+
+| 目标项 | 现状 file:line | 结论 |
+| --- | --- | --- |
+| 模态窗 + 左侧分类 + 顶部搜索 + 右侧卡片 | 构造 `:58-118`；搜索框 `:90-94`；导航 `Tree.cs:44-84` | 已有 |
+| 底部 Apply / OK / Cancel | `SettingsWindow.cs:133-158` | 已有 |
+| Reset to Default（仅当前页 + 二次确认） | 全文件无 Reset/重置入口 | 缺失 |
+| 改动标记（未保存项竖条/星号） | 仅 `_dirty` 开关控制 Apply 按钮可用 `:176-180`；无逐行标记 | 部分 |
+| 锁定项置灰并显示来源 | `:289-295`；锁定解析 `Diagnostics.cs:98-147` | 已有 |
+| 搜索定位到具体设置项（跳卡 + 高亮行） | `Search.cs:7-20` 过滤页；`:22-34` 行透明度/底色高亮 | 部分 |
+| 草稿隔离（Cancel 丢弃） | `Draft.cs:7-86`；提交 `SettingsWindow.cs:161-171` | 已有 |
+
+**Appearance 页（`SettingsWindow.Appearance.cs`，86 行）**
+
+| 目标项 | 现状 file:line | 结论 |
+| --- | --- | --- |
+| 主题 Light / Dark / 跟随系统 | `:14-27` | 已有 |
+| 界面字号 | `:56-62` 注释「整体界面字号暂未单独持久化」，无控件 | 缺失 |
+| 紧凑模式 | `:29-44` 密度档落到 `GridRowHeight`，与网格行高双向同步；非全局密度 | 部分 |
+| 工具窗字体 | 无控件、无字段 | 缺失 |
+| 界面语言（清单外） | `:46` 仅「简体中文」单选项 | 已有 |
+
+**Editor 页（`SettingsWindow.Editor.cs`，48 行）**
+
+| 目标项 | 现状 file:line | 结论 |
+| --- | --- | --- |
+| 编辑器字号 | `:9-14` | 已有 |
+| 字体族 / 行高 | 无控件、无字段 | 缺失 |
+| 连字 | 无 | 缺失 |
+| 光标样式与闪烁 | 无 | 缺失 |
+| 代码折叠默认 | 无 | 缺失 |
+| 智能键（补全 / 括号 / 引号） | 无 | 缺失 |
+| 行号（清单外） | `:16-22` | 已有 |
+| 错误 / 拼写检查开关（清单外） | `:24-38` | 已有 |
+
+**Database 页（`SettingsWindow.DataSources.cs`，157 行）**
+
+| 目标项 | 现状 file:line | 结论 |
+| --- | --- | --- |
+| 数据源列表入口 | `:14-39`（行内编辑 + 新建按钮） | 已有 |
+| 嵌入 `DataSourceSettingsPage` | `:123-144` | 已有 |
+| 驱动目录 | 无控件、无字段 | 缺失 |
+| Schema 默认 | 无（弹窗 Options 页有默认 schema 文本框，设置页未暴露） | 缺失 |
+| SQL 方言默认 | 无 | 缺失 |
+| 解析作用域（schema 搜索路径） | 无 | 缺失 |
+
+**SQL Execution 页（`SettingsWindow.SqlExecution.cs`，77 行）**
+
+| 目标项 | 现状 file:line | 结论 |
+| --- | --- | --- |
+| 连接超时 / 命令超时（语句超时） | `:17-28` / `:30-41` | 已有 |
+| 结果行数上限 | `:9-15` | 已有 |
+| 事务控制（自动提交 / 手动） | 无 | 缺失 |
+| 执行前确认 | 无 | 缺失 |
+
+**Data Editor and Viewer 页（`SettingsWindow.GridExport.cs`，88 行）**
+
+| 目标项 | 现状 file:line | 结论 |
+| --- | --- | --- |
+| 网格字号 / 行高 | `:29-34` / `:11-27` | 已有 |
+| 值编辑器（自动换行 / 最大行数） | 无控件、无字段 | 缺失 |
+| NULL 显示 | 无界面；`UiSettings.CsvNullText` 字段存在但未接控件 | 缺失 |
+| 二进制显示 | 无 | 缺失 |
+| 导出格式 / 编码（清单外） | `:36-47` / `:49-59` | 已有 |
+
+**Keymap 页（`SettingsWindow.Keymap.cs`，86 行）**
+
+| 目标项 | 现状 file:line | 结论 |
+| --- | --- | --- |
+| 键位方案下拉（default / idea / vscode） | `:11-21` | 部分 |
+| 动作 id → 快捷键可编辑键位表 | 无；`:27-51` 为静态只读快捷键清单 | 缺失 |
+| 冲突检测 | 无 | 缺失 |
+| 恢复默认 | 无 | 缺失 |
+
+**Diagnostics / Logs 页（`SettingsWindow.Diagnostics.cs`，147 行）**
+
+| 目标项 | 现状 file:line | 结论 |
+| --- | --- | --- |
+| 日志级别 | `:15-26` | 已有 |
+| 日志目录 | `:49-61` 仅回显数据目录路径，无独立日志目录控件 | 部分 |
+| 诊断信息导出 | 无 | 缺失 |
+| 会话恢复 / 默认时区 / 配置包 / 锁定来源（清单外） | `:28-47`、`:78-82` | 已有 |
+
+**配套分部**：`Draft.cs` 86 行（草稿字段 `:9-41`，Capture `:43-62`，ApplyTo `:65-85`）；`Search.cs` 78 行；`Tree.cs` 88 行（页键 `:11-17`，目录 `:19-42`）。
+
+### 6.3 偏好模型 `Core/Settings/UiSettings.cs`（518 行）
+
+**已有设置窗界面并落盘的字段**（Save `:413-514`，Load `:150-410`）：
+
+| 字段 | 声明行 | 备注 |
+| --- | --- | --- |
+| `DarkTheme` / `ThemeMode` | `:18-21` | 主题 |
+| `EditorFontSize` | `:89` | 编辑器字号 |
+| `ShowLineNumbers` | `:91` | 行号 |
+| `CheckErrors` / `CheckWarnings` | `:94` / `:97` | 输入检查 |
+| `DefaultRowLimit` | `:24` | 行数上限 |
+| `ConnectTimeoutSeconds` / `CommandTimeoutSeconds` | `:27` / `:30` | 超时 |
+| `LogLevel` | `:33` | 日志级别 |
+| `Language` / `TimeZone` | `:36` / `:39` | 语言 / 时区 |
+| `RestoreSession` | `:42` | 会话恢复 |
+| `Keymap` | `:45` | 键位方案 |
+| `GridRowHeight` / `GridFontSize` | `:48` / `:51` | 网格行高 / 字号 |
+| `ExportFormat` / `ExportEncoding` | `:54` / `:57` | 导出 |
+
+**有字段且落盘、但设置窗无界面的字段**：
+
+| 字段 | 声明行 | 用途 |
+| --- | --- | --- |
+| `CsvDelimiter` / `CsvQuoteChar` / `CsvIncludeHeader` / `CsvEncoding` / `CsvLineEnding` / `CsvNullText` | `:60-75` | CSV 导出细则（NULL 显示对应 `CsvNullText`） |
+| `GridSkipComputedColumns` / `GridSkipGeneratedColumns` | `:78` / `:81` | 生成/计算列跳过 |
+| `DiagramShowsColumns` | `:86` | ER 图列显示 |
+| `HiddenSchemas` | `:100` | 按连接隐藏的 schema |
+| `ObjectColorTags` / `ColorPropagateToSchema` / `ColorShareAcrossConnections` | `:103-109` | 对象标记色 |
+| `ColumnLanguageTags` | `:112` | 列内容语言标记 |
+| `FavoriteRefs` | `:115` | 收藏对象 |
+| `UsageFilterComments` / `UsageFilterGeneratedCode` / `UsageFilterImports` / `UsageFilterReadAccess` / `UsageFilterWriteAccess` / `UsageGrouping` / `UsageRecent` | `:118-136` | 查找用法过滤与历史 |
+
+### 6.4 连接模型 `Core/Connections/ConnectionStore.cs`（505 行）
+
+**已落盘的连接字段**（`SavedConnection`，`Abstractions/SavedConnection.cs:7-22`）：`Id`、`Name`、`ProviderId`、`ConnectionString`、`Environment`、`ReadOnly`、`Tunnel`、`HasSecret`、`Tls`、`Proxy`、`AllowAgent`、`ConnectTimeoutSeconds`、`CommandTimeoutSeconds`、`TimeZone`、`SavePassword`。
+
+| 子模型 | 定义 | 已存字段 |
+| --- | --- | --- |
+| SSH 隧道 `SshTunnelOptions` | `Abstractions/SshTunnelOptions.cs:10-20` | `Host`、`Port`、`User`、`Password`、`PrivateKeyPath`、`PrivateKeyPassphrase`、`AcceptUnknownHostKey`、`ExpectedFingerprint`、`OneTimeCode`、`Prompt`（委托不落盘） |
+| TLS `TlsOptions` | `Abstractions/TransportOptions.cs:12-16` | `Mode`、`RootCertificate`、`ClientCertificate`、`ClientKey` |
+| 代理 `ProxyOptions` | `Abstractions/TransportOptions.cs:27-32` | `Kind`、`Host`、`Port`、`User`、`Password` |
+
+读写路径：读连接 `:197-238`；写连接 `:302-404`；凭据库 `:406-498`（DB / SSH / Proxy 三类口令分键存储）。
+
+**对照第 3 节尚无持久化位置的字段**：认证方式（Kerberos / IAM）、自动提交开关、启动脚本、内省范围（默认/Schema/全部）、自动断开空闲秒数、Advanced 连接属性键值表、VM options、独立 JDBC URL 字段（现状连接串由对话框拼接，只读回显）。
+
+### 6.5 数据源弹窗 `Connections/ConnectDialog*.cs`（12 个分部，1927 行）
+
+**左侧连接列表**
+
+| 目标项 | 现状 file:line | 结论 |
+| --- | --- | --- |
+| 分组（可折叠） | 按 provider 分组 `List.cs:81-88,314-319`；组头为静态 TextBlock `:113-120`，不可折叠 | 部分 |
+| 颜色点 | 颜色下拉在 `General.cs:8-9,20,28-39`，存草稿；列表行无颜色点 `List.cs:122-184` | 部分 |
+| 只读 / 生产标记 | `List.cs:146-154` | 已有 |
+| 复制 | `List.cs:218-239` | 已有 |
+| 删除 | `List.cs:241-261` | 已有 |
+| 拖拽排序 | 无；仅上移 / 下移按钮 `List.cs:37-43,263-279` | 缺失 |
+
+**General 分页**（`ConnectDialog.General.cs` 41 行；字段声明 `ConnectDialog.cs:18-55`）
+
+| 目标项 | 现状 file:line | 结论 |
+| --- | --- | --- |
+| 类型选择 | `ConnectDialog.cs:18,192-212` | 已有 |
+| 名称 | `:19,225` | 已有 |
+| 主机 / 端口 / 数据库 / 用户 / 密码 | `:45-49,227-236` | 已有 |
+| 认证方式（用户/密码、Kerberos、IAM） | 仅用户/密码；无 Kerberos / IAM 选项 | 缺失 |
+| JDBC URL | 无独立字段；连接串仅 Advanced 只读回显 | 缺失 |
+| 底部只读「驱动：<名称> <版本>」 | `Advanced.cs:11,17,31` 驱动版本硬编码「未提供」，未从程序集读版本；驱动名称未展示 | 缺失 |
+
+**Options 分页**（`ConnectDialog.Options.cs` 19 行）
+
+| 目标项 | 现状 file:line | 结论 |
+| --- | --- | --- |
+| 只读 | `ConnectDialog.cs:21,186,189-190`；`Options.cs:16` | 已有 |
+| 自动提交 | `ConnectDialog.cs:24,187-188`：复选框置灰，Tooltip 说明本版本不提供开关 | 部分 |
+| 启动脚本 | 无 | 缺失 |
+| 内省范围（默认 / Schema / 全部） | 无；仅默认 schema 文本框 `ConnectDialog.cs:25`、`Options.cs:14` | 缺失 |
+| 自动断开（空闲秒数） | 无 | 缺失 |
+| 连接/命令超时、时区、默认 schema、智能体访问（清单外） | `ConnectDialog.cs:26-40`；`Options.cs:10-15,18` | 已有 |
+
+**SSH/SSL 分页**（`ConnectDialog.Security.cs` 21 行 + `Transport.cs` 99 行）
+
+| 目标项 | 现状 file:line | 结论 |
+| --- | --- | --- |
+| 跳板机主机 / 端口 / 用户 | `ConnectDialog.cs:59-61`；`Transport.cs:60-65` | 已有 |
+| 认证（密钥 / 口令） | `ConnectDialog.cs:62-66`；`Transport.cs:51-56,66-70` | 已有 |
+| 私钥路径与口令 | `ConnectDialog.cs:68-69`；`Transport.cs:69-70` | 已有 |
+| SSL 模式 | `ConnectDialog.cs:77-81`；`Transport.cs:39-45,77-83` | 已有 |
+| 证书链 / 信任库 | `ConnectDialog.cs:82-84`；`Transport.cs:46-48,84-86`：根/客户端证书与私钥路径输入；无信任库选择 | 部分 |
+| 代理组（清单外） | `ConnectDialog.cs:87-96`；`Transport.cs:12-30,89-97` | 已有 |
+
+**Schemas 分页**（`ConnectDialog.Schemas.cs` 121 行）
+
+| 目标项 | 现状 file:line | 结论 |
+| --- | --- | --- |
+| 按数据源加载真实 schema 清单 | 数据库切换回调 `:24-45`；渲染复选框 `:89-119`；全选/全不选 `:49-76` | 部分（平铺复选框，非树形结构） |
+
+**Advanced 分页**（`ConnectDialog.Advanced.cs` 33 行）
+
+| 目标项 | 现状 file:line | 结论 |
+| --- | --- | --- |
+| 连接属性键值表（增删改） | 无 | 缺失 |
+| VM options | 无 | 缺失 |
+| 数据源 ID / 连接串只读回显（现状） | `:9-10,15-16,29-30` | 已有 |
+
+**Test Connection 结果区**（`ConnectDialog.TestConnection.cs` 178 行 + `Test.cs` 57 行）
+
+| 目标项 | 现状 file:line | 结论 |
+| --- | --- | --- |
+| 服务端版本 | `TestConnection.cs:81,112`；探针 SQL `:162-169` | 已有 |
+| 当前用户 | `:82,113`；探针 SQL `:171-177` | 已有 |
+| 可写性 | `:83,114`（只读会话 / 可写会话） | 已有 |
+| 错误原文 | `:88,120-129`（只读 TextBox 回显 `ex.Message`） | 已有 |
+
+**删除项核查（2026-12-06 裁决口径）**：现状未发现驱动下载、检查更新、缺失驱动安装入口、Drivers 下载页按钮；`Security.cs:20` 注释明确「本页不提供驱动下载」。本轮无删除项需要清理。
+
+### 6.6 嵌入列表 `Connections/DataSourceSettingsPage.cs`（148 行）
+
+| 目标项 | 现状 file:line | 结论 |
+| --- | --- | --- |
+| 已保存数据源只读列表 | `Reload :72-80`；行构建 `:82-131` | 已有 |
+| 行点击回调编辑 / 新建入口 | 构造 `:28-39`；行点击 `:129` | 已有 |
+| DataGrip 分页表单结构 | 无；纯列表 UserControl，不落盘 | 缺失（按第 1 节边界由弹窗线内部重排） |
+
+### 6.7 新建向导 `Connections/NewDataSourceWizard.cs`（249 行）+ `NewDataSourceWizardModel.cs`（49 行）
+
+| 目标项 | 现状 file:line | 结论 |
+| --- | --- | --- |
+| provider 选择页 | `Wizard.cs:82-117`；排序 `Model.cs:13-19`；说明文案 `Model.cs:40-48` | 已有 |
+| 复用 ConnectDialog 填表 / 测试连接 | `Wizard.cs:181-197` | 已有 |
+| 落盘到 ConnectionStore | `Wizard.cs:211-220`；`DataSourceWizardPersistence.cs:13-46` | 已有 |
+| 向导内独立字段 | 无；表单字段全部在 ConnectDialog | — |
+
+### 6.8 现状像素基线（间距 / 尺寸 / 对齐，改前实测自代码属性）
+
+口径：数值取自 padding / margin / height / Spacing 赋值，96dpi 下 1 单位 = 1px；未显式赋值的记「主题默认」，不臆造数值。刻度对照 §4.1：间距刻度 `4 / 8 / 12 / 16 / 24`，按钮高度 `28 / 32px`，图标统一 `16px`，纯图标按钮正方形且点击区 ≥28×28。
+
+**A. 设置窗（`SettingsWindow*.cs`）**
+
+| 测点 | 现状值 | file:line | 刻度对照 |
+| --- | --- | --- | --- |
+| 窗口尺寸 | 920×660，最小 760×520 | `SettingsWindow.cs:62-65` | — |
+| 右侧内容外边距 | Margin 24,18,20,12 | `SettingsWindow.cs:70` | 24✓ / 18✗ / 20✗ / 12✓ |
+| 左侧栏标题边距 | Margin 18,18,12,12 | `SettingsWindow.cs:88` | 18✗ / 12✓ |
+| 搜索框高度 / 边距 | Height 28；Margin 12,0,12,8 | `SettingsWindow.cs:92-93` | 高度 28✓；12✓ / 8✓ |
+| 导航栏内边距 / 项高 | Padding 8,10；ListBoxItem MinHeight 30、Padding 10,0 | `Tree.cs:49,71-72` | 8✓ / 10✗；项高 30 不在 28/32 |
+| 导航图标尺寸 / 图标-文字间距 | 14；Spacing 10 | `Tree.cs:54,58` | 图标 14✗（应 16）；间距 10✗ |
+| 页面标题到内容 | pageHost Margin 0,16,0,0 | `SettingsWindow.cs:110` | 16✓ |
+| 卡片内边距 / 卡片内行距 | Padding 14,12；Spacing 10 | `SettingsWindow.cs:244,225` | 14✗ / 12✓；10✗ |
+| 页内卡片间距 | Spacing 14 | `SettingsWindow.cs:251` | 14✗ |
+| 标签列宽 / 标签-提示间距 | 标签 StackPanel Width 170、Spacing 3；字段列起点 x=180 | `SettingsWindow.cs:268,299` | 间距 3✗（明令禁止 3） |
+| 标签-字段间距 | fieldHost Spacing 8 | `SettingsWindow.cs:284` | 8✓ |
+| 行容器竖向 padding | Border Padding 0,2 | `SettingsWindow.cs:303` | 2✗ |
+| 底部按钮组 | Spacing 8；Margin 0,14,0,0；按钮 MinWidth 88，高度未显式设置（主题默认） | `SettingsWindow.cs:153-155,135-137` | 8✓；14✗；高度待回读锁定 28/32 |
+| 锁定徽标内边距 | Padding 6,1 | `SettingsWindow.cs:318` | 6✗ / 1✗ |
+| 下拉框宽度 | 190 | `SettingsWindow.cs:212` | — |
+
+**B. 数据源弹窗（`ConnectDialog*.cs`）**
+
+| 测点 | 现状值 | file:line | 刻度对照 |
+| --- | --- | --- | --- |
+| 窗口尺寸 | 880×640，最小 760×520 | `ConnectDialog.cs:178-181` | — |
+| 左栏宽 | 264（Grid 列 264,*） | `ConnectDialog.cs:325` | — |
+| 头部内边距 / 标题-副标题间距 | Padding 18,12；Spacing 2 | `ConnectDialog.cs:335,340` | 18✗ / 12✓；2✗ |
+| 分页条按钮 | MinHeight 38；Padding 12,0；图标 14；图标-文字 Spacing 8 | `PageTabStrip.cs:28-29,33,37` | 高度 38✗；12✓；图标 14✗；8✓ |
+| 分页内容外边距 / 页内间距 | Margin 20,16；Spacing 14 | `Form.cs:31-32` | 20✗ / 16✓；14✗ |
+| 分组标题-内容 | Section Spacing 8 | `Form.cs:80` | 8✓ |
+| 分组内控件间距 | Group Spacing 10 | `Form.cs:114` | 10✗ |
+| 标签-输入框间距 | Row Spacing 4 | `Form.cs:145` | 4✓ |
+| 双列沟槽 | Pair 列宽 `*,12,右列宽`；沟槽 12 | `Form.cs:127` | 12✓ |
+| 分隔线 | Height 1；Margin 0,2 | `Form.cs:98,100` | 2✗ |
+| 备注文案 | FontSize 11；Margin 0,4,0,0 | `Form.cs:109` | 4✓ |
+| 底部按钮组 | footer Panel Spacing 8；按钮行 Spacing 8；Padding 18,10；按钮 MinWidth 88，高度主题默认 | `ConnectDialog.cs:383,388,395,359-360` | 8✓；18✗ / 10✗；高度待回读 |
+| 测试连接区 | Padding 18,8；外 Spacing 6；标题行 Spacing 8；结果行 Spacing 4；行 Margin 0,2 | `TestConnection.cs:34,37,27,17,152` | 18✗ / 8✓；6✗；8✓；4✓；2✗ |
+| 测试结果标签列宽 | 80 | `TestConnection.cs:138` | — |
+| 左侧操作按钮 | Height/MinHeight 26；Padding 10,0；FontSize 12；按钮间距 Spacing 6；按钮组 Margin 10,8,10,8 | `List.cs:25-49` | 高度 26✗；10✗；6✗；8✓ |
+| 列表项内边距 / 项间距 | Row Margin 10,4,10,4；列表 Spacing 2；徽标 Spacing 6；名称-副题 Spacing 1 | `List.cs:159,15,142,165` | 10✗ / 4✓；2✗；6✗；1✗ |
+| 空状态提示 Margin | 10,18,10,10 | `List.cs:59` | 10✗ / 18✗ |
+| 全选/全不选按钮 | Height/MinHeight 26；Padding 10,0 | `Schemas.cs:52-54,66-68` | 高度 26✗；10✗ |
+| schema 复选框 | MinHeight 26；FontSize 12 | `Schemas.cs:115-116` | 高度 26✗ |
+| 浏览按钮 | MinHeight 0；Padding 10,4；输入框右侧 Margin 0,0,6,0 | `Form.cs:157,174` | 高度 0✗；10✗ / 4✓；6✗ |
+| 列表/表单图标尺寸 | 14（列表行）；provider 下拉 14 | `List.cs:156`；`ConnectDialog.cs:202` | 图标 14✗ |
+
+**C. 新建向导（`NewDataSourceWizard.cs`）**
+
+| 测点 | 现状值 | file:line | 刻度对照 |
+| --- | --- | --- | --- |
+| 窗口尺寸 | 640×520，最小 480×380 | `Wizard.cs:34-37` | — |
+| 头部 Margin / 标题-副标题 | 18,16,18,8；Spacing 2 | `Wizard.cs:124,122` | 18✗ / 16✓ / 8✓；2✗ |
+| 列表行 Margin / 行内间距 | 8,6；图标-文字 Spacing 10；图标 16 | `Wizard.cs:107,105,110` | 8✓ / 6✗；10✗；图标 16✓ |
+| 底部按钮组 | Margin 18,8,18,14；Spacing 8；继续 MinWidth 96 / 取消 88 | `Wizard.cs:152,149,142,144` | 18✗ / 8✓ / 14✗；高度主题默认 |
+
+**D. 对齐与非刻度间距核查**
+
+- 标签 / 输入框 / 复选框左对齐 x：
+  - 设置窗：标签列 x=0（宽 170/180），字段列 x=180；复选框整行贴 x=0，复选框文字相对标签左缩进一个复选框 glyph 宽度，**标签与复选框文字左缘不一致**。
+  - 弹窗：标签在输入框上方（堆叠），标签与输入框同宽 stretch，无并排标签列；复选框贴内容区左缘。
+- **非刻度间距命中**（§4.1 刻度外，共 9 个值族，逐处 file:line 见下）：
+  - `1`：`List.cs:165`、`DataSourceSettingsPage.cs:121`（名称-副题 Spacing 1）；`List.cs:188`、`DataSourceSettingsPage.cs:135`（徽标 Padding 5,1 的 y 向 1）。
+  - `2`：`List.cs:15`、`DataSourceSettingsPage.cs:15`（列表 Spacing 2）；`Form.cs:100`（分隔线 Margin 0,2）；`SettingsWindow.cs:303`（行容器 Padding 0,2）；`TestConnection.cs:152`（结果行 Margin 0,2）；`ConnectDialog.cs:340`、`Wizard.cs:122`（标题-副标题 Spacing 2）。
+  - `3`：`SettingsWindow.cs:268`（标签-提示 Spacing 3，明令禁止）。
+  - `5`：`List.cs:188`、`DataSourceSettingsPage.cs:135`（徽标 Padding 5,1 的 x 向 5，明令禁止）。
+  - `6`：`List.cs:48`（操作按钮间距）、`List.cs:142`（徽标间距）、`TestConnection.cs:37`（结果行间距）、`Form.cs:174`（输入框右距）、`DataSourceSettingsPage.cs:101`（行内间距）、`Wizard.cs:107`（列表行 Margin y 向 6）。
+  - `10`：`SettingsWindow.cs:225`（卡片行距）、`Tree.cs:54`（导航间距）、`Form.cs:114`（分组间距）、`List.cs:25-41`（按钮 x 内边距）、`Schemas.cs:54,68`（按钮 x 内边距）、`Form.cs:157`（浏览按钮内边距）、`Wizard.cs:105`（图标-文字间距）。
+  - `14`：`SettingsWindow.cs:251`（页内卡片间距）、`Form.cs:32,51`（页内间距）、`SettingsWindow.cs:155`（底部按钮组上距）、`Wizard.cs:152`（向导底部 y 向 14）。
+  - `18`：`ConnectDialog.cs:335`（头部 Padding）、`ConnectDialog.cs:395`（底部 Padding）、`TestConnection.cs:34`（测试区 Padding）、`SettingsWindow.cs:70,88`（右边距/标题边距）、`Wizard.cs:124,152`（向导头尾 Margin）。
+  - `20`：`Form.cs:31,50`（分页内容外边距）、`SettingsWindow.cs:70`（右侧 x 向 20）。
+  - 未见 `7` / `9` 刻度。
+- 按钮实测高度（代码显式值；主题默认项改后需回读实测）：
+  - 主按钮组（设置窗 OK/Apply/Cancel、弹窗 连接/取消/测试连接、向导 继续/取消）：**未显式设 Height**，走主题默认；细则要求 28 或 32px。
+  - 列表操作按钮 5 个（新增/复制/删除/上移/下移）：**26px**（`List.cs:25-41`），不达标。
+  - 分页条 ToggleButton：**MinHeight 38**（`PageTabStrip.cs:28`），不达标。
+  - schema 全选/全不选：**26px**（`Schemas.cs:52-54,66-68`），不达标。
+  - 浏览按钮：**MinHeight 0**（`Form.cs:157`），不达标。
+  - 新建数据源按钮：**MinHeight 26**（`DataSourceSettingsPage.cs:38,59`），不达标。
+- 图标实测尺寸：**14px** 5 处（导航 `Tree.cs:58`、列表行 `List.cs:156`、provider 下拉 `ConnectDialog.cs:202`、分页条 `PageTabStrip.cs:37`、数据源 DB 图标 `DataSources.cs:73`）；**16px** 1 处（向导 picker `Wizard.cs:110`）；现状不统一，细则要求统一 16px。
+- 图标-文字间距不一致：导航 10、分页条 8、列表行 6、向导 10、provider 下拉 8；弹窗界面内同时存在 6 / 8 / 10 三个值，不符合「同一界面内只允许一个值」。
+- 纯图标按钮：三个窗口现状均无纯图标按钮，所有按钮均带文字，故无正方形图标按钮可核；后续若加图标按钮须满足正方形 + ≥28×28 点击区。
+
+**E. 待视觉审计复核项**：主按钮组高度现状未显式设置（主题默认），列表操作按钮 26、分页条 38、schema 按钮 26、浏览按钮 0；图标 14/16 混用；间距 1/2/3/5/6/10/14/18/20 多族非刻度值待统一到 4/8/12/16/24。改后按 §4.1 回读实测像素并出 100%/150%/200% 三档 × 浅深两套截图。
 
 ## 7. P5 性能与可靠性（待排期）
 
