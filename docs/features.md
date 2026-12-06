@@ -2291,7 +2291,7 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 
 三条动作只记部分，不立功能条目：`Console.SplitLine`、`Console.File.Duplicate` 是既有编辑器 / 页签命令的包装，无独立控制台语义；`DatabaseView.FullTextSearch` 无独立入口，检索能力由对象检索窗口与命令面板承担。
 
-自检 `OBJSEARCH hit_demo=2 hit_email=1 enter=1 esc=1 back=1 forward=1 palette=1 catalog=97`；`SCHEMAREST ddlcopy=1 ddlsave=1 ddlconsole=1 options=1 crosssource=1 rename=1 count=9 objects=1`（MENU rename=True drop=True family=True cross=True，FAMILY rows=0）；`CONSOLEREST analyzeraw=1 clearall=1 dbmsout=1 duplicate=1 execute2=1 execute3=1 fold=1 history=1 json=1 missingplan=1 multiline=1 open=1 opengenerate=1 openinpath=1 opennew=1 revert=1 shorten=1 snippet=1 split=1 workspacehint=1`，会话 PostgreSQL（REALTABLE=public.demo_customer OK rows=5，OUTPUT_BYTES=397）。全量测试 294 项全绿（Contract 26 / Core 204 / MySQL 11 / SqlServer 10 / Sql.Structure 40 / Ui 3），构建 0 警告 0 错误。功能编号累计 2386。
+自检 `OBJSEARCH hit_demo=2 hit_email=1 enter=1 esc=1 back=1 forward=1 palette=1 catalog=97`；`SCHEMAREST ddlcopy=1 ddlsave=1 ddlconsole=1 options=1 crosssource=1 rename=1 count=9 objects=1`（MENU rename=True drop=True family=True cross=True，FAMILY rows=0）；`CONSOLEREST analyzeraw=1 clearall=1 dbmsout=1 duplicate=1 execute2=1 execute3=1 fold=1 history=1 json=1 missingplan=1 multiline=1 open=1 opengenerate=1 openinpath=1 opennew=1 revert=1 shorten=1 snippet=1 split=1 workspacehint=1`，会话 PostgreSQL（REALTABLE=public.demo_customer OK rows=5，OUTPUT_BYTES=397）。全量测试 295 项全绿（Contract 27 / Core 204 / MySQL 11 / SqlServer 10 / Sql.Structure 40 / Ui 3），构建 0 警告 0 错误。功能编号累计 2386。
 
 | 编号 | action id | 入口 | 落点 |
 | --- | --- | --- | --- |
