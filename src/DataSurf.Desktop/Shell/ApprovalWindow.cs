@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using DataSurf.Desktop.Localization;
 using DataSurf.Workspace;
 
 namespace DataSurf.Desktop.Shell;
@@ -19,7 +20,7 @@ internal sealed class ApprovalWindow : Window
 
     public ApprovalWindow(ApprovalRequest request, TimeSpan wait)
     {
-        Title = "智能体请求写入";
+        Title = Ui.T("Agent Write Request");
         Width = 560;
         Height = 380;
         CanResize = false;
@@ -31,7 +32,7 @@ internal sealed class ApprovalWindow : Window
 
         var heading = new TextBlock
         {
-            Text = "智能体想在“" + request.Connection + "”上执行写操作",
+            Text = Ui.T("Agent Write Heading", request.Connection),
             FontSize = 14,
             FontWeight = FontWeight.SemiBold,
             Foreground = Palette.TextStrong,
@@ -40,7 +41,7 @@ internal sealed class ApprovalWindow : Window
 
         var source = new TextBlock
         {
-            Text = "来源 " + request.Source + " · 批准后立即执行并记入审计",
+            Text = Ui.T("Approval Source", request.Source),
             FontSize = 11,
             Foreground = Palette.Faint,
             Margin = new Thickness(0, 4, 0, 0),
@@ -63,10 +64,10 @@ internal sealed class ApprovalWindow : Window
         _countdown.Foreground = Palette.Muted;
         _countdown.VerticalAlignment = VerticalAlignment.Center;
 
-        var reject = new Button { Content = "拒绝", MinWidth = 80 };
+        var reject = new Button { Content = Ui.T("Reject"), MinWidth = 80 };
         reject.Click += (_, _) => Finish(false);
 
-        var approve = new Button { Content = "批准并执行", MinWidth = 96 };
+        var approve = new Button { Content = Ui.T("Approve and Execute"), MinWidth = 96 };
         approve.Click += (_, _) => Finish(true);
 
         var actions = new StackPanel
@@ -98,13 +99,13 @@ internal sealed class ApprovalWindow : Window
                 return;
             }
 
-            _countdown.Text = "剩余 " + (int)left.TotalMinutes + ":" + left.Seconds.ToString("00") + " · 超时自动拒绝";
+            _countdown.Text = Ui.T("Countdown Remaining", $"{(int)left.TotalMinutes}:{left.Seconds:00}");
         };
 
         Opened += (_, _) =>
         {
             _timer.Start();
-            _countdown.Text = "剩余 " + (int)wait.TotalMinutes + ":" + wait.Seconds.ToString("00") + " · 超时自动拒绝";
+            _countdown.Text = Ui.T("Countdown Remaining", $"{(int)wait.TotalMinutes}:{wait.Seconds:00}");
         };
         Closed += (_, _) => Finish(false);
     }

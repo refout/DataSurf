@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DataSurf.Desktop.Localization;
 using DataSurf.Sql.Structure;
 
 namespace DataSurf.Desktop.Shell;
@@ -23,7 +24,7 @@ internal sealed class ProblemsListView : Window
     {
         _onJump = onJump;
 
-        Title = "问题";
+        Title = Ui.T("Problems");
         Width = 760;
         Height = 420;
         MinWidth = 480;
@@ -62,14 +63,16 @@ internal sealed class ProblemsListView : Window
             .Select(diagnostic => BuildRow(diagnostic, locationLabel(diagnostic)))
             .ToArray();
         _list.ItemsSource = rows;
-        _status.Text = diagnostics.Count == 0 ? "当前没有诊断" : diagnostics.Count + " 条诊断";
+        _status.Text = diagnostics.Count == 0
+            ? Ui.T("No Diagnostics")
+            : Ui.T("Diagnostics Count", diagnostics.Count);
     }
 
     private Control BuildRow(SqlDiagnostic diagnostic, string? location)
     {
         var severity = new TextBlock
         {
-            Text = diagnostic.Severity == SqlDiagnosticSeverity.Warning ? "警告" : "错误",
+            Text = diagnostic.Severity == SqlDiagnosticSeverity.Warning ? Ui.T("Warning") : Ui.T("Error"),
             Foreground = diagnostic.Severity == SqlDiagnosticSeverity.Warning ? Palette.Muted : Palette.Error,
             Width = 56,
             VerticalAlignment = VerticalAlignment.Center,

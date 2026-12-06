@@ -2,6 +2,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using DataSurf.Abstractions;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell;
 /// <summary>
@@ -39,73 +40,73 @@ internal sealed partial class ShellWindow
         }
 
         var export = Group(
-            "导出结果",
+            Ui.T("Export Results"),
             Item("CSV…", () => ExportAsync("csv")),
-            Item("Excel 工作簿…", () => ExportAsync("xlsx")),
+            Item(Ui.T("Excel Workbook…"), () => ExportAsync("xlsx")),
             Item("JSON…", () => ExportAsync("json")),
-            Item("INSERT 语句…", () => ExportAsync("insert")));
+            Item(Ui.T("INSERT Statement…"), () => ExportAsync("insert")));
 
         var file = Group(
-            "文件",
-            Item("新建查询页", () =>
+            Ui.T("File"),
+            Item(Ui.T("New Query Console"), () =>
             {
                 AddQueryTab();
                 return Task.CompletedTask;
             }),
-            Item("打开控制台", () => { OpenConsole(); return Task.CompletedTask; }),
-            Item("新建空控制台", () => { OpenConsoleNew(); return Task.CompletedTask; }),
-            Item("生成查询的新控制台", () => { OpenConsoleNewGenerate(); return Task.CompletedTask; }),
-            Item("从路径打开控制台…", OpenConsoleInPathPickerAsync),
+            Item(Ui.T("Open Console"), () => { OpenConsole(); return Task.CompletedTask; }),
+            Item(Ui.T("New Empty Console"), () => { OpenConsoleNew(); return Task.CompletedTask; }),
+            Item(Ui.T("New Console for Query"), () => { OpenConsoleNewGenerate(); return Task.CompletedTask; }),
+            Item(Ui.T("Open Console from Path…"), OpenConsoleInPathPickerAsync),
             Item("打开任意数据源控制台…", OpenConsoleAnyAsync),
-            Item("打开 SQL 文件…\tCtrl+O", OpenFileAsync),
-            Item("保存\tCtrl+S", () => SaveFileAsync(saveAs: false)),
-            Item("另存为…", () => SaveFileAsync(saveAs: true)),
-            Item("全部保存", SaveAllAsync),
-            Item("从磁盘重新载入", ReloadFileFromDiskAsync),
+            Item(Ui.Menu("Open SQL File…", "Ctrl+O"), OpenFileAsync),
+            Item(Ui.Menu("Save", "Ctrl+S"), () => SaveFileAsync(saveAs: false)),
+            Item(Ui.T("Save As…"), () => SaveFileAsync(saveAs: true)),
+            Item(Ui.T("Save All"), SaveAllAsync),
+            Item(Ui.T("Reload from Disk"), ReloadFileFromDiskAsync),
             new Separator(),
-            Item("复制文件路径", () => { _ = CopyFilePathAsync(); return Task.CompletedTask; }),
-            Item("在文件管理器中显示", () => { RevealFileInExplorer(); return Task.CompletedTask; }),
-            Item("复制当前查询页", () => { DuplicateCurrentDocument(); return Task.CompletedTask; }),
-            Item("从剪贴板新建查询页", () => { _ = NewQueryFromClipboardAsync(); return Task.CompletedTask; }),
+            Item(Ui.T("Copy File Path"), () => { _ = CopyFilePathAsync(); return Task.CompletedTask; }),
+            Item(Ui.T("Reveal in File Explorer"), () => { RevealFileInExplorer(); return Task.CompletedTask; }),
+            Item(Ui.T("Duplicate Current Document"), () => { DuplicateCurrentDocument(); return Task.CompletedTask; }),
+            Item(Ui.T("New Query Console from Clipboard"), () => { _ = NewQueryFromClipboardAsync(); return Task.CompletedTask; }),
             new Separator(),
-            Item("本地历史…\tCtrl+Shift+H", ShowFileHistoryAsync),
+            Item(Ui.Menu("Local History…", "Ctrl+Shift+H"), ShowFileHistoryAsync),
             Item("编辑器本地历史…", () => { ShowLocalHistory(); return Task.CompletedTask; }),
             export,
             new Separator(),
-            Item("恢复关闭的查询页\tCtrl+Shift+T", () => { ReopenClosedDocument(); return Task.CompletedTask; }),
-            Item("下一个页签\tCtrl+Tab", () => { CycleDocument(1); return Task.CompletedTask; }),
-            Item("上一个页签\tCtrl+Shift+Tab", () => { CycleDocument(-1); return Task.CompletedTask; }),
-            Item("重命名当前页签…", () => RenameActiveTabAsync()),
-            Item("关闭右侧页签", () => { CloseDocumentsToRight(); return Task.CompletedTask; }),
-            Item("关闭左侧页签", () => { CloseDocumentsToLeft(); return Task.CompletedTask; }),
-            Item("关闭未修改页签", () => { CloseUnmodifiedDocuments(); return Task.CompletedTask; }),
-            Item("关闭重复页签", () => { CloseDuplicateDocuments(); return Task.CompletedTask; }),
-            Item("按标题排序页签", () => { SortDocumentsByTitle(); return Task.CompletedTask; }),
-            Item("页签左移", () => { MoveCurrentDocument(-1); return Task.CompletedTask; }),
-            Item("页签右移", () => { MoveCurrentDocument(1); return Task.CompletedTask; }),
-            Item("第一个页签", () => { GoToFirstDocument(); return Task.CompletedTask; }),
-            Item("最后一个页签", () => { GoToLastDocument(); return Task.CompletedTask; }),
-            Item("下一个修改页", () => { CycleModifiedDocument(1); return Task.CompletedTask; }),
-            Item("上一个修改页", () => { CycleModifiedDocument(-1); return Task.CompletedTask; }),
+            Item(Ui.Menu("Reopen Closed Console", "Ctrl+Shift+T"), () => { ReopenClosedDocument(); return Task.CompletedTask; }),
+            Item(Ui.Menu("Next Tab", "Ctrl+Tab"), () => { CycleDocument(1); return Task.CompletedTask; }),
+            Item(Ui.Menu("Previous Tab", "Ctrl+Shift+Tab"), () => { CycleDocument(-1); return Task.CompletedTask; }),
+            Item(Ui.T("Rename Current Tab…"), () => RenameActiveTabAsync()),
+            Item(Ui.T("Close Tabs to the Right"), () => { CloseDocumentsToRight(); return Task.CompletedTask; }),
+            Item(Ui.T("Close Tabs to the Left"), () => { CloseDocumentsToLeft(); return Task.CompletedTask; }),
+            Item(Ui.T("Close Unmodified Tabs"), () => { CloseUnmodifiedDocuments(); return Task.CompletedTask; }),
+            Item(Ui.T("Close Duplicate Tabs"), () => { CloseDuplicateDocuments(); return Task.CompletedTask; }),
+            Item(Ui.T("Sort Tabs by Title"), () => { SortDocumentsByTitle(); return Task.CompletedTask; }),
+            Item(Ui.T("Move Tab Left"), () => { MoveCurrentDocument(-1); return Task.CompletedTask; }),
+            Item(Ui.T("Move Tab Right"), () => { MoveCurrentDocument(1); return Task.CompletedTask; }),
+            Item(Ui.T("First Tab"), () => { GoToFirstDocument(); return Task.CompletedTask; }),
+            Item(Ui.T("Last Tab"), () => { GoToLastDocument(); return Task.CompletedTask; }),
+            Item(Ui.T("Next Modified Tab"), () => { CycleModifiedDocument(1); return Task.CompletedTask; }),
+            Item(Ui.T("Previous Modified Tab"), () => { CycleModifiedDocument(-1); return Task.CompletedTask; }),
             new MenuItem
             {
-                Header = "转到页签",
+                Header = Ui.T("Go to Tab"),
                 Items =
                 {
                     TabNumberItem(1), TabNumberItem(2), TabNumberItem(3), TabNumberItem(4), TabNumberItem(5),
                     TabNumberItem(6), TabNumberItem(7), TabNumberItem(8), TabNumberItem(9),
                 },
             },
-            Item("固定 / 取消固定页签", () => { TogglePinnedDocument(); return Task.CompletedTask; }),
-            Item("固定全部页签", () => { PinAllDocuments(true); return Task.CompletedTask; }),
-            Item("取消固定全部页签", () => { PinAllDocuments(false); return Task.CompletedTask; }),
-            Item("重命名页签…", () => { _ = RenameCurrentDocumentAsync(); return Task.CompletedTask; }),
-            Item("页签移到最前", () => { MoveCurrentDocumentToEdge(last: false); return Task.CompletedTask; }),
-            Item("页签移到最后", () => { MoveCurrentDocumentToEdge(last: true); return Task.CompletedTask; }),
-            Item("复制页签标题", () => { _ = CopyTabTitleAsync(); return Task.CompletedTask; }),
-            Item("关闭其他页", () => { CloseOtherDocuments(); return Task.CompletedTask; }),
-            Item("关闭全部页", () => { CloseAllDocuments(); return Task.CompletedTask; }),
-            Item("关闭当前页", () =>
+            Item(Ui.T("Pin / Unpin Tab"), () => { TogglePinnedDocument(); return Task.CompletedTask; }),
+            Item(Ui.T("Pin All Tabs"), () => { PinAllDocuments(true); return Task.CompletedTask; }),
+            Item(Ui.T("Unpin All Tabs"), () => { PinAllDocuments(false); return Task.CompletedTask; }),
+            Item(Ui.T("Rename Tab…"), () => { _ = RenameCurrentDocumentAsync(); return Task.CompletedTask; }),
+            Item(Ui.T("Move Tab to Front"), () => { MoveCurrentDocumentToEdge(last: false); return Task.CompletedTask; }),
+            Item(Ui.T("Move Tab to End"), () => { MoveCurrentDocumentToEdge(last: true); return Task.CompletedTask; }),
+            Item(Ui.T("Copy Tab Title"), () => { _ = CopyTabTitleAsync(); return Task.CompletedTask; }),
+            Item(Ui.T("Close Other Tabs"), () => { CloseOtherDocuments(); return Task.CompletedTask; }),
+            Item(Ui.T("Close All Tabs"), () => { CloseAllDocuments(); return Task.CompletedTask; }),
+            Item(Ui.T("Close Current Tab"), () =>
             {
                 if (_docOrder.Count > 0)
                 {
@@ -114,118 +115,118 @@ internal sealed partial class ShellWindow
 
                 return Task.CompletedTask;
             }),
-            Item("退出", () =>
+            Item(Ui.T("Exit"), () =>
             {
                 Close();
                 return Task.CompletedTask;
             }));
 
         var navigate = Group(
-            "导航",
-            Item("后退\tAlt+Left", () => { NavigateBack(); return Task.CompletedTask; }),
-            Item("前进\tAlt+Right", () => { NavigateForward(); return Task.CompletedTask; }),
-            Item("导航历史…", () => { ShowNavigationHistory(); return Task.CompletedTask; }),
-            Item("清除导航历史", () => { ClearNavigationHistory(); return Task.CompletedTask; }),
-            Item("上次编辑位置", () => { GoToLastEdit(); return Task.CompletedTask; }),
+            Ui.T("Navigate"),
+            Item(Ui.Menu("Back", "Alt+Left"), () => { NavigateBack(); return Task.CompletedTask; }),
+            Item(Ui.Menu("Forward", "Alt+Right"), () => { NavigateForward(); return Task.CompletedTask; }),
+            Item(Ui.T("Navigation History…"), () => { ShowNavigationHistory(); return Task.CompletedTask; }),
+            Item(Ui.T("Clear Navigation History"), () => { ClearNavigationHistory(); return Task.CompletedTask; }),
+            Item(Ui.T("Last Edit Location"), () => { GoToLastEdit(); return Task.CompletedTask; }),
             new Separator(),
-            Item("切换书签\tF11", () => { ToggleBookmark(); return Task.CompletedTask; }),
-            Item("下一个书签\tCtrl+F11", () => { GoToAdjacentBookmark(forward: true); return Task.CompletedTask; }),
-            Item("上一个书签\tCtrl+Shift+F11", () => { GoToAdjacentBookmark(forward: false); return Task.CompletedTask; }),
-            Item("书签列表…", () => { ShowBookmarks(); return Task.CompletedTask; }),
-            Item("清除当前页书签", () => { ClearBookmarks(); return Task.CompletedTask; }),
+            Item(Ui.Menu("Toggle Bookmark", "F11"), () => { ToggleBookmark(); return Task.CompletedTask; }),
+            Item(Ui.Menu("Next Bookmark", "Ctrl+F11"), () => { GoToAdjacentBookmark(forward: true); return Task.CompletedTask; }),
+            Item(Ui.Menu("Previous Bookmark", "Ctrl+Shift+F11"), () => { GoToAdjacentBookmark(forward: false); return Task.CompletedTask; }),
+            Item(Ui.T("Bookmarks List…"), () => { ShowBookmarks(); return Task.CompletedTask; }),
+            Item(Ui.T("Clear Bookmarks in Current File"), () => { ClearBookmarks(); return Task.CompletedTask; }),
             BuildBookmarkSlotMenu(),
-            Item("助记符书签…", () => { ShowMnemonicBookmark(); return Task.CompletedTask; }),
-            Item("书签槽位列表…", () => { ShowBookmarksListView(); return Task.CompletedTask; }),
-            Item("新建书签", () => { CreateBookmarkOnCaret(); return Task.CompletedTask; }),
-            Item("分配下一个书签槽", () => { AddAnotherBookmarkSlot(); return Task.CompletedTask; }),
-            Item("收藏全部打开页签", () => { BookmarkOpenTabs(); return Task.CompletedTask; }),
+            Item(Ui.T("Mnemonic Bookmark…"), () => { ShowMnemonicBookmark(); return Task.CompletedTask; }),
+            Item(Ui.T("Bookmark Slots List…"), () => { ShowBookmarksListView(); return Task.CompletedTask; }),
+            Item(Ui.T("New Bookmark"), () => { CreateBookmarkOnCaret(); return Task.CompletedTask; }),
+            Item(Ui.T("Assign Next Bookmark Slot"), () => { AddAnotherBookmarkSlot(); return Task.CompletedTask; }),
+            Item(Ui.T("Bookmark All Open Tabs"), () => { BookmarkOpenTabs(); return Task.CompletedTask; }),
             BuildBookmarkOptionsMenu(),
             new Separator(),
-            Item("切换器…", () => { OpenSwitcher(); return Task.CompletedTask; }),
-            Item("切换器下一个", () => { SwitcherForward(); return Task.CompletedTask; }),
-            Item("切换器上一个", () => { SwitcherBackward(); return Task.CompletedTask; }),
-            Item("循环选择下一项", () => { SwitcherIterate(); return Task.CompletedTask; }),
-            CheckItem("仅显示修改页", () => _switcher.ChangedOnly, () => ToggleSwitcherChangedOnly()),
-            Item("下一候选分组", () => { SearchMoveToGroup(true); return Task.CompletedTask; }),
-            Item("上一候选分组", () => { SearchMoveToGroup(false); return Task.CompletedTask; }),
-            Item("候选下一标签页", () => { SearchCycleTab(true); return Task.CompletedTask; }),
-            Item("候选上一标签页", () => { SearchCycleTab(false); return Task.CompletedTask; }),
-            Item("全局搜索工具条", () => { OpenSearchEverywhereToolbar(); return Task.CompletedTask; }),
-            Item("文件内查找用法", () => { ShowOccurrencesInFile(); return Task.CompletedTask; }),
-            Item("高亮文件内用法", () => { HighlightUsageInFile(); return Task.CompletedTask; }),
+            Item(Ui.T("Switcher…"), () => { OpenSwitcher(); return Task.CompletedTask; }),
+            Item(Ui.T("Switcher Next"), () => { SwitcherForward(); return Task.CompletedTask; }),
+            Item(Ui.T("Switcher Previous"), () => { SwitcherBackward(); return Task.CompletedTask; }),
+            Item(Ui.T("Cycle Next Item"), () => { SwitcherIterate(); return Task.CompletedTask; }),
+            CheckItem(Ui.T("Show Modified Only"), () => _switcher.ChangedOnly, () => ToggleSwitcherChangedOnly()),
+            Item(Ui.T("Next Candidate Group"), () => { SearchMoveToGroup(true); return Task.CompletedTask; }),
+            Item(Ui.T("Previous Candidate Group"), () => { SearchMoveToGroup(false); return Task.CompletedTask; }),
+            Item(Ui.T("Next Candidate Tab"), () => { SearchCycleTab(true); return Task.CompletedTask; }),
+            Item(Ui.T("Previous Candidate Tab"), () => { SearchCycleTab(false); return Task.CompletedTask; }),
+            Item(Ui.T("Global Search Toolbar"), () => { OpenSearchEverywhereToolbar(); return Task.CompletedTask; }),
+            Item(Ui.T("Find Usages in File"), () => { ShowOccurrencesInFile(); return Task.CompletedTask; }),
+            Item(Ui.T("Highlight Usages in File"), () => { HighlightUsageInFile(); return Task.CompletedTask; }),
             new Separator(),
             Item("下一处错误", () => { GotoNextErrorAction(); return Task.CompletedTask; }),
             Item("上一处错误", () => { GotoPreviousErrorAction(); return Task.CompletedTask; }),
             new Separator(),
-            Item("下一条语句", () => { GoToAdjacentStatement(forward: true); return Task.CompletedTask; }),
-            Item("上一条语句", () => { GoToAdjacentStatement(forward: false); return Task.CompletedTask; }),
-            Item("下一个空行", () => { GoToAdjacentBlankLine(forward: true); return Task.CompletedTask; }),
-            Item("上一个空行", () => { GoToAdjacentBlankLine(forward: false); return Task.CompletedTask; }),
-            Item("文档第一行", () => { GoToDocumentEdge(last: false); return Task.CompletedTask; }),
-            Item("文档最后一行", () => { GoToDocumentEdge(last: true); return Task.CompletedTask; }),
+            Item(Ui.T("Next Statement"), () => { GoToAdjacentStatement(forward: true); return Task.CompletedTask; }),
+            Item(Ui.T("Previous Statement"), () => { GoToAdjacentStatement(forward: false); return Task.CompletedTask; }),
+            Item(Ui.T("Next Blank Line"), () => { GoToAdjacentBlankLine(forward: true); return Task.CompletedTask; }),
+            Item(Ui.T("Previous Blank Line"), () => { GoToAdjacentBlankLine(forward: false); return Task.CompletedTask; }),
+            Item(Ui.T("First Line in Document"), () => { GoToDocumentEdge(last: false); return Task.CompletedTask; }),
+            Item(Ui.T("Last Line in Document"), () => { GoToDocumentEdge(last: true); return Task.CompletedTask; }),
             new Separator(),
-            Item("选中当前单词", () => { SelectCurrentWord(); return Task.CompletedTask; }),
-            Item("扩大选区", () => { ExpandSelection(); return Task.CompletedTask; }),
-            Item("缩小选区", () => { ShrinkSelection(); return Task.CompletedTask; }),
-            Item("下一个相同单词", () => { GoToAdjacentOccurrence(forward: true); return Task.CompletedTask; }),
-            Item("上一个相同单词", () => { GoToAdjacentOccurrence(forward: false); return Task.CompletedTask; }));
+            Item(Ui.T("Select Current Word"), () => { SelectCurrentWord(); return Task.CompletedTask; }),
+            Item(Ui.T("Extend Selection"), () => { ExpandSelection(); return Task.CompletedTask; }),
+            Item(Ui.T("Shrink Selection"), () => { ShrinkSelection(); return Task.CompletedTask; }),
+            Item(Ui.T("Next Occurrence"), () => { GoToAdjacentOccurrence(forward: true); return Task.CompletedTask; }),
+            Item(Ui.T("Previous Occurrence"), () => { GoToAdjacentOccurrence(forward: false); return Task.CompletedTask; }));
 
         var edit = Group(
-            "编辑",
-            Item("撤销\tCtrl+Z", () =>
+            Ui.T("Edit"),
+            Item(Ui.Menu("Undo", "Ctrl+Z"), () =>
             {
                 _editor.Undo();
                 return Task.CompletedTask;
             }),
-            Item("重做\tCtrl+Y", () =>
+            Item(Ui.Menu("Redo", "Ctrl+Y"), () =>
             {
                 _editor.Redo();
                 return Task.CompletedTask;
             }),
             new Separator(),
-            Item("剪切\tCtrl+X", () =>
+            Item(Ui.Menu("Cut", "Ctrl+X"), () =>
             {
                 _editor.Cut();
                 return Task.CompletedTask;
             }),
-            Item("复制\tCtrl+C", () =>
+            Item(Ui.Menu("Copy", "Ctrl+C"), () =>
             {
                 _editor.Copy();
                 return Task.CompletedTask;
             }),
-            Item("粘贴\tCtrl+V", () =>
+            Item(Ui.Menu("Paste", "Ctrl+V"), () =>
             {
                 _editor.Paste();
                 return Task.CompletedTask;
             }),
-            Item("全选\tCtrl+A", () =>
+            Item(Ui.Menu("Select All", "Ctrl+A"), () =>
             {
                 _editor.SelectAll();
                 return Task.CompletedTask;
             }),
             new Separator(),
-            Item("查找…\tCtrl+F", () =>
+            Item(Ui.Menu("Find…", "Ctrl+F"), () =>
             {
                 ShowFind(replace: false);
                 return Task.CompletedTask;
             }),
-            Item("替换…\tCtrl+H", () =>
+            Item(Ui.Menu("Replace…", "Ctrl+H"), () =>
             {
                 ShowFind(replace: true);
                 return Task.CompletedTask;
             }),
-            Item("查找下一个\tF3", () =>
+            Item(Ui.Menu("Find Next", "F3"), () =>
             {
                 FindNext(forward: true);
                 return Task.CompletedTask;
             }),
-            Item("查找上一个\tShift+F3", () =>
+            Item(Ui.Menu("Find Previous", "Shift+F3"), () =>
             {
                 FindNext(forward: false);
                 return Task.CompletedTask;
             }),
             new Separator(),
-            Item("格式化 SQL\tCtrl+Alt+L", () =>
+            Item(Ui.Menu("Format SQL", "Ctrl+Alt+L"), () =>
             {
                 FormatSql();
                 return Task.CompletedTask;
@@ -234,93 +235,93 @@ internal sealed partial class ShellWindow
             BuildTextTransformMenu(),
             new MenuItem
             {
-                Header = "行操作",
+                Header = Ui.T("Line Operations"),
                 Items =
                 {
-                    Item("复制选中或当前行\tCtrl+D", () => { DuplicateSelectionOrLine(); return Task.CompletedTask; }),
-                    Item("删除当前行\tCtrl+Shift+K", () => { DeleteCurrentLine(); return Task.CompletedTask; }),
-                    Item("上移当前行\tAlt+Up", () => { MoveCurrentLine(up: true); return Task.CompletedTask; }),
-                    Item("下移当前行\tAlt+Down", () => { MoveCurrentLine(up: false); return Task.CompletedTask; }),
-                    Item("在下方插入新行\tShift+Enter", () => { InsertLineBelow(); return Task.CompletedTask; }),
-                    Item("在上方插入新行\tCtrl+Alt+Enter", () => { InsertLineAbove(); return Task.CompletedTask; }),
-                    Item("删除到行尾\tCtrl+Shift+Delete", () => { DeleteToLineEnd(); return Task.CompletedTask; }),
+                    Item(Ui.Menu("Duplicate Selection or Line", "Ctrl+D"), () => { DuplicateSelectionOrLine(); return Task.CompletedTask; }),
+                    Item(Ui.Menu("Delete Current Line", "Ctrl+Shift+K"), () => { DeleteCurrentLine(); return Task.CompletedTask; }),
+                    Item(Ui.Menu("Move Line Up", "Alt+Up"), () => { MoveCurrentLine(up: true); return Task.CompletedTask; }),
+                    Item(Ui.Menu("Move Line Down", "Alt+Down"), () => { MoveCurrentLine(up: false); return Task.CompletedTask; }),
+                    Item(Ui.Menu("Insert Line Below", "Shift+Enter"), () => { InsertLineBelow(); return Task.CompletedTask; }),
+                    Item(Ui.Menu("Insert Line Above", "Ctrl+Alt+Enter"), () => { InsertLineAbove(); return Task.CompletedTask; }),
+                    Item(Ui.Menu("Delete to Line End", "Ctrl+Shift+Delete"), () => { DeleteToLineEnd(); return Task.CompletedTask; }),
                     new Separator(),
-                    Item("切换行注释\tCtrl+/", () => { ToggleLineComment(); return Task.CompletedTask; }),
-                    Item("插入当前时间", () => { InsertTimestamp(); return Task.CompletedTask; }),
+                    Item(Ui.Menu("Toggle Line Comment", "Ctrl+/"), () => { ToggleLineComment(); return Task.CompletedTask; }),
+                    Item(Ui.T("Insert Timestamp"), () => { InsertTimestamp(); return Task.CompletedTask; }),
                     new Separator(),
-                    Item("转到行…\tCtrl+L", () => { _ = GoToEditorLineAsync(); return Task.CompletedTask; }),
+                    Item(Ui.Menu("Go to Line…", "Ctrl+L"), () => { _ = GoToEditorLineAsync(); return Task.CompletedTask; }),
                 },
             },
             new MenuItem
             {
-                Header = "语句",
+                Header = Ui.T("Statement"),
                 Items =
                 {
-                    Item("选中当前语句", () => { SelectCurrentStatement(); return Task.CompletedTask; }),
-                    Item("复制当前语句", () => { _ = CopyCurrentStatementAsync(); return Task.CompletedTask; }),
-                    Item("格式化当前语句\tCtrl+Alt+Shift+L", () => { FormatSelectionOrStatement(); return Task.CompletedTask; }),
+                    Item(Ui.T("Select Current Statement"), () => { SelectCurrentStatement(); return Task.CompletedTask; }),
+                    Item(Ui.T("Copy Current Statement"), () => { _ = CopyCurrentStatementAsync(); return Task.CompletedTask; }),
+                    Item(Ui.Menu("Format Current Statement", "Ctrl+Alt+Shift+L"), () => { FormatSelectionOrStatement(); return Task.CompletedTask; }),
                 },
             },
             new MenuItem
             {
-                Header = "文本操作",
+                Header = Ui.T("Text Operations"),
                 Items =
                 {
-                    Item("复制当前行\tCtrl+C（无选中）", () => { _ = CopyCurrentLineAsync(); return Task.CompletedTask; }),
-                    Item("切换块注释\tCtrl+Shift+/", () => { ToggleBlockComment(); return Task.CompletedTask; }),
-                    Item("切换大小写\tCtrl+Shift+U", () => { ToggleCase(); return Task.CompletedTask; }),
-                    Item("合并行\tCtrl+Shift+J", () => { JoinLines(); return Task.CompletedTask; }),
-                    Item("在光标处断行", () => { ConsoleSplitLine(); return Task.CompletedTask; }),
-                    Item("选中内容转 JSON", () => { ShowSelectionAsJson(); return Task.CompletedTask; }),
-                    Item("折叠同类行", () => { FoldLinesLikeThis(); return Task.CompletedTask; }),
-                    Item("按字母排序选中行", () => { SortSelectedLines(); return Task.CompletedTask; }),
-                    Item("按字母降序排序选中行", () => { SortSelectedLines(descending: true); return Task.CompletedTask; }),
-                    Item("删除选中重复行", () => { RemoveDuplicateLines(); return Task.CompletedTask; }),
-                    Item("删除连续重复行", () => { RemoveConsecutiveDuplicateLines(); return Task.CompletedTask; }),
-                    Item("选中行末尾加逗号", () => { AppendToSelectedLines(","); return Task.CompletedTask; }),
-                    Item("选中行末尾加分号", () => { AppendToSelectedLines(";"); return Task.CompletedTask; }),
-                    Item("选中行转 SQL 字符串", () => { QuoteSelectedLines(); return Task.CompletedTask; }),
-                    Item("转 snake_case", () => { ToSnakeCase(); return Task.CompletedTask; }),
-                    Item("转 UPPER_SNAKE", () => { ToUpperSnakeCase(); return Task.CompletedTask; }),
-                    Item("转 camelCase", () => { ToCamelCase(); return Task.CompletedTask; }),
-                    Item("转义 SQL 单引号", () => { EscapeSqlText(); return Task.CompletedTask; }),
-                    Item("还原 SQL 单引号", () => { UnescapeSqlText(); return Task.CompletedTask; }),
-                    Item("清理选中行缩进", () => { TrimLeadingWhitespace(); return Task.CompletedTask; }),
-                    Item("压缩连续空行", () => { CollapseBlankLines(); return Task.CompletedTask; }),
-                    Item("切换 LF / CRLF", () => { ToggleLineEndings(); return Task.CompletedTask; }),
-                    Item("Tab 转 4 空格", () => { TabsToSpaces(); return Task.CompletedTask; }),
-                    Item("4 空格转 Tab", () => { SpacesToTabs(); return Task.CompletedTask; }),
-                    Item("反转选中行", () => { ReverseSelectedLines(); return Task.CompletedTask; }),
-                    Item("删除空白行", () => { DeleteBlankLines(); return Task.CompletedTask; }),
-                    Item("清理行尾空白", () => { TrimTrailingWhitespace(); return Task.CompletedTask; }),
+                    Item(Ui.Menu("Copy Current Line", "Ctrl+C（无选中）"), () => { _ = CopyCurrentLineAsync(); return Task.CompletedTask; }),
+                    Item(Ui.Menu("Toggle Block Comment", "Ctrl+Shift+/"), () => { ToggleBlockComment(); return Task.CompletedTask; }),
+                    Item(Ui.Menu("Toggle Case", "Ctrl+Shift+U"), () => { ToggleCase(); return Task.CompletedTask; }),
+                    Item(Ui.Menu("Join Lines", "Ctrl+Shift+J"), () => { JoinLines(); return Task.CompletedTask; }),
+                    Item(Ui.T("Split Line at Cursor"), () => { ConsoleSplitLine(); return Task.CompletedTask; }),
+                    Item(Ui.T("Selection to JSON"), () => { ShowSelectionAsJson(); return Task.CompletedTask; }),
+                    Item(Ui.T("Fold Similar Lines"), () => { FoldLinesLikeThis(); return Task.CompletedTask; }),
+                    Item(Ui.T("Sort Selected Lines Alphabetically"), () => { SortSelectedLines(); return Task.CompletedTask; }),
+                    Item(Ui.T("Sort Selected Lines Descending"), () => { SortSelectedLines(descending: true); return Task.CompletedTask; }),
+                    Item(Ui.T("Remove Duplicate Selected Lines"), () => { RemoveDuplicateLines(); return Task.CompletedTask; }),
+                    Item(Ui.T("Remove Consecutive Duplicate Lines"), () => { RemoveConsecutiveDuplicateLines(); return Task.CompletedTask; }),
+                    Item(Ui.T("Append Comma to Selected Lines"), () => { AppendToSelectedLines(","); return Task.CompletedTask; }),
+                    Item(Ui.T("Append Semicolon to Selected Lines"), () => { AppendToSelectedLines(";"); return Task.CompletedTask; }),
+                    Item(Ui.T("Quote Selected Lines as SQL String"), () => { QuoteSelectedLines(); return Task.CompletedTask; }),
+                    Item(Ui.T("To snake_case"), () => { ToSnakeCase(); return Task.CompletedTask; }),
+                    Item(Ui.T("To UPPER_SNAKE"), () => { ToUpperSnakeCase(); return Task.CompletedTask; }),
+                    Item(Ui.T("To camelCase"), () => { ToCamelCase(); return Task.CompletedTask; }),
+                    Item(Ui.T("Escape SQL Single Quotes"), () => { EscapeSqlText(); return Task.CompletedTask; }),
+                    Item(Ui.T("Unescape SQL Single Quotes"), () => { UnescapeSqlText(); return Task.CompletedTask; }),
+                    Item(Ui.T("Trim Leading Whitespace"), () => { TrimLeadingWhitespace(); return Task.CompletedTask; }),
+                    Item(Ui.T("Collapse Blank Lines"), () => { CollapseBlankLines(); return Task.CompletedTask; }),
+                    Item(Ui.T("Toggle LF / CRLF"), () => { ToggleLineEndings(); return Task.CompletedTask; }),
+                    Item(Ui.T("Tabs to Spaces"), () => { TabsToSpaces(); return Task.CompletedTask; }),
+                    Item(Ui.T("Spaces to Tabs"), () => { SpacesToTabs(); return Task.CompletedTask; }),
+                    Item(Ui.T("Reverse Selected Lines"), () => { ReverseSelectedLines(); return Task.CompletedTask; }),
+                    Item(Ui.T("Delete Blank Lines"), () => { DeleteBlankLines(); return Task.CompletedTask; }),
+                    Item(Ui.T("Trim Trailing Whitespace"), () => { TrimTrailingWhitespace(); return Task.CompletedTask; }),
                     new Separator(),
-                    Item("增加缩进\tCtrl+]", () => { IndentSelection(outdent: false); return Task.CompletedTask; }),
-                    Item("减少缩进\tCtrl+[", () => { IndentSelection(outdent: true); return Task.CompletedTask; }),
-                    Item("选中当前行\tAlt+L", () => { SelectCurrentLine(); return Task.CompletedTask; }),
-                    Item("向上复制当前行", () => { DuplicateLineAbove(); return Task.CompletedTask; }),
-                    Item("跳到匹配括号\tCtrl+Shift+M", () => { GoToMatchingBracket(); return Task.CompletedTask; }),
+                    Item(Ui.Menu("Indent Selection", "Ctrl+]"), () => { IndentSelection(outdent: false); return Task.CompletedTask; }),
+                    Item(Ui.Menu("Outdent Selection", "Ctrl+["), () => { IndentSelection(outdent: true); return Task.CompletedTask; }),
+                    Item(Ui.Menu("Select Current Line", "Alt+L"), () => { SelectCurrentLine(); return Task.CompletedTask; }),
+                    Item(Ui.T("Duplicate Line Above"), () => { DuplicateLineAbove(); return Task.CompletedTask; }),
+                    Item(Ui.Menu("Go to Matching Bracket", "Ctrl+Shift+M"), () => { GoToMatchingBracket(); return Task.CompletedTask; }),
                 },
             },
-            Item("搜索…\tCtrl+K", () =>
+            Item(Ui.Menu("Search…", "Ctrl+K"), () =>
             {
                 OpenSearch();
                 return Task.CompletedTask;
             }),
-            Item("对象检索…\tCtrl+Alt+O", () => ObjectSearchWindow.ShowAsync(this, _session)),
+            Item(Ui.Menu("Find Object…", "Ctrl+Alt+O"), () => ObjectSearchWindow.ShowAsync(this, _session)),
             Item("跨对象全文检索…", () => { OpenFullTextSearch(); return Task.CompletedTask; }),
             Item("从编辑器定位结构树", () => { _ = ScrollFromEditorAsync(); return Task.CompletedTask; }),
             new Separator(),
-            Item("设为比较基准", () =>
+            Item(Ui.T("Set as Baseline"), () =>
             {
                 CaptureBaseline();
                 return Task.CompletedTask;
             }),
-            Item("与比较基准比较…", () =>
+            Item(Ui.T("Compare with Baseline…"), () =>
             {
                 CompareWithBaseline();
                 return Task.CompletedTask;
             }),
-            Item("清除比较基准", () =>
+            Item(Ui.T("Clear Baseline"), () =>
             {
                 _baselineResult = null;
                 _baselineLabel = string.Empty;
@@ -328,22 +329,22 @@ internal sealed partial class ShellWindow
                 return Task.CompletedTask;
             }));
 
-        _showObjectDetail.Header = "对象详情";
+        _showObjectDetail.Header = Ui.T("Object Details");
         _showObjectDetail.ToggleType = MenuItemToggleType.CheckBox;
         _showObjectDetail.IsChecked = false;
         _showObjectDetail.Click += (_, _) => ToggleObjectPanel();
 
-        _showOutline.Header = "文件大纲";
+        _showOutline.Header = Ui.T("File Outline");
         _showOutline.ToggleType = MenuItemToggleType.CheckBox;
         _showOutline.IsChecked = false;
         _showOutline.Click += (_, _) => ToggleOutlinePanel();
 
-        _showHistory.Header = "执行历史";
+        _showHistory.Header = Ui.T("Execution History");
         _showHistory.ToggleType = MenuItemToggleType.CheckBox;
         _showHistory.IsChecked = false;
         _showHistory.Click += (_, _) => ToggleHistoryPanel();
 
-        _showAudit.Header = "审计";
+        _showAudit.Header = Ui.T("Audit");
         _showAudit.ToggleType = MenuItemToggleType.CheckBox;
         _showAudit.IsChecked = false;
         _showAudit.Click += (_, _) =>
@@ -358,74 +359,74 @@ internal sealed partial class ShellWindow
             }
         };
 
-        _themeItem.Header = "浅色模式";
+        _themeItem.Header = Ui.T("Light Theme");
         _themeItem.ToggleType = MenuItemToggleType.CheckBox;
         _themeItem.IsChecked = _settings.ThemeMode.Equals("light", StringComparison.OrdinalIgnoreCase);
         _themeItem.Click += (_, _) => ToggleTheme();
 
         var view = Group(
-            "视图",
+            Ui.T("View"),
             _showObjectDetail,
             _showOutline,
             _showHistory,
             _showAudit,
             BuildToolWindowMenu(),
             new Separator(),
-            Item("显示结果", () =>
+            Item(Ui.T("Show Results"), () =>
             {
                 ShowResultTab(ResultTab.Data);
                 return Task.CompletedTask;
             }),
-            Item("显示输出", () =>
+            Item(Ui.T("Show Output"), () =>
             {
                 ShowResultTab(ResultTab.Output);
                 return Task.CompletedTask;
             }),
-            Item("显示执行计划", () =>
+            Item(Ui.T("Show Query Plan"), () =>
             {
                 ShowResultTab(ResultTab.Plan);
                 return Task.CompletedTask;
             }),
-            Item("DBMS 输出面板", () => { ShowDbmsOutput(); return Task.CompletedTask; }),
-            Item("清空输出", () => { ClearConsoleOutput(); return Task.CompletedTask; }),
+            Item(Ui.T("DBMS Output Panel"), () => { ShowDbmsOutput(); return Task.CompletedTask; }),
+            Item(Ui.T("Clear Output"), () => { ClearConsoleOutput(); return Task.CompletedTask; }),
             ShortenTabTitlesMenuItem(),
-            Item("最小化 / 展开结果区", () =>
+            Item(Ui.T("Minimize / Expand Result Area"), () =>
             {
                 ToggleResultCollapsed();
                 return Task.CompletedTask;
             }),
             new Separator(),
             _themeItem,
-            Item("显示 / 隐藏行号", () => { ToggleLineNumbers(); return Task.CompletedTask; }),
-            Item("高亮 / 取消当前行", () => { ToggleCurrentLineHighlight(); return Task.CompletedTask; }),
-            Item("放大编辑器\tCtrl+=", () => { ZoomEditor(1); return Task.CompletedTask; }),
-            Item("缩小编辑器\tCtrl+-", () => { ZoomEditor(-1); return Task.CompletedTask; }),
-            Item("重置编辑器字号\tCtrl+0", () => { ResetEditorZoom(); return Task.CompletedTask; }),
+            Item(Ui.T("Show / Hide Line Numbers"), () => { ToggleLineNumbers(); return Task.CompletedTask; }),
+            Item(Ui.T("Highlight Current Line"), () => { ToggleCurrentLineHighlight(); return Task.CompletedTask; }),
+            Item(Ui.Menu("Zoom Editor In", "Ctrl+="), () => { ZoomEditor(1); return Task.CompletedTask; }),
+            Item(Ui.Menu("Zoom Editor Out", "Ctrl+-"), () => { ZoomEditor(-1); return Task.CompletedTask; }),
+            Item(Ui.Menu("Reset Editor Zoom", "Ctrl+0"), () => { ResetEditorZoom(); return Task.CompletedTask; }),
             new Separator(),
-            Item("当前列值分布…", () => { ShowFrequencyWindow(); return Task.CompletedTask; }),
-            Item("复制值分布", () => { _ = CopyFrequencyAsync(); return Task.CompletedTask; }),
-            Item("转置结果…", () => { ShowTransposeWindow(); return Task.CompletedTask; }),
-            Item("复制转置 TSV", () => { _ = CopyTransposeAsync(); return Task.CompletedTask; }),
-            Item("跳到下一个 NULL", () => { ActiveGrid.GoToAdjacentNull(forward: true, nonNull: false); return Task.CompletedTask; }),
-            Item("跳到上一个 NULL", () => { ActiveGrid.GoToAdjacentNull(forward: false, nonNull: false); return Task.CompletedTask; }),
-            Item("跳到下一个非 NULL", () => { ActiveGrid.GoToAdjacentNull(forward: true, nonNull: true); return Task.CompletedTask; }),
-            Item("跳到上一个非 NULL", () => { ActiveGrid.GoToAdjacentNull(forward: false, nonNull: true); return Task.CompletedTask; }),
-            Item("当前列第一个值", () => { ActiveGrid.GoToColumnEdge(last: false); return Task.CompletedTask; }),
-            Item("当前列最后一个值", () => { ActiveGrid.GoToColumnEdge(last: true); return Task.CompletedTask; }),
-            Item("复制当前列唯一值", () => { _ = CopyGridTextAsync(ActiveGrid.UniqueValuesText(), "已复制唯一值"); return Task.CompletedTask; }),
-            Item("复制当前列非空值", () => { _ = CopyGridTextAsync(ActiveGrid.NonNullValuesText(), "已复制非空值"); return Task.CompletedTask; }),
-            Item("复制当前列 NULL 行号", () => { _ = CopyGridTextAsync(ActiveGrid.NullRowNumbersText(), "已复制 NULL 行号"); return Task.CompletedTask; }),
+            Item(Ui.T("Value Distribution…"), () => { ShowFrequencyWindow(); return Task.CompletedTask; }),
+            Item(Ui.T("Copy Value Distribution"), () => { _ = CopyFrequencyAsync(); return Task.CompletedTask; }),
+            Item(Ui.T("Transpose Result…"), () => { ShowTransposeWindow(); return Task.CompletedTask; }),
+            Item(Ui.T("Copy Transposed TSV"), () => { _ = CopyTransposeAsync(); return Task.CompletedTask; }),
+            Item(Ui.T("Go to Next NULL"), () => { ActiveGrid.GoToAdjacentNull(forward: true, nonNull: false); return Task.CompletedTask; }),
+            Item(Ui.T("Go to Previous NULL"), () => { ActiveGrid.GoToAdjacentNull(forward: false, nonNull: false); return Task.CompletedTask; }),
+            Item(Ui.T("Go to Next Non-NULL"), () => { ActiveGrid.GoToAdjacentNull(forward: true, nonNull: true); return Task.CompletedTask; }),
+            Item(Ui.T("Go to Previous Non-NULL"), () => { ActiveGrid.GoToAdjacentNull(forward: false, nonNull: true); return Task.CompletedTask; }),
+            Item(Ui.T("First Value in Column"), () => { ActiveGrid.GoToColumnEdge(last: false); return Task.CompletedTask; }),
+            Item(Ui.T("Last Value in Column"), () => { ActiveGrid.GoToColumnEdge(last: true); return Task.CompletedTask; }),
+            Item(Ui.T("Copy Unique Column Values"), () => { _ = CopyGridTextAsync(ActiveGrid.UniqueValuesText(), "已复制唯一值"); return Task.CompletedTask; }),
+            Item(Ui.T("Copy Non-Null Column Values"), () => { _ = CopyGridTextAsync(ActiveGrid.NonNullValuesText(), "已复制非空值"); return Task.CompletedTask; }),
+            Item(Ui.T("Copy NULL Row Numbers"), () => { _ = CopyGridTextAsync(ActiveGrid.NullRowNumbersText(), "已复制 NULL 行号"); return Task.CompletedTask; }),
             new Separator(),
-            Item("在结果中查找…", () => { _ = FindInGridAsync(); return Task.CompletedTask; }),
-            Item("查找下一个", () => { FindNextInGrid(); return Task.CompletedTask; }),
-            Item("记录视图…", () => { GridRecordWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
-            Item("图表视图…", () => { GridChartWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
-            Item("转置视图…", () => { GridTransposeWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
-            Item("重置视图", () => { ActiveGrid.ResetView(); return Task.CompletedTask; }),
-            Item("列…", () => { GridColumnsWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
-            Item("最大化当前单元格…", () => { ShowCurrentCell(); return Task.CompletedTask; }),
-            Item("关闭单元格查看器", () => { CloseCellTextViewer(); return Task.CompletedTask; }),
-            Item("在编辑器中打开单元格…", () =>
+            Item(Ui.T("Find in Results…"), () => { _ = FindInGridAsync(); return Task.CompletedTask; }),
+            Item(Ui.T("Find Next"), () => { FindNextInGrid(); return Task.CompletedTask; }),
+            Item(Ui.T("Record View…"), () => { GridRecordWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
+            Item(Ui.T("Chart View…"), () => { GridChartWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
+            Item(Ui.T("Transpose View…"), () => { GridTransposeWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
+            Item(Ui.T("Reset View"), () => { ActiveGrid.ResetView(); return Task.CompletedTask; }),
+            Item(Ui.T("Columns…"), () => { GridColumnsWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
+            Item(Ui.T("Maximize Current Cell…"), () => { ShowCurrentCell(); return Task.CompletedTask; }),
+            Item(Ui.T("Close Cell Viewer"), () => { CloseCellTextViewer(); return Task.CompletedTask; }),
+            Item(Ui.T("Open Cell in Editor…"), () =>
             {
                 if (ActiveGrid.TryGetCurrentCell(out var column, out var value))
                 {
@@ -434,7 +435,7 @@ internal sealed partial class ShellWindow
 
                 return Task.CompletedTask;
             }),
-            Item("比较当前单元格…", () =>
+            Item(Ui.T("Compare Current Cell…"), () =>
             {
                 if (ActiveGrid.TryGetCurrentCellText(out var column, out var text))
                 {
@@ -443,7 +444,7 @@ internal sealed partial class ShellWindow
 
                 return Task.CompletedTask;
             }),
-            Item("重命名当前列…", () =>
+            Item(Ui.T("Rename Current Column…"), () =>
             {
                 var index = ActiveGrid.CurrentOutputColumn;
                 if (index >= 0)
@@ -453,84 +454,84 @@ internal sealed partial class ShellWindow
 
                 return Task.CompletedTask;
             }),
-            Item("单元格另存为…", () => { _ = SaveCurrentCellAsync(); return Task.CompletedTask; }),
-            Item("固定当前列", () => { SetStatus(ActiveGrid.PinCurrentColumn() ? "已固定当前列" : "没有可固定的列"); return Task.CompletedTask; }),
-            Item("取消全部固定", () => { ActiveGrid.UnpinAllColumns(); SetStatus("已取消列固定"); return Task.CompletedTask; }),
+            Item(Ui.T("Save Cell As…"), () => { _ = SaveCurrentCellAsync(); return Task.CompletedTask; }),
+            Item(Ui.T("Pin Current Column"), () => { SetStatus(ActiveGrid.PinCurrentColumn() ? "已固定当前列" : "没有可固定的列"); return Task.CompletedTask; }),
+            Item(Ui.T("Unpin All Columns"), () => { ActiveGrid.UnpinAllColumns(); SetStatus("已取消列固定"); return Task.CompletedTask; }),
             new MenuItem
             {
-                Header = "分页",
+                Header = Ui.T("Paging"),
                 Items =
                 {
-                    Item("第一页", () => { ActiveGrid.GoToPage(1); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
-                    Item("上一页", () => { ActiveGrid.GoToPage(ActiveGrid.CurrentPage - 1); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
-                    Item("下一页", () => { ActiveGrid.GoToPage(ActiveGrid.CurrentPage + 1); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
-                    Item("最后一页", () => { ActiveGrid.GoToPage(ActiveGrid.PageCount); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
-                    Item("分页状态", () => { SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
+                    Item(Ui.T("First Page"), () => { ActiveGrid.GoToPage(1); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
+                    Item(Ui.T("Previous Page"), () => { ActiveGrid.GoToPage(ActiveGrid.CurrentPage - 1); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
+                    Item(Ui.T("Next Page"), () => { ActiveGrid.GoToPage(ActiveGrid.CurrentPage + 1); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
+                    Item(Ui.T("Last Page"), () => { ActiveGrid.GoToPage(ActiveGrid.PageCount); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
+                    Item(Ui.T("Paging Status"), () => { SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
                 },
             },
-            Item("预览 DML…", () => { ShowEditDmlPreview(); return Task.CompletedTask; }),
-            Item("重新执行结果查询", ReloadCurrentResultAsync),
-            Item("恢复列原始顺序", () => { ActiveGrid.RestoreOriginalOrder(); return Task.CompletedTask; }),
-            Item("取消当前列固定", () => { ActiveGrid.UnpinSelectedColumn(); return Task.CompletedTask; }),
-            Item("清空当前单元格改动", () => { ActiveGrid.ClearCurrentCellEdit(); return Task.CompletedTask; }),
-            Item("按列条件筛选…", () => PromptColumnConditionAsync(ActiveGrid.CurrentOutputColumn)),
-            Item("显示 / 隐藏筛选行", () => { ActiveGrid.FilterRowVisible = !ActiveGrid.FilterRowVisible; return Task.CompletedTask; }),
-            Item("置 NULL（预览 UPDATE）", () => { PreviewSetCurrentCellAsync(null); return Task.CompletedTask; }),
-            Item("置默认值（预览 UPDATE）", () => { PreviewSetCurrentCellAsync(DefaultCellValue.Instance); return Task.CompletedTask; }),
-            Item("提交修改并结束事务", SubmitAndCommitAsync),
-            Item("在编辑器打开并执行结果查询", OpenAndExecuteResultSetQueryAsync),
-            Item("高亮编辑器中的结果查询", () => { HighlightResultSetQuery(); return Task.CompletedTask; }),
-            Item("复制列名与类型", () => { _ = CopyGridTextAsync(ActiveGrid.ColumnNamesAndTypesText(), "已复制列名与类型"); return Task.CompletedTask; }),
-            Item("复制结果查询", () => { _ = CopyGridTextAsync(_lastSql, "已复制结果查询"); return Task.CompletedTask; }),
-            Item("显示结果查询…", () =>
+            Item(Ui.T("Preview DML…"), () => { ShowEditDmlPreview(); return Task.CompletedTask; }),
+            Item(Ui.T("Reload Result Query"), ReloadCurrentResultAsync),
+            Item(Ui.T("Restore Original Column Order"), () => { ActiveGrid.RestoreOriginalOrder(); return Task.CompletedTask; }),
+            Item(Ui.T("Unpin Current Column"), () => { ActiveGrid.UnpinSelectedColumn(); return Task.CompletedTask; }),
+            Item(Ui.T("Clear Current Cell Edits"), () => { ActiveGrid.ClearCurrentCellEdit(); return Task.CompletedTask; }),
+            Item(Ui.T("Filter by Column…"), () => PromptColumnConditionAsync(ActiveGrid.CurrentOutputColumn)),
+            Item(Ui.T("Show / Hide Filter Row"), () => { ActiveGrid.FilterRowVisible = !ActiveGrid.FilterRowVisible; return Task.CompletedTask; }),
+            Item(Ui.T("Set NULL (Preview UPDATE)"), () => { PreviewSetCurrentCellAsync(null); return Task.CompletedTask; }),
+            Item(Ui.T("Set Default Value (Preview UPDATE)"), () => { PreviewSetCurrentCellAsync(DefaultCellValue.Instance); return Task.CompletedTask; }),
+            Item(Ui.T("Commit Changes and End Transaction"), SubmitAndCommitAsync),
+            Item(Ui.T("Open Result Query in Editor and Execute"), OpenAndExecuteResultSetQueryAsync),
+            Item(Ui.T("Highlight Result Query in Editor"), () => { HighlightResultSetQuery(); return Task.CompletedTask; }),
+            Item(Ui.T("Copy Column Names and Types"), () => { _ = CopyGridTextAsync(ActiveGrid.ColumnNamesAndTypesText(), "已复制列名与类型"); return Task.CompletedTask; }),
+            Item(Ui.T("Copy Result Query"), () => { _ = CopyGridTextAsync(_lastSql, "已复制结果查询"); return Task.CompletedTask; }),
+            Item(Ui.T("Show Result Query…"), () =>
             {
                 new InfoWindow("结果查询", "生成当前结果的 SQL", string.IsNullOrWhiteSpace(_lastSql) ? "当前没有执行记录" : _lastSql).ShowDialog(this);
                 return Task.CompletedTask;
             }),
-            Item("复制分页 SQL", () =>
+            Item(Ui.T("Copy Paging SQL"), () =>
             {
                 _ = CopyGridTextAsync(_pagingLastPageSql ?? string.Empty, string.IsNullOrWhiteSpace(_pagingLastPageSql) ? "当前没有分页 SQL" : "已复制分页 SQL");
                 return Task.CompletedTask;
             }),
-            Item("显示分页 SQL…", () =>
+            Item(Ui.T("Show Paging SQL…"), () =>
             {
                 new InfoWindow("分页 SQL", "本页实际执行的 SQL", string.IsNullOrWhiteSpace(_pagingLastPageSql) ? "当前没有分页 SQL" : _pagingLastPageSql).ShowDialog(this);
                 return Task.CompletedTask;
             }),
             BuildGridBulkMenu(),
             BuildGridMoreMenu(),
-            Item("全部展开", () =>
+            Item(Ui.T("Expand All"), () =>
             {
                 _tree.SetExpanded(true);
                 return Task.CompletedTask;
             }),
-            Item("全部折叠", () =>
+            Item(Ui.T("Collapse All"), () =>
             {
                 _tree.SetExpanded(false);
                 return Task.CompletedTask;
             }));
 
         var run = Group(
-            "运行",
-            Item("执行光标处语句\tF5", ExecuteAsync),
-            Item("执行选中/多行语句", ExecuteMultilineAsync),
-            Item("执行光标语句（直跑）", ExecuteCaretPlainAsync),
-            Item("执行选中语句", ExecuteSelectionAsync),
-            Item("执行片段", ExecuteSnippetAsync),
-            Item("执行整个脚本", ExecuteScriptAsync),
-            Item("执行计划…", ExplainAsync),
-            Item("执行计划（Analyze + Buffers）…", ExplainAnalyzeAsync),
-            Item("执行计划（Analyze 原文）…", ExplainAnalyzeRawAsync),
+            Ui.T("Run"),
+            Item(Ui.Menu("Execute Statement at Caret", "F5"), ExecuteAsync),
+            Item(Ui.T("Execute Selection / Multiline Statement"), ExecuteMultilineAsync),
+            Item(Ui.T("Execute Caret Statement Plain"), ExecuteCaretPlainAsync),
+            Item(Ui.T("Execute Selection"), ExecuteSelectionAsync),
+            Item(Ui.T("Execute Snippet"), ExecuteSnippetAsync),
+            Item(Ui.T("Execute Whole Script"), ExecuteScriptAsync),
+            Item(Ui.T("Explain Plan…"), ExplainAsync),
+            Item(Ui.T("Explain Plan (Analyze + Buffers)…"), ExplainAnalyzeAsync),
+            Item(Ui.T("Explain Plan (Analyze Raw)…"), ExplainAnalyzeRawAsync),
             Item("执行计划（原文）…", ExplainPlanRawAsync),
             Item("角色 / 仓库选择器", () => { ShowRoleWarehouseChooser(); return Task.CompletedTask; }),
-            Item("执行计划缺失提示", ShowMissingPlanAsync),
-            Item("浏览查询历史…", () => { BrowseQueryHistory(); return Task.CompletedTask; }),
-            Item("工作区上下文", () => { ShowWorkspaceHint(); return Task.CompletedTask; }),
-            Item("发送到输出客户端…", () => ChooseOutputClientAsync()),
-            Item("输出内容在编辑器中打开…", () => { OpenOutputInEditor(CurrentOutputPayload()); return Task.CompletedTask; }),
-            Item("重命名输出页签…", () => RenameOutputTabAsync()),
-            Item("发送到工作区控制台", () => { SendQueryToWorkspaceConsole(); return Task.CompletedTask; }),
-            Item("停止执行", () =>
+            Item(Ui.T("Missing Plan Hint"), ShowMissingPlanAsync),
+            Item(Ui.T("Browse Query History…"), () => { BrowseQueryHistory(); return Task.CompletedTask; }),
+            Item(Ui.T("Workspace Context"), () => { ShowWorkspaceHint(); return Task.CompletedTask; }),
+            Item(Ui.T("Send to Output Client…"), () => ChooseOutputClientAsync()),
+            Item(Ui.T("Open Output in Editor…"), () => { OpenOutputInEditor(CurrentOutputPayload()); return Task.CompletedTask; }),
+            Item(Ui.T("Rename Output Tab…"), () => RenameOutputTabAsync()),
+            Item(Ui.T("Send to Workspace Console"), () => { SendQueryToWorkspaceConsole(); return Task.CompletedTask; }),
+            Item(Ui.T("Stop Execution"), () =>
             {
                 if (_execution is null)
                 {
@@ -542,62 +543,62 @@ internal sealed partial class ShellWindow
                 SetStatus("正在停止执行…");
                 return Task.CompletedTask;
             }),
-            Item("放弃改动并回滚", RevertAndRollbackAsync),
+            Item(Ui.T("Discard Changes and Roll Back"), RevertAndRollbackAsync),
             new Separator(),
-            Item("上一条历史语句", () => { NavigateHistory(-1); return Task.CompletedTask; }),
-            Item("下一条历史语句", () => { NavigateHistory(1); return Task.CompletedTask; }),
+            Item(Ui.T("Previous History Statement"), () => { NavigateHistory(-1); return Task.CompletedTask; }),
+            Item(Ui.T("Next History Statement"), () => { NavigateHistory(1); return Task.CompletedTask; }),
             new Separator(),
-            Item("执行计划对比…", () =>
+            Item(Ui.T("Compare Plans…"), () =>
             {
                 ComparePlans();
                 return Task.CompletedTask;
             }));
 
         var refactor = Group(
-            "重构",
-            Item("重命名对象…", RenameObjectAtCaretAsync),
-            Item("关键字转大写", () =>
+            Ui.T("Refactor"),
+            Item(Ui.T("Rename Object…"), RenameObjectAtCaretAsync),
+            Item(Ui.T("Keywords to Uppercase"), () =>
             {
                 ChangeKeywordCase(upper: true);
                 return Task.CompletedTask;
             }),
-            Item("关键字转小写", () =>
+            Item(Ui.T("Keywords to Lowercase"), () =>
             {
                 ChangeKeywordCase(upper: false);
                 return Task.CompletedTask;
             }),
-            Item("复制限定名", () =>
+            Item(Ui.T("Copy Qualified Name"), () =>
             {
                 _ = CopyQualifiedNameAtCaretAsync();
                 return Task.CompletedTask;
             }),
-            Item("提取为参数…", () => { ParameterizeSelection(); return Task.CompletedTask; }),
-            Item("还原参数字面量…", () => { UnparameterizeSelection(); return Task.CompletedTask; }));
+            Item(Ui.T("Extract as Parameter…"), () => { ParameterizeSelection(); return Task.CompletedTask; }),
+            Item(Ui.T("Restore Parameter Literal…"), () => { UnparameterizeSelection(); return Task.CompletedTask; }));
 
         var data = Group(
-            "数据源",
-            Item("连接数据源…", ShowConnectAsync),
-            Item("选择数据源或数据库…", () => ShowDatabasePickerAsync()),
-            Item("编辑当前数据源…", EditCurrentConnectionAsync),
-            Item("选择显示的 schema…", ChooseCurrentSchemasAsync),
-            Item("刷新数据库列表", async () =>
+            Ui.T("Data Source"),
+            Item(Ui.T("Connect to Data Source…"), ShowConnectAsync),
+            Item(Ui.T("Select Data Source or Database…"), () => ShowDatabasePickerAsync()),
+            Item(Ui.T("Edit Current Data Source…"), EditCurrentConnectionAsync),
+            Item(Ui.T("Select Schemas to Show…"), ChooseCurrentSchemasAsync),
+            Item(Ui.T("Refresh Database List"), async () =>
             {
                 await RefreshDatabaseListAsync();
                 SetStatus("数据库列表已刷新");
             }),
-            Item("重新载入结构", ReloadTreeAsync),
+            Item(Ui.T("Reload Structure"), ReloadTreeAsync),
             new Separator(),
-            Item("数据库图表…", ShowDiagramAsync),
-            Item("变更集…", () => { ShowChangesetPanel(); return Task.CompletedTask; }),
-            Item("数据源历史…", () => { ShowDataSourceHistoryPanel(); return Task.CompletedTask; }),
-            Item("断开连接", DisconnectAsync),
+            Item(Ui.T("Database Diagram…"), ShowDiagramAsync),
+            Item(Ui.T("Changeset…"), () => { ShowChangesetPanel(); return Task.CompletedTask; }),
+            Item(Ui.T("Data Source History…"), () => { ShowDataSourceHistoryPanel(); return Task.CompletedTask; }),
+            Item(Ui.T("Disconnect"), DisconnectAsync),
             new Separator(),
             Item("导入 DDL 脚本…", () => { OpenSchemaImport(); return Task.CompletedTask; }),
             Item("SQL 方言…", () => { OpenSqlDialects(); return Task.CompletedTask; }),
             Item("SQL 解析作用域…", () => { OpenSqlResolutionScopes(); return Task.CompletedTask; }),
             Item("停用当前数据源", DeactivateCurrentAsync));
 
-        var sessionsItem = Item("会话与锁…", () =>
+        var sessionsItem = Item(Ui.T("Sessions and Locks…"), () =>
         {
             SessionsWindow.ShowAsync(this, _session, _connectionName);
             return Task.CompletedTask;
@@ -605,13 +606,13 @@ internal sealed partial class ShellWindow
         sessionsItem.IsEnabled = _session?.Descriptor.Has(Capabilities.SessionMonitor) == true;
 
         var tools = Group(
-            "工具",
-            Item("设置…", () =>
+            Ui.T("Tools"),
+            Item(Ui.T("Settings…"), () =>
             {
                 ShowSettings();
                 return Task.CompletedTask;
             }),
-            Item("服务器状态…", () =>
+            Item(Ui.T("Server Status…"), () =>
             {
                 var live = _session;
                 if (live is null)
@@ -624,7 +625,7 @@ internal sealed partial class ShellWindow
                 return Task.CompletedTask;
             }),
             sessionsItem,
-            Item("数据库目录…", () =>
+            Item(Ui.T("Database Catalog…"), () =>
             {
                 var live = _session;
                 if (live is null)
@@ -637,12 +638,12 @@ internal sealed partial class ShellWindow
                 return Task.CompletedTask;
             }),
             new Separator(),
-            Item("自定义动作…", () =>
+            Item(Ui.T("Custom Actions…"), () =>
             {
                 DebugShowActions().Show(this);
                 return Task.CompletedTask;
             }),
-            Item("比较结构…", () =>
+            Item(Ui.T("Compare Structure…"), () =>
             {
                 new SchemaCompareWindow(_host, text =>
                 {
@@ -652,17 +653,17 @@ internal sealed partial class ShellWindow
                 }).Show(this);
                 return Task.CompletedTask;
             }),
-            Item("导出诊断包…", () =>
+            Item(Ui.T("Export Diagnostics Bundle…"), () =>
             {
                 new DiagnosticsWindow().Show(this);
                 return Task.CompletedTask;
             }),
-            Item("收藏对象…", () => { ShowFavoritesToolWindow(); return Task.CompletedTask; }),
-            Item("书签类型管理…", () => { ShowBookmarkTypeManagerPanel(); return Task.CompletedTask; }));
+            Item(Ui.T("Favorite Objects…"), () => { ShowFavoritesToolWindow(); return Task.CompletedTask; }),
+            Item(Ui.T("Bookmark Types Management…"), () => { ShowBookmarkTypeManagerPanel(); return Task.CompletedTask; }));
 
         var help = Group(
-            "帮助",
-            Item("快捷键…", () =>
+            Ui.T("Help"),
+            Item(Ui.T("Shortcuts…"), () =>
             {
                 new InfoWindow(
                     "快捷键",
@@ -696,7 +697,7 @@ internal sealed partial class ShellWindow
                     "Ctrl+Space    打开补全").ShowDialog(this);
                 return Task.CompletedTask;
             }),
-            Item("关于 DataSurf", () =>
+            Item(Ui.T("About DataSurf"), () =>
             {
                 var version = typeof(ShellWindow).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
                 new InfoWindow(
@@ -727,8 +728,8 @@ internal sealed partial class ShellWindow
             Content = Icons.View("menu", Tokens.Icon),
             Flyout = flyout,
         };
-        ToolTip.SetTip(button, "主菜单");
-        AutomationProperties.SetName(button, "主菜单");
+        ToolTip.SetTip(button, Ui.T("Main Menu"));
+        AutomationProperties.SetName(button, Ui.T("Main Menu"));
         _menuButton = button;
         return button;
     }
@@ -742,7 +743,7 @@ internal sealed partial class ShellWindow
 
     private MenuItem CheckItem(string header, Func<bool> isChecked, Action toggle)
     {
-        var item = new MenuItem { Header = header + (isChecked() ? "：开" : "：关") };
+        var item = new MenuItem { Header = header + (isChecked() ? Ui.T("State On") : Ui.T("State Off")) };
         item.Click += (_, _) => toggle();
         return item;
     }
@@ -769,11 +770,11 @@ internal sealed partial class ShellWindow
     /// <summary>工具窗子菜单：把既有面板 / 浮层按工具窗口径挂出独立入口。</summary>
     private MenuItem BuildToolWindowMenu()
     {
-        var root = new MenuItem { Header = "工具窗" };
-        root.Items.Add(Item("对象详情", () => { ActivateObjectDetail(); return Task.CompletedTask; }));
-        root.Items.Add(Item("文件大纲", () => { ActivateOutlinePanel(); return Task.CompletedTask; }));
-        root.Items.Add(Item("执行历史", () => { ActivateHistoryPanel(); return Task.CompletedTask; }));
-        root.Items.Add(Item("审计", () => { ActivateAuditPanel(); return Task.CompletedTask; }));
+        var root = new MenuItem { Header = Ui.T("Tool Windows") };
+        root.Items.Add(Item(Ui.T("Object Details"), () => { ActivateObjectDetail(); return Task.CompletedTask; }));
+        root.Items.Add(Item(Ui.T("File Outline"), () => { ActivateOutlinePanel(); return Task.CompletedTask; }));
+        root.Items.Add(Item(Ui.T("Execution History"), () => { ActivateHistoryPanel(); return Task.CompletedTask; }));
+        root.Items.Add(Item(Ui.T("Audit"), () => { ActivateAuditPanel(); return Task.CompletedTask; }));
         root.Items.Add(Item("书签列表", () => { ActivateBookmarksList(); return Task.CompletedTask; }));
         root.Items.Add(Item("查找栏", () => { ActivateFindBar(); return Task.CompletedTask; }));
         root.Items.Add(Item("导航历史", () => { ActivateNavigationHistory(); return Task.CompletedTask; }));
@@ -919,7 +920,7 @@ internal sealed partial class ShellWindow
             SetStatus("已显示全部模式");
         };
 
-        var collapse = new MenuItem { Header = "全部折叠", Icon = Icons.View("chevron-up", 14, Palette.Muted) };
+        var collapse = new MenuItem { Header = Ui.T("Collapse All"), Icon = Icons.View("chevron-up", 14, Palette.Muted) };
         collapse.Click += (_, _) => _tree.CollapseAll();
 
         var button = new Button

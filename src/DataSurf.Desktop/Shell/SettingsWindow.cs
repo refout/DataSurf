@@ -8,6 +8,7 @@ using DataSurf.Abstractions;
 using DataSurf.Core.Actions;
 using DataSurf.Core.Connections;
 using DataSurf.Core.Settings;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell;
 
@@ -61,7 +62,7 @@ internal sealed partial class SettingsWindow : Window
         BuildNavigation();
         BuildPages();
 
-        Title = "设置";
+        Title = Ui.T("Settings");
         Width = 920;
         Height = 660;
         MinWidth = 760;
@@ -85,13 +86,13 @@ internal sealed partial class SettingsWindow : Window
 
         var leftTitle = new TextBlock
         {
-            Text = "设置",
+            Text = Ui.T("Settings"),
             FontSize = 14,
             FontWeight = FontWeight.SemiBold,
             Foreground = Palette.TextStrong,
             Margin = new Thickness(16, 16, 16, 8),
         };
-        _navSearch.PlaceholderText = "搜索设置";
+        _navSearch.PlaceholderText = Ui.T("Search Settings");
         _navSearch.FontSize = 12;
         _navSearch.Height = 28;
         _navSearch.Margin = new Thickness(16, 0, 16, 8);
@@ -136,7 +137,7 @@ internal sealed partial class SettingsWindow : Window
 
     private Control BuildFooter()
     {
-        _resetButton = new Button { Content = "恢复默认", MinWidth = 104, Height = 32 };
+        _resetButton = new Button { Content = Ui.T("Reset to Default"), MinWidth = 104, Height = 32 };
         _resetButton.Click += OnResetClick;
 
         var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 88, Height = 32 };
@@ -277,11 +278,11 @@ internal sealed partial class SettingsWindow : Window
     {
         var confirmed = await ConfirmWindow.ShowAsync(
             this,
-            "恢复默认",
-            "将当前页的设置恢复为默认值？",
+            Ui.T("Reset to Default"),
+            Ui.T("Reset Default Question"),
             _pageTitle.Text ?? string.Empty,
-            "恢复默认只影响当前页；未 Apply 的其他页改动保留。",
-            "恢复默认");
+            Ui.T("Reset Default Note"),
+            Ui.T("Reset to Default"));
         if (confirmed)
         {
             ResetCurrentPage();
@@ -376,7 +377,7 @@ internal sealed partial class SettingsWindow : Window
     {
         var button = new Button
         {
-            Content = "打开目录",
+            Content = Ui.T("Open Folder"),
             MinWidth = 104,
             Height = 32,
             VerticalAlignment = VerticalAlignment.Center,
@@ -399,7 +400,7 @@ internal sealed partial class SettingsWindow : Window
     {
         var button = new Button
         {
-            Content = "团队配置包…",
+            Content = Ui.T("Config Pack…"),
             MinWidth = 120,
             Height = 32,
             HorizontalAlignment = HorizontalAlignment.Left,
