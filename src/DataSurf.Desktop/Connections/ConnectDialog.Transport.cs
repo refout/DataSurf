@@ -45,7 +45,8 @@ internal sealed partial class ConnectDialog : Window
             },
             Blank(_rootCert.Text) ? null : _rootCert.Text!.Trim(),
             Blank(_clientCert.Text) ? null : _clientCert.Text!.Trim(),
-            Blank(_clientKey.Text) ? null : _clientKey.Text!.Trim());
+            Blank(_clientKey.Text) ? null : _clientKey.Text!.Trim(),
+            Blank(_trustStore.Text) ? null : _trustStore.Text!.Trim());
     }
 
     private void UpdateSshAuth()
@@ -84,6 +85,7 @@ internal sealed partial class ConnectDialog : Window
             _rootCert.Text = tls.RootCertificate ?? string.Empty;
             _clientCert.Text = tls.ClientCertificate ?? string.Empty;
             _clientKey.Text = tls.ClientKey ?? string.Empty;
+            _trustStore.Text = tls.TrustStore ?? string.Empty;
         }
 
         if (profile.Proxy is { Kind: not ProxyKind.None } proxy)

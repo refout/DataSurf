@@ -25,7 +25,7 @@ internal sealed class PageTabStrip : Panel
             var index = i;
             var button = new Avalonia.Controls.Primitives.ToggleButton
             {
-                MinHeight = 38,
+                MinHeight = 32,
                 Padding = new Thickness(12, 0),
                 Content = new StackPanel
                 {
@@ -34,7 +34,7 @@ internal sealed class PageTabStrip : Panel
                     VerticalAlignment = VerticalAlignment.Center,
                     Children =
                     {
-                        Icons.View(icons[i], 14, Palette.Muted),
+                        Icons.View(icons[i], 16, Palette.Muted),
                         new TextBlock
                         {
                             Text = titles[i],

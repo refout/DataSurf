@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
@@ -7,47 +8,38 @@ using DataSurf.Abstractions;
 namespace DataSurf.Desktop.Connections;
 
 /// <summary>
-/// 左侧数据源列表：草稿项按数据库类型分组，按钮完成新增、复制、删除与上下移动；
-/// 列表只维护对话框内的草稿，落盘由外壳层接结果快照处理。
+/// 左侧数据源列表：草稿按数据库类型分组（可折叠），行内带颜色点与徽标；
+/// 拖拽调整顺序，新增/复制/删除按钮作用于当前选中草稿。
 /// </summary>
 internal sealed partial class ConnectDialog : Window
 {
-    private readonly StackPanel _draftListHost = new() { Spacing = 2 };
+    private readonly StackPanel _draftListHost = new() { Spacing = 4 };
     private readonly Panel _emptyState = new();
     private Button? _addDraftButton;
     private Button? _duplicateDraftButton;
     private Button? _deleteDraftButton;
-    private Button? _moveUpButton;
-    private Button? _moveDownButton;
+    private readonly HashSet<string> _collapsedGroups = new(StringComparer.OrdinalIgnoreCase);
 
     private Control BuildDataSourceList()
     {
-        var add = new Button { Content = "新增", Height = 26, MinHeight = 26, Padding = new Thickness(10, 0), FontSize = 12 };
+        var add = new Button { Content = "新增", Height = 32, MinHeight = 32, Padding = new Thickness(12, 0), FontSize = 12 };
         add.Click += (_, _) => AddDraft();
         _addDraftButton = add;
 
-        var duplicate = new Button { Content = "复制", Height = 26, MinHeight = 26, Padding = new Thickness(10, 0), FontSize = 12 };
+        var duplicate = new Button { Content = "复制", Height = 32, MinHeight = 32, Padding = new Thickness(12, 0), FontSize = 12 };
         duplicate.Click += (_, _) => DuplicateDraft();
         _duplicateDraftButton = duplicate;
 
-        var delete = new Button { Content = "删除", Height = 26, MinHeight = 26, Padding = new Thickness(10, 0), FontSize = 12 };
+        var delete = new Button { Content = "删除", Height = 32, MinHeight = 32, Padding = new Thickness(12, 0), FontSize = 12 };
         delete.Click += (_, _) => DeleteDraft();
         _deleteDraftButton = delete;
-
-        var up = new Button { Content = "上移", Height = 26, MinHeight = 26, Padding = new Thickness(10, 0), FontSize = 12 };
-        up.Click += (_, _) => MoveDraft(-1);
-        _moveUpButton = up;
-
-        var down = new Button { Content = "下移", Height = 26, MinHeight = 26, Padding = new Thickness(10, 0), FontSize = 12 };
-        down.Click += (_, _) => MoveDraft(1);
-        _moveDownButton = down;
 
         var actions = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 6,
-            Margin = new Thickness(10, 8, 10, 8),
-            Children = { add, duplicate, delete, up, down },
+            Spacing = 8,
+            Margin = new Thickness(12, 8, 12, 8),
+            Children = { add, duplicate, delete },
         };
 
         var emptyHint = new TextBlock
@@ -56,9 +48,9 @@ internal sealed partial class ConnectDialog : Window
             FontSize = 12,
             Foreground = Palette.Muted,
             TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(10, 18, 10, 10),
+            Margin = new Thickness(12, 16, 12, 8),
         };
-        var emptyAdd = new Button { Content = "新建连接", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(10, 0, 10, 0) };
+        var emptyAdd = new Button { Content = "新建连接", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(12, 0, 12, 0) };
         emptyAdd.Click += (_, _) => AddDraft();
         _emptyState.Children.Add(emptyHint);
         _emptyState.Children.Add(emptyAdd);
@@ -80,7 +72,14 @@ internal sealed partial class ConnectDialog : Window
 
         foreach (var group in DataSourceGrouping.Group(_drafts))
         {
-            _draftListHost.Children.Add(GroupHeader(group.Key));
+            var collapsed = _collapsedGroups.Contains(group.Key);
+            var header = BuildGroupHeader(group.Key, group.Count(), collapsed);
+            _draftListHost.Children.Add(header);
+            if (collapsed)
+            {
+                continue;
+            }
+
             foreach (var draft in group)
             {
                 _draftListHost.Children.Add(BuildDraftRow(draft));
@@ -96,28 +95,56 @@ internal sealed partial class ConnectDialog : Window
         {
             delete.IsEnabled = _selectedDraft is not null;
         }
-
-        var canMoveUp = _selectedDraft is not null && _drafts.IndexOf(_selectedDraft) > 0;
-        var canMoveDown = _selectedDraft is not null && _drafts.IndexOf(_selectedDraft) < _drafts.Count - 1;
-        if (_moveUpButton is { } up)
-        {
-            up.IsEnabled = canMoveUp;
-        }
-
-        if (_moveDownButton is { } down)
-        {
-            down.IsEnabled = canMoveDown;
-        }
     }
 
-    private static Control GroupHeader(string title) => new TextBlock
+    private Control BuildGroupHeader(string title, int count, bool collapsed)
     {
-        Text = title,
-        FontSize = 11,
-        FontWeight = FontWeight.SemiBold,
-        Foreground = Palette.Faint,
-        Margin = new Thickness(10, 8, 10, 4),
-    };
+        var chevron = new TextBlock
+        {
+            Text = collapsed ? "▸" : "▾",
+            FontSize = 11,
+            Foreground = Palette.Faint,
+            Width = 16,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        var label = new TextBlock
+        {
+            Text = title,
+            FontSize = 11,
+            FontWeight = FontWeight.SemiBold,
+            Foreground = Palette.Faint,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        var badge = new TextBlock
+        {
+            Text = count.ToString(),
+            FontSize = 10,
+            Foreground = Palette.Faint,
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Right,
+        };
+
+        var header = new Border
+        {
+            Padding = new Thickness(12, 8, 12, 4),
+            Child = new DockPanel
+            {
+                Children = { badge, chevron, label },
+            },
+            Tag = title,
+        };
+        DockPanel.SetDock(badge, Dock.Right);
+        header.PointerPressed += (_, _) =>
+        {
+            if (!_collapsedGroups.Remove(title))
+            {
+                _collapsedGroups.Add(title);
+            }
+
+            RenderDraftList();
+        };
+        return header;
+    }
 
     private Control BuildDraftRow(DataSourceDraft draft)
     {
@@ -139,7 +166,7 @@ internal sealed partial class ConnectDialog : Window
         var badges = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 6,
+            Spacing = 8,
             VerticalAlignment = VerticalAlignment.Center,
             Children = { },
         };
@@ -153,23 +180,33 @@ internal sealed partial class ConnectDialog : Window
             badges.Children.Add(Badge("生产", Palette.Accent));
         }
 
-        var icon = ProviderBrand.View(draft.Profile.ProviderId, 14);
+        var dot = ColorDot(draft.ColorTag);
+        var icon = ProviderBrand.View(draft.Profile.ProviderId, 16);
         var line = new DockPanel
         {
-            Margin = new Thickness(10, 4, 10, 4),
+            Margin = new Thickness(12, 4, 12, 4),
             Children =
             {
                 badges,
                 new StackPanel
                 {
-                    Spacing = 1,
+                    Spacing = 4,
                     Children = { name, providerLabel },
                 },
                 icon,
             },
         };
+        if (dot is not null)
+        {
+            line.Children.Add(dot);
+        }
+
         DockPanel.SetDock(badges, Dock.Right);
         DockPanel.SetDock(icon, Dock.Left);
+        if (dot is not null)
+        {
+            DockPanel.SetDock(dot, Dock.Left);
+        }
 
         var selected = ReferenceEquals(draft, _selectedDraft);
         var border = new Border
@@ -180,13 +217,86 @@ internal sealed partial class ConnectDialog : Window
             Tag = draft,
         };
         border.PointerPressed += (_, _) => SelectDraft(draft);
+        AttachDragDrop(border, draft);
         return border;
+    }
+
+    private static Control? ColorDot(string? tag)
+    {
+        var brush = tag switch
+        {
+            "蓝" => Palette.Accent,
+            "绿" => Palette.Edit,
+            "黄" => Palette.Warning,
+            "红" => Palette.Error,
+            "紫" => Palette.Identifier,
+            _ => null,
+        };
+        if (brush is null)
+        {
+            return null;
+        }
+
+        return new Border
+        {
+            Width = 10,
+            Height = 10,
+            CornerRadius = new CornerRadius(5),
+            Background = brush,
+            Margin = new Thickness(6, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+    }
+
+    private void AttachDragDrop(Border row, DataSourceDraft draft)
+    {
+        DragDrop.SetAllowDrop(row, true);
+        row.PointerPressed += async (_, e) =>
+        {
+            var data = new DataTransfer();
+            data.Add(DataTransferItem.CreateText(draft.Id));
+            await DragDrop.DoDragDropAsync(e, data, DragDropEffects.Move);
+        };
+        DragDrop.AddDropHandler(row, (_, e) =>
+        {
+            var sourceId = e.DataTransfer.TryGetText();
+            if (!string.IsNullOrEmpty(sourceId))
+            {
+                ReorderDraft(sourceId, draft);
+                e.DragEffects = DragDropEffects.Move;
+                e.Handled = true;
+            }
+        });
+        DragDrop.AddDragOverHandler(row, (_, e) =>
+        {
+            e.DragEffects = e.DataTransfer.Formats.Contains(DataFormat.Text)
+                ? DragDropEffects.Move
+                : DragDropEffects.None;
+            e.Handled = true;
+        });
+    }
+
+    private void ReorderDraft(string sourceId, DataSourceDraft target)
+    {
+        var source = _drafts.FirstOrDefault(draft => draft.Id.Equals(sourceId, StringComparison.OrdinalIgnoreCase));
+        if (source is null || ReferenceEquals(source, target))
+        {
+            return;
+        }
+
+        CaptureCurrent();
+        var sourceIndex = _drafts.IndexOf(source);
+        var targetIndex = _drafts.IndexOf(target);
+        _drafts.RemoveAt(sourceIndex);
+        var insertAt = targetIndex > sourceIndex ? targetIndex - 1 : targetIndex;
+        _drafts.Insert(insertAt, source);
+        RenderDraftList();
     }
 
     private static Control Badge(string text, IBrush brush) => new Border
     {
-        Padding = new Thickness(5, 1),
-        CornerRadius = new CornerRadius(3),
+        Padding = new Thickness(8, 4),
+        CornerRadius = new CornerRadius(4),
         Child = new TextBlock { Text = text, FontSize = 10, Foreground = brush },
     };
 
@@ -257,24 +367,6 @@ internal sealed partial class ConnectDialog : Window
             Prefill(_selectedDraft.Profile);
         }
 
-        RenderDraftList();
-    }
-
-    private void MoveDraft(int direction)
-    {
-        if (_selectedDraft is null)
-        {
-            return;
-        }
-
-        var index = _drafts.IndexOf(_selectedDraft);
-        var target = index + direction;
-        if (target < 0 || target >= _drafts.Count)
-        {
-            return;
-        }
-
-        (_drafts[index], _drafts[target]) = (_drafts[target], _drafts[index]);
         RenderDraftList();
     }
 

@@ -789,6 +789,11 @@ public partial class App
             await Connections.Dsrc2SelfCheck.RunAsync(window);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_DLG2") == "1")
+        {
+            await Connections.Dlg2SelfCheck.RunAsync(window);
+        }
+
         if (Environment.GetEnvironmentVariable("DS_UI_WS4") == "1")
         {
             await WorkspaceWs4SelfCheck.RunAsync(window);

@@ -105,7 +105,6 @@ internal sealed partial class ConnectDialog : Window
     private readonly IReadOnlyList<string>? _databases;
     private readonly string? _currentDatabase;
     private readonly Func<string, Task<IReadOnlyList<string>>>? _schemaLoader;
-    private readonly StackPanel _schemaListHost = new() { Spacing = 4 };
     private readonly TextBlock _schemaStatus = new() { FontSize = 11, Foreground = Palette.Faint, IsVisible = false };
     private ComboBox? _databaseChoice;
 
@@ -199,7 +198,7 @@ internal sealed partial class ConnectDialog : Window
                 VerticalAlignment = VerticalAlignment.Center,
                 Children =
                 {
-                    ProviderBrand.View(provider.Id, 14),
+                    ProviderBrand.View(provider.Id, 16),
                     new TextBlock
                     {
                         Text = provider.DisplayName,
@@ -260,6 +259,7 @@ internal sealed partial class ConnectDialog : Window
         _tlsFields = Group(
             Row("模式", _tlsMode),
             PathRow("根证书", _rootCert),
+            PathRow("信任库", _trustStore),
             PathRow("客户端证书", _clientCert),
             PathRow("客户端私钥", _clientKey));
         _tlsFields.IsVisible = false;
@@ -332,12 +332,12 @@ internal sealed partial class ConnectDialog : Window
 
         var header = new Border
         {
-            Padding = new Thickness(18, 12),
+            Padding = new Thickness(16, 12),
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(0, 0, 0, 1),
             Child = new StackPanel
             {
-                Spacing = 2,
+                Spacing = 4,
                 Children =
                 {
                     new TextBlock
@@ -356,8 +356,8 @@ internal sealed partial class ConnectDialog : Window
             },
         };
 
-        var connect = new Button { Content = submitText ?? "连接", IsDefault = true, MinWidth = 88 };
-        var cancel = new Button { Content = "取消", IsCancel = true, MinWidth = 88 };
+        var connect = new Button { Content = submitText ?? "连接", IsDefault = true, MinWidth = 88, Height = 32, MinHeight = 32, Padding = new Thickness(12, 0) };
+        var cancel = new Button { Content = "取消", IsCancel = true, MinWidth = 88, Height = 32, MinHeight = 32, Padding = new Thickness(12, 0) };
         connect.Click += (_, _) =>
         {
             var profile = BuildProfile();
@@ -392,7 +392,7 @@ internal sealed partial class ConnectDialog : Window
 
         var footer = new Border
         {
-            Padding = new Thickness(18, 10),
+            Padding = new Thickness(16, 12),
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(0, 1, 0, 0),
             Child = footerPanel,
@@ -426,8 +426,10 @@ internal sealed partial class ConnectDialog : Window
         {
             UpdateFields();
             UpdateTitle();
+            RefreshDriverRow();
         };
         _nav.Select(0);
+        RefreshDriverRow();
     }
 
     private void CaptureCurrent()
@@ -587,10 +589,11 @@ internal sealed partial class ConnectDialog : Window
             return Fail(duplicate);
         }
 
+        var connectionString = string.IsNullOrWhiteSpace(_jdbcUrl.Text) ? connection : _jdbcUrl.Text!.Trim();
         var profile = new ConnectionProfile(
             id,
             name,
-            connection,
+            connectionString,
             ReadOnly: _readOnly.IsChecked == true,
             Environment: _production.IsChecked == true ? "生产" : null,
             Tls: ReadTls(),
@@ -599,7 +602,15 @@ internal sealed partial class ConnectDialog : Window
             ConnectTimeoutSeconds: TimeoutValue(_connectTimeout),
             CommandTimeoutSeconds: CommandTimeoutValue(),
             TimeZone: ConnectionTimeZone(),
-            SavePassword: _savePassword.IsChecked == true);
+            SavePassword: _savePassword.IsChecked == true,
+            AuthMethod: AuthMethodValue(_authMethod.SelectedIndex),
+            JdbcUrl: Blank(_jdbcUrl.Text) ? null : _jdbcUrl.Text!.Trim(),
+            StartupScript: Blank(_startupScript.Text) ? null : _startupScript.Text!.Trim(),
+            IntrospectionScope: IntrospectionValue(_introspection.SelectedIndex),
+            IdleDisconnectSeconds: IdleDisconnectValue(_idleDisconnect.SelectedIndex),
+            TrustStore: ReadTls()?.TrustStore,
+            Properties: ReadProperties(),
+            VmOptions: Blank(_vmOptions.Text) ? null : _vmOptions.Text!.Trim());
         if (_useTunnel.IsChecked == true)
         {
             if (Blank(_sshHost.Text))
@@ -675,6 +686,14 @@ internal sealed partial class ConnectDialog : Window
         };
         _timeZone.SelectedIndex = TimeZoneCatalog.Index(profile.TimeZone);
         PrefillTransport(profile);
+        _authMethod.SelectedIndex = AuthMethodIndex(profile.AuthMethod);
+        _jdbcUrl.Text = profile.JdbcUrl ?? string.Empty;
+        _startupScript.Text = profile.StartupScript ?? string.Empty;
+        _introspection.SelectedIndex = IntrospectionIndex(profile.IntrospectionScope);
+        _idleDisconnect.SelectedIndex = IdleDisconnectIndex(profile.IdleDisconnectSeconds);
+        FillProperties(profile.Properties);
+        _vmOptions.Text = profile.VmOptions ?? string.Empty;
+        RefreshDriverRow();
         if (profile.ProviderId.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
         {
             _file.Text = Value(profile.ConnectionString, "Data Source");

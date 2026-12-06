@@ -43,5 +43,13 @@ internal static class DataSourceWizardPersistence
             profile.ConnectTimeoutSeconds,
             profile.CommandTimeoutSeconds,
             profile.TimeZone,
-            profile.SavePassword);
+            profile.SavePassword,
+            profile.AuthMethod,
+            profile.JdbcUrl,
+            profile.StartupScript,
+            profile.IntrospectionScope,
+            profile.IdleDisconnectSeconds,
+            profile.TrustStore,
+            profile.Properties,
+            profile.VmOptions);
 }

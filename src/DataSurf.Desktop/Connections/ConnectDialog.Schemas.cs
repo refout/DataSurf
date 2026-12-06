@@ -4,9 +4,12 @@ using Avalonia.Layout;
 
 namespace DataSurf.Desktop.Connections;
 
-/// <summary>Schemas 分页：勾选要在结构树里加载的模式；数据库切换后重新拉清单。</summary>
+/// <summary>Schemas 分页：按树状勾选要在结构树里加载的模式；数据库切换后重新拉清单。</summary>
 internal sealed partial class ConnectDialog
 {
+    private readonly StackPanel _schemaTreeHost = new() { Spacing = 4 };
+    private CheckBox? _schemaRootCheck;
+
     private ScrollViewer BuildSchemasPage() => Page(BuildSchemaList());
 
     private Control BuildSchemaList()
@@ -49,9 +52,9 @@ internal sealed partial class ConnectDialog
         var selectAll = new Button
         {
             Content = "全选",
-            Height = 26,
-            MinHeight = 26,
-            Padding = new Thickness(10, 0),
+            Height = 32,
+            MinHeight = 32,
+            Padding = new Thickness(12, 0),
         };
         selectAll.Click += (_, _) =>
         {
@@ -59,13 +62,15 @@ internal sealed partial class ConnectDialog
             {
                 check.IsChecked = true;
             }
+
+            SyncSchemaRoot();
         };
         var selectNone = new Button
         {
             Content = "全不选",
-            Height = 26,
-            MinHeight = 26,
-            Padding = new Thickness(10, 0),
+            Height = 32,
+            MinHeight = 32,
+            Padding = new Thickness(12, 0),
         };
         selectNone.Click += (_, _) =>
         {
@@ -73,6 +78,8 @@ internal sealed partial class ConnectDialog
             {
                 check.IsChecked = false;
             }
+
+            SyncSchemaRoot();
         };
         panel.Children.Add(new StackPanel
         {
@@ -81,7 +88,7 @@ internal sealed partial class ConnectDialog
             Children = { selectAll, selectNone },
         });
         panel.Children.Add(_schemaStatus);
-        panel.Children.Add(_schemaListHost);
+        panel.Children.Add(_schemaTreeHost);
         RenderSchemas();
         return panel;
     }
@@ -89,7 +96,7 @@ internal sealed partial class ConnectDialog
     private void RenderSchemas()
     {
         _schemaChecks.Clear();
-        _schemaListHost.Children.Clear();
+        _schemaTreeHost.Children.Clear();
         if (_allSchemas is null)
         {
             _schemaStatus.Text = "当前连接没有可读取的模式列表。保存后可在结构树里用“选择模式”调整。";
@@ -105,6 +112,16 @@ internal sealed partial class ConnectDialog
         }
 
         _schemaStatus.IsVisible = false;
+
+        var root = new CheckBox
+        {
+            Content = "全部模式",
+            FontSize = 12,
+            IsChecked = true,
+            MinHeight = 32,
+        };
+        _schemaRootCheck = root;
+
         foreach (var schema in _allSchemas)
         {
             var check = new CheckBox
@@ -112,10 +129,35 @@ internal sealed partial class ConnectDialog
                 Content = schema,
                 IsChecked = !_hiddenSchemas.Contains(schema),
                 FontSize = 12,
-                MinHeight = 26,
+                MinHeight = 28,
+                Margin = new Thickness(16, 0, 0, 0),
             };
+            check.IsCheckedChanged += (_, _) => SyncSchemaRoot();
             _schemaChecks[schema] = check;
-            _schemaListHost.Children.Add(check);
+
+            _schemaTreeHost.Children.Add(check);
         }
+
+        _schemaTreeHost.Children.Insert(0, root);
+        root.IsCheckedChanged += (_, _) =>
+        {
+            var selected = root.IsChecked == true;
+            foreach (var check in _schemaChecks.Values)
+            {
+                check.IsChecked = selected;
+            }
+        };
+        SyncSchemaRoot();
+    }
+
+    private void SyncSchemaRoot()
+    {
+        if (_schemaRootCheck is null || _schemaChecks.Count == 0)
+        {
+            return;
+        }
+
+        var checkedCount = _schemaChecks.Values.Count(check => check.IsChecked == true);
+        _schemaRootCheck.IsChecked = checkedCount == _schemaChecks.Count ? true : checkedCount == 0 ? false : null;
     }
 }

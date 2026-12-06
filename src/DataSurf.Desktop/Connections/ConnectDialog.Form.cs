@@ -7,6 +7,7 @@ using Avalonia.Platform.Storage;
 namespace DataSurf.Desktop.Connections;
 /// <summary>
 /// 分页切换与行、列、分组等静态排版构件；schema 清单在 <see cref="ConnectDialog.Schemas"/> 分部。
+/// 间距刻度只取 4/8/12/16/24；按钮 32，输入框 32。
 /// </summary>
 internal sealed partial class ConnectDialog : Window
 {
@@ -28,8 +29,8 @@ internal sealed partial class ConnectDialog : Window
     {
         var panel = new StackPanel
         {
-            Margin = new Thickness(20, 16),
-            Spacing = 14,
+            Margin = new Thickness(16),
+            Spacing = 12,
         };
         foreach (var child in children)
         {
@@ -47,8 +48,8 @@ internal sealed partial class ConnectDialog : Window
     {
         var panel = new StackPanel
         {
-            Margin = new Thickness(20, 16),
-            Spacing = 14,
+            Margin = new Thickness(16),
+            Spacing = 12,
         };
         panel.Children.Add(new TextBlock
         {
@@ -97,7 +98,7 @@ internal sealed partial class ConnectDialog : Window
     {
         Height = 1,
         Background = Palette.Border,
-        Margin = new Thickness(0, 2),
+        Margin = new Thickness(0, 8),
     };
 
     private static TextBlock Note(string text) => new()
@@ -111,7 +112,7 @@ internal sealed partial class ConnectDialog : Window
 
     private static StackPanel Group(params Control[] children)
     {
-        var panel = new StackPanel { Spacing = 10 };
+        var panel = new StackPanel { Spacing = 8 };
         foreach (var child in children)
         {
             panel.Children.Add(child);
@@ -151,10 +152,27 @@ internal sealed partial class ConnectDialog : Window
         };
     }
 
+    /// <summary>多行输入：启动脚本、VM options 这类长文本用。</summary>
+    private static TextBox Multiline(string? text, string placeholder) => new()
+    {
+        Text = text ?? string.Empty,
+        PlaceholderText = placeholder,
+        AcceptsReturn = true,
+        TextWrapping = TextWrapping.Wrap,
+        MinHeight = 64,
+        HorizontalAlignment = HorizontalAlignment.Stretch,
+    };
+
     /// <summary>文件路径一行：文本框加“浏览…”，选完回填绝对路径。</summary>
     private Control PathRow(string label, TextBox field)
     {
-        var browse = new Button { Content = "浏览…", MinHeight = 0, Padding = new Thickness(10, 4) };
+        var browse = new Button
+        {
+            Content = "浏览…",
+            Height = 32,
+            MinHeight = 32,
+            Padding = new Thickness(12, 0),
+        };
         browse.Click += async (_, _) =>
         {
             var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -171,7 +189,7 @@ internal sealed partial class ConnectDialog : Window
         var line = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(browse, Dock.Right);
         line.Children.Add(browse);
-        field.Margin = new Thickness(0, 0, 6, 0);
+        field.Margin = new Thickness(0, 0, 8, 0);
         line.Children.Add(field);
         return Row(label, line);
     }

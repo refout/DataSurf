@@ -18,7 +18,7 @@ internal sealed partial class ConnectDialog
 
     private Control BuildTestConnectionPanel()
     {
-        _testButton = new Button { Content = "测试连接", MinWidth = 88 };
+        _testButton = new Button { Content = "测试连接", MinWidth = 88, Height = 32, MinHeight = 32, Padding = new Thickness(12, 0) };
         _testButton.Click += async (_, _) => await TestConnectionFromUiAsync();
 
         var header = new StackPanel
@@ -31,10 +31,10 @@ internal sealed partial class ConnectDialog
 
         return new Border
         {
-            Padding = new Thickness(18, 8),
+            Padding = new Thickness(16, 12),
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(0, 1, 0, 0),
-            Child = new StackPanel { Spacing = 6, Children = { header, _testRows } },
+            Child = new StackPanel { Spacing = 8, Children = { header, _testRows } },
         };
     }
 
@@ -149,7 +149,7 @@ internal sealed partial class ConnectDialog
             Foreground = Palette.Text,
             VerticalAlignment = VerticalAlignment.Center,
         });
-        line.Margin = new Avalonia.Thickness(0, 2, 0, 0);
+        line.Margin = new Avalonia.Thickness(0, 4, 0, 0);
         _testRows.Children.Add(line);
     }
 

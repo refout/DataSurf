@@ -2,9 +2,11 @@ using Avalonia.Controls;
 
 namespace DataSurf.Desktop.Connections;
 
-/// <summary>SSH/SSL 分页：跳板机、TLS 证书与代理；字段读写复用 Transport 分部。</summary>
+/// <summary>SSH/SSL 分页：跳板机、TLS 证书与信任库、代理；字段读写复用 Transport 分部。</summary>
 internal sealed partial class ConnectDialog
 {
+    private readonly TextBox _trustStore = new() { PlaceholderText = "信任库文件（JKS/PEM），留空使用系统信任库" };
+
     private ScrollViewer BuildSecurityPage() => Page(
         Section("SSH 跳板机"),
         _useTunnel,

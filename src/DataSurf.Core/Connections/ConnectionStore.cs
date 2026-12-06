@@ -168,7 +168,15 @@ public sealed class ConnectionStore
             saved.ConnectTimeoutSeconds,
             saved.CommandTimeoutSeconds,
             saved.TimeZone,
-            saved.SavePassword);
+            saved.SavePassword,
+            saved.AuthMethod,
+            saved.JdbcUrl,
+            saved.StartupScript,
+            saved.IntrospectionScope,
+            saved.IdleDisconnectSeconds,
+            saved.TrustStore,
+            saved.Properties,
+            saved.VmOptions);
     }
 
     /// <summary>当前平台的密码是否真的加密了，用于如实提示。</summary>
@@ -233,7 +241,16 @@ public sealed class ConnectionStore
                     !item.TryGetProperty("allowAgent", out var allowAgent) || allowAgent.ValueKind != JsonValueKind.False,
                     (int?)ReadNumber(item, "connectTimeoutSeconds"),
                     (int?)ReadNumber(item, "commandTimeoutSeconds"),
-                    ReadString(item, "timeZone")));
+                    ReadString(item, "timeZone"),
+                    true,
+                    ReadString(item, "authMethod"),
+                    ReadString(item, "jdbcUrl"),
+                    ReadString(item, "startupScript"),
+                    ReadString(item, "introspectionScope"),
+                    (int?)ReadNumber(item, "idleDisconnectSeconds"),
+                    ReadString(item, "trustStore"),
+                    ReadProperties(item),
+                    ReadString(item, "vmOptions")));
             }
 
             return result;
@@ -340,6 +357,52 @@ public sealed class ConnectionStore
             if (entry.TimeZone is { Length: > 0 } timeZone)
             {
                 writer.WriteString("timeZone", timeZone);
+            }
+
+            if (entry.AuthMethod is { Length: > 0 })
+            {
+                writer.WriteString("authMethod", entry.AuthMethod);
+            }
+
+            if (entry.JdbcUrl is { Length: > 0 })
+            {
+                writer.WriteString("jdbcUrl", entry.JdbcUrl);
+            }
+
+            if (entry.StartupScript is { Length: > 0 })
+            {
+                writer.WriteString("startupScript", entry.StartupScript);
+            }
+
+            if (entry.IntrospectionScope is { Length: > 0 })
+            {
+                writer.WriteString("introspectionScope", entry.IntrospectionScope);
+            }
+
+            if (entry.IdleDisconnectSeconds is { } idleDisconnect)
+            {
+                writer.WriteNumber("idleDisconnectSeconds", idleDisconnect);
+            }
+
+            if (entry.TrustStore is { Length: > 0 })
+            {
+                writer.WriteString("trustStore", entry.TrustStore);
+            }
+
+            if (entry.Properties is { Count: > 0 })
+            {
+                writer.WriteStartObject("properties");
+                foreach (var (key, value) in entry.Properties)
+                {
+                    writer.WriteString(key, value ?? string.Empty);
+                }
+
+                writer.WriteEndObject();
+            }
+
+            if (entry.VmOptions is { Length: > 0 })
+            {
+                writer.WriteString("vmOptions", entry.VmOptions);
             }
 
             if (entry.Tunnel is { } tunnel)
@@ -509,4 +572,22 @@ public sealed class ConnectionStore
 
     private static long? ReadNumber(JsonElement item, string name) =>
         item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number ? value.GetInt64() : null;
+
+    private static IReadOnlyDictionary<string, string>? ReadProperties(JsonElement item)
+    {
+        if (!item.TryGetProperty("properties", out var properties) || properties.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var property in properties.EnumerateObject())
+        {
+            result[property.Name] = property.Value.ValueKind == JsonValueKind.String
+                ? property.Value.GetString() ?? string.Empty
+                : property.Value.ToString();
+        }
+
+        return result.Count == 0 ? null : result;
+    }
 }

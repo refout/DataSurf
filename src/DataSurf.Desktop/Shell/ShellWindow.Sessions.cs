@@ -401,7 +401,15 @@ internal sealed partial class ShellWindow
             profile.ConnectTimeoutSeconds,
             profile.CommandTimeoutSeconds,
             profile.TimeZone,
-            profile.SavePassword);
+            profile.SavePassword,
+            profile.AuthMethod,
+            profile.JdbcUrl,
+            profile.StartupScript,
+            profile.IntrospectionScope,
+            profile.IdleDisconnectSeconds,
+            profile.TrustStore,
+            profile.Properties,
+            profile.VmOptions);
 
     private SavedConnection? CurrentSavedConnection() =>
         SavedConnections().FirstOrDefault(
