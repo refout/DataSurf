@@ -183,8 +183,9 @@ dotnet_style_parentheses_in_other_operators = never_if_unnecessary:silent
 # 换行时运算符放行首
 dotnet_style_operator_placement_when_wrapping = beginning_of_line
 
-# 命名空间与目录结构一致
-dotnet_style_namespace_match_folder = true:suggestion
+# 命名空间与目录一致（IDE0130）：唯一能机械校验的"架构"规则。全仓已零违规，故提为 warning；
+# 命令行构建要生效还需 Directory.Build.props 里的 CompilerVisibleProperty。
+dotnet_style_namespace_match_folder = true:warning
 
 # ============================================================================
 # 命名
