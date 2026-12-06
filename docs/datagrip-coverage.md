@@ -42,13 +42,13 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | 内置文本编辑 | 8 | 0 | 0 | 0 | 8 | — | 0% |
 | 平台通用编辑器动作 | 1084 | 20 | 1 | 0 | 1063 | — | 1.9% |
 | 数据库结构浏览 | 154 | 47 | 15 | 92 | 0 | 35.4% | 35.4% |
-| 搜索与导航 | 218 | 68 | 58 | 92 | 0 | 44.5% | 44.5% |
+| 搜索与导航 | 218 | 79 | 58 | 65 | 16 | 49.5% | 49.5% |
 | 图表与图示 | 121 | 0 | 0 | 0 | 121 | — | 0% |
 | 外部系统与构建 | 263 | 0 | 0 | 0 | 263 | — | 0% |
 | 文档与富文本 | 77 | 0 | 0 | 0 | 77 | — | 0% |
 | 终端 | 57 | 0 | 0 | 0 | 57 | — | 0% |
 | AI 助手与会话 | 234 | 0 | 0 | 0 | 234 | — | 0% |
-| **合计** | **2866** | **254** | **92** | **215** | **2305** | **51.8%** | **10.5%** |
+| **合计** | **2866** | **265** | **92** | **188** | **2321** | **53.8%** | **10.9%** |
 
 
 ## 2. 分组规则与复算方法
@@ -113,7 +113,7 @@ pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 ```text
 === 附录 A 复算输出 ===
 清单 action 总数: 2866
-已实现: 244  部分: 89  未实现: 228  不做（边界）: 2305
+已实现: 265  部分: 92  未实现: 188  不做（边界）: 2321
 状态数合计: 2866
 
 模块                 条数    已实现     部分    未实现     不做
@@ -123,17 +123,17 @@ pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 控制台与 SQL 执行        39     29      5      5      0
 内置文本编辑              8      0      0      0      8
 平台通用编辑器动作        1084     20      1      0   1063
-数据库结构浏览           154     42     14     98      0
-搜索与导航             218     63     56     99      0
+数据库结构浏览           154     47     15     92      0
+搜索与导航             218     79     58     65     16
 图表与图示             121      0      0      0    121
 外部系统与构建           263      0      0      0    263
 文档与富文本             77      0      0      0     77
 终端                 57      0      0      0     57
 AI 助手与会话          234      0      0      0    234
 
-数据库域: 已实现 224 部分 87 条数 539 / 539
-数据库域覆盖率: 49.6%
-全量参考覆盖率: 10.0%
+数据库域: 已实现 245 部分 90 条数 539 / 539
+数据库域覆盖率: 53.8%
+全量参考覆盖率: 10.9%
 ```
 
 ## 3. 已实现 / 部分明细表
@@ -427,7 +427,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 - **结果网格**：未实现 26 条；代表性 id：Console.TableResult.AddColumn、Console.TableResult.DeleteRows、Console.TableResult.LoadFile、Console.TableResult.OpenLocalFileAction、Console.TableResult.ShowDumpDialogGrid、Console.TableResult.SkipComputedColumns、Console.TableResult.ToggleSqlExpressionMode、Console.TableResult.EditMaximized.Record.ToggleLayout
 - **控制台与 SQL 执行**：未实现 5 条；代表性 id：Console.Jdbc.Debug、Console.Jdbc.RoleAndWarehouseChooser、Console.Toggle.Notebook.Mode、Console.Transaction.Debug.LogTxState、Jdbc.OpenConsole.Any
 - **数据库结构浏览**：未实现 92 条；代表性 id：Database.Output.ChooseClient、Database.Output.OpenClientInEditor、Database.Output.RenameTab、Database.SendQueryToWorkspaceConsole、DatabaseView.AddDataSourceFromUrl、DatabaseView.AddDriver
-- **搜索与导航**：未实现 92 条；代表性 id：ActivateAIAssistantToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
+- **搜索与导航**：未实现 65 条；代表性 id：ActivateAIAssistantToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
 
 本批判不做的主要成因（按分组，不逐条铺开）：
 
@@ -2478,28 +2478,28 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Profiler.OpenBackTracesAction | 调试与运行 | 不做（边界） |
 | Profiler.OpenMergedCalleesAction | 调试与运行 | 不做（边界） |
 | Profiler.RevealSnapshotAction | 调试与运行 | 不做（边界） |
-| ProjectView.AbbreviatePackageNames | 搜索与导航 | 不做（边界）：关系对象树无包 / 路径层级，长名缩写无适用对象 |
+| ProjectView.AbbreviatePackageNames | 搜索与导航 | 不做（边界） |
 | ProjectView.AutoscrollFromSource | 搜索与导航 | 已实现 |
 | ProjectView.AutoscrollToSource | 搜索与导航 | 已实现 |
-| ProjectView.CompactDirectories | 搜索与导航 | 不做（边界）：无文件目录层级，紧凑目录不适用 |
-| ProjectView.CustomizeTrees | 搜索与导航 | 不做（边界）：无树配置持久化体系，定制对话框无落点 |
-| ProjectView.FileNesting | 搜索与导航 | 不做（边界）：无文件系统父子嵌套概念 |
-| ProjectView.FlattenModules | 搜索与导航 | 不做（边界）：无模块层级 |
-| ProjectView.FlattenPackages | 搜索与导航 | 不做（边界）：无包层级 |
+| ProjectView.CompactDirectories | 搜索与导航 | 不做（边界） |
+| ProjectView.CustomizeTrees | 搜索与导航 | 不做（边界） |
+| ProjectView.FileNesting | 搜索与导航 | 不做（边界） |
+| ProjectView.FlattenModules | 搜索与导航 | 不做（边界） |
+| ProjectView.FlattenPackages | 搜索与导航 | 不做（边界） |
 | ProjectView.FoldersAlwaysOnTop | 搜索与导航 | 已实现 |
-| ProjectView.HideEmptyMiddlePackages | 搜索与导航 | 已实现（关系库口径：隐藏空 schema） |
-| ProjectView.ManualOrder | 搜索与导航 | 不做（边界）：未实现拖拽手动排序 |
+| ProjectView.HideEmptyMiddlePackages | 搜索与导航 | 已实现 |
+| ProjectView.ManualOrder | 搜索与导航 | 不做（边界） |
 | ProjectView.OpenDirectoriesWithSingleClick | 搜索与导航 | 已实现 |
-| ProjectView.OpenInPreviewTab | 搜索与导航 | 不做（边界）：文档模型无预览页口径 |
-| ProjectView.ShowExcludedFiles | 搜索与导航 | 不做（边界）：无排除文件概念 |
-| ProjectView.ShowLibraryContents | 搜索与导航 | 不做（边界）：无依赖库内容概念 |
-| ProjectView.ShowMembers | 搜索与导航 | 不做（边界）：列成员按需展开，不做内联成员开关 |
-| ProjectView.ShowModules | 搜索与导航 | 不做（边界）：无模块节点 |
-| ProjectView.ShowScratchesAndConsoles | 搜索与导航 | 不做（边界）：无脚本 / 控制台收藏节点 |
-| ProjectView.ShowVisibilityIcons | 搜索与导航 | 不做（边界）：对象无 private/public 可见性修饰 |
+| ProjectView.OpenInPreviewTab | 搜索与导航 | 不做（边界） |
+| ProjectView.ShowExcludedFiles | 搜索与导航 | 不做（边界） |
+| ProjectView.ShowLibraryContents | 搜索与导航 | 不做（边界） |
+| ProjectView.ShowMembers | 搜索与导航 | 不做（边界） |
+| ProjectView.ShowModules | 搜索与导航 | 不做（边界） |
+| ProjectView.ShowScratchesAndConsoles | 搜索与导航 | 不做（边界） |
+| ProjectView.ShowVisibilityIcons | 搜索与导航 | 不做（边界） |
 | ProjectView.SortByName | 搜索与导航 | 已实现 |
-| ProjectView.SortByTimeAscending | 搜索与导航 | 不做（边界）：目录元数据不提供对象修改时间字段 |
-| ProjectView.SortByTimeDescending | 搜索与导航 | 不做（边界）：目录元数据不提供对象修改时间字段 |
+| ProjectView.SortByTimeAscending | 搜索与导航 | 不做（边界） |
+| ProjectView.SortByTimeDescending | 搜索与导航 | 不做（边界） |
 | ProjectView.SortByType | 搜索与导航 | 已实现 |
 | ProjectViewEditSource | 搜索与导航 | 已实现 |
 | ProjectViewExpandAll | 搜索与导航 | 已实现 |
