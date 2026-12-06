@@ -6,6 +6,7 @@ using Npgsql;
 
 namespace DataSurf.Providers.Postgres;
 
+/// <summary>PostgreSQL 的 provider 入口；目录与对象定义查询集中在本文件，Desktop 层不出现 PG 方言 SQL。</summary>
 public sealed class PostgresProviderFactory : RelationalProviderFactory
 {
     public static readonly ProviderDescriptor PostgresDescriptor = new(
