@@ -41,7 +41,7 @@ internal sealed partial class ShellWindow
                 ApplySettings,
                 SavedConnections(),
                 saved => _ = EditConnectionAsync(saved),
-                () => _ = ShowConnectAsync());
+                () => _ = ShowNewDataSourceWizardAsync());
         }
         catch (Exception ex)
         {

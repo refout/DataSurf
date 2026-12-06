@@ -140,7 +140,7 @@ internal sealed partial class ShellWindow
             Header = "新建数据源…",
             Icon = Icons.View("plus", 13, Palette.Muted),
         };
-        add.Click += (_, _) => _ = ShowConnectAsync();
+        add.Click += (_, _) => _ = ShowNewDataSourceWizardAsync();
         flyout.Items.Add(add);
 
         if (_session is not null)

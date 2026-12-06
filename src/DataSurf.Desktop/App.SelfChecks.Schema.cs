@@ -730,6 +730,16 @@ public partial class App
             await SchemaDdlOpsSelfCheck.RunAsync(window);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_HIER") == "1")
+        {
+            await SchemaHierarchySelfCheck.RunAsync(window);
+        }
+
+        if (Environment.GetEnvironmentVariable("DS_UI_DSWIZ") == "1")
+        {
+            await Connections.DataSourceWizardSelfCheck.RunAsync(window);
+        }
+
         return (false, selfCheckFailed);
     }
 }

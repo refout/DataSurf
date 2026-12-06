@@ -914,6 +914,7 @@ internal sealed partial class SchemaTree
         }
 
         AddDdlMenuItems(menu, reference, session);
+        AddHierarchyMenuItems(menu, reference, session);
 
         return menu;
     }
