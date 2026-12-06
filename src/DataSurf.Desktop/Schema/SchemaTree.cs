@@ -71,6 +71,7 @@ internal sealed class SchemaTree
     private readonly Func<Task>? _newDatabase;
     private readonly Func<Task>? _modifyDatabase;
     private readonly Action<string>? _insertText;
+    private readonly Action<string>? _openDdlInConsole;
     private readonly Func<int>? _openSessionCount;
     private readonly Dictionary<string, ConnectionRow> _connectionRows = new(StringComparer.OrdinalIgnoreCase);
     private IDbSession? _session;
@@ -112,7 +113,8 @@ internal sealed class SchemaTree
         Func<IDbSession, ObjectRef, Task>? modifyType = null,
         Func<IDbSession, ObjectRef, Task>? dropType = null,
         Func<IDbSession, Task>? manageRoles = null,
-        Func<int>? openSessionCount = null)
+        Func<int>? openSessionCount = null,
+        Action<string>? openDdlInConsole = null)
     {
         _report = report;
         _openTable = openTable;
@@ -151,6 +153,7 @@ internal sealed class SchemaTree
         _newDatabase = newDatabase;
         _modifyDatabase = modifyDatabase;
         _insertText = insertText;
+        _openDdlInConsole = openDdlInConsole;
 
         // 双击挂在树这一层而不是每个节点上：TreeView 自己会吃掉节点上的按下事件，
         // 逐节点订阅时灵时不灵；挂在这里从事件源往上找节点，稳定得多。
@@ -1659,6 +1662,14 @@ internal sealed class SchemaTree
         };
         clipboard.Items.Add(copyQualified);
 
+        var copyUnqualified = new MenuItem { Header = "复制未限定名" };
+        copyUnqualified.Click += async (_, _) =>
+        {
+            var ok = await ClipboardText.SetAsync(_view, reference.Name);
+            _report(ok ? "已复制 " + reference.Name : "复制失败：剪贴板不可用");
+        };
+        clipboard.Items.Add(copyUnqualified);
+
         var copyQuoted = new MenuItem { Header = "复制带引号限定名" };
         copyQuoted.Click += async (_, _) =>
         {
@@ -1771,6 +1782,20 @@ internal sealed class SchemaTree
         forceRefresh.Click += async (_, _) => await ForceRefreshAsync();
         menu.Items.Add(forceRefresh);
 
+        var refreshFragment = new MenuItem { Header = "刷新此对象" };
+        refreshFragment.Click += async (_, _) =>
+        {
+            try
+            {
+                await RefreshObjectFragmentAsync(reference, session);
+            }
+            catch (ProviderException ex)
+            {
+                _report("刷新对象失败：" + ex.Message);
+            }
+        };
+        menu.Items.Add(refreshFragment);
+
         menu.Items.Add(new Separator());
 
         var objectOps = new MenuItem { Header = "对象操作", Icon = Icons.View("settings", 14, Palette.Muted) };
@@ -1814,6 +1839,10 @@ internal sealed class SchemaTree
         var open = new MenuItem { Header = "打开数据", IsVisible = canQuery };
         open.Click += (_, _) => _openTable(reference.Container, reference.Name);
         navigation.Items.Add(open);
+
+        var openDdlConsole = new MenuItem { Header = "在控制台打开 DDL" };
+        openDdlConsole.Click += async (_, _) => await OpenDdlInConsoleAsync(reference, session);
+        navigation.Items.Add(openDdlConsole);
 
         if (canQuery)
         {
@@ -2035,6 +2064,68 @@ internal sealed class SchemaTree
         {
             await _reload();
         }
+    }
+
+    /// <summary>重读选中对象的列元数据；返回列数，对象级刷新与无人值守自检共用。</summary>
+    internal async Task<int> RefreshObjectFragmentAsync(ObjectRef reference, IDbSession session)
+    {
+        var columns = await session.GetColumnsAsync(reference.Container, reference.Name, CancellationToken.None);
+        _report("已刷新 " + reference.Name + "：" + columns.Count + " 列");
+        return columns.Count;
+    }
+
+    /// <summary>装配对象 DDL：优先服务器原文，取不到时按列结构重建 CREATE TABLE。</summary>
+    internal async Task<string?> ComposeObjectDdlAsync(ObjectRef reference, IDbSession session)
+    {
+        string? definition = null;
+        try
+        {
+            definition = await session.GetObjectDefinitionAsync(reference.Container, reference.Name, CancellationToken.None);
+        }
+        catch (ProviderException)
+        {
+            definition = null;
+        }
+
+        if (!string.IsNullOrWhiteSpace(definition))
+        {
+            return definition;
+        }
+
+        try
+        {
+            var columns = await session.GetColumnsAsync(reference.Container, reference.Name, CancellationToken.None);
+            return columns.Count == 0
+                ? null
+                : TableDdlGenerator.CreateTable(reference.Container, reference.Name, columns, session.Dialect);
+        }
+        catch (ProviderException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>自检用：走一遍菜单同款装配与派发逻辑，回读送出的 DDL 正文。</summary>
+    internal async Task OpenDdlInConsoleForTestAsync(ObjectRef reference, IDbSession session) =>
+        await OpenDdlInConsoleAsync(reference, session);
+
+    private async Task OpenDdlInConsoleAsync(ObjectRef reference, IDbSession session)
+    {
+        var ddl = await ComposeObjectDdlAsync(reference, session);
+        if (string.IsNullOrWhiteSpace(ddl))
+        {
+            _report(reference.Name + " 没有可读的定义");
+            return;
+        }
+
+        if (_openDdlInConsole is null)
+        {
+            _report("当前外壳未接入控制台打开入口");
+            return;
+        }
+
+        _openDdlInConsole(ddl);
+        _report("定义已放入新标签页");
     }
 
     private static void DiscardChildrenCache(IEnumerable<object?> items)
