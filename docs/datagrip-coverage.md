@@ -108,12 +108,12 @@ $actions.Count   # 必须为 2866
 pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 ```
 
-复算输出（2026-12-06，DDL 批次回填 2 条已实现、1 条部分后按 HEAD `c4eb1de` 复算）：
+复算输出（2026-12-06，用法视图批次回填 2 条已实现后复算）：
 
 ```text
 === 附录 A 复算输出 ===
 清单 action 总数: 2866
-已实现: 242  部分: 89  未实现: 230  不做（边界）: 2305
+已实现: 244  部分: 89  未实现: 228  不做（边界）: 2305
 状态数合计: 2866
 
 模块                 条数    已实现     部分    未实现     不做
@@ -124,15 +124,15 @@ pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 内置文本编辑              8      0      0      0      8
 平台通用编辑器动作        1084     20      1      0   1063
 数据库结构浏览           154     42     14     98      0
-搜索与导航             218     61     56    101      0
+搜索与导航             218     63     56     99      0
 图表与图示             121      0      0      0    121
 外部系统与构建           263      0      0      0    263
 文档与富文本             77      0      0      0     77
 终端                 57      0      0      0     57
 AI 助手与会话          234      0      0      0    234
 
-数据库域: 已实现 222 部分 87 条数 539 / 539
-数据库域覆盖率: 49.3%
+数据库域: 已实现 224 部分 87 条数 539 / 539
+数据库域覆盖率: 49.6%
 全量参考覆盖率: 10.0%
 ```
 
@@ -263,7 +263,9 @@ AI 助手与会话          234      0      0      0    234
 | ActivateServicesToolWindow | 会话与锁面板 | ShellWindow.cs:7915 命令“会话与锁”；SessionsWindow.cs:35 | F26 |
 | ActivateStructureToolWindow | 大纲面板开关 | Shell/ShellWindow.Menus.cs:714 菜单“文件大纲”；Shell/ShellWindow.ToolWindows.cs:15 ActivateOutlinePanel；自检 NAVREST toolOutline=1 | F43 |
 | FileStructurePopup | 文件大纲 | OutlinePanel.cs:41 “大纲”；ShellWindow.cs:1765 “文件大纲” | F43 |
-| FindUsages | 查找用法 | SchemaTree.cs:1753 菜单“查找用法” | F03-12 |
+| FindUsages | 查找用法 | Schema/SchemaTree.Menus.cs:735 菜单“查找用法”；本体 Workspace/UsageResultsPanel.cs:64 Show、Core/Schema/UsageSearch.cs LoadAsync；自检 DS_UI_USAGE `USAGE results=1 groups=1 jump=1 preview=1 regroup=1 rerun=1` | F03-12 |
+| ShowUsages | 用法结果面板：按被引用对象分组、折叠、命中高亮、上下文预览、双击/回车跳转 | Workspace/UsageResultsPanel.cs:185 LoadAsync、:234 分组行、:286 命中行、:308 预览；Core/Schema/UsageResultModel.cs 分组/排序/过滤；自检 USAGE results=1 groups=1 preview=1 | F03-12 |
+| UsageView.Rerun | 结果面板工具条“重新搜索”重跑查询 | Workspace/UsageResultsPanel.cs:129 按钮、:98 RerunForTestAsync；自检 USAGE rerun=1 | F03-12 |
 | GotoBookmark1 | 跳到编号书签 1 | ShellWindow.cs:2145 “Ctrl+1” | — |
 | GotoBookmark2 | 跳到编号书签 2 | ShellWindow.cs:2145 “Ctrl+2” | — |
 | GotoBookmark3 | 跳到编号书签 3 | ShellWindow.cs:2145 “Ctrl+3” | — |
@@ -2805,7 +2807,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | ShowUpdateDialogAction | 平台通用编辑器动作 | 不做（边界） |
 | ShowUpgradeFeedbackNotification | 平台通用编辑器动作 | 不做（边界） |
 | ShowUsageFeatures | 平台通用编辑器动作 | 不做（边界） |
-| ShowUsages | 搜索与导航 | 未实现 |
+| ShowUsages | 搜索与导航 | 已实现 |
 | ShowWorkspaceFileState | 平台通用编辑器动作 | 不做（边界） |
 | ShowWslSatisfactionDialog | 平台通用编辑器动作 | 不做（边界） |
 | SilentCodeCleanup | 平台通用编辑器动作 | 不做（边界） |
@@ -3158,7 +3160,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | UsageView.Exclude | 搜索与导航 | 未实现 |
 | UsageView.Include | 搜索与导航 | 未实现 |
 | UsageView.Remove | 搜索与导航 | 未实现 |
-| UsageView.Rerun | 搜索与导航 | 未实现 |
+| UsageView.Rerun | 搜索与导航 | 已实现 |
 | UsageView.ShowRecentFindUsages | 搜索与导航 | 未实现 |
 | UserInvokedFullAnalysis | 平台通用编辑器动作 | 不做（边界） |
 | ValidateLocalHistory | 平台通用编辑器动作 | 不做（边界） |

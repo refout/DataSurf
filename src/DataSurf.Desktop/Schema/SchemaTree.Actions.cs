@@ -60,6 +60,48 @@ internal sealed partial class SchemaTree
         _report("定义已放入新标签页");
     }
 
+    /// <summary>用法命中跳转：表 / 视图走数据页打开通道，其余对象走 DDL 入控制台通道。</summary>
+    private void JumpFromUsageHit(IDbSession session, UsageHit hit)
+    {
+        var isTabular = hit.ObjectKind.Equals("table", StringComparison.OrdinalIgnoreCase)
+            || hit.ObjectKind.Equals("view", StringComparison.OrdinalIgnoreCase);
+        if (isTabular)
+        {
+            _openTable(hit.ObjectSchema, hit.ObjectName);
+            return;
+        }
+
+        _ = OpenUsageDefinitionInConsoleAsync(session, hit);
+    }
+
+    private async Task OpenUsageDefinitionInConsoleAsync(IDbSession session, UsageHit hit)
+    {
+        string? definition;
+        try
+        {
+            definition = await session.GetObjectDefinitionAsync(hit.ObjectSchema, hit.ObjectName, CancellationToken.None);
+        }
+        catch (ProviderException ex)
+        {
+            _report("打开定义失败：" + ex.Message);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(definition))
+        {
+            _report(hit.ObjectName + " 没有可读的定义");
+            return;
+        }
+
+        if (_openDdlInConsole is null)
+        {
+            _report("当前外壳未接入控制台打开入口");
+            return;
+        }
+
+        _openDdlInConsole(definition);
+    }
+
     private async Task CompareWithOtherTableAsync(ObjectRef reference, IDbSession session)
     {
         if (TopLevel.GetTopLevel(_view) is not Window owner)

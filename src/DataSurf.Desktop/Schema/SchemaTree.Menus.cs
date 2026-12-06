@@ -732,7 +732,7 @@ internal sealed partial class SchemaTree
         if (canQuery)
         {
             var usages = new MenuItem { Header = "查找用法" };
-            usages.Click += async (_, _) =>
+            usages.Click += (_, _) =>
             {
                 if (session is null)
                 {
@@ -740,37 +740,10 @@ internal sealed partial class SchemaTree
                     return;
                 }
 
-                try
-                {
-                    var result = await session.ExecuteAsync(
-                        DataSurf.Core.Schema.SchemaUsage.FindingsSql(reference.Container, reference.Name),
-                        CancellationToken.None);
-                    var rows = result.Rows
-                        .Select(static row => (
-                            Kind: Convert.ToString(row.Length > 0 ? row[0] : null) ?? string.Empty,
-                            Name: Convert.ToString(row.Length > 1 ? row[1] : null) ?? string.Empty))
-                        .ToArray();
-                    var detail = DataSurf.Core.Schema.SchemaUsage.Format(rows);
-                    var owner = TopLevel.GetTopLevel(_view) as Window;
-                    var window = new InfoWindow(
-                        "查找用法 · " + reference.Name,
-                        reference.Container + "." + reference.Name + " 的引用",
-                        detail);
-                    if (owner is null)
-                    {
-                        window.Show();
-                    }
-                    else
-                    {
-                        window.Show(owner);
-                    }
-
-                    _report("查找到 " + rows.Length + " 处引用");
-                }
-                catch (ProviderException ex)
-                {
-                    _report("查找用法失败：" + ex.Message);
-                }
+                var owner = TopLevel.GetTopLevel(_view) as Window;
+                UsageResultsPanel.Show(owner, session, reference.Container, reference.Name,
+                    hit => JumpFromUsageHit(session, hit));
+                _report("已打开用法结果：" + reference.Name);
             };
             navigation.Items.Add(usages);
 
