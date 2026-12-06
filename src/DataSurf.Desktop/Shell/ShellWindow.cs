@@ -504,6 +504,10 @@ internal sealed partial class ShellWindow : Window
         _grid.ColumnConditionRequested += index => _ = PromptColumnConditionAsync(index);
         _grid.DeleteRowsRequested += () => _ = DeleteSelectedResultRowsAsync();
         _grid.ShowDdlRequested += () => _ = ShowResultGridDdlAsync();
+        _grid.DumpRequested += (_, _) => _ = OpenGridDumpAsync();
+        _grid.AddColumnRequested += (_, _) => _ = OpenGridAddColumnAsync();
+        _grid.ImportCsvRequested += (_, _) => _ = OpenGridCsvImportAsync();
+        _grid.ColumnOptionsRequested += (_, _) => _ = OpenGridColumnOptionsAsync();
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         Opened += async (_, _) =>
         {

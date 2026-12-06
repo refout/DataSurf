@@ -474,7 +474,7 @@ internal sealed partial class ShellWindow
                     }
                     else if (value is SqlExpressionCellValue expr)
                     {
-                        exprAssignments.Add(UpdatePlanner.Quote(names[column]) + " = " + expr.RawSql);
+                        exprAssignments.Add(UpdatePlanner.Quote(names[column]) + " = " + ResolveExpression(expr));
                     }
                     else
                     {
@@ -835,7 +835,7 @@ internal sealed partial class ShellWindow
                     }
                     else if (value is SqlExpressionCellValue expr)
                     {
-                        exprAssignments.Add(UpdatePlanner.Quote(names[column]) + " = " + expr.RawSql);
+                        exprAssignments.Add(UpdatePlanner.Quote(names[column]) + " = " + ResolveExpression(expr));
                     }
                     else
                     {

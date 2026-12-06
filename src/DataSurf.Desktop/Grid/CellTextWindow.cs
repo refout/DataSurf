@@ -4,19 +4,24 @@ using System.Xml.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace DataSurf.Desktop.Grid;
-/// <summary>单元格最大化：长文本按窗口宽度换行，只读，复制走系统剪贴板。</summary>
+/// <summary>单元格最大化：长文本按窗口宽度换行，只读，复制走系统剪贴板；顶部挂布局/定位条。</summary>
 internal sealed class CellTextWindow : Window
 {
     private readonly string _text;
     private readonly TextBox _body;
+    private readonly ResultGridView? _grid;
+    private readonly CellMaximizedBar? _bar;
 
-    private CellTextWindow(string title, string text, Window owner)
+    private CellTextWindow(string title, string text, Window owner, ResultGridView? grid)
     {
         _text = text;
+        _grid = grid;
         Title = title;
         Width = 760;
         Height = 560;
@@ -57,7 +62,7 @@ internal sealed class CellTextWindow : Window
         };
 
         var close = new Button { Content = "关闭", IsCancel = true };
-        close.Click += (_, _) => Close();
+        close.Click += (_, _) => CloseViewer();
 
         var actions = new StackPanel
         {
@@ -74,7 +79,7 @@ internal sealed class CellTextWindow : Window
             editor.Click += (_, _) =>
             {
                 shell.ShowCellTextInEditor(_body.Text ?? _text);
-                Close();
+                CloseViewer();
             };
             actions.Children.Add(editor);
         }
@@ -82,11 +87,108 @@ internal sealed class CellTextWindow : Window
         actions.Children.Add(copy);
         actions.Children.Add(close);
 
+        _bar = BuildBar();
+
         var root = new DockPanel();
+        if (_bar is not null)
+        {
+            DockPanel.SetDock(_bar, Dock.Top);
+            root.Children.Add(_bar);
+        }
+
         DockPanel.SetDock(actions, Dock.Bottom);
         root.Children.Add(actions);
         root.Children.Add(_body);
         Content = root;
+
+        Opened += (_, _) => RestoreScroll();
+        Closed += (_, _) =>
+        {
+            SaveScroll();
+            MaximizedViewState.IsOpen = false;
+        };
+        MaximizedViewState.IsOpen = true;
+
+        KeyDown += OnKeyDown;
+    }
+
+    private CellMaximizedBar? BuildBar()
+    {
+        if (_grid is null)
+        {
+            return null;
+        }
+
+        var bar = new CellMaximizedBar
+        {
+            PositionText = "第 " + _grid.CurrentRowNumber + " 行 / 共 " + _grid.TotalRowCount + " 行",
+            HideDeletedRows = _grid.HideDeletedRows,
+            HorizontalLayout = _grid.HorizontalLayout,
+        };
+        bar.Previous += () => { _grid.GoToPreviousRow(); RefreshPosition(); };
+        bar.Next += () => { _grid.GoToNextRow(); RefreshPosition(); };
+        bar.First += () => { _grid.GoToFirstRow(); RefreshPosition(); };
+        bar.Last += () => { _grid.GoToLastRow(); RefreshPosition(); };
+        bar.ToggleLayout += () => { _grid.ToggleRecordLayout(); bar.HorizontalLayout = _grid.HorizontalLayout; };
+        bar.HideDeletedToggled += _ => _grid.ToggleHideDeletedRows();
+        bar.CloseRequested += CloseViewer;
+        return bar;
+    }
+
+    private void RefreshPosition()
+    {
+        if (_bar is not null && _grid is not null)
+        {
+            _bar.PositionText = "第 " + _grid.CurrentRowNumber + " 行 / 共 " + _grid.TotalRowCount + " 行";
+        }
+    }
+
+    private void OnKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_grid is null)
+        {
+            return;
+        }
+
+        if (e.Key == Key.Left && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        {
+            e.Handled = true;
+            _grid.GoToPreviousRow();
+            RefreshPosition();
+        }
+        else if (e.Key == Key.Right && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        {
+            e.Handled = true;
+            _grid.GoToNextRow();
+            RefreshPosition();
+        }
+        else if (e.Key == Key.Escape)
+        {
+            CloseViewer();
+        }
+    }
+
+    private void CloseViewer() => Close();
+
+    private ScrollViewer? BodyScroll() =>
+        _body.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
+
+    private void SaveScroll()
+    {
+        var scroll = BodyScroll();
+        if (scroll is not null)
+        {
+            MaximizedViewState.ScrollOffset = scroll.Offset.Y;
+        }
+    }
+
+    private void RestoreScroll()
+    {
+        var scroll = BodyScroll();
+        if (scroll is not null && MaximizedViewState.ScrollOffset > 0)
+        {
+            scroll.Offset = new Vector(0, MaximizedViewState.ScrollOffset);
+        }
     }
 
     /// <summary>只处理 JSON 与 XML；其他文本原样返回并判为不可格式化。</summary>
@@ -131,10 +233,15 @@ internal sealed class CellTextWindow : Window
         return false;
     }
 
-    public static void ShowFor(string column, int row, string text, Window owner) =>
-        Create(column, row, text, owner).Show(owner);
+    public static void ShowFor(string column, int row, string text, Window owner, ResultGridView? grid = null) =>
+        Create(column, row, text, owner, grid).Show(owner);
 
     /// <summary>工厂：返回窗口实例，便于外壳跟踪并在“关闭最大化查看器”动作里关掉它。</summary>
-    internal static CellTextWindow Create(string column, int row, string text, Window owner) =>
-        new("单元格 · " + column + " · 第 " + row + " 行", text, owner);
+    internal static CellTextWindow Create(
+        string column,
+        int row,
+        string text,
+        Window owner,
+        ResultGridView? grid = null) =>
+        new("单元格 · " + column + " · 第 " + row + " 行", text, owner, grid);
 }
