@@ -323,7 +323,7 @@ internal sealed partial class ShellWindow
 
         var text = _editor.Text ?? string.Empty;
         var caret = _editor.TextArea.Caret.Offset;
-        var items = await new SqlCompletionProvider(_schema.Tables)
+        var items = await new SqlCompletionProvider(_schema.Tables, _session?.Descriptor.Id)
             .GetAsync(new CompletionRequest(text, caret, null, null), CancellationToken.None);
 
         if (items.Count == 0)
@@ -735,7 +735,7 @@ internal sealed partial class ShellWindow
     internal async Task<int> CountCompletionsAsync()
     {
         var text = _editor.Text ?? string.Empty;
-        var items = await new SqlCompletionProvider(_schema.Tables)
+        var items = await new SqlCompletionProvider(_schema.Tables, _session?.Descriptor.Id)
             .GetAsync(new CompletionRequest(text, _editor.TextArea.Caret.Offset, null, null), CancellationToken.None);
         return items.Count;
     }

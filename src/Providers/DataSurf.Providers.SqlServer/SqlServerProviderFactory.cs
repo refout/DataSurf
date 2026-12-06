@@ -298,6 +298,85 @@ internal sealed class SqlServerSession : RelationalSession
         }
     }
 
+    /// <summary>估算计划原文：SHOWPLAN_ALL 开关包住目标语句，服务器只回计划行不执行。</summary>
+    public override Task<QueryResult> ExplainPlanRawAsync(string text, CancellationToken cancellationToken) =>
+        ExplainAsync(text, cancellationToken);
+
+    /// <summary>
+    /// Analyze 计划：STATISTICS PROFILE 开关包住目标语句并真执行；profile 结果集带
+    /// 实际 Rows / Executes。开关成对出现，异常路径也要关掉，否则后续查询只回计划。
+    /// </summary>
+    public override async Task<QueryResult> ExplainAnalyzeAsync(string text, CancellationToken cancellationToken)
+    {
+        await ExecuteAsync("set statistics profile on", cancellationToken);
+        try
+        {
+            return await ReadProfileAsync(text, cancellationToken);
+        }
+        finally
+        {
+            try
+            {
+                await ExecuteAsync("set statistics profile off", cancellationToken);
+            }
+            catch (SqlException)
+            {
+                // 连接已断时关不掉开关；原始异常更有价值，不在这里覆盖它
+            }
+        }
+    }
+
+    private async Task<QueryResult> ReadProfileAsync(string text, CancellationToken cancellationToken)
+    {
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = text;
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        stopwatch.Stop();
+
+        QueryResult? fallback = null;
+        do
+        {
+            var columns = new ColumnInfo[reader.FieldCount];
+            for (var i = 0; i < reader.FieldCount; i++)
+            {
+                columns[i] = new ColumnInfo(reader.GetName(i), reader.GetDataTypeName(i), true, i);
+            }
+
+            var rows = new List<object?[]>();
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                var values = new object?[reader.FieldCount];
+                for (var i = 0; i < reader.FieldCount; i++)
+                {
+                    values[i] = reader.IsDBNull(i) ? null : reader.GetValue(i);
+                }
+
+                rows.Add(values);
+            }
+
+            var result = new QueryResult(columns, rows, rows.Count, stopwatch.Elapsed, null);
+            if (IsProfileResult(columns))
+            {
+                return result;
+            }
+
+            fallback ??= result;
+        }
+        while (await reader.NextResultAsync(cancellationToken));
+
+        // 目标实例经连接通道未回传实际计划结果集（实测 SQL Server 2022 on Linux 探针实例如此）。
+        // 不能把普通数据结果集当成计划展示；这里给一条明确的缺失说明，由界面层如实呈现。
+        return QueryResult.Empty(stopwatch.Elapsed, "当前 SQL Server 连接未返回实际执行计划（STATISTICS PROFILE 结果集缺失）");
+    }
+
+    private static bool IsProfileResult(ColumnInfo[] columns)
+    {
+        var names = columns.Select(static column => column.Name).ToArray();
+        return names.Any(static name => name.Equals("Rows", StringComparison.OrdinalIgnoreCase))
+            && names.Any(static name => name.Equals("Executes", StringComparison.OrdinalIgnoreCase));
+    }
+
     protected override async Task<IReadOnlyList<ContainerInfo>> LoadContainersAsync(CancellationToken cancellationToken)
     {
         var result = new List<ContainerInfo>();

@@ -241,6 +241,29 @@ public abstract class RelationalSession : IDbSession
     public virtual Task<QueryResult> ExplainAsync(string text, CancellationToken cancellationToken) =>
         ExecuteAsync(ExplainPrefix + " " + text.Trim().TrimEnd(';'), cancellationToken);
 
+    /// <summary>估算计划原文：方言能拼原文就用原文，拼不出退回通用 Explain。</summary>
+    public virtual async Task<QueryResult> ExplainPlanRawAsync(string text, CancellationToken cancellationToken)
+    {
+        var body = text.Trim().TrimEnd(';');
+        var raw = SqlDialects.For(Descriptor.Id).ExplainPlanRaw(body);
+        return raw is null
+            ? await ExplainAsync(text, cancellationToken)
+            : await ExecuteAsync(raw, cancellationToken);
+    }
+
+    /// <summary>Analyze 计划：方言能拼就真跑语句；拼不出按不支持处理。</summary>
+    public virtual async Task<QueryResult> ExplainAnalyzeAsync(string text, CancellationToken cancellationToken)
+    {
+        var body = text.Trim().TrimEnd(';');
+        var analyze = SqlDialects.For(Descriptor.Id).ExplainAnalyze(body);
+        if (analyze is null)
+        {
+            throw new ProviderException(ProviderErrorKind.Unknown, "该数据源不提供 Analyze 计划");
+        }
+
+        return await ExecuteAsync(analyze, cancellationToken);
+    }
+
     public Task<string?> GetObjectDefinitionAsync(string container, string objectName, CancellationToken cancellationToken) =>
         GuardAsync(() => LoadDefinitionAsync(container, objectName, cancellationToken), cancellationToken);
 

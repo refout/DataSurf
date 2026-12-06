@@ -21,6 +21,15 @@ public static class StatementSplitter
         {
             var current = text[index];
 
+            // MSSQL 批次分隔符 GO：独占一行（大小写不敏感）即结束当前批次，本身不成语句。
+            if (IsGoBatchLine(text, index, out var goEnd))
+            {
+                Append(result, text, start, index);
+                start = -1;
+                index = goEnd;
+                continue;
+            }
+
             if (current is '\'' or '"')
             {
                 index = SkipQuoted(text, index, current);
@@ -73,6 +82,45 @@ public static class StatementSplitter
 
         Append(result, text, start, text.Length);
         return result;
+    }
+
+    /// <summary>
+    /// 判断 index 是否落在一行只含 GO 的批次分隔行上。返回行尾偏移（含换行），
+    /// 供主循环直接跳过；GO 前后允许空白，不允许跟其它词元。
+    /// </summary>
+    private static bool IsGoBatchLine(string text, int index, out int lineEnd)
+    {
+        lineEnd = index;
+        var lineStart = index;
+        while (lineStart > 0 && text[lineStart - 1] is not ('\n' or '\r'))
+        {
+            lineStart--;
+        }
+
+        var end = lineStart;
+        while (end < text.Length && text[end] is not ('\n' or '\r'))
+        {
+            end++;
+        }
+
+        var trimmed = text[lineStart..end].Trim();
+        if (!trimmed.Equals("go", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        lineEnd = end;
+        if (lineEnd < text.Length && text[lineEnd] == '\r')
+        {
+            lineEnd++;
+        }
+
+        if (lineEnd < text.Length && text[lineEnd] == '\n')
+        {
+            lineEnd++;
+        }
+
+        return true;
     }
 
     private static void Append(List<TextRange> result, string text, int start, int end)

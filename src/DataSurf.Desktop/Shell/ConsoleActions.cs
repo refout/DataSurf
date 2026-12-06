@@ -1,5 +1,7 @@
 using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
+using DataSurf.Editor;
+using DataSurf.Sql.Structure;
 
 namespace DataSurf.Desktop.Shell;
 /// <summary>
@@ -170,13 +172,23 @@ internal sealed partial class ShellWindow
         }
     }
 
-    /// <summary>Console.Jdbc.Execute.3：只跑选中语句；没有选中不回退整段脚本。</summary>
+    /// <summary>
+    /// Console.Jdbc.Execute.Selection：有选中时只跑选中片段，前面的脏语句不执行；
+    /// 没有选中时回退到光标所在语句（与 DataGrip 的 Ctrl+Alt+Enter 一致）。
+    /// </summary>
     private async Task ExecuteSelectionAsync()
     {
         var selection = _editor.TextArea.Selection;
         if (selection.IsEmpty)
         {
-            SetStatus("没有选中语句", error: true);
+            var caret = CurrentStatement();
+            if (string.IsNullOrWhiteSpace(caret))
+            {
+                SetStatus("光标处没有可执行的语句", error: true);
+                return;
+            }
+
+            await RunConsoleStatementAsync(caret, "执行光标语句");
             return;
         }
 
@@ -279,17 +291,9 @@ internal sealed partial class ShellWindow
         }
 
         var plain = sql.Trim().TrimEnd(';');
-        var analyzeSql = _session.Dialect.ExplainAnalyze(plain);
-        if (analyzeSql is null)
-        {
-            SetStatus("该数据源不提供 Analyze 原文", error: true);
-            AppendOutput("该数据源不提供 Analyze 原文：" + Preview(sql));
-            return;
-        }
-
         try
         {
-            var plan = await _session.ExecuteAsync(analyzeSql, CancellationToken.None);
+            var plan = await _session.ExplainAnalyzeAsync(plain, CancellationToken.None);
             ShowPlan(sql, plan);
             KeepPlan(sql, plan);
             SetStatus("执行计划（Analyze 原文）· " + plan.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
@@ -299,6 +303,86 @@ internal sealed partial class ShellWindow
             SetStatus(ex.Message, error: true);
             AppendOutput("执行计划失败：" + ex.Message);
         }
+    }
+
+    /// <summary>
+    /// Console.Jdbc.ExplainPlan.Raw：估算计划原文（PG TEXT / MySQL TRADITIONAL / MSSQL
+    /// SHOWPLAN_ALL），不真跑语句，原文行进结果网格。
+    /// </summary>
+    private async Task ExplainPlanRawAsync()
+    {
+        if (_session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        var document = _editor.Text ?? string.Empty;
+        var sql = StatementAtCaret(document, _editor.TextArea.Caret.Offset);
+        if (string.IsNullOrWhiteSpace(sql))
+        {
+            SetStatus("光标处没有可解释的语句", error: true);
+            return;
+        }
+
+        try
+        {
+            var plan = await _session.ExplainPlanRawAsync(sql.Trim().TrimEnd(';'), CancellationToken.None);
+            ApplyResult(plan);
+            ShowResultTab(ResultTab.Data);
+            KeepPlan(sql, plan);
+            SetStatus("估算计划原文 · " + plan.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus(ex.Message, error: true);
+            AppendOutput("估算计划失败：" + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// 角色 / 仓库选择器入口。仅 Snowflake 类方言提供；其它方言在状态栏与输出区给出
+    /// 方言级明示，不允许静默隐藏入口。
+    /// </summary>
+    private void ShowRoleWarehouseChooser()
+    {
+        var dialect = _session?.Dialect ?? SqlDialects.For(ProviderId);
+        if (dialect.SupportsRoleWarehouse)
+        {
+            SetStatus("当前方言支持角色与仓库选择：" + dialect.Id);
+            AppendOutput("角色 / 仓库选择器（" + dialect.Id + "）已就位。");
+            return;
+        }
+
+        var message = "当前方言（" + dialect.Id + "）不提供角色与仓库选择；角色 / 仓库选择仅 Snowflake 类方言可用。";
+        SetStatus(message, error: true);
+        AppendOutput(message);
+    }
+
+    /// <summary>Jdbc.OpenConsole.Any：弹任意数据源选择器，选中后连接并开出对应控制台。</summary>
+    private Task OpenConsoleAnyAsync() => OpenConsoleAnyAsync(null);
+
+    private async Task OpenConsoleAnyAsync(string? savedName)
+    {
+        var saved = SavedConnections();
+        if (saved.Count == 0)
+        {
+            SetStatus("没有已保存的数据源，先新建连接再打开控制台", error: true);
+            return;
+        }
+
+        var picked = savedName is null
+            ? await Connections.DataSourcePickerWindow.ShowAsync(this, saved)
+            : saved.FirstOrDefault(connection => connection.Name.Equals(savedName, StringComparison.OrdinalIgnoreCase));
+        if (picked is null)
+        {
+            SetStatus("已取消选择数据源");
+            return;
+        }
+
+        await ConnectSavedAsync(picked, null);
+        AddQueryTab();
+        ShowQueryEditor();
     }
 
     /// <summary>Console.Jdbc.ExplainPlan.ShowMissing：真实取计划，仅当结果为空时标缺失。</summary>
@@ -414,7 +498,64 @@ internal sealed partial class ShellWindow
 
     internal Task ExplainAnalyzeRawForTestAsync() => ExplainAnalyzeRawAsync();
 
+    internal Task ExplainPlanRawForTestAsync() => ExplainPlanRawAsync();
+
+    internal void ShowRoleWarehouseChooserForTest() => ShowRoleWarehouseChooser();
+
+    internal Task OpenConsoleAnyForTestAsync(string? savedName = null) => OpenConsoleAnyAsync(savedName);
+
     internal Task ShowMissingPlanForTestAsync() => ShowMissingPlanAsync();
+
+    internal int QueryDocCountForTest => _queryDocs.Count;
+
+    internal string QueryDocTitleForTest(int index) => _queryDocs[index].Title;
+
+    internal string QueryDocTextForTest(int index) => _queryDocs[index].Text;
+
+    internal void ShowQueryDocForTest(int index) => ShowDocument(index);
+
+    internal void SelectRangeForTest(int start, int length)
+    {
+        _editor.SelectionStart = start;
+        _editor.SelectionLength = length;
+    }
+
+    /// <summary>自检：按语句切分当前控制台，回传条数与各片段，便于核对字符串 / 注释 / GO 边界。</summary>
+    internal string SplitConsoleStatementsForTest()
+    {
+        var text = _editor.Text ?? string.Empty;
+        var ranges = StatementSplitter.Split(text);
+        var slices = ranges.Select(range => text.Substring(range.Start, range.Length).Trim());
+        return "STMT=" + ranges.Count + "|" + string.Join(" ;; ", slices);
+    }
+
+    internal int GridRowCountForTest => _grid.TotalRowCount;
+
+    internal string GridFirstRowForTest()
+    {
+        if (_grid.TotalRowCount == 0)
+        {
+            return string.Empty;
+        }
+
+        var values = _grid.RowValuesAt(0);
+        return string.Join("  ", values.Select(static value => value?.ToString() ?? "NULL"));
+    }
+
+    internal string LastPlanTextForTest => _lastPlan?.Text ?? string.Empty;
+
+    /// <summary>自检：按表 / 列 / 关键字归类当前光标处的补全候选数。</summary>
+    internal async Task<string> CompletionBreakdownForTest()
+    {
+        var text = _editor.Text ?? string.Empty;
+        var items = await new SqlCompletionProvider(_schema.Tables, _session?.Descriptor.Id)
+            .GetAsync(new CompletionRequest(text, _editor.TextArea.Caret.Offset, null, null), CancellationToken.None);
+        var byKind = items.GroupBy(item => item.Kind).ToDictionary(group => group.Key, group => group.Count());
+        return "total=" + items.Count +
+               " table=" + byKind.GetValueOrDefault("table") +
+               " column=" + byKind.GetValueOrDefault("column") +
+               " keyword=" + byKind.GetValueOrDefault("keyword");
+    }
 
     internal Task RevertAndRollbackForTestAsync() => RevertAndRollbackAsync();
 

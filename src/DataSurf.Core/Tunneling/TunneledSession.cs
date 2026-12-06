@@ -43,6 +43,12 @@ public sealed class TunneledSession : IDbSession
     public Task<QueryResult> ExplainAsync(string text, CancellationToken cancellationToken) =>
         _inner.ExplainAsync(text, cancellationToken);
 
+    public Task<QueryResult> ExplainPlanRawAsync(string text, CancellationToken cancellationToken) =>
+        _inner.ExplainPlanRawAsync(text, cancellationToken);
+
+    public Task<QueryResult> ExplainAnalyzeAsync(string text, CancellationToken cancellationToken) =>
+        _inner.ExplainAnalyzeAsync(text, cancellationToken);
+
     public Task<string?> GetObjectDefinitionAsync(string container, string objectName, CancellationToken cancellationToken) =>
         _inner.GetObjectDefinitionAsync(container, objectName, cancellationToken);
 

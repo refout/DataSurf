@@ -70,13 +70,47 @@ public sealed class SqlDialectTests
 
     [Theory]
     [InlineData("sqlite")]
-    [InlineData("mysql")]
     [InlineData("sqlserver")]
     [InlineData("redis")]
     public void OtherDialectsDoNotProvideAnalyze(string providerId)
     {
         Assert.Null(SqlDialects.For(providerId).ExplainAnalyze("select 1"));
         Assert.Null(SqlDialects.For(providerId).ExplainAnalyzeJson("select 1"));
+    }
+
+    [Fact]
+    public void MySqlWrapsAnalyzeAsExplainAnalyzeAndRawAsTraditional()
+    {
+        var dialect = SqlDialects.For("mysql");
+        Assert.Equal("explain analyze select 1", dialect.ExplainAnalyze("select 1"));
+        Assert.Equal("explain format=traditional select 1", dialect.ExplainPlanRaw("select 1"));
+    }
+
+    [Fact]
+    public void PostgresRawPlanKeepsTextFormat()
+    {
+        var raw = SqlDialects.For("postgres").ExplainPlanRaw("select 1");
+        Assert.NotNull(raw);
+        Assert.Contains("format text", raw, StringComparison.Ordinal);
+        Assert.EndsWith("select 1", raw, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SqlServerKeepsAnalyzeAndRawAtSessionLevel()
+    {
+        var dialect = SqlDialects.For("sqlserver");
+        Assert.Null(dialect.ExplainAnalyze("select 1"));
+        Assert.Null(dialect.ExplainPlanRaw("select 1"));
+    }
+
+    [Fact]
+    public void OnlySnowflakeProvidesRoleWarehouseChooser()
+    {
+        Assert.True(SqlDialects.For("snowflake").SupportsRoleWarehouse);
+        Assert.False(SqlDialects.For("postgres").SupportsRoleWarehouse);
+        Assert.False(SqlDialects.For("mysql").SupportsRoleWarehouse);
+        Assert.False(SqlDialects.For("sqlserver").SupportsRoleWarehouse);
+        Assert.False(SqlDialects.For("redis").SupportsRoleWarehouse);
     }
 
     [Fact]

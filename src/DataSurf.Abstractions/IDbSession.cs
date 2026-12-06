@@ -89,6 +89,14 @@ public interface IDbSession : IAsyncDisposable
     Task<QueryResult> ExplainAsync(string text, CancellationToken cancellationToken) =>
         throw new ProviderException(ProviderErrorKind.Unknown, "该 provider 不支持执行计划");
 
+    /// <summary>取估算计划原文（文本 / 传统格式，不真跑语句）；默认退回通用 ExplainAsync。</summary>
+    Task<QueryResult> ExplainPlanRawAsync(string text, CancellationToken cancellationToken) =>
+        ExplainAsync(text, cancellationToken);
+
+    /// <summary>取 Analyze 计划：真执行语句并返回实际行数 / 耗时；不支持时抛 NotSupported 语义。</summary>
+    Task<QueryResult> ExplainAnalyzeAsync(string text, CancellationToken cancellationToken) =>
+        throw new ProviderException(ProviderErrorKind.Unknown, "该 provider 不提供 Analyze 计划");
+
     /// <summary>取对象定义。视图取服务器原文，表由结构元数据生成摘要。</summary>
     Task<string?> GetObjectDefinitionAsync(string container, string objectName, CancellationToken cancellationToken) =>
         Task.FromResult<string?>(null);

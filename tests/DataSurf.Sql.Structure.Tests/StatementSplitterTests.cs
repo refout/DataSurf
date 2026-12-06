@@ -51,4 +51,34 @@ public sealed class StatementSplitterTests
 
         Assert.Single(ranges);
     }
+
+    [Fact]
+    public void GoLineSeparatesBatches()
+    {
+        const string text = "select 1\ngo\nselect 2\nGO";
+        var ranges = StatementSplitter.Split(text);
+
+        Assert.Equal(2, ranges.Count);
+        Assert.Equal("select 1", ranges[0].Slice(text));
+        Assert.Equal("select 2", ranges[1].Slice(text));
+    }
+
+    [Fact]
+    public void SemicolonInsideBlockCommentIsNotSeparator()
+    {
+        const string text = "select 1 /* ; */; select 2;";
+        var ranges = StatementSplitter.Split(text);
+
+        Assert.Equal(2, ranges.Count);
+        Assert.Equal("select 1 /* ; */", ranges[0].Slice(text));
+    }
+
+    [Fact]
+    public void SemicolonInsideLineCommentIsNotSeparator()
+    {
+        const string text = "select 1 -- ;\n; select 2;";
+        var ranges = StatementSplitter.Split(text);
+
+        Assert.Equal(2, ranges.Count);
+    }
 }
