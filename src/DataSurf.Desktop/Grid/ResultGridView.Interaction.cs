@@ -323,6 +323,22 @@ internal sealed partial class ResultGridView
         var copyCsv = new MenuItem { Header = "CSV（含表头）" };
         copyCsv.Click += async (_, _) => await CopyTextAsync(CsvText());
         copyValue.Items.Add(copyCsv);
+        var csvSettings = new MenuItem { Header = "CSV 导出设置…" };
+        csvSettings.Click += (_, _) =>
+        {
+            if (TopLevel.GetTopLevel(this) is Window owner)
+            {
+                CsvExportOptionsWindow.ShowFor(owner, CsvOptions);
+            }
+        };
+        copyValue.Items.Add(csvSettings);
+        var csvHeader = new MenuItem
+        {
+            Header = (CsvOptions.IncludeHeader ? "✓ " : string.Empty) + "CSV 含表头",
+        };
+        csvHeader.Click += (_, _) =>
+            SaveCsvOptions(CsvOptions with { IncludeHeader = !CsvOptions.IncludeHeader });
+        copyValue.Items.Add(csvHeader);
         var copyHtml = new MenuItem { Header = "HTML 表格" };
         copyHtml.Click += async (_, _) => await CopyTextAsync(HtmlTable());
         copyValue.Items.Add(copyHtml);
@@ -391,6 +407,12 @@ internal sealed partial class ResultGridView
         };
         toggleFilterRow.Click += (_, _) => FilterRowVisible = !FilterRowVisible;
         filter.Items.Add(toggleFilterRow);
+        var toggleFiltersEnabled = new MenuItem
+        {
+            Header = FiltersEnabled ? "停用本地筛选" : "启用本地筛选",
+        };
+        toggleFiltersEnabled.Click += (_, _) => FiltersEnabled = !FiltersEnabled;
+        filter.Items.Add(toggleFiltersEnabled);
         filter.Items.Add(new Separator());
         var clearColumn = new MenuItem { Header = "清除当前列筛选" };
         clearColumn.Click += (_, _) => ClearCurrentColumnFilter();
@@ -429,6 +451,13 @@ internal sealed partial class ResultGridView
         };
         menu.Items.Add(showInEditor);
 
+        var copyResultSetQuery = new MenuItem { Header = "复制结果查询" };
+        copyResultSetQuery.Click += async (_, _) => await CopyResultSetQueryAsync();
+        menu.Items.Add(copyResultSetQuery);
+        var sendQueryToConsole = new MenuItem { Header = "发送查询到控制台（不执行）" };
+        sendQueryToConsole.Click += async (_, _) => await CopyQueryToConsoleAsync();
+        menu.Items.Add(sendQueryToConsole);
+
         var compareCell = new MenuItem { Header = "比较单元格…" };
         compareCell.Click += (_, _) =>
         {
@@ -455,6 +484,9 @@ internal sealed partial class ResultGridView
         var insertUuid = new MenuItem { Header = "插入随机 UUID", IsEnabled = Editable };
         insertUuid.Click += (_, _) => InsertRandomUuid();
         editValue.Items.Add(insertUuid);
+        var setDefault = new MenuItem { Header = "设为 DEFAULT", IsEnabled = Editable };
+        setDefault.Click += (_, _) => SetCurrentCellValue(DefaultCellValue.Instance, "已设为列默认值，待提交");
+        editValue.Items.Add(setDefault);
         menu.Items.Add(editValue);
         var duplicate = new MenuItem { Header = "复制行…" };
         duplicate.Click += (_, _) => DuplicateRowRequested?.Invoke();
@@ -474,6 +506,42 @@ internal sealed partial class ResultGridView
             }
         };
         menu.Items.Add(renameCurrent);
+        var cloneColumn = new MenuItem { Header = "克隆此列" };
+        cloneColumn.Click += (_, _) => CloneCurrentColumn();
+        menu.Items.Add(cloneColumn);
+        var removeClone = new MenuItem { Header = "删除克隆列", IsEnabled = CurrentColumnIsClone };
+        removeClone.Click += (_, _) => RemoveCurrentCloneColumn();
+        menu.Items.Add(removeClone);
+
+        var languageMenu = new MenuItem { Header = "列语言" };
+        foreach (var language in ColumnMarkerMap.LanguageValues)
+        {
+            var captured = language;
+            var active = ColumnLanguage(CurrentOutputColumn) == captured;
+            var item = new MenuItem { Header = (active ? "✓ " : string.Empty) + captured };
+            item.Click += (_, _) => SetColumnLanguage(CurrentOutputColumn, captured);
+            languageMenu.Items.Add(item);
+        }
+
+        var clearLanguage = new MenuItem { Header = "清除语言标记" };
+        clearLanguage.Click += (_, _) => SetColumnLanguage(CurrentOutputColumn, null);
+        languageMenu.Items.Add(clearLanguage);
+        menu.Items.Add(languageMenu);
+
+        var encodingMenu = new MenuItem { Header = "列编码" };
+        foreach (var encoding in ColumnMarkerMap.EncodingValues)
+        {
+            var captured = encoding;
+            var active = ColumnEncoding(CurrentOutputColumn) == captured;
+            var item = new MenuItem { Header = (active ? "✓ " : string.Empty) + captured };
+            item.Click += (_, _) => SetColumnEncoding(CurrentOutputColumn, captured);
+            encodingMenu.Items.Add(item);
+        }
+
+        var clearEncoding = new MenuItem { Header = "清除编码标记" };
+        clearEncoding.Click += (_, _) => SetColumnEncoding(CurrentOutputColumn, null);
+        encodingMenu.Items.Add(clearEncoding);
+        menu.Items.Add(encodingMenu);
         var hideCurrent = new MenuItem { Header = "隐藏当前列" };
         hideCurrent.Click += (_, _) => HideCurrentColumn();
         menu.Items.Add(hideCurrent);
@@ -509,6 +577,9 @@ internal sealed partial class ResultGridView
         var unfreeze = new MenuItem { Header = "取消冻结" };
         unfreeze.Click += (_, _) => UnfreezeColumns();
         menu.Items.Add(unfreeze);
+        var unpinAll = new MenuItem { Header = "取消全部固定" };
+        unpinAll.Click += (_, _) => UnpinAllColumns();
+        menu.Items.Add(unpinAll);
         var moveLeft = new MenuItem { Header = "当前列左移" };
         moveLeft.Click += (_, _) => MoveCurrentColumn(-1);
         menu.Items.Add(moveLeft);
@@ -530,6 +601,9 @@ internal sealed partial class ResultGridView
         var countRows = new MenuItem { Header = "统计行数" };
         countRows.Click += (_, _) => ReportRowCount();
         menu.Items.Add(countRows);
+        var pageStatus = new MenuItem { Header = "分页状态" };
+        pageStatus.Click += (_, _) => StatusRequested?.Invoke(PageStatus());
+        menu.Items.Add(pageStatus);
         var toggleAggregate = new MenuItem
         {
             Header = _aggregateBar?.IsVisible == true ? "隐藏聚合条" : "显示聚合条",
