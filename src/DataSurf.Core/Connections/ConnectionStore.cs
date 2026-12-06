@@ -287,8 +287,10 @@ public sealed class ConnectionStore
 
         var mode = ReadString(tls, "mode") switch
         {
+            "disable" => TlsMode.Disable,
             "require" => TlsMode.Require,
-            "verifyFull" => TlsMode.VerifyFull,
+            "verifyCA" or "verify-ca" => TlsMode.VerifyCA,
+            "verifyFull" or "verify-full" => TlsMode.VerifyFull,
             _ => TlsMode.Prefer,
         };
         return new TlsOptions(
@@ -429,7 +431,9 @@ public sealed class ConnectionStore
                 writer.WriteStartObject("tls");
                 writer.WriteString("mode", tls.Mode switch
                 {
+                    TlsMode.Disable => "disable",
                     TlsMode.Require => "require",
+                    TlsMode.VerifyCA => "verifyCA",
                     TlsMode.VerifyFull => "verifyFull",
                     _ => "prefer",
                 });

@@ -57,6 +57,33 @@ public sealed class TunnelTargetTests
         var error = Assert.Throws<ProviderException>(() => TunnelTarget.Resolve("sqlite", "Data Source=app.db"));
         Assert.Contains("不需要", error.Message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void MySqlTargetAndRewrite()
+    {
+        var (host, port) = TunnelTarget.Resolve("mysql", "Server=10.0.0.10;Port=33306;User ID=root;Database=app");
+        Assert.Equal("10.0.0.10", host);
+        Assert.Equal(33306, port);
+
+        var rewritten = TunnelTarget.Rewrite("mysql", "Server=10.0.0.10;Port=33306;User ID=root;Database=app", 50124);
+        Assert.Contains("Server=127.0.0.1", rewritten, StringComparison.Ordinal);
+        Assert.Contains("Port=50124", rewritten, StringComparison.Ordinal);
+        Assert.Contains("Database=app", rewritten, StringComparison.Ordinal);
+        Assert.DoesNotContain("10.0.0.10", rewritten, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SqlServerCommaPortTargetAndRewrite()
+    {
+        var (host, port) = TunnelTarget.Resolve("sqlserver", "Server=10.0.0.10,31433;User ID=sa;Database=app");
+        Assert.Equal("10.0.0.10", host);
+        Assert.Equal(31433, port);
+
+        var rewritten = TunnelTarget.Rewrite("sqlserver", "Server=10.0.0.10,31433;User ID=sa;Database=app", 50125);
+        Assert.Contains("Server=127.0.0.1,50125", rewritten, StringComparison.Ordinal);
+        Assert.Contains("Database=app", rewritten, StringComparison.Ordinal);
+        Assert.DoesNotContain("10.0.0.10", rewritten, StringComparison.Ordinal);
+    }
 }
 
 public sealed class KnownHostsTests

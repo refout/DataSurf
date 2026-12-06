@@ -796,6 +796,11 @@ public partial class App
             await Connections.Dlg2SelfCheck.RunAsync(window);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_DSRCSEC") == "1")
+        {
+            await Connections.DsrcSecSelfCheck.RunAsync(window);
+        }
+
         if (Environment.GetEnvironmentVariable("DS_UI_WS4") == "1")
         {
             await WorkspaceWs4SelfCheck.RunAsync(window);

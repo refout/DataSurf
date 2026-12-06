@@ -35,7 +35,8 @@ public sealed class ProxyTunnel : ILocalForward
         ProxyOptions options,
         string targetHost,
         int targetPort,
-        TimeSpan? timeout = null)
+        TimeSpan? timeout = null,
+        CancellationToken cancellationToken = default)
     {
         // 先用一次真实握手确认代理可达、认证通过，避免端口起来后才暴露问题
         using (var probe = Connect(options, targetHost, targetPort, timeout ?? TimeSpan.FromSeconds(15)))

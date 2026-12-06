@@ -24,6 +24,43 @@ public class SqlServerProviderTests
         Assert.IsType<SqlServerDialect>(SqlDialects.For(factory.Descriptor.Id));
     }
 
+    [Theory]
+    [InlineData(TlsMode.Disable, "Optional", true)]
+    [InlineData(TlsMode.Require, "Mandatory", false)]
+    [InlineData(TlsMode.VerifyCA, "Mandatory", false)]
+    [InlineData(TlsMode.VerifyFull, "Strict", false)]
+    public void TlsMode_MapsToSqlClientEncrypt(TlsMode mode, string encrypt, bool trustServerCertificate)
+    {
+        var profile = new ConnectionProfile(
+            "sqlserver",
+            "probe",
+            "Server=db.local;Database=app",
+            Tls: new TlsOptions(mode));
+
+        var builder = new SqlConnectionStringBuilder(SqlServerProviderFactory.BuildConnectionString(profile));
+        var expected = encrypt switch
+        {
+            "Optional" => SqlConnectionEncryptOption.Optional,
+            "Mandatory" => SqlConnectionEncryptOption.Mandatory,
+            _ => SqlConnectionEncryptOption.Strict,
+        };
+        Assert.Equal(expected, builder.Encrypt);
+        Assert.Equal(trustServerCertificate, builder.TrustServerCertificate);
+    }
+
+    [Fact]
+    public void ConnectTimeout_GoesIntoSqlClientBuilder()
+    {
+        var profile = new ConnectionProfile(
+            "sqlserver",
+            "probe",
+            "Server=db.local;Database=app",
+            ConnectTimeoutSeconds: 15);
+
+        var builder = new SqlConnectionStringBuilder(SqlServerProviderFactory.BuildConnectionString(profile));
+        Assert.Equal(15, builder.ConnectTimeout);
+    }
+
     [Fact]
     public void CatalogSql_UsesSysCatalog_AndSystemSchemasAreExcluded()
     {

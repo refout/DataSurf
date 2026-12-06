@@ -13,6 +13,10 @@
     <PackageReference Include="MySqlConnector" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="DataSurf.Providers.MySql.Tests" />
+  </ItemGroup>
+
 </Project>
 
 

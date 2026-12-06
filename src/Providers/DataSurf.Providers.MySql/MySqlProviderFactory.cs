@@ -41,44 +41,55 @@ public sealed class MySqlProviderFactory : RelationalProviderFactory
         return builder.ConnectionString;
     }
 
-    /// <summary>TLS 选项并进连接串；证书文件不存在当场报，不等到握手才失败。</summary>
-    protected override DbConnection CreateConnection(ConnectionProfile profile)
+    /// <summary>TLS 选项与超时并进连接串；证书文件不存在当场报，不等到握手才失败。</summary>
+    internal static string BuildConnectionString(ConnectionProfile profile)
     {
-        if (profile.Tls is not { } tls)
+        var builder = new MySqlConnectionStringBuilder(profile.ConnectionString);
+        if (profile.Tls is { } tls)
         {
-            return CreateConnection(profile.ConnectionString);
-        }
-
-        var builder = new MySqlConnectionStringBuilder(profile.ConnectionString)
-        {
-            SslMode = tls.Mode switch
+            builder.SslMode = tls.Mode switch
             {
+                TlsMode.Disable => MySqlSslMode.None,
                 TlsMode.Require => MySqlSslMode.Required,
+                TlsMode.VerifyCA => MySqlSslMode.VerifyCA,
                 TlsMode.VerifyFull => MySqlSslMode.VerifyFull,
                 _ => MySqlSslMode.Preferred,
-            },
-        };
+            };
 
-        if (tls.RootCertificate is { Length: > 0 } root)
-        {
-            RequireFile(root, "根证书");
-            builder.SslCa = root;
+            if (tls.RootCertificate is { Length: > 0 } root)
+            {
+                RequireFile(root, "根证书");
+                builder.SslCa = root;
+            }
+
+            if (tls.ClientCertificate is { Length: > 0 } clientCertificate)
+            {
+                RequireFile(clientCertificate, "客户端证书");
+                builder.SslCert = clientCertificate;
+            }
+
+            if (tls.ClientKey is { Length: > 0 } clientKey)
+            {
+                RequireFile(clientKey, "客户端私钥");
+                builder.SslKey = clientKey;
+            }
         }
 
-        if (tls.ClientCertificate is { Length: > 0 } clientCertificate)
+        if (builder.SslMode == MySqlSslMode.None)
         {
-            RequireFile(clientCertificate, "客户端证书");
-            builder.SslCert = clientCertificate;
+            builder.AllowPublicKeyRetrieval = true;
         }
 
-        if (tls.ClientKey is { Length: > 0 } clientKey)
+        if (profile.ConnectTimeoutSeconds is { } connectTimeout and > 0)
         {
-            RequireFile(clientKey, "客户端私钥");
-            builder.SslKey = clientKey;
+            builder.ConnectionTimeout = (uint)connectTimeout;
         }
 
-        return new MySqlConnection(builder.ConnectionString);
+        return builder.ConnectionString;
     }
+
+    protected override DbConnection CreateConnection(ConnectionProfile profile) =>
+        new MySqlConnection(BuildConnectionString(profile));
 
     private static void RequireFile(string path, string what)
     {
