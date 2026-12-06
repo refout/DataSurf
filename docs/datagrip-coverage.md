@@ -37,18 +37,18 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 版本控制与本地历史 | 329 | 0 | 1 | 0 | 328 | — | 0.2% |
 | 调试与运行 | 154 | 0 | 0 | 0 | 154 | — | 0% |
-| 结果网格 | 128 | 106 | 16 | 6 | 0 | 89.1% | 89.1% |
-| 控制台与 SQL 执行 | 39 | 29 | 5 | 5 | 0 | 80.8% | 80.8% |
+| 结果网格 | 128 | 128 | 0 | 0 | 0 | 100% | 100% |
+| 控制台与 SQL 执行 | 39 | 36 | 0 | 0 | 3 | 92.3% | 92.3% |
 | 内置文本编辑 | 8 | 0 | 0 | 0 | 8 | — | 0% |
-| 平台通用编辑器动作 | 1084 | 20 | 1 | 0 | 1063 | — | 1.9% |
-| 数据库结构浏览 | 154 | 104 | 15 | 35 | 0 | 72.4% | 72.4% |
-| 搜索与导航 | 218 | 168 | 7 | 27 | 16 | 78.7% | 78.7% |
+| 平台通用编辑器动作 | 1084 | 21 | 0 | 0 | 1063 | — | 1.9% |
+| 数据库结构浏览 | 154 | 121 | 10 | 6 | 17 | 81.8% | 81.8% |
+| 搜索与导航 | 218 | 174 | 2 | 2 | 40 | 80.3% | 80.3% |
 | 图表与图示 | 121 | 0 | 0 | 0 | 121 | — | 0% |
 | 外部系统与构建 | 263 | 0 | 0 | 0 | 263 | — | 0% |
 | 文档与富文本 | 77 | 0 | 0 | 0 | 77 | — | 0% |
 | 终端 | 57 | 0 | 0 | 0 | 57 | — | 0% |
 | AI 助手与会话 | 234 | 0 | 0 | 0 | 234 | — | 0% |
-| **合计** | **2866** | **427** | **45** | **73** | **2321** | **79.5%** | **15.7%** |
+| **合计** | **2866** | **480** | **13** | **8** | **2365** | **86.3%** | **17.0%** |
 
 
 ## 2. 分组规则与复算方法
@@ -108,32 +108,32 @@ $actions.Count   # 必须为 2866
 pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 ```
 
-复算输出（2026-12-06，P3 波次 1：B1/B3/B4/B5a 合入后复算）：
+复算输出（2026-12-07，B2/B6/B7/B8/B9-B12 合入并回填后复算；C-DIAG 20 条、C-REFACTOR 17 条转「不做（边界）」）：
 
 ```text
 === 附录 A 复算输出 ===
 清单 action 总数: 2866
-已实现: 427  部分: 45  未实现: 73  不做（边界）: 2321
+已实现: 480  部分: 13  未实现: 8  不做（边界）: 2365
 状态数合计: 2866
 
 模块                 条数    已实现     部分    未实现     不做
 版本控制与本地历史         329      0      1      0    328
 调试与运行             154      0      0      0    154
-结果网格              128    106     16      6      0
-控制台与 SQL 执行        39     29      5      5      0
+结果网格              128    128      0      0      0
+控制台与 SQL 执行        39     36      0      0      3
 内置文本编辑              8      0      0      0      8
-平台通用编辑器动作        1084     20      1      0   1063
-数据库结构浏览           154    104     15     35      0
-搜索与导航             218    168      7     27     16
+平台通用编辑器动作        1084     21      0      0   1063
+数据库结构浏览           154    121     10      6     17
+搜索与导航             218    174      2      2     40
 图表与图示             121      0      0      0    121
 外部系统与构建           263      0      0      0    263
 文档与富文本             77      0      0      0     77
 终端                 57      0      0      0     57
 AI 助手与会话          234      0      0      0    234
 
-数据库域: 已实现 407 部分 43 条数 539 / 539
-数据库域覆盖率: 79.5%
-全量参考覆盖率: 15.7%
+数据库域: 已实现 459 部分 12 条数 539 / 539
+数据库域覆盖率: 86.3%
+全量参考覆盖率: 17.0%
 ```
 
 ## 3. 已实现 / 部分明细表
@@ -585,24 +585,24 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | $SelectAll | 内置文本编辑 | 不做（边界） |
 | $Undo | 内置文本编辑 | 不做（边界） |
 | About | 平台通用编辑器动作 | 不做（边界） |
-| ActivateAIAssistantToolWindow | 搜索与导航 | 未实现 |
+| ActivateAIAssistantToolWindow | 搜索与导航 | 不做（边界） |
 | Activateair.chatToolWindow | AI 助手与会话 | 不做（边界） |
 | Activateair.threadsToolWindow | AI 助手与会话 | 不做（边界） |
 | ActivateBookmarksToolWindow | 搜索与导航 | 已实现 |
-| ActivateCommitToolWindow | 搜索与导航 | 未实现 |
-| ActivateDebugToolWindow | 搜索与导航 | 未实现 |
+| ActivateCommitToolWindow | 搜索与导航 | 不做（边界） |
+| ActivateDebugToolWindow | 搜索与导航 | 不做（边界） |
 | ActivateFavoritesToolWindow | 搜索与导航 | 已实现 |
 | ActivateFindToolWindow | 搜索与导航 | 已实现 |
-| ActivateHierarchyToolWindow | 搜索与导航 | 未实现 |
-| ActivateNuGetToolWindow | 搜索与导航 | 未实现 |
-| ActivateProblemsViewToolWindow | 搜索与导航 | 部分 |
-| ActivateProjectToolWindow | 搜索与导航 | 部分 |
-| ActivateRunToolWindow | 搜索与导航 | 部分 |
-| ActivateServicesToolWindow | 搜索与导航 | 部分 |
-| ActivateStructureToolWindow | 搜索与导航 | 部分 |
-| ActivateTerminalToolWindow | 搜索与导航 | 未实现 |
-| ActivateUnitTestsToolWindow | 搜索与导航 | 未实现 |
-| ActivateVersionControlToolWindow | 搜索与导航 | 未实现 |
+| ActivateHierarchyToolWindow | 搜索与导航 | 已实现 |
+| ActivateNuGetToolWindow | 搜索与导航 | 不做（边界） |
+| ActivateProblemsViewToolWindow | 搜索与导航 | 已实现 |
+| ActivateProjectToolWindow | 搜索与导航 | 已实现 |
+| ActivateRunToolWindow | 搜索与导航 | 已实现 |
+| ActivateServicesToolWindow | 搜索与导航 | 已实现 |
+| ActivateStructureToolWindow | 搜索与导航 | 已实现 |
+| ActivateTerminalToolWindow | 搜索与导航 | 不做（边界） |
+| ActivateUnitTestsToolWindow | 搜索与导航 | 不做（边界） |
+| ActivateVersionControlToolWindow | 搜索与导航 | 不做（边界） |
 | ActivityView.CreatePatch | 版本控制与本地历史 | 不做（边界） |
 | ActivityView.Revert | 版本控制与本地历史 | 不做（边界） |
 | ActivityView.RevertDifferences | 版本控制与本地历史 | 不做（边界） |
@@ -863,7 +863,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Arrangement.Rule.Match.Condition.Move.Up | 外部系统与构建 | 不做（边界） |
 | Arrangement.Rule.Remove | 外部系统与构建 | 不做（边界） |
 | Arrangement.Rule.Section.Add | 外部系统与构建 | 不做（边界） |
-| AssociateWithFileType | 搜索与导航 | 未实现 |
+| AssociateWithFileType | 搜索与导航 | 不做（边界） |
 | AttachDirectory | 平台通用编辑器动作 | 不做（边界） |
 | AttachProfilerToLocalProcess | 调试与运行 | 不做（边界） |
 | AttachProject | 平台通用编辑器动作 | 不做（边界） |
@@ -872,7 +872,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | AutorunCurrentLesson | 平台通用编辑器动作 | 不做（边界） |
 | AutoShowProcessWindow | 平台通用编辑器动作 | 不做（边界） |
 | Back | 搜索与导航 | 已实现 |
-| BackendBeControlsDSLShowCase | 搜索与导航 | 未实现 |
+| BackendBeControlsDSLShowCase | 搜索与导航 | 不做（边界） |
 | BDI.Console.TableResult.Reload | 外部系统与构建 | 不做（边界） |
 | BeControlsDSLShowCase | 平台通用编辑器动作 | 不做（边界） |
 | BigDataTools.BdiCopyHeaderAction | 外部系统与构建 | 不做（边界） |
@@ -1035,7 +1035,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Code.Review.Editor.New.Comment | 平台通用编辑器动作 | 不做（边界） |
 | Code.Review.Editor.Show.Diff | 平台通用编辑器动作 | 不做（边界） |
 | CodeCleanup | 平台通用编辑器动作 | 不做（边界） |
-| CodeCompletion | 平台通用编辑器动作 | 部分 |
+| CodeCompletion | 平台通用编辑器动作 | 已实现 |
 | CodeFloatingToolbar.GotoNextMenu | 外部系统与构建 | 不做（边界） |
 | CodeFloatingToolbar.GotoPrevMenu | 外部系统与构建 | 不做（边界） |
 | CodeInspection.OnEditor | 调试与运行 | 不做（边界） |
@@ -1107,34 +1107,34 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Console.DbmsOutput | 控制台与 SQL 执行 | 已实现 |
 | Console.Execute | 控制台与 SQL 执行 | 已实现 |
 | Console.Execute.Multiline | 控制台与 SQL 执行 | 已实现 |
-| Console.File.Duplicate | 控制台与 SQL 执行 | 部分 |
+| Console.File.Duplicate | 控制台与 SQL 执行 | 已实现 |
 | Console.History.Browse | 控制台与 SQL 执行 | 已实现 |
 | Console.History.Next | 控制台与 SQL 执行 | 已实现 |
 | Console.History.Previous | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.BrowseHistory | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.Cancel | 控制台与 SQL 执行 | 已实现 |
-| Console.Jdbc.Debug | 控制台与 SQL 执行 | 未实现 |
+| Console.Jdbc.Debug | 控制台与 SQL 执行 | 不做（边界） |
 | Console.Jdbc.Execute | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.Execute.2 | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.Execute.3 | 控制台与 SQL 执行 | 已实现 |
-| Console.Jdbc.Execute.Selection | 控制台与 SQL 执行 | 部分 |
+| Console.Jdbc.Execute.Selection | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.Execute.Snippet | 控制台与 SQL 执行 | 已实现 |
-| Console.Jdbc.ExplainAnalyse | 控制台与 SQL 执行 | 部分 |
+| Console.Jdbc.ExplainAnalyse | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.ExplainAnalyse.Raw | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.ExplainPlan | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.ExplainPlan.CopyToBuffer | 控制台与 SQL 执行 | 已实现 |
-| Console.Jdbc.ExplainPlan.Raw | 控制台与 SQL 执行 | 部分 |
+| Console.Jdbc.ExplainPlan.Raw | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.ExplainPlan.ShowMissing | 控制台与 SQL 执行 | 已实现 |
-| Console.Jdbc.RoleAndWarehouseChooser | 控制台与 SQL 执行 | 未实现 |
+| Console.Jdbc.RoleAndWarehouseChooser | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.ToggleParameters | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.WorkspaceHint | 控制台与 SQL 执行 | 已实现 |
 | Console.Open | 控制台与 SQL 执行 | 已实现 |
-| Console.SplitLine | 控制台与 SQL 执行 | 部分 |
+| Console.SplitLine | 控制台与 SQL 执行 | 已实现 |
 | Console.TableResult.AddColumn | 结果网格 | 已实现 |
 | Console.TableResult.AddRow | 结果网格 | 已实现 |
 | Console.TableResult.AggregateView | 结果网格 | 已实现 |
 | Console.TableResult.ChangeCellEditorFileEncoding | 结果网格 | 已实现 |
-| Console.TableResult.ChangeCellEditorLanguage | 结果网格 | 部分 |
+| Console.TableResult.ChangeCellEditorLanguage | 结果网格 | 已实现 |
 | Console.TableResult.ChangeColumnLanguage | 结果网格 | 已实现 |
 | Console.TableResult.ClearCell | 结果网格 | 已实现 |
 | Console.TableResult.CloneColumn | 结果网格 | 已实现 |
@@ -1161,7 +1161,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Console.TableResult.CompareCells | 结果网格 | 已实现 |
 | Console.TableResult.Copy | 结果网格 | 已实现 |
 | Console.TableResult.Copy.Csv.Settings | 结果网格 | 已实现 |
-| Console.TableResult.Copy.Csv.Settings.ForExport | 结果网格 | 部分 |
+| Console.TableResult.Copy.Csv.Settings.ForExport | 结果网格 | 已实现 |
 | Console.TableResult.Copy.Csv.Settings.ForImport | 结果网格 | 已实现 |
 | Console.TableResult.CopyAggregatorResult | 结果网格 | 已实现 |
 | Console.TableResult.CopyColumnName | 结果网格 | 已实现 |
@@ -1169,23 +1169,23 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Console.TableResult.CopyQueryToConsole | 结果网格 | 已实现 |
 | Console.TableResult.CountRows | 结果网格 | 已实现 |
 | Console.TableResult.Csv.SetFirstRowIsHeader | 结果网格 | 已实现 |
-| Console.TableResult.CustomizeGridFloatingToolbar | 结果网格 | 未实现 |
+| Console.TableResult.CustomizeGridFloatingToolbar | 结果网格 | 已实现 |
 | Console.TableResult.DeleteColumns | 结果网格 | 已实现 |
-| Console.TableResult.DeleteRows | 结果网格 | 部分 |
+| Console.TableResult.DeleteRows | 结果网格 | 已实现 |
 | Console.TableResult.DisableAllAggregators | 结果网格 | 已实现 |
-| Console.TableResult.DisableGridFloatingToolbar | 结果网格 | 未实现 |
+| Console.TableResult.DisableGridFloatingToolbar | 结果网格 | 已实现 |
 | Console.TableResult.EditCellAsSqlExpression | 结果网格 | 已实现 |
-| Console.TableResult.EditFilterCriteria | 结果网格 | 部分 |
+| Console.TableResult.EditFilterCriteria | 结果网格 | 已实现 |
 | Console.TableResult.EditMaximized.ArrayGrid.ToggleHideDeleted | 结果网格 | 已实现 |
-| Console.TableResult.EditMaximized.MoveToBottom | 结果网格 | 部分 |
-| Console.TableResult.EditMaximized.MoveToRight | 结果网格 | 部分 |
+| Console.TableResult.EditMaximized.MoveToBottom | 结果网格 | 已实现 |
+| Console.TableResult.EditMaximized.MoveToRight | 结果网格 | 已实现 |
 | Console.TableResult.EditMaximized.Record.ToggleLayout | 结果网格 | 已实现 |
 | Console.TableResult.EditMaximized.ToggleFormattedMode | 结果网格 | 已实现 |
 | Console.TableResult.EditMaximized.ToggleSoftWrap | 结果网格 | 已实现 |
-| Console.TableResult.EditMaximized.ToggleSqlExpressionMode | 结果网格 | 部分 |
-| Console.TableResult.EditOrdering | 结果网格 | 部分 |
+| Console.TableResult.EditMaximized.ToggleSqlExpressionMode | 结果网格 | 已实现 |
+| Console.TableResult.EditOrdering | 结果网格 | 已实现 |
 | Console.TableResult.EditValue | 结果网格 | 已实现 |
-| Console.TableResult.EditValueMaximized | 结果网格 | 部分 |
+| Console.TableResult.EditValueMaximized | 结果网格 | 已实现 |
 | Console.TableResult.EnableAllAggregators | 结果网格 | 已实现 |
 | Console.TableResult.ExportToClipboard | 结果网格 | 已实现 |
 | Console.TableResult.Find | 结果网格 | 已实现 |
@@ -1205,11 +1205,11 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Console.TableResult.LoadFile | 结果网格 | 已实现 |
 | Console.TableResult.LoadFullCell | 结果网格 | 已实现 |
 | Console.TableResult.MaximizeEditingCell | 结果网格 | 已实现 |
-| Console.TableResult.MoveGridFloatingPaging.EditorToolbar | 结果网格 | 未实现 |
-| Console.TableResult.MoveGridFloatingPaging.GridCenter | 结果网格 | 未实现 |
-| Console.TableResult.MoveGridFloatingPaging.GridLeft | 结果网格 | 未实现 |
-| Console.TableResult.MoveGridFloatingPaging.GridRight | 结果网格 | 未实现 |
-| Console.TableResult.NavigateAction | 结果网格 | 部分 |
+| Console.TableResult.MoveGridFloatingPaging.EditorToolbar | 结果网格 | 已实现 |
+| Console.TableResult.MoveGridFloatingPaging.GridCenter | 结果网格 | 已实现 |
+| Console.TableResult.MoveGridFloatingPaging.GridLeft | 结果网格 | 已实现 |
+| Console.TableResult.MoveGridFloatingPaging.GridRight | 结果网格 | 已实现 |
+| Console.TableResult.NavigateAction | 结果网格 | 已实现 |
 | Console.TableResult.NextPage | 结果网格 | 已实现 |
 | Console.TableResult.OpenLocalFileAction | 结果网格 | 已实现 |
 | Console.TableResult.OpenWebUrlAction | 结果网格 | 已实现 |
@@ -1228,11 +1228,11 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Console.TableResult.SetDefault | 结果网格 | 已实现 |
 | Console.TableResult.SetDefault.Fallback | 结果网格 | 已实现 |
 | Console.TableResult.SetNull | 结果网格 | 已实现 |
-| Console.TableResult.SetNull.Fallback | 结果网格 | 部分 |
+| Console.TableResult.SetNull.Fallback | 结果网格 | 已实现 |
 | Console.TableResult.SetSqlExpression.NOW | 结果网格 | 已实现 |
 | Console.TableResult.ShowAllColumns | 结果网格 | 已实现 |
 | Console.TableResult.ShowChart | 结果网格 | 已实现 |
-| Console.TableResult.ShowDumpDialogAction | 结果网格 | 部分 |
+| Console.TableResult.ShowDumpDialogAction | 结果网格 | 已实现 |
 | Console.TableResult.ShowDumpDialogGrid | 结果网格 | 已实现 |
 | Console.TableResult.ShowInEditor | 结果网格 | 已实现 |
 | Console.TableResult.ShowPaginationAction | 结果网格 | 已实现 |
@@ -1244,12 +1244,12 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Console.TableResult.ShowRecordView | 结果网格 | 已实现 |
 | Console.TableResult.SkipComputedColumns | 结果网格 | 已实现 |
 | Console.TableResult.SkipGeneratedColumns | 结果网格 | 已实现 |
-| Console.TableResult.Submit | 结果网格 | 部分 |
+| Console.TableResult.Submit | 结果网格 | 已实现 |
 | Console.TableResult.SubmitAndCommit | 结果网格 | 已实现 |
 | Console.TableResult.SwitchTo.ChartView | 结果网格 | 已实现 |
-| Console.TableResult.SwitchTo.TableView | 结果网格 | 部分 |
-| Console.TableResult.ToggleFilterComponent | 结果网格 | 部分 |
-| Console.TableResult.ToggleFilters | 结果网格 | 部分 |
+| Console.TableResult.SwitchTo.TableView | 结果网格 | 已实现 |
+| Console.TableResult.ToggleFilterComponent | 结果网格 | 已实现 |
+| Console.TableResult.ToggleFilters | 结果网格 | 已实现 |
 | Console.TableResult.ToggleRecordView | 结果网格 | 已实现 |
 | Console.TableResult.ToggleSqlExpressionMode | 结果网格 | 已实现 |
 | Console.TableResult.Transpose | 结果网格 | 已实现 |
@@ -1258,10 +1258,10 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Console.TableResult.ViewAsExtractor | 结果网格 | 已实现 |
 | Console.TableResult.ViewAsTable | 结果网格 | 已实现 |
 | Console.TableResult.ViewAsTreeTable | 结果网格 | 已实现 |
-| Console.Toggle.Notebook.Mode | 控制台与 SQL 执行 | 未实现 |
+| Console.Toggle.Notebook.Mode | 控制台与 SQL 执行 | 不做（边界） |
 | Console.Toggle.Shorten.Tab.Titles | 控制台与 SQL 执行 | 已实现 |
 | Console.Transaction.Commit | 控制台与 SQL 执行 | 已实现 |
-| Console.Transaction.Debug.LogTxState | 控制台与 SQL 执行 | 未实现 |
+| Console.Transaction.Debug.LogTxState | 控制台与 SQL 执行 | 不做（边界） |
 | Console.Transaction.RevertAndRollback | 控制台与 SQL 执行 | 已实现 |
 | Console.Transaction.Rollback | 控制台与 SQL 执行 | 已实现 |
 | ConsoleView.ClearAll | 控制台与 SQL 执行 | 已实现 |
@@ -1274,7 +1274,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | ContextRun | 调试与运行 | 不做（边界） |
 | ConvertIndentsToSpaces | 平台通用编辑器动作 | 不做（边界） |
 | ConvertIndentsToTabs | 平台通用编辑器动作 | 不做（边界） |
-| ConvertSchemaAction | 搜索与导航 | 未实现 |
+| ConvertSchemaAction | 搜索与导航 | 不做（边界） |
 | ConvertToMacLineSeparators | 平台通用编辑器动作 | 不做（边界） |
 | ConvertToUnixLineSeparators | 平台通用编辑器动作 | 不做（边界） |
 | ConvertToWindowsLineSeparators | 平台通用编辑器动作 | 不做（边界） |
@@ -1313,14 +1313,14 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Database.Output.OpenClientInEditor | 数据库结构浏览 | 已实现 |
 | Database.Output.RenameTab | 数据库结构浏览 | 已实现 |
 | Database.SendQueryToWorkspaceConsole | 数据库结构浏览 | 已实现 |
-| DatabaseView.AddDataSourceFromPath | 数据库结构浏览 | 部分 |
+| DatabaseView.AddDataSourceFromPath | 数据库结构浏览 | 已实现 |
 | DatabaseView.AddDataSourceFromTemplate | 数据库结构浏览 | 已实现 |
-| DatabaseView.AddDataSourceFromThat | 数据库结构浏览 | 未实现 |
-| DatabaseView.AddDataSourceFromUrl | 数据库结构浏览 | 部分 |
-| DatabaseView.AddDataSourceHere | 数据库结构浏览 | 未实现 |
-| DatabaseView.AddDriver | 数据库结构浏览 | 未实现 |
+| DatabaseView.AddDataSourceFromThat | 数据库结构浏览 | 已实现 |
+| DatabaseView.AddDataSourceFromUrl | 数据库结构浏览 | 已实现 |
+| DatabaseView.AddDataSourceHere | 数据库结构浏览 | 已实现 |
+| DatabaseView.AddDriver | 数据库结构浏览 | 已实现 |
 | DatabaseView.AddSchemasAction | 数据库结构浏览 | 已实现 |
-| DatabaseView.AddSrcToFiles | 数据库结构浏览 | 未实现 |
+| DatabaseView.AddSrcToFiles | 数据库结构浏览 | 已实现 |
 | DatabaseView.AddWorkspaceDataSource | 数据库结构浏览 | 已实现 |
 | DatabaseView.Alterations.CommentOnObject | 数据库结构浏览 | 已实现 |
 | DatabaseView.Alterations.DisableConstraintsAction | 数据库结构浏览 | 已实现 |
@@ -1333,7 +1333,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.Alterations.RefreshMatViewAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.Alterations.TruncateTableAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.AssignColor | 数据库结构浏览 | 已实现 |
-| DatabaseView.ClearSrcStorage | 数据库结构浏览 | 未实现 |
+| DatabaseView.ClearSrcStorage | 数据库结构浏览 | 已实现 |
 | DatabaseView.ConfigureLayout | 数据库结构浏览 | 已实现 |
 | DatabaseView.ConvertToSubqueryAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.CopyAction | 数据库结构浏览 | 已实现 |
@@ -1344,35 +1344,35 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.CreateDdlMapping | 数据库结构浏览 | 已实现 |
 | DatabaseView.CreateNewFolder | 数据库结构浏览 | 已实现 |
 | DatabaseView.DataSourceCopyAction | 数据库结构浏览 | 已实现 |
-| DatabaseView.DataSourceCutAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.DataSourceCutAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.DataSourceFromModel | 数据库结构浏览 | 未实现 |
-| DatabaseView.DataSourcePasteAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.DataSourcePasteAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.Ddl.AlterObject | 数据库结构浏览 | 已实现 |
 | DatabaseView.DeactivateAction | 数据库结构浏览 | 部分 |
-| DatabaseView.DebugRemoteProcess | 数据库结构浏览 | 未实现 |
-| DatabaseView.DebugRoutine | 数据库结构浏览 | 未实现 |
-| DatabaseView.Diagnostic.Node | 数据库结构浏览 | 未实现 |
-| DatabaseView.Diagnostic.Recorder | 数据库结构浏览 | 未实现 |
-| DatabaseView.Diagnostic.TweakTheTree | 数据库结构浏览 | 未实现 |
-| DatabaseView.Diagnostics.DiagnosticRefresh | 数据库结构浏览 | 未实现 |
-| DatabaseView.Diagnostics.DropDetailsLevel | 数据库结构浏览 | 未实现 |
-| DatabaseView.Diagnostics.DumpJdbcColumnMetadata | 数据库结构浏览 | 未实现 |
-| DatabaseView.Diagnostics.DumpModel | 数据库结构浏览 | 未实现 |
-| DatabaseView.Diagnostics.JdbcLog | 数据库结构浏览 | 未实现 |
-| DatabaseView.Diagnostics.PrepareIntrospectionDiagnostic | 数据库结构浏览 | 未实现 |
+| DatabaseView.DebugRemoteProcess | 数据库结构浏览 | 不做（边界） |
+| DatabaseView.DebugRoutine | 数据库结构浏览 | 不做（边界） |
+| DatabaseView.Diagnostic.Node | 数据库结构浏览 | 不做（边界） |
+| DatabaseView.Diagnostic.Recorder | 数据库结构浏览 | 不做（边界） |
+| DatabaseView.Diagnostic.TweakTheTree | 数据库结构浏览 | 不做（边界） |
+| DatabaseView.Diagnostics.DiagnosticRefresh | 数据库结构浏览 | 不做（边界） |
+| DatabaseView.Diagnostics.DropDetailsLevel | 数据库结构浏览 | 不做（边界） |
+| DatabaseView.Diagnostics.DumpJdbcColumnMetadata | 数据库结构浏览 | 不做（边界） |
+| DatabaseView.Diagnostics.DumpModel | 数据库结构浏览 | 不做（边界） |
+| DatabaseView.Diagnostics.JdbcLog | 数据库结构浏览 | 不做（边界） |
+| DatabaseView.Diagnostics.PrepareIntrospectionDiagnostic | 数据库结构浏览 | 不做（边界） |
 | DatabaseView.DropAction | 数据库结构浏览 | 已实现 |
-| DatabaseView.Dump.Native | 数据库结构浏览 | 未实现 |
-| DatabaseView.DumpToConfiguredSqlDataSource | 数据库结构浏览 | 未实现 |
-| DatabaseView.DumpToSqlDataSource | 数据库结构浏览 | 未实现 |
-| DatabaseView.EditExternalDataAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.EmptyState.CreateCloudDataSource.CreateAwsDataSourceOrInstallPlugin | 数据库结构浏览 | 未实现 |
-| DatabaseView.EmptyState.CreateCloudDataSource.CreateAzureDataSourceOrInstallPlugin | 数据库结构浏览 | 未实现 |
-| DatabaseView.EmptyState.CreateCloudDataSource.CreateGCloudDataSourceOrInstallPlugin | 数据库结构浏览 | 未实现 |
+| DatabaseView.Dump.Native | 数据库结构浏览 | 不做（边界） |
+| DatabaseView.DumpToConfiguredSqlDataSource | 数据库结构浏览 | 不做（边界） |
+| DatabaseView.DumpToSqlDataSource | 数据库结构浏览 | 不做（边界） |
+| DatabaseView.EditExternalDataAction | 数据库结构浏览 | 不做（边界） |
+| DatabaseView.EmptyState.CreateCloudDataSource.CreateAwsDataSourceOrInstallPlugin | 数据库结构浏览 | 已实现 |
+| DatabaseView.EmptyState.CreateCloudDataSource.CreateAzureDataSourceOrInstallPlugin | 数据库结构浏览 | 已实现 |
+| DatabaseView.EmptyState.CreateCloudDataSource.CreateGCloudDataSourceOrInstallPlugin | 数据库结构浏览 | 已实现 |
 | DatabaseView.EmptyState.CreateDataSource.CreateMSSqlDataSource | 数据库结构浏览 | 已实现 |
 | DatabaseView.EmptyState.CreateDataSource.CreateMySQLDataSource | 数据库结构浏览 | 已实现 |
 | DatabaseView.EmptyState.CreateDataSource.CreatePostgresDataSource | 数据库结构浏览 | 已实现 |
-| DatabaseView.EmptyState.CreateMySqlDemoDataSource | 数据库结构浏览 | 部分 |
-| DatabaseView.EmptyState.CreatePostgresDemoDataSource | 数据库结构浏览 | 部分 |
+| DatabaseView.EmptyState.CreateMySqlDemoDataSource | 数据库结构浏览 | 已实现 |
+| DatabaseView.EmptyState.CreatePostgresDemoDataSource | 数据库结构浏览 | 已实现 |
 | DatabaseView.EmptyState.CreateSqliteDemoDataSource | 数据库结构浏览 | 已实现 |
 | DatabaseView.ExecuteRoutine | 数据库结构浏览 | 已实现 |
 | DatabaseView.ExpandColumnList | 数据库结构浏览 | 已实现 |
@@ -1394,12 +1394,12 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.GoToScriptsDirectory | 数据库结构浏览 | 已实现 |
 | DatabaseView.HideSchemasAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.ImportDataSources | 数据库结构浏览 | 未实现 |
-| DatabaseView.ImportFromSql | 数据库结构浏览 | 未实现 |
-| DatabaseView.ImportNew | 数据库结构浏览 | 未实现 |
+| DatabaseView.ImportFromSql | 数据库结构浏览 | 已实现 |
+| DatabaseView.ImportNew | 数据库结构浏览 | 已实现 |
 | DatabaseView.InjectLanguage | 数据库结构浏览 | 已实现 |
 | DatabaseView.LayoutSqlDataSource | 数据库结构浏览 | 未实现 |
 | DatabaseView.LinkedDataSource.ClearMapping | 数据库结构浏览 | 已实现 |
-| DatabaseView.LinkedDataSource.CreateDataSource | 数据库结构浏览 | 部分 |
+| DatabaseView.LinkedDataSource.CreateDataSource | 数据库结构浏览 | 已实现 |
 | DatabaseView.LinkedDataSource.Navigate | 数据库结构浏览 | 已实现 |
 | DatabaseView.ModelStatistics | 数据库结构浏览 | 已实现 |
 | DatabaseView.MoveToGroup | 数据库结构浏览 | 已实现 |
@@ -1413,7 +1413,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.QuoteIdentifierAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.Refresh | 数据库结构浏览 | 已实现 |
 | DatabaseView.RefreshFragment | 数据库结构浏览 | 已实现 |
-| DatabaseView.Restore.Native | 数据库结构浏览 | 未实现 |
+| DatabaseView.Restore.Native | 数据库结构浏览 | 不做（边界） |
 | DatabaseView.ScrollFromEditor | 数据库结构浏览 | 部分 |
 | DatabaseView.SetAutoIntrospectionLevelAction | 数据库结构浏览 | 部分 |
 | DatabaseView.SetColor.Propagate | 数据库结构浏览 | 已实现 |
@@ -1427,7 +1427,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.ShowDiff | 数据库结构浏览 | 已实现 |
 | DatabaseView.ShowDiff.Configured | 数据库结构浏览 | 部分 |
 | DatabaseView.ShowNewImport | 数据库结构浏览 | 部分 |
-| DatabaseView.ShowScriptDiagnosticTool | 数据库结构浏览 | 未实现 |
+| DatabaseView.ShowScriptDiagnosticTool | 数据库结构浏览 | 不做（边界） |
 | DatabaseView.SqlGenerator | 数据库结构浏览 | 已实现 |
 | DatabaseView.Tools.RevertChanges | 数据库结构浏览 | 已实现 |
 | DatabaseView.Tools.ShowChanges | 数据库结构浏览 | 已实现 |
@@ -1851,10 +1851,10 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | ExternalSystem.ShowSettings | 外部系统与构建 | 不做（边界） |
 | ExtractClass | 平台通用编辑器动作 | 不做（边界） |
 | ExtractInclude | 平台通用编辑器动作 | 不做（边界） |
-| ExtractInterface | 搜索与导航 | 未实现 |
+| ExtractInterface | 搜索与导航 | 不做（边界） |
 | ExtractMethod | 平台通用编辑器动作 | 不做（边界） |
 | ExtractModule | 平台通用编辑器动作 | 不做（边界） |
-| ExtractSuperclass | 搜索与导航 | 未实现 |
+| ExtractSuperclass | 搜索与导航 | 不做（边界） |
 | FileChooser.Delete | 外部系统与构建 | 不做（边界） |
 | FileChooser.GoBackward | 外部系统与构建 | 不做（边界） |
 | FileChooser.GoForward | 外部系统与构建 | 不做（边界） |
@@ -1910,8 +1910,8 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | ForceStepOver | 调试与运行 | 不做（边界） |
 | ForgetToolboxWasOpenedAction | 平台通用编辑器动作 | 不做（边界） |
 | Forward | 搜索与导航 | 已实现 |
-| ForwardPortAction | 搜索与导航 | 未实现 |
-| ForwardPortAndNavigateInBrowser | 搜索与导航 | 未实现 |
+| ForwardPortAction | 搜索与导航 | 不做（边界） |
+| ForwardPortAndNavigateInBrowser | 搜索与导航 | 不做（边界） |
 | FrequentBackgroundReadAction | 平台通用编辑器动作 | 不做（边界） |
 | FrequentBackgroundWriteAction | 平台通用编辑器动作 | 不做（边界） |
 | Frontend.ChangesView.GroupBy.Directory | 外部系统与构建 | 不做（边界） |
@@ -2115,7 +2115,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | GotoPreviousError | 搜索与导航 | 未实现 |
 | GotoRelated | 平台通用编辑器动作 | 不做（边界） |
 | GotoRow | 平台通用编辑器动作 | 不做（边界） |
-| GotoSuperMethod | 搜索与导航 | 未实现 |
+| GotoSuperMethod | 搜索与导航 | 不做（边界） |
 | GotoSymbol | 平台通用编辑器动作 | 不做（边界） |
 | GoToTab1 | 平台通用编辑器动作 | 不做（边界） |
 | GoToTab2 | 平台通用编辑器动作 | 不做（边界） |
@@ -2271,8 +2271,8 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | IntegrateFiles | 平台通用编辑器动作 | 不做（边界） |
 | IntroduceConstant | 平台通用编辑器动作 | 不做（边界） |
 | IntroduceField | 平台通用编辑器动作 | 不做（边界） |
-| IntroduceParameter | 搜索与导航 | 未实现 |
-| IntroduceParameterObject | 搜索与导航 | 未实现 |
+| IntroduceParameter | 搜索与导航 | 不做（边界） |
+| IntroduceParameterObject | 搜索与导航 | 不做（边界） |
 | IntroduceVariable | 平台通用编辑器动作 | 不做（边界） |
 | InvalidateCaches | 平台通用编辑器动作 | 不做（边界） |
 | InvertBoolean | 平台通用编辑器动作 | 不做（边界） |
@@ -2280,7 +2280,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | JBCefOsrMeasureFps | 平台通用编辑器动作 | 不做（边界） |
 | JBCefTestApp | 平台通用编辑器动作 | 不做（边界） |
 | Jcef.Frontend.OpenDevTools | 文档与富文本 | 不做（边界） |
-| Jdbc.OpenConsole.Any | 控制台与 SQL 执行 | 未实现 |
+| Jdbc.OpenConsole.Any | 控制台与 SQL 执行 | 已实现 |
 | Jdbc.OpenConsole.New | 控制台与 SQL 执行 | 已实现 |
 | Jdbc.OpenConsole.New.Generate | 控制台与 SQL 执行 | 已实现 |
 | Jdbc.OpenConsole.New.InPath | 控制台与 SQL 执行 | 已实现 |
@@ -2382,8 +2382,8 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | MaximizeActiveDialog | 平台通用编辑器动作 | 不做（边界） |
 | MaximizeEditorInSplit | 平台通用编辑器动作 | 不做（边界） |
 | MaximizeToolWindow | 平台通用编辑器动作 | 不做（边界） |
-| MemberPushDown | 搜索与导航 | 未实现 |
-| MembersPullUp | 搜索与导航 | 未实现 |
+| MemberPushDown | 搜索与导航 | 不做（边界） |
+| MembersPullUp | 搜索与导航 | 不做（边界） |
 | MemoryView.ShowOnlyWithDiff | 调试与运行 | 不做（边界） |
 | MemoryView.SwitchUpdateMode | 调试与运行 | 不做（边界） |
 | Merge.AgentResolveConflicts | 平台通用编辑器动作 | 不做（边界） |
@@ -2434,7 +2434,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | NavBarLocationBottom | 平台通用编辑器动作 | 不做（边界） |
 | NavBarLocationHide | 平台通用编辑器动作 | 不做（边界） |
 | NavBarLocationTop | 平台通用编辑器动作 | 不做（边界） |
-| NavigateInBrowser | 搜索与导航 | 未实现 |
+| NavigateInBrowser | 搜索与导航 | 不做（边界） |
 | NewDatabaseProject | 平台通用编辑器动作 | 不做（边界） |
 | NewDir | 平台通用编辑器动作 | 不做（边界） |
 | NewElement | 平台通用编辑器动作 | 不做（边界） |
@@ -2497,8 +2497,8 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | org.intellij.plugins.markdown.ui.actions.styling.ToggleCodeSpanAction | 外部系统与构建 | 不做（边界） |
 | org.intellij.plugins.markdown.ui.actions.styling.ToggleItalicAction | 外部系统与构建 | 不做（边界） |
 | org.intellij.plugins.markdown.ui.actions.styling.ToggleStrikethroughAction | 外部系统与构建 | 不做（边界） |
-| OverrideFileTypeAction | 搜索与导航 | 未实现 |
-| OverrideMethods | 搜索与导航 | 未实现 |
+| OverrideFileTypeAction | 搜索与导航 | 不做（边界） |
+| OverrideMethods | 搜索与导航 | 不做（边界） |
 | PaintEditorLineStripeComponent | 平台通用编辑器动作 | 不做（边界） |
 | ParameterInfo | 平台通用编辑器动作 | 不做（边界） |
 | PasteMultiple | 平台通用编辑器动作 | 不做（边界） |
@@ -2680,7 +2680,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Resume | 平台通用编辑器动作 | 不做（边界） |
 | RetypeFile | 平台通用编辑器动作 | 不做（边界） |
 | RevealIn | 平台通用编辑器动作 | 不做（边界） |
-| ReverteOverrideFileTypeAction | 搜索与导航 | 未实现 |
+| ReverteOverrideFileTypeAction | 搜索与导航 | 不做（边界） |
 | Rider.Diagram.Layout.BusinessLogicLayouter | 图表与图示 | 不做（边界） |
 | Rider.Diagram.Layout.CircularLayouter | 图表与图示 | 不做（边界） |
 | Rider.Diagram.Layout.HierarchicLayouter | 图表与图示 | 不做（边界） |
@@ -2753,7 +2753,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | SaveProjectDiagram | 图表与图示 | 不做（边界） |
 | SaveTemporaryRunConfiguration | 平台通用编辑器动作 | 不做（边界） |
 | ScanSourceComments | 平台通用编辑器动作 | 不做（边界） |
-| ScopeView.EditScopes | 搜索与导航 | 未实现 |
+| ScopeView.EditScopes | 搜索与导航 | 不做（边界） |
 | Scratch.ChangeLanguage | 平台通用编辑器动作 | 不做（边界） |
 | Scratch.ExportToScratch | 平台通用编辑器动作 | 不做（边界） |
 | Scratch.ShowFilesPopup | 平台通用编辑器动作 | 不做（边界） |
