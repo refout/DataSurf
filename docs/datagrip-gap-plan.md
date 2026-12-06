@@ -12,13 +12,14 @@
 | B4 查找用法视图残量 | 17 | 17 | 0 | W3-USAGE | 1 | UsageSelfCheck：过滤注释/生成代码/读写、分组四型、Include/Exclude/Remove、Recent 列表 |
 | B5 结构编辑器与 DDL 长尾 | 26 | 10 | 16 | W4-SCHEMA | 1 | TableEditor Revert/Update 三库回滚后结构一致；Extract 三方言原文；DDL 预览/差异三库真出 |
 | B6 数据源长尾 | 17 | 12 | 5 | W6-DSRC | 2 | 向导 AddFromPath/Url/That 落 ConnectionStore.reload；ImportFromSql 出运行库条目；Demo 两条一键打开后 reload 可见 |
-| B7 控制台残量 | 11 | 5 | 6 | W7-CONSOLE | 2 | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
+| B7 控制台残量 | 8 | 2 | 6 | W7-CONSOLE | 2 | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
 | B8 工具窗激活 | 13 | 8 | 5 | W8-TOOLWIN | 2 | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
 | B9 方法层次 | 2 | 0 | 2 | W9-HIER | 2 | 例程依赖树双向（被调用/调用）+ BaseOnThisMethod 过滤 |
 | B10 内省级别与配色分享 | 4 | 0 | 4 | W10-TAGS | 2 | 三库 level 切换后取数范围/列数断言；跨连接读取配色并影响树渲染 |
 | B11 本地历史 | 1 | 0 | 1 | W11-HIST | 2 | SQL 编辑历史持久化 + 按时间回滚到编辑器内容 |
-| C-REFACTOR 重构与语言服务 | 19 | 19 | 0 | 收官审计 | 3 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| C-DIAG 调试器与诊断器 | 17 | 17 | 0 | 收官审计 | 3 | 不做：IDE 内部诊断通道/JVM 远程调试，非数据库工具行为；理由见第 4 节 |
+| B12 诊断跳转 | 2 | 2 | 0 | W12-ERR | 3 | 基于 SqlDiagnosticOverlay 的诊断集，下一处/上一处错误真的移动光标到错误行并高亮 |
+| C-REFACTOR 重构与语言服务 | 17 | 17 | 0 | 收官审计 | 3 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| C-DIAG 调试器与诊断器 | 20 | 20 | 0 | 收官审计 | 3 | 不做：见第 4 节逐条理由 |
 
 波次 1 与波次 2 各 5 个并发位滚动；worker 一过验收立即派下一批，合批即重算覆盖率。每批走短分支 + PR（base main，rebase 后 CI 三必需检查 pass 才合）。
 
@@ -163,55 +164,55 @@
 | 135 | DatabaseView.ImportNew | 数据库结构浏览 | 未实现 | B6 数据源长尾 | W6-DSRC | 向导 AddFromPath/Url/That 落 ConnectionStore.reload；ImportFromSql 出运行库条目；Demo 两条一键打开后 reload 可见 |
 | 136 | DatabaseView.LinkedDataSource.CreateDataSource | 数据库结构浏览 | 部分 | B6 数据源长尾 | W6-DSRC | 向导 AddFromPath/Url/That 落 ConnectionStore.reload；ImportFromSql 出运行库条目；Demo 两条一键打开后 reload 可见 |
 | 137 | Console.File.Duplicate | 控制台与 SQL 执行 | 部分 | B7 控制台残量 | W7-CONSOLE | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
-| 138 | Console.Jdbc.Debug | 控制台与 SQL 执行 | 未实现 | B7 控制台残量 | W7-CONSOLE | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
-| 139 | Console.Jdbc.Execute.Selection | 控制台与 SQL 执行 | 部分 | B7 控制台残量 | W7-CONSOLE | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
-| 140 | Console.Jdbc.ExplainAnalyse | 控制台与 SQL 执行 | 部分 | B7 控制台残量 | W7-CONSOLE | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
-| 141 | Console.Jdbc.ExplainPlan.Raw | 控制台与 SQL 执行 | 部分 | B7 控制台残量 | W7-CONSOLE | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
-| 142 | Console.Jdbc.RoleAndWarehouseChooser | 控制台与 SQL 执行 | 未实现 | B7 控制台残量 | W7-CONSOLE | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
-| 143 | Console.SplitLine | 控制台与 SQL 执行 | 部分 | B7 控制台残量 | W7-CONSOLE | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
-| 144 | Console.Toggle.Notebook.Mode | 控制台与 SQL 执行 | 未实现 | B7 控制台残量 | W7-CONSOLE | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
-| 145 | Console.Transaction.Debug.LogTxState | 控制台与 SQL 执行 | 未实现 | B7 控制台残量 | W7-CONSOLE | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
-| 146 | Jdbc.OpenConsole.Any | 控制台与 SQL 执行 | 未实现 | B7 控制台残量 | W7-CONSOLE | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
-| 147 | CodeCompletion | 平台通用编辑器动作 | 部分 | B7 控制台残量 | W7-CONSOLE | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
-| 148 | ActivateAIAssistantToolWindow | 搜索与导航 | 未实现 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
-| 149 | ActivateCommitToolWindow | 搜索与导航 | 未实现 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
-| 150 | ActivateDebugToolWindow | 搜索与导航 | 未实现 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
-| 151 | ActivateHierarchyToolWindow | 搜索与导航 | 未实现 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
-| 152 | ActivateNuGetToolWindow | 搜索与导航 | 未实现 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
-| 153 | ActivateProblemsViewToolWindow | 搜索与导航 | 部分 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
-| 154 | ActivateProjectToolWindow | 搜索与导航 | 部分 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
-| 155 | ActivateRunToolWindow | 搜索与导航 | 部分 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
-| 156 | ActivateServicesToolWindow | 搜索与导航 | 部分 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
-| 157 | ActivateStructureToolWindow | 搜索与导航 | 部分 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
-| 158 | ActivateTerminalToolWindow | 搜索与导航 | 未实现 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
-| 159 | ActivateUnitTestsToolWindow | 搜索与导航 | 未实现 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
-| 160 | ActivateVersionControlToolWindow | 搜索与导航 | 未实现 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
-| 161 | MethodHierarchy | 搜索与导航 | 部分 | B9 方法层次 | W9-HIER | 例程依赖树双向（被调用/调用）+ BaseOnThisMethod 过滤 |
-| 162 | MethodHierarchy.BaseOnThisMethod | 搜索与导航 | 部分 | B9 方法层次 | W9-HIER | 例程依赖树双向（被调用/调用）+ BaseOnThisMethod 过滤 |
-| 163 | DatabaseView.SetAutoIntrospectionLevelAction | 数据库结构浏览 | 部分 | B10 内省级别与配色分享 | W10-TAGS | 三库 level 切换后取数范围/列数断言；跨连接读取配色并影响树渲染 |
-| 164 | DatabaseView.SetColor.Settings | 数据库结构浏览 | 部分 | B10 内省级别与配色分享 | W10-TAGS | 三库 level 切换后取数范围/列数断言；跨连接读取配色并影响树渲染 |
-| 165 | DatabaseView.SetColor.Share | 数据库结构浏览 | 部分 | B10 内省级别与配色分享 | W10-TAGS | 三库 level 切换后取数范围/列数断言；跨连接读取配色并影响树渲染 |
-| 166 | DatabaseView.SetInheritedIntrospectionLevelAction | 数据库结构浏览 | 部分 | B10 内省级别与配色分享 | W10-TAGS | 三库 level 切换后取数范围/列数断言；跨连接读取配色并影响树渲染 |
-| 167 | LocalHistory.ShowHistory | 版本控制与本地历史 | 部分 | B11 本地历史 | W11-HIST | SQL 编辑历史持久化 + 按时间回滚到编辑器内容 |
-| 168 | AssociateWithFileType | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| 169 | BackendBeControlsDSLShowCase | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| 170 | ConvertSchemaAction | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| 171 | ExtractInterface | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| 172 | ExtractSuperclass | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| 173 | ForwardPortAction | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| 174 | ForwardPortAndNavigateInBrowser | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| 175 | GotoNextError | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| 176 | GotoPreviousError | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| 177 | GotoSuperMethod | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| 178 | IntroduceParameter | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| 179 | IntroduceParameterObject | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| 180 | MemberPushDown | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| 181 | MembersPullUp | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| 182 | NavigateInBrowser | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| 183 | OverrideFileTypeAction | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| 184 | OverrideMethods | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| 185 | ReverteOverrideFileTypeAction | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
-| 186 | ScopeView.EditScopes | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| 138 | Console.Jdbc.Execute.Selection | 控制台与 SQL 执行 | 部分 | B7 控制台残量 | W7-CONSOLE | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
+| 139 | Console.Jdbc.ExplainAnalyse | 控制台与 SQL 执行 | 部分 | B7 控制台残量 | W7-CONSOLE | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
+| 140 | Console.Jdbc.ExplainPlan.Raw | 控制台与 SQL 执行 | 部分 | B7 控制台残量 | W7-CONSOLE | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
+| 141 | Console.Jdbc.RoleAndWarehouseChooser | 控制台与 SQL 执行 | 未实现 | B7 控制台残量 | W7-CONSOLE | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
+| 142 | Console.SplitLine | 控制台与 SQL 执行 | 部分 | B7 控制台残量 | W7-CONSOLE | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
+| 143 | Jdbc.OpenConsole.Any | 控制台与 SQL 执行 | 未实现 | B7 控制台残量 | W7-CONSOLE | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
+| 144 | CodeCompletion | 平台通用编辑器动作 | 部分 | B7 控制台残量 | W7-CONSOLE | SplitLine/Execute.Selection/Explain(Plan,Raw,Analyse) 三库真跑；CodeCompletion 列名/表名/关键字三类候选 |
+| 145 | ActivateAIAssistantToolWindow | 搜索与导航 | 未实现 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
+| 146 | ActivateCommitToolWindow | 搜索与导航 | 未实现 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
+| 147 | ActivateDebugToolWindow | 搜索与导航 | 未实现 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
+| 148 | ActivateHierarchyToolWindow | 搜索与导航 | 未实现 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
+| 149 | ActivateNuGetToolWindow | 搜索与导航 | 未实现 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
+| 150 | ActivateProblemsViewToolWindow | 搜索与导航 | 部分 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
+| 151 | ActivateProjectToolWindow | 搜索与导航 | 部分 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
+| 152 | ActivateRunToolWindow | 搜索与导航 | 部分 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
+| 153 | ActivateServicesToolWindow | 搜索与导航 | 部分 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
+| 154 | ActivateStructureToolWindow | 搜索与导航 | 部分 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
+| 155 | ActivateTerminalToolWindow | 搜索与导航 | 未实现 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
+| 156 | ActivateUnitTestsToolWindow | 搜索与导航 | 未实现 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
+| 157 | ActivateVersionControlToolWindow | 搜索与导航 | 未实现 | B8 工具窗激活 | W8-TOOLWIN | 对已有面板的激活逐条断言可见性；无面板者转不做并写明 |
+| 158 | MethodHierarchy | 搜索与导航 | 部分 | B9 方法层次 | W9-HIER | 例程依赖树双向（被调用/调用）+ BaseOnThisMethod 过滤 |
+| 159 | MethodHierarchy.BaseOnThisMethod | 搜索与导航 | 部分 | B9 方法层次 | W9-HIER | 例程依赖树双向（被调用/调用）+ BaseOnThisMethod 过滤 |
+| 160 | DatabaseView.SetAutoIntrospectionLevelAction | 数据库结构浏览 | 部分 | B10 内省级别与配色分享 | W10-TAGS | 三库 level 切换后取数范围/列数断言；跨连接读取配色并影响树渲染 |
+| 161 | DatabaseView.SetColor.Settings | 数据库结构浏览 | 部分 | B10 内省级别与配色分享 | W10-TAGS | 三库 level 切换后取数范围/列数断言；跨连接读取配色并影响树渲染 |
+| 162 | DatabaseView.SetColor.Share | 数据库结构浏览 | 部分 | B10 内省级别与配色分享 | W10-TAGS | 三库 level 切换后取数范围/列数断言；跨连接读取配色并影响树渲染 |
+| 163 | DatabaseView.SetInheritedIntrospectionLevelAction | 数据库结构浏览 | 部分 | B10 内省级别与配色分享 | W10-TAGS | 三库 level 切换后取数范围/列数断言；跨连接读取配色并影响树渲染 |
+| 164 | LocalHistory.ShowHistory | 版本控制与本地历史 | 部分 | B11 本地历史 | W11-HIST | SQL 编辑历史持久化 + 按时间回滚到编辑器内容 |
+| 165 | GotoNextError | 搜索与导航 | 未实现 | B12 诊断跳转 | W12-ERR | 基于 SqlDiagnosticOverlay 的诊断集，下一处/上一处错误真的移动光标到错误行并高亮 |
+| 166 | GotoPreviousError | 搜索与导航 | 未实现 | B12 诊断跳转 | W12-ERR | 基于 SqlDiagnosticOverlay 的诊断集，下一处/上一处错误真的移动光标到错误行并高亮 |
+| 167 | AssociateWithFileType | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| 168 | BackendBeControlsDSLShowCase | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| 169 | ConvertSchemaAction | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| 170 | ExtractInterface | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| 171 | ExtractSuperclass | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| 172 | ForwardPortAction | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| 173 | ForwardPortAndNavigateInBrowser | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| 174 | GotoSuperMethod | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| 175 | IntroduceParameter | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| 176 | IntroduceParameterObject | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| 177 | MemberPushDown | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| 178 | MembersPullUp | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| 179 | NavigateInBrowser | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| 180 | OverrideFileTypeAction | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| 181 | OverrideMethods | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| 182 | ReverteOverrideFileTypeAction | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| 183 | ScopeView.EditScopes | 搜索与导航 | 未实现 | C-REFACTOR 重构与语言服务 | 收官审计 | 不做：依赖 JB Java/语言注入重构引擎，SQL 无重写链模型；理由见第 4 节 |
+| 184 | Console.Jdbc.Debug | 控制台与 SQL 执行 | 未实现 | C-DIAG 调试器与诊断器 | 收官审计 | 不做：见第 4 节逐条理由 |
+| 185 | Console.Toggle.Notebook.Mode | 控制台与 SQL 执行 | 未实现 | C-DIAG 调试器与诊断器 | 收官审计 | 不做：见第 4 节逐条理由 |
+| 186 | Console.Transaction.Debug.LogTxState | 控制台与 SQL 执行 | 未实现 | C-DIAG 调试器与诊断器 | 收官审计 | 不做：见第 4 节逐条理由 |
 | 187 | DatabaseView.DebugRemoteProcess | 数据库结构浏览 | 未实现 | C-DIAG 调试器与诊断器 | 收官审计 | 不做：IDE 内部诊断通道/JVM 远程调试，非数据库工具行为；理由见第 4 节 |
 | 188 | DatabaseView.DebugRoutine | 数据库结构浏览 | 未实现 | C-DIAG 调试器与诊断器 | 收官审计 | 不做：IDE 内部诊断通道/JVM 远程调试，非数据库工具行为；理由见第 4 节 |
 | 189 | DatabaseView.Diagnostic.Node | 数据库结构浏览 | 未实现 | C-DIAG 调试器与诊断器 | 收官审计 | 不做：IDE 内部诊断通道/JVM 远程调试，非数据库工具行为；理由见第 4 节 |
@@ -242,41 +243,42 @@
 
 以下条目在 DataGrip 中属于 IDE 平台能力（JVM 调试器、诊断 dump、语言重构引擎、端口转发、云厂商插件），与数据库工具行为无对应，且本项目为 NativeAOT 桌面端、无 JVM/插件容器：
 
-- `DatabaseView.DebugRemoteProcess` —— C-DIAG 调试器与诊断器
-- `DatabaseView.DebugRoutine` —— C-DIAG 调试器与诊断器
-- `DatabaseView.Diagnostic.Node` —— C-DIAG 调试器与诊断器
-- `DatabaseView.Diagnostic.Recorder` —— C-DIAG 调试器与诊断器
-- `DatabaseView.Diagnostic.TweakTheTree` —— C-DIAG 调试器与诊断器
-- `DatabaseView.Diagnostics.DiagnosticRefresh` —— C-DIAG 调试器与诊断器
-- `DatabaseView.Diagnostics.DropDetailsLevel` —— C-DIAG 调试器与诊断器
-- `DatabaseView.Diagnostics.DumpJdbcColumnMetadata` —— C-DIAG 调试器与诊断器
-- `DatabaseView.Diagnostics.DumpModel` —— C-DIAG 调试器与诊断器
-- `DatabaseView.Diagnostics.JdbcLog` —— C-DIAG 调试器与诊断器
-- `DatabaseView.Diagnostics.PrepareIntrospectionDiagnostic` —— C-DIAG 调试器与诊断器
-- `DatabaseView.Dump.Native` —— C-DIAG 调试器与诊断器
-- `DatabaseView.DumpToConfiguredSqlDataSource` —— C-DIAG 调试器与诊断器
-- `DatabaseView.DumpToSqlDataSource` —— C-DIAG 调试器与诊断器
-- `DatabaseView.EditExternalDataAction` —— C-DIAG 调试器与诊断器
-- `DatabaseView.Restore.Native` —— C-DIAG 调试器与诊断器
-- `DatabaseView.ShowScriptDiagnosticTool` —— C-DIAG 调试器与诊断器
-- `AssociateWithFileType` —— C-REFACTOR 重构与语言服务
-- `BackendBeControlsDSLShowCase` —— C-REFACTOR 重构与语言服务
-- `ConvertSchemaAction` —— C-REFACTOR 重构与语言服务
-- `ExtractInterface` —— C-REFACTOR 重构与语言服务
-- `ExtractSuperclass` —— C-REFACTOR 重构与语言服务
-- `ForwardPortAction` —— C-REFACTOR 重构与语言服务
-- `ForwardPortAndNavigateInBrowser` —— C-REFACTOR 重构与语言服务
-- `GotoNextError` —— C-REFACTOR 重构与语言服务
-- `GotoPreviousError` —— C-REFACTOR 重构与语言服务
-- `GotoSuperMethod` —— C-REFACTOR 重构与语言服务
-- `IntroduceParameter` —— C-REFACTOR 重构与语言服务
-- `IntroduceParameterObject` —— C-REFACTOR 重构与语言服务
-- `MemberPushDown` —— C-REFACTOR 重构与语言服务
-- `MembersPullUp` —— C-REFACTOR 重构与语言服务
-- `NavigateInBrowser` —— C-REFACTOR 重构与语言服务
-- `OverrideFileTypeAction` —— C-REFACTOR 重构与语言服务
-- `OverrideMethods` —— C-REFACTOR 重构与语言服务
-- `ReverteOverrideFileTypeAction` —— C-REFACTOR 重构与语言服务
-- `ScopeView.EditScopes` —— C-REFACTOR 重构与语言服务
+- `Console.Jdbc.Debug`（C-DIAG 调试器与诊断器）—— 查询执行走 JVM 调试器（断点/单步），DataSurf 无 JVM 宿主进程，执行链路是 SqlClient/Npgsql 直连。
+- `Console.Toggle.Notebook.Mode`（C-DIAG 调试器与诊断器）—— Notebook 单元格运行时（Kotlin/Scala 内核），本项目控制台是纯 SQL 控制台，引入需整块 Notebook 运行时。
+- `Console.Transaction.Debug.LogTxState`（C-DIAG 调试器与诊断器）—— 事务调试日志依附 JVM 调试会话的事务拦截器，无调试会话则无该输出源。
+- `DatabaseView.DebugRemoteProcess`（C-DIAG 调试器与诊断器）—— 远程 JVM 进程调试（attach 到应用），DataGrip 借此调试数据库内 Java 例程；本项目无 JVM 例程宿主。
+- `DatabaseView.DebugRoutine`（C-DIAG 调试器与诊断器）—— 同上：对 PL/Java、PL/Kotlin 例程下断点，需 JVM 调试器与例程运行宿主。
+- `DatabaseView.Diagnostic.Node`（C-DIAG 调试器与诊断器）—— IDE 内部诊断节点（把元数据问题挂到 IDEA 诊断树），本项目无 IDE 诊断子系统。
+- `DatabaseView.Diagnostic.Recorder`（C-DIAG 调试器与诊断器）—— 诊断录制器：录制 JDBC 调用序列给 JetBrains 报缺陷，属厂商支持通道。
+- `DatabaseView.Diagnostic.TweakTheTree`（C-DIAG 调试器与诊断器）—— 诊断用树构造开关，面向 IDE 内部调试。
+- `DatabaseView.Diagnostics.DiagnosticRefresh`（C-DIAG 调试器与诊断器）—— 诊断面板刷新，依附上述诊断子系统。
+- `DatabaseView.Diagnostics.DropDetailsLevel`（C-DIAG 调试器与诊断器）—— 诊断面板降低明细级别，依附诊断子系统。
+- `DatabaseView.Diagnostics.DumpJdbcColumnMetadata`（C-DIAG 调试器与诊断器）—— 把 JDBC 列元数据 dump 成文本给支持团队，属排障通道；本项目等价信息在 DDL 页签与结构快照里。
+- `DatabaseView.Diagnostics.DumpModel`（C-DIAG 调试器与诊断器）—— dump 内省模型，属排障通道。
+- `DatabaseView.Diagnostics.JdbcLog`（C-DIAG 调试器与诊断器）—— 打开 JDBC 驱动日志开关（IDEA 日志文件），本项目日志走自有 logging 配置。
+- `DatabaseView.Diagnostics.PrepareIntrospectionDiagnostic`（C-DIAG 调试器与诊断器）—— 生成内省诊断包（zip 上报），属厂商支持通道。
+- `DatabaseView.Dump.Native`（C-DIAG 调试器与诊断器）—— 把数据源配置 dump 成 IDEA XML 片段到剪贴板；本项目配置是 JSON（settings.json），粘贴 XML 无消费方。
+- `DatabaseView.DumpToConfiguredSqlDataSource`（C-DIAG 调试器与诊断器）—— 同上，指定已配置数据源的变体。
+- `DatabaseView.DumpToSqlDataSource`（C-DIAG 调试器与诊断器）—— 把对象 dump 到另一个已配置数据源（跨库搬运向导），目标端需同为 IDEA 数据源模型；本项目跨库搬运走 Dump 对话框 + 目标连接执行。
+- `DatabaseView.EditExternalDataAction`（C-DIAG 调试器与诊断器）—— 编辑外部数据文件（Excel/CSV 作为可写数据源），需外部表格引擎与写回语义。
+- `DatabaseView.Restore.Native`（C-DIAG 调试器与诊断器）—— 从 IDEA XML 片段还原数据源，同上无 XML 消费方。
+- `DatabaseView.ShowScriptDiagnosticTool`（C-DIAG 调试器与诊断器）—— Groovy 脚本诊断工具窗，DataSurf 无 Groovy 脚本层。
+- `AssociateWithFileType`（C-REFACTOR 重构与语言服务）—— 把文件关联到 IDE 文件类型，纯 IDE 平台行为。
+- `BackendBeControlsDSLShowCase`（C-REFACTOR 重构与语言服务）—— JetBrains 内部 DSL 演示样例动作。
+- `ConvertSchemaAction`（C-REFACTOR 重构与语言服务）—— 跨方言 schema 转换（类型/约束/序列映射表），需完整方言映射矩阵，超出这 539 条语义。
+- `ExtractInterface`（C-REFACTOR 重构与语言服务）—— Java 类抽接口重构，SQL 无接口/实现关系。
+- `ExtractSuperclass`（C-REFACTOR 重构与语言服务）—— Java 抽父类重构，SQL 无继承。
+- `ForwardPortAction`（C-REFACTOR 重构与语言服务）—— SSH 端口转发管理（IDEA 端口转发插件）；本项目 SSH 隧道已在连接配置里，独立端口转发面板无对应物。
+- `ForwardPortAndNavigateInBrowser`（C-REFACTOR 重构与语言服务）—— 端口转发后打开内嵌浏览器，同上且无内嵌浏览器。
+- `GotoSuperMethod`（C-REFACTOR 重构与语言服务）—— 跳到父类方法实现，SQL 无重写链（已在 MethodHierarchy 用依赖树近似，不重复计）。
+- `IntroduceParameter`（C-REFACTOR 重构与语言服务）—— Java 方法抽参数重构。
+- `IntroduceParameterObject`（C-REFACTOR 重构与语言服务）—— Java 参数对象重构。
+- `MemberPushDown`（C-REFACTOR 重构与语言服务）—— 类成员下推重构。
+- `MembersPullUp`（C-REFACTOR 重构与语言服务）—— 类成员上拉重构。
+- `NavigateInBrowser`（C-REFACTOR 重构与语言服务）—— 用 IDE 内嵌浏览器打开 URL；DataSurf 用系统默认浏览器（OpenWebUrlAction 已实现）。
+- `OverrideFileTypeAction`（C-REFACTOR 重构与语言服务）—— 按文件名覆盖文件类型，同上。
+- `OverrideMethods`（C-REFACTOR 重构与语言服务）—— 实现/重写方法生成。
+- `ReverteOverrideFileTypeAction`（C-REFACTOR 重构与语言服务）—— 撤销文件类型覆盖，同上。
+- `ScopeView.EditScopes`（C-REFACTOR 重构与语言服务）—— IDEA 搜索作用域编辑器（自定义文件范围）；本项目作用域是「当前数据源/Schema」，已在 UsageGrouping.Scope 覆盖。
 
 若后续要求把 C 类也做成自有实现（如自带 SQL 重构、内建诊断面板），需要单独立项，不占用这 539 条分母。
