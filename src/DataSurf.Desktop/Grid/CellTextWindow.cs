@@ -132,5 +132,9 @@ internal sealed class CellTextWindow : Window
     }
 
     public static void ShowFor(string column, int row, string text, Window owner) =>
-        new CellTextWindow("单元格 · " + column + " · 第 " + row + " 行", text, owner).Show(owner);
+        Create(column, row, text, owner).Show(owner);
+
+    /// <summary>工厂：返回窗口实例，便于外壳跟踪并在“关闭最大化查看器”动作里关掉它。</summary>
+    internal static CellTextWindow Create(string column, int row, string text, Window owner) =>
+        new("单元格 · " + column + " · 第 " + row + " 行", text, owner);
 }

@@ -1097,12 +1097,12 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Console.TableResult.GotoReferencingResult | 结果网格 | 已实现 |
 | Console.TableResult.Header.ChangeColumnLanguage | 结果网格 | 已实现 |
 | Console.TableResult.HideColumn | 结果网格 | 已实现 |
-| Console.TableResult.HideEditMaximized | 结果网格 | 未实现 |
+| Console.TableResult.HideEditMaximized | 结果网格 | 已实现 |
 | Console.TableResult.HideOtherColumns | 结果网格 | 已实现 |
 | Console.TableResult.ImportTable | 结果网格 | 已实现 |
 | Console.TableResult.InsertRandomUUID | 结果网格 | 已实现 |
 | Console.TableResult.LastPage | 结果网格 | 已实现 |
-| Console.TableResult.LoadFile | 结果网格 | 未实现 |
+| Console.TableResult.LoadFile | 结果网格 | 已实现 |
 | Console.TableResult.LoadFullCell | 结果网格 | 已实现 |
 | Console.TableResult.MaximizeEditingCell | 结果网格 | 已实现 |
 | Console.TableResult.MoveGridFloatingPaging.EditorToolbar | 结果网格 | 未实现 |
@@ -1111,8 +1111,8 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Console.TableResult.MoveGridFloatingPaging.GridRight | 结果网格 | 未实现 |
 | Console.TableResult.NavigateAction | 结果网格 | 部分 |
 | Console.TableResult.NextPage | 结果网格 | 已实现 |
-| Console.TableResult.OpenLocalFileAction | 结果网格 | 未实现 |
-| Console.TableResult.OpenWebUrlAction | 结果网格 | 未实现 |
+| Console.TableResult.OpenLocalFileAction | 结果网格 | 已实现 |
+| Console.TableResult.OpenWebUrlAction | 结果网格 | 已实现 |
 | Console.TableResult.PinColumns | 结果网格 | 已实现 |
 | Console.TableResult.PinColumnsUpToHere | 结果网格 | 已实现 |
 | Console.TableResult.PreviewDml | 结果网格 | 已实现 |
@@ -1129,7 +1129,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Console.TableResult.SetDefault.Fallback | 结果网格 | 已实现 |
 | Console.TableResult.SetNull | 结果网格 | 已实现 |
 | Console.TableResult.SetNull.Fallback | 结果网格 | 部分 |
-| Console.TableResult.SetSqlExpression.NOW | 结果网格 | 未实现 |
+| Console.TableResult.SetSqlExpression.NOW | 结果网格 | 已实现 |
 | Console.TableResult.ShowAllColumns | 结果网格 | 已实现 |
 | Console.TableResult.ShowChart | 结果网格 | 已实现 |
 | Console.TableResult.ShowDumpDialogAction | 结果网格 | 部分 |
