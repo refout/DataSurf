@@ -81,7 +81,7 @@ jobs:
           # Avalonia.Controls.DataGrid 12.1.0 的聚合告警已在 csproj 里降级为 warning；
           # 这里只放过它的 IL2104/IL3053，其它程序集、其它 IL 码仍然算失败。
           grep -E "IL[0-9]{4}" publish.log \
-            | grep -vE "avalonia\.controls\.datagrid/12\.1\.0/.*warning IL(2104|3053):" \
+            | grep -vE "avalonia\.controls\.datagrid[/\\]12\.1\.0[/\\].*warning IL(2104|3053):" \
             > il-warnings.txt || true
           if [ -s il-warnings.txt ]; then
             cat il-warnings.txt
