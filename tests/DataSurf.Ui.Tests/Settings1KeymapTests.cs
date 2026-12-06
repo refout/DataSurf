@@ -65,6 +65,49 @@ public sealed class Settings1KeymapTests
     }
 
     [Fact]
+    public void SuggestFreePrefersShiftVariantWhenFree()
+    {
+        var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Ctrl+E" };
+
+        Assert.Equal("Ctrl+Shift+E", KeymapCatalog.SuggestFree("Ctrl+E", taken));
+    }
+
+    [Fact]
+    public void SuggestFreeFallsBackToAltWhenShiftTaken()
+    {
+        var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Ctrl+E", "Ctrl+Shift+E" };
+
+        Assert.Equal("Alt+E", KeymapCatalog.SuggestFree("Ctrl+E", taken));
+    }
+
+    [Fact]
+    public void SuggestFreeReturnsEmptyWhenAllVariantsTaken()
+    {
+        var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "Ctrl+E", "Ctrl+Shift+E", "Alt+E", "Ctrl+Alt+E",
+        };
+
+        Assert.Equal(string.Empty, KeymapCatalog.SuggestFree("Ctrl+E", taken));
+    }
+
+    [Fact]
+    public void ConflictCarriesFreeSuggestion()
+    {
+        var entries = new[]
+        {
+            ("editor.a", "Ctrl+E"),
+            ("editor.b", "Ctrl+E"),
+            ("editor.c", "Ctrl+K"),
+        };
+
+        var conflicts = KeymapCatalog.FindConflicts(entries);
+
+        Assert.Single(conflicts);
+        Assert.Equal("Ctrl+Shift+E", conflicts[0].Suggestion);
+    }
+
+    [Fact]
     public void DraftCapturesAndAppliesNewFields()
     {
         var settings = new UiSettings(string.Empty)

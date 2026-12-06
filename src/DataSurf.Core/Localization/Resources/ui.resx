@@ -2565,4 +2565,7 @@
   <data name="Keymap Group Debug">
     <value>Debug</value>
   </data>
+  <data name="Conflict Suggestion">
+    <value>suggested: {0}</value>
+  </data>
 </root>

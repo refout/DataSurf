@@ -299,77 +299,81 @@ internal sealed partial class SettingsWindow : Window
         MarkDirty();
     }
 
-    private void RestorePageDefaults(string pageKey)
+    private void RestorePageDefaults(string pageKey) => RestorePageDefaults(_draft, pageKey);
+
+    /// <summary>把指定页草稿字段恢复为出厂默认；纯数据映射，不触碰界面控件，便于离屏单测。</summary>
+    internal static void RestorePageDefaults(Draft draft, string pageKey)
     {
         var defaults = new Draft();
         switch (pageKey)
         {
             case AppearancePageKey:
-                _draft.UiFontSize = defaults.UiFontSize;
-                _draft.ToolWindowFont = defaults.ToolWindowFont;
-                _draft.GridRowHeight = defaults.GridRowHeight;
-                _draft.Language = defaults.Language;
+                draft.ThemeMode = defaults.ThemeMode;
+                draft.UiFontSize = defaults.UiFontSize;
+                draft.ToolWindowFont = defaults.ToolWindowFont;
+                draft.GridRowHeight = defaults.GridRowHeight;
+                draft.Language = defaults.Language;
                 break;
             case EditorPageKey:
-                CopyEditorDefaults(defaults);
+                CopyEditorDefaults(draft, defaults);
                 break;
             case DataSourcesPageKey:
-                _draft.DriverDirectory = defaults.DriverDirectory;
-                _draft.DefaultSchema = defaults.DefaultSchema;
-                _draft.DefaultDialect = defaults.DefaultDialect;
-                _draft.SchemaSearchPath = defaults.SchemaSearchPath;
+                draft.DriverDirectory = defaults.DriverDirectory;
+                draft.DefaultSchema = defaults.DefaultSchema;
+                draft.DefaultDialect = defaults.DefaultDialect;
+                draft.SchemaSearchPath = defaults.SchemaSearchPath;
                 break;
             case SqlExecutionPageKey:
-                _draft.DefaultRowLimit = defaults.DefaultRowLimit;
-                _draft.ConnectTimeoutSeconds = defaults.ConnectTimeoutSeconds;
-                _draft.CommandTimeoutSeconds = defaults.CommandTimeoutSeconds;
-                _draft.TransactionMode = defaults.TransactionMode;
-                _draft.ConfirmBeforeExecute = defaults.ConfirmBeforeExecute;
+                draft.DefaultRowLimit = defaults.DefaultRowLimit;
+                draft.ConnectTimeoutSeconds = defaults.ConnectTimeoutSeconds;
+                draft.CommandTimeoutSeconds = defaults.CommandTimeoutSeconds;
+                draft.TransactionMode = defaults.TransactionMode;
+                draft.ConfirmBeforeExecute = defaults.ConfirmBeforeExecute;
                 break;
             case GridExportPageKey:
-                CopyGridDefaults(defaults);
+                CopyGridDefaults(draft, defaults);
                 break;
             case KeymapPageKey:
-                _draft.Keymap = defaults.Keymap;
-                _draft.ShortcutOverrides.Clear();
+                draft.Keymap = defaults.Keymap;
+                draft.ShortcutOverrides.Clear();
                 break;
             case DiagnosticsPageKey:
-                _draft.LogLevel = defaults.LogLevel;
-                _draft.RestoreSession = defaults.RestoreSession;
-                _draft.TimeZone = defaults.TimeZone;
-                _draft.LogDirectory = defaults.LogDirectory;
-                _draft.ExportDiagnostics = defaults.ExportDiagnostics;
+                draft.LogLevel = defaults.LogLevel;
+                draft.RestoreSession = defaults.RestoreSession;
+                draft.TimeZone = defaults.TimeZone;
+                draft.LogDirectory = defaults.LogDirectory;
+                draft.ExportDiagnostics = defaults.ExportDiagnostics;
                 break;
         }
     }
 
-    private void CopyEditorDefaults(Draft defaults)
+    private static void CopyEditorDefaults(Draft draft, Draft defaults)
     {
-        _draft.EditorFontSize = defaults.EditorFontSize;
-        _draft.EditorFontFamily = defaults.EditorFontFamily;
-        _draft.EditorLineHeight = defaults.EditorLineHeight;
-        _draft.EditorLigatures = defaults.EditorLigatures;
-        _draft.CursorStyle = defaults.CursorStyle;
-        _draft.CursorBlink = defaults.CursorBlink;
-        _draft.FoldingEnabled = defaults.FoldingEnabled;
-        _draft.SmartCompletion = defaults.SmartCompletion;
-        _draft.SmartBrackets = defaults.SmartBrackets;
-        _draft.SmartQuotes = defaults.SmartQuotes;
-        _draft.ShowLineNumbers = defaults.ShowLineNumbers;
-        _draft.CheckErrors = defaults.CheckErrors;
-        _draft.CheckWarnings = defaults.CheckWarnings;
+        draft.EditorFontSize = defaults.EditorFontSize;
+        draft.EditorFontFamily = defaults.EditorFontFamily;
+        draft.EditorLineHeight = defaults.EditorLineHeight;
+        draft.EditorLigatures = defaults.EditorLigatures;
+        draft.CursorStyle = defaults.CursorStyle;
+        draft.CursorBlink = defaults.CursorBlink;
+        draft.FoldingEnabled = defaults.FoldingEnabled;
+        draft.SmartCompletion = defaults.SmartCompletion;
+        draft.SmartBrackets = defaults.SmartBrackets;
+        draft.SmartQuotes = defaults.SmartQuotes;
+        draft.ShowLineNumbers = defaults.ShowLineNumbers;
+        draft.CheckErrors = defaults.CheckErrors;
+        draft.CheckWarnings = defaults.CheckWarnings;
     }
 
-    private void CopyGridDefaults(Draft defaults)
+    private static void CopyGridDefaults(Draft draft, Draft defaults)
     {
-        _draft.GridRowHeight = defaults.GridRowHeight;
-        _draft.GridFontSize = defaults.GridFontSize;
-        _draft.ValueEditorWrap = defaults.ValueEditorWrap;
-        _draft.ValueEditorMaxLines = defaults.ValueEditorMaxLines;
-        _draft.NullDisplay = defaults.NullDisplay;
-        _draft.BinaryDisplay = defaults.BinaryDisplay;
-        _draft.ExportFormat = defaults.ExportFormat;
-        _draft.ExportEncoding = defaults.ExportEncoding;
+        draft.GridRowHeight = defaults.GridRowHeight;
+        draft.GridFontSize = defaults.GridFontSize;
+        draft.ValueEditorWrap = defaults.ValueEditorWrap;
+        draft.ValueEditorMaxLines = defaults.ValueEditorMaxLines;
+        draft.NullDisplay = defaults.NullDisplay;
+        draft.BinaryDisplay = defaults.BinaryDisplay;
+        draft.ExportFormat = defaults.ExportFormat;
+        draft.ExportEncoding = defaults.ExportEncoding;
     }
 
     /// <summary>配置目录占位按钮：沿用既有数据目录，不新开第二套存储。</summary>

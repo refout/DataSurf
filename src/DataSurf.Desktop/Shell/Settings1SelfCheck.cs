@@ -103,9 +103,19 @@ internal static class Settings1SelfCheck
         var settings = UiSettings.Load(path);
         var dialog = new SettingsWindow(settings, () => { });
         dialog.DraftForTest.UiFontSize = 16;
+        dialog.DraftForTest.ThemeMode = "light";
         dialog.SelectPageForTest(SettingsWindow.AppearancePageKey);
         dialog.ResetCurrentPageForTest();
-        var ok = Math.Abs(dialog.DraftForTest.UiFontSize - 12) < 0.01;
+
+        var draftOk = Math.Abs(dialog.DraftForTest.UiFontSize - 12) < 0.01
+            && dialog.DraftForTest.ThemeMode == "dark";
+        var applied = dialog.ApplyForTest();
+        var reloaded = UiSettings.Load(path);
+        var persistedOk = applied
+            && reloaded.ThemeMode == "dark"
+            && Math.Abs(reloaded.UiFontSize - 12) < 0.01;
+
+        var ok = draftOk && persistedOk;
         Console.WriteLine("SETTINGS1 step=resetPage ok=" + (ok ? 1 : 0));
         if (ok)
         {
@@ -123,7 +133,9 @@ internal static class Settings1SelfCheck
             ("editor.c", "Ctrl+K"),
         };
         var conflicts = KeymapCatalog.FindConflicts(entries);
-        var ok = conflicts.Count == 1 && conflicts[0].ActionIds.Count == 2;
+        var ok = conflicts.Count == 1
+            && conflicts[0].ActionIds.Count == 2
+            && conflicts[0].Suggestion == "Ctrl+Shift+E";
         Console.WriteLine("SETTINGS1 step=keymapConflict ok=" + (ok ? 1 : 0));
         if (ok)
         {
@@ -167,7 +179,8 @@ internal static class Settings1SelfCheck
             return;
         }
 
-        var settings = UiSettings.Load(path);
+        var configPath = Environment.GetEnvironmentVariable("DS_UI_SETTINGS1_CONFIG");
+        var settings = string.IsNullOrWhiteSpace(configPath) ? UiSettings.Load(path) : UiSettings.Load(configPath);
         if (Environment.GetEnvironmentVariable("DS_UI_SETTINGS1_CONFLICT") == "1")
         {
             settings.ShortcutOverrides["execute.statement"] = "Ctrl+K";
@@ -177,6 +190,11 @@ internal static class Settings1SelfCheck
         ThemeManager.Apply(!theme.Equals("light", StringComparison.OrdinalIgnoreCase));
 
         var dialog = new SettingsWindow(settings, () => { });
+        Console.WriteLine("SETTINGS1 loaded theme=" + settings.ThemeMode
+            + " uiFontSize=" + settings.UiFontSize
+            + " language=" + settings.Language
+            + " gridRowHeight=" + settings.GridRowHeight
+            + " keymap=" + settings.Keymap);
         var page = Environment.GetEnvironmentVariable("DS_UI_SETTINGS1_PAGE");
         if (!string.IsNullOrWhiteSpace(page))
         {

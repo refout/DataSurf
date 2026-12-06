@@ -1,0 +1,11 @@
+{
+  "themeMode": "light",
+  "darkTheme": false,
+  "uiFontSize": 16,
+  "language": "en-US",
+  "gridRowHeight": 36,
+  "keymap": "idea",
+  "editorFontSize": 15,
+  "nullDisplay": "<NULL>",
+  "transactionMode": "manual"
+}

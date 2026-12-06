@@ -1,3 +1,4 @@
+using DataSurf.Core.Localization;
 using DataSurf.Core.Settings;
 using DataSurf.Desktop.Shell;
 
@@ -101,6 +102,35 @@ public sealed class SettingsWindowTests : IDisposable
         Assert.Equal("warn", restored.LogLevel);
         Assert.False(restored.RestoreSession);
         Assert.Equal("UTC", restored.TimeZone);
+    }
+
+    [Fact]
+    public void ResetAppearancePersistsDefaultsAfterApply()
+    {
+        Directory.CreateDirectory(_folder);
+        var path = Path.Combine(_folder, "ui.json");
+        var settings = new UiSettings(path)
+        {
+            ThemeMode = "light",
+            UiFontSize = 16,
+            Language = Languages.EnUs,
+            GridRowHeight = 36,
+        };
+        settings.Save();
+
+        var draft = Draft.Capture(settings);
+        SettingsWindow.RestorePageDefaults(draft, SettingsWindow.AppearancePageKey);
+        Assert.Equal("dark", draft.ThemeMode);
+        Assert.Equal(12, draft.UiFontSize, 3);
+
+        Draft.ApplyTo(settings, draft);
+        settings.Save();
+        var reloaded = UiSettings.Load(path);
+
+        Assert.Equal("dark", reloaded.ThemeMode);
+        Assert.Equal(12, reloaded.UiFontSize, 3);
+        Assert.Equal(Languages.ZhCn, reloaded.Language);
+        Assert.Equal(28, reloaded.GridRowHeight);
     }
 
     [Fact]

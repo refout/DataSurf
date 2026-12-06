@@ -161,8 +161,16 @@ internal sealed partial class SettingsWindow
 
         _keymapConflictText.Text = conflicts.Count == 0
             ? Ui.T("No Keymap Conflicts")
-            : Ui.T("Conflict Prefix") + " " + string.Join("; ", conflicts.Select(conflict => conflict.Shortcut + " " + Ui.T("Conflict Occupied", conflict.ActionIds.Count)));
+            : Ui.T("Conflict Prefix") + " " + string.Join("; ", conflicts.Select(ConflictText));
         _keymapConflictText.Foreground = conflicts.Count == 0 ? Palette.Muted : Palette.Error;
+    }
+
+    private static string ConflictText(KeymapConflict conflict)
+    {
+        var text = conflict.Shortcut + " " + Ui.T("Conflict Occupied", conflict.ActionIds.Count);
+        return string.IsNullOrEmpty(conflict.Suggestion)
+            ? text
+            : text + " " + Ui.T("Conflict Suggestion", conflict.Suggestion);
     }
 
     private static int KeymapIndex(string keymap) => keymap.ToLowerInvariant() switch

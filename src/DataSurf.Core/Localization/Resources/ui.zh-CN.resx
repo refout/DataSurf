@@ -2565,4 +2565,7 @@
   <data name="Keymap Group Debug">
     <value>调试</value>
   </data>
+  <data name="Conflict Suggestion">
+    <value>建议：{0}</value>
+  </data>
 </root>

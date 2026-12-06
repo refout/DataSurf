@@ -1,0 +1,11 @@
+{
+  "themeMode": "dark",
+  "darkTheme": true,
+  "uiFontSize": 12,
+  "language": "zh-CN",
+  "gridRowHeight": 28,
+  "keymap": "default",
+  "editorFontSize": 13,
+  "nullDisplay": "NULL",
+  "transactionMode": "auto"
+}
