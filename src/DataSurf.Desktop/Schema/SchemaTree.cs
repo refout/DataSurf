@@ -72,6 +72,7 @@ internal sealed class SchemaTree
     private readonly Func<Task>? _newDatabase;
     private readonly Func<Task>? _modifyDatabase;
     private readonly Action<string>? _insertText;
+    private readonly Func<int>? _openSessionCount;
     private readonly Dictionary<string, ConnectionRow> _connectionRows = new(StringComparer.OrdinalIgnoreCase);
     private IDbSession? _session;
 
@@ -111,7 +112,8 @@ internal sealed class SchemaTree
         Func<string, string, Task>? newType = null,
         Func<IDbSession, ObjectRef, Task>? modifyType = null,
         Func<IDbSession, ObjectRef, Task>? dropType = null,
-        Func<IDbSession, Task>? manageRoles = null)
+        Func<IDbSession, Task>? manageRoles = null,
+        Func<int>? openSessionCount = null)
     {
         _report = report;
         _openTable = openTable;
@@ -146,6 +148,7 @@ internal sealed class SchemaTree
         _modifyType = modifyType;
         _dropType = dropType;
         _manageRoles = manageRoles;
+        _openSessionCount = openSessionCount;
         _newDatabase = newDatabase;
         _modifyDatabase = modifyDatabase;
         _insertText = insertText;
@@ -1856,6 +1859,18 @@ internal sealed class SchemaTree
                 }
             };
             navigation.Items.Add(usages);
+
+            var family = new MenuItem { Header = "相关对象（家族）…" };
+            family.Click += async (_, _) => await ShowFamilyAsync(reference, session);
+            navigation.Items.Add(family);
+
+            var joinAcross = new MenuItem { Header = "跨数据源联表…" };
+            joinAcross.Click += (_, _) =>
+            {
+                var openCount = _openSessionCount?.Invoke() ?? 1;
+                _report(CrossSourceGuard.Describe(openCount));
+            };
+            navigation.Items.Add(joinAcross);
         }
 
         if (canQuery)
@@ -2181,6 +2196,41 @@ internal sealed class SchemaTree
         var statement = SchemaActions.CopyTableAs(session.Dialect, reference.Container, reference.Name, target, withData);
         _insertText?.Invoke(statement);
         _report("已生成 " + reference.Name + " → " + target + " 的建表脚本");
+    }
+
+    /// <summary>相关对象（家族）：列出引用当前表/视图的视图与外键，弹窗只读展示。</summary>
+    private async Task ShowFamilyAsync(ObjectRef reference, IDbSession session)
+    {
+        IReadOnlyList<(string Kind, string Name)> family;
+        try
+        {
+            family = await SchemaRestFamily.LoadAsync(
+                session, reference.Container, reference.Name, CancellationToken.None);
+        }
+        catch (ProviderException ex)
+        {
+            _report("读取相关对象失败：" + ex.Message);
+            return;
+        }
+
+        var detail = family.Count == 0
+            ? "没有引用此对象的视图或外键。"
+            : string.Join("\n", family.Select(item => item.Kind + "  " + item.Name));
+        var owner = TopLevel.GetTopLevel(_view) as Window;
+        var window = new InfoWindow(
+            "相关对象 · " + reference.Name,
+            reference.Container + "." + reference.Name + " 的引用",
+            detail);
+        if (owner is null)
+        {
+            window.Show();
+        }
+        else
+        {
+            window.Show(owner);
+        }
+
+        _report("相关对象：" + family.Count + " 处引用");
     }
 
     /// <summary>模型统计：先数树里已加载的本容器对象；没加载过才补查这一个容器，不扫全库。</summary>
