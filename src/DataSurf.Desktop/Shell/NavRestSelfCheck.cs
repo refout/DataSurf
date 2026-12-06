@@ -13,6 +13,8 @@ internal static class NavRestSelfCheck
         "switcher", "switcherFwd", "switcherBack",
         "paletteNextGroup", "palettePrevGroup", "paletteTabNext", "paletteTabPrev",
         "bmvPreview", "bmvMoveUp", "bmvMoveDown", "bmvSort", "bmvDelete",
+        "toolObject", "toolOutline", "toolHistory", "toolAudit", "toolBookmarks",
+        "toolFind", "toolNavHistory", "toolSwitcher", "toolSearch",
     };
 
     public static async Task RunAsync(ShellWindow window)
@@ -67,6 +69,26 @@ internal static class NavRestSelfCheck
         flags["paletteTabNext"] = window.SearchActiveKindFilterForTest != filterBefore ? 1 : 0;
         window.SearchCycleTabForTest(false);
         flags["paletteTabPrev"] = window.SearchActiveKindFilterForTest == filterBefore ? 1 : 0;
+
+        // 工具窗激活：既有面板 / 浮层各走独立入口，打开状态或菜单文案回读即链路跑通。
+        window.ActivateObjectDetailForTest();
+        flags["toolObject"] = window.ObjectDetailPanelOpenForTest ? 1 : 0;
+        window.ActivateOutlinePanelForTest();
+        flags["toolOutline"] = window.OutlinePanelOpenForTest ? 1 : 0;
+        window.ActivateHistoryPanelForTest();
+        flags["toolHistory"] = window.HistoryPanelOpenForTest ? 1 : 0;
+        window.ActivateAuditPanelForTest();
+        flags["toolAudit"] = window.AuditPanelOpenForTest ? 1 : 0;
+        window.ActivateFindBarForTest();
+        flags["toolFind"] = window.FindBarOpenForTest ? 1 : 0;
+        window.ActivateSearchPaletteForTest();
+        flags["toolSearch"] = window.SearchPaletteOpenForTest ? 1 : 0;
+        window.ActivateSwitcherForTest();
+        flags["toolSwitcher"] = window.SwitcherOpenForTest ? 1 : 0;
+
+        var toolHeaders = window.MenuHeadersForTest();
+        flags["toolBookmarks"] = toolHeaders.Contains("书签列表", StringComparer.Ordinal) ? 1 : 0;
+        flags["toolNavHistory"] = toolHeaders.Contains("导航历史", StringComparer.Ordinal) ? 1 : 0;
 
         // 书签列表窗：定位预览、上下移动、按行号排序、删除选中。
         var view = window.BuildBookmarksListViewForTest();
