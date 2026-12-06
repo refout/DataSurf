@@ -84,8 +84,10 @@ internal sealed class OutlinePanel : Border
 
     public bool IsOpen => IsVisible;
 
+    /// <summary>打开大纲面板。</summary>
     public void ShowPanel() => IsVisible = true;
 
+    /// <summary>关闭大纲面板并触发 <see cref="Closed"/>。</summary>
     public void HidePanel()
     {
         IsVisible = false;
