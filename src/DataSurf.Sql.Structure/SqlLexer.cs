@@ -80,6 +80,18 @@ public static class SqlLexer
                 continue;
             }
 
+            if (current == '`')
+            {
+                index = ReadQuoted(tokens, text, index, '`', SqlTokenKind.QuotedIdentifier);
+                continue;
+            }
+
+            if (current == '[')
+            {
+                index = ReadBracketed(tokens, text, index);
+                continue;
+            }
+
             if (current == '$')
             {
                 if (TryReadDollarQuoted(text, index, out var afterDollar))
@@ -184,6 +196,32 @@ public static class SqlLexer
 
         i = Math.Min(i, text.Length);
         tokens.Add(new SqlToken(kind, start, i - start));
+        return i;
+    }
+
+    private static int ReadBracketed(List<SqlToken> tokens, string text, int index)
+    {
+        var start = index;
+        var i = index + 1;
+        while (i < text.Length)
+        {
+            if (text[i] == ']')
+            {
+                if (i + 1 < text.Length && text[i + 1] == ']')
+                {
+                    i += 2;
+                    continue;
+                }
+
+                i++;
+                break;
+            }
+
+            i++;
+        }
+
+        i = Math.Min(i, text.Length);
+        tokens.Add(new SqlToken(SqlTokenKind.QuotedIdentifier, start, i - start));
         return i;
     }
 

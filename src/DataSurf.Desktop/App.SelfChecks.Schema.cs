@@ -772,6 +772,11 @@ public partial class App
             await WorkspaceWs4SelfCheck.RunAsync(window);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_STRUCT2") == "1")
+        {
+            await Struct2SelfCheck.RunAsync(window);
+        }
+
         return (false, selfCheckFailed);
     }
 }
