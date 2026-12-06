@@ -13,7 +13,8 @@ public sealed record TlsOptions(
     TlsMode Mode = TlsMode.Prefer,
     string? RootCertificate = null,
     string? ClientCertificate = null,
-    string? ClientKey = null);
+    string? ClientKey = null,
+    string? TrustStore = null);
 
 /// <summary>代理类型。</summary>
 public enum ProxyKind

@@ -14,4 +14,12 @@ public sealed record ConnectionProfile(
     int? ConnectTimeoutSeconds = null,
     int? CommandTimeoutSeconds = null,
     string? TimeZone = null,
-    bool SavePassword = true);
+    bool SavePassword = true,
+    string? AuthMethod = null,
+    string? JdbcUrl = null,
+    string? StartupScript = null,
+    string? IntrospectionScope = null,
+    int? IdleDisconnectSeconds = null,
+    string? TrustStore = null,
+    IReadOnlyDictionary<string, string>? Properties = null,
+    string? VmOptions = null);
