@@ -1,4 +1,4 @@
-using DataSurf.Desktop.Shell;
+using DataSurf.Desktop.Shell.Chrome;
 using DataSurf.Desktop.Grid.Export;
 
 namespace DataSurf.Ui.Tests;

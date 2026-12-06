@@ -3,7 +3,7 @@ using Avalonia;
 using Avalonia.Media.Imaging;
 using DataSurf.Abstractions;
 using DataSurf.Core.Schema;
-using ShellWindow = DataSurf.Desktop.Shell.ShellWindow;
+using ShellWindow = DataSurf.Desktop.Shell.Chrome.ShellWindow;
 
 namespace DataSurf.Desktop.Workspace;
 

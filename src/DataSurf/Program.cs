@@ -1,7 +1,7 @@
 using DataSurf.Abstractions;
 using DataSurf.Agent;
 using DataSurf.Core;
-using DataSurf.Desktop.Shell;
+using DataSurf.Desktop.Shell.Chrome;
 using DataSurf.Providers.Postgres;
 using DataSurf.Providers.MySql;
 using DataSurf.Providers.Redis;

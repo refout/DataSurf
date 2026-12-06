@@ -870,7 +870,7 @@ public partial class App
             dialogClipped.AddRange(connectClipped);
             connectDialog.Close();
 
-            var confirmDialog = DataSurf.Desktop.Shell.ConfirmWindow.Create(
+            var confirmDialog = DataSurf.Desktop.Shell.Windows.ConfirmWindow.Create(
                 "Confirm", "Confirm headline", "SELECT * FROM users WHERE id = 1", null);
             confirmDialog.Show();
             await Task.Delay(300);
