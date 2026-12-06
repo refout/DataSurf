@@ -1,0 +1,20 @@
+# SQL Server 真实 EXPLAIN（10.0.0.10:31433 / datasurf_probe）
+
+语句： select * from demo_orders where id = 1
+
+## SHOWPLAN_ALL 结果行（ExplainAsync，set showplan_all on 包住语句）
+
+StmtText | StmtId | NodeId | Parent | PhysicalOp | LogicalOp | EstimateRows | TotalSubtreeCost
+select * from demo_orders where id = 1 | 1 | 1 | 0 | NULL | NULL | 1 | 0.0032831
+  |--Clustered Index Seek(OBJECT:([datasurf_probe].[dbo].[demo_orders].[PK__demo_ord__3213E83FAEF7DD7C]), SEEK:([dbo].[demo_orders].[id]=@1) ORDERED FORWARD) | 1 | 2 | 1 | Clustered Index Seek | Clustered Index Seek | 1 | 0.0032831
+
+## 解析结果（ParseSqlServerShowplanRows）
+
+- 节点数：2（Statement → Clustered Index Seek）
+- Seek 对象：[datasurf_probe].[dbo].[demo_orders].[PK__demo_ord__3213E83FAEF7DD7C]
+- 估算行数：1；子树代价：0.0032831
+
+## 限制说明
+
+当前驱动经 SHOWPLAN_ALL 回计划行，不回 ShowPlanXML；XML RelOp 解析口径由样例单测覆盖。
+取不到计划时解析器返回显式原因与「估算计划原文」入口提示，不伪造计划树。

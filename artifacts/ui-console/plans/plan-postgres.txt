@@ -1,0 +1,33 @@
+# PostgreSQL 真实 EXPLAIN（10.0.0.10:54321 / datasurf_probe）
+
+语句： select * from demo_customer where id = 1
+
+## 估算计划（TEXT，ExplainAsync）
+
+QUERY PLAN
+Index Scan using demo_customer_pkey on demo_customer  (cost=0.15..8.17 rows=1 width=112)
+  Index Cond: (id = 1)
+
+## 计划 JSON（explain (format json)，供 PlanTreeParser 解析）
+
+[
+  {
+    "Plan": {
+      "Node Type": "Index Scan",
+      "Index Name": "demo_customer_pkey",
+      "Relation Name": "demo_customer",
+      "Alias": "demo_customer",
+      "Startup Cost": 0.15,
+      "Total Cost": 8.17,
+      "Plan Rows": 1,
+      "Plan Width": 112,
+      "Index Cond": "(id = 1)"
+    }
+  }
+]
+
+## 解析结果
+
+- 节点数：1
+- 根节点：Index Scan（对象 demo_customer，索引 demo_customer_pkey）
+- 估算行数：1；总代价：8.17

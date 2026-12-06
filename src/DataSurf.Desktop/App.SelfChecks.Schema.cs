@@ -55,6 +55,8 @@ public partial class App
             await ConsoleRestSelfCheck.RunAsync(window);
         if (Environment.GetEnvironmentVariable("DS_UI_CONSOLE2") == "1")
             await ConsoleB7SelfCheck.RunAsync(window);
+        if (Environment.GetEnvironmentVariable("DS_UI_CONSOLEADV") == "1")
+            await ConsoleAdvSelfCheck.RunAsync(window);
         if (Environment.GetEnvironmentVariable("DS_UI_TREEREST") == "1")
             await TreeRestSelfCheck.RunAsync(window);
         if (Environment.GetEnvironmentVariable("DS_UI_TREEOPS") == "1")
