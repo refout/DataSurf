@@ -296,6 +296,13 @@ internal sealed partial class ShellWindow
 
         try
         {
+            // 外壳侧与对话框同一套重名校验：改名/保存时排除自身 Id，重名就地拦截，不落库覆盖。
+            if (DuplicateNameForTest(edited.Name, saved.Id) is { } duplicate)
+            {
+                SetStatus(duplicate, error: true);
+                return;
+            }
+
             var store = ConnectionStore.Default;
             store.Save(
                 ToSaved(edited, saved.Id) with { SavePassword = edited.SavePassword },
@@ -592,4 +599,86 @@ internal sealed partial class ShellWindow
     }
 
     internal Task ReconnectForTestAsync() => ReconnectTunnelAsync();
+
+    // --- F01 连接长尾：重名校验与连接失败分类 ---
+
+    /// <summary>连接失败归类：认证失败、库不存在、其他；文案与分类由外壳统一给出。</summary>
+    internal enum ConnectFailureKind
+    {
+        Other,
+        Authentication,
+        DatabaseMissing,
+    }
+
+    /// <summary>
+    /// 外壳侧重名校验：与既有已保存连接重名（按 Id 排除自身）时返回与对话框一致的提示；
+    /// 名字为空或不重名返回 null。
+    /// </summary>
+    internal string? DuplicateNameForTest(string name, string? excludeId)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return null;
+        }
+
+        var trimmed = name.Trim();
+        var hit = SavedConnections().FirstOrDefault(
+            connection => !connection.Id.Equals(excludeId, StringComparison.OrdinalIgnoreCase)
+                          && connection.Name.Equals(trimmed, StringComparison.OrdinalIgnoreCase));
+        return hit is null
+            ? null
+            : "已有同名连接“" + trimmed + "”，换个名字或先删除原连接";
+    }
+
+    /// <summary>把 provider 原始错误归成认证失败 / 库不存在 / 其他；不吞掉原始消息。</summary>
+    internal static ConnectFailureKind ClassifyConnectFailure(ProviderException ex)
+    {
+        var message = ex.Message ?? string.Empty;
+        if (ex.Kind == ProviderErrorKind.Authentication || IsAuthMessage(message))
+        {
+            return ConnectFailureKind.Authentication;
+        }
+
+        return IsMissingDatabaseMessage(message)
+            ? ConnectFailureKind.DatabaseMissing
+            : ConnectFailureKind.Other;
+    }
+
+    /// <summary>按归类生成状态区/日志文案，provider 原文完整保留在冒号之后。</summary>
+    internal static string DescribeConnectFailure(ProviderException ex) =>
+        ClassifyConnectFailure(ex) switch
+        {
+            ConnectFailureKind.Authentication => "认证失败：" + (ex.Message ?? string.Empty),
+            ConnectFailureKind.DatabaseMissing => "数据库不存在：" + (ex.Message ?? string.Empty),
+            _ => ex.Message ?? string.Empty,
+        };
+
+    private static bool IsAuthMessage(string message) =>
+        message.Contains("password authentication failed", StringComparison.OrdinalIgnoreCase)
+        || message.Contains("Access denied for user", StringComparison.OrdinalIgnoreCase)
+        || message.Contains("Login failed for user", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsMissingDatabaseMessage(string message) =>
+        (message.Contains("does not exist", StringComparison.OrdinalIgnoreCase)
+         && message.Contains("database", StringComparison.OrdinalIgnoreCase))
+        || message.Contains("Unknown database", StringComparison.OrdinalIgnoreCase)
+        || message.Contains("Cannot open database", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>自检回读：按错误类别与原始消息分类，返回归类名称。</summary>
+    internal static string ClassifyConnectFailureForTest(string kind, string message)
+    {
+        var errorKind = Enum.TryParse<ProviderErrorKind>(kind, ignoreCase: true, out var parsed)
+            ? parsed
+            : ProviderErrorKind.Unknown;
+        return ClassifyConnectFailure(new ProviderException(errorKind, message)).ToString();
+    }
+
+    /// <summary>自检回读：按错误类别与原始消息生成带归类前缀的文案。</summary>
+    internal static string DescribeConnectFailureForTest(string kind, string message)
+    {
+        var errorKind = Enum.TryParse<ProviderErrorKind>(kind, ignoreCase: true, out var parsed)
+            ? parsed
+            : ProviderErrorKind.Unknown;
+        return DescribeConnectFailure(new ProviderException(errorKind, message));
+    }
 }
