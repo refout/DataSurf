@@ -10,19 +10,28 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 
 namespace DataSurf.Desktop.Grid;
-/// <summary>单元格最大化：长文本按窗口宽度换行，只读，复制走系统剪贴板；顶部挂布局/定位条。</summary>
+
+/// <summary>
+/// 单元格最大化查看器：长文本按窗口宽度换行；条目面板随布局方向真停靠到底部或右侧。
+/// 可切到 SQL 表达式编辑模式，确认后把表达式写回当前格；语言标记决定格式化口径。
+/// </summary>
 internal sealed class CellTextWindow : Window
 {
     private readonly string _text;
     private readonly TextBox _body;
     private readonly ResultGridView? _grid;
     private readonly CellMaximizedBar? _bar;
+    private readonly Border _recordHost;
+    private readonly ListBox _recordList;
+    private readonly ToggleButton _expressionMode;
+    private bool _expressionActive;
 
-    private CellTextWindow(string title, string text, Window owner, ResultGridView? grid)
+    private CellTextWindow(string column, int row, string text, Window owner, ResultGridView? grid)
     {
         _text = text;
         _grid = grid;
-        Title = title;
+        _ = row;
+        Title = "单元格 · " + column;
         Width = 760;
         Height = 560;
         Background = Palette.Background;
@@ -41,6 +50,21 @@ internal sealed class CellTextWindow : Window
             Margin = new Thickness(12),
         };
 
+        _recordList = new ListBox
+        {
+            Background = Brushes.Transparent,
+            SelectionMode = SelectionMode.Single,
+            Margin = new Thickness(8, 4, 8, 8),
+        };
+        _recordList.SelectionChanged += OnRecordSelected;
+        _recordHost = new Border
+        {
+            Background = Palette.SurfaceAlt,
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 1, 0, 0),
+            Child = _recordList,
+        };
+
         var wrap = new ToggleButton { Content = "自动换行", IsChecked = true };
         wrap.IsCheckedChanged += (_, _) =>
             _body.TextWrapping = wrap.IsChecked == true ? TextWrapping.Wrap : TextWrapping.NoWrap;
@@ -55,11 +79,11 @@ internal sealed class CellTextWindow : Window
             }
         };
 
+        _expressionMode = new ToggleButton { Content = "SQL 表达式" };
+        _expressionMode.IsCheckedChanged += (_, _) => ToggleExpressionMode();
+
         var copy = new Button { Content = "复制" };
-        copy.Click += async (_, _) =>
-        {
-            await ClipboardText.SetAsync(this, _body.Text ?? _text);
-        };
+        copy.Click += async (_, _) => await ClipboardText.SetAsync(this, _body.Text ?? _text);
 
         var close = new Button { Content = "关闭", IsCancel = true };
         close.Click += (_, _) => CloseViewer();
@@ -70,7 +94,7 @@ internal sealed class CellTextWindow : Window
             Spacing = 8,
             HorizontalAlignment = HorizontalAlignment.Right,
             Margin = new Thickness(12, 0, 12, 12),
-            Children = { wrap, format },
+            Children = { wrap, format, _expressionMode },
         };
 
         if (owner is ShellWindow shell)
@@ -88,7 +112,6 @@ internal sealed class CellTextWindow : Window
         actions.Children.Add(close);
 
         _bar = BuildBar();
-
         var root = new DockPanel();
         if (_bar is not null)
         {
@@ -98,14 +121,27 @@ internal sealed class CellTextWindow : Window
 
         DockPanel.SetDock(actions, Dock.Bottom);
         root.Children.Add(actions);
+        root.Children.Add(_recordHost);
         root.Children.Add(_body);
         Content = root;
+
+        Relayout();
+        RefreshRecordList();
+
+        if (_grid is not null)
+        {
+            _grid.MaximizedLayoutChanged += OnLayoutChanged;
+        }
 
         Opened += (_, _) => RestoreScroll();
         Closed += (_, _) =>
         {
             SaveScroll();
             MaximizedViewState.IsOpen = false;
+            if (_grid is not null)
+            {
+                _grid.MaximizedLayoutChanged -= OnLayoutChanged;
+            }
         };
         MaximizedViewState.IsOpen = true;
 
@@ -135,11 +171,62 @@ internal sealed class CellTextWindow : Window
         return bar;
     }
 
+    private void OnLayoutChanged(bool horizontal) => Relayout();
+
+    private void Relayout()
+    {
+        var horizontal = _grid?.HorizontalLayout ?? true;
+        DockPanel.SetDock(_recordHost, horizontal ? Dock.Bottom : Dock.Right);
+        _recordHost.Height = horizontal ? 180 : double.NaN;
+        _recordHost.Width = horizontal ? double.NaN : 260;
+        if (_bar is not null)
+        {
+            _bar.HorizontalLayout = horizontal;
+        }
+    }
+
+    private void RefreshRecordList()
+    {
+        if (_grid is null)
+        {
+            return;
+        }
+
+        var values = _grid.CurrentRowValues();
+        _recordList.ItemsSource = values.Select(static pair => pair.Column + " = " + pair.Value).ToArray();
+    }
+
+    private void OnRecordSelected(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_grid is null || _recordList.SelectedIndex < 0)
+        {
+            return;
+        }
+
+        _grid.SelectCell(_recordList.SelectedIndex, _grid.CurrentOutputColumn < 0 ? 0 : _grid.CurrentOutputColumn);
+        RefreshPosition();
+    }
+
     private void RefreshPosition()
     {
         if (_bar is not null && _grid is not null)
         {
             _bar.PositionText = "第 " + _grid.CurrentRowNumber + " 行 / 共 " + _grid.TotalRowCount + " 行";
+        }
+    }
+
+    private void ToggleExpressionMode()
+    {
+        _expressionActive = _expressionMode.IsChecked == true;
+        _body.IsReadOnly = !_expressionActive;
+        if (_grid is not null)
+        {
+            _grid.ToggleExpressionMode();
+        }
+
+        if (_expressionActive)
+        {
+            _body.Focus();
         }
     }
 
@@ -168,7 +255,20 @@ internal sealed class CellTextWindow : Window
         }
     }
 
-    private void CloseViewer() => Close();
+    private void CloseViewer()
+    {
+        if (_expressionActive && _grid is not null && !string.IsNullOrWhiteSpace(_body.Text))
+        {
+            var row = _grid.SelectedRowIndex;
+            var column = _grid.CurrentOutputColumn;
+            if (row >= 0 && column >= 0)
+            {
+                _grid.SetCellValue(row, column, SqlExpressionCellValue.Custom(_body.Text));
+            }
+        }
+
+        Close();
+    }
 
     private ScrollViewer? BodyScroll() =>
         _body.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
@@ -233,6 +333,11 @@ internal sealed class CellTextWindow : Window
         return false;
     }
 
+    /// <summary>自检：回读表达式模式与条目面板停靠方向。</summary>
+    internal string DebugState() =>
+        "expression=" + (_expressionActive ? 1 : 0)
+        + " layout=" + (_grid?.HorizontalLayout == true ? "bottom" : "right");
+
     public static void ShowFor(string column, int row, string text, Window owner, ResultGridView? grid = null) =>
         Create(column, row, text, owner, grid).Show(owner);
 
@@ -243,5 +348,5 @@ internal sealed class CellTextWindow : Window
         string text,
         Window owner,
         ResultGridView? grid = null) =>
-        new("单元格 · " + column + " · 第 " + row + " 行", text, owner, grid);
+        new(column, row, text, owner, grid);
 }

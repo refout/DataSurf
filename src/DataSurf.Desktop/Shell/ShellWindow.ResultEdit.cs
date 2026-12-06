@@ -883,6 +883,13 @@ internal sealed partial class ShellWindow
             return;
         }
 
+        var keys = columns.Where(static column => column.IsPrimaryKey).ToArray();
+        if (keys.Length == 0)
+        {
+            SetStatus("该表没有主键，无法按行定位删除：未执行 DELETE，也不标记成功", error: true);
+            return;
+        }
+
         var result = grid.Result;
         if (result is null)
         {

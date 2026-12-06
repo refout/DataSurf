@@ -54,6 +54,19 @@ public class CopyAsSqlDialectTests
     }
 
     [Fact]
+    public void PostgresBlobUsesHexEscapeLiteral()
+    {
+        var result = new QueryResult(
+            new[] { new ColumnInfo("img", "bytea", true, 0) },
+            new List<object?[]> { new object?[] { new byte[] { 0xDE, 0xAD } } },
+            1,
+            TimeSpan.Zero,
+            null);
+        var sql = CopyAsSql.InsertMany(null, "t", result, new[] { 0 }, null, SqlDialect.Postgres)[0];
+        Assert.Contains("\\xdead", sql);
+    }
+
+    [Fact]
     public void SqlServerBlobUses0xPrefix()
     {
         var result = new QueryResult(
