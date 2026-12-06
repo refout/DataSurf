@@ -20,6 +20,8 @@ on:
     paths:
       - 'src/**'
       - 'tests/**'
+      - 'docs/**'
+      - 'tools/**'
   workflow_dispatch:
 
 env:
