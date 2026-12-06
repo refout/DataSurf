@@ -15,6 +15,12 @@ internal sealed partial class SchemaTree
         kind.Equals("table", StringComparison.OrdinalIgnoreCase)
         || kind.Equals("view", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>载入数据源并重建结构树节点。</summary>
+    /// <param name="session">当前会话。</param>
+    /// <param name="title">数据源标题。</param>
+    /// <param name="saved">已保存连接列表，可为空。</param>
+    /// <param name="hidden">初始隐藏的对象名，可为空。</param>
+    /// <param name="hiddenChanged">隐藏集合变化时的回调，可为空。</param>
     public async Task LoadAsync(
         IDbSession session,
         string title,

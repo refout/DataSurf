@@ -82,8 +82,10 @@ internal sealed class HistoryPanel : Border
     /// <summary>用户关掉面板时触发，供外壳同步菜单勾选。</summary>
     public event Action? Closed;
 
+    /// <summary>面板当前是否可见。</summary>
     public bool IsOpen => IsVisible;
 
+    /// <summary>打开历史页、刷新列表并把焦点交给过滤框。</summary>
     public void ShowPanel()
     {
         IsVisible = true;
@@ -91,12 +93,14 @@ internal sealed class HistoryPanel : Border
         _filter.Focus();
     }
 
+    /// <summary>关闭历史页并触发 <see cref="Closed"/>。</summary>
     public void HidePanel()
     {
         IsVisible = false;
         Closed?.Invoke();
     }
 
+    /// <summary>按过滤条件重刷执行历史列表。</summary>
     public void Refresh()
     {
         _list.Children.Clear();

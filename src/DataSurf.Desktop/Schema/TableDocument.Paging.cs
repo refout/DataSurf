@@ -5,6 +5,7 @@ namespace DataSurf.Desktop.Schema;
 
 internal sealed partial class TableDocument
 {
+    /// <summary>按当前行数上限重新载入第一页数据。</summary>
     public Task ReloadAsync() => LoadAsync(_rowLimit);
 
     /// <summary>按 limit/offset 翻页；负方向到第一页为止。</summary>

@@ -26,16 +26,19 @@ internal sealed class DockTabStrip : UserControl
         Content = _items;
     }
 
+    /// <summary>选中页签变化时触发，参数为新的页签下标。</summary>
     public event Action<int>? SelectedIndexChanged;
 
     /// <summary>点了页签上的关闭叉：参数是当时的页签序号。</summary>
     public event Action<int>? CloseRequested;
 
+    /// <summary>页签总数。</summary>
     public int Count => _buttons.Count;
 
     /// <summary>调试用：第一个页签按钮的实际高度。</summary>
     internal Button? FirstButton => _buttons.Count > 0 ? _buttons[0] : null;
 
+    /// <summary>当前选中页签下标，-1 表示无选中。</summary>
     public int SelectedIndex
     {
         get => _selectedIndex;
@@ -186,6 +189,9 @@ internal sealed class DockTabStrip : UserControl
         Select(Math.Clamp(_selectedIndex, 0, _buttons.Count - 1), raise: false);
     }
 
+    /// <summary>切到指定页签并重画高亮；<paramref name="raise"/> 为 <see langword="true"/> 时触发选中变化事件。</summary>
+    /// <param name="index">目标页签下标，越界时忽略。</param>
+    /// <param name="raise">是否触发 <see cref="SelectedIndexChanged"/>。</param>
     public void Select(int index, bool raise)
     {
         if (index < 0 || index >= _buttons.Count)

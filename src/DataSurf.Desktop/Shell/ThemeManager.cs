@@ -15,6 +15,8 @@ internal static class ThemeManager
         _ => true,
     };
 
+    /// <summary>按给定明暗切换自有配色与 FluentAvalonia 主题变体。</summary>
+    /// <param name="dark">为 <see langword="true"/> 用深色，否则用浅色。</param>
     public static void Apply(bool dark)
     {
         Palette.Apply(dark);
@@ -24,6 +26,8 @@ internal static class ThemeManager
         }
     }
 
+    /// <summary>按偏好设置解析明暗后应用主题。</summary>
+    /// <param name="settings">界面偏好。</param>
     public static void Apply(UiSettings settings) => Apply(ResolveDark(settings));
 
     /// <summary>切换并落盘，返回新的状态说明。跟随系统时切到显式浅色，避免点了没反应。</summary>

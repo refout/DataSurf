@@ -85,6 +85,10 @@ internal sealed class StatusWindow : Window
         Closed += (_, _) => _timer.Stop();
     }
 
+    /// <summary>按会话与提供程序描述创建状态窗。</summary>
+    /// <param name="session">当前会话。</param>
+    /// <param name="descriptor">提供程序描述。</param>
+    /// <returns>新建的状态窗实例。</returns>
     public static StatusWindow For(IDbSession session, ProviderDescriptor descriptor) =>
         new(session, descriptor);
 
@@ -304,6 +308,9 @@ internal sealed class MetricCard : Border
         };
     }
 
+    /// <summary>展示采集到的正常取值，并记录采集时间。</summary>
+    /// <param name="value">要展示的取值。</param>
+    /// <param name="at">采集时间。</param>
     public void ShowValue(string value, DateTime at)
     {
         _value.Text = value;
@@ -313,6 +320,8 @@ internal sealed class MetricCard : Border
         _meta.Text = _source + " · 采集于 " + at.ToString("HH:mm:ss");
     }
 
+    /// <summary>展示采集失败信息，并露出重试入口。</summary>
+    /// <param name="message">错误说明。</param>
     public void ShowError(string message)
     {
         _value.Text = message;

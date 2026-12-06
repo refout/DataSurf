@@ -81,6 +81,8 @@ internal sealed class BookmarksListView : Window
 
     internal IReadOnlyList<int> OrderLinesForTest => _entries.Select(static entry => entry.Line).ToArray();
 
+    /// <summary>替换书签条目列表并重刷展示。</summary>
+    /// <param name="entries">当前页的书签、数字槽与字母槽条目。</param>
     public void SetEntries(IEnumerable<BookmarkEntry> entries)
     {
         _entries.Clear();

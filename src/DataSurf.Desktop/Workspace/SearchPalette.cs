@@ -51,14 +51,18 @@ internal sealed class SearchPalette : Border
     /// <summary>选中一条后由外壳执行，面板自己先关掉。</summary>
     public event Action<SearchEntry>? Activated;
 
+    /// <summary>面板当前是否可见。</summary>
     public bool IsOpen => IsVisible;
 
+    /// <summary>替换候选条目集合，打开时按当前状态重建索引。</summary>
+    /// <param name="entries">可选对象、文档或命令条目。</param>
     public void SetEntries(IEnumerable<SearchEntry> entries)
     {
         _all.Clear();
         _all.AddRange(entries);
     }
 
+    /// <summary>清空查询词与分组过滤，打开面板并聚焦输入框。</summary>
     public void Open()
     {
         IsVisible = true;
@@ -68,6 +72,7 @@ internal sealed class SearchPalette : Border
         _query.Focus();
     }
 
+    /// <summary>关闭面板并清空候选列表。</summary>
     public void Close()
     {
         IsVisible = false;

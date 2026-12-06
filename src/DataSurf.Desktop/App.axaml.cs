@@ -4,6 +4,7 @@ using Avalonia.Media.Imaging;
 
 namespace DataSurf.Desktop;
 
+/// <summary>Avalonia 应用主体：持有会话宿主、创建主窗口，并在自检环境变量下跑无人值守界面检查。</summary>
 public partial class App : Application
 {
 

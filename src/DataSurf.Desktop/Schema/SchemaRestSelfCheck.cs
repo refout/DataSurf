@@ -12,6 +12,8 @@ internal static class SchemaRestSelfCheck
     /// <summary>本批次台账口径下已落实的动作条数；与报告中的新增 id 清单一致。</summary>
     private const int ImplementedCount = 9;
 
+    /// <summary>自检入口：环境变量未开启时直接返回，不影响正常启动。</summary>
+    /// <param name="window">主窗口。</param>
     public static async Task RunAsync(ShellWindow window)
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
