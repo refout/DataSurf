@@ -2457,4 +2457,112 @@
   <data name="Current Database">
     <value>当前数据库</value>
   </data>
+  <data name="Baseline Cleared">
+    <value>已清除比较基准</value>
+  </data>
+  <data name="Unique Values Copied">
+    <value>已复制唯一值</value>
+  </data>
+  <data name="Non-Null Values Copied">
+    <value>已复制非空值</value>
+  </data>
+  <data name="Null Row Numbers Copied">
+    <value>已复制 NULL 行号</value>
+  </data>
+  <data name="Current Column Pinned">
+    <value>已固定当前列</value>
+  </data>
+  <data name="No Column To Pin">
+    <value>没有可固定的列</value>
+  </data>
+  <data name="All Columns Unpinned">
+    <value>已取消列固定</value>
+  </data>
+  <data name="Column Names And Types Copied">
+    <value>已复制列名与类型</value>
+  </data>
+  <data name="Result Query Copied">
+    <value>已复制结果查询</value>
+  </data>
+  <data name="Paging Sql Copied">
+    <value>已复制分页 SQL</value>
+  </data>
+  <data name="No Statement Running">
+    <value>当前没有正在执行的语句</value>
+  </data>
+  <data name="Stopping Execution">
+    <value>正在停止执行…</value>
+  </data>
+  <data name="Data Source List Refreshed">
+    <value>数据库列表已刷新</value>
+  </data>
+  <data name="Not Connected Server Status">
+    <value>尚未连接，无法查看服务器状态</value>
+  </data>
+  <data name="Not Connected Server Catalog">
+    <value>尚未连接，无法读取服务器目录</value>
+  </data>
+  <data name="Connect A Data Source First">
+    <value>先连接一个数据源</value>
+  </data>
+  <data name="Result Query Window Title">
+    <value>结果查询</value>
+  </data>
+  <data name="Result Query Window Headline">
+    <value>生成当前结果的 SQL</value>
+  </data>
+  <data name="Paging Sql Window Title">
+    <value>分页 SQL</value>
+  </data>
+  <data name="Paging Sql Window Headline">
+    <value>本页实际执行的 SQL</value>
+  </data>
+  <data name="Filter Summary">
+    <value>筛选“{0}”：{1} 项</value>
+  </data>
+  <data name="Filter Cleared">
+    <value>已清除筛选</value>
+  </data>
+  <data name="All Modes Shown">
+    <value>已显示全部模式</value>
+  </data>
+  <data name="Keymap Help Title">
+    <value>键盘快捷键</value>
+  </data>
+  <data name="Keymap Help Search Placeholder">
+    <value>搜索动作、快捷键、分组…</value>
+  </data>
+  <data name="Keymap Column Action">
+    <value>动作</value>
+  </data>
+  <data name="Keymap Column Shortcut">
+    <value>快捷键</value>
+  </data>
+  <data name="Keymap Column Group">
+    <value>分组</value>
+  </data>
+  <data name="Keymap Help Empty">
+    <value>没有匹配的快捷键</value>
+  </data>
+  <data name="Keymap Group File">
+    <value>文件</value>
+  </data>
+  <data name="Keymap Group Editor">
+    <value>编辑</value>
+  </data>
+  <data name="Keymap Group Navigation">
+    <value>导航</value>
+  </data>
+  <data name="Keymap Group Execution">
+    <value>执行</value>
+  </data>
+  <data name="Keymap Group Grid">
+    <value>网格</value>
+  </data>
+  <data name="Keymap Group Tool Windows">
+    <value>工具窗</value>
+  </data>
+  <data name="Keymap Group Debug">
+    <value>调试</value>
+  </data>
 </root>

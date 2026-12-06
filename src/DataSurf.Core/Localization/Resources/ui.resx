@@ -2457,4 +2457,112 @@
   <data name="Current Database">
     <value>Current database</value>
   </data>
+  <data name="Baseline Cleared">
+    <value>Compare baseline cleared</value>
+  </data>
+  <data name="Unique Values Copied">
+    <value>Unique values copied</value>
+  </data>
+  <data name="Non-Null Values Copied">
+    <value>Non-null values copied</value>
+  </data>
+  <data name="Null Row Numbers Copied">
+    <value>NULL row numbers copied</value>
+  </data>
+  <data name="Current Column Pinned">
+    <value>Current column pinned</value>
+  </data>
+  <data name="No Column To Pin">
+    <value>No column available to pin</value>
+  </data>
+  <data name="All Columns Unpinned">
+    <value>All columns unpinned</value>
+  </data>
+  <data name="Column Names And Types Copied">
+    <value>Column names and types copied</value>
+  </data>
+  <data name="Result Query Copied">
+    <value>Result query copied</value>
+  </data>
+  <data name="Paging Sql Copied">
+    <value>Paging SQL copied</value>
+  </data>
+  <data name="No Statement Running">
+    <value>No statement currently running</value>
+  </data>
+  <data name="Stopping Execution">
+    <value>Stopping execution…</value>
+  </data>
+  <data name="Data Source List Refreshed">
+    <value>Data source list refreshed</value>
+  </data>
+  <data name="Not Connected Server Status">
+    <value>Not connected; cannot view server status</value>
+  </data>
+  <data name="Not Connected Server Catalog">
+    <value>Not connected; cannot read server catalog</value>
+  </data>
+  <data name="Connect A Data Source First">
+    <value>Connect a data source first</value>
+  </data>
+  <data name="Result Query Window Title">
+    <value>Result query</value>
+  </data>
+  <data name="Result Query Window Headline">
+    <value>SQL that produced the current result</value>
+  </data>
+  <data name="Paging Sql Window Title">
+    <value>Paging SQL</value>
+  </data>
+  <data name="Paging Sql Window Headline">
+    <value>SQL actually executed for this page</value>
+  </data>
+  <data name="Filter Summary">
+    <value>Filtered "{0}": {1} item(s)</value>
+  </data>
+  <data name="Filter Cleared">
+    <value>Filter cleared</value>
+  </data>
+  <data name="All Modes Shown">
+    <value>All schemas shown</value>
+  </data>
+  <data name="Keymap Help Title">
+    <value>Keyboard Shortcuts</value>
+  </data>
+  <data name="Keymap Help Search Placeholder">
+    <value>Search actions, shortcuts, groups…</value>
+  </data>
+  <data name="Keymap Column Action">
+    <value>Action</value>
+  </data>
+  <data name="Keymap Column Shortcut">
+    <value>Shortcut</value>
+  </data>
+  <data name="Keymap Column Group">
+    <value>Group</value>
+  </data>
+  <data name="Keymap Help Empty">
+    <value>No matching shortcut</value>
+  </data>
+  <data name="Keymap Group File">
+    <value>File</value>
+  </data>
+  <data name="Keymap Group Editor">
+    <value>Editor</value>
+  </data>
+  <data name="Keymap Group Navigation">
+    <value>Navigation</value>
+  </data>
+  <data name="Keymap Group Execution">
+    <value>Execution</value>
+  </data>
+  <data name="Keymap Group Grid">
+    <value>Grid</value>
+  </data>
+  <data name="Keymap Group Tool Windows">
+    <value>Tool Windows</value>
+  </data>
+  <data name="Keymap Group Debug">
+    <value>Debug</value>
+  </data>
 </root>

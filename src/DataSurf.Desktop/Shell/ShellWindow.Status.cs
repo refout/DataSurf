@@ -431,4 +431,7 @@ internal sealed partial class ShellWindow
     }
 
     internal string StatusText => _status.Text ?? string.Empty;
+
+    /// <summary>自检 / 截图用：直接往状态栏通道写一条反馈文案（不弹模态）。</summary>
+    internal void SetStatusForTest(string message, bool error = false) => SetStatus(message, error);
 }

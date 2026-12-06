@@ -37,6 +37,7 @@ public sealed class I18nAlignmentTests
         "src/DataSurf.Desktop/Workspace/UsageResultModel.cs",
         "src/DataSurf.Desktop/Workspace/UsageResultsPanel.cs",
         "src/DataSurf.Desktop/Workspace/UsageTree.cs",
+        "src/DataSurf.Desktop/Shell/KeymapHelpWindow.cs",
     ];
 
     private static Dictionary<string, string> LoadResx(string relativePath)
