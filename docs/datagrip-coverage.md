@@ -38,17 +38,17 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | 版本控制与本地历史 | 329 | 0 | 1 | 0 | 328 | — | 0.2% |
 | 调试与运行 | 154 | 0 | 0 | 0 | 154 | — | 0% |
 | 结果网格 | 128 | 76 | 4 | 48 | 0 | 60.9% | 60.9% |
-| 控制台与 SQL 执行 | 39 | 11 | 3 | 25 | 0 | 32.1% | 32.1% |
+| 控制台与 SQL 执行 | 39 | 29 | 5 | 5 | 0 | 80.8% | 80.8% |
 | 内置文本编辑 | 8 | 0 | 0 | 0 | 8 | — | 0% |
 | 平台通用编辑器动作 | 1084 | 20 | 1 | 0 | 1063 | — | 1.9% |
-| 数据库结构浏览 | 154 | 20 | 2 | 132 | 0 | 13.6% | 13.6% |
-| 搜索与导航 | 218 | 24 | 2 | 192 | 0 | 11.5% | 11.5% |
+| 数据库结构浏览 | 154 | 29 | 3 | 122 | 0 | 19.8% | 19.8% |
+| 搜索与导航 | 218 | 29 | 2 | 187 | 0 | 13.8% | 13.8% |
 | 图表与图示 | 121 | 0 | 0 | 0 | 121 | — | 0% |
 | 外部系统与构建 | 263 | 0 | 0 | 0 | 263 | — | 0% |
 | 文档与富文本 | 77 | 0 | 0 | 0 | 77 | — | 0% |
 | 终端 | 57 | 0 | 0 | 0 | 57 | — | 0% |
 | AI 助手与会话 | 234 | 0 | 0 | 0 | 234 | — | 0% |
-| **合计** | **2866** | **151** | **13** | **397** | **2305** | **25.3%** | **5.5%** |
+| **合计** | **2866** | **183** | **16** | **362** | **2305** | **31.5%** | **6.7%** |
 
 
 ## 2. 分组规则与复算方法
@@ -100,6 +100,40 @@ pwsh -File $env:TEMP\ds-coverage\build.ps1 -RepoPath .
 $lines = Get-Content docs/datagrip-actions.txt
 $actions = $lines[5..($lines.Count - 1)] | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne "" }
 $actions.Count   # 必须为 2866
+```
+
+附录 A 逐条状态的独立复算（直接解析附录 A 的 `| action id | 模块 | 状态 |` 行，不依赖清单重分组）：
+
+```powershell
+pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
+```
+
+复算输出（2026-12-06，HEAD 2e997ce）：
+
+```text
+=== 附录 A 复算输出 ===
+清单 action 总数: 2866
+已实现: 183  部分: 16  未实现: 362  不做（边界）: 2305
+状态数合计: 2866
+
+模块                 条数    已实现     部分    未实现     不做
+版本控制与本地历史         329      0      1      0    328
+调试与运行             154      0      0      0    154
+结果网格              128     76      4     48      0
+控制台与 SQL 执行        39     29      5      5      0
+内置文本编辑              8      0      0      0      8
+平台通用编辑器动作        1084     20      1      0   1063
+数据库结构浏览           154     29      3    122      0
+搜索与导航             218     29      2    187      0
+图表与图示             121      0      0      0    121
+外部系统与构建           263      0      0      0    263
+文档与富文本             77      0      0      0     77
+终端                 57      0      0      0     57
+AI 助手与会话          234      0      0      0    234
+
+数据库域: 已实现 163 部分 14 条数 539 / 539
+数据库域覆盖率: 31.5%
+全量参考覆盖率: 6.7%
 ```
 
 ## 3. 已实现 / 部分明细表
@@ -271,6 +305,41 @@ $actions.Count   # 必须为 2866
 | DatabaseView.ShowContentDiff | 与另一张表比较内容… | SchemaTree.cs:1867；TableDocument.cs:318 | F03-25 |
 | DatabaseView.CopyTable | 复制表 → 建表脚本（空表 / 含数据） | SchemaTree.cs:1924/1926；SchemaActions.CopyTableAs | F03-26 |
 | DatabaseView.ModelStatistics | 模型统计… | SchemaTree.cs:1401；SchemaActions.CountByKind | F03-27 |
+| GotoDatabaseObject | 跨 schema 检索表 / 视图 / 列 / 例程并打开 | ObjectSearchWindow.cs:48 ShowAsync、:187 ActivateCurrentAsync；ShellWindow.cs:1756 菜单“对象检索…\tCtrl+Alt+O” | F05-305 |
+| Back | 对象导航后退 | NavigationHistory.cs:52 GoBack；ShellWindow.cs:1594 菜单“后退\tAlt+Left”、:9174 NavigateBack（先走 SharedObjectHistory，再回退编辑器光标历史） | F05-306 |
+| Forward | 对象导航前进 | NavigationHistory.cs:65 GoForward；ShellWindow.cs:1595 菜单“前进\tAlt+Right”、:9195 NavigateForward | F05-307 |
+| SearchEverywhereComponent | 对象 / 文档 / 命令过滤面板 | SearchPalette.cs:16；ShellWindow.cs:1751 菜单“搜索…\tCtrl+K”、:202 面板实例 | F05-308 |
+| SearchEverywhere.CompleteCommand | Tab 把当前候选标题填回查询框继续过滤 | SearchPalette.cs:110 Tab 键、:118 CompleteSelection | F05-309 |
+| DatabaseView.FullTextSearch | 部分：检索能力由对象检索窗口与命令面板承担，无独立入口 | ObjectSearchWindow.cs:48；SearchPalette.cs:16 | — |
+| Console.Open | 确保编辑器可见并落到当前查询页 | ConsoleActions.cs:16 OpenConsole；ShellWindow.cs:1526 菜单“打开控制台” | F05-310 |
+| Jdbc.OpenConsole.New | 新建空白控制台页 | ConsoleActions.cs:28 OpenConsoleNew；ShellWindow.cs:1527 菜单“新建空控制台” | F05-311 |
+| Jdbc.OpenConsole.New.Generate | 新页生成当前目标表的 SELECT | ConsoleActions.cs:31 OpenConsoleNewGenerate；ShellWindow.cs:1528 菜单“生成查询的新控制台” | F05-312 |
+| Jdbc.OpenConsole.New.InPath | 按文件路径新建控制台并载入脚本 | ConsoleActions.cs:44 OpenConsoleInPath、:68 文件选择器；ShellWindow.cs:1529 菜单“从路径打开控制台…” | F05-313 |
+| Console.Execute.Multiline | 优先执行选中块（可跨多行），无选中跑光标语句 | ConsoleActions.cs:114 ExecuteMultilineAsync；ShellWindow.cs:1959 菜单“执行选中/多行语句” | F05-314 |
+| Console.Jdbc.Execute.2 | 光标语句绕过执行管道直跑并标注 | ConsoleActions.cs:122 ExecuteCaretPlainAsync；ShellWindow.cs:1960 菜单“执行光标语句（直跑）” | F05-315 |
+| Console.Jdbc.Execute.3 | 只跑选中语句；无选中不回退整段脚本 | ConsoleActions.cs:172 ExecuteSelectionAsync；ShellWindow.cs:1961 菜单“执行选中语句” | F05-316 |
+| Console.Jdbc.Execute.Snippet | 选中片段；无选中取当前行作为片段 | ConsoleActions.cs:185 ExecuteSnippetAsync；ShellWindow.cs:1962 菜单“执行片段” | F05-317 |
+| Console.Jdbc.ExplainAnalyse.Raw | Analyze 计划取文本原文；方言不支持时提示不支持，不发错 SQL | ConsoleActions.cs:261 ExplainAnalyzeRawAsync；SqlDialect.cs:63 PostgreSQL 提供 analyze 原文，:22/:41/:55/:83/:102 其余方言返回 null；ShellWindow.cs:1966 菜单“执行计划（Analyze 原文）…” | F05-318 |
+| Console.Jdbc.ExplainPlan.ShowMissing | 真实取计划，结果为空时标注缺失 | ConsoleActions.cs:301 ShowMissingPlanAsync；ShellWindow.cs:1967 菜单“执行计划缺失提示” | F05-319 |
+| Console.Jdbc.BrowseHistory | 展开历史面板并回读条数 | ConsoleActions.cs:94 BrowseQueryHistory；ShellWindow.cs:1968 菜单“浏览查询历史…” | F05-320 |
+| Console.Jdbc.WorkspaceHint | 把当前工作区上下文写进输出面板 | ConsoleActions.cs:102 ShowWorkspaceHint；ShellWindow.cs:1969 菜单“工作区上下文” | F05-321 |
+| Console.Transaction.RevertAndRollback | 先放弃网格待提交改动，再回滚事务 | ConsoleActions.cs:346 RevertAndRollbackAsync；ShellWindow.cs:1982 菜单“放弃改动并回滚” | F05-322 |
+| Console.DbmsOutput | 切到输出面板；空面板先放一行标记 | ConsoleViewActions.cs:21 ShowDbmsOutput；ShellWindow.cs:1833 菜单“DBMS 输出面板” | F05-323 |
+| ConsoleView.ClearAll | 清空输出面板全部内容 | ConsoleViewActions.cs:31 ClearConsoleOutput；ShellWindow.cs:1834 菜单“清空输出” | F05-324 |
+| ConsoleView.ShowAsJsonAction | 选中内容（或当前行）转 JSON 字符串字面量回填 | ConsoleViewActions.cs:38 ShowSelectionAsJson；ShellWindow.cs:1721 菜单“选中内容转 JSON” | F05-325 |
+| ConsoleView.FoldLinesLikeThis | 折叠所有与当前行文本相同的连续行块 | ConsoleViewActions.cs:65 FoldLinesLikeThis；ShellWindow.cs:1722 菜单“折叠同类行” | F05-326 |
+| Console.Toggle.Shorten.Tab.Titles | 切换超长页签标题是否截断为省略号 | ConsoleViewActions.cs:114 ToggleShortenTabTitles、:125 菜单项；ShellWindow.cs:1835 | F05-327 |
+| Console.SplitLine | 部分：包装既有断行动作，无独立控制台语义 | ConsoleActions.cs:89 ConsoleSplitLine；ShellWindow.cs:1720 菜单“在光标处断行” | — |
+| Console.File.Duplicate | 部分：包装既有页签复制，无独立控制台语义 | ConsoleActions.cs:86 DuplicateQueryDocument；ShellWindow.cs:1538 菜单“复制当前查询页” | — |
+| Database.DdlEditor.Schema.CopyToClipboard | 复制 DDL 定义到剪贴板 | ObjectPanel.cs:108 “复制”按钮、:255 CopyDdlAsync | F05-328 |
+| Database.DdlEditor.Schema.SaveToFile | DDL 另存为 .sql 文件 | ObjectPanel.cs:109 “另存为…”按钮、:266 SaveDdlAsync | F05-329 |
+| Database.DdlEditor.Schema.OpenInConsole | DDL 打开到新查询页 | ObjectPanel.cs:110 “新标签页”按钮、:371 OpenInConsoleForTest、:166 OpenDdlRequested | F05-330 |
+| Database.DdlEditor.ResetDdlOptions | 重置 DDL 选项回出厂值并恢复选项行可见 | ObjectPanel.cs:207 “重置选项”；DdlEditorOptions.cs:28 ResetToDefaults | F05-331 |
+| Database.DdlEditor.HideDdlOptions | 隐藏选项行，保留当前选项值 | ObjectPanel.cs:212 “隐藏选项”；DdlEditorOptions.cs:38 HideOptions | F05-332 |
+| Database.DdlEditor.ToggleDdlOptionsVisibility | 切换选项行可见性 | ObjectPanel.cs:217 “切换选项”；DdlEditorOptions.cs:41 ToggleOptionsVisibility | F05-333 |
+| Database.JoinAcrossDataSources | 跨数据源联表入口；单数据源给提示，多数据源只提示限定口径 | SchemaTree.cs:1867 “跨数据源联表…”；DdlRestGuard.cs:14 Describe | F05-334 |
+| DatabaseView.DropAction | 删除表 / 视图 / 序列（写保护门控走 _dropObject 回调） | SchemaTree.cs:1786 删除菜单项、:1790 _dropObject 回调 | F05-335 |
+| DatabaseView.OpenFamilyAction | 列出引用当前表 / 视图的视图与外键，只读弹窗 | SchemaTree.cs:1863 “相关对象（家族）…”、:1864 ShowFamilyAsync；SchemaRestFamily.cs:13 LoadAsync | F05-336 |
 
 
 ## 4. 未实现清单（数据库核心域）
@@ -278,9 +347,9 @@ $actions.Count   # 必须为 2866
 只列数据库核心域（538 条）的未实现项；平台能力类见 4.2，不计入 1:1 目标。
 
 - **结果网格**：未实现 48 条；代表性 id：Console.TableResult.AddColumn、Console.TableResult.ChangeCellEditorFileEncoding、Console.TableResult.ChangeCellEditorLanguage、Console.TableResult.ChangeColumnLanguage、Console.TableResult.CloneColumn、Console.TableResult.Copy.Csv.Settings、Console.TableResult.CopyQueryToConsole
-- **控制台与 SQL 执行**：未实现 25 条；代表性 id：Console.DbmsOutput、Console.Execute.Multiline、Console.File.Duplicate、Console.Jdbc.BrowseHistory、Console.Jdbc.Debug、Console.Jdbc.Execute.2、Console.Jdbc.Execute.3、Console.Jdbc.Execute.Snippet
-- **数据库结构浏览**：未实现 133 条；代表性 id：Database.DdlEditor.HideDdlOptions、Database.DdlEditor.ResetDdlOptions、Database.DdlEditor.Schema.CopyToClipboard、Database.DdlEditor.Schema.OpenInConsole、Database.DdlEditor.Schema.SaveToFile、Database.DdlEditor.ToggleDdlOptionsVisibility、Database.JoinAcrossDataSources、Database.Output.ChooseClient
-- **搜索与导航**：未实现 192 条；代表性 id：ActivateAIAssistantToolWindow、ActivateBookmarksToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateFindToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
+- **控制台与 SQL 执行**：未实现 5 条；代表性 id：Console.Jdbc.Debug、Console.Jdbc.RoleAndWarehouseChooser、Console.Toggle.Notebook.Mode、Console.Transaction.Debug.LogTxState、Jdbc.OpenConsole.Any
+- **数据库结构浏览**：未实现 122 条；代表性 id：Database.Output.ChooseClient、Database.Output.OpenClientInEditor、Database.Output.RenameTab、Database.SendQueryToWorkspaceConsole、DatabaseView.AddDataSourceFromUrl、DatabaseView.AddDriver
+- **搜索与导航**：未实现 187 条；代表性 id：ActivateAIAssistantToolWindow、ActivateBookmarksToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateFindToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
 
 ### 4.2 不做（边界）
 
@@ -608,7 +677,7 @@ $actions.Count   # 必须为 2866
 | AutorunAllLessons | 平台通用编辑器动作 | 不做（边界） |
 | AutorunCurrentLesson | 平台通用编辑器动作 | 不做（边界） |
 | AutoShowProcessWindow | 平台通用编辑器动作 | 不做（边界） |
-| Back | 搜索与导航 | 未实现 |
+| Back | 搜索与导航 | 已实现 |
 | BackendBeControlsDSLShowCase | 搜索与导航 | 未实现 |
 | BDI.Console.TableResult.Reload | 外部系统与构建 | 不做（边界） |
 | BeControlsDSLShowCase | 平台通用编辑器动作 | 不做（边界） |
@@ -841,32 +910,32 @@ $actions.Count   # 必须为 2866
 | ConfigureInspectionsAction | 平台通用编辑器动作 | 不做（边界） |
 | ConfigureSoftWraps | 平台通用编辑器动作 | 不做（边界） |
 | ConnectToRemoteWelcomeButton | 平台通用编辑器动作 | 不做（边界） |
-| Console.DbmsOutput | 控制台与 SQL 执行 | 未实现 |
+| Console.DbmsOutput | 控制台与 SQL 执行 | 已实现 |
 | Console.Execute | 控制台与 SQL 执行 | 已实现 |
-| Console.Execute.Multiline | 控制台与 SQL 执行 | 未实现 |
-| Console.File.Duplicate | 控制台与 SQL 执行 | 未实现 |
+| Console.Execute.Multiline | 控制台与 SQL 执行 | 已实现 |
+| Console.File.Duplicate | 控制台与 SQL 执行 | 部分 |
 | Console.History.Browse | 控制台与 SQL 执行 | 已实现 |
 | Console.History.Next | 控制台与 SQL 执行 | 已实现 |
 | Console.History.Previous | 控制台与 SQL 执行 | 已实现 |
-| Console.Jdbc.BrowseHistory | 控制台与 SQL 执行 | 未实现 |
+| Console.Jdbc.BrowseHistory | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.Cancel | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.Debug | 控制台与 SQL 执行 | 未实现 |
 | Console.Jdbc.Execute | 控制台与 SQL 执行 | 已实现 |
-| Console.Jdbc.Execute.2 | 控制台与 SQL 执行 | 未实现 |
-| Console.Jdbc.Execute.3 | 控制台与 SQL 执行 | 未实现 |
+| Console.Jdbc.Execute.2 | 控制台与 SQL 执行 | 已实现 |
+| Console.Jdbc.Execute.3 | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.Execute.Selection | 控制台与 SQL 执行 | 部分 |
-| Console.Jdbc.Execute.Snippet | 控制台与 SQL 执行 | 未实现 |
+| Console.Jdbc.Execute.Snippet | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.ExplainAnalyse | 控制台与 SQL 执行 | 部分 |
-| Console.Jdbc.ExplainAnalyse.Raw | 控制台与 SQL 执行 | 未实现 |
+| Console.Jdbc.ExplainAnalyse.Raw | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.ExplainPlan | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.ExplainPlan.CopyToBuffer | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.ExplainPlan.Raw | 控制台与 SQL 执行 | 部分 |
-| Console.Jdbc.ExplainPlan.ShowMissing | 控制台与 SQL 执行 | 未实现 |
+| Console.Jdbc.ExplainPlan.ShowMissing | 控制台与 SQL 执行 | 已实现 |
 | Console.Jdbc.RoleAndWarehouseChooser | 控制台与 SQL 执行 | 未实现 |
 | Console.Jdbc.ToggleParameters | 控制台与 SQL 执行 | 已实现 |
-| Console.Jdbc.WorkspaceHint | 控制台与 SQL 执行 | 未实现 |
-| Console.Open | 控制台与 SQL 执行 | 未实现 |
-| Console.SplitLine | 控制台与 SQL 执行 | 未实现 |
+| Console.Jdbc.WorkspaceHint | 控制台与 SQL 执行 | 已实现 |
+| Console.Open | 控制台与 SQL 执行 | 已实现 |
+| Console.SplitLine | 控制台与 SQL 执行 | 部分 |
 | Console.TableResult.AddColumn | 结果网格 | 未实现 |
 | Console.TableResult.AddRow | 结果网格 | 已实现 |
 | Console.TableResult.AggregateView | 结果网格 | 已实现 |
@@ -996,14 +1065,14 @@ $actions.Count   # 必须为 2866
 | Console.TableResult.ViewAsTable | 结果网格 | 已实现 |
 | Console.TableResult.ViewAsTreeTable | 结果网格 | 已实现 |
 | Console.Toggle.Notebook.Mode | 控制台与 SQL 执行 | 未实现 |
-| Console.Toggle.Shorten.Tab.Titles | 控制台与 SQL 执行 | 未实现 |
+| Console.Toggle.Shorten.Tab.Titles | 控制台与 SQL 执行 | 已实现 |
 | Console.Transaction.Commit | 控制台与 SQL 执行 | 已实现 |
 | Console.Transaction.Debug.LogTxState | 控制台与 SQL 执行 | 未实现 |
-| Console.Transaction.RevertAndRollback | 控制台与 SQL 执行 | 未实现 |
+| Console.Transaction.RevertAndRollback | 控制台与 SQL 执行 | 已实现 |
 | Console.Transaction.Rollback | 控制台与 SQL 执行 | 已实现 |
-| ConsoleView.ClearAll | 控制台与 SQL 执行 | 未实现 |
-| ConsoleView.FoldLinesLikeThis | 控制台与 SQL 执行 | 未实现 |
-| ConsoleView.ShowAsJsonAction | 控制台与 SQL 执行 | 未实现 |
+| ConsoleView.ClearAll | 控制台与 SQL 执行 | 已实现 |
+| ConsoleView.FoldLinesLikeThis | 控制台与 SQL 执行 | 已实现 |
+| ConsoleView.ShowAsJsonAction | 控制台与 SQL 执行 | 已实现 |
 | context.load | 外部系统与构建 | 不做（边界） |
 | context.save | 外部系统与构建 | 不做（边界） |
 | ContextDebug | 调试与运行 | 不做（边界） |
@@ -1039,13 +1108,13 @@ $actions.Count   # 必须为 2866
 | CustomizeMainToolbarAction | 平台通用编辑器动作 | 不做（边界） |
 | CustomizeUI | 平台通用编辑器动作 | 不做（边界） |
 | DaemonControlAction | 平台通用编辑器动作 | 不做（边界） |
-| Database.DdlEditor.HideDdlOptions | 数据库结构浏览 | 未实现 |
-| Database.DdlEditor.ResetDdlOptions | 数据库结构浏览 | 未实现 |
-| Database.DdlEditor.Schema.CopyToClipboard | 数据库结构浏览 | 未实现 |
-| Database.DdlEditor.Schema.OpenInConsole | 数据库结构浏览 | 未实现 |
-| Database.DdlEditor.Schema.SaveToFile | 数据库结构浏览 | 未实现 |
-| Database.DdlEditor.ToggleDdlOptionsVisibility | 数据库结构浏览 | 未实现 |
-| Database.JoinAcrossDataSources | 数据库结构浏览 | 未实现 |
+| Database.DdlEditor.HideDdlOptions | 数据库结构浏览 | 已实现 |
+| Database.DdlEditor.ResetDdlOptions | 数据库结构浏览 | 已实现 |
+| Database.DdlEditor.Schema.CopyToClipboard | 数据库结构浏览 | 已实现 |
+| Database.DdlEditor.Schema.OpenInConsole | 数据库结构浏览 | 已实现 |
+| Database.DdlEditor.Schema.SaveToFile | 数据库结构浏览 | 已实现 |
+| Database.DdlEditor.ToggleDdlOptionsVisibility | 数据库结构浏览 | 已实现 |
+| Database.JoinAcrossDataSources | 数据库结构浏览 | 已实现 |
 | Database.Output.ChooseClient | 数据库结构浏览 | 未实现 |
 | Database.Output.OpenClientInEditor | 数据库结构浏览 | 未实现 |
 | Database.Output.RenameTab | 数据库结构浏览 | 未实现 |
@@ -1097,7 +1166,7 @@ $actions.Count   # 必须为 2866
 | DatabaseView.Diagnostics.DumpModel | 数据库结构浏览 | 未实现 |
 | DatabaseView.Diagnostics.JdbcLog | 数据库结构浏览 | 未实现 |
 | DatabaseView.Diagnostics.PrepareIntrospectionDiagnostic | 数据库结构浏览 | 未实现 |
-| DatabaseView.DropAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.DropAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.Dump.Native | 数据库结构浏览 | 未实现 |
 | DatabaseView.DumpToConfiguredSqlDataSource | 数据库结构浏览 | 未实现 |
 | DatabaseView.DumpToSqlDataSource | 数据库结构浏览 | 未实现 |
@@ -1127,7 +1196,7 @@ $actions.Count   # 必须为 2866
 | DatabaseView.ForestNodeShiftUpAction | 数据库结构浏览 | 未实现 |
 | DatabaseView.ForgetModelAction | 数据库结构浏览 | 未实现 |
 | DatabaseView.ForgetSchemaAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.FullTextSearch | 数据库结构浏览 | 未实现 |
+| DatabaseView.FullTextSearch | 数据库结构浏览 | 部分 |
 | DatabaseView.GoToScriptsDirectory | 数据库结构浏览 | 未实现 |
 | DatabaseView.HideSchemasAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.ImportDataSources | 数据库结构浏览 | 未实现 |
@@ -1142,7 +1211,7 @@ $actions.Count   # 必须为 2866
 | DatabaseView.MoveToGroup | 数据库结构浏览 | 未实现 |
 | DatabaseView.OpenDataSourcesXml | 数据库结构浏览 | 未实现 |
 | DatabaseView.OpenDdlInConsole | 数据库结构浏览 | 未实现 |
-| DatabaseView.OpenFamilyAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.OpenFamilyAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.OpenSqlDialects | 数据库结构浏览 | 未实现 |
 | DatabaseView.OpenSqlResolutionScopes | 数据库结构浏览 | 未实现 |
 | DatabaseView.PropertiesAction | 数据库结构浏览 | 已实现 |
@@ -1646,7 +1715,7 @@ $actions.Count   # 必须为 2866
 | ForceStepInto | 平台通用编辑器动作 | 不做（边界） |
 | ForceStepOver | 调试与运行 | 不做（边界） |
 | ForgetToolboxWasOpenedAction | 平台通用编辑器动作 | 不做（边界） |
-| Forward | 搜索与导航 | 未实现 |
+| Forward | 搜索与导航 | 已实现 |
 | ForwardPortAction | 搜索与导航 | 未实现 |
 | ForwardPortAndNavigateInBrowser | 搜索与导航 | 未实现 |
 | FrequentBackgroundReadAction | 平台通用编辑器动作 | 不做（边界） |
@@ -1834,7 +1903,7 @@ $actions.Count   # 必须为 2866
 | GotoChangedFile | 平台通用编辑器动作 | 不做（边界） |
 | GotoClass | 平台通用编辑器动作 | 不做（边界） |
 | GotoCustomRegion | 平台通用编辑器动作 | 不做（边界） |
-| GotoDatabaseObject | 搜索与导航 | 未实现 |
+| GotoDatabaseObject | 搜索与导航 | 已实现 |
 | GotoDeclaration | 平台通用编辑器动作 | 不做（边界） |
 | GotoDeclarationOnly | 平台通用编辑器动作 | 不做（边界） |
 | GotoFile | 平台通用编辑器动作 | 不做（边界） |
@@ -2018,9 +2087,9 @@ $actions.Count   # 必须为 2866
 | JBCefTestApp | 平台通用编辑器动作 | 不做（边界） |
 | Jcef.Frontend.OpenDevTools | 文档与富文本 | 不做（边界） |
 | Jdbc.OpenConsole.Any | 控制台与 SQL 执行 | 未实现 |
-| Jdbc.OpenConsole.New | 控制台与 SQL 执行 | 未实现 |
-| Jdbc.OpenConsole.New.Generate | 控制台与 SQL 执行 | 未实现 |
-| Jdbc.OpenConsole.New.InPath | 控制台与 SQL 执行 | 未实现 |
+| Jdbc.OpenConsole.New | 控制台与 SQL 执行 | 已实现 |
+| Jdbc.OpenConsole.New.Generate | 控制台与 SQL 执行 | 已实现 |
+| Jdbc.OpenConsole.New.InPath | 控制台与 SQL 执行 | 已实现 |
 | Jdbc.OpenEditor.Console | 数据库结构浏览 | 未实现 |
 | Jdbc.OpenEditor.Data | 数据库结构浏览 | 未实现 |
 | Jdbc.OpenEditor.DDL | 数据库结构浏览 | 未实现 |
@@ -2512,13 +2581,13 @@ $actions.Count   # 必须为 2866
 | SearchContext.InComments | 搜索与导航 | 未实现 |
 | SearchContext.InStringLiterals | 搜索与导航 | 未实现 |
 | SearchEverywhere | 搜索与导航 | 已实现 |
-| SearchEverywhere.CompleteCommand | 搜索与导航 | 未实现 |
+| SearchEverywhere.CompleteCommand | 搜索与导航 | 已实现 |
 | SearchEverywhere.NavigateToNextGroup | 搜索与导航 | 未实现 |
 | SearchEverywhere.NavigateToPrevGroup | 搜索与导航 | 未实现 |
 | SearchEverywhere.NextTab | 搜索与导航 | 未实现 |
 | SearchEverywhere.PrevTab | 搜索与导航 | 未实现 |
 | SearchEverywhere.SelectItem | 搜索与导航 | 已实现 |
-| SearchEverywhereComponent | 搜索与导航 | 未实现 |
+| SearchEverywhereComponent | 搜索与导航 | 已实现 |
 | SearchEverywhereNewToolbarAction | 搜索与导航 | 未实现 |
 | SegmentedButton-left | 平台通用编辑器动作 | 不做（边界） |
 | SegmentedButton-right | 平台通用编辑器动作 | 不做（边界） |

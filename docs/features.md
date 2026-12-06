@@ -2287,3 +2287,43 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 再补 2 项（F05-300、F05-301）：MySQL 与 SQL Server 从“需 Provider”改为真实 Provider 实现。`src/Providers/DataSurf.Providers.MySql` 用 MySqlConnector 2.6.2，容器/对象/列/索引/外键/视图与例程定义/触发器/行数估算全部走 information_schema，表 DDL 用 `show create table` 原文，只读会话执行 `set session transaction read only`；`src/Providers/DataSurf.Providers.SqlServer` 用 Microsoft.Data.SqlClient 7.1.2，目录走 sys.schemas / sys.objects / sys.columns+sys.types / sys.indexes / sys.foreign_keys / sys.dm_db_partition_stats，对象定义走 OBJECT_DEFINITION，表 DDL 由 sys 拼装并标注“生成，非原文”。两者均 `Descriptor.Id` 为 `mysql` / `sqlserver`，方言命中现有 MySqlDialect / SqlServerDialect；连接对话框补 3306/1433 默认端口、默认库（mysql/master）、默认用户与品牌图标，TLS 走同一面板。SQL Server 无会话级只读，能力位不声明 ServerEnforcedReadOnly；无主键表的分页在 TableDocument 本地拒绝（offset/fetch 必须有 order by），不发错 SQL。单测各 9 项（目录 SQL 文本、结果映射、方言、连接串往返、DS_*_CONN 门控集成），全量 286 项全绿。功能编号累计 2351。
 
 再补 3 项（F05-302 至 F05-304）：结果网格右键补上聚合与图表的收尾动作。`EnableAllAggregators` / `DisableAllAggregators` 让聚合条在“当前列”和“全部列”两种口径间切换，全列模式下每列一行，列数超过 8 时只展开前 8 列并注明剩余数量；`复制聚合设置` 把当前口径抄成 `aggregate: columns=…; functions=…; scope=…` 一行文本，这条没有对应的 DataGrip action，只作为操作便利；`CloseChart` 关掉挂在当前结果上的图表窗，窗口自己关闭时也会清引用，重复点不会去关已经销毁的窗。自检 `GRIDACT allAgg=1 closeChart=1`，与既有 11 项合计 `reload=1 order=1 pin=1 clear=1 nullPrev=1 defaultPrev=1 submitCommit=1 filterRow=1 columnFilter=1 allAgg=1 closeChart=1 openExecute=1 highlight=1`，截图 `ds-agg-all.png`（`orders` 三行，id/user_id 去重 3、amount 求和 115.25）。功能编号累计 2354。
+再补 32 项（F05-305 至 F05-336）：搜索与导航 5 项、控制台与 SQL 执行 18 项、数据库结构浏览 9 项。对象检索窗口跨 schema 匹配表、视图、列与例程，回车打开对象，Esc 关闭；后退 / 前进先走 SharedObjectHistory 的对象落点，再回退编辑器光标历史；命令面板输入即过滤，Tab 把当前候选标题填回查询框继续过滤。控制台侧补齐打开 / 新建 / 生成 SELECT / 按路径载入脚本四个入口，执行粒度含选中多行、直跑光标语句、仅选中语句、当前行片段；Analyze 计划原文仅 PostgreSQL 由 `SqlDialect.ExplainAnalyze` 返回 analyze 文本，MySQL / SQL Server / SQLite / ANSI 返回 null，桌面层提示不支持而不发错 SQL；计划取空结果时标注缺失；历史面板展开并回读条数；工作区上下文写进输出面板；回滚前先清网格待提交改动；另有 DBMS 输出面板、清空输出、选中内容转 JSON 字面量、折叠同类连续行、页签标题缩短开关。结构浏览侧补齐 DDL 复制到剪贴板、另存为 .sql、新标签页打开，DDL 选项重置 / 隐藏 / 切换可见性；跨数据源联表入口在单数据源时提示先连接第二个数据源，多数据源只提示按 `数据源.模式.表` 限定，不自动跨库 JOIN；删除回调受写保护门控；家族弹窗只读列出引用当前表 / 视图的视图与外键。
+
+三条动作只记部分，不立功能条目：`Console.SplitLine`、`Console.File.Duplicate` 是既有编辑器 / 页签命令的包装，无独立控制台语义；`DatabaseView.FullTextSearch` 无独立入口，检索能力由对象检索窗口与命令面板承担。
+
+自检 `OBJSEARCH hit_demo=2 hit_email=1 enter=1 esc=1 back=1 forward=1 palette=1 catalog=97`；`SCHEMAREST ddlcopy=1 ddlsave=1 ddlconsole=1 options=1 crosssource=1 rename=1 count=9 objects=1`（MENU rename=True drop=True family=True cross=True，FAMILY rows=0）；`CONSOLEREST analyzeraw=1 clearall=1 dbmsout=1 duplicate=1 execute2=1 execute3=1 fold=1 history=1 json=1 missingplan=1 multiline=1 open=1 opengenerate=1 openinpath=1 opennew=1 revert=1 shorten=1 snippet=1 split=1 workspacehint=1`，会话 PostgreSQL（REALTABLE=public.demo_customer OK rows=5，OUTPUT_BYTES=397）。全量测试 294 项全绿（Contract 26 / Core 204 / MySQL 11 / SqlServer 10 / Sql.Structure 40 / Ui 3），构建 0 警告 0 错误。功能编号累计 2386。
+
+| 编号 | action id | 入口 | 落点 |
+| --- | --- | --- | --- |
+| F05-305 | GotoDatabaseObject | 菜单“对象检索… Ctrl+Alt+O” | Schema/ObjectSearchWindow.cs:48、:187；Shell/ShellWindow.cs:1756 |
+| F05-306 | Back | 菜单“后退 Alt+Left” | Workspace/NavigationHistory.cs:52；Shell/ShellWindow.cs:1594、:9174 |
+| F05-307 | Forward | 菜单“前进 Alt+Right” | Workspace/NavigationHistory.cs:65；Shell/ShellWindow.cs:1595、:9195 |
+| F05-308 | SearchEverywhereComponent | 菜单“搜索… Ctrl+K” | Workspace/SearchPalette.cs:16；Shell/ShellWindow.cs:1751、:202 |
+| F05-309 | SearchEverywhere.CompleteCommand | 面板内 Tab 补全 | Workspace/SearchPalette.cs:110、:118 |
+| F05-310 | Console.Open | 菜单“打开控制台” | Shell/ConsoleActions.cs:16；Shell/ShellWindow.cs:1526 |
+| F05-311 | Jdbc.OpenConsole.New | 菜单“新建空控制台” | Shell/ConsoleActions.cs:28；Shell/ShellWindow.cs:1527 |
+| F05-312 | Jdbc.OpenConsole.New.Generate | 菜单“生成查询的新控制台” | Shell/ConsoleActions.cs:31；Shell/ShellWindow.cs:1528 |
+| F05-313 | Jdbc.OpenConsole.New.InPath | 菜单“从路径打开控制台…” | Shell/ConsoleActions.cs:44、:68；Shell/ShellWindow.cs:1529 |
+| F05-314 | Console.Execute.Multiline | 菜单“执行选中/多行语句” | Shell/ConsoleActions.cs:114；Shell/ShellWindow.cs:1959 |
+| F05-315 | Console.Jdbc.Execute.2 | 菜单“执行光标语句（直跑）” | Shell/ConsoleActions.cs:122；Shell/ShellWindow.cs:1960 |
+| F05-316 | Console.Jdbc.Execute.3 | 菜单“执行选中语句” | Shell/ConsoleActions.cs:172；Shell/ShellWindow.cs:1961 |
+| F05-317 | Console.Jdbc.Execute.Snippet | 菜单“执行片段” | Shell/ConsoleActions.cs:185；Shell/ShellWindow.cs:1962 |
+| F05-318 | Console.Jdbc.ExplainAnalyse.Raw | 菜单“执行计划（Analyze 原文）…” | Shell/ConsoleActions.cs:261；Abstractions/SqlDialect.cs:63 |
+| F05-319 | Console.Jdbc.ExplainPlan.ShowMissing | 菜单“执行计划缺失提示” | Shell/ConsoleActions.cs:301；Shell/ShellWindow.cs:1967 |
+| F05-320 | Console.Jdbc.BrowseHistory | 菜单“浏览查询历史…” | Shell/ConsoleActions.cs:94；Shell/ShellWindow.cs:1968 |
+| F05-321 | Console.Jdbc.WorkspaceHint | 菜单“工作区上下文” | Shell/ConsoleActions.cs:102；Shell/ShellWindow.cs:1969 |
+| F05-322 | Console.Transaction.RevertAndRollback | 菜单“放弃改动并回滚” | Shell/ConsoleActions.cs:346；Shell/ShellWindow.cs:1982 |
+| F05-323 | Console.DbmsOutput | 菜单“DBMS 输出面板” | Shell/ConsoleViewActions.cs:21；Shell/ShellWindow.cs:1833 |
+| F05-324 | ConsoleView.ClearAll | 菜单“清空输出” | Shell/ConsoleViewActions.cs:31；Shell/ShellWindow.cs:1834 |
+| F05-325 | ConsoleView.ShowAsJsonAction | 菜单“选中内容转 JSON” | Shell/ConsoleViewActions.cs:38；Shell/ShellWindow.cs:1721 |
+| F05-326 | ConsoleView.FoldLinesLikeThis | 菜单“折叠同类行” | Shell/ConsoleViewActions.cs:65；Shell/ShellWindow.cs:1722 |
+| F05-327 | Console.Toggle.Shorten.Tab.Titles | 菜单“缩短页签标题”复选 | Shell/ConsoleViewActions.cs:114、:125；Shell/ShellWindow.cs:1835 |
+| F05-328 | Database.DdlEditor.Schema.CopyToClipboard | DDL 面板“复制”按钮 | Schema/ObjectPanel.cs:108、:255 |
+| F05-329 | Database.DdlEditor.Schema.SaveToFile | DDL 面板“另存为…”按钮 | Schema/ObjectPanel.cs:109、:266 |
+| F05-330 | Database.DdlEditor.Schema.OpenInConsole | DDL 面板“新标签页”按钮 | Schema/ObjectPanel.cs:110、:371、:166 |
+| F05-331 | Database.DdlEditor.ResetDdlOptions | DDL 选项“重置选项” | Schema/ObjectPanel.cs:207；Schema/DdlEditorOptions.cs:28 |
+| F05-332 | Database.DdlEditor.HideDdlOptions | DDL 选项“隐藏选项” | Schema/ObjectPanel.cs:212；Schema/DdlEditorOptions.cs:38 |
+| F05-333 | Database.DdlEditor.ToggleDdlOptionsVisibility | DDL 选项“切换选项” | Schema/ObjectPanel.cs:217；Schema/DdlEditorOptions.cs:41 |
+| F05-334 | Database.JoinAcrossDataSources | 结构树菜单“跨数据源联表…” | Schema/SchemaTree.cs:1867；Schema/DdlRestGuard.cs:14 |
+| F05-335 | DatabaseView.DropAction | 结构树菜单“删除表…/删除视图…/删除序列…” | Schema/SchemaTree.cs:1786、:1790 |
+| F05-336 | DatabaseView.OpenFamilyAction | 结构树菜单“相关对象（家族）…” | Schema/SchemaTree.cs:1863、:1864；Schema/SchemaRestFamily.cs:13 |
