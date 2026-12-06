@@ -397,6 +397,7 @@ internal sealed partial class TableEditorWindow : Window
             }
 
             _fingerprint = Fingerprint(_currentColumns, _currentIndexes, _currentForeignKeys);
+            CaptureSnapshot();
             _loaded = true;
             RefreshTree();
             RefreshEditor();

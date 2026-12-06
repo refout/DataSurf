@@ -80,6 +80,8 @@ internal sealed partial class TableEditorWindow
         var up = IconButton("chevron-up", "上移", () => MoveSelected(-1));
         var down = IconButton("chevron-down", "下移", () => MoveSelected(1));
         var duplicate = IconButton("file-text", "复制", () => DuplicateSelected());
+        var revert = IconButton("undo", "撤销全部改动", () => RevertToSnapshotForDebug());
+        var apply = IconButton("refresh", "应用结构变更", () => _ = ConfirmAsync());
 
         var toolbar = new Border
         {
@@ -93,7 +95,7 @@ internal sealed partial class TableEditorWindow
                 Spacing = 2,
                 Margin = new Thickness(8, 0, 0, 0),
                 VerticalAlignment = VerticalAlignment.Center,
-                Children = { add, remove, up, down, duplicate },
+                Children = { add, remove, up, down, duplicate, revert, apply },
             },
         };
         return toolbar;
