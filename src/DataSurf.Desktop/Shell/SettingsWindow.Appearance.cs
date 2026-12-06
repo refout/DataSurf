@@ -46,6 +46,20 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
+        var uiFontSize = Choice(new[] { "10", "11", "12", "13", "14", "16" }, UiFontIndex(_draft.UiFontSize));
+        uiFontSize.SelectionChanged += (_, _) =>
+        {
+            _draft.UiFontSize = UiFontValue(uiFontSize.SelectedIndex);
+            MarkDirty();
+        };
+
+        var toolFont = TextBoxInput(_draft.ToolWindowFont);
+        toolFont.TextChanged += (_, _) =>
+        {
+            _draft.ToolWindowFont = toolFont.Text?.Trim() ?? string.Empty;
+            MarkDirty();
+        };
+
         var language = Choice(LanguageOptions, LanguageIndex(_draft.Language));
         language.SelectionChanged += (_, _) =>
         {
@@ -58,17 +72,14 @@ internal sealed partial class SettingsWindow
                 RegisterRow(AppearancePageKey, "主题", _theme, "theme", new[] { "主题", "颜色", "theme" },
                     "切换后即时预览；跟随系统读取平台明暗口径。"),
                 RegisterRow(AppearancePageKey, "密度", _density, null, new[] { "密度", "density" },
-                    "密度落到网格行高，与“网格与导出”页的行高同步。")),
-            Card("区域",
+                    "密度落到网格行高，与“Grid & Export”页的行高同步。")),
+            Card("界面",
+                RegisterRow(AppearancePageKey, "界面字号", uiFontSize, null, new[] { "字号", "界面", "ui font" },
+                    "新开的窗口与工具窗按该字号渲染。"),
+                RegisterRow(AppearancePageKey, "工具窗字体", toolFont, null, new[] { "工具窗", "字体", "tool window font" },
+                    "留空跟随系统默认字体。"),
                 RegisterRow(AppearancePageKey, "界面语言", language, "language", new[] { "语言", "language" },
-                    "切换后即时生效；尚未抽取的界面文案随后续批次更新。"),
-                new TextBlock
-                {
-                    Text = "编辑器字号见“编辑器”页；整体界面字号暂未单独持久化。",
-                    FontSize = 11,
-                    Foreground = Palette.Faint,
-                    TextWrapping = TextWrapping.Wrap,
-                }));
+                    "切换后即时生效；尚未抽取的界面文案随后续批次更新。")));
     }
 
     private static int LanguageIndex(string code) => Languages.Normalize(code) switch
@@ -105,5 +116,25 @@ internal sealed partial class SettingsWindow
         <= 28 => 1,
         32 => 2,
         _ => 3,
+    };
+
+    private static int UiFontIndex(double size) => size switch
+    {
+        <= 10 => 0,
+        <= 11 => 1,
+        <= 12 => 2,
+        <= 13 => 3,
+        <= 14 => 4,
+        _ => 5,
+    };
+
+    private static double UiFontValue(int index) => index switch
+    {
+        0 => 10,
+        1 => 11,
+        2 => 12,
+        3 => 13,
+        4 => 14,
+        _ => 16,
     };
 }

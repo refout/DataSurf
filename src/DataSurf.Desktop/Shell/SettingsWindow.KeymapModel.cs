@@ -1,0 +1,133 @@
+using System.Text;
+
+namespace DataSurf.Desktop.Shell;
+
+/// <summary>键位动作目录条目：动作 id、显示名与三套方案的默认快捷键。</summary>
+internal sealed record KeymapAction(string Id, string Title, string[] SchemeDefaults);
+
+/// <summary>
+/// 键位目录与冲突检测纯逻辑：不依赖界面控件，方案默认、用户覆盖解析与重复快捷键判定都收在这里。
+/// </summary>
+internal static class KeymapCatalog
+{
+    public const string SchemeDefault = "default";
+    public const string SchemeIdea = "idea";
+    public const string SchemeVscode = "vscode";
+
+    /// <summary>全部可编辑动作；顺序即快捷键表的展示顺序。</summary>
+    public static IReadOnlyList<KeymapAction> Actions { get; } =
+    [
+        new("execute.statement", "执行光标处语句", ["F5", "Ctrl+Enter", "Ctrl+Shift+Enter"]),
+        new("execute.script", "执行整个脚本", ["Ctrl+Shift+Enter", "Ctrl+Shift+Enter", "F5"]),
+        new("format.sql", "格式化 SQL", ["Ctrl+Alt+L", "Ctrl+Alt+L", "Ctrl+Alt+L"]),
+        new("search.everywhere", "搜索对象和命令", ["Ctrl+K", "Ctrl+K", "Ctrl+K"]),
+        new("completion", "打开补全", ["Ctrl+Space", "Ctrl+Space", "Ctrl+Space"]),
+        new("history.local", "本地历史", ["Ctrl+Shift+H", "Ctrl+Shift+H", "Ctrl+Shift+H"]),
+        new("goto.row", "结果网格转到行", ["Ctrl+G", "Ctrl+G", "Ctrl+G"]),
+        new("file.open", "打开 SQL 文件", ["Ctrl+O", "Ctrl+O", "Ctrl+O"]),
+        new("file.save", "保存", ["Ctrl+S", "Ctrl+S", "Ctrl+S"]),
+        new("editor.duplicate", "复制选中或当前行", ["Ctrl+D", "Ctrl+D", "Ctrl+D"]),
+        new("editor.copy.line", "无选中时复制当前行", ["Ctrl+C", "Ctrl+C", "Ctrl+C"]),
+        new("editor.delete.line", "删除当前行", ["Ctrl+Shift+K", "Ctrl+Shift+K", "Ctrl+Shift+K"]),
+        new("editor.move.up", "上移当前行", ["Alt+Up", "Alt+Up", "Alt+Up"]),
+        new("editor.move.down", "下移当前行", ["Alt+Down", "Alt+Down", "Alt+Down"]),
+        new("comment.line", "切换行注释", ["Ctrl+/", "Ctrl+/", "Ctrl+/"]),
+        new("comment.block", "切换块注释", ["Ctrl+Shift+/", "Ctrl+Shift+/", "Ctrl+Shift+/"]),
+        new("editor.toggle.case", "切换大小写", ["Ctrl+Shift+U", "Ctrl+Shift+U", "Ctrl+Shift+U"]),
+        new("editor.join.lines", "合并行", ["Ctrl+Shift+J", "Ctrl+Shift+J", "Ctrl+Shift+J"]),
+        new("format.selection", "格式化选中/当前语句", ["Ctrl+Alt+Shift+L", "Ctrl+Alt+Shift+L", "Ctrl+Alt+Shift+L"]),
+        new("editor.reopen.tab", "恢复关闭的查询页", ["Ctrl+Shift+T", "Ctrl+Shift+T", "Ctrl+Shift+T"]),
+        new("switch.tab", "下一个页签", ["Ctrl+Tab", "Ctrl+Tab", "Ctrl+Tab"]),
+        new("goto.editor.line", "转到编辑器行", ["Ctrl+L", "Ctrl+L", "Ctrl+L"]),
+    ];
+
+    /// <summary>方案名归一化：认不出回落到 default。</summary>
+    public static string NormalizeScheme(string? scheme) => scheme?.ToLowerInvariant() switch
+    {
+        SchemeIdea => SchemeIdea,
+        SchemeVscode => SchemeVscode,
+        _ => SchemeDefault,
+    };
+
+    /// <summary>解析动作最终快捷键：用户覆盖优先，否则取当前方案默认。</summary>
+    public static string Resolve(
+        string scheme,
+        string actionId,
+        IReadOnlyDictionary<string, string> overrides)
+    {
+        if (overrides.TryGetValue(actionId, out var custom) && !string.IsNullOrWhiteSpace(custom))
+        {
+            return Normalize(custom);
+        }
+
+        var action = Actions.FirstOrDefault(item => item.Id == actionId);
+        return action is null ? string.Empty : DefaultShortcut(scheme, action);
+    }
+
+    /// <summary>取方案默认快捷键；方案下标越界回落到第一套。</summary>
+    public static string DefaultShortcut(string scheme, KeymapAction action)
+    {
+        var index = NormalizeScheme(scheme) switch
+        {
+            SchemeIdea => 1,
+            SchemeVscode => 2,
+            _ => 0,
+        };
+        return action.SchemeDefaults[Math.Clamp(index, 0, action.SchemeDefaults.Length - 1)];
+    }
+
+    /// <summary>快捷键文本归一化：去空格、分段标题化，便于比较与展示。</summary>
+    public static string Normalize(string shortcut)
+    {
+        if (string.IsNullOrWhiteSpace(shortcut))
+        {
+            return string.Empty;
+        }
+
+        var parts = shortcut.Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        var builder = new StringBuilder();
+        foreach (var part in parts)
+        {
+            if (builder.Length > 0)
+            {
+                builder.Append('+');
+            }
+
+            builder.Append(part.Length <= 2 ? part.ToUpperInvariant() : char.ToUpperInvariant(part[0]) + part[1..]);
+        }
+
+        return builder.ToString();
+    }
+
+    /// <summary>
+    /// 冲突检测：非空快捷键被两个及以上动作占用即为冲突；返回每组重复快捷键与动作 id。
+    /// </summary>
+    public static IReadOnlyList<KeymapConflict> FindConflicts(IEnumerable<(string Id, string Shortcut)> entries)
+    {
+        var groups = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (id, shortcut) in entries)
+        {
+            var normalized = Normalize(shortcut);
+            if (normalized.Length == 0)
+            {
+                continue;
+            }
+
+            if (!groups.TryGetValue(normalized, out var list))
+            {
+                list = new List<string>();
+                groups[normalized] = list;
+            }
+
+            list.Add(id);
+        }
+
+        return groups
+            .Where(pair => pair.Value.Count > 1)
+            .Select(pair => new KeymapConflict(pair.Key, pair.Value))
+            .ToArray();
+    }
+}
+
+/// <summary>一组冲突：同一快捷键被多个动作占用。</summary>
+internal sealed record KeymapConflict(string Shortcut, IReadOnlyList<string> ActionIds);

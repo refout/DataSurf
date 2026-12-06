@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
@@ -10,6 +10,7 @@ using DataSurf.Core.Connections;
 using DataSurf.Core.Settings;
 
 namespace DataSurf.Desktop.Shell;
+
 /// <summary>
 /// 设置窗：DataGrip 式左树右页布局，顶部搜索过滤节点；改动先进入草稿，
 /// Apply / OK 落盘并回调宿主刷新，Cancel 丢弃草稿并还原主题。
@@ -36,7 +37,9 @@ internal sealed partial class SettingsWindow : Window
     private string _currentPage = AppearancePageKey;
     private string _searchQuery = string.Empty;
     private bool _dirty;
+    private bool _buildingPage;
     private Button _applyButton = null!;
+    private Button _resetButton = null!;
 
     public SettingsWindow(
         UiSettings settings,
@@ -67,14 +70,15 @@ internal sealed partial class SettingsWindow : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
         var footer = BuildFooter();
-        var right = new DockPanel { Margin = new Thickness(24, 18, 20, 12) };
+        var right = new DockPanel { Margin = new Thickness(24, 16, 24, 16) };
         DockPanel.SetDock(footer, Dock.Bottom);
         right.Children.Add(footer);
         right.Children.Add(new ScrollViewer
         {
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
             Content = new StackPanel
             {
+                Spacing = 8,
                 Children = { _pageTitle, _pageDescription, _pageHost },
             },
         });
@@ -85,12 +89,12 @@ internal sealed partial class SettingsWindow : Window
             FontSize = 14,
             FontWeight = FontWeight.SemiBold,
             Foreground = Palette.TextStrong,
-            Margin = new Thickness(18, 18, 12, 12),
+            Margin = new Thickness(16, 16, 16, 8),
         };
         _navSearch.PlaceholderText = "搜索设置";
         _navSearch.FontSize = 12;
         _navSearch.Height = 28;
-        _navSearch.Margin = new Thickness(12, 0, 12, 8);
+        _navSearch.Margin = new Thickness(16, 0, 16, 8);
         _navSearch.TextChanged += (_, _) => ApplySearch(_navSearch.Text);
 
         var left = new DockPanel
@@ -111,7 +115,7 @@ internal sealed partial class SettingsWindow : Window
 
         var root = new Avalonia.Controls.Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("208,*"),
+            ColumnDefinitions = new ColumnDefinitions("240,*"),
             Children = { left, right },
         };
         Avalonia.Controls.Grid.SetColumn(right, 1);
@@ -132,9 +136,12 @@ internal sealed partial class SettingsWindow : Window
 
     private Control BuildFooter()
     {
-        var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 88 };
-        _applyButton = new Button { Content = "Apply", MinWidth = 88, IsEnabled = false };
-        var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 88 };
+        _resetButton = new Button { Content = "恢复默认", MinWidth = 104, Height = 32 };
+        _resetButton.Click += OnResetClick;
+
+        var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 88, Height = 32 };
+        _applyButton = new Button { Content = "Apply", MinWidth = 88, Height = 32, IsEnabled = false };
+        var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 88, Height = 32 };
         ok.Click += (_, _) =>
         {
             CommitDraft();
@@ -147,13 +154,26 @@ internal sealed partial class SettingsWindow : Window
             Close();
         };
 
-        return new StackPanel
+        var leftBar = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Children = { _resetButton },
+        };
+        var rightBar = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 8,
             HorizontalAlignment = HorizontalAlignment.Right,
-            Margin = new Thickness(0, 14, 0, 0),
             Children = { cancel, _applyButton, ok },
+        };
+
+        return new Avalonia.Controls.Grid
+        {
+            Margin = new Thickness(0, 16, 0, 0),
+            ColumnDefinitions = new ColumnDefinitions("*,Auto"),
+            Children = { leftBar, rightBar },
         };
     }
 
@@ -166,8 +186,7 @@ internal sealed partial class SettingsWindow : Window
         _settings.Save();
         ThemeManager.Apply(_settings);
         _apply();
-        _dirty = false;
-        _applyButton.IsEnabled = false;
+        ClearMarkers();
     }
 
     /// <summary>Cancel 时把即时预览过的主题还原到开窗前的口径。</summary>
@@ -179,15 +198,64 @@ internal sealed partial class SettingsWindow : Window
         _applyButton.IsEnabled = true;
     }
 
+    private void MarkEntryChanged(SettingEntry entry)
+    {
+        if (_buildingPage)
+        {
+            return;
+        }
+
+        entry.Changed = true;
+        if (entry.MarkerBar is not null)
+        {
+            entry.MarkerBar.IsVisible = true;
+        }
+
+        MarkDirty();
+    }
+
+    private void ClearMarkers()
+    {
+        _dirty = false;
+        _applyButton.IsEnabled = false;
+        foreach (var entry in _entries)
+        {
+            entry.Changed = false;
+            if (entry.MarkerBar is not null)
+            {
+                entry.MarkerBar.IsVisible = false;
+            }
+        }
+    }
+
     private void BuildPages()
     {
-        _pages[AppearancePageKey] = BuildAppearancePage();
-        _pages[EditorPageKey] = BuildEditorPage();
-        _pages[DataSourcesPageKey] = BuildDataSourcesPage();
-        _pages[SqlExecutionPageKey] = BuildSqlExecutionPage();
-        _pages[GridExportPageKey] = BuildGridExportPage();
-        _pages[KeymapPageKey] = BuildKeymapPage();
-        _pages[DiagnosticsPageKey] = BuildDiagnosticsPage();
+        foreach (var page in Pages)
+        {
+            _pages[page.Key] = BuildPage(page.Key);
+        }
+    }
+
+    private Control BuildPage(string key)
+    {
+        _buildingPage = true;
+        try
+        {
+            return key switch
+            {
+                EditorPageKey => BuildEditorPage(),
+                DataSourcesPageKey => BuildDataSourcesPage(),
+                SqlExecutionPageKey => BuildSqlExecutionPage(),
+                GridExportPageKey => BuildGridExportPage(),
+                KeymapPageKey => BuildKeymapPage(),
+                DiagnosticsPageKey => BuildDiagnosticsPage(),
+                _ => BuildAppearancePage(),
+            };
+        }
+        finally
+        {
+            _buildingPage = false;
+        }
     }
 
     private void ShowPage(string name)
@@ -205,134 +273,114 @@ internal sealed partial class SettingsWindow : Window
         HighlightMatches();
     }
 
-    private static ComboBox Choice(string[] items, int selected) => new()
+    private async void OnResetClick(object? sender, RoutedEventArgs e)
     {
-        ItemsSource = items,
-        SelectedIndex = Math.Clamp(selected, 0, Math.Max(0, items.Length - 1)),
-        Width = 190,
-        HorizontalAlignment = HorizontalAlignment.Left,
-    };
-
-    private static CheckBox Check(string label, bool isChecked) => new()
-    {
-        Content = label,
-        IsChecked = isChecked,
-        HorizontalAlignment = HorizontalAlignment.Left,
-    };
-
-    private static Border Card(string title, params Control[] rows)
-    {
-        var panel = new StackPanel { Spacing = 10 };
-        panel.Children.Add(new TextBlock
+        var confirmed = await ConfirmWindow.ShowAsync(
+            this,
+            "恢复默认",
+            "将当前页的设置恢复为默认值？",
+            _pageTitle.Text ?? string.Empty,
+            "恢复默认只影响当前页；未 Apply 的其他页改动保留。",
+            "恢复默认");
+        if (confirmed)
         {
-            Text = title,
-            FontSize = 13,
-            FontWeight = FontWeight.SemiBold,
-            Foreground = Palette.TextStrong,
-        });
-        foreach (var row in rows)
-        {
-            panel.Children.Add(row);
+            ResetCurrentPage();
         }
-
-        return new Border
-        {
-            Background = Palette.SurfaceAlt,
-            BorderBrush = Palette.Border,
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(5),
-            Padding = new Thickness(14, 12),
-            Child = panel,
-        };
     }
 
-    private static Control Page(params Control[] cards)
+    /// <summary>当前页恢复默认：草稿对应字段回到出厂值，重建该页控件并标记未保存。</summary>
+    private void ResetCurrentPage()
     {
-        var panel = new StackPanel { Spacing = 14 };
-        foreach (var card in cards)
-        {
-            panel.Children.Add(card);
-        }
-
-        return panel;
+        RestorePageDefaults(_currentPage);
+        _entries.RemoveAll(entry => entry.PageKey == _currentPage);
+        _pages[_currentPage] = BuildPage(_currentPage);
+        ShowPage(_currentPage);
+        MarkDirty();
     }
 
-    private Border RegisterRow(
-        string pageKey,
-        string label,
-        Control field,
-        string? lockKey,
-        string[] keywords,
-        string? hint = null)
+    private void RestorePageDefaults(string pageKey)
     {
-        var left = new StackPanel { Spacing = 3, Width = 170, VerticalAlignment = VerticalAlignment.Top };
-        left.Children.Add(new TextBlock { Text = label, FontSize = 12, Foreground = Palette.Muted });
-        if (hint is not null)
+        var defaults = new Draft();
+        switch (pageKey)
         {
-            left.Children.Add(new TextBlock
-            {
-                Text = hint,
-                FontSize = 11,
-                Foreground = Palette.Faint,
-                TextWrapping = TextWrapping.Wrap,
-            });
+            case AppearancePageKey:
+                _draft.UiFontSize = defaults.UiFontSize;
+                _draft.ToolWindowFont = defaults.ToolWindowFont;
+                _draft.GridRowHeight = defaults.GridRowHeight;
+                _draft.Language = defaults.Language;
+                break;
+            case EditorPageKey:
+                CopyEditorDefaults(defaults);
+                break;
+            case DataSourcesPageKey:
+                _draft.DriverDirectory = defaults.DriverDirectory;
+                _draft.DefaultSchema = defaults.DefaultSchema;
+                _draft.DefaultDialect = defaults.DefaultDialect;
+                _draft.SchemaSearchPath = defaults.SchemaSearchPath;
+                break;
+            case SqlExecutionPageKey:
+                _draft.DefaultRowLimit = defaults.DefaultRowLimit;
+                _draft.ConnectTimeoutSeconds = defaults.ConnectTimeoutSeconds;
+                _draft.CommandTimeoutSeconds = defaults.CommandTimeoutSeconds;
+                _draft.TransactionMode = defaults.TransactionMode;
+                _draft.ConfirmBeforeExecute = defaults.ConfirmBeforeExecute;
+                break;
+            case GridExportPageKey:
+                CopyGridDefaults(defaults);
+                break;
+            case KeymapPageKey:
+                _draft.Keymap = defaults.Keymap;
+                _draft.ShortcutOverrides.Clear();
+                break;
+            case DiagnosticsPageKey:
+                _draft.LogLevel = defaults.LogLevel;
+                _draft.RestoreSession = defaults.RestoreSession;
+                _draft.TimeZone = defaults.TimeZone;
+                _draft.LogDirectory = defaults.LogDirectory;
+                _draft.ExportDiagnostics = defaults.ExportDiagnostics;
+                break;
         }
-
-        var fieldHost = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 8,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        fieldHost.Children.Add(field);
-
-        if (lockKey is not null && SettingLocks.IsLocked(_policy, lockKey))
-        {
-            field.IsEnabled = false;
-            var source = SettingLocks.Source(_policy, lockKey)!;
-            fieldHost.Children.Add(LockBadge(source, _policy.Value(lockKey)));
-            ToolTip.SetTip(field, "已被" + source + "锁定：" + _policy.Value(lockKey));
-        }
-
-        var grid = new Avalonia.Controls.Grid
-        {
-            ColumnDefinitions = new ColumnDefinitions("180,*"),
-            Children = { left, fieldHost },
-        };
-        Avalonia.Controls.Grid.SetColumn(fieldHost, 1);
-        var container = new Border { Padding = new Thickness(0, 2), Child = grid };
-        _entries.Add(new SettingEntry(pageKey, label, keywords, container, field));
-        return container;
     }
 
-    /// <summary>复选框自身带文案，搜索注册时用它的 Content 作为标签。</summary>
-    private void RegisterCheck(string pageKey, CheckBox box, string[] keywords)
+    private void CopyEditorDefaults(Draft defaults)
     {
-        _entries.Add(new SettingEntry(pageKey, box.Content?.ToString() ?? string.Empty, keywords, box, box));
+        _draft.EditorFontSize = defaults.EditorFontSize;
+        _draft.EditorFontFamily = defaults.EditorFontFamily;
+        _draft.EditorLineHeight = defaults.EditorLineHeight;
+        _draft.EditorLigatures = defaults.EditorLigatures;
+        _draft.CursorStyle = defaults.CursorStyle;
+        _draft.CursorBlink = defaults.CursorBlink;
+        _draft.FoldingEnabled = defaults.FoldingEnabled;
+        _draft.SmartCompletion = defaults.SmartCompletion;
+        _draft.SmartBrackets = defaults.SmartBrackets;
+        _draft.SmartQuotes = defaults.SmartQuotes;
+        _draft.ShowLineNumbers = defaults.ShowLineNumbers;
+        _draft.CheckErrors = defaults.CheckErrors;
+        _draft.CheckWarnings = defaults.CheckWarnings;
     }
 
-    private static Border LockBadge(string source, string? value)
+    private void CopyGridDefaults(Draft defaults)
     {
-        var badge = new Border
-        {
-            Padding = new Thickness(6, 1),
-            CornerRadius = new CornerRadius(3),
-            Background = Palette.AccentSoft,
-            Child = new TextBlock
-            {
-                Text = source,
-                FontSize = 10,
-                Foreground = Palette.Accent,
-            },
-        };
-        ToolTip.SetTip(badge, value);
-        return badge;
+        _draft.GridRowHeight = defaults.GridRowHeight;
+        _draft.GridFontSize = defaults.GridFontSize;
+        _draft.ValueEditorWrap = defaults.ValueEditorWrap;
+        _draft.ValueEditorMaxLines = defaults.ValueEditorMaxLines;
+        _draft.NullDisplay = defaults.NullDisplay;
+        _draft.BinaryDisplay = defaults.BinaryDisplay;
+        _draft.ExportFormat = defaults.ExportFormat;
+        _draft.ExportEncoding = defaults.ExportEncoding;
     }
 
     /// <summary>配置目录占位按钮：沿用既有数据目录，不新开第二套存储。</summary>
     private Button OpenFolderButton()
     {
-        var button = new Button { Content = "打开目录", VerticalAlignment = VerticalAlignment.Center };
+        var button = new Button
+        {
+            Content = "打开目录",
+            MinWidth = 104,
+            Height = 32,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
         button.Click += (_, _) =>
         {
             try
@@ -349,7 +397,13 @@ internal sealed partial class SettingsWindow : Window
 
     private Button ConfigPackButton()
     {
-        var button = new Button { Content = "团队配置包…", HorizontalAlignment = HorizontalAlignment.Left };
+        var button = new Button
+        {
+            Content = "团队配置包…",
+            MinWidth = 120,
+            Height = 32,
+            HorizontalAlignment = HorizontalAlignment.Left,
+        };
         button.Click += (_, _) => new ConfigPackWindow(ConnectionStore.Default, CustomActionStore.Default, _dataFolder).Show(this);
         return button;
     }
@@ -365,6 +419,12 @@ internal sealed partial class SettingsWindow : Window
     internal bool HasPendingChangesForTest => _dirty;
 
     internal string ThemeModeForTest => _draft.ThemeMode;
+
+    internal Draft DraftForTest => _draft;
+
+    internal UiSettings SettingsForTest => _settings;
+
+    internal IReadOnlyList<SettingEntry> EntriesForTest => _entries;
 
     internal void SelectPageForTest(string name)
     {
@@ -385,6 +445,8 @@ internal sealed partial class SettingsWindow : Window
         CommitDraft();
         return _settings.LastError is null;
     }
+
+    internal void ResetCurrentPageForTest() => ResetCurrentPage();
 
     internal string LockSummaryForTest => SettingLocks.Describe(_policy);
 

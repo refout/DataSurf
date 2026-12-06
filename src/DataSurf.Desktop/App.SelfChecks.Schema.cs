@@ -858,6 +858,11 @@ public partial class App
             }
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_SETTINGS1") == "1")
+        {
+            await Settings1SelfCheck.RunAsync(window);
+        }
+
         return (false, selfCheckFailed);
     }
 }
