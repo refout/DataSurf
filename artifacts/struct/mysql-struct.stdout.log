@@ -1,0 +1,6 @@
+ER_SHOT ER_TABLES=7 ER_EDGES=1 zoom=1 path=C:\ds-wt-struct-tools\artifacts\ui-struct\er-zoom-100.png
+ER_SHOT ER_TABLES=7 ER_EDGES=1 zoom=1.5 path=C:\ds-wt-struct-tools\artifacts\ui-struct\er-zoom-150.png
+ER_SHOT ER_TABLES=7 ER_EDGES=1 zoom=2 path=C:\ds-wt-struct-tools\artifacts\ui-struct\er-zoom-200.png
+STRUCT ddl_table=1 ddl_view=1 ddl_copy=1 deps=1 sync_drop_zero=1 sync_add_zero=1 migration=1 er=1 batch_export=1 batch_rename=1 ddl_table=113 chars ddl_view=195 chars deps_nodes=3 deps_edges=2 sync_drop=add=0 alter=0 drop=0 sync_add=add=0 alter=0 drop=0 sync_plan=add=1 alter=0 drop=0 migration=artifacts\struct\migration-mysql.sql add=1 alter=0 drop=0 er_tables=7 er_edges=1 batch_search=1 batch_export=3 batch_rename=roundtrip=ok batch_changeschema=unsupported batch_search_ui=15 session=mysql
+SHOT=C:\ds-wt-struct-tools\artifacts\struct\mysql-struct-shot.png 1000x620
+UI_SHOT=PASS

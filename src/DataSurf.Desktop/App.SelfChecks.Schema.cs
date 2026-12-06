@@ -855,6 +855,11 @@ public partial class App
             await Tree5bSelfCheck.RunAsync(window);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_STRUCT") == "1")
+        {
+            await StructToolsSelfCheck.RunAsync(window);
+        }
+
         if (Environment.GetEnvironmentVariable("DS_UI_SMOKE") == "1")
         {
             var smokeFailed = await UiSmokeRunner.RunAsync(window);

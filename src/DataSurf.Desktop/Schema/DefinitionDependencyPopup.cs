@@ -16,7 +16,7 @@ internal static class DefinitionDependencyPopup
     /// <param name="title">弹窗标题。</param>
     /// <param name="entries">依赖条目。</param>
     /// <param name="unsupportedNote">目录不支持时的提示文案。</param>
-    public static void Show(Window? owner, string title, IReadOnlyList<DependencyEntry> entries, string? unsupportedNote)
+    public static InfoWindow Show(Window? owner, string title, IReadOnlyList<DependencyEntry> entries, string? unsupportedNote)
     {
         var detail = entries.Count == 0
             ? unsupportedNote ?? "目录没有返回此对象的依赖记录。"
@@ -31,6 +31,8 @@ internal static class DefinitionDependencyPopup
         {
             window.Show(owner);
         }
+
+        return window;
     }
 
     private static string Format(DependencyEntry entry)

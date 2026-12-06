@@ -9,7 +9,8 @@ public static class TableDdlGenerator
         string schema,
         string table,
         IReadOnlyList<ColumnInfo> columns,
-        ISqlDialect? dialect = null)
+        ISqlDialect? dialect = null,
+        bool qualifySchema = true)
     {
         ArgumentNullException.ThrowIfNull(columns);
         if (columns.Count == 0)
@@ -18,6 +19,9 @@ public static class TableDdlGenerator
         }
 
         dialect ??= new AnsiSqlDialect();
+        var targetName = qualifySchema
+            ? dialect.Quote(schema) + "." + dialect.Quote(table)
+            : dialect.Quote(table);
         var lines = columns
             .OrderBy(static column => column.Ordinal)
             .Select(column =>
@@ -51,7 +55,7 @@ public static class TableDdlGenerator
             lines.Add("    primary key (" + string.Join(", ", keys) + ")");
         }
 
-        return "create table " + dialect.Quote(schema) + "." + dialect.Quote(table) + " (\n"
+        return "create table " + targetName + " (\n"
                + string.Join(",\n", lines) + "\n);";
     }
 

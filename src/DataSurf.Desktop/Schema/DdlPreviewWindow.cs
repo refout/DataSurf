@@ -82,6 +82,7 @@ internal sealed class DdlPreviewWindow : Window
             BorderThickness = new Thickness(1),
             BorderBrush = Palette.Border,
             TextWrapping = TextWrapping.NoWrap,
+            MinHeight = 280,
             Text = ddl,
         };
         window.BodyPlaceholder = body;

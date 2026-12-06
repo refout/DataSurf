@@ -23,8 +23,10 @@ internal sealed class DiagramWindow : Window
     private readonly string _container;
     private readonly UiSettings _settings;
     private readonly Canvas _canvas = new();
+    private readonly LayoutTransformControl _zoomHost = new();
     private readonly TextBlock _summary = new();
     private readonly ScrollViewer _scroll;
+    private double _zoom = 1.0;
 
     public DiagramWindow(IDbSession session, string container, UiSettings settings)
     {
@@ -76,20 +78,32 @@ internal sealed class DiagramWindow : Window
         DockPanel.SetDock(_summary, Dock.Left);
         toolbar.Children.Add(_summary);
 
+        var zoom100 = ZoomButton("100%", 1.0);
+        var zoom150 = ZoomButton("150%", 1.5);
+        var zoom200 = ZoomButton("200%", 2.0);
+        var zoomGroup = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 4,
+            Children = { zoom100, zoom150, zoom200 },
+        };
+
         var right = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 8,
-            Children = { showColumns, refresh },
+            Children = { zoomGroup, showColumns, refresh },
         };
         DockPanel.SetDock(right, Dock.Right);
         toolbar.Children.Add(right);
 
         _canvas.Background = Palette.Background;
+        _zoomHost.Child = _canvas;
+        ApplyZoom();
 
         _scroll = new ScrollViewer
         {
-            Content = _canvas,
+            Content = _zoomHost,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             Background = Palette.Background,
@@ -333,6 +347,52 @@ internal sealed class DiagramWindow : Window
         row.Children.Add(name);
         row.Children.Add(type);
         return row;
+    }
+
+    private Button ZoomButton(string label, double zoom)
+    {
+        var button = new Button
+        {
+            Content = label,
+            MinWidth = 56,
+            MinHeight = 28,
+            FontSize = 12,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        button.Click += (_, _) =>
+        {
+            _zoom = zoom;
+            ApplyZoom();
+        };
+        return button;
+    }
+
+    private void ApplyZoom() => _zoomHost.LayoutTransform = new ScaleTransform(_zoom, _zoom);
+
+    /// <summary>自检 / 导出：按指定缩放离屏渲染 ER 图，高 DPI 位图避免放大发糊。</summary>
+    internal async Task<string> CaptureDiagramAsync(string path, double zoom)
+    {
+        for (var i = 0; i < 40 && Current is null; i++)
+        {
+            await Task.Delay(150);
+        }
+
+        _zoom = zoom;
+        ApplyZoom();
+        await Task.Delay(150);
+
+        var diagram = Current;
+        if (diagram is null)
+        {
+            return "ER_TABLES=0 ER_EDGES=0 zoom=" + zoom;
+        }
+
+        var width = (int)Math.Max(320, diagram.Width * zoom);
+        var height = (int)Math.Max(240, diagram.Height * zoom);
+        using var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96 * zoom, 96 * zoom));
+        bitmap.Render(_zoomHost);
+        bitmap.Save(path, PngBitmapEncoderOptions.Default);
+        return "ER_TABLES=" + diagram.Tables.Count + " ER_EDGES=" + diagram.Edges.Count + " zoom=" + zoom;
     }
 
     /// <summary>自检：把当前图像渲成 PNG，并打出统计。</summary>
