@@ -110,18 +110,17 @@ internal static class TreeP2SelfCheck
             }
 
             // 级别取数深度：Level1 列数应为 0，Level2 列数 >0，Level3 再读索引 / 外键。
-            window.SetIntrospectionLevelForTest(IntrospectionLevel.Level1);
-            await window.ForceLoadModelForTestAsync();
-            var colLevel1 = window.SnapshotColumnCountForTest;
-
-            window.SetIntrospectionLevelForTest(IntrospectionLevel.Level2);
-            await window.ForceLoadModelForTestAsync();
-            var colLevel2 = window.SnapshotColumnCountForTest;
+            // 直接读加载返回的快照，避开连接期后台快照回填对共享字段的竞态。
+            var container = window.TreeForTest.CurrentContainer;
+            var snapshotLevel1 = await ModelLifecycleCommands.ReloadSnapshotAsync(session, container, IntrospectionLevel.Level1);
+            var snapshotLevel2 = await ModelLifecycleCommands.ReloadSnapshotAsync(session, container, IntrospectionLevel.Level2);
+            var snapshotLevel3 = await ModelLifecycleCommands.ReloadSnapshotAsync(session, container, IntrospectionLevel.Level3);
+            var colLevel1 = snapshotLevel1.ColumnCount;
+            var colLevel2 = snapshotLevel2.ColumnCount;
+            var indexLevel3 = snapshotLevel3.IndexCount;
 
             window.SetIntrospectionLevelForTest(IntrospectionLevel.Level3);
             await window.ForceLoadModelForTestAsync();
-            var indexLevel3 = window.SnapshotIndexCountForTest;
-
             window.ForgetModelForTest();
             var afterForget = window.SnapshotTableCountForTest;
 
