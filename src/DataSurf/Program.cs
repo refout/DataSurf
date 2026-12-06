@@ -1,20 +1,31 @@
-﻿using DataSurf.Abstractions;
+using DataSurf.Abstractions;
 using DataSurf.Agent;
 using DataSurf.Core;
-using DataSurf.Desktop;
+using DataSurf.Desktop.Shell;
 using DataSurf.Providers.Postgres;
+using DataSurf.Providers.MySql;
 using DataSurf.Providers.Redis;
 using DataSurf.Providers.Sqlite;
+#if SQLSERVER_PROVIDER
+using DataSurf.Providers.SqlServer;
+#endif
 
 namespace DataSurf;
 
 internal static class Program
 {
-    private static async Task<int> Main(string[] args)
+    // 桌面模式必须在入口线程起 UI，剪贴板走 OLE 要求这个线程是 STA；
+    // 所以 Main 不标 async，只有非界面的模式才转到异步分支。
+    [STAThread]
+    private static int Main(string[] args)
     {
         var factories = new IProviderFactory[]
         {
             new PostgresProviderFactory(),
+            new MySqlProviderFactory(),
+#if SQLSERVER_PROVIDER
+            new SqlServerProviderFactory(),
+#endif
             new SqliteProviderFactory(),
             new RedisProviderFactory()
         };
@@ -22,6 +33,30 @@ internal static class Program
         var mode = args.Length == 0 ? "desktop" : args[0].ToLowerInvariant();
         var rest = args.Length <= 1 ? Array.Empty<string>() : args[1..];
 
+        // GB18030 等代码页在 .NET 里要显式注册解析器，导入时才能按声明编码读文件
+        System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+
+        DataSurf.Core.Diagnostics.Log.Initialize();
+        DataSurf.Core.Diagnostics.CrashReporter.Hook(mode);
+
+        if (mode == "desktop")
+        {
+            var host = new SessionHost(factories);
+            try
+            {
+                return DesktopShell.Run(host);
+            }
+            finally
+            {
+                host.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            }
+        }
+
+        return RunCommandAsync(mode, rest, factories).GetAwaiter().GetResult();
+    }
+
+    private static async Task<int> RunCommandAsync(string mode, string[] rest, IProviderFactory[] factories)
+    {
         await using var host = new SessionHost(factories);
 
         switch (mode)
@@ -34,9 +69,6 @@ internal static class Program
 
             case "mcp":
                 return await McpEntry.RunAsync(factories);
-
-            case "desktop":
-                return DesktopShell.Run(host);
 
             default:
                 Console.Error.WriteLine("未知模式：" + mode);
@@ -91,3 +123,4 @@ internal static class Program
         return failed == 0 ? 0 : 1;
     }
 }
+

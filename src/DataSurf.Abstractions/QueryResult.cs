@@ -1,7 +1,15 @@
 namespace DataSurf.Abstractions;
 
 /// <summary>结果集的一列。类型名保留数据库原文，不在这一层做归一。</summary>
-public sealed record ColumnInfo(string Name, string TypeName, bool Nullable, int Ordinal, bool IsPrimaryKey = false, bool IsIdentity = false);
+public sealed record ColumnInfo(
+    string Name,
+    string TypeName,
+    bool Nullable,
+    int Ordinal,
+    bool IsPrimaryKey = false,
+    bool IsIdentity = false,
+    string? Comment = null,
+    string? DefaultValue = null);
 
 /// <summary>
 /// 一次执行的结果。行用 object 数组承载原始值，由界面层决定如何呈现，

@@ -1,6 +1,3 @@
-using DataSurf.Core;
-using Xunit;
-
 namespace DataSurf.Core.Tests;
 
 /// <summary>

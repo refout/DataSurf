@@ -13,6 +13,7 @@ public sealed class SessionBroker : IAsyncDisposable
     private readonly SessionHost _host;
     private readonly ConcurrentDictionary<string, IDbSession> _sessions = new(StringComparer.OrdinalIgnoreCase);
     private readonly ConcurrentDictionary<string, string> _environments = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, bool> _agentAccess = new(StringComparer.OrdinalIgnoreCase);
 
     public SessionBroker(IReadOnlyList<IProviderFactory> factories) => _host = new SessionHost(factories);
 
@@ -25,7 +26,8 @@ public sealed class SessionBroker : IAsyncDisposable
         bool readOnly,
         CancellationToken cancellationToken,
         SshTunnelOptions? tunnel = null,
-        string? environment = null)
+        string? environment = null,
+        bool allowAgent = true)
     {
         var session = await _host.OpenAsync(
             new ConnectionProfile(providerId, name, connectionString, readOnly, environment, tunnel),
@@ -33,8 +35,13 @@ public sealed class SessionBroker : IAsyncDisposable
 
         _sessions[name] = session;
         _environments[name] = environment ?? string.Empty;
+        _agentAccess[name] = allowAgent;
         return session;
     }
+
+    /// <summary>该连接是否允许智能体读取元数据与采样值。</summary>
+    public bool IsAgentAllowed(string name) =>
+        !_agentAccess.TryGetValue(name, out var allowed) || allowed;
 
     /// <summary>会话所属环境，未声明时为空串。用于生产环境写保护判断。</summary>
     public string? EnvironmentOf(string name) =>
@@ -50,6 +57,7 @@ public sealed class SessionBroker : IAsyncDisposable
         }
 
         await session.DisposeAsync();
+        _agentAccess.TryRemove(name, out _);
         return true;
     }
 

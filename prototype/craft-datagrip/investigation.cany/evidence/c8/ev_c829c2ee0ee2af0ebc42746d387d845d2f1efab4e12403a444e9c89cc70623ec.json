@@ -1,0 +1,2179 @@
+{
+  "id": "ev_c829c2ee0ee2af0ebc42746d387d845d2f1efab4e12403a444e9c89cc70623ec",
+  "subject": {
+    "kind": "jar",
+    "sha256": "79ca7668f584e24fb6aa2b44e6c26712392af17192e97b0751ea09df8a56f3bd",
+    "name": "intellij.database.impl.jar"
+  },
+  "operation": "core_archive_show",
+  "params": {
+    "if_tampered": true,
+    "limit": 300,
+    "max_depth": 3,
+    "max_entries": 200000,
+    "max_total_bytes": 4294967296,
+    "offset": 0,
+    "path": "C:\\Users\\xizxi\\AppData\\Local\\Programs\\DataGrip\\plugins\\DatabaseTools\\lib\\modules\\intellij.database.impl.jar"
+  },
+  "result": {
+    "by_kind": {
+      "binary": 2,
+      "html": 1,
+      "java-class": 2406,
+      "javascript": 2,
+      "json": 1,
+      "text": 48,
+      "xml": 5
+    },
+    "containers": [
+      {
+        "declared": 2465,
+        "entries": 2465,
+        "kind": "jar",
+        "path": "",
+        "truncated": false,
+        "zip64": false
+      }
+    ],
+    "content_id": "inv_74e291c63bd4e9ead31f5009d7762015c3b5af8aad875a4aee1efaa0c73654cf",
+    "contradictions": [],
+    "entries": [
+      {
+        "depth": 0,
+        "kind": "xml",
+        "path": "DatabaseProductivityFeatures.xml",
+        "sha256": "11da5721df5ebe759624a7e94fc9bae39102cfb366c0b8812539c779ff618686",
+        "size": 3140
+      },
+      {
+        "depth": 0,
+        "kind": "binary",
+        "path": "META-INF/intellij.database.impl.kotlin_module",
+        "sha256": "3fde096ca715c9a0b70d4c04d54806261c9784442ab8f605aafcdd93daa50fc3",
+        "size": 4374
+      },
+      {
+        "depth": 0,
+        "kind": "xml",
+        "path": "colorSchemes/DatabaseDarcula.xml",
+        "sha256": "1cdf7da22094a4a12469b705a2aeae63e199cffadcdc129ced16d197f7c1511b",
+        "size": 340
+      },
+      {
+        "depth": 0,
+        "kind": "xml",
+        "path": "colorSchemes/DatabaseDefault.xml",
+        "sha256": "c9dd24878fbce6559604e4165c70cb638fe71bf3f74ccf08407679f2c3df1970",
+        "size": 340
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/AddDataSourceFromTemplate.class",
+        "sha256": "eec076bcdb2be7d9bcc90b2876764115b27a876382c569e38e129a533433355e",
+        "size": 4541
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/DatabaseEventLogCategory.class",
+        "sha256": "2d9fc06d555621dba9ce62d958b22ed0f69d6079155b6908e319793192f64d3d",
+        "size": 1604
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/DatabaseFeatures.class",
+        "sha256": "f64434f171df31a6b539b25135a908ea6e369daf5f92d98f377493c78f9aa9ff",
+        "size": 344
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/DatabaseNotificationIdsHolder.class",
+        "sha256": "37180751dcd6e95e2a3311ec15ebabb9531cd3fe03233b86616e3deecf001de3",
+        "size": 1189
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/DatabaseToolWindowFactory.class",
+        "sha256": "9814c2c921f491134a64f1299769c4e17fdfd723c28b458604e69dda12b366cf",
+        "size": 4374
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/DbEditorObjectRule.class",
+        "sha256": "e106252f379b1e73d38b1b34f9cb11e066c4752733a24e9e4843393b0e936047",
+        "size": 3221
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/HelpID.class",
+        "sha256": "63b789afa40ede355c4e46fdc4b5cec77edeb3adec5fa4b9cdb03e48c32a2b6f",
+        "size": 2418
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/access/DatabaseCredentialsUi.class",
+        "sha256": "60d026f0ebd87da01100aee9563754f1bb67398b9775a03a4dbff7f9508e91ba",
+        "size": 8264
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/access/LocalCredentialManager$safe$1.class",
+        "sha256": "e7da08ab9e252c7a451f80a7fb90aebd7100280b9f381e4151a72acb776283cc",
+        "size": 2859
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/access/LocalCredentialManager.class",
+        "sha256": "d7bbe04f50e210246d056dfcaec8c6502ab65574d202310fc2cd42a18cd42aab",
+        "size": 1243
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/access/OneTimeCredentialManager.class",
+        "sha256": "9a23444d2d3ad8638deaebe0a5cc732a46b0a1516072d2cce359a66ba7a85df8",
+        "size": 2781
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ActionAvailability.class",
+        "sha256": "4d6bec32c0a78b433adf5d425e4a54e31cf752fff300aff956302bef5a3ec38b",
+        "size": 2279
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ActionStatus.class",
+        "sha256": "8ac6047ce667196978d847cbf8d12b816a2fb2cf85f9642329aacd344dc223cc",
+        "size": 1649
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AddDataSourceFromCloud$getActions$1$1.class",
+        "sha256": "0a225da383e1f06539b93620e92d6b5cbb6fa7e4b21200583c0645cfe05f1aa8",
+        "size": 3853
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AddDataSourceFromCloud.class",
+        "sha256": "da7899e6497d59e5a23969f80dd9f06dd64bfdb71252c02521693c36ad9f7567",
+        "size": 8555
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AddDataSourceFromPath$1$1.class",
+        "sha256": "bb3bbc6e156f7f8676aca639621a4f970e7f029063a3e9d8f91a68659efd631a",
+        "size": 1928
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AddDataSourceFromPath$1.class",
+        "sha256": "0683c2cdb90d09ca12fe15d2c732390bd423c80fde0cf703dccf2843384f42a9",
+        "size": 9299
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AddDataSourceFromPath$FromDialog.class",
+        "sha256": "b0ad218ef420b40798f0a158c99f9f5d32c9ccab45876c281229946a0b0f31a5",
+        "size": 3407
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AddDataSourceFromPath$FromThat.class",
+        "sha256": "7dfaf0871ecd25a4b69968a8c717b26e13c4375738d62a04a09799224db2a511",
+        "size": 3935
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AddDataSourceFromPath$Here.class",
+        "sha256": "a1ad0b8585b57d53a821635d29b55afdfdde5bf489a9bfe6064f9b86f900178a",
+        "size": 3965
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AddDataSourceFromPath.class",
+        "sha256": "41ea33be1bb6568d0452982c84a8822fcfcb5ef83d314a6bfae3f48081a7852d",
+        "size": 10728
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AddDataSourceFromUrl$1.class",
+        "sha256": "397caaf0b5c1e6d7fcba0ef4bd0fa34e78a6152f091de093d732a9463f0f9136",
+        "size": 5226
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AddDataSourceFromUrl$MyDialog$1.class",
+        "sha256": "f093cba2950e8f79741b0c5e6e36054420ceb07f8a9a06645f144a2dcdc25a7e",
+        "size": 2692
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AddDataSourceFromUrl$MyDialog$2.class",
+        "sha256": "a3f9821b52134caf3db839e1c27fd5a8a85d26c182d28f5b08d82f35303c2226",
+        "size": 1186
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AddDataSourceFromUrl$MyDialog.class",
+        "sha256": "41d28d7119e2504a7949473f9e1544e96cc2bf0f0a41d4c126316dc644504bf7",
+        "size": 9824
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AddDataSourceFromUrl.class",
+        "sha256": "c7afe851750861292cfdddffe69030bbacb0dae0ada6b0932c1c721c4331aac8",
+        "size": 5985
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AddSrcStorageToFilesInternalAction.class",
+        "sha256": "1a65dfcbd6895d7d97d09233bede8b27bb84e2120f21fc56f213b9ad1139ecca",
+        "size": 5639
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AddWorkspaceDataSource.class",
+        "sha256": "f4c0a40bcbf26f7a611f1614cfb1f6b463bf466c4ee32c41df337ff6bd8f8703",
+        "size": 4020
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AddWorkspaceDataSourceKt.class",
+        "sha256": "2b78b6b74fc7fba4253b817b36dba80e5650c7da2fbccdcfc7d4811a0b7d39dc",
+        "size": 12483
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AssignColorAction$UpdateProjectColors.class",
+        "sha256": "331966164a5c209cbd3653af5904b35cecd62fd4c41d4bc0de277f75481b3c54",
+        "size": 1343
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AssignColorAction.class",
+        "sha256": "510ebe70d8f7e4212338c7864483e56450d1758bec4a811617b403e869279e83",
+        "size": 10881
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/AsyncActionUtil.class",
+        "sha256": "d9c0199b2b183b4a57a2530447c197d363fa7dbbb0038826af27810792e0baf0",
+        "size": 6197
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/BaseRefreshAction.class",
+        "sha256": "da6b85e42ed68d690f12484b7a9277fa162031654df27123cf3f3591153bff58",
+        "size": 3437
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/BasicElementAction.class",
+        "sha256": "853028445ec6a5835737f1cca8455302c66189ad5359d52aca755bef42aa0f58",
+        "size": 5066
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/BasicElementActionFun.class",
+        "sha256": "2905ddba89c73093d8bc544461d18646a6920042e2b8e6b80c4ce322abab6982",
+        "size": 7898
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/BrowseConsoleHistoryAction.class",
+        "sha256": "30c8eb481a51f916d97d2530af66c24c2af494a663eeea7fd314e4bfe50fa0b5",
+        "size": 4357
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/CancelRunningStatementsAction.class",
+        "sha256": "4bc272b06c200aaca95bd9ac3b3b7c5f2b6a1421841203f111da9769f7c793cc",
+        "size": 6526
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ClearDataSourceHistory.class",
+        "sha256": "ae74ddc6335af493a6df39536b7150725cc3dc5e405399343e09b8355f9b92fa",
+        "size": 2478
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ClearDbSrcStorageAction$1.class",
+        "sha256": "e2ced22c11b4d37bf12884c6c791fc3113f2a0d493b2bead3fc54aa68278fe73",
+        "size": 3316
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ClearDbSrcStorageAction.class",
+        "sha256": "88a01cbb07a9487489a3665d8aec0b52fe4c0287d009cc658b615fa75a25fd47",
+        "size": 4171
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ConsoleNamespacesEvaluator.class",
+        "sha256": "bd128906310955a2a5fea84659f38239dd610b0cbd7e4197107940a1d14a6026",
+        "size": 7022
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/CopyDdlFromDbAction$actionPerformed$1$1.class",
+        "sha256": "d6bc033af33ca226d5e5a55b83522844cc0e3c4001af99e90f33247059bb180a",
+        "size": 6586
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/CopyDdlFromDbAction$actionPerformed$1.class",
+        "sha256": "53d275e1a180d33a200a3423b2ca11d4d59fa4b822e2872676769997d5c488df",
+        "size": 5642
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/CopyDdlFromDbAction$generateDbDdl$1.class",
+        "sha256": "ceebccdc58326a6d2d3ed1fdc8db64fff78f7c4a968c5fa67c93ebab9c02f68b",
+        "size": 2669
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/CopyDdlFromDbAction$generateDbDdl$2.class",
+        "sha256": "5b06571e74ffe064187cfb41013594f01603accbaf6069101cb57a43d66fff72",
+        "size": 2606
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/CopyDdlFromDbAction$generateDbDdl$3.class",
+        "sha256": "908c7b1c12135eb2cbfa04734e4594fc6fd28b6395ce33a1be2e9e7ea006e833",
+        "size": 2900
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/CopyDdlFromDbAction.class",
+        "sha256": "2391c956abeff2e1492427b2595dc08c4c070f3ff3c06569ba3bd8ff843f5930",
+        "size": 20029
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/CopyQueryPlanToBuffer.class",
+        "sha256": "57fd8b41ea61def628dad51e09571b9e8d6e0455d2dc552a0fa81a649be1eae1",
+        "size": 3705
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/CreateCloudDataSourceAction.class",
+        "sha256": "f2b7eecfc776a3ecae3a2a2e7f4ec942a0f0ed41bf8e53e9dc7e356d83e4c555",
+        "size": 2613
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/CreateDataSourceFromSettings$Companion.class",
+        "sha256": "1d273f88ea9dc6c820cf2558ad0a36458adba2fa0daeb433154289a93520c4c7",
+        "size": 1188
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/CreateDataSourceFromSettings.class",
+        "sha256": "1de3cf4a265c2fec83aff8fc2bd0bdf51d7fc0a323897b0830cd89886e9d8c2a",
+        "size": 6477
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/CreateDdlMappingAction.class",
+        "sha256": "8046893a213ccecdf4f2f95ac61ac277e56a2d8c9e8d38c34f9cc21b664631e0",
+        "size": 6446
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/CreateNewPopupSupport$installWorkspaceHint$2.class",
+        "sha256": "3891d982ede5a7bef70edf273a3d9a7349ff19a15811836759bdc89817941bb2",
+        "size": 2105
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/CreateNewPopupSupport.class",
+        "sha256": "ad848854efdada8024323b8b35c7ea910a6e2cbf870f2a9a82ce09b8b7170d68",
+        "size": 8708
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DataSourceFromModelInternalAction.class",
+        "sha256": "3c3122d46d12b5cf17bdb1e3217927995ae502be5c36647057af2320ddd427c5",
+        "size": 9089
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DataSourceQuickFixAction$MyFixAction$1.class",
+        "sha256": "70efdcf1d13cda8e822ed2081f8459fc54855cb76b6eba203a1c1864bf7998c7",
+        "size": 3617
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DataSourceQuickFixAction$MyFixAction.class",
+        "sha256": "2890b35608fbfb7a33933b887e3642f30ba19b643fff4ac449e8866f48ee1cac",
+        "size": 3925
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DataSourceQuickFixAction.class",
+        "sha256": "4a68d482e93fb19a5a821451556454828c8e532a008bc72ddbf0a7a2c69912cb",
+        "size": 5476
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DataSourceSettingsHelperKt.class",
+        "sha256": "84254ebd59ce8b5247869ea2ae88f17f8aa2c15d27810fa1687bde7018cb4228",
+        "size": 16617
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseActionPromoter$ActionClassNames.class",
+        "sha256": "1b3208a099777d38cb906fe971fc43d8414a68f5d0ef6b1b5826c29e8fb0d226",
+        "size": 6139
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseActionPromoter.class",
+        "sha256": "ef9b916b05594b9e069add7de088c361ffdc61b5641096833e122d36f4ffe78d",
+        "size": 6286
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseKeymapExtension.class",
+        "sha256": "c2982558d9afaeea85f8106dcbb521ba5a78b1e1b59f616d2645b89cc19484f0",
+        "size": 8432
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseSafeMode.class",
+        "sha256": "892b58e8264302d7184ade1e74fa3de1d535475762ffb7124c7ab4d3646604fc",
+        "size": 2376
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseSessionActionBase.class",
+        "sha256": "8910f465c3ec204f26636047e603fbadfea60bd055eafd002ffd43ecb8397198",
+        "size": 3355
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseToggleNotebookModeAction.class",
+        "sha256": "92280fdf6a93704b04f0c28951b09decf60de2b81ce319d4177d40bcfaeb980f",
+        "size": 7173
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$1.class",
+        "sha256": "2dd277613579387f276da62b996bae792f85801644d655587f742fc623683847",
+        "size": 2920
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$2.class",
+        "sha256": "69158a22a41e963d15fe979cdafcb24c7acb7c9e8254c3911d8747519965630f",
+        "size": 1004
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$3.class",
+        "sha256": "1a72a2306b627eaf773d2aad3316a2dcd68a2318478199ae13a96a87679908c5",
+        "size": 1004
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$4.class",
+        "sha256": "146740b246042fcacd6778c83167abeda49dc1416bbec7f77a4354ea99ba176e",
+        "size": 991
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$5.class",
+        "sha256": "25166bd6ea7877b7462838df5e80164632a9830706acb7bf32dcb1bd59f8b0d8",
+        "size": 996
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$AddActionGroupPopup.class",
+        "sha256": "8cee7dada6c3e598886f8ad43369ddb0ef54a86c93b589812179ea6a7effd977",
+        "size": 5424
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$AddDataSourceFromPathAction.class",
+        "sha256": "0f72536a030a4b31629cde4ac40330fe172d8e7eb35f5e21cd979557242f9caa",
+        "size": 1655
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$AddDataSourceFromThatAction.class",
+        "sha256": "d9360f1eb2a3b74a60d241626b6f0614eeeda5a9b7dc3537fbfeffe1ac1f9d48",
+        "size": 1651
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$AddDataSourceFromUrlAction.class",
+        "sha256": "7c8113e0ca204b760c738d225df124d2aaf957dd3179a01b108e36999e1a532b",
+        "size": 1562
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$AddDataSourceHereAction.class",
+        "sha256": "b3b09a0a23a27712e0133f7c0131b0838615eea5a687b4984311928cee2f7547",
+        "size": 1631
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$AddDataSourcesGroup.class",
+        "sha256": "e1fdf86a0a4b460e8a877545d43b44939673b78c344e4ed04ed4a99f6b3a6bdd",
+        "size": 8642
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$AddDriver.class",
+        "sha256": "a90bc370121f26488907088b20446ab778e3021ec80b9557bd38fd0e76c84682",
+        "size": 3833
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$CopyAction.class",
+        "sha256": "173985400f66437c8a935d42a03591c052a6dd486482f06bb0a1fc11cd39857f",
+        "size": 6858
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$DataSourceActionBase.class",
+        "sha256": "7836d1431ad6c359630633701c3f2a88556882b2cf04113cf98d5fbcd2dfab6e",
+        "size": 7645
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$DataSourceFactory.class",
+        "sha256": "6ad5f786e1371f90c1df035c9579baea96c42c18130dce2961e0fdacd15d20ac",
+        "size": 826
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$DeactivateAction.class",
+        "sha256": "0c0ef16ce082c93b7b74f7ddbd5f6486fcdc2b3f1758f4405df625149e035c25",
+        "size": 5143
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$DiagnosticsGroup.class",
+        "sha256": "597c65c94e1d0d49216a5c42819baa082c33fb67356bf0fe600a947edec38e64",
+        "size": 4779
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$DiagramsPopupGroup.class",
+        "sha256": "5a7e9d9abafe128432017e3c4c256fbabfd222cdcc848af732615f0a2c02b244",
+        "size": 2634
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$DropAction.class",
+        "sha256": "1117d155b3f0c933a33278dd884c5264b877d9308735ecffb293050e23dac9d6",
+        "size": 5973
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$FilterAction.class",
+        "sha256": "76aac8716adb699ac19f0d249d770ab33b8bbcf8081c9a7e3cb5c47ca67c106d",
+        "size": 6973
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$FindUsagesActionGroup.class",
+        "sha256": "7ae6d17fc25afff5c947fa078ca701aeab5872bbc474657dc0c636d150a8c179",
+        "size": 3024
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$ImportExportPopupGroup.class",
+        "sha256": "72240b4c6f9db1025ce9061c06a69d59bf8b10ac6a8732f5353bb07aab781be1",
+        "size": 2646
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$MoveToGroup$1.class",
+        "sha256": "c37c2feb1019a29b8d7692ebb08a41c734e12ddcc577ea9e8a7c64ec7fec06e3",
+        "size": 5360
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$MoveToGroup.class",
+        "sha256": "89e049f606f6be64f58acd86527e3bc7cb9bf5280ef423ced4db7fa4fc1b1ebc",
+        "size": 13133
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$NavigationActionGroup.class",
+        "sha256": "e47b9b1c81cbe2514bb21018590181d14d171949cf1e120f53217e82c2cbbac0",
+        "size": 2930
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$NewGroup.class",
+        "sha256": "92bcf8dbdb6e707bf189dd90fd003b0b4b98b794f3a0931adb297a0db3752fa2",
+        "size": 2677
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$RefactorActionGroup.class",
+        "sha256": "a0ecc7bcb33b9ebc0060699ca521fde3be2755e47acb306438fca8fa2f8df901",
+        "size": 2211
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions$ToolsPopupGroup.class",
+        "sha256": "8a88118e5da8965955b6491b9f82aa9a54ca145e10b9293162ca4ddd8b195cd6",
+        "size": 4521
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewActions.class",
+        "sha256": "85175462a19573e8a65a5bfa59a9171a0a212e0f95159d323188fea348b0bc9a",
+        "size": 21017
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewEyeGroup$EyeButton.class",
+        "sha256": "79239360f583906ed09385964334244bcde777c0d86a4c0fd691751755e3ed1f",
+        "size": 3856
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DatabaseViewEyeGroup.class",
+        "sha256": "e4268b417ad3ac835e4fe458ce7fb1f5f9133dcefa85569a417c99c1132aa91a",
+        "size": 1789
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/Db2DbmsOutputHandler.class",
+        "sha256": "e9a6ea9eb4db0ef0890ab8ece189c41827fdeee10b15857207e296306a9d49dd",
+        "size": 1440
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbActionUtils.class",
+        "sha256": "7f1574e04d7f725b699db4a2d94a2ad4abf105edec09d98ff462cf1f318c29e0",
+        "size": 9156
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbContextTemplateGroup$Companion.class",
+        "sha256": "e5aedcbcde4fc083fe459fe13877015a5e461da7cb9d2b06109066bb6f517a98",
+        "size": 9561
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbContextTemplateGroup$DbContextTemplateAction$actionPerformed$listener$1.class",
+        "sha256": "ffee51211cb97c68e32e39c961f866cdad931fc751ad4164efef226e3316f7ef",
+        "size": 2246
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbContextTemplateGroup$DbContextTemplateAction.class",
+        "sha256": "3c34efb15cf74f939c6256aeeddf38149bdd29565d5dad3ff13d094c5fee87c6",
+        "size": 5595
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbContextTemplateGroup.class",
+        "sha256": "1efd35c3bff612a5d5da0c38f583c7e66b81fbf42ba7e2048a9c6b56f47cfefd",
+        "size": 4997
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbDeleteProvider$1.class",
+        "sha256": "22d1a41aca49fda3d8f9cc91fff2f358fdcf49ae97b0921737a8753b5842f090",
+        "size": 1754
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbDeleteProvider$2.class",
+        "sha256": "aee29bbc62b5f147c96608118b3369f8c9fea7fff6cd28ec8c3dd6e289f963d6",
+        "size": 8712
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbDeleteProvider$DataSourceDeleteProvider.class",
+        "sha256": "ac178fa065c5fbe9410b6163c03e54d303dd4110d3420278ec5ff087da60162d",
+        "size": 5928
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbDeleteProvider$DbElementDeleteProvider.class",
+        "sha256": "e10c1d7bd6ff284b76953d8d14fbdfe128834b9a563a42099411736d8590d3f2",
+        "size": 6612
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbDeleteProvider$DbTreeDeleteProvider.class",
+        "sha256": "08174c595335adbe3143d235e3d5d4994a0f1cfe0055c3c5a47e413075b2421a",
+        "size": 6988
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbDeleteProvider$DbVirtualElementDeleteProvider.class",
+        "sha256": "6aa7593136defff59aaf064c7a30a1fb3ae5d935ec3fc9222d7eb40b960d7046",
+        "size": 9570
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbDeleteProvider$DdlElementDeleteProvider.class",
+        "sha256": "467187543866d4dfb2762cffeceb5114fdd9fae0dbefa3c6a00ef7d01be6357b",
+        "size": 10123
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbDeleteProvider$QueryFilesTreeDeleteProvider.class",
+        "sha256": "313eb7acedc576a270236018fc6e784c6f7292a99f86a8596993267f76524ec1",
+        "size": 2877
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbDeleteProvider.class",
+        "sha256": "29dea96ed97a57d65bfe5d040d04fa39fa94a76929093d05a0d4a943d19bef44",
+        "size": 19344
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbGoToFileCustomizer.class",
+        "sha256": "2b45ceaa6a6d851c66cd749e53b80e185ebc6cce37fabc5a8eeab2d2080409cd",
+        "size": 2144
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbObjectsSEContributor$Companion.class",
+        "sha256": "194d138469bd989e48139a873046979b1da11bdc5ae78fdecac005e104f8ccda",
+        "size": 8611
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbObjectsSEContributor$CustomFiltersAction.class",
+        "sha256": "46d4cb95868c169ffe3cbfd161bf9f4047c89625d487f85d832a29e178d59269",
+        "size": 5257
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbObjectsSEContributor$Factory.class",
+        "sha256": "057a40798bd6d37524ecf929d1548b3ca4295dcea0946a10e051643e799ceac6",
+        "size": 2383
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbObjectsSEContributor$FilterStateService$SetState.class",
+        "sha256": "84350cded191e48b793cce730caaf7b045de3c0a18a4d749bf6708e7e1f8b541",
+        "size": 2553
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbObjectsSEContributor$FilterStateService.class",
+        "sha256": "bbf3b215b937925fb250248066e28ea06d45a1e1ce8cc3cd3d63853c3e9af384",
+        "size": 2716
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbObjectsSEContributor$MyContributor$filterObjects$1.class",
+        "sha256": "d468c536a02ec3f9cd120998464ebde68355b57399a58d791b90dd62f657e743",
+        "size": 1794
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbObjectsSEContributor$MyContributor$filterObjects$2.class",
+        "sha256": "9823c8497d932ca38636e415a52da1dbed5dee2a03b24050e43b9e14ece2d743",
+        "size": 1794
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbObjectsSEContributor$MyContributor.class",
+        "sha256": "457208990a2a8cb3f731f2913094af5bbaf2367b6679ad486853c25bc741a824",
+        "size": 4806
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbObjectsSEContributor$MyGotoModel$getItemProvider$1.class",
+        "sha256": "bfefa6c5b5a68546c39ae0bd3d05ea2052bfc9cd278965dce2acfb10926e37c3",
+        "size": 4809
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbObjectsSEContributor$MyGotoModel.class",
+        "sha256": "c215a4c4fd3ce0f94c829477407587be29de631951b12ab2671b3dfd7a1132df",
+        "size": 7529
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbObjectsSEContributor$getActions$$inlined$sortedBy$1.class",
+        "sha256": "a1f1873bafd585dbc2fcc19d3866628a54f61c1513e114ae6479dee72b9a3a2f",
+        "size": 2116
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbObjectsSEContributor$getActions$catFilter$1.class",
+        "sha256": "dfdf59f4973e72adc090d352be723341b907724165e2d8727ed6081aea043c4f",
+        "size": 1680
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbObjectsSEContributor$getActions$catFilter$2.class",
+        "sha256": "b608aba113b733c96c91ea7bae6be2df1b6a4b32a0c72198f92cc848547c2831",
+        "size": 1151
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbObjectsSEContributor$getActions$dbmsFilter$1.class",
+        "sha256": "01241fb13af8e37a8ab87c69e885b09237d9bb78c1ee234d7ce9cbecbffef0ce",
+        "size": 1614
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbObjectsSEContributor$getActions$dbmsFilter$2.class",
+        "sha256": "7b7d091260f552ae91f5d4be7a2922d35bb29ad50ee480d3e13389417107c60f",
+        "size": 1600
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbObjectsSEContributor.class",
+        "sha256": "19643b9c452a2ff3592804ebdc5bea9c06a5595b77b218bf18301720f3441c96",
+        "size": 19696
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbProcessDebugInternalAction$1.class",
+        "sha256": "6905060a1b302a472aa095b4b260dd79f0e6b48e68a849496a06343135ede355",
+        "size": 3534
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbProcessDebugInternalAction.class",
+        "sha256": "1349d58f14ee5599591d9a75cc0823416ddd60368ace7545ccdef3b3609a3f16",
+        "size": 6533
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbmsOutputHandler.class",
+        "sha256": "aba9aa947ac2dfde6cc4755c1377bace3acd2dcf817a017e2e233812a2585eb8",
+        "size": 8770
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DbmsOutputHandlerStub.class",
+        "sha256": "52d2acfae5da103acb969cb76b1697109a40d26fdcd310d44255bafbb6887a81",
+        "size": 1960
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DdlActions$CommentOnObjectAction$1.class",
+        "sha256": "ea4c3b5b173bc4909e123c00bf5881364401fe6cafd6411ccd164c27fa1639c6",
+        "size": 6714
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DdlActions$CommentOnObjectAction.class",
+        "sha256": "8ba1924370eabaec45be33b12b77164f7cff6444bb7e9421e499ebd73bd0d52e",
+        "size": 6167
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DdlActions$DropForeignKeyAction.class",
+        "sha256": "d3d180b82097d2698286b688f3f9a7f58efe7e40a3f26257a687aa022d5f18d5",
+        "size": 8417
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DdlActions$DropPrimaryKeyAction.class",
+        "sha256": "3c654099e6a6abd9290f8edefa2d93d4c3aded47cb3ae3347c264f4fd38dcfbf",
+        "size": 7173
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DdlActions.class",
+        "sha256": "7e1b582510cac6d27d0ccd99256160b41851d6565649094575765efd5277525e",
+        "size": 3117
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DiagnosticRefreshAction.class",
+        "sha256": "5e68ba747f898d9993a8d84be0bc5be66090a6402d0ec7b05de15c690c6fb070",
+        "size": 3194
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DialogPromoBannerKt.class",
+        "sha256": "232dd256ae5c0d63c47bc00b372b27b076bc6720d012679ed4ea166cb74a4d23",
+        "size": 2803
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DumpToDdlDataSourceAction$Configured.class",
+        "sha256": "2bcc550c3594b1522c4d4e5fa8cce090860f59e9cc04a486f9f2617b9c078c99",
+        "size": 9505
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DumpToDdlDataSourceAction$LayoutAction.class",
+        "sha256": "17c08a7276aa09997b794c344708f10947c5b0d435167bcb7f76997a5d696d31",
+        "size": 6514
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DumpToDdlDataSourceAction$chooseSqlDataSource$2.class",
+        "sha256": "7af739c37997f0be9c524b64da3f9eb4aa3cececc660c036d852af6f05da410f",
+        "size": 3975
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DumpToDdlDataSourceAction.class",
+        "sha256": "e6439afd7f57b3190765528eed8b65c97e778a605a17f6f2668e7f9d8da44b05",
+        "size": 20417
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DumpToDdlDataSourceActionKt.class",
+        "sha256": "5acf3f5e6a7c232806bfc32b7ba90764a1c60167a3ce6c2cf1a722aca80c75dd",
+        "size": 31998
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DumpToDdlDataSourceFileManager$Companion.class",
+        "sha256": "bace5f82bfe6aeb8a6eb7c7434d7e254c89a57f4681ad76d02fd78bbbbfb1f68",
+        "size": 1056
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DumpToDdlDataSourceFileManager$Session.class",
+        "sha256": "2ea51a3932787d257d9659b1cddd46ec352e3acaf39ae263fd858674f8db0c0a",
+        "size": 8924
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DumpToDdlDataSourceFileManager.class",
+        "sha256": "f5c1365552fe295a116adfbceea7413ea0707982872588aa7f0c09489f2bb343",
+        "size": 14923
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DvOptionToggleAction$Companion.class",
+        "sha256": "f6d58ee24b792b7fdfe8bcd26506de189fcff0cecd9ff3e9e6c6eb060901dfc5",
+        "size": 1910
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/DvOptionToggleAction.class",
+        "sha256": "b6402b5988e494fbd63aa6816a8bf382511be048b01b70d7819dabb3afe44ad6",
+        "size": 7503
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/EditExternalDataAction.class",
+        "sha256": "42a736635a4c40d0b77635b456343fba02899a24e64ae463e6d6ed2530099682",
+        "size": 4159
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/EditSqlParameterAction.class",
+        "sha256": "7f13363cbdbd01819b6ebad05327bbec3f5d6df7fa9e247bb32e2b4a5d7125eb",
+        "size": 5830
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ExplainActionBase$Raw$Analyse.class",
+        "sha256": "907481132a66541fbf4b8670b1b8ab0493b82d7b69ddd7540665c3621c7ad0be",
+        "size": 534
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ExplainActionBase$Raw$Plan.class",
+        "sha256": "c12deb32c85b2bd5176393f92fafd9061e4dd6cb15abbe5d2b59969c6f6037bc",
+        "size": 525
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ExplainActionBase$Raw.class",
+        "sha256": "b9abfcfbdba7d192a6d1a9407c0766b49bbbb1f3eb2ade8d61f093a00fa12eb0",
+        "size": 17475
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ExplainActionBase$ShowMissingExplainTab.class",
+        "sha256": "598ed47e9fe8c873a47e897ccc6d4967f7015b2058b8fff88b7689bbefad5f97",
+        "size": 8611
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ExplainActionBase$Ui$Analyse.class",
+        "sha256": "1952e0f5f2cbd27f71bed4966b1fd3fd3dd664aa30ec328274154db7da351fd2",
+        "size": 530
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ExplainActionBase$Ui$Plan.class",
+        "sha256": "4b1176914fbdc64990ad04076be49a414d35648409da6451b3ee669ff4f76b43",
+        "size": 521
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ExplainActionBase$Ui.class",
+        "sha256": "f18ac938da5a4f24aad891101f065da31237bd21e1a6db22861474367f88f973",
+        "size": 5195
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ExplainActionBase.class",
+        "sha256": "d939e285c342b1086550fb5d98e3d17da4802a572ce46155a339b906fa85ce18",
+        "size": 7539
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/FillDbFilesCacheInternalAction.class",
+        "sha256": "c921bf1a05e33f5fc90e489833f7b6f04cd45cd3fe4570a93b1ce7b43c792cc0",
+        "size": 5426
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ForceRefreshAction.class",
+        "sha256": "94ecb47911a113d4f73e32bd86221006a54d31714b38fdcf7de612c0c6cfd48b",
+        "size": 2639
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ForgetModelAction.class",
+        "sha256": "08bb58c9c9ad2f8d9ecbf86f1ad9f19e692c27fd2310ab08b4294f91dfe3fb4b",
+        "size": 2232
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ForgetSchemaAction.class",
+        "sha256": "256b3a130db5c2dfb0528ae05e3328acd693990617ba68ed43007d9a7e910dcf",
+        "size": 2719
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/GenerateSqlActions$CopyDdlAction.class",
+        "sha256": "a5962bbff4b945cd55cae87110bd1b935dc15861a9ee7cc1799198e162210880",
+        "size": 5148
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/GenerateSqlActions$OpenDdlInConsoleAction.class",
+        "sha256": "c81b5b1013af49d9bc376a5d4046fae57fa0074fdec6aec5889775fee984092e",
+        "size": 5413
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/GenerateSqlActions$ShowSqlGeneratorAction.class",
+        "sha256": "b6c349bc4ed9b0b455d5161b20706868548747d0ab4bfef5125670cecd9b29e8",
+        "size": 5437
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/GenerateSqlActions.class",
+        "sha256": "6f0bea4d3284398ea39cc20400f79cb897d0927b21c5eade238e2ecaae6a81f6",
+        "size": 19785
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/GotoDatabaseObjectAction.class",
+        "sha256": "1fdc542c671bb39b0a2b8d71fece6fe4064a99b4cb8dab5c5d85a734016244d7",
+        "size": 5029
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/HideSchemasAction.class",
+        "sha256": "0c5d114b39ca5215c9c55db8e3a0e75adeb8b9bbaf6958b153647067949cd2dc",
+        "size": 5022
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ImportDataSourceAction.class",
+        "sha256": "3666630d786b6980d27fdf16b53602272e0226e7f636ecada6ed2c6f9328073e",
+        "size": 8098
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ImportFromSqlAction$Holder.class",
+        "sha256": "5b9313fbb8fe783524c2955b4d587a58fcdd5a9e12404178def5e05d0af19079",
+        "size": 907
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ImportFromSqlAction.class",
+        "sha256": "98235103dc385233bbf3b3231964b40e41fb0420364bb30bf792c396ece3602c",
+        "size": 11443
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/JdbcCustomQuickEvaluateActionProvider.class",
+        "sha256": "3a844e478df3fb0c4745ef82de8c10e45190f90a0f7302224749aa99d4a2c9e6",
+        "size": 1593
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/JoinAcrossDataSourcesAction$selectedTables$$inlined$filterIsInstance$1.class",
+        "sha256": "86d8341c3d57ad15bfc7b5d082efd7b7b830bff2ff6c9f89501316ca99a3bea1",
+        "size": 1914
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/JoinAcrossDataSourcesAction.class",
+        "sha256": "9b224a8b6cbdad5163cb9a55b63c74ae376b063639619ddece2f66ace10f3da0",
+        "size": 14215
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/JoinAcrossDataSourcesTooltipInstallerKt$installJoinAcrossDataSourcesTooltip$1$actionPopupMenuCreated$$inlined$filterIsInstance$1.class",
+        "sha256": "05f97651c567819bd6b1365eb60216b6a47b5fe1e947c52a0932cb8178d3c800",
+        "size": 2095
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/JoinAcrossDataSourcesTooltipInstallerKt$installJoinAcrossDataSourcesTooltip$1$actionPopupMenuCreated$1.class",
+        "sha256": "b1289c2ea6f5d8976b785f6aff4d8c5bd42d3d4dec1bd6b1fd3b40f783719a20",
+        "size": 4777
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/JoinAcrossDataSourcesTooltipInstallerKt$installJoinAcrossDataSourcesTooltip$1$actionPopupMenuCreated$2.class",
+        "sha256": "8b2073fb1d68c6217d79dc1fb0928f0041a6df4ab7e0e56f02992aec085fec98",
+        "size": 2540
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/JoinAcrossDataSourcesTooltipInstallerKt$installJoinAcrossDataSourcesTooltip$1.class",
+        "sha256": "954be6e25b1d18b43db1a0ffda159da5aa26a0a39b8d97c2c3b35420ff2cf3ca",
+        "size": 8487
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/JoinAcrossDataSourcesTooltipInstallerKt.class",
+        "sha256": "2a971dd96cb4fd1d05ff7106fcbb02b7b3649679c6296be93d8f5545a2805084",
+        "size": 3902
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/LinkedDataSourceGroup$ChooseDataSourceAction.class",
+        "sha256": "1415e911c37516d0176a5a9840e949e26b0f491e8b0a7a059e42f64016e18cbb",
+        "size": 2946
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/LinkedDataSourceGroup$ClearMapping.class",
+        "sha256": "76eef7a287a41971e4094d60968878179cdccb8aade6c92bb0d2281a4a9cf9ba",
+        "size": 2514
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/LinkedDataSourceGroup$Companion.class",
+        "sha256": "5dc5c4f15309b01fd17ea410a5c0765501a235a6b2494dbc0f7ff4abaf2a9f14",
+        "size": 6996
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/LinkedDataSourceGroup$CreateDataSource.class",
+        "sha256": "d4fc50d5e83ce32f0334561bc0c142865a37ed02c12918a62773734fd7661516",
+        "size": 6045
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/LinkedDataSourceGroup$Navigate.class",
+        "sha256": "debe3c106b6273a874f5fd8191a9ac9674a4396142d6f642e9ae7a19dcd021a1",
+        "size": 2643
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/LinkedDataSourceGroup$SetMappingGroup.class",
+        "sha256": "74c988ccd654d4bdf142765f3cec6078f1ee1254b51231dc6752ecd96983de8b",
+        "size": 6420
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/LinkedDataSourceGroup.class",
+        "sha256": "72f8d8ab0ebdd11d9307fddfb9bd94c6bc9d015d895cf2362f29ab1e4838e711",
+        "size": 2871
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ManageDataSourcesAction.class",
+        "sha256": "a53889a230f4f6bf015673c3ff7022fb8179b885ff44671b6748fe49de400317",
+        "size": 10359
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ModelStatisticsInternalAction$ForceLoadInternalAction.class",
+        "sha256": "c8eece23400d773e356290849d8a7512667cfad2110062b2b3a2bdf201986ca0",
+        "size": 3337
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ModelStatisticsInternalAction$ForceUnloadInternalAction.class",
+        "sha256": "6c2c3a2f3e60b27b6c427743cec9b25b9039928d834545ee5d78134dc21141f1",
+        "size": 9430
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ModelStatisticsInternalAction$Stat.class",
+        "sha256": "8583e884ddf8183832f4ba79082f283c8e1916288bd06791f1086b5a78d3457f",
+        "size": 3682
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ModelStatisticsInternalAction.class",
+        "sha256": "b8fb672a41b2defba4a2bfb639bc6d8a9f2a2bcc9b3047a008b1631aab85679b",
+        "size": 11249
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ObjectContextActionGroup$Companion.class",
+        "sha256": "51fb586e47434fb50d4a15ca9e253eba03cd3aac5940a3c95ff6276720a8fe74",
+        "size": 1056
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ObjectContextActionGroup.class",
+        "sha256": "5ebb83516e769019f96c9ce35460e2cae58f7232c170fa896c54360af78d0ed2",
+        "size": 3795
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ObjectContextAlterationsGroup.class",
+        "sha256": "c2f0e0dfe35efaf110e7c75f2d33b0ebe767dc182984b098235125127e33faf3",
+        "size": 687
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ObjectContextSqlActionsGroup.class",
+        "sha256": "6af6632a44d70e280ca77b80250983ddcd3d9c1eb3ba85f9657b135e18de01f6",
+        "size": 685
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/OpenConsoleAction$CreateNew.class",
+        "sha256": "82b02a50b124bd35f1ac97c5c89f4d3ca618fe99def6d7a9d81159c3b9150276",
+        "size": 3110
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/OpenConsoleAction$CreateNewInPath.class",
+        "sha256": "1b9b8c1a2b047f5cd15e43a3a2e43dc653a06f909d9d8d60ae32b53c9b4aee55",
+        "size": 3971
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/OpenConsoleAction.class",
+        "sha256": "7ed7bbc63a167b6130fd943efcfb1a862f4a7f1bf4b60becfcb8e127c7424a0e",
+        "size": 9881
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/OpenEditorAction$OpenConsoleAction.class",
+        "sha256": "5881bf235e9c5a8765726b0cfa4c2f893aec27abd310204e87450a41a6d71ff5",
+        "size": 4424
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/OpenEditorAction$OpenDDLAction.class",
+        "sha256": "ccda56a113f7fe08895357b7cf35e350989c517b4a7ff410844ea51f6ec99af4",
+        "size": 5366
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/OpenEditorAction$OpenDDLGridAction.class",
+        "sha256": "5defdbe57d2551a85b38b3e2e7e4836612745886bd850b14a7ceb8c5c251344a",
+        "size": 4017
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/OpenEditorAction$OpenDataAction.class",
+        "sha256": "bed6a30925f57e96459f36d75b52e13de3cdee27911f67e8781d3b6994432353",
+        "size": 6442
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/OpenEditorAction$OpenFamilyAction.class",
+        "sha256": "3ccf789751a28cf98455383e7f9d105cceb28e245b02dc8621eb89429f21cc49",
+        "size": 7705
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/OpenEditorAction$OpenFilesAction.class",
+        "sha256": "568394448b58cb8cde3b8390de83da6f5a685d8294f756eb5bf04f0417624b92",
+        "size": 5377
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/OpenEditorAction.class",
+        "sha256": "602e78b43dd45016b1e20e204ed23ce3692693de9edaaa73a6fc7d4fa49bad62",
+        "size": 6739
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/OracleDbmsOutputHandler.class",
+        "sha256": "d6093d8acff7d1900d6ba3603fecbe37f2686706f58489ea4918ea577fdd49cf",
+        "size": 1444
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/PerformActionBase.class",
+        "sha256": "a6f29123d98cbcabffeed3495000d835958177dc2f9944e36410fe70081f4dea",
+        "size": 2289
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/PointerAwareHelpTooltip.class",
+        "sha256": "75948bcd1fe04c5c0bbe8cbe234e267ea08d9f6ac448252087e0f298f89e381c",
+        "size": 1980
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/PointerAwareHelpTooltipKt.class",
+        "sha256": "84d8c14f5a460182837f66085eb01a218415f9368c1942ea3b6769a8d65a0ee9",
+        "size": 4452
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ProcessDbmsOutputAction$Companion.class",
+        "sha256": "3b8157cf200c9fcbc2f60e25f84696c952fd69252478c8d721fe41b611470e75",
+        "size": 6790
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ProcessDbmsOutputAction$DBMSDataAuditor.class",
+        "sha256": "15fe766885da6c91041e32e545185e5ca458cc048f739daaf82430029ccdd678",
+        "size": 8380
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ProcessDbmsOutputAction.class",
+        "sha256": "a91f4afc045f027ee93bf733a99e135db15ba4894b8a5b12afe39a9cdee2b502",
+        "size": 5728
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ProcessDbmsOutputActionKt.class",
+        "sha256": "04521e3b8b103da2aac1891808ee4e6e8233ca93c803b246c1ead777acb6a43f",
+        "size": 561
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/QueryActionBase$1.class",
+        "sha256": "6b83149d9f5bd952101779cfa953ecd5cdbd35ade74041d0442e9e43568cb6aa",
+        "size": 2691
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/QueryActionBase.class",
+        "sha256": "15269e55d7913ea6524fc3b9cc77660130001bc8eef48bf1b04a65bf0198782e",
+        "size": 16309
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RecompileAction.class",
+        "sha256": "5d3c4e1e4dfd00d0d3d345c3f7b78e24c9861a8b8e0a07e3f22dad65aa1b8bcf",
+        "size": 2933
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RefreshActionsLogic$diagnosticRefreshPerform$2.class",
+        "sha256": "94f41bbbdc075ed45bb4a08da1a011b2e8b75f6d5c616ff90a318614ebb5c628",
+        "size": 4469
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RefreshActionsLogic$doForgetModelAndRefreshForDataSource$1$1.class",
+        "sha256": "f13229f44753d8c99aff506032281c35034ed0ae16920d70e253f0ff0c04de2d",
+        "size": 4091
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RefreshActionsLogic$doForgetModelAndRefreshForDataSource$1.class",
+        "sha256": "5e9fadfbb7c28a0358fdb68663b4d0dc07a87d3f0fd392595ae32bab21a996e9",
+        "size": 5614
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RefreshActionsLogic$doForgetModelAndRefreshForDataSource$2$1.class",
+        "sha256": "08da3e6b1d830921198f40de3c72c2af2cbfcba81199481b44009e0d7fd4272a",
+        "size": 3789
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RefreshActionsLogic$doForgetModelAndRefreshForDataSource$2.class",
+        "sha256": "c12fa0b8c53e9fec41f780dad5cc9d9140e9e43d4084cf1c7ce9513718833540",
+        "size": 5733
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RefreshActionsLogic$forgetModelAndRefreshForDataSource$2$1.class",
+        "sha256": "2b4beb7b1bf91985ee6a79facc3ff41f31ec8ff4984db7efb6876f327a2e6915",
+        "size": 3606
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RefreshActionsLogic$forgetModelAndRefreshForDataSource$2.class",
+        "sha256": "5b6b7eb662a72fb0e8a5878ae4a9e8754c840ef5978c10d2773869b9b0efa6a1",
+        "size": 5833
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RefreshActionsLogic$forgetModelAndRefreshForDataSource$4.class",
+        "sha256": "a7794923b445db61b61e0f81ff6ee9bab376d9faf6104493c5e0f84735511c83",
+        "size": 4787
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RefreshActionsLogic$forgetSchemas$bgTask$1.class",
+        "sha256": "3edd0b1dbb2b03c08d7a9b3edb4f8bdbd3db44d134deab11fa823bf23d703286",
+        "size": 3982
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RefreshActionsLogic$forgetSchemasInOneModel$1.class",
+        "sha256": "afc1bedaffcb8f1b18b9042117aec62e12249f2cab55095438f1f42eb1f6e072",
+        "size": 4298
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RefreshActionsLogic$runDataSourceRefreshGeneral$1.class",
+        "sha256": "5f3dc0aa692c4f7378457c7994a503f0e9255997486874661f92c33cc8e036b2",
+        "size": 4114
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RefreshActionsLogic$runRegularRefresh$1.class",
+        "sha256": "545ddbbd5886abf87eb546e5f8db68ead01439dc0bcbaea7da75cf2a49b7fd95",
+        "size": 4124
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RefreshActionsLogic.class",
+        "sha256": "5dc71de6f87079d928e7a94a193dd561200b0af26a0e40558e6f5f7c4a713436",
+        "size": 48374
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RefreshFragmentAction.class",
+        "sha256": "bea528a4eb28de467831571f6fd71da26a9ca8265ee7b65169cfcd3b1322aba6",
+        "size": 4654
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RefreshModelAction.class",
+        "sha256": "4fecbaaecea26d9483b96d110c2158a518b54829f38a9863119afe13aa119c59",
+        "size": 2389
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RestoreDataSourcesFromHistory$Missing.class",
+        "sha256": "71b5fcc7d37d6787660444ea4f117ce718c3e5e8d39abb8eb1e8e439600e8ff6",
+        "size": 1626
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RestoreDataSourcesFromHistory$Removed.class",
+        "sha256": "cc4ed1b420ab9dd9224dda0850d87d141d4173b276cd785d61e621d46ca38fd3",
+        "size": 1626
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RestoreDataSourcesFromHistory.class",
+        "sha256": "1c6bae8d568632ee09cfe5f13f5e5e68e8528e9bac8fd94e2a711ff65bc85e16",
+        "size": 2430
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RunExtensionScriptActionGroup$EditScriptsAction.class",
+        "sha256": "4b4f670a18a19da4470f9c000d6bf03016f0b4dcceebcc50b224185585a69f5a",
+        "size": 3512
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RunExtensionScriptActionGroup$RunScriptAction.class",
+        "sha256": "b048b73860793ca269a1589d9e45c2539d24ba342677da7a3c4c398dc5994dd9",
+        "size": 3121
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RunExtensionScriptActionGroup.class",
+        "sha256": "cf2ed3cdd91fdc163079d6a449ec72a4527c53c75c28330beb276829ee6aff7e",
+        "size": 4804
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RunQueryAction$Alt1.class",
+        "sha256": "aa554991e9f9a8f34c87c46a8016bfc2c6e59238098c2fc6b72db2e832a7706f",
+        "size": 430
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RunQueryAction$Alt2.class",
+        "sha256": "2b78cdcf6b7f7497e1285c9c657abcf16beec899c2062951de639a576eb5b4bf",
+        "size": 430
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RunQueryAction$Alt3.class",
+        "sha256": "342bbb734927dc772071e65d0da30d3cfbb69d5c5412b69c40cae63c9788efd7",
+        "size": 430
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RunQueryAction$RunSelectionExactlyAsOneStatement.class",
+        "sha256": "dc2b401b64e8280792b54b5fd57f83a36e73fb0d8fef524158257e558b90bffb",
+        "size": 3090
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/RunQueryAction.class",
+        "sha256": "453b6f13dcff4dee9ea11809c411a1e0debaaf3e1e6de1922f5f0266ecb55677",
+        "size": 9651
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/SelectInDatabaseViewAction.class",
+        "sha256": "6199d7efcb57df710fb87c3f1ee68dabf1f26beba8dbd7fbd049157e39e51cf9",
+        "size": 5672
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/SendQueryToWorkspaceConsoleAction.class",
+        "sha256": "8dee559c05e2ac729d8465cef958bc74b8407f4a1eeaa7e7ef399ff7e457357c",
+        "size": 7309
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/SendQueryToWorkspaceConsoleActionKt.class",
+        "sha256": "7e8ff6bc098f68fd4ffb9fd1fa184b114292cd15f5f22ea1753ed1ad5d51c79a",
+        "size": 551
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ShowSchemasAction.class",
+        "sha256": "db4e5557f1c885023f4de9971287bcf4fbf4572d3b80627c1075da7926c74a12",
+        "size": 4614
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ShowSqlParametersPanelAction$ActionData.class",
+        "sha256": "22d67bdee0a9389c3573bc6d508cf28a2108e671bafff5487b6d03dafe5fdd58",
+        "size": 2023
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ShowSqlParametersPanelAction$ActionDataContext.class",
+        "sha256": "c10eb2b9080d4ed3387174da6a58f0216bba1f1ef97d09bb372173091897c23b",
+        "size": 1640
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ShowSqlParametersPanelAction$MyHelper.class",
+        "sha256": "922784451e18242af3a5276322d76b773e1aaf80d3419c99a70c16a08bf89ae6",
+        "size": 2881
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ShowSqlParametersPanelAction.class",
+        "sha256": "ac0b7aa52f37e103e7908824ed79c5247df78ffcb7568c3f566bc91337ae7c69",
+        "size": 12010
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/SqlFloatingToolbarCustomizer.class",
+        "sha256": "33cca48bf6e8a9b82974ce040e4394a1efc9b1d8bd5d5363b38cdbc3c8a853a3",
+        "size": 1773
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/SqlSnippetRunQueryAction.class",
+        "sha256": "c266e5a6d5a8a9fe27de382f35b53955487b1a18d723f441b2dfb72498d66149",
+        "size": 5693
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/SqlSnippetRunQueryActionKt.class",
+        "sha256": "1e6543e3408d6dbd25c1f792b57df920d842a9e528aae1183650c20bcdb94c4d",
+        "size": 5969
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ToDatabaseScriptTranslationAction.class",
+        "sha256": "cf263eef402d4656364ac5229a635fb57a201dc6725211af4ccc405d7b964e3d",
+        "size": 10327
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ToDatabaseScriptTranslationCopyAction.class",
+        "sha256": "0b54affda02f395f70f659e480023ff12dc39ac818b38143fac63b5e4525ab50",
+        "size": 2244
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ToDatabaseScriptTranslationPreviewAction.class",
+        "sha256": "d312206da8aae56991f69f69e8cfa2a2e7e720705c1b95449fa118a8bf844088",
+        "size": 10527
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ToggleShortenTabTitlesAction.class",
+        "sha256": "d320e14ecf2854a90dfe22cd31f68e60ecb23913a6b398bffb7db73b3c35c6d4",
+        "size": 3740
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ToolActions$DisableConstraintsAction.class",
+        "sha256": "aebc5b36e4e9d15f48e2034c9b906777f419ed3e33883b095ae74695f09bb83f",
+        "size": 3926
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ToolActions$EnableConstraintsAction.class",
+        "sha256": "4922b50dd7794cfc8c5a78b6f3d72e86e59425f46bc200544da53a4d52836357",
+        "size": 3921
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ToolActions$RefreshMatViewAction.class",
+        "sha256": "8646a04349ed3a59af13a0c42cbb5a7343aef7dd6a5905e280f840c2708611f8",
+        "size": 1794
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ToolActions$ScriptingActionBase$MyDatabaseScriptDialog.class",
+        "sha256": "b6d793d7a53c11624f6167d20824af955c80bbca1aeba9ff9323a1aca772a736",
+        "size": 6209
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ToolActions$ScriptingActionBase.class",
+        "sha256": "3ce6c0996a65dfa9fc18ad5ac7ecd36ca6c609c62eff194a40099a11897c78ea",
+        "size": 16716
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ToolActions$TruncateTablesAction.class",
+        "sha256": "efdbef97ea745845ac63a5b3f56676569f4fded7a5e419ba4b4446c0aa44bffb",
+        "size": 1838
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ToolActions.class",
+        "sha256": "c083876b38184acc2212fca20a2c97291ea1d45de822b9208a457f92a44db19c",
+        "size": 4714
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/WorkspaceConsoleHintAction.class",
+        "sha256": "3d300318468c8a846aa019466ea7af4916aee6476d75488531a6dd3cba1c7756",
+        "size": 5421
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/WorkspaceOnboarding$Companion.class",
+        "sha256": "a40842514f4d466a80ef84829d3bc493d23f89034ddd6d0a6bff6d97a4d73a75",
+        "size": 933
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/WorkspaceOnboarding.class",
+        "sha256": "89a09808018fed2328d7203f485931d347a4230695227f6c7410e707eca4be1b",
+        "size": 15879
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/WorkspaceOnboardingKt.class",
+        "sha256": "e44740bafdcdaa6dac0b9161f116dbf7d3956fc552bbd0ce2812d72a2f23e3fe",
+        "size": 564
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/WorkspacePromoBannerKt.class",
+        "sha256": "74083f6b01b1524a357386d0b3f1c26c9ef1e75128defa2678465dd1dce1da85",
+        "size": 12628
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ddl/DdlScriptCopyToClipboardAction.class",
+        "sha256": "6ecb9336adb0f6e2e6688dee616caae8023f8c1e5c29546cd995fbdc65a188ab",
+        "size": 2068
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ddl/DdlScriptExportAction$Companion.class",
+        "sha256": "33435bca641e793130065902ee7fdf11ccbbc1e1b38ed43c5b7c99694593f06c",
+        "size": 1627
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ddl/DdlScriptExportAction$ExportActionData.class",
+        "sha256": "c46f2a526b4d71dee7ec17a62bb787e76081dbe8869f3cbb650546c3bda5a8ad",
+        "size": 3689
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ddl/DdlScriptExportAction.class",
+        "sha256": "a674bda0c1c8eaff793d117c5de584305e9d8959fcf860335e39872e75a5f26e",
+        "size": 7672
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ddl/DdlScriptExportActionKt.class",
+        "sha256": "0c3cc67a75dd99e2ed20e76a9099935aa51d877add3bf3974d88d2f8193bca73",
+        "size": 2237
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ddl/DdlScriptOpenInConsoleAction.class",
+        "sha256": "76e111df1b193c60cb198e637a7c916d4d86c27b1027d9b69e4c688b24d45356",
+        "size": 3359
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ddl/DdlScriptSaveToFileAction$actionPerformed$1.class",
+        "sha256": "c1d4cb2167768f27284648207ae4965740a5d65989566a436266fe10312c1d39",
+        "size": 5936
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ddl/DdlScriptSaveToFileAction.class",
+        "sha256": "2820a6eaf34ea1f4690882837c63245a34b61c544cd13a91b6fbea00c9fe29c1",
+        "size": 6320
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ddl/HideDdlOptionsAction.class",
+        "sha256": "5c71835a5a5fce783dc6bd59e035842834c48f99050c74e2f3c22020995cf245",
+        "size": 2497
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ddl/ResetDdlOptionsAction.class",
+        "sha256": "2a0c8ca975c5ddfb6b0f98f643277235439ce82ba5e351bf633b91a5495c5085",
+        "size": 4491
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ddl/ResetDdlOptionsActionKt.class",
+        "sha256": "380823764aab245bf42ebc99737271db24d0ab1358294efb2ab158498a8c31f6",
+        "size": 2077
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/ddl/ToggleDdlOptionsVisibilityAction.class",
+        "sha256": "0745bedc659ce6ce3ff98c397bcdd71e9fe236d52400b207cfb10523a438eb86",
+        "size": 3335
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/diagnostic/DatabaseNodeDiagnosticAction.class",
+        "sha256": "21ab42cfa03f1d73b523a21f7016fa1db373df9c893790f9520ce4777e801494",
+        "size": 2540
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/diagnostic/DatabaseTreeTweakAction.class",
+        "sha256": "a840ecd023d8d59aa3c79bbc4c3ddae388ecc4746a491bbd5bd52bc3f66d2c9b",
+        "size": 2543
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/diagnostic/DatabaseTreeTweakActionKt.class",
+        "sha256": "a4bd0fe720bb9ef4880d808c0be7d8f1f36f620bc9aa0c0f62d338a00b996dfb",
+        "size": 962
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/diagnostic/DerbyLogParamProvider.class",
+        "sha256": "b24ccecb6cca3e7d2464c0b82b8e881248dc27d38c84f50eb13ec2cb60add502",
+        "size": 3371
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/diagnostic/DiagnosticRefresh$diagnosticRefreshSqlDS$1$1.class",
+        "sha256": "ef9fc40f8d2cefb03533291da884bd8c9b724258d2c7b0e37ad9b91d79c767c6",
+        "size": 3958
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/diagnostic/DiagnosticRefresh$diagnosticRefreshSqlDS$1.class",
+        "sha256": "25c2dabdbe96d4f15d4251db1618c10376c2ac035c9defe7a1ddcb5380224a70",
+        "size": 5603
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/diagnostic/DiagnosticRefresh$performDiagnosticRefresh$1.class",
+        "sha256": "42c7a87b23d492c3063e519df04d05c0d5d88efa7463ee74fc4a6fec5ad602cd",
+        "size": 3467
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/diagnostic/DiagnosticRefresh$performDiagnosticRefreshOperation$1.class",
+        "sha256": "950ad8017ddc1bd5f8536dd538f129619bbe54dc48f751dcc40eea6d0d176419",
+        "size": 9094
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/diagnostic/DiagnosticRefresh$rebuildDdlDataSource$1.class",
+        "sha256": "44a8c2bd4c780287f447dfb7db7b7be892ba7e4c15e9fafee5842b41df027f8f",
+        "size": 1834
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/diagnostic/DiagnosticRefresh.class",
+        "sha256": "30bb0840e9aff6f1d3e63ffe8a31f2608de5cb8446285cab59ccdfbf23be3d42",
+        "size": 19831
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/diagnostic/DumpJdbcColumnMetadataAction$actionPerformed$1.class",
+        "sha256": "4cf090720452de22c59c2dd965aa2f2565b3150299d258f708f28a1aa13b50b3",
+        "size": 3641
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/diagnostic/DumpJdbcColumnMetadataAction.class",
+        "sha256": "d8f4694eb35259100ff0927c4a33270b0d5dc848fd16944e59b33f6c7a9b79c6",
+        "size": 19375
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/diagnostic/DumpJdbcColumnMetadataActionKt.class",
+        "sha256": "edc742f00ab7dc5d1bb145f795fa13066c4fffd62cc6b19d66c6b6c8907669c5",
+        "size": 2023
+      },
+      {
+        "depth": 0,
+        "kind": "java-class",
+        "path": "com/intellij/database/actions/diagnostic/DumpModelAction.class",
+        "sha256": "d35112c37af1b19247ed2df2f038d1a04c07ddc93f6882ebe9eb5c215aa46e41",
+        "size": 2765
+      }
+    ],
+    "entries_total": 2465,
+    "files": 2465,
+    "hashed_bytes": 13115853,
+    "path": "C:\\Users\\xizxi\\AppData\\Local\\Programs\\DataGrip\\plugins\\DatabaseTools\\lib\\modules\\intellij.database.impl.jar",
+    "root": "intellij.database.impl.jar",
+    "root_kind": "jar",
+    "truncated": false,
+    "unopened_nested": 0
+  },
+  "summary": "intellij.database.impl.jar (jar) holds 2465 files in 2465 entries; 0 nested container(s).",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "no_disk_images",
+      "message": "Disk images (DMG), installers (PKG/MSI) and compressed tarballs are listed as single files, not opened."
+    }
+  ],
+  "coverage": {
+    "status": "partial",
+    "examined": 300,
+    "total": 2465,
+    "next_offset": 300
+  },
+  "locations": [
+    {
+      "kind": "path",
+      "value": "C:\\Users\\xizxi\\AppData\\Local\\Programs\\DataGrip\\plugins\\DatabaseTools\\lib\\modules\\intellij.database.impl.jar"
+    }
+  ],
+  "links": []
+}

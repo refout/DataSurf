@@ -1,0 +1,3782 @@
+{
+  "id": "ev_d83c8208f79d3948fbdfa3c78163d615ba5e426ab7cfe420a7a5b40ec55a4b94",
+  "subject": {
+    "kind": "jar",
+    "sha256": "79ca7668f584e24fb6aa2b44e6c26712392af17192e97b0751ea09df8a56f3bd",
+    "name": "intellij.database.impl.jar"
+  },
+  "operation": "java_classes_find",
+  "params": {
+    "include_methods": false,
+    "limit": 300,
+    "offset": 0,
+    "path": "C:\\Users\\xizxi\\AppData\\Local\\Programs\\DataGrip\\plugins\\DatabaseTools\\lib\\modules\\intellij.database.impl.jar",
+    "query": "Editor"
+  },
+  "result": {
+    "classes": [
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/DbEditorObjectRule.class",
+        "fields": 0,
+        "interfaces": [
+          "com.intellij.openapi.actionSystem.UiDataRule"
+        ],
+        "internal": "com/intellij/database/DbEditorObjectRule",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.DbEditorObjectRule",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "abstract"
+        ],
+        "entry": "com/intellij/database/actions/OpenEditorAction.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/actions/OpenEditorAction",
+        "matched_methods": [],
+        "methods": 9,
+        "name": "com.intellij.database.actions.OpenEditorAction",
+        "superclass": "com.intellij.openapi.project.DumbAwareAction"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/actions/OpenEditorAction$OpenConsoleAction.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/actions/OpenEditorAction$OpenConsoleAction",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.actions.OpenEditorAction$OpenConsoleAction",
+        "superclass": "com.intellij.database.actions.OpenEditorAction"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/actions/OpenEditorAction$OpenDDLAction.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/actions/OpenEditorAction$OpenDDLAction",
+        "matched_methods": [],
+        "methods": 7,
+        "name": "com.intellij.database.actions.OpenEditorAction$OpenDDLAction",
+        "superclass": "com.intellij.database.actions.OpenEditorAction"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/actions/OpenEditorAction$OpenDDLGridAction.class",
+        "fields": 0,
+        "interfaces": [
+          "com.intellij.openapi.project.DumbAware"
+        ],
+        "internal": "com/intellij/database/actions/OpenEditorAction$OpenDDLGridAction",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.actions.OpenEditorAction$OpenDDLGridAction",
+        "superclass": "com.intellij.openapi.roots.ui.configuration.actions.AlignedIconWithTextAction"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/actions/OpenEditorAction$OpenDataAction.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/actions/OpenEditorAction$OpenDataAction",
+        "matched_methods": [],
+        "methods": 7,
+        "name": "com.intellij.database.actions.OpenEditorAction$OpenDataAction",
+        "superclass": "com.intellij.database.actions.OpenEditorAction"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/actions/OpenEditorAction$OpenFamilyAction.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/actions/OpenEditorAction$OpenFamilyAction",
+        "matched_methods": [],
+        "methods": 10,
+        "name": "com.intellij.database.actions.OpenEditorAction$OpenFamilyAction",
+        "superclass": "com.intellij.database.actions.OpenEditorAction"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/actions/OpenEditorAction$OpenFilesAction.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/actions/OpenEditorAction$OpenFilesAction",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.actions.OpenEditorAction$OpenFilesAction",
+        "superclass": "com.intellij.database.actions.OpenEditorAction"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/console/InlineProgressHelper$InlineProgressHelperEditorListener.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.openapi.fileEditor.FileEditorManagerListener"
+        ],
+        "internal": "com/intellij/database/console/InlineProgressHelper$InlineProgressHelperEditorListener",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.console.InlineProgressHelper$InlineProgressHelperEditorListener",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/console/evaluation/JdbcConsoleEvaluationSupport$MyEditorProvider.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/evaluation/JdbcConsoleEvaluationSupport$MyEditorProvider",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.console.evaluation.JdbcConsoleEvaluationSupport$MyEditorProvider",
+        "superclass": "com.intellij.xdebugger.evaluation.XDebuggerEditorsProvider"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor.class",
+        "fields": 13,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor",
+        "matched_methods": [],
+        "methods": 59,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor",
+        "superclass": "com.intellij.openapi.options.SettingsEditor"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$2.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$2",
+        "matched_methods": [],
+        "methods": 1,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$2",
+        "superclass": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$ActivePanel"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$3.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.openapi.editor.event.DocumentListener"
+        ],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$3",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$3",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$6.class",
+        "fields": 1,
+        "interfaces": [
+          "javax.swing.event.TableModelListener"
+        ],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$6",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$6",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$7.class",
+        "fields": 1,
+        "interfaces": [
+          "javax.swing.event.ListDataListener"
+        ],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$7",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$7",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$8$3$1$1.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.util.ui.update.Activatable"
+        ],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$8$3$1$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$8$3$1$1",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$9.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.util.ui.update.Activatable"
+        ],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$9",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$9",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$ActivePanel.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.ui.UserActivityProviderComponent"
+        ],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$ActivePanel",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$ActivePanel",
+        "superclass": "javax.swing.JPanel"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$FileRenderer.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$FileRenderer",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$FileRenderer",
+        "superclass": "com.intellij.ui.ColoredTableCellRenderer"
+      },
+      {
+        "access": [
+          "public",
+          "abstract",
+          "enum"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$ProblemType.class",
+        "fields": 6,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$ProblemType",
+        "matched_methods": [],
+        "methods": 8,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$ProblemType",
+        "superclass": "java.lang.Enum"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$ProblemType$EXTERNAL_STATEMENT.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$ProblemType$EXTERNAL_STATEMENT",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$ProblemType$EXTERNAL_STATEMENT",
+        "superclass": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$ProblemType"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$ProblemType$SWITCH_DATABASE.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$ProblemType$SWITCH_DATABASE",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$ProblemType$SWITCH_DATABASE",
+        "superclass": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$ProblemType"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$ProblemType$SWITCH_SCHEMA.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$ProblemType$SWITCH_SCHEMA",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$ProblemType$SWITCH_SCHEMA",
+        "superclass": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$ProblemType"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$ProblemType$SYNTAX_ERRORS.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$ProblemType$SYNTAX_ERRORS",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$ProblemType$SYNTAX_ERRORS",
+        "superclass": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$ProblemType"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$StatusRenderer.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$StatusRenderer",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$StatusRenderer",
+        "superclass": "com.intellij.ui.ColoredTableCellRenderer"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$TargetItem.class",
+        "fields": 3,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$TargetItem",
+        "matched_methods": [],
+        "methods": 7,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$TargetItem",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$TargetRenderer.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$TargetRenderer",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$TargetRenderer",
+        "superclass": "com.intellij.ui.ColoredListCellRenderer"
+      },
+      {
+        "access": [
+          "public",
+          "final",
+          "synthetic"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$WhenMappings.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$WhenMappings",
+        "matched_methods": [],
+        "methods": 1,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$WhenMappings",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "final",
+          "synthetic"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$analyse$3$1$1.class",
+        "fields": 0,
+        "interfaces": [
+          "kotlin.jvm.functions.Function0"
+        ],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$analyse$3$1$1",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$analyse$3$1$1",
+        "superclass": "kotlin.jvm.internal.FunctionReferenceImpl"
+      },
+      {
+        "access": [
+          "final",
+          "synthetic"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$analyse$3$1$2.class",
+        "fields": 0,
+        "interfaces": [
+          "kotlin.jvm.functions.Function0"
+        ],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$analyse$3$1$2",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$analyse$3$1$2",
+        "superclass": "kotlin.jvm.internal.FunctionReferenceImpl"
+      },
+      {
+        "access": [
+          "final",
+          "synthetic"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$analyse$3$1$3.class",
+        "fields": 0,
+        "interfaces": [
+          "kotlin.jvm.functions.Function0"
+        ],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$analyse$3$1$3",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$analyse$3$1$3",
+        "superclass": "kotlin.jvm.internal.FunctionReferenceImpl"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$filesModel$1.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$filesModel$1",
+        "matched_methods": [],
+        "methods": 9,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$filesModel$1",
+        "superclass": "com.intellij.util.ui.ColumnInfo"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$filesModel$2.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$filesModel$2",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$filesModel$2",
+        "superclass": "com.intellij.util.ui.ColumnInfo"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$targetsDecorator$1$2.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$targetsDecorator$1$2",
+        "matched_methods": [],
+        "methods": 6,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$targetsDecorator$1$2",
+        "superclass": "com.intellij.openapi.project.DumbAwareAction"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$targetsDecorator$1$2$actionPerformed$popup$1.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$targetsDecorator$1$2$actionPerformed$popup$1",
+        "matched_methods": [],
+        "methods": 8,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$targetsDecorator$1$2$actionPerformed$popup$1",
+        "superclass": "com.intellij.openapi.ui.popup.util.BaseListPopupStep"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$targetsList$1.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.ui.list.ListCellBackgroundSupplier"
+        ],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditor$targetsList$1",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditor$targetsList$1",
+        "superclass": "com.intellij.ui.components.JBList"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditorKt.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/runConfiguration/DatabaseScriptRunConfigurationSettingsEditorKt",
+        "matched_methods": [],
+        "methods": 0,
+        "name": "com.intellij.database.console.runConfiguration.DatabaseScriptRunConfigurationSettingsEditorKt",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults",
+        "matched_methods": [],
+        "methods": 27,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$1.class",
+        "fields": 2,
+        "interfaces": [
+          "com.intellij.ui.content.ContentManagerListener"
+        ],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$1",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$1",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$Arguments.class",
+        "fields": 4,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$Arguments",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$Arguments",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$CloseRenderer.class",
+        "fields": 3,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$CloseRenderer",
+        "matched_methods": [],
+        "methods": 7,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$CloseRenderer",
+        "superclass": "com.intellij.openapi.editor.markup.GutterIconRenderer"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$CloseRenderer$MyIcon.class",
+        "fields": 2,
+        "interfaces": [
+          "javax.swing.Icon"
+        ],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$CloseRenderer$MyIcon",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$CloseRenderer$MyIcon",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$ContainerWeakRef.class",
+        "fields": 3,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$ContainerWeakRef",
+        "matched_methods": [],
+        "methods": 7,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$ContainerWeakRef",
+        "superclass": "java.lang.ref.WeakReference"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$DatabaseInEditorGridPatcher.class",
+        "fields": 4,
+        "interfaces": [
+          "com.intellij.database.run.actions.NotebookGridPatcher"
+        ],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$DatabaseInEditorGridPatcher",
+        "matched_methods": [],
+        "methods": 7,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$DatabaseInEditorGridPatcher",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$EditorResultsContainer.class",
+        "fields": 13,
+        "interfaces": [
+          "com.intellij.database.console.session.DatabaseInEditorResults$ResultConstructor"
+        ],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$EditorResultsContainer",
+        "matched_methods": [],
+        "methods": 26,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$EditorResultsContainer",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$EditorResultsContainer$1.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$EditorResultsContainer$1",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$EditorResultsContainer$1",
+        "superclass": "com.intellij.openapi.command.undo.BasicUndoableAction"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$EditorResultsContainer$2.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$EditorResultsContainer$2",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$EditorResultsContainer$2",
+        "superclass": "com.intellij.openapi.command.undo.BasicUndoableAction"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$EditorResultsContainer$3.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.util.ui.update.Activatable"
+        ],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$EditorResultsContainer$3",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$EditorResultsContainer$3",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$EditorResultsContainer$EventTransparentPanel.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$EditorResultsContainer$EventTransparentPanel",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$EditorResultsContainer$EventTransparentPanel",
+        "superclass": "javax.swing.JPanel"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$EditorResultsContainer$MyJLayeredPane.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$EditorResultsContainer$MyJLayeredPane",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$EditorResultsContainer$MyJLayeredPane",
+        "superclass": "javax.swing.JLayeredPane"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$EditorResultsContainer$MyMouseWheelListener.class",
+        "fields": 4,
+        "interfaces": [
+          "java.awt.event.MouseWheelListener"
+        ],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$EditorResultsContainer$MyMouseWheelListener",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$EditorResultsContainer$MyMouseWheelListener",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$EditorResultsContainer$MyScrollBarListener.class",
+        "fields": 1,
+        "interfaces": [
+          "java.awt.event.AdjustmentListener"
+        ],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$EditorResultsContainer$MyScrollBarListener",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$EditorResultsContainer$MyScrollBarListener",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$EditorResultsContainer$ParentDisposalController.class",
+        "fields": 2,
+        "interfaces": [
+          "com.intellij.openapi.Disposable"
+        ],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$EditorResultsContainer$ParentDisposalController",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$EditorResultsContainer$ParentDisposalController",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$GridMeasurements.class",
+        "fields": 3,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$GridMeasurements",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$GridMeasurements",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$LayoutProvider.class",
+        "fields": 2,
+        "interfaces": [
+          "com.intellij.database.run.SqlNotebookModel$EditorLayoutProvider"
+        ],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$LayoutProvider",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$LayoutProvider",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$PanelBorder.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$PanelBorder",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$PanelBorder",
+        "superclass": "com.intellij.ui.border.CustomLineBorder"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$RemoveCellAction.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$RemoveCellAction",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$RemoveCellAction",
+        "superclass": "com.intellij.openapi.actionSystem.AnAction"
+      },
+      {
+        "access": [
+          "public",
+          "interface",
+          "abstract"
+        ],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$Result.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$Result",
+        "matched_methods": [],
+        "methods": 10,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$Result",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "interface",
+          "abstract"
+        ],
+        "entry": "com/intellij/database/console/session/DatabaseInEditorResults$ResultConstructor.class",
+        "fields": 0,
+        "interfaces": [
+          "com.intellij.database.console.session.DatabaseInEditorResults$Result"
+        ],
+        "internal": "com/intellij/database/console/session/DatabaseInEditorResults$ResultConstructor",
+        "matched_methods": [],
+        "methods": 1,
+        "name": "com.intellij.database.console.session.DatabaseInEditorResults$ResultConstructor",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/console/session/InEditorResultsRouter.class",
+        "fields": 3,
+        "interfaces": [
+          "com.intellij.database.console.session.ConsoleResultsRouter"
+        ],
+        "internal": "com/intellij/database/console/session/InEditorResultsRouter",
+        "matched_methods": [],
+        "methods": 7,
+        "name": "com.intellij.database.console.session.InEditorResultsRouter",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/console/session/InEditorResultsRouter$InEditorPlaceWrapper.class",
+        "fields": 4,
+        "interfaces": [
+          "com.intellij.database.console.session.ConsoleResultsRouter$ResultsPlace"
+        ],
+        "internal": "com/intellij/database/console/session/InEditorResultsRouter$InEditorPlaceWrapper",
+        "matched_methods": [],
+        "methods": 10,
+        "name": "com.intellij.database.console.session.InEditorResultsRouter$InEditorPlaceWrapper",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/console/session/InEditorResultsRouter$InEditorPlaceWrapper$configure$1.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.database.datagrid.GridModel$Listener"
+        ],
+        "internal": "com/intellij/database/console/session/InEditorResultsRouter$InEditorPlaceWrapper$configure$1",
+        "matched_methods": [],
+        "methods": 6,
+        "name": "com.intellij.database.console.session.InEditorResultsRouter$InEditorPlaceWrapper$configure$1",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/DataSourceSchemasPanel$MyScopeEditor.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/DataSourceSchemasPanel$MyScopeEditor",
+        "matched_methods": [],
+        "methods": 18,
+        "name": "com.intellij.database.dataSource.DataSourceSchemasPanel$MyScopeEditor",
+        "superclass": "com.intellij.database.dataSource.DataSourceScopeEditor"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/DataSourceSchemasPanel$MyScopeEditor$1.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.ui.CheckboxTreeListener"
+        ],
+        "internal": "com/intellij/database/dataSource/DataSourceSchemasPanel$MyScopeEditor$1",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.dataSource.DataSourceSchemasPanel$MyScopeEditor$1",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "abstract"
+        ],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditor.class",
+        "fields": 14,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditor",
+        "matched_methods": [],
+        "methods": 54,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditor",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditor$1.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditor$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditor$1",
+        "superclass": "com.intellij.database.view.DbNamespaceNode"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditor$2.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditor$2",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditor$2",
+        "superclass": "com.intellij.util.ui.tree.TreeModelAdapter"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditor$DropFilterAction.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditor$DropFilterAction",
+        "matched_methods": [],
+        "methods": 7,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditor$DropFilterAction",
+        "superclass": "com.intellij.openapi.project.DumbAwareAction"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditor$MarkAsCurrentAction.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditor$MarkAsCurrentAction",
+        "matched_methods": [],
+        "methods": 8,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditor$MarkAsCurrentAction",
+        "superclass": "com.intellij.openapi.project.DumbAwareAction"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditor$MyTree.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditor$MyTree",
+        "matched_methods": [],
+        "methods": 18,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditor$MyTree",
+        "superclass": "com.intellij.ui.FilteringTree"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditor$MyTree$1.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditor$MyTree$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditor$MyTree$1",
+        "superclass": "java.awt.event.MouseAdapter"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditor$RefreshAction.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditor$RefreshAction",
+        "matched_methods": [],
+        "methods": 6,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditor$RefreshAction",
+        "superclass": "com.intellij.openapi.project.DumbAwareAction"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditor$SubstituteAction.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditor$SubstituteAction",
+        "matched_methods": [],
+        "methods": 8,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditor$SubstituteAction",
+        "superclass": "com.intellij.openapi.project.DumbAwareAction"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditorTree.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditorTree",
+        "matched_methods": [],
+        "methods": 7,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditorTree",
+        "superclass": "com.intellij.database.view.ui.DbCheckBoxTree"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditorTree$1.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditorTree$1",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditorTree$1",
+        "superclass": "com.intellij.ui.CheckedTreeNode"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditorTree$HoverHelper.class",
+        "fields": 3,
+        "interfaces": [
+          "java.awt.event.MouseMotionListener"
+        ],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditorTree$HoverHelper",
+        "matched_methods": [],
+        "methods": 11,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditorTree$HoverHelper",
+        "superclass": "java.awt.event.MouseAdapter"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditorTree$ImplicitSelectionCache.class",
+        "fields": 3,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditorTree$ImplicitSelectionCache",
+        "matched_methods": [],
+        "methods": 12,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditorTree$ImplicitSelectionCache",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditorTree$ImplicitSelectionCache$1.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.ui.CheckboxTreeListener"
+        ],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditorTree$ImplicitSelectionCache$1",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditorTree$ImplicitSelectionCache$1",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditorTree$MyTreeCellEditor.class",
+        "fields": 8,
+        "interfaces": [
+          "javax.swing.tree.TreeCellEditor"
+        ],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditorTree$MyTreeCellEditor",
+        "matched_methods": [],
+        "methods": 13,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditorTree$MyTreeCellEditor",
+        "superclass": "javax.swing.AbstractCellEditor"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditorTree$MyTreeCellEditor$1.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditorTree$MyTreeCellEditor$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditorTree$MyTreeCellEditor$1",
+        "superclass": "java.awt.event.KeyAdapter"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditorTree$MyTreeCellEditor$2.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.openapi.editor.event.DocumentListener"
+        ],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditorTree$MyTreeCellEditor$2",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditorTree$MyTreeCellEditor$2",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditorTree$MyTreeCellEditor$3.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditorTree$MyTreeCellEditor$3",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditorTree$MyTreeCellEditor$3",
+        "superclass": "java.awt.DefaultFocusTraversalPolicy"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditorTree$MyTreeCellRenderer.class",
+        "fields": 3,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditorTree$MyTreeCellRenderer",
+        "matched_methods": [],
+        "methods": 17,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditorTree$MyTreeCellRenderer",
+        "superclass": "com.intellij.database.view.ui.DbCheckBoxTree$CellWithUnderlinedAllRenderer"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditorUtilKt.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditorUtilKt",
+        "matched_methods": [],
+        "methods": 1,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditorUtilKt",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/dataSource/DataSourceScopeEditorUtilKt$reintrospectImpl$1.class",
+        "fields": 4,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/dataSource/DataSourceScopeEditorUtilKt$reintrospectImpl$1",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.dataSource.DataSourceScopeEditorUtilKt$reintrospectImpl$1",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/DdlMappingConfigurable$DumpSourceScopeEditor.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/DdlMappingConfigurable$DumpSourceScopeEditor",
+        "matched_methods": [],
+        "methods": 9,
+        "name": "com.intellij.database.dataSource.DdlMappingConfigurable$DumpSourceScopeEditor",
+        "superclass": "com.intellij.database.dataSource.DataSourceScopeEditor"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/dataSource/ui/DbExpertOptionsEditor.class",
+        "fields": 7,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/ui/DbExpertOptionsEditor",
+        "matched_methods": [],
+        "methods": 10,
+        "name": "com.intellij.database.dataSource.ui.DbExpertOptionsEditor",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/dataSource/ui/DbExpertOptionsEditor$DbOptionsValues.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/ui/DbExpertOptionsEditor$DbOptionsValues",
+        "matched_methods": [],
+        "methods": 8,
+        "name": "com.intellij.database.dataSource.ui.DbExpertOptionsEditor$DbOptionsValues",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/dataSource/ui/DbExpertOptionsEditor$DbOptionsValues$OptionValue.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/ui/DbExpertOptionsEditor$DbOptionsValues$OptionValue",
+        "matched_methods": [],
+        "methods": 9,
+        "name": "com.intellij.database.dataSource.ui.DbExpertOptionsEditor$DbOptionsValues$OptionValue",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/ui/DbExpertOptionsEditor$NameColumnInfo.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/ui/DbExpertOptionsEditor$NameColumnInfo",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.dataSource.ui.DbExpertOptionsEditor$NameColumnInfo",
+        "superclass": "com.intellij.util.ui.ColumnInfo"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/ui/DbExpertOptionsEditor$NameColumnInfo$1.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/ui/DbExpertOptionsEditor$NameColumnInfo$1",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.dataSource.ui.DbExpertOptionsEditor$NameColumnInfo$1",
+        "superclass": "com.intellij.ui.ColoredTableCellRenderer"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/ui/DbExpertOptionsEditor$ValueColumnInfo.class",
+        "fields": 3,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/ui/DbExpertOptionsEditor$ValueColumnInfo",
+        "matched_methods": [],
+        "methods": 13,
+        "name": "com.intellij.database.dataSource.ui.DbExpertOptionsEditor$ValueColumnInfo",
+        "superclass": "com.intellij.util.ui.ColumnInfo"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/ui/DbExpertOptionsEditor$ValueColumnInfo$1.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/ui/DbExpertOptionsEditor$ValueColumnInfo$1",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.dataSource.ui.DbExpertOptionsEditor$ValueColumnInfo$1",
+        "superclass": "com.intellij.util.ui.AbstractTableCellEditor"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/ui/DbExpertOptionsEditor$ValueColumnInfo$2.class",
+        "fields": 1,
+        "interfaces": [
+          "javax.swing.table.TableCellRenderer"
+        ],
+        "internal": "com/intellij/database/dataSource/ui/DbExpertOptionsEditor$ValueColumnInfo$2",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.dataSource.ui.DbExpertOptionsEditor$ValueColumnInfo$2",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/dataSource/ui/DbOptionsEditor.class",
+        "fields": 6,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/ui/DbOptionsEditor",
+        "matched_methods": [],
+        "methods": 8,
+        "name": "com.intellij.database.dataSource.ui.DbOptionsEditor",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/dataSource/ui/DbOptionsEditor$DbOptionsEditors.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/ui/DbOptionsEditor$DbOptionsEditors",
+        "matched_methods": [],
+        "methods": 8,
+        "name": "com.intellij.database.dataSource.ui.DbOptionsEditor$DbOptionsEditors",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/dataSource/ui/DbOptionsEditor$DbOptionsEditors$OptionEditor.class",
+        "fields": 3,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/ui/DbOptionsEditor$DbOptionsEditors$OptionEditor",
+        "matched_methods": [],
+        "methods": 6,
+        "name": "com.intellij.database.dataSource.ui.DbOptionsEditor$DbOptionsEditors$OptionEditor",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "interface",
+          "abstract"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ParamEditor.class",
+        "fields": 0,
+        "interfaces": [
+          "com.intellij.openapi.Disposable"
+        ],
+        "internal": "com/intellij/database/dataSource/url/ParamEditor",
+        "matched_methods": [],
+        "methods": 9,
+        "name": "com.intellij.database.dataSource.url.ParamEditor",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ui/CheckBoxParamEditor.class",
+        "fields": 5,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/CheckBoxParamEditor",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.dataSource.url.ui.CheckBoxParamEditor",
+        "superclass": "com.intellij.database.dataSource.url.ui.ParamEditorBase"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/CheckBoxParamEditor$1.class",
+        "fields": 1,
+        "interfaces": [
+          "java.awt.event.ActionListener"
+        ],
+        "internal": "com/intellij/database/dataSource/url/ui/CheckBoxParamEditor$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.dataSource.url.ui.CheckBoxParamEditor$1",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ui/ComboBoxParamEditor.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/ComboBoxParamEditor",
+        "matched_methods": [],
+        "methods": 7,
+        "name": "com.intellij.database.dataSource.url.ui.ComboBoxParamEditor",
+        "superclass": "com.intellij.database.dataSource.url.ui.ParamEditorBase"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/ComboBoxParamEditor$1.class",
+        "fields": 1,
+        "interfaces": [
+          "java.awt.event.ItemListener"
+        ],
+        "internal": "com/intellij/database/dataSource/url/ui/ComboBoxParamEditor$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.dataSource.url.ui.ComboBoxParamEditor$1",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "abstract"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ui/CompletionParamEditor.class",
+        "fields": 10,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/CompletionParamEditor",
+        "matched_methods": [],
+        "methods": 36,
+        "name": "com.intellij.database.dataSource.url.ui.CompletionParamEditor",
+        "superclass": "com.intellij.database.dataSource.url.ui.CompletionParamEditorBase"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/CompletionParamEditor$1.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/CompletionParamEditor$1",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.dataSource.url.ui.CompletionParamEditor$1",
+        "superclass": "com.intellij.openapi.actionSystem.ActionGroup"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/CompletionParamEditor$2.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.openapi.editor.event.DocumentListener"
+        ],
+        "internal": "com/intellij/database/dataSource/url/ui/CompletionParamEditor$2",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.dataSource.url.ui.CompletionParamEditor$2",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/CompletionParamEditor$3.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.util.ui.update.Activatable"
+        ],
+        "internal": "com/intellij/database/dataSource/url/ui/CompletionParamEditor$3",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.dataSource.url.ui.CompletionParamEditor$3",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/CompletionParamEditor$CompletionProvider.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/CompletionParamEditor$CompletionProvider",
+        "matched_methods": [],
+        "methods": 9,
+        "name": "com.intellij.database.dataSource.url.ui.CompletionParamEditor$CompletionProvider",
+        "superclass": "com.intellij.ui.TextFieldWithAutoCompletionListProvider"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/CompletionParamEditor$MyForceRefresh.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/CompletionParamEditor$MyForceRefresh",
+        "matched_methods": [],
+        "methods": 7,
+        "name": "com.intellij.database.dataSource.url.ui.CompletionParamEditor$MyForceRefresh",
+        "superclass": "com.intellij.openapi.project.DumbAwareAction"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ui/CompletionParamEditor$ProgressFieldWithCompletion.class",
+        "fields": 3,
+        "interfaces": [
+          "com.intellij.openapi.Disposable",
+          "java.lang.Runnable"
+        ],
+        "internal": "com/intellij/database/dataSource/url/ui/CompletionParamEditor$ProgressFieldWithCompletion",
+        "matched_methods": [],
+        "methods": 11,
+        "name": "com.intellij.database.dataSource.url.ui.CompletionParamEditor$ProgressFieldWithCompletion",
+        "superclass": "javax.swing.JPanel"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/CompletionParamEditor$ProgressFieldWithCompletion$1.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/CompletionParamEditor$ProgressFieldWithCompletion$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.dataSource.url.ui.CompletionParamEditor$ProgressFieldWithCompletion$1",
+        "superclass": "javax.swing.JPanel$AccessibleJPanel"
+      },
+      {
+        "access": [
+          "public",
+          "abstract"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ui/CompletionParamEditorBase.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/CompletionParamEditorBase",
+        "matched_methods": [],
+        "methods": 8,
+        "name": "com.intellij.database.dataSource.url.ui.CompletionParamEditorBase",
+        "superclass": "com.intellij.database.dataSource.url.ui.ParamEditorBase"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ui/CompletionParamEditorBase$1.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.database.dataSource.url.ui.MyUpdater$CompletionHolder"
+        ],
+        "internal": "com/intellij/database/dataSource/url/ui/CompletionParamEditorBase$1",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.dataSource.url.ui.CompletionParamEditorBase$1",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ui/DatabaseParamEditor.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/DatabaseParamEditor",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.dataSource.url.ui.DatabaseParamEditor",
+        "superclass": "com.intellij.database.dataSource.url.ui.CompletionParamEditor"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ui/DatabaseParamEditor$1.class",
+        "fields": 3,
+        "interfaces": [
+          "com.intellij.database.dataSource.url.DataInterchange$UserDataListener"
+        ],
+        "internal": "com/intellij/database/dataSource/url/ui/DatabaseParamEditor$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.dataSource.url.ui.DatabaseParamEditor$1",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ui/DatabaseParamEditor$DatabaseInfo.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/DatabaseParamEditor$DatabaseInfo",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.dataSource.url.ui.DatabaseParamEditor$DatabaseInfo",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ui/DatabaseParamEditor$getVariants$1.class",
+        "fields": 7,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/DatabaseParamEditor$getVariants$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.dataSource.url.ui.DatabaseParamEditor$getVariants$1",
+        "superclass": "kotlin.coroutines.jvm.internal.ContinuationImpl"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ui/DatabaseParamEditor$getVariants$dbs$1.class",
+        "fields": 3,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/dataSource/url/ui/DatabaseParamEditor$getVariants$dbs$1",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.dataSource.url.ui.DatabaseParamEditor$getVariants$dbs$1",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor.class",
+        "fields": 25,
+        "interfaces": [
+          "com.intellij.database.dataSource.url.template.UrlEditorModelBase$StateChangeListener"
+        ],
+        "internal": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor",
+        "matched_methods": [],
+        "methods": 56,
+        "name": "com.intellij.database.dataSource.url.ui.DynamicJdbcUrlEditor",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$1.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.dataSource.url.ui.DynamicJdbcUrlEditor$1",
+        "superclass": "javax.swing.AbstractAction"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$10.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$10",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.dataSource.url.ui.DynamicJdbcUrlEditor$10",
+        "superclass": "com.intellij.openapi.project.DumbAwareAction"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$11.class",
+        "fields": 3,
+        "interfaces": [
+          "java.beans.PropertyChangeListener"
+        ],
+        "internal": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$11",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.dataSource.url.ui.DynamicJdbcUrlEditor$11",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$12.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.database.dataSource.url.DataInterchange$NestedChangeListener"
+        ],
+        "internal": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$12",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.dataSource.url.ui.DynamicJdbcUrlEditor$12",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$13.class",
+        "fields": 2,
+        "interfaces": [
+          "com.intellij.database.dataSource.url.DataInterchange$NestedChangeListener"
+        ],
+        "internal": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$13",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.dataSource.url.ui.DynamicJdbcUrlEditor$13",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$2.class",
+        "fields": 4,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$2",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.dataSource.url.ui.DynamicJdbcUrlEditor$2",
+        "superclass": "com.intellij.database.dataSource.url.ui.DynamicJdbcUrlEditor$MyLink"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$3.class",
+        "fields": 3,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$3",
+        "matched_methods": [],
+        "methods": 6,
+        "name": "com.intellij.database.dataSource.url.ui.DynamicJdbcUrlEditor$3",
+        "superclass": "com.intellij.openapi.ui.popup.util.BaseListPopupStep"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$4.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$4",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.dataSource.url.ui.DynamicJdbcUrlEditor$4",
+        "superclass": "com.intellij.ui.ExpandableEditorSupport"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$5.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.openapi.editor.event.DocumentListener"
+        ],
+        "internal": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$5",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.dataSource.url.ui.DynamicJdbcUrlEditor$5",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$6.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$6",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.dataSource.url.ui.DynamicJdbcUrlEditor$6",
+        "superclass": "com.intellij.openapi.editor.actions.BasePasteHandler"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$7.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$7",
+        "matched_methods": [],
+        "methods": 1,
+        "name": "com.intellij.database.dataSource.url.ui.DynamicJdbcUrlEditor$7",
+        "superclass": "com.intellij.openapi.editor.actions.TextComponentEditorAction"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$8.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$8",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.dataSource.url.ui.DynamicJdbcUrlEditor$8",
+        "superclass": "com.intellij.database.dataSource.url.ui.UrlEditorInspector$Context"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$9.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$9",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.dataSource.url.ui.DynamicJdbcUrlEditor$9",
+        "superclass": "com.intellij.openapi.project.DumbAwareAction"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$MyInspectionConsumer.class",
+        "fields": 5,
+        "interfaces": [
+          "com.intellij.database.dataSource.url.ui.UrlEditorInspector$InspectionConsumer"
+        ],
+        "internal": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$MyInspectionConsumer",
+        "matched_methods": [],
+        "methods": 9,
+        "name": "com.intellij.database.dataSource.url.ui.DynamicJdbcUrlEditor$MyInspectionConsumer",
+        "superclass": "javax.swing.JPanel"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$MyLink.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.ui.UserActivityProviderComponent"
+        ],
+        "internal": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$MyLink",
+        "matched_methods": [],
+        "methods": 8,
+        "name": "com.intellij.database.dataSource.url.ui.DynamicJdbcUrlEditor$MyLink",
+        "superclass": "com.intellij.ui.components.labels.LinkLabel"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$Warning.class",
+        "fields": 3,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/DynamicJdbcUrlEditor$Warning",
+        "matched_methods": [],
+        "methods": 7,
+        "name": "com.intellij.database.dataSource.url.ui.DynamicJdbcUrlEditor$Warning",
+        "superclass": "java.lang.Record"
+      },
+      {
+        "access": [
+          "public",
+          "abstract"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ui/ParamEditorBase.class",
+        "fields": 8,
+        "interfaces": [
+          "com.intellij.database.dataSource.url.ParamEditor"
+        ],
+        "internal": "com/intellij/database/dataSource/url/ui/ParamEditorBase",
+        "matched_methods": [],
+        "methods": 16,
+        "name": "com.intellij.database.dataSource.url.ui.ParamEditorBase",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/ParamEditorBase$1.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/ParamEditorBase$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.dataSource.url.ui.ParamEditorBase$1",
+        "superclass": "com.intellij.openapi.actionSystem.impl.ActionButton"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/ParamEditorBase$2.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/ParamEditorBase$2",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.dataSource.url.ui.ParamEditorBase$2",
+        "superclass": "com.intellij.openapi.actionSystem.impl.IdeaActionButtonLook"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ui/ParamEditorBase$FMChooseAction.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/ParamEditorBase$FMChooseAction",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.dataSource.url.ui.ParamEditorBase$FMChooseAction",
+        "superclass": "com.intellij.database.dataSource.url.ui.ParamEditorBase$ParamActionBase"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ui/ParamEditorBase$FMSaveAction.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/ParamEditorBase$FMSaveAction",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.dataSource.url.ui.ParamEditorBase$FMSaveAction",
+        "superclass": "com.intellij.database.dataSource.url.ui.ParamEditorBase$ParamActionBase"
+      },
+      {
+        "access": [
+          "public",
+          "abstract"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ui/ParamEditorBase$ParamActionBase.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/ParamEditorBase$ParamActionBase",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.dataSource.url.ui.ParamEditorBase$ParamActionBase",
+        "superclass": "com.intellij.openapi.project.DumbAwareAction"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/dataSource/url/ui/TextParamEditor.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/TextParamEditor",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.dataSource.url.ui.TextParamEditor",
+        "superclass": "com.intellij.database.dataSource.url.ui.ParamEditorBase"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/dataSource/url/ui/TextParamEditor$1.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/dataSource/url/ui/TextParamEditor$1",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.dataSource.url.ui.TextParamEditor$1",
+        "superclass": "com.intellij.ui.DocumentAdapter"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/CompositeEditorNewUserActivity.class",
+        "fields": 0,
+        "interfaces": [
+          "com.intellij.openapi.startup.ProjectActivity"
+        ],
+        "internal": "com/intellij/database/editor/CompositeEditorNewUserActivity",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.CompositeEditorNewUserActivity",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/CompositeEditorNewUserActivity$execute$1.class",
+        "fields": 5,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/CompositeEditorNewUserActivity$execute$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.CompositeEditorNewUserActivity$execute$1",
+        "superclass": "kotlin.coroutines.jvm.internal.ContinuationImpl"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/CompositeEditorNewUserActivity$execute$2.class",
+        "fields": 1,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/CompositeEditorNewUserActivity$execute$2",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.CompositeEditorNewUserActivity$execute$2",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/CompositeEditorNewUserActivityKt.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/CompositeEditorNewUserActivityKt",
+        "matched_methods": [],
+        "methods": 0,
+        "name": "com.intellij.database.editor.CompositeEditorNewUserActivityKt",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/CompositeEditorPromoBannerKt.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/CompositeEditorPromoBannerKt",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.editor.CompositeEditorPromoBannerKt",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/CreateObjectRequest.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/CreateObjectRequest",
+        "matched_methods": [],
+        "methods": 10,
+        "name": "com.intellij.database.editor.CreateObjectRequest",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DatabaseColorSettingsPage.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.openapi.options.colors.ColorSettingsPage"
+        ],
+        "internal": "com/intellij/database/editor/DatabaseColorSettingsPage",
+        "matched_methods": [],
+        "methods": 10,
+        "name": "com.intellij.database.editor.DatabaseColorSettingsPage",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/editor/DatabaseEditorHelper.class",
+        "fields": 3,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DatabaseEditorHelper",
+        "matched_methods": [],
+        "methods": 56,
+        "name": "com.intellij.database.editor.DatabaseEditorHelper",
+        "superclass": "com.intellij.database.editor.DatabaseEditorHelperCoreEx"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/editor/DatabaseEditorHelper$1.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.openapi.fileEditor.FileEditorManagerListener"
+        ],
+        "internal": "com/intellij/database/editor/DatabaseEditorHelper$1",
+        "matched_methods": [],
+        "methods": 6,
+        "name": "com.intellij.database.editor.DatabaseEditorHelper$1",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/editor/DatabaseEditorHelper$2.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.openapi.editor.event.EditorFactoryListener"
+        ],
+        "internal": "com/intellij/database/editor/DatabaseEditorHelper$2",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.editor.DatabaseEditorHelper$2",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/editor/DatabaseEditorHelper$3.class",
+        "fields": 2,
+        "interfaces": [
+          "com.intellij.database.datagrid.DataAuditor"
+        ],
+        "internal": "com/intellij/database/editor/DatabaseEditorHelper$3",
+        "matched_methods": [],
+        "methods": 9,
+        "name": "com.intellij.database.editor.DatabaseEditorHelper$3",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/editor/DatabaseEditorHelper$4.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DatabaseEditorHelper$4",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DatabaseEditorHelper$4",
+        "superclass": "com.intellij.openapi.project.DumbAwareAction"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/editor/DatabaseEditorHelper$ConsoleToolbarListener.class",
+        "fields": 2,
+        "interfaces": [
+          "com.intellij.database.console.session.DatabaseSessionManagerListener"
+        ],
+        "internal": "com/intellij/database/editor/DatabaseEditorHelper$ConsoleToolbarListener",
+        "matched_methods": [],
+        "methods": 9,
+        "name": "com.intellij.database.editor.DatabaseEditorHelper$ConsoleToolbarListener",
+        "superclass": "com.intellij.database.console.session.DatabaseSessionStateListener$Adapter"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/editor/DatabaseEditorHelper$Regenerate.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DatabaseEditorHelper$Regenerate",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DatabaseEditorHelper$Regenerate",
+        "superclass": "com.intellij.openapi.project.DumbAwareAction"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DatabaseEditorNotifications.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DatabaseEditorNotifications",
+        "matched_methods": [],
+        "methods": 9,
+        "name": "com.intellij.database.editor.DatabaseEditorNotifications",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/editor/DatabaseEditorNotifications$1.class",
+        "fields": 2,
+        "interfaces": [
+          "com.intellij.openapi.editor.event.DocumentListener"
+        ],
+        "internal": "com/intellij/database/editor/DatabaseEditorNotifications$1",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.editor.DatabaseEditorNotifications$1",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DatabaseStartupActivity.class",
+        "fields": 0,
+        "interfaces": [
+          "com.intellij.openapi.startup.ProjectActivity"
+        ],
+        "internal": "com/intellij/database/editor/DatabaseStartupActivity",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.editor.DatabaseStartupActivity",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DatabaseStartupActivity$execute$2.class",
+        "fields": 2,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/DatabaseStartupActivity$execute$2",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DatabaseStartupActivity$execute$2",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DatabaseTableDdlEditor.class",
+        "fields": 7,
+        "interfaces": [
+          "com.intellij.openapi.fileEditor.NavigatableFileEditor"
+        ],
+        "internal": "com/intellij/database/editor/DatabaseTableDdlEditor",
+        "matched_methods": [],
+        "methods": 20,
+        "name": "com.intellij.database.editor.DatabaseTableDdlEditor",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DatabaseTableDdlEditor$navigateTo$1.class",
+        "fields": 3,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/DatabaseTableDdlEditor$navigateTo$1",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DatabaseTableDdlEditor$navigateTo$1",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DatabaseTableDdlEditor$triggerDdlLoad$1.class",
+        "fields": 2,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/DatabaseTableDdlEditor$triggerDdlLoad$1",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DatabaseTableDdlEditor$triggerDdlLoad$1",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DatabaseTableDdlEditorProvider.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DatabaseTableDdlEditorProvider",
+        "matched_methods": [],
+        "methods": 10,
+        "name": "com.intellij.database.editor.DatabaseTableDdlEditorProvider",
+        "superclass": "com.intellij.openapi.fileEditor.WeighedFileEditorProvider"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DatabaseTableEditorProvidersKt.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DatabaseTableEditorProvidersKt",
+        "matched_methods": [],
+        "methods": 7,
+        "name": "com.intellij.database.editor.DatabaseTableEditorProvidersKt",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DbElementSelectInProvider.class",
+        "fields": 0,
+        "interfaces": [
+          "com.intellij.database.view.SelectInDatabaseView$Extension"
+        ],
+        "internal": "com/intellij/database/editor/DbElementSelectInProvider",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.editor.DbElementSelectInProvider",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlCompositeGotoDeclarationHandler.class",
+        "fields": 0,
+        "interfaces": [
+          "com.intellij.codeInsight.navigation.actions.GotoDeclarationHandler"
+        ],
+        "internal": "com/intellij/database/editor/DdlCompositeGotoDeclarationHandler",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.editor.DdlCompositeGotoDeclarationHandler",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlContentLoaderController.class",
+        "fields": 3,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlContentLoaderController",
+        "matched_methods": [],
+        "methods": 7,
+        "name": "com.intellij.database.editor.DdlContentLoaderController",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlContentLoaderController$1.class",
+        "fields": 2,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/DdlContentLoaderController$1",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DdlContentLoaderController$1",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlContentLoaderController$1$1.class",
+        "fields": 3,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/DdlContentLoaderController$1$1",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DdlContentLoaderController$1$1",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlContentLoaderController$LoadingRequest.class",
+        "fields": 3,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlContentLoaderController$LoadingRequest",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DdlContentLoaderController$LoadingRequest",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "abstract"
+        ],
+        "entry": "com/intellij/database/editor/DdlContentLoaderController$LoadingState.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlContentLoaderController$LoadingState",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.editor.DdlContentLoaderController$LoadingState",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlContentLoaderController$LoadingState$Failed.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlContentLoaderController$LoadingState$Failed",
+        "matched_methods": [],
+        "methods": 8,
+        "name": "com.intellij.database.editor.DdlContentLoaderController$LoadingState$Failed",
+        "superclass": "com.intellij.database.editor.DdlContentLoaderController$LoadingState"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlContentLoaderController$LoadingState$InProgress.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlContentLoaderController$LoadingState$InProgress",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlContentLoaderController$LoadingState$InProgress",
+        "superclass": "com.intellij.database.editor.DdlContentLoaderController$LoadingState"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlContentLoaderController$LoadingState$Requested.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlContentLoaderController$LoadingState$Requested",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlContentLoaderController$LoadingState$Requested",
+        "superclass": "com.intellij.database.editor.DdlContentLoaderController$LoadingState"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlContentLoaderController$LoadingState$Success.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlContentLoaderController$LoadingState$Success",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlContentLoaderController$LoadingState$Success",
+        "superclass": "com.intellij.database.editor.DdlContentLoaderController$LoadingState"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlContentLoaderController$awaitLoaded$1.class",
+        "fields": 3,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlContentLoaderController$awaitLoaded$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlContentLoaderController$awaitLoaded$1",
+        "superclass": "kotlin.coroutines.jvm.internal.ContinuationImpl"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlContentLoaderController$awaitLoaded$2.class",
+        "fields": 2,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/DdlContentLoaderController$awaitLoaded$2",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DdlContentLoaderController$awaitLoaded$2",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlContentLoaderController$doLoad$1.class",
+        "fields": 4,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlContentLoaderController$doLoad$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlContentLoaderController$doLoad$1",
+        "superclass": "kotlin.coroutines.jvm.internal.ContinuationImpl"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorActionPlaces.class",
+        "fields": 3,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlEditorActionPlaces",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlEditorActionPlaces",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorComponent.class",
+        "fields": 12,
+        "interfaces": [
+          "com.intellij.openapi.Disposable",
+          "com.intellij.database.editor.DdlOptionsVisibilityController"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorComponent",
+        "matched_methods": [],
+        "methods": 27,
+        "name": "com.intellij.database.editor.DdlEditorComponent",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorComponent$Companion.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlEditorComponent$Companion",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.editor.DdlEditorComponent$Companion",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorComponent$component$1.class",
+        "fields": 2,
+        "interfaces": [
+          "com.intellij.openapi.actionSystem.UiDataProvider"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorComponent$component$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlEditorComponent$component$1",
+        "superclass": "com.intellij.util.ui.components.BorderLayoutPanel"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorComponent$launchContentLoadingListener$1.class",
+        "fields": 3,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorComponent$launchContentLoadingListener$1",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DdlEditorComponent$launchContentLoadingListener$1",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorComponent$launchContentLoadingListener$1$1.class",
+        "fields": 1,
+        "interfaces": [
+          "kotlinx.coroutines.flow.FlowCollector"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorComponent$launchContentLoadingListener$1$1",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.editor.DdlEditorComponent$launchContentLoadingListener$1$1",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorComponent$launchContentLoadingListener$1$1$1.class",
+        "fields": 3,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorComponent$launchContentLoadingListener$1$1$1",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DdlEditorComponent$launchContentLoadingListener$1$1$1",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorComponent$launchOptionsUpdateListener$1.class",
+        "fields": 4,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorComponent$launchOptionsUpdateListener$1",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DdlEditorComponent$launchOptionsUpdateListener$1",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorComponent$launchOptionsUpdateListener$1$1.class",
+        "fields": 4,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorComponent$launchOptionsUpdateListener$1$1",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DdlEditorComponent$launchOptionsUpdateListener$1$1",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorComponent$launchOptionsUpdateListener$1$1$1.class",
+        "fields": 4,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorComponent$launchOptionsUpdateListener$1$1$1",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DdlEditorComponent$launchOptionsUpdateListener$1$1$1",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorComponent$optionsPanelVisibilityProperty$1$1$1.class",
+        "fields": 3,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorComponent$optionsPanelVisibilityProperty$1$1$1",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DdlEditorComponent$optionsPanelVisibilityProperty$1$1$1",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorComponentKt.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlEditorComponentKt",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlEditorComponentKt",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorComponentKt$getScriptingTask$1.class",
+        "fields": 4,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlEditorComponentKt$getScriptingTask$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlEditorComponentKt$getScriptingTask$1",
+        "superclass": "kotlin.coroutines.jvm.internal.ContinuationImpl"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorComponentState.class",
+        "fields": 2,
+        "interfaces": [
+          "com.intellij.openapi.fileEditor.FileEditorState",
+          "java.io.Serializable"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorComponentState",
+        "matched_methods": [],
+        "methods": 6,
+        "name": "com.intellij.database.editor.DdlEditorComponentState",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoader.class",
+        "fields": 4,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoader",
+        "matched_methods": [],
+        "methods": 15,
+        "name": "com.intellij.database.editor.DdlEditorContentLoader",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoader$loadContent$1.class",
+        "fields": 6,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoader$loadContent$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlEditorContentLoader$loadContent$1",
+        "superclass": "kotlin.coroutines.jvm.internal.ContinuationImpl"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoader$loadContent$2.class",
+        "fields": 4,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoader$loadContent$2",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DdlEditorContentLoader$loadContent$2",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoader$run$1.class",
+        "fields": 4,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoader$run$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlEditorContentLoader$run$1",
+        "superclass": "kotlin.coroutines.jvm.internal.ContinuationImpl"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoader$run$2.class",
+        "fields": 2,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoader$run$2",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DdlEditorContentLoader$run$2",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoader$syncDocument$2.class",
+        "fields": 2,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoader$syncDocument$2",
+        "matched_methods": [],
+        "methods": 6,
+        "name": "com.intellij.database.editor.DdlEditorContentLoader$syncDocument$2",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoaderKt.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoaderKt",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlEditorContentLoaderKt",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl.class",
+        "fields": 4,
+        "interfaces": [
+          "com.intellij.database.editor.DdlEditorContentLoaderService"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl",
+        "matched_methods": [],
+        "methods": 25,
+        "name": "com.intellij.database.editor.DdlEditorContentLoaderServiceImpl",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$TrackingInfo.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$TrackingInfo",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DdlEditorContentLoaderServiceImpl$TrackingInfo",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$awaitContentLoaded$1.class",
+        "fields": 5,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$awaitContentLoaded$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlEditorContentLoaderServiceImpl$awaitContentLoaded$1",
+        "superclass": "kotlin.coroutines.jvm.internal.ContinuationImpl"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$createController$1.class",
+        "fields": 3,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$createController$1",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DdlEditorContentLoaderServiceImpl$createController$1",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$fileLoadingFlow$$inlined$map$1.class",
+        "fields": 1,
+        "interfaces": [
+          "kotlinx.coroutines.flow.Flow"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$fileLoadingFlow$$inlined$map$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlEditorContentLoaderServiceImpl$fileLoadingFlow$$inlined$map$1",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$fileLoadingFlow$$inlined$map$1$1.class",
+        "fields": 6,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$fileLoadingFlow$$inlined$map$1$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlEditorContentLoaderServiceImpl$fileLoadingFlow$$inlined$map$1$1",
+        "superclass": "kotlin.coroutines.jvm.internal.ContinuationImpl"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$fileLoadingFlow$$inlined$map$1$2.class",
+        "fields": 1,
+        "interfaces": [
+          "kotlinx.coroutines.flow.FlowCollector"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$fileLoadingFlow$$inlined$map$1$2",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlEditorContentLoaderServiceImpl$fileLoadingFlow$$inlined$map$1$2",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$fileLoadingFlow$$inlined$map$1$2$1.class",
+        "fields": 9,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$fileLoadingFlow$$inlined$map$1$2$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlEditorContentLoaderServiceImpl$fileLoadingFlow$$inlined$map$1$2$1",
+        "superclass": "kotlin.coroutines.jvm.internal.ContinuationImpl"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$hashesFlow$1.class",
+        "fields": 4,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$hashesFlow$1",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DdlEditorContentLoaderServiceImpl$hashesFlow$1",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$hashesFlow$1$1.class",
+        "fields": 3,
+        "interfaces": [
+          "com.intellij.database.dataSource.DataSourceStorage$Listener"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$hashesFlow$1$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlEditorContentLoaderServiceImpl$hashesFlow$1$1",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$startSubscription$1$job$1.class",
+        "fields": 3,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$startSubscription$1$job$1",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DdlEditorContentLoaderServiceImpl$startSubscription$1$job$1",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$startSubscription$1$job$1$1.class",
+        "fields": 1,
+        "interfaces": [
+          "kotlinx.coroutines.flow.FlowCollector"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$startSubscription$1$job$1$1",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.editor.DdlEditorContentLoaderServiceImpl$startSubscription$1$job$1$1",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$startSubscription$1$requestsFlow$1.class",
+        "fields": 3,
+        "interfaces": [
+          "kotlin.jvm.functions.Function3"
+        ],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoaderServiceImpl$startSubscription$1$requestsFlow$1",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.editor.DdlEditorContentLoaderServiceImpl$startSubscription$1$requestsFlow$1",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorContentLoaderServiceImplKt.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlEditorContentLoaderServiceImplKt",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.editor.DdlEditorContentLoaderServiceImplKt",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorHelpersKt.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlEditorHelpersKt",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.DdlEditorHelpersKt",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorScriptingOptionsPanelWrapper.class",
+        "fields": 3,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlEditorScriptingOptionsPanelWrapper",
+        "matched_methods": [],
+        "methods": 6,
+        "name": "com.intellij.database.editor.DdlEditorScriptingOptionsPanelWrapper",
+        "superclass": "com.intellij.util.ui.components.BorderLayoutPanel"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/DdlEditorScriptingOptionsPanelWrapperKt.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlEditorScriptingOptionsPanelWrapperKt",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlEditorScriptingOptionsPanelWrapperKt",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "interface",
+          "abstract"
+        ],
+        "entry": "com/intellij/database/editor/DdlOptionsVisibilityController.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/DdlOptionsVisibilityController",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.DdlOptionsVisibilityController",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/EditorUtils.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/EditorUtils",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.editor.EditorUtils",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/ElementRefresher.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/ElementRefresher",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.ElementRefresher",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/ElementRefresher$refresh$1.class",
+        "fields": 7,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/ElementRefresher$refresh$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.ElementRefresher$refresh$1",
+        "superclass": "kotlin.coroutines.jvm.internal.ContinuationImpl"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/ExecuteRoutineFromFileAction.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/ExecuteRoutineFromFileAction",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.editor.ExecuteRoutineFromFileAction",
+        "superclass": "com.intellij.database.editor.PerformRoutineFromFileActionBase"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/ExtensionsHolder.class",
+        "fields": 3,
+        "interfaces": [
+          "com.intellij.ui.EditorSettingsProvider"
+        ],
+        "internal": "com/intellij/database/editor/ExtensionsHolder",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.ExtensionsHolder",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/ExtensionsHolder$Companion.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/ExtensionsHolder$Companion",
+        "matched_methods": [],
+        "methods": 13,
+        "name": "com.intellij.database.editor.ExtensionsHolder$Companion",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/ManualPopupButton.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/ManualPopupButton",
+        "matched_methods": [],
+        "methods": 16,
+        "name": "com.intellij.database.editor.ManualPopupButton",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "final",
+          "synthetic"
+        ],
+        "entry": "com/intellij/database/editor/ManualPopupButton$install$1.class",
+        "fields": 0,
+        "interfaces": [
+          "kotlin.jvm.functions.Function1"
+        ],
+        "internal": "com/intellij/database/editor/ManualPopupButton$install$1",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.editor.ManualPopupButton$install$1",
+        "superclass": "kotlin.jvm.internal.FunctionReferenceImpl"
+      },
+      {
+        "access": [
+          "final",
+          "synthetic"
+        ],
+        "entry": "com/intellij/database/editor/ManualPopupButton$install$2.class",
+        "fields": 0,
+        "interfaces": [
+          "kotlin.jvm.functions.Function1"
+        ],
+        "internal": "com/intellij/database/editor/ManualPopupButton$install$2",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.editor.ManualPopupButton$install$2",
+        "superclass": "kotlin.jvm.internal.FunctionReferenceImpl"
+      },
+      {
+        "access": [
+          "final",
+          "synthetic"
+        ],
+        "entry": "com/intellij/database/editor/ManualPopupButton$install$3.class",
+        "fields": 0,
+        "interfaces": [
+          "kotlin.jvm.functions.Function1"
+        ],
+        "internal": "com/intellij/database/editor/ManualPopupButton$install$3",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.editor.ManualPopupButton$install$3",
+        "superclass": "kotlin.jvm.internal.FunctionReferenceImpl"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/OpenDdlFileDescriptor.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/OpenDdlFileDescriptor",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.editor.OpenDdlFileDescriptor",
+        "superclass": "com.intellij.openapi.fileEditor.OpenFileDescriptor"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/editor/OpenStructureFileDescriptor.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/OpenStructureFileDescriptor",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.editor.OpenStructureFileDescriptor",
+        "superclass": "com.intellij.openapi.fileEditor.OpenFileDescriptor"
+      },
+      {
+        "access": [
+          "public",
+          "abstract"
+        ],
+        "entry": "com/intellij/database/editor/PerformRoutineFromFileActionBase.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/PerformRoutineFromFileActionBase",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.editor.PerformRoutineFromFileActionBase",
+        "superclass": "com.intellij.database.run.actions.PerformRoutineActionBase"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/editor/PerformRoutineFromFileActionBase$PerformFromFileActionData.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/editor/PerformRoutineFromFileActionBase$PerformFromFileActionData",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.editor.PerformRoutineFromFileActionBase$PerformFromFileActionData",
+        "superclass": "com.intellij.database.run.actions.PerformRoutineActionBase$ActionData"
+      },
+      {
+        "access": [
+          "public",
+          "interface",
+          "abstract"
+        ],
+        "entry": "com/intellij/database/run/SqlNotebookModel$EditorLayoutProvider.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/run/SqlNotebookModel$EditorLayoutProvider",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.run.SqlNotebookModel$EditorLayoutProvider",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/run/SqlNotebookModel$EditorLayoutProvider$1.class",
+        "fields": 0,
+        "interfaces": [
+          "com.intellij.database.run.SqlNotebookModel$EditorLayoutProvider"
+        ],
+        "internal": "com/intellij/database/run/SqlNotebookModel$EditorLayoutProvider$1",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.run.SqlNotebookModel$EditorLayoutProvider$1",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/settings/DatabaseSettingsOther$createForeignKeysTable$editor$1.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/settings/DatabaseSettingsOther$createForeignKeysTable$editor$1",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.settings.DatabaseSettingsOther$createForeignKeysTable$editor$1",
+        "superclass": "com.intellij.util.ui.AbstractTableCellEditor"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/settings/DatabaseSettingsOther$createForeignKeysTable$editor$1$1.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/settings/DatabaseSettingsOther$createForeignKeysTable$editor$1$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.settings.DatabaseSettingsOther$createForeignKeysTable$editor$1$1",
+        "superclass": "com.intellij.openapi.project.DumbAwareAction"
+      },
+      {
+        "access": [
+          "final",
+          "synthetic"
+        ],
+        "entry": "com/intellij/database/settings/FkRuleCheckerDialog$editorTextField$1.class",
+        "fields": 1,
+        "interfaces": [
+          "kotlin.jvm.functions.Function1"
+        ],
+        "internal": "com/intellij/database/settings/FkRuleCheckerDialog$editorTextField$1",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.settings.FkRuleCheckerDialog$editorTextField$1",
+        "superclass": "kotlin.jvm.internal.FunctionReferenceImpl"
+      },
+      {
+        "access": [
+          "final",
+          "synthetic"
+        ],
+        "entry": "com/intellij/database/settings/FkRuleCheckerDialog$editorTextField$2.class",
+        "fields": 1,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/settings/FkRuleCheckerDialog$editorTextField$2",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.settings.FkRuleCheckerDialog$editorTextField$2",
+        "superclass": "kotlin.jvm.internal.FunctionReferenceImpl"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/settings/UserParametersTable$MyRowEditor.class",
+        "fields": 7,
+        "interfaces": [
+          "javax.swing.event.HyperlinkListener"
+        ],
+        "internal": "com/intellij/database/settings/UserParametersTable$MyRowEditor",
+        "matched_methods": [],
+        "methods": 15,
+        "name": "com.intellij.database.settings.UserParametersTable$MyRowEditor",
+        "superclass": "com.intellij.util.ui.table.JBTableRowEditor"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/settings/UserParametersTable$MyRowEditor$1.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.openapi.editor.event.DocumentListener"
+        ],
+        "internal": "com/intellij/database/settings/UserParametersTable$MyRowEditor$1",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.settings.UserParametersTable$MyRowEditor$1",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/statistic/CloudProviderFusLogger$ConfigEditor.class",
+        "fields": 0,
+        "interfaces": [
+          "com.intellij.database.view.ui.DatabaseConfigEditor$Listener"
+        ],
+        "internal": "com/intellij/database/statistic/CloudProviderFusLogger$ConfigEditor",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.statistic.CloudProviderFusLogger$ConfigEditor",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/statistic/DataSourcesAndDriversUIFusLogger$ConfigEditor.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.database.view.ui.DatabaseConfigEditor$Listener"
+        ],
+        "internal": "com/intellij/database/statistic/DataSourcesAndDriversUIFusLogger$ConfigEditor",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.statistic.DataSourcesAndDriversUIFusLogger$ConfigEditor",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/statistic/DbFusConnectionLogger$ConfigEditor.class",
+        "fields": 0,
+        "interfaces": [
+          "com.intellij.database.view.ui.DatabaseConfigEditor$Listener"
+        ],
+        "internal": "com/intellij/database/statistic/DbFusConnectionLogger$ConfigEditor",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.statistic.DbFusConnectionLogger$ConfigEditor",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/util/DbEditorModality.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/util/DbEditorModality",
+        "matched_methods": [],
+        "methods": 9,
+        "name": "com.intellij.database.util.DbEditorModality",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/util/DbEditorModality$1DialogModality.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/util/DbEditorModality$1DialogModality",
+        "matched_methods": [],
+        "methods": 1,
+        "name": "com.intellij.database.util.DbEditorModality$1DialogModality",
+        "superclass": "com.intellij.openapi.progress.EmptyProgressIndicator"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/view/DatabaseEditorTabColorProvider.class",
+        "fields": 0,
+        "interfaces": [
+          "com.intellij.openapi.fileEditor.impl.EditorTabColorProvider",
+          "com.intellij.openapi.project.DumbAware"
+        ],
+        "internal": "com/intellij/database/view/DatabaseEditorTabColorProvider",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.view.DatabaseEditorTabColorProvider",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/DbNavigationUtils$DbToCompositeEditorNavWrapper.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/DbNavigationUtils$DbToCompositeEditorNavWrapper",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.view.DbNavigationUtils$DbToCompositeEditorNavWrapper",
+        "superclass": "com.intellij.database.view.DbNavigationUtils$MyNavigationWrapper"
+      },
+      {
+        "access": [
+          "final"
+        ],
+        "entry": "com/intellij/database/view/DbTestingService$openAndWaitDataLoadedImpl$editors$1.class",
+        "fields": 4,
+        "interfaces": [
+          "kotlin.jvm.functions.Function2"
+        ],
+        "internal": "com/intellij/database/view/DbTestingService$openAndWaitDataLoadedImpl$editors$1",
+        "matched_methods": [],
+        "methods": 6,
+        "name": "com.intellij.database.view.DbTestingService$openAndWaitDataLoadedImpl$editors$1",
+        "superclass": "kotlin.coroutines.jvm.internal.SuspendLambda"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/view/ScrollFromEditorAction.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ScrollFromEditorAction",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.view.ScrollFromEditorAction",
+        "superclass": "com.intellij.openapi.project.DumbAwareAction"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/view/editors/DatabaseEditorUtil.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/editors/DatabaseEditorUtil",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.view.editors.DatabaseEditorUtil",
+        "superclass": "com.intellij.database.view.editors.DataGridEditorUtil"
+      },
+      {
+        "access": [
+          "public"
+        ],
+        "entry": "com/intellij/database/view/editors/ShutSplitter.class",
+        "fields": 9,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/editors/ShutSplitter",
+        "matched_methods": [],
+        "methods": 17,
+        "name": "com.intellij.database.view.editors.ShutSplitter",
+        "superclass": "com.intellij.openapi.ui.Splitter"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/editors/ShutSplitter$MyDividerImpl.class",
+        "fields": 5,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/editors/ShutSplitter$MyDividerImpl",
+        "matched_methods": [],
+        "methods": 7,
+        "name": "com.intellij.database.view.editors.ShutSplitter$MyDividerImpl",
+        "superclass": "com.intellij.openapi.ui.Splitter$DividerImpl"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/view/output/OpenOutputClientInEditorAction.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/output/OpenOutputClientInEditorAction",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.view.output.OpenOutputClientInEditorAction",
+        "superclass": "com.intellij.openapi.project.DumbAwareAction"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl.class",
+        "fields": 22,
+        "interfaces": [
+          "com.intellij.database.view.ui.DatabaseConfigEditor",
+          "com.intellij.ui.navigation.Place$Navigator"
+        ],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl",
+        "matched_methods": [],
+        "methods": 100,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl",
+        "superclass": "com.intellij.openapi.options.SettingsEditor"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$1.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$1",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$1",
+        "superclass": "com.intellij.database.view.ui.SidePanelItem$ItemsVisitor"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$10.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$10",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$10",
+        "superclass": "com.intellij.openapi.progress.Task$Modal"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$11.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$11",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$11",
+        "superclass": "com.intellij.openapi.progress.Task$Modal"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$12.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$12",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$12",
+        "superclass": "com.intellij.openapi.progress.Task$Modal"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$1ViewAction.class",
+        "fields": 2,
+        "interfaces": [
+          "java.lang.Runnable"
+        ],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$1ViewAction",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$1ViewAction",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$2.class",
+        "fields": 3,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$2",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$2",
+        "superclass": "com.intellij.database.view.ui.SidePanelItem$ItemsVisitor"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$3.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$3",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$3",
+        "superclass": "com.intellij.database.view.ui.SidePanelItem$ItemsVisitor"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$4.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$4",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$4",
+        "superclass": "com.intellij.database.view.ui.SidePanelItem$ItemsVisitor"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$5.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$5",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$5",
+        "superclass": "com.intellij.openapi.progress.Task$Backgroundable"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$6.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$6",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$6",
+        "superclass": "com.intellij.ui.tabs.impl.JBTabsImpl"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$6$1.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$6$1",
+        "matched_methods": [],
+        "methods": 4,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$6$1",
+        "superclass": "com.intellij.ui.tabs.impl.themes.DefaultTabTheme"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$6$2.class",
+        "fields": 0,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$6$2",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$6$2",
+        "superclass": "com.intellij.ui.tabs.JBTabsBorder"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$7.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$7",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$7",
+        "superclass": "com.intellij.openapi.actionSystem.impl.ActionButton"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$8.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$8",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$8",
+        "superclass": "com.intellij.database.view.ui.SidePanelItem$ItemsVisitor"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$9.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$9",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$9",
+        "superclass": "com.intellij.openapi.project.DumbAwareAction"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$DataSourceSettings.class",
+        "fields": 9,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$DataSourceSettings",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$DataSourceSettings",
+        "superclass": "java.lang.Object"
+      },
+      {
+        "access": [
+          "final",
+          "enum"
+        ],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$Kind.class",
+        "fields": 4,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$Kind",
+        "matched_methods": [],
+        "methods": 6,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$Kind",
+        "superclass": "java.lang.Enum"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$MyRootPanel.class",
+        "fields": 1,
+        "interfaces": [
+          "com.intellij.openapi.actionSystem.UiDataProvider"
+        ],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$MyRootPanel",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$MyRootPanel",
+        "superclass": "com.intellij.ui.components.panels.NonOpaquePanel"
+      },
+      {
+        "access": [
+          "public",
+          "final"
+        ],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$ValidationComponent.class",
+        "fields": 4,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$ValidationComponent",
+        "matched_methods": [],
+        "methods": 5,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$ValidationComponent",
+        "superclass": "javax.swing.JPanel"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$ValidationComponent$1.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseConfigEditorImpl$ValidationComponent$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.view.ui.DatabaseConfigEditorImpl$ValidationComponent$1",
+        "superclass": "javax.swing.JViewport"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseDriverGeneralPanel$MyTableCellEditor.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseDriverGeneralPanel$MyTableCellEditor",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.view.ui.DatabaseDriverGeneralPanel$MyTableCellEditor",
+        "superclass": "com.intellij.util.ui.AbstractTableCellEditor"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DatabaseDriverGeneralPanel$MyTableCellEditor$1.class",
+        "fields": 1,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DatabaseDriverGeneralPanel$MyTableCellEditor$1",
+        "matched_methods": [],
+        "methods": 2,
+        "name": "com.intellij.database.view.ui.DatabaseDriverGeneralPanel$MyTableCellEditor$1",
+        "superclass": "java.awt.event.FocusAdapter"
+      },
+      {
+        "access": [
+          "public",
+          "abstract"
+        ],
+        "entry": "com/intellij/database/view/ui/DbSchemasSelector$TreeEditor.class",
+        "fields": 2,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DbSchemasSelector$TreeEditor",
+        "matched_methods": [],
+        "methods": 26,
+        "name": "com.intellij.database.view.ui.DbSchemasSelector$TreeEditor",
+        "superclass": "com.intellij.ui.FilteringTree"
+      },
+      {
+        "access": [],
+        "entry": "com/intellij/database/view/ui/DriverClasspathPanel$MyProvidedEditor.class",
+        "fields": 3,
+        "interfaces": [],
+        "internal": "com/intellij/database/view/ui/DriverClasspathPanel$MyProvidedEditor",
+        "matched_methods": [],
+        "methods": 3,
+        "name": "com.intellij.database.view.ui.DriverClasspathPanel$MyProvidedEditor",
+        "superclass": "com.intellij.util.ui.AbstractTableCellEditor"
+      }
+    ],
+    "classes_total": 2406,
+    "matches": 278,
+    "query": "Editor"
+  },
+  "summary": "278 of 2406 classes match \"Editor\" ; showing 278.",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "windows-x86_64"
+  },
+  "limitations": [],
+  "coverage": {
+    "status": "complete",
+    "examined": 278,
+    "total": 278
+  },
+  "locations": [
+    {
+      "kind": "path",
+      "value": "C:\\Users\\xizxi\\AppData\\Local\\Programs\\DataGrip\\plugins\\DatabaseTools\\lib\\modules\\intellij.database.impl.jar"
+    }
+  ],
+  "links": []
+}

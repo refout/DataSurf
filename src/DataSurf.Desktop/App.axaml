@@ -1,186 +1,116 @@
-﻿<Application xmlns="https://github.com/avaloniaui"
+<Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sty="using:FluentAvalonia.Styling"
              x:Class="DataSurf.Desktop.App"
              RequestedThemeVariant="Dark">
 
+  <!-- 强调色统一成蓝色：Fluent 默认那套偏紫，整个界面跟着发紫，这里改掉根上的色板 -->
+  <Application.Resources>
+    <Color x:Key="SystemAccentColor">#2F6FEB</Color>
+    <Color x:Key="SystemAccentColorLight1">#4A84F2</Color>
+    <Color x:Key="SystemAccentColorLight2">#7AA5F6</Color>
+    <Color x:Key="SystemAccentColorLight3">#A8C4F9</Color>
+    <Color x:Key="SystemAccentColorDark1">#2459C4</Color>
+    <Color x:Key="SystemAccentColorDark2">#1B459B</Color>
+    <Color x:Key="SystemAccentColorDark3">#12306E</Color>
+  </Application.Resources>
+
   <Application.Styles>
+    <!-- 基础 Fluent 主题先兜住 ContextMenu / MenuItem 这类控件的模板，
+         FluentAvalonia 再覆盖颜色和控件外观。之前只挂 FluentAvaloniaTheme，
+         右键菜单能 Open 但没有模板，弹出来是一个 196×0 的空窗。 -->
     <FluentTheme />
-    <!-- AvaloniaEdit 的控件模板走 avares 资源；不挂这条，编辑器区域整个是黑的 -->
+    <sty:FluentAvaloniaTheme />
+    <!-- AvaloniaEdit 的控件模板 -->
     <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
 
-    <!-- 基座是 Fluent，但外观按 DataGrip 收紧：正文 13、控件 26 高、3 圆角、无阴影。
-         字号不是凑的：DataGrip 用默认字体（options 里没有覆盖字体），界面与编辑器都是 13，
-         craft-anything 抓到的截图里小写字母高度也落在 13 号字上。 -->
-    <Style Selector="TextBlock">
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="Foreground" Value="#c5c8ce" />
-    </Style>
-
-    <Style Selector="Button">
+    <!-- 图标按钮：DataGrip 的工具栏按钮没有常驻边框和底色，只有悬停时才出现浅底 -->
+    <Style Selector=":is(Button).icon">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderBrush" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="Padding" Value="8,2" />
-      <Setter Property="MinHeight" Value="26" />
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="Foreground" Value="#c5c8ce" />
+      <Setter Property="CornerRadius" Value="4" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
 
-    <Style Selector="Button /template/ ContentPresenter">
-      <Setter Property="CornerRadius" Value="3" />
+    <!-- 右键菜单：DataGrip 的行高约 28，字号 12，分组之间靠分隔线，而不是把命令全平铺 -->
+    <Style Selector="ContextMenu">
+      <Setter Property="MinWidth" Value="196" />
     </Style>
-
-    <Style Selector="Button:not(.primary):pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#2e3138" />
-    </Style>
-
-    <Style Selector="Button:not(.primary):pressed /template/ ContentPresenter">
-      <Setter Property="Background" Value="#393c44" />
-    </Style>
-
-    <Style Selector="Button.primary">
-      <Setter Property="Background" Value="#3574f0" />
-      <Setter Property="Foreground" Value="White" />
-    </Style>
-
-    <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#3f7cf7" />
-    </Style>
-
-    <Style Selector="Button.primary:pressed /template/ ContentPresenter">
-      <Setter Property="Background" Value="#2f66d6" />
-    </Style>
-
-    <Style Selector="Button.icon">
-      <Setter Property="Padding" Value="0" />
-      <Setter Property="MinWidth" Value="26" />
-      <Setter Property="Width" Value="26" />
-      <Setter Property="Height" Value="26" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-    </Style>
-
-    <Style Selector="TextBox">
-      <Setter Property="Background" Value="#1e1f23" />
-      <Setter Property="BorderBrush" Value="#393c44" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="Padding" Value="6,3" />
-      <Setter Property="MinHeight" Value="26" />
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="Foreground" Value="#c5c8ce" />
-      <Setter Property="SelectionBrush" Value="#233558" />
-    </Style>
-
-    <Style Selector="TextBox:focus /template/ Border#PART_BorderElement">
-      <Setter Property="BorderBrush" Value="#3574f0" />
-    </Style>
-
-    <!-- Fluent 的复选框是 20 见方，放进 26 高的工具条里明显压过旁边的图标；
-         JetBrains 的勾选框是 15 见方、3 圆角、1 像素边。这里整块换掉模板。 -->
-    <Style Selector="CheckBox">
+    <Style Selector="MenuItem">
+      <Setter Property="MinHeight" Value="28" />
       <Setter Property="FontSize" Value="12" />
-      <Setter Property="MinHeight" Value="0" />
-      <Setter Property="Foreground" Value="#8c9099" />
+      <Setter Property="Padding" Value="8,0" />
+    </Style>
+
+    <!-- 状态栏里的图标开关：状态栏只有 28 高，用 24 的方框，别顶出去 -->
+    <Style Selector=":is(ToggleButton).statusIcon">
       <Setter Property="Padding" Value="0" />
-      <Setter Property="Template">
-        <ControlTemplate>
-          <StackPanel Orientation="Horizontal" Background="Transparent" VerticalAlignment="Center">
-            <Border Name="PART_Box" Width="15" Height="15" CornerRadius="3"
-                    Background="Transparent" BorderBrush="#5a5d63" BorderThickness="1"
-                    VerticalAlignment="Center">
-              <Path Name="PART_Check" Data="M3.5,7.5 L6.2,10.3 L11.6,4.6"
-                    Stroke="White" StrokeThickness="1.6"
-                    StrokeLineCap="Round" StrokeJoin="Round"
-                    IsVisible="False"
-                    HorizontalAlignment="Center" VerticalAlignment="Center" />
-            </Border>
-            <ContentPresenter Name="PART_ContentPresenter" Margin="6,0,0,0"
-                              VerticalAlignment="Center"
-                              Content="{TemplateBinding Content}" />
-          </StackPanel>
-        </ControlTemplate>
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- 页签：底色由内层 Border 画，按钮本身永远透明，悬停/按下都不变色，切换时不会闪 -->
+    <Style Selector=":is(Button).tab">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Transitions">
+        <Transitions />
       </Setter>
     </Style>
 
-    <Style Selector="CheckBox:checked /template/ Border#PART_Box">
-      <Setter Property="Background" Value="#3574f0" />
-      <Setter Property="BorderBrush" Value="#3574f0" />
-    </Style>
-
-    <Style Selector="CheckBox:checked /template/ Path#PART_Check">
-      <Setter Property="IsVisible" Value="True" />
-    </Style>
-
-    <Style Selector="CheckBox:pointerover /template/ Border#PART_Box">
-      <Setter Property="BorderBrush" Value="#8c9099" />
-    </Style>
-
-    <Style Selector="TreeView">
+    <Style Selector=":is(Button).tab /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="Transparent" />
-      <Setter Property="Padding" Value="0" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Transitions">
+        <Transitions />
+      </Setter>
     </Style>
 
+    <!-- 悬停/按下不再给页签刷底色：底色只由选中态决定，切换时不会一深一浅地跳 -->
+    <Style Selector=":is(Button).tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <Style Selector=":is(Button).tab:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <!-- 树：行更紧，三角和文字之间的空隙收窄 -->
     <Style Selector="TreeViewItem">
+      <Setter Property="MinHeight" Value="24" />
       <Setter Property="Padding" Value="0" />
-      <Setter Property="MinHeight" Value="26" />
-      <Setter Property="Margin" Value="0" />
-      <Setter Property="FontSize" Value="13" />
     </Style>
 
-    <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot">
-      <Setter Property="Background" Value="#233558" />
+    <!-- 三角列本身留了空白，往左压掉，让图标贴着三角 -->
+    <Style Selector="TreeViewItem /template/ ToggleButton">
+      <Setter Property="Margin" Value="0,0,-12,0" />
+      <Setter Property="MinWidth" Value="12" />
+      <Setter Property="Width" Value="12" />
     </Style>
 
-    <Style Selector="TreeViewItem:pointerover /template/ Border#PART_LayoutRoot">
-      <Setter Property="Background" Value="#1e1f23" />
+    <!-- 单元格与行号栏的左右内边距，避免相邻列的值贴在一起 -->
+    <Style Selector="DataGridCell">
+      <Setter Property="Padding" Value="8,0" />
     </Style>
 
-    <Style Selector="ToolTip">
-      <Setter Property="Background" Value="#1e1f23" />
-      <Setter Property="BorderBrush" Value="#393c44" />
-      <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="Foreground" Value="#c5c8ce" />
-      <Setter Property="Padding" Value="7,3" />
-      <Setter Property="FontSize" Value="12" />
+    <Style Selector="DataGridRowHeader">
+      <Setter Property="Padding" Value="0,0,8,0" />
     </Style>
 
-    <Style Selector="GridSplitter">
-      <Setter Property="Background" Value="#2f3136" />
-    </Style>
-
-    <Style Selector="MenuFlyoutPresenter">
-      <Setter Property="Background" Value="#1e1f23" />
-      <Setter Property="BorderBrush" Value="#393c44" />
-      <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="Padding" Value="4" />
-    </Style>
-
-    <!-- 顶栏菜单与下拉：跟着正文 13 号，深底浅字，悬停块与按钮同一档 -->
-    <Style Selector="Menu">
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="FontSize" Value="13" />
-    </Style>
-
-    <Style Selector="MenuItem">
-      <Setter Property="FontSize" Value="13" />
-      <Setter Property="Foreground" Value="#c5c8ce" />
-      <Setter Property="Padding" Value="8,4" />
-    </Style>
-
-    <Style Selector="Menu > MenuItem">
-      <Setter Property="Padding" Value="8,3" />
-    </Style>
-
-    <Style Selector="MenuItem:pointerover">
-      <Setter Property="Background" Value="#2e3138" />
-    </Style>
-
-    <Style Selector="MenuFlyoutPresenter Separator">
-      <Setter Property="Background" Value="#2f3136" />
+    <!-- 表头内容铺满整列，漏斗和排序图标才能贴到列右边，和 DataGrip 一致 -->
+    <Style Selector="DataGridColumnHeader">
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="MinHeight" Value="30" />
     </Style>
   </Application.Styles>
 

@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using DataSurf.Abstractions;
 using Renci.SshNet;
+using Renci.SshNet.Common;
 
 namespace DataSurf.Core.Tunneling;
 
@@ -8,7 +9,7 @@ namespace DataSurf.Core.Tunneling;
 /// 一条本地端口转发。生命周期由本对象持有：引用释放即停止转发并确认端口不再监听。
 /// 不启用库的自动重连——断线后是否重连是会话层的决定。
 /// </summary>
-public sealed class SshTunnel : IDisposable
+public sealed class SshTunnel : ILocalForward
 {
     private readonly SshClient _client;
     private readonly ForwardedPortLocal _port;
@@ -42,6 +43,7 @@ public sealed class SshTunnel : IDisposable
         };
 
         var client = new SshClient(connectionInfo);
+        ProviderException? hostKeyError = null;
         client.HostKeyReceived += (_, e) =>
         {
             var fingerprint = Fingerprint(e.HostKey);
@@ -51,14 +53,19 @@ public sealed class SshTunnel : IDisposable
                 if (options.ExpectedFingerprint is { Length: > 0 } expected
                     && !string.Equals(expected, fingerprint, StringComparison.OrdinalIgnoreCase))
                 {
+                    hostKeyError = new ProviderException(
+                        ProviderErrorKind.Authentication,
+                        "主机指纹与期望不符，连接已拒绝：" + options.Host + ":" + options.Port + " 期望 " + expected + "，本次 " + fingerprint);
                     e.CanTrust = false;
                     return;
                 }
 
                 e.CanTrust = true;
             }
-            catch (ProviderException)
+            catch (ProviderException ex)
             {
+                // SSH.NET 会把拒绝原因吞成 Host key could not be verified，这里留一份原文给上层
+                hostKeyError = ex;
                 e.CanTrust = false;
             }
         };
@@ -71,9 +78,35 @@ public sealed class SshTunnel : IDisposable
             port.Start();
             return new SshTunnel(client, port);
         }
+        catch (ProviderException)
+        {
+            client.Dispose();
+            throw;
+        }
+        catch (Renci.SshNet.Common.SshAuthenticationException ex)
+        {
+            client.Dispose();
+            throw new ProviderException(
+                ProviderErrorKind.Authentication,
+                "SSH 认证失败：" + options.Host + ":" + options.Port + "，" + ex.Message,
+                ex);
+        }
+        catch (System.Net.Sockets.SocketException ex)
+        {
+            client.Dispose();
+            throw new ProviderException(
+                ProviderErrorKind.Unreachable,
+                "跳板机不可达：" + options.Host + ":" + options.Port + "，" + ex.Message,
+                ex);
+        }
         catch (Exception ex)
         {
             client.Dispose();
+            if (hostKeyError is not null)
+            {
+                throw new ProviderException(hostKeyError.Kind, hostKeyError.Message, ex);
+            }
+
             throw new ProviderException(
                 ProviderErrorKind.Unreachable,
                 "SSH 隧道未建立：" + options.Host + ":" + options.Port + " → " + targetHost + ":" + targetPort + "，" + ex.Message,
@@ -134,11 +167,52 @@ public sealed class SshTunnel : IDisposable
             return new AuthenticationMethod[] { new PrivateKeyAuthenticationMethod(options.User ?? Environment.UserName, key) };
         }
 
-        if (options.Password is { Length: > 0 } password)
+        var password = options.Password;
+        if (password is { Length: > 0 } || options.OneTimeCode is { Length: > 0 })
         {
-            return new AuthenticationMethod[] { new PasswordAuthenticationMethod(options.User ?? Environment.UserName, password) };
+            var user = options.User ?? Environment.UserName;
+            var methods = new List<AuthenticationMethod>();
+            if (password is { Length: > 0 })
+            {
+                methods.Add(new PasswordAuthenticationMethod(user, password));
+            }
+
+            var interactive = new KeyboardInteractiveAuthenticationMethod(user);
+            interactive.AuthenticationPrompt += (_, args) => AnswerPrompts(args, options);
+            methods.Add(interactive);
+            return methods.ToArray();
         }
 
-        throw new ProviderException(ProviderErrorKind.Authentication, "SSH 隧道缺少认证方式：需要口令或私钥");
+        throw new ProviderException(ProviderErrorKind.Authentication, "SSH 隧道缺少认证方式：需要口令、私钥或多因素验证码");
+    }
+
+    /// <summary>按问题类型作答：口令、动态码各归各的，剩下交给上层输入的答案。</summary>
+    private static void AnswerPrompts(AuthenticationPromptEventArgs args, SshTunnelOptions options)
+    {
+        foreach (var prompt in args.Prompts)
+        {
+            var text = prompt.Request.Trim();
+            if (text.Contains("password", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("口令", StringComparison.Ordinal)
+                || text.Contains("密码", StringComparison.Ordinal))
+            {
+                prompt.Response = options.Password ?? string.Empty;
+                continue;
+            }
+
+            if (text.Contains("code", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("otp", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("verification", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("验证", StringComparison.Ordinal))
+            {
+                prompt.Response = options.OneTimeCode
+                    ?? options.Prompt?.Invoke(text, false)
+                    ?? string.Empty;
+                continue;
+            }
+
+            prompt.Response = options.Prompt?.Invoke(text, prompt.IsEchoed) ?? string.Empty;
+        }
     }
 }
+

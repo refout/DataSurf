@@ -83,7 +83,7 @@ public partial class App : Application
                 var ph = (int)Math.Max(ch, 40);
                 using var popupShot = new RenderTargetBitmap(new PixelSize(pw, ph), new Vector(96, 96));
                 if (target is not null) popupShot.Render(target);
-                popupShot.Save("selftest-popup.png");
+                popupShot.Save("selftest-popup.png", PngBitmapEncoderOptions.Default);
                 Console.WriteLine("SHOT_POPUP=selftest-popup.png " + pw + "x" + ph);
             }
             catch (Exception ex)
@@ -161,7 +161,7 @@ public partial class App : Application
             var h = (int)Math.Max(window.Bounds.Height, 240);
             using var bitmap = new RenderTargetBitmap(new PixelSize(w, h), new Vector(96, 96));
             bitmap.Render(window);
-            bitmap.Save("selftest.png");
+            bitmap.Save("selftest.png", PngBitmapEncoderOptions.Default);
             Console.WriteLine("SHOT=selftest.png " + w + "x" + h);
         }
         catch (Exception ex)

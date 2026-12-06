@@ -1,5 +1,5 @@
 using System.Data.Common;
-using System.Diagnostics;
+using System.Net.Sockets;
 using DataSurf.Abstractions;
 using DataSurf.Providers.Sql.Common;
 using Npgsql;
@@ -13,12 +13,60 @@ public sealed class PostgresProviderFactory : RelationalProviderFactory
         "PostgreSQL",
         Capabilities.Query | Capabilities.Metadata | Capabilities.SchemaBrowse |
         Capabilities.Transactions | Capabilities.ServerEnforcedReadOnly |
-        Capabilities.Metrics | Capabilities.SqlFacts);
+        Capabilities.Metrics | Capabilities.SqlFacts | Capabilities.SchemaEdit | Capabilities.BulkWrite |
+        Capabilities.SampleValues | Capabilities.SessionMonitor);
 
     public override ProviderDescriptor Descriptor => PostgresDescriptor;
 
     protected override DbConnection CreateConnection(string connectionString) =>
         new NpgsqlConnection(connectionString);
+
+    /// <summary>把 TLS 选项并进连接串；证书文件缺失当场报，不等到握手才失败。</summary>
+    protected override DbConnection CreateConnection(ConnectionProfile profile)
+    {
+        if (profile.Tls is not { } tls)
+        {
+            return CreateConnection(profile.ConnectionString);
+        }
+
+        var builder = new NpgsqlConnectionStringBuilder(profile.ConnectionString)
+        {
+            SslMode = tls.Mode switch
+            {
+                TlsMode.Require => SslMode.Require,
+                TlsMode.VerifyFull => SslMode.VerifyFull,
+                _ => SslMode.Prefer,
+            },
+        };
+
+        if (tls.RootCertificate is { Length: > 0 } root)
+        {
+            RequireFile(root, "根证书");
+            builder.RootCertificate = root;
+        }
+
+        if (tls.ClientCertificate is { Length: > 0 } clientCertificate)
+        {
+            RequireFile(clientCertificate, "客户端证书");
+            builder.SslCertificate = clientCertificate;
+        }
+
+        if (tls.ClientKey is { Length: > 0 } clientKey)
+        {
+            RequireFile(clientKey, "客户端私钥");
+            builder.SslKey = clientKey;
+        }
+
+        return new NpgsqlConnection(builder.ConnectionString);
+    }
+
+    private static void RequireFile(string path, string what)
+    {
+        if (!File.Exists(path))
+        {
+            throw new ProviderException(ProviderErrorKind.Authentication, what + "文件不存在：" + path);
+        }
+    }
 
     protected override IDbSession CreateSession(DbConnection connection, bool readOnly) =>
         new PostgresSession((NpgsqlConnection)connection, readOnly);
@@ -36,6 +84,12 @@ public sealed class PostgresProviderFactory : RelationalProviderFactory
             : exception is PostgresException pg
                 ? PostgresSession.MapError(pg)
                 : new ProviderException(ProviderErrorKind.Unreachable, exception.Message, exception);
+
+    /// <summary>完全校验失败时换成可执行的提示，不提供“忽略证书”。</summary>
+    protected override ProviderException TranslateOpen(DbException exception, ConnectionProfile profile) =>
+        profile.Tls is { Mode: TlsMode.VerifyFull }
+            ? TlsFailureHint.Explain(TlsMode.VerifyFull, exception.Message, exception) ?? TranslateOpen(exception)
+            : TranslateOpen(exception);
 }
 
 internal sealed class PostgresSession : RelationalSession
@@ -49,15 +103,63 @@ internal sealed class PostgresSession : RelationalSession
         """;
 
     private const string ObjectsSql = """
-        select table_schema, table_name, table_type
-        from information_schema.tables
-        where table_schema = @schema
-        order by table_name
+        select distinct schema_name, object_name, kind
+        from (
+            select n.nspname as schema_name,
+                   c.relname as object_name,
+                   case c.relkind
+                       when 'v' then 'view'
+                       when 'm' then 'view'
+                       when 'S' then 'sequence'
+                       else 'table'
+                   end as kind
+            from pg_class c
+            join pg_namespace n on n.oid = c.relnamespace
+            where n.nspname = @schema
+              and c.relkind in ('r', 'p', 'v', 'm', 'S')
+            union all
+            select n.nspname,
+                   p.proname,
+                   case p.prokind when 'p' then 'procedure' else 'function' end
+            from pg_proc p
+            join pg_namespace n on n.oid = p.pronamespace
+            where n.nspname = @schema
+              and p.prokind in ('f', 'p')
+            union all
+            select n.nspname,
+                   t.tgname,
+                   'trigger'
+            from pg_trigger t
+            join pg_class c on c.oid = t.tgrelid
+            join pg_namespace n on n.oid = c.relnamespace
+            where n.nspname = @schema
+              and not t.tgisinternal
+            union all
+            select n.nspname,
+                   t.typname,
+                   case when t.typtype = 'd' then 'domain' else 'type' end
+            from pg_type t
+            join pg_namespace n on n.oid = t.typnamespace
+            left join pg_class c on c.oid = t.typrelid
+            where n.nspname = @schema
+              and (
+                  t.typtype in ('e', 'd', 'r')
+                  or (t.typtype = 'c' and c.relkind = 'c')
+              )
+              and t.typname not like '\\_%'
+        ) objects
+        order by kind, object_name
         """;
 
     private const string ColumnsSql = """
         select c.column_name,
-               c.data_type,
+               case
+                   when c.character_maximum_length is not null
+                       then c.data_type || '(' || c.character_maximum_length || ')'
+                   when c.data_type = 'numeric' and c.numeric_precision is not null
+                       then c.data_type || '(' || c.numeric_precision || ',' || coalesce(c.numeric_scale, 0) || ')'
+                   else c.data_type
+               end as data_type,
                (coalesce(c.is_nullable, 'YES') = 'YES'),
                c.ordinal_position,
                exists (
@@ -71,7 +173,9 @@ internal sealed class PostgresSession : RelationalSession
                      and tc.table_name = c.table_name
                      and k.column_name = c.column_name
                ) as is_primary_key,
-               (coalesce(c.is_identity, 'NO') = 'YES' or coalesce(c.column_default, '') like 'nextval%') as is_identity
+               (coalesce(c.is_identity, 'NO') = 'YES' or coalesce(c.column_default, '') like 'nextval%') as is_identity,
+               col_description((quote_ident(c.table_schema) || '.' || quote_ident(c.table_name))::regclass, c.ordinal_position) as comment,
+               c.column_default
         from information_schema.columns c
         where c.table_schema = @schema and c.table_name = @table
         order by c.ordinal_position
@@ -113,7 +217,7 @@ internal sealed class PostgresSession : RelationalSession
             var schema = reader.GetString(0);
             var name = reader.GetString(1);
             var kind = reader.GetString(2);
-            result.Add(new DbObject(schema, name, kind.Contains("VIEW", StringComparison.Ordinal) ? "view" : "table"));
+            result.Add(new DbObject(schema, name, kind.ToLowerInvariant()));
         }
 
         return result;
@@ -138,7 +242,9 @@ internal sealed class PostgresSession : RelationalSession
                 reader.GetBoolean(2),
                 reader.GetInt32(3),
                 reader.GetBoolean(4),
-                reader.GetBoolean(5)));
+                reader.GetBoolean(5),
+                reader.IsDBNull(6) ? null : reader.GetString(6),
+                reader.IsDBNull(7) ? null : reader.GetString(7)));
         }
 
         return result;
@@ -147,6 +253,90 @@ internal sealed class PostgresSession : RelationalSession
     /// <summary>
     /// 视图与物化视图取服务器原文；表没有等价函数，用列元数据生成可读摘要（会标注是生成的）。
     /// </summary>
+    /// <summary>外键：复合键按列拆开，同名同序的外键在界面上归成一组。</summary>
+    protected override async Task<IReadOnlyList<ForeignKeyInfo>> LoadForeignKeysAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        var result = new List<ForeignKeyInfo>();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = """
+            select con.conname,
+                   att.attname,
+                   fn.nspname,
+                   fcl.relname,
+                   fatt.attname
+            from pg_constraint con
+            join pg_class cl on cl.oid = con.conrelid
+            join pg_namespace n on n.oid = cl.relnamespace
+            join pg_class fcl on fcl.oid = con.confrelid
+            join pg_namespace fn on fn.oid = fcl.relnamespace
+            join lateral unnest(con.conkey, con.confkey) as k(attnum, fattnum) on true
+            join pg_attribute att on att.attrelid = con.conrelid and att.attnum = k.attnum
+            join pg_attribute fatt on fatt.attrelid = con.confrelid and fatt.attnum = k.fattnum
+            where con.contype = 'f'
+              and n.nspname = @schema
+              and cl.relname = @name
+            order by con.conname, att.attnum
+            """;
+        AddParameter(command, "schema", container);
+        AddParameter(command, "name", objectName);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            result.Add(new ForeignKeyInfo(
+                reader.GetString(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetString(3),
+                reader.GetString(4)));
+        }
+
+        return result;
+    }
+
+    /// <summary>索引：复合索引按列拆开，按索引名聚回一条。</summary>
+    protected override async Task<IReadOnlyList<IndexInfo>> LoadIndexesAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        var rows = new List<(string Name, bool Unique, bool Primary, string Column)>();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = """
+            select i.relname,
+                   ix.indisunique,
+                   ix.indisprimary,
+                   a.attname
+            from pg_index ix
+            join pg_class i on i.oid = ix.indexrelid
+            join pg_class t on t.oid = ix.indrelid
+            join pg_namespace n on n.oid = t.relnamespace
+            join lateral unnest(ix.indkey) with ordinality as k(attnum, ord) on true
+            join pg_attribute a on a.attrelid = t.oid and a.attnum = k.attnum
+            where n.nspname = @schema
+              and t.relname = @name
+            order by i.relname, k.ord
+            """;
+        AddParameter(command, "schema", container);
+        AddParameter(command, "name", objectName);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            rows.Add((reader.GetString(0), reader.GetBoolean(1), reader.GetBoolean(2), reader.GetString(3)));
+        }
+
+        return rows
+            .GroupBy(static row => row.Name, StringComparer.Ordinal)
+            .Select(group => new IndexInfo(
+                group.Key,
+                group.Select(static row => row.Column).ToArray(),
+                group.First().Unique,
+                group.First().Primary))
+            .ToArray();
+    }
+
     protected override async Task<string?> LoadDefinitionAsync(
         string container,
         string objectName,
@@ -168,6 +358,30 @@ internal sealed class PostgresSession : RelationalSession
             {
                 return "create or replace view " + Quote(container) + "." + Quote(objectName) + " as\n" + view.Trim();
             }
+        }
+
+        await using (var command = Connection.CreateCommand())
+        {
+            command.CommandText = """
+                select pg_get_triggerdef(t.oid, true)
+                from pg_trigger t
+                join pg_class c on c.oid = t.tgrelid
+                join pg_namespace n on n.oid = c.relnamespace
+                where n.nspname = @schema
+                  and t.tgname = @name
+                  and not t.tgisinternal
+                """;
+            AddParameter(command, "schema", container);
+            AddParameter(command, "name", objectName);
+            if (await command.ExecuteScalarAsync(cancellationToken) is string trigger)
+            {
+                return trigger;
+            }
+        }
+
+        if (await LoadTypeDefinitionAsync(container, objectName, cancellationToken) is { } typeDefinition)
+        {
+            return typeDefinition;
         }
 
         var columns = await LoadColumnsAsync(container, objectName, cancellationToken);
@@ -201,12 +415,298 @@ internal sealed class PostgresSession : RelationalSession
             + string.Join(",\n", lines) + "\n);";
     }
 
+    /// <summary>枚举、域、复合类型和范围类型的服务器定义；界面编辑器和对象详情共用。</summary>
+    private async Task<string?> LoadTypeDefinitionAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        await using var command = Connection.CreateCommand();
+        command.CommandText = """
+            select t.typtype,
+                   format_type(t.typbasetype, t.typtypmod),
+                   t.typnotnull,
+                   t.typdefault,
+                   obj_description(t.oid, 'pg_type'),
+                   (
+                       select string_agg(quote_literal(e.enumlabel), ', ' order by e.enumsortorder)
+                       from pg_enum e
+                       where e.enumtypid = t.oid
+                   ),
+                   (
+                       select string_agg(
+                                  quote_ident(a.attname) || ' ' || format_type(a.atttypid, a.atttypmod),
+                                  ', ' order by a.attnum)
+                       from pg_attribute a
+                       where a.attrelid = t.typrelid and a.attnum > 0 and not a.attisdropped
+                   ),
+                   (select format_type(r.rngsubtype, null) from pg_range r where r.rngtypid = t.oid),
+                   (
+                       select string_agg(
+                                  '    constraint ' || quote_ident(con.conname) || ' ' ||
+                                  pg_get_constraintdef(con.oid, true),
+                                  E'\n' order by con.conname)
+                       from pg_constraint con
+                       where con.contypid = t.oid
+                   )
+            from pg_type t
+            join pg_namespace n on n.oid = t.typnamespace
+            left join pg_class c on c.oid = t.typrelid
+            where n.nspname = @schema
+              and t.typname = @name
+              and (
+                  t.typtype in ('e', 'd', 'r')
+                  or (t.typtype = 'c' and c.relkind = 'c')
+              )
+            """;
+        AddParameter(command, "schema", container);
+        AddParameter(command, "name", objectName);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken))
+        {
+            return null;
+        }
+
+        var kind = reader.GetString(0);
+        var fullName = Quote(container) + "." + Quote(objectName);
+        var comment = reader.IsDBNull(4) ? null : reader.GetString(4);
+        var ddl = kind switch
+        {
+            "e" => "create type " + fullName + " as enum ("
+                   + (reader.IsDBNull(5) ? string.Empty : reader.GetString(5)) + ");",
+            "d" => BuildDomain(fullName, reader),
+            "c" => "create type " + fullName + " as (\n    "
+                   + (reader.IsDBNull(6) ? string.Empty : reader.GetString(6)) + "\n);",
+            "r" => "create type " + fullName + " as range (subtype = "
+                   + (reader.IsDBNull(7) ? "text" : reader.GetString(7)) + ");",
+            _ => string.Empty,
+        };
+        if (ddl.Length == 0)
+        {
+            return null;
+        }
+
+        if (!string.IsNullOrEmpty(comment))
+        {
+            ddl += "\n\ncomment on " + (kind == "d" ? "domain " : "type ") + fullName
+                   + " is " + QuoteLiteral(comment) + ";";
+        }
+
+        return ddl;
+
+        static string BuildDomain(string fullName, System.Data.Common.DbDataReader reader)
+        {
+            var ddl = "create domain " + fullName + " as " + reader.GetString(1);
+            if (!reader.IsDBNull(3))
+            {
+                ddl += " default " + reader.GetString(3);
+            }
+
+            if (reader.GetBoolean(2))
+            {
+                ddl += " not null";
+            }
+
+            if (!reader.IsDBNull(8))
+            {
+                ddl += "\n" + reader.GetString(8);
+            }
+
+            return ddl + ";";
+        }
+    }
+
+    private static string QuoteLiteral(string value) =>
+        "'" + value.Replace("'", "''", StringComparison.Ordinal) + "'";
+
     private static string Quote(string identifier) => '"' + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + '"';
+
+    /// <summary>
+    /// 统计采样：行数取自 pg_class.reltuples，列基数与高频值取自 pg_stats，
+    /// 都是现成统计信息，不触发全表扫描。统计缺失时只给结构，不给取值。
+    /// </summary>
+    protected override async Task<TableSample?> LoadSampleAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        var columns = await LoadColumnsAsync(container, objectName, cancellationToken);
+        if (columns.Count == 0)
+        {
+            return null;
+        }
+
+        double? rowEstimate = null;
+        DateTimeOffset? analyzedAt = null;
+        await using (var command = Connection.CreateCommand())
+        {
+            command.CommandText = """
+                select c.reltuples::float8,
+                       st.last_analyze,
+                       st.last_autoanalyze
+                from pg_class c
+                join pg_namespace n on n.oid = c.relnamespace
+                left join pg_stat_user_tables st on st.relid = c.oid
+                where n.nspname = @schema
+                  and c.relname = @table
+                """;
+            AddParameter(command, "schema", container);
+            AddParameter(command, "table", objectName);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (await reader.ReadAsync(cancellationToken))
+            {
+                if (!reader.IsDBNull(0) && reader.GetDouble(0) >= 0)
+                {
+                    rowEstimate = reader.GetDouble(0);
+                }
+
+                var last = reader.IsDBNull(1) ? (DateTime?)null : reader.GetDateTime(1);
+                var auto = reader.IsDBNull(2) ? (DateTime?)null : reader.GetDateTime(2);
+                var stamp = new[] { last, auto }.Where(static value => value.HasValue).Max();
+                if (stamp is { } value)
+                {
+                    analyzedAt = new DateTimeOffset(DateTime.SpecifyKind(value, DateTimeKind.Local));
+                }
+            }
+        }
+
+        var stats = new Dictionary<string, (double? NullFraction, double? Distinct, string? Values, string? Bounds)>(StringComparer.Ordinal);
+        await using (var command = Connection.CreateCommand())
+        {
+            command.CommandText = """
+                select s.attname,
+                       s.null_frac::float8,
+                       s.n_distinct::float8,
+                       s.most_common_vals::text,
+                       s.histogram_bounds::text
+                from pg_stats s
+                where s.schemaname = @schema
+                  and s.tablename = @table
+                """;
+            AddParameter(command, "schema", container);
+            AddParameter(command, "table", objectName);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                stats[reader.GetString(0)] = (
+                    reader.IsDBNull(1) ? null : reader.GetDouble(1),
+                    reader.IsDBNull(2) ? null : reader.GetDouble(2),
+                    reader.IsDBNull(3) ? null : reader.GetString(3),
+                    reader.IsDBNull(4) ? null : reader.GetString(4));
+            }
+        }
+
+        var samples = new List<ColumnSample>(columns.Count);
+        foreach (var column in columns)
+        {
+            if (!stats.TryGetValue(column.Name, out var stat))
+            {
+                samples.Add(new ColumnSample(column.Name, column.TypeName, null, null, null, null, Array.Empty<string>()));
+                continue;
+            }
+
+            var bounds = ParsePgArray(stat.Bounds);
+            var values = ParsePgArray(stat.Values).Take(5).ToArray();
+            var distinct = stat.Distinct;
+            if (distinct is < 0 && rowEstimate is { } total)
+            {
+                distinct = Math.Round(-distinct.Value * total, 0);
+            }
+
+            samples.Add(new ColumnSample(
+                column.Name,
+                column.TypeName,
+                stat.NullFraction,
+                distinct,
+                bounds.Count > 0 ? bounds[0] : null,
+                bounds.Count > 1 ? bounds[^1] : null,
+                values));
+        }
+
+        return new TableSample(
+            container,
+            objectName,
+            rowEstimate,
+            analyzedAt ?? DateTimeOffset.Now,
+            stats.Count > 0,
+            samples);
+    }
+
+    /// <summary>解析 PostgreSQL 数组字面量（{a,"b,c",NULL}），只处理这一层需要的形态。</summary>
+    internal static IReadOnlyList<string> ParsePgArray(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text) || text[0] != '{')
+        {
+            return Array.Empty<string>();
+        }
+
+        var result = new List<string>();
+        var buffer = new System.Text.StringBuilder();
+        var quoted = false;
+        for (var i = 1; i < text.Length; i++)
+        {
+            var ch = text[i];
+            if (quoted)
+            {
+                if (ch == '\\' && i + 1 < text.Length)
+                {
+                    buffer.Append(text[++i]);
+                }
+                else if (ch == '"')
+                {
+                    quoted = false;
+                }
+                else
+                {
+                    buffer.Append(ch);
+                }
+
+                continue;
+            }
+
+            switch (ch)
+            {
+                case '"':
+                    quoted = true;
+                    break;
+                case ',':
+                case '}':
+                    if (buffer.Length > 0)
+                    {
+                        var value = buffer.ToString();
+                        if (!string.Equals(value, "NULL", StringComparison.Ordinal))
+                        {
+                            result.Add(value);
+                        }
+
+                        buffer.Clear();
+                    }
+
+                    if (ch == '}')
+                    {
+                        return result;
+                    }
+
+                    break;
+                default:
+                    buffer.Append(ch);
+                    break;
+            }
+        }
+
+        return result;
+    }
+
 
     protected override ProviderException Translate(DbException exception) =>
         exception is PostgresException pg
             ? MapError(pg)
-            : new ProviderException(ProviderErrorKind.Unknown, exception.Message, exception);
+            : exception is NpgsqlException { InnerException: IOException or TimeoutException or SocketException }
+                ? new ProviderException(
+                    ProviderErrorKind.Unreachable,
+                    "连接已断开，检查网络或服务器是否仍在运行",
+                    exception)
+                : new ProviderException(ProviderErrorKind.Unknown, exception.Message, exception);
 
     internal static ProviderException MapError(PostgresException exception) =>
         exception.SqlState switch
@@ -228,3 +728,6 @@ internal sealed class PostgresSession : RelationalSession
         command.Parameters.Add(parameter);
     }
 }
+
+
+

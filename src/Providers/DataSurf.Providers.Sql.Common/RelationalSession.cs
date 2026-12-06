@@ -209,10 +209,36 @@ public abstract class RelationalSession : IDbSession
         CancellationToken cancellationToken) =>
         GuardAsync(() => LoadColumnsAsync(container, objectName, cancellationToken), cancellationToken);
 
+    public Task<IReadOnlyList<ForeignKeyInfo>> GetForeignKeysAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken) =>
+        GuardAsync(() => LoadForeignKeysAsync(container, objectName, cancellationToken), cancellationToken);
+
+    /// <summary>外键元数据；默认没有，支持外键的 provider 覆盖。</summary>
+    protected virtual Task<IReadOnlyList<ForeignKeyInfo>> LoadForeignKeysAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<ForeignKeyInfo>>(Array.Empty<ForeignKeyInfo>());
+
+    public Task<IReadOnlyList<IndexInfo>> GetIndexesAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken) =>
+        GuardAsync(() => LoadIndexesAsync(container, objectName, cancellationToken), cancellationToken);
+
+    /// <summary>索引元数据；默认没有，支持索引的 provider 覆盖。</summary>
+    protected virtual Task<IReadOnlyList<IndexInfo>> LoadIndexesAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<IndexInfo>>(Array.Empty<IndexInfo>());
+
     /// <summary>执行计划的写法，PostgreSQL 是 explain，SQLite 是 explain query plan。</summary>
     protected virtual string ExplainPrefix => "explain";
 
-    public Task<QueryResult> ExplainAsync(string text, CancellationToken cancellationToken) =>
+    public virtual Task<QueryResult> ExplainAsync(string text, CancellationToken cancellationToken) =>
         ExecuteAsync(ExplainPrefix + " " + text.Trim().TrimEnd(';'), cancellationToken);
 
     public Task<string?> GetObjectDefinitionAsync(string container, string objectName, CancellationToken cancellationToken) =>
@@ -220,6 +246,13 @@ public abstract class RelationalSession : IDbSession
 
     protected virtual Task<string?> LoadDefinitionAsync(string container, string objectName, CancellationToken cancellationToken) =>
         Task.FromResult<string?>(null);
+
+    public Task<TableSample?> GetSampleAsync(string container, string objectName, CancellationToken cancellationToken) =>
+        GuardAsync(() => LoadSampleAsync(container, objectName, cancellationToken), cancellationToken);
+
+    /// <summary>统计采样；没有统计能力的 provider 保持 null。</summary>
+    protected virtual Task<TableSample?> LoadSampleAsync(string container, string objectName, CancellationToken cancellationToken) =>
+        Task.FromResult<TableSample?>(null);
 
     public Task PingAsync(CancellationToken cancellationToken) =>
         GuardAsync(async () =>
@@ -298,6 +331,11 @@ public abstract class RelationalSession : IDbSession
         try
         {
             return await action();
+        }
+        catch (DbException ex)
+        {
+            // 元数据读取和连接中断也走同一条翻译路径，界面才能显示行内原因而不是整个进程退出
+            throw Translate(ex);
         }
         finally
         {

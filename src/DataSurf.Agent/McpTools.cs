@@ -4,8 +4,12 @@ using System.Text;
 using System.Text.Json;
 using DataSurf.Abstractions;
 using DataSurf.Core;
+using DataSurf.Core.Audit;
 using DataSurf.Core.Editing;
+using DataSurf.Core.Safety;
+using DataSurf.Core.Values;
 using DataSurf.Sql.Structure;
+using DataSurf.Workspace;
 using ModelContextProtocol.Server;
 
 namespace DataSurf.Agent;
@@ -58,7 +62,8 @@ public sealed class McpTools
         string? sshKeyPath = null,
         string? sshKeyPassphrase = null,
         bool sshAcceptHostKey = false,
-        string? environment = null)
+        string? environment = null,
+        bool allowAgent = true)
     {
         try
         {
@@ -76,7 +81,7 @@ public sealed class McpTools
                     sshAcceptHostKey);
             }
 
-            var session = await Broker.OpenAsync(name, provider, connectionString, readOnly, cts.Token, tunnel, environment);
+            var session = await Broker.OpenAsync(name, provider, connectionString, readOnly, cts.Token, tunnel, environment, allowAgent);
             var containers = await session.GetContainersAsync(cts.Token);
 
             return Json(writer =>
@@ -100,13 +105,14 @@ public sealed class McpTools
         }
     }
 
-    [McpServerTool(Name = "datasurf_query"), Description("在具名会话上执行一条语句，返回列与行（默认最多 100 行）")]
+    [McpServerTool(Name = "datasurf_query"), Description("在具名会话上执行一条语句，返回列与行（默认最多 100 行）。语句含 :name/? 占位符时用 parameters 传值，格式 k=v;k2=v2")]
     public async Task<string> Query(
         string name,
         string sql,
         int maxRows = 100,
         int timeoutSeconds = 60,
-        bool allowDangerous = false)
+        bool allowDangerous = false,
+        string? parameters = null)
     {
         if (!Broker.TryGet(name, out var session))
         {
@@ -116,8 +122,37 @@ public sealed class McpTools
         try
         {
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds, 5, 600)));
-            var outcome = await new ExecutionPipeline(Broker.EnvironmentOf(name), allowDangerous)
-                .RunAsync(session, sql, cts.Token);
+
+            // 占位符必须全部给值；缺一个就整条不执行
+            var plan = ParameterBinder.Describe(sql).Count > 0
+                ? ParameterBinder.Plan(sql, session.Descriptor.Id, ParseParameters(parameters))
+                : null;
+
+            // 写语句先要人在界面上点批准；界面不在就等于拒绝
+            if (SqlRisk.IsWrite(sql))
+            {
+                var request = new ApprovalRequest(name, sql.Trim(), "mcp");
+                var decision = await ApprovalChannel.RequestAsync(request, cancellationToken: cts.Token);
+                if (!decision.Allowed)
+                {
+                    return Json(writer =>
+                    {
+                        writer.WriteBoolean("ok", false);
+                        writer.WriteString("reason", decision.Reason);
+                    });
+                }
+            }
+
+            var pipeline = new ExecutionPipeline(
+                Broker.EnvironmentOf(name),
+                allowDangerous,
+                AuditStore.Default,
+                name,
+                Guid.NewGuid().ToString("N"),
+                viaAgent: true);
+            var outcome = plan is null
+                ? await pipeline.RunAsync(session, sql, cts.Token)
+                : await pipeline.RunWithParametersAsync(session, sql, plan, cts.Token);
             var result = outcome.Result;
             var limit = Math.Clamp(maxRows, 1, 10_000);
 
@@ -232,6 +267,133 @@ public sealed class McpTools
         }
     }
 
+    [McpServerTool(Name = "datasurf_describe"), Description("取一张表的完整上下文：列、主键、外键、行数估算、列基数与脱敏样例；container 传 schema（如 public），table 传表名；samples=false 只要结构")]
+    public async Task<string> Describe(string name, string container, string table, bool samples = true)
+    {
+        if (!Broker.TryGet(name, out var session))
+        {
+            return NotFound(name);
+        }
+
+        if (!Broker.IsAgentAllowed(name))
+        {
+            return Json(writer =>
+            {
+                writer.WriteBoolean("ok", false);
+                writer.WriteString("error", "该连接未允许智能体访问，已拒绝请求");
+            });
+        }
+
+        try
+        {
+            var columns = await session.GetColumnsAsync(container, table, CancellationToken.None);
+            var foreignKeys = await session.GetForeignKeysAsync(container, table, CancellationToken.None);
+            TableSample? sample = null;
+            if (samples && session.Descriptor.Has(Capabilities.SampleValues))
+            {
+                sample = await session.GetSampleAsync(container, table, CancellationToken.None);
+            }
+
+            return Json(writer =>
+            {
+                writer.WriteBoolean("ok", true);
+                writer.WriteString("container", container);
+                writer.WriteString("table", table);
+                writer.WriteStartArray("columns");
+                foreach (var column in columns)
+                {
+                    writer.WriteStartObject();
+                    writer.WriteString("name", column.Name);
+                    writer.WriteString("type", column.TypeName);
+                    writer.WriteBoolean("nullable", column.Nullable);
+                    writer.WriteBoolean("primaryKey", column.IsPrimaryKey);
+                    if (column.Comment is { Length: > 0 })
+                    {
+                        writer.WriteString("comment", column.Comment);
+                    }
+
+                    writer.WriteEndObject();
+                }
+
+                writer.WriteEndArray();
+
+                writer.WriteStartArray("foreignKeys");
+                foreach (var key in foreignKeys)
+                {
+                    writer.WriteStartObject();
+                    writer.WriteString("name", key.Name);
+                    writer.WriteString("column", key.Column);
+                    writer.WriteString("references", key.RefContainer + "." + key.RefTable + "." + key.RefColumn);
+                    writer.WriteEndObject();
+                }
+
+                writer.WriteEndArray();
+
+                if (!samples)
+                {
+                    writer.WriteString("samples", "structure-only");
+                    return;
+                }
+
+                if (sample is null)
+                {
+                    writer.WriteString("samples", "unavailable");
+                    return;
+                }
+
+                writer.WriteString("samples", sample.FromStatistics ? "statistics" : "structure-only");
+                writer.WriteString("collectedAt", sample.CollectedAt.ToString("O", CultureInfo.InvariantCulture));
+                if (sample.RowEstimate is { } rows)
+                {
+                    writer.WriteNumber("rowEstimate", Math.Round(rows));
+                }
+
+                writer.WriteStartArray("columnSamples");
+                foreach (var column in sample.Columns)
+                {
+                    var masked = ValueSampler.Apply(column);
+                    writer.WriteStartObject();
+                    writer.WriteString("name", masked.Name);
+                    writer.WriteString("type", masked.DataType);
+                    if (masked.NullFraction is { } nulls)
+                    {
+                        writer.WriteNumber("nullFraction", Math.Round(nulls, 4));
+                    }
+
+                    if (masked.DistinctEstimate is { } distinct)
+                    {
+                        writer.WriteNumber("distinctEstimate", Math.Round(distinct, 3));
+                    }
+
+                    if (masked.RangeLow is { Length: > 0 })
+                    {
+                        writer.WriteString("rangeLow", masked.RangeLow);
+                        writer.WriteString("rangeHigh", masked.RangeHigh);
+                    }
+
+                    if (masked.TopValues.Count > 0)
+                    {
+                        writer.WriteStartArray("topValues");
+                        foreach (var value in masked.TopValues)
+                        {
+                            writer.WriteStringValue(value);
+                        }
+
+                        writer.WriteEndArray();
+                    }
+
+                    writer.WriteEndObject();
+                }
+
+                writer.WriteEndArray();
+            });
+        }
+        catch (Exception ex)
+        {
+            return Error(ex);
+        }
+    }
+
     [McpServerTool(Name = "datasurf_ping"), Description("探活一个具名会话")]
     public async Task<string> Ping(string name)
     {
@@ -296,15 +458,37 @@ public sealed class McpTools
                 columns,
                 ParsePairs(key),
                 ParsePairs(set).Select(static pair => new CellChange(pair.Key, pair.Value)).ToArray());
-            var result = await session.ExecuteWithParametersAsync(planned.Sql, planned.Parameters, DataSurf.Abstractions.SqlParameterStyle.Named, cts.Token);
 
-            return Json(writer =>
+            var request = new ApprovalRequest(name, planned.Sql, "mcp");
+            var decision = await ApprovalChannel.RequestAsync(request, cancellationToken: cts.Token);
+            if (!decision.Allowed)
             {
-                writer.WriteBoolean("ok", true);
-                writer.WriteString("sql", planned.Sql);
-                writer.WriteNumber("affected", result.AffectedRows);
-                writer.WriteNumber("elapsedMs", Math.Round(result.Elapsed.TotalMilliseconds, 2));
-            });
+                return Json(writer =>
+                {
+                    writer.WriteBoolean("ok", false);
+                    writer.WriteString("reason", decision.Reason);
+                });
+            }
+
+            var pending = AuditStore.Default.Begin("write", name, Guid.NewGuid().ToString("N"), planned.Sql, viaAgent: true);
+            try
+            {
+                var result = await session.ExecuteWithParametersAsync(planned.Sql, planned.Parameters, DataSurf.Abstractions.SqlParameterStyle.Named, cts.Token);
+                AuditStore.Default.Complete(pending, result.AffectedRows, result.Elapsed.TotalMilliseconds, "ok");
+
+                return Json(writer =>
+                {
+                    writer.WriteBoolean("ok", true);
+                    writer.WriteString("sql", planned.Sql);
+                    writer.WriteNumber("affected", result.AffectedRows);
+                    writer.WriteNumber("elapsedMs", Math.Round(result.Elapsed.TotalMilliseconds, 2));
+                });
+            }
+            catch (Exception ex)
+            {
+                AuditStore.Default.Complete(pending, 0, 0, "error", ex.Message);
+                throw;
+            }
         }
         catch (Exception ex)
         {
@@ -435,6 +619,37 @@ public sealed class McpTools
         });
     }
 
+    [McpServerTool(Name = "datasurf_open_draft"), Description("把一段 SQL 作为草稿送到正在运行的界面：新标签、带来源角标、不执行")]
+    public async Task<string> OpenDraft(string sql, string title = "智能体草稿", string source = "mcp")
+    {
+        var payload = Workspace.IntentChannel.Payload(("title", title), ("sql", sql));
+        var reply = await Workspace.IntentChannel.PublishAsync(new Workspace.AgentIntent(Workspace.IntentKinds.Draft, payload, source));
+        return Reply(reply);
+    }
+
+    [McpServerTool(Name = "datasurf_show_tip"), Description("在界面右下角显示一条轻提示，不抢焦点、不弹模态框")]
+    public async Task<string> ShowTip(string text, string source = "mcp")
+    {
+        var payload = Workspace.IntentChannel.Payload(("text", text));
+        var reply = await Workspace.IntentChannel.PublishAsync(new Workspace.AgentIntent(Workspace.IntentKinds.Tip, payload, source));
+        return Reply(reply);
+    }
+
+    [McpServerTool(Name = "datasurf_focus_object"), Description("在结构树里展开并选中一个表或视图；界面没运行会显式失败")]
+    public async Task<string> FocusObject(string table, string schema = "public", string source = "mcp")
+    {
+        var payload = Workspace.IntentChannel.Payload(("schema", schema), ("table", table));
+        var reply = await Workspace.IntentChannel.PublishAsync(new Workspace.AgentIntent(Workspace.IntentKinds.Focus, payload, source));
+        return Reply(reply);
+    }
+
+    private static string Reply(string reply) => Json(writer =>
+    {
+        var ok = reply.StartsWith("OK", StringComparison.Ordinal);
+        writer.WriteBoolean("ok", ok);
+        writer.WriteString(ok ? "message" : "reason", reply);
+    });
+
     [McpServerTool(Name = "datasurf_params"), Description("找出 SQL 里的 $n、@name、:name 参数，不需要连接")]
     public string Params(string text)
     {
@@ -525,6 +740,24 @@ public sealed class McpTools
 
             writer.WriteEndArray();
         });
+    }
+
+    /// <summary>parameters 形如 k=v;k2=v2，值写 null 表示 SQL NULL。</summary>
+    private static IReadOnlyList<ParameterInput> ParseParameters(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return Array.Empty<ParameterInput>();
+        }
+
+        return text.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(static part => part.Split('=', 2))
+            .Where(static pair => pair.Length == 2 && pair[0].Length > 0)
+            .Select(static pair => new ParameterInput(
+                pair[0],
+                pair[1],
+                string.Equals(pair[1], "null", StringComparison.OrdinalIgnoreCase)))
+            .ToArray();
     }
 
     private static string Error(Exception exception)

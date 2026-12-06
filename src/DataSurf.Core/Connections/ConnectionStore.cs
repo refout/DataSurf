@@ -52,7 +52,12 @@ public sealed class ConnectionStore
             ?? entries.FirstOrDefault(entry => string.Equals(entry.Name, nameOrId, StringComparison.OrdinalIgnoreCase));
     }
 
-    public SavedConnection Save(SavedConnection connection, string? databasePassword = null, string? sshPassword = null)
+    public SavedConnection Save(
+        SavedConnection connection,
+        string? databasePassword = null,
+        string? sshPassword = null,
+        string? proxyPassword = null,
+        bool saveDatabasePassword = true)
     {
         var (sanitized, inlineDatabasePassword) = ConnectionSecretSplitter.Split(connection.ProviderId, connection.ConnectionString);
         var effectiveDatabasePassword = databasePassword ?? inlineDatabasePassword;
@@ -68,9 +73,13 @@ public sealed class ConnectionStore
         entries.Add(stored);
         WriteConnections(entries);
 
-        if (effectiveDatabasePassword is { Length: > 0 })
+        if (saveDatabasePassword && effectiveDatabasePassword is { Length: > 0 })
         {
             SetSecret(Key(stored.Id, "db"), effectiveDatabasePassword);
+        }
+        else if (!saveDatabasePassword)
+        {
+            RemoveSecret(Key(stored.Id, "db"));
         }
 
         if (sshPassword is { Length: > 0 })
@@ -78,9 +87,16 @@ public sealed class ConnectionStore
             SetSecret(Key(stored.Id, "ssh"), sshPassword);
         }
 
+        if (proxyPassword is { Length: > 0 })
+        {
+            SetSecret(Key(stored.Id, "proxy"), proxyPassword);
+        }
+
         return stored with
         {
-            HasSecret = effectiveDatabasePassword is { Length: > 0 } || sshPassword is { Length: > 0 },
+            HasSecret = saveDatabasePassword && effectiveDatabasePassword is { Length: > 0 }
+                        || sshPassword is { Length: > 0 }
+                        || proxyPassword is { Length: > 0 },
         };
     }
 
@@ -98,6 +114,7 @@ public sealed class ConnectionStore
         WriteConnections(entries);
         RemoveSecret(Key(target.Id, "db"));
         RemoveSecret(Key(target.Id, "ssh"));
+        RemoveSecret(Key(target.Id, "proxy"));
         return true;
     }
 
@@ -121,13 +138,30 @@ public sealed class ConnectionStore
             }
         }
 
+        var proxy = saved.Proxy;
+        if (proxy is not null)
+        {
+            var proxyPassword = GetSecret(Key(saved.Id, "proxy"));
+            if (proxyPassword is { Length: > 0 })
+            {
+                proxy = proxy with { Password = proxyPassword };
+            }
+        }
+
         return new ConnectionProfile(
             saved.ProviderId,
             saved.Name,
             connectionString,
             readOnlyOverride ?? saved.ReadOnly,
             saved.Environment,
-            tunnel);
+            tunnel,
+            saved.Tls,
+            proxy,
+            saved.AllowAgent,
+            saved.ConnectTimeoutSeconds,
+            saved.CommandTimeoutSeconds,
+            saved.TimeZone,
+            saved.SavePassword);
     }
 
     /// <summary>当前平台的密码是否真的加密了，用于如实提示。</summary>
@@ -186,7 +220,13 @@ public sealed class ConnectionStore
                     ReadString(item, "environment"),
                     item.TryGetProperty("readOnly", out var readOnly) && readOnly.ValueKind == JsonValueKind.True,
                     ReadTunnel(item),
-                    false));
+                    false,
+                    ReadTls(item),
+                    ReadProxy(item),
+                    !item.TryGetProperty("allowAgent", out var allowAgent) || allowAgent.ValueKind != JsonValueKind.False,
+                    (int?)ReadNumber(item, "connectTimeoutSeconds"),
+                    (int?)ReadNumber(item, "commandTimeoutSeconds"),
+                    ReadString(item, "timeZone")));
             }
 
             return result;
@@ -214,6 +254,51 @@ public sealed class ConnectionStore
             tunnel.TryGetProperty("acceptUnknownHostKey", out var accept) && accept.ValueKind == JsonValueKind.True);
     }
 
+    private static TlsOptions? ReadTls(JsonElement item)
+    {
+        if (!item.TryGetProperty("tls", out var tls) || tls.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        var mode = ReadString(tls, "mode") switch
+        {
+            "require" => TlsMode.Require,
+            "verifyFull" => TlsMode.VerifyFull,
+            _ => TlsMode.Prefer,
+        };
+        return new TlsOptions(
+            mode,
+            ReadString(tls, "rootCertificate"),
+            ReadString(tls, "clientCertificate"),
+            ReadString(tls, "clientKey"));
+    }
+
+    private static ProxyOptions? ReadProxy(JsonElement item)
+    {
+        if (!item.TryGetProperty("proxy", out var proxy) || proxy.ValueKind != JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        var kind = ReadString(proxy, "kind") switch
+        {
+            "socks5" => ProxyKind.Socks5,
+            "httpConnect" => ProxyKind.HttpConnect,
+            _ => ProxyKind.None,
+        };
+        if (kind == ProxyKind.None)
+        {
+            return null;
+        }
+
+        return new ProxyOptions(
+            kind,
+            ReadString(proxy, "host") ?? string.Empty,
+            (int?)ReadNumber(proxy, "port") ?? (kind == ProxyKind.Socks5 ? 1080 : 8080),
+            ReadString(proxy, "user"));
+    }
+
     private void WriteConnections(List<SavedConnection> entries)
     {
         EnsureDirectory();
@@ -234,6 +319,22 @@ public sealed class ConnectionStore
             }
 
             writer.WriteBoolean("readOnly", entry.ReadOnly);
+            writer.WriteBoolean("allowAgent", entry.AllowAgent);
+            if (entry.ConnectTimeoutSeconds is { } connectTimeout)
+            {
+                writer.WriteNumber("connectTimeoutSeconds", connectTimeout);
+            }
+
+            if (entry.CommandTimeoutSeconds is { } commandTimeout)
+            {
+                writer.WriteNumber("commandTimeoutSeconds", commandTimeout);
+            }
+
+            if (entry.TimeZone is { Length: > 0 } timeZone)
+            {
+                writer.WriteString("timeZone", timeZone);
+            }
+
             if (entry.Tunnel is { } tunnel)
             {
                 writer.WriteStartObject("tunnel");
@@ -250,6 +351,47 @@ public sealed class ConnectionStore
                 }
 
                 writer.WriteBoolean("acceptUnknownHostKey", tunnel.AcceptUnknownHostKey);
+                writer.WriteEndObject();
+            }
+
+            if (entry.Tls is { } tls)
+            {
+                writer.WriteStartObject("tls");
+                writer.WriteString("mode", tls.Mode switch
+                {
+                    TlsMode.Require => "require",
+                    TlsMode.VerifyFull => "verifyFull",
+                    _ => "prefer",
+                });
+                if (tls.RootCertificate is { Length: > 0 })
+                {
+                    writer.WriteString("rootCertificate", tls.RootCertificate);
+                }
+
+                if (tls.ClientCertificate is { Length: > 0 })
+                {
+                    writer.WriteString("clientCertificate", tls.ClientCertificate);
+                }
+
+                if (tls.ClientKey is { Length: > 0 })
+                {
+                    writer.WriteString("clientKey", tls.ClientKey);
+                }
+
+                writer.WriteEndObject();
+            }
+
+            if (entry.Proxy is { } proxy && proxy.Kind != ProxyKind.None)
+            {
+                writer.WriteStartObject("proxy");
+                writer.WriteString("kind", proxy.Kind == ProxyKind.Socks5 ? "socks5" : "httpConnect");
+                writer.WriteString("host", proxy.Host);
+                writer.WriteNumber("port", proxy.Port);
+                if (proxy.User is { Length: > 0 })
+                {
+                    writer.WriteString("user", proxy.User);
+                }
+
                 writer.WriteEndObject();
             }
 

@@ -1,0 +1,293 @@
+using System.Globalization;
+using System.Text.Json;
+
+namespace DataSurf.Core.Settings;
+
+/// <summary>
+/// 界面偏好：主题、ER 图是否显示列。写失败不抛，读不到就用默认值。
+/// </summary>
+public sealed class UiSettings
+{
+    private readonly string _path;
+
+    public UiSettings(string path)
+    {
+        _path = path;
+    }
+
+    public bool DarkTheme { get; set; } = true;
+
+    /// <summary>主题口径：system / dark / light。旧配置只有 darkTheme 时按它折算。</summary>
+    public string ThemeMode { get; set; } = "dark";
+
+    /// <summary>表数据页默认取多少行；新开的页生效，已打开的不变。</summary>
+    public int DefaultRowLimit { get; set; } = 500;
+
+    /// <summary>建立连接的默认超时秒数。</summary>
+    public int ConnectTimeoutSeconds { get; set; } = 15;
+
+    /// <summary>单条命令的默认超时秒数；0 表示不设上限。</summary>
+    public int CommandTimeoutSeconds { get; set; }
+
+    /// <summary>日志级别：debug / info / warn / error。</summary>
+    public string LogLevel { get; set; } = "info";
+
+    /// <summary>界面语言；目前只有简体中文一种。</summary>
+    public string Language { get; set; } = "zh-CN";
+
+    /// <summary>时间显示时区；空表示跟随系统。</summary>
+    public string TimeZone { get; set; } = string.Empty;
+
+    /// <summary>启动时是否提示恢复上次会话。</summary>
+    public bool RestoreSession { get; set; } = true;
+
+    /// <summary>键位映射：default / idea / vscode。</summary>
+    public string Keymap { get; set; } = "default";
+
+    /// <summary>网格行高，20–60。</summary>
+    public int GridRowHeight { get; set; } = 28;
+
+    /// <summary>网格字号，10–20。</summary>
+    public double GridFontSize { get; set; } = 12;
+
+    /// <summary>导出默认格式：csv / json / insert。</summary>
+    public string ExportFormat { get; set; } = "csv";
+
+    /// <summary>导出默认编码：utf-8 / utf-8-bom / utf-16。</summary>
+    public string ExportEncoding { get; set; } = "utf-8";
+
+    /// <summary>偏好文件读坏过，界面启动时提示一次。</summary>
+    public bool LoadFailed { get; private set; }
+
+    public bool DiagramShowsColumns { get; set; } = true;
+
+    /// <summary>编辑器字号。</summary>
+    public double EditorFontSize { get; set; } = 13;
+
+    public bool ShowLineNumbers { get; set; } = true;
+
+    /// <summary>编辑器内检查：错误类（表名、列名、括号）单独开关。</summary>
+    public bool CheckErrors { get; set; } = true;
+
+    /// <summary>编辑器内检查：关键字拼写这类警告单独开关。</summary>
+    public bool CheckWarnings { get; set; } = true;
+
+    /// <summary>结构树里被隐藏的模式，按连接名分开存；没有条目就是全显示。</summary>
+    public Dictionary<string, List<string>> HiddenSchemas { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>默认落在 %APPDATA%\DataSurf\ui.json。</summary>
+    public static UiSettings CreateDefault()
+    {
+        var path = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "DataSurf",
+            "ui.json");
+        var loaded = Load(path);
+        PolicySettings.Load(Path.GetDirectoryName(path) ?? ".").Apply(loaded);
+        return loaded;
+    }
+
+    public static UiSettings Load(string path)
+    {
+        var settings = new UiSettings(path);
+        if (!File.Exists(path))
+        {
+            return settings;
+        }
+
+        try
+        {
+            using var stream = File.OpenRead(path);
+            using var document = JsonDocument.Parse(stream);
+            var root = document.RootElement;
+            if (root.TryGetProperty("darkTheme", out var dark))
+            {
+                settings.DarkTheme = dark.GetBoolean();
+                settings.ThemeMode = settings.DarkTheme ? "dark" : "light";
+            }
+
+            if (root.TryGetProperty("themeMode", out var mode) && mode.ValueKind == JsonValueKind.String)
+            {
+                settings.ThemeMode = mode.GetString() ?? settings.ThemeMode;
+                settings.DarkTheme = !settings.ThemeMode.Equals("light", StringComparison.OrdinalIgnoreCase);
+            }
+
+            if (root.TryGetProperty("defaultRowLimit", out var rowLimit) && rowLimit.TryGetInt32(out var limit))
+            {
+                settings.DefaultRowLimit = Math.Max(50, limit);
+            }
+
+            if (root.TryGetProperty("connectTimeoutSeconds", out var connectTimeout) && connectTimeout.TryGetInt32(out var connectSeconds))
+            {
+                settings.ConnectTimeoutSeconds = Math.Clamp(connectSeconds, 1, 300);
+            }
+
+            if (root.TryGetProperty("commandTimeoutSeconds", out var commandTimeout) && commandTimeout.TryGetInt32(out var commandSeconds))
+            {
+                settings.CommandTimeoutSeconds = Math.Clamp(commandSeconds, 0, 3600);
+            }
+
+            if (root.TryGetProperty("logLevel", out var logLevel) && logLevel.ValueKind == JsonValueKind.String)
+            {
+                settings.LogLevel = (logLevel.GetString() ?? "info").ToLowerInvariant();
+            }
+
+            if (root.TryGetProperty("diagramShowsColumns", out var columns))
+            {
+                settings.DiagramShowsColumns = columns.GetBoolean();
+            }
+
+            if (root.TryGetProperty("editorFontSize", out var fontSize))
+            {
+                settings.EditorFontSize = fontSize.GetDouble();
+            }
+
+            if (root.TryGetProperty("showLineNumbers", out var lineNumbers))
+            {
+                settings.ShowLineNumbers = lineNumbers.GetBoolean();
+            }
+
+            if (root.TryGetProperty("checkErrors", out var checkErrors))
+            {
+                settings.CheckErrors = checkErrors.GetBoolean();
+            }
+
+            if (root.TryGetProperty("checkWarnings", out var checkWarnings))
+            {
+                settings.CheckWarnings = checkWarnings.GetBoolean();
+            }
+
+            if (root.TryGetProperty("language", out var language) && language.ValueKind == JsonValueKind.String)
+            {
+                settings.Language = language.GetString() ?? settings.Language;
+            }
+
+            if (root.TryGetProperty("timeZone", out var timeZone) && timeZone.ValueKind == JsonValueKind.String)
+            {
+                settings.TimeZone = timeZone.GetString() ?? string.Empty;
+            }
+
+            if (root.TryGetProperty("restoreSession", out var restore))
+            {
+                settings.RestoreSession = restore.GetBoolean();
+            }
+
+            if (root.TryGetProperty("keymap", out var keymap) && keymap.ValueKind == JsonValueKind.String)
+            {
+                settings.Keymap = (keymap.GetString() ?? "default").ToLowerInvariant();
+            }
+
+            if (root.TryGetProperty("gridRowHeight", out var rowHeight) && rowHeight.TryGetInt32(out var rowHeightValue))
+            {
+                settings.GridRowHeight = Math.Clamp(rowHeightValue, 20, 60);
+            }
+
+            if (root.TryGetProperty("gridFontSize", out var gridFont) && gridFont.TryGetDouble(out var gridFontValue))
+            {
+                settings.GridFontSize = Math.Clamp(gridFontValue, 10, 20);
+            }
+
+            if (root.TryGetProperty("exportFormat", out var exportFormat) && exportFormat.ValueKind == JsonValueKind.String)
+            {
+                settings.ExportFormat = (exportFormat.GetString() ?? "csv").ToLowerInvariant();
+            }
+
+            if (root.TryGetProperty("exportEncoding", out var exportEncoding) && exportEncoding.ValueKind == JsonValueKind.String)
+            {
+                settings.ExportEncoding = (exportEncoding.GetString() ?? "utf-8").ToLowerInvariant();
+            }
+
+            if (root.TryGetProperty("hiddenSchemas", out var hidden) && hidden.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var connection in hidden.EnumerateObject())
+                {
+                    if (connection.Value.ValueKind != JsonValueKind.Array)
+                    {
+                        continue;
+                    }
+
+                    var names = connection.Value.EnumerateArray()
+                        .Select(static item => item.GetString())
+                        .Where(static name => !string.IsNullOrWhiteSpace(name))
+                        .Select(static name => name!)
+                        .ToList();
+                    settings.HiddenSchemas[connection.Name] = names;
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            // 配置坏了按默认值走，由界面提示一次
+            settings.LoadFailed = true;
+        }
+        catch (IOException)
+        {
+            // 读不到也按默认值走
+        }
+
+        return settings;
+    }
+
+    /// <summary>落盘；失败只记在 LastError，不打断界面。</summary>
+    public void Save()
+    {
+        try
+        {
+            var folder = Path.GetDirectoryName(_path);
+            if (!string.IsNullOrEmpty(folder))
+            {
+                Directory.CreateDirectory(folder);
+            }
+
+            using var stream = File.Create(_path);
+            using var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true });
+            writer.WriteStartObject();
+            writer.WriteBoolean("darkTheme", DarkTheme);
+            writer.WriteString("themeMode", ThemeMode);
+            writer.WriteNumber("defaultRowLimit", DefaultRowLimit);
+            writer.WriteNumber("connectTimeoutSeconds", ConnectTimeoutSeconds);
+            writer.WriteNumber("commandTimeoutSeconds", CommandTimeoutSeconds);
+            writer.WriteString("logLevel", LogLevel);
+            writer.WriteString("language", Language);
+            writer.WriteString("timeZone", TimeZone);
+            writer.WriteBoolean("restoreSession", RestoreSession);
+            writer.WriteString("keymap", Keymap);
+            writer.WriteNumber("gridRowHeight", GridRowHeight);
+            writer.WriteNumber("gridFontSize", GridFontSize);
+            writer.WriteString("exportFormat", ExportFormat);
+            writer.WriteString("exportEncoding", ExportEncoding);
+            writer.WriteBoolean("diagramShowsColumns", DiagramShowsColumns);
+            writer.WriteNumber("editorFontSize", EditorFontSize);
+            writer.WriteBoolean("showLineNumbers", ShowLineNumbers);
+            writer.WriteBoolean("checkErrors", CheckErrors);
+            writer.WriteBoolean("checkWarnings", CheckWarnings);
+            writer.WriteStartObject("hiddenSchemas");
+            foreach (var (connection, schemas) in HiddenSchemas)
+            {
+                writer.WriteStartArray(connection);
+                foreach (var schema in schemas)
+                {
+                    writer.WriteStringValue(schema);
+                }
+
+                writer.WriteEndArray();
+            }
+
+            writer.WriteEndObject();
+            writer.WriteString("savedAt", DateTimeOffset.Now.ToString("O", CultureInfo.InvariantCulture));
+            writer.WriteEndObject();
+            writer.Flush();
+        }
+        catch (IOException ex)
+        {
+            LastError = ex.Message;
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            LastError = ex.Message;
+        }
+    }
+
+    public string? LastError { get; private set; }
+}
+

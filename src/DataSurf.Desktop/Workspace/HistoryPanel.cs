@@ -1,0 +1,178 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using DataSurf.Core.History;
+
+namespace DataSurf.Desktop.Workspace;
+/// <summary>
+/// 右侧执行历史：按时间倒序列出最近的执行，可按语句或连接过滤，双击把语句放回编辑器。
+/// </summary>
+internal sealed class HistoryPanel : Border
+{
+    private readonly QueryHistoryStore _store;
+    private readonly Action<HistoryEntry> _open;
+    private readonly TextBox _filter = new() { PlaceholderText = "过滤语句或连接" };
+    private readonly StackPanel _list = new() { Spacing = 2 };
+    private readonly TextBlock _summary = new();
+
+    public HistoryPanel(QueryHistoryStore store, Action<HistoryEntry> open)
+    {
+        _store = store;
+        _open = open;
+
+        Width = 320;
+        IsVisible = false;
+        Background = Palette.Surface;
+        BorderBrush = Palette.Border;
+        BorderThickness = new Thickness(1, 0, 0, 0);
+
+        var title = new TextBlock
+        {
+            Text = "执行历史",
+            FontSize = 13,
+            FontWeight = FontWeight.SemiBold,
+            Foreground = Palette.TextStrong,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+
+        var close = new Button
+        {
+            Classes = { "icon" },
+            Content = Icons.View("close", 14, Palette.Muted),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        close.Click += (_, _) => HidePanel();
+
+        var header = new DockPanel
+        {
+            Margin = new Thickness(12, 0, 6, 0),
+            LastChildFill = false,
+        };
+        header.Children.Add(title);
+        DockPanel.SetDock(close, Dock.Right);
+        header.Children.Add(close);
+
+        _filter.Margin = new Thickness(12, 0, 12, 6);
+        _filter.TextChanged += (_, _) => Refresh();
+
+        _summary.FontSize = 11;
+        _summary.Foreground = Palette.Faint;
+        _summary.Margin = new Thickness(12, 0, 12, 6);
+        _summary.TextTrimming = TextTrimming.CharacterEllipsis;
+
+        var scroll = new ScrollViewer
+        {
+            Content = _list,
+            Padding = new Thickness(6, 0, 6, 8),
+        };
+
+        var body = new DockPanel();
+        DockPanel.SetDock(header, Dock.Top);
+        body.Children.Add(header);
+        DockPanel.SetDock(_filter, Dock.Top);
+        body.Children.Add(_filter);
+        DockPanel.SetDock(_summary, Dock.Bottom);
+        body.Children.Add(_summary);
+        body.Children.Add(scroll);
+
+        Child = body;
+    }
+
+    /// <summary>用户关掉面板时触发，供外壳同步菜单勾选。</summary>
+    public event Action? Closed;
+
+    public bool IsOpen => IsVisible;
+
+    public void ShowPanel()
+    {
+        IsVisible = true;
+        Refresh();
+        _filter.Focus();
+    }
+
+    public void HidePanel()
+    {
+        IsVisible = false;
+        Closed?.Invoke();
+    }
+
+    public void Refresh()
+    {
+        _list.Children.Clear();
+        var entries = _store.Query(text: _filter.Text);
+        _summary.Text = entries.Count + " 条 · 上限 " + _store.Limit + (_store.Enabled ? string.Empty : " · 已暂停记录");
+
+        if (entries.Count == 0)
+        {
+            _list.Children.Add(new TextBlock
+            {
+                Text = "还没有执行记录",
+                FontSize = 12,
+                Foreground = Palette.Faint,
+                Margin = new Thickness(6, 8, 0, 0),
+            });
+            return;
+        }
+
+        foreach (var entry in entries)
+        {
+            _list.Children.Add(Row(entry));
+        }
+    }
+
+    private Control Row(HistoryEntry entry)
+    {
+        var dot = new Avalonia.Controls.Shapes.Ellipse
+        {
+            Width = 6,
+            Height = 6,
+            Fill = entry.Succeeded ? Palette.Success : Palette.Error,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(0, 6, 0, 0),
+        };
+
+        var sql = new TextBlock
+        {
+            Text = entry.Sql.ReplaceLineEndings(" "),
+            FontSize = 12,
+            Foreground = Palette.Text,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            TextWrapping = TextWrapping.NoWrap,
+        };
+
+        var meta = new TextBlock
+        {
+            Text = entry.At.ToString("HH:mm:ss")
+                   + " · " + entry.DurationMs + " ms · "
+                   + (entry.Succeeded ? entry.Rows + " 行" : "失败：" + entry.Error),
+            FontSize = 11,
+            Foreground = Palette.Faint,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            TextWrapping = TextWrapping.NoWrap,
+        };
+
+        var text = new StackPanel { Children = { sql, meta }, Margin = new Thickness(6, 0, 0, 0) };
+
+        var content = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(dot, Dock.Left);
+        content.Children.Add(dot);
+        content.Children.Add(text);
+
+        var row = new Button
+        {
+            Content = content,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+        };
+
+        ToolTip.SetTip(row, "双击放回编辑器");
+        row.DoubleTapped += (_, e) =>
+        {
+            _open(entry);
+            e.Handled = true;
+        };
+
+        return row;
+    }
+}

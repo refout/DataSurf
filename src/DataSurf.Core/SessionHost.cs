@@ -36,9 +36,33 @@ public sealed class SessionHost : IAsyncDisposable
 
         if (profile.Tunnel is not { } tunnelOptions)
         {
-            var direct = await factory.OpenAsync(profile, cancellationToken);
-            _sessions.Add(direct);
-            return direct;
+            if (profile.Proxy is not { } proxyOptions || proxyOptions.Kind == ProxyKind.None)
+            {
+                var direct = await factory.OpenAsync(profile, cancellationToken);
+                _sessions.Add(direct);
+                return direct;
+            }
+
+            // 代理链路同样只改回环端口，provider 拿到的仍是普通连接串
+            var (proxyHost, proxyPort) = TunnelTarget.Resolve(profile.ProviderId, profile.ConnectionString);
+            var proxyTunnel = ProxyTunnel.Open(proxyOptions, proxyHost, proxyPort);
+            try
+            {
+                var forwarded = profile with
+                {
+                    ConnectionString = TunnelTarget.Rewrite(profile.ProviderId, profile.ConnectionString, proxyTunnel.LocalPort),
+                    Proxy = null,
+                };
+                var inner = await factory.OpenAsync(forwarded, cancellationToken);
+                var session = new TunneledSession(inner, proxyTunnel);
+                _sessions.Add(session);
+                return session;
+            }
+            catch
+            {
+                proxyTunnel.Dispose();
+                throw;
+            }
         }
 
         // 先起隧道再把连接串改写到回环端口：provider 拿到的仍是普通连接串

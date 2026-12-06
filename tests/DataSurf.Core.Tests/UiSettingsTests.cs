@@ -1,0 +1,93 @@
+using System.Text.Json;
+using DataSurf.Core.Settings;
+
+namespace DataSurf.Core.Tests;
+
+/// <summary>偏好文件：坏文件回退、字段往返、策略覆盖。</summary>
+public sealed class UiSettingsTests : IDisposable
+{
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "datasurf-settings-" + Guid.NewGuid().ToString("N"));
+
+    public UiSettingsTests()
+    {
+        Directory.CreateDirectory(_folder);
+    }
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_folder))
+        {
+            Directory.Delete(_folder, recursive: true);
+        }
+    }
+
+    private string FilePath => Path.Combine(_folder, "ui.json");
+
+    [Fact]
+    public void CorruptFileFallsBackToDefaultsAndFlags()
+    {
+        File.WriteAllText(FilePath, "{ this is not json");
+
+        var settings = UiSettings.Load(FilePath);
+
+        Assert.True(settings.LoadFailed);
+        Assert.Equal("zh-CN", settings.Language);
+        Assert.Equal(500, settings.DefaultRowLimit);
+        Assert.Equal(28, settings.GridRowHeight);
+        Assert.Equal("csv", settings.ExportFormat);
+    }
+
+    [Fact]
+    public void SaveAndLoadKeepsRegionalGridAndExportFields()
+    {
+        var settings = UiSettings.Load(FilePath);
+        settings.Language = "zh-CN";
+        settings.TimeZone = "Asia/Tokyo";
+        settings.RestoreSession = false;
+        settings.Keymap = "idea";
+        settings.GridRowHeight = 32;
+        settings.GridFontSize = 13;
+        settings.ExportFormat = "json";
+        settings.ExportEncoding = "utf-8-bom";
+        settings.Save();
+
+        var loaded = UiSettings.Load(FilePath);
+
+        Assert.False(loaded.LoadFailed);
+        Assert.Equal("Asia/Tokyo", loaded.TimeZone);
+        Assert.False(loaded.RestoreSession);
+        Assert.Equal("idea", loaded.Keymap);
+        Assert.Equal(32, loaded.GridRowHeight);
+        Assert.Equal(13, loaded.GridFontSize);
+        Assert.Equal("json", loaded.ExportFormat);
+        Assert.Equal("utf-8-bom", loaded.ExportEncoding);
+    }
+
+    [Fact]
+    public void PolicyOverridesThemeAndNewFields()
+    {
+        File.WriteAllText(Path.Combine(_folder, "policy.json"), JsonSerializer.Serialize(new
+        {
+            locked = new Dictionary<string, string>
+            {
+                ["theme"] = "light",
+                ["timeZone"] = "UTC",
+                ["restoreSession"] = "false",
+                ["gridRowHeight"] = "36",
+                ["exportFormat"] = "insert",
+            },
+        }));
+
+        var settings = UiSettings.Load(FilePath);
+        var applied = PolicySettings.Load(_folder).Apply(settings);
+
+        Assert.Equal("light", settings.ThemeMode);
+        Assert.Equal("UTC", settings.TimeZone);
+        Assert.False(settings.RestoreSession);
+        Assert.Equal(36, settings.GridRowHeight);
+        Assert.Equal("insert", settings.ExportFormat);
+        Assert.Contains("主题", applied);
+        Assert.Contains("默认时区", applied);
+        Assert.Contains("恢复策略", applied);
+    }
+}

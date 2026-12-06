@@ -1,0 +1,351 @@
+{
+  "id": "ev_834d32a14b6d82cbfe6c11d3cb3180296de3b7ac2a6cb7a5915a5cf4bc3c0714",
+  "subject": {
+    "kind": "jar",
+    "sha256": "79ca7668f584e24fb6aa2b44e6c26712392af17192e97b0751ea09df8a56f3bd",
+    "name": "intellij.database.impl.jar"
+  },
+  "operation": "java_archive_show",
+  "params": {
+    "path": "C:\\Users\\xizxi\\AppData\\Local\\Programs\\DataGrip\\plugins\\DatabaseTools\\lib\\modules\\intellij.database.impl.jar"
+  },
+  "result": {
+    "class_file_versions": {
+      "Java 25": 512
+    },
+    "class_path": [],
+    "classes_total": 2406,
+    "entries": 2465,
+    "kind": "JAR",
+    "main_class": null,
+    "manifest": {},
+    "native_libraries": [],
+    "nested_jars": [],
+    "packages": [
+      {
+        "classes": 7,
+        "package": "com.intellij.database"
+      },
+      {
+        "classes": 4,
+        "package": "com.intellij.database.access"
+      },
+      {
+        "classes": 259,
+        "package": "com.intellij.database.actions"
+      },
+      {
+        "classes": 12,
+        "package": "com.intellij.database.actions.ddl"
+      },
+      {
+        "classes": 35,
+        "package": "com.intellij.database.actions.diagnostic"
+      },
+      {
+        "classes": 8,
+        "package": "com.intellij.database.actions.util"
+      },
+      {
+        "classes": 11,
+        "package": "com.intellij.database.autoconfig"
+      },
+      {
+        "classes": 29,
+        "package": "com.intellij.database.cloud.explorer"
+      },
+      {
+        "classes": 23,
+        "package": "com.intellij.database.cloud.jba"
+      },
+      {
+        "classes": 89,
+        "package": "com.intellij.database.console"
+      },
+      {
+        "classes": 71,
+        "package": "com.intellij.database.console.evaluation"
+      },
+      {
+        "classes": 36,
+        "package": "com.intellij.database.console.migration"
+      },
+      {
+        "classes": 18,
+        "package": "com.intellij.database.console.migration.dialog"
+      },
+      {
+        "classes": 19,
+        "package": "com.intellij.database.console.migration.view"
+      },
+      {
+        "classes": 7,
+        "package": "com.intellij.database.console.queryFiles"
+      },
+      {
+        "classes": 44,
+        "package": "com.intellij.database.console.runConfiguration"
+      },
+      {
+        "classes": 61,
+        "package": "com.intellij.database.console.session"
+      },
+      {
+        "classes": 1,
+        "package": "com.intellij.database.csv"
+      },
+      {
+        "classes": 8,
+        "package": "com.intellij.database.csv.ui"
+      },
+      {
+        "classes": 2,
+        "package": "com.intellij.database.data.types"
+      },
+      {
+        "classes": 154,
+        "package": "com.intellij.database.dataSource"
+      },
+      {
+        "classes": 7,
+        "package": "com.intellij.database.dataSource.srcStorage"
+      },
+      {
+        "classes": 52,
+        "package": "com.intellij.database.dataSource.ui"
+      },
+      {
+        "classes": 6,
+        "package": "com.intellij.database.dataSource.url"
+      },
+      {
+        "classes": 101,
+        "package": "com.intellij.database.dataSource.url.ui"
+      },
+      {
+        "classes": 33,
+        "package": "com.intellij.database.dataSource.validation"
+      },
+      {
+        "classes": 5,
+        "package": "com.intellij.database.datagrid"
+      },
+      {
+        "classes": 1,
+        "package": "com.intellij.database.diagnostic"
+      },
+      {
+        "classes": 11,
+        "package": "com.intellij.database.dialects"
+      },
+      {
+        "classes": 90,
+        "package": "com.intellij.database.editor"
+      },
+      {
+        "classes": 33,
+        "package": "com.intellij.database.explorer"
+      },
+      {
+        "classes": 11,
+        "package": "com.intellij.database.explorer.actions"
+      },
+      {
+        "classes": 4,
+        "package": "com.intellij.database.explorer.icons"
+      },
+      {
+        "classes": 24,
+        "package": "com.intellij.database.explorer.internals"
+      },
+      {
+        "classes": 5,
+        "package": "com.intellij.database.explorer.settings"
+      },
+      {
+        "classes": 43,
+        "package": "com.intellij.database.explorer.structure"
+      },
+      {
+        "classes": 5,
+        "package": "com.intellij.database.extensions"
+      },
+      {
+        "classes": 2,
+        "package": "com.intellij.database.extractors"
+      },
+      {
+        "classes": 2,
+        "package": "com.intellij.database.featureStatistics"
+      },
+      {
+        "classes": 12,
+        "package": "com.intellij.database.intentions"
+      },
+      {
+        "classes": 1,
+        "package": "com.intellij.database.liveTemplates"
+      },
+      {
+        "classes": 6,
+        "package": "com.intellij.database.liveTemplates.macros"
+      },
+      {
+        "classes": 11,
+        "package": "com.intellij.database.model"
+      },
+      {
+        "classes": 15,
+        "package": "com.intellij.database.model.diff"
+      },
+      {
+        "classes": 88,
+        "package": "com.intellij.database.model.migration"
+      },
+      {
+        "classes": 3,
+        "package": "com.intellij.database.notifications"
+      },
+      {
+        "classes": 27,
+        "package": "com.intellij.database.plan.ui"
+      },
+      {
+        "classes": 38,
+        "package": "com.intellij.database.psi"
+      },
+      {
+        "classes": 8,
+        "package": "com.intellij.database.psi.documentation"
+      },
+      {
+        "classes": 11,
+        "package": "com.intellij.database.psi.documentation.delegates"
+      },
+      {
+        "classes": 36,
+        "package": "com.intellij.database.run"
+      },
+      {
+        "classes": 58,
+        "package": "com.intellij.database.run.actions"
+      },
+      {
+        "classes": 2,
+        "package": "com.intellij.database.run.audit"
+      },
+      {
+        "classes": 2,
+        "package": "com.intellij.database.run.session"
+      },
+      {
+        "classes": 20,
+        "package": "com.intellij.database.run.ui"
+      },
+      {
+        "classes": 6,
+        "package": "com.intellij.database.scopes"
+      },
+      {
+        "classes": 8,
+        "package": "com.intellij.database.script"
+      },
+      {
+        "classes": 4,
+        "package": "com.intellij.database.script.generator"
+      },
+      {
+        "classes": 27,
+        "package": "com.intellij.database.script.generator.ui"
+      },
+      {
+        "classes": 50,
+        "package": "com.intellij.database.settings"
+      },
+      {
+        "classes": 62,
+        "package": "com.intellij.database.statistic"
+      },
+      {
+        "classes": 4,
+        "package": "com.intellij.database.targetChooser"
+      },
+      {
+        "classes": 42,
+        "package": "com.intellij.database.util"
+      },
+      {
+        "classes": 6,
+        "package": "com.intellij.database.vfs"
+      },
+      {
+        "classes": 182,
+        "package": "com.intellij.database.view"
+      },
+      {
+        "classes": 4,
+        "package": "com.intellij.database.view.actions"
+      },
+      {
+        "classes": 3,
+        "package": "com.intellij.database.view.editors"
+      },
+      {
+        "classes": 4,
+        "package": "com.intellij.database.view.emptyState"
+      },
+      {
+        "classes": 26,
+        "package": "com.intellij.database.view.emptyState.actions"
+      },
+      {
+        "classes": 20,
+        "package": "com.intellij.database.view.introspection"
+      },
+      {
+        "classes": 25,
+        "package": "com.intellij.database.view.output"
+      },
+      {
+        "classes": 182,
+        "package": "com.intellij.database.view.ui"
+      },
+      {
+        "classes": 33,
+        "package": "com.intellij.database.view.ui.cloud.explorer"
+      },
+      {
+        "classes": 47,
+        "package": "com.intellij.database.view.ui.cloud.jba"
+      }
+    ],
+    "resources": 59
+  },
+  "summary": "intellij.database.impl.jar (JAR): 2406 classes in 74 package(s), main class (none declared), 0 nested jar(s), 0 native lib(s), 59 resource(s).",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "dependencies_from_manifest",
+      "message": "Dependencies are taken from the manifest Class-Path and bundled jars/native libraries; dependencies resolved at run time (module path, classloaders, reflection) are not listed."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 2465,
+    "total": 2465
+  },
+  "locations": [
+    {
+      "kind": "path",
+      "value": "C:\\Users\\xizxi\\AppData\\Local\\Programs\\DataGrip\\plugins\\DatabaseTools\\lib\\modules\\intellij.database.impl.jar"
+    }
+  ],
+  "links": []
+}

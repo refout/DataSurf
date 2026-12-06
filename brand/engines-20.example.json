@@ -1,0 +1,33 @@
+{
+  "_comment": "20 个引擎示例：图标只按类别上色，类别不超过 5 个（对应 5 列）；引擎数量不限。",
+  "mode": "category",
+  "categories": [
+    { "id": "relational", "name": "关系型", "color": "#336791", "weight": 1 },
+    { "id": "embedded",   "name": "嵌入式", "color": "#0F80CC", "weight": 1 },
+    { "id": "kv",         "name": "键值/缓存", "color": "#CE4A40", "weight": 1 },
+    { "id": "document",   "name": "文档型", "color": "#13AA52", "weight": 1 },
+    { "id": "olap",       "name": "分析型", "color": "#D9A441", "weight": 1 }
+  ],
+  "engines": [
+    { "id": "postgres",     "name": "PostgreSQL",     "category": "relational", "weight": 2 },
+    { "id": "mysql",        "name": "MySQL",          "category": "relational", "weight": 1 },
+    { "id": "mariadb",      "name": "MariaDB",        "category": "relational", "weight": 1 },
+    { "id": "sqlserver",    "name": "SQL Server",     "category": "relational", "weight": 1 },
+    { "id": "oracle",       "name": "Oracle",         "category": "relational", "weight": 1 },
+    { "id": "cockroach",    "name": "CockroachDB",    "category": "relational", "weight": 1 },
+    { "id": "tidb",         "name": "TiDB",           "category": "relational", "weight": 1 },
+    { "id": "sqlite",       "name": "SQLite",         "category": "embedded",   "weight": 1 },
+    { "id": "duckdb",       "name": "DuckDB",         "category": "embedded",   "weight": 1 },
+    { "id": "h2",           "name": "H2",             "category": "embedded",   "weight": 1 },
+    { "id": "redis",        "name": "Redis",          "category": "kv",         "weight": 1 },
+    { "id": "valkey",       "name": "Valkey",         "category": "kv",         "weight": 1 },
+    { "id": "keydb",        "name": "KeyDB",          "category": "kv",         "weight": 1 },
+    { "id": "memcached",    "name": "Memcached",      "category": "kv",         "weight": 1 },
+    { "id": "mongodb",      "name": "MongoDB",        "category": "document",   "weight": 1 },
+    { "id": "couchdb",      "name": "CouchDB",        "category": "document",   "weight": 1 },
+    { "id": "firestore",    "name": "Firestore",      "category": "document",   "weight": 1 },
+    { "id": "clickhouse",   "name": "ClickHouse",     "category": "olap",       "weight": 1 },
+    { "id": "doris",        "name": "Doris",          "category": "olap",       "weight": 1 },
+    { "id": "starrocks",    "name": "StarRocks",      "category": "olap",       "weight": 1 }
+  ]
+}

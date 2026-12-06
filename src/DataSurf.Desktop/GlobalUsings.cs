@@ -1,0 +1,8 @@
+// 桌面层按功能分成六个目录，命名空间跟随目录（IDE0130）。各目录之间互相引用很密，
+// 逐文件补 using 只会制造噪音，这里统一放开；根命名空间只留 App 与入口，不被下层引用。
+global using DataSurf.Desktop.Connections;
+global using DataSurf.Desktop.Editors;
+global using DataSurf.Desktop.Grid;
+global using DataSurf.Desktop.Schema;
+global using DataSurf.Desktop.Shell;
+global using DataSurf.Desktop.Workspace;

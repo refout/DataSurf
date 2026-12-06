@@ -8,6 +8,9 @@ public interface IDbSession : IAsyncDisposable
 {
     ProviderDescriptor Descriptor { get; }
 
+    /// <summary>本会话的方言；默认按 provider id 选，特殊 provider 可覆盖。</summary>
+    ISqlDialect Dialect => SqlDialects.For(Descriptor.Id);
+
     bool ReadOnly { get; }
 
     Task<QueryResult> ExecuteAsync(string text, CancellationToken cancellationToken);
@@ -28,6 +31,20 @@ public interface IDbSession : IAsyncDisposable
     Task<IReadOnlyList<DbObject>> GetObjectsAsync(string container, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<ColumnInfo>> GetColumnsAsync(string container, string objectName, CancellationToken cancellationToken);
+
+    /// <summary>外键关系；没有外键概念的 provider 返回空列表。</summary>
+    Task<IReadOnlyList<ForeignKeyInfo>> GetForeignKeysAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<ForeignKeyInfo>>(Array.Empty<ForeignKeyInfo>());
+
+    /// <summary>索引与键；没有索引概念的 provider 返回空列表。</summary>
+    Task<IReadOnlyList<IndexInfo>> GetIndexesAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<IndexInfo>>(Array.Empty<IndexInfo>());
 
     Task PingAsync(CancellationToken cancellationToken);
 
@@ -51,6 +68,13 @@ public interface IDbSession : IAsyncDisposable
     /// <summary>取对象定义。视图取服务器原文，表由结构元数据生成摘要。</summary>
     Task<string?> GetObjectDefinitionAsync(string container, string objectName, CancellationToken cancellationToken) =>
         Task.FromResult<string?>(null);
+
+    /// <summary>
+    /// 取表的统计采样。只有声明 SampleValues 的 provider 才有结果；
+    /// 默认返回 null，调用方据此说明“该数据源不提供统计”。
+    /// </summary>
+    Task<TableSample?> GetSampleAsync(string container, string objectName, CancellationToken cancellationToken) =>
+        Task.FromResult<TableSample?>(null);
 }
 
 /// <summary>参数占位符风格：Named 用 @p1，Positional 用 $1。</summary>

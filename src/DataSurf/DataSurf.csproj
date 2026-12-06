@@ -4,8 +4,28 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
     <PublishAot>true</PublishAot>
-    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Microsoft.Data.SqlClient 明确不支持 InvariantGlobalization：开了这个开关，
+         SQL Server 连接会直接抛 "Globalization Invariant Mode is not supported"，
+         即使 AOT 包默认剔除 SqlServer，常规构建仍带它。这里保持完整 ICU/NLS。 -->
+    <InvariantGlobalization>false</InvariantGlobalization>
     <RootNamespace>DataSurf</RootNamespace>
+    <ApplicationIcon>..\DataSurf.Desktop\Assets\appicon.ico</ApplicationIcon>
+
+    <!--
+      Microsoft.Data.SqlClient 对 NativeAOT 的支持没有验证过：它依赖托管 SNI 与较多反射，
+      AOT 编译可能报 IL3050/IL2026 或运行期缺类型。默认参与常规构建；
+      发 AOT 包时默认剔除，避免一个 Provider 拖死整个发布。
+      确要用 -p:IncludeSqlServerInAot=true 再打开。
+    -->
+    <IncludeSqlServerProvider Condition="'$(IncludeSqlServerProvider)' == ''">true</IncludeSqlServerProvider>
+    <IncludeSqlServerProvider Condition="'$(IncludeSqlServerProvider)' == 'true' and '$(PublishAot)' == 'true' and '$(RuntimeIdentifier)' != '' and '$(IncludeSqlServerInAot)' != 'true'">false</IncludeSqlServerProvider>
+    <DefineConstants Condition="'$(IncludeSqlServerProvider)' == 'true'">$(DefineConstants);SQLSERVER_PROVIDER</DefineConstants>
+  </PropertyGroup>
+
+  <!-- Avalonia.Controls.DataGrid 12.1.0 自己带裁剪与 AOT 聚合告警，第三方程序集改不了；
+       只把这两个聚合码降级为告警，其余 IL 告警仍按错误处理，产物由 CI 冒烟实际跑。 -->
+  <PropertyGroup Condition="'$(PublishAot)' == 'true'">
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);IL2104;IL3053</WarningsNotAsErrors>
   </PropertyGroup>
 
   <ItemGroup>
@@ -21,7 +41,12 @@
     <ProjectReference Include="..\DataSurf.Desktop\DataSurf.Desktop.csproj" />
     <ProjectReference Include="..\Providers\DataSurf.Providers.Postgres\DataSurf.Providers.Postgres.csproj" />
     <ProjectReference Include="..\Providers\DataSurf.Providers.Sqlite\DataSurf.Providers.Sqlite.csproj" />
+    <ProjectReference Include="..\Providers\DataSurf.Providers.MySql\DataSurf.Providers.MySql.csproj" />
     <ProjectReference Include="..\Providers\DataSurf.Providers.Redis\DataSurf.Providers.Redis.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeSqlServerProvider)' == 'true'">
+    <ProjectReference Include="..\Providers\DataSurf.Providers.SqlServer\DataSurf.Providers.SqlServer.csproj" />
   </ItemGroup>
 
 </Project>

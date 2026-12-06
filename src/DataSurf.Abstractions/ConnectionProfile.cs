@@ -7,4 +7,11 @@ public sealed record ConnectionProfile(
     string ConnectionString,
     bool ReadOnly = false,
     string? Environment = null,
-    SshTunnelOptions? Tunnel = null);
+    SshTunnelOptions? Tunnel = null,
+    TlsOptions? Tls = null,
+    ProxyOptions? Proxy = null,
+    bool AllowAgent = true,
+    int? ConnectTimeoutSeconds = null,
+    int? CommandTimeoutSeconds = null,
+    string? TimeZone = null,
+    bool SavePassword = true);

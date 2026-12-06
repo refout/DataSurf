@@ -11,7 +11,7 @@ public sealed class SqliteProviderFactory : RelationalProviderFactory
         "sqlite",
         "SQLite",
         Capabilities.Query | Capabilities.Metadata | Capabilities.SchemaBrowse |
-        Capabilities.Transactions | Capabilities.ServerEnforcedReadOnly | Capabilities.SqlFacts);
+        Capabilities.Transactions | Capabilities.ServerEnforcedReadOnly | Capabilities.SqlFacts | Capabilities.SchemaEdit | Capabilities.BulkWrite);
 
     public override ProviderDescriptor Descriptor => SqliteDescriptor;
 
@@ -112,6 +112,72 @@ internal sealed class SqliteSession : RelationalSession
         return result;
     }
 
+    /// <summary>SQLite 的外键在 pragma 里：id 相同的多行属于同一条复合外键。</summary>
+    protected override async Task<IReadOnlyList<ForeignKeyInfo>> LoadForeignKeysAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        var result = new List<ForeignKeyInfo>();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = "pragma foreign_key_list(" + Quote(objectName) + ")";
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var id = reader.GetInt32(0);
+            var refTable = reader.IsDBNull(2) ? string.Empty : reader.GetString(2);
+            var column = reader.IsDBNull(3) ? string.Empty : reader.GetString(3);
+            var refColumn = reader.IsDBNull(4) ? string.Empty : reader.GetString(4);
+            result.Add(new ForeignKeyInfo(
+                "fk_" + id,
+                column,
+                container,
+                refTable,
+                refColumn));
+        }
+
+        return result;
+    }
+
+    /// <summary>SQLite 的索引同样在 pragma 里：index_list 给名字和唯一性，index_info 给列。</summary>
+    protected override async Task<IReadOnlyList<IndexInfo>> LoadIndexesAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        var result = new List<IndexInfo>();
+        var names = new List<(string Name, bool Unique, bool Primary)>();
+        await using (var list = Connection.CreateCommand())
+        {
+            list.CommandText = "pragma index_list(" + Quote(objectName) + ")";
+            await using var reader = await list.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                var origin = reader.IsDBNull(3) ? string.Empty : reader.GetString(3);
+                names.Add((reader.GetString(1), reader.GetInt32(2) > 0, origin == "pk"));
+            }
+        }
+
+        foreach (var (name, unique, primary) in names)
+        {
+            var columns = new List<string>();
+            await using var info = Connection.CreateCommand();
+            info.CommandText = "pragma index_info(" + Quote(name) + ")";
+            await using var reader = await info.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                if (!reader.IsDBNull(2))
+                {
+                    columns.Add(reader.GetString(2));
+                }
+            }
+
+            result.Add(new IndexInfo(name, columns, unique, primary));
+        }
+
+        return result;
+    }
+
     protected override ProviderException Translate(DbException exception) =>
         exception is SqliteException sqlite
             ? sqlite.SqliteErrorCode switch
@@ -126,3 +192,4 @@ internal sealed class SqliteSession : RelationalSession
 
     private static string Quote(string identifier) => "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 }
+

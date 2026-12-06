@@ -1,0 +1,71 @@
+{
+  "id": "ev_36303aaf5558abb8003e1f16042e0565c220bb200be8fe3a01e1410bbeeb7fe1",
+  "subject": {
+    "kind": "jar",
+    "sha256": "ec5e6d450e13b03a0e4029edb3c31f2559bbb5d6ce4a4d6bbde50999b2f3c536",
+    "name": "datagrip-impl.jar"
+  },
+  "operation": "java_archive_show",
+  "params": {
+    "path": "C:\\Users\\xizxi\\AppData\\Local\\Programs\\DataGrip\\plugins\\datagrip-impl\\lib\\datagrip-impl.jar"
+  },
+  "result": {
+    "class_file_versions": {
+      "Java 25": 54
+    },
+    "class_path": [],
+    "classes_total": 54,
+    "entries": 75,
+    "kind": "JAR",
+    "main_class": null,
+    "manifest": {},
+    "native_libraries": [],
+    "nested_jars": [],
+    "packages": [
+      {
+        "classes": 27,
+        "package": "com.intellij.database.ide"
+      },
+      {
+        "classes": 18,
+        "package": "com.intellij.database.ide.actions"
+      },
+      {
+        "classes": 5,
+        "package": "com.intellij.database.ide.hierarchy"
+      },
+      {
+        "classes": 4,
+        "package": "com.intellij.database.ide.welcomeScreen"
+      }
+    ],
+    "resources": 21
+  },
+  "summary": "datagrip-impl.jar (JAR): 54 classes in 4 package(s), main class (none declared), 0 nested jar(s), 0 native lib(s), 21 resource(s).",
+  "confidence": "observed",
+  "authority": "original-files",
+  "environment": {
+    "clean_room": false,
+    "engine": "builtin",
+    "engine_version": "0.6.1",
+    "host": "windows-x86_64"
+  },
+  "limitations": [
+    {
+      "code": "dependencies_from_manifest",
+      "message": "Dependencies are taken from the manifest Class-Path and bundled jars/native libraries; dependencies resolved at run time (module path, classloaders, reflection) are not listed."
+    }
+  ],
+  "coverage": {
+    "status": "complete",
+    "examined": 75,
+    "total": 75
+  },
+  "locations": [
+    {
+      "kind": "path",
+      "value": "C:\\Users\\xizxi\\AppData\\Local\\Programs\\DataGrip\\plugins\\datagrip-impl\\lib\\datagrip-impl.jar"
+    }
+  ],
+  "links": []
+}

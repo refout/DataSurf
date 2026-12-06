@@ -1,11 +1,25 @@
 namespace DataSurf.Sql.Structure;
 
+/// <summary>提示等级：错误画实心波浪线，警告画虚下划线，两者分开开关。</summary>
+public enum SqlDiagnosticSeverity
+{
+    Error,
+    Warning,
+}
+
 /// <summary>一处诊断。区间指向原文，界面按区间染色。</summary>
-public sealed record SqlDiagnostic(int Start, int Length, string Word, string Message, string? Suggestion);
+public sealed record SqlDiagnostic(
+    int Start,
+    int Length,
+    string Word,
+    string Message,
+    string? Suggestion,
+    SqlDiagnosticSeverity Severity = SqlDiagnosticSeverity.Error);
 
 /// <summary>
 /// 结构检查：不连库，只拿当前连接的元数据快照比对。
-/// 规则只有两条——表在不在、列在不在；不认识的词一律不报，避免制造噪音。
+/// 规则分三类——括号与表在不在、关键字拼错（警告）、列名在不在；
+/// 拿不准的一律不报，宁可漏也不制造噪音。
 /// </summary>
 public static class SqlDiagnostics
 {
@@ -41,7 +55,8 @@ public static class SqlDiagnostics
 
         foreach (var table in scope.Tables)
         {
-            if (!tables.Add(table.Name))
+            // CTE 名字是派生表，库里本来就没有，不报
+            if (scope.CteNames.Contains(table.Name) || !tables.Add(table.Name))
             {
                 continue;
             }
@@ -65,10 +80,8 @@ public static class SqlDiagnostics
             }
         }
 
-        if (!knownTable)
-        {
-            return Sort(result);
-        }
+        // 派生表（CTE、from (select …)）里的列算不出来，只查关键字拼写
+        var checkColumns = knownTable && !scope.HasDerivedScope && scope.CteNames.Count == 0;
 
         var seen = new HashSet<int>();
         for (var i = 0; i < tokens.Count; i++)
@@ -80,7 +93,8 @@ public static class SqlDiagnostics
             }
 
             var word = token.TextOf(text);
-            if (Spelling.IsKeyword(word) || tables.Contains(word) || scope.Aliases.Contains(word))
+            if (Spelling.IsKeyword(word) || tables.Contains(word) || scope.Aliases.Contains(word)
+                || scope.CteNames.Contains(word))
             {
                 continue;
             }
@@ -104,7 +118,27 @@ public static class SqlDiagnostics
                 continue;
             }
 
-            if (columns.Contains(word) || !seen.Add(token.Start))
+            if (!seen.Add(token.Start))
+            {
+                continue;
+            }
+
+            // 先看是不是关键字打错：只认距离 1 的唯一候选，画警告不画错误。
+            // 已有的列名优先，避免把 id 这类短词误判成 is。
+            if (word.Length >= 3 && !columns.Contains(word)
+                && Spelling.Suggest(word, Spelling.Keywords, maxDistance: 1) is { } keyword)
+            {
+                result.Add(new SqlDiagnostic(
+                    token.Start,
+                    token.Length,
+                    word,
+                    "关键字可能有误，是否是 " + keyword.ToLowerInvariant(),
+                    keyword,
+                    SqlDiagnosticSeverity.Warning));
+                continue;
+            }
+
+            if (!checkColumns || columns.Contains(word))
             {
                 continue;
             }

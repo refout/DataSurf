@@ -12,8 +12,8 @@ public enum SqlParameterStyle
 public sealed record SqlParameter(string Name, SqlParameterStyle Style, int Start, int Length);
 
 /// <summary>
-/// 参数占位符扫描：给参数提示打底。
-/// 只认 $n、@name、:name 三种；类型转换 :: 与字符串里的冒号不算。
+/// 参数占位符扫描：给参数提示与参数面板打底。
+/// 认 $n、@name、:name、? 四种；类型转换 :: 、字符串与注释里的符号不算。
 /// </summary>
 public static class SqlParameters
 {
@@ -26,6 +26,7 @@ public static class SqlParameters
         }
 
         var tokens = SqlLexer.Tokenize(text);
+        var position = 0;
         for (var i = 0; i < tokens.Count; i++)
         {
             var token = tokens[i];
@@ -37,6 +38,7 @@ public static class SqlParameters
                 if (word.StartsWith('$') && word.Length > 1)
                 {
                     parameters.Add(new SqlParameter(word, SqlParameterStyle.Positional, token.Start, token.Length));
+                    position++;
                     continue;
                 }
 
@@ -45,6 +47,14 @@ public static class SqlParameters
                     parameters.Add(new SqlParameter(word, SqlParameterStyle.Named, token.Start, token.Length));
                 }
 
+                continue;
+            }
+
+            // 问号按出现顺序编号，名字就用序号
+            if (token.Kind == SqlTokenKind.Punctuation && text[token.Start] == '?')
+            {
+                position++;
+                parameters.Add(new SqlParameter(position.ToString(), SqlParameterStyle.Positional, token.Start, token.Length));
                 continue;
             }
 

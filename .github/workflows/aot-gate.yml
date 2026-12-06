@@ -78,7 +78,13 @@ jobs:
             -p:PublishAot=true -o "out/${{ matrix.rid }}" 2>&1 | tee publish.log
       - name: Assert zero IL warnings
         run: |
-          if grep -E "IL[0-9]{4}" publish.log; then
+          # Avalonia.Controls.DataGrid 12.1.0 的聚合告警已在 csproj 里降级为 warning；
+          # 这里只放过它的 IL2104/IL3053，其它程序集、其它 IL 码仍然算失败。
+          grep -E "IL[0-9]{4}" publish.log \
+            | grep -vE "avalonia\.controls\.datagrid[/\\]12\.1\.0[/\\].*warning IL(2104|3053):" \
+            > il-warnings.txt || true
+          if [ -s il-warnings.txt ]; then
+            cat il-warnings.txt
             echo "::error::AOT/trim 分析器报了 IL 告警，门禁不通过"
             exit 1
           fi

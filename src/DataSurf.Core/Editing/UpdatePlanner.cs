@@ -78,6 +78,31 @@ public static class UpdatePlanner
         return new PlannedUpdate(sql, parameters);
     }
 
+    /// <summary>
+    /// 普通参数化赋值与“置默认值”列混合：先按 <see cref="Plan"/> 生成参数化 UPDATE，
+    /// 再把 <paramref name="defaultColumns"/> 以 <c>"col" = DEFAULT</c> 并入 SET 子句。
+    /// 默认列不产生绑定参数；SQLite 等不支持该语法的方言由上层拒绝。
+    /// </summary>
+    public static PlannedUpdate PlanWithDefaults(
+        string schema,
+        string table,
+        IReadOnlyList<ColumnInfo> columns,
+        IReadOnlyDictionary<string, object?> originalValues,
+        IReadOnlyList<CellChange> changes,
+        IReadOnlyList<string> defaultColumns,
+        SqlParameterStyle style = SqlParameterStyle.Named)
+    {
+        var plan = Plan(schema, table, columns, originalValues, changes, style);
+        if (defaultColumns.Count == 0)
+        {
+            return plan;
+        }
+
+        var defaults = string.Join(", ", defaultColumns.Select(static column => Quote(column) + " = DEFAULT"));
+        var sql = plan.Sql.Replace(" where ", ", " + defaults + " where ", StringComparison.OrdinalIgnoreCase);
+        return new PlannedUpdate(sql, plan.Parameters);
+    }
+
     /// <summary>标识符一律加双引号并把内部双引号翻倍；schema 为空时只写表名。</summary>
     public static string Qualified(string schema, string table) =>
         string.IsNullOrWhiteSpace(schema) ? Quote(table) : Quote(schema) + "." + Quote(table);
