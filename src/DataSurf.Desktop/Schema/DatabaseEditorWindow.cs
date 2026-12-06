@@ -181,6 +181,11 @@ internal sealed class DatabaseEditorWindow : Window
         KeyDown += OnKeyDown;
     }
 
+    /// <summary>打开新建数据库对话框，返回用户是否确认提交。</summary>
+    /// <param name="owner">所属窗口。</param>
+    /// <param name="session">当前会话。</param>
+    /// <param name="openInConsole">确认后把 DDL 送回控制台的回调，可为空。</param>
+    /// <returns>确认提交为 <see langword="true"/>，取消为 <see langword="false"/>。</returns>
     public static async Task<bool> ShowCreateAsync(
         Window owner,
         IDbSession session,
@@ -191,6 +196,12 @@ internal sealed class DatabaseEditorWindow : Window
         return await window.ShowDialog<bool>(owner);
     }
 
+    /// <summary>打开编辑既有数据库对话框，返回用户是否确认提交。</summary>
+    /// <param name="owner">所属窗口。</param>
+    /// <param name="session">当前会话。</param>
+    /// <param name="database">要编辑的数据库名。</param>
+    /// <param name="openInConsole">确认后把 DDL 送回控制台的回调，可为空。</param>
+    /// <returns>确认提交为 <see langword="true"/>，取消为 <see langword="false"/>。</returns>
     public static async Task<bool> ShowModifyAsync(
         Window owner,
         IDbSession session,
@@ -557,7 +568,7 @@ internal sealed class DatabaseEditorWindow : Window
         }
         catch (Exception)
         {
-            // 同上。
+            // 非 PostgreSQL 也没有这个对话框要用的字段；保持空列表，仍允许手输。
         }
 
         _tablespace.ItemsSource = tablespaces;
