@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using DataSurf.Abstractions;
 
 namespace DataSurf.Desktop.Schema;
@@ -152,6 +153,9 @@ internal sealed partial class SchemaTree
         _insertText = insertText;
         _openDdlInConsole = openDdlInConsole;
 
+        // TreeView 默认不可聚焦；工具窗激活与键盘导航都需要树本身能接焦点。
+        _view.Focusable = true;
+
         // 双击挂在树这一层而不是每个节点上：TreeView 自己会吃掉节点上的按下事件，
         // 逐节点订阅时灵时不灵；挂在这里从事件源往上找节点，稳定得多。
         _view.AddHandler(InputElement.DoubleTappedEvent, OnTreeDoubleTapped, RoutingStrategies.Bubble);
@@ -177,6 +181,32 @@ internal sealed partial class SchemaTree
         _view.SelectedItem is TreeViewItem { Tag: ObjectRef reference } ? reference : null;
 
     public TreeView View => _view;
+
+    /// <summary>工具窗激活：把焦点交给树；有选中项时落到对应节点容器上。</summary>
+    internal void FocusTree()
+    {
+        _view.Focus();
+        if (_view.SelectedItem is TreeViewItem item)
+        {
+            item.Focus();
+        }
+    }
+
+    /// <summary>自检：先激活顶层窗口再聚焦树，回读焦点是否落在树本体或其子元素上。</summary>
+    internal bool FocusTreeAndReportForTest()
+    {
+        var topLevel = TopLevel.GetTopLevel(_view);
+        if (topLevel is Window window)
+        {
+            window.Activate();
+        }
+
+        _view.Focus();
+        var focused = topLevel?.FocusManager?.GetFocusedElement();
+        return focused is Control control &&
+               (ReferenceEquals(control, _view) || control.FindAncestorOfType<TreeView>() is not null);
+    }
+
 
     /// <summary>已经加载出来的对象节点，全局搜索按这批建索引（未展开的层不在内）。</summary>
     public IEnumerable<ObjectRef> LoadedObjects()

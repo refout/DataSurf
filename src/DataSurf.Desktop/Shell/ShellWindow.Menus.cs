@@ -765,7 +765,12 @@ internal sealed partial class ShellWindow
         root.Items.Add(Item("导航历史", () => { ActivateNavigationHistory(); return Task.CompletedTask; }));
         root.Items.Add(Item("切换器", () => { ActivateSwitcher(); return Task.CompletedTask; }));
         root.Items.Add(Item("命令搜索", () => { ActivateSearchPalette(); return Task.CompletedTask; }));
-        root.Items.Add(Item("项目视图", () => { ActivateProjectView(); return Task.CompletedTask; }));
+        root.Items.Add(Item("项目视图\tAlt+1", () => { ActivateProjectToolWindow(); return Task.CompletedTask; }));
+        root.Items.Add(Item("结构树\tAlt+7", () => { ActivateStructureToolWindow(); return Task.CompletedTask; }));
+        root.Items.Add(Item("数据源 / Services\tAlt+8", () => { ActivateServicesToolWindow(); return Task.CompletedTask; }));
+        root.Items.Add(Item("运行 / 结果\tAlt+0", () => { ActivateRunToolWindow(); return Task.CompletedTask; }));
+        root.Items.Add(Item("问题列表\tAlt+6", () => { ActivateProblemsViewToolWindow(); return Task.CompletedTask; }));
+        root.Items.Add(Item("层次视图", () => { ActivateHierarchyToolWindow(); return Task.CompletedTask; }));
         return root;
     }
 
