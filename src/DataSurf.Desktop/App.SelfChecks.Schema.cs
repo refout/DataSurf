@@ -703,6 +703,12 @@ public partial class App
                 referencingParts.Length > 1 ? referencingParts[0] : "public",
                 referencingParts.Length > 1 ? referencingParts[1] : referencingParts[0]));
         }
+
+        if (Environment.GetEnvironmentVariable("DS_UI_DDLOPS") == "1")
+        {
+            await SchemaDdlOpsSelfCheck.RunAsync(window);
+        }
+
         return (false, selfCheckFailed);
     }
 }
