@@ -218,6 +218,7 @@ internal sealed class PlanView : UserControl
         return button;
     }
 
+    /// <summary>清空计划原文、解析树与相关按钮状态。</summary>
     public void Clear()
     {
         _raw.Text = string.Empty;
