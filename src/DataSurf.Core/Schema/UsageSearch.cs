@@ -12,7 +12,20 @@ public sealed record UsageHit(
     IReadOnlyList<UsageTextSpan> Highlights,
     string ContextBefore,
     string ContextAfter,
-    string ReferenceKind);
+    string ReferenceKind)
+{
+    /// <summary>命中是否落在注释行或行尾注释里。</summary>
+    public bool IsComment { get; init; }
+
+    /// <summary>命中是否落在导入 / 引用声明子句里。</summary>
+    public bool IsImport { get; init; }
+
+    /// <summary>所属对象是否数据库自动生成（索引 / 触发器 / 约束 / 带 generated 标记）。</summary>
+    public bool IsGenerated { get; init; }
+
+    /// <summary>语句读写访问口径：unknown / read / write。</summary>
+    public string Access { get; init; } = "unknown";
+}
 
 /// <summary>
 /// 某数据库对象的用法检索：目录依赖（视图/例程/子表引用）叠加对象定义正文扫描，
@@ -144,6 +157,7 @@ public static class UsageSearch
                 }
 
                 var matches = UsageTextScanner.Scan(definition, needle);
+                var generated = UsageClassifier.IsGeneratedObject(obj.Kind, definition);
                 foreach (var match in matches)
                 {
                     hits.Add(new UsageHit(
@@ -155,7 +169,18 @@ public static class UsageSearch
                         match.Highlights,
                         match.ContextBefore,
                         match.ContextAfter,
-                        "definition"));
+                        "definition")
+                    {
+                        IsComment = match.IsComment,
+                        IsImport = match.IsImport,
+                        IsGenerated = generated,
+                        Access = match.Access switch
+                        {
+                            UsageAccess.Read => "read",
+                            UsageAccess.Write => "write",
+                            _ => "unknown",
+                        },
+                    });
                 }
             }
         }
