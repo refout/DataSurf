@@ -40,7 +40,7 @@ namespace DataSurf.Desktop;
 /// 主窗口：左边结构树，中间编辑器，下边结果网格，底下状态栏。
 /// 检查与补全都不设按钮——打字就自动检查，输入字母或点号就自动弹候选。
 /// </summary>
-internal sealed class ShellWindow : Window
+internal sealed partial class ShellWindow : Window
 {
     private readonly SessionHost _host;
     private readonly IReadOnlyList<ProviderDescriptor> _providers;
@@ -1523,6 +1523,10 @@ internal sealed class ShellWindow : Window
                 AddQueryTab();
                 return Task.CompletedTask;
             }),
+            Item("打开控制台", () => { OpenConsole(); return Task.CompletedTask; }),
+            Item("新建空控制台", () => { OpenConsoleNew(); return Task.CompletedTask; }),
+            Item("生成查询的新控制台", () => { OpenConsoleNewGenerate(); return Task.CompletedTask; }),
+            Item("从路径打开控制台…", OpenConsoleInPathPickerAsync),
             Item("打开 SQL 文件…\tCtrl+O", OpenFileAsync),
             Item("保存\tCtrl+S", () => SaveFileAsync(saveAs: false)),
             Item("另存为…", () => SaveFileAsync(saveAs: true)),
@@ -1713,7 +1717,9 @@ internal sealed class ShellWindow : Window
                     Item("切换块注释\tCtrl+Shift+/", () => { ToggleBlockComment(); return Task.CompletedTask; }),
                     Item("切换大小写\tCtrl+Shift+U", () => { ToggleCase(); return Task.CompletedTask; }),
                     Item("合并行\tCtrl+Shift+J", () => { JoinLines(); return Task.CompletedTask; }),
-                    Item("在光标处断行", () => { SplitLine(); return Task.CompletedTask; }),
+                    Item("在光标处断行", () => { ConsoleSplitLine(); return Task.CompletedTask; }),
+                    Item("选中内容转 JSON", () => { ShowSelectionAsJson(); return Task.CompletedTask; }),
+                    Item("折叠同类行", () => { FoldLinesLikeThis(); return Task.CompletedTask; }),
                     Item("按字母排序选中行", () => { SortSelectedLines(); return Task.CompletedTask; }),
                     Item("按字母降序排序选中行", () => { SortSelectedLines(descending: true); return Task.CompletedTask; }),
                     Item("删除选中重复行", () => { RemoveDuplicateLines(); return Task.CompletedTask; }),
@@ -1824,6 +1830,9 @@ internal sealed class ShellWindow : Window
                 ShowResultTab(ResultTab.Plan);
                 return Task.CompletedTask;
             }),
+            Item("DBMS 输出面板", () => { ShowDbmsOutput(); return Task.CompletedTask; }),
+            Item("清空输出", () => { ClearConsoleOutput(); return Task.CompletedTask; }),
+            ShortenTabTitlesMenuItem(),
             Item("最小化 / 展开结果区", () =>
             {
                 ToggleResultCollapsed();
@@ -1947,9 +1956,17 @@ internal sealed class ShellWindow : Window
         var run = Group(
             "运行",
             Item("执行光标处语句\tF5", ExecuteAsync),
+            Item("执行选中/多行语句", ExecuteMultilineAsync),
+            Item("执行光标语句（直跑）", ExecuteCaretPlainAsync),
+            Item("执行选中语句", ExecuteSelectionAsync),
+            Item("执行片段", ExecuteSnippetAsync),
             Item("执行整个脚本", ExecuteScriptAsync),
             Item("执行计划…", ExplainAsync),
             Item("执行计划（Analyze + Buffers）…", ExplainAnalyzeAsync),
+            Item("执行计划（Analyze 原文）…", ExplainAnalyzeRawAsync),
+            Item("执行计划缺失提示", ShowMissingPlanAsync),
+            Item("浏览查询历史…", () => { BrowseQueryHistory(); return Task.CompletedTask; }),
+            Item("工作区上下文", () => { ShowWorkspaceHint(); return Task.CompletedTask; }),
             Item("停止执行", () =>
             {
                 if (_execution is null)
@@ -1962,6 +1979,7 @@ internal sealed class ShellWindow : Window
                 SetStatus("正在停止执行…");
                 return Task.CompletedTask;
             }),
+            Item("放弃改动并回滚", RevertAndRollbackAsync),
             new Separator(),
             Item("上一条历史语句", () => { NavigateHistory(-1); return Task.CompletedTask; }),
             Item("下一条历史语句", () => { NavigateHistory(1); return Task.CompletedTask; }),
@@ -7721,8 +7739,8 @@ internal sealed class ShellWindow : Window
         }
     }
 
-    /// <summary>页签标题：固定标记 + 文件名或页名。</summary>
-    private static void RefreshQueryHeader(QueryDocument doc)
+    /// <summary>页签标题：固定标记 + 文件名或页名；缩短开关下超长标题截断。</summary>
+    private void RefreshQueryHeader(QueryDocument doc)
     {
         if (doc.HeaderText is not { } label)
         {
@@ -7730,6 +7748,11 @@ internal sealed class ShellWindow : Window
         }
 
         var title = doc.FilePath is null ? doc.Title : Path.GetFileName(doc.FilePath);
+        if (_shortenTabTitles && title.Length > ShortenTabTitleMax)
+        {
+            title = title[..ShortenTabTitleMax] + "…";
+        }
+
         label.Text = doc.Pinned ? "📌 " + title : title;
     }
 
