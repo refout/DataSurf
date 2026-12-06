@@ -100,6 +100,13 @@ public sealed class ConnectionStore
         };
     }
 
+    /// <summary>清空全部数据源条目与凭据；二次确认由界面层负责。</summary>
+    public void Clear()
+    {
+        WriteConnections(new List<SavedConnection>());
+        WriteCredentials(new Dictionary<string, (string Value, bool Protected)>());
+    }
+
     public bool Remove(string nameOrId)
     {
         var target = Find(nameOrId);

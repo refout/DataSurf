@@ -116,6 +116,7 @@ internal sealed partial class ShellWindow
                 _ = ActivateDataSourceAsync(saved);
             }
         };
+        panel.CreateDataSourceRequested = CreateDataSourceFromMapping;
         panel.Show(this);
     }
 

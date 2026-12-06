@@ -143,6 +143,31 @@ internal sealed partial class ShellWindow
         add.Click += (_, _) => _ = ShowNewDataSourceWizardAsync();
         flyout.Items.Add(add);
 
+        var longTail = new MenuItem
+        {
+            Header = "数据源长尾",
+            Icon = Icons.View("folder", 13, Palette.Muted),
+        };
+        longTail.Items.Add(LongTailItem("从路径新建…", "file-text", async () => await AddDataSourceFromPathAsync()));
+        longTail.Items.Add(LongTailItem("从 URL 新建…", "plug", async () => await AddDataSourceFromUrlAsync()));
+        longTail.Items.Add(LongTailItem("从选中文本新建…", "file-text", async () => await AddDataSourceFromThatAsync()));
+        longTail.Items.Add(LongTailItem("在此处新建…", "plus", async () => await AddDataSourceHereAsync()));
+        longTail.Items.Add(LongTailItem("新增驱动…", "settings", () => AddDriver()));
+        longTail.Items.Add(LongTailItem("导出数据源到文件…", "file-text", async () => await ExportDataSourcesToFileAsync()));
+        longTail.Items.Add(LongTailItem("从 SQL 脚本导入…", "file-text", async () => await ImportFromSqlFileAsync()));
+        longTail.Items.Add(LongTailItem("从配置文件导入…", "file-text", async () => await ImportDataSourcesFromFileAsync()));
+        longTail.Items.Add(LongTailItem("剪切当前数据源", "file-text", () =>
+        {
+            var current = CurrentSavedConnection();
+            if (current is not null)
+            {
+                CutDataSource(current);
+            }
+        }));
+        longTail.Items.Add(LongTailItem("粘贴数据源", "file-text", async () => await PasteDataSourceAsync()));
+        longTail.Items.Add(LongTailItem("清空数据源存储…", "unplug", async () => await ClearSrcStorageAsync()));
+        flyout.Items.Add(longTail);
+
         if (_session is not null)
         {
             var disconnect = new MenuItem
@@ -680,5 +705,13 @@ internal sealed partial class ShellWindow
             ? parsed
             : ProviderErrorKind.Unknown;
         return DescribeConnectFailure(new ProviderException(errorKind, message));
+    }
+
+    /// <summary>数据源长尾子菜单项：统一图标与点击派发。</summary>
+    private static MenuItem LongTailItem(string header, string icon, Action onClick)
+    {
+        var item = new MenuItem { Header = header, Icon = Icons.View(icon, 13, Palette.Muted) };
+        item.Click += (_, _) => onClick();
+        return item;
     }
 }
