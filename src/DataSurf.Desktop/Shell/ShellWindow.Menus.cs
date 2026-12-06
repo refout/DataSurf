@@ -325,7 +325,7 @@ internal sealed partial class ShellWindow
             {
                 _baselineResult = null;
                 _baselineLabel = string.Empty;
-                SetStatus("已清除比较基准");
+                SetStatus(Ui.T("Baseline Cleared"));
                 return Task.CompletedTask;
             }));
 
@@ -413,9 +413,9 @@ internal sealed partial class ShellWindow
             Item(Ui.T("Go to Previous Non-NULL"), () => { ActiveGrid.GoToAdjacentNull(forward: false, nonNull: true); return Task.CompletedTask; }),
             Item(Ui.T("First Value in Column"), () => { ActiveGrid.GoToColumnEdge(last: false); return Task.CompletedTask; }),
             Item(Ui.T("Last Value in Column"), () => { ActiveGrid.GoToColumnEdge(last: true); return Task.CompletedTask; }),
-            Item(Ui.T("Copy Unique Column Values"), () => { _ = CopyGridTextAsync(ActiveGrid.UniqueValuesText(), "已复制唯一值"); return Task.CompletedTask; }),
-            Item(Ui.T("Copy Non-Null Column Values"), () => { _ = CopyGridTextAsync(ActiveGrid.NonNullValuesText(), "已复制非空值"); return Task.CompletedTask; }),
-            Item(Ui.T("Copy NULL Row Numbers"), () => { _ = CopyGridTextAsync(ActiveGrid.NullRowNumbersText(), "已复制 NULL 行号"); return Task.CompletedTask; }),
+            Item(Ui.T("Copy Unique Column Values"), () => { _ = CopyGridTextAsync(ActiveGrid.UniqueValuesText(), Ui.T("Unique Values Copied")); return Task.CompletedTask; }),
+            Item(Ui.T("Copy Non-Null Column Values"), () => { _ = CopyGridTextAsync(ActiveGrid.NonNullValuesText(), Ui.T("Non-Null Values Copied")); return Task.CompletedTask; }),
+            Item(Ui.T("Copy NULL Row Numbers"), () => { _ = CopyGridTextAsync(ActiveGrid.NullRowNumbersText(), Ui.T("Null Row Numbers Copied")); return Task.CompletedTask; }),
             new Separator(),
             Item(Ui.T("Find in Results…"), () => { _ = FindInGridAsync(); return Task.CompletedTask; }),
             Item(Ui.T("Find Next"), () => { FindNextInGrid(); return Task.CompletedTask; }),
@@ -455,8 +455,8 @@ internal sealed partial class ShellWindow
                 return Task.CompletedTask;
             }),
             Item(Ui.T("Save Cell As…"), () => { _ = SaveCurrentCellAsync(); return Task.CompletedTask; }),
-            Item(Ui.T("Pin Current Column"), () => { SetStatus(ActiveGrid.PinCurrentColumn() ? "已固定当前列" : "没有可固定的列"); return Task.CompletedTask; }),
-            Item(Ui.T("Unpin All Columns"), () => { ActiveGrid.UnpinAllColumns(); SetStatus("已取消列固定"); return Task.CompletedTask; }),
+            Item(Ui.T("Pin Current Column"), () => { SetStatus(ActiveGrid.PinCurrentColumn() ? Ui.T("Current Column Pinned") : Ui.T("No Column To Pin")); return Task.CompletedTask; }),
+            Item(Ui.T("Unpin All Columns"), () => { ActiveGrid.UnpinAllColumns(); SetStatus(Ui.T("All Columns Unpinned")); return Task.CompletedTask; }),
             new MenuItem
             {
                 Header = Ui.T("Paging"),
@@ -481,21 +481,21 @@ internal sealed partial class ShellWindow
             Item(Ui.T("Commit Changes and End Transaction"), SubmitAndCommitAsync),
             Item(Ui.T("Open Result Query in Editor and Execute"), OpenAndExecuteResultSetQueryAsync),
             Item(Ui.T("Highlight Result Query in Editor"), () => { HighlightResultSetQuery(); return Task.CompletedTask; }),
-            Item(Ui.T("Copy Column Names and Types"), () => { _ = CopyGridTextAsync(ActiveGrid.ColumnNamesAndTypesText(), "已复制列名与类型"); return Task.CompletedTask; }),
-            Item(Ui.T("Copy Result Query"), () => { _ = CopyGridTextAsync(_lastSql, "已复制结果查询"); return Task.CompletedTask; }),
+            Item(Ui.T("Copy Column Names and Types"), () => { _ = CopyGridTextAsync(ActiveGrid.ColumnNamesAndTypesText(), Ui.T("Column Names And Types Copied")); return Task.CompletedTask; }),
+            Item(Ui.T("Copy Result Query"), () => { _ = CopyGridTextAsync(_lastSql, Ui.T("Result Query Copied")); return Task.CompletedTask; }),
             Item(Ui.T("Show Result Query…"), () =>
             {
-                new InfoWindow(Ui.T("Result Query"), Ui.T("Result Query Sql Description"), string.IsNullOrWhiteSpace(_lastSql) ? Ui.T("No Execution Record") : _lastSql).ShowDialog(this);
+                new InfoWindow(Ui.T("Result Query Window Title"), Ui.T("Result Query Window Headline"), string.IsNullOrWhiteSpace(_lastSql) ? Ui.T("No Execution Record") : _lastSql).ShowDialog(this);
                 return Task.CompletedTask;
             }),
             Item(Ui.T("Copy Paging SQL"), () =>
             {
-                _ = CopyGridTextAsync(_pagingLastPageSql ?? string.Empty, string.IsNullOrWhiteSpace(_pagingLastPageSql) ? "当前没有分页 SQL" : "已复制分页 SQL");
+                _ = CopyGridTextAsync(_pagingLastPageSql ?? string.Empty, string.IsNullOrWhiteSpace(_pagingLastPageSql) ? Ui.T("No Paging Sql") : Ui.T("Paging Sql Copied"));
                 return Task.CompletedTask;
             }),
             Item(Ui.T("Show Paging SQL…"), () =>
             {
-                new InfoWindow(Ui.T("Paging SQL"), Ui.T("Paging Sql Description"), string.IsNullOrWhiteSpace(_pagingLastPageSql) ? Ui.T("No Paging Sql") : _pagingLastPageSql).ShowDialog(this);
+                new InfoWindow(Ui.T("Paging Sql Window Title"), Ui.T("Paging Sql Window Headline"), string.IsNullOrWhiteSpace(_pagingLastPageSql) ? Ui.T("No Paging Sql") : _pagingLastPageSql).ShowDialog(this);
                 return Task.CompletedTask;
             }),
             BuildGridBulkMenu(),
@@ -535,12 +535,12 @@ internal sealed partial class ShellWindow
             {
                 if (_execution is null)
                 {
-                    SetStatus("当前没有正在执行的语句");
+                    SetStatus(Ui.T("No Statement Running"));
                     return Task.CompletedTask;
                 }
 
                 _execution.Cancel();
-                SetStatus("正在停止执行…");
+                SetStatus(Ui.T("Stopping Execution"));
                 return Task.CompletedTask;
             }),
             Item(Ui.T("Discard Changes and Roll Back"), RevertAndRollbackAsync),
@@ -584,7 +584,7 @@ internal sealed partial class ShellWindow
             Item(Ui.T("Refresh Database List"), async () =>
             {
                 await RefreshDatabaseListAsync();
-                SetStatus("数据库列表已刷新");
+                SetStatus(Ui.T("Data Source List Refreshed"));
             }),
             Item(Ui.T("Reload Structure"), ReloadTreeAsync),
             new Separator(),
@@ -617,7 +617,7 @@ internal sealed partial class ShellWindow
                 var live = _session;
                 if (live is null)
                 {
-                    SetStatus("尚未连接，无法查看服务器状态");
+                    SetStatus(Ui.T("Not Connected Server Status"));
                     return Task.CompletedTask;
                 }
 
@@ -630,7 +630,7 @@ internal sealed partial class ShellWindow
                 var live = _session;
                 if (live is null)
                 {
-                    SetStatus("尚未连接，无法读取服务器目录");
+                    SetStatus(Ui.T("Not Connected Server Catalog"));
                     return Task.CompletedTask;
                 }
 
@@ -665,36 +665,7 @@ internal sealed partial class ShellWindow
             Ui.T("Help"),
             Item(Ui.T("Shortcuts…"), () =>
             {
-                new InfoWindow(
-                    Ui.T("Shortcuts"),
-                    Ui.T("DataSurf Keymap"),
-                    "F5            执行光标处语句\n" +
-                    "Ctrl+Enter    执行光标处语句\n" +
-                    "Ctrl+Shift+Enter  执行整个脚本\n" +
-                    "Ctrl+Alt+L    格式化 SQL\n" +
-                    "Ctrl+Alt+Shift+L  格式化选中/当前语句\n" +
-                    "Ctrl+D        复制选中或当前行\n" +
-                    "Ctrl+C        无选中时复制当前行\n" +
-                    "Ctrl+Shift+K  删除当前行\n" +
-                    "Alt+Up/Down   上移/下移当前行\n" +
-                    "Ctrl+/        切换行注释\n" +
-                    "Ctrl+Shift+/  切换块注释\n" +
-                    "Ctrl+Shift+U  切换大小写\n" +
-                    "Ctrl+Shift+J  合并行\n" +
-                    "Ctrl+L        转到编辑器行\n" +
-                    "Alt+Left      导航后退\n" +
-                    "Alt+Right     导航前进\n" +
-                    "F11           切换书签\n" +
-                    "Ctrl+F11      下一个书签\n" +
-                    "Ctrl+Shift+F11 上一个书签\n" +
-                    "Ctrl+G        转到结果行\n" +
-                    "Ctrl+Shift+T  恢复关闭的查询页\n" +
-                    "Ctrl+Tab      下一个页签\n" +
-                    "Ctrl+K        搜索对象和命令\n" +
-                    "Ctrl+O        打开 SQL 文件\n" +
-                    "Ctrl+S        保存\n" +
-                    "Ctrl+Shift+H  本地历史\n" +
-                    "Ctrl+Space    打开补全").ShowDialog(this);
+                new KeymapHelpWindow(_settings.Keymap, _settings.ShortcutOverrides).ShowDialog(this);
                 return Task.CompletedTask;
             }),
             Item(Ui.T("About DataSurf"), () =>
@@ -730,6 +701,15 @@ internal sealed partial class ShellWindow
         AutomationProperties.SetName(button, Ui.T("Main Menu"));
         _menuButton = button;
         return button;
+    }
+
+    /// <summary>自检 / 截图用：展开主菜单弹出层。</summary>
+    internal void ShowMainMenuForTest()
+    {
+        if (_menuButton?.Flyout is { } flyout)
+        {
+            flyout.ShowAt(_menuButton);
+        }
     }
 
     private MenuItem Item(string header, Func<Task> action)
@@ -895,14 +875,14 @@ internal sealed partial class ShellWindow
             }
 
             var hits = _tree.ApplyFilter(text);
-            SetStatus(text.Length == 0 ? "已清除筛选" : "筛选“" + text + "”：" + hits + " 项");
+            SetStatus(text.Length == 0 ? Ui.T("Filter Cleared") : Ui.T("Filter Summary", text, hits));
         };
 
         var clearFilter = new MenuItem { Header = Ui.T("Clear Filter"), Icon = Icons.View("close", 14, Palette.Muted) };
         clearFilter.Click += (_, _) =>
         {
             _tree.ApplyFilter(string.Empty);
-            SetStatus("已清除筛选");
+            SetStatus(Ui.T("Filter Cleared"));
         };
 
         var showAll = new MenuItem { Header = Ui.T("Show All Schemas"), Icon = Icons.View("database", 14, Palette.Muted) };
@@ -910,12 +890,12 @@ internal sealed partial class ShellWindow
         {
             if (_session is null)
             {
-                SetStatus("先连接一个数据源", error: true);
+                SetStatus(Ui.T("Connect A Data Source First"), error: true);
                 return;
             }
 
             await ApplyHiddenSchemasAsync(Array.Empty<string>());
-            SetStatus("已显示全部模式");
+            SetStatus(Ui.T("All Modes Shown"));
         };
 
         var collapse = new MenuItem { Header = Ui.T("Collapse All"), Icon = Icons.View("chevron-up", 14, Palette.Muted) };

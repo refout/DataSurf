@@ -134,6 +134,11 @@ public partial class App
             }
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_KEYMAPHELP") == "1")
+        {
+            await KeymapHelpSelfCheck.RunAsync(window);
+        }
+
         if (Environment.GetEnvironmentVariable("DS_UI_SCHEMACMP") == "1")
         {
             var compareWindow = window.DebugShowSchemaCompare();

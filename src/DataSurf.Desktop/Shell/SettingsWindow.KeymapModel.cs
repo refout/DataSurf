@@ -2,8 +2,8 @@ using System.Text;
 
 namespace DataSurf.Desktop.Shell;
 
-/// <summary>键位动作目录条目：动作 id、显示名与三套方案的默认快捷键。</summary>
-internal sealed record KeymapAction(string Id, string Title, string[] SchemeDefaults);
+/// <summary>键位动作目录条目：动作 id、显示名、分组资源键与三套方案的默认快捷键。</summary>
+internal sealed record KeymapAction(string Id, string Title, string Group, string[] SchemeDefaults);
 
 /// <summary>
 /// 键位目录与冲突检测纯逻辑：不依赖界面控件，方案默认、用户覆盖解析与重复快捷键判定都收在这里。
@@ -14,31 +14,43 @@ internal static class KeymapCatalog
     public const string SchemeIdea = "idea";
     public const string SchemeVscode = "vscode";
 
-    /// <summary>全部可编辑动作；顺序即快捷键表的展示顺序。Title 为资源键，渲染时经 <c>Ui.T</c> 取串。</summary>
+    /// <summary>全部可编辑动作；顺序即快捷键表的展示顺序。Title / Group 为资源键，渲染时经 <c>Ui.T</c> 取串。</summary>
     public static IReadOnlyList<KeymapAction> Actions { get; } =
     [
-        new("execute.statement", "Execute Statement at Caret", ["F5", "Ctrl+Enter", "Ctrl+Shift+Enter"]),
-        new("execute.script", "Execute Whole Script", ["Ctrl+Shift+Enter", "Ctrl+Shift+Enter", "F5"]),
-        new("format.sql", "Format SQL", ["Ctrl+Alt+L", "Ctrl+Alt+L", "Ctrl+Alt+L"]),
-        new("search.everywhere", "Search Objects and Commands", ["Ctrl+K", "Ctrl+K", "Ctrl+K"]),
-        new("completion", "Open Completion", ["Ctrl+Space", "Ctrl+Space", "Ctrl+Space"]),
-        new("history.local", "Local History", ["Ctrl+Shift+H", "Ctrl+Shift+H", "Ctrl+Shift+H"]),
-        new("goto.row", "Go to Result Row", ["Ctrl+G", "Ctrl+G", "Ctrl+G"]),
-        new("file.open", "Open SQL File…", ["Ctrl+O", "Ctrl+O", "Ctrl+O"]),
-        new("file.save", "Save", ["Ctrl+S", "Ctrl+S", "Ctrl+S"]),
-        new("editor.duplicate", "Duplicate Selection or Line", ["Ctrl+D", "Ctrl+D", "Ctrl+D"]),
-        new("editor.copy.line", "Copy Current Line Without Selection", ["Ctrl+C", "Ctrl+C", "Ctrl+C"]),
-        new("editor.delete.line", "Delete Current Line", ["Ctrl+Shift+K", "Ctrl+Shift+K", "Ctrl+Shift+K"]),
-        new("editor.move.up", "Move Line Up", ["Alt+Up", "Alt+Up", "Alt+Up"]),
-        new("editor.move.down", "Move Line Down", ["Alt+Down", "Alt+Down", "Alt+Down"]),
-        new("comment.line", "Toggle Line Comment", ["Ctrl+/", "Ctrl+/", "Ctrl+/"]),
-        new("comment.block", "Toggle Block Comment", ["Ctrl+Shift+/", "Ctrl+Shift+/", "Ctrl+Shift+/"]),
-        new("editor.toggle.case", "Toggle Case", ["Ctrl+Shift+U", "Ctrl+Shift+U", "Ctrl+Shift+U"]),
-        new("editor.join.lines", "Join Lines", ["Ctrl+Shift+J", "Ctrl+Shift+J", "Ctrl+Shift+J"]),
-        new("format.selection", "Format Current Statement", ["Ctrl+Alt+Shift+L", "Ctrl+Alt+Shift+L", "Ctrl+Alt+Shift+L"]),
-        new("editor.reopen.tab", "Reopen Closed Console", ["Ctrl+Shift+T", "Ctrl+Shift+T", "Ctrl+Shift+T"]),
-        new("switch.tab", "Next Tab", ["Ctrl+Tab", "Ctrl+Tab", "Ctrl+Tab"]),
-        new("goto.editor.line", "Go to Line…", ["Ctrl+L", "Ctrl+L", "Ctrl+L"]),
+        new("execute.statement", "Execute Statement at Caret", "Keymap Group Execution", ["F5", "Ctrl+Enter", "Ctrl+Shift+Enter"]),
+        new("execute.script", "Execute Whole Script", "Keymap Group Execution", ["Ctrl+Shift+Enter", "Ctrl+Shift+Enter", "F5"]),
+        new("format.sql", "Format SQL", "Keymap Group Editor", ["Ctrl+Alt+L", "Ctrl+Alt+L", "Ctrl+Alt+L"]),
+        new("search.everywhere", "Search Objects and Commands", "Keymap Group Tool Windows", ["Ctrl+K", "Ctrl+K", "Ctrl+K"]),
+        new("completion", "Open Completion", "Keymap Group Editor", ["Ctrl+Space", "Ctrl+Space", "Ctrl+Space"]),
+        new("history.local", "Local History…", "Keymap Group Navigation", ["Ctrl+Shift+H", "Ctrl+Shift+H", "Ctrl+Shift+H"]),
+        new("goto.row", "Go to Result Row", "Keymap Group Navigation", ["Ctrl+G", "Ctrl+G", "Ctrl+G"]),
+        new("file.open", "Open SQL File…", "Keymap Group File", ["Ctrl+O", "Ctrl+O", "Ctrl+O"]),
+        new("file.save", "Save", "Keymap Group File", ["Ctrl+S", "Ctrl+S", "Ctrl+S"]),
+        new("editor.duplicate", "Duplicate Selection or Line", "Keymap Group Editor", ["Ctrl+D", "Ctrl+D", "Ctrl+D"]),
+        new("editor.copy.line", "Copy Current Line", "Keymap Group Editor", ["Ctrl+C", "Ctrl+C", "Ctrl+C"]),
+        new("editor.delete.line", "Delete Current Line", "Keymap Group Editor", ["Ctrl+Shift+K", "Ctrl+Shift+K", "Ctrl+Shift+K"]),
+        new("editor.move.up", "Move Line Up", "Keymap Group Editor", ["Alt+Up", "Alt+Up", "Alt+Up"]),
+        new("editor.move.down", "Move Line Down", "Keymap Group Editor", ["Alt+Down", "Alt+Down", "Alt+Down"]),
+        new("comment.line", "Toggle Line Comment", "Keymap Group Editor", ["Ctrl+/", "Ctrl+/", "Ctrl+/"]),
+        new("comment.block", "Toggle Block Comment", "Keymap Group Editor", ["Ctrl+Shift+/", "Ctrl+Shift+/", "Ctrl+Shift+/"]),
+        new("editor.toggle.case", "Toggle Case", "Keymap Group Editor", ["Ctrl+Shift+U", "Ctrl+Shift+U", "Ctrl+Shift+U"]),
+        new("editor.join.lines", "Join Lines", "Keymap Group Editor", ["Ctrl+Shift+J", "Ctrl+Shift+J", "Ctrl+Shift+J"]),
+        new("format.selection", "Format Current Statement", "Keymap Group Editor", ["Ctrl+Alt+Shift+L", "Ctrl+Alt+Shift+L", "Ctrl+Alt+Shift+L"]),
+        new("editor.reopen.tab", "Reopen Closed Console", "Keymap Group File", ["Ctrl+Shift+T", "Ctrl+Shift+T", "Ctrl+Shift+T"]),
+        new("switch.tab", "Next Tab", "Keymap Group Navigation", ["Ctrl+Tab", "Ctrl+Tab", "Ctrl+Tab"]),
+        new("goto.editor.line", "Go to Line…", "Keymap Group Navigation", ["Ctrl+L", "Ctrl+L", "Ctrl+L"]),
+    ];
+
+    /// <summary>分组展示顺序；未出现在此列表的分组按目录顺序追加。</summary>
+    public static readonly IReadOnlyList<string> GroupOrder =
+    [
+        "Keymap Group File",
+        "Keymap Group Editor",
+        "Keymap Group Navigation",
+        "Keymap Group Execution",
+        "Keymap Group Grid",
+        "Keymap Group Tool Windows",
+        "Keymap Group Debug",
     ];
 
     /// <summary>方案名归一化：认不出回落到 default。</summary>
@@ -61,7 +73,7 @@ internal static class KeymapCatalog
         }
 
         var action = Actions.FirstOrDefault(item => item.Id == actionId);
-        return action is null ? string.Empty : DefaultShortcut(scheme, action);
+        return action is null ? string.Empty : Normalize(DefaultShortcut(scheme, action));
     }
 
     /// <summary>取方案默认快捷键；方案下标越界回落到第一套。</summary>

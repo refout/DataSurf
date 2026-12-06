@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell;
 /// <summary>
@@ -105,7 +106,7 @@ internal sealed class DockTabStrip : UserControl
                 // 和页签本身同一套透明样式，别在选中底色上盖出一块
                 Classes = { "tab" },
             };
-            ToolTip.SetTip(close, "关闭");
+            ToolTip.SetTip(close, Ui.T("Close"));
             close.Click += (_, _) => CloseRequested?.Invoke(_buttons.IndexOf(button));
             row!.Children.Add(close);
         }
