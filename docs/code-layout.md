@@ -17,7 +17,7 @@
 
 `App.axaml.cs` 留在工程根，它是 Avalonia 的入口，跟着 `App.axaml` 走。
 
-命名空间暂时仍统一为 `DataSurf.Desktop`，没有跟着目录改。原因有两个：`.editorconfig` 把 `dotnet_style_namespace_match_folder` 定为 `suggestion`，不进构建；改命名空间要同步动 `App.axaml` 的 `x:Class`、所有跨目录引用和测试里的类型名，属于独立一次重构。真要改，单独开分支一次做完，不要在功能提交里顺带。
+命名空间跟随目录：`Grid/` 下的文件写 `DataSurf.Desktop.Grid`，其余目录同理；`App.axaml.cs` 留在根命名空间 `DataSurf.Desktop`。跨目录引用由工程根的 `GlobalUsings.cs` 统一 `global using`，不在每个文件里重复补。`.editorconfig` 把 `dotnet_style_namespace_match_folder` 定为 warning，`dotnet format --verify-no-changes` 会拦住写错命名空间的新文件，新增文件按所在目录写即可。
 
 ## 2. 分层边界
 
