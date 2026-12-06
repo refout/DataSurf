@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using DataSurf.Abstractions;
 using DataSurf.Core;
@@ -11,6 +12,9 @@ namespace DataSurf.Desktop.Shell;
 /// </summary>
 internal static class TreeP2SelfCheck
 {
+    /// <summary>自检期间打开的 treep2 面板（分组/内省），供独立渲染截图。</summary>
+    private static Window? _openPanel;
+
     public static async Task RunAsync(ShellWindow window)
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -85,6 +89,13 @@ internal static class TreeP2SelfCheck
         }
 
         flags["grouping"] = flags["group_move"] == 1 && flags["group_order"] == 1 ? 1 : 0;
+
+        // 分组面板保留引用供独立渲染截图；同时打开内省面板并把事件回接外壳命令，验证面板事件接线。
+        _openPanel = grouping;
+        var introspect = IntrospectionLevelPanel.ShowFor(window, window.IntrospectionLevelForTest);
+        introspect.LevelSelected += window.SetIntrospectionLevelForTest;
+        introspect.ForceLoadRequested += () => _ = window.ForceLoadModelForTestAsync();
+        introspect.ForgetRequested += window.ForgetModelForTest;
 
         if (session is null)
         {
@@ -185,11 +196,13 @@ internal static class TreeP2SelfCheck
         }
 
         await Task.Delay(500);
-        var width = (int)Math.Max(window.Bounds.Width, 320);
-        var height = (int)Math.Max(window.Bounds.Height, 240);
+        var target = _openPanel is { IsVisible: true } panel ? panel : window;
+        var width = (int)Math.Max(target.Bounds.Width, 320);
+        var height = (int)Math.Max(target.Bounds.Height, 240);
         using var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
-        bitmap.Render(window);
+        bitmap.Render(target);
         bitmap.Save(shot, PngBitmapEncoderOptions.Default);
-        Console.WriteLine("SHOT=" + shot + " " + width + "x" + height + " treep2");
+        Console.WriteLine("SHOT=" + shot + " " + width + "x" + height + " treep2 target="
+            + (ReferenceEquals(target, window) ? "shell" : "panel"));
     }
 }
