@@ -37,7 +37,7 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 版本控制与本地历史 | 329 | 0 | 1 | 0 | 328 | — | 0.2% |
 | 调试与运行 | 154 | 0 | 0 | 0 | 154 | — | 0% |
-| 结果网格 | 128 | 97 | 13 | 18 | 0 | 80.9% | 80.9% |
+| 结果网格 | 128 | 106 | 16 | 6 | 0 | 89.1% | 89.1% |
 | 控制台与 SQL 执行 | 39 | 29 | 5 | 5 | 0 | 80.8% | 80.8% |
 | 内置文本编辑 | 8 | 0 | 0 | 0 | 8 | — | 0% |
 | 平台通用编辑器动作 | 1084 | 20 | 1 | 0 | 1063 | — | 1.9% |
@@ -48,7 +48,7 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | 文档与富文本 | 77 | 0 | 0 | 0 | 77 | — | 0% |
 | 终端 | 57 | 0 | 0 | 0 | 57 | — | 0% |
 | AI 助手与会话 | 234 | 0 | 0 | 0 | 234 | — | 0% |
-| **合计** | **2866** | **329** | **103** | **113** | **2321** | **66.7%** | **13.3%** |
+| **合计** | **2866** | **338** | **106** | **101** | **2321** | **68.6%** | **13.6%** |
 
 
 ## 2. 分组规则与复算方法
@@ -108,18 +108,18 @@ $actions.Count   # 必须为 2866
 pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 ```
 
-复算输出（2026-12-06，Workspace 四批 + A 类收口与树增强回填后复算）：
+复算输出（2026-12-06，结果网格第四批回填后复算）：
 
 ```text
 === 附录 A 复算输出 ===
 清单 action 总数: 2866
-已实现: 329  部分: 103  未实现: 113  不做（边界）: 2321
+已实现: 338  部分: 106  未实现: 101  不做（边界）: 2321
 状态数合计: 2866
 
 模块                 条数    已实现     部分    未实现     不做
 版本控制与本地历史         329      0      1      0    328
 调试与运行             154      0      0      0    154
-结果网格              128     97     13     18      0
+结果网格              128    106     16      6      0
 控制台与 SQL 执行        39     29      5      5      0
 内置文本编辑              8      0      0      0      8
 平台通用编辑器动作        1084     20      1      0   1063
@@ -131,9 +131,9 @@ pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 终端                 57      0      0      0     57
 AI 助手与会话          234      0      0      0    234
 
-数据库域: 已实现 309 部分 101 条数 539 / 539
-数据库域覆盖率: 66.7%
-全量参考覆盖率: 13.3%
+数据库域: 已实现 318 部分 104 条数 539 / 539
+数据库域覆盖率: 68.6%
+全量参考覆盖率: 13.6%
 ```
 
 ## 3. 已实现 / 部分明细表
@@ -1030,7 +1030,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Console.Jdbc.WorkspaceHint | 控制台与 SQL 执行 | 已实现 |
 | Console.Open | 控制台与 SQL 执行 | 已实现 |
 | Console.SplitLine | 控制台与 SQL 执行 | 部分 |
-| Console.TableResult.AddColumn | 结果网格 | 未实现 |
+| Console.TableResult.AddColumn | 结果网格 | 已实现 |
 | Console.TableResult.AddRow | 结果网格 | 已实现 |
 | Console.TableResult.AggregateView | 结果网格 | 已实现 |
 | Console.TableResult.ChangeCellEditorFileEncoding | 结果网格 | 已实现 |
@@ -1062,7 +1062,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Console.TableResult.Copy | 结果网格 | 已实现 |
 | Console.TableResult.Copy.Csv.Settings | 结果网格 | 已实现 |
 | Console.TableResult.Copy.Csv.Settings.ForExport | 结果网格 | 部分 |
-| Console.TableResult.Copy.Csv.Settings.ForImport | 结果网格 | 未实现 |
+| Console.TableResult.Copy.Csv.Settings.ForImport | 结果网格 | 已实现 |
 | Console.TableResult.CopyAggregatorResult | 结果网格 | 已实现 |
 | Console.TableResult.CopyColumnName | 结果网格 | 已实现 |
 | Console.TableResult.CopyQueryToClipboard | 结果网格 | 已实现 |
@@ -1074,15 +1074,15 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Console.TableResult.DeleteRows | 结果网格 | 部分 |
 | Console.TableResult.DisableAllAggregators | 结果网格 | 已实现 |
 | Console.TableResult.DisableGridFloatingToolbar | 结果网格 | 未实现 |
-| Console.TableResult.EditCellAsSqlExpression | 结果网格 | 未实现 |
+| Console.TableResult.EditCellAsSqlExpression | 结果网格 | 已实现 |
 | Console.TableResult.EditFilterCriteria | 结果网格 | 部分 |
-| Console.TableResult.EditMaximized.ArrayGrid.ToggleHideDeleted | 结果网格 | 未实现 |
-| Console.TableResult.EditMaximized.MoveToBottom | 结果网格 | 未实现 |
-| Console.TableResult.EditMaximized.MoveToRight | 结果网格 | 未实现 |
-| Console.TableResult.EditMaximized.Record.ToggleLayout | 结果网格 | 未实现 |
+| Console.TableResult.EditMaximized.ArrayGrid.ToggleHideDeleted | 结果网格 | 已实现 |
+| Console.TableResult.EditMaximized.MoveToBottom | 结果网格 | 部分 |
+| Console.TableResult.EditMaximized.MoveToRight | 结果网格 | 部分 |
+| Console.TableResult.EditMaximized.Record.ToggleLayout | 结果网格 | 已实现 |
 | Console.TableResult.EditMaximized.ToggleFormattedMode | 结果网格 | 已实现 |
 | Console.TableResult.EditMaximized.ToggleSoftWrap | 结果网格 | 已实现 |
-| Console.TableResult.EditMaximized.ToggleSqlExpressionMode | 结果网格 | 未实现 |
+| Console.TableResult.EditMaximized.ToggleSqlExpressionMode | 结果网格 | 部分 |
 | Console.TableResult.EditOrdering | 结果网格 | 部分 |
 | Console.TableResult.EditValue | 结果网格 | 已实现 |
 | Console.TableResult.EditValueMaximized | 结果网格 | 部分 |
@@ -1133,7 +1133,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Console.TableResult.ShowAllColumns | 结果网格 | 已实现 |
 | Console.TableResult.ShowChart | 结果网格 | 已实现 |
 | Console.TableResult.ShowDumpDialogAction | 结果网格 | 部分 |
-| Console.TableResult.ShowDumpDialogGrid | 结果网格 | 未实现 |
+| Console.TableResult.ShowDumpDialogGrid | 结果网格 | 已实现 |
 | Console.TableResult.ShowInEditor | 结果网格 | 已实现 |
 | Console.TableResult.ShowPaginationAction | 结果网格 | 已实现 |
 | Console.TableResult.ShowQuery | 结果网格 | 已实现 |
@@ -1142,8 +1142,8 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Console.TableResult.ShowQueryForResultSet.Execute | 结果网格 | 已实现 |
 | Console.TableResult.ShowQueryForResultSet.Highlight | 结果网格 | 已实现 |
 | Console.TableResult.ShowRecordView | 结果网格 | 已实现 |
-| Console.TableResult.SkipComputedColumns | 结果网格 | 未实现 |
-| Console.TableResult.SkipGeneratedColumns | 结果网格 | 未实现 |
+| Console.TableResult.SkipComputedColumns | 结果网格 | 已实现 |
+| Console.TableResult.SkipGeneratedColumns | 结果网格 | 已实现 |
 | Console.TableResult.Submit | 结果网格 | 部分 |
 | Console.TableResult.SubmitAndCommit | 结果网格 | 已实现 |
 | Console.TableResult.SwitchTo.ChartView | 结果网格 | 已实现 |
@@ -1151,7 +1151,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Console.TableResult.ToggleFilterComponent | 结果网格 | 部分 |
 | Console.TableResult.ToggleFilters | 结果网格 | 部分 |
 | Console.TableResult.ToggleRecordView | 结果网格 | 已实现 |
-| Console.TableResult.ToggleSqlExpressionMode | 结果网格 | 未实现 |
+| Console.TableResult.ToggleSqlExpressionMode | 结果网格 | 已实现 |
 | Console.TableResult.Transpose | 结果网格 | 已实现 |
 | Console.TableResult.UnpinAllColumns | 结果网格 | 已实现 |
 | Console.TableResult.UnpinColumns | 结果网格 | 已实现 |
