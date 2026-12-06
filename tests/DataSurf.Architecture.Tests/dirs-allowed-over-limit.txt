@@ -1,0 +1,14 @@
+# ARC-0 目录规模白名单（软上限 20 个 .cs / 目录）
+# 规则：
+#   1. 路径相对 src/，使用正斜杠；每行一个目录。
+#   2. ARC-1..4 拆分批次完成后，逐条把达标目录移出本名单；全部拆分完成后本文件清空。
+#   3. 已降到 ≤20 的条目若仍挂在名单里，架构测试会直接失败提醒移出。
+# 现状登记（2026-12-07 基线实测）：
+#   - 5 个 Desktop 目录对应 docs/architecture-review.md §1 超标清单，随 ARC-1..4 拆分移出。
+#   - DataSurf.Core/Schema 为本次实测新增超标（23 个），需在 Core 侧拆分后移出。
+DataSurf.Desktop/Schema
+DataSurf.Desktop/Shell
+DataSurf.Desktop/Grid
+DataSurf.Desktop/Workspace
+DataSurf.Desktop/Connections
+DataSurf.Core/Schema

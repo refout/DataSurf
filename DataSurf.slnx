@@ -25,5 +25,6 @@
     <Project Path="tests/DataSurf.Ui.Tests/DataSurf.Ui.Tests.csproj" />
     <Project Path="tests/DataSurf.Providers.MySql.Tests/DataSurf.Providers.MySql.Tests.csproj" />
     <Project Path="tests/DataSurf.Providers.SqlServer.Tests/DataSurf.Providers.SqlServer.Tests.csproj" />
+    <Project Path="tests/DataSurf.Architecture.Tests/DataSurf.Architecture.Tests.csproj" />
   </Folder>
 </Solution>
