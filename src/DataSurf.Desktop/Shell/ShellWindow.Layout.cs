@@ -530,7 +530,7 @@ internal sealed partial class ShellWindow
         };
 
         var newItem = new MenuItem { Header = "数据源…", Icon = Icons.View("database", 14, Palette.Muted) };
-        newItem.Click += (_, _) => _ = ShowConnectAsync();
+        newItem.Click += (_, _) => _ = ShowNewDataSourceWizardAsync();
         var newQueryItem = new MenuItem { Header = "查询控制台", Icon = Icons.View("terminal", 14, Palette.Muted) };
         newQueryItem.Click += (_, _) => AddQueryTab();
         var newTableItem = new MenuItem { Header = "表…", Icon = Icons.View("table", 14, Palette.Muted) };

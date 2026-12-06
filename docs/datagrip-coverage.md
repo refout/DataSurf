@@ -27,7 +27,7 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 
 - 已接入的真实 Provider：PostgreSQL（Npgsql）、SQLite（Microsoft.Data.Sqlite）、MySQL（MySqlConnector 2.6.2）、SQL Server（Microsoft.Data.SqlClient 7.1.2）、Redis（StackExchange.Redis）。
 - MySQL / SQL Server 的目录查询、DDL、采样、Ping 均落在各自 Provider 内（`src/Providers/DataSurf.Providers.MySql`、`...SqlServer`），Desktop 层只认 `QueryResult` / `ColumnInfo` / `ISqlDialect`。
-- 因此台账中原本因“需 Provider”而记未实现的条目重新判定：`CreateMySQLDataSource` 由未实现改为**部分**（Provider 与连接对话框已可用，但仍缺空状态里的一键 MySQL 入口）；`CreateMySqlDemoDataSource` 仍为未实现（缺内置演示库，与 Provider 无关）。
+- 因此台账中原本因“需 Provider”而记未实现的条目重新判定：`CreatePostgresDataSource` / `CreateMySQLDataSource` / `CreateMSSqlDataSource` 随新建数据源向导落地为**已实现**（驱动选择 → 既有连接表单填参/测试 → 落盘到连接列表）；`CreateMySqlDemoDataSource` 等演示库条目仍为未实现（缺内置演示库，与 Provider 无关）。
 - 局限：本机无 Docker、3306/1433 不可达，MySQL / SQL Server 只有静态验证与 `DS_MYSQL_CONN` / `DS_MSSQL_CONN` 门控集成测试，尚无真实实例的端到端证据。
 ## 1. 总览
 
@@ -41,14 +41,14 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | 控制台与 SQL 执行 | 39 | 29 | 5 | 5 | 0 | 80.8% | 80.8% |
 | 内置文本编辑 | 8 | 0 | 0 | 0 | 8 | — | 0% |
 | 平台通用编辑器动作 | 1084 | 20 | 1 | 0 | 1063 | — | 1.9% |
-| 数据库结构浏览 | 154 | 42 | 14 | 98 | 0 | 31.8% | 31.8% |
-| 搜索与导航 | 218 | 61 | 56 | 101 | 0 | 40.8% | 40.8% |
+| 数据库结构浏览 | 154 | 47 | 15 | 92 | 0 | 35.4% | 35.4% |
+| 搜索与导航 | 218 | 68 | 58 | 92 | 0 | 44.5% | 44.5% |
 | 图表与图示 | 121 | 0 | 0 | 0 | 121 | — | 0% |
 | 外部系统与构建 | 263 | 0 | 0 | 0 | 263 | — | 0% |
 | 文档与富文本 | 77 | 0 | 0 | 0 | 77 | — | 0% |
 | 终端 | 57 | 0 | 0 | 0 | 57 | — | 0% |
 | AI 助手与会话 | 234 | 0 | 0 | 0 | 234 | — | 0% |
-| **合计** | **2866** | **242** | **89** | **230** | **2305** | **49.3%** | **10.0%** |
+| **合计** | **2866** | **254** | **92** | **215** | **2305** | **51.8%** | **10.5%** |
 
 
 ## 2. 分组规则与复算方法
@@ -424,8 +424,8 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 
 - **结果网格**：未实现 26 条；代表性 id：Console.TableResult.AddColumn、Console.TableResult.DeleteRows、Console.TableResult.LoadFile、Console.TableResult.OpenLocalFileAction、Console.TableResult.ShowDumpDialogGrid、Console.TableResult.SkipComputedColumns、Console.TableResult.ToggleSqlExpressionMode、Console.TableResult.EditMaximized.Record.ToggleLayout
 - **控制台与 SQL 执行**：未实现 5 条；代表性 id：Console.Jdbc.Debug、Console.Jdbc.RoleAndWarehouseChooser、Console.Toggle.Notebook.Mode、Console.Transaction.Debug.LogTxState、Jdbc.OpenConsole.Any
-- **数据库结构浏览**：未实现 98 条；代表性 id：Database.Output.ChooseClient、Database.Output.OpenClientInEditor、Database.Output.RenameTab、Database.SendQueryToWorkspaceConsole、DatabaseView.AddDataSourceFromUrl、DatabaseView.AddDriver
-- **搜索与导航**：未实现 101 条；代表性 id：ActivateAIAssistantToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
+- **数据库结构浏览**：未实现 92 条；代表性 id：Database.Output.ChooseClient、Database.Output.OpenClientInEditor、Database.Output.RenameTab、Database.SendQueryToWorkspaceConsole、DatabaseView.AddDataSourceFromUrl、DatabaseView.AddDriver
+- **搜索与导航**：未实现 92 条；代表性 id：ActivateAIAssistantToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
 
 本批判不做的主要成因（按分组，不逐条铺开）：
 
@@ -841,8 +841,8 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | BrowseWeb | 平台通用编辑器动作 | 不做（边界） |
 | BuildViewFilterSuccessful | 平台通用编辑器动作 | 不做（边界） |
 | BuildViewFilterWarnings | 平台通用编辑器动作 | 不做（边界） |
-| CallHierarchy | 搜索与导航 | 未实现 |
-| CallHierarchy.BaseOnThisMethod | 搜索与导航 | 未实现 |
+| CallHierarchy | 搜索与导航 | 已实现 |
+| CallHierarchy.BaseOnThisMethod | 搜索与导航 | 已实现 |
 | CallInlineCompletionAction | 平台通用编辑器动作 | 不做（边界） |
 | CallSaul | 平台通用编辑器动作 | 不做（边界） |
 | CaptureCPUUsageData | 调试与运行 | 不做（边界） |
@@ -1211,15 +1211,15 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Database.Output.OpenClientInEditor | 数据库结构浏览 | 未实现 |
 | Database.Output.RenameTab | 数据库结构浏览 | 未实现 |
 | Database.SendQueryToWorkspaceConsole | 数据库结构浏览 | 未实现 |
-| DatabaseView.AddDataSourceFromPath | 数据库结构浏览 | 未实现 |
-| DatabaseView.AddDataSourceFromTemplate | 数据库结构浏览 | 未实现 |
+| DatabaseView.AddDataSourceFromPath | 数据库结构浏览 | 部分 |
+| DatabaseView.AddDataSourceFromTemplate | 数据库结构浏览 | 已实现 |
 | DatabaseView.AddDataSourceFromThat | 数据库结构浏览 | 未实现 |
-| DatabaseView.AddDataSourceFromUrl | 数据库结构浏览 | 未实现 |
+| DatabaseView.AddDataSourceFromUrl | 数据库结构浏览 | 部分 |
 | DatabaseView.AddDataSourceHere | 数据库结构浏览 | 未实现 |
 | DatabaseView.AddDriver | 数据库结构浏览 | 未实现 |
 | DatabaseView.AddSchemasAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.AddSrcToFiles | 数据库结构浏览 | 未实现 |
-| DatabaseView.AddWorkspaceDataSource | 数据库结构浏览 | 未实现 |
+| DatabaseView.AddWorkspaceDataSource | 数据库结构浏览 | 已实现 |
 | DatabaseView.Alterations.CommentOnObject | 数据库结构浏览 | 未实现 |
 | DatabaseView.Alterations.DisableConstraintsAction | 数据库结构浏览 | 未实现 |
 | DatabaseView.Alterations.DropForeignKey | 数据库结构浏览 | 未实现 |
@@ -1266,9 +1266,9 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.EmptyState.CreateCloudDataSource.CreateAwsDataSourceOrInstallPlugin | 数据库结构浏览 | 未实现 |
 | DatabaseView.EmptyState.CreateCloudDataSource.CreateAzureDataSourceOrInstallPlugin | 数据库结构浏览 | 未实现 |
 | DatabaseView.EmptyState.CreateCloudDataSource.CreateGCloudDataSourceOrInstallPlugin | 数据库结构浏览 | 未实现 |
-| DatabaseView.EmptyState.CreateDataSource.CreateMSSqlDataSource | 数据库结构浏览 | 未实现 |
-| DatabaseView.EmptyState.CreateDataSource.CreateMySQLDataSource | 数据库结构浏览 | 部分 |
-| DatabaseView.EmptyState.CreateDataSource.CreatePostgresDataSource | 数据库结构浏览 | 未实现 |
+| DatabaseView.EmptyState.CreateDataSource.CreateMSSqlDataSource | 数据库结构浏览 | 已实现 |
+| DatabaseView.EmptyState.CreateDataSource.CreateMySQLDataSource | 数据库结构浏览 | 已实现 |
+| DatabaseView.EmptyState.CreateDataSource.CreatePostgresDataSource | 数据库结构浏览 | 已实现 |
 | DatabaseView.EmptyState.CreateMySqlDemoDataSource | 数据库结构浏览 | 未实现 |
 | DatabaseView.EmptyState.CreatePostgresDemoDataSource | 数据库结构浏览 | 未实现 |
 | DatabaseView.EmptyState.CreateSqliteDemoDataSource | 数据库结构浏览 | 未实现 |
@@ -2289,8 +2289,8 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | MergeMenuWithWindowTitleAction | 平台通用编辑器动作 | 不做（边界） |
 | Mermaid.ExportDiagram | 图表与图示 | 不做（边界） |
 | MethodDown | 平台通用编辑器动作 | 不做（边界） |
-| MethodHierarchy | 搜索与导航 | 未实现 |
-| MethodHierarchy.BaseOnThisMethod | 搜索与导航 | 未实现 |
+| MethodHierarchy | 搜索与导航 | 部分 |
+| MethodHierarchy.BaseOnThisMethod | 搜索与导航 | 部分 |
 | MethodOverloadSwitchDown | 平台通用编辑器动作 | 不做（边界） |
 | MethodOverloadSwitchUp | 平台通用编辑器动作 | 不做（边界） |
 | MethodUp | 平台通用编辑器动作 | 不做（边界） |
@@ -3110,11 +3110,11 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | TW.SplitRight | 外部系统与构建 | 不做（边界） |
 | TW.Unsplit | 外部系统与构建 | 不做（边界） |
 | TypeChars | 平台通用编辑器动作 | 不做（边界） |
-| TypeHierarchy | 搜索与导航 | 未实现 |
-| TypeHierarchy.Class | 搜索与导航 | 未实现 |
-| TypeHierarchy.Subtypes | 搜索与导航 | 未实现 |
-| TypeHierarchy.Supertypes | 搜索与导航 | 未实现 |
-| TypeHierarchyBase.BaseOnThisType | 搜索与导航 | 未实现 |
+| TypeHierarchy | 搜索与导航 | 已实现 |
+| TypeHierarchy.Class | 搜索与导航 | 已实现 |
+| TypeHierarchy.Subtypes | 搜索与导航 | 已实现 |
+| TypeHierarchy.Supertypes | 搜索与导航 | 已实现 |
+| TypeHierarchyBase.BaseOnThisType | 搜索与导航 | 已实现 |
 | TypingLatencyReport | 平台通用编辑器动作 | 不做（边界） |
 | UiDebugger | 平台通用编辑器动作 | 不做（边界） |
 | UIFreeze | 平台通用编辑器动作 | 不做（边界） |
