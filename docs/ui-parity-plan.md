@@ -138,6 +138,72 @@
 | 警告 / 错误 | `Warning` / `ErrorCircle` | 无 | 状态色另配文字 |
 | 书签 | `Bookmark` | 无 | 字母槽位叠加文字 |
 
+**补全映射（2026-12-07 核对，枚举名已在 FluentIcons.Common 2.1.341 包内核验存在；与 `src/DataSurf.Desktop/Shell/Icons.cs` 现有 Map 对齐）**
+
+| DataGrip 动作 | Fluent 图标名 | 近似判定 | 备注 |
+| --- | --- | --- | --- |
+| 新建数据源 / 新建对象 | `Add` | 有近似 | 通用加号，已在 Map |
+| 连接 | `PlugConnected` | 有近似 | 已在 Map（plug） |
+| 断开 | `PlugDisconnected` | 有近似 | 已在 Map（unplug） |
+| 刷新 | `ArrowSync` | 有近似 | 已在 Map；禁止自绘 Refresh |
+| 复制 | `Copy` | 有近似 | 已在 Map |
+| 粘贴 | `ClipboardPaste` | 有近似 | 新增登记，包内枚举已核验 |
+| 剪切 | `Cut` | 有近似 | 新增登记，包内枚举已核验 |
+| 删除数据源 / 对象 | `Delete` | 有近似 | 已在 Map（trash） |
+| 上移 / 下移 | `ArrowUp` / `ArrowDown` | 有近似 | 新增登记 |
+| 数据库（连接 / 库） | `Database` | 有近似 | 已在 Map |
+| 表 | `Table` | 有近似 | 已在 Map |
+| 视图 | `Eye`（备选 `DocumentTable`） | 有近似 | 已在 Map（view） |
+| 列 / 列集合 | `Column` / `Table` | 有近似 | 已在 Map（column/columns） |
+| 索引 | `DatabaseSearch` | 有近似 | 已在 Map（index） |
+| 序列 | `NumberSymbolSquare` | 有近似 | 已在 Map（sequence） |
+| 函数 / 存储过程 | `MathFormula` | 有近似 | 已在 Map（function/aggregate） |
+| 触发器 | `Pulse` | 有近似 | 已在 Map（trigger） |
+| 外键 / 关联 | `Link` | 有近似 | 已在 Map（link） |
+| 主键 | `Key` | 有近似 | 已在 Map（key） |
+| 文件夹 / Schema | `Folder` | 有近似 | 已在 Map（folder） |
+| 控制台 / SQL 终端 | `WindowConsole` | 有近似 | 已在 Map（terminal） |
+| 导出 / Dump | `ArrowExport`（备选 `ArrowDownload`） | 有近似 | 已在 Map（download）；`ArrowExport` 枚举已核验 |
+| 历史 | `History` | 有近似 | 已在 Map |
+| 更多 | `MoreHorizontal` | 有近似 | 已在 Map（more） |
+| 菜单 | `Navigation` | 有近似 | 已在 Map（menu） |
+| 执行 SQL | `Play` | 有近似 | 已在 Map |
+| 取消执行 | `Stop` | 有近似 | 已在 Map |
+| 提交变更 | `Checkmark` | 有近似 | 已在 Map（check） |
+| 回滚 / 撤销 | `ArrowUndo` | 有近似 | 已在 Map（undo） |
+| 重做 | `ArrowRedo` | 有近似 | 已在 Map（redo） |
+| 编辑单元格 | `Edit`（备选 `Pen`） | 有近似 | 两个枚举均已核验；Icons.cs 尚未登记，接线时补入 Map |
+| 排序升 / 降 | `ArrowSortUp` / `ArrowSortDown` | 有近似 | 已在 Map（sort-up/down） |
+| 排序第三态（不排序） | `ArrowSort` | 有近似 | 新增登记，枚举已核验 |
+| 筛选 | `Filter` | 有近似 | 已在 Map |
+| 搜索 | `Search` | 有近似 | 已在 Map |
+| 关闭页签 | `Dismiss` | 有近似 | 已在 Map（close） |
+| 文本对齐 | `TextAlignLeft` | 有近似 | 已在 Map（align） |
+| 类型 / 域标签 | `Tag` | 有近似 | 已在 Map（type/domain） |
+| 角色 / 用户 | `People` | 有近似 | 已在 Map（role/users） |
+| 锁 | `LockClosed` | 有近似 | 已在 Map（lock） |
+| 状态点 | `CircleSmall` | 有近似 | 已在 Map（dot） |
+| 自动提交标记 | `Flash` | 有近似 | 已在 Map（flash） |
+| DDL / 文件文本 | `DocumentText` | 有近似 | 已在 Map（file-text） |
+| 活动 / 执行计划入口 | `DataLine`（备选 `DataHistogram`） | 有近似 | 已在 Map（activity）；`DataHistogram` 枚举已核验 |
+| 折叠全部 / 展开全部 | `ChevronUp` / `ChevronDown` | 有近似 | 已在 Map（collapse-all/expand-all） |
+| 树节点展开 / 折叠 | `ChevronRight` / `ChevronDown` | 有近似 | 已在 Map（chevron-right/down） |
+| 警告 | `Warning` | 有近似 | 已在 Map |
+| 错误 | `ErrorCircle` | 有近似 | 已在 Map |
+| 设置 | `Settings` | 有近似 | 已在 Map |
+| 信息 | `Info` | 有近似 | 候选登记，枚举已核验；入 Map 前复核语义 |
+| 云数据源 | `Cloud` | 有近似 | 本轮排除云入口，仅登记不接线 |
+
+**缺直接近似、待补登记（不造形，主桌面看真机图标后再定）**
+
+| DataGrip 动作 | Fluent 图标名 | 近似判定 | 备注 |
+| --- | --- | --- | --- |
+| 内省级别切换（默认 / Schema / 全部） | 无直接近似 | 待补 | 候选 `DatabaseSearch` 偏检索语义，不强行替代 |
+| 标记色分享 | 无直接近似 | 待补 | — |
+| 变更集预览 / 待提交计数 | 无直接近似 | 待补 | 候选 `DocumentText` 语义不符，不替代 |
+| 转储到指定数据源 | 无直接近似 | 待补 | 候选 `ArrowExport` 仅作方向参考 |
+| 作用域选择（当前库 / Schema） | 无直接近似 | 待补 | — |
+
 补全规则：表中「近似替代」非「无」时优先用主图标；找不到语义近似的，选同族最接近者并在本表登记，不自行造形。
 
 **截图验收**
@@ -189,6 +255,44 @@
 | Data Sources and Drivers | 待采集 | — | — | 未开始 |
 | New Data Source 向导 | 待采集 | — | — | 未开始 |
 | Test Connection 结果区 | 待采集 | — | — | 未开始 |
+
+### 5.1 2026-12-07 基准采集记录（受限说明）
+
+本轮在子代理执行环境采集：GCU 桌面控制通道对本子代理角色关闭，输入注入被 PIP 隔离桌面阻断（SendInput / PostMessage 均未触发弹窗，UIA 子树为空）；仅 `PrintWindow` 可截主窗口内容，本地配置 XML 可读。凡需点击菜单 / 列头 / 漏斗 / 右键 / 切主题的场景本轮未实测，明细与复测步骤见 `artifacts/datagrip-ref/interaction-notes.md`。
+
+口径：下表「DataGrip 实测」一列，凡标「待复测」者表示本轮未在主桌面量到物理像素，**不得预判对齐 / 需改**；DataSurf 现状引自 §6.8 代码侧测绘基线。截图像素为会话内虚拟坐标，物理 px 需主桌面按真实 DPI 换算后回填。
+
+### 5.2 主窗口实测对照（浅色 Islands Light，截图 `artifacts/datagrip-ref/dg2026.3_main_window_light_100.png`）
+
+| 测点 | DataGrip 实测 | DataSurf 现状（§6.8 基线） | 差值 | 判定 |
+| --- | --- | --- | --- | --- |
+| 标题 / 页签条高度 | ≈43 截图像素（虚拟坐标，待物理复测） | 主按钮组 / 标题栏高度未显式设置，走主题默认 | 待复测 | 待复测 |
+| 状态栏高度 | ≈34 截图像素 | 主题默认，未显式设高 | 待复测 | 待复测 |
+| 结构树行高（文本步长） | ≈24 截图像素（行中心步长均值） | 导航 ListBoxItem MinHeight 30（`Tree.cs:71-72`） | 待换算 | 待复测 |
+| 内容区背景（light） | `#FFFFFF` | 深色基线 Surface `#191A1C`（ui-tokens，主题分列不可直比） | 主题分列 | 待复测 |
+| 状态栏背景（light） | `#E9EAEE` | 深色基线 Toolbar `#26282C` | 主题分列 | 待复测 |
+| 分隔线（工具行下沿） | `#ECECF0` | 深色基线 Border `#2F3136` | 主题分列 | 待复测 |
+| 工具栏图标笔画高 | ≈12 截图像素 | 图标 14px 五处 / 16px 一处混用（§6.8 结论） | 待复测 | 待复测 |
+
+### 5.3 弹窗与设置页测点清单（DataGrip 实测待主桌面采集）
+
+下表测点按 §4.1 要求逐项量测；DataSurf 现状列引自 §6.8 A/B/C 段，供复测时逐项打勾。本轮无 DataGrip 实测值，判定一律「待复测」，不计入「需改」。
+
+| 测点 | DataGrip 实测 | DataSurf 现状（§6.8 基线） | 差值 | 判定 |
+| --- | --- | --- | --- | --- |
+| 弹窗外边距 | 待采集 | 设置窗右 Margin 24,18,20,12；弹窗头 Padding 18,12；向导头 18,16,18,8 | 待复测 | 待复测 |
+| 分组标题到内容 | 待采集 | Section Spacing 8（`Form.cs:80`） | 待复测 | 待复测 |
+| 标签到输入框 | 待采集 | Row Spacing 4（`Form.cs:145`）；设置窗字段列 Spacing 8（`SettingsWindow.cs:284`） | 待复测 | 待复测 |
+| 输入框到按钮 | 待采集 | 浏览按钮 Padding 10,4；输入框右距 6（`Form.cs:157,174`） | 待复测 | 待复测 |
+| 按钮之间间距 | 待采集 | 主按钮组 Spacing 8；列表操作按钮 Spacing 6（`List.cs:48`） | 待复测 | 待复测 |
+| 列表项内边距 | 待采集 | 列表行 Margin 10,4,10,4；列表 Spacing 2；徽标 Spacing 6（`List.cs:159,15,142`） | 待复测 | 待复测 |
+| 表头到首行 | 待采集 | 待代码侧回读（§6.8 未单列） | 待复测 | 待复测 |
+| 按钮高度 | 待采集 | 列表操作按钮 26、分页条 MinHeight 38、schema 按钮 26、浏览按钮 0、主按钮组主题默认 | 待复测 | 待复测 |
+| 图标尺寸 / 图标-文字间距 | 待采集 | 图标 14/16 混用；间距导航 10、分页条 8、列表行 6、向导 10、下拉 8，同界面多值 | 待复测 | 待复测 |
+| 分页标签高度 | 待采集 | 分页条 ToggleButton MinHeight 38（`PageTabStrip.cs:28`） | 待复测 | 待复测 |
+| 卡片内边距 / 卡片行距 | 待采集 | 卡片 Padding 14,12；行距 Spacing 10；卡片间距 14（`SettingsWindow.cs:244,225,251`） | 待复测 | 待复测 |
+| 标签列宽 / 标签-提示间距 | 待采集 | 标签列宽 170；标签-提示 Spacing 3（`SettingsWindow.cs:268,299`，§6.8 判非刻度） | 待复测 | 待复测 |
+| 锁定徽标内边距 | 待采集 | Padding 6,1（`SettingsWindow.cs:318`，§6.8 判非刻度） | 待复测 | 待复测 |
 
 ## 6. 现状测绘（代码侧）
 
