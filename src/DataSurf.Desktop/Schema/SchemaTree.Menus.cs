@@ -134,6 +134,15 @@ internal sealed partial class SchemaTree
             menu.Items.Add(edit);
         }
 
+        var copySummary = new MenuItem { Header = "复制数据源摘要" };
+        copySummary.Click += async (_, _) =>
+        {
+            var summary = BuildConnectionSummary(connection);
+            var ok = await ClipboardText.SetAsync(_view, summary);
+            _report(ok ? "已复制数据源摘要：" + connection.Name : "复制失败：剪贴板不可用");
+        };
+        menu.Items.Add(copySummary);
+
         if (_newDatabase is not null)
         {
             var newDatabase = new MenuItem { Header = "新建数据库…", Icon = Icons.View("database", 14, Palette.Muted) };
@@ -270,6 +279,14 @@ internal sealed partial class SchemaTree
         var statistics = new MenuItem { Header = "模型统计…", Icon = Icons.View("folder", 14, Palette.Muted) };
         statistics.Click += async (_, _) => await ShowModelStatistics(container, session);
         menu.Items.Add(statistics);
+
+        var prefetch = new MenuItem { Header = "预取对象元数据" };
+        prefetch.Click += async (_, _) => await PrefetchContainerAsync(container, session);
+        menu.Items.Add(prefetch);
+
+        var unload = new MenuItem { Header = "丢弃已加载缓存" };
+        unload.Click += (_, _) => DiscardLoadedCache();
+        menu.Items.Add(unload);
 
         menu.Items.Add(new Separator());
 
@@ -707,6 +724,10 @@ internal sealed partial class SchemaTree
         var openDdlConsole = new MenuItem { Header = "在控制台打开 DDL" };
         openDdlConsole.Click += async (_, _) => await OpenDdlInConsoleAsync(reference, session);
         navigation.Items.Add(openDdlConsole);
+
+        var openQueryConsole = new MenuItem { Header = "在控制台打开查询" };
+        openQueryConsole.Click += (_, _) => OpenObjectQueryInConsole(reference, session);
+        navigation.Items.Add(openQueryConsole);
 
         if (canQuery)
         {
