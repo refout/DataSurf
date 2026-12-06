@@ -18,7 +18,10 @@ internal sealed partial class ResultGridView
     /// <summary>是否隐藏已标记删除的行；纯视图开关，不改动数据库。</summary>
     public bool HideDeletedRows { get; private set; }
 
-    /// <summary>Console.TableResult.EditMaximized.ArrayGrid.ToggleHideDeleted：切换“隐藏已删行”。</summary>
+    /// <summary>最大化查看器布局方向变化；打开的查看器据此重新停靠条目面板。</summary>
+    public event Action<bool>? MaximizedLayoutChanged;
+
+    /// <summary>Console.TableResult.EditMaximized.ArrayGrid.ToggleHideDeleted：切换“隐藏已标记删除的行”。</summary>
     public bool ToggleHideDeletedRows()
     {
         HideDeletedRows = !HideDeletedRows;
@@ -30,6 +33,7 @@ internal sealed partial class ResultGridView
     public void MoveLayoutBottom()
     {
         HorizontalLayout = true;
+        MaximizedLayoutChanged?.Invoke(true);
         StatusRequested?.Invoke("记录视图：面板在底部");
     }
 
@@ -37,6 +41,7 @@ internal sealed partial class ResultGridView
     public void MoveLayoutRight()
     {
         HorizontalLayout = false;
+        MaximizedLayoutChanged?.Invoke(false);
         StatusRequested?.Invoke("记录视图：面板在右侧");
     }
 
@@ -44,6 +49,7 @@ internal sealed partial class ResultGridView
     public bool ToggleRecordLayout()
     {
         HorizontalLayout = !HorizontalLayout;
+        MaximizedLayoutChanged?.Invoke(HorizontalLayout);
         StatusRequested?.Invoke(HorizontalLayout ? "记录视图：横向（面板底部）" : "记录视图：纵向（面板右侧）");
         return HorizontalLayout;
     }

@@ -511,6 +511,7 @@ internal sealed partial class ShellWindow : Window
         _grid.AddColumnRequested += (_, _) => _ = OpenGridAddColumnAsync();
         _grid.ImportCsvRequested += (_, _) => _ = OpenGridCsvImportAsync();
         _grid.ColumnOptionsRequested += (_, _) => _ = OpenGridColumnOptionsAsync();
+        WireP3GridEvents();
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         Opened += async (_, _) =>
         {

@@ -134,6 +134,8 @@ internal sealed partial class ResultGridView : UserControl
         _grid.CellEditEnding += OnCellEditEnding;
         _grid.LoadingRow += OnLoadingRow;
         _grid.ContextMenu = BuildContextMenu();
+        _grid.ContextMenu.Opened += OnP3MenuOpened;
+        WireP3KeyHooks();
         _grid.CanUserReorderColumns = true;
         // 排序由列头自己回库发 ORDER BY，DataGrid 内置排序只会在本页重排，会和服务器结果打架。
         // 关掉后列头里的筛选按钮也不会再被表头的排序手势截走。
@@ -178,7 +180,9 @@ internal sealed partial class ResultGridView : UserControl
         var content = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(_aggregateBar, Dock.Bottom);
         content.Children.Add(_aggregateBar);
-        content.Children.Add(new AvaloniaGrid { Children = { _grid, _empty } });
+        var hostGrid = new AvaloniaGrid { Children = { _grid, _empty } };
+        AttachPagingBar(hostGrid);
+        content.Children.Add(hostGrid);
         Content = content;
     }
 

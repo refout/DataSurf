@@ -59,20 +59,38 @@ internal sealed partial class ShellWindow
             return;
         }
 
-        var text = format switch
-        {
-            "json" => ResultWriter.ToJson(result),
-            "insert" => ResultWriter.ToInsertStatements(GuessSchema(), GuessTable(), result),
-            _ => ResultWriter.ToCsv(result),
-        };
-
         await using var stream = await file.OpenWriteAsync();
-        System.Text.Encoding encoding = _settings.ExportEncoding switch
+        string text;
+        System.Text.Encoding encoding;
+        if (format == "csv")
         {
-            "utf-8-bom" => new System.Text.UTF8Encoding(true),
-            "utf-16" => new System.Text.UnicodeEncoding(false, true),
-            _ => new System.Text.UTF8Encoding(false),
-        };
+            // CSV 导出吃网格 CSV 选项：分隔符 / 引号 / 表头 / 换行 / NULL 占位与编码都落到文件字节。
+            var options = ResultGridView.CsvOptions;
+            var headers = result.Columns.Select(static column => column.Name).ToArray();
+            var exportRows = result.Rows.Select(row => Enumerable.Range(0, result.Columns.Count)
+                .Select(index => row[index] is null or DBNull
+                    ? options.NullText
+                    : ExportCellText(row[index]))
+                .ToArray());
+            text = CsvExportOptions.Build(headers, exportRows, options);
+            encoding = ResolveCsvEncoding(options.Encoding);
+        }
+        else
+        {
+            text = format switch
+            {
+                "json" => ResultWriter.ToJson(result),
+                "insert" => ResultWriter.ToInsertStatements(GuessSchema(), GuessTable(), result),
+                _ => ResultWriter.ToCsv(result),
+            };
+            encoding = _settings.ExportEncoding switch
+            {
+                "utf-8-bom" => new System.Text.UTF8Encoding(true),
+                "utf-16" => new System.Text.UnicodeEncoding(false, true),
+                _ => new System.Text.UTF8Encoding(false),
+            };
+        }
+
         await using var writer = new StreamWriter(stream, encoding);
         await writer.WriteAsync(text);
 

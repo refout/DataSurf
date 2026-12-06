@@ -24,6 +24,11 @@ public partial class App
             await Grid4SelfCheck.RunAsync(window);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_GRID5") == "1")
+        {
+            await Grid5SelfCheck.RunAsync(window);
+        }
+
         if (Environment.GetEnvironmentVariable("DS_UI_STATUS") == "1" && window.SessionForDebug is { } statusSession)
         {
             var statusWindow = StatusWindow.For(statusSession, statusSession.Descriptor);
