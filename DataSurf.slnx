@@ -14,6 +14,8 @@
     <Project Path="src/Providers/DataSurf.Providers.Sql.Common/DataSurf.Providers.Sql.Common.csproj" />
     <Project Path="src/Providers/DataSurf.Providers.Postgres/DataSurf.Providers.Postgres.csproj" />
     <Project Path="src/Providers/DataSurf.Providers.Sqlite/DataSurf.Providers.Sqlite.csproj" />
+    <Project Path="src/Providers/DataSurf.Providers.MySql/DataSurf.Providers.MySql.csproj" />
+    <Project Path="src/Providers/DataSurf.Providers.SqlServer/DataSurf.Providers.SqlServer.csproj" />
     <Project Path="src/Providers/DataSurf.Providers.Redis/DataSurf.Providers.Redis.csproj" />
   </Folder>
   <Folder Name="/tests/">
@@ -21,5 +23,7 @@
     <Project Path="tests/DataSurf.Core.Tests/DataSurf.Core.Tests.csproj" />
     <Project Path="tests/DataSurf.Sql.Structure.Tests/DataSurf.Sql.Structure.Tests.csproj" />
     <Project Path="tests/DataSurf.Ui.Tests/DataSurf.Ui.Tests.csproj" />
+    <Project Path="tests/DataSurf.Providers.MySql.Tests/DataSurf.Providers.MySql.Tests.csproj" />
+    <Project Path="tests/DataSurf.Providers.SqlServer.Tests/DataSurf.Providers.SqlServer.Tests.csproj" />
   </Folder>
 </Solution>

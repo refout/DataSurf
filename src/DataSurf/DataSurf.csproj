@@ -22,6 +22,8 @@
     <ProjectReference Include="..\DataSurf.Desktop\DataSurf.Desktop.csproj" />
     <ProjectReference Include="..\Providers\DataSurf.Providers.Postgres\DataSurf.Providers.Postgres.csproj" />
     <ProjectReference Include="..\Providers\DataSurf.Providers.Sqlite\DataSurf.Providers.Sqlite.csproj" />
+    <ProjectReference Include="..\Providers\DataSurf.Providers.MySql\DataSurf.Providers.MySql.csproj" />
+    <ProjectReference Include="..\Providers\DataSurf.Providers.SqlServer\DataSurf.Providers.SqlServer.csproj" />
     <ProjectReference Include="..\Providers\DataSurf.Providers.Redis\DataSurf.Providers.Redis.csproj" />
   </ItemGroup>
 

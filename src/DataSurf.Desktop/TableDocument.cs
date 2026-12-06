@@ -1443,11 +1443,19 @@ internal sealed class TableDocument : UserControl
                     ? string.Join(", ", _orders.Select(order => Quote(order.Column) + (order.Descending ? " desc" : " asc")))
                     // 翻页必须稳定：用户没指定排序时按主键排，避免 offset 跨页重复或漏行。
                     : string.Join(", ", keyOrder);
+            if (orderBy.Length == 0 && _session.Dialect.Id.Equals("sqlserver", StringComparison.OrdinalIgnoreCase))
+            {
+                // offset/fetch 没有 order by 就是一条错 SQL，宁可在本地拒绝，
+                // 也不把“看起来像分页失败”的服务器报错丢给用户。
+                throw new ProviderException(
+                    ProviderErrorKind.Unknown,
+                    "该表没有主键，SQL Server 的 offset/fetch 分页必须先排序：点一下列头排序再翻页");
+            }
+
             var baseSelect = "select * from " + Quote(_schema) + "." + Quote(_table)
                               + (string.IsNullOrEmpty(_whereClause) ? string.Empty : " where " + _whereClause)
                               + (string.IsNullOrEmpty(orderBy) ? string.Empty : " order by " + orderBy);
-            var sql = _session.Dialect.Page(baseSelect, limit, _offset) + ";";
-            _lastSql = sql;
+            var sql = _session.Dialect.Page(baseSelect, limit, _offset) + ";";            _lastSql = sql;
             var result = await _session.ExecuteAsync(sql, token);
             _grid.SortOrders = _orders.ToArray();
             _grid.SetResult(result);

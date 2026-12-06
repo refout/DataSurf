@@ -582,10 +582,49 @@ internal sealed class ConnectDialog : Window
     private void UpdateFields()
     {
         var id = ProviderId;
-        _postgres.IsVisible = id.Equals("postgres", StringComparison.OrdinalIgnoreCase);
+        var sql = IsServerBacked(id);
+        _postgres.IsVisible = sql;
         _sqlite.IsVisible = id.Equals("sqlite", StringComparison.OrdinalIgnoreCase);
         _redis.IsVisible = id.Equals("redis", StringComparison.OrdinalIgnoreCase);
         _error.IsVisible = false;
+        if (sql)
+        {
+            ApplyServerDefaults(id);
+        }
+    }
+
+    /// <summary>主机/端口/库/用户/密码这一组三个服务端库共用，默认值按库切换。</summary>
+    private static bool IsServerBacked(string id) =>
+        id.Equals("postgres", StringComparison.OrdinalIgnoreCase)
+        || id.Equals("mysql", StringComparison.OrdinalIgnoreCase)
+        || id.Equals("sqlserver", StringComparison.OrdinalIgnoreCase);
+
+    private static (string Port, string Database, string User) ServerDefaults(string id) =>
+        id.ToLowerInvariant() switch
+        {
+            "mysql" => ("3306", "mysql", "root"),
+            "sqlserver" => ("1433", "master", "sa"),
+            _ => ("5432", "postgres", "postgres"),
+        };
+
+    /// <summary>只在字段还留着别的库的默认值时才改写，用户自己填过的内容不动。</summary>
+    private void ApplyServerDefaults(string id)
+    {
+        var (port, database, user) = ServerDefaults(id);
+        if (Blank(_port.Text) || _port.Text!.Trim() is "5432" or "3306" or "1433")
+        {
+            _port.Text = port;
+        }
+
+        if (Blank(_database.Text) || _database.Text!.Trim() is "postgres" or "mysql" or "master")
+        {
+            _database.Text = database;
+        }
+
+        if (Blank(_user.Text) || _user.Text!.Trim() is "postgres" or "root" or "sa")
+        {
+            _user.Text = user;
+        }
     }
 
     private void UpdateTitle()
@@ -612,6 +651,37 @@ internal sealed class ConnectDialog : Window
                          + ";Password=" + (_password.Text ?? string.Empty)
                          + ";Database=" + _database.Text!.Trim()
                          + ";Timeout=15";
+        }
+        else if (id.Equals("mysql", StringComparison.OrdinalIgnoreCase))
+        {
+            if (Blank(_host.Text) || Blank(_database.Text) || Blank(_user.Text))
+            {
+                return Fail("主机、数据库、用户名都要填");
+            }
+
+            var port = ParsePort(_port.Text, 3306);
+            connection = "Server=" + _host.Text!.Trim()
+                         + ";Port=" + port
+                         + ";Database=" + _database.Text!.Trim()
+                         + ";User ID=" + _user.Text!.Trim()
+                         + ";Password=" + (_password.Text ?? string.Empty)
+                         + ";Connection Timeout=15";
+        }
+        else if (id.Equals("sqlserver", StringComparison.OrdinalIgnoreCase))
+        {
+            if (Blank(_host.Text) || Blank(_database.Text) || Blank(_user.Text))
+            {
+                return Fail("主机、数据库、用户名都要填");
+            }
+
+            var port = ParsePort(_port.Text, 1433);
+            // SqlClient 7 默认强制加密且校验证书，本地自签实例会连不上；
+            // 这里给兼容默认值，TLS 面板一启用就由 provider 覆盖。
+            connection = "Server=" + _host.Text!.Trim() + "," + port
+                         + ";Database=" + _database.Text!.Trim()
+                         + ";User ID=" + _user.Text!.Trim()
+                         + ";Password=" + (_password.Text ?? string.Empty)
+                         + ";Encrypt=Optional;TrustServerCertificate=True;Connect Timeout=15";
         }
         else if (id.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
         {
@@ -806,6 +876,31 @@ internal sealed class ConnectDialog : Window
                 }
             }
 
+            return;
+        }
+
+        if (profile.ProviderId.Equals("mysql", StringComparison.OrdinalIgnoreCase))
+        {
+            _host.Text = Value(profile.ConnectionString, "Server") ?? "localhost";
+            _port.Text = Value(profile.ConnectionString, "Port") ?? "3306";
+            _database.Text = Value(profile.ConnectionString, "Database") ?? "mysql";
+            _user.Text = Value(profile.ConnectionString, "User ID") ?? Value(profile.ConnectionString, "UserID") ?? "root";
+            _password.Text = Value(profile.ConnectionString, "Password") ?? string.Empty;
+            return;
+        }
+
+        if (profile.ProviderId.Equals("sqlserver", StringComparison.OrdinalIgnoreCase))
+        {
+            var server = Value(profile.ConnectionString, "Server") ?? Value(profile.ConnectionString, "Data Source") ?? "localhost";
+            var comma = server.IndexOf(',');
+            _host.Text = comma > 0 ? server[..comma] : server;
+            _port.Text = comma > 0 ? server[(comma + 1)..] : "1433";
+            _database.Text = Value(profile.ConnectionString, "Database") ?? "master";
+            _user.Text = Value(profile.ConnectionString, "User ID")
+                         ?? Value(profile.ConnectionString, "UserID")
+                         ?? Value(profile.ConnectionString, "User Id")
+                         ?? "sa";
+            _password.Text = Value(profile.ConnectionString, "Password") ?? string.Empty;
             return;
         }
 

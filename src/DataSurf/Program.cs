@@ -1,10 +1,12 @@
-﻿using DataSurf.Abstractions;
+using DataSurf.Abstractions;
 using DataSurf.Agent;
 using DataSurf.Core;
 using DataSurf.Desktop;
 using DataSurf.Providers.Postgres;
+using DataSurf.Providers.MySql;
 using DataSurf.Providers.Redis;
 using DataSurf.Providers.Sqlite;
+using DataSurf.Providers.SqlServer;
 
 namespace DataSurf;
 
@@ -18,6 +20,8 @@ internal static class Program
         var factories = new IProviderFactory[]
         {
             new PostgresProviderFactory(),
+            new MySqlProviderFactory(),
+            new SqlServerProviderFactory(),
             new SqliteProviderFactory(),
             new RedisProviderFactory()
         };
@@ -115,3 +119,4 @@ internal static class Program
         return failed == 0 ? 0 : 1;
     }
 }
+
