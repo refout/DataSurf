@@ -41,14 +41,14 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | 控制台与 SQL 执行 | 39 | 29 | 5 | 5 | 0 | 80.8% | 80.8% |
 | 内置文本编辑 | 8 | 0 | 0 | 0 | 8 | — | 0% |
 | 平台通用编辑器动作 | 1084 | 20 | 1 | 0 | 1063 | — | 1.9% |
-| 数据库结构浏览 | 154 | 40 | 13 | 101 | 0 | 30.2% | 30.2% |
+| 数据库结构浏览 | 154 | 42 | 14 | 98 | 0 | 31.8% | 31.8% |
 | 搜索与导航 | 218 | 61 | 56 | 101 | 0 | 40.8% | 40.8% |
 | 图表与图示 | 121 | 0 | 0 | 0 | 121 | — | 0% |
 | 外部系统与构建 | 263 | 0 | 0 | 0 | 263 | — | 0% |
 | 文档与富文本 | 77 | 0 | 0 | 0 | 77 | — | 0% |
 | 终端 | 57 | 0 | 0 | 0 | 57 | — | 0% |
 | AI 助手与会话 | 234 | 0 | 0 | 0 | 234 | — | 0% |
-| **合计** | **2866** | **240** | **88** | **233** | **2305** | **48.8%** | **9.9%** |
+| **合计** | **2866** | **242** | **89** | **230** | **2305** | **49.3%** | **10.0%** |
 
 
 ## 2. 分组规则与复算方法
@@ -108,12 +108,12 @@ $actions.Count   # 必须为 2866
 pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 ```
 
-复算输出（2026-12-06，P2 前三批回填 31 条已实现、9 条部分后按 HEAD `b107f7b` 复算）：
+复算输出（2026-12-06，DDL 批次回填 2 条已实现、1 条部分后按 HEAD `c4eb1de` 复算）：
 
 ```text
 === 附录 A 复算输出 ===
 清单 action 总数: 2866
-已实现: 240  部分: 88  未实现: 233  不做（边界）: 2305
+已实现: 242  部分: 89  未实现: 230  不做（边界）: 2305
 状态数合计: 2866
 
 模块                 条数    已实现     部分    未实现     不做
@@ -123,7 +123,7 @@ pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 控制台与 SQL 执行        39     29      5      5      0
 内置文本编辑              8      0      0      0      8
 平台通用编辑器动作        1084     20      1      0   1063
-数据库结构浏览           154     40     13    101      0
+数据库结构浏览           154     42     14     98      0
 搜索与导航             218     61     56    101      0
 图表与图示             121      0      0      0    121
 外部系统与构建           263      0      0      0    263
@@ -131,9 +131,9 @@ pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 终端                 57      0      0      0     57
 AI 助手与会话          234      0      0      0    234
 
-数据库域: 已实现 220 部分 86 条数 539 / 539
-数据库域覆盖率: 48.8%
-全量参考覆盖率: 9.9%
+数据库域: 已实现 222 部分 87 条数 539 / 539
+数据库域覆盖率: 49.3%
+全量参考覆盖率: 10.0%
 ```
 
 ## 3. 已实现 / 部分明细表
@@ -397,6 +397,12 @@ AI 助手与会话          234      0      0      0    234
 | Console.TableResult.CopyQueryToConsole | 结果查询回送控制台（不执行） | Grid/ResultGridView.Interaction.cs:457 菜单“发送查询到控制台（不执行）”；Grid/ResultGridView.QuerySource.cs:37 CopyQueryToConsoleAsync；自检 GRIDP2 queryToConsole=1 | F05-388 |
 | Console.TableResult.ShowQueryForResultSet.Copy | 复制结果集来源查询 | Grid/ResultGridView.Interaction.cs:454 菜单“复制结果查询”；Grid/ResultGridView.QuerySource.cs:56 CopyResultSetQueryAsync | F05-389 |
 | Console.TableResult.Header.ChangeColumnLanguage | 表头列名后缀展示语言标记 | Grid/ResultGridView.Rendering.cs:85 MarkerSuffix；Grid/ResultGridView.ColumnMarkers.cs:47 MarkerSuffix、:17 SetColumnLanguage | F05-390 |
+| DatabaseView.Alterations.RecompileAction | 例程重编译：SQL Server 走 `exec sp_recompile`；PG/MySQL 目录不支持，如实提示 | Schema/SchemaTree.DdlMenus.cs:42 菜单“重新编译”；Schema/SchemaTree.Ddl.cs:139 RecompileRoutineAsync、:150 `exec sp_recompile` | F05-391 |
+| DatabaseView.Alterations.RefreshMatViewAction | 刷新物化视图：PG 走 `refresh materialized view`；其余方言不支持，如实提示 | Schema/SchemaTree.DdlMenus.cs:50 菜单“刷新物化视图”；Schema/SchemaTree.Ddl.cs:160 RefreshMatViewAsync、:171 `refresh materialized view` | F05-392 |
+| DatabaseView.Ddl.AlterObject | 部分：只读 DDL 预览已落地（复制、另存为、在控制台打开复用同一预览窗），编辑提交模型仍缺 | Schema/SchemaTree.DdlMenus.cs:26 菜单“查看 DDL…”；Schema/SchemaTree.Ddl.cs:14 ShowDdlPreviewAsync；Schema/DdlPreviewWindow.cs:14；Core/Schema/SchemaDefinition.cs:65 GetAsync | — |
+| —（无对应附录 id） | 对象 DDL 定义预览：表/视图/例程/索引取服务器原文只读展示；PG 走 `pg_get_viewdef` / `pg_get_functiondef` / `pg_get_indexdef`，MySQL 走 `SHOW CREATE TABLE` / `show create function|procedure`，SQL Server 走 `OBJECT_DEFINITION` / `syscomments` | Schema/SchemaTree.DdlMenus.cs:26；Schema/SchemaTree.Ddl.cs:14；Core/Schema/SchemaDefinition.cs:65、:117、:127、:138、:145；自检 DDLOPS PG `ddl_view=1 ddl_routine=1 ddl_index=1 ddl_table=1`，MySQL/MSSQL `ddl_routine=1 ddl_table=1`（探针库无视图/索引对象，`ddl_view=0`、`ddl_index=0` 不是路径失败） | 无对应附录 id，不计入分母 |
+| —（无对应附录 id） | 依赖关系弹窗：引用者/被引用对象来自系统目录；PG 走 `pg_depend` / `pg_rewrite` / `pg_proc`，SQL Server 走 `sys.sql_expression_dependencies`，MySQL 走 `information_schema.key_column_usage` 外键；目录不覆盖返回空集并给如实说明 | Schema/SchemaTree.DdlMenus.cs:30；Schema/SchemaTree.Ddl.cs:54；Core/Schema/SchemaDependencies.cs:28、:144、:164、:186、:196、:205；Schema/DefinitionDependencyPopup.cs:19；自检 DDLOPS 三库 `deps=1` | 无对应附录 id，不计入分母 |
+| —（无对应附录 id） | 同库同类型 DDL 比较：两段定义行级 LCS Diff，相同/左独有/右独有分别着色；只同库同类型两两对比，不跨库 | Schema/SchemaTree.DdlMenus.cs:34；Schema/SchemaTree.Ddl.cs:81；Core/Schema/SchemaDdlDiff.cs:18 Compare；Schema/DiffView.cs:14；Schema/DdlPreviewWindow.cs:93 ForDiff | 无对应附录 id，不计入分母 |
 | EditBookmark | 部分：复用书签列表重命名链路，无独立编辑书签面板 | Workspace/BookmarksListView.cs:215 RenameSelected、:226 ApplyRename | — |
 | Console.TableResult.ToggleFilterComponent | 部分：复用筛选行显隐，无独立筛选组件开关面板 | Grid/ResultGridView.Filter.cs:39 FilterRowVisible；Grid/ResultGridView.Interaction.cs:406 | — |
 | Console.TableResult.SwitchTo.TableView | 部分：主结果表格视图即表格视图，无独立视图切换入口 | Grid/ResultGridView.cs 主结果视图 | — |
@@ -409,6 +415,8 @@ AI 助手与会话          234      0      0      0    234
 
 工具窗子菜单其余入口（BuildToolWindowMenu，Shell/ShellWindow.Menus.cs:710）：文件大纲对应 ActivateStructureToolWindow（维持部分，见上）；切换器、命令搜索分别对应已有条目 Switcher（F05-342）与 SearchEverywhere（F19），本轮仅补入口，不重复计入分母；导航历史（Shell/ShellWindow.ToolWindows.cs:33 ActivateNavigationHistory）在附录 A 无对应 id，不计入分母。
 
+DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuItems` 挂到对象右键菜单末尾；无人值守自检入口 App.SelfChecks.Schema.cs:728 环境变量 `DS_UI_DDLOPS=1` 门控、:730 调 `SchemaDdlOpsSelfCheck.RunAsync`，自检本体 Schema/SchemaDdlOpsSelfCheck.cs:18 `RunAsync`，输出一行 `DDLOPS menu_preview=… menu_deps=… menu_diff=… ddl_view=… ddl_routine=… ddl_index=… ddl_table=… deps=…`。定义预览、依赖关系、同库同类型 DDL 比较三个入口在附录 A 无独立 id，不占功能号、不计入分母，明细见上表三行。
+
 
 ## 4. 未实现清单（数据库核心域）
 
@@ -416,7 +424,7 @@ AI 助手与会话          234      0      0      0    234
 
 - **结果网格**：未实现 26 条；代表性 id：Console.TableResult.AddColumn、Console.TableResult.DeleteRows、Console.TableResult.LoadFile、Console.TableResult.OpenLocalFileAction、Console.TableResult.ShowDumpDialogGrid、Console.TableResult.SkipComputedColumns、Console.TableResult.ToggleSqlExpressionMode、Console.TableResult.EditMaximized.Record.ToggleLayout
 - **控制台与 SQL 执行**：未实现 5 条；代表性 id：Console.Jdbc.Debug、Console.Jdbc.RoleAndWarehouseChooser、Console.Toggle.Notebook.Mode、Console.Transaction.Debug.LogTxState、Jdbc.OpenConsole.Any
-- **数据库结构浏览**：未实现 101 条；代表性 id：Database.Output.ChooseClient、Database.Output.OpenClientInEditor、Database.Output.RenameTab、Database.SendQueryToWorkspaceConsole、DatabaseView.AddDataSourceFromUrl、DatabaseView.AddDriver
+- **数据库结构浏览**：未实现 98 条；代表性 id：Database.Output.ChooseClient、Database.Output.OpenClientInEditor、Database.Output.RenameTab、Database.SendQueryToWorkspaceConsole、DatabaseView.AddDataSourceFromUrl、DatabaseView.AddDriver
 - **搜索与导航**：未实现 101 条；代表性 id：ActivateAIAssistantToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
 
 本批判不做的主要成因（按分组，不逐条铺开）：
@@ -433,6 +441,7 @@ AI 助手与会话          234      0      0      0    234
 - **ProjectView**：工程目录视图与文件树未做，工作区以查询页签与结构树为中心。
 - **文件类型关联**：文件类型识别、关联编辑器与图标映射未落地。
 - **表达式列/DML 删除行**：表达式计算列、生成列跳过与 DML 删除行的独立入口未落地。
+- **DDL 结构变更与外部进程**：DDL 映射/链接数据源、对象注释、约束开关与删除、授权、变更集（Show/Submit/RevertChanges）、原生转储还原、SQL AST 重构未落地，缺对应模型/外部进程编排。
 
 ### 4.2 不做（边界）
 
@@ -1218,8 +1227,8 @@ AI 助手与会话          234      0      0      0    234
 | DatabaseView.Alterations.EnableConstraintsAction | 数据库结构浏览 | 未实现 |
 | DatabaseView.Alterations.ModifyGrants | 数据库结构浏览 | 未实现 |
 | DatabaseView.Alterations.ModifyObject | 数据库结构浏览 | 已实现 |
-| DatabaseView.Alterations.RecompileAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.Alterations.RefreshMatViewAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.Alterations.RecompileAction | 数据库结构浏览 | 已实现 |
+| DatabaseView.Alterations.RefreshMatViewAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.Alterations.TruncateTableAction | 数据库结构浏览 | 部分 |
 | DatabaseView.AssignColor | 数据库结构浏览 | 未实现 |
 | DatabaseView.ClearSrcStorage | 数据库结构浏览 | 未实现 |
@@ -1236,7 +1245,7 @@ AI 助手与会话          234      0      0      0    234
 | DatabaseView.DataSourceCutAction | 数据库结构浏览 | 未实现 |
 | DatabaseView.DataSourceFromModel | 数据库结构浏览 | 未实现 |
 | DatabaseView.DataSourcePasteAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.Ddl.AlterObject | 数据库结构浏览 | 未实现 |
+| DatabaseView.Ddl.AlterObject | 数据库结构浏览 | 部分 |
 | DatabaseView.DeactivateAction | 数据库结构浏览 | 部分 |
 | DatabaseView.DebugRemoteProcess | 数据库结构浏览 | 未实现 |
 | DatabaseView.DebugRoutine | 数据库结构浏览 | 未实现 |
