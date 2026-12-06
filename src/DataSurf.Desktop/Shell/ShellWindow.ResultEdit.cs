@@ -343,8 +343,31 @@ internal sealed partial class ShellWindow
             return;
         }
 
-        CellTextWindow.ShowFor(column, ActiveGrid.CurrentRowNumber, value?.ToString() ?? string.Empty, this);
+        _cellTextViewer = CellTextWindow.Create(column, ActiveGrid.CurrentRowNumber, value?.ToString() ?? string.Empty, this);
+        _cellTextViewer.Closed += (_, _) => _cellTextViewer = null;
+        _cellTextViewer.Show(this);
     }
+
+    /// <summary>Console.TableResult.HideEditMaximized：关闭跟踪中的单元格最大化查看器。</summary>
+    private void CloseCellTextViewer()
+    {
+        if (_cellTextViewer is null)
+        {
+            SetStatus("当前没有打开的单元格查看器");
+            return;
+        }
+
+        _cellTextViewer.Close();
+        _cellTextViewer = null;
+        SetStatus("已关闭单元格查看器");
+    }
+
+    /// <summary>自检：打开/关闭最大化查看器并回读是否仍在打开。</summary>
+    internal void ShowCurrentCellForTest() => ShowCurrentCell();
+
+    internal void CloseCellTextViewerForTest() => CloseCellTextViewer();
+
+    internal bool CellTextViewerOpenForTest() => _cellTextViewer is not null;
 
     private async Task SaveCurrentCellAsync()
     {
@@ -437,6 +460,7 @@ internal sealed partial class ShellWindow
             {
                 var normalChanges = new List<CellChange>();
                 var defaultColumns = new List<string>();
+                var exprAssignments = new List<string>();
                 foreach (var (column, value) in cells)
                 {
                     if (column < 0 || column >= names.Length)
@@ -448,13 +472,17 @@ internal sealed partial class ShellWindow
                     {
                         defaultColumns.Add(names[column]);
                     }
+                    else if (value is SqlExpressionCellValue expr)
+                    {
+                        exprAssignments.Add(UpdatePlanner.Quote(names[column]) + " = " + expr.RawSql);
+                    }
                     else
                     {
                         normalChanges.Add(new CellChange(names[column], value));
                     }
                 }
 
-                if (normalChanges.Count == 0 && defaultColumns.Count == 0)
+                if (normalChanges.Count == 0 && defaultColumns.Count == 0 && exprAssignments.Count == 0)
                 {
                     continue;
                 }
@@ -470,12 +498,16 @@ internal sealed partial class ShellWindow
                 if (normalChanges.Count > 0)
                 {
                     var plan = UpdatePlanner.PlanWithDefaults(targetSchema, targetTable, targetColumns, originals, normalChanges, defaultColumns);
-                    sql = plan.Sql;
+                    sql = MergeExpressionAssignments(plan.Sql, exprAssignments);
                     parameters = plan.Parameters.ToList();
                 }
                 else
                 {
-                    var defaultPlan = BuildDefaultUpdateSql(targetSchema, targetTable, targetColumns, originals, defaultColumns);
+                    var assignments = defaultColumns
+                        .Select(static column => UpdatePlanner.Quote(column) + " = DEFAULT")
+                        .Concat(exprAssignments)
+                        .ToArray();
+                    var defaultPlan = BuildDefaultUpdateSql(targetSchema, targetTable, targetColumns, originals, assignments);
                     sql = defaultPlan.Sql;
                 }
 
@@ -491,16 +523,14 @@ internal sealed partial class ShellWindow
         return (lines.Count / 2, string.Join(Environment.NewLine + Environment.NewLine, lines));
     }
 
-    /// <summary>整行都置默认值时的预览 UPDATE：标识符与主键条件复用 planner 的方言口径，值关键字 DEFAULT 为标准 SQL。</summary>
+    /// <summary>整行都置默认值/表达式时的预览 UPDATE：标识符与主键条件复用 planner 方言口径；赋值项由调用方预渲染。</summary>
     private static (string Sql, IReadOnlyList<object?> Parameters) BuildDefaultUpdateSql(
         string schema,
         string table,
         IReadOnlyList<ColumnInfo> columns,
         IReadOnlyDictionary<string, object?> originals,
-        IReadOnlyList<string> defaultColumns)
+        IReadOnlyList<string> assignments)
     {
-        var assignments = defaultColumns
-            .Select(static column => UpdatePlanner.Quote(column) + " = DEFAULT");
         var keys = columns.Where(static column => column.IsPrimaryKey).ToArray();
         var conditions = new List<string>();
         var parameters = new List<object?>();
@@ -519,6 +549,18 @@ internal sealed partial class ShellWindow
             + " set " + string.Join(", ", assignments)
             + " where " + string.Join(" and ", conditions);
         return (sql, parameters);
+    }
+
+    /// <summary>把表达式赋值（不绑参数）并入 planner 生成的 UPDATE 的 SET 子句；无表达式时原样返回。</summary>
+    private static string MergeExpressionAssignments(string sql, IReadOnlyList<string> exprAssignments)
+    {
+        if (exprAssignments.Count == 0)
+        {
+            return sql;
+        }
+
+        var merged = ", " + string.Join(", ", exprAssignments);
+        return sql.Replace(" where ", merged + " where ", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>重新执行产生当前结果的 SQL，重载后还原列顺序、别名、取值筛选与按列条件。</summary>
@@ -779,6 +821,7 @@ internal sealed partial class ShellWindow
             {
                 var normalChanges = new List<CellChange>();
                 var defaultColumns = new List<string>();
+                var exprAssignments = new List<string>();
                 foreach (var (column, value) in cells)
                 {
                     if (column < 0 || column >= names.Length)
@@ -790,13 +833,17 @@ internal sealed partial class ShellWindow
                     {
                         defaultColumns.Add(names[column]);
                     }
+                    else if (value is SqlExpressionCellValue expr)
+                    {
+                        exprAssignments.Add(UpdatePlanner.Quote(names[column]) + " = " + expr.RawSql);
+                    }
                     else
                     {
                         normalChanges.Add(new CellChange(names[column], value));
                     }
                 }
 
-                if (normalChanges.Count == 0 && defaultColumns.Count == 0)
+                if (normalChanges.Count == 0 && defaultColumns.Count == 0 && exprAssignments.Count == 0)
                 {
                     continue;
                 }
@@ -812,12 +859,16 @@ internal sealed partial class ShellWindow
                 if (normalChanges.Count > 0)
                 {
                     var plan = UpdatePlanner.PlanWithDefaults(_targetSchema, _targetTable, _tableColumns, originals, normalChanges, defaultColumns);
-                    sql = plan.Sql;
+                    sql = MergeExpressionAssignments(plan.Sql, exprAssignments);
                     parameters = plan.Parameters;
                 }
                 else
                 {
-                    var defaultPlan = BuildDefaultUpdateSql(_targetSchema, _targetTable, _tableColumns, originals, defaultColumns);
+                    var assignments = defaultColumns
+                        .Select(static column => UpdatePlanner.Quote(column) + " = DEFAULT")
+                        .Concat(exprAssignments)
+                        .ToArray();
+                    var defaultPlan = BuildDefaultUpdateSql(_targetSchema, _targetTable, _tableColumns, originals, assignments);
                     sql = defaultPlan.Sql;
                     parameters = defaultPlan.Parameters;
                 }

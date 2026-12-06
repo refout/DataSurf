@@ -565,6 +565,8 @@ internal sealed partial class ShellWindow : Window
 
     private Window? _largeObjectWindow;
 
+    private CellTextWindow? _cellTextViewer;
+
     private Window? _compareWindow;
 
     private DataSurf.Core.Results.DiffResult? _lastCompare;

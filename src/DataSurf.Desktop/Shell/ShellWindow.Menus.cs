@@ -416,6 +416,7 @@ internal sealed partial class ShellWindow
             Item("重置视图", () => { ActiveGrid.ResetView(); return Task.CompletedTask; }),
             Item("列…", () => { GridColumnsWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
             Item("最大化当前单元格…", () => { ShowCurrentCell(); return Task.CompletedTask; }),
+            Item("关闭单元格查看器", () => { CloseCellTextViewer(); return Task.CompletedTask; }),
             Item("在编辑器中打开单元格…", () =>
             {
                 if (ActiveGrid.TryGetCurrentCell(out var column, out var value))

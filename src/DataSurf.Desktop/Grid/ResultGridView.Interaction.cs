@@ -450,6 +450,12 @@ internal sealed partial class ResultGridView
             }
         };
         menu.Items.Add(showInEditor);
+        var openLink = new MenuItem { Header = "打开链接…" };
+        openLink.Click += (_, _) => _ = OpenCurrentLinkAsync();
+        menu.Items.Add(openLink);
+        var openLocalFile = new MenuItem { Header = "打开本地文件…" };
+        openLocalFile.Click += (_, _) => _ = OpenCurrentLocalFileAsync();
+        menu.Items.Add(openLocalFile);
 
         var copyResultSetQuery = new MenuItem { Header = "复制结果查询" };
         copyResultSetQuery.Click += async (_, _) => await CopyResultSetQueryAsync();
@@ -487,6 +493,12 @@ internal sealed partial class ResultGridView
         var setDefault = new MenuItem { Header = "设为 DEFAULT", IsEnabled = Editable };
         setDefault.Click += (_, _) => SetCurrentCellValue(DefaultCellValue.Instance, "已设为列默认值，待提交");
         editValue.Items.Add(setDefault);
+        var nowExpression = new MenuItem { Header = "插入 NOW() 表达式", IsEnabled = Editable };
+        nowExpression.Click += (_, _) => InsertNowExpression();
+        editValue.Items.Add(nowExpression);
+        var loadFile = new MenuItem { Header = "从文件载入…", IsEnabled = Editable };
+        loadFile.Click += (_, _) => _ = DebugLoadFileIntoCurrentCellAsync();
+        editValue.Items.Add(loadFile);
         menu.Items.Add(editValue);
         var duplicate = new MenuItem { Header = "复制行…" };
         duplicate.Click += (_, _) => DuplicateRowRequested?.Invoke();

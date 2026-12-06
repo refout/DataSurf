@@ -160,6 +160,61 @@ internal static class GridP2SelfCheck
             report["queryToConsole"] = !string.IsNullOrWhiteSpace(source)
                 && editor.Trim().Equals(source.Trim(), StringComparison.Ordinal) ? 1 : 0;
             Console.WriteLine("GRIDP2_QUERY=" + Escape(editor));
+
+            // OpenWebUrlAction：从单元格文本提取 http(s) 链接。
+            report["openUrl"] = ResultGridView.DebugTryExtractUrl("参考 https://example.com/a?b=1 结束", out var urlText)
+                && urlText.Equals("https://example.com/a?b=1", StringComparison.Ordinal) ? 1 : 0;
+
+            // OpenLocalFileAction：提取一个已存在的本地文件路径。
+            var probeFile = Path.Combine(Path.GetTempPath(), "ds-grid3-probe.txt");
+            await File.WriteAllTextAsync(probeFile, "probe");
+            report["openFile"] = ResultGridView.DebugTryExtractLocalPath(probeFile, out var localPath)
+                && string.Equals(localPath, probeFile, StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+
+            // SetSqlExpression.NOW：NOW() 表达式进入 DML 预览的 SET 子句，不绑参数。
+            try
+            {
+                var exprColumn = grid.ColumnCount > 1 ? 1 : 0;
+                grid.SetCellValue(0, exprColumn, SqlExpressionCellValue.Now);
+                var exprPreview = window.DebugBuildDmlPreview();
+                grid.ClearEdits();
+                report["nowExpr"] = exprPreview.Contains("NOW()", StringComparison.Ordinal) ? 1 : 0;
+                Console.WriteLine("GRIDP2_NOW=" + Escape(exprPreview));
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("GRIDP2 nowExpr_err=" + ex.GetType().Name);
+                report["nowExpr"] = 0;
+            }
+
+            // LoadFile：文本经共用内核写进当前格的待提交改动，随后撤销。
+            try
+            {
+                grid.SetCellValue(0, grid.ColumnCount > 1 ? 1 : 0, "loaded-from-file");
+                var loaded = grid.EditCount > 0;
+                grid.ClearEdits();
+                report["loadFile"] = loaded ? 1 : 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("GRIDP2 loadFile_err=" + ex.GetType().Name);
+                report["loadFile"] = 0;
+            }
+
+            // HideEditMaximized：打开跟踪中的单元格查看器，再关闭并回读已释放。
+            try
+            {
+                grid.DebugSelectFirstCell();
+                window.ShowCurrentCellForTest();
+                var opened = window.CellTextViewerOpenForTest();
+                window.CloseCellTextViewerForTest();
+                report["hideViewer"] = opened && !window.CellTextViewerOpenForTest() ? 1 : 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("GRIDP2 hideViewer_err=" + ex.GetType().Name);
+                report["hideViewer"] = 0;
+            }
         }
         catch (Exception ex)
         {
@@ -182,6 +237,11 @@ internal static class GridP2SelfCheck
             "pageStatus=" + report.GetValueOrDefault("pageStatus"),
             "setDefault=" + report.GetValueOrDefault("setDefault"),
             "queryToConsole=" + report.GetValueOrDefault("queryToConsole"),
+            "openUrl=" + report.GetValueOrDefault("openUrl"),
+            "openFile=" + report.GetValueOrDefault("openFile"),
+            "nowExpr=" + report.GetValueOrDefault("nowExpr"),
+            "loadFile=" + report.GetValueOrDefault("loadFile"),
+            "hideViewer=" + report.GetValueOrDefault("hideViewer"),
         };
         Console.WriteLine("GRIDP2 " + string.Join(" ", parts));
 
