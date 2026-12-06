@@ -865,6 +865,7 @@ internal static partial class I18nResources
             ["Keymap Group Grid"] = "Grid",
             ["Keymap Group Tool Windows"] = "Tool Windows",
             ["Keymap Group Debug"] = "Debug",
+            ["Conflict Suggestion"] = "suggested: {0}",
         };
 
     /// <summary>ZhCn 静态资源字典；运行时零反射。</summary>
@@ -1724,6 +1725,7 @@ internal static partial class I18nResources
             ["Keymap Group Grid"] = "网格",
             ["Keymap Group Tool Windows"] = "工具窗",
             ["Keymap Group Debug"] = "调试",
+            ["Conflict Suggestion"] = "建议：{0}",
         };
 }
 

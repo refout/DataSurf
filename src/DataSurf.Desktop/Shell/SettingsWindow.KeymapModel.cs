@@ -112,11 +112,12 @@ internal static class KeymapCatalog
     }
 
     /// <summary>
-    /// 冲突检测：非空快捷键被两个及以上动作占用即为冲突；返回每组重复快捷键与动作 id。
+    /// 冲突检测：非空快捷键被两个及以上动作占用即为冲突；返回每组重复快捷键、动作 id 与一个未占用的替代建议。
     /// </summary>
     public static IReadOnlyList<KeymapConflict> FindConflicts(IEnumerable<(string Id, string Shortcut)> entries)
     {
         var groups = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var (id, shortcut) in entries)
         {
             var normalized = Normalize(shortcut);
@@ -125,6 +126,7 @@ internal static class KeymapCatalog
                 continue;
             }
 
+            taken.Add(normalized);
             if (!groups.TryGetValue(normalized, out var list))
             {
                 list = new List<string>();
@@ -136,10 +138,67 @@ internal static class KeymapCatalog
 
         return groups
             .Where(pair => pair.Value.Count > 1)
-            .Select(pair => new KeymapConflict(pair.Key, pair.Value))
+            .Select(pair => new KeymapConflict(pair.Key, pair.Value, SuggestFree(pair.Key, taken)))
             .ToArray();
+    }
+
+    /// <summary>为冲突组合挑选一个未被占用的替代快捷键；候选按「加 Shift → Ctrl 换 Alt → 加 Alt → Alt 换 Shift」顺序，全部占用时返回空串。</summary>
+    public static string SuggestFree(string shortcut, IReadOnlyCollection<string> taken)
+    {
+        var baseNormalized = Normalize(shortcut);
+        foreach (var candidate in Alternatives(shortcut))
+        {
+            var normalized = Normalize(candidate);
+            if (normalized.Length == 0
+                || normalized.Equals(baseNormalized, StringComparison.OrdinalIgnoreCase)
+                || taken.Contains(normalized))
+            {
+                continue;
+            }
+
+            return normalized;
+        }
+
+        return string.Empty;
+    }
+
+    private static IEnumerable<string> Alternatives(string shortcut)
+    {
+        var parts = shortcut.Split('+', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length == 0)
+        {
+            yield break;
+        }
+
+        var key = parts[^1];
+        var modifiers = parts[..^1].ToList();
+        var hasCtrl = modifiers.Contains("Ctrl", StringComparer.OrdinalIgnoreCase);
+        var hasAlt = modifiers.Contains("Alt", StringComparer.OrdinalIgnoreCase);
+        var hasShift = modifiers.Contains("Shift", StringComparer.OrdinalIgnoreCase);
+
+        if (!hasShift)
+        {
+            yield return string.Join("+", modifiers.Append("Shift").Append(key));
+        }
+
+        if (hasCtrl)
+        {
+            var alt = modifiers.Select(m => m.Equals("Ctrl", StringComparison.OrdinalIgnoreCase) ? "Alt" : m).Append(key);
+            yield return string.Join("+", alt);
+        }
+
+        if (!hasAlt)
+        {
+            yield return string.Join("+", modifiers.Append("Alt").Append(key));
+        }
+
+        if (hasAlt)
+        {
+            var shifted = modifiers.Select(m => m.Equals("Alt", StringComparison.OrdinalIgnoreCase) ? "Shift" : m).Append(key);
+            yield return string.Join("+", shifted);
+        }
     }
 }
 
-/// <summary>一组冲突：同一快捷键被多个动作占用。</summary>
-internal sealed record KeymapConflict(string Shortcut, IReadOnlyList<string> ActionIds);
+/// <summary>一组冲突：同一快捷键被多个动作占用；<paramref name="Suggestion"/> 为未占用的替代组合，无空闲候选时为空串。</summary>
+internal sealed record KeymapConflict(string Shortcut, IReadOnlyList<string> ActionIds, string Suggestion);
