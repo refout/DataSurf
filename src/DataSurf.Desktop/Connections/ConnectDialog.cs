@@ -3,17 +3,15 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Styling;
 using DataSurf.Abstractions;
 
 namespace DataSurf.Desktop.Connections;
 /// <summary>
-/// 连接对话框：按数据源类型给字段，用户只填主机、端口、库名这类值，
+/// 连接对话框：左侧是数据源草稿列表，右侧按分页给字段；用户只填主机、端口、库名这类值，
 /// 连接串由对话框拼，不要求手写分号串。
 /// </summary>
 internal sealed partial class ConnectDialog : Window
 {
-
     private readonly IReadOnlyList<ProviderDescriptor> _providers;
     private readonly IReadOnlyList<string> _existingNames;
     private readonly string _dialogTitle;
@@ -21,6 +19,10 @@ internal sealed partial class ConnectDialog : Window
     private readonly TextBox _name;
     private readonly CheckBox _allowAgent = new() { Content = "允许智能体访问", FontSize = 12, IsChecked = true };
     private readonly CheckBox _readOnly = new() { Content = "只读连接", FontSize = 12 };
+    private readonly CheckBox _production = new() { Content = "生产环境", FontSize = 12 };
+    private readonly CheckBox _optionsReadOnly;
+    private readonly CheckBox _autocommit;
+    private readonly TextBox _defaultSchema = new() { PlaceholderText = "留空跟随服务器默认", HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly ComboBox _connectTimeout = new()
     {
         ItemsSource = new[] { "跟随设置", "5 秒", "15 秒", "30 秒", "60 秒" },
@@ -95,7 +97,7 @@ internal sealed partial class ConnectDialog : Window
     private readonly StackPanel _sshFields;
     private readonly StackPanel _tlsFields;
     private readonly StackPanel _proxyFields;
-    private readonly ListBox _nav;
+    private readonly PageTabStrip _nav;
     private readonly ScrollViewer[] _pages;
     private IReadOnlyList<string>? _allSchemas;
     private readonly HashSet<string> _hiddenSchemas;
@@ -106,6 +108,11 @@ internal sealed partial class ConnectDialog : Window
     private readonly StackPanel _schemaListHost = new() { Spacing = 4 };
     private readonly TextBlock _schemaStatus = new() { FontSize = 11, Foreground = Palette.Faint, IsVisible = false };
     private ComboBox? _databaseChoice;
+
+    private readonly List<DataSourceDraft> _drafts;
+    private DataSourceDraft? _selectedDraft;
+    private readonly HashSet<string> _deletedNames = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Func<ConnectionProfile, Task<IDbSession>>? _openSession;
 
     public ConnectDialog(
         IReadOnlyList<ProviderDescriptor> providers,
@@ -120,6 +127,40 @@ internal sealed partial class ConnectDialog : Window
         IReadOnlyList<string>? databases = null,
         string? currentDatabase = null,
         Func<string, Task<IReadOnlyList<string>>>? schemaLoader = null)
+        : this(
+            providers,
+            defaultProvider,
+            last,
+            existingNames,
+            title,
+            submitText,
+            schemas,
+            hiddenSchemas,
+            savePassword,
+            databases,
+            currentDatabase,
+            schemaLoader,
+            null,
+            null)
+    {
+    }
+
+    /// <summary>完整构造：额外接收初始草稿列表与会话打开委托；缺省委托退回组合根宿主。</summary>
+    public ConnectDialog(
+        IReadOnlyList<ProviderDescriptor> providers,
+        string? defaultProvider,
+        ConnectionProfile? last,
+        IReadOnlyList<string>? existingNames,
+        string? title,
+        string? submitText,
+        IReadOnlyList<string>? schemas,
+        IReadOnlyList<string>? hiddenSchemas,
+        bool savePassword,
+        IReadOnlyList<string>? databases,
+        string? currentDatabase,
+        Func<string, Task<IReadOnlyList<string>>>? schemaLoader,
+        IReadOnlyList<ConnectionProfile>? initialDrafts,
+        Func<ConnectionProfile, Task<IDbSession>>? openSession)
     {
         _providers = providers;
         _existingNames = existingNames ?? Array.Empty<string>();
@@ -130,14 +171,23 @@ internal sealed partial class ConnectDialog : Window
         _savePassword.IsChecked = savePassword;
         _hiddenSchemas = new HashSet<string>(hiddenSchemas ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
         _dialogTitle = title ?? "连接到数据源";
+        _openSession = openSession ?? (App.Host is { } host
+            ? new Func<ConnectionProfile, Task<IDbSession>>(profile => host.OpenAsync(profile, CancellationToken.None))
+            : null);
         Title = _dialogTitle;
-        Width = 820;
-        Height = 610;
-        MinWidth = 720;
-        MinHeight = 500;
+        Width = 880;
+        Height = 640;
+        MinWidth = 760;
+        MinHeight = 520;
         CanResize = true;
         Background = Palette.Surface;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
+
+        _optionsReadOnly = new CheckBox { Content = "只读会话", FontSize = 12 };
+        _autocommit = new CheckBox { Content = "自动提交", FontSize = 12, IsChecked = true, IsEnabled = false };
+        ToolTip.SetTip(_autocommit, "本版本按 provider 默认事务行为执行，不提供自动提交开关");
+        _readOnly.IsCheckedChanged += (_, _) => _optionsReadOnly.IsChecked = _readOnly.IsChecked;
+        _optionsReadOnly.IsCheckedChanged += (_, _) => _readOnly.IsChecked = _optionsReadOnly.IsChecked;
 
         _providerBox = new ComboBox
         {
@@ -231,104 +281,32 @@ internal sealed partial class ConnectDialog : Window
 
         _error = new TextBlock { FontSize = 11, Foreground = Palette.Error, IsVisible = false };
 
-        var generalPage = Page(
-            "常规",
-            "连接地址和登录凭据。",
-            Row("数据源类型", _providerBox),
-            Row("名称", _name),
-            Divider(),
-            _postgres,
-            _sqlite,
-            _redis);
+        _drafts = new List<DataSourceDraft>();
+        if (initialDrafts is { Count: > 0 })
+        {
+            _drafts.AddRange(initialDrafts.Select(profile => new DataSourceDraft { Id = NewDraftId(), Profile = profile }));
+        }
+        else if (last is { } rememberedProfile)
+        {
+            _drafts.Add(new DataSourceDraft { Id = NewDraftId(), Profile = rememberedProfile });
+        }
+        else
+        {
+            _drafts.Add(BlankDraft());
+        }
 
-        var optionsPage = Page(
-            "选项",
-            "连接建立后使用的默认行为。",
-            Pair("连接超时", _connectTimeout, "命令超时", _commandTimeout, 150),
-            Row("时区", _timeZone),
-            new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                Spacing = 18,
-                Margin = new Thickness(0, 4, 0, 0),
-                Children = { _readOnly, _allowAgent },
-            });
-
-        var securityPage = Page(
-            "隧道与 TLS",
-            "需要跳板机、证书或代理时在这里配置，不启用就保持默认。",
-            Section("SSH 跳板机", _useTunnel, _sshFields),
-            Divider(),
-            Section("TLS", _useTls, _tlsFields),
-            Divider(),
-            Section("代理", _useProxy, _proxyFields));
-
-        var schemasPage = Page(
-            "架构",
-            "选择结构树里要显示的模式；取消勾选只是隐藏，不会删除数据库对象。",
-            BuildSchemaList());
-
-        var advancedPage = Page(
-            "高级",
-            "数据源标识与只读信息。连接参数请在上面的字段中修改。",
-            Row("数据源 ID", new TextBox
-            {
-                Text = ProviderId,
-                IsReadOnly = true,
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-            }),
-            Row("密码存储", new TextBlock
-            {
-                Text = "密码单独写入系统凭据库，不进入连接配置。",
-                FontSize = 12,
-                Foreground = Palette.Faint,
-                TextWrapping = TextWrapping.Wrap,
-                VerticalAlignment = VerticalAlignment.Center,
-            }));
+        var generalPage = BuildGeneralPage();
+        var optionsPage = BuildOptionsPage();
+        var securityPage = BuildSecurityPage();
+        var schemasPage = BuildSchemasPage();
+        var advancedPage = BuildAdvancedPage();
 
         _pages = new[] { generalPage, optionsPage, securityPage, schemasPage, advancedPage };
-        _nav = new ListBox
-        {
-            Width = 168,
-            Background = Palette.SurfaceAlt,
-            BorderThickness = new Thickness(0),
-            Padding = new Thickness(6, 8),
-            ItemsSource = new[]
-            {
-                new NavEntry("常规", "database"),
-                new NavEntry("选项", "settings"),
-                new NavEntry("隧道与 TLS", "lock"),
-                new NavEntry("架构", "folder"),
-                new NavEntry("高级", "terminal"),
-            },
-            ItemTemplate = new FuncDataTemplate<NavEntry>((entry, _) => new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                Spacing = 8,
-                VerticalAlignment = VerticalAlignment.Center,
-                Children =
-                {
-                    Icons.View(entry.Icon, 14, Palette.Muted),
-                    new TextBlock
-                    {
-                        Text = entry.Title,
-                        FontSize = 12,
-                        VerticalAlignment = VerticalAlignment.Center,
-                    },
-                },
-            }, supportsRecycling: true),
-            SelectedIndex = 0,
-        };
+        _nav = new PageTabStrip(
+            new[] { "General", "Options", "SSH/SSL", "Schemas", "Advanced" },
+            new[] { "database", "settings", "lock", "folder", "terminal" });
         _nav.SelectionChanged += (_, _) => ShowPage();
-        _nav.Styles.Add(new Style(x => x.OfType<ListBoxItem>())
-        {
-            Setters =
-            {
-                new Setter(ListBoxItem.MinHeightProperty, 30d),
-                new Setter(ListBoxItem.PaddingProperty, new Thickness(10, 0)),
-                new Setter(Avalonia.Controls.Primitives.TemplatedControl.FontSizeProperty, 12d),
-            },
-        });
+        _nav.Select(0);
 
         var pageHost = new Avalonia.Controls.Grid();
         for (var i = 0; i < _pages.Length; i++)
@@ -337,14 +315,20 @@ internal sealed partial class ConnectDialog : Window
             pageHost.Children.Add(_pages[i]);
         }
 
+        var rightPane = new DockPanel();
+        DockPanel.SetDock(_nav, Dock.Top);
+        rightPane.Children.Add(_nav);
+        rightPane.Children.Add(pageHost);
+
         var body = new Avalonia.Controls.Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("168,*"),
+            ColumnDefinitions = new ColumnDefinitions("264,*"),
         };
-        Avalonia.Controls.Grid.SetColumn(_nav, 0);
-        body.Children.Add(_nav);
-        Avalonia.Controls.Grid.SetColumn(pageHost, 1);
-        body.Children.Add(pageHost);
+        var listPanel = BuildDataSourceList();
+        Avalonia.Controls.Grid.SetColumn(listPanel, 0);
+        body.Children.Add(listPanel);
+        Avalonia.Controls.Grid.SetColumn(rightPane, 1);
+        body.Children.Add(rightPane);
 
         var header = new Border
         {
@@ -382,7 +366,17 @@ internal sealed partial class ConnectDialog : Window
                 return;
             }
 
-            Close(new ConnectionEditResult(profile, SelectedHiddenSchemas, _savePassword.IsChecked == true));
+            if (_selectedDraft is not null)
+            {
+                _selectedDraft.Profile = profile;
+            }
+
+            Close(new ConnectionEditResult(
+                profile,
+                SelectedHiddenSchemas,
+                _savePassword.IsChecked == true,
+                DraftSnapshots(),
+                DeletedNames));
         };
         cancel.Click += (_, _) => Close(null);
 
@@ -404,14 +398,19 @@ internal sealed partial class ConnectDialog : Window
             Child = footerPanel,
         };
 
+        var testPanel = BuildTestConnectionPanel();
+        DockPanel.SetDock(testPanel, Dock.Bottom);
+
         var root = new DockPanel();
         DockPanel.SetDock(header, Dock.Top);
         root.Children.Add(header);
         DockPanel.SetDock(footer, Dock.Bottom);
         root.Children.Add(footer);
+        root.Children.Add(testPanel);
         root.Children.Add(body);
         Content = root;
 
+        _selectedDraft = _drafts[0];
         var remembered = last ?? _lastUsed;
         if (remembered is not null)
         {
@@ -420,13 +419,36 @@ internal sealed partial class ConnectDialog : Window
 
         UpdateFields();
         UpdateTitle();
+        RenderDraftList();
+        _colorBox.SelectionChanged += (_, _) => ApplyColorTagToDraft();
+        SyncColorTag();
         _providerBox.SelectionChanged += (_, _) =>
         {
             UpdateFields();
             UpdateTitle();
         };
-        _nav.SelectedIndex = 0;
+        _nav.Select(0);
     }
+
+    private void CaptureCurrent()
+    {
+        if (_selectedDraft is null)
+        {
+            return;
+        }
+
+        var profile = BuildProfile();
+        if (profile is not null)
+        {
+            _selectedDraft.Profile = profile;
+            _selectedDraft.IsNew = false;
+        }
+    }
+
+    private IReadOnlyList<ConnectionProfile> DraftSnapshots() =>
+        _drafts.Select(draft => draft.Profile).ToArray();
+
+    private IReadOnlyList<string> DeletedNames => _deletedNames.ToArray();
 
     private IReadOnlyList<string>? SelectedHiddenSchemas =>
         _allSchemas is null
@@ -564,7 +586,20 @@ internal sealed partial class ConnectDialog : Window
             _name.SelectAll();
             return Fail(duplicate);
         }
-        var profile = new ConnectionProfile(id, name, connection, ReadOnly: _readOnly.IsChecked == true, Tls: ReadTls(), Proxy: ReadProxy(), AllowAgent: _allowAgent.IsChecked != false, ConnectTimeoutSeconds: TimeoutValue(_connectTimeout), CommandTimeoutSeconds: CommandTimeoutValue(), TimeZone: ConnectionTimeZone(), SavePassword: _savePassword.IsChecked == true);
+
+        var profile = new ConnectionProfile(
+            id,
+            name,
+            connection,
+            ReadOnly: _readOnly.IsChecked == true,
+            Environment: _production.IsChecked == true ? "生产" : null,
+            Tls: ReadTls(),
+            Proxy: ReadProxy(),
+            AllowAgent: _allowAgent.IsChecked != false,
+            ConnectTimeoutSeconds: TimeoutValue(_connectTimeout),
+            CommandTimeoutSeconds: CommandTimeoutValue(),
+            TimeZone: ConnectionTimeZone(),
+            SavePassword: _savePassword.IsChecked == true);
         if (_useTunnel.IsChecked == true)
         {
             if (Blank(_sshHost.Text))
@@ -621,6 +656,7 @@ internal sealed partial class ConnectDialog : Window
         _name.Text = profile.Name;
         _allowAgent.IsChecked = profile.AllowAgent;
         _readOnly.IsChecked = profile.ReadOnly;
+        _production.IsChecked = DataSourceBadges.IsProduction(profile);
         _connectTimeout.SelectedIndex = profile.ConnectTimeoutSeconds switch
         {
             5 => 1,
@@ -701,10 +737,10 @@ internal sealed partial class ConnectDialog : Window
 
     private static ConnectionProfile? _lastUsed;
 
-    private sealed record NavEntry(string Title, string Icon);
-
     internal sealed record ConnectionEditResult(
         ConnectionProfile Profile,
         IReadOnlyList<string>? HiddenSchemas,
-        bool SavePassword = true);
+        bool SavePassword = true,
+        IReadOnlyList<ConnectionProfile>? Drafts = null,
+        IReadOnlyList<string>? DeletedNames = null);
 }
