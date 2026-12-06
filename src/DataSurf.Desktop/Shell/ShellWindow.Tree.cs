@@ -470,6 +470,9 @@ internal sealed partial class ShellWindow
     /// <summary>自检用：切一次明暗，截图核对两套配色在运行时的效果。</summary>
     internal void ToggleThemeForTest() => ToggleTheme();
 
+    /// <summary>自检用：直接切到浅色，避免跟随系统判定影响截图口径。</summary>
+    internal void ApplyLightThemeForTest() => ThemeManager.Apply(false);
+
     /// <summary>自检用：给当前表数据页写入筛选词。</summary>
     internal void FilterTableForTest(string text)
     {

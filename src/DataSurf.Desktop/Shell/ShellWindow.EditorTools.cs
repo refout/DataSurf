@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using DataSurf.Core;
+using DataSurf.Editor;
 
 namespace DataSurf.Desktop.Shell;
 /// <summary>
@@ -133,6 +134,8 @@ internal sealed partial class ShellWindow
         ToolTip.SetTip(_findRegex, "正则表达式");
         _findWhole = new CheckBox { Content = "全词", FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
         ToolTip.SetTip(_findWhole, "全词匹配");
+        _findSelection = new CheckBox { Content = "选区", FontSize = 11, VerticalAlignment = VerticalAlignment.Center };
+        ToolTip.SetTip(_findSelection, "仅在当前选区内查找替换");
 
         Button Step(string glyph, string tip, Action action)
         {
@@ -174,6 +177,7 @@ internal sealed partial class ShellWindow
                 _findCase,
                 _findRegex,
                 _findWhole,
+                _findSelection,
                 close,
             },
         };
@@ -208,6 +212,7 @@ internal sealed partial class ShellWindow
         _findCase.IsCheckedChanged += (_, _) => RefreshFindMatches();
         _findRegex.IsCheckedChanged += (_, _) => RefreshFindMatches();
         _findWhole.IsCheckedChanged += (_, _) => RefreshFindMatches();
+        _findSelection.IsCheckedChanged += (_, _) => RefreshFindMatches();
         _findBox.KeyDown += (_, e) =>
         {
             if (e.Key == Key.Enter)
@@ -334,10 +339,16 @@ internal sealed partial class ShellWindow
         }
 
         var text = _editor.Text ?? string.Empty;
+        var selection = CurrentSelectionRange();
         try
         {
             foreach (Match match in regex.Matches(text))
             {
+                if (selection is { } range && !InSelection(match.Index, match.Length, range))
+                {
+                    continue;
+                }
+
                 _findMatches.Add((match.Index, match.Length));
             }
         }
@@ -424,14 +435,37 @@ internal sealed partial class ShellWindow
 
     private void ReplaceAllMatches()
     {
+        var text = _editor.Text ?? string.Empty;
+        var replacement = _replaceBox.Text ?? string.Empty;
+        var selection = _findSelection.IsChecked == true ? CurrentSelectionRange() : null;
+
+        if (selection is { Length: > 0 })
+        {
+            var options = new EditorSearchOptions(
+                _findRegex.IsChecked == true,
+                _findCase.IsChecked == true,
+                _findWhole.IsChecked == true,
+                SelectionOnly: true);
+            var replaced = EditorSearchEngine.ReplaceAll(
+                text, _findBox.Text ?? string.Empty, replacement, options, selection, out var replacedCount);
+            if (replacedCount == 0)
+            {
+                SetFindStatus("没有匹配");
+                return;
+            }
+
+            _editor.Document.Replace(0, _editor.Document.TextLength, replaced);
+            SetFindStatus("已替换 " + replacedCount + " 处");
+            RefreshFindMatches();
+            return;
+        }
+
         var regex = BuildFindRegex(out _);
         if (regex is null)
         {
             return;
         }
 
-        var text = _editor.Text ?? string.Empty;
-        var replacement = _replaceBox.Text ?? string.Empty;
         var count = 0;
         string result;
         try
@@ -458,6 +492,30 @@ internal sealed partial class ShellWindow
         SetFindStatus("已替换 " + count + " 处");
         RefreshFindMatches();
     }
+
+    /// <summary>自检用：打开查找（可带替换行）浮层。</summary>
+    internal void ShowFindForTest(bool replace) => ShowFind(replace);
+
+    /// <summary>自检用：关闭查找浮层。</summary>
+    internal void CloseFindBarForTest() => CloseFindBar();
+
+    /// <summary>自检用：填充查找/替换框并刷新命中。</summary>
+    internal void PopulateFindForTest(string find, string? replace)
+    {
+        _findBox.Text = find;
+        if (replace is not null)
+        {
+            _replaceBox.Text = replace;
+        }
+
+        RefreshFindMatches();
+    }
+
+    private (int Start, int Length)? CurrentSelectionRange() =>
+        _editor.SelectionLength > 0 ? (_editor.SelectionStart, _editor.SelectionLength) : null;
+
+    private static bool InSelection(int start, int length, (int Start, int Length) range) =>
+        start >= range.Start && start + length <= range.Start + range.Length;
 
     /// <summary>自检：逐项跑行操作与语句识别，返回可断言的文本快照。</summary>
     internal string DebugEditorOps()

@@ -168,6 +168,7 @@ internal sealed partial class ShellWindow
             return;
         }
 
+        SaveFoldState();
         _activeQuery.Text = _editor.Text ?? string.Empty;
         _activeQuery.FilePath = _filePath;
         _activeQuery.SavedText = _savedText;
@@ -182,6 +183,7 @@ internal sealed partial class ShellWindow
         _savedText = doc.SavedText;
         _fileStamp = doc.FileStamp;
         _editor.Text = doc.Text;
+        RebuildEditorFoldings();
         UpdateFileTitle();
     }
 

@@ -36,16 +36,16 @@ public static class SqlDiagnostics
         var tokens = SqlLexer.Tokenize(text);
         var scope = SqlScope.Analyze(text);
 
-        // 括号不配对与连库无关，先查
-        foreach (var pair in SqlBrackets.Scan(text))
+        // 括号与引号不配对和连库无关，先查：() [] {} '' "" $$
+        foreach (var pair in SqlPairMatcher.Scan(text))
         {
-            if (pair.Close < 0)
+            if (pair.Close < 0 && pair.Open >= 0)
             {
-                result.Add(new SqlDiagnostic(pair.Open, 1, "(", "左括号没有闭合", null));
+                result.Add(new SqlDiagnostic(pair.Open, 1, PairSymbol(pair.Kind), UnclosedMessage(pair.Kind), null));
             }
-            else if (pair.Open < 0)
+            else if (pair.Open < 0 && pair.Close >= 0)
             {
-                result.Add(new SqlDiagnostic(pair.Close, 1, ")", "多了右括号", null));
+                result.Add(new SqlDiagnostic(pair.Close, 1, PairSymbol(pair.Kind), "多了右符号", null));
             }
         }
 
@@ -154,6 +154,28 @@ public static class SqlDiagnostics
 
         return Sort(result);
     }
+
+    private static string PairSymbol(SqlPairKind kind) => kind switch
+    {
+        SqlPairKind.Paren => "(",
+        SqlPairKind.Bracket => "[",
+        SqlPairKind.Brace => "{",
+        SqlPairKind.SingleQuote => "'",
+        SqlPairKind.DoubleQuote => "\"",
+        SqlPairKind.DollarQuote => "$$",
+        _ => "(",
+    };
+
+    private static string UnclosedMessage(SqlPairKind kind) => kind switch
+    {
+        SqlPairKind.Paren => "左括号没有闭合",
+        SqlPairKind.Bracket => "方括号没有闭合",
+        SqlPairKind.Brace => "花括号没有闭合",
+        SqlPairKind.SingleQuote => "字符串引号没有闭合",
+        SqlPairKind.DoubleQuote => "引号标识符没有闭合",
+        SqlPairKind.DollarQuote => "美元引用没有闭合",
+        _ => "符号没有闭合",
+    };
 
     private static IReadOnlyList<SqlDiagnostic> Sort(List<SqlDiagnostic> diagnostics) =>
         diagnostics.Count <= 1

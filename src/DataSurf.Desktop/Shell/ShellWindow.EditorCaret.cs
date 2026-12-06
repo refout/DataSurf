@@ -198,10 +198,14 @@ internal sealed partial class ShellWindow
     /// <summary>跑结构检查。silent 表示由打字触发，没发现问题时不覆盖状态栏。</summary>
     private void RunDiagnostics(bool silent)
     {
-        // 结构没就绪时比对不出来，先撤掉上一轮的标记，别让用户以为还在报错
+        var text = _editor.Text ?? string.Empty;
+        var all = SqlDiagnostics.Run(text, _schema.Tables);
+
+        // 结构没就绪时表/列比对不出来，但括号、引号闭合是连接无关的，仍然标出来
         if (_schema.TableCount == 0)
         {
-            _overlay.Clear();
+            var pairDiagnostics = all.Where(IsPairDiagnostic).ToArray();
+            _overlay.SetDiagnostics(pairDiagnostics);
             if (_session is not null)
             {
                 SetStatus("结构加载中，检查暂缓");
@@ -210,7 +214,7 @@ internal sealed partial class ShellWindow
             return;
         }
 
-        var diagnostics = SqlDiagnostics.Run(_editor.Text ?? string.Empty, _schema.Tables)
+        var diagnostics = all
             .Where(diagnostic => diagnostic.Severity == SqlDiagnosticSeverity.Warning
                 ? _settings.CheckWarnings
                 : _settings.CheckErrors)
@@ -239,6 +243,9 @@ internal sealed partial class ShellWindow
 
         SetStatus(summary, error: errors > 0);
     }
+
+    private static bool IsPairDiagnostic(SqlDiagnostic diagnostic) => diagnostic.Word is
+        "(" or "[" or "{" or ")" or "]" or "}" or "'" or "\"" or "$$";
 
     /// <summary>提示的稳定标识：同一个词、同一等级就算同一条，重算后仍能认出是它。</summary>
     private static string HintKey(SqlDiagnostic diagnostic) => (int)diagnostic.Severity + "|" + diagnostic.Word;
@@ -280,7 +287,7 @@ internal sealed partial class ShellWindow
 
     private void OnTextEntered(object? sender, TextInputEventArgs e)
     {
-        if (_suppressAutoComplete || _schema.TableCount == 0 || _session is null)
+        if (_suppressAutoComplete)
         {
             return;
         }
@@ -315,15 +322,14 @@ internal sealed partial class ShellWindow
 
     private async Task CompleteAsync(bool quiet = false)
     {
-        if (_session is null)
-        {
-            SetStatus("先连接一个数据源", error: true);
-            return;
-        }
-
         var text = _editor.Text ?? string.Empty;
         var caret = _editor.TextArea.Caret.Offset;
-        var items = await new SqlCompletionProvider(_schema.Tables, _session?.Descriptor.Id)
+        var provider = new SqlCompletionProvider(
+            _schema.Tables,
+            _session?.Descriptor.Id,
+            BuildTypedColumns(),
+            connected: _session is not null);
+        var items = await provider
             .GetAsync(new CompletionRequest(text, caret, null, null), CancellationToken.None);
 
         if (items.Count == 0)
@@ -334,6 +340,11 @@ internal sealed partial class ShellWindow
             }
 
             return;
+        }
+
+        if (!provider.HasSchema && !quiet)
+        {
+            SetStatus("未连接：仅关键字与函数补全");
         }
 
         _completion?.Close();
@@ -366,6 +377,28 @@ internal sealed partial class ShellWindow
         }
 
         return caret - start;
+    }
+
+    /// <summary>把快照里对齐的列名与类型名拼成补全侧模型；快照未带类型时返回空，补全只显示列名。</summary>
+    private Dictionary<string, IReadOnlyList<EditorColumn>>? BuildTypedColumns()
+    {
+        if (_schema.ColumnTypes.Count == 0)
+        {
+            return null;
+        }
+
+        var result = new Dictionary<string, IReadOnlyList<EditorColumn>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (table, columns) in _schema.Tables)
+        {
+            var types = _schema.ColumnTypes.TryGetValue(table, out var aligned)
+                ? aligned
+                : Array.Empty<string>();
+            result[table] = columns
+                .Select((name, index) => new EditorColumn(name, index < types.Count ? types[index] : null))
+                .ToArray();
+        }
+
+        return result;
     }
 
     /// <summary>把文本插到光标处；没有页签就先开一个。</summary>
@@ -731,11 +764,36 @@ internal sealed partial class ShellWindow
             .ToString();
     }
 
+    /// <summary>自检用：跑一遍停顿诊断并返回当前问题数。</summary>
+    internal void RunDiagnosticsForTest() => RunDiagnostics(silent: true);
+
+    internal int CurrentDiagnosticCountForTest => _overlay.CurrentDiagnostics.Count;
+
+    /// <summary>自检用：光标移到文本末尾。</summary>
+    internal void MoveCaretToEndForTest() =>
+        _editor.TextArea.Caret.Offset = (_editor.Text ?? string.Empty).Length;
+
+    /// <summary>自检用：把光标放到指定偏移。</summary>
+    internal void SetCaretOffsetForTest(int offset) => _editor.TextArea.Caret.Offset = offset;
+
+    /// <summary>自检用：打开当前光标处的补全浮层。</summary>
+    internal Task OpenCompletionForTestAsync() => CompleteAsync(quiet: false);
+
+    /// <summary>自检用：取当前已打开的补全浮层（顶层窗口，主窗位图不包含它）。</summary>
+    internal CompletionWindow? CompletionWindowForTest => _completion;
+
+    /// <summary>自检用：关闭补全浮层。</summary>
+    internal void CloseCompletionForTest() => _completion?.Close();
+
     /// <summary>给无人值守自检用：数一下当前光标处能补出多少候选。</summary>
     internal async Task<int> CountCompletionsAsync()
     {
         var text = _editor.Text ?? string.Empty;
-        var items = await new SqlCompletionProvider(_schema.Tables, _session?.Descriptor.Id)
+        var items = await new SqlCompletionProvider(
+                _schema.Tables,
+                _session?.Descriptor.Id,
+                BuildTypedColumns(),
+                connected: _session is not null)
             .GetAsync(new CompletionRequest(text, _editor.TextArea.Caret.Offset, null, null), CancellationToken.None);
         return items.Count;
     }

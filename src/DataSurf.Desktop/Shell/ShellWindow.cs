@@ -76,6 +76,8 @@ internal sealed partial class ShellWindow : Window
 
     private CheckBox _findWhole = new();
 
+    private CheckBox _findSelection = new();
+
     private readonly List<(int Start, int Length)> _findMatches = new();
 
     private int _findIndex = -1;
@@ -163,6 +165,9 @@ internal sealed partial class ShellWindow : Window
 
         /// <summary>本页关掉过的提示（按“等级 + 词”记），切走再切回来仍然关着。</summary>
         public HashSet<string> DismissedHints { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>本页处于折叠状态的行号；切走再切回来按这份记录恢复。</summary>
+        public HashSet<int> ClosedFoldLines { get; } = new();
     }
 
     private Control? _queryDoc;
@@ -481,6 +486,7 @@ internal sealed partial class ShellWindow : Window
         {
             _checkTimer.Stop();
             RunDiagnostics(silent: true);
+            RebuildEditorFoldings();
         };
 
         Content = BuildLayout();
@@ -498,8 +504,10 @@ internal sealed partial class ShellWindow : Window
         _usageController = new UsageHighlightController(_editor);
         _editor.TextArea.Caret.PositionChanged += (_, _) => TrackNavigationPoint();
         _overlay = new SqlDiagnosticOverlay(_editor);
+        InitEditorPair();
         _editor.TextArea.TextEntered += OnTextEntered;
         _editor.Text = DefaultQueryText;
+        RebuildEditorFoldings();
         _savedText = DefaultQueryText;
 
         _grid.EditsChanged += UpdateEditBar;
