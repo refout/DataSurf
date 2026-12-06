@@ -24,7 +24,7 @@ M1 的后端部分已闭环，界面按用户要求推迟。全部能力在 CLI 
 
 ## M0 技术验证
 
-八个问题，全部已用真实产物回答，跑在三条 CI 工作流上：
+八个问题，全部已用真实产物回答，跑在四条 CI 工作流上：
 
 | 项 | 判据 | 结论 |
 | --- | --- | --- |
@@ -38,13 +38,12 @@ M1 的后端部分已闭环，界面按用户要求推迟。全部能力在 CLI 
 | 元数据成本 | 拉一次列元数据要多久 | 同机 15 ms、跨网 748 ms，差值全在连接建立，必须缓存 |
 | SSH 隧道 | AOT 下能建隧道、两种认证、拒绝错主机 | 通过，SSH.NET 2026.0.1；口令与密钥认证、经隧道查库、错指纹拒绝、端口回收全过，IL 告警 0 |
 
-复现方式：`aot-probe.yml`（三平台功能断言）、`drivers-aot.yml`（三驱动 + MCP）、`redis-aot.yml`（双协议）、`editor-pg.yml`（真实元数据与耗时）、`ssh-aot.yml`（隧道五问）。截图证据在 `probe/screenshots/`。
+复现方式：`aot-probe.yml`（三平台功能断言）、`redis-aot.yml`（双协议）、`editor-pg.yml`（真实元数据与耗时）、`ssh-aot.yml`（隧道五问）。驱动与 MCP 的 AOT 连通性由 `aot-gate.yml` 直接发布正式工程覆盖，不再保留独立探针。截图证据在 `probe/screenshots/`。
 
 ## probe/
 
 M0 的验证工程，产品代码不从这里长出来：
 
 - `EditorProbe`：Avalonia 12 + Avalonia.AvaloniaEdit 12 的最小窗口，含结构检查、诊断标色、补全弹层、真实 PG 元数据接入与耗时基线。
-- `DriversProbe`：Npgsql / Microsoft.Data.Sqlite / MCP SDK 的 AOT 连通性。
 - `RedisProbe`：StackExchange.Redis 的 PING、读写、发布订阅、双协议与服务端信息。
 - `SshProbe`：SSH.NET 的隧道建立、口令与密钥认证、host key 校验与端口回收；`probe/ssh/Dockerfile` 是配套的 sshd 镜像。
