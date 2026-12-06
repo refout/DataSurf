@@ -41,14 +41,14 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | 控制台与 SQL 执行 | 39 | 29 | 5 | 5 | 0 | 80.8% | 80.8% |
 | 内置文本编辑 | 8 | 0 | 0 | 0 | 8 | — | 0% |
 | 平台通用编辑器动作 | 1084 | 20 | 1 | 0 | 1063 | — | 1.9% |
-| 数据库结构浏览 | 154 | 52 | 18 | 84 | 0 | 39.6% | 39.6% |
+| 数据库结构浏览 | 154 | 63 | 20 | 71 | 0 | 47.4% | 47.4% |
 | 搜索与导航 | 218 | 79 | 58 | 65 | 16 | 49.5% | 49.5% |
 | 图表与图示 | 121 | 0 | 0 | 0 | 121 | — | 0% |
 | 外部系统与构建 | 263 | 0 | 0 | 0 | 263 | — | 0% |
 | 文档与富文本 | 77 | 0 | 0 | 0 | 77 | — | 0% |
 | 终端 | 57 | 0 | 0 | 0 | 57 | — | 0% |
 | AI 助手与会话 | 234 | 0 | 0 | 0 | 234 | — | 0% |
-| **合计** | **2866** | **277** | **95** | **173** | **2321** | **56.3%** | **11.3%** |
+| **合计** | **2866** | **288** | **97** | **160** | **2321** | **58.5%** | **11.7%** |
 
 
 ## 2. 分组规则与复算方法
@@ -108,12 +108,12 @@ $actions.Count   # 必须为 2866
 pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 ```
 
-复算输出（2026-12-06，连接空态/链接数据源/脚本目录批次回填后复算）：
+复算输出（2026-12-06，对象变更/配色/注入批次回填后复算）：
 
 ```text
 === 附录 A 复算输出 ===
 清单 action 总数: 2866
-已实现: 277  部分: 95  未实现: 173  不做（边界）: 2321
+已实现: 288  部分: 97  未实现: 160  不做（边界）: 2321
 状态数合计: 2866
 
 模块                 条数    已实现     部分    未实现     不做
@@ -123,7 +123,7 @@ pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 控制台与 SQL 执行        39     29      5      5      0
 内置文本编辑              8      0      0      0      8
 平台通用编辑器动作        1084     20      1      0   1063
-数据库结构浏览           154     52     18     84      0
+数据库结构浏览           154     63     20     71      0
 搜索与导航             218     79     58     65     16
 图表与图示             121      0      0      0    121
 外部系统与构建           263      0      0      0    263
@@ -131,9 +131,9 @@ pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 终端                 57      0      0      0     57
 AI 助手与会话          234      0      0      0    234
 
-数据库域: 已实现 257 部分 93 条数 539 / 539
-数据库域覆盖率: 56.3%
-全量参考覆盖率: 11.3%
+数据库域: 已实现 268 部分 95 条数 539 / 539
+数据库域覆盖率: 58.5%
+全量参考覆盖率: 11.7%
 ```
 
 ## 3. 已实现 / 部分明细表
@@ -426,7 +426,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 
 - **结果网格**：未实现 26 条；代表性 id：Console.TableResult.AddColumn、Console.TableResult.DeleteRows、Console.TableResult.LoadFile、Console.TableResult.OpenLocalFileAction、Console.TableResult.ShowDumpDialogGrid、Console.TableResult.SkipComputedColumns、Console.TableResult.ToggleSqlExpressionMode、Console.TableResult.EditMaximized.Record.ToggleLayout
 - **控制台与 SQL 执行**：未实现 5 条；代表性 id：Console.Jdbc.Debug、Console.Jdbc.RoleAndWarehouseChooser、Console.Toggle.Notebook.Mode、Console.Transaction.Debug.LogTxState、Jdbc.OpenConsole.Any
-- **数据库结构浏览**：未实现 84 条；代表性 id：Database.Output.ChooseClient、Database.Output.OpenClientInEditor、Database.Output.RenameTab、Database.SendQueryToWorkspaceConsole、DatabaseView.AddDataSourceFromUrl、DatabaseView.AddDriver
+- **数据库结构浏览**：未实现 71 条；代表性 id：Database.Output.ChooseClient、Database.Output.OpenClientInEditor、Database.Output.RenameTab、Database.SendQueryToWorkspaceConsole、DatabaseView.AddDataSourceFromUrl、DatabaseView.AddDriver
 - **搜索与导航**：未实现 65 条；代表性 id：ActivateAIAssistantToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
 
 本批判不做的主要成因（按分组，不逐条铺开）：
@@ -1222,20 +1222,20 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.AddSchemasAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.AddSrcToFiles | 数据库结构浏览 | 未实现 |
 | DatabaseView.AddWorkspaceDataSource | 数据库结构浏览 | 已实现 |
-| DatabaseView.Alterations.CommentOnObject | 数据库结构浏览 | 未实现 |
-| DatabaseView.Alterations.DisableConstraintsAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.Alterations.DropForeignKey | 数据库结构浏览 | 未实现 |
-| DatabaseView.Alterations.DropPrimaryKey | 数据库结构浏览 | 未实现 |
-| DatabaseView.Alterations.EnableConstraintsAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.Alterations.CommentOnObject | 数据库结构浏览 | 已实现 |
+| DatabaseView.Alterations.DisableConstraintsAction | 数据库结构浏览 | 已实现 |
+| DatabaseView.Alterations.DropForeignKey | 数据库结构浏览 | 已实现 |
+| DatabaseView.Alterations.DropPrimaryKey | 数据库结构浏览 | 已实现 |
+| DatabaseView.Alterations.EnableConstraintsAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.Alterations.ModifyGrants | 数据库结构浏览 | 未实现 |
 | DatabaseView.Alterations.ModifyObject | 数据库结构浏览 | 已实现 |
 | DatabaseView.Alterations.RecompileAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.Alterations.RefreshMatViewAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.Alterations.TruncateTableAction | 数据库结构浏览 | 部分 |
-| DatabaseView.AssignColor | 数据库结构浏览 | 未实现 |
+| DatabaseView.AssignColor | 数据库结构浏览 | 已实现 |
 | DatabaseView.ClearSrcStorage | 数据库结构浏览 | 未实现 |
 | DatabaseView.ConfigureLayout | 数据库结构浏览 | 未实现 |
-| DatabaseView.ConvertToSubqueryAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.ConvertToSubqueryAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.CopyAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.CopyDdlAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.CopyDdlFromDbAction | 数据库结构浏览 | 已实现 |
@@ -1279,7 +1279,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.FillCache | 数据库结构浏览 | 已实现 |
 | DatabaseView.Filter | 数据库结构浏览 | 部分 |
 | DatabaseView.FilterAction | 数据库结构浏览 | 已实现 |
-| DatabaseView.FlipExpressionAction | 数据库结构浏览 | 未实现 |
+| DatabaseView.FlipExpressionAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.ForceLoadModel | 数据库结构浏览 | 未实现 |
 | DatabaseView.ForceRefresh | 数据库结构浏览 | 已实现 |
 | DatabaseView.ForceUnloadModel | 数据库结构浏览 | 已实现 |
@@ -1296,7 +1296,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.ImportDataSources | 数据库结构浏览 | 未实现 |
 | DatabaseView.ImportFromSql | 数据库结构浏览 | 未实现 |
 | DatabaseView.ImportNew | 数据库结构浏览 | 未实现 |
-| DatabaseView.InjectLanguage | 数据库结构浏览 | 未实现 |
+| DatabaseView.InjectLanguage | 数据库结构浏览 | 已实现 |
 | DatabaseView.LayoutSqlDataSource | 数据库结构浏览 | 未实现 |
 | DatabaseView.LinkedDataSource.ClearMapping | 数据库结构浏览 | 已实现 |
 | DatabaseView.LinkedDataSource.CreateDataSource | 数据库结构浏览 | 部分 |
@@ -1316,9 +1316,9 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.Restore.Native | 数据库结构浏览 | 未实现 |
 | DatabaseView.ScrollFromEditor | 数据库结构浏览 | 部分 |
 | DatabaseView.SetAutoIntrospectionLevelAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.SetColor.Propagate | 数据库结构浏览 | 未实现 |
-| DatabaseView.SetColor.Settings | 数据库结构浏览 | 未实现 |
-| DatabaseView.SetColor.Share | 数据库结构浏览 | 未实现 |
+| DatabaseView.SetColor.Propagate | 数据库结构浏览 | 已实现 |
+| DatabaseView.SetColor.Settings | 数据库结构浏览 | 部分 |
+| DatabaseView.SetColor.Share | 数据库结构浏览 | 部分 |
 | DatabaseView.SetInheritedIntrospectionLevelAction | 数据库结构浏览 | 未实现 |
 | DatabaseView.SetIntrospectionLevel1Action | 数据库结构浏览 | 未实现 |
 | DatabaseView.SetIntrospectionLevel2Action | 数据库结构浏览 | 未实现 |
@@ -1332,7 +1332,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.Tools.RevertChanges | 数据库结构浏览 | 未实现 |
 | DatabaseView.Tools.ShowChanges | 数据库结构浏览 | 未实现 |
 | DatabaseView.Tools.SubmitChanges | 数据库结构浏览 | 未实现 |
-| DatabaseView.UnInjectLanguage | 数据库结构浏览 | 未实现 |
+| DatabaseView.UnInjectLanguage | 数据库结构浏览 | 已实现 |
 | DatabaseView.UnqualifyIdentifierAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.UnquoteIdentifierAction | 数据库结构浏览 | 已实现 |
 | DataSharingOptions | 平台通用编辑器动作 | 不做（边界） |
