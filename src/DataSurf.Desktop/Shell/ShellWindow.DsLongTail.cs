@@ -80,8 +80,8 @@ internal sealed partial class ShellWindow
         DataSurf.Desktop.Connections.CustomDriverDialog.ShowAsync(this, _providers, _ => RefreshSavedConnections());
     }
 
-    // 6. DatabaseView.AddSrcToFiles：把数据源配置导出成可再导入的 JSON 文件。
-    internal async Task<string?> ExportDataSourcesToFileAsync(string? explicitPath = null)
+    // 6. DatabaseView.AddSrcToFiles：把数据源配置导出成可再导入的 JSON 文件（保留布局顺序）。
+    internal async Task<string?> ExportDataSourcesToFileAsync(string? explicitPath = null, DataSourcePack.PackLayout? layout = null)
     {
         var path = explicitPath;
         if (string.IsNullOrWhiteSpace(path))
@@ -104,8 +104,13 @@ internal sealed partial class ShellWindow
             return null;
         }
 
-        DataSourcePack.WriteFile(path, SavedConnections());
-        SetStatus("已导出 " + SavedConnections().Count + " 个数据源到 " + path);
+        var connections = SavedConnections();
+        var resolvedLayout = layout ?? new DataSourcePack.PackLayout(
+            connections.Select(static c => c.Name).ToArray(),
+            Array.Empty<string>(),
+            Array.Empty<string>());
+        DataSourcePack.WriteFile(path, connections, resolvedLayout);
+        SetStatus("已导出 " + connections.Count + " 个数据源到 " + path);
         return path;
     }
 
@@ -216,6 +221,99 @@ internal sealed partial class ShellWindow
         var saved = DsStore.Save(source with { Id = string.Empty, Name = name, HasSecret = false });
         RefreshSavedConnections();
         return saved;
+    }
+
+    // B6 补 1. DatabaseView.DataSourceFromModel：选中的表/视图集合建成逻辑数据源（模型分组）落工作区配置。
+    internal Task<ModelGroup?> AddDataSourceFromModelAsync()
+    {
+        var objects = new List<ModelObject>();
+        if (_tree.SelectedObject is { } selected)
+        {
+            objects.Add(new ModelObject(selected.Kind, selected.Container, selected.Name));
+        }
+
+        if (objects.Count == 0)
+        {
+            objects.AddRange(_tree.LoadedObjects()
+                .Select(static o => new ModelObject(o.Kind, o.Container, o.Name)));
+        }
+
+        return Task.FromResult(CreateModelGroup(null, null, null, objects));
+    }
+
+    /// <summary>自检/复用入口：按显式对象集合建模型分组并落库。</summary>
+    internal ModelGroup? CreateModelGroup(string? name, string? sourceConnection, string? container, IReadOnlyList<ModelObject> objects)
+    {
+        if (objects.Count == 0)
+        {
+            SetStatus("模型里没有可选对象", error: true);
+            return null;
+        }
+
+        var source = sourceConnection ?? CurrentSavedConnection()?.Name ?? string.Empty;
+        var modelContainer = container ?? _tree.CurrentContainer;
+        var existingNames = ModelGroupStore.Default.List().Select(static group => group.Name).ToArray();
+        var groupName = DataSourceBlueprintParser.UniqueName(
+            string.IsNullOrWhiteSpace(name) ? "模型-" + modelContainer : name,
+            existingNames);
+        var group = ModelGroupStore.Default.Save(new ModelGroup(
+            string.Empty,
+            groupName,
+            source,
+            modelContainer,
+            objects,
+            DateTimeOffset.UtcNow));
+        RefreshSavedConnections();
+        SetStatus("已创建模型数据源：" + group.Name + "（" + objects.Count + " 个对象）");
+        return group;
+    }
+
+    /// <summary>当前已保存的模型分组（重载自工作区配置）。</summary>
+    internal IReadOnlyList<ModelGroup> ModelGroups() => ModelGroupStore.Default.List();
+
+    // B6 补 3. DatabaseView.ImportDataSources：从配置文件批量导入数据源，列表条数增加、同名跳过。
+    internal async Task<(int Added, int Skipped, int Before, int After)> ImportDataSourcesAsync(string? explicitPath = null)
+    {
+        var path = explicitPath ?? await PickOpenFileAsync("数据源配置", "*.json");
+        var before = SavedConnections().Count;
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return (0, 0, before, before);
+        }
+
+        var incoming = DataSourcePack.ReadFile(path);
+        var result = DataSourcePack.ImportNew(DsStore, incoming);
+        RefreshSavedConnections();
+        SetStatus("批量导入新增 " + result.Added + " 个，跳过已存在 " + result.Skipped.Count + " 个");
+        return (result.Added, result.Skipped.Count, before, SavedConnections().Count);
+    }
+
+    // B6 补 4. DatabaseView.OpenDataSourcesXml：在编辑器里打开数据源 XML/JSON 配置，可直接保存，reload 后生效。
+    internal async Task<string?> OpenDataSourcesConfigFileAsync(string? explicitPath = null)
+    {
+        var path = explicitPath;
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = "打开数据源配置",
+                AllowMultiple = false,
+                FileTypeFilter = new[]
+                {
+                    new FilePickerFileType("数据源配置") { Patterns = new[] { "*.json", "*.xml" } },
+                },
+            });
+            path = files.Count == 0 ? null : files[0].TryGetLocalPath();
+        }
+
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return null;
+        }
+
+        await LoadFileAsync(path);
+        SetStatus("已打开数据源配置：" + Path.GetFileName(path));
+        return path;
     }
 
     // 13. DatabaseView.EmptyState.CreateMySqlDemoDataSource：MySQL 演示数据源走完整保存分支。

@@ -12,14 +12,24 @@ public static class DataSourcePack
     private const string FormatName = "datasurf-datasources";
     private const int FormatVersion = 1;
 
+    /// <summary>
+    /// 导入/导出保留的布局：数据源条目顺序、分组顺序与列顺序。
+    /// 再次导入时按这份顺序还原，避免列序 / 分组顺序被打乱。
+    /// </summary>
+    public sealed record PackLayout(
+        IReadOnlyList<string> ConnectionOrder,
+        IReadOnlyList<string> Groups,
+        IReadOnlyList<string> Columns);
+
     /// <summary>序列化成包文本；不含任何凭据。</summary>
-    public static string Serialize(IReadOnlyList<SavedConnection> connections)
+    public static string Serialize(IReadOnlyList<SavedConnection> connections, PackLayout? layout = null)
     {
         using var stream = new MemoryStream();
         using var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true });
         writer.WriteStartObject();
         writer.WriteString("format", FormatName);
         writer.WriteNumber("version", FormatVersion);
+        WriteLayout(writer, layout);
         writer.WriteStartArray("connections");
         foreach (var connection in connections)
         {
@@ -81,8 +91,36 @@ public static class DataSourcePack
         }
     }
 
+    /// <summary>解析包里的布局；没有 layout 段时返回 null。</summary>
+    public static PackLayout? ReadLayout(string json)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            if (document.RootElement.ValueKind != JsonValueKind.Object
+                || !document.RootElement.TryGetProperty("layout", out var layoutElement)
+                || layoutElement.ValueKind != JsonValueKind.Object)
+            {
+                return null;
+            }
+
+            return new PackLayout(
+                ReadStringArray(layoutElement, "connectionOrder"),
+                ReadStringArray(layoutElement, "groups"),
+                ReadStringArray(layoutElement, "columns"));
+        }
+        catch (Exception ex) when (ex is IOException or JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>读出包文件里的布局；读不出返回 null。</summary>
+    public static PackLayout? ReadLayoutFile(string path) =>
+        File.Exists(path) ? ReadLayout(File.ReadAllText(path)) : null;
+
     /// <summary>写出包文件；目录不存在则创建。</summary>
-    public static void WriteFile(string path, IReadOnlyList<SavedConnection> connections)
+    public static void WriteFile(string path, IReadOnlyList<SavedConnection> connections, PackLayout? layout = null)
     {
         var directory = Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(directory))
@@ -90,7 +128,7 @@ public static class DataSourcePack
             Directory.CreateDirectory(directory);
         }
 
-        File.WriteAllText(path, Serialize(connections));
+        File.WriteAllText(path, Serialize(connections, layout));
     }
 
     /// <summary>读取包文件；读不出就返回空列表。</summary>
@@ -133,6 +171,15 @@ public static class DataSourcePack
         return (added, skipped);
     }
 
+    private static void WriteLayout(Utf8JsonWriter writer, PackLayout? layout)
+    {
+        writer.WriteStartObject("layout");
+        WriteStringArray(writer, "connectionOrder", layout?.ConnectionOrder ?? Array.Empty<string>());
+        WriteStringArray(writer, "groups", layout?.Groups ?? Array.Empty<string>());
+        WriteStringArray(writer, "columns", layout?.Columns ?? Array.Empty<string>());
+        writer.WriteEndObject();
+    }
+
     private static void WriteConnection(Utf8JsonWriter writer, SavedConnection connection)
     {
         writer.WriteStartObject();
@@ -170,4 +217,28 @@ public static class DataSourcePack
 
     private static long? ReadNumber(JsonElement item, string name) =>
         item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number ? value.GetInt64() : null;
+
+    private static void WriteStringArray(Utf8JsonWriter writer, string name, IReadOnlyList<string> values)
+    {
+        writer.WriteStartArray(name);
+        foreach (var value in values)
+        {
+            writer.WriteStringValue(value);
+        }
+
+        writer.WriteEndArray();
+    }
+
+    private static IReadOnlyList<string> ReadStringArray(JsonElement item, string name)
+    {
+        if (!item.TryGetProperty(name, out var element) || element.ValueKind != JsonValueKind.Array)
+        {
+            return Array.Empty<string>();
+        }
+
+        return element.EnumerateArray()
+            .Where(static value => value.ValueKind == JsonValueKind.String)
+            .Select(static value => value.GetString() ?? string.Empty)
+            .ToArray();
+    }
 }

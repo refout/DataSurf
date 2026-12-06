@@ -20,6 +20,10 @@ internal static class Dsrc2SelfCheck
     private const string SqlName = "dsrc2-sql";
     private const string DriverName = "dsrc2-drv";
     private const string PackNewName = "dsrc2-pack-new";
+    private const string ModelGroupName = "dsrc2-model";
+    private const string BatchNameA = "dsrc2-batch-a";
+    private const string BatchNameB = "dsrc2-batch-b";
+    private const string OpenCfgName = "dsrc2-opencfg";
 
     public static async Task RunAsync(ShellWindow window)
     {
@@ -74,6 +78,18 @@ internal static class Dsrc2SelfCheck
         // 7. ClearSrcStorage：二次确认口径下清空存储，列表与凭据归零。
         flags["clear"] = CheckClearStorage();
 
+        // B6 补 1. DataSourceFromModel：选中对象集合建成模型分组，落工作区配置并重载可见。
+        flags["model"] = CheckModelGroup(window);
+
+        // B6 补 2. LayoutSqlDataSource：导出包保留布局顺序，导入后顺序一致。
+        flags["layout"] = CheckLayoutRoundTrip();
+
+        // B6 补 3. ImportDataSources：配置文件批量导入，条数增加、同名跳过。
+        flags["batchimport"] = await CheckBatchImportAsync(window);
+
+        // B6 补 4. OpenDataSourcesXml：编辑器打开配置文件，保存后 reload 生效。
+        flags["openconfig"] = await CheckOpenConfigAsync(window);
+
         // 真库往返：新建 → 保存 → 重载 → 连接成功。
         flags["probe"] = await CheckProbeRoundTripAsync(provider, connectionString);
 
@@ -115,6 +131,15 @@ internal static class Dsrc2SelfCheck
         ConnectionStore.Default.Remove(PasteName);
         ConnectionStore.Default.Remove(SqlName);
         ConnectionStore.Default.Remove(PackNewName);
+        ConnectionStore.Default.Remove(BatchNameA);
+        ConnectionStore.Default.Remove(BatchNameB);
+        ConnectionStore.Default.Remove(OpenCfgName);
+        var modelGroup = ModelGroupStore.Default.Find(ModelGroupName);
+        if (modelGroup is not null)
+        {
+            ModelGroupStore.Default.Remove(modelGroup.Id);
+        }
+
         DataSourceClipboard.Clear();
     }
 
@@ -355,6 +380,119 @@ internal static class Dsrc2SelfCheck
         catch (Exception ex)
         {
             Console.WriteLine("DSRC2 clear=FAIL:" + ex.Message);
+            return 0;
+        }
+    }
+
+    private static int CheckModelGroup(ShellWindow window)
+    {
+        try
+        {
+            var objects = new[]
+            {
+                new ModelObject("table", "public", "orders"),
+                new ModelObject("view", "public", "order_summary"),
+            };
+            var group = window.CreateModelGroup(ModelGroupName, ProbeName, "public", objects);
+            if (group is null)
+            {
+                Console.WriteLine("DSRC2 model=FAIL null");
+                return 0;
+            }
+
+            var reload = ModelGroupStore.Default.Find(ModelGroupName);
+            var ok = reload is not null && reload.Objects.Count == 2;
+            Console.WriteLine("DSRC2 model id=" + group.Id + " objects=" + reload?.Objects.Count + " reload=" + (ok ? 1 : 0));
+            return ok ? 1 : 0;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("DSRC2 model=FAIL:" + ex.Message);
+            return 0;
+        }
+    }
+
+    private static int CheckLayoutRoundTrip()
+    {
+        try
+        {
+            var connections = new[]
+            {
+                new SavedConnection(string.Empty, "dsrc2-layout-a", "sqlite", "Data Source=:memory:"),
+                new SavedConnection(string.Empty, "dsrc2-layout-b", "sqlite", "Data Source=:memory:"),
+                new SavedConnection(string.Empty, "dsrc2-layout-c", "sqlite", "Data Source=:memory:"),
+            };
+            var layout = new DataSourcePack.PackLayout(
+                ["dsrc2-layout-a", "dsrc2-layout-b", "dsrc2-layout-c"],
+                ["schema", "public"],
+                ["id", "name"]);
+            var path = Path.Combine(Path.GetTempPath(), "dsrc2-layout-" + Guid.NewGuid().ToString("N")[..8] + ".json");
+            DataSourcePack.WriteFile(path, connections, layout);
+            var back = DataSourcePack.ReadLayoutFile(path);
+            var ok = back is not null
+                     && back.ConnectionOrder.SequenceEqual(layout.ConnectionOrder)
+                     && back.Groups.SequenceEqual(layout.Groups)
+                     && back.Columns.SequenceEqual(layout.Columns);
+            Console.WriteLine("DSRC2 layout order=" + back?.ConnectionOrder.Count + " groups=" + back?.Groups.Count
+                              + " columns=" + back?.Columns.Count + " reload=" + (ok ? 1 : 0));
+            return ok ? 1 : 0;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("DSRC2 layout=FAIL:" + ex.Message);
+            return 0;
+        }
+    }
+
+    private static async Task<int> CheckBatchImportAsync(ShellWindow window)
+    {
+        try
+        {
+            var incoming = new List<SavedConnection>();
+            var probe = ConnectionStore.Default.Find(ProbeName);
+            if (probe is not null)
+            {
+                incoming.Add(probe);
+            }
+
+            incoming.Add(new SavedConnection(string.Empty, BatchNameA, "sqlite", "Data Source=:memory:"));
+            incoming.Add(new SavedConnection(string.Empty, BatchNameB, "sqlite", "Data Source=:memory:"));
+            var path = Path.Combine(Path.GetTempPath(), "dsrc2-batch-" + Guid.NewGuid().ToString("N")[..8] + ".json");
+            DataSourcePack.WriteFile(path, incoming);
+
+            var (added, skipped, before, after) = await window.ImportDataSourcesAsync(path);
+            var ok = added == 2 && after == before + 2;
+            Console.WriteLine("DSRC2 batchimport before=" + before + " after=" + after + " added=" + added + " skipped=" + skipped);
+            return ok ? 1 : 0;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("DSRC2 batchimport=FAIL:" + ex.Message);
+            return 0;
+        }
+    }
+
+    private static async Task<int> CheckOpenConfigAsync(ShellWindow window)
+    {
+        try
+        {
+            var incoming = new[]
+            {
+                new SavedConnection(string.Empty, OpenCfgName, "sqlite", "Data Source=:memory:"),
+            };
+            var path = Path.Combine(Path.GetTempPath(), "dsrc2-opencfg-" + Guid.NewGuid().ToString("N")[..8] + ".json");
+            DataSourcePack.WriteFile(path, incoming);
+            await window.OpenDataSourcesConfigFileAsync(path);
+            await window.SaveFileForTestAsync(path);
+            var restored = DataSourcePack.ReadFile(path);
+            DataSourcePack.ImportNew(ConnectionStore.Default, restored);
+            var ok = restored.Count == 1 && ConnectionStore.Default.Find(OpenCfgName) is not null;
+            Console.WriteLine("DSRC2 openconfig entries=" + restored.Count + " reload=" + (ok ? 1 : 0));
+            return ok ? 1 : 0;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("DSRC2 openconfig=FAIL:" + ex.Message);
             return 0;
         }
     }

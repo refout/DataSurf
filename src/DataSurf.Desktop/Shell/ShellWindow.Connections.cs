@@ -156,6 +156,9 @@ internal sealed partial class ShellWindow
         longTail.Items.Add(LongTailItem("导出数据源到文件…", "file-text", async () => await ExportDataSourcesToFileAsync()));
         longTail.Items.Add(LongTailItem("从 SQL 脚本导入…", "file-text", async () => await ImportFromSqlFileAsync()));
         longTail.Items.Add(LongTailItem("从配置文件导入…", "file-text", async () => await ImportDataSourcesFromFileAsync()));
+        longTail.Items.Add(LongTailItem("从模型新建数据源…", "folder", async () => await AddDataSourceFromModelAsync()));
+        longTail.Items.Add(LongTailItem("批量导入数据源…", "file-text", async () => await ImportDataSourcesAsync()));
+        longTail.Items.Add(LongTailItem("打开数据源配置…", "file-text", async () => await OpenDataSourcesConfigFileAsync()));
         longTail.Items.Add(LongTailItem("剪切当前数据源", "file-text", () =>
         {
             var current = CurrentSavedConnection();
