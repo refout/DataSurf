@@ -4,7 +4,10 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>net11.0</TargetFramework>
     <PublishAot>true</PublishAot>
-    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Microsoft.Data.SqlClient 明确不支持 InvariantGlobalization：开了这个开关，
+         SQL Server 连接会直接抛 "Globalization Invariant Mode is not supported"，
+         即使 AOT 包默认剔除 SqlServer，常规构建仍带它。这里保持完整 ICU/NLS。 -->
+    <InvariantGlobalization>false</InvariantGlobalization>
     <RootNamespace>DataSurf</RootNamespace>
     <ApplicationIcon>..\DataSurf.Desktop\Assets\appicon.ico</ApplicationIcon>
 
