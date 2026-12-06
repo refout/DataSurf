@@ -19,6 +19,9 @@ internal sealed record BookmarkEntry(string Kind, string Label, int Line, string
 
     /// <summary>类型所属分组。</summary>
     public string? Group { get; init; }
+
+    /// <summary>用户给书签槽位写的描述（EditBookmark 回写）。</summary>
+    public string? Description { get; init; }
 }
 
 /// <summary>书签列表窗的展示选项：确认删除、双向自动滚动与按行分组都由这里落地。</summary>
@@ -444,7 +447,7 @@ internal sealed class BookmarksListView : Window
         };
         var text = new TextBlock
         {
-            Text = entry.Text,
+            Text = entry.Description is { Length: > 0 } ? entry.Description : entry.Text,
             FontSize = 12,
             Foreground = Palette.Text,
             TextTrimming = TextTrimming.CharacterEllipsis,

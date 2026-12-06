@@ -35,21 +35,20 @@ internal static class NavRestSelfCheck
 
         // 字母槽 A/B：设置后回读槽位行号，跳转后校验光标落在该行。
         window.SetBookmarkLetterForTest('A');
-        flags["bookmarkA"] = window.LetterSlotsForTest().TryGetValue('A', out var lineA) ? 1 : 0;
+        var hasA = window.LetterSlotsForTest().TryGetValue("A", out var lineA);
+        flags["bookmarkA"] = hasA ? 1 : 0;
         window.GoToBookmarkLetterForTest('A');
-        flags["gotoA"] = window.CaretLineForTest == lineA ? 1 : 0;
+        flags["gotoA"] = hasA && lineA is not null && window.CaretLineForTest == lineA.Line ? 1 : 0;
 
         window.SetBookmarkLetterForTest('B');
-        flags["bookmarkB"] = window.LetterSlotsForTest().ContainsKey('B') ? 1 : 0;
+        flags["bookmarkB"] = window.LetterSlotsForTest().ContainsKey("B") ? 1 : 0;
         window.GoToBookmarkLetterForTest('B');
-        flags["gotoB"] = window.LetterSlotsForTest().TryGetValue('B', out var lineB)
-                          && window.CaretLineForTest == lineB
-            ? 1
-            : 0;
+        var hasB = window.LetterSlotsForTest().TryGetValue("B", out var lineB);
+        flags["gotoB"] = hasB && lineB is not null && window.CaretLineForTest == lineB.Line ? 1 : 0;
 
         // 助记符：走与菜单同一入口的赋值路径（字母 C）。
         window.AssignMnemonicForTest('C');
-        flags["mnemonic"] = window.LetterSlotsForTest().ContainsKey('C') ? 1 : 0;
+        flags["mnemonic"] = window.LetterSlotsForTest().ContainsKey("C") ? 1 : 0;
 
         // 切换器：打开浮层，候选取自页签与已加载对象；前后步进选中项变化并能回退。
         window.OpenSwitcherForTest();

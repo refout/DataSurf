@@ -1,3 +1,5 @@
+using DataSurf.Core.Bookmarks;
+
 namespace DataSurf.Desktop.Shell;
 
 /// <summary>
@@ -15,7 +17,9 @@ internal sealed partial class ShellWindow
 
     private void ShowMnemonicBookmark()
     {
-        _ = new MnemonicBookmarkWindow(ActiveLetterSlots(), SetBookmarkLetter).ShowDialog(this);
+        var occupied = ActiveBookmarkSlots()
+            .ToDictionary(static pair => pair.Key[0], static pair => pair.Value.Line);
+        _ = new MnemonicBookmarkWindow(occupied, SetBookmarkLetter).ShowDialog(this);
     }
 
     private void ShowBookmarksListView()
@@ -38,9 +42,12 @@ internal sealed partial class ShellWindow
             entries.Add(new BookmarkEntry("数字", slot.Key.ToString(), slot.Value, DocumentLineText(slot.Value)));
         }
 
-        foreach (var letter in ActiveLetterSlots().OrderBy(static pair => pair.Key))
+        foreach (var (slot, entry) in ActiveBookmarkSlots().OrderBy(static pair => pair.Key, StringComparer.Ordinal))
         {
-            entries.Add(new BookmarkEntry("字母", letter.Key.ToString(), letter.Value, DocumentLineText(letter.Value)));
+            entries.Add(new BookmarkEntry("字母", slot, entry.Line, DocumentLineText(entry.Line))
+            {
+                Description = entry.DescriptionOrEmpty,
+            });
         }
 
         foreach (var query in _docOrder.OfType<QueryDocument>().Where(doc => _bookmarkTabs.Contains(doc)))
@@ -72,7 +79,7 @@ internal sealed partial class ShellWindow
     {
         ActiveBookmarks().Remove(entry.Line);
         RemoveSlotLine(ActiveSlots(), entry.Line);
-        RemoveSlotLine(ActiveLetterSlots(), entry.Line);
+        RemoveEntrySlotLine(ActiveBookmarkSlots(), entry.Line);
         RefreshBookmarks();
     }
 
@@ -134,6 +141,15 @@ internal sealed partial class ShellWindow
         }
     }
 
+    private static void RemoveEntrySlotLine(Dictionary<string, BookmarkSlotEntry> slots, int line)
+    {
+        var stale = slots.Where(pair => pair.Value.Line == line).Select(static pair => pair.Key).ToList();
+        foreach (var key in stale)
+        {
+            slots.Remove(key);
+        }
+    }
+
     private string DocumentLineText(int line)
     {
         var safe = Math.Clamp(line, 1, _editor.Document.LineCount);
@@ -184,10 +200,10 @@ internal sealed partial class ShellWindow
             }
         }
 
-        var letters = ActiveLetterSlots();
+        var letters = ActiveBookmarkSlots();
         foreach (var letter in BookmarkMnemonic.Letters)
         {
-            if (!letters.ContainsKey(letter))
+            if (!letters.ContainsKey(letter.ToString()))
             {
                 SetBookmarkLetter(letter);
                 return letter.ToString();
@@ -319,6 +335,16 @@ internal sealed partial class ShellWindow
     internal BookmarksListView BuildBookmarksListViewForTest() => BuildBookmarksListView();
 
     internal int CaretLineForTest => _editor.TextArea.Caret.Line;
+
+    internal int CaretColumnForTest => _editor.TextArea.Caret.Column;
+
+    internal void SetCaretForTest(int line, int column)
+    {
+        var safeLine = Math.Clamp(line, 1, _editor.Document.LineCount);
+        var maxColumn = _editor.Document.GetLineByNumber(safeLine).Length + 1;
+        _editor.TextArea.Caret.Line = safeLine;
+        _editor.TextArea.Caret.Column = Math.Clamp(column, 1, maxColumn);
+    }
 
     internal BookmarkViewOptions BookmarkOptionsForTest => _bookmarkOptions;
 
