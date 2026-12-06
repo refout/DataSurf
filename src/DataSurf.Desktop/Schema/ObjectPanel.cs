@@ -123,9 +123,13 @@ internal sealed class ObjectPanel : Border
             Children = { copyDdl, saveDdl, openDdl },
         };
 
+        _optionsRow = BuildOptionsRow();
+
         var ddlBody = new DockPanel();
         DockPanel.SetDock(ddlActions, Dock.Top);
         ddlBody.Children.Add(ddlActions);
+        DockPanel.SetDock(_optionsRow, Dock.Top);
+        ddlBody.Children.Add(_optionsRow);
         ddlBody.Children.Add(_ddlScroll);
 
         foreach (var block in new[] { _privilegeText, _dependencyText })
@@ -165,6 +169,10 @@ internal sealed class ObjectPanel : Border
 
     private bool _loadingDdl;
 
+    private readonly DdlEditorOptions _ddlOptions = DdlEditorOptions.Default();
+
+    private StackPanel? _optionsRow;
+
     /// <summary>顶部小动作按钮：文字小、无边框，跟工具条口径一致。</summary>
     private static Button DdlAction(string text, Action click)
     {
@@ -178,6 +186,70 @@ internal sealed class ObjectPanel : Border
         };
         button.Click += (_, _) => click();
         return button;
+    }
+
+    private StackPanel BuildOptionsRow()
+    {
+        var row = new StackPanel
+        {
+            Orientation = Avalonia.Layout.Orientation.Horizontal,
+            Spacing = 8,
+            Margin = new Thickness(8, 0, 8, 6),
+        };
+
+        row.Children.Add(OptionToggle("带 schema", () => _ddlOptions.IncludeSchema, value => _ddlOptions.IncludeSchema = value));
+        row.Children.Add(OptionToggle("引号", () => _ddlOptions.QuoteIdentifiers, value => _ddlOptions.QuoteIdentifiers = value));
+        row.Children.Add(OptionToggle("注释", () => _ddlOptions.IncludeComments, value => _ddlOptions.IncludeComments = value));
+        row.Children.Add(OptionToggle("索引", () => _ddlOptions.IncludeIndexes, value => _ddlOptions.IncludeIndexes = value));
+
+        row.Children.Add(new Panel { Width = 8 });
+
+        var reset = DdlAction("重置选项", () =>
+        {
+            _ddlOptions.ResetToDefaults();
+            ApplyOptionsVisibility();
+        });
+        var hide = DdlAction("隐藏选项", () =>
+        {
+            _ddlOptions.HideOptions();
+            ApplyOptionsVisibility();
+        });
+        var toggle = DdlAction("切换选项", () =>
+        {
+            _ddlOptions.ToggleOptionsVisibility();
+            ApplyOptionsVisibility();
+        });
+        row.Children.Add(reset);
+        row.Children.Add(hide);
+        row.Children.Add(toggle);
+        return row;
+    }
+
+    private TextBlock OptionToggle(string text, Func<bool> get, Action<bool> set)
+    {
+        var label = new TextBlock
+        {
+            FontSize = 11,
+            Foreground = Palette.Muted,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+
+        void Paint() => label.Text = (get() ? "● " : "○ ") + text;
+        label.PointerPressed += (_, _) =>
+        {
+            set(!get());
+            Paint();
+        };
+        Paint();
+        return label;
+    }
+
+    private void ApplyOptionsVisibility()
+    {
+        if (_optionsRow is not null)
+        {
+            _optionsRow.IsVisible = _ddlOptions.OptionsVisible;
+        }
     }
 
     private async Task CopyDdlAsync()
@@ -215,9 +287,11 @@ internal sealed class ObjectPanel : Border
         }
 
         var path = file.TryGetLocalPath() ?? Path.Combine(Path.GetTempPath(), file.Name);
-        await File.WriteAllTextAsync(path, _ddl.Text);
+        await SaveDdlToPathAsync(path);
         SetStatus("已保存：" + path);
     }
+
+    private Task SaveDdlToPathAsync(string path) => File.WriteAllTextAsync(path, _ddl.Text);
 
     public void Hide()
     {
@@ -286,6 +360,21 @@ internal sealed class ObjectPanel : Border
     internal string CurrentNameForTest => _name;
 
     internal string CurrentKindForTest => _kind;
+
+    /// <summary>自检用：DDL 正文与选项状态；动作按钮不经过文件选择器时走这里。</summary>
+    internal string CurrentDdlForTest => _ddl.Text ?? string.Empty;
+
+    internal DdlEditorOptions DdlOptionsForTest => _ddlOptions;
+
+    internal Task SaveDdlToPathForTestAsync(string path) => SaveDdlToPathAsync(path);
+
+    internal void OpenInConsoleForTest()
+    {
+        if (!string.IsNullOrWhiteSpace(_ddl.Text))
+        {
+            OpenDdlRequested?.Invoke(_ddl.Text);
+        }
+    }
 
     internal void ShowDetailTabForDebug(string tab)
     {
@@ -492,32 +581,10 @@ internal sealed class ObjectPanel : Border
 
         try
         {
-            var result = await _session.ExecuteWithParametersAsync(
-                """
-                select distinct vn.nspname || '.' || v.relname, '视图'
-                from pg_depend d
-                join pg_rewrite r on r.oid = d.objid
-                join pg_class v on v.oid = r.ev_class
-                join pg_namespace vn on vn.oid = v.relnamespace
-                where d.refobjid = to_regclass(format('%I.%I', @p1, @p2))
-                  and v.oid <> d.refobjid
-                union all
-                select fn.nspname || '.' || t.relname, '外键'
-                from pg_constraint f
-                join pg_class t on t.oid = f.conrelid
-                join pg_namespace fn on fn.oid = t.relnamespace
-                where f.contype = 'f'
-                  and f.confrelid = to_regclass(format('%I.%I', @p1, @p2))
-                order by 2, 1
-                """,
-                new object?[] { _container, _name },
-                DataSurf.Abstractions.SqlParameterStyle.Named,
-                CancellationToken.None);
-
-            _dependencyText.Text = result.Rows.Count == 0
+            var family = await SchemaRestFamily.LoadAsync(_session, _container, _name, CancellationToken.None);
+            _dependencyText.Text = family.Count == 0
                 ? "没有依赖此对象的视图或外键。"
-                : string.Join("\n", result.Rows.Select(row =>
-                    Convert.ToString(row[1]) + "  " + Convert.ToString(row[0])));
+                : string.Join("\n", family.Select(item => item.Kind + "  " + item.Name));
         }
         catch (Exception ex)
         {
