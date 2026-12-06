@@ -14,6 +14,8 @@ internal sealed class SqlLineColorizer : DocumentColorizingTransformer
 
     private string _source = string.Empty;
 
+    /// <summary>重新切词并缓存源码与令牌，供逐行着色使用。</summary>
+    /// <param name="text">当前编辑器正文。</param>
     public void Refresh(string text)
     {
         _source = text ?? string.Empty;

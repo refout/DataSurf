@@ -9,12 +9,16 @@ namespace DataSurf.Desktop.Editors;
 /// </summary>
 internal static class EditorGutterStyle
 {
+    /// <summary>订阅编辑器挂树事件，在视觉树就绪后应用行栏分隔线样式。</summary>
+    /// <param name="editor">目标编辑器。</param>
     public static void Attach(TextEditor editor)
     {
         editor.AttachedToVisualTree += (_, _) =>
             Dispatcher.UIThread.Post(() => Apply(editor), DispatcherPriority.Loaded);
     }
 
+    /// <summary>直接刷新行栏分隔线的颜色与透明度。</summary>
+    /// <param name="editor">目标编辑器。</param>
     public static void Apply(TextEditor editor)
     {
         if (!editor.IsAttachedToVisualTree())

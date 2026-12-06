@@ -18,6 +18,10 @@ internal sealed class SqlInlineAssistant
         _columns = columns;
     }
 
+    /// <summary>在光标处解析前缀，返回可插入的补全候选。</summary>
+    /// <param name="text">当前正文。</param>
+    /// <param name="caret">光标位置。</param>
+    /// <returns>补全候选列表。</returns>
     public IReadOnlyList<CompletionItem> Complete(string text, int caret)
     {
         text ??= string.Empty;
