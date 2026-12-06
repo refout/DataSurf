@@ -10,8 +10,8 @@
 | --- | --- |
 | `docs/features.md` v2.5（F01–F45，237 条验收断言） | 屏幕要覆盖的功能与状态 |
 | `docs/architecture.md` v2.9 | 名词口径、模块边界、编辑器能力基线 |
-| `prototype/craft-datagrip/capture/datagrip-live.png`（1936×1048 真机截图） | 几何与配色的像素基准（DataGrip 2026 深色 Darcula） |
-| `prototype/main-window.html`（40 屏） | 本规范的唯一实现载体，所有数值以该文件为准 |
+| DataGrip 2026 深色 Darcula 真机截图（历史资产，已从仓库移除） | 几何与配色的像素基准 |
+| 40 屏原型 `main-window.html`（历史资产，已从仓库移除） | 早期实现载体；现行数值以本文表格为准，历史版本见 git 记录 |
 
 ## 2. 画布与栅格
 
@@ -172,7 +172,6 @@
 
 | 文件 | 说明 |
 | --- | --- |
-| `prototype/main-window.html` | 40 屏原型，单文件自包含，顶部按钮切屏 |
-| `docs/ui-spec.md` | 本文 |
+| `docs/ui-spec.md` | 本文，现行界面规范；40 屏原型已从仓库移除，历史版本见 git 记录 |
 | `docs/ui-coverage.md` | F01–F45 ↔ 屏幕覆盖矩阵与缺口 |
 | `docs/ui-handoff.md` | 交接给实现方的说明 |
