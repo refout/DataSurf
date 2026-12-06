@@ -9,8 +9,15 @@ namespace DataSurf.Editor;
 public sealed class SqlCompletionProvider : ICompletionProvider
 {
     private readonly IReadOnlyDictionary<string, IReadOnlyList<string>> _schema;
+    private readonly string _dialectId;
 
-    public SqlCompletionProvider(IReadOnlyDictionary<string, IReadOnlyList<string>> schema) => _schema = schema;
+    public SqlCompletionProvider(
+        IReadOnlyDictionary<string, IReadOnlyList<string>> schema,
+        string? dialectId = null)
+    {
+        _schema = schema;
+        _dialectId = (dialectId ?? "ansi").ToLowerInvariant();
+    }
 
     public Task<IReadOnlyList<CompletionItem>> GetAsync(CompletionRequest request, CancellationToken cancellationToken)
     {
@@ -48,7 +55,7 @@ public sealed class SqlCompletionProvider : ICompletionProvider
 
         foreach (var keyword in SqlKeywordCatalog.All)
         {
-            if (Accept(keyword.Name, prefix) && seen.Add("k:" + keyword.Name))
+            if (DialectHasIdentifier(keyword.Name) && Accept(keyword.Name, prefix) && seen.Add("k:" + keyword.Name))
             {
                 items.Add(new CompletionItem(keyword.Name, "keyword", keyword.Category, Rank: 2));
             }
@@ -56,7 +63,7 @@ public sealed class SqlCompletionProvider : ICompletionProvider
 
         foreach (var function in SqlFunctionCatalog.All)
         {
-            if (Accept(function.Name, prefix) && seen.Add("f:" + function.Name))
+            if (DialectHasIdentifier(function.Name) && Accept(function.Name, prefix) && seen.Add("f:" + function.Name))
             {
                 items.Add(new CompletionItem(function.Name, "function", function.Category, Rank: 3));
             }
@@ -64,7 +71,7 @@ public sealed class SqlCompletionProvider : ICompletionProvider
 
         foreach (var function in SqlFunctionCatalogMore.All)
         {
-            if (Accept(function.Name, prefix) && seen.Add("f:" + function.Name))
+            if (DialectHasIdentifier(function.Name) && Accept(function.Name, prefix) && seen.Add("f:" + function.Name))
             {
                 items.Add(new CompletionItem(function.Name, "function", function.Category, Rank: 3));
             }
@@ -72,7 +79,7 @@ public sealed class SqlCompletionProvider : ICompletionProvider
 
         foreach (var keyword in Spelling.Keywords)
         {
-            if (Accept(keyword, prefix) && seen.Add("k:" + keyword))
+            if (DialectHasIdentifier(keyword) && Accept(keyword, prefix) && seen.Add("k:" + keyword))
             {
                 items.Add(new CompletionItem(keyword, "keyword", null, Rank: 2));
             }
@@ -82,16 +89,37 @@ public sealed class SqlCompletionProvider : ICompletionProvider
             items.OrderBy(i => i.Rank).Take(200).ToArray());
     }
 
+    /// <summary>方言过滤：pg_* 系统标识符与 PostGIS ST_* 只在 PostgreSQL 方言出现。</summary>
+    private bool DialectHasIdentifier(string name)
+    {
+        var pgOnly = name.StartsWith("pg_", StringComparison.OrdinalIgnoreCase)
+                     || name.StartsWith("st_", StringComparison.OrdinalIgnoreCase);
+        if (!pgOnly)
+        {
+            return true;
+        }
+
+        return _dialectId is "postgres" or "postgresql" or "ansi";
+    }
+
     private static bool Accept(string candidate, string prefix) =>
         prefix.Length == 0 || candidate.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>光标左侧正在输入的词。空串表示刚敲完空白，应列全量。</summary>
+    /// <summary>
+    /// 光标左侧正在输入的词。跨过 `别名.` 取点号后的片段；空串表示刚敲完空白或点号，应列全量。
+    /// </summary>
     private static string ReadPrefix(string text, int caret)
     {
         var start = caret;
         while (start > 0 && (char.IsLetterOrDigit(text[start - 1]) || text[start - 1] is '_' or '$'))
         {
             start--;
+        }
+
+        if (start > 0 && text[start - 1] == '.')
+        {
+            // `u.` 之后补列名：别名片段不参与前缀匹配。
+            return string.Empty;
         }
 
         return text[start..caret];

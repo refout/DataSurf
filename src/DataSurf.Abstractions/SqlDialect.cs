@@ -30,6 +30,12 @@ public interface ISqlDialect
 
     /// <summary>把语句包成 Analyze 计划 JSON 查询（结果再交给 ShowPlan 解析）；不支持时返回 null。</summary>
     string? ExplainAnalyzeJson(string body) => null;
+
+    /// <summary>把语句包成估算计划原文查询（文本 / 传统格式，不真跑语句）；不支持时返回 null。</summary>
+    string? ExplainPlanRaw(string body) => null;
+
+    /// <summary>该方言是否提供角色 / 仓库（Warehouse）选择器；仅 Snowflake 类方言为 true。</summary>
+    bool SupportsRoleWarehouse => false;
 }
 
 /// <summary>ANSI/PG/SQLite 共用：双引号标识符，limit 后置 offset。</summary>
@@ -52,6 +58,12 @@ public class AnsiSqlDialect : ISqlDialect
 
     /// <summary>ANSI 基线不提供 Analyze 计划 JSON；子方言按需覆盖。</summary>
     public virtual string? ExplainAnalyzeJson(string body) => null;
+
+    /// <summary>ANSI 基线不提供估算计划原文；子方言按需覆盖。</summary>
+    public virtual string? ExplainPlanRaw(string body) => null;
+
+    /// <summary>ANSI 基线没有角色 / 仓库选择概念。</summary>
+    public virtual bool SupportsRoleWarehouse => false;
 }
 
 /// <summary>SQLite：双引号标识符，没有 truncate，清空用 delete。</summary>
@@ -78,6 +90,10 @@ public sealed class PostgresSqlDialect : AnsiSqlDialect
 
     public override string? ExplainAnalyzeJson(string body) =>
         "explain (analyze true, buffers true, verbose false, format json) " + body;
+
+    /// <summary>估算计划原文：固定 TEXT 格式，不真跑语句。</summary>
+    public override string? ExplainPlanRaw(string body) =>
+        "explain (format text) " + body;
 }
 
 /// <summary>MySQL/MariaDB：反引号，limit 后置 offset。</summary>
@@ -95,8 +111,11 @@ public sealed class MySqlDialect : ISqlDialect
 
     public string IdentitySuffix(string typeName) => " auto_increment";
 
-    /// <summary>MySQL 通用入口不提供 Analyze 原文计划。</summary>
-    public string? ExplainAnalyze(string body) => null;
+    /// <summary>MySQL 8.0+：EXPLAIN ANALYZE 真执行语句并返回实际行数 / 耗时。</summary>
+    public string? ExplainAnalyze(string body) => "explain analyze " + body;
+
+    /// <summary>估算计划原文：传统（TRADITIONAL）文本格式。</summary>
+    public string? ExplainPlanRaw(string body) => "explain format=traditional " + body;
 }
 
 /// <summary>SQL Server：方括号，offset/fetch 必须带 order by，调用方负责保证有排序。</summary>
@@ -114,8 +133,19 @@ public sealed class SqlServerDialect : ISqlDialect
 
     public string IdentitySuffix(string typeName) => " identity(1,1)";
 
-    /// <summary>SQL Server 不提供 Analyze 原文计划。</summary>
+    /// <summary>SQL Server 的 Analyze 走会话级 STATISTICS PROFILE 开关，方言不拼单条 SQL。</summary>
     public string? ExplainAnalyze(string body) => null;
+
+    /// <summary>SQL Server 的估算计划走会话级 SHOWPLAN_ALL 开关，方言不拼单条 SQL。</summary>
+    public string? ExplainPlanRaw(string body) => null;
+}
+
+/// <summary>Snowflake：ANSI 引号与分页，是唯一提供角色 / 仓库（Warehouse）选择器的方言。</summary>
+public sealed class SnowflakeSqlDialect : AnsiSqlDialect
+{
+    public override string Id => "snowflake";
+
+    public override bool SupportsRoleWarehouse => true;
 }
 
 /// <summary>按 provider id 选择方言；未知 provider 退回 ANSI，不假装支持。</summary>
@@ -130,6 +160,7 @@ public static class SqlDialects
         "sqlite" => new SqliteSqlDialect(),
         "mysql" or "mariadb" => new MySqlDialect(),
         "sqlserver" or "mssql" => new SqlServerDialect(),
+        "snowflake" => new SnowflakeSqlDialect(),
         _ => new AnsiSqlDialect(),
     };
 }
