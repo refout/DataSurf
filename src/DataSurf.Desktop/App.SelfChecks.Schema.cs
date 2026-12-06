@@ -39,6 +39,8 @@ public partial class App
             await ConsoleRestSelfCheck.RunAsync(window);
         if (Environment.GetEnvironmentVariable("DS_UI_TREEREST") == "1")
             await TreeRestSelfCheck.RunAsync(window);
+        if (Environment.GetEnvironmentVariable("DS_UI_TREEOPS") == "1")
+            await TreeOpsSelfCheck.RunAsync(window);
         if (Environment.GetEnvironmentVariable("DS_UI_NAVREST") == "1")
             await NavRestSelfCheck.RunAsync(window);
         if (Environment.GetEnvironmentVariable("DS_UI_SESSIONS") == "1")
