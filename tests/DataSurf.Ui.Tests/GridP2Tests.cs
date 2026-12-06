@@ -1,4 +1,5 @@
-using DataSurf.Desktop.Grid;
+using DataSurf.Desktop.Grid.Export;
+using DataSurf.Desktop.Grid.Columns;
 
 namespace DataSurf.Ui.Tests;
 

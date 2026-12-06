@@ -8,7 +8,6 @@
 #   - DataSurf.Core/Schema 为本次实测新增超标（23 个），需在 Core 侧拆分后移出。
 DataSurf.Desktop/Schema
 DataSurf.Desktop/Shell
-DataSurf.Desktop/Grid
 DataSurf.Desktop/Workspace
 DataSurf.Desktop/Connections
 DataSurf.Core/Schema
