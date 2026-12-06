@@ -685,10 +685,15 @@ public partial class App
 
         if (Environment.GetEnvironmentVariable("DS_UI_USAGE") is { Length: > 0 } usageTarget)
         {
-            var usageParts = usageTarget.Split(':', 2);
-            Console.WriteLine(await window.DebugUsagesAsync(
-                usageParts.Length > 1 ? usageParts[0] : "public",
-                usageParts.Length > 1 ? usageParts[1] : usageParts[0]));
+            if (usageTarget.Contains(':', StringComparison.Ordinal))
+            {
+                var usageParts = usageTarget.Split(':', 2);
+                Console.WriteLine(await window.DebugUsagesAsync(usageParts[0], usageParts[1]));
+            }
+            else
+            {
+                await UsageSelfCheck.RunAsync(window);
+            }
         }
 
         if (Environment.GetEnvironmentVariable("DS_UI_INSERTTPL") is { Length: > 0 } insertTarget)
