@@ -163,6 +163,112 @@ public class SqlServerProviderTests
         Assert.Single(page.Rows);
     }
 
+    /// <summary>
+    /// 门控集成：在真实 SQL Server 上建临时库与带外键、唯一索引的表，核对列、索引、
+    /// 外键、定义、参数化写入与事务回滚，结束后删表删库。
+    /// </summary>
+    [Fact]
+    public async Task RealInstance_BuildsSchema_AndRollsBackTransaction()
+    {
+        var connectionString = Environment.GetEnvironmentVariable("DS_MSSQL_CONN");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            return;
+        }
+
+        const string database = "datasurf_it";
+        var token = CancellationToken.None;
+        var factory = new SqlServerProviderFactory();
+
+        await using (var admin = await factory.OpenAsync(
+            new ConnectionProfile("sqlserver", "probe", connectionString),
+            token))
+        {
+            await admin.ExecuteAsync(
+                "if db_id('" + database + "') is null create database " + database,
+                token);
+        }
+
+        var builder = new SqlConnectionStringBuilder(connectionString) { InitialCatalog = database };
+        await using var session = await factory.OpenAsync(
+            new ConnectionProfile("sqlserver", "probe", builder.ConnectionString),
+            token);
+        await session.PingAsync(token);
+
+        try
+        {
+            await session.ExecuteAsync(
+                "create table dbo.it_users (id int identity(1,1) primary key, name nvarchar(32) not null, " +
+                "constraint uq_it_users_name unique (name))",
+                token);
+            await session.ExecuteAsync(
+                "create table dbo.it_orders (id int identity(1,1) primary key, user_id int not null, " +
+                "amount decimal(10,2) not null, created_at datetime2 default sysutcdatetime(), " +
+                "constraint fk_it_orders_user foreign key (user_id) references dbo.it_users (id))",
+                token);
+
+            var objects = await session.GetObjectsAsync(database, token);
+            Assert.Contains(objects, o => o.Name == "it_users" && o.Kind == "table");
+            Assert.Contains(objects, o => o.Name == "it_orders" && o.Kind == "table");
+
+            var columns = await session.GetColumnsAsync(database, "it_orders", token);
+            Assert.Equal(4, columns.Count);
+            var idColumn = columns.Single(c => c.Name == "id");
+            Assert.True(idColumn.IsPrimaryKey);
+            Assert.True(idColumn.IsIdentity);
+            Assert.False(columns.Single(c => c.Name == "user_id").Nullable);
+
+            var indexes = await session.GetIndexesAsync(database, "it_orders", token);
+            Assert.Contains(indexes, i => i.IsPrimary && i.Columns.SequenceEqual(new[] { "id" }));
+            var userIndexes = await session.GetIndexesAsync(database, "it_users", token);
+            Assert.Contains(userIndexes, i => !i.IsPrimary && i.IsUnique);
+
+            var foreignKey = Assert.Single(await session.GetForeignKeysAsync(database, "it_orders", token));
+            Assert.Equal("user_id", foreignKey.Column);
+            Assert.Equal("it_users", foreignKey.RefTable);
+            Assert.Equal("id", foreignKey.RefColumn);
+
+            var definition = await session.GetObjectDefinitionAsync(database, "it_orders", token);
+            Assert.NotNull(definition);
+            Assert.Contains("it_orders", definition, StringComparison.Ordinal);
+
+            await session.BeginAsync(token);
+            await session.ExecuteWithParametersAsync(
+                "insert into dbo.it_users (name) values (@p1)",
+                new object?[] { "rollback-me" },
+                SqlParameterStyle.Named,
+                token);
+            Assert.Equal(1, await CountUsersAsync(session, token));
+            Assert.True(session.InTransaction);
+            await session.RollbackAsync(token);
+            Assert.Equal(0, await CountUsersAsync(session, token));
+
+            await session.BeginAsync(token);
+            await session.ExecuteWithParametersAsync(
+                "insert into dbo.it_users (name) values (@p1), (@p2)",
+                new object?[] { "alice", "bob" },
+                SqlParameterStyle.Named,
+                token);
+            await session.CommitAsync(token);
+            Assert.Equal(2, await CountUsersAsync(session, token));
+
+            var planned = await session.ExplainAsync("select * from dbo.it_users", token);
+            Assert.NotEmpty(planned.Rows);
+        }
+        finally
+        {
+            await session.ExecuteAsync("drop table if exists dbo.it_orders", token);
+            await session.ExecuteAsync("drop table if exists dbo.it_users", token);
+        }
+    }
+
+    private static async Task<int> CountUsersAsync(IDbSession session, CancellationToken token)
+    {
+        var counted = await session.ExecuteAsync("select count(*) as total from dbo.it_users", token);
+        Assert.Single(counted.Rows);
+        return Convert.ToInt32(counted.Rows[0][0]);
+    }
+
     private static DataTable Table(params (string Name, Type Type, object Value)[] columns)
     {
         var table = new DataTable();
