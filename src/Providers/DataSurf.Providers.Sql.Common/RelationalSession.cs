@@ -37,8 +37,8 @@ public abstract class RelationalSession : IDbSession
 
     public bool InTransaction => _transaction is not null;
 
-    /// <summary>单次读取的行数上限，超出即截断并在结果里标注。</summary>
-    protected virtual int MaxRows => 20_000;
+    /// <summary>单次读取的行数上限，超出即截断并在结果里标注；取值来自界面设置同步的 <see cref="ProviderLimits"/>。</summary>
+    protected virtual int MaxRows => ProviderLimits.ResultRowLimit;
 
     public Task<QueryResult> ExecuteAsync(string text, CancellationToken cancellationToken)
     {

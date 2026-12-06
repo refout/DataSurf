@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using DataSurf.Abstractions;
 using DataSurf.Core.Localization;
 using DataSurf.Core.Schema;
 
@@ -24,6 +25,9 @@ public sealed class UiSettings
 
     /// <summary>表数据页默认取多少行；新开的页生效，已打开的不变。</summary>
     public int DefaultRowLimit { get; set; } = 500;
+
+    /// <summary>单次结果集读取行数上限；默认 20000，硬上限 100 万，超出即截断并提示。</summary>
+    public int ResultRowLimit { get; set; } = 20_000;
 
     /// <summary>建立连接的默认超时秒数。</summary>
     public int ConnectTimeoutSeconds { get; set; } = 15;
@@ -264,6 +268,11 @@ public sealed class UiSettings
             if (root.TryGetProperty("defaultRowLimit", out var rowLimit) && rowLimit.TryGetInt32(out var limit))
             {
                 settings.DefaultRowLimit = Math.Max(50, limit);
+            }
+
+            if (root.TryGetProperty("resultRowLimit", out var resultLimit) && resultLimit.TryGetInt32(out var rowCap))
+            {
+                settings.ResultRowLimit = Math.Clamp(rowCap, ProviderLimits.MinResultRowLimit, ProviderLimits.MaxResultRowLimit);
             }
 
             if (root.TryGetProperty("connectTimeoutSeconds", out var connectTimeout) && connectTimeout.TryGetInt32(out var connectSeconds))
@@ -725,6 +734,7 @@ public sealed class UiSettings
             writer.WriteBoolean("darkTheme", DarkTheme);
             writer.WriteString("themeMode", ThemeMode);
             writer.WriteNumber("defaultRowLimit", DefaultRowLimit);
+            writer.WriteNumber("resultRowLimit", ResultRowLimit);
             writer.WriteNumber("connectTimeoutSeconds", ConnectTimeoutSeconds);
             writer.WriteNumber("commandTimeoutSeconds", CommandTimeoutSeconds);
             writer.WriteString("logLevel", LogLevel);

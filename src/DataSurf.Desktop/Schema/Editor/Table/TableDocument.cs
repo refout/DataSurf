@@ -686,6 +686,7 @@ internal sealed partial class TableDocument : UserControl
         _countCancel?.Cancel();
         _countCancel?.Dispose();
         _countCancel = null;
+        _grid.Release();
         _lastResult = null;
         _historyEntries.Clear();
         _orders.Clear();

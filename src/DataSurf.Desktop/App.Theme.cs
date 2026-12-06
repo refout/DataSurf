@@ -1,3 +1,4 @@
+using DataSurf.Abstractions;
 using DataSurf.Core.Localization;
 using DataSurf.Core.Settings;
 
@@ -24,6 +25,7 @@ public partial class App
         LocalizationService.Instance.Apply(settings.Language);
         ThemeManager.Apply(settings);
         DataSurf.Core.Diagnostics.Log.SetLevel(settings.LogLevel);
+        ProviderLimits.ResultRowLimit = ProviderLimits.ClampResultRowLimit(settings.ResultRowLimit);
         return settings;
     }
 }
