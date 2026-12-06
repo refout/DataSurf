@@ -1,0 +1,224 @@
+using System.Globalization;
+using DataSurf.Core.Console;
+
+namespace DataSurf.Core.Tests.Console;
+
+/// <summary>
+/// 跨方言计划归一：PG/MySQL JSON、SQLite QP 行、MSSQL XML 都要落到同一棵 PlanNode 树；
+/// 拿不到计划时必须返回显式原因，不允许空壳通过。
+/// </summary>
+public sealed class PlanTreeParserTests
+{
+    private const string PgPlan = """
+        [
+          {
+            "Plan": {
+              "Node Type": "Seq Scan",
+              "Relation Name": "users",
+              "Plan Rows": 100,
+              "Total Cost": 25.0,
+              "Actual Total Time": 1.234,
+              "Actual Rows": 50,
+              "Plans": [
+                { "Node Type": "Index Scan", "Relation Name": "idx_users_id", "Plan Rows": 5 }
+              ]
+            }
+          }
+        ]
+        """;
+
+    private const string MysqlPlan = """
+        {
+          "query_block": {
+            "select_id": 1,
+            "cost_info": { "query_cost": "1.5" },
+            "table": { "table_name": "users", "access_type": "ALL", "rows_examined_per_scan": 100 }
+          }
+        }
+        """;
+
+    private const string SqlServerPlan = """
+        <ShowPlanXML><BatchSequence><Batch><Statements><StmtSimple><QueryPlan>
+          <RelOp PhysicalOp="Index Scan" EstimateRows="12" EstimateTotalCost="3.4" ActualRows="10" ActualElapsedMS="2.1">
+            <Object Table="[dbo].[users]" />
+            <RelOp PhysicalOp="Index Seek" EstimateRows="2" />
+          </RelOp>
+        </QueryPlan></StmtSimple></Statements></Batch></BatchSequence></ShowPlanXML>
+        """;
+
+    [Fact]
+    public void ParsesPostgresJsonIntoTreeWithMetrics()
+    {
+        var result = PlanTreeParser.TryParseJson(PgPlan, mysql: false);
+
+        Assert.True(result.Parsed);
+        Assert.NotNull(result.Root);
+        Assert.Equal(2, result.NodeCount);
+        Assert.Equal("Seq Scan", result.Root!.Operation);
+        Assert.Equal("users", result.Root.Object);
+        Assert.Equal(100, result.Root.EstimatedRows);
+        Assert.Equal(50, result.Root.ActualRows);
+        Assert.Equal(25.0, result.Root.Cost);
+        Assert.Equal(1.234, result.Root.ActualTimeMs);
+        Assert.Single(result.Root.Children);
+        Assert.Equal("Index Scan", result.Root.Children[0].Operation);
+    }
+
+    [Fact]
+    public void ParsesMysqlJsonNestedTable()
+    {
+        var result = PlanTreeParser.TryParseJson(MysqlPlan, mysql: true);
+
+        Assert.True(result.Parsed);
+        Assert.Equal(2, result.NodeCount);
+        Assert.Equal("Query Block", result.Root!.Operation);
+        Assert.Equal(1.5, result.Root.Cost);
+        var table = Assert.Single(result.Root.Children);
+        Assert.Equal("ALL", table.Operation);
+        Assert.Equal("users", table.Object);
+        Assert.Equal(100, table.EstimatedRows);
+    }
+
+    [Fact]
+    public void ParsesSqliteQpRowsIntoParentTree()
+    {
+        var rows = new[]
+        {
+            new SqlitePlanRow(0, -1, "SEARCH users USING INDEX idx_users_id (id=?)"),
+            new SqlitePlanRow(1, 0, "SCAN orders"),
+        };
+
+        var result = PlanTreeParser.ParseSqlite(rows);
+
+        Assert.True(result.Parsed);
+        Assert.Equal(2, result.NodeCount);
+        Assert.Equal("SEARCH", result.Root!.Operation);
+        Assert.Equal("users", result.Root.Object);
+        Assert.Equal("SCAN", result.Root.Children[0].Operation);
+        Assert.Equal("orders", result.Root.Children[0].Object);
+    }
+
+    [Fact]
+    public void ParsesSqlServerXmlRelOpTree()
+    {
+        var result = PlanTreeParser.ParseSqlServerXml(SqlServerPlan);
+
+        Assert.True(result.Parsed);
+        Assert.Equal(2, result.NodeCount);
+        Assert.Equal("Index Scan", result.Root!.Operation);
+        Assert.Equal("[dbo].[users]", result.Root.Object);
+        Assert.Equal(12, result.Root.EstimatedRows);
+        Assert.Equal(10, result.Root.ActualRows);
+        Assert.Equal(3.4, result.Root.Cost);
+        Assert.Equal(2.1, result.Root.ActualTimeMs);
+        Assert.Equal("Index Seek", result.Root.Children[0].Operation);
+    }
+
+    [Fact]
+    public void SqlServerWithoutXmlReturnsExplicitDriverLimitNote()
+    {
+        var result = PlanTreeParser.Parse("sqlserver", string.Empty);
+
+        Assert.False(result.Parsed);
+        Assert.NotNull(result.Note);
+        Assert.Contains("驱动", result.Note, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void UnknownProviderReturnsExplicitNote()
+    {
+        var result = PlanTreeParser.Parse("redis", "whatever");
+
+        Assert.False(result.Parsed);
+        Assert.NotNull(result.Note);
+    }
+
+    [Fact]
+    public void ParsesRealPostgresPlanFromProbeDatabase()
+    {
+        const string pgReal = """
+            [
+              {
+                "Plan": {
+                  "Node Type": "Index Scan",
+                  "Index Name": "demo_customer_pkey",
+                  "Relation Name": "demo_customer",
+                  "Total Cost": 8.17,
+                  "Plan Rows": 1
+                }
+              }
+            ]
+            """;
+
+        var result = PlanTreeParser.TryParseJson(pgReal, mysql: false);
+
+        Assert.True(result.Parsed);
+        Assert.Equal(1, result.NodeCount);
+        Assert.Equal("Index Scan", result.Root!.Operation);
+        Assert.Equal("demo_customer", result.Root.Object);
+        Assert.Equal(1, result.Root.EstimatedRows);
+        Assert.Equal(8.17, result.Root.Cost);
+    }
+
+    [Fact]
+    public void ParsesRealMySqlPlanFromProbeDatabase()
+    {
+        const string mysqlReal = """
+            {
+              "query_block": {
+                "select_id": 1,
+                "cost_info": { "query_cost": "1.00" },
+                "table": {
+                  "table_name": "demo_orders",
+                  "access_type": "const",
+                  "rows_examined_per_scan": 1
+                }
+              }
+            }
+            """;
+
+        var result = PlanTreeParser.TryParseJson(mysqlReal, mysql: true);
+
+        Assert.True(result.Parsed);
+        Assert.Equal(2, result.NodeCount);
+        var table = Assert.Single(result.Root!.Children);
+        Assert.Equal("const", table.Operation);
+        Assert.Equal("demo_orders", table.Object);
+        Assert.Equal(1, table.EstimatedRows);
+        Assert.Equal("1.00", result.Root.Cost?.ToString("0.00", CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
+    public void ParsesRealSqlServerShowplanAllRowsFromProbeDatabase()
+    {
+        var rows = new[]
+        {
+            new ShowplanRow(1, 0, null, null, "1", 1, 0.0032831),
+            new ShowplanRow(
+                2,
+                1,
+                "Clustered Index Seek",
+                "Clustered Index Seek",
+                "OBJECT:([datasurf_probe].[dbo].[demo_orders].[PK__demo_ord__3213E83FAEF7DD7C]), SEEK:([dbo].[demo_orders].[id]=@1) ORDERED FORWARD",
+                1,
+                0.0032831),
+        };
+
+        var result = PlanTreeParser.ParseSqlServerShowplanRows(rows);
+
+        Assert.True(result.Parsed);
+        Assert.Equal(2, result.NodeCount);
+        var seek = Assert.Single(result.Root!.Children);
+        Assert.Equal("Clustered Index Seek", seek.Operation);
+        Assert.Contains("demo_orders", seek.Object, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void MalformedJsonReturnsParseErrorNote()
+    {
+        var result = PlanTreeParser.TryParseJson("{ not json", mysql: false);
+
+        Assert.False(result.Parsed);
+        Assert.NotNull(result.Note);
+    }
+}

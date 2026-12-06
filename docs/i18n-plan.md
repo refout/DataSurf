@@ -94,5 +94,15 @@ i18n pseudo=1 clipped=<截断数> checked=<测量文案条数>
 | 菜单剩余叶子项 | `Shell/ShellWindow.Menus.cs` | 本批次未枚举到的次级菜单项、动态目录（SQL 模板/历史/书签）文案 | P4 冻结后第 2 批 |
 | 对话框与提示 | 各 `Dialog` / 确认框 / 状态栏 | 确认弹窗、错误提示、空状态、状态栏与 tooltip | P4 冻结后第 3 批 |
 | 快捷键与帮助 | `Keymap`、Help 页 | 键位方案名、快捷键表、关于页文案 | P4 冻结后第 3 批 |
+| 控制台高级能力 | `Shell/ConsoleAdvActions.cs`、`Core/Console/SqlRefactor.cs` | 重构状态栏提示（光标不在可重构语句上、别名移除 / CTE 提取 / 星号展开说明） | P4 冻结后第 3 批 |
+
+### 8.1 CONSOLE-ADV 待登记键位（本批次新增，尚未入 resx）
+
+| canonical key | zh-CN 草稿 | 出处 |
+| --- | --- | --- |
+| Statement not on caret | 光标不在可重构的语句上 | `ApplyStatementRefactor` 空态提示 |
+| Alias removed; column references not rewritten | 已移除表引用后的别名；列引用里的 别名.列 未自动回退为 表.列 | `SqlRefactor.RemoveAlias` 说明 |
+| Subquery lifted to CTE | 子查询已提为 CTE | `SqlRefactor.LiftSubqueryToCte` 说明 |
+| Column list missing; star preserved | 未提供列清单，星号保留原样；请先刷新表结构再展开 | `SqlRefactor.ExpandStar` 说明 |
 
 每批抽取完成后跑 `DS_UI_I18N=1` 伪本地化自检与 en-US 中文残留扫描，`clipped=0` 且覆盖范围内无 CJK 残留方可合入。

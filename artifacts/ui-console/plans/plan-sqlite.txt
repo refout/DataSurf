@@ -1,0 +1,13 @@
+# SQLite 真实 EXPLAIN（本地临时文件副本）
+
+语句： select id,name from customers where id = 1
+
+## QUERY PLAN 结果行（ExplainAsync，explain query plan）
+
+id | parent | notused | detail
+2  | 0      | 33      | SEARCH customers USING INTEGER PRIMARY KEY (rowid=?)
+
+## 解析结果（ParseSqlite）
+
+- 节点数：1
+- 操作：SEARCH；对象：customers；走 INTEGER PRIMARY KEY
