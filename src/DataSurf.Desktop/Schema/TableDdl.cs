@@ -175,6 +175,10 @@ internal static class TableDdlBuilder
         "SET DEFAULT",
     };
 
+    /// <summary>由草稿生成 CREATE 语句序列。</summary>
+    /// <param name="draft">表结构草稿。</param>
+    /// <param name="providerId">目标提供程序标识。</param>
+    /// <returns>按依赖顺序排列的建表语句。</returns>
     public static IReadOnlyList<string> BuildCreate(TableDraft draft, string providerId)
     {
         var statements = new List<string>();
@@ -269,6 +273,12 @@ internal static class TableDdlBuilder
         return statements;
     }
 
+    /// <summary>由草稿与库内现状比对，生成 ALTER 语句序列。</summary>
+    /// <param name="draft">表结构草稿。</param>
+    /// <param name="currentColumns">现状列信息。</param>
+    /// <param name="currentIndexes">现状索引信息。</param>
+    /// <param name="currentKeys">现状主键与唯一键。</param>
+    /// <param name="currentForeignKeys">现状外键信息。</param>
     public static IReadOnlyList<string> BuildAlter(
         TableDraft draft,
         IReadOnlyList<ColumnInfo> currentColumns,
@@ -591,6 +601,11 @@ internal static class TableDdlBuilder
         return statements;
     }
 
+    /// <summary>按表名、列名与后缀拼一个建议的对象名。</summary>
+    /// <param name="table">表名。</param>
+    /// <param name="columns">参与命名的列名。</param>
+    /// <param name="suffix">追加后缀。</param>
+    /// <returns>拼接后的名称。</returns>
     public static string AutoName(string table, IReadOnlyList<string> columns, string suffix)
     {
         var baseName = table.Length == 0 ? "table" : table;
@@ -602,12 +617,19 @@ internal static class TableDdlBuilder
         return baseName + "_" + suffix;
     }
 
+    /// <summary>给标识符加引号并转义内嵌引号。</summary>
+    /// <param name="identifier">待引用的标识符。</param>
+    /// <returns>带引号的标识符。</returns>
     public static string Quote(string identifier) =>
         "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 
+    /// <summary>给字符串值加单引号并转义内嵌单引号。</summary>
+    /// <param name="value">待转义的字符串。</param>
+    /// <returns>带单引号的字面量。</returns>
     public static string Literal(string value) =>
         "'" + value.Replace("'", "''", StringComparison.Ordinal) + "'";
 
+    /// <summary>外键约束可选动作清单。</summary>
     public static IReadOnlyList<string> Actions => ForeignKeyActions;
 
     private static string Qualify(string schema, string name) =>
