@@ -114,6 +114,27 @@ public sealed class UiSettings
     /// <summary>收藏对象清单（编码后的引用串），由收藏模型读写。</summary>
     public List<string> FavoriteRefs { get; set; } = new();
 
+    /// <summary>查找用法：结果里是否显示注释引用。</summary>
+    public bool UsageFilterComments { get; set; } = true;
+
+    /// <summary>查找用法：结果里是否显示数据库自动生成对象的引用。</summary>
+    public bool UsageFilterGeneratedCode { get; set; } = true;
+
+    /// <summary>查找用法：结果里是否显示导入 / 引用声明子句。</summary>
+    public bool UsageFilterImports { get; set; } = true;
+
+    /// <summary>查找用法：结果里是否显示读访问引用。</summary>
+    public bool UsageFilterReadAccess { get; set; } = true;
+
+    /// <summary>查找用法：结果里是否显示写访问引用。</summary>
+    public bool UsageFilterWriteAccess { get; set; } = true;
+
+    /// <summary>查找用法分组方式，取值见 <c>UsageGroupingMode</c> 名称。</summary>
+    public string UsageGrouping { get; set; } = "Object";
+
+    /// <summary>最近查找用法记录（容器:对象:命中数:时间），由用法模型读写。</summary>
+    public List<string> UsageRecent { get; set; } = new();
+
     /// <summary>默认落在 %APPDATA%\DataSurf\ui.json。</summary>
     public static UiSettings CreateDefault()
     {
@@ -334,6 +355,46 @@ public sealed class UiSettings
                     .Select(static reference => reference!)
                     .ToList();
             }
+
+            if (root.TryGetProperty("usageFilterComments", out var usageComments))
+            {
+                settings.UsageFilterComments = usageComments.GetBoolean();
+            }
+
+            if (root.TryGetProperty("usageFilterGeneratedCode", out var usageGenerated))
+            {
+                settings.UsageFilterGeneratedCode = usageGenerated.GetBoolean();
+            }
+
+            if (root.TryGetProperty("usageFilterImports", out var usageImports))
+            {
+                settings.UsageFilterImports = usageImports.GetBoolean();
+            }
+
+            if (root.TryGetProperty("usageFilterReadAccess", out var usageRead))
+            {
+                settings.UsageFilterReadAccess = usageRead.GetBoolean();
+            }
+
+            if (root.TryGetProperty("usageFilterWriteAccess", out var usageWrite))
+            {
+                settings.UsageFilterWriteAccess = usageWrite.GetBoolean();
+            }
+
+            if (root.TryGetProperty("usageGrouping", out var usageGrouping)
+                && usageGrouping.ValueKind == JsonValueKind.String)
+            {
+                settings.UsageGrouping = usageGrouping.GetString() ?? "Object";
+            }
+
+            if (root.TryGetProperty("usageRecent", out var usageRecent) && usageRecent.ValueKind == JsonValueKind.Array)
+            {
+                settings.UsageRecent = usageRecent.EnumerateArray()
+                    .Select(static item => item.GetString())
+                    .Where(static entry => !string.IsNullOrWhiteSpace(entry))
+                    .Select(static entry => entry!)
+                    .ToList();
+            }
         }
         catch (JsonException)
         {
@@ -422,6 +483,19 @@ public sealed class UiSettings
             foreach (var reference in FavoriteRefs)
             {
                 writer.WriteStringValue(reference);
+            }
+
+            writer.WriteEndArray();
+            writer.WriteBoolean("usageFilterComments", UsageFilterComments);
+            writer.WriteBoolean("usageFilterGeneratedCode", UsageFilterGeneratedCode);
+            writer.WriteBoolean("usageFilterImports", UsageFilterImports);
+            writer.WriteBoolean("usageFilterReadAccess", UsageFilterReadAccess);
+            writer.WriteBoolean("usageFilterWriteAccess", UsageFilterWriteAccess);
+            writer.WriteString("usageGrouping", UsageGrouping);
+            writer.WriteStartArray("usageRecent");
+            foreach (var entry in UsageRecent)
+            {
+                writer.WriteStringValue(entry);
             }
 
             writer.WriteEndArray();

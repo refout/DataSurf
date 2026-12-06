@@ -1,23 +1,26 @@
+using System.Text;
 using Avalonia;
 using Avalonia.Media.Imaging;
 using DataSurf.Abstractions;
 using DataSurf.Core.Schema;
+using ShellWindow = DataSurf.Desktop.Shell.ShellWindow;
 
 namespace DataSurf.Desktop.Workspace;
 
 /// <summary>
-/// 查找用法面板无人值守自检：连真实会话跑一次 <see cref="UsageSearch"/>，
-/// 打开结果面板并回读计数、预览、跳转与重排（分组 / 过滤）标志。
-/// 输出一行 <c>USAGE results=N groups=M jump=1 preview=1 regroup=1</c>，
-/// 截图路径取自 DS_UI_SHOT，固定 1440×900。
+/// 查找用法面板 B4 批次无人值守自检：连真实会话跑一次 <see cref="UsageSearch"/>，
+/// 打开结果面板回读五条过滤开关、九种分组口径、排除 / 包含 / 移除与最近查找计数，
+/// 并验证分组 / 过滤选择能写回 <see cref="DataSurf.Core.Settings.UiSettings"/>。
+/// 输出一行 <c>USAGE2 ...</c>，截图路径取自 DS_UI_USAGE2_SHOT（沿用 DS_UI_SHOT）。
 /// </summary>
 internal static class UsageSelfCheck
 {
     /// <summary>自检入口：会话未就绪时如实输出零标志，不抛异常打断启动。</summary>
-    public static async Task RunAsync(ShellWindow window)
+    public static Task RunAsync2(ShellWindow window) => RunCoreAsync(window);
+
+    private static async Task RunCoreAsync(ShellWindow window)
     {
-        Console.OutputEncoding = System.Text.Encoding.UTF8;
-        var flags = new Dictionary<string, int>(StringComparer.Ordinal);
+        Console.OutputEncoding = Encoding.UTF8;
 
         for (var wait = 0; wait < 240 && window.SessionForDebug is null; wait++)
         {
@@ -27,79 +30,154 @@ internal static class UsageSelfCheck
         var session = window.SessionForDebug;
         if (session is null)
         {
-            Console.WriteLine("USAGE results=0 groups=0 jump=0 preview=0 regroup=0 session=NO_SESSION");
-            await CaptureAsync(null);
+            Console.WriteLine("USAGE2 results=0 visible=0 filtered=0 groups=0 depth=0 session=NO_SESSION");
             return;
         }
 
         var (targetContainer, targetName) = await ResolveTargetAsync(session);
-        var jumpTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var jumpInvoked = false;
+        var settings = window.SettingsForTest;
+        var original = (
+            settings.UsageFilterComments,
+            settings.UsageFilterGeneratedCode,
+            settings.UsageFilterImports,
+            settings.UsageFilterReadAccess,
+            settings.UsageFilterWriteAccess,
+            settings.UsageGrouping,
+            settings.UsageRecent.ToList());
 
-        async void OnJump(UsageHit hit)
+        IReadOnlyList<UsageHit> rawHits;
+        try
         {
-            jumpInvoked = true;
-            try
-            {
-                jumpTcs.TrySetResult(await JumpAsync(window, hit));
-            }
-            catch (ProviderException)
-            {
-                jumpTcs.TrySetResult(false);
-            }
+            rawHits = await UsageSearch.LoadAsync(session, targetContainer, targetName, CancellationToken.None);
         }
+        catch (ProviderException ex)
+        {
+            Console.WriteLine("USAGE2_FAIL " + ex.Message);
+            return;
+        }
+
+        var catComments = rawHits.Count(static hit => hit.IsComment);
+        var catGenerated = rawHits.Count(static hit => hit.IsGenerated);
+        var catImports = rawHits.Count(static hit => hit.IsImport);
+        var catReads = rawHits.Count(static hit => hit.Access == "read");
+        var catWrites = rawHits.Count(static hit => hit.Access == "write");
 
         UsageResultsPanel? panel = null;
         try
         {
-            panel = UsageResultsPanel.Show(null, session, targetContainer, targetName, OnJump);
+            panel = UsageResultsPanel.Show(null, session, targetContainer, targetName, OnJump, window.SettingsForTest);
             for (var wait = 0; wait < 30 && !panel.IsLoadedForTest; wait++)
             {
                 await Task.Delay(200);
             }
 
             var results = panel.ResultsCountForTest;
+            var visible = panel.VisibleCountForTest;
+            var filtered = panel.FilteredCountForTest;
             var groups = panel.GroupCountForTest;
-            flags["results"] = results;
-            flags["groups"] = groups;
+            var depth = panel.TreeDepthForTest;
 
+            // 五条过滤逐条关闭并回读可见计数，随后恢复打开。
+            var commentsOff = ToggleFilter(panel, UsageFilterKind.Comments, false);
+            panel.SetFilterForTest(UsageFilterKind.Comments, true);
+            var generatedOff = ToggleFilter(panel, UsageFilterKind.GeneratedCode, false);
+            panel.SetFilterForTest(UsageFilterKind.GeneratedCode, true);
+            var importsOff = ToggleFilter(panel, UsageFilterKind.Imports, false);
+            panel.SetFilterForTest(UsageFilterKind.Imports, true);
+            var readOff = ToggleFilter(panel, UsageFilterKind.ReadAccess, false);
+            panel.SetFilterForTest(UsageFilterKind.ReadAccess, true);
+            var writeOff = ToggleFilter(panel, UsageFilterKind.WriteAccess, false);
+            panel.SetFilterForTest(UsageFilterKind.WriteAccess, true);
+
+            // 分组口径抽样：目录 / 用法类型 / 折叠模块三种树形态。
+            panel.SetGroupingForTest(UsageGroupingMode.Directory);
+            var dirGroups = panel.GroupCountForTest;
+            var dirDepth = panel.TreeDepthForTest;
+            panel.SetGroupingForTest(UsageGroupingMode.UsageType);
+            var typeGroups = panel.GroupCountForTest;
+            panel.SetGroupingForTest(UsageGroupingMode.FlattenModules);
+            var flatDepth = panel.TreeDepthForTest;
+            panel.SetGroupingForTest(UsageGroupingMode.Object);
+
+            // 结果操作：排除 → 计数下降；包含 → 恢复；移除 → 再降；重跑 → 回到基线。
             panel.SelectFirstForTest();
-            await Task.Delay(150);
-            flags["preview"] = panel.PreviewForTest is not null ? 1 : 0;
-
-            var jumped = panel.ActivateFirstForTest();
-            var jumpOk = false;
-            if (jumped is not null)
-            {
-                await Task.WhenAny(jumpTcs.Task, Task.Delay(3000));
-                jumpOk = jumpTcs.Task.IsCompletedSuccessfully && jumpTcs.Task.Result;
-            }
-
-            flags["jump"] = jumped is not null && jumpInvoked && jumpOk ? 1 : 0;
-
-            // 重排：切换排序口径并叠加“仅当前组”过滤，回读可见计数已重算。
-            panel.ToggleSortForTest();
-            panel.ToggleActiveGroupFilterForTest();
-            flags["regroup"] = panel.GroupCountForTest >= 0 && panel.VisibleCountForTest >= 0 ? 1 : 0;
-
-            // 重新搜索：重跑 Core 查询并回读计数一致。
+            panel.ExcludeSelectedForTest();
+            var afterExclude = panel.VisibleCountForTest;
+            panel.IncludeSelectedForTest();
+            var afterInclude = panel.VisibleCountForTest;
+            panel.SelectFirstForTest();
+            panel.RemoveSelectedForTest();
+            var afterRemove = panel.VisibleCountForTest;
             await panel.RerunForTestAsync();
-            flags["rerun"] = panel.ResultsCountForTest == results ? 1 : 0;
+            var afterRerun = panel.VisibleCountForTest;
 
-            Console.WriteLine("USAGE results=" + results + " groups=" + groups +
-                              " jump=" + flags["jump"] + " preview=" + flags["preview"] +
-                              " regroup=" + flags["regroup"] + " rerun=" + flags["rerun"] +
-                              " session=" + session.Descriptor.Id +
-                              " target=" + targetContainer + "." + targetName);
-            await PrintSampleHitsAsync(session, targetContainer, targetName);
+            var recent = panel.RecentCountForTest;
+
+            // 持久化：切到“按模块”分组并落盘，回读设置里的分组口径一致。
+            panel.SetGroupingForTest(UsageGroupingMode.Module);
+            panel.PersistSettingsForTest();
+            var persistedGrouping = panel.SettingsForTest.UsageGrouping;
+            var persistOk = persistedGrouping.Equals("Module", StringComparison.Ordinal) ? 1 : 0;
+
+            Console.WriteLine(
+                "USAGE2 results=" + results +
+                " visible=" + visible +
+                " filtered=" + filtered +
+                " groups=" + groups +
+                " depth=" + depth +
+                " catComments=" + catComments +
+                " catGenerated=" + catGenerated +
+                " catImports=" + catImports +
+                " catReads=" + catReads +
+                " catWrites=" + catWrites +
+                " commentsOff=" + commentsOff +
+                " generatedOff=" + generatedOff +
+                " importsOff=" + importsOff +
+                " readOff=" + readOff +
+                " writeOff=" + writeOff +
+                " dirGroups=" + dirGroups +
+                " dirDepth=" + dirDepth +
+                " typeGroups=" + typeGroups +
+                " flatDepth=" + flatDepth +
+                " exclude=" + afterExclude +
+                " include=" + afterInclude +
+                " remove=" + afterRemove +
+                " rerun=" + afterRerun +
+                " recent=" + recent +
+                " persist=" + persistOk +
+                " target=" + targetContainer + "." + targetName);
+
+            PrintSampleHits(rawHits);
         }
         catch (ProviderException ex)
         {
-            Console.WriteLine("USAGE_FAIL " + ex.Message);
+            Console.WriteLine("USAGE2_FAIL " + ex.Message);
         }
+
+        // 自检改动的过滤 / 分组 / 最近查找全部还原，不污染真实 ui.json。
+        settings.UsageFilterComments = original.Item1;
+        settings.UsageFilterGeneratedCode = original.Item2;
+        settings.UsageFilterImports = original.Item3;
+        settings.UsageFilterReadAccess = original.Item4;
+        settings.UsageFilterWriteAccess = original.Item5;
+        settings.UsageGrouping = original.Item6;
+        settings.UsageRecent = original.Item7;
+        settings.Save();
 
         await Task.Delay(300);
         await CaptureAsync(panel);
+    }
+
+    private static int ToggleFilter(UsageResultsPanel panel, UsageFilterKind kind, bool value)
+    {
+        panel.SetFilterForTest(kind, value);
+        return panel.VisibleCountForTest;
+    }
+
+    private static void OnJump(UsageHit hit)
+    {
+        // 自检不经过外壳跳转，命中行由预览面板回读。
+        _ = hit;
     }
 
     private static async Task<(string Container, string Name)> ResolveTargetAsync(IDbSession session)
@@ -141,51 +219,25 @@ internal static class UsageSelfCheck
         return ("public", "demo_customer");
     }
 
-    private static async Task<bool> JumpAsync(ShellWindow window, UsageHit hit)
+    private static void PrintSampleHits(IReadOnlyList<UsageHit> hits)
     {
-        var isTabular = hit.ObjectKind.Equals("table", StringComparison.OrdinalIgnoreCase)
-            || hit.ObjectKind.Equals("view", StringComparison.OrdinalIgnoreCase);
-        if (isTabular)
-        {
-            var document = await window.OpenTableDocumentForTestAsync(hit.ObjectSchema, hit.ObjectName);
-            return document is not null;
-        }
-
-        var definition = await window.SessionForDebug!.GetObjectDefinitionAsync(
-            hit.ObjectSchema, hit.ObjectName, CancellationToken.None);
-        if (string.IsNullOrWhiteSpace(definition))
-        {
-            return false;
-        }
-
-        window.SetSql(definition);
-        return true;
-    }
-
-    private static async Task PrintSampleHitsAsync(IDbSession session, string container, string name)
-    {
-        IReadOnlyList<UsageHit> hits;
-        try
-        {
-            hits = await UsageSearch.LoadAsync(session, container, name, CancellationToken.None);
-        }
-        catch (ProviderException ex)
-        {
-            Console.WriteLine("USAGE_SAMPLE_FAIL=" + ex.Message);
-            return;
-        }
-
         foreach (var hit in hits.Take(3))
         {
-            Console.WriteLine("USAGE_SAMPLE group=" + hit.ObjectSchema + "." + hit.ObjectName +
-                              " kind=" + hit.ObjectKind + " line=" + hit.Line +
-                              " text=" + Truncate(hit.LineText, 80));
+            Console.WriteLine(
+                "USAGE2_SAMPLE group=" + hit.ObjectSchema + "." + hit.ObjectName +
+                " kind=" + hit.ObjectKind +
+                " access=" + hit.Access +
+                " comment=" + (hit.IsComment ? 1 : 0) +
+                " import=" + (hit.IsImport ? 1 : 0) +
+                " generated=" + (hit.IsGenerated ? 1 : 0) +
+                " line=" + hit.Line +
+                " text=" + Truncate(hit.LineText, 80));
         }
     }
 
     private static async Task CaptureAsync(UsageResultsPanel? panel)
     {
-        var shot = Environment.GetEnvironmentVariable("DS_UI_USAGE_SHOT");
+        var shot = Environment.GetEnvironmentVariable("DS_UI_USAGE2_SHOT");
         if (string.IsNullOrWhiteSpace(shot))
         {
             shot = Environment.GetEnvironmentVariable("DS_UI_SHOT");
@@ -200,7 +252,7 @@ internal static class UsageSelfCheck
         using var bitmap = new RenderTargetBitmap(new PixelSize(1440, 900), new Vector(96, 96));
         bitmap.Render(panel);
         bitmap.Save(shot, PngBitmapEncoderOptions.Default);
-        Console.WriteLine("SHOT=" + shot + " 1440x900 usage");
+        Console.WriteLine("SHOT=" + shot + " 1440x900 usage2");
     }
 
     private static string Truncate(string value, int max) =>

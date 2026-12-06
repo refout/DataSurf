@@ -704,8 +704,13 @@ public partial class App
             }
             else
             {
-                await UsageSelfCheck.RunAsync(window);
+                await UsageSelfCheck.RunAsync2(window);
             }
+        }
+
+        if (Environment.GetEnvironmentVariable("DS_UI_USAGE2") == "1")
+        {
+            await UsageSelfCheck.RunAsync2(window);
         }
 
         if (Environment.GetEnvironmentVariable("DS_UI_INSERTTPL") is { Length: > 0 } insertTarget)

@@ -6,47 +6,66 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
 using DataSurf.Core.Schema;
+using DataSurf.Core.Settings;
 
 namespace DataSurf.Desktop.Workspace;
 
-/// <summary>结果列表节点：分组头或单条命中。</summary>
-internal abstract record UsageNode;
-
-internal sealed record GroupNode(UsageGroupView Group) : UsageNode;
-
-internal sealed record HitNode(UsageGroupView Group, UsageHit Hit) : UsageNode;
+/// <summary>结果树展开后的一行：节点与缩进层级。</summary>
+internal sealed record UsageRow(UsageTreeNode Node, int Depth);
 
 /// <summary>
-/// 查找用法结果面板：按被引用对象分组展示命中，支持折叠、排序、仅看当前组、
-/// 上下文预览，双击 / 回车经既有文档 / 网格打开路径跳转。查询逻辑在 Core 层
-/// <see cref="UsageSearch"/>，本类只做装配与交互。
+/// 查找用法结果面板：五条过滤、九种分组口径、排除 / 包含 / 移除、最近查找。
+/// 查询逻辑在 Core 层 <see cref="UsageSearch"/>，本类只做装配与交互；
+/// 过滤与分组选择持久化到 <see cref="UiSettings"/>，跨重启保留。
 /// </summary>
 internal sealed class UsageResultsPanel : Window
 {
     private readonly IDbSession _session;
-    private readonly string _targetContainer;
-    private readonly string _targetName;
+    private readonly UiSettings _settings;
+    private string _targetContainer;
+    private string _targetName;
     private readonly Action<UsageHit> _onJump;
     private readonly ListBox _list = new();
     private readonly TextBlock _status = new();
     private readonly TextBlock _preview = new();
-    private readonly CheckBox _onlyActiveGroup = new();
     private readonly Button _sortButton = new();
-    private readonly List<UsageNode> _nodes = new();
+    private readonly List<UsageRow> _rows = new();
+    private readonly HashSet<string> _collapsed = new(StringComparer.Ordinal);
+    private UsageTreeNode? _operatedNode;
     private UsageResultModel _model = new(Array.Empty<UsageHit>());
     private string? _previewText;
     private bool _loaded;
+
+    private static readonly GroupingOption[] GroupingOptions =
+    {
+        new(UsageGroupingMode.Object, "按对象"),
+        new(UsageGroupingMode.Directory, "按目录"),
+        new(UsageGroupingMode.DirectoryStructure, "按目录结构"),
+        new(UsageGroupingMode.FileStructure, "按文件结构"),
+        new(UsageGroupingMode.FlattenModules, "折叠模块"),
+        new(UsageGroupingMode.Module, "按模块"),
+        new(UsageGroupingMode.Scope, "按作用域"),
+        new(UsageGroupingMode.UsageType, "按用法类型"),
+        new(UsageGroupingMode.ShortFilePath, "短文件名"),
+    };
+
+    internal sealed record GroupingOption(UsageGroupingMode Mode, string Label)
+    {
+        public override string ToString() => Label;
+    }
 
     private UsageResultsPanel(
         IDbSession session,
         string targetContainer,
         string targetName,
-        Action<UsageHit> onJump)
+        Action<UsageHit> onJump,
+        UiSettings? settings)
     {
         _session = session;
         _targetContainer = targetContainer;
         _targetName = targetName;
         _onJump = onJump;
+        _settings = settings ?? UiSettings.CreateDefault();
 
         Title = "查找用法 · " + targetName;
         Width = 1000;
@@ -57,6 +76,7 @@ internal sealed class UsageResultsPanel : Window
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
         BuildLayout();
+        _model.ApplySettings(_settings);
         Opened += async (_, _) => await LoadAsync();
     }
 
@@ -66,9 +86,10 @@ internal sealed class UsageResultsPanel : Window
         IDbSession session,
         string container,
         string name,
-        Action<UsageHit> onJump)
+        Action<UsageHit> onJump,
+        UiSettings? settings = null)
     {
-        var panel = new UsageResultsPanel(session, container, name, onJump);
+        var panel = new UsageResultsPanel(session, container, name, onJump, settings);
         if (owner is null)
         {
             panel.Show();
@@ -87,24 +108,73 @@ internal sealed class UsageResultsPanel : Window
 
     internal int VisibleCountForTest => _model.VisibleCount;
 
+    internal int FilteredCountForTest => _model.FilteredCount;
+
+    internal int TreeDepthForTest => UsageTreeBuilder.Depth(_model.Tree);
+
+    internal int RecentCountForTest => _model.Recent.Count;
+
+    internal UsageGroupingMode CurrentGroupingForTest => _model.Grouping;
+
+    internal UiSettings SettingsForTest => _settings;
+
     internal string? PreviewForTest => string.IsNullOrWhiteSpace(_previewText) ? null : _previewText;
 
     internal UsageHit? SelectedHitForTest { get; private set; }
 
-    internal UsageGroupView? FirstGroupForTest => _model.Groups.FirstOrDefault();
+    internal bool IsLoadedForTest => _loaded;
 
-    internal bool OnlyActiveGroupForTest => _model.ShowOnlyActiveGroup;
+    internal Task RerunForTestAsync() => LoadAsync();
 
-    internal async Task RerunForTestAsync() => await LoadAsync();
+    internal void ToggleSortForTest()
+    {
+        _model.CycleSortMode();
+        RefreshList();
+    }
 
-    internal void ToggleSortForTest() => _model.CycleSortMode();
+    internal void SetFilterForTest(UsageFilterKind kind, bool value)
+    {
+        _model.SetFilter(kind, value);
+        Persist();
+        RefreshList();
+    }
 
-    internal void ToggleActiveGroupFilterForTest() =>
-        _model.SetShowOnlyActiveGroup(!_model.ShowOnlyActiveGroup);
+    internal void SetGroupingForTest(UsageGroupingMode mode)
+    {
+        _model.SetGrouping(mode);
+        Persist();
+        RefreshList();
+    }
+
+    internal void ExcludeSelectedForTest()
+    {
+        _operatedNode = SelectedNode();
+        _model.ExcludeNode(_operatedNode);
+        RefreshList();
+    }
+
+    internal void IncludeSelectedForTest()
+    {
+        _model.IncludeNode(_operatedNode);
+        RefreshList();
+    }
+
+    internal void RemoveSelectedForTest()
+    {
+        _operatedNode = SelectedNode();
+        _model.RemoveNode(_operatedNode);
+        RefreshList();
+    }
+
+    internal void PersistSettingsForTest()
+    {
+        _model.WriteSettings(_settings);
+        _settings.Save();
+    }
 
     internal void SelectFirstForTest()
     {
-        var hitIndex = _nodes.FindIndex(static node => node is HitNode);
+        var hitIndex = _rows.FindIndex(static row => row.Node.IsLeaf);
         if (hitIndex >= 0)
         {
             _list.SelectedIndex = hitIndex;
@@ -113,15 +183,15 @@ internal sealed class UsageResultsPanel : Window
 
     internal UsageHit? ActivateFirstForTest()
     {
-        var node = _nodes.FirstOrDefault(static item => item is HitNode);
-        if (node is not HitNode hitNode)
+        var row = _rows.FirstOrDefault(static item => item.Node.IsLeaf);
+        if (row is null)
         {
             return null;
         }
 
-        _list.SelectedIndex = _nodes.IndexOf(hitNode);
-        _onJump(hitNode.Hit);
-        return hitNode.Hit;
+        _list.SelectedIndex = _rows.IndexOf(row);
+        _onJump(row.Node.Hit!);
+        return row.Node.Hit;
     }
 
     private void BuildLayout()
@@ -129,9 +199,36 @@ internal sealed class UsageResultsPanel : Window
         var rerun = new Button { Content = "重新搜索", MinWidth = 88 };
         rerun.Click += async (_, _) => await LoadAsync();
 
-        _onlyActiveGroup.Content = "仅当前组";
-        _onlyActiveGroup.IsCheckedChanged += (_, _) =>
-            _model.SetShowOnlyActiveGroup(_onlyActiveGroup.IsChecked == true);
+        var groupingBox = new ComboBox
+        {
+            MinWidth = 150,
+            ItemsSource = GroupingOptions,
+        };
+        groupingBox.SelectionChanged += (_, _) =>
+        {
+            if (groupingBox.SelectedItem is GroupingOption option)
+            {
+                _model.SetGrouping(option.Mode);
+                Persist();
+                RefreshList();
+            }
+        };
+
+        var filters = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Children =
+            {
+                MakeFilter(UsageFilterKind.Comments, "注释", _settings.UsageFilterComments),
+                MakeFilter(UsageFilterKind.GeneratedCode, "生成代码", _settings.UsageFilterGeneratedCode),
+                MakeFilter(UsageFilterKind.Imports, "导入", _settings.UsageFilterImports),
+                MakeFilter(UsageFilterKind.ReadAccess, "读访问", _settings.UsageFilterReadAccess),
+                MakeFilter(UsageFilterKind.WriteAccess, "写访问", _settings.UsageFilterWriteAccess),
+            },
+        };
+
+        var recentButton = new Button { Content = "最近查找", MinWidth = 88 };
+        recentButton.Click += (_, _) => ShowRecent();
 
         _sortButton.MinWidth = 110;
         _sortButton.Click += (_, _) =>
@@ -149,7 +246,16 @@ internal sealed class UsageResultsPanel : Window
             Orientation = Orientation.Horizontal,
             Spacing = 10,
             Margin = new Thickness(12, 10, 12, 8),
-            Children = { rerun, _onlyActiveGroup, _sortButton, new Panel { HorizontalAlignment = HorizontalAlignment.Stretch }, _status },
+            Children =
+            {
+                rerun,
+                groupingBox,
+                filters,
+                new Panel { HorizontalAlignment = HorizontalAlignment.Stretch },
+                recentButton,
+                _sortButton,
+                _status,
+            },
         };
 
         _list.Background = Brushes.Transparent;
@@ -157,6 +263,7 @@ internal sealed class UsageResultsPanel : Window
         _list.SelectionChanged += OnSelectionChanged;
         _list.DoubleTapped += (_, _) => ActivateSelected();
         _list.KeyDown += OnListKeyDown;
+        _list.PointerReleased += OnListPointerReleased;
 
         var previewBorder = new Border
         {
@@ -182,8 +289,32 @@ internal sealed class UsageResultsPanel : Window
         RefreshSortLabel();
     }
 
-    private async Task LoadAsync()
+    private CheckBox MakeFilter(UsageFilterKind kind, string label, bool isChecked)
     {
+        var box = new CheckBox
+        {
+            Content = label,
+            IsChecked = isChecked,
+            Margin = new Thickness(6, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        box.IsCheckedChanged += (_, _) =>
+        {
+            _model.SetFilter(kind, box.IsChecked == true);
+            Persist();
+            RefreshList();
+        };
+        return box;
+    }
+
+    private async Task LoadAsync(string? container = null, string? name = null)
+    {
+        if (container is not null && name is not null)
+        {
+            _targetContainer = container;
+            _targetName = name;
+        }
+
         _status.Text = "正在查找用法…";
         IReadOnlyList<UsageHit> hits;
         try
@@ -197,32 +328,38 @@ internal sealed class UsageResultsPanel : Window
         }
 
         _model = new UsageResultModel(hits);
+        _model.ApplySettings(_settings);
+        _model.RecordRecent(_targetContainer, _targetName);
         _loaded = true;
         RefreshList();
-        _status.Text = _model.TotalCount + " 处命中 · " + _model.GroupCount + " 个分组";
+        _status.Text = _model.TotalCount + " 处命中 · " + _model.GroupCount + " 个分组 · 深度 " + TreeDepthForTest;
     }
 
     private void RefreshList()
     {
-        _nodes.Clear();
-        foreach (var group in _model.Groups)
+        _rows.Clear();
+        BuildRows(_model.Tree, 0, _rows);
+        _list.ItemsSource = _rows.Select(BuildRow).ToArray();
+        _list.SelectedIndex = _rows.Count > 0 ? 0 : -1;
+        RefreshSortLabel();
+    }
+
+    private void BuildRows(IReadOnlyList<UsageTreeNode> nodes, int depth, List<UsageRow> rows)
+    {
+        foreach (var node in nodes)
         {
-            _nodes.Add(new GroupNode(group));
-            foreach (var hit in group.Hits)
+            rows.Add(new UsageRow(node, depth));
+            if (!node.IsLeaf && !_collapsed.Contains(node.Key))
             {
-                _nodes.Add(new HitNode(group, hit));
+                BuildRows(node.Children, depth + 1, rows);
             }
         }
-
-        _list.ItemsSource = _nodes.Select(BuildNodeRow).ToArray();
-        _list.SelectedIndex = _nodes.Count > 0 ? 0 : -1;
-        RefreshSortLabel();
     }
 
     private void OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
         var node = SelectedNode();
-        SelectedHitForTest = (node as HitNode)?.Hit;
+        SelectedHitForTest = node?.Hit;
         if (SelectedHitForTest is null)
         {
             _preview.Inlines?.Clear();
@@ -242,41 +379,115 @@ internal sealed class UsageResultsPanel : Window
         }
     }
 
-    private void ActivateSelected()
+    private void OnListPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
-        if (SelectedNode() is HitNode hitNode)
+        if (e.GetCurrentPoint(_list).Properties.IsRightButtonPressed)
         {
-            _onJump(hitNode.Hit);
+            ShowResultMenu();
         }
     }
 
-    private UsageNode? SelectedNode() =>
-        _list.SelectedIndex >= 0 && _list.SelectedIndex < _nodes.Count
-            ? _nodes[_list.SelectedIndex]
+    private void ActivateSelected()
+    {
+        var node = SelectedNode();
+        if (node?.Hit is { } hit)
+        {
+            _onJump(hit);
+        }
+    }
+
+    private UsageTreeNode? SelectedNode() =>
+        _list.SelectedIndex >= 0 && _list.SelectedIndex < _rows.Count
+            ? _rows[_list.SelectedIndex].Node
             : null;
 
-    private Control BuildNodeRow(UsageNode node) => node switch
+    private void ShowResultMenu()
     {
-        GroupNode groupNode => BuildGroupRow(groupNode.Group),
-        HitNode hitNode => BuildHitRow(hitNode.Group, hitNode.Hit),
-        _ => new TextBlock(),
-    };
+        var flyout = new MenuFlyout();
+        var include = new MenuItem { Header = "包含（恢复排除）" };
+        include.Click += (_, _) => IncludeSelectedForTest();
+        var exclude = new MenuItem { Header = "排除" };
+        exclude.Click += (_, _) => ExcludeSelectedForTest();
+        var remove = new MenuItem { Header = "移除" };
+        remove.Click += (_, _) => RemoveSelectedForTest();
+        flyout.Items.Add(include);
+        flyout.Items.Add(exclude);
+        flyout.Items.Add(remove);
+        flyout.ShowAt(_list);
+    }
 
-    private Control BuildGroupRow(UsageGroupView group)
+    private void ShowRecent()
     {
+        var recent = _model.Recent;
+        var box = new ListBox
+        {
+            Background = Brushes.Transparent,
+            ItemsSource = recent.Select(FormatRecent).ToArray(),
+            Margin = new Thickness(8),
+        };
+        var window = new Window
+        {
+            Width = 460,
+            Height = 380,
+            Title = "最近查找用法",
+            Background = Palette.Surface,
+            Content = box,
+        };
+        box.DoubleTapped += (_, _) =>
+        {
+            if (box.SelectedIndex >= 0 && box.SelectedIndex < recent.Count)
+            {
+                var entry = recent[box.SelectedIndex];
+                window.Close();
+                _ = LoadAsync(entry.Container, entry.Name);
+            }
+        };
+        window.Show();
+    }
+
+    private static string FormatRecent(UsageRecentEntry entry) =>
+        entry.Container + "." + entry.Name + " · " + entry.HitCount + " 处 · " + entry.At.ToString("HH:mm:ss");
+
+    private Control BuildRow(UsageRow row)
+    {
+        var indent = new Thickness(row.Depth * 18 + 8, 2, 8, 2);
+        if (row.Node.IsLeaf)
+        {
+            return BuildHitRow(row.Node, indent);
+        }
+
         var chevron = new TextBlock
         {
-            Text = group.Expanded ? "▼" : "▶",
+            Text = _collapsed.Contains(row.Node.Key) ? "▶" : "▼",
             FontSize = 10,
             Foreground = Palette.Muted,
             Width = 16,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        chevron.PointerPressed += (_, _) => _model.ToggleExpanded(group.QualifiedName);
+        var branch = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 6,
+            Margin = indent,
+            Children = { chevron, BuildBranchContent(row.Node) },
+        };
+        chevron.PointerPressed += (_, _) =>
+        {
+            if (!_collapsed.Remove(row.Node.Key))
+            {
+                _collapsed.Add(row.Node.Key);
+            }
 
+            RefreshList();
+        };
+        return branch;
+    }
+
+    private static Control BuildBranchContent(UsageTreeNode node)
+    {
         var kind = new TextBlock
         {
-            Text = group.KindLabel,
+            Text = node.KindLabel,
             FontSize = 11,
             Foreground = Palette.Faint,
             Width = 56,
@@ -284,40 +495,31 @@ internal sealed class UsageResultsPanel : Window
         };
         var name = new TextBlock
         {
-            Text = group.Name,
+            Text = node.Label,
             FontSize = 13,
             FontWeight = FontWeight.SemiBold,
             Foreground = Palette.TextStrong,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        var schema = new TextBlock
-        {
-            Text = group.Schema,
-            FontSize = 11,
-            Foreground = Palette.Muted,
-            Margin = new Thickness(8, 0, 0, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-        };
         var count = new TextBlock
         {
-            Text = "(" + group.Hits.Count + ")",
+            Text = "(" + node.HitCount + ")",
             FontSize = 11,
             Foreground = Palette.Muted,
             Margin = new Thickness(8, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Center,
         };
-
         return new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 6,
-            Margin = new Thickness(8, 4, 8, 4),
-            Children = { chevron, kind, name, schema, count },
+            Children = { kind, name, count },
         };
     }
 
-    private Control BuildHitRow(UsageGroupView group, UsageHit hit)
+    private Control BuildHitRow(UsageTreeNode node, Thickness margin)
     {
+        var hit = node.Hit!;
         var line = new TextBlock
         {
             Text = hit.Line > 0 ? hit.Line.ToString() : "·",
@@ -344,7 +546,7 @@ internal sealed class UsageResultsPanel : Window
         {
             Orientation = Orientation.Horizontal,
             Spacing = 8,
-            Margin = new Thickness(28, 2, 8, 2),
+            Margin = margin,
             Children = { line, text },
         };
     }
@@ -408,9 +610,12 @@ internal sealed class UsageResultsPanel : Window
         }
     }
 
+    private void Persist()
+    {
+        _model.WriteSettings(_settings);
+        _settings.Save();
+    }
+
     private void RefreshSortLabel() =>
         _sortButton.Content = _model.SortMode == UsageSortMode.ByObject ? "排序：按对象" : "排序：按文件";
-
-    /// <summary>自检加载完成标记，供等待首轮查询结束。</summary>
-    internal bool IsLoadedForTest => _loaded;
 }

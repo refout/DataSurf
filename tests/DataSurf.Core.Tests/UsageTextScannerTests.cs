@@ -43,4 +43,27 @@ public sealed class UsageTextScannerTests
     {
         Assert.Empty(UsageTextScanner.Scan("demo_customer", string.Empty));
     }
+
+    [Fact]
+    public void FlagsCommentLineAndTrailingCommentHit()
+    {
+        var lineComment = UsageTextScanner.Scan("-- demo_customer", "demo_customer");
+        Assert.True(lineComment[0].IsComment);
+
+        var trailing = UsageTextScanner.Scan("select 1 -- demo_customer", "demo_customer");
+        Assert.True(trailing[0].IsComment);
+    }
+
+    [Fact]
+    public void ClassifiesReadWriteAndImport()
+    {
+        var read = UsageTextScanner.Scan("from demo_customer c", "demo_customer");
+        Assert.Equal(UsageAccess.Read, read[0].Access);
+
+        var write = UsageTextScanner.Scan("update demo_customer set x = 1", "demo_customer");
+        Assert.Equal(UsageAccess.Write, write[0].Access);
+
+        var import = UsageTextScanner.Scan("USING demo_customer", "demo_customer");
+        Assert.True(import[0].IsImport);
+    }
 }

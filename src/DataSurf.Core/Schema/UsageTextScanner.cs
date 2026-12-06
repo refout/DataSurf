@@ -3,13 +3,23 @@ namespace DataSurf.Core.Schema;
 /// <summary>命中片段：相对命中行文本的偏移与长度。</summary>
 public readonly record struct UsageTextSpan(int Start, int Length);
 
-/// <summary>一条正文行级命中：行号、行文本、高亮片段与前后各两行上下文。</summary>
+/// <summary>一条正文行级命中：行号、行文本、高亮片段、前后各两行上下文与行级分类。</summary>
 public sealed record UsageLineMatch(
     int LineNumber,
     string LineText,
     IReadOnlyList<UsageTextSpan> Highlights,
     string ContextBefore,
-    string ContextAfter);
+    string ContextAfter)
+{
+    /// <summary>命中是否落在注释行或行尾注释里。</summary>
+    public bool IsComment { get; init; }
+
+    /// <summary>命中是否落在导入 / 引用声明子句里。</summary>
+    public bool IsImport { get; init; }
+
+    /// <summary>语句读写访问口径。</summary>
+    public UsageAccess Access { get; init; } = UsageAccess.Unknown;
+}
 
 /// <summary>
 /// 对象定义正文的纯文本扫描：按行找出目标标识符出现的位置，
@@ -41,7 +51,15 @@ public static class UsageTextScanner
 
             var before = index > 0 ? lines[index - 1].TrimEnd() : string.Empty;
             var after = index + 1 < lines.Length ? lines[index + 1].TrimEnd() : string.Empty;
-            matches.Add(new UsageLineMatch(index + 1, trimmed, spans, before, after));
+            var firstSpan = spans[0];
+            var match = new UsageLineMatch(index + 1, trimmed, spans, before, after)
+            {
+                IsComment = UsageClassifier.IsCommentLine(trimmed)
+                    || UsageClassifier.IsCommentHit(trimmed, firstSpan),
+                IsImport = UsageClassifier.IsImportLine(trimmed),
+                Access = UsageClassifier.ClassifyAccess(trimmed),
+            };
+            matches.Add(match);
         }
 
         return matches;
