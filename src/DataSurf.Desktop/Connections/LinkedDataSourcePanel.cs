@@ -55,6 +55,9 @@ internal sealed class LinkedDataSourcePanel : Window
     /// <summary>请求定位到某条已保存连接；由外壳切换会话与结构树。</summary>
     public Action<string>? NavigateRequested { get; set; }
 
+    /// <summary>请求由选中映射实例化真实数据源并落库；回传新建条目。</summary>
+    public Func<LinkedTableMapping, SavedConnection?>? CreateDataSourceRequested { get; set; }
+
     public LinkedDataSourcePanel(
         IReadOnlyList<SavedConnection> saved,
         Func<string, Task<(IDbSession Session, bool Owned)>> openSession,
@@ -88,6 +91,8 @@ internal sealed class LinkedDataSourcePanel : Window
         clear.Click += (_, _) => ClearSelectedMapping();
         var navigate = new Button { Content = "定位源数据源", MinWidth = 96 };
         navigate.Click += (_, _) => NavigateRequested?.Invoke(SourceConnectionName);
+        var createSource = new Button { Content = "由映射建数据源", MinWidth = 104 };
+        createSource.Click += (_, _) => CreateDataSourceFromMapping();
         var close = new Button { Content = "关闭", IsCancel = true, MinWidth = 80 };
         close.Click += (_, _) => Close();
 
@@ -97,7 +102,7 @@ internal sealed class LinkedDataSourcePanel : Window
             Orientation = Orientation.Horizontal,
             Spacing = 8,
             HorizontalAlignment = HorizontalAlignment.Right,
-            Children = { persist, clear, navigate, close },
+            Children = { persist, clear, navigate, createSource, close },
         };
         DockPanel.SetDock(actionButtons, Dock.Right);
         actions.Children.Add(actionButtons);
@@ -375,6 +380,22 @@ internal sealed class LinkedDataSourcePanel : Window
         ReloadPersisted();
         _status.Text = "映射已保存并落盘：" + mapping.SourceTable + " → " + mapping.TargetTable;
         await Task.CompletedTask;
+    }
+
+    private void CreateDataSourceFromMapping()
+    {
+        var index = _persistedList.SelectedIndex;
+        if (index < 0 || index >= _persisted.Count)
+        {
+            _status.Text = "先在下方选中一条已保存映射";
+            return;
+        }
+
+        var mapping = _persisted[index];
+        var created = CreateDataSourceRequested?.Invoke(mapping);
+        _status.Text = created is null
+            ? "源数据源还没保存，无法由映射建数据源"
+            : "已由映射创建数据源：" + created.Name;
     }
 
     private void ClearSelectedMapping()
