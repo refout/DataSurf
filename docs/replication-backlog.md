@@ -24,35 +24,42 @@
 
 | 批次 | 范围 | 验收要点 | 负责人 | 状态 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| GRID-SORT | 结果网格表头排序：三态切换 + 箭头、服务端 ORDER BY、Shift 多列、方言 NULL 排序、分页/过滤/聚合共存 | PG/MySQL/SQLServer/SQLite 四库真查；列头序号与箭头间距一致；三档缩放截图 | 网格 worker | 进行中 | — |
-| GRID-FILTER | 筛选浮层改单层：一背景一边框一内边距，锚定漏斗不遮表头；条件/值列表/搜索/全选清空/应用取消 | 间距实测像素、浅深各一、边距标注图 | 同上 | 进行中 | — |
-| GRID-SELECT | 选中行改 DataGrip 浅蓝并区分选中/悬停/失焦选中，正文对比度 ≥4.5:1 | 计算对比度值；不得整行压暗；NULL 色/修改标记仍可读 | 同上 | 进行中 | — |
-| P4-1 | 设置页完整重做（7 分类树 + 右栏表单 + Apply/OK/Cancel + 持久化 + 语言切换即时生效） | 与 DataGrip 同位置对比；边距标注；100/150/200% × 浅深 | 待派 | 待派 | — |
-| P4-2 | 数据源管理弹窗完整重做（5 分页：General/Options/SSH-SSL/Schemas/Advanced；驱动只读名称+版本） | 分页不跳位；左对齐基线齐；Test Connection 成功/失败回显 | 待派 | 待派 | — |
+| GRID-SORT / FILTER / SELECT | 结果网格三缺陷：表头三态排序 + 服务端 ORDER BY + Shift 多列 + 方言 NULL 排序；筛选浮层改单层；选中行三态配色 | 四库 `RULE=PASS`；间距实测；对比度 ≥4.5:1 | 网格 worker | 已合并 | PR #23，`artifacts/gridfix/`、`artifacts/ui-gridfix/`（16 张 + 标注图） |
+| P4-1 | 设置页完整重做（7 分类树 + 右栏表单 + Apply/OK/Cancel + 持久化 + 搜索定位 + 改动标记） | 与 DataGrip 同位置对比；边距标注；100/150/200% × 浅深 | 设置 worker | 已合并 | PR #20，`artifacts/ui-settings/`（24 张 + 点击路径 + 像素表） |
+| P4-2 | 数据源管理弹窗完整重做（5 分页 + 驱动只读名称版本 + Test Connection 成功/失败） | 分页不跳位；左对齐基线齐；四库真连 | 设置 worker | 已合并 | PR #27，`artifacts/ui-datasource/`（34 张 + `click-paths.md` + `db-probe.md`） |
 
 ## 4. 能力域批次
 
 | 批次 | 范围 | 验收要点 | 负责人 | 状态 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| EDIT-ADV | 数据编辑高级：值编辑器、批量修改、复制粘贴规则、过滤、聚合、转置、CSV/JSON/Excel 导出、库间复制表数据 | 四库真改真读回；导出文件可打开；转置/聚合有结果截图 | 待派 | 待派 | — |
-| CONSOLE-ADV | 控制台高级：执行计划可视化（树/图，四库）、参数化查询、事务控制、查询历史、结果集对比、SQL 格式化与重构 | 计划节点不重叠、可按节点看耗时；事务提交/回滚真落库 | 待派 | 待派 | — |
-| STRUCT-TOOLS | 结构工具：完整 DDL、对象依赖、Schema 比较与同步、迁移脚本、ER 图、对象搜索与批量操作 | 生成 DDL 可在目标库执行；比较结果可生成同步脚本；ER 图不重叠可缩放 | 待派 | 待派 | — |
-| DSRC-SEC | 数据源安全：SSH 隧道、SSL、Kerberos、云 IAM、代理、只读/生产保护、凭据安全存储 | SSH/SSL 真连；只读保护拦截写操作；凭据不进明文配置 | 待派 | 待派 | — |
-| SETTINGS-FULL | 设置与个性化：完整设置树、键位映射（含冲突检测）、主题、编辑器行为、网格行为 | 改一项即生效或明示重启；冲突检测给替代键；重开持久化 | 待派 | 待派 | — |
-| I18N | 中英资源底座、语言切换即时生效、全量英文翻译 | 无中文残留清单；伪本地化截断为 0；截图浅深 | i18n worker | 进行中 | — |
-| VISUAL-AUDIT | 边距（4/8/12/16/24）、16px 图标五态、28/32px 按钮、100/125/150/200% 缩放、浅深主题、可视化（计划/ER/图表/空态/错误态） | 实测像素表进 docs/ui-parity-plan.md §5；错位/模糊/裁切即退回 | 随各批 | 进行中 | — |
-| PERF-DELIVERY | 大结果集（≥10 万行）滚动与分页、冷启动、连接池、安装包与升级 | 10 万行滚动不掉帧；冷启动计时；安装包可装可升 | 待派 | 待派 | — |
+| CONSOLE-ADV | 控制台高级：执行计划跨方言解析、参数化查询、事务控制、查询历史、SQL 格式化与重构 | 四库真实计划 JSON/SHOWPLAN 解析节点；事务提交/回滚真落库读回 | 控制台 worker | 已合并 | PR #25，`artifacts/ui-console/`（2 张 + `plans/` 四库原文 + 报告） |
+| STRUCT-TOOLS | 结构工具：完整 DDL、对象依赖、Schema 比较与同步、迁移脚本、ER 图缩放导出、对象搜索、批量计划 | DDL 副本执行回查；比较 diff 归零；ER 三档缩放 | 结构 worker | 已合并 | PR #28，`artifacts/struct/`（四库日志 + 迁移脚本）、`artifacts/ui-struct/`（16 张） |
+| DSRC-SEC | 数据源安全：SSH 隧道、SSL 档位、代理、凭据分离与 DPAPI 保护、超时与取消 | 三库真连 + 错密码原文；凭据文件无明文；超时归因 | 连接 worker | 待合并（冲突处理中） | PR #31，`artifacts/dsrc-sec/`（报告 + 探针证据） |
+| I18N | 中英资源底座 + 接线三批：菜单/工具窗/弹窗/设置框架/Workspace 面板/键位帮助 | 键集对齐、无中文残留、伪本地化截断归零（冻结区除外） | i18n worker | #17/#26/#32 | `artifacts/ui-i18n*/`（6 + 4 + 9 张） |
+| ARC-0 / ARC-1 | 架构守卫测试落地；`Desktop/Grid` 拆为 7 子目录（58→60 文件，零行为变化） | 目录 ≤20 .cs、依赖方向、文件 ≤1000 行；测试数不减 | 架构 worker | 已合并 | PR #21、#30；`tests/DataSurf.Architecture.Tests/` |
+| ARC-2 | `Desktop/Schema`（85 文件）按功能域拆分为 7 子目录 | 同上；白名单移出 Schema | 结构 worker | 进行中 | — |
+| MEM-SAFE / GRID-PERF | 内存 20 轮不单调上涨 + 关闭释放断言；网格滚动帧率与虚拟化验证、导出流式、LOB 分块、事件解绑 | 20 轮 `released=1`、`aliveDocs/Grids/Results=0`；fps 实测与前后对比 | 网格 worker | MEM 已合并 / GRID-PERF 进行中 | PR #24，`artifacts/mem-safety/`、`artifacts/ui-memory/` |
+| PERF-DELIVERY | 10 万行数据侧测量、冷启动、连接复用、单文件打包 | 首屏 ≤1200ms、排序/过滤 ≤100ms；包 ≤100MB | 性能 worker | 已合并 | PR #29，`artifacts/perf/`、`docs/perf-baseline.md` |
+| EDITOR-ADV | SQL 编辑器增强：补全（表/列/别名/CTE）、括号匹配、折叠、多光标、正则查找替换、实时校验、Snippet | 单测 + 真实点界面截图 | 编辑器 worker | 进行中 | — |
+| KEYMAP-HELP | 快捷键帮助窗 + 菜单瞬时反馈 + 筛选摘要格式化串 + 伪本地化矩阵补拍 | 帮助条目与真实绑定一致；无中文残留 | i18n worker | 进行中 | — |
+| DATAEDIT-ADV | 数据编辑高级：值编辑器、批量修改、转置、聚合、库间复制表数据 | 四库真改真读回；转置/聚合结果截图 | 待派 | 待派 | — |
+| SETTINGS-FULL | 设置项全覆盖（主题/编辑器行为/网格行为/语言）+ 键位冲突替代键 + 即刻生效口径 | 改一项即生效或明示重启；重开持久化 | 待派 | 待派 | — |
+| VISUAL-AUDIT | 边距（4/8/12/16/24）、16px 图标五态、28/32px 按钮、100/125/150/200% 缩放、浅深主题、空态/错误态 | 实测像素表进 docs/ui-parity-plan.md §5；错位/模糊/裁切即退回 | 随各批 | 进行中 | 各批 `pixel-measurements.md` |
+| ARC-3/4/5 | `Desktop/Shell`（81）、`Desktop/Workspace`（35）、`Desktop/Connections`（29）、`Core/Schema`（23）拆分 | 同上 | 待派 | 待派 | — |
+| DGREF | DataGrip 2026.3 活基准参考图补拍（23 场景） | 需主桌面控制权限 | 主 agent/用户 | 受阻 | `artifacts/datagrip-ref/capture-checklist.md` |
 
 ## 5. 派发队列
 
-1. 结果网格三缺陷（进行中，最高优先）。
-2. 收尾当前在跑批次：B5b 树检索、i18n 底座、P4 测绘、UI 冒烟套件。
-3. 台账剩余 118 条按第 2 节归属批次滚动清理（每批 8–14 条）。
-4. P4-1 设置页 → P4-2 数据源弹窗 → EDIT-ADV → CONSOLE-ADV → STRUCT-TOOLS → DSRC-SEC → SETTINGS-FULL → I18N 全量翻译 → PERF-DELIVERY。
-5. 并发上限 5；每批合并前跑 UI 冒烟，fail>0 不合。
+1. 合并序列：DSRC-SEC（#31 冲突）→ I18N-3（#32）→ 在跑的 ARC-2 / EDITOR-ADV / GRID-PERF / KEYMAP-HELP 按完成顺序入队。
+2. 未派发：DATAEDIT-ADV、SETTINGS-FULL、VISUAL-AUDIT 补拍、ARC-3/4/5、DGREF（需桌面控制）。
+3. 每批交付必须含：单测、真实库输出、界面点击路径、截图；不做项写理由与证据。
+4. 并发上限 5；合并前 build / test / format 三绿，UI 冒烟 fail>0 不合。
+5. 合并一律 squash；BEHIND 先 `gh pr update-branch --rebase`，冲突在本地 worktree 手工解。
 
 ## 6. 统计
 
-- 台账部分：13 条
-- 台账未实现：8 条
-- 合计待闭环：21 条
+- 台账部分：0 条
+- 台账未实现：0 条
+- 已合并 PR：24 个（#2–#30 中除 #31/#32 外全部合入）
+- 在跑批次：4（ARC-2、EDITOR-ADV、GRID-PERF、KEYMAP-HELP）+ 1 补证（DSRC-SEC）
+- 测试基线：628 → 随批次增长
