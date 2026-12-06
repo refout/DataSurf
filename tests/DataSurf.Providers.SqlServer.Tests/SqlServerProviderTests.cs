@@ -207,28 +207,28 @@ public class SqlServerProviderTests
                 "constraint fk_it_orders_user foreign key (user_id) references dbo.it_users (id))",
                 token);
 
-            var objects = await session.GetObjectsAsync(database, token);
+            var objects = await session.GetObjectsAsync("dbo", token);
             Assert.Contains(objects, o => o.Name == "it_users" && o.Kind == "table");
             Assert.Contains(objects, o => o.Name == "it_orders" && o.Kind == "table");
 
-            var columns = await session.GetColumnsAsync(database, "it_orders", token);
+            var columns = await session.GetColumnsAsync("dbo", "it_orders", token);
             Assert.Equal(4, columns.Count);
             var idColumn = columns.Single(c => c.Name == "id");
             Assert.True(idColumn.IsPrimaryKey);
             Assert.True(idColumn.IsIdentity);
             Assert.False(columns.Single(c => c.Name == "user_id").Nullable);
 
-            var indexes = await session.GetIndexesAsync(database, "it_orders", token);
+            var indexes = await session.GetIndexesAsync("dbo", "it_orders", token);
             Assert.Contains(indexes, i => i.IsPrimary && i.Columns.SequenceEqual(new[] { "id" }));
-            var userIndexes = await session.GetIndexesAsync(database, "it_users", token);
+            var userIndexes = await session.GetIndexesAsync("dbo", "it_users", token);
             Assert.Contains(userIndexes, i => !i.IsPrimary && i.IsUnique);
 
-            var foreignKey = Assert.Single(await session.GetForeignKeysAsync(database, "it_orders", token));
+            var foreignKey = Assert.Single(await session.GetForeignKeysAsync("dbo", "it_orders", token));
             Assert.Equal("user_id", foreignKey.Column);
             Assert.Equal("it_users", foreignKey.RefTable);
             Assert.Equal("id", foreignKey.RefColumn);
 
-            var definition = await session.GetObjectDefinitionAsync(database, "it_orders", token);
+            var definition = await session.GetObjectDefinitionAsync("dbo", "it_orders", token);
             Assert.NotNull(definition);
             Assert.Contains("it_orders", definition, StringComparison.Ordinal);
 

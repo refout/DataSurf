@@ -238,7 +238,7 @@ public abstract class RelationalSession : IDbSession
     /// <summary>执行计划的写法，PostgreSQL 是 explain，SQLite 是 explain query plan。</summary>
     protected virtual string ExplainPrefix => "explain";
 
-    public Task<QueryResult> ExplainAsync(string text, CancellationToken cancellationToken) =>
+    public virtual Task<QueryResult> ExplainAsync(string text, CancellationToken cancellationToken) =>
         ExecuteAsync(ExplainPrefix + " " + text.Trim().TrimEnd(';'), cancellationToken);
 
     public Task<string?> GetObjectDefinitionAsync(string container, string objectName, CancellationToken cancellationToken) =>

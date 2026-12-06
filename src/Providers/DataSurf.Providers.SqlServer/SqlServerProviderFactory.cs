@@ -274,6 +274,30 @@ internal sealed class SqlServerSession : RelationalSession
 
     protected override string PingSql => "select 1";
 
+    /// <summary>
+    /// SQL Server 没有 explain 语句，估算计划靠 SHOWPLAN_ALL 开关：打开后发同一条 SQL，
+    /// 服务器只返回计划行不执行。开关必须成对，异常时也要关掉，否则后续查询只看计划不跑。
+    /// </summary>
+    public override async Task<QueryResult> ExplainAsync(string text, CancellationToken cancellationToken)
+    {
+        await ExecuteAsync("set showplan_all on", cancellationToken);
+        try
+        {
+            return await ExecuteAsync(text, cancellationToken);
+        }
+        finally
+        {
+            try
+            {
+                await ExecuteAsync("set showplan_all off", cancellationToken);
+            }
+            catch (SqlException)
+            {
+                // 连接已断时关不掉开关；原始异常更有价值，不在这里覆盖它
+            }
+        }
+    }
+
     protected override async Task<IReadOnlyList<ContainerInfo>> LoadContainersAsync(CancellationToken cancellationToken)
     {
         var result = new List<ContainerInfo>();
