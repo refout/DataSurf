@@ -134,7 +134,15 @@ internal static class SchemaRestSelfCheck
         }
 
         // 菜单回读：重命名 / 删除 / 家族 / 跨源动作必须真的挂进对象右键菜单。
-        var headlessTree = new SchemaTree(_ => { }, (_, _) => { }, _ => { }, _ => { });
+        // ShellWindow 创建结构树时会传入 RenameObjectAsync / DropObjectAsync，这里给同位置的桩，
+        // 保证回读的是菜单装配逻辑本身，而不是"没传回调所以没菜单"。
+        var headlessTree = new SchemaTree(
+            _ => { },
+            (_, _) => { },
+            _ => { },
+            _ => { },
+            renameObject: (_, _) => Task.CompletedTask,
+            dropObject: (_, _) => Task.CompletedTask);
         if (table is not null)
         {
             var headers = headlessTree.ObjectMenuHeadersForTest(

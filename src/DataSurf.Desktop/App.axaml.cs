@@ -321,6 +321,8 @@ public partial class App : Application
 
             if (Environment.GetEnvironmentVariable("DS_UI_SCHEMAACT") == "1") await SchemaActionSelfCheck.RunAsync(window);
             if (Environment.GetEnvironmentVariable("DS_UI_OBJSEARCH") == "1") await ObjectSearchSelfCheck.RunAsync(window);
+            if (Environment.GetEnvironmentVariable("DS_UI_SCHEMAREST") == "1") await SchemaRestSelfCheck.RunAsync(window);
+            if (Environment.GetEnvironmentVariable("DS_UI_CONSOLEREST") == "1") await ConsoleRestSelfCheck.RunAsync(window);
             if (Environment.GetEnvironmentVariable("DS_UI_SESSIONS") == "1")
             {
                 for (var wait = 0; wait < 30 && window.SessionForDebug is null; wait++)
