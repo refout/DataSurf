@@ -516,6 +516,10 @@ internal sealed partial class ShellWindow
             Item("执行计划缺失提示", ShowMissingPlanAsync),
             Item("浏览查询历史…", () => { BrowseQueryHistory(); return Task.CompletedTask; }),
             Item("工作区上下文", () => { ShowWorkspaceHint(); return Task.CompletedTask; }),
+            Item("发送到输出客户端…", () => ChooseOutputClientAsync()),
+            Item("输出内容在编辑器中打开…", () => { OpenOutputInEditor(CurrentOutputPayload()); return Task.CompletedTask; }),
+            Item("重命名输出页签…", () => RenameOutputTabAsync()),
+            Item("发送到工作区控制台", () => { SendQueryToWorkspaceConsole(); return Task.CompletedTask; }),
             Item("停止执行", () =>
             {
                 if (_execution is null)
@@ -556,7 +560,9 @@ internal sealed partial class ShellWindow
             {
                 _ = CopyQualifiedNameAtCaretAsync();
                 return Task.CompletedTask;
-            }));
+            }),
+            Item("提取为参数…", () => { ParameterizeSelection(); return Task.CompletedTask; }),
+            Item("还原参数字面量…", () => { UnparameterizeSelection(); return Task.CompletedTask; }));
 
         var data = Group(
             "数据源",

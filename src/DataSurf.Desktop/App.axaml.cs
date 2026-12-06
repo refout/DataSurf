@@ -62,6 +62,14 @@ public partial class App : Application
                 return;
             }
 
+            var dialectResult = await RunDialectParamChecksAsync(window, path, desktop);
+            failed |= dialectResult.Failed;
+            if (dialectResult.Stop)
+            {
+                desktop.Shutdown(0);
+                return;
+            }
+
             await Task.Delay(800);
 
             var width = (int)Math.Max(window.Bounds.Width, 320);
