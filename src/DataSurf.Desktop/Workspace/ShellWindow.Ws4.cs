@@ -12,8 +12,6 @@ internal sealed partial class ShellWindow
 {
     private FavoritesModel? _favoritesModel;
 
-    internal SchemaTree TreeForTest => _tree;
-
     internal UsageHighlightController UsageController => _usageController;
 
     internal SearchPalette SearchPaletteForTest => _search;
