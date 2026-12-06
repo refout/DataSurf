@@ -592,6 +592,53 @@ public partial class App
             return (true, selfCheckFailed);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_DSDLG") is { Length: > 0 } dsdlgProvider)
+        {
+            var probe = window.CreateConnectDialogForTest(dsdlgProvider);
+            var host = Environment.GetEnvironmentVariable("DS_DSDLG_HOST") ?? "10.0.0.10";
+            var port = Environment.GetEnvironmentVariable("DS_DSDLG_PORT") ?? DsdlgDefaultPort(dsdlgProvider);
+            var database = Environment.GetEnvironmentVariable("DS_DSDLG_DB") ?? "datasurf_probe";
+            var user = Environment.GetEnvironmentVariable("DS_DSDLG_USER") ?? DsdlgDefaultUser(dsdlgProvider);
+            var password = Environment.GetEnvironmentVariable("DS_DSDLG_PASSWORD") ?? DsdlgDefaultPassword(dsdlgProvider);
+            probe.PrefillProbeForTest(host, port, database, user, password);
+            probe.RenameForTest("dsdlg-" + dsdlgProvider);
+
+            if (Environment.GetEnvironmentVariable("DS_UI_DSDLG_TAB") is { Length: > 0 } tabText
+                && int.TryParse(tabText, out var tab))
+            {
+                probe.ShowPageForTest(tab);
+            }
+
+            probe.Show();
+            await Task.Delay(500);
+
+            if (Environment.GetEnvironmentVariable("DS_UI_DSDLG_TEST") == "1")
+            {
+                var result = await probe.RunTestConnectionForTestAsync();
+                if (result.Ok)
+                {
+                    Console.WriteLine("TEST_VERSION=" + result.Version);
+                    Console.WriteLine("TEST_USER=" + result.User);
+                    Console.WriteLine("TEST_WRITABLE=" + result.Writable);
+                }
+                else
+                {
+                    Console.WriteLine("TEST_ERROR=" + result.Error);
+                    selfCheckFailed++;
+                }
+            }
+
+            await Task.Delay(200);
+            using var dsdlgBitmap = new RenderTargetBitmap(new PixelSize(880, 640), new Vector(96, 96));
+            dsdlgBitmap.Render(probe);
+            var dsdlgShot = Environment.GetEnvironmentVariable("DS_UI_SHOT") ?? path;
+            dsdlgBitmap.Save(dsdlgShot, PngBitmapEncoderOptions.Default);
+            Console.WriteLine("SHOT=" + dsdlgShot + " 880x640 dsdlg=" + dsdlgProvider);
+            probe.Close();
+            Console.WriteLine("UI_SHOT=PASS");
+            return (true, selfCheckFailed);
+        }
+
         if (Environment.GetEnvironmentVariable("DS_UI_CONNECT") is { Length: > 0 } connectProvider)
         {
             if (Environment.GetEnvironmentVariable("DS_UI_CONNECT_DUP") is { Length: > 0 } duplicateName)
@@ -627,4 +674,24 @@ public partial class App
         }
         return (false, selfCheckFailed);
     }
+
+    private static string DsdlgDefaultPort(string providerId) => providerId.ToLowerInvariant() switch
+    {
+        "mysql" => "33306",
+        "sqlserver" or "mssql" => "31433",
+        _ => "54321",
+    };
+
+    private static string DsdlgDefaultUser(string providerId) => providerId.ToLowerInvariant() switch
+    {
+        "mysql" => "root",
+        "sqlserver" or "mssql" => "sa",
+        _ => "postgres",
+    };
+
+    private static string DsdlgDefaultPassword(string providerId) => providerId.ToLowerInvariant() switch
+    {
+        "sqlserver" or "mssql" => "DataSurf2026x",
+        _ => "88888888",
+    };
 }
