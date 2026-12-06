@@ -15,8 +15,14 @@ internal static class ModelLifecycleCommands
         IDbSession session,
         string container,
         IntrospectionLevel level,
-        CancellationToken cancellationToken = default) =>
-        SchemaSnapshot.LoadAsync(session, container, level, cancellationToken: cancellationToken);
+        CancellationToken cancellationToken = default,
+        IntrospectionLevel? inheritedDefault = null) =>
+        SchemaSnapshot.LoadAsync(
+            session,
+            container,
+            level,
+            cancellationToken: cancellationToken,
+            inheritedDefault: inheritedDefault);
 
     /// <summary>级别文案：面板与状态栏共用同一口径。</summary>
     public static string Describe(IntrospectionLevel level) => level switch

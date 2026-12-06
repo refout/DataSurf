@@ -35,8 +35,11 @@ internal sealed class HierarchyWindow : Window
     private readonly TreeView _tree = new();
     private readonly TextBlock _status = new();
     private readonly TextBlock _textHint;
+    private readonly CheckBox _baseToggle;
     private IReadOnlyList<HierarchyNode> _upstream = Array.Empty<HierarchyNode>();
     private IReadOnlyList<HierarchyNode> _downstream = Array.Empty<HierarchyNode>();
+    private IReadOnlyList<DependencyEntry> _entries = Array.Empty<DependencyEntry>();
+    private HierarchyDirection _direction;
     private bool _unsupported;
 
     internal HierarchyWindow(
@@ -49,8 +52,13 @@ internal sealed class HierarchyWindow : Window
         _openTable = openTable;
         _session = session;
         _root = root;
+        _direction = direction;
 
-        Title = (kind == HierarchyKind.Call ? "调用层次" : "类型层次") + " · " + root.Name;
+        var isRoutine = SchemaRoutineDependencies.IsRoutineKind(root.Kind);
+        var titleKind = kind == HierarchyKind.Call
+            ? (isRoutine ? "方法层次" : "调用层次")
+            : "类型层次";
+        Title = titleKind + " · " + root.Name;
         Width = 720;
         Height = 520;
         MinWidth = 480;
@@ -68,9 +76,18 @@ internal sealed class HierarchyWindow : Window
             Margin = new Thickness(12, 0, 12, 8),
             TextWrapping = TextWrapping.Wrap,
             Text = kind == HierarchyKind.Call
-                ? "上游：哪些例程/视图依赖当前例程；下游：当前例程引用了哪些对象。"
+                ? "上游：哪些例程调用当前例程；下游：当前例程调用了哪些例程。"
                 : "子类型（上游）：哪些对象依赖当前对象；父类型（下游）：当前对象依赖了哪些对象。",
         };
+
+        _baseToggle = new CheckBox
+        {
+            Content = "仅调用方（基于此方法）",
+            Margin = new Thickness(12, 0, 12, 8),
+            IsChecked = direction == HierarchyDirection.Upstream,
+            FontSize = 12,
+        };
+        _baseToggle.IsCheckedChanged += (_, _) => RebuildFromLoaded();
 
         _tree.Background = Brushes.Transparent;
         _tree.DoubleTapped += OnDoubleTapped;
@@ -78,8 +95,10 @@ internal sealed class HierarchyWindow : Window
         var rootPanel = new DockPanel();
         DockPanel.SetDock(_status, Dock.Top);
         DockPanel.SetDock(_textHint, Dock.Top);
+        DockPanel.SetDock(_baseToggle, Dock.Top);
         rootPanel.Children.Add(_status);
         rootPanel.Children.Add(_textHint);
+        rootPanel.Children.Add(_baseToggle);
         rootPanel.Children.Add(_tree);
         Content = rootPanel;
 
@@ -102,12 +121,20 @@ internal sealed class HierarchyWindow : Window
 
     internal string? StatusTextForTest => _status.Text;
 
+    internal bool BaseOnThisMethodForTest => _baseToggle.IsChecked == true;
+
+    internal IReadOnlyList<DependencyEntry> EntriesForTest => _entries;
+
+    internal void SetBaseOnThisMethodForTest(bool value) => _baseToggle.IsChecked = value;
+
     /// <summary>自检用：异步加载一次层次数据。</summary>
     internal Task LoadForTestAsync(HierarchyDirection direction) => LoadAsync(direction);
 
     private async Task LoadAsync(HierarchyDirection direction)
     {
-        if (!SchemaDependencies.SupportsCatalog(_session.Dialect))
+        _direction = direction;
+        var isRoutine = SchemaRoutineDependencies.IsRoutineKind(_root.Kind);
+        if (!isRoutine && !SchemaDependencies.SupportsCatalog(_session.Dialect))
         {
             _unsupported = true;
             _status.Text = "当前方言不提供对象依赖目录查询，层次视图不可用。";
@@ -118,12 +145,19 @@ internal sealed class HierarchyWindow : Window
         IReadOnlyList<DependencyEntry> entries;
         try
         {
-            entries = await SchemaDependencies.LoadAsync(
-                _session,
-                _root.Container,
-                _root.Name,
-                _root.Kind,
-                CancellationToken.None);
+            entries = isRoutine
+                ? await SchemaRoutineDependencies.LoadAsync(
+                    _session,
+                    _root.Container,
+                    _root.Name,
+                    _root.Kind,
+                    CancellationToken.None)
+                : await SchemaDependencies.LoadAsync(
+                    _session,
+                    _root.Container,
+                    _root.Name,
+                    _root.Kind,
+                    CancellationToken.None);
         }
         catch (ProviderException ex)
         {
@@ -131,10 +165,17 @@ internal sealed class HierarchyWindow : Window
             return;
         }
 
+        _entries = entries;
         _upstream = HierarchyModel.Upstream(entries);
         _downstream = HierarchyModel.Downstream(entries);
-        BuildTree(direction);
-        _status.Text = "上游（谁引用我） " + _upstream.Count + " · 下游（我引用谁） " + _downstream.Count;
+        RebuildFromLoaded();
+        _status.Text = "上游（谁调用我） " + _upstream.Count + " · 下游（我调用谁） " + _downstream.Count;
+    }
+
+    private void RebuildFromLoaded()
+    {
+        var active = _baseToggle.IsChecked == true ? HierarchyDirection.Upstream : _direction;
+        BuildTree(active);
     }
 
     private void BuildTree(HierarchyDirection direction)

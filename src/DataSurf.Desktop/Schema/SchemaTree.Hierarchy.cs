@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using DataSurf.Abstractions;
+using DataSurf.Core.Schema;
 
 namespace DataSurf.Desktop.Schema;
 
@@ -22,6 +23,19 @@ internal sealed partial class SchemaTree
         call.Click += async (_, _) =>
             await ShowHierarchyAsync(reference, session, HierarchyKind.Call, HierarchyDirection.Both);
         group.Items.Add(call);
+
+        if (SchemaRoutineDependencies.IsRoutineKind(reference.Kind))
+        {
+            var method = new MenuItem { Header = "方法层次…" };
+            method.Click += async (_, _) =>
+                await ShowHierarchyAsync(reference, session, HierarchyKind.Call, HierarchyDirection.Both);
+            group.Items.Add(method);
+
+            var baseOnThis = new MenuItem { Header = "基于此方法（仅调用方）…" };
+            baseOnThis.Click += async (_, _) =>
+                await ShowHierarchyAsync(reference, session, HierarchyKind.Call, HierarchyDirection.Upstream);
+            group.Items.Add(baseOnThis);
+        }
 
         var subtypes = new MenuItem { Header = "子类型（谁依赖我）…" };
         subtypes.Click += async (_, _) =>
