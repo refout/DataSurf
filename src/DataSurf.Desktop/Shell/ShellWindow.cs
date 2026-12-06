@@ -447,6 +447,7 @@ internal sealed partial class ShellWindow : Window
         _objectPanel.OpenDdlRequested += OpenDdlInTab;
         _quickDoc.ReferenceRequested += (schema, table, column) => _ = OpenTableDocumentAsync(schema, table);
         _quickDoc.CopyRequested += text => _ = CopyQualifiedNameAsync(text);
+        _projectView = BuildProjectView();
 
         Title = "DataSurf";
         Icon = LoadAppIcon();
