@@ -153,6 +153,27 @@
 - `Grid/ResultGridView.CloneColumns.cs`：克隆列快照定格、列头标注来源、副本删除与原始列顺序保持（151 行）。
 - `Grid/ResultGridView.QuerySource.cs`：结果集来源 SQL 取回写覆盖语句、按目标表重建 SELECT 或回落控制台当前语句；查询回送控制台（72 行）。
 
+### 4.9 DDL 批次新增文件（当前 HEAD 实测）
+
+Core 服务（`src/DataSurf.Core/Schema/`）：
+
+- `Core/Schema/SchemaDefinition.cs`：对象服务器定义（DDL）补充目录查询；会话契约先取视图/触发器/类型原文，这里按方言补齐例程与索引目录 SQL，PG 走 `pg_get_functiondef` / `pg_get_indexdef`，MySQL 走 `show create function|procedure`，SQL Server 走 `syscomments` 拼回（215 行）。
+- `Core/Schema/SchemaDependencies.cs`：对象依赖与引用关系查询，引用者/被引用双向条目；PG 走 `pg_depend` / `pg_rewrite` / `pg_proc`，SQL Server 走 `sys.sql_expression_dependencies`，MySQL 走 `information_schema.key_column_usage` 外键；目录不覆盖或查不到返回空集，不编造（211 行）。
+- `Core/Schema/SchemaDdlDiff.cs`：两段 DDL 文本行级 LCS 比较，输出 equal / left / right 差异行；只算结果，不做界面渲染（78 行）。
+
+桌面界面（`Schema/`）：
+
+- `Schema/SchemaTree.Ddl.cs`：DDL 预览、依赖弹窗、同库同类型对象比较、例程重编译、物化视图刷新的界面编排与失败提示；方言 SQL 与目录查询在 Core 层装配（197 行）。
+- `Schema/SchemaTree.DdlMenus.cs`：DDL 与依赖分组菜单装配，菜单项只挂回调，动作本体在 `SchemaTree.Ddl`（57 行）。
+- `Schema/DdlPreviewWindow.cs`：DDL 预览窗，普通定义预览与两段 DDL 比较复用同一窗口，复制、另存为、在控制台打开三个入口只挂一处；只读展示，不在窗内执行 DDL（167 行）。
+- `Schema/DefinitionDependencyPopup.cs`：依赖关系弹窗，列出引用者与被引用对象；目录不覆盖或查不到给一句如实说明（41 行）。
+- `Schema/DiffView.cs`：DDL 行级差异展示，相同行走正文、左侧独有标红、右侧独有标绿；只渲染 `SchemaDdlDiff` 算出的行，不自己做比较（50 行）。
+- `Schema/SchemaDdlOpsSelfCheck.cs`：DDL 与依赖动作无人值守自检，输出一行 `DDLOPS menu_preview=… menu_deps=… menu_diff=… ddl_view=… ddl_routine=… ddl_index=… ddl_table=… deps=…` flag（233 行）。
+
+### 4.10 待拆超限文件
+
+- `Schema/DatabaseEditorWindow.cs`：实测 1010 行，已超 1000 行上限，待按职责拆为 partial 分部；本轮只记超限，不动源码。
+
 ## 5. 注释与 region
 
 注释规范单独记在 `docs/comment-conventions.md`：单行注释只写原因和约束，公开成员用 XML 文档注释，`#region` 只用于 300 行以上、3 组以上成员的折叠，装饰横幅（`// --- xxx ---`）一律清掉或升级为 region。新增文件按该文件执行。

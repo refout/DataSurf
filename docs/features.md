@@ -2299,6 +2299,8 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 
 再补 31 项（F05-360 至 F05-390）：结构浏览 4 项、搜索与导航 13 项、结果网格 14 项。结构树补数据源摘要复制、元数据预取、本地缓存丢弃与对象查询入控制台；书签列表补新建书签、分配下一个书签槽、收藏全部打开页签、重命名、打开选中、删除前确认、双向自动滚动与按行分组；切换器补迭代激活与仅显示修改页过滤；全局搜索补工具条入口；文件内补当前单词/选中文本匹配列表。网格补 CSV 导出设置面板与首行表头开关、列语言/编码标记、克隆列与删除克隆列、固定到此列、取消冻结、本地筛选开关、DEFAULT 回退、分页状态、查询回送控制台、结果集查询复制与表头语言后缀。自检 TREEOPS（copyconn、fillcache、unload、openconsole）、NAVP2（bmvCreate、bmvAnother、bmvOpenTabs、bmvRename、bmvOpen、bmvAskDelete、bmvToSource、bmvFromSource、bmvGroup、switcherIterate、switcherChanged、searchToolbar、occurrences）、GRIDP2（csvComma、csvSemicolon、csvTab、csvHeader、csvPersist、clone、cloneRemove、language、encoding、queryToConsole）。SetDefault.Fallback 在 MySQL / SQL Server 便携结果集无主键，DML 预览不出 DEFAULT 子句，该两库默认值 flag 实测 0。全量测试 345 项全绿（Contract 27 / Core 204 / MySql 11 / SqlServer 10 / Sql.Structure 40 / Ui 53），构建 0 警告 0 错误。功能编号累计 2440。
 
+再补 2 项（F05-391、F05-392）：结构浏览例程重编译与物化视图刷新。重编译仅 SQL Server 走 `exec sp_recompile`，PG/MySQL 目录不支持并如实提示；物化视图刷新仅 PG 走 `refresh materialized view`，其余方言提示不支持。另有三个入口在附录 A 无独立 id，不立功能条目：对象 DDL 定义预览、依赖关系弹窗、同库同类型 DDL 比较（行级 LCS Diff）。自检 DDLOPS PG `ddl_view=1 ddl_routine=1 ddl_index=1 ddl_table=1 deps=1`，MySQL/MSSQL `ddl_routine=1 ddl_table=1 deps=1`（探针库无视图/索引对象，`ddl_view=0`、`ddl_index=0` 不是路径失败）。全量测试 355 项全绿（Contract 27 / Core 204 / MySql 11 / SqlServer 10 / Sql.Structure 40 / Ui 63），构建 0 警告 0 错误。功能编号累计 2442。
+
 | 编号 | action id | 入口 | 落点 |
 | --- | --- | --- | --- |
 | F05-305 | GotoDatabaseObject | 菜单“对象检索… Ctrl+Alt+O” | Schema/ObjectSearchWindow.cs:48、:187；Shell/ShellWindow.cs:1756 |
@@ -2387,3 +2389,5 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 | F05-388 | Console.TableResult.CopyQueryToConsole | 网格菜单“发送查询到控制台（不执行）” | Grid/ResultGridView.Interaction.cs:457；Grid/ResultGridView.QuerySource.cs:37 CopyQueryToConsoleAsync |
 | F05-389 | Console.TableResult.ShowQueryForResultSet.Copy | 网格菜单“复制结果查询” | Grid/ResultGridView.Interaction.cs:454；Grid/ResultGridView.QuerySource.cs:56 CopyResultSetQueryAsync |
 | F05-390 | Console.TableResult.Header.ChangeColumnLanguage | 表头列名后缀展示语言标记 | Grid/ResultGridView.Rendering.cs:85；Grid/ResultGridView.ColumnMarkers.cs:47 MarkerSuffix、:17 |
+| F05-391 | DatabaseView.Alterations.RecompileAction | 结构树菜单“重新编译”（仅 SQL Server 执行 `exec sp_recompile`，其余方言如实提示不支持） | Schema/SchemaTree.DdlMenus.cs:42；Schema/SchemaTree.Ddl.cs:139 RecompileRoutineAsync |
+| F05-392 | DatabaseView.Alterations.RefreshMatViewAction | 结构树菜单“刷新物化视图”（仅 PG 执行 `refresh materialized view`，其余方言如实提示不支持） | Schema/SchemaTree.DdlMenus.cs:50；Schema/SchemaTree.Ddl.cs:160 RefreshMatViewAsync |
