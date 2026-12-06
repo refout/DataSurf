@@ -297,6 +297,27 @@ internal sealed partial class ResultGridView
         copy.Items.Add(delete);
         menu.Items.Add(copy);
 
+        var deleteRows = new MenuItem
+        {
+            Header = "删除选中行…",
+            IsEnabled = UpdateCopyEnabled,
+        };
+        if (!UpdateCopyEnabled)
+        {
+            ToolTip.SetTip(deleteRows, UpdateCopyHint);
+        }
+
+        deleteRows.Click += (_, _) => DeleteRowsRequested?.Invoke();
+        menu.Items.Add(deleteRows);
+
+        var showDdl = new MenuItem
+        {
+            Header = "查看 DDL…",
+            IsEnabled = UpdateCopyEnabled,
+        };
+        showDdl.Click += (_, _) => ShowDdlRequested?.Invoke();
+        menu.Items.Add(showDdl);
+
         _fetchNextItem = new MenuItem { Header = "取下一批（服务端）", IsEnabled = false };
         _fetchNextItem.Click += (_, _) => FetchNextRequested?.Invoke();
         menu.Items.Add(_fetchNextItem);

@@ -220,6 +220,12 @@ internal sealed partial class ResultGridView : UserControl
 
     public event Action? GoToRowRequested;
 
+    /// <summary>右键“删除选中行”：按主键定位并执行 DELETE，交外壳走确认与提交链路。</summary>
+    public event Action? DeleteRowsRequested;
+
+    /// <summary>右键“查看 DDL”：按当前结果的目标表打开 DDL 预览。</summary>
+    public event Action? ShowDdlRequested;
+
     /// <summary>右键导出结果，交给外壳写文件。</summary>
     public event Action<string>? ExportRequested;
 
@@ -293,6 +299,10 @@ internal sealed partial class ResultGridView : UserControl
             return current >= 0 ? new[] { current } : new[] { 0 };
         }
     }
+
+    /// <summary>按可见行下标取原始行值；越界返回空数组。</summary>
+    public object?[] RowValuesAt(int viewRow) =>
+        viewRow >= 0 && viewRow < _rows.Count ? _rows[viewRow].Values : Array.Empty<object?>();
 
     /// <summary>当前列名；没选中列就是空，调用方按全部列处理。</summary>
     public IReadOnlyList<string> SelectedColumnNames => _grid.CurrentColumn?.Tag is int index

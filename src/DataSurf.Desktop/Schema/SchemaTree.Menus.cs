@@ -99,6 +99,12 @@ internal sealed partial class SchemaTree
             var modify = new MenuItem { Header = "修改数据库…", Icon = Icons.View("settings", 14, Palette.Muted) };
             modify.Click += async (_, _) => await _modifyDatabase();
             menu.Items.Add(modify);
+
+            // DatabaseView.Alterations.ModifyGrants：授权编辑面板复用数据库编辑器，
+            // 入口从数据库节点右键挂出，面板内增删授权行走既有 Grants 链路。
+            var grants = new MenuItem { Header = "修改授权…", Icon = Icons.View("shield", 14, Palette.Muted) };
+            grants.Click += async (_, _) => await _modifyDatabase();
+            menu.Items.Add(grants);
         }
 
         var clipboard = new MenuItem { Header = "复制/粘贴", Icon = Icons.View("file-text", 14, Palette.Muted) };

@@ -158,6 +158,12 @@ internal sealed partial class TableEditorWindow
         }
     }
 
+    /// <summary>table.structure.editor.apply：独立的应用动作入口，等价于“确定”按钮。</summary>
+    internal Task ApplyAsync() => ConfirmAsync();
+
+    /// <summary>自检 / 无人值守提交入口，复用同一套校验与执行链路。</summary>
+    internal Task SubmitForDebugAsync() => ConfirmAsync();
+
     private async Task ExecuteStatementsAsync(IReadOnlyList<string> statements)
     {
         var began = false;

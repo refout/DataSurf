@@ -951,4 +951,117 @@ internal sealed partial class ShellWindow
         await CommitEditsAsync();
         return !_grid.HasEdits;
     }
+
+    /// <summary>
+    /// Console.TableResult.DeleteRows：结果网格右键“删除选中行”，复用表数据页的
+    /// DeletePlanner 链路——确认后逐行按主键定位执行 DELETE，再重跑当前结果查询。
+    /// </summary>
+    private async Task DeleteSelectedResultRowsAsync()
+    {
+        var session = _session;
+        var grid = ActiveGrid;
+        if (session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        var columns = grid.TargetColumns.Count > 0 ? grid.TargetColumns : _tableColumns;
+        var schema = grid.TargetColumns.Count > 0 ? grid.TargetSchema : _targetSchema;
+        var table = grid.TargetColumns.Count > 0 ? grid.TargetTable : _targetTable;
+        if (columns.Count == 0 || table.Length == 0)
+        {
+            SetStatus("没有读到目标表结构，无法删除行", error: true);
+            return;
+        }
+
+        var result = grid.Result;
+        if (result is null)
+        {
+            SetStatus("当前没有结果", error: true);
+            return;
+        }
+
+        var indexes = grid.SelectedRowIndexes;
+        var confirmed = await DropConfirmWindow.ShowAsync(
+            this,
+            "删除行",
+            "确认删除选中的 " + indexes.Count + " 行？",
+            schema + "." + table + " · 按主键定位，删除后不能撤销",
+            "这次删除会直接执行，不进入待提交栏。");
+        if (!confirmed)
+        {
+            return;
+        }
+
+        var names = result.Columns.Select(static column => column.Name).ToArray();
+        var affected = 0;
+        try
+        {
+            foreach (var index in indexes)
+            {
+                var originals = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+                var values = grid.RowValuesAt(index);
+                for (var i = 0; i < names.Length && i < values.Length; i++)
+                {
+                    originals[names[i]] = values[i];
+                }
+
+                var plan = DeletePlanner.Plan(schema, table, columns, originals);
+                var outcome = await session.ExecuteWithParametersAsync(
+                    plan.Sql,
+                    plan.Parameters,
+                    SqlParameterStyle.Named,
+                    CancellationToken.None);
+                affected += Math.Max(0, outcome.AffectedRows);
+            }
+
+            await ReloadCurrentResultAsync();
+            SetStatus("已删除 " + affected + " 行");
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus("删除失败：" + ex.Message, error: true);
+        }
+    }
+
+    /// <summary>Jdbc.OpenEditor.Grid.DDL：按当前结果定位到的目标表打开 DDL 预览窗。</summary>
+    private async Task ShowResultGridDdlAsync()
+    {
+        var session = _session;
+        if (session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        var grid = ActiveGrid;
+        var schema = grid.TargetColumns.Count > 0 ? grid.TargetSchema : _targetSchema;
+        var table = grid.TargetColumns.Count > 0 ? grid.TargetTable : _targetTable;
+        if (table.Length == 0)
+        {
+            SetStatus("当前结果定位不到目标表", error: true);
+            return;
+        }
+
+        string? ddl;
+        try
+        {
+            ddl = await session.GetObjectDefinitionAsync(schema, table, CancellationToken.None);
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus("读取 DDL 失败：" + ex.Message, error: true);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(ddl))
+        {
+            SetStatus("服务器未返回该表定义");
+            return;
+        }
+
+        var window = DdlPreviewWindow.ForDdl("DDL · " + table, schema + "." + table, ddl, OpenDdlInTab);
+        window.Show(this);
+    }
 }
