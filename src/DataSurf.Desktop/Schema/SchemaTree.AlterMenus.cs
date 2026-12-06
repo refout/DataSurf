@@ -1,5 +1,7 @@
 using Avalonia.Controls;
+using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
+using DataSurf.Core.Settings;
 
 namespace DataSurf.Desktop.Schema;
 
@@ -67,6 +69,18 @@ internal sealed partial class SchemaTree
         };
         color.Items.Add(share);
 
+        var rules = new MenuItem { Header = "配色规则…" };
+        rules.Click += (_, _) => OpenColorRuleSettings();
+        color.Items.Add(rules);
+
+        var exportScheme = new MenuItem { Header = "导出配色方案…" };
+        exportScheme.Click += async (_, _) => await ExportColorSchemeAsync();
+        color.Items.Add(exportScheme);
+
+        var importScheme = new MenuItem { Header = "导入配色方案…" };
+        importScheme.Click += async (_, _) => await ImportColorSchemeAsync();
+        color.Items.Add(importScheme);
+
         root.Items.Add(color);
     }
 
@@ -80,6 +94,73 @@ internal sealed partial class SchemaTree
     private void OpenColorPanel(ObjectRef reference)
     {
         ObjectColorTagPanel.Show(TopLevelOwner(), reference, TagSettingsBridge.Resolve(), RepaintColorTags);
+    }
+
+    private void OpenColorRuleSettings() =>
+        ColorRuleSettingsPanel.Show(TopLevelOwner(), TagSettingsBridge.Resolve(), RepaintColorTags);
+
+    /// <summary>自检用：把当前配色方案写到指定文件。</summary>
+    internal void ExportColorSchemeToFile(string path) =>
+        ColorSchemeShare.Export(TagSettingsBridge.Resolve(), path);
+
+    /// <summary>自检用：从文件导入配色方案并重绘树；返回导入规则条数。</summary>
+    internal int ImportColorSchemeFromFile(string path)
+    {
+        var settings = TagSettingsBridge.Resolve();
+        var count = ColorSchemeShare.Import(settings, path);
+        RepaintColorTags(settings);
+        return count;
+    }
+
+    private async Task ExportColorSchemeAsync()
+    {
+        var owner = TopLevelOwner();
+        if (owner is null)
+        {
+            return;
+        }
+
+        var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "导出配色方案",
+            SuggestedFileName = "datasurf-colors.dscheme",
+            DefaultExtension = "dscheme",
+            FileTypeChoices = new[]
+            {
+                new FilePickerFileType("DataSurf 配色方案") { Patterns = new[] { "*.dscheme", "*.json" } },
+            },
+        });
+        if (file?.TryGetLocalPath() is not { } path)
+        {
+            return;
+        }
+
+        ExportColorSchemeToFile(path);
+    }
+
+    private async Task ImportColorSchemeAsync()
+    {
+        var owner = TopLevelOwner();
+        if (owner is null)
+        {
+            return;
+        }
+
+        var files = await owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "导入配色方案",
+            AllowMultiple = false,
+            FileTypeFilter = new[]
+            {
+                new FilePickerFileType("DataSurf 配色方案") { Patterns = new[] { "*.dscheme", "*.json" } },
+            },
+        });
+        if (files.Count == 0 || files[0].TryGetLocalPath() is not { } path)
+        {
+            return;
+        }
+
+        ImportColorSchemeFromFile(path);
     }
 
     private Window? TopLevelOwner() => TopLevel.GetTopLevel(_view) as Window;

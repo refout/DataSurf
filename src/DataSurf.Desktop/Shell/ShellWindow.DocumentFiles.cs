@@ -92,6 +92,7 @@ internal sealed partial class ShellWindow
             _fileStamp = File.GetLastWriteTimeUtc(path);
             UpdateFileTitle();
             _fileHistory.Snapshot(path, text, DateTimeOffset.Now);
+            _editorHistory.Snapshot(CurrentHistorySource(), text);
             SetStatus("已保存 " + Path.GetFileName(path)
                       + (_fileHistory.LastWriteError is null ? string.Empty : "（历史快照没写成）"));
         }
@@ -120,6 +121,7 @@ internal sealed partial class ShellWindow
                 doc.SavedText = doc.Text;
                 doc.FileStamp = File.GetLastWriteTimeUtc(doc.FilePath);
                 _fileHistory.Snapshot(doc.FilePath, doc.Text, DateTimeOffset.Now);
+                _editorHistory.Snapshot(doc.FilePath, doc.Text);
                 saved++;
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)

@@ -46,7 +46,8 @@ internal sealed partial class SchemaTree
         string? hex = node.Tag switch
         {
             ObjectRef reference => ObjectTagKeys.ResolveColor(
-                settings.ObjectColorTags, reference.Container, reference.Name, settings.ColorPropagateToSchema),
+                settings.ObjectColorTags, reference.Container, reference.Name, settings.ColorPropagateToSchema)
+                ?? ResolveRuleColor(settings.ColorRules, reference.Kind, reference.Name),
             SchemaRef schema => settings.ObjectColorTags.TryGetValue(
                 ObjectTagKeys.ColorSchema(schema.Name), out var inherited) ? inherited : null,
             _ => null,
@@ -87,6 +88,19 @@ internal sealed partial class SchemaTree
         {
             existing.Background = brush;
         }
+    }
+
+    private static string? ResolveRuleColor(IReadOnlyList<ColorRule> rules, string? kind, string? name)
+    {
+        foreach (var rule in rules)
+        {
+            if (rule.Matches(kind, name))
+            {
+                return rule.Color;
+            }
+        }
+
+        return null;
     }
 
     private static IBrush ParseColorBrush(string hex) =>

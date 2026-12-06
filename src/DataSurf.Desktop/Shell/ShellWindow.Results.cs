@@ -406,6 +406,7 @@ internal sealed partial class ShellWindow
             await RefreshEditabilityAsync(_lastSql);
 
             RecordHistory(statementText, total, ResultRowCount(result));
+            SnapshotEditorHistory();
             DataSurf.Core.Diagnostics.Log.Info("execute", "statement-done", total.TotalMilliseconds);
             SetStatus("执行完成 · " + result.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
             AppendOutput(_resultSummary.Text ?? string.Empty);

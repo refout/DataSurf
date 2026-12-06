@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using DataSurf.Core.Schema;
 
 namespace DataSurf.Core.Settings;
 
@@ -107,6 +108,12 @@ public sealed class UiSettings
 
     /// <summary>标记色是否跨数据源按对象名共享。</summary>
     public bool ColorShareAcrossConnections { get; set; }
+
+    /// <summary>按类型 / 名称模式批量上色的规则；先命中者生效，顺序即列表顺序。</summary>
+    public List<ColorRule> ColorRules { get; set; } = new();
+
+    /// <summary>数据源级默认内省级别：Level1 / Level2 / Level3，供 Inherited 继承。</summary>
+    public string DefaultIntrospectionLevel { get; set; } = "Level2";
 
     /// <summary>列内容语言标记：键 表/列，值 json/sql/xml/text；空表表示未标记。</summary>
     public Dictionary<string, string> ColumnLanguageTags { get; set; } = new(StringComparer.OrdinalIgnoreCase);
@@ -336,6 +343,32 @@ public sealed class UiSettings
                 settings.ColorShareAcrossConnections = share.GetBoolean();
             }
 
+            if (root.TryGetProperty("colorRules", out var rules) && rules.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in rules.EnumerateArray())
+                {
+                    var kind = item.TryGetProperty("kind", out var kindValue) && kindValue.ValueKind == JsonValueKind.String
+                        ? kindValue.GetString() ?? string.Empty
+                        : string.Empty;
+                    var pattern = item.TryGetProperty("pattern", out var patternValue) && patternValue.ValueKind == JsonValueKind.String
+                        ? patternValue.GetString() ?? string.Empty
+                        : string.Empty;
+                    var color = item.TryGetProperty("color", out var colorValue) && colorValue.ValueKind == JsonValueKind.String
+                        ? colorValue.GetString() ?? string.Empty
+                        : string.Empty;
+                    if (!string.IsNullOrWhiteSpace(color))
+                    {
+                        settings.ColorRules.Add(new ColorRule(kind, pattern, color));
+                    }
+                }
+            }
+
+            if (root.TryGetProperty("defaultIntrospectionLevel", out var level)
+                && level.ValueKind == JsonValueKind.String)
+            {
+                settings.DefaultIntrospectionLevel = level.GetString() ?? "Level2";
+            }
+
             if (root.TryGetProperty("columnLanguageTags", out var languageTags) && languageTags.ValueKind == JsonValueKind.Object)
             {
                 foreach (var entry in languageTags.EnumerateObject())
@@ -472,6 +505,18 @@ public sealed class UiSettings
             writer.WriteEndObject();
             writer.WriteBoolean("colorPropagateToSchema", ColorPropagateToSchema);
             writer.WriteBoolean("colorShareAcrossConnections", ColorShareAcrossConnections);
+            writer.WriteStartArray("colorRules");
+            foreach (var rule in ColorRules)
+            {
+                writer.WriteStartObject();
+                writer.WriteString("kind", rule.Kind);
+                writer.WriteString("pattern", rule.Pattern);
+                writer.WriteString("color", rule.Color);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndArray();
+            writer.WriteString("defaultIntrospectionLevel", DefaultIntrospectionLevel);
             writer.WriteStartObject("columnLanguageTags");
             foreach (var (tagged, language) in ColumnLanguageTags)
             {

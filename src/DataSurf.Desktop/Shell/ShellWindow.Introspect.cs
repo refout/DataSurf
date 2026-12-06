@@ -18,6 +18,15 @@ internal sealed partial class ShellWindow
         SetStatus("内省级别：" + ModelLifecycleCommands.Describe(level));
     }
 
+    /// <summary>DatabaseView.SetAutoIntrospectionLevelAction：内省级别设为 Auto，按方言默认策略完整取数。</summary>
+    private void SetAutoIntrospectionLevelAction() => SetIntrospectionLevel(IntrospectionLevel.Auto);
+
+    /// <summary>DatabaseView.SetInheritedIntrospectionLevelAction：内省级别设为 Inherited，从数据源级默认继承。</summary>
+    private void SetInheritedIntrospectionLevelAction() => SetIntrospectionLevel(IntrospectionLevel.Inherited);
+
+    private IntrospectionLevel ResolveInheritedDefault() =>
+        SchemaSnapshot.ParseLevel(_settings.DefaultIntrospectionLevel, IntrospectionLevel.Level2);
+
     /// <summary>DatabaseView.ForceLoadModel：按当前级别重新抓取模型快照并重刷结构树。</summary>
     private async Task ForceLoadModelAsync()
     {
@@ -34,7 +43,8 @@ internal sealed partial class ShellWindow
                 _session,
                 container,
                 _introspectionLevel,
-                CancellationToken.None);
+                CancellationToken.None,
+                ResolveInheritedDefault());
             await ReloadTreeAsync();
             SetStatus("模型已强制加载：" + _schema.TableCount + " 表 · " + _schema.ColumnCount
                 + " 列 · " + _schema.IndexCount + " 索引 / 外键");
@@ -67,6 +77,12 @@ internal sealed partial class ShellWindow
     internal int SnapshotIndexCountForTest => _schema.IndexCount;
 
     internal void SetIntrospectionLevelForTest(IntrospectionLevel level) => SetIntrospectionLevel(level);
+
+    internal void SetAutoIntrospectionLevelForTest() => SetAutoIntrospectionLevelAction();
+
+    internal void SetInheritedIntrospectionLevelForTest() => SetInheritedIntrospectionLevelAction();
+
+    internal IntrospectionLevel InheritedDefaultForTest => ResolveInheritedDefault();
 
     internal Task ForceLoadModelForTestAsync() => ForceLoadModelAsync();
 

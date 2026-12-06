@@ -281,6 +281,8 @@ internal sealed partial class ShellWindow : Window
 
     private readonly FileHistoryStore _fileHistory = FileHistoryStore.CreateDefault();
 
+    private readonly EditorHistoryStore _editorHistory = EditorHistoryStore.Default;
+
     private readonly UiSettings _settings;
 
     private string _diagramContainer = "public";

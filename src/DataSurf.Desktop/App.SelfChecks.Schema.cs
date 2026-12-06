@@ -81,6 +81,9 @@ public partial class App
         if (Environment.GetEnvironmentVariable("DS_UI_TREEP2") == "1")
             await TreeP2SelfCheck.RunAsync(window);
 
+        if (Environment.GetEnvironmentVariable("DS_UI_P3SMALL") == "1")
+            await P3SmallSelfCheck.RunAsync(window);
+
         if (Environment.GetEnvironmentVariable("DS_UI_SESSIONS") == "1")
         {
             for (var wait = 0; wait < 30 && window.SessionForDebug is null; wait++)

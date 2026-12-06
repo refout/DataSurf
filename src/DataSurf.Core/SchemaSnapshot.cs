@@ -66,12 +66,13 @@ public sealed class SchemaSnapshot
         string container,
         IntrospectionLevel level,
         int maxTables = 500,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        IntrospectionLevel? inheritedDefault = null)
     {
         var stopwatch = Stopwatch.StartNew();
         var objects = await session.GetObjectsAsync(container, cancellationToken);
 
-        var effective = Resolve(level);
+        var effective = Resolve(level, inheritedDefault ?? IntrospectionLevel.Level2);
         var tables = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
         var indexes = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
 
@@ -129,13 +130,19 @@ public sealed class SchemaSnapshot
         CancellationToken cancellationToken = default) =>
         LoadAsync(session, container, IntrospectionLevel.Level3, maxTables, cancellationToken);
 
-    /// <summary>把 Auto / Inherited 归一到实际生效级别。</summary>
-    public static IntrospectionLevel Resolve(IntrospectionLevel level) => level switch
+    /// <summary>把 Auto / Inherited 归一到实际生效级别；Inherited 沿数据源级默认。</summary>
+    public static IntrospectionLevel Resolve(
+        IntrospectionLevel level,
+        IntrospectionLevel inheritedDefault = IntrospectionLevel.Level2) => level switch
     {
-        IntrospectionLevel.Inherited => IntrospectionLevel.Level2,
+        IntrospectionLevel.Inherited => inheritedDefault,
         IntrospectionLevel.Auto => IntrospectionLevel.Level3,
         _ => level,
     };
+
+    /// <summary>把配置里的级别文本解析成枚举；认不出时回退到 <paramref name="fallback"/>。</summary>
+    public static IntrospectionLevel ParseLevel(string? value, IntrospectionLevel fallback) =>
+        Enum.TryParse<IntrospectionLevel>(value, ignoreCase: true, out var parsed) ? parsed : fallback;
 
     private static bool IsTableLike(string kind) =>
         kind.Equals("table", StringComparison.OrdinalIgnoreCase)
