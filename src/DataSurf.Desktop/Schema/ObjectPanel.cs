@@ -112,13 +112,14 @@ internal sealed class ObjectPanel : Border
                 OpenDdlRequested?.Invoke(_ddl.Text);
             }
         });
+        var regenerate = DdlAction("重新生成", () => _ = RegenerateDdlAsync());
 
         var ddlActions = new StackPanel
         {
             Orientation = Avalonia.Layout.Orientation.Horizontal,
             Spacing = 6,
             Margin = new Thickness(8, 6, 8, 0),
-            Children = { copyDdl, saveDdl, openDdl },
+            Children = { copyDdl, saveDdl, openDdl, regenerate },
         };
 
         _optionsRow = BuildOptionsRow();
@@ -372,6 +373,13 @@ internal sealed class ObjectPanel : Border
         {
             OpenDdlRequested?.Invoke(_ddl.Text);
         }
+    }
+
+    /// <summary>清掉已缓存的定义并重新从服务器拉取；“重新生成”按钮与无人值守自检共用。</summary>
+    internal Task RegenerateDdlAsync()
+    {
+        _ddl.Text = string.Empty;
+        return ShowDdlAsync();
     }
 
     internal void ShowDetailTabForDebug(string tab)
