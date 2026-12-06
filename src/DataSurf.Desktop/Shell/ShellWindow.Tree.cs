@@ -310,6 +310,7 @@ internal sealed partial class ShellWindow
         entries.Add(new SearchEntry("命令", "向上复制当前行", "文本操作", DuplicateLineAbove));
         entries.Add(new SearchEntry("命令", "跳到匹配括号", "Ctrl+Shift+M", GoToMatchingBracket));
         entries.Add(new SearchEntry("命令", "清理行尾空白", "文本操作", TrimTrailingWhitespace));
+        entries.Add(new SearchEntry("命令", "打开 SQL 文件…", "文件 · Ctrl+O", () => _ = OpenFileAsync()));
         entries.Add(new SearchEntry("命令", "全部保存", "文件", () => _ = SaveAllAsync()));
         entries.Add(new SearchEntry("命令", "从磁盘重新载入", "文件", () => _ = ReloadFileFromDiskAsync()));
         entries.Add(new SearchEntry("命令", "复制文件路径", "文件", () => _ = CopyFilePathAsync()));
@@ -336,6 +337,17 @@ internal sealed partial class ShellWindow
         entries.Add(new SearchEntry("命令", "重新载入结构", "结构树", () => _ = ReloadTreeAsync()));
         entries.Add(new SearchEntry("命令", "全部展开", "结构树", () => _tree.SetExpanded(true)));
         entries.Add(new SearchEntry("命令", "全部折叠", "结构树", () => _tree.SetExpanded(false)));
+        entries.Add(new SearchEntry("命令", "结构树分组…", "文件夹 / 排序 / 移动", OpenGroupingPanel));
+        entries.Add(new SearchEntry("命令", "内省级别与模型…", "取数深度 / 生命周期", OpenIntrospectionPanel));
+        entries.Add(new SearchEntry("命令", "强制加载模型", "按当前级别重抓", () => _ = ForceLoadModelAsync()));
+        entries.Add(new SearchEntry("命令", "遗忘模型", "清空内存模型", ForgetModelAction));
+        entries.Add(new SearchEntry("命令", "下一个问题项", "切换器 / 诊断", SwitcherNextProblemAction));
+        entries.Add(new SearchEntry("命令", "上一个问题项", "切换器 / 诊断", SwitcherPreviousProblemAction));
+        entries.Add(new SearchEntry("命令", "切换器回退清单", "切换器 / 页签 + 对象", SwitcherFallbackAction));
+        entries.Add(new SearchEntry("命令", "切换器前进", "切换器 / 回退遍历", SwitcherForwardFallbackAction));
+        entries.Add(new SearchEntry("命令", "切换器后退", "切换器 / 回退遍历", SwitcherBackwardFallbackAction));
+        entries.Add(new SearchEntry("命令", "迭代下一项", "切换器 / 直接激活", SwitcherIterateItemsFallbackAction));
+        entries.Add(new SearchEntry("命令", "切换器：仅未修改过滤", "切换器 / 复选框", SwitcherRecentEditedChangedToggleAction));
         entries.Add(new SearchEntry("命令", "对象详情", "右侧面板", () =>
         {
             _showObjectDetail.IsChecked = true;

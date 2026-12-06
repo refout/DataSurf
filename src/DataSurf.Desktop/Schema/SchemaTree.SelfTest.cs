@@ -95,6 +95,27 @@ internal sealed partial class SchemaTree
         }
     }
 
+    /// <summary>自检用：列出数据库节点右键菜单的全部文案，核对“修改授权”入口挂出。</summary>
+    internal IReadOnlyList<string> DatabaseMenuHeadersForTest(string database)
+    {
+        var menu = BuildDatabaseMenu(database);
+        var headers = new List<string>();
+        CollectHeaders(menu.Items);
+        return headers;
+
+        void CollectHeaders(System.Collections.IEnumerable menuItems)
+        {
+            foreach (var entry in menuItems)
+            {
+                if (entry is MenuItem item)
+                {
+                    headers.Add(item.Header?.ToString() ?? string.Empty);
+                    CollectHeaders(item.Items);
+                }
+            }
+        }
+    }
+
     /// <summary>自检用：列出已保存连接右键菜单的全部文案。</summary>
     internal IReadOnlyList<string> SavedMenuHeadersForTest(SavedConnection saved)
     {

@@ -502,6 +502,8 @@ internal sealed partial class ShellWindow : Window
         _grid.GoToRowRequested += () => _ = GoToRowAsync();
         _grid.FetchNextRequested += () => _ = FetchNextBatchAsync();
         _grid.ColumnConditionRequested += index => _ = PromptColumnConditionAsync(index);
+        _grid.DeleteRowsRequested += () => _ = DeleteSelectedResultRowsAsync();
+        _grid.ShowDdlRequested += () => _ = ShowResultGridDdlAsync();
         AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         Opened += async (_, _) =>
         {
