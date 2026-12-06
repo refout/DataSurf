@@ -102,6 +102,15 @@ public static class DefinitionSearch
                 where o.type in ('V', 'P', 'FN', 'IF', 'TF', 'TR')
                   and (m.definition like {like} or o.name like {like})
                 order by 1, 2",
+            "sqlite" => $@"
+                select 'main' as schema_name,
+                       name as object_name,
+                       'view' as kind,
+                       substr(coalesce(sql, ''), 1, 240) as snippet
+                from sqlite_master
+                where type = 'view'
+                  and (sql like {like} or name like {like})
+                order by 1, 2",
             _ => null,
         };
     }

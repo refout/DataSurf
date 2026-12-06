@@ -312,7 +312,7 @@ AI 助手与会话          234      0      0      0    234
 | Forward | 对象导航前进 | NavigationHistory.cs:65 GoForward；ShellWindow.cs:1595 菜单“前进\tAlt+Right”、:9195 NavigateForward | F05-307 |
 | SearchEverywhereComponent | 对象 / 文档 / 命令过滤面板 | SearchPalette.cs:16；ShellWindow.cs:1751 菜单“搜索…\tCtrl+K”、:202 面板实例 | F05-308 |
 | SearchEverywhere.CompleteCommand | Tab 把当前候选标题填回查询框继续过滤 | SearchPalette.cs:110 Tab 键、:118 CompleteSelection | F05-309 |
-| DatabaseView.FullTextSearch | 部分：检索能力由对象检索窗口与命令面板承担，无独立入口 | ObjectSearchWindow.cs:48；SearchPalette.cs:16 | — |
+| DatabaseView.FullTextSearch | 跨对象全文检索：对象名 + 定义文本，三方言目录检索（含 sqlite_master） | SchemaFullTextWindow.cs:48；DefinitionSearch.cs:60；ShellWindow.Tree5b.cs:31 | F05-316 |
 | Console.Open | 确保编辑器可见并落到当前查询页 | ConsoleActions.cs:16 OpenConsole；ShellWindow.cs:1526 菜单“打开控制台” | F05-310 |
 | Jdbc.OpenConsole.New | 新建空白控制台页 | ConsoleActions.cs:28 OpenConsoleNew；ShellWindow.cs:1527 菜单“新建空控制台” | F05-311 |
 | Jdbc.OpenConsole.New.Generate | 新页生成当前目标表的 SELECT | ConsoleActions.cs:31 OpenConsoleNewGenerate；ShellWindow.cs:1528 菜单“生成查询的新控制台” | F05-312 |
@@ -1345,10 +1345,10 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.CreateNewFolder | 数据库结构浏览 | 已实现 |
 | DatabaseView.DataSourceCopyAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.DataSourceCutAction | 数据库结构浏览 | 已实现 |
-| DatabaseView.DataSourceFromModel | 数据库结构浏览 | 未实现 |
+| DatabaseView.DataSourceFromModel | 数据库结构浏览 | 已实现 |
 | DatabaseView.DataSourcePasteAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.Ddl.AlterObject | 数据库结构浏览 | 已实现 |
-| DatabaseView.DeactivateAction | 数据库结构浏览 | 部分 |
+| DatabaseView.DeactivateAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.DebugRemoteProcess | 数据库结构浏览 | 不做（边界） |
 | DatabaseView.DebugRoutine | 数据库结构浏览 | 不做（边界） |
 | DatabaseView.Diagnostic.Node | 数据库结构浏览 | 不做（边界） |
@@ -1377,7 +1377,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.ExecuteRoutine | 数据库结构浏览 | 已实现 |
 | DatabaseView.ExpandColumnList | 数据库结构浏览 | 已实现 |
 | DatabaseView.FillCache | 数据库结构浏览 | 已实现 |
-| DatabaseView.Filter | 数据库结构浏览 | 部分 |
+| DatabaseView.Filter | 数据库结构浏览 | 已实现 |
 | DatabaseView.FilterAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.FlipExpressionAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.ForceLoadModel | 数据库结构浏览 | 已实现 |
@@ -1390,43 +1390,43 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.ForestNodeShiftUpAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.ForgetModelAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.ForgetSchemaAction | 数据库结构浏览 | 已实现 |
-| DatabaseView.FullTextSearch | 数据库结构浏览 | 部分 |
+| DatabaseView.FullTextSearch | 数据库结构浏览 | 已实现 |
 | DatabaseView.GoToScriptsDirectory | 数据库结构浏览 | 已实现 |
 | DatabaseView.HideSchemasAction | 数据库结构浏览 | 已实现 |
-| DatabaseView.ImportDataSources | 数据库结构浏览 | 未实现 |
+| DatabaseView.ImportDataSources | 数据库结构浏览 | 已实现 |
 | DatabaseView.ImportFromSql | 数据库结构浏览 | 已实现 |
 | DatabaseView.ImportNew | 数据库结构浏览 | 已实现 |
 | DatabaseView.InjectLanguage | 数据库结构浏览 | 已实现 |
-| DatabaseView.LayoutSqlDataSource | 数据库结构浏览 | 未实现 |
+| DatabaseView.LayoutSqlDataSource | 数据库结构浏览 | 已实现 |
 | DatabaseView.LinkedDataSource.ClearMapping | 数据库结构浏览 | 已实现 |
 | DatabaseView.LinkedDataSource.CreateDataSource | 数据库结构浏览 | 已实现 |
 | DatabaseView.LinkedDataSource.Navigate | 数据库结构浏览 | 已实现 |
 | DatabaseView.ModelStatistics | 数据库结构浏览 | 已实现 |
 | DatabaseView.MoveToGroup | 数据库结构浏览 | 已实现 |
-| DatabaseView.OpenDataSourcesXml | 数据库结构浏览 | 未实现 |
+| DatabaseView.OpenDataSourcesXml | 数据库结构浏览 | 已实现 |
 | DatabaseView.OpenDdlInConsole | 数据库结构浏览 | 已实现 |
 | DatabaseView.OpenFamilyAction | 数据库结构浏览 | 已实现 |
-| DatabaseView.OpenSqlDialects | 数据库结构浏览 | 未实现 |
-| DatabaseView.OpenSqlResolutionScopes | 数据库结构浏览 | 未实现 |
+| DatabaseView.OpenSqlDialects | 数据库结构浏览 | 已实现 |
+| DatabaseView.OpenSqlResolutionScopes | 数据库结构浏览 | 已实现 |
 | DatabaseView.PropertiesAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.QualifyIdentifierAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.QuoteIdentifierAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.Refresh | 数据库结构浏览 | 已实现 |
 | DatabaseView.RefreshFragment | 数据库结构浏览 | 已实现 |
 | DatabaseView.Restore.Native | 数据库结构浏览 | 不做（边界） |
-| DatabaseView.ScrollFromEditor | 数据库结构浏览 | 部分 |
-| DatabaseView.SetAutoIntrospectionLevelAction | 数据库结构浏览 | 部分 |
+| DatabaseView.ScrollFromEditor | 数据库结构浏览 | 已实现 |
+| DatabaseView.SetAutoIntrospectionLevelAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.SetColor.Propagate | 数据库结构浏览 | 已实现 |
-| DatabaseView.SetColor.Settings | 数据库结构浏览 | 部分 |
-| DatabaseView.SetColor.Share | 数据库结构浏览 | 部分 |
-| DatabaseView.SetInheritedIntrospectionLevelAction | 数据库结构浏览 | 部分 |
+| DatabaseView.SetColor.Settings | 数据库结构浏览 | 已实现 |
+| DatabaseView.SetColor.Share | 数据库结构浏览 | 已实现 |
+| DatabaseView.SetInheritedIntrospectionLevelAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.SetIntrospectionLevel1Action | 数据库结构浏览 | 已实现 |
 | DatabaseView.SetIntrospectionLevel2Action | 数据库结构浏览 | 已实现 |
 | DatabaseView.SetIntrospectionLevel3Action | 数据库结构浏览 | 已实现 |
 | DatabaseView.ShowContentDiff | 数据库结构浏览 | 已实现 |
 | DatabaseView.ShowDiff | 数据库结构浏览 | 已实现 |
-| DatabaseView.ShowDiff.Configured | 数据库结构浏览 | 部分 |
-| DatabaseView.ShowNewImport | 数据库结构浏览 | 部分 |
+| DatabaseView.ShowDiff.Configured | 数据库结构浏览 | 已实现 |
+| DatabaseView.ShowNewImport | 数据库结构浏览 | 已实现 |
 | DatabaseView.ShowScriptDiagnosticTool | 数据库结构浏览 | 不做（边界） |
 | DatabaseView.SqlGenerator | 数据库结构浏览 | 已实现 |
 | DatabaseView.Tools.RevertChanges | 数据库结构浏览 | 已实现 |
@@ -2108,11 +2108,11 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | GotoNextBookmark | 平台通用编辑器动作 | 已实现 |
 | GotoNextBookmarkInEditor | 平台通用编辑器动作 | 不做（边界） |
 | GotoNextElementUnderCaretUsage | 平台通用编辑器动作 | 不做（边界） |
-| GotoNextError | 搜索与导航 | 未实现 |
+| GotoNextError | 搜索与导航 | 已实现 |
 | GotoPrevElementUnderCaretUsage | 平台通用编辑器动作 | 不做（边界） |
 | GotoPreviousBookmark | 平台通用编辑器动作 | 已实现 |
 | GotoPreviousBookmarkInEditor | 平台通用编辑器动作 | 不做（边界） |
-| GotoPreviousError | 搜索与导航 | 未实现 |
+| GotoPreviousError | 搜索与导航 | 已实现 |
 | GotoRelated | 平台通用编辑器动作 | 不做（边界） |
 | GotoRow | 平台通用编辑器动作 | 不做（边界） |
 | GotoSuperMethod | 搜索与导航 | 不做（边界） |
@@ -2327,7 +2327,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | LoadAllVFSContent | 平台通用编辑器动作 | 不做（边界） |
 | LoadDefaultYamlProfile | 平台通用编辑器动作 | 不做（边界） |
 | LocalHistory.PutLabel | 版本控制与本地历史 | 不做（边界） |
-| LocalHistory.ShowHistory | 版本控制与本地历史 | 部分 |
+| LocalHistory.ShowHistory | 版本控制与本地历史 | 已实现 |
 | LocalHistory.ShowProjectHistory | 版本控制与本地历史 | 不做（边界） |
 | LocalHistory.ShowSelectionHistory | 版本控制与本地历史 | 不做（边界） |
 | LogDebugConfigure | 平台通用编辑器动作 | 不做（边界） |
@@ -2391,8 +2391,8 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | MergeMenuWithWindowTitleAction | 平台通用编辑器动作 | 不做（边界） |
 | Mermaid.ExportDiagram | 图表与图示 | 不做（边界） |
 | MethodDown | 平台通用编辑器动作 | 不做（边界） |
-| MethodHierarchy | 搜索与导航 | 部分 |
-| MethodHierarchy.BaseOnThisMethod | 搜索与导航 | 部分 |
+| MethodHierarchy | 搜索与导航 | 已实现 |
+| MethodHierarchy.BaseOnThisMethod | 搜索与导航 | 已实现 |
 | MethodOverloadSwitchDown | 平台通用编辑器动作 | 不做（边界） |
 | MethodOverloadSwitchUp | 平台通用编辑器动作 | 不做（边界） |
 | MethodUp | 平台通用编辑器动作 | 不做（边界） |

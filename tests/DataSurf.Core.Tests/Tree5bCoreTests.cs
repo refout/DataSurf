@@ -60,9 +60,11 @@ public sealed class Tree5bCoreTests
     }
 
     [Fact]
-    public void SqliteHasNoDefinitionCatalogQuery()
+    public void SqliteQueryHitsViewDefinitions()
     {
-        Assert.Null(DefinitionSearch.BuildQuery("sqlite", "probe"));
+        var query = DefinitionSearch.BuildQuery("sqlite", "probe")!;
+        Assert.Contains("sqlite_master", query);
+        Assert.Contains("sql", query);
     }
 
     [Fact]

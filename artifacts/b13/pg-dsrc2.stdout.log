@@ -1,0 +1,23 @@
+DSRC2 here providers=5
+DSRC2 frompath id=conn-4ca29032a23a reload=1 file=C:\Users\xizxi\AppData\Local\Temp\dsrc2-e17780e9.sqlite
+DSRC2 url provider=postgres host=10.0.0.10 port=54321 db=datasurf_probe
+DSRC2 selection host=10.0.0.10 db=datasurf_probe source=selection
+DSRC2 driver id=drv-7bd225a4f4 reload=1
+DSRC2 pack path=C:\Users\xizxi\AppData\Local\Temp\dsrc2-pack-bb02bae6.json entries=1
+DSRC2 sql imported=1
+DSRC2 packimport added=1 skipped=0
+DSRC2 cut id=conn-d62064df6d05 gone=1 held=1
+DSRC2 paste id=conn-3ea5aae10bc5 name=dsrc2-paste reload=1
+DSRC2 clear empty=1
+DSRC2 model id=mdl-7a6e891de2 objects=2 reload=1
+DSRC2 layout order=3 groups=2 columns=2 reload=1
+DSRC2 batchimport before=0 after=2 added=2 skipped=0
+FILE_SAVE C:\Users\xizxi\AppData\Local\Temp\dsrc2-opencfg-8055e541.json PASS
+DSRC2 openconfig entries=1 reload=1
+DSRC2 probe id=conn-3a3d84729f69 reload=1 connect=OK PostgreSQL
+DSRC2 linked id=conn-796ad33d1d38 name=映射-dsrc2-probe.probe_table reload=1
+DSRC2 demo id=conn-3f7d9934c121 name=演示库-PostgreSQL reload=1 connect=OK PostgreSQL
+DSRC2 here=1 frompath=1 url=1 selection=1 driver=1 pack=1 sql=1 packimport=1 cut=1 paste=1 clear=1 model=1 layout=1 batchimport=1 openconfig=1 probe=1 linked=1 demo=1 reload=1
+SHOT=C:\ds-wt-b13\artifacts\b13\pg-dsrc2-shot.png 1440x900 dsrc2
+SHOT=C:\ds-wt-b13\artifacts\b13\pg-dsrc2-shot.png 1000x620
+UI_SHOT=PASS

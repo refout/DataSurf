@@ -397,7 +397,9 @@ internal sealed partial class ShellWindow
         var query = provider.Equals("sqlserver", StringComparison.OrdinalIgnoreCase)
                     || provider.Equals("mssql", StringComparison.OrdinalIgnoreCase)
             ? "select count(*) from sys.tables where lower(name) = '" + table + "'"
-            : "select count(*) from information_schema.tables where lower(table_name) = '" + table + "'";
+            : provider.Equals("sqlite", StringComparison.OrdinalIgnoreCase)
+                ? "select count(*) from sqlite_master where lower(name) = '" + table + "'"
+                : "select count(*) from information_schema.tables where lower(table_name) = '" + table + "'";
         try
         {
             var result = await _session.ExecuteAsync(query, CancellationToken.None);
@@ -441,6 +443,7 @@ internal sealed partial class ShellWindow
         {
             "mysql" => "create view ds_b5_ft_view as select 1 as ds_b5_marker",
             "sqlserver" or "mssql" => "create view ds_b5_ft_view as select 1 as ds_b5_marker",
+            "sqlite" => "create view ds_b5_ft_view as select 1 as ds_b5_marker",
             _ => "create or replace view ds_b5_ft_view as select 1 as ds_b5_marker",
         };
 
