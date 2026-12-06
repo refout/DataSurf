@@ -35,10 +35,11 @@ public static class DataSourceBlueprintParser
             return false;
         }
 
-        var extension = Path.GetExtension(trimmed).ToLowerInvariant();
+        var normalized = trimmed.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar);
+        var extension = Path.GetExtension(normalized).ToLowerInvariant();
         if (SqliteExtensions.Contains(extension))
         {
-            var name = Path.GetFileNameWithoutExtension(trimmed);
+            var name = Path.GetFileNameWithoutExtension(normalized);
             blueprint = new DataSourceBlueprint(
                 "sqlite",
                 string.IsNullOrWhiteSpace(name) ? "SQLite 文件" : name,
