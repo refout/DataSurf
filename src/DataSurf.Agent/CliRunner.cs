@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using DataSurf.Abstractions;
@@ -9,7 +10,7 @@ using DataSurf.Sql.Structure;
 namespace DataSurf.Agent;
 
 /// <summary>命令行入口。与界面共用 SessionHost 与执行管道，不另开一条连接路径。</summary>
-public static class CliRunner
+public static partial class CliRunner
 {
     public static async Task<int> RunAsync(string[] args, SessionHost host, CancellationToken cancellationToken)
     {
@@ -196,6 +197,9 @@ public static class CliRunner
                         WriteResult(outcome.Result, options.ContainsKey("json"));
                         return 0;
                     }
+
+                case "perf":
+                    return await RunPerfAsync(host, options, cancellationToken);
 
                 case "settings":
                     {

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using DataSurf.Core;
@@ -26,6 +27,16 @@ public partial class App
             if (!string.IsNullOrWhiteSpace(shot))
             {
                 window.Opened += async (_, _) => await CaptureAsync(desktop, window, shot);
+            }
+
+            // 冷启动计时：进程启动到主窗 Opened（首次布局完成），供 PERF 基线采集。
+            if (Environment.GetEnvironmentVariable("DS_PERF_COLDSTART") == "1")
+            {
+                window.Opened += (_, _) =>
+                {
+                    var ms = (DateTime.UtcNow - Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalMilliseconds;
+                    Console.WriteLine($"PERF cold_start_ms={ms:F1}");
+                };
             }
         }
 
