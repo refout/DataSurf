@@ -42,13 +42,13 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | 内置文本编辑 | 8 | 0 | 0 | 0 | 8 | — | 0% |
 | 平台通用编辑器动作 | 1084 | 20 | 1 | 0 | 1063 | — | 1.9% |
 | 数据库结构浏览 | 154 | 33 | 13 | 108 | 0 | 25.6% | 25.6% |
-| 搜索与导航 | 218 | 46 | 52 | 120 | 0 | 33.0% | 33.0% |
+| 搜索与导航 | 218 | 48 | 55 | 115 | 0 | 34.6% | 34.6% |
 | 图表与图示 | 121 | 0 | 0 | 0 | 121 | — | 0% |
 | 外部系统与构建 | 263 | 0 | 0 | 0 | 263 | — | 0% |
 | 文档与富文本 | 77 | 0 | 0 | 0 | 77 | — | 0% |
 | 终端 | 57 | 0 | 0 | 0 | 57 | — | 0% |
 | AI 助手与会话 | 234 | 0 | 0 | 0 | 234 | — | 0% |
-| **合计** | **2866** | **204** | **76** | **281** | **2305** | **41.0%** | **8.4%** |
+| **合计** | **2866** | **206** | **79** | **276** | **2305** | **41.7%** | **8.6%** |
 
 
 ## 2. 分组规则与复算方法
@@ -108,12 +108,12 @@ $actions.Count   # 必须为 2866
 pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 ```
 
-复算输出（2026-12-06，wt/docs2 本轮回填后）：
+复算输出（2026-12-06，wt/docs2 工具窗轮回填后）：
 
 ```text
 === 附录 A 复算输出 ===
 清单 action 总数: 2866
-已实现: 204  部分: 76  未实现: 281  不做（边界）: 2305
+已实现: 206  部分: 79  未实现: 276  不做（边界）: 2305
 状态数合计: 2866
 
 模块                 条数    已实现     部分    未实现     不做
@@ -124,16 +124,16 @@ pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 内置文本编辑              8      0      0      0      8
 平台通用编辑器动作        1084     20      1      0   1063
 数据库结构浏览           154     33     13    108      0
-搜索与导航             218     46     52    120      0
+搜索与导航             218     48     55    115      0
 图表与图示             121      0      0      0    121
 外部系统与构建           263      0      0      0    263
 文档与富文本             77      0      0      0     77
 终端                 57      0      0      0     57
 AI 助手与会话          234      0      0      0    234
 
-数据库域: 已实现 184 部分 74 条数 539 / 539
-数据库域覆盖率: 41.0%
-全量参考覆盖率: 8.4%
+数据库域: 已实现 186 部分 77 条数 539 / 539
+数据库域覆盖率: 41.7%
+全量参考覆盖率: 8.6%
 ```
 
 ## 3. 已实现 / 部分明细表
@@ -261,7 +261,7 @@ AI 助手与会话          234      0      0      0    234
 | DatabaseView.ShowDiff | 结构比较 | SchemaCompareWindow.cs:43 标题“比较结构” | F25 |
 | sql.SelectCurrentStatement | 选中当前语句 | ShellWindow.cs:1693 菜单“选中当前语句” | F04 |
 | ActivateServicesToolWindow | 会话与锁面板 | ShellWindow.cs:7915 命令“会话与锁”；SessionsWindow.cs:35 | F26 |
-| ActivateStructureToolWindow | 大纲面板开关 | ShellWindow.cs:1765 “文件大纲”复选 | F43 |
+| ActivateStructureToolWindow | 大纲面板开关 | Shell/ShellWindow.Menus.cs:714 菜单“文件大纲”；Shell/ShellWindow.ToolWindows.cs:15 ActivateOutlinePanel；自检 NAVREST toolOutline=1 | F43 |
 | FileStructurePopup | 文件大纲 | OutlinePanel.cs:41 “大纲”；ShellWindow.cs:1765 “文件大纲” | F43 |
 | FindUsages | 查找用法 | SchemaTree.cs:1753 菜单“查找用法” | F03-12 |
 | GotoBookmark1 | 跳到编号书签 1 | ShellWindow.cs:2145 “Ctrl+1” | — |
@@ -361,6 +361,13 @@ AI 助手与会话          234      0      0      0    234
 | DatabaseView.OpenDdlInConsole | 对象 DDL 装配后放入新查询页 | Schema/SchemaTree.Menus.cs:707 “在控制台打开 DDL”；Schema/SchemaTree.Actions.cs:44 OpenDdlInConsoleAsync；自检 TREEREST openddl=1 | F05-355 |
 | DDL.Editor.Regenerate | DDL 面板清缓存后重读服务器定义 | Schema/ObjectPanel.cs:115 “重新生成”按钮、:379 RegenerateDdlAsync；自检 TREEREST regen=1 | F05-356 |
 | DatabaseView.RefreshFragment | 对象级刷新：重读该对象列元数据 | Schema/SchemaTree.Menus.cs:649 “刷新此对象”；Schema/SchemaTree.Expand.cs:176 RefreshObjectFragmentAsync；自检 TREEREST fragment=1 | F05-357 |
+| ActivateBookmarksToolWindow | 工具窗“书签列表”入口，复用既有书签列表窗 | Shell/ShellWindow.Menus.cs:717 菜单“书签列表”；Shell/ShellWindow.ToolWindows.cs:29 ActivateBookmarksList；自检 NAVREST toolBookmarks=1 | F05-358 |
+| ActivateFindToolWindow | 工具窗“查找栏”入口，复用既有查找栏 | Shell/ShellWindow.Menus.cs:718 菜单“查找栏”；Shell/ShellWindow.ToolWindows.cs:31 ActivateFindBar；自检 NAVREST toolFind=1 | F05-359 |
+| ActivateProjectToolWindow | 部分：接通对象详情侧栏，非工程视图窗；结构树常驻无开关，语义未对齐 | Shell/ShellWindow.Menus.cs:713 菜单“对象详情”；Shell/ShellWindow.ToolWindows.cs:9 ActivateObjectDetail；自检 NAVREST toolObject=1 | — |
+| ActivateRunToolWindow | 部分：接通查询历史面板，非运行结果窗 | Shell/ShellWindow.Menus.cs:715 菜单“执行历史”；Shell/ShellWindow.ToolWindows.cs:21 ActivateHistoryPanel；自检 NAVREST toolHistory=1 | — |
+| ActivateProblemsViewToolWindow | 部分：审计面板为操作留痕，不等于诊断问题列表 | Shell/ShellWindow.Menus.cs:716 菜单“审计”；Shell/ShellWindow.ToolWindows.cs:27 ActivateAuditPanel；自检 NAVREST toolAudit=1 | — |
+
+工具窗子菜单其余入口（BuildToolWindowMenu，Shell/ShellWindow.Menus.cs:710）：文件大纲对应 ActivateStructureToolWindow（维持部分，见上）；切换器、命令搜索分别对应已有条目 Switcher（F05-342）与 SearchEverywhere（F19），本轮仅补入口，不重复计入分母；导航历史（Shell/ShellWindow.ToolWindows.cs:33 ActivateNavigationHistory）在附录 A 无对应 id，不计入分母。
 
 
 ## 4. 未实现清单（数据库核心域）
@@ -370,7 +377,7 @@ AI 助手与会话          234      0      0      0    234
 - **结果网格**：未实现 48 条；代表性 id：Console.TableResult.AddColumn、Console.TableResult.ChangeCellEditorFileEncoding、Console.TableResult.ChangeCellEditorLanguage、Console.TableResult.ChangeColumnLanguage、Console.TableResult.CloneColumn、Console.TableResult.Copy.Csv.Settings、Console.TableResult.CopyQueryToConsole
 - **控制台与 SQL 执行**：未实现 5 条；代表性 id：Console.Jdbc.Debug、Console.Jdbc.RoleAndWarehouseChooser、Console.Toggle.Notebook.Mode、Console.Transaction.Debug.LogTxState、Jdbc.OpenConsole.Any
 - **数据库结构浏览**：未实现 108 条；代表性 id：Database.Output.ChooseClient、Database.Output.OpenClientInEditor、Database.Output.RenameTab、Database.SendQueryToWorkspaceConsole、DatabaseView.AddDataSourceFromUrl、DatabaseView.AddDriver
-- **搜索与导航**：未实现 120 条；代表性 id：ActivateAIAssistantToolWindow、ActivateBookmarksToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateFindToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
+- **搜索与导航**：未实现 115 条；代表性 id：ActivateAIAssistantToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
 
 ### 4.2 不做（边界）
 
@@ -415,16 +422,16 @@ AI 助手与会话          234      0      0      0    234
 | ActivateAIAssistantToolWindow | 搜索与导航 | 未实现 |
 | Activateair.chatToolWindow | AI 助手与会话 | 不做（边界） |
 | Activateair.threadsToolWindow | AI 助手与会话 | 不做（边界） |
-| ActivateBookmarksToolWindow | 搜索与导航 | 未实现 |
+| ActivateBookmarksToolWindow | 搜索与导航 | 已实现 |
 | ActivateCommitToolWindow | 搜索与导航 | 未实现 |
 | ActivateDebugToolWindow | 搜索与导航 | 未实现 |
 | ActivateFavoritesToolWindow | 搜索与导航 | 未实现 |
-| ActivateFindToolWindow | 搜索与导航 | 未实现 |
+| ActivateFindToolWindow | 搜索与导航 | 已实现 |
 | ActivateHierarchyToolWindow | 搜索与导航 | 未实现 |
 | ActivateNuGetToolWindow | 搜索与导航 | 未实现 |
-| ActivateProblemsViewToolWindow | 搜索与导航 | 未实现 |
-| ActivateProjectToolWindow | 搜索与导航 | 未实现 |
-| ActivateRunToolWindow | 搜索与导航 | 未实现 |
+| ActivateProblemsViewToolWindow | 搜索与导航 | 部分 |
+| ActivateProjectToolWindow | 搜索与导航 | 部分 |
+| ActivateRunToolWindow | 搜索与导航 | 部分 |
 | ActivateServicesToolWindow | 搜索与导航 | 部分 |
 | ActivateStructureToolWindow | 搜索与导航 | 部分 |
 | ActivateTerminalToolWindow | 搜索与导航 | 未实现 |
