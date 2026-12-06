@@ -56,4 +56,25 @@ public sealed class SqlDialectTests
         Assert.Equal("delete from \"orders\";", dialect.Truncate("\"orders\""));
         Assert.Equal("select 1 limit 10 offset 20", dialect.Page("select 1", 10, 20));
     }
+
+    [Fact]
+    public void PostgresWrapsAnalyzeWithBuffersAndTextFormat()
+    {
+        var dialect = SqlDialects.For("postgres");
+        var analyze = dialect.ExplainAnalyze("select 1");
+        Assert.NotNull(analyze);
+        Assert.Contains("explain", analyze, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("analyze true", analyze, StringComparison.Ordinal);
+        Assert.Contains("format text", analyze, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("sqlite")]
+    [InlineData("mysql")]
+    [InlineData("sqlserver")]
+    [InlineData("redis")]
+    public void OtherDialectsDoNotProvideAnalyze(string providerId)
+    {
+        Assert.Null(SqlDialects.For(providerId).ExplainAnalyze("select 1"));
+    }
 }
