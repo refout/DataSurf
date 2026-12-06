@@ -280,17 +280,77 @@ public partial class App
         {
             var dialog = window.CreateSettingsForTest();
             dialog.Show();
-            if (Environment.GetEnvironmentVariable("DS_UI_SETTINGS_PAGE") is { Length: > 0 } settingsPage
-                && dialog is SettingsWindow settingsWindow)
+            SettingsWindow? settingsWindow = dialog as SettingsWindow;
+            await Task.Delay(500);
+
+            if (settingsWindow is not null)
             {
-                settingsWindow.SelectPageForTest(settingsPage);
+                if (Environment.GetEnvironmentVariable("DS_UI_SETTINGS_PAGE") is { Length: > 0 } settingsPage)
+                {
+                    settingsWindow.SelectPageForTest(settingsPage);
+                    await Task.Delay(300);
+                }
+
+                Console.WriteLine("SETTINGS_TREE_NODES=" + settingsWindow.NodeCountForTest);
+                Console.WriteLine("SETTINGS_LOCKED=" + settingsWindow.LockedCountForTest);
+                Console.WriteLine("SETTINGS_LOCK_SUMMARY=" + settingsWindow.LockSummaryForTest);
+                Console.WriteLine("SETTINGS_PENDING=" + (settingsWindow.HasPendingChangesForTest ? 1 : 0));
+
+                using (var defaultBitmap = new RenderTargetBitmap(new PixelSize(920, 660), new Vector(96, 96)))
+                {
+                    defaultBitmap.Render(dialog);
+                    defaultBitmap.Save(path, PngBitmapEncoderOptions.Default);
+                    Console.WriteLine("SHOT=" + path + " 920x660 settings");
+                }
+
+                var searchQuery = Environment.GetEnvironmentVariable("DS_UI_SETTINGS_SEARCH");
+                if (!string.IsNullOrWhiteSpace(searchQuery))
+                {
+                    settingsWindow.SetSearchQueryForTest(searchQuery);
+                    await Task.Delay(300);
+                    Console.WriteLine("SETTINGS_SEARCH_RESULTS=" + settingsWindow.SearchResultCountForTest);
+                    if (Environment.GetEnvironmentVariable("DS_UI_SETTINGS_SEARCH_SHOT") is { Length: > 0 } searchShot)
+                    {
+                        using var searchBitmap = new RenderTargetBitmap(new PixelSize(920, 660), new Vector(96, 96));
+                        searchBitmap.Render(dialog);
+                        searchBitmap.Save(searchShot, PngBitmapEncoderOptions.Default);
+                        Console.WriteLine("SHOT=" + searchShot + " 920x660 settings-search");
+                    }
+                }
+
+                // 主题截图前清空搜索，保证落在默认外观页。
+                settingsWindow.SetSearchQueryForTest(string.Empty);
+
+                var theme = Environment.GetEnvironmentVariable("DS_UI_SETTINGS_THEME");
+                if (theme is { Length: > 0 })
+                {
+                    settingsWindow.SetThemeModeForTest(theme);
+                    await Task.Delay(300);
+                    Console.WriteLine("SETTINGS_THEME=" + settingsWindow.ThemeModeForTest
+                        + " DARK=" + (settingsWindow.IsDarkForTest ? 1 : 0));
+                    var themeShot = theme.Equals("light", StringComparison.OrdinalIgnoreCase)
+                        ? Environment.GetEnvironmentVariable("DS_UI_SETTINGS_LIGHT_SHOT")
+                        : Environment.GetEnvironmentVariable("DS_UI_SETTINGS_DARK_SHOT");
+                    if (themeShot is { Length: > 0 })
+                    {
+                        using var themeBitmap = new RenderTargetBitmap(new PixelSize(920, 660), new Vector(96, 96));
+                        themeBitmap.Render(dialog);
+                        themeBitmap.Save(themeShot, PngBitmapEncoderOptions.Default);
+                        Console.WriteLine("SHOT=" + themeShot + " 920x660 settings-theme");
+                    }
+                }
+
+                if (Environment.GetEnvironmentVariable("DS_UI_SETTINGS_APPLY") == "1")
+                {
+                    var applied = settingsWindow.ApplyForTest();
+                    Console.WriteLine("SETTINGS_APPLIED=" + (applied ? "PASS" : "FAIL"));
+                    if (!applied)
+                    {
+                        selfCheckFailed = 1;
+                    }
+                }
             }
 
-            await Task.Delay(500);
-            using var settingsBitmap = new RenderTargetBitmap(new PixelSize(860, 640), new Vector(96, 96));
-            settingsBitmap.Render(dialog);
-            settingsBitmap.Save(path, PngBitmapEncoderOptions.Default);
-            Console.WriteLine("SHOT=" + path + " 860x640 settings");
             dialog.Close();
             Console.WriteLine("UI_SHOT=PASS");
             return (true, selfCheckFailed);

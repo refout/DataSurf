@@ -1,0 +1,155 @@
+using DataSurf.Core.Settings;
+using DataSurf.Desktop.Shell;
+
+namespace DataSurf.Ui.Tests;
+
+public sealed class SettingsWindowTests : IDisposable
+{
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "ds-settings-" + Guid.NewGuid().ToString("N")[..8]);
+
+    private static readonly SettingsWindow.SettingPage[] Pages =
+    {
+        new("外观", "外观", "palette", new[] { "主题", "颜色" }, "外观页"),
+        new("SQL 执行", "SQL 执行", "flash", new[] { "超时", "limit" }, "执行页"),
+        new("网格与导出", "网格与导出", "table", new[] { "导出", "格式" }, "网格页"),
+    };
+
+    private static readonly SettingsWindow.SettingEntry[] Entries =
+    {
+        new("外观", "主题", new[] { "theme" }, null!, null!),
+        new("SQL 执行", "连接超时", new[] { "connect", "timeout" }, null!, null!),
+        new("网格与导出", "默认格式", new[] { "export", "format" }, null!, null!),
+    };
+
+    [Fact]
+    public void SearchEmptyQueryKeepsAllPages()
+    {
+        var filtered = SettingsSearch.FilterPages(Pages, Entries, string.Empty);
+        Assert.Equal(Pages.Length, filtered.Count);
+    }
+
+    [Fact]
+    public void SearchMatchesPageTitle()
+    {
+        var filtered = SettingsSearch.FilterPages(Pages, Entries, "外观");
+        Assert.Single(filtered);
+        Assert.Equal("外观", filtered[0].Key);
+    }
+
+    [Fact]
+    public void SearchMatchesEntryKeywordsAndKeepsOwningPage()
+    {
+        var filtered = SettingsSearch.FilterPages(Pages, Entries, "timeout");
+        Assert.Single(filtered);
+        Assert.Equal("SQL 执行", filtered[0].Key);
+
+        var matches = SettingsSearch.Matches(Entries, "连接超时");
+        Assert.Single(matches);
+        Assert.Equal("SQL 执行", matches[0].PageKey);
+    }
+
+    [Fact]
+    public void SearchNoMatchReturnsNoPages()
+    {
+        var filtered = SettingsSearch.FilterPages(Pages, Entries, "zzz-no-match");
+        Assert.Empty(filtered);
+        Assert.Empty(SettingsSearch.Matches(Entries, "zzz-no-match"));
+    }
+
+    [Fact]
+    public void DraftRoundTripPreservesValues()
+    {
+        var settings = new UiSettings(Path.Combine(_folder, "ui.json"))
+        {
+            ThemeMode = "light",
+            EditorFontSize = 14,
+            ShowLineNumbers = false,
+            CheckErrors = false,
+            CheckWarnings = true,
+            DefaultRowLimit = 1000,
+            ConnectTimeoutSeconds = 30,
+            CommandTimeoutSeconds = 60,
+            GridRowHeight = 32,
+            GridFontSize = 13,
+            ExportFormat = "json",
+            ExportEncoding = "utf-16",
+            Keymap = "idea",
+            LogLevel = "warn",
+            RestoreSession = false,
+            TimeZone = "UTC",
+            Language = "zh-CN",
+        };
+
+        var draft = Draft.Capture(settings);
+        var restored = new UiSettings(Path.Combine(_folder, "restored.json"));
+        Draft.ApplyTo(restored, draft);
+
+        Assert.Equal("light", restored.ThemeMode);
+        Assert.False(restored.DarkTheme);
+        Assert.Equal(14, restored.EditorFontSize);
+        Assert.False(restored.ShowLineNumbers);
+        Assert.False(restored.CheckErrors);
+        Assert.True(restored.CheckWarnings);
+        Assert.Equal(1000, restored.DefaultRowLimit);
+        Assert.Equal(30, restored.ConnectTimeoutSeconds);
+        Assert.Equal(60, restored.CommandTimeoutSeconds);
+        Assert.Equal(32, restored.GridRowHeight);
+        Assert.Equal(13, restored.GridFontSize);
+        Assert.Equal("json", restored.ExportFormat);
+        Assert.Equal("utf-16", restored.ExportEncoding);
+        Assert.Equal("idea", restored.Keymap);
+        Assert.Equal("warn", restored.LogLevel);
+        Assert.False(restored.RestoreSession);
+        Assert.Equal("UTC", restored.TimeZone);
+    }
+
+    [Fact]
+    public void MissingPolicyReportsNoLockSourceData()
+    {
+        Directory.CreateDirectory(_folder);
+        var policy = PolicySettings.Load(_folder);
+        Assert.Empty(SettingLocks.Sources(policy));
+        Assert.Equal("无锁定来源数据", SettingLocks.Describe(policy));
+    }
+
+    [Fact]
+    public void PolicyLocksAreTaggedWithPolicySource()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(
+            Path.Combine(_folder, "policy.json"),
+            "{\"locked\":{\"theme\":\"light\",\"logLevel\":\"warn\"}}");
+
+        var policy = PolicySettings.Load(_folder);
+        var sources = SettingLocks.Sources(policy);
+        Assert.Equal(2, sources.Count);
+        Assert.Equal("策略", sources["theme"]);
+        Assert.Equal("策略", sources["logLevel"]);
+        Assert.Contains("策略锁定", SettingLocks.Describe(policy));
+    }
+
+    [Fact]
+    public void PolicyReassertsLockedValueAfterDraftApply()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(
+            Path.Combine(_folder, "policy.json"),
+            "{\"locked\":{\"logLevel\":\"error\"}}");
+
+        var settings = new UiSettings(Path.Combine(_folder, "ui.json"));
+        var draft = Draft.Capture(settings);
+        draft.LogLevel = "debug";
+        Draft.ApplyTo(settings, draft);
+        PolicySettings.Load(_folder).Apply(settings);
+
+        Assert.Equal("error", settings.LogLevel);
+    }
+
+    public void Dispose()
+    {
+        if (Directory.Exists(_folder))
+        {
+            Directory.Delete(_folder, true);
+        }
+    }
+}

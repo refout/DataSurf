@@ -1,0 +1,86 @@
+using Avalonia.Controls;
+using Avalonia.Media;
+using DataSurf.Core.Settings;
+
+namespace DataSurf.Desktop.Shell;
+
+internal sealed partial class SettingsWindow
+{
+    private ComboBox _theme = null!;
+    private ComboBox _density = null!;
+
+    private Control BuildAppearancePage()
+    {
+        _theme = Choice(new[] { "跟随系统", "深色", "浅色" }, ThemeIndex(_draft.ThemeMode));
+        _theme.SelectionChanged += (_, _) =>
+        {
+            _draft.ThemeMode = _theme.SelectedIndex switch
+            {
+                0 => "system",
+                2 => "light",
+                _ => "dark",
+            };
+            // 主题即时预览：只换当前窗口配色，草稿仍等 Apply 落盘。
+            var probe = new UiSettings(string.Empty) { ThemeMode = _draft.ThemeMode };
+            ThemeManager.Apply(ThemeManager.ResolveDark(probe));
+            MarkDirty();
+        };
+
+        _density = Choice(new[] { "紧凑", "标准", "宽松" }, DensityIndex(_draft.GridRowHeight));
+        _density.SelectionChanged += (_, _) =>
+        {
+            _draft.GridRowHeight = _density.SelectedIndex switch
+            {
+                0 => 24,
+                1 => 28,
+                _ => 36,
+            };
+            if (_gridRowHeight is not null)
+            {
+                _gridRowHeight.SelectedIndex = GridHeightIndex(_draft.GridRowHeight);
+            }
+
+            MarkDirty();
+        };
+
+        var language = Choice(new[] { "简体中文" }, 0);
+
+        return Page(
+            Card("配色",
+                RegisterRow(AppearancePageKey, "主题", _theme, "theme", new[] { "主题", "颜色", "theme" },
+                    "切换后即时预览；跟随系统读取平台明暗口径。"),
+                RegisterRow(AppearancePageKey, "密度", _density, null, new[] { "密度", "density" },
+                    "密度落到网格行高，与“网格与导出”页的行高同步。")),
+            Card("区域",
+                RegisterRow(AppearancePageKey, "界面语言", language, "language", new[] { "语言", "language" }),
+                new TextBlock
+                {
+                    Text = "编辑器字号见“编辑器”页；整体界面字号暂未单独持久化。",
+                    FontSize = 11,
+                    Foreground = Palette.Faint,
+                    TextWrapping = TextWrapping.Wrap,
+                }));
+    }
+
+    private static int ThemeIndex(string mode) => mode.ToLowerInvariant() switch
+    {
+        "system" => 0,
+        "light" => 2,
+        _ => 1,
+    };
+
+    private static int DensityIndex(int rowHeight) => rowHeight switch
+    {
+        <= 24 => 0,
+        <= 28 => 1,
+        _ => 2,
+    };
+
+    private static int GridHeightIndex(int rowHeight) => rowHeight switch
+    {
+        <= 24 => 0,
+        <= 28 => 1,
+        32 => 2,
+        _ => 3,
+    };
+}
