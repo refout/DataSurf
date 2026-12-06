@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DataSurf.Abstractions;
+using DataSurf.Core.Schema;
 
 namespace DataSurf.Desktop.Schema;
 /// <summary>树节点上挂的对象身份，右侧详情面板和“给这张表生成查询”都靠它。</summary>
@@ -71,6 +72,8 @@ internal sealed partial class SchemaTree
     private readonly Action<string>? _insertText;
     private readonly Action<string>? _openDdlInConsole;
     private readonly Func<int>? _openSessionCount;
+    private readonly Func<SavedConnection, Task>? _deactivateConnection;
+    private readonly Func<SavedConnection, Task>? _reactivateConnection;
     private readonly Dictionary<string, ConnectionRow> _connectionRows = new(StringComparer.OrdinalIgnoreCase);
     private IDbSession? _session;
 
@@ -112,7 +115,9 @@ internal sealed partial class SchemaTree
         Func<IDbSession, ObjectRef, Task>? dropType = null,
         Func<IDbSession, Task>? manageRoles = null,
         Func<int>? openSessionCount = null,
-        Action<string>? openDdlInConsole = null)
+        Action<string>? openDdlInConsole = null,
+        Func<SavedConnection, Task>? deactivateConnection = null,
+        Func<SavedConnection, Task>? reactivateConnection = null)
     {
         _report = report;
         _openTable = openTable;
@@ -152,6 +157,8 @@ internal sealed partial class SchemaTree
         _modifyDatabase = modifyDatabase;
         _insertText = insertText;
         _openDdlInConsole = openDdlInConsole;
+        _deactivateConnection = deactivateConnection;
+        _reactivateConnection = reactivateConnection;
 
         // TreeView 默认不可聚焦；工具窗激活与键盘导航都需要树本身能接焦点。
         _view.Focusable = true;
@@ -233,11 +240,14 @@ internal sealed partial class SchemaTree
 
     private Action<IReadOnlyList<string>>? _hiddenChanged;
 
+    /// <summary>最近一次过滤命中的对象 / 容器节点数；过滤框据此回读命中数。</summary>
+    public int FilterHitCount { get; private set; }
+
     /// <summary>按名称过滤可见性：命中节点自动展开，被挡掉的容器留空但不报错。</summary>
     public int ApplyFilter(string? text)
     {
         var token = (text ?? string.Empty).Trim();
-        var hits = 0;
+        FilterHitCount = 0;
         foreach (var item in _view.Items)
         {
             if (item is TreeViewItem root)
@@ -246,13 +256,13 @@ internal sealed partial class SchemaTree
             }
         }
 
-        return hits;
+        return FilterHitCount;
 
         bool Visible(TreeViewItem node, bool isRoot)
         {
             var selfMatch = token.Length == 0
                             || (Labels.TryGetValue(node, out var label)
-                                && label.Contains(token, StringComparison.OrdinalIgnoreCase));
+                                && NameMatcher.Matches(label, token));
             var childMatch = false;
             foreach (var child in node.Items)
             {
@@ -264,9 +274,9 @@ internal sealed partial class SchemaTree
 
             var visible = isRoot || selfMatch || childMatch;
             node.IsVisible = visible;
-            if (token.Length > 0 && selfMatch)
+            if (token.Length > 0 && selfMatch && !isRoot)
             {
-                hits++;
+                FilterHitCount++;
             }
 
             // 只展开容器与分组：展开对象节点会去拉列，搜索时不该顺手打一堆结构查询
@@ -275,12 +285,29 @@ internal sealed partial class SchemaTree
                 node.IsExpanded = true;
             }
 
-            if (visible && selfMatch && !isRoot)
-            {
-                hits++;
-            }
-
             return visible;
+        }
+    }
+
+    /// <summary>停用 / 恢复数据源行的灰显：配置保留，只是节点变灰、状态点置灰。</summary>
+    public void SetRowGrayed(string connectionName, bool grayed)
+    {
+        if (!_connectionRows.TryGetValue(connectionName, out var row))
+        {
+            return;
+        }
+
+        row.Label.Foreground = grayed ? Palette.Faint : Palette.Muted;
+        row.Dot.Background = grayed ? Palette.Faint : Palette.Faint;
+        ToolTip.SetTip(row.Node, connectionName + (grayed ? " · 已停用" : string.Empty));
+    }
+
+    /// <summary>树重建后按停用名单重新灰显对应数据源行。</summary>
+    public void ApplyDeactivatedStates(IEnumerable<string> deactivated)
+    {
+        foreach (var name in deactivated)
+        {
+            SetRowGrayed(name, true);
         }
     }
 

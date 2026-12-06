@@ -621,6 +621,7 @@ internal sealed partial class ShellWindow
         }
         await _tree.LoadAsync(_session, profile.Name, SavedConnections(), _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
         SyncTreeConnectionStates();
+        RefreshEmptyStateVisibility();
         SetStatus("已连接，正在载入元数据…");
 
         var session = _session;
@@ -702,6 +703,7 @@ internal sealed partial class ShellWindow
         _openProfiles.Clear();
         _session = null;
         _profile = null;
+        RefreshEmptyStateVisibility();
         ResultGridView.DisplayTimeZone = ResolveTimeZone(_settings.TimeZone);
         _tunneled = null;
         _reconnect.IsVisible = false;

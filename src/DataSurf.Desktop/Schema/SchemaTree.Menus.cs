@@ -199,6 +199,20 @@ internal sealed partial class SchemaTree
         };
         menu.Items.Add(disconnect);
 
+        if (_deactivateConnection is not null)
+        {
+            var deactivate = new MenuItem { Header = "停用数据源", Icon = Icons.View("unplug", 14, Palette.Muted) };
+            deactivate.Click += async (_, _) => await _deactivateConnection(connection);
+            menu.Items.Add(deactivate);
+        }
+
+        if (_reactivateConnection is not null)
+        {
+            var reactivate = new MenuItem { Header = "激活数据源", Icon = Icons.View("plug", 14, Palette.Muted) };
+            reactivate.Click += async (_, _) => await _reactivateConnection(connection);
+            menu.Items.Add(reactivate);
+        }
+
         return menu;
     }
 
