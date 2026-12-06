@@ -321,6 +321,7 @@ internal sealed partial class ShellWindow : Window
         _auditPanel = new AuditPanel(AuditStore.Default, ExportAuditAsync);
         _auditPanel.Closed += () => _showAudit.IsChecked = false;
         _search.Activated += entry => entry.Run();
+        _switcher.Activated += item => item.Activate();
         _outline = new OutlinePanel(JumpToStatement);
         _outline.Closed += () => _showOutline.IsChecked = false;
         _quickDoc.DefinitionRequested += (schema, table) => _ = ShowObjectDetailAsync(schema, table);
@@ -453,7 +454,7 @@ internal sealed partial class ShellWindow : Window
         root.Children.Add(BuildWorkArea());
 
         // 搜索面板浮在工作区之上，隐藏时不占位也不吃鼠标
-        return new Avalonia.Controls.Grid { Children = { root, _search, _quickDoc, _toast } };
+        return new Avalonia.Controls.Grid { Children = { root, _search, _switcher, _quickDoc, _toast } };
     }
 
     /// <summary>
@@ -1602,6 +1603,16 @@ internal sealed partial class ShellWindow : Window
             Item("书签列表…", () => { ShowBookmarks(); return Task.CompletedTask; }),
             Item("清除当前页书签", () => { ClearBookmarks(); return Task.CompletedTask; }),
             BuildBookmarkSlotMenu(),
+            Item("助记符书签…", () => { ShowMnemonicBookmark(); return Task.CompletedTask; }),
+            Item("书签槽位列表…", () => { ShowBookmarksListView(); return Task.CompletedTask; }),
+            new Separator(),
+            Item("切换器…", () => { OpenSwitcher(); return Task.CompletedTask; }),
+            Item("切换器下一个", () => { SwitcherForward(); return Task.CompletedTask; }),
+            Item("切换器上一个", () => { SwitcherBackward(); return Task.CompletedTask; }),
+            Item("下一候选分组", () => { SearchMoveToGroup(true); return Task.CompletedTask; }),
+            Item("上一候选分组", () => { SearchMoveToGroup(false); return Task.CompletedTask; }),
+            Item("候选下一标签页", () => { SearchCycleTab(true); return Task.CompletedTask; }),
+            Item("候选上一标签页", () => { SearchCycleTab(false); return Task.CompletedTask; }),
             new Separator(),
             Item("下一条语句", () => { GoToAdjacentStatement(forward: true); return Task.CompletedTask; }),
             Item("上一条语句", () => { GoToAdjacentStatement(forward: false); return Task.CompletedTask; }),
@@ -2197,6 +2208,7 @@ internal sealed partial class ShellWindow : Window
 
         root.Items.Add(set);
         root.Items.Add(go);
+        root.Items.Add(BuildBookmarkLetterMenu());
         root.Items.Add(new Separator());
         root.Items.Add(Item("编号书签列表…", () => { ShowBookmarkSlots(); return Task.CompletedTask; }));
         root.Items.Add(Item("清除编号书签", () => { ClearBookmarkSlots(); return Task.CompletedTask; }));
@@ -9402,6 +9414,11 @@ internal sealed partial class ShellWindow : Window
     {
         var lines = new HashSet<int>(ActiveBookmarks());
         foreach (var line in ActiveSlots().Values)
+        {
+            lines.Add(line);
+        }
+
+        foreach (var line in ActiveLetterSlots().Values)
         {
             lines.Add(line);
         }

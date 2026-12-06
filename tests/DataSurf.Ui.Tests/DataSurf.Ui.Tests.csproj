@@ -16,8 +16,11 @@
     <PackageReference Include="xunit.runner.visualstudio" />
   </ItemGroup>
 
-  <ItemGroup>    <ProjectReference Include="..\..\src\DataSurf.Abstractions\DataSurf.Abstractions.csproj" />
-    <ProjectReference Include="..\..\src\DataSurf.Grid\DataSurf.Grid.csproj" />  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DataSurf.Abstractions\DataSurf.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\DataSurf.Grid\DataSurf.Grid.csproj" />
+    <ProjectReference Include="..\..\src\DataSurf.Desktop\DataSurf.Desktop.csproj" />
+  </ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />

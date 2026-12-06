@@ -18,6 +18,7 @@ internal sealed class SearchPalette : Border
     private readonly ListBox _list = new();
     private readonly List<SearchEntry> _all = new();
     private readonly List<SearchEntry> _shown = new();
+    private string? _kindFilter;
 
     public SearchPalette()
     {
@@ -62,6 +63,7 @@ internal sealed class SearchPalette : Border
     {
         IsVisible = true;
         _query.Text = string.Empty;
+        _kindFilter = null;
         Refresh();
         _query.Focus();
     }
@@ -70,6 +72,41 @@ internal sealed class SearchPalette : Border
     {
         IsVisible = false;
         _list.ItemsSource = null;
+    }
+
+    /// <summary>跳到下一个 / 上一个候选分组的首项。</summary>
+    public void MoveToGroup(bool forward)
+    {
+        var kinds = _shown.Select(static entry => entry.Kind).ToArray();
+        var next = PaletteGroupNavigator.MoveToGroup(kinds, _list.SelectedIndex, forward);
+        if (next >= 0)
+        {
+            _list.SelectedIndex = next;
+            _list.ScrollIntoView(next);
+        }
+    }
+
+    /// <summary>在“全部”与各候选类型标签页之间循环切换过滤范围。</summary>
+    public void CycleTab(bool forward)
+    {
+        var tabs = new List<string?> { null };
+        foreach (var entry in _all)
+        {
+            if (!tabs.Contains(entry.Kind))
+            {
+                tabs.Add(entry.Kind);
+            }
+        }
+
+        if (tabs.Count <= 1)
+        {
+            return;
+        }
+
+        var current = tabs.IndexOf(_kindFilter);
+        var next = SwitcherSelection.Wrap(tabs.Count, current, forward ? 1 : -1);
+        _kindFilter = tabs[next];
+        Refresh();
     }
 
     /// <summary>自检用：写入查询词并返回当前候选条数。</summary>
@@ -81,6 +118,14 @@ internal sealed class SearchPalette : Border
     }
 
     internal void ActivateForTest() => ActivateCurrent();
+
+    internal void MoveToGroupForTest(bool forward) => MoveToGroup(forward);
+
+    internal void CycleTabForTest(bool forward) => CycleTab(forward);
+
+    internal string? ActiveKindFilterForTest => _kindFilter;
+
+    internal int SelectedIndexForTest => _list.SelectedIndex;
 
     private void OnQueryKeyDown(object? sender, KeyEventArgs e)
     {
@@ -164,15 +209,21 @@ internal sealed class SearchPalette : Border
             .Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
         _shown.Clear();
+        IEnumerable<SearchEntry> source = _all;
+        if (_kindFilter is not null)
+        {
+            source = source.Where(entry => entry.Kind.Equals(_kindFilter, StringComparison.OrdinalIgnoreCase));
+        }
+
         if (tokens.Length == 0)
         {
-            _shown.AddRange(_all);
+            _shown.AddRange(source);
         }
         else
         {
             var titleHits = new List<SearchEntry>();
             var detailHits = new List<SearchEntry>();
-            foreach (var entry in _all)
+            foreach (var entry in source)
             {
                 if (!tokens.All(token => Matches(entry, token)))
                 {
