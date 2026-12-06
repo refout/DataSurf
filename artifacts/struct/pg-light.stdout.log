@@ -1,0 +1,6 @@
+ER_SHOT ER_TABLES=6 ER_EDGES=1 zoom=1 path=C:\ds-wt-struct-tools\artifacts\ui-struct\er-zoom-100-light.png
+ER_SHOT ER_TABLES=6 ER_EDGES=1 zoom=1.5 path=C:\ds-wt-struct-tools\artifacts\ui-struct\er-zoom-150-light.png
+ER_SHOT ER_TABLES=6 ER_EDGES=1 zoom=2 path=C:\ds-wt-struct-tools\artifacts\ui-struct\er-zoom-200-light.png
+STRUCT ddl_table=1 ddl_view=1 ddl_copy=1 deps=1 sync_drop_zero=1 sync_add_zero=1 migration=1 er=1 batch_export=1 batch_rename=1 ddl_table=107 chars ddl_view=93 chars deps_nodes=2 deps_edges=1 sync_drop=add=0 alter=0 drop=0 sync_add=add=0 alter=0 drop=0 sync_plan=add=1 alter=0 drop=0 migration=artifacts\struct\migration-postgres.sql add=1 alter=0 drop=0 er_tables=6 er_edges=1 batch_search=1 batch_export=3 batch_rename=roundtrip=ok batch_changeschema=supported batch_search_ui=0 session=postgres
+SHOT=C:\ds-wt-struct-tools\artifacts\struct\pg-light-shot.png 1000x620
+UI_SHOT=PASS
