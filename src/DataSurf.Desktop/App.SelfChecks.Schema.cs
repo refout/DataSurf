@@ -41,6 +41,21 @@ public partial class App
             await TreeRestSelfCheck.RunAsync(window);
         if (Environment.GetEnvironmentVariable("DS_UI_NAVREST") == "1")
             await NavRestSelfCheck.RunAsync(window);
+        if (Environment.GetEnvironmentVariable("DS_UI_NAVP2") == "1")
+        {
+            await NavP2SelfCheck.RunAsync(window);
+            if (Environment.GetEnvironmentVariable("DS_UI_NAVP2_SHOT") is { Length: > 0 } navP2Shot)
+            {
+                var navP2View = window.BuildBookmarksListViewForTest();
+                navP2View.Show();
+                await Task.Delay(400);
+                using var navP2Bitmap = new RenderTargetBitmap(new PixelSize(620, 460), new Vector(96, 96));
+                navP2Bitmap.Render(navP2View);
+                navP2Bitmap.Save(navP2Shot, PngBitmapEncoderOptions.Default);
+                Console.WriteLine("SHOT=" + navP2Shot + " 620x460 navp2-bookmarks");
+                navP2View.Close();
+            }
+        }
         if (Environment.GetEnvironmentVariable("DS_UI_SESSIONS") == "1")
         {
             for (var wait = 0; wait < 30 && window.SessionForDebug is null; wait++)
