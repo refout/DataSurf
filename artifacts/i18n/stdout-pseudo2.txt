@@ -1,0 +1,5 @@
+i18n pseudo=1 clipped=1 checked=79
+i18n clipped: TextBlock text="第 1 / 1 页 · 每页 100 行 · 共 0 行" desired=229.0 bounds=213.0
+SHOT=C:\ds-wt-i18n\artifacts\ui-i18n\05-qps-ploc-pseudo.png 1440x900 i18n-pseudo
+SHOT=C:\ds-wt-i18n\artifacts\ui-i18n\05-qps-ploc-pseudo.png 1440x900
+UI_SHOT=PASS

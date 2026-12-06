@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Media;
+using DataSurf.Core.Localization;
 using DataSurf.Core.Settings;
 
 namespace DataSurf.Desktop.Shell;
@@ -8,6 +9,8 @@ internal sealed partial class SettingsWindow
 {
     private ComboBox _theme = null!;
     private ComboBox _density = null!;
+
+    private static readonly string[] LanguageOptions = ["简体中文", "English", "qps-ploc 伪语言"];
 
     private Control BuildAppearancePage()
     {
@@ -43,7 +46,12 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        var language = Choice(new[] { "简体中文" }, 0);
+        var language = Choice(LanguageOptions, LanguageIndex(_draft.Language));
+        language.SelectionChanged += (_, _) =>
+        {
+            _draft.Language = LanguageValue(language.SelectedIndex);
+            MarkDirty();
+        };
 
         return Page(
             Card("配色",
@@ -52,7 +60,8 @@ internal sealed partial class SettingsWindow
                 RegisterRow(AppearancePageKey, "密度", _density, null, new[] { "密度", "density" },
                     "密度落到网格行高，与“网格与导出”页的行高同步。")),
             Card("区域",
-                RegisterRow(AppearancePageKey, "界面语言", language, "language", new[] { "语言", "language" }),
+                RegisterRow(AppearancePageKey, "界面语言", language, "language", new[] { "语言", "language" },
+                    "切换后即时生效；尚未抽取的界面文案随后续批次更新。"),
                 new TextBlock
                 {
                     Text = "编辑器字号见“编辑器”页；整体界面字号暂未单独持久化。",
@@ -61,6 +70,20 @@ internal sealed partial class SettingsWindow
                     TextWrapping = TextWrapping.Wrap,
                 }));
     }
+
+    private static int LanguageIndex(string code) => Languages.Normalize(code) switch
+    {
+        Languages.EnUs => 1,
+        Languages.Pseudo => 2,
+        _ => 0,
+    };
+
+    private static string LanguageValue(int index) => index switch
+    {
+        1 => Languages.EnUs,
+        2 => Languages.Pseudo,
+        _ => Languages.ZhCn,
+    };
 
     private static int ThemeIndex(string mode) => mode.ToLowerInvariant() switch
     {

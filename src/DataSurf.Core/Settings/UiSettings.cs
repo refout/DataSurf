@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using DataSurf.Core.Localization;
 using DataSurf.Core.Schema;
 
 namespace DataSurf.Core.Settings;
@@ -33,8 +34,8 @@ public sealed class UiSettings
     /// <summary>日志级别：debug / info / warn / error。</summary>
     public string LogLevel { get; set; } = "info";
 
-    /// <summary>界面语言；目前只有简体中文一种。</summary>
-    public string Language { get; set; } = "zh-CN";
+    /// <summary>界面语言：zh-CN / en-US / qps-ploc（伪本地化自检）；读取时归一化。</summary>
+    public string Language { get; set; } = Languages.ZhCn;
 
     /// <summary>时间显示时区；空表示跟随系统。</summary>
     public string TimeZone { get; set; } = string.Empty;
@@ -226,7 +227,7 @@ public sealed class UiSettings
 
             if (root.TryGetProperty("language", out var language) && language.ValueKind == JsonValueKind.String)
             {
-                settings.Language = language.GetString() ?? settings.Language;
+                settings.Language = Languages.Normalize(language.GetString());
             }
 
             if (root.TryGetProperty("timeZone", out var timeZone) && timeZone.ValueKind == JsonValueKind.String)
