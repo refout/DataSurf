@@ -23,6 +23,12 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 - 覆盖率分两栏，不再混算：**数据库域覆盖率** =（域内已实现 + 0.5 × 域内部分）/ 539；**全量参考覆盖率** =（全部已实现 + 0.5 × 全部部分）/ 2866，仅作参考。
 - 平台能力类中已存在的实现（如复制/粘贴/全局搜索）保留“已实现”状态，但不计入数据库域覆盖率的分子与分母。
 
+### 0.1 数据源 Provider 现状（2026-12-06）
+
+- 已接入的真实 Provider：PostgreSQL（Npgsql）、SQLite（Microsoft.Data.Sqlite）、MySQL（MySqlConnector 2.6.2）、SQL Server（Microsoft.Data.SqlClient 7.1.2）、Redis（StackExchange.Redis）。
+- MySQL / SQL Server 的目录查询、DDL、采样、Ping 均落在各自 Provider 内（`src/Providers/DataSurf.Providers.MySql`、`...SqlServer`），Desktop 层只认 `QueryResult` / `ColumnInfo` / `ISqlDialect`。
+- 因此台账中原本因“需 Provider”而记未实现的条目重新判定：`CreateMySQLDataSource` 由未实现改为**部分**（Provider 与连接对话框已可用，但仍缺空状态里的一键 MySQL 入口）；`CreateMySqlDemoDataSource` 仍为未实现（缺内置演示库，与 Provider 无关）。
+- 局限：本机无 Docker、3306/1433 不可达，MySQL / SQL Server 只有静态验证与 `DS_MYSQL_CONN` / `DS_MSSQL_CONN` 门控集成测试，尚无真实实例的端到端证据。
 ## 1. 总览
 
 覆盖率口径见第 0 节；合计行由附录 A 逐条状态加总复算，不接受无来源百分比。
@@ -35,14 +41,14 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | 控制台与 SQL 执行 | 39 | 11 | 3 | 25 | 0 | 32.1% | 32.1% |
 | 内置文本编辑 | 8 | 0 | 0 | 0 | 8 | — | 0% |
 | 平台通用编辑器动作 | 1084 | 20 | 1 | 0 | 1063 | — | 1.9% |
-| 数据库结构浏览 | 154 | 20 | 1 | 133 | 0 | 13.3% | 13.3% |
+| 数据库结构浏览 | 154 | 20 | 2 | 132 | 0 | 13.6% | 13.6% |
 | 搜索与导航 | 218 | 24 | 2 | 192 | 0 | 11.5% | 11.5% |
 | 图表与图示 | 121 | 0 | 0 | 0 | 121 | — | 0% |
 | 外部系统与构建 | 263 | 0 | 0 | 0 | 263 | — | 0% |
 | 文档与富文本 | 77 | 0 | 0 | 0 | 77 | — | 0% |
 | 终端 | 57 | 0 | 0 | 0 | 57 | — | 0% |
 | AI 助手与会话 | 234 | 0 | 0 | 0 | 234 | — | 0% |
-| **合计** | **2866** | **148** | **12** | **401** | **2305** | **24.7%** | **5.4%** |
+| **合计** | **2866** | **148** | **13** | **400** | **2305** | **24.8%** | **5.4%** |
 
 
 ## 2. 分组规则与复算方法
@@ -1097,7 +1103,7 @@ $actions.Count   # 必须为 2866
 | DatabaseView.EmptyState.CreateCloudDataSource.CreateAzureDataSourceOrInstallPlugin | 数据库结构浏览 | 未实现 |
 | DatabaseView.EmptyState.CreateCloudDataSource.CreateGCloudDataSourceOrInstallPlugin | 数据库结构浏览 | 未实现 |
 | DatabaseView.EmptyState.CreateDataSource.CreateMSSqlDataSource | 数据库结构浏览 | 未实现 |
-| DatabaseView.EmptyState.CreateDataSource.CreateMySQLDataSource | 数据库结构浏览 | 未实现 |
+| DatabaseView.EmptyState.CreateDataSource.CreateMySQLDataSource | 数据库结构浏览 | 部分 |
 | DatabaseView.EmptyState.CreateDataSource.CreatePostgresDataSource | 数据库结构浏览 | 未实现 |
 | DatabaseView.EmptyState.CreateMySqlDemoDataSource | 数据库结构浏览 | 未实现 |
 | DatabaseView.EmptyState.CreatePostgresDemoDataSource | 数据库结构浏览 | 未实现 |

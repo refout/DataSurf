@@ -7,6 +7,16 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <RootNamespace>DataSurf</RootNamespace>
     <ApplicationIcon>..\DataSurf.Desktop\Assets\appicon.ico</ApplicationIcon>
+
+    <!--
+      Microsoft.Data.SqlClient 对 NativeAOT 的支持没有验证过：它依赖托管 SNI 与较多反射，
+      AOT 编译可能报 IL3050/IL2026 或运行期缺类型。默认参与常规构建；
+      发 AOT 包时默认剔除，避免一个 Provider 拖死整个发布。
+      确要用 -p:IncludeSqlServerInAot=true 再打开。
+    -->
+    <IncludeSqlServerProvider Condition="'$(IncludeSqlServerProvider)' == ''">true</IncludeSqlServerProvider>
+    <IncludeSqlServerProvider Condition="'$(IncludeSqlServerProvider)' == 'true' and '$(PublishAot)' == 'true' and '$(RuntimeIdentifier)' != '' and '$(IncludeSqlServerInAot)' != 'true'">false</IncludeSqlServerProvider>
+    <DefineConstants Condition="'$(IncludeSqlServerProvider)' == 'true'">$(DefineConstants);SQLSERVER_PROVIDER</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>
@@ -23,8 +33,11 @@
     <ProjectReference Include="..\Providers\DataSurf.Providers.Postgres\DataSurf.Providers.Postgres.csproj" />
     <ProjectReference Include="..\Providers\DataSurf.Providers.Sqlite\DataSurf.Providers.Sqlite.csproj" />
     <ProjectReference Include="..\Providers\DataSurf.Providers.MySql\DataSurf.Providers.MySql.csproj" />
-    <ProjectReference Include="..\Providers\DataSurf.Providers.SqlServer\DataSurf.Providers.SqlServer.csproj" />
     <ProjectReference Include="..\Providers\DataSurf.Providers.Redis\DataSurf.Providers.Redis.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(IncludeSqlServerProvider)' == 'true'">
+    <ProjectReference Include="..\Providers\DataSurf.Providers.SqlServer\DataSurf.Providers.SqlServer.csproj" />
   </ItemGroup>
 
 </Project>

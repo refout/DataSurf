@@ -6,7 +6,9 @@ using DataSurf.Providers.Postgres;
 using DataSurf.Providers.MySql;
 using DataSurf.Providers.Redis;
 using DataSurf.Providers.Sqlite;
+#if SQLSERVER_PROVIDER
 using DataSurf.Providers.SqlServer;
+#endif
 
 namespace DataSurf;
 
@@ -21,7 +23,9 @@ internal static class Program
         {
             new PostgresProviderFactory(),
             new MySqlProviderFactory(),
+#if SQLSERVER_PROVIDER
             new SqlServerProviderFactory(),
+#endif
             new SqliteProviderFactory(),
             new RedisProviderFactory()
         };
