@@ -826,6 +826,58 @@ public partial class App
             }
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_I18N3") == "1")
+        {
+            DataSurf.Core.Localization.LocalizationService.Instance.Apply(
+                DataSurf.Core.Localization.Languages.Pseudo);
+            await Task.Delay(300);
+
+            var dialogChecked = 0;
+            var dialogClipped = new List<string>();
+
+            var settingsDialog = window.OpenSettingsWindowForTest();
+            settingsDialog.Show();
+            await Task.Delay(400);
+            var (settingsChecked, settingsClipped) =
+                DataSurf.Desktop.Localization.I18nSelfCheck.InspectWindow(settingsDialog);
+            dialogChecked += settingsChecked;
+            dialogClipped.AddRange(settingsClipped);
+            settingsDialog.Close();
+
+            var connectDialog = window.CreateConnectDialogForTest("postgres");
+            connectDialog.Show();
+            await Task.Delay(400);
+            var (connectChecked, connectClipped) =
+                DataSurf.Desktop.Localization.I18nSelfCheck.InspectWindow(connectDialog);
+            dialogChecked += connectChecked;
+            dialogClipped.AddRange(connectClipped);
+            connectDialog.Close();
+
+            var confirmDialog = DataSurf.Desktop.Shell.ConfirmWindow.Create(
+                "Confirm", "Confirm headline", "SELECT * FROM users WHERE id = 1", null);
+            confirmDialog.Show();
+            await Task.Delay(300);
+            var (confirmChecked, confirmClipped) =
+                DataSurf.Desktop.Localization.I18nSelfCheck.InspectWindow(confirmDialog);
+            dialogChecked += confirmChecked;
+            dialogClipped.AddRange(confirmClipped);
+            if (Environment.GetEnvironmentVariable("DS_UI_I18N3_CONFIRM_SHOT") is { Length: > 0 } confirmShot)
+            {
+                using var confirmBitmap = new RenderTargetBitmap(new PixelSize(560, 300), new Vector(96, 96));
+                confirmBitmap.Render(confirmDialog);
+                confirmBitmap.Save(confirmShot, PngBitmapEncoderOptions.Default);
+                Console.WriteLine("SHOT=" + confirmShot + " 560x300 i18n3-confirm");
+            }
+
+            confirmDialog.Close();
+
+            Console.WriteLine($"i18n3 pseudo=1 clipped={dialogClipped.Count} checked={dialogChecked}");
+            foreach (var item in dialogClipped)
+            {
+                Console.WriteLine("i18n3 clipped: " + item);
+            }
+        }
+
         if (Environment.GetEnvironmentVariable("DS_UI_SETTINGS_SHOT") is { Length: > 0 } settingsShot)
         {
             var settingsWindow = window.OpenSettingsWindowForTest();

@@ -1,3 +1,4 @@
+using DataSurf.Desktop.Localization;
 using DataSurf.Sql.Structure;
 
 namespace DataSurf.Desktop.Workspace;
@@ -47,24 +48,24 @@ internal sealed class SearchScopeContext
 /// </summary>
 internal static class SearchContextModel
 {
-    /// <summary>结构范围的中文展示名，顺序与 <see cref="SearchScope"/> 一致。</summary>
-    public static readonly IReadOnlyList<string> ScopeLabels =
+    /// <summary>结构范围的展示名，顺序与 <see cref="SearchScope"/> 一致。</summary>
+    public static IReadOnlyList<string> ScopeLabels =>
     [
-        "整库",
-        "当前 schema",
-        "当前对象",
-        "当前文件",
+        Ui.T("Scope Whole Database"),
+        Ui.T("Scope Current Schema"),
+        Ui.T("Scope Current Object"),
+        Ui.T("Scope Current File"),
     ];
 
-    /// <summary>文本上下文的中文展示名，顺序与 <see cref="SearchTextContext"/> 一致。</summary>
-    public static readonly IReadOnlyList<string> ContextLabels =
+    /// <summary>文本上下文的展示名，顺序与 <see cref="SearchTextContext"/> 一致。</summary>
+    public static IReadOnlyList<string> ContextLabels =>
     [
-        "任意位置",
-        "仅注释",
-        "仅字符串字面量",
-        "排除注释",
-        "排除字符串字面量",
-        "排除注释与字符串",
+        Ui.T("Context Anywhere"),
+        Ui.T("Context In Comments"),
+        Ui.T("Context In String Literals"),
+        Ui.T("Context Except Comments"),
+        Ui.T("Context Except String Literals"),
+        Ui.T("Context Except Comments And Strings"),
     ];
 
     /// <summary>按结构范围判断一条候选是否落在范围内；数据缺失时返回 <see langword="false"/> 并给出提示。</summary>
@@ -79,7 +80,7 @@ internal static class SearchContextModel
             case SearchScope.CurrentSchema:
                 if (string.IsNullOrWhiteSpace(context.CurrentSchema))
                 {
-                    hint = "当前没有选中的 schema，无法按 schema 范围搜索";
+                    hint = Ui.T("No Selected Schema For Scope");
                     return false;
                 }
 
@@ -89,7 +90,7 @@ internal static class SearchContextModel
             case SearchScope.CurrentObject:
                 if (string.IsNullOrWhiteSpace(context.CurrentObjectName))
                 {
-                    hint = "当前没有选中的对象，无法按对象范围搜索";
+                    hint = Ui.T("No Selected Object For Scope");
                     return false;
                 }
 
@@ -99,7 +100,7 @@ internal static class SearchContextModel
             case SearchScope.CurrentFile:
                 if (string.IsNullOrWhiteSpace(context.CurrentFileTitle))
                 {
-                    hint = "当前没有打开的文件，无法按文件范围搜索";
+                    hint = Ui.T("No Open File For Scope");
                     return false;
                 }
 

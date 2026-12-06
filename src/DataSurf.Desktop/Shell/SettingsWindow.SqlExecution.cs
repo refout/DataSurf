@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell;
 
@@ -14,7 +15,7 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        var connectTimeout = Choice(new[] { "5 秒", "15 秒", "30 秒", "60 秒" }, ConnectTimeoutIndex(_draft.ConnectTimeoutSeconds));
+        var connectTimeout = Choice(new[] { Ui.T("Seconds 5"), Ui.T("Seconds 15"), Ui.T("Seconds 30"), Ui.T("Seconds 60") }, ConnectTimeoutIndex(_draft.ConnectTimeoutSeconds));
         connectTimeout.SelectionChanged += (_, _) =>
         {
             _draft.ConnectTimeoutSeconds = connectTimeout.SelectedIndex switch
@@ -27,7 +28,7 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        var commandTimeout = Choice(new[] { "不限", "30 秒", "60 秒", "300 秒" }, CommandTimeoutIndex(_draft.CommandTimeoutSeconds));
+        var commandTimeout = Choice(new[] { Ui.T("Unlimited"), Ui.T("Seconds 30"), Ui.T("Seconds 60"), Ui.T("Seconds 300") }, CommandTimeoutIndex(_draft.CommandTimeoutSeconds));
         commandTimeout.SelectionChanged += (_, _) =>
         {
             _draft.CommandTimeoutSeconds = commandTimeout.SelectedIndex switch
@@ -40,33 +41,33 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        var transactionMode = Choice(new[] { "自动提交", "手动提交" }, TransactionModeIndex(_draft.TransactionMode));
+        var transactionMode = Choice(new[] { Ui.T("Auto-Commit"), Ui.T("Manual Commit") }, TransactionModeIndex(_draft.TransactionMode));
         transactionMode.SelectionChanged += (_, _) =>
         {
             _draft.TransactionMode = transactionMode.SelectedIndex == 1 ? "manual" : "auto";
             MarkDirty();
         };
 
-        var confirmBeforeExecute = Check("执行前要求确认", _draft.ConfirmBeforeExecute);
+        var confirmBeforeExecute = Check(Ui.T("Confirm Before Execute"), _draft.ConfirmBeforeExecute);
         confirmBeforeExecute.IsCheckedChanged += (_, _) =>
         {
             _draft.ConfirmBeforeExecute = confirmBeforeExecute.IsChecked == true;
             MarkDirty();
         };
-        var confirmRow = RegisterCheck(SqlExecutionPageKey, confirmBeforeExecute, new[] { "确认", "执行前", "confirm" });
+        var confirmRow = RegisterCheck(SqlExecutionPageKey, confirmBeforeExecute, new[] { "confirm", "execute" });
 
         return Page(
-            Card("查询",
-                RegisterRow(SqlExecutionPageKey, "默认行数上限", rowLimit, "defaultRowLimit",
-                    new[] { "行数", "上限", "limit", "rows" })),
-            Card("超时",
-                RegisterRow(SqlExecutionPageKey, "连接超时", connectTimeout, "connectTimeout",
-                    new[] { "连接超时", "timeout", "connect" }),
-                RegisterRow(SqlExecutionPageKey, "命令超时", commandTimeout, "commandTimeout",
-                    new[] { "命令超时", "timeout", "command" })),
-            Card("事务",
-                RegisterRow(SqlExecutionPageKey, "事务控制", transactionMode, null,
-                    new[] { "事务", "自动提交", "手动", "transaction" }),
+            Card(Ui.T("Query Card"),
+                RegisterRow(SqlExecutionPageKey, Ui.T("Default Row Limit"), rowLimit, "defaultRowLimit",
+                    new[] { "rows", "limit" })),
+            Card(Ui.T("Timeouts Card"),
+                RegisterRow(SqlExecutionPageKey, Ui.T("Connect Timeout"), connectTimeout, "connectTimeout",
+                    new[] { "timeout", "connect" }),
+                RegisterRow(SqlExecutionPageKey, Ui.T("Command Timeout"), commandTimeout, "commandTimeout",
+                    new[] { "timeout", "command" })),
+            Card(Ui.T("Transaction Card"),
+                RegisterRow(SqlExecutionPageKey, Ui.T("Transaction Control"), transactionMode, null,
+                    new[] { "transaction", "auto", "manual" }),
                 confirmRow));
     }
 

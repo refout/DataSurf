@@ -106,3 +106,38 @@ i18n pseudo=1 clipped=<截断数> checked=<测量文案条数>
 | Column list missing; star preserved | 未提供列清单，星号保留原样；请先刷新表结构再展开 | `SqlRefactor.ExpandStar` 说明 |
 
 每批抽取完成后跑 `DS_UI_I18N=1` 伪本地化自检与 en-US 中文残留扫描，`clipped=0` 且覆盖范围内无 CJK 残留方可合入。
+
+## 9. I18N-3 收尾批次（菜单剩余 / Workspace / 设置页标签 / 弹窗伪本地化）
+
+本批在 i18n2 基础上收尾，分支 `wt/i18n3`，PR base `main`。
+
+### 9.1 已接线范围
+
+- `Shell/ShellWindow.Menus.cs`：剩余静态菜单 / 右键叶子项标题与快捷键标注；主菜单订阅 `LocalizationService.Instance.Changed`，切语言后重建工具条与按钮提示，无需重开应用。
+- 设置页七个分部（Appearance / Editor / Data Sources / SQL Execution / Grid and Export / Keymap / Diagnostics）字段标签、说明文字、搜索关键词；只替换字符串，不改布局、不动 Reset 与改动标记逻辑。
+- `Desktop/Workspace/**`：历史 / 审计 / 变更集 / 收藏 / 数据源历史 / 文件历史 / 本地历史 / 书签类型 / 命中列表 / 助记书签 / 用法树 / 切换器 / 书签列表 / 项目视图 / 搜索面板 / 用法结果面板的标题、按钮、空态、摘要与种类标签。
+- 状态条拼接片段：未连接、就绪、生产、事务开始 / 提交 / 回滚、只读模式、数据源与数据库选择器等静态标签；协议回执 `OK` / `ERR` 保持字面量，不本地化。
+- 弹窗级伪本地化自检：`DS_UI_I18N3=1` 依次打开设置窗、数据源弹窗、确认框，逐窗测量 `DesiredSize.Width` 与 `Bounds.Width`，汇总输出 `i18n3 pseudo=1 clipped=<N> checked=<N>`。
+
+### 9.2 自检口径
+
+| 变量 | 作用 |
+| --- | --- |
+| `DS_UI_I18N3=1` | 应用 `qps-ploc`，打开设置窗 / 数据源弹窗 / 确认框并做截断测量 |
+| `DS_UI_I18N3_CONFIRM_SHOT=<path>` | 确认框伪本地化截图 |
+| `DS_UI_SETTINGS_SHOT=<path>` | 设置窗截图（跟随当前语言） |
+| `DS_UI_CONN_SHOT=<path>` | 数据源弹窗截图（跟随当前语言） |
+
+### 9.3 本批遗留（按边界保留，归属后续批次）
+
+| 遗留项 | 位置 | 归属批次 |
+| --- | --- | --- |
+| 菜单回调里的瞬时反馈文案（已复制 / 已固定 / 已清除筛选等 17 处） | `Shell/ShellWindow.Menus.cs`、`Shell/ShellWindow.Status.cs` 动作回调 | 状态栏 / 动作反馈批次 |
+| 快捷键帮助对话框正文（键位 + 动作名 27 行） | `Shell/ShellWindow.Menus.cs` 帮助菜单 | Keymap / Help 批次 |
+| 内置书签类型种子名（书签 / 待办 / 重要）与默认分组 | `Workspace/BookmarkTypeModel.cs` | 书签批次（随模型数据一并处理） |
+| 连接弹窗内 provider 展示名（PostgreSQL / MySQL 等）截断 1 处 | `Shell/SettingsWindow.DataSources.cs` 数据源列表 | Connections（P4-2）批次 |
+| 结构树节点类型名、右键菜单、Schema 选择器 | `Schema/**` | STRUCT-TOOLS 批次 |
+| 结果网格表头 / 筛选 / 右键菜单 / 分页文案 | `Grid/**` | ARC-1 网格批次 |
+| 连接管理弹窗分页字段、校验提示、Test Connection 结果 | `Connections/**` | P4-2 批次 |
+| 编辑器页签 tooltip、SQL 模板 / 文本变换目录标题 | `Editors/**`、目录 catalog 来源 | 编辑器批次 |
+| 深色主题与 150% / 200% 缩放截图矩阵 | — | 视觉批次补拍 |

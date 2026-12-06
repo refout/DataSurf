@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Core.History;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace;
 
@@ -46,7 +47,7 @@ internal sealed class DataSourceHistoryPanel : Window
         _restoreAsNew = restoreAsNew;
         _report = report;
 
-        Title = "数据源历史";
+        Title = Ui.T("Data Source History");
         Width = 880;
         Height = 560;
         MinWidth = 620;
@@ -75,9 +76,9 @@ internal sealed class DataSourceHistoryPanel : Window
         _diff.BorderThickness = new Thickness(1);
         _diff.BorderBrush = Palette.Border;
 
-        _restoreCurrentButton = MakeButton("还原到当前文档", () => _ = RestoreSelectedAsync(overCurrent: true));
-        _restoreNewButton = MakeButton("还原缺失 / 已删对象到新页", () => _ = RestoreSelectedAsync(overCurrent: false));
-        _clearButton = MakeButton("清除该文件历史", () => ClearHistory());
+        _restoreCurrentButton = MakeButton(Ui.T("Restore to Current Document"), () => _ = RestoreSelectedAsync(overCurrent: true));
+        _restoreNewButton = MakeButton(Ui.T("Restore Missing Object to New Tab"), () => _ = RestoreSelectedAsync(overCurrent: false));
+        _clearButton = MakeButton(Ui.T("Clear File History"), () => ClearHistory());
         _restoreCurrentButton.IsEnabled = false;
         _restoreNewButton.IsEnabled = false;
 
@@ -148,11 +149,11 @@ internal sealed class DataSourceHistoryPanel : Window
         var path = _filePath();
         if (string.IsNullOrWhiteSpace(path))
         {
-            _hint.Text = "先保存一次文件，本地历史按文件留快照；当前没有可追溯的文件路径";
+            _hint.Text = Ui.T("Save File Hint");
             _versions = Array.Empty<FileVersionInfo>();
             _list.ItemsSource = null;
             _diff.Text = string.Empty;
-            _summary.Text = "0 个版本";
+            _summary.Text = Ui.T("Zero Versions");
             return;
         }
 
@@ -172,7 +173,7 @@ internal sealed class DataSourceHistoryPanel : Window
                     },
                     new TextBlock
                     {
-                        Text = version.LineCount + " 行 · +" + version.Added + " −" + version.Removed,
+                        Text = Ui.T("Version Lines", version.LineCount, version.Added, version.Removed),
                         FontSize = 11,
                         Foreground = Palette.Faint,
                     },
@@ -180,7 +181,7 @@ internal sealed class DataSourceHistoryPanel : Window
             },
         }).ToArray();
 
-        _summary.Text = "共 " + _versions.Count + " 个版本";
+        _summary.Text = Ui.T("Versions Summary", _versions.Count);
         _hint.Text = string.IsNullOrWhiteSpace(path) ? string.Empty : path;
         if (_versions.Count > 0)
         {
@@ -189,7 +190,7 @@ internal sealed class DataSourceHistoryPanel : Window
         else
         {
             _diff.Text = string.Empty;
-            _hint.Text = "还没有历史版本，保存一次后才会留下快照";
+            _hint.Text = Ui.T("No History Versions");
         }
     }
 
@@ -212,7 +213,7 @@ internal sealed class DataSourceHistoryPanel : Window
         _restoreNewButton.IsEnabled = true;
         if (missing)
         {
-            _hint.Text = "源文件已不存在，只能还原到新页签：" + (_filePath() ?? string.Empty);
+            _hint.Text = Ui.T("Source File Missing", _filePath() ?? string.Empty);
         }
     }
 
@@ -228,7 +229,7 @@ internal sealed class DataSourceHistoryPanel : Window
         var content = _store.Read(path, _versions[index].Id);
         if (content is null)
         {
-            _hint.Text = "这个版本的内容读不到了";
+            _hint.Text = Ui.T("Version Content Unreadable");
             return;
         }
 
@@ -244,13 +245,13 @@ internal sealed class DataSourceHistoryPanel : Window
         {
             _lastRestorePath = "current";
             await _restoreOverCurrent(content);
-            _report("已还原到当前文档");
+            _report(Ui.T("Restored to Current Document"));
         }
         else
         {
             _lastRestorePath = "new";
             await _restoreAsNew(content);
-            _report("已把历史版本还原到新页");
+            _report(Ui.T("Restored to New Tab"));
         }
 
         Load();
@@ -261,12 +262,12 @@ internal sealed class DataSourceHistoryPanel : Window
         var path = _filePath();
         if (string.IsNullOrWhiteSpace(path))
         {
-            _report("当前没有可清除的文件历史");
+            _report(Ui.T("No File History To Clear"));
             return;
         }
 
         _store.Clear(path);
-        _report("已清除该文件的本地历史");
+        _report(Ui.T("File History Cleared"));
         Load();
     }
 

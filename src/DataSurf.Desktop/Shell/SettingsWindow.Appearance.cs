@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using DataSurf.Core.Localization;
 using DataSurf.Core.Settings;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell;
 
@@ -9,11 +10,12 @@ internal sealed partial class SettingsWindow
     private ComboBox _theme = null!;
     private ComboBox _density = null!;
 
-    private static readonly string[] LanguageOptions = ["简体中文", "English", "qps-ploc 伪语言"];
+    // 语言名按惯例保留原生写法，不随界面语言本地化；伪语言标记保留固定口径。
+    private static readonly string[] LanguageOptions = ["简体中文", "English", "qps-ploc"];
 
     private Control BuildAppearancePage()
     {
-        _theme = Choice(new[] { "跟随系统", "深色", "浅色" }, ThemeIndex(_draft.ThemeMode));
+        _theme = Choice(new[] { Ui.T("Theme System"), Ui.T("Theme Dark"), Ui.T("Theme Light") }, ThemeIndex(_draft.ThemeMode));
         _theme.SelectionChanged += (_, _) =>
         {
             _draft.ThemeMode = _theme.SelectedIndex switch
@@ -28,7 +30,7 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        _density = Choice(new[] { "紧凑", "标准", "宽松" }, DensityIndex(_draft.GridRowHeight));
+        _density = Choice(new[] { Ui.T("Density Compact"), Ui.T("Density Standard"), Ui.T("Density Comfortable") }, DensityIndex(_draft.GridRowHeight));
         _density.SelectionChanged += (_, _) =>
         {
             _draft.GridRowHeight = _density.SelectedIndex switch
@@ -67,18 +69,18 @@ internal sealed partial class SettingsWindow
         };
 
         return Page(
-            Card("配色",
-                RegisterRow(AppearancePageKey, "主题", _theme, "theme", new[] { "主题", "颜色", "theme" },
-                    "切换后即时预览；跟随系统读取平台明暗口径。"),
-                RegisterRow(AppearancePageKey, "密度", _density, null, new[] { "密度", "density" },
-                    "密度落到网格行高，与“Grid & Export”页的行高同步。")),
-            Card("界面",
-                RegisterRow(AppearancePageKey, "界面字号", uiFontSize, null, new[] { "字号", "界面", "ui font" },
-                    "新开的窗口与工具窗按该字号渲染。"),
-                RegisterRow(AppearancePageKey, "工具窗字体", toolFont, null, new[] { "工具窗", "字体", "tool window font" },
-                    "留空跟随系统默认字体。"),
-                RegisterRow(AppearancePageKey, "界面语言", language, "language", new[] { "语言", "language" },
-                    "切换后即时生效；尚未抽取的界面文案随后续批次更新。")));
+            Card(Ui.T("Appearance Card"),
+                RegisterRow(AppearancePageKey, Ui.T("Theme"), _theme, "theme", new[] { "theme", "color", "dark", "light" },
+                    Ui.T("Theme Hint")),
+                RegisterRow(AppearancePageKey, Ui.T("Density"), _density, null, new[] { "density", "row height", "compact" },
+                    Ui.T("Density Hint"))),
+            Card(Ui.T("Interface Card"),
+                RegisterRow(AppearancePageKey, Ui.T("Interface Font Size"), uiFontSize, null, new[] { "font size", "ui font" },
+                    Ui.T("Ui Font Hint")),
+                RegisterRow(AppearancePageKey, Ui.T("Tool Window Font"), toolFont, null, new[] { "tool window", "font" },
+                    Ui.T("Tool Window Font Hint")),
+                RegisterRow(AppearancePageKey, Ui.T("Interface Language"), language, "language", new[] { "language", "locale" },
+                    Ui.T("Language Hint"))));
     }
 
     private static int LanguageIndex(string code) => Languages.Normalize(code) switch

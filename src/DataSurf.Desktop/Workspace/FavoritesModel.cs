@@ -1,4 +1,5 @@
 using DataSurf.Core.Settings;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace;
 
@@ -10,13 +11,13 @@ internal static class FavoriteKind
     public const string Table = "table";
     public const string Routine = "routine";
 
-    /// <summary>种类的中文展示名。</summary>
+    /// <summary>种类的展示名。</summary>
     public static string Label(string kind) => kind switch
     {
-        Database => "库",
-        Schema => "schema",
-        Table => "表",
-        Routine => "例程",
+        Database => Ui.T("Kind Database"),
+        Schema => Ui.T("Kind Schema"),
+        Table => Ui.T("Kind Table"),
+        Routine => Ui.T("Kind Routine"),
         _ => kind,
     };
 }

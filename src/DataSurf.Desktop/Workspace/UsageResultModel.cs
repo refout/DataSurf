@@ -1,5 +1,6 @@
 using DataSurf.Core.Schema;
 using DataSurf.Core.Settings;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace;
 
@@ -251,15 +252,15 @@ internal sealed class UsageResultModel
     public static string HitKey(UsageHit hit) =>
         hit.ObjectSchema + "|" + hit.ObjectName + "|" + hit.Line + "|" + hit.LineText;
 
-    /// <summary>类型到中文标签；未知类型原样返回。</summary>
+    /// <summary>类型到标签；未知类型原样返回。</summary>
     public static string KindLabel(string kind) => kind.ToLowerInvariant() switch
     {
-        "table" => "表",
-        "view" => "视图",
-        "routine" or "function" or "procedure" => "例程",
-        "foreign key" or "fk" => "外键",
-        "trigger" => "触发器",
-        "index" => "索引",
+        "table" => Ui.T("Kind Table"),
+        "view" => Ui.T("Kind View"),
+        "routine" or "function" or "procedure" => Ui.T("Kind Routine"),
+        "foreign key" or "fk" => Ui.T("Kind Foreign Key"),
+        "trigger" => Ui.T("Kind Trigger"),
+        "index" => Ui.T("Kind Index"),
         _ => kind,
     };
 

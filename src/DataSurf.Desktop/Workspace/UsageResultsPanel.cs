@@ -7,6 +7,7 @@ using Avalonia.Media;
 using DataSurf.Abstractions;
 using DataSurf.Core.Schema;
 using DataSurf.Core.Settings;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace;
 
@@ -38,20 +39,20 @@ internal sealed class UsageResultsPanel : Window
 
     private static readonly GroupingOption[] GroupingOptions =
     {
-        new(UsageGroupingMode.Object, "按对象"),
-        new(UsageGroupingMode.Directory, "按目录"),
-        new(UsageGroupingMode.DirectoryStructure, "按目录结构"),
-        new(UsageGroupingMode.FileStructure, "按文件结构"),
-        new(UsageGroupingMode.FlattenModules, "折叠模块"),
-        new(UsageGroupingMode.Module, "按模块"),
-        new(UsageGroupingMode.Scope, "按作用域"),
-        new(UsageGroupingMode.UsageType, "按用法类型"),
-        new(UsageGroupingMode.ShortFilePath, "短文件名"),
+        new(UsageGroupingMode.Object, "Group by Object"),
+        new(UsageGroupingMode.Directory, "Group by Directory"),
+        new(UsageGroupingMode.DirectoryStructure, "Group by Directory Structure"),
+        new(UsageGroupingMode.FileStructure, "Group by File Structure"),
+        new(UsageGroupingMode.FlattenModules, "Flatten Modules"),
+        new(UsageGroupingMode.Module, "Group by Module"),
+        new(UsageGroupingMode.Scope, "Group by Scope"),
+        new(UsageGroupingMode.UsageType, "Group by Usage Type"),
+        new(UsageGroupingMode.ShortFilePath, "Short File Path"),
     };
 
     internal sealed record GroupingOption(UsageGroupingMode Mode, string Label)
     {
-        public override string ToString() => Label;
+        public override string ToString() => Ui.T(Label);
     }
 
     private UsageResultsPanel(
@@ -67,7 +68,7 @@ internal sealed class UsageResultsPanel : Window
         _onJump = onJump;
         _settings = settings ?? UiSettings.CreateDefault();
 
-        Title = "查找用法 · " + targetName;
+        Title = Ui.T("Find Usages Title", targetName);
         Width = 1000;
         Height = 640;
         MinWidth = 640;
@@ -196,7 +197,7 @@ internal sealed class UsageResultsPanel : Window
 
     private void BuildLayout()
     {
-        var rerun = new Button { Content = "重新搜索", MinWidth = 88 };
+        var rerun = new Button { Content = Ui.T("Re-Search"), MinWidth = 88 };
         rerun.Click += async (_, _) => await LoadAsync();
 
         var groupingBox = new ComboBox
@@ -219,15 +220,15 @@ internal sealed class UsageResultsPanel : Window
             Orientation = Orientation.Horizontal,
             Children =
             {
-                MakeFilter(UsageFilterKind.Comments, "注释", _settings.UsageFilterComments),
-                MakeFilter(UsageFilterKind.GeneratedCode, "生成代码", _settings.UsageFilterGeneratedCode),
-                MakeFilter(UsageFilterKind.Imports, "导入", _settings.UsageFilterImports),
-                MakeFilter(UsageFilterKind.ReadAccess, "读访问", _settings.UsageFilterReadAccess),
-                MakeFilter(UsageFilterKind.WriteAccess, "写访问", _settings.UsageFilterWriteAccess),
+                MakeFilter(UsageFilterKind.Comments, "Filter Comments", _settings.UsageFilterComments),
+                MakeFilter(UsageFilterKind.GeneratedCode, "Filter Generated Code", _settings.UsageFilterGeneratedCode),
+                MakeFilter(UsageFilterKind.Imports, "Filter Imports", _settings.UsageFilterImports),
+                MakeFilter(UsageFilterKind.ReadAccess, "Read Access", _settings.UsageFilterReadAccess),
+                MakeFilter(UsageFilterKind.WriteAccess, "Write Access", _settings.UsageFilterWriteAccess),
             },
         };
 
-        var recentButton = new Button { Content = "最近查找", MinWidth = 88 };
+        var recentButton = new Button { Content = Ui.T("Recent Searches"), MinWidth = 88 };
         recentButton.Click += (_, _) => ShowRecent();
 
         _sortButton.MinWidth = 110;
@@ -293,7 +294,7 @@ internal sealed class UsageResultsPanel : Window
     {
         var box = new CheckBox
         {
-            Content = label,
+            Content = Ui.T(label),
             IsChecked = isChecked,
             Margin = new Thickness(6, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Center,
@@ -315,7 +316,7 @@ internal sealed class UsageResultsPanel : Window
             _targetName = name;
         }
 
-        _status.Text = "正在查找用法…";
+        _status.Text = Ui.T("Searching Usages…");
         IReadOnlyList<UsageHit> hits;
         try
         {
@@ -323,7 +324,7 @@ internal sealed class UsageResultsPanel : Window
         }
         catch (ProviderException ex)
         {
-            _status.Text = "查找失败：" + ex.Message;
+            _status.Text = Ui.T("Find Usages Failed", ex.Message);
             return;
         }
 
@@ -332,7 +333,7 @@ internal sealed class UsageResultsPanel : Window
         _model.RecordRecent(_targetContainer, _targetName);
         _loaded = true;
         RefreshList();
-        _status.Text = _model.TotalCount + " 处命中 · " + _model.GroupCount + " 个分组 · 深度 " + TreeDepthForTest;
+        _status.Text = Ui.T("Usage Summary", _model.TotalCount, _model.GroupCount, TreeDepthForTest);
     }
 
     private void RefreshList()
@@ -404,11 +405,11 @@ internal sealed class UsageResultsPanel : Window
     private void ShowResultMenu()
     {
         var flyout = new MenuFlyout();
-        var include = new MenuItem { Header = "包含（恢复排除）" };
+        var include = new MenuItem { Header = Ui.T("Include (Restore Excluded)") };
         include.Click += (_, _) => IncludeSelectedForTest();
-        var exclude = new MenuItem { Header = "排除" };
+        var exclude = new MenuItem { Header = Ui.T("Exclude") };
         exclude.Click += (_, _) => ExcludeSelectedForTest();
-        var remove = new MenuItem { Header = "移除" };
+        var remove = new MenuItem { Header = Ui.T("Remove") };
         remove.Click += (_, _) => RemoveSelectedForTest();
         flyout.Items.Add(include);
         flyout.Items.Add(exclude);
@@ -429,7 +430,7 @@ internal sealed class UsageResultsPanel : Window
         {
             Width = 460,
             Height = 380,
-            Title = "最近查找用法",
+            Title = Ui.T("Recent Find Usages"),
             Background = Palette.Surface,
             Content = box,
         };
@@ -446,7 +447,7 @@ internal sealed class UsageResultsPanel : Window
     }
 
     private static string FormatRecent(UsageRecentEntry entry) =>
-        entry.Container + "." + entry.Name + " · " + entry.HitCount + " 处 · " + entry.At.ToString("HH:mm:ss");
+        entry.Container + "." + entry.Name + " · " + Ui.T("Hit Count", entry.HitCount, entry.At.ToString("HH:mm:ss"));
 
     private Control BuildRow(UsageRow row)
     {
@@ -617,5 +618,5 @@ internal sealed class UsageResultsPanel : Window
     }
 
     private void RefreshSortLabel() =>
-        _sortButton.Content = _model.SortMode == UsageSortMode.ByObject ? "排序：按对象" : "排序：按文件";
+        _sortButton.Content = _model.SortMode == UsageSortMode.ByObject ? Ui.T("Sort by Object") : Ui.T("Sort by File");
 }

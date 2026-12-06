@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Core.Audit;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace;
 /// <summary>
@@ -13,7 +14,7 @@ internal sealed class AuditPanel : Border
 {
     private readonly AuditStore _store;
     private readonly Func<string, Task> _export;
-    private readonly TextBox _filter = new() { PlaceholderText = "过滤连接 / 语句 / 主体" };
+    private readonly TextBox _filter = new() { PlaceholderText = Ui.T("Filter Connection Statement Principal") };
     private readonly StackPanel _list = new() { Spacing = 2 };
     private readonly TextBlock _summary = new();
 
@@ -30,7 +31,7 @@ internal sealed class AuditPanel : Border
 
         var title = new TextBlock
         {
-            Text = "审计",
+            Text = Ui.T("Audit"),
             FontSize = 13,
             FontWeight = FontWeight.SemiBold,
             Foreground = Palette.TextStrong,
@@ -43,7 +44,7 @@ internal sealed class AuditPanel : Border
             Content = Icons.View("download", 14, Palette.Muted),
             VerticalAlignment = VerticalAlignment.Center,
         };
-        ToolTip.SetTip(exportButton, "导出 CSV");
+        ToolTip.SetTip(exportButton, Ui.T("Export CSV"));
         exportButton.Click += (_, _) => _ = _export(Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
             "datasurf-audit-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".csv"));
@@ -122,12 +123,12 @@ internal sealed class AuditPanel : Border
                             || entry.Principal.Contains(token, StringComparison.OrdinalIgnoreCase))
             .ToArray();
 
-        _summary.Text = entries.Length + " 条写操作 · 只追加，不可删除";
+        _summary.Text = Ui.T("Audit Summary", entries.Length);
         if (entries.Length == 0)
         {
             _list.Children.Add(new TextBlock
             {
-                Text = "还没有写操作记录",
+                Text = Ui.T("No Audit Records"),
                 FontSize = 12,
                 Foreground = Palette.Faint,
                 Margin = new Thickness(6, 8, 0, 0),
@@ -171,8 +172,8 @@ internal sealed class AuditPanel : Border
             Text = entry.At.ToString("MM-dd HH:mm:ss")
                    + " · " + entry.Connection
                    + " · " + entry.Status
-                   + (entry.ViaAgent ? " · 智能体" : string.Empty)
-                   + " · 影响 " + entry.Affected
+                   + (entry.ViaAgent ? Ui.T("Via Agent Suffix") : string.Empty)
+                   + Ui.T("Affected Suffix", entry.Affected)
                    + " · " + entry.ElapsedMs.ToString("F1") + " ms",
             FontSize = 11,
             Foreground = Palette.Faint,

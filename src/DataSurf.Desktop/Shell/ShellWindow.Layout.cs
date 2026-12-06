@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform;
 using AvaloniaGrid = Avalonia.Controls.Grid;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell;
 /// <summary>
@@ -73,12 +74,12 @@ internal sealed partial class ShellWindow
         left.Children.Add(new Border { Width = 1, Height = 16, Background = Palette.Border, Margin = new Thickness(4, 0) });
         left.Children.Add(BuildWindowDatabaseChip());
         left.Children.Add(new Border { Width = 1, Height = 16, Background = Palette.Border, Margin = new Thickness(4, 0) });
-        left.Children.Add(IconButton("search", "搜索对象和命令（Ctrl+K）", () =>
+        left.Children.Add(IconButton("search", Ui.T("Search Everywhere Tooltip"), () =>
         {
             OpenSearch();
             return Task.CompletedTask;
         }));
-        left.Children.Add(IconButton("settings", "设置", () =>
+        left.Children.Add(IconButton("settings", Ui.T("Settings Tooltip"), () =>
         {
             ShowSettings();
             return Task.CompletedTask;
@@ -102,12 +103,12 @@ internal sealed partial class ShellWindow
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, 8, 0),
         };
-        right.Children.Add(IconButton("history", "执行历史", () =>
+        right.Children.Add(IconButton("history", Ui.T("Execution History Tooltip"), () =>
         {
             ToggleHistoryPanel();
             return Task.CompletedTask;
         }));
-        right.Children.Add(IconButton("activity", "服务器状态", () =>
+        right.Children.Add(IconButton("activity", Ui.T("Server Status Tooltip"), () =>
         {
             var live = _session;
             if (live is null)
@@ -122,12 +123,36 @@ internal sealed partial class ShellWindow
         DockPanel.SetDock(right, Dock.Right);
         barPanel.Children.Add(right);
 
-        return new Border
+        _toolbarBorder = new Border
         {
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(0, 0, 0, 1),
             Child = barPanel,
         };
+        return _toolbarBorder;
+    }
+
+    /// <summary>语言切换后重建工具条内部内容：主菜单与全局按钮提示立即跟随，无需重开窗口。</summary>
+    private void RebuildMainToolbar()
+    {
+        if (_toolbarBorder is null)
+        {
+            return;
+        }
+
+        // 工具条重建时，字段级 TextBlock 仍挂在旧面板上；先摘下来再挂到新面板，避免重复挂父异常。
+        DetachFromParent(_windowDatabaseLabel);
+
+        var fresh = BuildMainToolbar();
+        _toolbarBorder.Child = ((Border)fresh).Child;
+    }
+
+    private static void DetachFromParent(Control control)
+    {
+        if (control.Parent is Panel panel)
+        {
+            panel.Children.Remove(control);
+        }
     }
 
     private void BuildToast()
@@ -260,7 +285,7 @@ internal sealed partial class ShellWindow
     /// <summary>窗口级数据库入口：DataGrip 的库名一直在左上角，不跟随编辑器页签消失。</summary>
     private Button BuildWindowDatabaseChip()
     {
-        _windowDatabaseLabel.Text = "未连接";
+        _windowDatabaseLabel.Text = Ui.T("Not Connected");
         _windowDatabaseLabel.FontSize = 12;
         _windowDatabaseLabel.Foreground = Palette.Muted;
         _windowDatabaseLabel.VerticalAlignment = VerticalAlignment.Center;
@@ -295,8 +320,8 @@ internal sealed partial class ShellWindow
             VerticalContentAlignment = VerticalAlignment.Center,
             Content = content,
         };
-        ToolTip.SetTip(button, "当前数据源和数据库；点击切换");
-        AutomationProperties.SetName(button, "当前数据库");
+        ToolTip.SetTip(button, Ui.T("Current Data Source And Database"));
+        AutomationProperties.SetName(button, Ui.T("Current Database"));
         button.Click += async (_, _) => await ShowDatabasePickerAsync(button);
         _windowDatabaseChip = button;
         return button;
@@ -308,7 +333,7 @@ internal sealed partial class ShellWindow
     /// </summary>
     private Button BuildDatabaseChip()
     {
-        _databaseLabel.Text = "未连接";
+        _databaseLabel.Text = Ui.T("Not Connected");
         _databaseLabel.FontSize = 11;
         _databaseLabel.Foreground = Palette.Muted;
         _databaseLabel.VerticalAlignment = VerticalAlignment.Center;
@@ -351,17 +376,17 @@ internal sealed partial class ShellWindow
             VerticalContentAlignment = VerticalAlignment.Center,
             Content = content,
         };
-        ToolTip.SetTip(chip, "选择数据源和数据库");
-        AutomationProperties.SetName(chip, "数据源和数据库");
+        ToolTip.SetTip(chip, Ui.T("Select Data Source And Database"));
+        AutomationProperties.SetName(chip, Ui.T("Current Data Source And Database"));
         chip.Click += async (_, _) => await ShowDatabasePickerAsync();
         return chip;
     }
 
     private Control BuildTransactionBar()
     {
-        _beginTxItem.Header = "开始事务";
-        _commitTxItem.Header = "提交";
-        _rollbackTxItem.Header = "回滚";
+        _beginTxItem.Header = Ui.T("Begin Transaction");
+        _commitTxItem.Header = Ui.T("Commit");
+        _rollbackTxItem.Header = Ui.T("Rollback");
         _beginTxItem.Click += async (_, _) => await RunTransactionAsync("开启事务", static (s, t) => s.BeginAsync(t));
         _commitTxItem.Click += async (_, _) => await RunTransactionAsync("已提交", static (s, t) => s.CommitAsync(t));
         _rollbackTxItem.Click += async (_, _) => await RunTransactionAsync("已回滚", static (s, t) => s.RollbackAsync(t));
@@ -376,18 +401,18 @@ internal sealed partial class ShellWindow
         _txButton.HorizontalContentAlignment = HorizontalAlignment.Center;
         _txButton.VerticalContentAlignment = VerticalAlignment.Center;
         _txButton.Flyout = new MenuFlyout { Items = { _beginTxItem, _commitTxItem, _rollbackTxItem } };
-        ToolTip.SetTip(_txButton, "事务：开始、提交或回滚");
+        ToolTip.SetTip(_txButton, Ui.T("Transaction Bar Tip"));
 
         _commitButton.Content = Icons.View("check", Tokens.Icon, Palette.Success);
         _commitButton.Classes.Add("icon");
         _commitButton.VerticalAlignment = VerticalAlignment.Center;
-        ToolTip.SetTip(_commitButton, "提交当前事务");
+        ToolTip.SetTip(_commitButton, Ui.T("Commit Transaction"));
         _commitButton.Click += async (_, _) => await RunTransactionAsync("已提交", static (s, t) => s.CommitAsync(t));
 
         _rollbackButton.Content = Icons.View("undo", Tokens.Icon, Palette.Muted);
         _rollbackButton.Classes.Add("icon");
         _rollbackButton.VerticalAlignment = VerticalAlignment.Center;
-        ToolTip.SetTip(_rollbackButton, "回滚当前事务");
+        ToolTip.SetTip(_rollbackButton, Ui.T("Rollback Transaction"));
         _rollbackButton.Click += async (_, _) => await RunTransactionAsync("已回滚", static (s, t) => s.RollbackAsync(t));
 
         UpdateTransactionBar();
@@ -407,14 +432,14 @@ internal sealed partial class ShellWindow
         _reconnect.Classes.Add("icon");
         _reconnect.VerticalAlignment = VerticalAlignment.Center;
         _reconnect.IsVisible = false;
-        ToolTip.SetTip(_reconnect, "隧道已断开，重连");
+        ToolTip.SetTip(_reconnect, Ui.T("Reconnect Tunnel Broken"));
         _reconnect.Click += async (_, _) => await ReconnectTunnelAsync();
         return _reconnect;
     }
 
     private Control BuildStatusBar()
     {
-        _status.Text = "就绪";
+        _status.Text = Ui.T("Ready");
         _status.FontSize = 12;
         _status.Foreground = Palette.Muted;
         _status.VerticalAlignment = VerticalAlignment.Center;
@@ -430,7 +455,7 @@ internal sealed partial class ShellWindow
         _statusDot.Fill = Palette.Muted;
         _statusDot.VerticalAlignment = VerticalAlignment.Center;
 
-        _envBadge.Text = "生产";
+        _envBadge.Text = Ui.T("Production");
         _envBadge.FontSize = 11;
         _envBadge.FontWeight = FontWeight.SemiBold;
         _envBadge.Foreground = Palette.Error;
@@ -452,8 +477,8 @@ internal sealed partial class ShellWindow
         _breadcrumb.TextTrimming = TextTrimming.CharacterEllipsis;
         _breadcrumb.Margin = new Thickness(Tokens.Space4, 0, Tokens.Space3, 0);
 
-        ToolTip.SetTip(_readOnly, "只读模式：勾选后执行任何写入都会被拒绝");
-        AutomationProperties.SetName(_readOnly, "只读模式");
+        ToolTip.SetTip(_readOnly, Ui.T("Read Only Mode"));
+        AutomationProperties.SetName(_readOnly, Ui.T("Read Only Mode"));
         _readOnly.VerticalAlignment = VerticalAlignment.Center;
 
         var right = new StackPanel

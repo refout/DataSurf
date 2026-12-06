@@ -1,471 +1,2460 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
-  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
-  <resheader name="version"><value>2.0</value></resheader>
-  <data name="File"><value>文件</value></data>
-  <data name="Navigate"><value>导航</value></data>
-  <data name="Edit"><value>编辑</value></data>
-  <data name="Refactor"><value>重构</value></data>
-  <data name="View"><value>视图</value></data>
-  <data name="Run"><value>运行</value></data>
-  <data name="Data Source"><value>数据源</value></data>
-  <data name="Tools"><value>工具</value></data>
-  <data name="Help"><value>帮助</value></data>
-  <data name="New Query Console"><value>新建查询页</value></data>
-  <data name="Open Console"><value>打开控制台</value></data>
-  <data name="New Empty Console"><value>新建空控制台</value></data>
-  <data name="New Console for Query"><value>生成查询的新控制台</value></data>
-  <data name="Open Console from Path…"><value>从路径打开控制台…</value></data>
-  <data name="Open SQL File…"><value>打开 SQL 文件…</value></data>
-  <data name="Save"><value>保存</value></data>
-  <data name="Save As…"><value>另存为…</value></data>
-  <data name="Save All"><value>全部保存</value></data>
-  <data name="Reload from Disk"><value>从磁盘重新载入</value></data>
-  <data name="Copy File Path"><value>复制文件路径</value></data>
-  <data name="Reveal in File Explorer"><value>在文件管理器中显示</value></data>
-  <data name="Duplicate Current Document"><value>复制当前查询页</value></data>
-  <data name="New Query Console from Clipboard"><value>从剪贴板新建查询页</value></data>
-  <data name="Local History…"><value>本地历史…</value></data>
-  <data name="Reopen Closed Console"><value>恢复关闭的查询页</value></data>
-  <data name="Next Tab"><value>下一个页签</value></data>
-  <data name="Previous Tab"><value>上一个页签</value></data>
-  <data name="Rename Current Tab…"><value>重命名当前页签…</value></data>
-  <data name="Close Tabs to the Right"><value>关闭右侧页签</value></data>
-  <data name="Close Tabs to the Left"><value>关闭左侧页签</value></data>
-  <data name="Close Unmodified Tabs"><value>关闭未修改页签</value></data>
-  <data name="Close Duplicate Tabs"><value>关闭重复页签</value></data>
-  <data name="Sort Tabs by Title"><value>按标题排序页签</value></data>
-  <data name="Move Tab Left"><value>页签左移</value></data>
-  <data name="Move Tab Right"><value>页签右移</value></data>
-  <data name="First Tab"><value>第一个页签</value></data>
-  <data name="Last Tab"><value>最后一个页签</value></data>
-  <data name="Next Modified Tab"><value>下一个修改页</value></data>
-  <data name="Previous Modified Tab"><value>上一个修改页</value></data>
-  <data name="Go to Tab"><value>转到页签</value></data>
-  <data name="Pin / Unpin Tab"><value>固定 / 取消固定页签</value></data>
-  <data name="Pin All Tabs"><value>固定全部页签</value></data>
-  <data name="Unpin All Tabs"><value>取消固定全部页签</value></data>
-  <data name="Rename Tab…"><value>重命名页签…</value></data>
-  <data name="Move Tab to Front"><value>页签移到最前</value></data>
-  <data name="Move Tab to End"><value>页签移到最后</value></data>
-  <data name="Copy Tab Title"><value>复制页签标题</value></data>
-  <data name="Close Other Tabs"><value>关闭其他页</value></data>
-  <data name="Close All Tabs"><value>关闭全部页</value></data>
-  <data name="Close Current Tab"><value>关闭当前页</value></data>
-  <data name="Exit"><value>退出</value></data>
-  <data name="Export Results"><value>导出结果</value></data>
-  <data name="CSV…"><value>CSV…</value></data>
-  <data name="Excel Workbook…"><value>Excel 工作簿…</value></data>
-  <data name="JSON…"><value>JSON…</value></data>
-  <data name="INSERT Statement…"><value>INSERT 语句…</value></data>
-  <data name="Back"><value>后退</value></data>
-  <data name="Forward"><value>前进</value></data>
-  <data name="Navigation History…"><value>导航历史…</value></data>
-  <data name="Clear Navigation History"><value>清除导航历史</value></data>
-  <data name="Last Edit Location"><value>上次编辑位置</value></data>
-  <data name="Toggle Bookmark"><value>切换书签</value></data>
-  <data name="Next Bookmark"><value>下一个书签</value></data>
-  <data name="Previous Bookmark"><value>上一个书签</value></data>
-  <data name="Bookmarks List…"><value>书签列表…</value></data>
-  <data name="Clear Bookmarks in Current File"><value>清除当前页书签</value></data>
-  <data name="Mnemonic Bookmark…"><value>助记符书签…</value></data>
-  <data name="Bookmark Slots List…"><value>书签槽位列表…</value></data>
-  <data name="New Bookmark"><value>新建书签</value></data>
-  <data name="Assign Next Bookmark Slot"><value>分配下一个书签槽</value></data>
-  <data name="Bookmark All Open Tabs"><value>收藏全部打开页签</value></data>
-  <data name="Switcher…"><value>切换器…</value></data>
-  <data name="Switcher Next"><value>切换器下一个</value></data>
-  <data name="Switcher Previous"><value>切换器上一个</value></data>
-  <data name="Cycle Next Item"><value>循环选择下一项</value></data>
-  <data name="Show Modified Only"><value>仅显示修改页</value></data>
-  <data name="Next Candidate Group"><value>下一候选分组</value></data>
-  <data name="Previous Candidate Group"><value>上一候选分组</value></data>
-  <data name="Next Candidate Tab"><value>候选下一标签页</value></data>
-  <data name="Previous Candidate Tab"><value>候选上一标签页</value></data>
-  <data name="Global Search Toolbar"><value>全局搜索工具条</value></data>
-  <data name="Find Usages in File"><value>文件内查找用法</value></data>
-  <data name="Highlight Usages in File"><value>高亮文件内用法</value></data>
-  <data name="Next Statement"><value>下一条语句</value></data>
-  <data name="Previous Statement"><value>上一条语句</value></data>
-  <data name="Next Blank Line"><value>下一个空行</value></data>
-  <data name="Previous Blank Line"><value>上一个空行</value></data>
-  <data name="First Line in Document"><value>文档第一行</value></data>
-  <data name="Last Line in Document"><value>文档最后一行</value></data>
-  <data name="Select Current Word"><value>选中当前单词</value></data>
-  <data name="Extend Selection"><value>扩大选区</value></data>
-  <data name="Shrink Selection"><value>缩小选区</value></data>
-  <data name="Next Occurrence"><value>下一个相同单词</value></data>
-  <data name="Previous Occurrence"><value>上一个相同单词</value></data>
-  <data name="Undo"><value>撤销</value></data>
-  <data name="Redo"><value>重做</value></data>
-  <data name="Cut"><value>剪切</value></data>
-  <data name="Copy"><value>复制</value></data>
-  <data name="Paste"><value>粘贴</value></data>
-  <data name="Select All"><value>全选</value></data>
-  <data name="Find…"><value>查找…</value></data>
-  <data name="Replace…"><value>替换…</value></data>
-  <data name="Find Next"><value>查找下一个</value></data>
-  <data name="Find Previous"><value>查找上一个</value></data>
-  <data name="Format SQL"><value>格式化 SQL</value></data>
-  <data name="Line Operations"><value>行操作</value></data>
-  <data name="Duplicate Selection or Line"><value>复制选中或当前行</value></data>
-  <data name="Delete Current Line"><value>删除当前行</value></data>
-  <data name="Move Line Up"><value>上移当前行</value></data>
-  <data name="Move Line Down"><value>下移当前行</value></data>
-  <data name="Insert Line Below"><value>在下方插入新行</value></data>
-  <data name="Insert Line Above"><value>在上方插入新行</value></data>
-  <data name="Delete to Line End"><value>删除到行尾</value></data>
-  <data name="Toggle Line Comment"><value>切换行注释</value></data>
-  <data name="Insert Timestamp"><value>插入当前时间</value></data>
-  <data name="Go to Line…"><value>转到行…</value></data>
-  <data name="Statement"><value>语句</value></data>
-  <data name="Select Current Statement"><value>选中当前语句</value></data>
-  <data name="Copy Current Statement"><value>复制当前语句</value></data>
-  <data name="Format Current Statement"><value>格式化当前语句</value></data>
-  <data name="Text Operations"><value>文本操作</value></data>
-  <data name="Copy Current Line"><value>复制当前行</value></data>
-  <data name="Toggle Block Comment"><value>切换块注释</value></data>
-  <data name="Toggle Case"><value>切换大小写</value></data>
-  <data name="Join Lines"><value>合并行</value></data>
-  <data name="Split Line at Cursor"><value>在光标处断行</value></data>
-  <data name="Selection to JSON"><value>选中内容转 JSON</value></data>
-  <data name="Fold Similar Lines"><value>折叠同类行</value></data>
-  <data name="Sort Selected Lines Alphabetically"><value>按字母排序选中行</value></data>
-  <data name="Sort Selected Lines Descending"><value>按字母降序排序选中行</value></data>
-  <data name="Remove Duplicate Selected Lines"><value>删除选中重复行</value></data>
-  <data name="Remove Consecutive Duplicate Lines"><value>删除连续重复行</value></data>
-  <data name="Append Comma to Selected Lines"><value>选中行末尾加逗号</value></data>
-  <data name="Append Semicolon to Selected Lines"><value>选中行末尾加分号</value></data>
-  <data name="Quote Selected Lines as SQL String"><value>选中行转 SQL 字符串</value></data>
-  <data name="To snake_case"><value>转 snake_case</value></data>
-  <data name="To UPPER_SNAKE"><value>转 UPPER_SNAKE</value></data>
-  <data name="To camelCase"><value>转 camelCase</value></data>
-  <data name="Escape SQL Single Quotes"><value>转义 SQL 单引号</value></data>
-  <data name="Unescape SQL Single Quotes"><value>还原 SQL 单引号</value></data>
-  <data name="Trim Leading Whitespace"><value>清理选中行缩进</value></data>
-  <data name="Collapse Blank Lines"><value>压缩连续空行</value></data>
-  <data name="Toggle LF / CRLF"><value>切换 LF / CRLF</value></data>
-  <data name="Tabs to Spaces"><value>Tab 转 4 空格</value></data>
-  <data name="Spaces to Tabs"><value>4 空格转 Tab</value></data>
-  <data name="Reverse Selected Lines"><value>反转选中行</value></data>
-  <data name="Delete Blank Lines"><value>删除空白行</value></data>
-  <data name="Trim Trailing Whitespace"><value>清理行尾空白</value></data>
-  <data name="Indent Selection"><value>增加缩进</value></data>
-  <data name="Outdent Selection"><value>减少缩进</value></data>
-  <data name="Select Current Line"><value>选中当前行</value></data>
-  <data name="Duplicate Line Above"><value>向上复制当前行</value></data>
-  <data name="Go to Matching Bracket"><value>跳到匹配括号</value></data>
-  <data name="Search…"><value>搜索…</value></data>
-  <data name="Find Object…"><value>对象检索…</value></data>
-  <data name="Set as Baseline"><value>设为比较基准</value></data>
-  <data name="Compare with Baseline…"><value>与比较基准比较…</value></data>
-  <data name="Clear Baseline"><value>清除比较基准</value></data>
-  <data name="Object Details"><value>对象详情</value></data>
-  <data name="File Outline"><value>文件大纲</value></data>
-  <data name="Execution History"><value>执行历史</value></data>
-  <data name="Audit"><value>审计</value></data>
-  <data name="Tool Windows"><value>工具窗</value></data>
-  <data name="Show Results"><value>显示结果</value></data>
-  <data name="Show Output"><value>显示输出</value></data>
-  <data name="Show Query Plan"><value>显示执行计划</value></data>
-  <data name="DBMS Output Panel"><value>DBMS 输出面板</value></data>
-  <data name="Clear Output"><value>清空输出</value></data>
-  <data name="Minimize / Expand Result Area"><value>最小化 / 展开结果区</value></data>
-  <data name="Light Theme"><value>浅色模式</value></data>
-  <data name="Show / Hide Line Numbers"><value>显示 / 隐藏行号</value></data>
-  <data name="Highlight Current Line"><value>高亮 / 取消当前行</value></data>
-  <data name="Zoom Editor In"><value>放大编辑器</value></data>
-  <data name="Zoom Editor Out"><value>缩小编辑器</value></data>
-  <data name="Reset Editor Zoom"><value>重置编辑器字号</value></data>
-  <data name="Value Distribution…"><value>当前列值分布…</value></data>
-  <data name="Copy Value Distribution"><value>复制值分布</value></data>
-  <data name="Transpose Result…"><value>转置结果…</value></data>
-  <data name="Copy Transposed TSV"><value>复制转置 TSV</value></data>
-  <data name="Go to Next NULL"><value>跳到下一个 NULL</value></data>
-  <data name="Go to Previous NULL"><value>跳到上一个 NULL</value></data>
-  <data name="Go to Next Non-NULL"><value>跳到下一个非 NULL</value></data>
-  <data name="Go to Previous Non-NULL"><value>跳到上一个非 NULL</value></data>
-  <data name="First Value in Column"><value>当前列第一个值</value></data>
-  <data name="Last Value in Column"><value>当前列最后一个值</value></data>
-  <data name="Copy Unique Column Values"><value>复制当前列唯一值</value></data>
-  <data name="Copy Non-Null Column Values"><value>复制当前列非空值</value></data>
-  <data name="Copy NULL Row Numbers"><value>复制当前列 NULL 行号</value></data>
-  <data name="Find in Results…"><value>在结果中查找…</value></data>
-  <data name="Record View…"><value>记录视图…</value></data>
-  <data name="Chart View…"><value>图表视图…</value></data>
-  <data name="Transpose View…"><value>转置视图…</value></data>
-  <data name="Reset View"><value>重置视图</value></data>
-  <data name="Columns…"><value>列…</value></data>
-  <data name="Maximize Current Cell…"><value>最大化当前单元格…</value></data>
-  <data name="Close Cell Viewer"><value>关闭单元格查看器</value></data>
-  <data name="Open Cell in Editor…"><value>在编辑器中打开单元格…</value></data>
-  <data name="Compare Current Cell…"><value>比较当前单元格…</value></data>
-  <data name="Rename Current Column…"><value>重命名当前列…</value></data>
-  <data name="Save Cell As…"><value>单元格另存为…</value></data>
-  <data name="Pin Current Column"><value>固定当前列</value></data>
-  <data name="Unpin All Columns"><value>取消全部固定</value></data>
-  <data name="Paging"><value>分页</value></data>
-  <data name="First Page"><value>第一页</value></data>
-  <data name="Previous Page"><value>上一页</value></data>
-  <data name="Next Page"><value>下一页</value></data>
-  <data name="Last Page"><value>最后一页</value></data>
-  <data name="Paging Status"><value>分页状态</value></data>
-  <data name="Preview DML…"><value>预览 DML…</value></data>
-  <data name="Reload Result Query"><value>重新执行结果查询</value></data>
-  <data name="Restore Original Column Order"><value>恢复列原始顺序</value></data>
-  <data name="Unpin Current Column"><value>取消当前列固定</value></data>
-  <data name="Clear Current Cell Edits"><value>清空当前单元格改动</value></data>
-  <data name="Filter by Column…"><value>按列条件筛选…</value></data>
-  <data name="Show / Hide Filter Row"><value>显示 / 隐藏筛选行</value></data>
-  <data name="Set NULL (Preview UPDATE)"><value>置 NULL（预览 UPDATE）</value></data>
-  <data name="Set Default Value (Preview UPDATE)"><value>置默认值（预览 UPDATE）</value></data>
-  <data name="Commit Changes and End Transaction"><value>提交修改并结束事务</value></data>
-  <data name="Open Result Query in Editor and Execute"><value>在编辑器打开并执行结果查询</value></data>
-  <data name="Highlight Result Query in Editor"><value>高亮编辑器中的结果查询</value></data>
-  <data name="Copy Column Names and Types"><value>复制列名与类型</value></data>
-  <data name="Copy Result Query"><value>复制结果查询</value></data>
-  <data name="Show Result Query…"><value>显示结果查询…</value></data>
-  <data name="Copy Paging SQL"><value>复制分页 SQL</value></data>
-  <data name="Show Paging SQL…"><value>显示分页 SQL…</value></data>
-  <data name="Expand All"><value>全部展开</value></data>
-  <data name="Collapse All"><value>全部折叠</value></data>
-  <data name="Execute Statement at Caret"><value>执行光标处语句</value></data>
-  <data name="Execute Selection / Multiline Statement"><value>执行选中/多行语句</value></data>
-  <data name="Execute Caret Statement Plain"><value>执行光标语句（直跑）</value></data>
-  <data name="Execute Selection"><value>执行选中语句</value></data>
-  <data name="Execute Snippet"><value>执行片段</value></data>
-  <data name="Execute Whole Script"><value>执行整个脚本</value></data>
-  <data name="Explain Plan…"><value>执行计划…</value></data>
-  <data name="Explain Plan (Analyze + Buffers)…"><value>执行计划（Analyze + Buffers）…</value></data>
-  <data name="Explain Plan (Analyze Raw)…"><value>执行计划（Analyze 原文）…</value></data>
-  <data name="Missing Plan Hint"><value>执行计划缺失提示</value></data>
-  <data name="Browse Query History…"><value>浏览查询历史…</value></data>
-  <data name="Workspace Context"><value>工作区上下文</value></data>
-  <data name="Send to Output Client…"><value>发送到输出客户端…</value></data>
-  <data name="Open Output in Editor…"><value>输出内容在编辑器中打开…</value></data>
-  <data name="Rename Output Tab…"><value>重命名输出页签…</value></data>
-  <data name="Send to Workspace Console"><value>发送到工作区控制台</value></data>
-  <data name="Stop Execution"><value>停止执行</value></data>
-  <data name="Discard Changes and Roll Back"><value>放弃改动并回滚</value></data>
-  <data name="Previous History Statement"><value>上一条历史语句</value></data>
-  <data name="Next History Statement"><value>下一条历史语句</value></data>
-  <data name="Compare Plans…"><value>执行计划对比…</value></data>
-  <data name="Rename Object…"><value>重命名对象…</value></data>
-  <data name="Keywords to Uppercase"><value>关键字转大写</value></data>
-  <data name="Keywords to Lowercase"><value>关键字转小写</value></data>
-  <data name="Copy Qualified Name"><value>复制限定名</value></data>
-  <data name="Extract as Parameter…"><value>提取为参数…</value></data>
-  <data name="Restore Parameter Literal…"><value>还原参数字面量…</value></data>
-  <data name="Connect to Data Source…"><value>连接数据源…</value></data>
-  <data name="Select Data Source or Database…"><value>选择数据源或数据库…</value></data>
-  <data name="Edit Current Data Source…"><value>编辑当前数据源…</value></data>
-  <data name="Select Schemas to Show…"><value>选择显示的 schema…</value></data>
-  <data name="Refresh Database List"><value>刷新数据库列表</value></data>
-  <data name="Reload Structure"><value>重新载入结构</value></data>
-  <data name="Database Diagram…"><value>数据库图表…</value></data>
-  <data name="Changeset…"><value>变更集…</value></data>
-  <data name="Data Source History…"><value>数据源历史…</value></data>
-  <data name="Disconnect"><value>断开连接</value></data>
-  <data name="Settings…"><value>设置…</value></data>
-  <data name="Server Status…"><value>服务器状态…</value></data>
-  <data name="Sessions and Locks…"><value>会话与锁…</value></data>
-  <data name="Database Catalog…"><value>数据库目录…</value></data>
-  <data name="Custom Actions…"><value>自定义动作…</value></data>
-  <data name="Compare Structure…"><value>比较结构…</value></data>
-  <data name="Export Diagnostics Bundle…"><value>导出诊断包…</value></data>
-  <data name="Favorite Objects…"><value>收藏对象…</value></data>
-  <data name="Bookmark Types Management…"><value>书签类型管理…</value></data>
-  <data name="Shortcuts…"><value>快捷键…</value></data>
-  <data name="About DataSurf"><value>关于 DataSurf</value></data>
-  <data name="Appearance"><value>外观</value></data>
-  <data name="Editor"><value>编辑器</value></data>
-  <data name="Data Sources"><value>数据源</value></data>
-  <data name="SQL Execution"><value>SQL 执行</value></data>
-  <data name="Grid and Export"><value>网格与导出</value></data>
-  <data name="Keymap"><value>快捷键</value></data>
-  <data name="Diagnostics"><value>诊断</value></data>
-  <data name="Theme"><value>主题</value></data>
-  <data name="Density"><value>密度</value></data>
-  <data name="Interface Language"><value>界面语言</value></data>
-  <data name="Color Scheme"><value>配色</value></data>
-  <data name="Region"><value>区域</value></data>
-  <data name="Font Size"><value>字号</value></data>
-  <data name="Line Numbers"><value>显示行号</value></data>
-  <data name="Check Errors (Table Names, Columns, Brackets)"><value>检查错误（表名、列名、括号）</value></data>
-  <data name="Check Keyword Spelling (Warnings)"><value>检查关键字拼写（警告）</value></data>
-  <data name="Display"><value>显示</value></data>
-  <data name="Input Inspections"><value>输入检查</value></data>
-  <data name="Connections"><value>连接</value></data>
-  <data name="Driver and Data Source Properties"><value>驱动与数据源属性</value></data>
-  <data name="New Data Source…"><value>新建数据源…</value></data>
-  <data name="Default Row Limit"><value>默认行数上限</value></data>
-  <data name="Connect Timeout"><value>连接超时</value></data>
-  <data name="Command Timeout"><value>命令超时</value></data>
-  <data name="Query"><value>查询</value></data>
-  <data name="Timeouts"><value>超时</value></data>
-  <data name="Row Height"><value>行高</value></data>
-  <data name="Grid Font Size"><value>网格字号</value></data>
-  <data name="Default Format"><value>默认格式</value></data>
-  <data name="Encoding"><value>编码</value></data>
-  <data name="Result Grid"><value>结果网格</value></data>
-  <data name="Export"><value>导出</value></data>
-  <data name="Mapping Scheme"><value>映射方案</value></data>
-  <data name="Execution"><value>执行</value></data>
-  <data name="Navigation"><value>导航</value></data>
-  <data name="Editing"><value>编辑</value></data>
-  <data name="Log Level"><value>日志级别</value></data>
-  <data name="Restore Last Session on Startup"><value>启动时提示恢复上次会话</value></data>
-  <data name="Default Time Zone"><value>默认时区</value></data>
-  <data name="Configuration File"><value>配置文件</value></data>
-  <data name="Lock Sources"><value>锁定来源</value></data>
-  <data name="General"><value>General</value></data>
-  <data name="Options"><value>Options</value></data>
-  <data name="SSH/SSL"><value>SSH/SSL</value></data>
-  <data name="Schemas"><value>Schemas</value></data>
-  <data name="Advanced"><value>Advanced</value></data>
-  <data name="Type"><value>类型</value></data>
-  <data name="Name"><value>名称</value></data>
-  <data name="Color"><value>颜色</value></data>
-  <data name="Host"><value>主机</value></data>
-  <data name="Port"><value>端口</value></data>
-  <data name="Database"><value>数据库</value></data>
-  <data name="Username"><value>用户名</value></data>
-  <data name="Password"><value>密码</value></data>
-  <data name="Database File"><value>数据库文件</value></data>
-  <data name="Password (optional)"><value>密码（可选）</value></data>
-  <data name="Database Number"><value>库号</value></data>
-  <data name="Read-Only Connection"><value>只读连接</value></data>
-  <data name="Production Environment"><value>生产环境</value></data>
-  <data name="Time Zone"><value>时区</value></data>
-  <data name="Default Schema"><value>默认 schema</value></data>
-  <data name="Read-Only Session"><value>只读会话</value></data>
-  <data name="Auto-Commit"><value>自动提交</value></data>
-  <data name="Allow Agent Access"><value>允许智能体访问</value></data>
-  <data name="SSH Jump Host"><value>SSH 跳板机</value></data>
-  <data name="TLS"><value>TLS</value></data>
-  <data name="Proxy"><value>代理</value></data>
-  <data name="Jump Host"><value>跳板机</value></data>
-  <data name="Authentication"><value>认证</value></data>
-  <data name="Jump Host Password"><value>跳板机口令</value></data>
-  <data name="Private Key File"><value>私钥文件</value></data>
-  <data name="Private Key Passphrase (optional)"><value>私钥口令（可选）</value></data>
-  <data name="Multi-Factor (Keyboard Interactive)"><value>多因素（键盘交互）</value></data>
-  <data name="One-Time Code"><value>动态验证码（如 6 位数字）</value></data>
-  <data name="Root Certificate"><value>根证书</value></data>
-  <data name="Client Certificate"><value>客户端证书</value></data>
-  <data name="Client Private Key"><value>客户端私钥</value></data>
-  <data name="Proxy Type"><value>类型</value></data>
-  <data name="Proxy Address"><value>代理地址</value></data>
-  <data name="Proxy Username (optional)"><value>用户名（可选）</value></data>
-  <data name="Proxy Password (optional)"><value>口令（可选）</value></data>
-  <data name="Select None"><value>全不选</value></data>
-  <data name="Connection Information"><value>连接信息</value></data>
-  <data name="Data Source ID"><value>数据源 ID</value></data>
-  <data name="Connection String"><value>连接串</value></data>
-  <data name="Driver Version"><value>驱动版本</value></data>
-  <data name="Test Connection"><value>测试连接</value></data>
-  <data name="Connecting…"><value>正在连接…</value></data>
-  <data name="Connection Succeeded"><value>连接成功</value></data>
-  <data name="Connection Failed"><value>连接失败</value></data>
-  <data name="Version"><value>版本</value></data>
-  <data name="Current User"><value>当前用户</value></data>
-  <data name="Writable"><value>可写</value></data>
-  <data name="Writable Session"><value>可写会话</value></data>
-  <data name="Not Provided"><value>未提供</value></data>
-  <data name="OK"><value>OK</value></data>
-  <data name="Apply"><value>Apply</value></data>
-  <data name="Cancel"><value>Cancel</value></data>
-  <data name="Reset to Default"><value>Reset to Default</value></data>
-  <data name="Connect"><value>连接</value></data>
-  <data name="Data Source Properties"><value>数据源属性</value></data>
-  <data name="Connection, Credentials and Network Settings"><value>连接、凭据和网络设置</value></data>
-  <data name="Search Settings"><value>搜索设置</value></data>
-  <data name="Settings"><value>设置</value></data>
-  <data name="Main Menu"><value>主菜单</value></data>
-  <data name="Close"><value>关闭</value></data>
-  <data name="Import"><value>导入</value></data>
-  <data name="Confirm and Record"><value>确认并记录</value></data>
-  <data name="Confirm Host Note"><value>确认后会写入已知主机记录；指纹变化时一律拒绝连接。</value></data>
-  <data name="Rename Note"><value>只改名称，不会复制或移动对象。</value></data>
-  <data name="Agent Write Request"><value>智能体请求写入</value></data>
-  <data name="Agent Write Heading"><value>智能体想在“{0}”上执行写操作</value></data>
-  <data name="Approval Source"><value>来源 {0} · 批准后立即执行并记入审计</value></data>
-  <data name="Reject"><value>拒绝</value></data>
-  <data name="Approve and Execute"><value>批准并执行</value></data>
-  <data name="Countdown Remaining"><value>剩余 {0} · 超时自动拒绝</value></data>
-  <data name="State On"><value>开</value></data>
-  <data name="State Off"><value>关</value></data>
-  <data name="Custom Actions"><value>自定义动作</value></data>
-  <data name="Action Name"><value>动作名</value></data>
-  <data name="Description"><value>说明</value></data>
-  <data name="Description (optional)"><value>说明（可选）</value></data>
-  <data name="Connection Scope"><value>连接级</value></data>
-  <data name="Table Node Scope"><value>表节点</value></data>
-  <data name="Schema (Table Node Action)"><value>模式（表节点动作）</value></data>
-  <data name="Table Name (Table Node Action)"><value>表名（表节点动作）</value></data>
-  <data name="Action Sql Placeholder"><value>语句，参数用 :name / @name / $1</value></data>
-  <data name="New"><value>新建</value></data>
-  <data name="Delete"><value>删除</value></data>
-  <data name="Scope and Binding"><value>作用域与绑定</value></data>
-  <data name="Action Hint"><value>表节点动作只在对应表的右键菜单出现；连接级动作在动作列表里直接运行。</value></data>
-  <data name="Actions Count"><value>{0} 个动作</value></data>
-  <data name="Action Needs Name and Statement"><value>动作要有名字和语句</value></data>
-  <data name="Node Action Needs Schema and Table"><value>表节点动作要填模式和表名</value></data>
-  <data name="Saved"><value>已保存</value></data>
-  <data name="Deleted"><value>已删除</value></data>
-  <data name="Action No Longer Exists"><value>动作已不存在</value></data>
-  <data name="Sent to Pipeline"><value>已送入执行管道：{0}</value></data>
-  <data name="Export Actions"><value>导出动作</value></data>
-  <data name="Import Actions"><value>导入动作</value></data>
-  <data name="No New Actions"><value>没有新增（同 id 已存在）</value></data>
-  <data name="Imported Actions"><value>导入 {0} 个动作</value></data>
-  <data name="Recent 200 Log Entries"><value>最近 200 条日志</value></data>
-  <data name="Connection Configuration Note"><value>连接配置（密码字段留空）</value></data>
-  <data name="Interface Settings"><value>界面设置</value></data>
-  <data name="Local Store Structure"><value>本地库结构版本与文件清单</value></data>
-  <data name="Attach Recent Statements"><value>附加最近 {0} 条语句原文（默认不含）</value></data>
-  <data name="Statement Warning"><value>语句原文可能包含表名、字段值等业务信息，导出前请确认接收方；结果集任何情况下都不包含。</value></data>
-  <data name="Diagnostics Bundle Contents"><value>诊断包内容</value></data>
-  <data name="Bundle Version Hint"><value>版本 {0} · 符号 {1} · 不含语句原文与结果值</value></data>
-  <data name="Export…"><value>导出…</value></data>
-  <data name="Save Diagnostics Bundle"><value>保存诊断包</value></data>
-  <data name="Exported Result"><value>已导出：{0}（{1} B）</value></data>
-  <data name="Export Failed"><value>导出失败：{0}</value></data>
-  <data name="Problems"><value>问题</value></data>
-  <data name="No Diagnostics"><value>当前没有诊断</value></data>
-  <data name="Diagnostics Count"><value>{0} 条诊断</value></data>
-  <data name="Warning"><value>警告</value></data>
-  <data name="Error"><value>错误</value></data>
-  <data name="Status"><value>状态</value></data>
-  <data name="Pause"><value>暂停</value></data>
-  <data name="Resume"><value>继续</value></data>
-  <data name="Seconds 5"><value>5 秒</value></data>
-  <data name="Seconds 15"><value>15 秒</value></data>
-  <data name="Seconds 60"><value>60 秒</value></data>
-  <data name="Refresh"><value>刷新</value></data>
-  <data name="Refresh Interval"><value>刷新间隔</value></data>
-  <data name="Server Metrics"><value>服务器指标</value></data>
-  <data name="No Metrics"><value>无可采集指标</value></data>
-  <data name="No Metrics Reason"><value>该连接没有可采集的指标</value></data>
-  <data name="Top Tables Heading"><value>前 20 大表（pg_total_relation_size，估算口径）</value></data>
-  <data name="Not Collected"><value>未采集：{0}</value></data>
-  <data name="Table Size Failed"><value>表占用采集失败：{0}</value></data>
-  <data name="Collected At"><value>采集于 {0}，来源见各卡片</value></data>
-  <data name="No Data"><value>无数据</value></data>
-  <data name="Permission Denied"><value>无权查看：{0}</value></data>
-  <data name="Collection Failed"><value>采集失败：{0}</value></data>
-  <data name="Retry"><value>重试</value></data>
-  <data name="Card Meta"><value>{0} · 采集于 {1}</value></data>
-  <data name="Activity Summary"><value>活动 {0} · 空闲 {1} · 上限 {2}</value></data>
-  <data name="Xact Summary"><value>提交 {0} · 回滚 {1}</value></data>
-  <data name="About Tagline"><value>PostgreSQL · SQLite · Redis</value></data>
-  <data name="About Stack"><value>Avalonia + FluentAvaloniaUI</value></data>
-  <data name="About Body"><value>界面按 DataGrip 的日常操作路径组织：左侧对象树、中间 SQL 编辑器、下方结果网格、顶部数据源上下文。</value></data>
-  <data name="Submit"><value>确定</value></data>
-  <data name="Action Scope Connection"><value>连接</value></data>
-  <data name="Exported Actions"><value>已导出：{0}</value></data>
-  <data name="Open Folder"><value>打开目录</value></data>
-  <data name="Config Pack…"><value>团队配置包…</value></data>
-  <data name="Reset Default Question"><value>将当前页的设置恢复为默认值？</value></data>
-  <data name="Reset Default Note"><value>恢复默认只影响当前页；未 Apply 的其他页改动保留。</value></data>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data name="File">
+    <value>文件</value>
+  </data>
+  <data name="Navigate">
+    <value>导航</value>
+  </data>
+  <data name="Edit">
+    <value>编辑</value>
+  </data>
+  <data name="Refactor">
+    <value>重构</value>
+  </data>
+  <data name="View">
+    <value>视图</value>
+  </data>
+  <data name="Run">
+    <value>运行</value>
+  </data>
+  <data name="Data Source">
+    <value>数据源</value>
+  </data>
+  <data name="Tools">
+    <value>工具</value>
+  </data>
+  <data name="Help">
+    <value>帮助</value>
+  </data>
+  <data name="New Query Console">
+    <value>新建查询页</value>
+  </data>
+  <data name="Open Console">
+    <value>打开控制台</value>
+  </data>
+  <data name="New Empty Console">
+    <value>新建空控制台</value>
+  </data>
+  <data name="New Console for Query">
+    <value>生成查询的新控制台</value>
+  </data>
+  <data name="Open Console from Path…">
+    <value>从路径打开控制台…</value>
+  </data>
+  <data name="Open SQL File…">
+    <value>打开 SQL 文件…</value>
+  </data>
+  <data name="Save">
+    <value>保存</value>
+  </data>
+  <data name="Save As…">
+    <value>另存为…</value>
+  </data>
+  <data name="Save All">
+    <value>全部保存</value>
+  </data>
+  <data name="Reload from Disk">
+    <value>从磁盘重新载入</value>
+  </data>
+  <data name="Copy File Path">
+    <value>复制文件路径</value>
+  </data>
+  <data name="Reveal in File Explorer">
+    <value>在文件管理器中显示</value>
+  </data>
+  <data name="Duplicate Current Document">
+    <value>复制当前查询页</value>
+  </data>
+  <data name="New Query Console from Clipboard">
+    <value>从剪贴板新建查询页</value>
+  </data>
+  <data name="Local History…">
+    <value>本地历史…</value>
+  </data>
+  <data name="Reopen Closed Console">
+    <value>恢复关闭的查询页</value>
+  </data>
+  <data name="Next Tab">
+    <value>下一个页签</value>
+  </data>
+  <data name="Previous Tab">
+    <value>上一个页签</value>
+  </data>
+  <data name="Rename Current Tab…">
+    <value>重命名当前页签…</value>
+  </data>
+  <data name="Close Tabs to the Right">
+    <value>关闭右侧页签</value>
+  </data>
+  <data name="Close Tabs to the Left">
+    <value>关闭左侧页签</value>
+  </data>
+  <data name="Close Unmodified Tabs">
+    <value>关闭未修改页签</value>
+  </data>
+  <data name="Close Duplicate Tabs">
+    <value>关闭重复页签</value>
+  </data>
+  <data name="Sort Tabs by Title">
+    <value>按标题排序页签</value>
+  </data>
+  <data name="Move Tab Left">
+    <value>页签左移</value>
+  </data>
+  <data name="Move Tab Right">
+    <value>页签右移</value>
+  </data>
+  <data name="First Tab">
+    <value>第一个页签</value>
+  </data>
+  <data name="Last Tab">
+    <value>最后一个页签</value>
+  </data>
+  <data name="Next Modified Tab">
+    <value>下一个修改页</value>
+  </data>
+  <data name="Previous Modified Tab">
+    <value>上一个修改页</value>
+  </data>
+  <data name="Go to Tab">
+    <value>转到页签</value>
+  </data>
+  <data name="Pin / Unpin Tab">
+    <value>固定 / 取消固定页签</value>
+  </data>
+  <data name="Pin All Tabs">
+    <value>固定全部页签</value>
+  </data>
+  <data name="Unpin All Tabs">
+    <value>取消固定全部页签</value>
+  </data>
+  <data name="Rename Tab…">
+    <value>重命名页签…</value>
+  </data>
+  <data name="Move Tab to Front">
+    <value>页签移到最前</value>
+  </data>
+  <data name="Move Tab to End">
+    <value>页签移到最后</value>
+  </data>
+  <data name="Copy Tab Title">
+    <value>复制页签标题</value>
+  </data>
+  <data name="Close Other Tabs">
+    <value>关闭其他页</value>
+  </data>
+  <data name="Close All Tabs">
+    <value>关闭全部页</value>
+  </data>
+  <data name="Close Current Tab">
+    <value>关闭当前页</value>
+  </data>
+  <data name="Exit">
+    <value>退出</value>
+  </data>
+  <data name="Export Results">
+    <value>导出结果</value>
+  </data>
+  <data name="CSV…">
+    <value>CSV…</value>
+  </data>
+  <data name="Excel Workbook…">
+    <value>Excel 工作簿…</value>
+  </data>
+  <data name="JSON…">
+    <value>JSON…</value>
+  </data>
+  <data name="INSERT Statement…">
+    <value>INSERT 语句…</value>
+  </data>
+  <data name="Back">
+    <value>后退</value>
+  </data>
+  <data name="Forward">
+    <value>前进</value>
+  </data>
+  <data name="Navigation History…">
+    <value>导航历史…</value>
+  </data>
+  <data name="Clear Navigation History">
+    <value>清除导航历史</value>
+  </data>
+  <data name="Last Edit Location">
+    <value>上次编辑位置</value>
+  </data>
+  <data name="Toggle Bookmark">
+    <value>切换书签</value>
+  </data>
+  <data name="Next Bookmark">
+    <value>下一个书签</value>
+  </data>
+  <data name="Previous Bookmark">
+    <value>上一个书签</value>
+  </data>
+  <data name="Bookmarks List…">
+    <value>书签列表…</value>
+  </data>
+  <data name="Clear Bookmarks in Current File">
+    <value>清除当前页书签</value>
+  </data>
+  <data name="Mnemonic Bookmark…">
+    <value>助记符书签…</value>
+  </data>
+  <data name="Bookmark Slots List…">
+    <value>书签槽位列表…</value>
+  </data>
+  <data name="New Bookmark">
+    <value>新建书签</value>
+  </data>
+  <data name="Assign Next Bookmark Slot">
+    <value>分配下一个书签槽</value>
+  </data>
+  <data name="Bookmark All Open Tabs">
+    <value>收藏全部打开页签</value>
+  </data>
+  <data name="Switcher…">
+    <value>切换器…</value>
+  </data>
+  <data name="Switcher Next">
+    <value>切换器下一个</value>
+  </data>
+  <data name="Switcher Previous">
+    <value>切换器上一个</value>
+  </data>
+  <data name="Cycle Next Item">
+    <value>循环选择下一项</value>
+  </data>
+  <data name="Show Modified Only">
+    <value>仅显示修改页</value>
+  </data>
+  <data name="Next Candidate Group">
+    <value>下一候选分组</value>
+  </data>
+  <data name="Previous Candidate Group">
+    <value>上一候选分组</value>
+  </data>
+  <data name="Next Candidate Tab">
+    <value>候选下一标签页</value>
+  </data>
+  <data name="Previous Candidate Tab">
+    <value>候选上一标签页</value>
+  </data>
+  <data name="Global Search Toolbar">
+    <value>全局搜索工具条</value>
+  </data>
+  <data name="Find Usages in File">
+    <value>文件内查找用法</value>
+  </data>
+  <data name="Highlight Usages in File">
+    <value>高亮文件内用法</value>
+  </data>
+  <data name="Next Statement">
+    <value>下一条语句</value>
+  </data>
+  <data name="Previous Statement">
+    <value>上一条语句</value>
+  </data>
+  <data name="Next Blank Line">
+    <value>下一个空行</value>
+  </data>
+  <data name="Previous Blank Line">
+    <value>上一个空行</value>
+  </data>
+  <data name="First Line in Document">
+    <value>文档第一行</value>
+  </data>
+  <data name="Last Line in Document">
+    <value>文档最后一行</value>
+  </data>
+  <data name="Select Current Word">
+    <value>选中当前单词</value>
+  </data>
+  <data name="Extend Selection">
+    <value>扩大选区</value>
+  </data>
+  <data name="Shrink Selection">
+    <value>缩小选区</value>
+  </data>
+  <data name="Next Occurrence">
+    <value>下一个相同单词</value>
+  </data>
+  <data name="Previous Occurrence">
+    <value>上一个相同单词</value>
+  </data>
+  <data name="Undo">
+    <value>撤销</value>
+  </data>
+  <data name="Redo">
+    <value>重做</value>
+  </data>
+  <data name="Cut">
+    <value>剪切</value>
+  </data>
+  <data name="Copy">
+    <value>复制</value>
+  </data>
+  <data name="Paste">
+    <value>粘贴</value>
+  </data>
+  <data name="Select All">
+    <value>全选</value>
+  </data>
+  <data name="Find…">
+    <value>查找…</value>
+  </data>
+  <data name="Replace…">
+    <value>替换…</value>
+  </data>
+  <data name="Find Next">
+    <value>查找下一个</value>
+  </data>
+  <data name="Find Previous">
+    <value>查找上一个</value>
+  </data>
+  <data name="Format SQL">
+    <value>格式化 SQL</value>
+  </data>
+  <data name="Line Operations">
+    <value>行操作</value>
+  </data>
+  <data name="Duplicate Selection or Line">
+    <value>复制选中或当前行</value>
+  </data>
+  <data name="Delete Current Line">
+    <value>删除当前行</value>
+  </data>
+  <data name="Move Line Up">
+    <value>上移当前行</value>
+  </data>
+  <data name="Move Line Down">
+    <value>下移当前行</value>
+  </data>
+  <data name="Insert Line Below">
+    <value>在下方插入新行</value>
+  </data>
+  <data name="Insert Line Above">
+    <value>在上方插入新行</value>
+  </data>
+  <data name="Delete to Line End">
+    <value>删除到行尾</value>
+  </data>
+  <data name="Toggle Line Comment">
+    <value>切换行注释</value>
+  </data>
+  <data name="Insert Timestamp">
+    <value>插入当前时间</value>
+  </data>
+  <data name="Go to Line…">
+    <value>转到行…</value>
+  </data>
+  <data name="Statement">
+    <value>语句</value>
+  </data>
+  <data name="Select Current Statement">
+    <value>选中当前语句</value>
+  </data>
+  <data name="Copy Current Statement">
+    <value>复制当前语句</value>
+  </data>
+  <data name="Format Current Statement">
+    <value>格式化当前语句</value>
+  </data>
+  <data name="Text Operations">
+    <value>文本操作</value>
+  </data>
+  <data name="Copy Current Line">
+    <value>复制当前行</value>
+  </data>
+  <data name="Toggle Block Comment">
+    <value>切换块注释</value>
+  </data>
+  <data name="Toggle Case">
+    <value>切换大小写</value>
+  </data>
+  <data name="Join Lines">
+    <value>合并行</value>
+  </data>
+  <data name="Split Line at Cursor">
+    <value>在光标处断行</value>
+  </data>
+  <data name="Selection to JSON">
+    <value>选中内容转 JSON</value>
+  </data>
+  <data name="Fold Similar Lines">
+    <value>折叠同类行</value>
+  </data>
+  <data name="Sort Selected Lines Alphabetically">
+    <value>按字母排序选中行</value>
+  </data>
+  <data name="Sort Selected Lines Descending">
+    <value>按字母降序排序选中行</value>
+  </data>
+  <data name="Remove Duplicate Selected Lines">
+    <value>删除选中重复行</value>
+  </data>
+  <data name="Remove Consecutive Duplicate Lines">
+    <value>删除连续重复行</value>
+  </data>
+  <data name="Append Comma to Selected Lines">
+    <value>选中行末尾加逗号</value>
+  </data>
+  <data name="Append Semicolon to Selected Lines">
+    <value>选中行末尾加分号</value>
+  </data>
+  <data name="Quote Selected Lines as SQL String">
+    <value>选中行转 SQL 字符串</value>
+  </data>
+  <data name="To snake_case">
+    <value>转 snake_case</value>
+  </data>
+  <data name="To UPPER_SNAKE">
+    <value>转 UPPER_SNAKE</value>
+  </data>
+  <data name="To camelCase">
+    <value>转 camelCase</value>
+  </data>
+  <data name="Escape SQL Single Quotes">
+    <value>转义 SQL 单引号</value>
+  </data>
+  <data name="Unescape SQL Single Quotes">
+    <value>还原 SQL 单引号</value>
+  </data>
+  <data name="Trim Leading Whitespace">
+    <value>清理选中行缩进</value>
+  </data>
+  <data name="Collapse Blank Lines">
+    <value>压缩连续空行</value>
+  </data>
+  <data name="Toggle LF / CRLF">
+    <value>切换 LF / CRLF</value>
+  </data>
+  <data name="Tabs to Spaces">
+    <value>Tab 转 4 空格</value>
+  </data>
+  <data name="Spaces to Tabs">
+    <value>4 空格转 Tab</value>
+  </data>
+  <data name="Reverse Selected Lines">
+    <value>反转选中行</value>
+  </data>
+  <data name="Delete Blank Lines">
+    <value>删除空白行</value>
+  </data>
+  <data name="Trim Trailing Whitespace">
+    <value>清理行尾空白</value>
+  </data>
+  <data name="Indent Selection">
+    <value>增加缩进</value>
+  </data>
+  <data name="Outdent Selection">
+    <value>减少缩进</value>
+  </data>
+  <data name="Select Current Line">
+    <value>选中当前行</value>
+  </data>
+  <data name="Duplicate Line Above">
+    <value>向上复制当前行</value>
+  </data>
+  <data name="Go to Matching Bracket">
+    <value>跳到匹配括号</value>
+  </data>
+  <data name="Search…">
+    <value>搜索…</value>
+  </data>
+  <data name="Find Object…">
+    <value>对象检索…</value>
+  </data>
+  <data name="Set as Baseline">
+    <value>设为比较基准</value>
+  </data>
+  <data name="Compare with Baseline…">
+    <value>与比较基准比较…</value>
+  </data>
+  <data name="Clear Baseline">
+    <value>清除比较基准</value>
+  </data>
+  <data name="Object Details">
+    <value>对象详情</value>
+  </data>
+  <data name="File Outline">
+    <value>文件大纲</value>
+  </data>
+  <data name="Execution History">
+    <value>执行历史</value>
+  </data>
+  <data name="Audit">
+    <value>审计</value>
+  </data>
+  <data name="Tool Windows">
+    <value>工具窗</value>
+  </data>
+  <data name="Show Results">
+    <value>显示结果</value>
+  </data>
+  <data name="Show Output">
+    <value>显示输出</value>
+  </data>
+  <data name="Show Query Plan">
+    <value>显示执行计划</value>
+  </data>
+  <data name="DBMS Output Panel">
+    <value>DBMS 输出面板</value>
+  </data>
+  <data name="Clear Output">
+    <value>清空输出</value>
+  </data>
+  <data name="Minimize / Expand Result Area">
+    <value>最小化 / 展开结果区</value>
+  </data>
+  <data name="Light Theme">
+    <value>浅色模式</value>
+  </data>
+  <data name="Show / Hide Line Numbers">
+    <value>显示 / 隐藏行号</value>
+  </data>
+  <data name="Highlight Current Line">
+    <value>高亮 / 取消当前行</value>
+  </data>
+  <data name="Zoom Editor In">
+    <value>放大编辑器</value>
+  </data>
+  <data name="Zoom Editor Out">
+    <value>缩小编辑器</value>
+  </data>
+  <data name="Reset Editor Zoom">
+    <value>重置编辑器字号</value>
+  </data>
+  <data name="Value Distribution…">
+    <value>当前列值分布…</value>
+  </data>
+  <data name="Copy Value Distribution">
+    <value>复制值分布</value>
+  </data>
+  <data name="Transpose Result…">
+    <value>转置结果…</value>
+  </data>
+  <data name="Copy Transposed TSV">
+    <value>复制转置 TSV</value>
+  </data>
+  <data name="Go to Next NULL">
+    <value>跳到下一个 NULL</value>
+  </data>
+  <data name="Go to Previous NULL">
+    <value>跳到上一个 NULL</value>
+  </data>
+  <data name="Go to Next Non-NULL">
+    <value>跳到下一个非 NULL</value>
+  </data>
+  <data name="Go to Previous Non-NULL">
+    <value>跳到上一个非 NULL</value>
+  </data>
+  <data name="First Value in Column">
+    <value>当前列第一个值</value>
+  </data>
+  <data name="Last Value in Column">
+    <value>当前列最后一个值</value>
+  </data>
+  <data name="Copy Unique Column Values">
+    <value>复制当前列唯一值</value>
+  </data>
+  <data name="Copy Non-Null Column Values">
+    <value>复制当前列非空值</value>
+  </data>
+  <data name="Copy NULL Row Numbers">
+    <value>复制当前列 NULL 行号</value>
+  </data>
+  <data name="Find in Results…">
+    <value>在结果中查找…</value>
+  </data>
+  <data name="Record View…">
+    <value>记录视图…</value>
+  </data>
+  <data name="Chart View…">
+    <value>图表视图…</value>
+  </data>
+  <data name="Transpose View…">
+    <value>转置视图…</value>
+  </data>
+  <data name="Reset View">
+    <value>重置视图</value>
+  </data>
+  <data name="Columns…">
+    <value>列…</value>
+  </data>
+  <data name="Maximize Current Cell…">
+    <value>最大化当前单元格…</value>
+  </data>
+  <data name="Close Cell Viewer">
+    <value>关闭单元格查看器</value>
+  </data>
+  <data name="Open Cell in Editor…">
+    <value>在编辑器中打开单元格…</value>
+  </data>
+  <data name="Compare Current Cell…">
+    <value>比较当前单元格…</value>
+  </data>
+  <data name="Rename Current Column…">
+    <value>重命名当前列…</value>
+  </data>
+  <data name="Save Cell As…">
+    <value>单元格另存为…</value>
+  </data>
+  <data name="Pin Current Column">
+    <value>固定当前列</value>
+  </data>
+  <data name="Unpin All Columns">
+    <value>取消全部固定</value>
+  </data>
+  <data name="Paging">
+    <value>分页</value>
+  </data>
+  <data name="First Page">
+    <value>第一页</value>
+  </data>
+  <data name="Previous Page">
+    <value>上一页</value>
+  </data>
+  <data name="Next Page">
+    <value>下一页</value>
+  </data>
+  <data name="Last Page">
+    <value>最后一页</value>
+  </data>
+  <data name="Paging Status">
+    <value>分页状态</value>
+  </data>
+  <data name="Preview DML…">
+    <value>预览 DML…</value>
+  </data>
+  <data name="Reload Result Query">
+    <value>重新执行结果查询</value>
+  </data>
+  <data name="Restore Original Column Order">
+    <value>恢复列原始顺序</value>
+  </data>
+  <data name="Unpin Current Column">
+    <value>取消当前列固定</value>
+  </data>
+  <data name="Clear Current Cell Edits">
+    <value>清空当前单元格改动</value>
+  </data>
+  <data name="Filter by Column…">
+    <value>按列条件筛选…</value>
+  </data>
+  <data name="Show / Hide Filter Row">
+    <value>显示 / 隐藏筛选行</value>
+  </data>
+  <data name="Set NULL (Preview UPDATE)">
+    <value>置 NULL（预览 UPDATE）</value>
+  </data>
+  <data name="Set Default Value (Preview UPDATE)">
+    <value>置默认值（预览 UPDATE）</value>
+  </data>
+  <data name="Commit Changes and End Transaction">
+    <value>提交修改并结束事务</value>
+  </data>
+  <data name="Open Result Query in Editor and Execute">
+    <value>在编辑器打开并执行结果查询</value>
+  </data>
+  <data name="Highlight Result Query in Editor">
+    <value>高亮编辑器中的结果查询</value>
+  </data>
+  <data name="Copy Column Names and Types">
+    <value>复制列名与类型</value>
+  </data>
+  <data name="Copy Result Query">
+    <value>复制结果查询</value>
+  </data>
+  <data name="Show Result Query…">
+    <value>显示结果查询…</value>
+  </data>
+  <data name="Copy Paging SQL">
+    <value>复制分页 SQL</value>
+  </data>
+  <data name="Show Paging SQL…">
+    <value>显示分页 SQL…</value>
+  </data>
+  <data name="Expand All">
+    <value>全部展开</value>
+  </data>
+  <data name="Collapse All">
+    <value>全部折叠</value>
+  </data>
+  <data name="Execute Statement at Caret">
+    <value>执行光标处语句</value>
+  </data>
+  <data name="Execute Selection / Multiline Statement">
+    <value>执行选中/多行语句</value>
+  </data>
+  <data name="Execute Caret Statement Plain">
+    <value>执行光标语句（直跑）</value>
+  </data>
+  <data name="Execute Selection">
+    <value>执行选中语句</value>
+  </data>
+  <data name="Execute Snippet">
+    <value>执行片段</value>
+  </data>
+  <data name="Execute Whole Script">
+    <value>执行整个脚本</value>
+  </data>
+  <data name="Explain Plan…">
+    <value>执行计划…</value>
+  </data>
+  <data name="Explain Plan (Analyze + Buffers)…">
+    <value>执行计划（Analyze + Buffers）…</value>
+  </data>
+  <data name="Explain Plan (Analyze Raw)…">
+    <value>执行计划（Analyze 原文）…</value>
+  </data>
+  <data name="Missing Plan Hint">
+    <value>执行计划缺失提示</value>
+  </data>
+  <data name="Browse Query History…">
+    <value>浏览查询历史…</value>
+  </data>
+  <data name="Workspace Context">
+    <value>工作区上下文</value>
+  </data>
+  <data name="Send to Output Client…">
+    <value>发送到输出客户端…</value>
+  </data>
+  <data name="Open Output in Editor…">
+    <value>输出内容在编辑器中打开…</value>
+  </data>
+  <data name="Rename Output Tab…">
+    <value>重命名输出页签…</value>
+  </data>
+  <data name="Send to Workspace Console">
+    <value>发送到工作区控制台</value>
+  </data>
+  <data name="Stop Execution">
+    <value>停止执行</value>
+  </data>
+  <data name="Discard Changes and Roll Back">
+    <value>放弃改动并回滚</value>
+  </data>
+  <data name="Previous History Statement">
+    <value>上一条历史语句</value>
+  </data>
+  <data name="Next History Statement">
+    <value>下一条历史语句</value>
+  </data>
+  <data name="Compare Plans…">
+    <value>执行计划对比…</value>
+  </data>
+  <data name="Rename Object…">
+    <value>重命名对象…</value>
+  </data>
+  <data name="Keywords to Uppercase">
+    <value>关键字转大写</value>
+  </data>
+  <data name="Keywords to Lowercase">
+    <value>关键字转小写</value>
+  </data>
+  <data name="Copy Qualified Name">
+    <value>复制限定名</value>
+  </data>
+  <data name="Extract as Parameter…">
+    <value>提取为参数…</value>
+  </data>
+  <data name="Restore Parameter Literal…">
+    <value>还原参数字面量…</value>
+  </data>
+  <data name="Connect to Data Source…">
+    <value>连接数据源…</value>
+  </data>
+  <data name="Select Data Source or Database…">
+    <value>选择数据源或数据库…</value>
+  </data>
+  <data name="Edit Current Data Source…">
+    <value>编辑当前数据源…</value>
+  </data>
+  <data name="Select Schemas to Show…">
+    <value>选择显示的 schema…</value>
+  </data>
+  <data name="Refresh Database List">
+    <value>刷新数据库列表</value>
+  </data>
+  <data name="Reload Structure">
+    <value>重新载入结构</value>
+  </data>
+  <data name="Database Diagram…">
+    <value>数据库图表…</value>
+  </data>
+  <data name="Changeset…">
+    <value>变更集…</value>
+  </data>
+  <data name="Data Source History…">
+    <value>数据源历史…</value>
+  </data>
+  <data name="Disconnect">
+    <value>断开连接</value>
+  </data>
+  <data name="Settings…">
+    <value>设置…</value>
+  </data>
+  <data name="Server Status…">
+    <value>服务器状态…</value>
+  </data>
+  <data name="Sessions and Locks…">
+    <value>会话与锁…</value>
+  </data>
+  <data name="Database Catalog…">
+    <value>数据库目录…</value>
+  </data>
+  <data name="Custom Actions…">
+    <value>自定义动作…</value>
+  </data>
+  <data name="Compare Structure…">
+    <value>比较结构…</value>
+  </data>
+  <data name="Export Diagnostics Bundle…">
+    <value>导出诊断包…</value>
+  </data>
+  <data name="Favorite Objects…">
+    <value>收藏对象…</value>
+  </data>
+  <data name="Bookmark Types Management…">
+    <value>书签类型管理…</value>
+  </data>
+  <data name="Shortcuts…">
+    <value>快捷键…</value>
+  </data>
+  <data name="About DataSurf">
+    <value>关于 DataSurf</value>
+  </data>
+  <data name="Appearance">
+    <value>外观</value>
+  </data>
+  <data name="Editor">
+    <value>编辑器</value>
+  </data>
+  <data name="Data Sources">
+    <value>数据源</value>
+  </data>
+  <data name="SQL Execution">
+    <value>SQL 执行</value>
+  </data>
+  <data name="Grid and Export">
+    <value>网格与导出</value>
+  </data>
+  <data name="Keymap">
+    <value>快捷键</value>
+  </data>
+  <data name="Diagnostics">
+    <value>诊断</value>
+  </data>
+  <data name="Theme">
+    <value>主题</value>
+  </data>
+  <data name="Density">
+    <value>密度</value>
+  </data>
+  <data name="Interface Language">
+    <value>界面语言</value>
+  </data>
+  <data name="Color Scheme">
+    <value>配色</value>
+  </data>
+  <data name="Region">
+    <value>区域</value>
+  </data>
+  <data name="Font Size">
+    <value>字号</value>
+  </data>
+  <data name="Line Numbers">
+    <value>显示行号</value>
+  </data>
+  <data name="Check Errors (Table Names, Columns, Brackets)">
+    <value>检查错误（表名、列名、括号）</value>
+  </data>
+  <data name="Check Keyword Spelling (Warnings)">
+    <value>检查关键字拼写（警告）</value>
+  </data>
+  <data name="Display">
+    <value>显示</value>
+  </data>
+  <data name="Input Inspections">
+    <value>输入检查</value>
+  </data>
+  <data name="Connections">
+    <value>连接</value>
+  </data>
+  <data name="Driver and Data Source Properties">
+    <value>驱动与数据源属性</value>
+  </data>
+  <data name="New Data Source…">
+    <value>新建数据源…</value>
+  </data>
+  <data name="Default Row Limit">
+    <value>默认行数上限</value>
+  </data>
+  <data name="Connect Timeout">
+    <value>连接超时</value>
+  </data>
+  <data name="Command Timeout">
+    <value>命令超时</value>
+  </data>
+  <data name="Query">
+    <value>查询</value>
+  </data>
+  <data name="Timeouts">
+    <value>超时</value>
+  </data>
+  <data name="Row Height">
+    <value>行高</value>
+  </data>
+  <data name="Grid Font Size">
+    <value>网格字号</value>
+  </data>
+  <data name="Default Format">
+    <value>默认格式</value>
+  </data>
+  <data name="Encoding">
+    <value>编码</value>
+  </data>
+  <data name="Result Grid">
+    <value>结果网格</value>
+  </data>
+  <data name="Export">
+    <value>导出</value>
+  </data>
+  <data name="Mapping Scheme">
+    <value>映射方案</value>
+  </data>
+  <data name="Execution">
+    <value>执行</value>
+  </data>
+  <data name="Navigation">
+    <value>导航</value>
+  </data>
+  <data name="Editing">
+    <value>编辑</value>
+  </data>
+  <data name="Log Level">
+    <value>日志级别</value>
+  </data>
+  <data name="Restore Last Session on Startup">
+    <value>启动时提示恢复上次会话</value>
+  </data>
+  <data name="Default Time Zone">
+    <value>默认时区</value>
+  </data>
+  <data name="Configuration File">
+    <value>配置文件</value>
+  </data>
+  <data name="Lock Sources">
+    <value>锁定来源</value>
+  </data>
+  <data name="General">
+    <value>General</value>
+  </data>
+  <data name="Options">
+    <value>Options</value>
+  </data>
+  <data name="SSH/SSL">
+    <value>SSH/SSL</value>
+  </data>
+  <data name="Schemas">
+    <value>Schemas</value>
+  </data>
+  <data name="Advanced">
+    <value>Advanced</value>
+  </data>
+  <data name="Type">
+    <value>类型</value>
+  </data>
+  <data name="Name">
+    <value>名称</value>
+  </data>
+  <data name="Color">
+    <value>颜色</value>
+  </data>
+  <data name="Host">
+    <value>主机</value>
+  </data>
+  <data name="Port">
+    <value>端口</value>
+  </data>
+  <data name="Database">
+    <value>数据库</value>
+  </data>
+  <data name="Username">
+    <value>用户名</value>
+  </data>
+  <data name="Password">
+    <value>密码</value>
+  </data>
+  <data name="Database File">
+    <value>数据库文件</value>
+  </data>
+  <data name="Password (optional)">
+    <value>密码（可选）</value>
+  </data>
+  <data name="Database Number">
+    <value>库号</value>
+  </data>
+  <data name="Read-Only Connection">
+    <value>只读连接</value>
+  </data>
+  <data name="Production Environment">
+    <value>生产环境</value>
+  </data>
+  <data name="Time Zone">
+    <value>时区</value>
+  </data>
+  <data name="Default Schema">
+    <value>默认 schema</value>
+  </data>
+  <data name="Read-Only Session">
+    <value>只读会话</value>
+  </data>
+  <data name="Auto-Commit">
+    <value>自动提交</value>
+  </data>
+  <data name="Allow Agent Access">
+    <value>允许智能体访问</value>
+  </data>
+  <data name="SSH Jump Host">
+    <value>SSH 跳板机</value>
+  </data>
+  <data name="TLS">
+    <value>TLS</value>
+  </data>
+  <data name="Proxy">
+    <value>代理</value>
+  </data>
+  <data name="Jump Host">
+    <value>跳板机</value>
+  </data>
+  <data name="Authentication">
+    <value>认证</value>
+  </data>
+  <data name="Jump Host Password">
+    <value>跳板机口令</value>
+  </data>
+  <data name="Private Key File">
+    <value>私钥文件</value>
+  </data>
+  <data name="Private Key Passphrase (optional)">
+    <value>私钥口令（可选）</value>
+  </data>
+  <data name="Multi-Factor (Keyboard Interactive)">
+    <value>多因素（键盘交互）</value>
+  </data>
+  <data name="One-Time Code">
+    <value>动态验证码（如 6 位数字）</value>
+  </data>
+  <data name="Root Certificate">
+    <value>根证书</value>
+  </data>
+  <data name="Client Certificate">
+    <value>客户端证书</value>
+  </data>
+  <data name="Client Private Key">
+    <value>客户端私钥</value>
+  </data>
+  <data name="Proxy Type">
+    <value>类型</value>
+  </data>
+  <data name="Proxy Address">
+    <value>代理地址</value>
+  </data>
+  <data name="Proxy Username (optional)">
+    <value>用户名（可选）</value>
+  </data>
+  <data name="Proxy Password (optional)">
+    <value>口令（可选）</value>
+  </data>
+  <data name="Select None">
+    <value>全不选</value>
+  </data>
+  <data name="Connection Information">
+    <value>连接信息</value>
+  </data>
+  <data name="Data Source ID">
+    <value>数据源 ID</value>
+  </data>
+  <data name="Connection String">
+    <value>连接串</value>
+  </data>
+  <data name="Driver Version">
+    <value>驱动版本</value>
+  </data>
+  <data name="Test Connection">
+    <value>测试连接</value>
+  </data>
+  <data name="Connecting…">
+    <value>正在连接…</value>
+  </data>
+  <data name="Connection Succeeded">
+    <value>连接成功</value>
+  </data>
+  <data name="Connection Failed">
+    <value>连接失败</value>
+  </data>
+  <data name="Version">
+    <value>版本</value>
+  </data>
+  <data name="Current User">
+    <value>当前用户</value>
+  </data>
+  <data name="Writable">
+    <value>可写</value>
+  </data>
+  <data name="Writable Session">
+    <value>可写会话</value>
+  </data>
+  <data name="Not Provided">
+    <value>未提供</value>
+  </data>
+  <data name="OK">
+    <value>OK</value>
+  </data>
+  <data name="Apply">
+    <value>Apply</value>
+  </data>
+  <data name="Cancel">
+    <value>Cancel</value>
+  </data>
+  <data name="Reset to Default">
+    <value>Reset to Default</value>
+  </data>
+  <data name="Connect">
+    <value>连接</value>
+  </data>
+  <data name="Data Source Properties">
+    <value>数据源属性</value>
+  </data>
+  <data name="Connection, Credentials and Network Settings">
+    <value>连接、凭据和网络设置</value>
+  </data>
+  <data name="Search Settings">
+    <value>搜索设置</value>
+  </data>
+  <data name="Settings">
+    <value>设置</value>
+  </data>
+  <data name="Main Menu">
+    <value>主菜单</value>
+  </data>
+  <data name="Close">
+    <value>关闭</value>
+  </data>
+  <data name="Import">
+    <value>导入</value>
+  </data>
+  <data name="Confirm and Record">
+    <value>确认并记录</value>
+  </data>
+  <data name="Confirm Host Note">
+    <value>确认后会写入已知主机记录；指纹变化时一律拒绝连接。</value>
+  </data>
+  <data name="Rename Note">
+    <value>只改名称，不会复制或移动对象。</value>
+  </data>
+  <data name="Agent Write Request">
+    <value>智能体请求写入</value>
+  </data>
+  <data name="Agent Write Heading">
+    <value>智能体想在“{0}”上执行写操作</value>
+  </data>
+  <data name="Approval Source">
+    <value>来源 {0} · 批准后立即执行并记入审计</value>
+  </data>
+  <data name="Reject">
+    <value>拒绝</value>
+  </data>
+  <data name="Approve and Execute">
+    <value>批准并执行</value>
+  </data>
+  <data name="Countdown Remaining">
+    <value>剩余 {0} · 超时自动拒绝</value>
+  </data>
+  <data name="State On">
+    <value>开</value>
+  </data>
+  <data name="State Off">
+    <value>关</value>
+  </data>
+  <data name="Custom Actions">
+    <value>自定义动作</value>
+  </data>
+  <data name="Action Name">
+    <value>动作名</value>
+  </data>
+  <data name="Description">
+    <value>说明</value>
+  </data>
+  <data name="Description (optional)">
+    <value>说明（可选）</value>
+  </data>
+  <data name="Connection Scope">
+    <value>连接级</value>
+  </data>
+  <data name="Table Node Scope">
+    <value>表节点</value>
+  </data>
+  <data name="Schema (Table Node Action)">
+    <value>模式（表节点动作）</value>
+  </data>
+  <data name="Table Name (Table Node Action)">
+    <value>表名（表节点动作）</value>
+  </data>
+  <data name="Action Sql Placeholder">
+    <value>语句，参数用 :name / @name / $1</value>
+  </data>
+  <data name="New">
+    <value>新建</value>
+  </data>
+  <data name="Delete">
+    <value>删除</value>
+  </data>
+  <data name="Scope and Binding">
+    <value>作用域与绑定</value>
+  </data>
+  <data name="Action Hint">
+    <value>表节点动作只在对应表的右键菜单出现；连接级动作在动作列表里直接运行。</value>
+  </data>
+  <data name="Actions Count">
+    <value>{0} 个动作</value>
+  </data>
+  <data name="Action Needs Name and Statement">
+    <value>动作要有名字和语句</value>
+  </data>
+  <data name="Node Action Needs Schema and Table">
+    <value>表节点动作要填模式和表名</value>
+  </data>
+  <data name="Saved">
+    <value>已保存</value>
+  </data>
+  <data name="Deleted">
+    <value>已删除</value>
+  </data>
+  <data name="Action No Longer Exists">
+    <value>动作已不存在</value>
+  </data>
+  <data name="Sent to Pipeline">
+    <value>已送入执行管道：{0}</value>
+  </data>
+  <data name="Export Actions">
+    <value>导出动作</value>
+  </data>
+  <data name="Import Actions">
+    <value>导入动作</value>
+  </data>
+  <data name="No New Actions">
+    <value>没有新增（同 id 已存在）</value>
+  </data>
+  <data name="Imported Actions">
+    <value>导入 {0} 个动作</value>
+  </data>
+  <data name="Recent 200 Log Entries">
+    <value>最近 200 条日志</value>
+  </data>
+  <data name="Connection Configuration Note">
+    <value>连接配置（密码字段留空）</value>
+  </data>
+  <data name="Interface Settings">
+    <value>界面设置</value>
+  </data>
+  <data name="Local Store Structure">
+    <value>本地库结构版本与文件清单</value>
+  </data>
+  <data name="Attach Recent Statements">
+    <value>附加最近 {0} 条语句原文（默认不含）</value>
+  </data>
+  <data name="Statement Warning">
+    <value>语句原文可能包含表名、字段值等业务信息，导出前请确认接收方；结果集任何情况下都不包含。</value>
+  </data>
+  <data name="Diagnostics Bundle Contents">
+    <value>诊断包内容</value>
+  </data>
+  <data name="Bundle Version Hint">
+    <value>版本 {0} · 符号 {1} · 不含语句原文与结果值</value>
+  </data>
+  <data name="Export…">
+    <value>导出…</value>
+  </data>
+  <data name="Save Diagnostics Bundle">
+    <value>保存诊断包</value>
+  </data>
+  <data name="Exported Result">
+    <value>已导出：{0}（{1} B）</value>
+  </data>
+  <data name="Export Failed">
+    <value>导出失败：{0}</value>
+  </data>
+  <data name="Problems">
+    <value>问题</value>
+  </data>
+  <data name="No Diagnostics">
+    <value>当前没有诊断</value>
+  </data>
+  <data name="Diagnostics Count">
+    <value>{0} 条诊断</value>
+  </data>
+  <data name="Warning">
+    <value>警告</value>
+  </data>
+  <data name="Error">
+    <value>错误</value>
+  </data>
+  <data name="Status">
+    <value>状态</value>
+  </data>
+  <data name="Pause">
+    <value>暂停</value>
+  </data>
+  <data name="Resume">
+    <value>继续</value>
+  </data>
+  <data name="Seconds 5">
+    <value>5 秒</value>
+  </data>
+  <data name="Seconds 15">
+    <value>15 秒</value>
+  </data>
+  <data name="Seconds 60">
+    <value>60 秒</value>
+  </data>
+  <data name="Refresh">
+    <value>刷新</value>
+  </data>
+  <data name="Refresh Interval">
+    <value>刷新间隔</value>
+  </data>
+  <data name="Server Metrics">
+    <value>服务器指标</value>
+  </data>
+  <data name="No Metrics">
+    <value>无可采集指标</value>
+  </data>
+  <data name="No Metrics Reason">
+    <value>该连接没有可采集的指标</value>
+  </data>
+  <data name="Top Tables Heading">
+    <value>前 20 大表（pg_total_relation_size，估算口径）</value>
+  </data>
+  <data name="Not Collected">
+    <value>未采集：{0}</value>
+  </data>
+  <data name="Table Size Failed">
+    <value>表占用采集失败：{0}</value>
+  </data>
+  <data name="Collected At">
+    <value>采集于 {0}，来源见各卡片</value>
+  </data>
+  <data name="No Data">
+    <value>无数据</value>
+  </data>
+  <data name="Permission Denied">
+    <value>无权查看：{0}</value>
+  </data>
+  <data name="Collection Failed">
+    <value>采集失败：{0}</value>
+  </data>
+  <data name="Retry">
+    <value>重试</value>
+  </data>
+  <data name="Card Meta">
+    <value>{0} · 采集于 {1}</value>
+  </data>
+  <data name="Activity Summary">
+    <value>活动 {0} · 空闲 {1} · 上限 {2}</value>
+  </data>
+  <data name="Xact Summary">
+    <value>提交 {0} · 回滚 {1}</value>
+  </data>
+  <data name="About Tagline">
+    <value>PostgreSQL · SQLite · Redis</value>
+  </data>
+  <data name="About Stack">
+    <value>Avalonia + FluentAvaloniaUI</value>
+  </data>
+  <data name="About Body">
+    <value>界面按 DataGrip 的日常操作路径组织：左侧对象树、中间 SQL 编辑器、下方结果网格、顶部数据源上下文。</value>
+  </data>
+  <data name="Submit">
+    <value>确定</value>
+  </data>
+  <data name="Action Scope Connection">
+    <value>连接</value>
+  </data>
+  <data name="Exported Actions">
+    <value>已导出：{0}</value>
+  </data>
+  <data name="Open Folder">
+    <value>打开目录</value>
+  </data>
+  <data name="Config Pack…">
+    <value>团队配置包…</value>
+  </data>
+  <data name="Reset Default Question">
+    <value>将当前页的设置恢复为默认值？</value>
+  </data>
+  <data name="Reset Default Note">
+    <value>恢复默认只影响当前页；未 Apply 的其他页改动保留。</value>
+  </data>
+  <data name="Open Console for Any Data Source…">
+    <value>打开任意数据源控制台…</value>
+  </data>
+  <data name="Editor Local History…">
+    <value>编辑器本地历史…</value>
+  </data>
+  <data name="Next Error">
+    <value>下一处错误</value>
+  </data>
+  <data name="Previous Error">
+    <value>上一处错误</value>
+  </data>
+  <data name="Full-Text Search Across Objects…">
+    <value>跨对象全文检索…</value>
+  </data>
+  <data name="Locate in Structure Tree">
+    <value>从编辑器定位结构树</value>
+  </data>
+  <data name="Explain Plan (Raw)…">
+    <value>执行计划（原文）…</value>
+  </data>
+  <data name="Role / Warehouse Chooser">
+    <value>角色 / 仓库选择器</value>
+  </data>
+  <data name="Import DDL Script…">
+    <value>导入 DDL 脚本…</value>
+  </data>
+  <data name="SQL Dialects…">
+    <value>SQL 方言…</value>
+  </data>
+  <data name="SQL Resolution Scopes…">
+    <value>SQL 解析作用域…</value>
+  </data>
+  <data name="Deactivate Current Data Source">
+    <value>停用当前数据源</value>
+  </data>
+  <data name="Bookmark List Options">
+    <value>书签列表选项</value>
+  </data>
+  <data name="Confirm Before Delete">
+    <value>删除前确认</value>
+  </data>
+  <data name="Scroll to Source">
+    <value>定位到源</value>
+  </data>
+  <data name="Scroll from Source to Selection">
+    <value>从源回写选中</value>
+  </data>
+  <data name="Group by Line">
+    <value>按行分组</value>
+  </data>
+  <data name="Bookmarks List">
+    <value>书签列表</value>
+  </data>
+  <data name="Find Bar">
+    <value>查找栏</value>
+  </data>
+  <data name="Navigation History">
+    <value>导航历史</value>
+  </data>
+  <data name="Switcher Panel">
+    <value>切换器</value>
+  </data>
+  <data name="Command Search">
+    <value>命令搜索</value>
+  </data>
+  <data name="Project View">
+    <value>项目视图</value>
+  </data>
+  <data name="Structure Tree">
+    <value>结构树</value>
+  </data>
+  <data name="Data Source / Services">
+    <value>数据源 / Services</value>
+  </data>
+  <data name="Run / Results">
+    <value>运行 / 结果</value>
+  </data>
+  <data name="Problems List">
+    <value>问题列表</value>
+  </data>
+  <data name="Hierarchy View">
+    <value>层次视图</value>
+  </data>
+  <data name="Numbered Bookmarks">
+    <value>编号书签</value>
+  </data>
+  <data name="Set Bookmark">
+    <value>设置书签</value>
+  </data>
+  <data name="Go to Bookmark">
+    <value>跳到书签</value>
+  </data>
+  <data name="Clear Bookmark Slots">
+    <value>清除编号书签</value>
+  </data>
+  <data name="Tab Number">
+    <value>第 {0} 个页签</value>
+  </data>
+  <data name="Filter…">
+    <value>筛选…</value>
+  </data>
+  <data name="Filter Objects">
+    <value>筛选对象</value>
+  </data>
+  <data name="Text to Contain">
+    <value>包含文本</value>
+  </data>
+  <data name="Filter">
+    <value>筛选</value>
+  </data>
+  <data name="Filter Tree By Object Name">
+    <value>按对象名过滤结构树；取消不会改动。</value>
+  </data>
+  <data name="Clear Filter">
+    <value>清除筛选</value>
+  </data>
+  <data name="Show All Schemas">
+    <value>显示全部模式</value>
+  </data>
+  <data name="View Options">
+    <value>视图选项</value>
+  </data>
+  <data name="SQL Templates">
+    <value>SQL 模板</value>
+  </data>
+  <data name="Text Transformations">
+    <value>批量文本</value>
+  </data>
+  <data name="Result Query">
+    <value>结果查询</value>
+  </data>
+  <data name="Result Query Sql Description">
+    <value>生成当前结果的 SQL</value>
+  </data>
+  <data name="No Execution Record">
+    <value>当前没有执行记录</value>
+  </data>
+  <data name="Paging SQL">
+    <value>分页 SQL</value>
+  </data>
+  <data name="Paging Sql Description">
+    <value>本页实际执行的 SQL</value>
+  </data>
+  <data name="No Paging Sql">
+    <value>当前没有分页 SQL</value>
+  </data>
+  <data name="Shortcuts">
+    <value>快捷键</value>
+  </data>
+  <data name="DataSurf Keymap">
+    <value>DataSurf 键位</value>
+  </data>
+  <data name="Search Everywhere Tooltip">
+    <value>搜索对象和命令（Ctrl+K）</value>
+  </data>
+  <data name="Settings Tooltip">
+    <value>设置</value>
+  </data>
+  <data name="Execution History Tooltip">
+    <value>执行历史</value>
+  </data>
+  <data name="Server Status Tooltip">
+    <value>服务器状态</value>
+  </data>
+  <data name="Appearance Page Description">
+    <value>主题、界面字号、密度与工具窗字体；主题切换即时预览，其余项按 Apply 生效。</value>
+  </data>
+  <data name="Editor Page Description">
+    <value>编辑器字体、光标、折叠与智能键；检查只做结构提示，不替代服务器执行。</value>
+  </data>
+  <data name="Data Sources Page Description">
+    <value>已保存的连接、驱动目录与默认 Schema / 方言；编辑跳转到连接对话框。</value>
+  </data>
+  <data name="SQL Execution Page Description">
+    <value>查询行数上限、连接与命令超时、事务控制与执行前确认。</value>
+  </data>
+  <data name="Grid Export Page Description">
+    <value>结果网格密度、值编辑器与 NULL / 二进制显示；新开的结果页立即使用这些值。</value>
+  </data>
+  <data name="Keymap Page Description">
+    <value>编辑器键位映射、可编辑键位表与冲突检测。</value>
+  </data>
+  <data name="Diagnostics Page Description">
+    <value>日志级别、独立日志目录、诊断导出、会话恢复与锁定来源汇总。</value>
+  </data>
+  <data name="Interface Font Size">
+    <value>界面字号</value>
+  </data>
+  <data name="Tool Window Font">
+    <value>工具窗字体</value>
+  </data>
+  <data name="Theme System">
+    <value>跟随系统</value>
+  </data>
+  <data name="Theme Dark">
+    <value>深色</value>
+  </data>
+  <data name="Theme Light">
+    <value>浅色</value>
+  </data>
+  <data name="Density Compact">
+    <value>紧凑</value>
+  </data>
+  <data name="Density Standard">
+    <value>标准</value>
+  </data>
+  <data name="Density Comfortable">
+    <value>宽松</value>
+  </data>
+  <data name="Theme Hint">
+    <value>切换后即时预览；跟随系统读取平台明暗口径。</value>
+  </data>
+  <data name="Density Hint">
+    <value>密度落到网格行高，与“Grid &amp; Export”页的行高同步。</value>
+  </data>
+  <data name="Ui Font Hint">
+    <value>新开的窗口与工具窗按该字号渲染。</value>
+  </data>
+  <data name="Tool Window Font Hint">
+    <value>留空跟随系统默认字体。</value>
+  </data>
+  <data name="Language Hint">
+    <value>切换后即时生效；尚未抽取的界面文案随后续批次更新。</value>
+  </data>
+  <data name="Appearance Card">
+    <value>配色</value>
+  </data>
+  <data name="Interface Card">
+    <value>界面</value>
+  </data>
+  <data name="Smart Completion">
+    <value>自动补全</value>
+  </data>
+  <data name="Smart Brackets">
+    <value>自动闭合括号</value>
+  </data>
+  <data name="Smart Quotes">
+    <value>自动闭合引号</value>
+  </data>
+  <data name="Show Line Numbers">
+    <value>显示行号</value>
+  </data>
+  <data name="Smart Keys Card">
+    <value>智能键</value>
+  </data>
+  <data name="Display and Checks Card">
+    <value>显示与检查</value>
+  </data>
+  <data name="Font and Caret Card">
+    <value>字体与光标</value>
+  </data>
+  <data name="Font Family">
+    <value>字体族</value>
+  </data>
+  <data name="Line Height">
+    <value>行高</value>
+  </data>
+  <data name="Ligatures">
+    <value>启用连字</value>
+  </data>
+  <data name="Cursor Style">
+    <value>光标样式</value>
+  </data>
+  <data name="Cursor Blink">
+    <value>光标闪烁</value>
+  </data>
+  <data name="Folding">
+    <value>启用代码折叠</value>
+  </data>
+  <data name="Cursor Line">
+    <value>线条</value>
+  </data>
+  <data name="Cursor Block">
+    <value>块状</value>
+  </data>
+  <data name="Cursor Underscore">
+    <value>下划线</value>
+  </data>
+  <data name="Connections Card">
+    <value>连接</value>
+  </data>
+  <data name="Embedded List Card">
+    <value>嵌入列表</value>
+  </data>
+  <data name="No Saved Data Source">
+    <value>还没有保存的数据源。</value>
+  </data>
+  <data name="Defaults Card">
+    <value>默认值</value>
+  </data>
+  <data name="Driver Directory">
+    <value>驱动目录</value>
+  </data>
+  <data name="Default Dialect">
+    <value>默认方言</value>
+  </data>
+  <data name="Resolution Scope">
+    <value>解析作用域</value>
+  </data>
+  <data name="Driver Directory Hint">
+    <value>留空使用内置驱动。</value>
+  </data>
+  <data name="Default Schema Hint">
+    <value>新建连接未指定时使用。</value>
+  </data>
+  <data name="Search Path Hint">
+    <value>逗号分隔的 schema 搜索路径。</value>
+  </data>
+  <data name="Read Only Suffix">
+    <value>· 只读</value>
+  </data>
+  <data name="No Saved Data Source Summary">
+    <value>当前没有已保存的数据源。</value>
+  </data>
+  <data name="Saved Data Sources Summary">
+    <value>当前已保存 {0} 个数据源。</value>
+  </data>
+  <data name="Data Source List Note">
+    <value>下方列表由数据源模块提供，点行内按钮即可编辑或新建。</value>
+  </data>
+  <data name="Dialect Follow Data Source">
+    <value>跟随数据源</value>
+  </data>
+  <data name="Query Card">
+    <value>查询</value>
+  </data>
+  <data name="Timeouts Card">
+    <value>超时</value>
+  </data>
+  <data name="Transaction Card">
+    <value>事务</value>
+  </data>
+  <data name="Transaction Control">
+    <value>事务控制</value>
+  </data>
+  <data name="Manual Commit">
+    <value>手动提交</value>
+  </data>
+  <data name="Confirm Before Execute">
+    <value>执行前要求确认</value>
+  </data>
+  <data name="Seconds 30">
+    <value>30 秒</value>
+  </data>
+  <data name="Seconds 300">
+    <value>300 秒</value>
+  </data>
+  <data name="Unlimited">
+    <value>不限</value>
+  </data>
+  <data name="Result Grid Card">
+    <value>结果网格</value>
+  </data>
+  <data name="Value Editor Card">
+    <value>值编辑器</value>
+  </data>
+  <data name="Value Editor Wrap">
+    <value>值编辑器自动换行</value>
+  </data>
+  <data name="Max Lines">
+    <value>最大行数</value>
+  </data>
+  <data name="Null Display">
+    <value>NULL 显示</value>
+  </data>
+  <data name="Binary Display">
+    <value>二进制显示</value>
+  </data>
+  <data name="Hexadecimal">
+    <value>十六进制</value>
+  </data>
+  <data name="Decimal">
+    <value>十进制</value>
+  </data>
+  <data name="Export Card">
+    <value>导出</value>
+  </data>
+  <data name="UTF-8 BOM">
+    <value>UTF-8 带 BOM</value>
+  </data>
+  <data name="Mapping Scheme Card">
+    <value>映射方案</value>
+  </data>
+  <data name="Shortcuts Card">
+    <value>快捷键</value>
+  </data>
+  <data name="Reset Keymap">
+    <value>恢复默认键位</value>
+  </data>
+  <data name="Conflict Badge">
+    <value>冲突</value>
+  </data>
+  <data name="No Keymap Conflicts">
+    <value>当前键位没有冲突。</value>
+  </data>
+  <data name="Conflict Prefix">
+    <value>冲突：</value>
+  </data>
+  <data name="Conflict Occupied">
+    <value>被 {0} 个动作占用</value>
+  </data>
+  <data name="Scheme Default">
+    <value>默认（F5 执行）</value>
+  </data>
+  <data name="Scheme Idea">
+    <value>IDEA（Ctrl+Enter 执行）</value>
+  </data>
+  <data name="Scheme VS Code">
+    <value>VS Code（Ctrl+Shift+Enter 执行）</value>
+  </data>
+  <data name="Search Objects and Commands">
+    <value>搜索对象和命令</value>
+  </data>
+  <data name="Open Completion">
+    <value>打开补全</value>
+  </data>
+  <data name="Local History">
+    <value>本地历史</value>
+  </data>
+  <data name="Go to Result Row">
+    <value>结果网格转到行</value>
+  </data>
+  <data name="Copy Current Line Without Selection">
+    <value>无选中时复制当前行</value>
+  </data>
+  <data name="Runtime Card">
+    <value>运行</value>
+  </data>
+  <data name="Restore Session Check">
+    <value>启动时提示恢复上次会话</value>
+  </data>
+  <data name="Log and Diagnostics Card">
+    <value>日志与诊断</value>
+  </data>
+  <data name="Log Directory">
+    <value>日志目录</value>
+  </data>
+  <data name="Export Diagnostics Check">
+    <value>允许导出诊断信息包</value>
+  </data>
+  <data name="Log Directory Hint">
+    <value>留空使用默认 logs 目录。</value>
+  </data>
+  <data name="Configuration File Card">
+    <value>配置文件</value>
+  </data>
+  <data name="Lock Sources Card">
+    <value>锁定来源</value>
+  </data>
+  <data name="Log Level Info">
+    <value>信息</value>
+  </data>
+  <data name="Log Level Debug">
+    <value>调试</value>
+  </data>
+  <data name="Lock Source Policy">
+    <value>策略</value>
+  </data>
+  <data name="No Lock Source Data">
+    <value>无锁定来源数据</value>
+  </data>
+  <data name="Locked By Prefix">
+    <value>策略锁定：</value>
+  </data>
+  <data name="Locked Prefix">
+    <value>已被</value>
+  </data>
+  <data name="Locked Suffix">
+    <value>锁定：{0}</value>
+  </data>
+  <data name="Filter Statement or Connection">
+    <value>过滤语句或连接</value>
+  </data>
+  <data name="No Execution Records">
+    <value>还没有执行记录</value>
+  </data>
+  <data name="Double-Click to Restore">
+    <value>双击放回编辑器</value>
+  </data>
+  <data name="History Summary">
+    <value>{0} 条 · 上限 {1}</value>
+  </data>
+  <data name="History Recording Paused">
+    <value> · 已暂停记录</value>
+  </data>
+  <data name="Rows Count">
+    <value>{0} 行</value>
+  </data>
+  <data name="Failed Prefix">
+    <value>失败：{0}</value>
+  </data>
+  <data name="Filter Connection Statement Principal">
+    <value>过滤连接 / 语句 / 主体</value>
+  </data>
+  <data name="Export CSV">
+    <value>导出 CSV</value>
+  </data>
+  <data name="No Audit Records">
+    <value>还没有写操作记录</value>
+  </data>
+  <data name="Audit Summary">
+    <value>{0} 条写操作 · 只追加，不可删除</value>
+  </data>
+  <data name="Via Agent Suffix">
+    <value> · 智能体</value>
+  </data>
+  <data name="Affected Suffix">
+    <value> · 影响 {0}</value>
+  </data>
+  <data name="Changeset">
+    <value>变更集</value>
+  </data>
+  <data name="Preview Selected">
+    <value>预览选中</value>
+  </data>
+  <data name="Submit All Pending">
+    <value>提交全部待提交</value>
+  </data>
+  <data name="Revert Selected">
+    <value>撤销选中</value>
+  </data>
+  <data name="Pending In Memory">
+    <value>待提交（内存态）</value>
+  </data>
+  <data name="Submitted Read-Only">
+    <value>已提交（审计留痕，只读）</value>
+  </data>
+  <data name="Changeset Summary">
+    <value>{0} 项待提交 · {1} 条已提交留痕</value>
+  </data>
+  <data name="Changeset Preview">
+    <value>变更预览</value>
+  </data>
+  <data name="No Previewable Statement">
+    <value>没有可预览的语句</value>
+  </data>
+  <data name="No Pending Changes">
+    <value>没有待提交的变更</value>
+  </data>
+  <data name="Select A Change First">
+    <value>先选中一条变更</value>
+  </data>
+  <data name="Submitted Cannot Roll Back">
+    <value>已提交的变更已落库，面板不能自动回滚；请在数据库侧用反向语句处理</value>
+  </data>
+  <data name="Pending Status">
+    <value>待提交</value>
+  </data>
+  <data name="Favorites">
+    <value>收藏</value>
+  </data>
+  <data name="Add Current to Favorites">
+    <value>收藏当前选中</value>
+  </data>
+  <data name="Remove Selected">
+    <value>移除选中</value>
+  </data>
+  <data name="Favorites Summary">
+    <value>{0} 条收藏</value>
+  </data>
+  <data name="Select Object First">
+    <value>结构树里先选中一个库 / schema / 表 / 例程</value>
+  </data>
+  <data name="Added to Favorites">
+    <value>已加入收藏</value>
+  </data>
+  <data name="Already in Favorites">
+    <value>该对象已在收藏中</value>
+  </data>
+  <data name="Removed from Favorites">
+    <value>已移除收藏</value>
+  </data>
+  <data name="Remove Failed">
+    <value>移除失败</value>
+  </data>
+  <data name="Data Source History">
+    <value>数据源历史</value>
+  </data>
+  <data name="Restore to Current Document">
+    <value>还原到当前文档</value>
+  </data>
+  <data name="Restore Missing Object to New Tab">
+    <value>还原缺失 / 已删对象到新页</value>
+  </data>
+  <data name="Clear File History">
+    <value>清除该文件历史</value>
+  </data>
+  <data name="Save File Hint">
+    <value>先保存一次文件，本地历史按文件留快照；当前没有可追溯的文件路径</value>
+  </data>
+  <data name="Zero Versions">
+    <value>0 个版本</value>
+  </data>
+  <data name="Version Lines">
+    <value>{0} 行 · +{1} −{2}</value>
+  </data>
+  <data name="Versions Summary">
+    <value>共 {0} 个版本</value>
+  </data>
+  <data name="No History Versions">
+    <value>还没有历史版本，保存一次后才会留下快照</value>
+  </data>
+  <data name="Source File Missing">
+    <value>源文件已不存在，只能还原到新页签：{0}</value>
+  </data>
+  <data name="Version Content Unreadable">
+    <value>这个版本的内容读不到了</value>
+  </data>
+  <data name="Restored to Current Document">
+    <value>已还原到当前文档</value>
+  </data>
+  <data name="Restored to New Tab">
+    <value>已把历史版本还原到新页</value>
+  </data>
+  <data name="No File History To Clear">
+    <value>当前没有可清除的文件历史</value>
+  </data>
+  <data name="File History Cleared">
+    <value>已清除该文件的本地历史</value>
+  </data>
+  <data name="Restore This Version">
+    <value>恢复此版本</value>
+  </data>
+  <data name="Local History Title">
+    <value>本地历史 · {0}</value>
+  </data>
+  <data name="Versions With Diff Summary">
+    <value>共 {0} 个版本，选中看差异</value>
+  </data>
+  <data name="Restore At">
+    <value>恢复到 {0}</value>
+  </data>
+  <data name="No History Snapshots">
+    <value>还没有历史快照；保存或执行一次查询后会留下版本</value>
+  </data>
+  <data name="Snapshots Summary">
+    <value>共 {0} 个快照，选中预览，双击恢复</value>
+  </data>
+  <data name="Snapshot Content Unreadable">
+    <value>这个快照的内容读不到了</value>
+  </data>
+  <data name="Bookmark Types Management">
+    <value>书签类型管理</value>
+  </data>
+  <data name="New Type">
+    <value>新建类型</value>
+  </data>
+  <data name="Rename">
+    <value>重命名</value>
+  </data>
+  <data name="Change Color">
+    <value>改颜色</value>
+  </data>
+  <data name="Change Group">
+    <value>改分组</value>
+  </data>
+  <data name="Delete Type">
+    <value>删除类型</value>
+  </data>
+  <data name="Bookmark Types Summary">
+    <value>{0} 个书签类型</value>
+  </data>
+  <data name="New Bookmark Type">
+    <value>新建书签类型</value>
+  </data>
+  <data name="Type Name">
+    <value>类型名称</value>
+  </data>
+  <data name="Marker Color">
+    <value>标记色</value>
+  </data>
+  <data name="Hex Color">
+    <value>十六进制颜色</value>
+  </data>
+  <data name="Group Name">
+    <value>分组名</value>
+  </data>
+  <data name="Default Group">
+    <value>默认</value>
+  </data>
+  <data name="Type Name Exists Or Empty">
+    <value>类型名已存在或为空</value>
+  </data>
+  <data name="Type Created">
+    <value>已新建类型：{0}</value>
+  </data>
+  <data name="Rename Type">
+    <value>重命名类型</value>
+  </data>
+  <data name="Renamed To">
+    <value>已重命名为：{0}</value>
+  </data>
+  <data name="Change Marker Color">
+    <value>修改标记色</value>
+  </data>
+  <data name="Marker Color Updated">
+    <value>已更新标记色</value>
+  </data>
+  <data name="Change Bookmark Group">
+    <value>修改分组</value>
+  </data>
+  <data name="Group Updated">
+    <value>已更新分组：{0}</value>
+  </data>
+  <data name="Default Type Protected">
+    <value>默认类型受保护，不能删除</value>
+  </data>
+  <data name="Type Deleted">
+    <value>已删除类型：{0}</value>
+  </data>
+  <data name="Delete Failed">
+    <value>删除失败</value>
+  </data>
+  <data name="Line Number">
+    <value>第 {0} 行</value>
+  </data>
+  <data name="Mnemonic Bookmark">
+    <value>助记符书签</value>
+  </data>
+  <data name="Slot Occupied">
+    <value>已占用：第 {0} 行</value>
+  </data>
+  <data name="Mnemonic Hint">
+    <value>选择一个字母，把当前行记到该书签槽。</value>
+  </data>
+  <data name="Scope Catalog">
+    <value>目录依赖</value>
+  </data>
+  <data name="Scope Definition">
+    <value>正文定义</value>
+  </data>
+  <data name="Type Comment">
+    <value>注释引用</value>
+  </data>
+  <data name="Type Import">
+    <value>导入声明</value>
+  </data>
+  <data name="Write Access">
+    <value>写访问</value>
+  </data>
+  <data name="Read Access">
+    <value>读访问</value>
+  </data>
+  <data name="Plain Reference">
+    <value>普通引用</value>
+  </data>
+  <data name="Unmarked">
+    <value>未标注</value>
+  </data>
+  <data name="Switcher Hint">
+    <value>切换器 · 上下键移动，回车打开，Esc 关闭</value>
+  </data>
+  <data name="Bookmarks">
+    <value>书签</value>
+  </data>
+  <data name="Preview Location">
+    <value>定位预览</value>
+  </data>
+  <data name="Open">
+    <value>打开</value>
+  </data>
+  <data name="Move Up">
+    <value>上移</value>
+  </data>
+  <data name="Move Down">
+    <value>下移</value>
+  </data>
+  <data name="Sort by Line Number">
+    <value>按行号排序</value>
+  </data>
+  <data name="Delete Selected">
+    <value>删除选中</value>
+  </data>
+  <data name="Bookmark Row Group">
+    <value>第 {0} 行</value>
+  </data>
+  <data name="Tab Marker">
+    <value>页签</value>
+  </data>
+  <data name="Filter Object Name Wildcard">
+    <value>过滤对象名，支持 * 通配</value>
+  </data>
+  <data name="Refresh Metadata">
+    <value>刷新元数据</value>
+  </data>
+  <data name="Hide Empty Schema">
+    <value>隐藏空 schema</value>
+  </data>
+  <data name="Sort by Name">
+    <value>按名排序</value>
+  </data>
+  <data name="Sort by Type">
+    <value>按类型排序</value>
+  </data>
+  <data name="Pin Containers">
+    <value>容器置顶</value>
+  </data>
+  <data name="Follow Selection Source">
+    <value>选中联动源</value>
+  </data>
+  <data name="Write Back Selection from Source">
+    <value>源回写选中</value>
+  </data>
+  <data name="Single-Click Expand Directory">
+    <value>单击展开目录</value>
+  </data>
+  <data name="Not Connected">
+    <value>尚未连接</value>
+  </data>
+  <data name="Connect To Browse Objects">
+    <value>连接后在此浏览对象</value>
+  </data>
+  <data name="Schema Read Failed">
+    <value>读取 schema 失败：{0}</value>
+  </data>
+  <data name="Read Failed">
+    <value>读取失败：{0}</value>
+  </data>
+  <data name="Select An Object First">
+    <value>先选中一个对象</value>
+  </data>
+  <data name="Ddl Read Failed">
+    <value>读取 DDL 失败：{0}</value>
+  </data>
+  <data name="No Readable Definition">
+    <value>{0} 没有可读的定义</value>
+  </data>
+  <data name="Opened Definition in Console">
+    <value>已在控制台打开 {0} 的定义</value>
+  </data>
+  <data name="View DDL…">
+    <value>查看 DDL…</value>
+  </data>
+  <data name="Edit Source Definition…">
+    <value>编辑源定义…</value>
+  </data>
+  <data name="Copy Name">
+    <value>复制名称</value>
+  </data>
+  <data name="Objects Filtered Summary">
+    <value>{0} 个对象命中过滤</value>
+  </data>
+  <data name="Schema Object Summary">
+    <value>{0} 个 schema · {1} 个对象</value>
+  </data>
+  <data name="Search Placeholder">
+    <value>搜索对象、文档或命令（回车执行，Esc 关闭）</value>
+  </data>
+  <data name="Group by Object">
+    <value>按对象</value>
+  </data>
+  <data name="Group by Directory">
+    <value>按目录</value>
+  </data>
+  <data name="Group by Directory Structure">
+    <value>按目录结构</value>
+  </data>
+  <data name="Group by File Structure">
+    <value>按文件结构</value>
+  </data>
+  <data name="Flatten Modules">
+    <value>折叠模块</value>
+  </data>
+  <data name="Group by Module">
+    <value>按模块</value>
+  </data>
+  <data name="Group by Scope">
+    <value>按作用域</value>
+  </data>
+  <data name="Group by Usage Type">
+    <value>按用法类型</value>
+  </data>
+  <data name="Short File Path">
+    <value>短文件名</value>
+  </data>
+  <data name="Find Usages Title">
+    <value>查找用法 · {0}</value>
+  </data>
+  <data name="Re-Search">
+    <value>重新搜索</value>
+  </data>
+  <data name="Filter Comments">
+    <value>注释</value>
+  </data>
+  <data name="Filter Generated Code">
+    <value>生成代码</value>
+  </data>
+  <data name="Filter Imports">
+    <value>导入</value>
+  </data>
+  <data name="Recent Searches">
+    <value>最近查找</value>
+  </data>
+  <data name="Searching Usages…">
+    <value>正在查找用法…</value>
+  </data>
+  <data name="Find Usages Failed">
+    <value>查找失败：{0}</value>
+  </data>
+  <data name="Usage Summary">
+    <value>{0} 处命中 · {1} 个分组 · 深度 {2}</value>
+  </data>
+  <data name="Include (Restore Excluded)">
+    <value>包含（恢复排除）</value>
+  </data>
+  <data name="Exclude">
+    <value>排除</value>
+  </data>
+  <data name="Remove">
+    <value>移除</value>
+  </data>
+  <data name="Recent Find Usages">
+    <value>最近查找用法</value>
+  </data>
+  <data name="Sort by Object">
+    <value>排序：按对象</value>
+  </data>
+  <data name="Sort by File">
+    <value>排序：按文件</value>
+  </data>
+  <data name="Hit Count">
+    <value>{0} 处 · {1}</value>
+  </data>
+  <data name="No Pending Changeset">
+    <value>没有待提交变更</value>
+  </data>
+  <data name="Pending Persisted">
+    <value>待提交变更已落库</value>
+  </data>
+  <data name="Pending Not Written Back">
+    <value>还有待提交的改动未写回库</value>
+  </data>
+  <data name="Submit Incomplete">
+    <value>提交未完成或没有待提交变更</value>
+  </data>
+  <data name="Pending Changes Reverted">
+    <value>已撤销待提交改动</value>
+  </data>
+  <data name="Pending Reverted Detail">
+    <value>已撤销待提交修改：{0}</value>
+  </data>
+  <data name="History Restore Title">
+    <value>历史还原 · {0}</value>
+  </data>
+  <data name="Highlighted Usages">
+    <value>已高亮 {0} 处用法</value>
+  </data>
+  <data name="Scope Whole Database">
+    <value>整库</value>
+  </data>
+  <data name="Scope Current Schema">
+    <value>当前 schema</value>
+  </data>
+  <data name="Scope Current Object">
+    <value>当前对象</value>
+  </data>
+  <data name="Scope Current File">
+    <value>当前文件</value>
+  </data>
+  <data name="Context Anywhere">
+    <value>任意位置</value>
+  </data>
+  <data name="Context In Comments">
+    <value>仅注释</value>
+  </data>
+  <data name="Context In String Literals">
+    <value>仅字符串字面量</value>
+  </data>
+  <data name="Context Except Comments">
+    <value>排除注释</value>
+  </data>
+  <data name="Context Except String Literals">
+    <value>排除字符串字面量</value>
+  </data>
+  <data name="Context Except Comments And Strings">
+    <value>排除注释与字符串</value>
+  </data>
+  <data name="File Occurrences">
+    <value>文件内查找用法</value>
+  </data>
+  <data name="Kind Database">
+    <value>库</value>
+  </data>
+  <data name="Kind Schema">
+    <value>schema</value>
+  </data>
+  <data name="Kind Table">
+    <value>表</value>
+  </data>
+  <data name="Kind View">
+    <value>视图</value>
+  </data>
+  <data name="Kind Routine">
+    <value>例程</value>
+  </data>
+  <data name="Kind Foreign Key">
+    <value>外键</value>
+  </data>
+  <data name="Kind Trigger">
+    <value>触发器</value>
+  </data>
+  <data name="Kind Index">
+    <value>索引</value>
+  </data>
+  <data name="No Selected Schema For Scope">
+    <value>当前没有选中的 schema，无法按 schema 范围搜索</value>
+  </data>
+  <data name="No Selected Object For Scope">
+    <value>当前没有选中的对象，无法按对象范围搜索</value>
+  </data>
+  <data name="No Open File For Scope">
+    <value>当前没有打开的文件，无法按文件范围搜索</value>
+  </data>
+  <data name="Ready">
+    <value>就绪</value>
+  </data>
+  <data name="Production">
+    <value>生产</value>
+  </data>
+  <data name="Begin Transaction">
+    <value>开始事务</value>
+  </data>
+  <data name="Commit">
+    <value>提交</value>
+  </data>
+  <data name="Rollback">
+    <value>回滚</value>
+  </data>
+  <data name="Transaction Bar Tip">
+    <value>事务：开始、提交或回滚</value>
+  </data>
+  <data name="Commit Transaction">
+    <value>提交当前事务</value>
+  </data>
+  <data name="Rollback Transaction">
+    <value>回滚当前事务</value>
+  </data>
+  <data name="Reconnect Tunnel Broken">
+    <value>隧道已断开，重连</value>
+  </data>
+  <data name="Read Only Mode">
+    <value>只读模式：勾选后执行任何写入都会被拒绝</value>
+  </data>
+  <data name="Current Data Source And Database">
+    <value>当前数据源和数据库；点击切换</value>
+  </data>
+  <data name="Select Data Source And Database">
+    <value>选择数据源和数据库</value>
+  </data>
+  <data name="Current Database">
+    <value>当前数据库</value>
+  </data>
 </root>

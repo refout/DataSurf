@@ -220,6 +220,9 @@ internal sealed partial class ShellWindow : Window
 
     private Button? _menuButton;
 
+    /// <summary>窗口级工具条外壳；语言切换后整体重建内部菜单与按钮提示。</summary>
+    private Border? _toolbarBorder;
+
     private readonly TextBlock _tabTitle = new();
 
     /// <summary>查询页签前的数据源图标，连上哪个库就换哪个品牌标。</summary>
@@ -481,6 +484,7 @@ internal sealed partial class ShellWindow : Window
         };
 
         Content = BuildLayout();
+        SubscribeLanguageChanged();
         _tree.ShowSavedConnections(SavedConnections());
 
         BuildToast();

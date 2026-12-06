@@ -268,8 +268,8 @@ internal sealed partial class SettingsWindow : Window
 
         _currentPage = name;
         var catalog = Pages.FirstOrDefault(item => item.Key == name);
-        _pageTitle.Text = catalog?.Title ?? name;
-        _pageDescription.Text = catalog?.Description ?? string.Empty;
+        _pageTitle.Text = catalog is null ? name : Ui.T(catalog.Title);
+        _pageDescription.Text = catalog is null ? string.Empty : Ui.T(catalog.Description);
         _pageHost.Content = page;
         HighlightMatches();
     }

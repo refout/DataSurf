@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Core.Settings;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell;
 
@@ -18,7 +19,7 @@ internal sealed partial class SettingsWindow
 
     private Control BuildDiagnosticsRuntimeCard()
     {
-        var logLevel = Choice(new[] { "错误", "警告", "信息", "调试" }, LogLevelIndex(_draft.LogLevel));
+        var logLevel = Choice(new[] { Ui.T("Error"), Ui.T("Warning"), Ui.T("Log Level Info"), Ui.T("Log Level Debug") }, LogLevelIndex(_draft.LogLevel));
         logLevel.SelectionChanged += (_, _) =>
         {
             _draft.LogLevel = logLevel.SelectedIndex switch
@@ -31,7 +32,7 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        var restoreSession = Check("启动时提示恢复上次会话", _draft.RestoreSession);
+        var restoreSession = Check(Ui.T("Restore Session Check"), _draft.RestoreSession);
         restoreSession.IsCheckedChanged += (_, _) =>
         {
             _draft.RestoreSession = restoreSession.IsChecked == true;
@@ -40,10 +41,10 @@ internal sealed partial class SettingsWindow
         if (SettingLocks.IsLocked(_policy, "restoreSession"))
         {
             restoreSession.IsEnabled = false;
-            ToolTip.SetTip(restoreSession, "已被策略锁定：" + _policy.Value("restoreSession"));
+            ToolTip.SetTip(restoreSession, Ui.T("Locked By Prefix") + _policy.Value("restoreSession"));
         }
 
-        var restoreSessionRow = RegisterCheck(DiagnosticsPageKey, restoreSession, new[] { "恢复", "会话", "restore" });
+        var restoreSessionRow = RegisterCheck(DiagnosticsPageKey, restoreSession, new[] { "restore", "session" });
 
         var timeZone = Choice(TimeZoneCatalog.Names, TimeZoneCatalog.Index(_draft.TimeZone));
         timeZone.SelectionChanged += (_, _) =>
@@ -52,12 +53,12 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        return Card("运行",
-            RegisterRow(DiagnosticsPageKey, "日志级别", logLevel, "logLevel",
-                new[] { "日志", "级别", "log", "level" }),
+        return Card(Ui.T("Runtime Card"),
+            RegisterRow(DiagnosticsPageKey, Ui.T("Log Level"), logLevel, "logLevel",
+                new[] { "log", "level" }),
             restoreSessionRow,
-            RegisterRow(DiagnosticsPageKey, "默认时区", timeZone, "timeZone",
-                new[] { "时区", "timezone" }));
+            RegisterRow(DiagnosticsPageKey, Ui.T("Default Time Zone"), timeZone, "timeZone",
+                new[] { "timezone" }));
     }
 
     private Control BuildDiagnosticsLogCard()
@@ -69,17 +70,17 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        var exportDiagnostics = Check("允许导出诊断信息包", _draft.ExportDiagnostics);
+        var exportDiagnostics = Check(Ui.T("Export Diagnostics Check"), _draft.ExportDiagnostics);
         exportDiagnostics.IsCheckedChanged += (_, _) =>
         {
             _draft.ExportDiagnostics = exportDiagnostics.IsChecked == true;
             MarkDirty();
         };
-        var exportDiagnosticsRow = RegisterCheck(DiagnosticsPageKey, exportDiagnostics, new[] { "诊断", "导出", "diagnostics" });
+        var exportDiagnosticsRow = RegisterCheck(DiagnosticsPageKey, exportDiagnostics, new[] { "diagnostics", "export" });
 
-        return Card("日志与诊断",
-            RegisterRow(DiagnosticsPageKey, "日志目录", logDirectory, null,
-                new[] { "日志", "目录", "log directory" }, "留空使用默认 logs 目录。"),
+        return Card(Ui.T("Log and Diagnostics Card"),
+            RegisterRow(DiagnosticsPageKey, Ui.T("Log Directory"), logDirectory, null,
+                new[] { "log", "directory" }, Ui.T("Log Directory Hint")),
             exportDiagnosticsRow);
     }
 
@@ -99,7 +100,7 @@ internal sealed partial class SettingsWindow
             Margin = new Thickness(0, 0, 12, 0),
         });
 
-        return Card("配置文件", pathRow, ConfigPackButton());
+        return Card(Ui.T("Configuration File Card"), pathRow, ConfigPackButton());
     }
 
     private Control BuildDiagnosticsLockCard()
@@ -112,7 +113,7 @@ internal sealed partial class SettingsWindow
             TextWrapping = TextWrapping.Wrap,
         };
 
-        return Card("锁定来源", _lockSummary);
+        return Card(Ui.T("Lock Sources Card"), _lockSummary);
     }
 
     private static int LogLevelIndex(string level) => level.ToLowerInvariant() switch
@@ -126,31 +127,31 @@ internal sealed partial class SettingsWindow
 
 /// <summary>
 /// 锁定来源解析：策略文件是当前唯一既有来源；配置包与用户锁定暂未落地，
-/// 没有数据时汇总文案写“无锁定来源数据”，不臆造来源。
+/// 没有数据时汇总文案写“无锁定来源数据”，不臆造来源。Labels 存资源键，渲染时经 <c>Ui.T</c> 取串。
 /// </summary>
 internal static class SettingLocks
 {
     private static readonly Dictionary<string, string> Labels = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["theme"] = "主题",
-        ["defaultRowLimit"] = "默认行数上限",
-        ["connectTimeout"] = "连接超时",
-        ["commandTimeout"] = "命令超时",
-        ["logLevel"] = "日志级别",
-        ["language"] = "界面语言",
-        ["timeZone"] = "默认时区",
-        ["restoreSession"] = "启动恢复会话",
-        ["keymap"] = "键位映射",
-        ["gridRowHeight"] = "网格行高",
-        ["gridFontSize"] = "网格字号",
-        ["exportFormat"] = "导出格式",
-        ["exportEncoding"] = "导出编码",
+        ["theme"] = "Theme",
+        ["defaultRowLimit"] = "Default Row Limit",
+        ["connectTimeout"] = "Connect Timeout",
+        ["commandTimeout"] = "Command Timeout",
+        ["logLevel"] = "Log Level",
+        ["language"] = "Interface Language",
+        ["timeZone"] = "Default Time Zone",
+        ["restoreSession"] = "Restore Session Check",
+        ["keymap"] = "Mapping Scheme",
+        ["gridRowHeight"] = "Row Height",
+        ["gridFontSize"] = "Grid Font Size",
+        ["exportFormat"] = "Default Format",
+        ["exportEncoding"] = "Encoding",
     };
 
     public static bool IsLocked(PolicySettings policy, string key) => policy.IsLocked(key);
 
     public static string? Source(PolicySettings policy, string key) =>
-        policy.IsLocked(key) ? "策略" : null;
+        policy.IsLocked(key) ? Ui.T("Lock Source Policy") : null;
 
     public static IReadOnlyDictionary<string, string> Sources(PolicySettings policy)
     {
@@ -159,7 +160,7 @@ internal static class SettingLocks
         {
             if (policy.IsLocked(key))
             {
-                result[key] = "策略";
+                result[key] = Ui.T("Lock Source Policy");
             }
         }
 
@@ -171,10 +172,10 @@ internal static class SettingLocks
         var locked = Sources(policy);
         if (locked.Count == 0)
         {
-            return "无锁定来源数据";
+            return Ui.T("No Lock Source Data");
         }
 
-        var names = locked.Keys.Select(key => Labels.TryGetValue(key, out var label) ? label : key);
-        return "策略锁定：" + string.Join("、", names);
+        var names = locked.Keys.Select(key => Labels.TryGetValue(key, out var label) ? Ui.T(label) : key);
+        return Ui.T("Locked By Prefix") + string.Join("、", names);
     }
 }

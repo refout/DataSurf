@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace;
 
@@ -14,7 +15,7 @@ internal sealed class MnemonicBookmarkWindow : Window
     public MnemonicBookmarkWindow(IReadOnlyDictionary<char, int> occupied, Action<char> pick)
     {
         _pick = pick;
-        Title = "助记符书签";
+        Title = Ui.T("Mnemonic Bookmark");
         Width = 420;
         Height = 260;
         MinWidth = 360;
@@ -28,7 +29,7 @@ internal sealed class MnemonicBookmarkWindow : Window
             var button = new Button { Width = 44, Height = 32, Margin = new Thickness(0, 0, 8, 8), Content = captured.ToString() };
             if (occupied.TryGetValue(letter, out var line))
             {
-                ToolTip.SetTip(button, "已占用：第 " + line + " 行");
+                ToolTip.SetTip(button, Ui.T("Slot Occupied", line));
             }
 
             button.Click += (_, _) => Pick(captured);
@@ -37,7 +38,7 @@ internal sealed class MnemonicBookmarkWindow : Window
 
         var hint = new TextBlock
         {
-            Text = "选择一个字母，把当前行记到该书签槽。",
+            Text = Ui.T("Mnemonic Hint"),
             FontSize = 11,
             Foreground = Palette.Faint,
             Margin = new Thickness(12, 12, 12, 6),

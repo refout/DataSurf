@@ -1,5 +1,6 @@
 using System.Globalization;
 using AvaloniaEdit;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell;
 
@@ -25,7 +26,7 @@ internal sealed partial class ShellWindow
         var had = ActiveGrid.HasEdits;
         if (!had)
         {
-            return (false, "没有待提交变更");
+            return (false, Ui.T("No Pending Changeset"));
         }
 
         // 活动页可能是表数据页（TableDocument），它的待提交改动走文档自己的提交链路；
@@ -40,8 +41,8 @@ internal sealed partial class ShellWindow
         }
 
         var cleared = !ActiveGrid.HasEdits;
-        SetStatus(cleared ? "待提交变更已落库" : "还有待提交的改动未写回库", error: !cleared);
-        return cleared ? (true, "待提交变更已落库") : (false, "提交未完成或没有待提交变更");
+        SetStatus(cleared ? Ui.T("Pending Persisted") : Ui.T("Pending Not Written Back"), error: !cleared);
+        return cleared ? (true, Ui.T("Pending Persisted")) : (false, Ui.T("Submit Incomplete"));
     }
 
     internal (bool Ok, string Message) RevertPendingRecord(ChangeRecord record)
@@ -56,8 +57,8 @@ internal sealed partial class ShellWindow
             UpdateEditBar();
         }
 
-        SetStatus("已撤销待提交改动");
-        return (true, "已撤销待提交修改：" + record.Display);
+        SetStatus(Ui.T("Pending Changes Reverted"));
+        return (true, Ui.T("Pending Reverted Detail", record.Display));
     }
 
     internal void OpenFavorite(FavoriteTarget target)
@@ -148,7 +149,7 @@ internal sealed partial class ShellWindow
         if (_activeQuery is not null)
         {
             var source = Path.GetFileName(_filePath) ?? "history";
-            _activeQuery.Title = "历史还原 · " + source;
+            _activeQuery.Title = Ui.T("History Restore Title", source);
             if (_activeQuery.HeaderText is { } label)
             {
                 label.Text = _activeQuery.Title;
@@ -173,6 +174,6 @@ internal sealed partial class ShellWindow
     {
         UsageController.Context = _search.TextContext;
         var count = UsageController.HighlightActiveUsage();
-        SetStatus("已高亮 " + count + " 处用法");
+        SetStatus(Ui.T("Highlighted Usages", count));
     }
 }

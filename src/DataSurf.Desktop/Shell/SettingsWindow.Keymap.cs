@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell;
 
@@ -15,7 +16,7 @@ internal sealed partial class SettingsWindow
     private Control BuildKeymapPage()
     {
         var scheme = Choice(
-            new[] { "默认（F5 执行）", "IDEA（Ctrl+Enter 执行）", "VS Code（Ctrl+Shift+Enter 执行）" },
+            new[] { Ui.T("Scheme Default"), Ui.T("Scheme Idea"), Ui.T("Scheme VS Code") },
             KeymapIndex(_draft.Keymap));
         scheme.SelectionChanged += (_, _) =>
         {
@@ -45,7 +46,7 @@ internal sealed partial class SettingsWindow
 
         var reset = new Button
         {
-            Content = "恢复默认键位",
+            Content = Ui.T("Reset Keymap"),
             MinWidth = 120,
             Height = 32,
             HorizontalAlignment = HorizontalAlignment.Left,
@@ -59,10 +60,10 @@ internal sealed partial class SettingsWindow
 
         RefreshKeymapConflicts();
         return Page(
-            Card("映射方案",
-                RegisterRow(KeymapPageKey, "映射方案", scheme, "keymap",
-                    new[] { "键位", "映射", "keymap", "方案" })),
-            Card("快捷键", _keymapConflictText, _keymapRows),
+            Card(Ui.T("Mapping Scheme Card"),
+                RegisterRow(KeymapPageKey, Ui.T("Mapping Scheme"), scheme, "keymap",
+                    new[] { "keymap", "scheme" })),
+            Card(Ui.T("Shortcuts Card"), _keymapConflictText, _keymapRows),
             reset);
     }
 
@@ -103,7 +104,7 @@ internal sealed partial class SettingsWindow
             IsVisible = false,
             Child = new TextBlock
             {
-                Text = "冲突",
+                Text = Ui.T("Conflict Badge"),
                 FontSize = 10,
                 Foreground = Palette.Error,
             },
@@ -112,7 +113,7 @@ internal sealed partial class SettingsWindow
 
         var title = new TextBlock
         {
-            Text = action.Title,
+            Text = Ui.T(action.Title),
             FontSize = 12,
             Foreground = Palette.Text,
             VerticalAlignment = VerticalAlignment.Center,
@@ -127,7 +128,7 @@ internal sealed partial class SettingsWindow
         Avalonia.Controls.Grid.SetColumn(box, 1);
         Avalonia.Controls.Grid.SetColumn(badge, 2);
 
-        var entry = new SettingEntry(KeymapPageKey, action.Title, new[] { action.Id, "快捷键", "shortcut" }, grid, box);
+        var entry = new SettingEntry(KeymapPageKey, Ui.T(action.Title), new[] { action.Id, "shortcut" }, grid, box);
         _entries.Add(entry);
         return grid;
     }
@@ -159,8 +160,8 @@ internal sealed partial class SettingsWindow
         }
 
         _keymapConflictText.Text = conflicts.Count == 0
-            ? "当前键位没有冲突。"
-            : "冲突：" + string.Join("；", conflicts.Select(conflict => conflict.Shortcut + " 被多个动作占用"));
+            ? Ui.T("No Keymap Conflicts")
+            : Ui.T("Conflict Prefix") + " " + string.Join("; ", conflicts.Select(conflict => conflict.Shortcut + " " + Ui.T("Conflict Occupied", conflict.ActionIds.Count)));
         _keymapConflictText.Foreground = conflicts.Count == 0 ? Palette.Muted : Palette.Error;
     }
 

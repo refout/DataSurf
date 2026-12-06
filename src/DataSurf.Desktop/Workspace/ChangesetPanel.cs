@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Core.Audit;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace;
 
@@ -38,7 +39,7 @@ internal sealed class ChangesetPanel : Window
         _revertPending = revertPending;
         _report = report;
 
-        Title = "变更集";
+        Title = Ui.T("Changeset");
         Width = 680;
         Height = 560;
         MinWidth = 520;
@@ -60,12 +61,12 @@ internal sealed class ChangesetPanel : Window
         _pendingList.SelectionChanged += (_, _) => SyncButtons();
         _submittedList.SelectionChanged += (_, _) => SyncButtons();
 
-        _previewButton = MakeButton("预览选中", () => PreviewSelected());
-        _submitButton = MakeButton("提交全部待提交", () => _ = SubmitAllAsync());
-        _revertButton = MakeButton("撤销选中", () => RevertSelected());
+        _previewButton = MakeButton(Ui.T("Preview Selected"), () => PreviewSelected());
+        _submitButton = MakeButton(Ui.T("Submit All Pending"), () => _ = SubmitAllAsync());
+        _revertButton = MakeButton(Ui.T("Revert Selected"), () => RevertSelected());
 
-        var pendingLabel = SectionLabel("待提交（内存态）");
-        var submittedLabel = SectionLabel("已提交（审计留痕，只读）");
+        var pendingLabel = SectionLabel(Ui.T("Pending In Memory"));
+        var submittedLabel = SectionLabel(Ui.T("Submitted Read-Only"));
 
         var pendingHost = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(pendingLabel, Dock.Top);
@@ -119,7 +120,7 @@ internal sealed class ChangesetPanel : Window
         _model.LoadSubmitted(AuditStore.Default);
         _pendingList.ItemsSource = _model.Pending.Select(Row).ToArray();
         _submittedList.ItemsSource = _model.Submitted.Select(Row).ToArray();
-        _summary.Text = _model.Pending.Count + " 项待提交 · " + _model.Submitted.Count + " 条已提交留痕";
+        _summary.Text = Ui.T("Changeset Summary", _model.Pending.Count, _model.Submitted.Count);
         SyncButtons();
     }
 
@@ -152,8 +153,8 @@ internal sealed class ChangesetPanel : Window
             return;
         }
 
-        new InfoWindow("变更预览", record.Display, string.IsNullOrWhiteSpace(record.SqlPreview)
-            ? "没有可预览的语句"
+        new InfoWindow(Ui.T("Changeset Preview"), record.Display, string.IsNullOrWhiteSpace(record.SqlPreview)
+            ? Ui.T("No Previewable Statement")
             : record.SqlPreview).ShowDialog(this);
     }
 
@@ -161,8 +162,8 @@ internal sealed class ChangesetPanel : Window
     {
         if (_model.Pending.Count == 0)
         {
-            _status.Text = "没有待提交的变更";
-            return (false, "没有待提交的变更");
+            _status.Text = Ui.T("No Pending Changes");
+            return (false, Ui.T("No Pending Changes"));
         }
 
         var (ok, message) = await _submitAsync();
@@ -182,12 +183,12 @@ internal sealed class ChangesetPanel : Window
         var record = SelectedRecord();
         if (record is null)
         {
-            return (false, "先选中一条变更");
+            return (false, Ui.T("Select A Change First"));
         }
 
         if (record.Stage == ChangeStage.Submitted)
         {
-            var explanation = "已提交的变更已落库，面板不能自动回滚；请在数据库侧用反向语句处理";
+            var explanation = Ui.T("Submitted Cannot Roll Back");
             _status.Text = explanation;
             return (false, explanation);
         }
@@ -250,8 +251,8 @@ internal sealed class ChangesetPanel : Window
         var meta = new TextBlock
         {
             Text = record.Stage == ChangeStage.Pending
-                ? "待提交"
-                : record.At.ToString("MM-dd HH:mm:ss") + " · " + record.Status + " · 影响 " + record.Affected,
+                ? Ui.T("Pending Status")
+                : record.At.ToString("MM-dd HH:mm:ss") + " · " + record.Status + Ui.T("Affected Suffix", record.Affected),
             FontSize = 11,
             Foreground = Palette.Faint,
             Margin = new Thickness(6, 2, 0, 0),
