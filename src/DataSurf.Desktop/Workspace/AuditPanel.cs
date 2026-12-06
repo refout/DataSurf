@@ -87,25 +87,30 @@ internal sealed class AuditPanel : Border
         Child = body;
     }
 
+    /// <summary>用户关掉面板时触发，供外壳同步菜单勾选。</summary>
     public event Action? Closed;
 
+    /// <summary>面板当前是否可见。</summary>
     public bool IsOpen => IsVisible;
 
     /// <summary>当前列表里的条数，自检用。</summary>
     public int RowCount => _list.Children.Count;
 
+    /// <summary>打开审计页并按当前过滤条件刷新列表。</summary>
     public void ShowPanel()
     {
         IsVisible = true;
         Refresh();
     }
 
+    /// <summary>关闭审计页并触发 <see cref="Closed"/>。</summary>
     public void HidePanel()
     {
         IsVisible = false;
         Closed?.Invoke();
     }
 
+    /// <summary>按过滤条件重刷写操作留痕列表。</summary>
     public void Refresh()
     {
         _list.Children.Clear();
