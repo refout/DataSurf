@@ -106,7 +106,31 @@ internal sealed class SearchPalette : Border
                 e.Handled = true;
                 Move(-1);
                 break;
+
+            case Key.Tab:
+                e.Handled = true;
+                CompleteSelection();
+                break;
         }
+    }
+
+    /// <summary>Tab 补全：把当前候选的标题填回查询框，再继续过滤。</summary>
+    private void CompleteSelection()
+    {
+        if (_shown.Count == 0)
+        {
+            return;
+        }
+
+        var index = _list.SelectedIndex;
+        var entry = index >= 0 && index < _shown.Count ? _shown[index] : _shown[0];
+        if ((_query.Text ?? string.Empty).Equals(entry.Title, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _query.Text = entry.Title;
+        _query.CaretIndex = (_query.Text ?? string.Empty).Length;
     }
 
     private void Move(int delta)
