@@ -57,10 +57,10 @@ internal sealed class PlanCompareWindow : Window
             ItemsSource = _lines,
             GridLinesVisibility = DataGridGridLinesVisibility.Horizontal,
         };
-        grid.Columns.Add(Column("左行", nameof(PlanLine.LeftLine), 64));
-        grid.Columns.Add(Column("左侧计划", nameof(PlanLine.Left), 1));
-        grid.Columns.Add(Column("右行", nameof(PlanLine.RightLine), 64));
-        grid.Columns.Add(Column("右侧计划", nameof(PlanLine.Right), 1));
+        grid.Columns.Add(Column("左行", static line => line.LeftLine, 64));
+        grid.Columns.Add(Column("左侧计划", static line => line.Left, 1));
+        grid.Columns.Add(Column("右行", static line => line.RightLine, 64));
+        grid.Columns.Add(Column("右侧计划", static line => line.Right, 1));
 
         var close = new Button { Content = "关闭", MinWidth = 80, HorizontalAlignment = HorizontalAlignment.Right };
         close.Click += (_, _) => Close();
@@ -105,13 +105,21 @@ internal sealed class PlanCompareWindow : Window
 
     private int Count(PlanSide side) => _lines.Count(line => line.Side == side);
 
-    private static DataGridTextColumn Column(string header, string path, double width) => new()
+    /// <summary>列内容直接取值，不用反射 Binding，保证 NativeAOT 下也能跑。</summary>
+    private static DataGridTemplateColumn Column(string header, Func<PlanLine, string> read, double width) => new()
     {
         Header = header,
-        Binding = new Avalonia.Data.Binding(path),
         Width = width == 1
             ? new DataGridLength(1, DataGridLengthUnitType.Star)
             : new DataGridLength(width),
+        CellTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<PlanLine>(
+            (line, _) => new TextBlock
+            {
+                Text = line is null ? string.Empty : read(line),
+                VerticalAlignment = VerticalAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+            },
+            true),
     };
 }
 

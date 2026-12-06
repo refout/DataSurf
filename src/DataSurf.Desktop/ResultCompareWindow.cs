@@ -42,9 +42,9 @@ internal sealed class ResultCompareWindow : Window
             ItemsSource = diff.Rows.Select(ToView).ToArray(),
             GridLinesVisibility = DataGridGridLinesVisibility.Horizontal,
         };
-        grid.Columns.Add(new DataGridTextColumn { Header = "差异", Binding = new Avalonia.Data.Binding(nameof(DiffView.Kind)), Width = new DataGridLength(90) });
-        grid.Columns.Add(new DataGridTextColumn { Header = "行", Binding = new Avalonia.Data.Binding(nameof(DiffView.Label)), Width = new DataGridLength(140) });
-        grid.Columns.Add(new DataGridTextColumn { Header = "左 → 右", Binding = new Avalonia.Data.Binding(nameof(DiffView.Detail)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        grid.Columns.Add(TextColumn("差异", static view => view.Kind, 90));
+        grid.Columns.Add(TextColumn("行", static view => view.Label, 140));
+        grid.Columns.Add(TextColumn("左 → 右", static view => view.Detail, 1));
 
         var heading = new TextBlock
         {
@@ -81,6 +81,23 @@ internal sealed class ResultCompareWindow : Window
 
         Content = body;
     }
+
+    /// <summary>列内容直接取值，不用反射 Binding，保证 NativeAOT 下也能跑。</summary>
+    private static DataGridTemplateColumn TextColumn(string header, Func<DiffView, string> read, double width) => new()
+    {
+        Header = header,
+        Width = width == 1
+            ? new DataGridLength(1, DataGridLengthUnitType.Star)
+            : new DataGridLength(width),
+        CellTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<DiffView>(
+            (view, _) => new TextBlock
+            {
+                Text = view is null ? string.Empty : read(view),
+                VerticalAlignment = VerticalAlignment.Center,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+            },
+            true),
+    };
 
     private static DiffView ToView(DiffRow row) => new(
         row.Kind switch

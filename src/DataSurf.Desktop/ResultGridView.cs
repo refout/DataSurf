@@ -1968,9 +1968,9 @@ internal sealed partial class ResultGridView : UserControl
                     Width = new DataGridLength(width),
                     Tag = index,
                     SortMemberPath = "Cells[" + index + "]",
-                    CellTemplate = new FuncDataTemplate<DataRow>((_, _) => BuildCell(index, numeric), true),
+                    CellTemplate = new FuncDataTemplate<DataRow>((row, _) => BuildCell(row!, index, numeric), true),
                     CellEditingTemplate = new FuncDataTemplate<DataRow>(
-                        (_, _) => BuildEditor(index, index < _kinds.Length ? _kinds[index] : DataKind.Text),
+                        (row, _) => BuildEditor(row!, index, index < _kinds.Length ? _kinds[index] : DataKind.Text),
                         true),
                 };
                 _grid.Columns.Add(column);
@@ -4410,8 +4410,9 @@ internal sealed partial class ResultGridView : UserControl
         };
     }
 
-    private static Control BuildCell(int index, bool numeric)
+    private static Control BuildCell(DataRow row, int index, bool numeric)
     {
+        var cell = row.Cells[index];
         // 数据用等宽字体是取数工具的排版约定，不算控件参数；字号、内边距吃库的默认值
         var text = new TextBlock
         {
@@ -4419,9 +4420,9 @@ internal sealed partial class ResultGridView : UserControl
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = numeric ? HorizontalAlignment.Right : HorizontalAlignment.Left,
             TextTrimming = TextTrimming.CharacterEllipsis,
+            Text = cell.Text,
+            Foreground = cell.Brush,
         };
-        text.Bind(TextBlock.TextProperty, new Binding("Cells[" + index + "].Text"));
-        text.Bind(TextBlock.ForegroundProperty, new Binding("Cells[" + index + "].Brush"));
 
         // 未提交的单元格左上角一小块绿色角标，和 DataGrip 的未提交标记一致
         var marker = new Border
@@ -4431,15 +4432,25 @@ internal sealed partial class ResultGridView : UserControl
             Background = EditBrush,
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Top,
-            IsVisible = false,
+            IsVisible = cell.Edited,
         };
-        marker.Bind(IsVisibleProperty, new Binding("Cells[" + index + "].Edited"));
+
+        // 模板内直接订阅单元格状态，避免反射 Binding 在 NativeAOT 下失效
+        void Sync(object? sender, PropertyChangedEventArgs args)
+        {
+            text.Text = cell.Text;
+            text.Foreground = cell.Brush;
+            marker.IsVisible = cell.Edited;
+        }
+
+        cell.PropertyChanged += Sync;
+        text.DetachedFromVisualTree += (_, _) => cell.PropertyChanged -= Sync;
 
         return new AvaloniaGrid { Children = { text, marker } };
     }
 
     /// <summary>按列类型给的编辑器：布尔给三态下拉，日期给日历，其余仍是可直接键入的文本框。</summary>
-    private Control BuildEditor(int index, DataKind kind) => new CellValueEditor(this, index, kind);
+    private Control BuildEditor(DataRow row, int index, DataKind kind) => new CellValueEditor(this, row, index, kind);
 
     /// <summary>单元格编辑器。选中项与键入值都落到 Text，提交时按列类型再校验一次形状。</summary>
     private sealed class CellValueEditor : UserControl
@@ -4449,8 +4460,9 @@ internal sealed partial class ResultGridView : UserControl
         private readonly CalendarDatePicker? _calendar;
         private readonly string? _typeName;
 
-        public CellValueEditor(ResultGridView owner, int index, DataKind kind)
+        public CellValueEditor(ResultGridView owner, DataRow row, int index, DataKind kind)
         {
+            var cell = row.Cells[index];
             _typeName = owner._result is { } result && index < result.Columns.Count
                 ? result.Columns[index].TypeName
                 : null;
@@ -4461,10 +4473,10 @@ internal sealed partial class ResultGridView : UserControl
                 _combo = new ComboBox
                 {
                     ItemsSource = new[] { "true", "false", "NULL" },
+                    SelectedItem = cell.Text,
                 };
-                _combo.Bind(ComboBox.SelectedItemProperty,
-                    new Binding("Cells[" + index + "].Text") { Mode = BindingMode.OneWay });
                 Content = _combo;
+                SyncCombo(cell);
                 return;
             }
 
@@ -4483,8 +4495,8 @@ internal sealed partial class ResultGridView : UserControl
             {
                 FontFamily = MonoFamily,
                 PlaceholderText = ValueRules.Example(shape),
+                Text = cell.Text,
             };
-            _box.Bind(TextBox.TextProperty, new Binding("Cells[" + index + "].Text") { Mode = BindingMode.OneWay });
             _box.TextChanged += (_, _) =>
             {
                 var problem = ValueRules.Validate(_typeName, _box.Text ?? string.Empty);
@@ -4492,6 +4504,35 @@ internal sealed partial class ResultGridView : UserControl
                 ToolTip.SetTip(_box, problem ?? ValueRules.Example(shape));
             };
             Content = _box;
+            SyncBox(cell);
+        }
+
+        private void SyncCombo(Cell cell)
+        {
+            void Sync(object? sender, PropertyChangedEventArgs args)
+            {
+                if (args.PropertyName == nameof(Cell.Text) && _combo is not null)
+                {
+                    _combo.SelectedItem = cell.Text;
+                }
+            }
+
+            cell.PropertyChanged += Sync;
+            DetachedFromVisualTree += (_, _) => cell.PropertyChanged -= Sync;
+        }
+
+        private void SyncBox(Cell cell)
+        {
+            void Sync(object? sender, PropertyChangedEventArgs args)
+            {
+                if (args.PropertyName == nameof(Cell.Text) && _box is not null && _box.Text != cell.Text)
+                {
+                    _box.Text = cell.Text;
+                }
+            }
+
+            cell.PropertyChanged += Sync;
+            DetachedFromVisualTree += (_, _) => cell.PropertyChanged -= Sync;
         }
 
         public string Text
