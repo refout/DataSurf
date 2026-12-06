@@ -108,7 +108,7 @@ $actions.Count   # 必须为 2866
 pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 ```
 
-复算输出（2026-12-06，wt/docs2 工具窗轮回填后）：
+复算输出（2026-12-06，wt/ledger 按 HEAD 172f874 复算）：
 
 ```text
 === 附录 A 复算输出 ===
@@ -340,11 +340,11 @@ AI 助手与会话          234      0      0      0    234
 | Database.JoinAcrossDataSources | 跨数据源联表入口；单数据源给提示，多数据源只提示限定口径 | SchemaTree.cs:1867 “跨数据源联表…”；DdlRestGuard.cs:14 Describe | F05-334 |
 | DatabaseView.DropAction | 删除表 / 视图 / 序列（写保护门控走 _dropObject 回调） | SchemaTree.cs:1786 删除菜单项、:1790 _dropObject 回调 | F05-335 |
 | DatabaseView.OpenFamilyAction | 列出引用当前表 / 视图的视图与外键，只读弹窗 | SchemaTree.cs:1863 “相关对象（家族）…”、:1864 ShowFamilyAsync；SchemaRestFamily.cs:13 LoadAsync | F05-336 |
-| ToggleBookmarkA | 设置字母书签 A（按当前查询页存光标行） | Shell/ShellWindow.BookmarkLetters.cs:79 字母菜单 A 设置项、:29 SetBookmarkLetter；自检 NAVREST bookmarkA=1 | F05-337 |
-| GotoBookmarkA | 跳到字母书签 A | Shell/ShellWindow.BookmarkLetters.cs:83 字母菜单 A 跳转项、:43 GoToBookmarkLetter；自检 NAVREST gotoA=1 | F05-338 |
-| ToggleBookmarkB | 设置字母书签 B | Shell/ShellWindow.BookmarkLetters.cs:79 字母菜单 B 设置项、:29 SetBookmarkLetter；自检 NAVREST bookmarkB=1 | F05-339 |
-| GotoBookmarkB | 跳到字母书签 B | Shell/ShellWindow.BookmarkLetters.cs:83 字母菜单 B 跳转项、:43 GoToBookmarkLetter；自检 NAVREST gotoB=1 | F05-340 |
-| ToggleBookmarkWithMnemonic | 助记符书签选择窗，点字母把当前行记入该槽 | Shell/ShellWindow.Menus.cs:135 菜单“助记符书签…”；Shell/ShellWindow.NavRest.cs:9 ShowMnemonicBookmark；Workspace/MnemonicBookmarkWindow.cs:17；自检 NAVREST mnemonic=1 | F05-341 |
+| ToggleBookmarkA | 设置字母书签 A（按当前查询页存光标行） | Shell/ShellWindow.Menus.cs:797 挂入 BuildBookmarkLetterMenu；Shell/ShellWindow.BookmarkLetters.cs:70 菜单定义、:79 设置项 Click、:29 SetBookmarkLetter；自检 NAVREST bookmarkA=1 | F05-337 |
+| GotoBookmarkA | 跳到字母书签 A | Shell/ShellWindow.Menus.cs:797 挂入 BuildBookmarkLetterMenu；Shell/ShellWindow.BookmarkLetters.cs:70 菜单定义、:83 跳转项 Click、:43 GoToBookmarkLetter；自检 NAVREST gotoA=1 | F05-338 |
+| ToggleBookmarkB | 设置字母书签 B | Shell/ShellWindow.Menus.cs:797 挂入 BuildBookmarkLetterMenu；Shell/ShellWindow.BookmarkLetters.cs:70 菜单定义、:79 设置项 Click、:29 SetBookmarkLetter；自检 NAVREST bookmarkB=1 | F05-339 |
+| GotoBookmarkB | 跳到字母书签 B | Shell/ShellWindow.Menus.cs:797 挂入 BuildBookmarkLetterMenu；Shell/ShellWindow.BookmarkLetters.cs:70 菜单定义、:83 跳转项 Click、:43 GoToBookmarkLetter；自检 NAVREST gotoB=1 | F05-340 |
+| ToggleBookmarkWithMnemonic | 助记符书签选择窗，点字母把当前行记入该槽 | Shell/ShellWindow.Menus.cs:135 菜单“助记符书签…”；Shell/ShellWindow.NavRest.cs:9 ShowMnemonicBookmark；Shell/ShellWindow.BookmarkLetters.cs:29 SetBookmarkLetter、:98 AssignMnemonicForTest；Workspace/MnemonicBookmarkWindow.cs:17；自检 NAVREST mnemonic=1 | F05-341 |
 | Switcher | 切换器浮层：候选取自打开页签与已加载对象，回车打开 | Shell/ShellWindow.Menus.cs:138 菜单“切换器…”；Shell/ShellWindow.Switcher.cs:11 OpenSwitcher；Workspace/SwitcherOverlay.cs:73 Open；自检 NAVREST switcher=1 | F05-342 |
 | SwitcherForward | 切换器候选后移 | Shell/ShellWindow.Menus.cs:139 菜单“切换器下一个”；Shell/ShellWindow.Switcher.cs:27 SwitcherForward；Workspace/SwitcherOverlay.cs:86 Move；自检 NAVREST switcherFwd=1 | F05-343 |
 | SwitcherBackward | 切换器候选前移 | Shell/ShellWindow.Menus.cs:140 菜单“切换器上一个”；Shell/ShellWindow.Switcher.cs:29 SwitcherBackward；Workspace/SwitcherOverlay.cs:86 Move；自检 NAVREST switcherBack=1 | F05-344 |
