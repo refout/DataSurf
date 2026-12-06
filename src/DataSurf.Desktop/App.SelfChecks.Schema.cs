@@ -787,6 +787,11 @@ public partial class App
             await Struct2SelfCheck.RunAsync(window);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_TOOLWIN") == "1")
+        {
+            await ToolWindowSelfCheck.RunAsync(window);
+        }
+
         return (false, selfCheckFailed);
     }
 }

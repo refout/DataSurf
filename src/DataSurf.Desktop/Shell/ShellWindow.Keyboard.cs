@@ -53,6 +53,34 @@ internal sealed partial class ShellWindow
             return;
         }
 
+        // B8 工具窗快捷键：Alt+1 项目、Alt+7 结构、Alt+8 数据源、Alt+0 结果、Alt+6 问题。
+        if (!ctrl && e.KeyModifiers == KeyModifiers.Alt)
+        {
+            switch (e.Key)
+            {
+                case Key.D1:
+                    e.Handled = true;
+                    ActivateProjectToolWindow();
+                    return;
+                case Key.D7:
+                    e.Handled = true;
+                    ActivateStructureToolWindow();
+                    return;
+                case Key.D8:
+                    e.Handled = true;
+                    ActivateServicesToolWindow();
+                    return;
+                case Key.D0:
+                    e.Handled = true;
+                    ActivateRunToolWindow();
+                    return;
+                case Key.D6:
+                    e.Handled = true;
+                    ActivateProblemsViewToolWindow();
+                    return;
+            }
+        }
+
         if (EditorHasFocus && ctrl && e.KeyModifiers.HasFlag(KeyModifiers.Alt) && e.Key == Key.Enter)
         {
             e.Handled = true;

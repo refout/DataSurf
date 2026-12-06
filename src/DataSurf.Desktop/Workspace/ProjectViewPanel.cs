@@ -677,6 +677,8 @@ internal sealed class ProjectViewPanel : Border
 
     internal ProjectNode? SelectedNodeForTest => SelectedNode();
 
+    internal bool FilterFocusedForTest => _filter.IsFocused;
+
     internal int ApplyFilterForTest(string text)
     {
         _filter.Text = text;

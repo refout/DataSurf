@@ -194,6 +194,9 @@ internal sealed partial class ResultGridView : UserControl
         _grid.FontSize = CellFontSize;
     }
 
+    /// <summary>工具窗激活：把焦点交给底层结果网格。</summary>
+    internal void FocusGrid() => _grid.Focus();
+
     /// <summary>右键「查看大对象」，参数是列名与单元格原值。</summary>
     public event Action<string, object?>? InspectRequested;
 
