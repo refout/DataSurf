@@ -497,7 +497,7 @@ internal sealed partial class ResultGridView
         nowExpression.Click += (_, _) => InsertNowExpression();
         editValue.Items.Add(nowExpression);
         var loadFile = new MenuItem { Header = "从文件载入…", IsEnabled = Editable };
-        loadFile.Click += (_, _) => _ = DebugLoadFileIntoCurrentCellAsync();
+        loadFile.Click += (_, _) => _ = LoadFileAsync();
         editValue.Items.Add(loadFile);
         menu.Items.Add(editValue);
         var duplicate = new MenuItem { Header = "复制行…" };
@@ -700,6 +700,8 @@ internal sealed partial class ResultGridView
             GridExtractorWindow.ShowFor(owner, "结果", columns, rows, index);
         };
         menu.Items.Add(extractor);
+
+        AddGrid4MenuItems(menu);
 
         menu.Items.Add(new Separator());
         var formats = new[] { "CSV", "XLSX", "JSON", "INSERT" };
@@ -959,7 +961,13 @@ internal sealed partial class ResultGridView
         }
 
         PushUndo();
-        row.Pending[column] = shape == ValueShape.Binary ? text : Convert(text, row.Values[column]);
+        object? pending = shape == ValueShape.Binary ? text : Convert(text, row.Values[column]);
+        if (ExpressionMode && !string.IsNullOrEmpty(text))
+        {
+            pending = SqlExpressionCellValue.Custom(text);
+        }
+
+        row.Pending[column] = pending;
         row.Cells[column].Refresh();
         EditsChanged?.Invoke();
     }

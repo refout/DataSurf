@@ -74,6 +74,12 @@ public sealed class UiSettings
     /// <summary>CSV 导出 NULL 占位文本；空串表示留空。</summary>
     public string CsvNullText { get; set; } = string.Empty;
 
+    /// <summary>生成 INSERT / 导入时是否跳过计算列（表达式生成的值不能由客户端写入）。</summary>
+    public bool GridSkipComputedColumns { get; set; } = true;
+
+    /// <summary>生成 INSERT / 导入时是否跳过生成列（数据库生成的标识/默认列）。</summary>
+    public bool GridSkipGeneratedColumns { get; set; } = true;
+
     /// <summary>偏好文件读坏过，界面启动时提示一次。</summary>
     public bool LoadFailed { get; private set; }
 
@@ -245,6 +251,16 @@ public sealed class UiSettings
                 settings.CsvNullText = csvNull.GetString() ?? string.Empty;
             }
 
+            if (root.TryGetProperty("gridSkipComputedColumns", out var skipComputed))
+            {
+                settings.GridSkipComputedColumns = skipComputed.GetBoolean();
+            }
+
+            if (root.TryGetProperty("gridSkipGeneratedColumns", out var skipGenerated))
+            {
+                settings.GridSkipGeneratedColumns = skipGenerated.GetBoolean();
+            }
+
             if (root.TryGetProperty("hiddenSchemas", out var hidden) && hidden.ValueKind == JsonValueKind.Object)
             {
                 foreach (var connection in hidden.EnumerateObject())
@@ -310,6 +326,8 @@ public sealed class UiSettings
             writer.WriteString("csvEncoding", CsvEncoding);
             writer.WriteString("csvLineEnding", CsvLineEnding);
             writer.WriteString("csvNullText", CsvNullText);
+            writer.WriteBoolean("gridSkipComputedColumns", GridSkipComputedColumns);
+            writer.WriteBoolean("gridSkipGeneratedColumns", GridSkipGeneratedColumns);
             writer.WriteBoolean("diagramShowsColumns", DiagramShowsColumns);
             writer.WriteNumber("editorFontSize", EditorFontSize);
             writer.WriteBoolean("showLineNumbers", ShowLineNumbers);
