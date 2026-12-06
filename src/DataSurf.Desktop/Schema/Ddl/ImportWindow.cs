@@ -74,6 +74,7 @@ internal sealed class ImportWindow : Window
 
         _run.Click += async (_, _) => await RunAsync();
         _cancel.Click += (_, _) => _running?.Cancel();
+        Closed += OnClosed;
         var close = new Button { Content = "关闭", IsCancel = true, MinWidth = 80 };
         close.Click += (_, _) => Close();
 
@@ -94,6 +95,17 @@ internal sealed class ImportWindow : Window
                 Body(),
             },
         };
+    }
+
+    /// <summary>窗口直接关闭（点系统叉、Esc 或关闭钮）时，在飞导入立即取消并释放令牌。</summary>
+    private void OnClosed(object? sender, EventArgs e)
+    {
+        if (_running is { } running)
+        {
+            running.Cancel();
+            running.Dispose();
+            _running = null;
+        }
     }
 
     private Control Header(Control pathLine)

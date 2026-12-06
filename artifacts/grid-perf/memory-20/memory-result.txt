@@ -1,0 +1,24 @@
+﻿MEMORY round=1 managed=60653328 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=2 managed=59897832 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=3 managed=60690888 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=4 managed=60696576 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=5 managed=60626928 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=6 managed=60689920 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=7 managed=60569560 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=8 managed=60687464 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=9 managed=59894424 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=10 managed=60689976 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=11 managed=60688616 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=12 managed=60591184 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=13 managed=60687752 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=14 managed=59893144 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=15 managed=60695576 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=16 managed=59893592 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=17 managed=60681824 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=18 managed=60689000 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=19 managed=59895056 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY round=20 managed=60689984 loh=44675120 docAlive=0 gridAlive=0 resultAlive=0
+MEMORY released=1 alive=0 aliveDocs=0 aliveGrids=0 aliveResults=0
+MEMORY total=20 growth=0.035 MB monotonic=0
+MEMORY first=60653328 last=60689984 median=60684644 medianDeviation=31316
+MEMORY cache count=46 capacity=256 hits=478 misses=46 evictions=0

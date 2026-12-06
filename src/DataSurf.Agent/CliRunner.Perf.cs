@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Globalization;
-using DataSurf.Abstractions;
 using DataSurf.Core;
 
 namespace DataSurf.Agent;

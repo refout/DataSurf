@@ -1,0 +1,1 @@
+﻿GRIDPERF rows=20000 fps_p50=406.9 fps_p95=265.5 scroll_ms=169 first_ms=2558 containers=9 steps=60

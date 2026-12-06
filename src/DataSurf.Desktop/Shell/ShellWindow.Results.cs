@@ -60,39 +60,46 @@ internal sealed partial class ShellWindow
         }
 
         await using var stream = await file.OpenWriteAsync();
-        string text;
         System.Text.Encoding encoding;
         if (format == "csv")
         {
             // CSV 导出吃网格 CSV 选项：分隔符 / 引号 / 表头 / 换行 / NULL 占位与编码都落到文件字节。
+            // 逐行流式写，大结果集不在内存拼整串。
             var options = ResultGridView.CsvOptions;
             var headers = result.Columns.Select(static column => column.Name).ToArray();
+            encoding = ResolveCsvEncoding(options.Encoding);
+            await using var writer = new StreamWriter(stream, encoding);
             var exportRows = result.Rows.Select(row => Enumerable.Range(0, result.Columns.Count)
                 .Select(index => row[index] is null or DBNull
                     ? options.NullText
                     : ExportCellText(row[index]))
                 .ToArray());
-            text = CsvExportOptions.Build(headers, exportRows, options);
-            encoding = ResolveCsvEncoding(options.Encoding);
+            CsvExportOptions.Write(headers, exportRows, options, writer);
         }
-        else
+        else if (format == "insert")
         {
-            text = format switch
-            {
-                "json" => ResultWriter.ToJson(result),
-                "insert" => ResultWriter.ToInsertStatements(GuessSchema(), GuessTable(), result),
-                _ => ResultWriter.ToCsv(result),
-            };
             encoding = _settings.ExportEncoding switch
             {
                 "utf-8-bom" => new System.Text.UTF8Encoding(true),
                 "utf-16" => new System.Text.UnicodeEncoding(false, true),
                 _ => new System.Text.UTF8Encoding(false),
             };
+            await using var writer = new StreamWriter(stream, encoding);
+            ResultWriter.WriteInsertStatements(GuessSchema(), GuessTable(), result, writer);
         }
-
-        await using var writer = new StreamWriter(stream, encoding);
-        await writer.WriteAsync(text);
+        else
+        {
+            // JSON 是快照导出；小结果集整串写。
+            string text = format == "json" ? ResultWriter.ToJson(result) : ResultWriter.ToCsv(result);
+            encoding = _settings.ExportEncoding switch
+            {
+                "utf-8-bom" => new System.Text.UTF8Encoding(true),
+                "utf-16" => new System.Text.UnicodeEncoding(false, true),
+                _ => new System.Text.UTF8Encoding(false),
+            };
+            await using var writer = new StreamWriter(stream, encoding);
+            await writer.WriteAsync(text);
+        }
 
         SetStatus("已导出 " + result.Rows.Count + " 行到 " + file.Name);
         AppendOutput("导出 " + format.ToUpperInvariant() + "：" + file.Path.LocalPath);

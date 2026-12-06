@@ -13,14 +13,19 @@ public static class ResultWriter
 {
     public static string ToCsv(QueryResult result)
     {
-        var builder = new StringBuilder();
-        builder.AppendLine(string.Join(',', result.Columns.Select(static column => EscapeCsv(column.Name))));
+        using var writer = new StringWriter(CultureInfo.InvariantCulture);
+        WriteCsv(result, writer);
+        return writer.ToString();
+    }
+
+    /// <summary>逐行流式写 CSV 到 <paramref name="writer"/>；大结果集不在内存拼整串。转义口径与 <see cref="ToCsv"/> 一致。</summary>
+    public static void WriteCsv(QueryResult result, TextWriter writer)
+    {
+        writer.WriteLine(string.Join(',', result.Columns.Select(static column => EscapeCsv(column.Name))));
         foreach (var row in result.Rows)
         {
-            builder.AppendLine(string.Join(',', row.Select(FormatCsvValue)));
+            writer.WriteLine(string.Join(',', row.Select(FormatCsvValue)));
         }
-
-        return builder.ToString();
     }
 
     public static string ToJson(QueryResult result)
@@ -63,12 +68,24 @@ public static class ResultWriter
     /// <summary>把结果集写成 INSERT 语句。列名与值都按 SQL 字面量规则转义。</summary>
     public static string ToInsertStatements(string schema, string table, QueryResult result, int batchSize = 100)
     {
+        using var writer = new StringWriter(CultureInfo.InvariantCulture);
+        WriteInsertStatements(schema, table, result, writer, batchSize);
+        return writer.ToString();
+    }
+
+    /// <summary>按批次流式写 INSERT 到 <paramref name="writer"/>；大结果集不整表驻留内存。字面量口径与 <see cref="ToInsertStatements"/> 一致。</summary>
+    public static void WriteInsertStatements(
+        string schema,
+        string table,
+        QueryResult result,
+        TextWriter writer,
+        int batchSize = 100)
+    {
         if (result.Columns.Count == 0)
         {
-            return string.Empty;
+            return;
         }
 
-        var builder = new StringBuilder();
         var qualified = string.IsNullOrWhiteSpace(schema)
             ? Quote(table)
             : Quote(schema) + "." + Quote(table);
@@ -76,17 +93,13 @@ public static class ResultWriter
 
         foreach (var chunk in result.Rows.Chunk(Math.Max(batchSize, 1)))
         {
-            builder.Append("insert into ").Append(qualified).Append(" (").Append(columns).Append(") values\n");
+            writer.Write("insert into " + qualified + " (" + columns + ") values\n");
             for (var i = 0; i < chunk.Length; i++)
             {
-                builder.Append("  (")
-                    .Append(string.Join(", ", chunk[i].Select(FormatLiteral)))
-                    .Append(i == chunk.Length - 1 ? ");" : "),")
-                    .AppendLine();
+                var suffix = i == chunk.Length - 1 ? ");" : "),";
+                writer.WriteLine("  (" + string.Join(", ", chunk[i].Select(FormatLiteral)) + suffix);
             }
         }
-
-        return builder.ToString();
     }
 
     public static string Quote(string identifier) => '"' + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + '"';

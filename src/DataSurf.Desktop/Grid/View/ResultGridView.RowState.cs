@@ -27,6 +27,22 @@ internal sealed partial class ResultGridView
         _grid.SelectionChanged += OnGridSelectionChanged;
     }
 
+    /// <summary>页签关闭时解绑行态/焦点/选中事件，并移除已物化行上的残留订阅。</summary>
+    internal void ReleaseRowState()
+    {
+        _grid.LoadingRow -= OnRowStateLoading;
+        _grid.UnloadingRow -= OnRowStateUnloading;
+        _grid.GotFocus -= OnGridFocusChanged;
+        _grid.LostFocus -= OnGridFocusChanged;
+        _grid.SelectionChanged -= OnGridSelectionChanged;
+        foreach (var row in _materializedRows.ToArray())
+        {
+            DetachRow(row);
+        }
+
+        _hoverRow = null;
+    }
+
     private void OnRowStateLoading(object? sender, DataGridRowEventArgs e)
     {
         var row = e.Row;
@@ -145,6 +161,10 @@ internal sealed partial class ResultGridView
             backgroundRect.Fill = background;
         }
     }
+
+    /// <summary>自检口径：当前视觉树里实际物化的行容器数量；虚拟化生效时应≈视口行数+缓冲，远小于已加载行数。</summary>
+    internal int RealizedRowContainers =>
+        _grid.GetVisualDescendants().OfType<DataGridRow>().Count();
 
     internal string DebugRowStateDiagnostics()
     {

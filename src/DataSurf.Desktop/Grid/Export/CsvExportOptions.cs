@@ -1,3 +1,4 @@
+using System.Globalization;
 using DataSurf.Core.Settings;
 
 namespace DataSurf.Desktop.Grid.Export;
@@ -51,18 +52,31 @@ internal sealed record CsvExportOptions(
         CsvExportOptions options)
     {
         ArgumentNullException.ThrowIfNull(rows);
-        var lines = new List<string>();
+        using var writer = new StringWriter(CultureInfo.InvariantCulture);
+        Write(headers, rows, options, writer);
+        return writer.ToString();
+    }
+
+    /// <summary>逐行流式写 CSV 到 <paramref name="writer"/>；大结果集不在内存拼整串。换行按选项口径落。</summary>
+    public static void Write(
+        IReadOnlyList<string> headers,
+        IEnumerable<IReadOnlyList<string>> rows,
+        CsvExportOptions options,
+        TextWriter writer)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(writer);
         if (options.IncludeHeader)
         {
-            lines.Add(string.Join(options.Delimiter, headers.Select(header => Field(header, options))));
+            var headerLine = string.Join(options.Delimiter, headers.Select(header => Field(header, options)));
+            writer.Write(headerLine + options.LineSeparator);
         }
 
         foreach (var row in rows)
         {
-            lines.Add(string.Join(options.Delimiter, row.Select(value => Field(value, options))));
+            var rowLine = string.Join(options.Delimiter, row.Select(value => Field(value, options)));
+            writer.Write(rowLine + options.LineSeparator);
         }
-
-        return lines.Count == 0 ? string.Empty : string.Join(options.LineSeparator, lines) + options.LineSeparator;
     }
 
     private static string Field(string? value, CsvExportOptions options)

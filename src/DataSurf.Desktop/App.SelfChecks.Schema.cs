@@ -952,6 +952,15 @@ public partial class App
             }
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_GRIDPERF") == "1")
+        {
+            var perfFailed = await GridPerfRunner.RunAsync(window);
+            if (perfFailed > 0)
+            {
+                selfCheckFailed = 1;
+            }
+        }
+
         return (false, selfCheckFailed);
     }
 }
