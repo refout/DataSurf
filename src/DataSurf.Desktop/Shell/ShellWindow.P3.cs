@@ -53,29 +53,39 @@ internal sealed partial class ShellWindow
         }
     }
 
-    /// <summary>多列排序确认：按列顺序生成 ORDER BY 回库重查；不可下推时退回本页多列排序。</summary>
-    private async Task ApplyOrderingAsync(GridOrdering ordering)
+    /// <summary>多列排序对话框确认：委托给统一的排序下推链路。</summary>
+    private Task ApplyOrderingAsync(GridOrdering ordering) => PushOrderingAsync(ordering.Orders);
+
+    /// <summary>
+    /// 把一组排序列下推成 ORDER BY 回库重跑；无会话或下推失败时退回本页排序。
+    /// 表头三态循环、多列排序对话框、清除全部排序都走这一条链路。排序列为空时
+    /// 重跑剥掉 ORDER BY 的原语句，回到数据库原始行序。
+    /// </summary>
+    private async Task PushOrderingAsync(IReadOnlyList<(string Column, bool Descending)> orders)
     {
         var grid = ActiveGrid;
         var session = _session;
         var dialect = CopyAsSql.FromProviderId(session?.Descriptor.Id);
-        var orderBy = GridQueryBuilder.BuildOrderBy(ordering.Orders, dialect);
-        if (session is null || orderBy.Length == 0)
+        var orderBy = GridQueryBuilder.BuildOrderByNulls(orders, dialect);
+        if (session is null)
         {
-            ApplyLocalOrder(grid, ordering.Orders);
+            ApplyLocalOrder(grid, orders);
+            grid.SortOrders = orders.ToArray();
             return;
         }
 
         var baseSql = StripOrderBy(StripTrailingSemicolon(_lastSql));
-        var wrapped = baseSql + " order by " + orderBy;
+        var wrapped = orderBy.Length == 0 ? baseSql : baseSql + " order by " + orderBy;
         try
         {
             await RerunAsync(wrapped);
-            SetStatus("已下推排序：" + orderBy);
+            grid.SortOrders = orders.ToArray();
+            SetStatus(orderBy.Length == 0 ? "已清除排序" : "已下推排序：" + orderBy);
         }
         catch (ProviderException ex)
         {
-            ApplyLocalOrder(grid, ordering.Orders);
+            ApplyLocalOrder(grid, orders);
+            grid.SortOrders = orders.ToArray();
             SetStatus("排序下推失败，已退回本页排序：" + ex.Message, error: true);
         }
     }

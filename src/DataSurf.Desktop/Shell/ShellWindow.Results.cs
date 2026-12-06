@@ -656,6 +656,7 @@ internal sealed partial class ShellWindow
         _grid.ClearLocalView();
         _querySortIndex = -1;
         _querySortDesc = false;
+        _grid.SortOrders = Array.Empty<(string Column, bool Descending)>();
         _grid.SetResult(result);
         UpdateEditBar();
         _resultBaseSummary = result.Columns.Count > 0

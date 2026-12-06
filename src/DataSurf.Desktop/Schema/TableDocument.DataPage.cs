@@ -28,7 +28,7 @@ internal sealed partial class TableDocument
             var orderBy = !string.IsNullOrEmpty(_orderByClause)
                 ? _orderByClause
                 : _orders.Count > 0
-                    ? string.Join(", ", _orders.Select(order => Quote(order.Column) + (order.Descending ? " desc" : " asc")))
+                    ? GridQueryBuilder.BuildOrderByNulls(_orders, ActiveDialect)
                     // 翻页必须稳定：用户没指定排序时按主键排，避免 offset 跨页重复或漏行。
                     : string.Join(", ", keyOrder);
             if (orderBy.Length == 0 && _session.Dialect.Id.Equals("sqlserver", StringComparison.OrdinalIgnoreCase))

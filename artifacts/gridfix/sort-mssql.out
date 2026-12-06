@@ -1,0 +1,12 @@
+GRIDFIX_SORT provider=sqlserver dialect=SqlServer ASC=[a,a,b,b,c,NULL,NULL,NULL] DESC=[NULL,NULL,NULL,c,b,b,a,a] MULTI_ROWS=8 ASC_NULLS_LAST=True DESC_NULLS_FIRST=True RULE=PASS
+GRIDFIX_DIAG rows=8 loaded=8
+GRIDFIX_ROWSTATE rows=8 selected=True rowBg=#ff223352
+SHOT=C:\ds-wt-gridfix\artifacts\ui-gridfix\grid-dark-100.png grid dark 100%
+SHOT=C:\ds-wt-gridfix\artifacts\ui-gridfix\filter-dark-100.png filter dark 100% 420x278
+SHOT=C:\ds-wt-gridfix\artifacts\ui-gridfix\grid-dark-150.png grid dark 150%
+SHOT=C:\ds-wt-gridfix\artifacts\ui-gridfix\filter-dark-150.png filter dark 150% 420x278
+SHOT=C:\ds-wt-gridfix\artifacts\ui-gridfix\grid-dark-200.png grid dark 200%
+SHOT=C:\ds-wt-gridfix\artifacts\ui-gridfix\filter-dark-200.png filter dark 200% 420x278
+GRIDFIX=PASS
+SHOT=C:\ds-wt-gridfix\artifacts\ui-gridfix\_boot.png 1000x620
+UI_SHOT=PASS

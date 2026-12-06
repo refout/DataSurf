@@ -78,6 +78,14 @@ public partial class App : Application
                 return;
             }
 
+            var gridFixResult = await RunGridFixChecksAsync(window, path, desktop);
+            failed |= gridFixResult.Failed;
+            if (gridFixResult.Stop)
+            {
+                desktop.Shutdown(0);
+                return;
+            }
+
             await Task.Delay(800);
 
             var width = (int)Math.Max(window.Bounds.Width, 320);

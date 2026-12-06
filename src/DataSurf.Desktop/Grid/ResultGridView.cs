@@ -133,6 +133,7 @@ internal sealed partial class ResultGridView : UserControl
         _grid.ItemsSource = _rows;
         _grid.CellEditEnding += OnCellEditEnding;
         _grid.LoadingRow += OnLoadingRow;
+        InitializeRowState();
         _grid.ContextMenu = BuildContextMenu();
         _grid.ContextMenu.Opened += OnP3MenuOpened;
         WireP3KeyHooks();
@@ -245,9 +246,26 @@ internal sealed partial class ResultGridView : UserControl
     /// <summary>右键指定绝对排序方向，不经过“点一次翻一次”的状态。</summary>
     public event Action<int, bool>? SortDirectionRequested;
 
-    /// <summary>当前回库排序，列头据此显示 ↑ / ↓。</summary>
+    /// <summary>清除全部回库排序；外壳据此重跑不带 ORDER BY 的原语句。</summary>
+    public event Action? ClearSortRequested;
+
+    /// <summary>当前回库排序，列头据此显示箭头与 1/2/3 序号。</summary>
     public IReadOnlyList<(string Column, bool Descending)> SortOrders { get; set; } =
         Array.Empty<(string Column, bool Descending)>();
+
+    /// <summary>按列名查当前排序：返回方向与从 1 开始的优先级；未排序返回 null。</summary>
+    internal (bool Descending, int Priority)? SortOrderFor(string columnName)
+    {
+        for (var i = 0; i < SortOrders.Count; i++)
+        {
+            if (SortOrders[i].Column.Equals(columnName, StringComparison.OrdinalIgnoreCase))
+            {
+                return (SortOrders[i].Descending, i + 1);
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>本地筛选变化，外壳据此刷新“本页命中”数字。</summary>
     public event Action? FilterChanged;

@@ -1,7 +1,5 @@
 using System.Globalization;
 using Avalonia;
-using Avalonia.Automation.Peers;
-using Avalonia.Automation.Provider;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -235,16 +233,18 @@ internal sealed partial class ResultGridView
     }
 
     /// <summary>
-    /// DataGrip 的“本地筛选器”浮层：搜索框、值/计数两列表格、复选框。
-    /// 只筛当前已载入的结果，勾选会立即叠加到这一列的取值筛选上，浮层不关闭。
+    /// DataGrip 风格的单层筛选浮层：一个背景、一条边框、统一 12px 内边距；
+    /// 条件输入、值列表（带搜索）、全选/清空、应用/取消。勾选与条件先落在工作副本上，
+    /// 点应用才写回本列筛选；取消丢弃工作副本。
     /// </summary>
-    private Control BuildValueFilterPanel(int index, string columnName)
+    private Control BuildValueFilterPanel(int index, string columnName, Flyout? flyout)
     {
         var counts = ValueCounts(index);
-        // DataGrip 打开本地筛选器时默认全勾：取消某个值才开始筛，全部勾回来就清掉该列筛选。
+        // 打开时默认全勾：取消某个值才开始筛，全部勾回来就清掉该列筛选。
         var selected = HasValueFilter(index)
             ? new HashSet<string>(_valueFilters[index], StringComparer.Ordinal)
             : new HashSet<string>(counts.Select(static pair => pair.Value), StringComparer.Ordinal);
+        var condition = _columnConditions.TryGetValue(index, out var existing) ? existing : string.Empty;
 
         var rows = new List<(string Value, CheckBox Box, Control Row)>();
         var list = new StackPanel { Spacing = 0 };
@@ -253,15 +253,9 @@ internal sealed partial class ResultGridView
             Text = "没有匹配的值",
             FontSize = 11,
             Foreground = Palette.Faint,
-            Margin = new Thickness(8, 10, 8, 10),
+            Margin = new Thickness(8, 12, 8, 12),
             IsVisible = false,
         };
-
-        void Apply()
-        {
-            var keep = rows.Where(pair => pair.Box.IsChecked == true).Select(pair => pair.Value).ToArray();
-            SetValueFilter(index, keep.Length == 0 || keep.Length == counts.Count ? null : keep);
-        }
 
         foreach (var (value, count) in counts)
         {
@@ -271,7 +265,6 @@ internal sealed partial class ResultGridView
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(0),
             };
-            box.IsCheckedChanged += (_, _) => Apply();
 
             var text = new TextBlock
             {
@@ -306,17 +299,26 @@ internal sealed partial class ResultGridView
             list.Children.Add(row);
         }
 
-        var search = new TextBox
+        var conditionBox = new TextBox
         {
-            Height = 30,
-            PlaceholderText = "搜索",
-            Padding = new Thickness(28, 0, 6, 0),
+            Height = 28,
+            Text = condition,
+            PlaceholderText = "条件（包含）",
+            Padding = new Thickness(8, 0, 8, 0),
             VerticalContentAlignment = VerticalAlignment.Center,
         };
-        var searchIcon = Icons.View("search", 13, Palette.Faint);
+
+        var search = new TextBox
+        {
+            Height = 28,
+            PlaceholderText = "搜索值",
+            Padding = new Thickness(28, 0, 8, 0),
+            VerticalContentAlignment = VerticalAlignment.Center,
+        };
+        var searchIcon = Icons.View("search", 16, Palette.Faint);
         searchIcon.HorizontalAlignment = HorizontalAlignment.Left;
         searchIcon.VerticalAlignment = VerticalAlignment.Center;
-        searchIcon.Margin = new Thickness(9, 0, 0, 0);
+        searchIcon.Margin = new Thickness(8, 0, 0, 0);
         searchIcon.IsHitTestVisible = false;
         var searchBox = new Panel { Children = { search, searchIcon } };
         search.TextChanged += (_, _) =>
@@ -333,50 +335,99 @@ internal sealed partial class ResultGridView
             empty.IsVisible = !any;
         };
 
-        var head = new AvaloniaGrid
-        {
-            ColumnDefinitions = new ColumnDefinitions("26,*,54"),
-            Height = 26,
-            Margin = new Thickness(0, 2, 0, 2),
-        };
-        var valueHead = new TextBlock { Text = "值", FontSize = 11, Foreground = Palette.Muted, VerticalAlignment = VerticalAlignment.Center };
-        var countHead = new TextBlock
-        {
-            Text = "计数",
-            FontSize = 11,
-            Foreground = Palette.Muted,
-            HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        AvaloniaGrid.SetColumn(valueHead, 1);
-        head.Children.Add(valueHead);
-        AvaloniaGrid.SetColumn(countHead, 2);
-        head.Children.Add(countHead);
-
-        var headerLine = new Border
-        {
-            BorderBrush = Palette.Border,
-            BorderThickness = new Thickness(0, 0, 0, 1),
-            Child = head,
-        };
-
-        var body = new StackPanel { Children = { headerLine, list, empty } };
         var scroller = new ScrollViewer
         {
-            Content = body,
-            MaxHeight = 420,
+            Content = list,
+            MaxHeight = 320,
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
         };
 
+        void Close() => flyout?.Hide();
+
+        void Apply()
+        {
+            var keep = rows.Where(pair => pair.Box.IsChecked == true).Select(pair => pair.Value).ToArray();
+            SetValueFilter(index, keep.Length == 0 || keep.Length == counts.Count ? null : keep);
+            SetColumnCondition(index, conditionBox.Text);
+            Close();
+        }
+
+        var selectAll = new Button
+        {
+            Content = "全选",
+            Height = 28,
+            MinWidth = 72,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
+        selectAll.Click += (_, _) =>
+        {
+            foreach (var (_, box, _) in rows)
+            {
+                box.IsChecked = true;
+            }
+        };
+        var clearAll = new Button
+        {
+            Content = "清空",
+            Height = 28,
+            MinWidth = 72,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
+        clearAll.Click += (_, _) =>
+        {
+            foreach (var (_, box, _) in rows)
+            {
+                box.IsChecked = false;
+            }
+        };
+        var cancel = new Button
+        {
+            Content = "取消",
+            Height = 28,
+            MinWidth = 72,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
+        cancel.Click += (_, _) => Close();
+        var apply = new Button
+        {
+            Content = "应用",
+            Height = 28,
+            MinWidth = 72,
+            IsDefault = true,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
+        apply.Click += (_, _) => Apply();
+
+        var leftGroup = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            Children = { selectAll, clearAll },
+        };
+        var rightGroup = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Children = { cancel, apply },
+        };
+        var footer = new DockPanel
+        {
+            LastChildFill = false,
+            Children = { leftGroup, rightGroup },
+        };
+        DockPanel.SetDock(leftGroup, Dock.Left);
+        DockPanel.SetDock(rightGroup, Dock.Right);
+
         return new Border
         {
-            Width = 460,
+            Width = 420,
             Background = Palette.Surface,
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(6),
+            CornerRadius = new CornerRadius(8),
             BoxShadow = BoxShadows.Parse("0 8 24 0 #33000000"),
-            Padding = new Thickness(12, 10, 12, 8),
+            Padding = new Thickness(12),
             Child = new StackPanel
             {
                 Spacing = 8,
@@ -384,18 +435,16 @@ internal sealed partial class ResultGridView
                 {
                     new TextBlock
                     {
-                        Text = "'" + columnName + "' 的本地筛选器",
+                        Text = columnName,
                         FontSize = 12,
                         FontWeight = FontWeight.SemiBold,
+                        VerticalAlignment = VerticalAlignment.Center,
                     },
+                    conditionBox,
                     searchBox,
                     scroller,
-                    new TextBlock
-                    {
-                        Text = "选择一个复选框来筛选行",
-                        FontSize = 10,
-                        Foreground = Palette.Faint,
-                    },
+                    empty,
+                    footer,
                 },
             },
         };
@@ -477,9 +526,9 @@ internal sealed partial class ResultGridView
 
     /// <summary>自检：把一列的表头筛选浮层内容取出来，供离线截图。</summary>
     internal Control DebugFilterPanel(int index) =>
-        BuildValueFilterPanel(index, index >= 0 && index < ColumnNames.Count ? ColumnNames[index] : "column");
+        BuildValueFilterPanel(index, index >= 0 && index < ColumnNames.Count ? ColumnNames[index] : "column", null);
 
-    /// <summary>自检：像鼠标一样打开某列表头的筛选浮层，验证按钮确实挂在表头上。</summary>
+    /// <summary>自检：打开某列表头的筛选浮层，锚定到漏斗按钮上。</summary>
     internal bool DebugOpenHeaderFilter(int index)
     {
         if (index < 0 || index >= _headerFilters.Count || _headerFilters[index].Flyout is not { } flyout)
@@ -487,14 +536,19 @@ internal sealed partial class ResultGridView
             return false;
         }
 
-        // 走按钮的自动化 Invoke，等价于鼠标点击，验证 Flyout 真的挂在表头按钮上。
-        var peer = new ButtonAutomationPeer(_headerFilters[index]);
-        if (peer is IInvokeProvider invoke)
+        flyout.ShowAt(_headerFilters[index]);
+        return flyout.IsOpen;
+    }
+
+    /// <summary>自检：关闭某列已打开的筛选浮层。</summary>
+    internal void DebugCloseHeaderFilter(int index)
+    {
+        if (index < 0 || index >= _headerFilters.Count || _headerFilters[index].Flyout is not { IsOpen: true } flyout)
         {
-            invoke.Invoke();
+            return;
         }
 
-        return flyout.IsOpen;
+        flyout.Hide();
     }
 
     /// <summary>自检：在已打开的表头筛选浮层里勾一个值，验证勾选真的会筛行。</summary>

@@ -25,6 +25,9 @@ internal static class Palette
     public static readonly SolidColorBrush AccentEdge = Brush("#2D4981");
     public static readonly SolidColorBrush TabActive = Brush("#2B2D30");
     public static readonly SolidColorBrush TabHover = Brush("#232528");
+    public static readonly SolidColorBrush RowSelected = Brush("#2E436E");
+    public static readonly SolidColorBrush RowSelectedUnfocused = Brush("#26303D");
+    public static readonly SolidColorBrush RowHover = Brush("#232528");
     public static readonly SolidColorBrush Error = Brush("#DB5C5C");
     public static readonly SolidColorBrush Warning = Brush("#D6AE58");
     public static readonly SolidColorBrush Success = Brush("#5FAF5F");
@@ -65,6 +68,9 @@ internal static class Palette
         AccentEdge.Color = c.AccentEdge;
         TabActive.Color = c.TabActive;
         TabHover.Color = c.TabHover;
+        RowSelected.Color = c.RowSelected;
+        RowSelectedUnfocused.Color = c.RowSelectedUnfocused;
+        RowHover.Color = c.RowHover;
         Error.Color = c.Error;
         Warning.Color = c.Warning;
         Success.Color = c.Success;
@@ -98,6 +104,9 @@ internal static class Palette
         Color.Parse("#2D4981"),
         Color.Parse("#2B2D30"),
         Color.Parse("#232528"),
+        Color.Parse("#223352"),
+        Color.Parse("#26303D"),
+        Color.Parse("#232528"),
         Color.Parse("#DB5C5C"),
         Color.Parse("#D6AE58"),
         Color.Parse("#5FAF5F"),
@@ -128,6 +137,9 @@ internal static class Palette
         Color.Parse("#C7D9F7"),
         Color.Parse("#FFFFFF"),
         Color.Parse("#EDEFF2"),
+        Color.Parse("#CCE8FF"),
+        Color.Parse("#EAF3FF"),
+        Color.Parse("#F2F6FC"),
         Color.Parse("#C0392B"),
         Color.Parse("#A66B00"),
         Color.Parse("#2E7D32"),
@@ -158,6 +170,9 @@ internal static class Palette
         Color AccentEdge,
         Color TabActive,
         Color TabHover,
+        Color RowSelected,
+        Color RowSelectedUnfocused,
+        Color RowHover,
         Color Error,
         Color Warning,
         Color Success,

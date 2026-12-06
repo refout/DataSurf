@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
+using DataSurf.Core.Sql;
 
 namespace DataSurf.Desktop.Shell;
 /// <summary>
@@ -201,30 +202,44 @@ internal sealed partial class ShellWindow
         tabs.VerticalAlignment = VerticalAlignment.Bottom;
         _grid.SortRequested += (index, append) =>
         {
-            if (append && index != _querySortIndex)
+            var names = _grid.ColumnNames;
+            if (index < 0 || index >= names.Count)
             {
-                // 查询结果没有服务端排序可用，本地只保留一列
                 return;
             }
 
-            if (index == _querySortIndex)
-            {
-                _querySortDesc = !_querySortDesc;
-            }
-            else
-            {
-                _querySortIndex = index;
-                _querySortDesc = false;
-            }
-
-            _grid.SortLocal(index, _querySortDesc);
+            // 三态循环在视图的排序列表上计算：升序 → 降序 → 不排序；Shift 追加多列。
+            var next = GridQueryBuilder.NextOrder(_grid.SortOrders, names[index], append);
+            _ = PushOrderingAsync(next);
             UpdateResultSummary();
         };
         _grid.SortDirectionRequested += (index, descending) =>
         {
-            _querySortIndex = index;
-            _querySortDesc = descending;
-            _grid.SortLocal(index, descending);
+            var names = _grid.ColumnNames;
+            if (index < 0 || index >= names.Count)
+            {
+                return;
+            }
+
+            var name = names[index];
+            var current = _grid.SortOrders.ToList();
+            var existing = current.FindIndex(order =>
+                order.Column.Equals(name, StringComparison.OrdinalIgnoreCase));
+            if (existing >= 0)
+            {
+                current[existing] = (name, descending);
+            }
+            else
+            {
+                current.Add((name, descending));
+            }
+
+            _ = PushOrderingAsync(current);
+            UpdateResultSummary();
+        };
+        _grid.ClearSortRequested += () =>
+        {
+            _ = PushOrderingAsync(Array.Empty<(string Column, bool Descending)>());
             UpdateResultSummary();
         };
 

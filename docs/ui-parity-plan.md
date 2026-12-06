@@ -636,3 +636,59 @@
 | CLI / MCP 冒烟 | 连接、查询、导出三条命令的可重复脚本 | 未开始 |
 | 539 条验收矩阵 | 每条 已实现/不做 + 证据，导出 CSV | 未开始 |
 | 文档与发布说明 | README、变更说明、已知限制 | 未开始 |
+
+## 9. 结果网格缺陷（P3 立即修）
+
+隔离 worktree `wt/p3-gridfix`（基线 `origin/main=1dd41c1`），改动范围限 `src/DataSurf.Desktop/Grid/**`、`src/DataSurf.Core/Sql/GridQueryBuilder.cs` 与主题画刷；Shell 仅改网格接线文件。
+
+### 9.1 缺陷与修复
+
+| 缺陷 | 修复口径 | 涉及文件 | 状态 |
+| --- | --- | --- | --- |
+| 表头排序只在本页重排；无三态循环；多列无优先级序号；NULL 位置各方言不一致 | 三态循环 升序 → 降序 → 不排序；Shift 追加多列，列头挂 1/2/3 序号；ORDER BY 下推服务端；NULL 口径：PG 原生 `NULLS LAST/FIRST`，MySQL/SQLite 用 `(col is null)` 前置表达式，SQL Server 用 `CASE WHEN col IS NULL` 前置；统一升序 NULL 在后、降序 NULL 在前 | `Core/Sql/GridQueryBuilder.cs`；`Desktop/Grid/ResultGridView.Rendering.cs`、`ResultGridView.Interaction.cs`；`Schema/TableDocument.Paging.cs`、`TableDocument.DataPage.cs`；`Shell/ShellWindow.P3.cs`、`ShellWindow.GridOps.cs`、`ShellWindow.Results.cs` | 已验收 |
+| 筛选弹窗为多层 `MenuFlyout`，与 DataGrip 单层浮层不符 | 重写为单层 Border 浮层：条件框、值搜索框、28px 行高复选框列表、底部 全选/清空/取消/应用；工作副本点「应用」才写回取值筛选与列条件，「取消」丢弃 | `Desktop/Grid/ResultGridView.Filter.cs` | 已验收 |
+| 选中行沿用主题默认蓝，三态不可分，NULL 色/状态色被整行压暗 | 行三态画刷：选中（聚焦）/ 选中（失焦）/ 悬停；背景只写在行根与行背景矩形，不动单元格前景、NULL 色、修改标记色。深色：选中 `#223352`、失焦 `#26303D`、悬停 `#232528`；浅色：选中 `#CCE8FF`、失焦 `#EAF3FF`、悬停 `#F2F6FC` | `Desktop/Shell/Palette.cs`；`Desktop/Grid/ResultGridView.RowState.cs` | 已验收 |
+
+### 9.2 对比度（WCAG 2.1，正文 ≥4.5:1）
+
+| 主题 | 行状态 | 背景 | 正文前景 | 对比度 |
+| --- | --- | --- | --- | --- |
+| 深色 | 选中（聚焦） | `#223352` | `#C5C8CE` | 7.53:1 |
+| 深色 | 选中（聚焦）· 强文本 | `#223352` | `#DFE1E5` | 9.64:1 |
+| 深色 | 选中（聚焦）· NULL 灰 | `#223352` | `#9A9EA6` | 4.70:1 |
+| 深色 | 选中（失焦） | `#26303D` | `#C5C8CE` | 7.97:1 |
+| 深色 | 悬停 | `#232528` | `#C5C8CE` | 9.17:1 |
+| 浅色 | 选中（聚焦） | `#CCE8FF` | `#2B2F36` | 10.59:1 |
+| 浅色 | 选中（聚焦）· 强文本 | `#CCE8FF` | `#16191D` | 13.90:1 |
+| 浅色 | 选中（聚焦）· NULL 灰 | `#CCE8FF` | `#5F6672` | 4.56:1 |
+| 浅色 | 选中（失焦） | `#EAF3FF` | `#2B2F36` | 12.01:1 |
+| 浅色 | 悬停 | `#F2F6FC` | `#2B2F36` | 12.39:1 |
+
+### 9.3 间距实测（96dpi，刻度 4 / 8 / 12 / 16 / 24）
+
+| 测点 | 实测值 | 位置 |
+| --- | --- | --- |
+| 浮层外边距（Border Padding） | 12 | `ResultGridView.Filter.cs` 面板 |
+| 标题 → 条件框 | 8 | 面板 StackPanel Spacing 8 |
+| 条件框 → 搜索框 | 8 | 同上 |
+| 搜索框 → 列表 | 8 | 同上 |
+| 列表 → 底部按钮 | 8 | 同上 |
+| 同组按钮之间 | 8 | 底部 footer Spacing 8 |
+| 列表项行高 | 28 | 复选框行 Height 28 |
+| 条件 / 搜索框高 | 28 | TextBox Height 28 |
+| 底部按钮高 / 最小宽 | 28 / 72 | 全选/清空/取消/应用 |
+| 表头高 / 数据行高 | 32 / 28 | `ResultGridView.cs` |
+| 表头 → 首行 | 1px 网格线（Border `#2F3136`） | `GridLinesVisibility.All` |
+| 箭头 ↔ 列名 / 序号 ↔ 箭头 | 4 / 4 | `ResultGridView.Rendering.cs` 指示槽与指示面板 |
+| 漏斗 / 排序热区 | 28×28 正方形 | 表头纯图标按钮 |
+| 漏斗图标 | 16×16 矢量 Path | `FunnelGlyph` |
+
+本轮清理的非刻度值：类型标记右距 2→4；指示槽左距 2→4；序号-箭头间距 2→4；空列表纵向边距 10→12。
+
+### 9.4 截图与未达标项
+
+- 截图目录 `artifacts/ui-gridfix/`：网格与浮层各 100 / 125 / 150 / 200% × 浅色 / 深色；浮层边距标注图 `filter-dark-100-annotated.png`。
+- 未达标 / 待办：
+  - DataGrip 同位叠对比图：执行环境未安装 DataGrip，无参考截图可叠，待主桌面采集 DataGrip 同位置画面后补叠。
+  - 按钮五态（普通 / 悬停 / 按下 / 选中 / 禁用）未逐态出静态截图；禁用态由 FluentAvalonia 主题禁用色 + 边框区分，未只降透明度。
+- 明细报告：`artifacts/gridfix/gridfix-report.md`。
