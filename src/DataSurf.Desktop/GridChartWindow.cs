@@ -28,7 +28,13 @@ internal sealed class GridChartWindow : Window
         FillColumns();
     }
 
-    public static void ShowFor(ResultGridView grid, Window owner) => new GridChartWindow(grid).Show(owner);
+    public static void ShowFor(ResultGridView grid, Window owner)
+    {
+        var window = new GridChartWindow(grid);
+        grid.AttachChart(window);
+        window.Closed += (_, _) => grid.OnChartClosed(window);
+        window.Show(owner);
+    }
 
     internal static GridChartWindow ForTest(ResultGridView grid) => new GridChartWindow(grid);
 

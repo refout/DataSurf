@@ -85,6 +85,21 @@ internal sealed partial class ResultGridView : UserControl
 
     private readonly Border _aggregateBar;
 
+    private readonly TextBlock _aggregateLabel = new()
+    {
+        Text = "聚合",
+        FontSize = 11,
+        Foreground = Palette.Muted,
+        VerticalAlignment = VerticalAlignment.Center,
+        Margin = new Thickness(10, 0, 0, 0),
+    };
+
+    /// <summary>聚合条是否对全部列逐行统计；DataGrip 的 Enable/Disable All Aggregators 对应这个开关。</summary>
+    private bool _aggregateAllColumns;
+
+    /// <summary>当前结果打开的图表窗；同一结果只挂一个，关掉后置空。</summary>
+    private GridChartWindow? _chartWindow;
+
     private QueryResult? _result;
     private bool _suppressEdit;
     private string _filter = string.Empty;
@@ -230,14 +245,7 @@ internal sealed partial class ResultGridView : UserControl
                 LastChildFill = true,
                 Children =
                 {
-                    new TextBlock
-                    {
-                        Text = "聚合",
-                        FontSize = 11,
-                        Foreground = Palette.Muted,
-                        VerticalAlignment = VerticalAlignment.Center,
-                        Margin = new Thickness(10, 0, 0, 0),
-                    },
+                    _aggregateLabel,
                     _aggregateText,
                 },
             },
@@ -262,6 +270,66 @@ internal sealed partial class ResultGridView : UserControl
         }
     }
 
+    /// <summary>聚合条是否已经切到“全部列”模式；自检与菜单状态都读它。</summary>
+    public bool AggregateAllEnabled => _aggregateAllColumns;
+
+    /// <summary>聚合条当前文本；自检拿它断言多列统计确实写了进去。</summary>
+    public string AggregationSummary => _aggregateText.Text ?? string.Empty;
+
+    /// <summary>Console.TableResult.EnableAllAggregators：聚合条展开，并对每个可见列出一行统计。</summary>
+    public void EnableAllAggregators()
+    {
+        _aggregateAllColumns = true;
+        _aggregateBar.IsVisible = true;
+        _aggregateText.VerticalAlignment = VerticalAlignment.Top;
+        _aggregateText.Margin = new Thickness(10, 4, 10, 4);
+        _aggregateLabel.VerticalAlignment = VerticalAlignment.Top;
+        _aggregateLabel.Margin = new Thickness(10, 4, 0, 0);
+        UpdateAggregation();
+        StatusRequested?.Invoke("已为全部列开启聚合");
+    }
+
+    /// <summary>Console.TableResult.DisableAllAggregators：退回只统计当前列，聚合条本身不收起。</summary>
+    public void DisableAllAggregators()
+    {
+        _aggregateAllColumns = false;
+        _aggregateText.VerticalAlignment = VerticalAlignment.Center;
+        _aggregateText.Margin = new Thickness(10, 0);
+        _aggregateLabel.VerticalAlignment = VerticalAlignment.Center;
+        _aggregateLabel.Margin = new Thickness(10, 0, 0, 0);
+        UpdateAggregation();
+        StatusRequested?.Invoke("已关闭全部列聚合");
+    }
+
+    /// <summary>Console.TableResult.CloseChart：关掉挂在当前结果上的图表窗。</summary>
+    public bool CloseChart()
+    {
+        var window = _chartWindow;
+        if (window is null)
+        {
+            StatusRequested?.Invoke("当前没有打开的图表");
+            return false;
+        }
+
+        _chartWindow = null;
+        window.Close();
+        StatusRequested?.Invoke("已关闭图表");
+        return true;
+    }
+
+    /// <summary>图表窗自己关掉时清掉引用，避免下次 CloseChart 去关一个已经销毁的窗。</summary>
+    internal void OnChartClosed(GridChartWindow window)
+    {
+        if (ReferenceEquals(_chartWindow, window))
+        {
+            _chartWindow = null;
+        }
+    }
+
+    internal void AttachChart(GridChartWindow window) => _chartWindow = window;
+
+    internal bool HasChart => _chartWindow is not null;
+
     private void UpdateAggregation()
     {
         if (!_aggregateBar.IsVisible)
@@ -278,8 +346,29 @@ internal sealed partial class ResultGridView : UserControl
 
         var selected = _grid.SelectedItems?.OfType<DataRow>().ToList() ?? new List<DataRow>();
         var rows = selected.Count > 0 ? selected : _rows.ToList();
-        var column = _grid.CurrentColumn?.Tag is int index && index < result.Columns.Count ? index : -1;
 
+        if (_aggregateAllColumns)
+        {
+            var header = selected.Count > 0
+                ? "全部列  ·  选中 " + rows.Count + " / " + _rows.Count + " 行"
+                : "全部列  ·  行 " + rows.Count;
+            var lines = new List<string> { header };
+            const int maxLines = 8;
+            for (var i = 0; i < result.Columns.Count && i < maxLines; i++)
+            {
+                lines.Add(ColumnSummary(result, rows, i));
+            }
+
+            if (result.Columns.Count > maxLines)
+            {
+                lines.Add("还有 " + (result.Columns.Count - maxLines) + " 列未展开");
+            }
+
+            _aggregateText.Text = string.Join("\n", lines);
+            return;
+        }
+
+        var column = _grid.CurrentColumn?.Tag is int index && index < result.Columns.Count ? index : -1;
         var counts = new List<string>
         {
             selected.Count > 0 ? "选中 " + rows.Count + " / " + _rows.Count + " 行" : "行 " + rows.Count,
@@ -292,10 +381,20 @@ internal sealed partial class ResultGridView : UserControl
             return;
         }
 
+        counts.Add(ColumnSummary(result, rows, column));
+        _aggregateText.Text = string.Join("  ·  ", counts);
+    }
+
+    /// <summary>单列统计：非空、去重，数值列再加求和、平均、极值。列名带在返回串里。</summary>
+    private string ColumnSummary(QueryResult result, IReadOnlyList<DataRow> rows, int column)
+    {
         var values = rows.Select(row => row.Current(column)).ToList();
         var present = values.Where(static value => value is not null and not DBNull).ToList();
-        counts.Add("非空 " + present.Count);
-        counts.Add("去重 " + present.Select(Format).Distinct(StringComparer.Ordinal).Count());
+        var counts = new List<string>
+        {
+            "非空 " + present.Count,
+            "去重 " + present.Select(Format).Distinct(StringComparer.Ordinal).Count(),
+        };
 
         if (IsNumericColumn(result, column) && present.Count > 0)
         {
@@ -317,7 +416,7 @@ internal sealed partial class ResultGridView : UserControl
             }
         }
 
-        _aggregateText.Text = result.Columns[column].Name + "  ·  " + string.Join("  ·  ", counts);
+        return result.Columns[column].Name + "  ·  " + string.Join("  ·  ", counts);
     }
 
     private static string FormatNumber(decimal value) =>
@@ -1028,6 +1127,18 @@ internal sealed partial class ResultGridView : UserControl
         var copyAggregate = new MenuItem { Header = "复制聚合结果" };
         copyAggregate.Click += (_, _) => _ = CopyAggregationAsync();
         menu.Items.Add(copyAggregate);
+        var enableAllAggregators = new MenuItem { Header = "为全部列开启聚合" };
+        enableAllAggregators.Click += (_, _) => EnableAllAggregators();
+        menu.Items.Add(enableAllAggregators);
+        var disableAllAggregators = new MenuItem { Header = "关闭全部列聚合" };
+        disableAllAggregators.Click += (_, _) => DisableAllAggregators();
+        menu.Items.Add(disableAllAggregators);
+        var copyAggregatorSettings = new MenuItem { Header = "复制聚合设置" };
+        copyAggregatorSettings.Click += (_, _) => _ = CopyAggregatorSettingsAsync();
+        menu.Items.Add(copyAggregatorSettings);
+        var closeChart = new MenuItem { Header = "关闭图表" };
+        closeChart.Click += (_, _) => CloseChart();
+        menu.Items.Add(closeChart);
         var copyRowValues = new MenuItem { Header = "复制当前行（制表分隔）" };
         copyRowValues.Click += (_, _) => _ = CopyCurrentRowAsync();
         menu.Items.Add(copyRowValues);
@@ -3569,6 +3680,20 @@ internal sealed partial class ResultGridView : UserControl
 
         var ok = TopLevel.GetTopLevel(this) is Window owner && await ClipboardText.SetAsync(owner, text);
         StatusRequested?.Invoke(ok ? "已复制聚合结果" : "剪贴板不可用");
+    }
+
+    /// <summary>Console.TableResult.CopyAggregator.Settings：把聚合条当前的口径抄成一行文本。</summary>
+    private async Task CopyAggregatorSettingsAsync()
+    {
+        var scope = _aggregateAllColumns
+            ? "columns=all"
+            : "columns=" + (CurrentColumnIndex >= 0 && _result is not null && CurrentColumnIndex < _result.Columns.Count
+                ? _result.Columns[CurrentColumnIndex].Name
+                : "none");
+        var text = "aggregate: " + scope + "; functions=count,distinct,sum,avg,min,max; scope=" +
+                   (_grid.SelectedItems?.Count > 0 ? "selected" : "visible");
+        var ok = TopLevel.GetTopLevel(this) is Window owner && await ClipboardText.SetAsync(owner, text);
+        StatusRequested?.Invoke(ok ? "已复制聚合设置" : "剪贴板不可用");
     }
 
     private void HideCurrentColumn()

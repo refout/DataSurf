@@ -37,7 +37,7 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 版本控制与本地历史 | 329 | 0 | 1 | 0 | 328 | — | 0.2% |
 | 调试与运行 | 154 | 0 | 0 | 0 | 154 | — | 0% |
-| 结果网格 | 128 | 73 | 4 | 51 | 0 | 58.6% | 58.6% |
+| 结果网格 | 128 | 76 | 4 | 48 | 0 | 60.9% | 60.9% |
 | 控制台与 SQL 执行 | 39 | 11 | 3 | 25 | 0 | 32.1% | 32.1% |
 | 内置文本编辑 | 8 | 0 | 0 | 0 | 8 | — | 0% |
 | 平台通用编辑器动作 | 1084 | 20 | 1 | 0 | 1063 | — | 1.9% |
@@ -48,7 +48,7 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | 文档与富文本 | 77 | 0 | 0 | 0 | 77 | — | 0% |
 | 终端 | 57 | 0 | 0 | 0 | 57 | — | 0% |
 | AI 助手与会话 | 234 | 0 | 0 | 0 | 234 | — | 0% |
-| **合计** | **2866** | **148** | **13** | **400** | **2305** | **24.8%** | **5.4%** |
+| **合计** | **2866** | **151** | **13** | **397** | **2305** | **25.3%** | **5.5%** |
 
 
 ## 2. 分组规则与复算方法
@@ -128,6 +128,9 @@ $actions.Count   # 必须为 2866
 | Console.TableResult.CompareCells | 比较单元格 | ResultGridView.cs:822 菜单“比较单元格…”；CellCompareWindow.cs:18 | F05-258 |
 | Console.TableResult.Copy | 复制值 | ResultGridView.cs:710 菜单“复制值” | F05 |
 | Console.TableResult.CopyAggregatorResult | 复制聚合结果 | ResultGridView.cs:920 菜单“复制聚合结果” | F05-269 |
+| Console.TableResult.EnableAllAggregators | 全部列聚合 | ResultGridView.cs:280 EnableAllAggregators()；:1130 菜单“为全部列开启聚合”；自检 GRIDACT allAgg=1 | F05-303 |
+| Console.TableResult.DisableAllAggregators | 关闭全部列聚合 | ResultGridView.cs:293 DisableAllAggregators()；:1133 菜单“关闭全部列聚合”；自检 GRIDACT allAgg=1 | F05-303 |
+| Console.TableResult.CloseChart | 关闭图表 | ResultGridView.cs:305 CloseChart()；:1139 菜单“关闭图表”；GridChartWindow.cs:31 注册窗口；自检 GRIDACT closeChart=1 | F05-304 |
 | Console.TableResult.CopyColumnName | 复制列名清单 | ResultGridView.cs:935 菜单“复制列名清单” | F05-281 |
 | Console.TableResult.CopyQueryToClipboard | 复制结果查询 SQL | ShellWindow.cs:1897 菜单“复制结果查询” | F05-239 |
 | Console.TableResult.CountRows | 统计行数 | ResultGridView.cs:911 菜单“统计行数”；F05-287 可取消 | F05-268 |
@@ -274,7 +277,7 @@ $actions.Count   # 必须为 2866
 
 只列数据库核心域（538 条）的未实现项；平台能力类见 4.2，不计入 1:1 目标。
 
-- **结果网格**：未实现 51 条；代表性 id：Console.TableResult.AddColumn、Console.TableResult.ChangeCellEditorFileEncoding、Console.TableResult.ChangeCellEditorLanguage、Console.TableResult.ChangeColumnLanguage、Console.TableResult.CloneColumn、Console.TableResult.CloseChart、Console.TableResult.CopyAggregator、Console.TableResult.CopyAggregator.Settings
+- **结果网格**：未实现 48 条；代表性 id：Console.TableResult.AddColumn、Console.TableResult.ChangeCellEditorFileEncoding、Console.TableResult.ChangeCellEditorLanguage、Console.TableResult.ChangeColumnLanguage、Console.TableResult.CloneColumn、Console.TableResult.Copy.Csv.Settings、Console.TableResult.CopyQueryToConsole
 - **控制台与 SQL 执行**：未实现 25 条；代表性 id：Console.DbmsOutput、Console.Execute.Multiline、Console.File.Duplicate、Console.Jdbc.BrowseHistory、Console.Jdbc.Debug、Console.Jdbc.Execute.2、Console.Jdbc.Execute.3、Console.Jdbc.Execute.Snippet
 - **数据库结构浏览**：未实现 133 条；代表性 id：Database.DdlEditor.HideDdlOptions、Database.DdlEditor.ResetDdlOptions、Database.DdlEditor.Schema.CopyToClipboard、Database.DdlEditor.Schema.OpenInConsole、Database.DdlEditor.Schema.SaveToFile、Database.DdlEditor.ToggleDdlOptionsVisibility、Database.JoinAcrossDataSources、Database.Output.ChooseClient
 - **搜索与导航**：未实现 192 条；代表性 id：ActivateAIAssistantToolWindow、ActivateBookmarksToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateFindToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
@@ -873,7 +876,7 @@ $actions.Count   # 必须为 2866
 | Console.TableResult.ClearCell | 结果网格 | 已实现 |
 | Console.TableResult.CloneColumn | 结果网格 | 未实现 |
 | Console.TableResult.CloneRow | 结果网格 | 已实现 |
-| Console.TableResult.CloseChart | 结果网格 | 未实现 |
+| Console.TableResult.CloseChart | 结果网格 | 已实现 |
 | Console.TableResult.ColumnLocalFilter | 结果网格 | 已实现 |
 | Console.TableResult.ColumnLocalFilterClearAll | 结果网格 | 已实现 |
 | Console.TableResult.ColumnLocalFilterToggle | 结果网格 | 未实现 |
@@ -906,7 +909,7 @@ $actions.Count   # 必须为 2866
 | Console.TableResult.CustomizeGridFloatingToolbar | 结果网格 | 未实现 |
 | Console.TableResult.DeleteColumns | 结果网格 | 未实现 |
 | Console.TableResult.DeleteRows | 结果网格 | 未实现 |
-| Console.TableResult.DisableAllAggregators | 结果网格 | 未实现 |
+| Console.TableResult.DisableAllAggregators | 结果网格 | 已实现 |
 | Console.TableResult.DisableGridFloatingToolbar | 结果网格 | 未实现 |
 | Console.TableResult.EditCellAsSqlExpression | 结果网格 | 未实现 |
 | Console.TableResult.EditFilterCriteria | 结果网格 | 部分 |
@@ -920,7 +923,7 @@ $actions.Count   # 必须为 2866
 | Console.TableResult.EditOrdering | 结果网格 | 部分 |
 | Console.TableResult.EditValue | 结果网格 | 已实现 |
 | Console.TableResult.EditValueMaximized | 结果网格 | 未实现 |
-| Console.TableResult.EnableAllAggregators | 结果网格 | 未实现 |
+| Console.TableResult.EnableAllAggregators | 结果网格 | 已实现 |
 | Console.TableResult.ExportToClipboard | 结果网格 | 已实现 |
 | Console.TableResult.Find | 结果网格 | 已实现 |
 | Console.TableResult.FindInGrid | 结果网格 | 已实现 |

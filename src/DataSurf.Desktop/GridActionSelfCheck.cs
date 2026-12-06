@@ -20,9 +20,24 @@ internal static class GridActionSelfCheck
         var report = new Dictionary<string, int>();
         try
         {
+            // 自检常常跑在“开机还没连库”的状态，允许指定一个已保存连接，先把会话拿起来。
+            var connect = Environment.GetEnvironmentVariable("DS_UI_GRIDACT_CONN");
+            if (window.SessionForDebug is null && !string.IsNullOrWhiteSpace(connect))
+            {
+                await window.ConnectSavedForTestAsync(connect);
+            }
+
             for (var wait = 0; wait < 60 && window.SessionForDebug is null; wait++)
             {
                 await Task.Delay(100);
+            }
+
+            var sql = Environment.GetEnvironmentVariable("DS_UI_GRIDACT_SQL");
+            if (!string.IsNullOrWhiteSpace(sql) && window.SessionForDebug is not null)
+            {
+                window.SetSql(sql);
+                await window.RunVisibleAsync();
+                await Task.Delay(800);
             }
 
             var grid = window.CurrentGridForTest;
@@ -162,6 +177,39 @@ internal static class GridActionSelfCheck
                 report["columnFilter"] = 0;
             }
 
+            // Console.TableResult.EnableAllAggregators / DisableAllAggregators：全部列统计与退回单列。
+            try
+            {
+                grid.SelectCell(0, 0);
+                grid.EnableAllAggregators();
+                var summary = grid.AggregationSummary;
+                var multiLine = summary.Split('\n').Length > 1;
+                var named = grid.ColumnCount > 0
+                    && summary.Contains(grid.ColumnNames[0], StringComparison.Ordinal);
+                grid.DisableAllAggregators();
+                report["allAgg"] = multiLine && named && !grid.AggregateAllEnabled ? 1 : 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("GRIDACT allAgg_err=" + ex.GetType().Name);
+                report["allAgg"] = 0;
+            }
+
+            // Console.TableResult.CloseChart：没有图表时返回 false，挂上再关能真的关掉并清引用。
+            try
+            {
+                var empty = grid.CloseChart();
+                var chart = GridChartWindow.ForTest(grid);
+                grid.AttachChart(chart);
+                var closed = grid.CloseChart();
+                report["closeChart"] = !empty && closed && !grid.HasChart ? 1 : 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("GRIDACT closeChart_err=" + ex.GetType().Name);
+                report["closeChart"] = 0;
+            }
+
             // Console.TableResult.ShowQueryForResultSet.Execute：编辑器打开并执行结果查询。
             try
             {
@@ -202,10 +250,18 @@ internal static class GridActionSelfCheck
             "submitCommit=" + report.GetValueOrDefault("submitCommit"),
             "filterRow=" + report.GetValueOrDefault("filterRow"),
             "columnFilter=" + report.GetValueOrDefault("columnFilter"),
+            "allAgg=" + report.GetValueOrDefault("allAgg"),
+            "closeChart=" + report.GetValueOrDefault("closeChart"),
             "openExecute=" + report.GetValueOrDefault("openExecute"),
             "highlight=" + report.GetValueOrDefault("highlight"),
         };
         Console.WriteLine("GRIDACT " + string.Join(" ", parts));
+
+        // 用来出“全部列聚合”的界面证据：截图前把多列聚合重新打开。
+        if (Environment.GetEnvironmentVariable("DS_UI_GRIDACT_AGGALL") == "1")
+        {
+            window.CurrentGridForTest.EnableAllAggregators();
+        }
 
         var shot = Environment.GetEnvironmentVariable("DS_UI_GRIDACT_SHOT");
         if (string.IsNullOrWhiteSpace(shot))
