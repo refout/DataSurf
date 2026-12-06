@@ -18,9 +18,9 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 
 **分母收窄结果**：
 
-- 全量清单 2866 条中，平台能力类共 2328 条（329 版本控制 + 154 调试 + 8 内置文本编辑 + 1085 平台通用 + 121 图表 + 263 外部构建 + 77 富文本 + 57 终端 + 234 AI），标为“不做（边界）”，不计入 1:1 目标。
-- **1:1 分母 = 数据库核心域 538 条**：结果网格 128 + 控制台与 SQL 执行 39 + 数据库结构浏览 154 + 搜索与导航 217。
-- 覆盖率分两栏，不再混算：**数据库域覆盖率** =（域内已实现 + 0.5 × 域内部分）/ 538；**全量参考覆盖率** =（全部已实现 + 0.5 × 全部部分）/ 2866，仅作参考。
+- 全量清单 2866 条中，平台能力类共 2327 条（329 版本控制 + 154 调试 + 8 内置文本编辑 + 1084 平台通用 + 121 图表 + 263 外部构建 + 77 富文本 + 57 终端 + 234 AI；GotoDatabaseObject 属数据库对象跳转，已划回搜索与导航），标为“不做（边界）”，不计入 1:1 目标。
+- **1:1 分母 = 数据库核心域 539 条**：结果网格 128 + 控制台与 SQL 执行 39 + 数据库结构浏览 154 + 搜索与导航 218。
+- 覆盖率分两栏，不再混算：**数据库域覆盖率** =（域内已实现 + 0.5 × 域内部分）/ 539；**全量参考覆盖率** =（全部已实现 + 0.5 × 全部部分）/ 2866，仅作参考。
 - 平台能力类中已存在的实现（如复制/粘贴/全局搜索）保留“已实现”状态，但不计入数据库域覆盖率的分子与分母。
 
 ## 1. 总览
@@ -34,15 +34,15 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | 结果网格 | 128 | 73 | 4 | 51 | 0 | 58.6% | 58.6% |
 | 控制台与 SQL 执行 | 39 | 11 | 3 | 25 | 0 | 32.1% | 32.1% |
 | 内置文本编辑 | 8 | 0 | 0 | 0 | 8 | — | 0% |
-| 平台通用编辑器动作 | 1085 | 20 | 1 | 0 | 1064 | — | 1.9% |
+| 平台通用编辑器动作 | 1084 | 20 | 1 | 0 | 1063 | — | 1.9% |
 | 数据库结构浏览 | 154 | 20 | 1 | 133 | 0 | 13.3% | 13.3% |
-| 搜索与导航 | 217 | 24 | 2 | 191 | 0 | 11.5% | 11.5% |
+| 搜索与导航 | 218 | 24 | 2 | 192 | 0 | 11.5% | 11.5% |
 | 图表与图示 | 121 | 0 | 0 | 0 | 121 | — | 0% |
 | 外部系统与构建 | 263 | 0 | 0 | 0 | 263 | — | 0% |
 | 文档与富文本 | 77 | 0 | 0 | 0 | 77 | — | 0% |
 | 终端 | 57 | 0 | 0 | 0 | 57 | — | 0% |
 | AI 助手与会话 | 234 | 0 | 0 | 0 | 234 | — | 0% |
-| **合计** | **2866** | **148** | **12** | **400** | **2306** | **24.7%** | **5.4%** |
+| **合计** | **2866** | **148** | **12** | **401** | **2305** | **24.7%** | **5.4%** |
 
 
 ## 2. 分组规则与复算方法
@@ -85,7 +85,7 @@ pwsh -File $env:TEMP\ds-coverage\build.ps1 -RepoPath .
 脚本退出前自校验并在控制台输出：清单 action 总数、已实现 / 部分 / 未实现 / 不做（边界）条数、状态数合计、各模块条数与两栏覆盖率，并断言：
 
 - 清单总数 = 2866；
-- 各模块条数合计 = 清单总数；数据库域只统计 538 条内的行。
+- 各模块条数合计 = 清单总数；数据库域只统计 539 条内的行。
 - 已实现 + 部分 + 未实现 + 不做（边界）= 清单总数；
 
 不依赖台账的清单条数独立复算（仅核对基线规模）：
@@ -271,7 +271,7 @@ $actions.Count   # 必须为 2866
 - **结果网格**：未实现 51 条；代表性 id：Console.TableResult.AddColumn、Console.TableResult.ChangeCellEditorFileEncoding、Console.TableResult.ChangeCellEditorLanguage、Console.TableResult.ChangeColumnLanguage、Console.TableResult.CloneColumn、Console.TableResult.CloseChart、Console.TableResult.CopyAggregator、Console.TableResult.CopyAggregator.Settings
 - **控制台与 SQL 执行**：未实现 25 条；代表性 id：Console.DbmsOutput、Console.Execute.Multiline、Console.File.Duplicate、Console.Jdbc.BrowseHistory、Console.Jdbc.Debug、Console.Jdbc.Execute.2、Console.Jdbc.Execute.3、Console.Jdbc.Execute.Snippet
 - **数据库结构浏览**：未实现 133 条；代表性 id：Database.DdlEditor.HideDdlOptions、Database.DdlEditor.ResetDdlOptions、Database.DdlEditor.Schema.CopyToClipboard、Database.DdlEditor.Schema.OpenInConsole、Database.DdlEditor.Schema.SaveToFile、Database.DdlEditor.ToggleDdlOptionsVisibility、Database.JoinAcrossDataSources、Database.Output.ChooseClient
-- **搜索与导航**：未实现 191 条；代表性 id：ActivateAIAssistantToolWindow、ActivateBookmarksToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateFindToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
+- **搜索与导航**：未实现 192 条；代表性 id：ActivateAIAssistantToolWindow、ActivateBookmarksToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateFindToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
 
 ### 4.2 不做（边界）
 
@@ -280,14 +280,14 @@ $actions.Count   # 必须为 2866
 - **版本控制与本地历史**：328 条不做（另有 1 条部分，保留原判定）
 - **调试与运行**：154 条不做
 - **内置文本编辑**：8 条不做
-- **平台通用编辑器动作**：1064 条不做（另有 20 条已实现、1 条部分，保留但只计入全量参考覆盖率）
+- **平台通用编辑器动作**：1063 条不做（另有 20 条已实现、1 条部分，保留但只计入全量参考覆盖率）
 - **图表与图示**：121 条不做
 - **外部系统与构建**：263 条不做
 - **文档与富文本**：77 条不做
 - **终端**：57 条不做
 - **AI 助手与会话**：234 条不做
 
-合计 2306 条不做（边界），占全量清单 80.5%。
+合计 2305 条不做（边界），占全量清单 80.4%。
 
 ## 5. 方法与局限
 
@@ -1825,7 +1825,7 @@ $actions.Count   # 必须为 2866
 | GotoChangedFile | 平台通用编辑器动作 | 不做（边界） |
 | GotoClass | 平台通用编辑器动作 | 不做（边界） |
 | GotoCustomRegion | 平台通用编辑器动作 | 不做（边界） |
-| GotoDatabaseObject | 平台通用编辑器动作 | 不做（边界） |
+| GotoDatabaseObject | 搜索与导航 | 未实现 |
 | GotoDeclaration | 平台通用编辑器动作 | 不做（边界） |
 | GotoDeclarationOnly | 平台通用编辑器动作 | 不做（边界） |
 | GotoFile | 平台通用编辑器动作 | 不做（边界） |
