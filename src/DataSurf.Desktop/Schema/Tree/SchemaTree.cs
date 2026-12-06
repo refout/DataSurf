@@ -1,0 +1,318 @@
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using DataSurf.Abstractions;
+using DataSurf.Core.Schema;
+
+namespace DataSurf.Desktop.Schema.Tree;
+/// <summary>树节点上挂的对象身份，右侧详情面板和“给这张表生成查询”都靠它。</summary>
+internal sealed record ObjectRef(string Container, string Name, string Kind);
+
+/// <summary>树里的 schema 节点；选中它时切换会话的当前 schema，而不是当普通文件夹。</summary>
+internal sealed record SchemaRef(string Name);
+
+/// <summary>连接图标右下角状态点的四种状态，对应 DataGrip 的已连接/连接中/断开/失败。</summary>
+internal enum TreeConnectionState
+{
+    Idle,
+    Connecting,
+    Connected,
+    Failed,
+}
+
+/// <summary>
+/// 左侧结构树。按需展开：点开哪层才查哪层，
+/// 连上就全量拉一遍的做法在几千张表的库上会直接卡住。
+/// </summary>
+internal sealed partial class SchemaTree
+{
+
+    private readonly TreeView _view = new()
+    {
+        Background = Palette.Surface
+    };
+
+    private readonly Action<string> _report;
+    private readonly Action<string, string> _openTable;
+    private readonly Action<ObjectRef> _openDefinition;
+    private readonly Action<ObjectRef> _generateSelect;
+    private readonly Action<ObjectRef>? _importData;
+    private readonly Action<ObjectRef>? _editSchema;
+    private readonly Action<DataSurf.Core.Actions.CustomAction, ObjectRef>? _runAction;
+    private readonly Func<Task>? _reload;
+    private readonly Func<SavedConnection, TreeViewItem?, Task>? _connectSaved;
+    private readonly Func<Task>? _disconnect;
+    private readonly Func<string>? _databaseName;
+    private readonly Func<SavedConnection, Task>? _editConnection;
+    private readonly Func<SavedConnection, Task>? _chooseSchemas;
+    private readonly Func<IDbSession, string, Task>? _renameContainer;
+    private readonly Func<IDbSession, string, Task>? _dropContainer;
+    private readonly Func<IDbSession, ObjectRef, Task>? _renameObject;
+    private readonly Func<IDbSession, ObjectRef, Task>? _dropObject;
+    private readonly Func<string, Task>? _newTable;
+    private readonly Func<string, Task>? _newView;
+    private readonly Func<IDbSession, ObjectRef, Task>? _modifyView;
+    private readonly Func<string, Task>? _newSequence;
+    private readonly Func<IDbSession, ObjectRef, Task>? _modifySequence;
+    private readonly Func<string, bool, Task>? _newRoutine;
+    private readonly Func<IDbSession, ObjectRef, Task>? _modifyRoutine;
+    private readonly Func<Task>? _newSchema;
+    private readonly Func<IDbSession, string, Task>? _modifySchema;
+    private readonly Func<string, Task>? _newTrigger;
+    private readonly Func<IDbSession, ObjectRef, Task>? _modifyTrigger;
+    private readonly Func<IDbSession, ObjectRef, Task>? _dropTrigger;
+    private readonly Func<string, string, Task>? _newType;
+    private readonly Func<IDbSession, ObjectRef, Task>? _modifyType;
+    private readonly Func<IDbSession, ObjectRef, Task>? _dropType;
+    private readonly Func<IDbSession, Task>? _manageRoles;
+    private readonly Func<Task>? _newDatabase;
+    private readonly Func<Task>? _modifyDatabase;
+    private readonly Action<string>? _insertText;
+    private readonly Action<string>? _openDdlInConsole;
+    private readonly Func<int>? _openSessionCount;
+    private readonly Func<SavedConnection, Task>? _deactivateConnection;
+    private readonly Func<SavedConnection, Task>? _reactivateConnection;
+    private readonly Dictionary<string, ConnectionRow> _connectionRows = new(StringComparer.OrdinalIgnoreCase);
+    private IDbSession? _session;
+
+    public SchemaTree(
+        Action<string> report,
+        Action<string, string> openTable,
+        Action<ObjectRef> openDefinition,
+        Action<ObjectRef> generateSelect,
+        Action<ObjectRef>? importData = null,
+        Action<ObjectRef>? editSchema = null,
+        Action<DataSurf.Core.Actions.CustomAction, ObjectRef>? runAction = null,
+        Func<Task>? reload = null,
+        Func<SavedConnection, TreeViewItem?, Task>? connectSaved = null,
+        Func<Task>? disconnect = null,
+        Func<string>? databaseName = null,
+        Action<string>? insertText = null,
+        Func<SavedConnection, Task>? editConnection = null,
+        Func<SavedConnection, Task>? chooseSchemas = null,
+        Func<IDbSession, string, Task>? renameContainer = null,
+        Func<IDbSession, string, Task>? dropContainer = null,
+        Func<IDbSession, ObjectRef, Task>? renameObject = null,
+        Func<IDbSession, ObjectRef, Task>? dropObject = null,
+        Func<string, Task>? newTable = null,
+        Func<Task>? newDatabase = null,
+        Func<Task>? modifyDatabase = null,
+        Func<string, Task>? newView = null,
+        Func<IDbSession, ObjectRef, Task>? modifyView = null,
+        Func<string, Task>? newSequence = null,
+        Func<IDbSession, ObjectRef, Task>? modifySequence = null,
+        Func<string, bool, Task>? newRoutine = null,
+        Func<IDbSession, ObjectRef, Task>? modifyRoutine = null,
+        Func<Task>? newSchema = null,
+        Func<IDbSession, string, Task>? modifySchema = null,
+        Func<string, Task>? newTrigger = null,
+        Func<IDbSession, ObjectRef, Task>? modifyTrigger = null,
+        Func<IDbSession, ObjectRef, Task>? dropTrigger = null,
+        Func<string, string, Task>? newType = null,
+        Func<IDbSession, ObjectRef, Task>? modifyType = null,
+        Func<IDbSession, ObjectRef, Task>? dropType = null,
+        Func<IDbSession, Task>? manageRoles = null,
+        Func<int>? openSessionCount = null,
+        Action<string>? openDdlInConsole = null,
+        Func<SavedConnection, Task>? deactivateConnection = null,
+        Func<SavedConnection, Task>? reactivateConnection = null)
+    {
+        _report = report;
+        _openTable = openTable;
+        _openDefinition = openDefinition;
+        _generateSelect = generateSelect;
+        _importData = importData;
+        _editSchema = editSchema;
+        _runAction = runAction;
+        _reload = reload;
+        _connectSaved = connectSaved;
+        _disconnect = disconnect;
+        _databaseName = databaseName;
+        _editConnection = editConnection;
+        _chooseSchemas = chooseSchemas;
+        _renameContainer = renameContainer;
+        _dropContainer = dropContainer;
+        _renameObject = renameObject;
+        _dropObject = dropObject;
+        _newTable = newTable;
+        _newView = newView;
+        _modifyView = modifyView;
+        _newSequence = newSequence;
+        _modifySequence = modifySequence;
+        _newRoutine = newRoutine;
+        _modifyRoutine = modifyRoutine;
+        _newSchema = newSchema;
+        _modifySchema = modifySchema;
+        _newTrigger = newTrigger;
+        _modifyTrigger = modifyTrigger;
+        _dropTrigger = dropTrigger;
+        _newType = newType;
+        _modifyType = modifyType;
+        _dropType = dropType;
+        _manageRoles = manageRoles;
+        _openSessionCount = openSessionCount;
+        _newDatabase = newDatabase;
+        _modifyDatabase = modifyDatabase;
+        _insertText = insertText;
+        _openDdlInConsole = openDdlInConsole;
+        _deactivateConnection = deactivateConnection;
+        _reactivateConnection = reactivateConnection;
+
+        // TreeView 默认不可聚焦；工具窗激活与键盘导航都需要树本身能接焦点。
+        _view.Focusable = true;
+
+        // 双击挂在树这一层而不是每个节点上：TreeView 自己会吃掉节点上的按下事件，
+        // 逐节点订阅时灵时不灵；挂在这里从事件源往上找节点，稳定得多。
+        _view.AddHandler(InputElement.DoubleTappedEvent, OnTreeDoubleTapped, RoutingStrategies.Bubble);
+        // TreeViewItem 模板会吃掉右键，只挂 ContextMenu 属性在实机上不弹；这里统一在树上接管。
+        _view.AddHandler(Control.ContextRequestedEvent, OnTreeContextRequested, RoutingStrategies.Tunnel);
+        _view.AddHandler(InputElement.PointerPressedEvent, OnTreePointerPressed, RoutingStrategies.Tunnel);
+        _view.AddHandler(InputElement.PointerReleasedEvent, OnTreePointerReleased, RoutingStrategies.Tunnel);
+        // DataGrip 的结构树没有常驻搜索框：聚焦树后直接敲字，就地选中第一个匹配项。
+        _view.AddHandler(InputElement.KeyDownEvent, OnTreeKeyDown, RoutingStrategies.Tunnel);
+        _typeSearchReset.Tick += (_, _) =>
+        {
+            _typeSearchReset.Stop();
+            _typeSearch = string.Empty;
+        };
+    }
+
+    private TreeViewItem? _rightPressedItem;
+    private readonly DispatcherTimer _typeSearchReset = new() { Interval = TimeSpan.FromSeconds(1.4) };
+    private string _typeSearch = string.Empty;
+
+    /// <summary>当前在树里选中的表/视图等对象；工具栏的 DDL、预览按钮靠它取目标。</summary>
+    public ObjectRef? SelectedObject =>
+        _view.SelectedItem is TreeViewItem { Tag: ObjectRef reference } ? reference : null;
+
+    public TreeView View => _view;
+
+    /// <summary>工具窗激活：把焦点交给树；有选中项时落到对应节点容器上。</summary>
+    internal void FocusTree()
+    {
+        _view.Focus();
+        if (_view.SelectedItem is TreeViewItem item)
+        {
+            item.Focus();
+        }
+    }
+
+    /// <summary>自检：先激活顶层窗口再聚焦树，回读焦点是否落在树本体或其子元素上。</summary>
+    internal bool FocusTreeAndReportForTest()
+    {
+        var topLevel = TopLevel.GetTopLevel(_view);
+        if (topLevel is Window window)
+        {
+            window.Activate();
+        }
+
+        _view.Focus();
+        var focused = topLevel?.FocusManager?.GetFocusedElement();
+        return focused is Control control &&
+               (ReferenceEquals(control, _view) || control.FindAncestorOfType<TreeView>() is not null);
+    }
+
+
+    /// <summary>已经加载出来的对象节点，全局搜索按这批建索引（未展开的层不在内）。</summary>
+    public IEnumerable<ObjectRef> LoadedObjects()
+    {
+        foreach (var item in _view.Items)
+        {
+            if (item is not TreeViewItem node)
+            {
+                continue;
+            }
+
+            foreach (var reference in Walk(node))
+            {
+                yield return reference;
+            }
+        }
+    }
+
+    /// <summary>第一个可见容器，图表按它取表。</summary>
+    public string CurrentContainer { get; private set; } = "public";
+
+    /// <summary>被隐藏的模式，按连接名持久化在设置里。</summary>
+    private IReadOnlyList<string> _hidden = Array.Empty<string>();
+
+    private Action<IReadOnlyList<string>>? _hiddenChanged;
+
+    /// <summary>最近一次过滤命中的对象 / 容器节点数；过滤框据此回读命中数。</summary>
+    public int FilterHitCount { get; private set; }
+
+    /// <summary>按名称过滤可见性：命中节点自动展开，被挡掉的容器留空但不报错。</summary>
+    public int ApplyFilter(string? text)
+    {
+        var token = (text ?? string.Empty).Trim();
+        FilterHitCount = 0;
+        foreach (var item in _view.Items)
+        {
+            if (item is TreeViewItem root)
+            {
+                Visible(root, isRoot: true);
+            }
+        }
+
+        return FilterHitCount;
+
+        bool Visible(TreeViewItem node, bool isRoot)
+        {
+            var selfMatch = token.Length == 0
+                            || (Labels.TryGetValue(node, out var label)
+                                && NameMatcher.Matches(label, token));
+            var childMatch = false;
+            foreach (var child in node.Items)
+            {
+                if (child is TreeViewItem nested && Visible(nested, isRoot: false))
+                {
+                    childMatch = true;
+                }
+            }
+
+            var visible = isRoot || selfMatch || childMatch;
+            node.IsVisible = visible;
+            if (token.Length > 0 && selfMatch && !isRoot)
+            {
+                FilterHitCount++;
+            }
+
+            // 只展开容器与分组：展开对象节点会去拉列，搜索时不该顺手打一堆结构查询
+            if (token.Length > 0 && !isRoot && (selfMatch || childMatch) && node.Tag is not ObjectRef)
+            {
+                node.IsExpanded = true;
+            }
+
+            return visible;
+        }
+    }
+
+    /// <summary>停用 / 恢复数据源行的灰显：配置保留，只是节点变灰、状态点置灰。</summary>
+    public void SetRowGrayed(string connectionName, bool grayed)
+    {
+        if (!_connectionRows.TryGetValue(connectionName, out var row))
+        {
+            return;
+        }
+
+        row.Label.Foreground = grayed ? Palette.Faint : Palette.Muted;
+        row.Dot.Background = grayed ? Palette.Faint : Palette.Faint;
+        ToolTip.SetTip(row.Node, connectionName + (grayed ? " · 已停用" : string.Empty));
+    }
+
+    /// <summary>树重建后按停用名单重新灰显对应数据源行。</summary>
+    public void ApplyDeactivatedStates(IEnumerable<string> deactivated)
+    {
+        foreach (var name in deactivated)
+        {
+            SetRowGrayed(name, true);
+        }
+    }
+
+    /// <summary>节点的显示名，过滤时按它匹配。</summary>
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TreeViewItem, string> Labels = new();
+
+    private sealed record ConnectionRow(TreeViewItem Node, Border Dot, TextBlock Label);
+}
