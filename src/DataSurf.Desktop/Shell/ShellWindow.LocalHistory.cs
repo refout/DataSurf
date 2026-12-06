@@ -39,5 +39,4 @@ internal sealed partial class ShellWindow
 
     internal EditorHistoryStore EditorHistoryForTest => _editorHistory;
 
-    internal UiSettings SettingsForTest => _settings;
 }
