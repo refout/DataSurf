@@ -631,6 +631,9 @@ internal sealed partial class ResultGridView
         var clearSort = new MenuItem { Header = "清除本地排序" };
         clearSort.Click += (_, _) => ClearLocalSort();
         menu.Items.Add(clearSort);
+        var clearServerSort = new MenuItem { Header = "清除全部排序（回库）" };
+        clearServerSort.Click += (_, _) => ClearSortRequested?.Invoke();
+        menu.Items.Add(clearServerSort);
         var countRows = new MenuItem { Header = "统计行数" };
         countRows.Click += (_, _) => ReportRowCount();
         menu.Items.Add(countRows);

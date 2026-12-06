@@ -1,0 +1,14 @@
+GRIDFIX_SORT provider=sqlite dialect=Sqlite ASC=[a,a,b,b,c,NULL,NULL,NULL] DESC=[NULL,NULL,NULL,c,b,b,a,a] MULTI_ROWS=8 ASC_NULLS_LAST=True DESC_NULLS_FIRST=True RULE=PASS
+GRIDFIX_DIAG rows=8 loaded=8
+GRIDFIX_ROWSTATE rows=8 selected=True rowBg=#ffcce8ff
+SHOT=C:\ds-wt-gridfix\artifacts\ui-gridfix\grid-light-100.png grid light 100%
+SHOT=C:\ds-wt-gridfix\artifacts\ui-gridfix\filter-light-100.png filter light 100% 420x278
+SHOT=C:\ds-wt-gridfix\artifacts\ui-gridfix\grid-light-125.png grid light 125%
+SHOT=C:\ds-wt-gridfix\artifacts\ui-gridfix\filter-light-125.png filter light 125% 420x278
+SHOT=C:\ds-wt-gridfix\artifacts\ui-gridfix\grid-light-150.png grid light 150%
+SHOT=C:\ds-wt-gridfix\artifacts\ui-gridfix\filter-light-150.png filter light 150% 420x278
+SHOT=C:\ds-wt-gridfix\artifacts\ui-gridfix\grid-light-200.png grid light 200%
+SHOT=C:\ds-wt-gridfix\artifacts\ui-gridfix\filter-light-200.png filter light 200% 420x278
+GRIDFIX=PASS
+SHOT=C:\ds-wt-gridfix\artifacts\ui-gridfix\_boot-light.png 1000x620
+UI_SHOT=PASS

@@ -68,14 +68,14 @@ internal sealed partial class ResultGridView
     /// </summary>
     private Control BuildHeader(int index, string name, string typeName)
     {
-        var order = SortOrders.FirstOrDefault(pair => pair.Column.Equals(name, StringComparison.OrdinalIgnoreCase));
+        var order = SortOrderFor(name);
         var typeGlyph = new TextBlock
         {
             Text = TypeGlyph(typeName),
             FontSize = 9,
             Foreground = Palette.Faint,
             Width = 12,
-            Margin = new Thickness(0, 0, 2, 0),
+            Margin = new Thickness(0, 0, 4, 0),
             VerticalAlignment = VerticalAlignment.Center,
             TextAlignment = TextAlignment.Center,
         };
@@ -104,14 +104,14 @@ internal sealed partial class ResultGridView
         var filter = new Button
         {
             Classes = { "icon" },
-            Width = 22,
-            Height = 22,
+            Width = 28,
+            Height = 28,
             Padding = new Thickness(0),
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
             Content = FunnelGlyph(Palette.Text),
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(2, 0, 2, 0),
+            HorizontalAlignment = HorizontalAlignment.Center,
         };
         ToolTip.SetTip(filter, "筛选此列…");
 
@@ -119,23 +119,24 @@ internal sealed partial class ResultGridView
         {
             Placement = PlacementMode.BottomEdgeAlignedLeft,
         };
-        flyout.Opening += (_, _) => flyout.Content = BuildValueFilterPanel(index, name);
+        flyout.Opening += (_, _) => flyout.Content = BuildValueFilterPanel(index, name, flyout);
         filter.Flyout = flyout;
         _headerFilters.Add(filter);
 
-        // DataGrip 表头右侧是“排序 ⇅”加“筛选漏斗”两个常驻小按钮。
+        // 排序热区：28×28 透明点击区；箭头与序号画在列名右侧的指示槽里，避免图标被拉伸。
         var sortButton = new Button
         {
             Classes = { "icon" },
-            Width = 20,
-            Height = 22,
+            Width = 28,
+            Height = 28,
             Padding = new Thickness(0),
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
-            Content = SortGlyph(order.Column is not null, order.Column is not null && order.Descending),
+            Content = new Border { Width = 10, Height = 10 },
             VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center,
         };
-        ToolTip.SetTip(sortButton, "排序此列");
+        ToolTip.SetTip(sortButton, "排序：升序 → 降序 → 不排序（Shift 追加多列）");
         sortButton.PointerPressed += (_, e) =>
         {
             SortRequested?.Invoke(index, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
@@ -173,10 +174,16 @@ internal sealed partial class ResultGridView
             Orientation = Orientation.Horizontal,
             Spacing = 0,
             VerticalAlignment = VerticalAlignment.Center,
-            Children = { typeGlyph, label, hit },
+            Children = { typeGlyph, label, SortIndicatorSlot(order), hit },
         });
         return header;
     }
+
+    /// <summary>列名右侧的排序指示槽：未排序留空位保持对齐；多列时与右侧按钮上的指示一致。</summary>
+    private static Control SortIndicatorSlot((bool Descending, int Priority)? order) =>
+        order is null
+            ? new Border { Width = 14, Margin = new Thickness(4, 0, 0, 0) }
+            : SortIndicator(order.Value.Descending, order.Value.Priority);
 
     /// <summary>DataGrip 表头那种小漏斗；启用筛选时填色，未启用只描边。</summary>
     private static Control FunnelGlyph(IBrush brush, bool filled = false) => new Avalonia.Controls.Shapes.Path
@@ -186,35 +193,48 @@ internal sealed partial class ResultGridView
         StrokeThickness = 1.1,
         Fill = filled ? brush : null,
         Stretch = Stretch.Uniform,
-        Width = 14,
-        Height = 14,
+        Width = 16,
+        Height = 16,
     };
 
-    /// <summary>上下两个实心小三角，替代字体里的 ⇅，避免 10px 下糊成两条竖线。</summary>
-    private static Control SortGlyph(bool active, bool descending)
+    /// <summary>
+    /// 排序指示：升序画向上实心三角，降序画向下实心三角；多列排序时箭头左侧挂优先级序号。
+    /// 未排序由调用方给空位，这里不画任何箭头。
+    /// </summary>
+    private static Control SortIndicator(bool descending, int priority)
     {
-        var canvas = new Canvas { Width = 10, Height = 16, VerticalAlignment = VerticalAlignment.Center };
-        var up = new Avalonia.Controls.Shapes.Path
+        var arrow = new Avalonia.Controls.Shapes.Path
         {
-            Data = Geometry.Parse("M0,6 L5,0 L10,6 Z"),
-            Fill = active && !descending ? Palette.Accent : Palette.Text,
+            Data = descending
+                ? Geometry.Parse("M0,2 L5,8 L10,2 Z")
+                : Geometry.Parse("M0,8 L5,2 L10,8 Z"),
+            Fill = Palette.Accent,
             Width = 10,
-            Height = 6,
+            Height = 8,
             Stretch = Stretch.Fill,
+            VerticalAlignment = VerticalAlignment.Center,
         };
-        var down = new Avalonia.Controls.Shapes.Path
+
+        var panel = new StackPanel
         {
-            Data = Geometry.Parse("M0,10 L5,16 L10,10 Z"),
-            Fill = active && descending ? Palette.Accent : Palette.Text,
-            Width = 10,
-            Height = 6,
-            Stretch = Stretch.Fill,
+            Orientation = Orientation.Horizontal,
+            Spacing = 4,
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center,
         };
-        Canvas.SetTop(up, 0);
-        Canvas.SetTop(down, 10);
-        canvas.Children.Add(up);
-        canvas.Children.Add(down);
-        return canvas;
+        if (priority > 1)
+        {
+            panel.Children.Add(new TextBlock
+            {
+                Text = priority.ToString(CultureInfo.InvariantCulture),
+                FontSize = 9,
+                Foreground = Palette.Accent,
+                VerticalAlignment = VerticalAlignment.Center,
+            });
+        }
+
+        panel.Children.Add(arrow);
+        return panel;
     }
 
     private static Control BuildCell(DataRow row, int index, bool numeric)

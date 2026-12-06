@@ -36,7 +36,7 @@ public static class GridQueryBuilder
         return quoted + " " + OperatorText(op) + " " + literal;
     }
 
-    /// <summary>多列排序按生效顺序拼 ORDER BY 子句（不含前导 order by）。</summary>
+    /// <summary>多列排序按生效顺序拼 ORDER BY 子句（不含前导 order by）；不处理 NULL 位置。</summary>
     public static string BuildOrderBy(IReadOnlyList<(string Column, bool Descending)> orders, SqlDialect dialect)
     {
         ArgumentNullException.ThrowIfNull(orders);
@@ -44,6 +44,81 @@ public static class GridQueryBuilder
             .Where(static order => !string.IsNullOrWhiteSpace(order.Column))
             .Select(order => CopyAsSql.Quote(order.Column, dialect) + (order.Descending ? " desc" : " asc"));
         return string.Join(", ", parts);
+    }
+
+    /// <summary>
+    /// 多列排序按生效顺序拼 ORDER BY 子句（不含前导 order by），NULL 位置按方言处理：
+    /// PG 用 <c>NULLS LAST/FIRST</c>；MySQL/SQLite 用 <c>IS NULL</c> 前置表达式；
+    /// SQL Server 用 <c>CASE WHEN col IS NULL</c> 前置表达式。
+    /// 口径：升序 NULL 排最后，降序 NULL 排最前。
+    /// </summary>
+    public static string BuildOrderByNulls(IReadOnlyList<(string Column, bool Descending)> orders, SqlDialect dialect)
+    {
+        ArgumentNullException.ThrowIfNull(orders);
+        var parts = orders
+            .Where(static order => !string.IsNullOrWhiteSpace(order.Column))
+            .Select(order => NullAwareColumn(order.Column, order.Descending, dialect));
+        return string.Join(", ", parts);
+    }
+
+    /// <summary>单列排序片段，含方言对应的 NULL 位置处理。</summary>
+    private static string NullAwareColumn(string column, bool descending, SqlDialect dialect)
+    {
+        var quoted = CopyAsSql.Quote(column, dialect);
+        var direction = descending ? " desc" : " asc";
+        return dialect switch
+        {
+            // PostgreSQL 原生支持 NULLS FIRST/LAST。
+            SqlDialect.Postgres => quoted + direction + (descending ? " nulls first" : " nulls last"),
+            // MySQL / SQLite：IS NULL 结果 0/1，升序把非空排前，降序把 NULL 排前。
+            SqlDialect.MySql or SqlDialect.Sqlite =>
+                "(" + quoted + " is null)" + (descending ? " desc" : " asc") + ", " + quoted + direction,
+            // SQL Server 没有 IS NULL 排序修饰，用 CASE 表达式把 NULL 顶到首尾。
+            SqlDialect.SqlServer =>
+                "(case when " + quoted + " is null then " + (descending ? "0" : "1") + " else " + (descending ? "1" : "0")
+                + " end) asc, " + quoted + direction,
+            _ => quoted + direction,
+        };
+    }
+
+    /// <summary>
+    /// 表头三态循环：升序 → 降序 → 不排序。单击只留当前列；Shift 单击在现有排序里追加/循环。
+    /// 返回新的排序列表（按点击先后排序）；降序再点一次即把该列移出。
+    /// </summary>
+    public static IReadOnlyList<(string Column, bool Descending)> NextOrder(
+        IReadOnlyList<(string Column, bool Descending)> current, string column, bool append)
+    {
+        ArgumentNullException.ThrowIfNull(current);
+        ArgumentException.ThrowIfNullOrWhiteSpace(column);
+
+        var result = new List<(string Column, bool Descending)>();
+        var matchIndex = -1;
+        for (var i = 0; i < current.Count; i++)
+        {
+            if (current[i].Column.Equals(column, StringComparison.OrdinalIgnoreCase))
+            {
+                matchIndex = i;
+            }
+            else if (append)
+            {
+                result.Add(current[i]);
+            }
+        }
+
+        if (matchIndex >= 0)
+        {
+            // 升序 → 降序；降序 → 不排序（不加回结果）。
+            if (!current[matchIndex].Descending)
+            {
+                result.Add((column, true));
+            }
+        }
+        else
+        {
+            result.Add((column, false));
+        }
+
+        return result;
     }
 
     /// <summary>把值按 like 口径包成含 % 的模式串；空值退回原样。</summary>

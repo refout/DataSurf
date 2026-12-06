@@ -1,5 +1,6 @@
 using System.Globalization;
 using DataSurf.Abstractions;
+using DataSurf.Core.Sql;
 
 namespace DataSurf.Desktop.Schema;
 
@@ -146,26 +147,41 @@ internal sealed partial class TableDocument
         }
 
         var name = names[index];
-        var existing = _orders.FindIndex(order => order.Column.Equals(name, StringComparison.OrdinalIgnoreCase));
-        if (!append)
+        if (descending.HasValue)
         {
-            var target = descending ?? (existing >= 0 && !_orders[existing].Descending);
-            _orders.Clear();
-            _orders.Add((name, target));
-        }
-        else if (existing >= 0)
-        {
-            _orders[existing] = (name, !_orders[existing].Descending);
+            var existing = _orders.FindIndex(order => order.Column.Equals(name, StringComparison.OrdinalIgnoreCase));
+            if (existing >= 0)
+            {
+                _orders[existing] = (name, descending.Value);
+            }
+            else
+            {
+                _orders.Add((name, descending.Value));
+            }
         }
         else
         {
-            _orders.Add((name, false));
+            // 三态循环：升序 → 降序 → 不排序；Shift 追加多列，优先级按点击先后。
+            var next = GridQueryBuilder.NextOrder(_orders, name, append);
+            _orders.Clear();
+            _orders.AddRange(next);
         }
 
         _orderByClause = string.Empty;
         _offset = 0;
         _totalRows = null;
         _orderBy.Text = string.Join(", ", _orders.Select(order => Quote(order.Column) + (order.Descending ? " desc" : " asc")));
+        await ReloadAsync();
+    }
+
+    /// <summary>清除全部回库排序，回到主键/原始行序并重载第一页。</summary>
+    private async Task ClearSortAsync()
+    {
+        _orders.Clear();
+        _orderByClause = string.Empty;
+        _offset = 0;
+        _totalRows = null;
+        _orderBy.Text = string.Empty;
         await ReloadAsync();
     }
 
