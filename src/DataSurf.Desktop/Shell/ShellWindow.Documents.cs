@@ -792,6 +792,7 @@ internal sealed partial class ShellWindow
         }
         else if (doc is TableDocument table)
         {
+            table.Release();
             _tableDocs.Remove(table);
             _docHost.Children.Remove(table);
         }

@@ -77,9 +77,16 @@ internal static class Icons
     public static Control Solid(string name, double size = 16, IBrush? brush = null) =>
         Make(name, size, brush, IconVariant.Filled);
 
+    /// <summary>图标元数据（语义名 → 字形枚举）的有界 LRU 缓存；容量 256，超出淘汰最久未用。</summary>
+    private static readonly BoundedResourceCache<string, Icon> IconCache = new(256);
+
+    /// <summary>自检回读图标缓存命中 / 淘汰统计。</summary>
+    internal static (int Count, int Capacity, long Hits, long Misses, long Evictions) IconCacheStatsForTest() =>
+        IconCache.StatsForTest();
+
     private static FluentIcon Make(string name, double size, IBrush? brush, IconVariant variant) => new()
     {
-        Icon = Map.TryGetValue(name, out var icon) ? icon : Icon.CircleSmall,
+        Icon = IconCache.GetOrAdd(name, n => Map.TryGetValue(n, out var found) ? found : Icon.CircleSmall),
         IconVariant = variant,
         IconSize = IconSize.Resizable,
         FontSize = size,

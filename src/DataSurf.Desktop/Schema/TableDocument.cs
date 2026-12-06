@@ -674,6 +674,23 @@ internal sealed partial class TableDocument : UserControl
         return control;
     }
 
+    /// <summary>
+    /// 关闭页签时释放：取消在飞读取与行数统计、释放结果集与历史/排序状态，
+    /// 避免异步续体或残留集合把文档挂住；事件订阅随文档与网格一同回收。
+    /// </summary>
+    internal void Release()
+    {
+        _loadCts?.Cancel();
+        _loadCts?.Dispose();
+        _loadCts = null;
+        _countCancel?.Cancel();
+        _countCancel?.Dispose();
+        _countCancel = null;
+        _lastResult = null;
+        _historyEntries.Clear();
+        _orders.Clear();
+    }
+
     /// <summary>页签标识：schema.table，重复双击只切页签不再开新的。</summary>
     public string Key { get; }
 

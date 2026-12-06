@@ -49,6 +49,7 @@
 
 目标：一条命令跑完第 1 节核心路径，产出截图与断言结果。
 
+
 ### 4.1 入口命令
 
 在仓库根目录执行（PowerShell 7）：
@@ -77,3 +78,10 @@ pwsh tools/run-ui-smoke.ps1
 驱动修正后复跑（20261207-0055）：**`SMOKE total=10 pass=10 fail=0`**，产物目录 `artifacts/ui-smoke/20261207-0055/`。
 
 门禁：`fail>0` 退出码非 0，不允许合并；新批次 PR 必须附本次 smoke 目录路径。构建 0 警告、`dotnet test` 494 通过 0 失败、`dotnet format --verify-no-changes` 通过。
+
+### 4.4 MEM-SAFE 内存冒烟
+
+- 入口：`DS_UI_MEMORY=1` 自检，命令 `pwsh tools/run-ui-memory.ps1`；逐行 `MEMORY round=<n> managed=<bytes> loh=<bytes> docAlive=<0/1>`，汇总 `MEMORY total=20 growth=<MB> monotonic=<0/1>` 与 `MEMORY released=<0/1>`。
+- 场景：10 万行结果 → 滚动 → 排序 → 过滤 → 关闭页签，循环 20 轮；每轮强制 GC 后采样托管堆与 LOH。
+- 产物：`artifacts/ui-memory/<yyyyMMdd-HHmm>/` 下 `memory-result.txt`、`memory-curve.csv`（20 轮曲线）、桌面日志；审计结论见 `artifacts/mem-safety/mem-report.md`。
+- 判据：`monotonic=1`（托管堆逐轮不回落）或 `released=0`（关闭后文档 / 网格 / 结果集弱引用仍可达）不允许合并；首末差与中位偏差写进报告。
