@@ -356,7 +356,7 @@ internal sealed partial class ResultGridView
         return builder.ToString();
     }
 
-    /// <summary>带表头的 CSV；字段含逗号、引号或换行时按 RFC 4180 转义。</summary>
+    /// <summary>按当前 CSV 选项生成文本；分隔符、引号、表头与 NULL 占位都吃面板设置。</summary>
     private string CsvText()
     {
         if (_result is null)
@@ -364,15 +364,14 @@ internal sealed partial class ResultGridView
             return string.Empty;
         }
 
-        var builder = new System.Text.StringBuilder();
-        builder.AppendLine(string.Join(",", ColumnNames.Select(CsvField)));
-        foreach (var row in _rows)
-        {
-            builder.AppendLine(string.Join(",", Enumerable.Range(0, _result.Columns.Count)
-                .Select(column => CsvField(Format(row.Current(column))))));
-        }
-
-        return builder.ToString();
+        var options = CsvOptions;
+        var headers = ColumnNames.ToArray();
+        var rows = _rows.Select(row => Enumerable.Range(0, _result.Columns.Count)
+            .Select(column => row.Current(column) is null or DBNull
+                ? options.NullText
+                : Format(row.Current(column)))
+            .ToArray());
+        return CsvExportOptions.Build(headers, rows, options);
     }
 
     private static string CsvField(string value) =>

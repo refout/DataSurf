@@ -82,11 +82,16 @@ internal sealed partial class ResultGridView
         ToolTip.SetTip(typeGlyph, typeName);
         var label = new TextBlock
         {
-            Text = name,
+            Text = name + MarkerSuffix(index),
             FontSize = 13,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
         };
+        var encoding = _markers.GetEncoding(index);
+        if (encoding.Length > 0)
+        {
+            ToolTip.SetTip(label, name + " · " + encoding);
+        }
         var hit = new TextBlock
         {
             FontSize = 10,
