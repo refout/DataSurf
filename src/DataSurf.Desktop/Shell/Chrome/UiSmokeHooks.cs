@@ -27,4 +27,14 @@ internal sealed partial class ShellWindow
 
     /// <summary>打开设置窗口，供冒烟核对行高/超时/主题持久化。</summary>
     internal Window UiSmokeOpenSettingsWindow() => CreateSettingsForTest();
+
+    /// <summary>自检钩子：打开快捷键帮助窗（InfoWindow 口径同菜单「帮助 → 快捷键…」）。</summary>
+    internal InfoWindow UiSmoke2OpenShortcutsForTest() => new(
+        "Shortcuts",
+        "DataSurf Keymap",
+        "F5 / Ctrl+Enter    执行光标处语句\n" +
+        "Ctrl+Shift+Enter  执行整个脚本\n" +
+        "Ctrl+Alt+L        格式化 SQL\n" +
+        "Ctrl+D            复制选中或当前行\n" +
+        "Ctrl+/            切换行注释");
 }

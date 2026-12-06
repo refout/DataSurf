@@ -1,0 +1,126 @@
+﻿SMOKE2 step=1 name=shell-ready ok=1 ms=0 detail=docs=1
+SMOKE2 step=2 name=connect-ok ok=1 ms=3673 detail=provider=mysql schema=datasurf_probe
+SMOKE2 step=3 name=connect-fail ok=1 ms=654 detail=err=Access denied for user 'root'@'10.0.0.19' (using password: YES)
+SMOKE2 step=4 name=dialog-fields ok=1 ms=255 detail=pages=5 profile=1
+SMOKE2 step=5 name=tree-refresh ok=1 ms=3483 detail=objects=5
+SMOKE2 step=6 name=tree-search ok=1 ms=458 detail=selected=0
+SMOKE2 step=7 name=tree-menu ok=0 ms=29 detail=EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+SMOKE2 step=8 name=ddl-preview ok=0 ms=65 detail=EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+SMOKE2 step=9 name=dependency ok=0 ms=24 detail=EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+SMOKE2 step=10 name=er-diagram ok=0 ms=34 detail=EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+SMOKE2 step=11 name=open-table ok=0 ms=44 detail=EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+SMOKE2 step=12 name=grid-sort ok=0 ms=25 detail=EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+SMOKE2 step=13 name=grid-filter ok=0 ms=30 detail=EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+SMOKE2 step=14 name=grid-select ok=0 ms=53 detail=EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+SMOKE2 step=15 name=grid-edit ok=0 ms=22 detail=EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+SMOKE2 step=16 name=value-editor ok=0 ms=36 detail=EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+SMOKE2 step=17 name=transpose ok=0 ms=39 detail=EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+SMOKE2 step=18 name=aggregate ok=0 ms=22 detail=EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+SMOKE2 step=19 name=export-csv ok=0 ms=0 detail=result=null
+SMOKE2 step=20 name=export-json ok=0 ms=0 detail=result=null
+SMOKE2 step=21 name=export-xlsx ok=0 ms=0 detail=result=null
+SMOKE2 step=22 name=console-execute ok=0 ms=33 detail=EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+SMOKE2 step=23 name=console-plan ok=0 ms=48 detail=EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+SMOKE2 step=24 name=console-params ok=1 ms=7 detail=params=2 keys=a,b
+SMOKE2 step=25 name=tx-commit ok=0 ms=31 detail=EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+SMOKE2 step=26 name=tx-rollback ok=0 ms=39 detail=EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+SMOKE2 step=27 name=history ok=0 ms=45 detail=EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+SMOKE2 step=28 name=format-sql ok=1 ms=5 detail=len=30
+SMOKE2 step=29 name=split-stmts ok=1 ms=2 detail=STMT=2|select 1 ;; select 2
+SMOKE2 step=30 name=settings-persist ok=1 ms=20 detail=rowHeight=34 connectTimeout=30
+SMOKE2 step=31 name=keymap-conflict ok=1 ms=2 detail=conflicts=1
+SMOKE2 step=32 name=settings-reset ok=1 ms=795 detail=uiFontSize=12
+SMOKE2 step=33 name=language-switch ok=1 ms=358 detail=en=1 zh=1
+SMOKE2 step=34 name=help-shortcuts ok=1 ms=549 detail=title=Shortcuts
+SMOKE2 step=35 name=close-all ok=1 ms=323 detail=docs=0
+SMOKE2 total=35 pass=15 fail=20 provider=mysql
+
+缺陷清单：
+- tree-menu :: EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+- ddl-preview :: EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+- dependency :: EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+- er-diagram :: EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+- open-table :: EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+- grid-sort :: EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+- grid-filter :: EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+- grid-select :: EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+- grid-edit :: EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+- value-editor :: EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+- transpose :: EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+- aggregate :: EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+- export-csv :: result=null
+- export-json :: result=null
+- export-xlsx :: result=null
+- console-execute :: EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+- console-plan :: EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+- tx-commit :: EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+- tx-rollback :: EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14
+- history :: EX=ProviderException:schema "datasurf_probe" does not exist | inner=3F000: schema "datasurf_probe" does not exist
+
+POSITION: 14

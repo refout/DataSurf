@@ -1,0 +1,48 @@
+﻿SMOKE2 step=1 name=shell-ready ok=1 ms=0 detail=docs=1
+SMOKE2 step=2 name=connect-ok ok=1 ms=248 detail=provider=sqlite schema=
+SMOKE2 step=3 name=connect-fail ok=1 ms=607 detail=err=选一个数据库文件
+SMOKE2 step=4 name=dialog-fields ok=1 ms=255 detail=pages=5 profile=0
+SMOKE2 step=5 name=tree-refresh ok=1 ms=974 detail=objects=1
+SMOKE2 step=6 name=tree-search ok=1 ms=983 detail=selected=0
+SMOKE2 step=7 name=tree-menu ok=1 ms=1227 detail=headers=63 sample=新建|新建查询|表…
+SMOKE2 step=8 name=ddl-preview ok=0 ms=1244 detail=EX=ArgumentException:没有列信息，无法生成 DDL (Parameter 'columns')
+SMOKE2 step=9 name=dependency ok=1 ms=471 detail=REFERENCING count=0 first=- hasSql=0
+SMOKE2 step=10 name=er-diagram ok=1 ms=2004 detail=shot=1
+SMOKE2 step=11 name=open-table ok=0 ms=1088 detail=rows=0 cols=0
+SMOKE2 step=12 name=grid-sort ok=1 ms=1385 detail=asc=alpha,beta,delta,gamma desc=gamma,delta,beta,alpha
+SMOKE2 step=13 name=grid-filter ok=1 ms=1178 detail=total=4 filtered=1 restored=4
+SMOKE2 step=14 name=grid-select ok=0 ms=1310 detail=row= selected=
+SMOKE2 step=15 name=grid-edit ok=0 ms=1821 detail=afterCommit=alpha afterRevert=alpha
+SMOKE2 step=16 name=value-editor ok=0 ms=843 detail=grid-empty
+SMOKE2 step=17 name=transpose ok=0 ms=912 detail=text=0 chars
+SMOKE2 step=18 name=aggregate ok=0 ms=948 detail=grid-empty
+SMOKE2 step=19 name=export-csv ok=0 ms=0 detail=result=null
+SMOKE2 step=20 name=export-json ok=0 ms=0 detail=result=null
+SMOKE2 step=21 name=export-xlsx ok=0 ms=0 detail=result=null
+SMOKE2 step=22 name=console-execute ok=1 ms=799 detail=first=1
+SMOKE2 step=23 name=console-plan ok=1 ms=706 detail=plan=41 chars
+SMOKE2 step=24 name=console-params ok=1 ms=1 detail=params=2 keys=a,b
+SMOKE2 step=25 name=tx-commit ok=1 ms=347 detail=after=smoke2-commit
+SMOKE2 step=26 name=tx-rollback ok=1 ms=239 detail=after=alpha
+SMOKE2 step=27 name=history ok=1 ms=546 detail=history=200
+SMOKE2 step=28 name=format-sql ok=1 ms=3 detail=len=30
+SMOKE2 step=29 name=split-stmts ok=1 ms=1 detail=STMT=2|select 1 ;; select 2
+SMOKE2 step=30 name=settings-persist ok=1 ms=12 detail=rowHeight=34 connectTimeout=30
+SMOKE2 step=31 name=keymap-conflict ok=1 ms=2 detail=conflicts=1
+SMOKE2 step=32 name=settings-reset ok=1 ms=291 detail=uiFontSize=12
+SMOKE2 step=33 name=language-switch ok=1 ms=328 detail=en=1 zh=1
+SMOKE2 step=34 name=help-shortcuts ok=1 ms=521 detail=title=Shortcuts
+SMOKE2 step=35 name=close-all ok=1 ms=313 detail=docs=0
+SMOKE2 total=35 pass=25 fail=10 provider=sqlite
+
+缺陷清单：
+- ddl-preview :: EX=ArgumentException:没有列信息，无法生成 DDL (Parameter 'columns')
+- open-table :: rows=0 cols=0
+- grid-select :: row= selected=
+- grid-edit :: afterCommit=alpha afterRevert=alpha
+- value-editor :: grid-empty
+- transpose :: text=0 chars
+- aggregate :: grid-empty
+- export-csv :: result=null
+- export-json :: result=null
+- export-xlsx :: result=null

@@ -938,6 +938,15 @@ public partial class App
             }
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_SMOKE2") == "1")
+        {
+            var smoke2Failed = await UiSmoke2Runner.RunAsync(window);
+            if (smoke2Failed > 0)
+            {
+                selfCheckFailed = 1;
+            }
+        }
+
         if (Environment.GetEnvironmentVariable("DS_UI_SETTINGS1") == "1")
         {
             await Settings1SelfCheck.RunAsync(window);
