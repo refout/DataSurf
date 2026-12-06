@@ -2331,11 +2331,11 @@ M5 的命名管道接管不在本批范围，见架构文档 9.5 节。
 | F05-334 | Database.JoinAcrossDataSources | 结构树菜单“跨数据源联表…” | Schema/SchemaTree.cs:1867；Schema/DdlRestGuard.cs:14 |
 | F05-335 | DatabaseView.DropAction | 结构树菜单“删除表…/删除视图…/删除序列…” | Schema/SchemaTree.cs:1786、:1790 |
 | F05-336 | DatabaseView.OpenFamilyAction | 结构树菜单“相关对象（家族）…” | Schema/SchemaTree.cs:1863、:1864；Schema/SchemaRestFamily.cs:13 |
-| F05-337 | ToggleBookmarkA | 字母书签菜单 A 设置项 | Shell/ShellWindow.BookmarkLetters.cs:79、:29 SetBookmarkLetter |
-| F05-338 | GotoBookmarkA | 字母书签菜单 A 跳转项 | Shell/ShellWindow.BookmarkLetters.cs:83、:43 GoToBookmarkLetter |
-| F05-339 | ToggleBookmarkB | 字母书签菜单 B 设置项 | Shell/ShellWindow.BookmarkLetters.cs:79、:29 SetBookmarkLetter |
-| F05-340 | GotoBookmarkB | 字母书签菜单 B 跳转项 | Shell/ShellWindow.BookmarkLetters.cs:83、:43 GoToBookmarkLetter |
-| F05-341 | ToggleBookmarkWithMnemonic | 菜单“助记符书签…” | Shell/ShellWindow.Menus.cs:135；Shell/ShellWindow.NavRest.cs:9；Workspace/MnemonicBookmarkWindow.cs:17 |
+| F05-337 | ToggleBookmarkA | 字母书签菜单 A 设置项 | Shell/ShellWindow.Menus.cs:797；Shell/ShellWindow.BookmarkLetters.cs:70、:79、:29 SetBookmarkLetter |
+| F05-338 | GotoBookmarkA | 字母书签菜单 A 跳转项 | Shell/ShellWindow.Menus.cs:797；Shell/ShellWindow.BookmarkLetters.cs:70、:83、:43 GoToBookmarkLetter |
+| F05-339 | ToggleBookmarkB | 字母书签菜单 B 设置项 | Shell/ShellWindow.Menus.cs:797；Shell/ShellWindow.BookmarkLetters.cs:70、:79、:29 SetBookmarkLetter |
+| F05-340 | GotoBookmarkB | 字母书签菜单 B 跳转项 | Shell/ShellWindow.Menus.cs:797；Shell/ShellWindow.BookmarkLetters.cs:70、:83、:43 GoToBookmarkLetter |
+| F05-341 | ToggleBookmarkWithMnemonic | 菜单“助记符书签…” | Shell/ShellWindow.Menus.cs:135；Shell/ShellWindow.NavRest.cs:9；Shell/ShellWindow.BookmarkLetters.cs:29、:98；Workspace/MnemonicBookmarkWindow.cs:17 |
 | F05-342 | Switcher | 菜单“切换器…” | Shell/ShellWindow.Switcher.cs:11；Workspace/SwitcherOverlay.cs:73 |
 | F05-343 | SwitcherForward | 菜单“切换器下一个” | Shell/ShellWindow.Switcher.cs:27；Workspace/SwitcherOverlay.cs:86 |
 | F05-344 | SwitcherBackward | 菜单“切换器上一个” | Shell/ShellWindow.Switcher.cs:29；Workspace/SwitcherOverlay.cs:86 |
