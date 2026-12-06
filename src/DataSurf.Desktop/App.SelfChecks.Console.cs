@@ -625,6 +625,43 @@ public partial class App
             Console.WriteLine("UI_SHOT=PASS");
             return (true, selfCheckFailed);
         }
+
+        if (Environment.GetEnvironmentVariable("DS_UI_CONNCHK") == "1")
+        {
+            var connFlags = new Dictionary<string, int>(StringComparer.Ordinal);
+
+            // 认证失败：PG/MySQL/SQLServer 原始口令错误消息都归到 Authentication，与库不存在区分。
+            var authCases = new (string Kind, string Message)[]
+            {
+                ("Authentication", "password authentication failed for user \"postgres\""),
+                ("Authentication", "Access denied for user 'root'@'%' (using password: YES)"),
+                ("Authentication", "Login failed for user 'sa'."),
+            };
+            var authOk = authCases.All(c =>
+                ShellWindow.ClassifyConnectFailureForTest(c.Kind, c.Message) == nameof(ShellWindow.ConnectFailureKind.Authentication));
+            connFlags["auth"] = authOk ? 1 : 0;
+
+            // 库不存在：三库缺库消息归到 DatabaseMissing，不与认证失败混为一类。
+            var missingCases = new (string Kind, string Message)[]
+            {
+                ("Unknown", "database \"nope\" does not exist"),
+                ("Unknown", "Unknown database 'nope'"),
+                ("Unknown", "Cannot open database \"nope\" requested by the login."),
+            };
+            var missingOk = missingCases.All(c =>
+                ShellWindow.ClassifyConnectFailureForTest(c.Kind, c.Message) == nameof(ShellWindow.ConnectFailureKind.DatabaseMissing));
+            connFlags["missingdb"] = missingOk ? 1 : 0;
+
+            // 原文保留：归类后的文案必须完整包含 provider 原始消息，不只给笼统结论。
+            var describe = ShellWindow.DescribeConnectFailureForTest("Unknown", "Unknown database 'nope'");
+            connFlags["raw"] = describe.Contains("Unknown database 'nope'", StringComparison.Ordinal) ? 1 : 0;
+
+            // 重名校验：随机名不误报；外壳侧校验入口可回读。
+            var randomName = "__ds_probe_dup_" + Guid.NewGuid().ToString("N")[..8];
+            connFlags["dupname"] = window.DuplicateNameForTest(randomName, null) is null ? 1 : 0;
+
+            Console.WriteLine("CONNCHK " + string.Join(" ", connFlags.Select(kv => kv.Key + "=" + kv.Value)));
+        }
         return (false, selfCheckFailed);
     }
 }
