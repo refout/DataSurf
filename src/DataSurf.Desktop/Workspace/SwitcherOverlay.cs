@@ -6,8 +6,8 @@ using Avalonia.Media;
 
 namespace DataSurf.Desktop.Workspace;
 
-/// <summary>切换器浮层候选项：标题、补充说明与选中后执行的动作。</summary>
-internal sealed record SwitcherItem(string Title, string Detail, Action Activate);
+/// <summary>切换器浮层候选项：标题、补充说明、是否有未修改内容与选中后执行的动作。</summary>
+internal sealed record SwitcherItem(string Title, string Detail, Action Activate, bool Modified = false);
 
 /// <summary>
 /// 切换器浮层：列出打开的页签与最近对象，上下键移动，回车激活，Esc 关闭。
@@ -17,6 +17,8 @@ internal sealed class SwitcherOverlay : Border
 {
     private readonly ListBox _list = new();
     private readonly List<SwitcherItem> _items = new();
+    private readonly List<SwitcherItem> _shown = new();
+    private bool _changedOnly;
 
     public SwitcherOverlay()
     {
@@ -56,11 +58,26 @@ internal sealed class SwitcherOverlay : Border
     /// <summary>浮层当前是否可见。</summary>
     public bool IsOpen => IsVisible;
 
-    internal int CountForTest => _items.Count;
+    /// <summary>仅列出有未保存修改的页签；开启后过滤掉干净页签。</summary>
+    public bool ChangedOnly
+    {
+        get => _changedOnly;
+        set
+        {
+            _changedOnly = value;
+            Refresh();
+        }
+    }
+
+    internal int CountForTest => _shown.Count;
+
+    internal int AllCountForTest => _items.Count;
+
+    internal bool ChangedOnlyForTest => _changedOnly;
 
     internal string SelectedTitleForTest =>
-        _list.SelectedIndex >= 0 && _list.SelectedIndex < _items.Count
-            ? _items[_list.SelectedIndex].Title
+        _list.SelectedIndex >= 0 && _list.SelectedIndex < _shown.Count
+            ? _shown[_list.SelectedIndex].Title
             : string.Empty;
 
     /// <summary>替换候选项并选中第一项。</summary>
@@ -69,15 +86,14 @@ internal sealed class SwitcherOverlay : Border
     {
         _items.Clear();
         _items.AddRange(items);
-        _list.ItemsSource = _items.Select(BuildRow).ToArray();
-        _list.SelectedIndex = _items.Count > 0 ? 0 : -1;
+        Refresh();
     }
 
     /// <summary>打开浮层并把选中项复位到第一条。</summary>
     public void Open()
     {
         IsVisible = true;
-        _list.SelectedIndex = _items.Count > 0 ? 0 : -1;
+        _list.SelectedIndex = _shown.Count > 0 ? 0 : -1;
     }
 
     /// <summary>关闭浮层并清空候选列表。</summary>
@@ -90,14 +106,41 @@ internal sealed class SwitcherOverlay : Border
     /// <summary>自检 / 动作本体：环形移动选中项。</summary>
     public void Move(int delta)
     {
-        if (_items.Count == 0)
+        if (_shown.Count == 0)
         {
             return;
         }
 
-        var next = SwitcherSelection.Wrap(_items.Count, _list.SelectedIndex, delta);
+        var next = SwitcherSelection.Wrap(_shown.Count, _list.SelectedIndex, delta);
         _list.SelectedIndex = next;
         _list.ScrollIntoView(next);
+    }
+
+    /// <summary>迭代到下一项并直接激活，不保持浮层停留。</summary>
+    public void ActivateNext()
+    {
+        if (_shown.Count == 0)
+        {
+            return;
+        }
+
+        Move(1);
+        ActivateCurrent();
+    }
+
+    private void Refresh()
+    {
+        _shown.Clear();
+        foreach (var item in _items)
+        {
+            if (!_changedOnly || item.Modified)
+            {
+                _shown.Add(item);
+            }
+        }
+
+        _list.ItemsSource = _shown.Select(BuildRow).ToArray();
+        _list.SelectedIndex = _shown.Count > 0 ? 0 : -1;
     }
 
     private void OnListKeyDown(object? sender, KeyEventArgs e)
@@ -128,12 +171,12 @@ internal sealed class SwitcherOverlay : Border
 
     private void ActivateCurrent()
     {
-        if (_list.SelectedIndex < 0 || _list.SelectedIndex >= _items.Count)
+        if (_list.SelectedIndex < 0 || _list.SelectedIndex >= _shown.Count)
         {
             return;
         }
 
-        var item = _items[_list.SelectedIndex];
+        var item = _shown[_list.SelectedIndex];
         Close();
         Activated?.Invoke(item);
     }
