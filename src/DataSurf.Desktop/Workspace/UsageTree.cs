@@ -1,4 +1,5 @@
 using DataSurf.Core.Schema;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace;
 
@@ -135,34 +136,34 @@ internal static class UsageTreeBuilder
 
     private static (string Key, string Label) ByScope(UsageHit hit) =>
         hit.ReferenceKind.Equals("catalog", StringComparison.Ordinal)
-            ? ("scope:catalog", "目录依赖")
-            : ("scope:definition", "正文定义");
+            ? ("scope:catalog", Ui.T("Scope Catalog"))
+            : ("scope:definition", Ui.T("Scope Definition"));
 
     private static (string Key, string Label) ByUsageType(UsageHit hit)
     {
         if (hit.IsComment)
         {
-            return ("type:comment", "注释引用");
+            return ("type:comment", Ui.T("Type Comment"));
         }
 
         if (hit.IsImport)
         {
-            return ("type:import", "导入声明");
+            return ("type:import", Ui.T("Type Import"));
         }
 
         return hit.Access switch
         {
-            "write" => ("type:write", "写访问"),
-            "read" => ("type:read", "读访问"),
-            _ => ("type:plain", "普通引用"),
+            "write" => ("type:write", Ui.T("Write Access")),
+            "read" => ("type:read", Ui.T("Read Access")),
+            _ => ("type:plain", Ui.T("Plain Reference")),
         };
     }
 
     private static string AccessLabel(string access) => access switch
     {
-        "write" => "写访问",
-        "read" => "读访问",
-        _ => "未标注",
+        "write" => Ui.T("Write Access"),
+        "read" => Ui.T("Read Access"),
+        _ => Ui.T("Unmarked"),
     };
 
     private static string Qualified(UsageHit hit) => hit.ObjectSchema + "." + hit.ObjectName;

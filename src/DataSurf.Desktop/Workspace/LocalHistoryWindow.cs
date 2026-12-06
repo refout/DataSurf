@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Core.History;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace;
 
@@ -19,7 +20,7 @@ internal sealed class LocalHistoryWindow : Window
     private readonly ListBox _list = new();
     private readonly TextBox _preview = new();
     private readonly TextBlock _status = new();
-    private readonly Button _restoreButton = new() { Content = "恢复此版本", FontSize = 12 };
+    private readonly Button _restoreButton = new() { Content = Ui.T("Restore This Version"), FontSize = 12 };
     private IReadOnlyList<EditorHistoryEntry> _entries = Array.Empty<EditorHistoryEntry>();
 
     public LocalHistoryWindow(EditorHistoryStore store, string source, Action<string> restore)
@@ -30,7 +31,7 @@ internal sealed class LocalHistoryWindow : Window
         _source = source;
         _restore = restore;
 
-        Title = "本地历史 · " + source;
+        Title = Ui.T("Local History Title", source);
         Width = 880;
         Height = 560;
         MinWidth = 620;
@@ -60,7 +61,7 @@ internal sealed class LocalHistoryWindow : Window
         listHost.Children.Add(_status);
         listHost.Children.Add(_list);
 
-        var close = new Button { Content = "关闭", FontSize = 12 };
+        var close = new Button { Content = Ui.T("Close"), FontSize = 12 };
         close.Click += (_, _) => Close();
         _restoreButton.IsEnabled = false;
         _restoreButton.Click += (_, _) => RestoreSelected();
@@ -110,12 +111,12 @@ internal sealed class LocalHistoryWindow : Window
         _list.Items.Clear();
         if (_entries.Count == 0)
         {
-            _status.Text = "还没有历史快照；保存或执行一次查询后会留下版本";
+            _status.Text = Ui.T("No History Snapshots");
             _preview.Text = string.Empty;
             return;
         }
 
-        _status.Text = "共 " + _entries.Count + " 个快照，选中预览，双击恢复";
+        _status.Text = Ui.T("Snapshots Summary", _entries.Count);
         foreach (var entry in _entries)
         {
             var firstLine = entry.Content.Split('\n')[0].Trim();
@@ -176,7 +177,7 @@ internal sealed class LocalHistoryWindow : Window
         var content = _store.Read(_source, entry.Id);
         if (content is null)
         {
-            _status.Text = "这个快照的内容读不到了";
+            _status.Text = Ui.T("Snapshot Content Unreadable");
             return;
         }
 

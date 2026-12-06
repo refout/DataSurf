@@ -12,10 +12,17 @@ public class FileSizeGuardTests
 
         foreach (var file in Directory.GetFiles(RepositoryModel.SrcDir, "*.cs", SearchOption.AllDirectories))
         {
+            var rel = Path.GetRelativePath(RepositoryModel.RepoRoot, file).Replace('\\', '/');
+
+            // 机器生成产物（obj/、**/Generated/**、*.g.cs）不参与手写文件行数守卫。
+            if (rel.Contains("/obj/") || rel.Contains("/Generated/") || rel.EndsWith(".g.cs"))
+            {
+                continue;
+            }
+
             var lines = File.ReadAllLines(file).Length;
             if (lines > MaxLines)
             {
-                var rel = Path.GetRelativePath(RepositoryModel.RepoRoot, file).Replace('\\', '/');
                 violations.Add($"{rel}：{lines} 行（上限 {MaxLines}）");
             }
         }

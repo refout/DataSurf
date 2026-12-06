@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace;
 /// <summary>书签列表里的一条：来源类型、助记符 / 编号、行号与该行文本。</summary>
@@ -87,7 +88,7 @@ internal sealed class BookmarksListView : Window
         _options = options ?? new BookmarkViewOptions();
         _types = types ?? BookmarkTypeModel.Default;
         _types.Changed += Refresh;
-        Title = "书签";
+        Title = Ui.T("Bookmarks");
         Width = 620;
         Height = 460;
         MinWidth = 460;
@@ -98,25 +99,25 @@ internal sealed class BookmarksListView : Window
         _list.Background = Brushes.Transparent;
         _list.SelectionChanged += (_, _) => OnSelectionChanged();
 
-        _previewButton = new Button { Content = "定位预览", Margin = new Thickness(0, 0, 8, 0) };
+        _previewButton = new Button { Content = Ui.T("Preview Location"), Margin = new Thickness(0, 0, 8, 0) };
         _previewButton.Click += (_, _) => PreviewSelected();
-        _openButton = new Button { Content = "打开", Margin = new Thickness(0, 0, 8, 0) };
+        _openButton = new Button { Content = Ui.T("Open"), Margin = new Thickness(0, 0, 8, 0) };
         _openButton.Click += (_, _) => OpenSelected();
-        _renameButton = new Button { Content = "重命名", Margin = new Thickness(0, 0, 8, 0) };
+        _renameButton = new Button { Content = Ui.T("Rename"), Margin = new Thickness(0, 0, 8, 0) };
         _renameButton.Click += (_, _) => RenameSelected();
-        _moveUpButton = new Button { Content = "上移", Margin = new Thickness(0, 0, 8, 0) };
+        _moveUpButton = new Button { Content = Ui.T("Move Up"), Margin = new Thickness(0, 0, 8, 0) };
         _moveUpButton.Click += (_, _) => MoveSelected(-1);
-        _moveDownButton = new Button { Content = "下移", Margin = new Thickness(0, 0, 8, 0) };
+        _moveDownButton = new Button { Content = Ui.T("Move Down"), Margin = new Thickness(0, 0, 8, 0) };
         _moveDownButton.Click += (_, _) => MoveSelected(1);
-        _sortButton = new Button { Content = "按行号排序", Margin = new Thickness(0, 0, 8, 0) };
+        _sortButton = new Button { Content = Ui.T("Sort by Line Number"), Margin = new Thickness(0, 0, 8, 0) };
         _sortButton.Click += (_, _) => SortByLine();
-        _deleteButton = new Button { Content = "删除选中" };
+        _deleteButton = new Button { Content = Ui.T("Delete Selected") };
         _deleteButton.Click += async (_, _) => await DeleteSelectedAsync();
 
-        _askDeleteToggle = MakeToggle("删除前确认", _options.AskBeforeDelete, value => _options.AskBeforeDelete = value);
-        _toSourceToggle = MakeToggle("定位到源", _options.AutoscrollToSource, value => _options.AutoscrollToSource = value);
-        _fromSourceToggle = MakeToggle("从源回写选中", _options.AutoscrollFromSource, value => _options.AutoscrollFromSource = value);
-        _groupToggle = MakeToggle("按行分组", _options.GroupByLine, value =>
+        _askDeleteToggle = MakeToggle(Ui.T("Confirm Before Delete"), _options.AskBeforeDelete, value => _options.AskBeforeDelete = value);
+        _toSourceToggle = MakeToggle(Ui.T("Scroll to Source"), _options.AutoscrollToSource, value => _options.AutoscrollToSource = value);
+        _fromSourceToggle = MakeToggle(Ui.T("Scroll from Source to Selection"), _options.AutoscrollFromSource, value => _options.AutoscrollFromSource = value);
+        _groupToggle = MakeToggle(Ui.T("Group by Line"), _options.GroupByLine, value =>
         {
             _options.GroupByLine = value;
             Refresh();
@@ -338,7 +339,7 @@ internal sealed class BookmarksListView : Window
         {
             foreach (var group in _entries.GroupBy(static entry => entry.Line).OrderBy(static group => group.Key))
             {
-                _rows.Add(new BookmarkRow(null, "第 " + group.Key + " 行"));
+                _rows.Add(new BookmarkRow(null, Ui.T("Bookmark Row Group", group.Key)));
                 foreach (var entry in group)
                 {
                     _rows.Add(new BookmarkRow(entry, null));
@@ -431,7 +432,7 @@ internal sealed class BookmarksListView : Window
         var group = entry.Group ?? type.Group;
         var line = new TextBlock
         {
-            Text = entry.Line > 0 ? "第 " + entry.Line + " 行" : "页签",
+            Text = entry.Line > 0 ? Ui.T("Line Number", entry.Line) : Ui.T("Tab Marker"),
             FontSize = 11,
             Foreground = Palette.Muted,
             Width = 72,

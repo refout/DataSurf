@@ -1,471 +1,2460 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
-  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
-  <resheader name="version"><value>2.0</value></resheader>
-  <data name="File"><value>File</value></data>
-  <data name="Navigate"><value>Navigate</value></data>
-  <data name="Edit"><value>Edit</value></data>
-  <data name="Refactor"><value>Refactor</value></data>
-  <data name="View"><value>View</value></data>
-  <data name="Run"><value>Run</value></data>
-  <data name="Data Source"><value>Data Source</value></data>
-  <data name="Tools"><value>Tools</value></data>
-  <data name="Help"><value>Help</value></data>
-  <data name="New Query Console"><value>New Query Console</value></data>
-  <data name="Open Console"><value>Open Console</value></data>
-  <data name="New Empty Console"><value>New Empty Console</value></data>
-  <data name="New Console for Query"><value>New Console for Query</value></data>
-  <data name="Open Console from Path…"><value>Open Console from Path…</value></data>
-  <data name="Open SQL File…"><value>Open SQL File…</value></data>
-  <data name="Save"><value>Save</value></data>
-  <data name="Save As…"><value>Save As…</value></data>
-  <data name="Save All"><value>Save All</value></data>
-  <data name="Reload from Disk"><value>Reload from Disk</value></data>
-  <data name="Copy File Path"><value>Copy File Path</value></data>
-  <data name="Reveal in File Explorer"><value>Reveal in File Explorer</value></data>
-  <data name="Duplicate Current Document"><value>Duplicate Current Document</value></data>
-  <data name="New Query Console from Clipboard"><value>New Query Console from Clipboard</value></data>
-  <data name="Local History…"><value>Local History…</value></data>
-  <data name="Reopen Closed Console"><value>Reopen Closed Console</value></data>
-  <data name="Next Tab"><value>Next Tab</value></data>
-  <data name="Previous Tab"><value>Previous Tab</value></data>
-  <data name="Rename Current Tab…"><value>Rename Current Tab…</value></data>
-  <data name="Close Tabs to the Right"><value>Close Tabs to the Right</value></data>
-  <data name="Close Tabs to the Left"><value>Close Tabs to the Left</value></data>
-  <data name="Close Unmodified Tabs"><value>Close Unmodified Tabs</value></data>
-  <data name="Close Duplicate Tabs"><value>Close Duplicate Tabs</value></data>
-  <data name="Sort Tabs by Title"><value>Sort Tabs by Title</value></data>
-  <data name="Move Tab Left"><value>Move Tab Left</value></data>
-  <data name="Move Tab Right"><value>Move Tab Right</value></data>
-  <data name="First Tab"><value>First Tab</value></data>
-  <data name="Last Tab"><value>Last Tab</value></data>
-  <data name="Next Modified Tab"><value>Next Modified Tab</value></data>
-  <data name="Previous Modified Tab"><value>Previous Modified Tab</value></data>
-  <data name="Go to Tab"><value>Go to Tab</value></data>
-  <data name="Pin / Unpin Tab"><value>Pin / Unpin Tab</value></data>
-  <data name="Pin All Tabs"><value>Pin All Tabs</value></data>
-  <data name="Unpin All Tabs"><value>Unpin All Tabs</value></data>
-  <data name="Rename Tab…"><value>Rename Tab…</value></data>
-  <data name="Move Tab to Front"><value>Move Tab to Front</value></data>
-  <data name="Move Tab to End"><value>Move Tab to End</value></data>
-  <data name="Copy Tab Title"><value>Copy Tab Title</value></data>
-  <data name="Close Other Tabs"><value>Close Other Tabs</value></data>
-  <data name="Close All Tabs"><value>Close All Tabs</value></data>
-  <data name="Close Current Tab"><value>Close Current Tab</value></data>
-  <data name="Exit"><value>Exit</value></data>
-  <data name="Export Results"><value>Export Results</value></data>
-  <data name="CSV…"><value>CSV…</value></data>
-  <data name="Excel Workbook…"><value>Excel Workbook…</value></data>
-  <data name="JSON…"><value>JSON…</value></data>
-  <data name="INSERT Statement…"><value>INSERT Statement…</value></data>
-  <data name="Back"><value>Back</value></data>
-  <data name="Forward"><value>Forward</value></data>
-  <data name="Navigation History…"><value>Navigation History…</value></data>
-  <data name="Clear Navigation History"><value>Clear Navigation History</value></data>
-  <data name="Last Edit Location"><value>Last Edit Location</value></data>
-  <data name="Toggle Bookmark"><value>Toggle Bookmark</value></data>
-  <data name="Next Bookmark"><value>Next Bookmark</value></data>
-  <data name="Previous Bookmark"><value>Previous Bookmark</value></data>
-  <data name="Bookmarks List…"><value>Bookmarks List…</value></data>
-  <data name="Clear Bookmarks in Current File"><value>Clear Bookmarks in Current File</value></data>
-  <data name="Mnemonic Bookmark…"><value>Mnemonic Bookmark…</value></data>
-  <data name="Bookmark Slots List…"><value>Bookmark Slots List…</value></data>
-  <data name="New Bookmark"><value>New Bookmark</value></data>
-  <data name="Assign Next Bookmark Slot"><value>Assign Next Bookmark Slot</value></data>
-  <data name="Bookmark All Open Tabs"><value>Bookmark All Open Tabs</value></data>
-  <data name="Switcher…"><value>Switcher…</value></data>
-  <data name="Switcher Next"><value>Switcher Next</value></data>
-  <data name="Switcher Previous"><value>Switcher Previous</value></data>
-  <data name="Cycle Next Item"><value>Cycle Next Item</value></data>
-  <data name="Show Modified Only"><value>Show Modified Only</value></data>
-  <data name="Next Candidate Group"><value>Next Candidate Group</value></data>
-  <data name="Previous Candidate Group"><value>Previous Candidate Group</value></data>
-  <data name="Next Candidate Tab"><value>Next Candidate Tab</value></data>
-  <data name="Previous Candidate Tab"><value>Previous Candidate Tab</value></data>
-  <data name="Global Search Toolbar"><value>Global Search Toolbar</value></data>
-  <data name="Find Usages in File"><value>Find Usages in File</value></data>
-  <data name="Highlight Usages in File"><value>Highlight Usages in File</value></data>
-  <data name="Next Statement"><value>Next Statement</value></data>
-  <data name="Previous Statement"><value>Previous Statement</value></data>
-  <data name="Next Blank Line"><value>Next Blank Line</value></data>
-  <data name="Previous Blank Line"><value>Previous Blank Line</value></data>
-  <data name="First Line in Document"><value>First Line in Document</value></data>
-  <data name="Last Line in Document"><value>Last Line in Document</value></data>
-  <data name="Select Current Word"><value>Select Current Word</value></data>
-  <data name="Extend Selection"><value>Extend Selection</value></data>
-  <data name="Shrink Selection"><value>Shrink Selection</value></data>
-  <data name="Next Occurrence"><value>Next Occurrence</value></data>
-  <data name="Previous Occurrence"><value>Previous Occurrence</value></data>
-  <data name="Undo"><value>Undo</value></data>
-  <data name="Redo"><value>Redo</value></data>
-  <data name="Cut"><value>Cut</value></data>
-  <data name="Copy"><value>Copy</value></data>
-  <data name="Paste"><value>Paste</value></data>
-  <data name="Select All"><value>Select All</value></data>
-  <data name="Find…"><value>Find…</value></data>
-  <data name="Replace…"><value>Replace…</value></data>
-  <data name="Find Next"><value>Find Next</value></data>
-  <data name="Find Previous"><value>Find Previous</value></data>
-  <data name="Format SQL"><value>Format SQL</value></data>
-  <data name="Line Operations"><value>Line Operations</value></data>
-  <data name="Duplicate Selection or Line"><value>Duplicate Selection or Line</value></data>
-  <data name="Delete Current Line"><value>Delete Current Line</value></data>
-  <data name="Move Line Up"><value>Move Line Up</value></data>
-  <data name="Move Line Down"><value>Move Line Down</value></data>
-  <data name="Insert Line Below"><value>Insert Line Below</value></data>
-  <data name="Insert Line Above"><value>Insert Line Above</value></data>
-  <data name="Delete to Line End"><value>Delete to Line End</value></data>
-  <data name="Toggle Line Comment"><value>Toggle Line Comment</value></data>
-  <data name="Insert Timestamp"><value>Insert Timestamp</value></data>
-  <data name="Go to Line…"><value>Go to Line…</value></data>
-  <data name="Statement"><value>Statement</value></data>
-  <data name="Select Current Statement"><value>Select Current Statement</value></data>
-  <data name="Copy Current Statement"><value>Copy Current Statement</value></data>
-  <data name="Format Current Statement"><value>Format Current Statement</value></data>
-  <data name="Text Operations"><value>Text Operations</value></data>
-  <data name="Copy Current Line"><value>Copy Current Line</value></data>
-  <data name="Toggle Block Comment"><value>Toggle Block Comment</value></data>
-  <data name="Toggle Case"><value>Toggle Case</value></data>
-  <data name="Join Lines"><value>Join Lines</value></data>
-  <data name="Split Line at Cursor"><value>Split Line at Cursor</value></data>
-  <data name="Selection to JSON"><value>Selection to JSON</value></data>
-  <data name="Fold Similar Lines"><value>Fold Similar Lines</value></data>
-  <data name="Sort Selected Lines Alphabetically"><value>Sort Selected Lines Alphabetically</value></data>
-  <data name="Sort Selected Lines Descending"><value>Sort Selected Lines Descending</value></data>
-  <data name="Remove Duplicate Selected Lines"><value>Remove Duplicate Selected Lines</value></data>
-  <data name="Remove Consecutive Duplicate Lines"><value>Remove Consecutive Duplicate Lines</value></data>
-  <data name="Append Comma to Selected Lines"><value>Append Comma to Selected Lines</value></data>
-  <data name="Append Semicolon to Selected Lines"><value>Append Semicolon to Selected Lines</value></data>
-  <data name="Quote Selected Lines as SQL String"><value>Quote Selected Lines as SQL String</value></data>
-  <data name="To snake_case"><value>To snake_case</value></data>
-  <data name="To UPPER_SNAKE"><value>To UPPER_SNAKE</value></data>
-  <data name="To camelCase"><value>To camelCase</value></data>
-  <data name="Escape SQL Single Quotes"><value>Escape SQL Single Quotes</value></data>
-  <data name="Unescape SQL Single Quotes"><value>Unescape SQL Single Quotes</value></data>
-  <data name="Trim Leading Whitespace"><value>Trim Leading Whitespace</value></data>
-  <data name="Collapse Blank Lines"><value>Collapse Blank Lines</value></data>
-  <data name="Toggle LF / CRLF"><value>Toggle LF / CRLF</value></data>
-  <data name="Tabs to Spaces"><value>Tabs to Spaces</value></data>
-  <data name="Spaces to Tabs"><value>Spaces to Tabs</value></data>
-  <data name="Reverse Selected Lines"><value>Reverse Selected Lines</value></data>
-  <data name="Delete Blank Lines"><value>Delete Blank Lines</value></data>
-  <data name="Trim Trailing Whitespace"><value>Trim Trailing Whitespace</value></data>
-  <data name="Indent Selection"><value>Indent Selection</value></data>
-  <data name="Outdent Selection"><value>Outdent Selection</value></data>
-  <data name="Select Current Line"><value>Select Current Line</value></data>
-  <data name="Duplicate Line Above"><value>Duplicate Line Above</value></data>
-  <data name="Go to Matching Bracket"><value>Go to Matching Bracket</value></data>
-  <data name="Search…"><value>Search…</value></data>
-  <data name="Find Object…"><value>Find Object…</value></data>
-  <data name="Set as Baseline"><value>Set as Baseline</value></data>
-  <data name="Compare with Baseline…"><value>Compare with Baseline…</value></data>
-  <data name="Clear Baseline"><value>Clear Baseline</value></data>
-  <data name="Object Details"><value>Object Details</value></data>
-  <data name="File Outline"><value>File Outline</value></data>
-  <data name="Execution History"><value>Execution History</value></data>
-  <data name="Audit"><value>Audit</value></data>
-  <data name="Tool Windows"><value>Tool Windows</value></data>
-  <data name="Show Results"><value>Show Results</value></data>
-  <data name="Show Output"><value>Show Output</value></data>
-  <data name="Show Query Plan"><value>Show Query Plan</value></data>
-  <data name="DBMS Output Panel"><value>DBMS Output Panel</value></data>
-  <data name="Clear Output"><value>Clear Output</value></data>
-  <data name="Minimize / Expand Result Area"><value>Minimize / Expand Result Area</value></data>
-  <data name="Light Theme"><value>Light Theme</value></data>
-  <data name="Show / Hide Line Numbers"><value>Show / Hide Line Numbers</value></data>
-  <data name="Highlight Current Line"><value>Highlight Current Line</value></data>
-  <data name="Zoom Editor In"><value>Zoom Editor In</value></data>
-  <data name="Zoom Editor Out"><value>Zoom Editor Out</value></data>
-  <data name="Reset Editor Zoom"><value>Reset Editor Zoom</value></data>
-  <data name="Value Distribution…"><value>Value Distribution…</value></data>
-  <data name="Copy Value Distribution"><value>Copy Value Distribution</value></data>
-  <data name="Transpose Result…"><value>Transpose Result…</value></data>
-  <data name="Copy Transposed TSV"><value>Copy Transposed TSV</value></data>
-  <data name="Go to Next NULL"><value>Go to Next NULL</value></data>
-  <data name="Go to Previous NULL"><value>Go to Previous NULL</value></data>
-  <data name="Go to Next Non-NULL"><value>Go to Next Non-NULL</value></data>
-  <data name="Go to Previous Non-NULL"><value>Go to Previous Non-NULL</value></data>
-  <data name="First Value in Column"><value>First Value in Column</value></data>
-  <data name="Last Value in Column"><value>Last Value in Column</value></data>
-  <data name="Copy Unique Column Values"><value>Copy Unique Column Values</value></data>
-  <data name="Copy Non-Null Column Values"><value>Copy Non-Null Column Values</value></data>
-  <data name="Copy NULL Row Numbers"><value>Copy NULL Row Numbers</value></data>
-  <data name="Find in Results…"><value>Find in Results…</value></data>
-  <data name="Record View…"><value>Record View…</value></data>
-  <data name="Chart View…"><value>Chart View…</value></data>
-  <data name="Transpose View…"><value>Transpose View…</value></data>
-  <data name="Reset View"><value>Reset View</value></data>
-  <data name="Columns…"><value>Columns…</value></data>
-  <data name="Maximize Current Cell…"><value>Maximize Current Cell…</value></data>
-  <data name="Close Cell Viewer"><value>Close Cell Viewer</value></data>
-  <data name="Open Cell in Editor…"><value>Open Cell in Editor…</value></data>
-  <data name="Compare Current Cell…"><value>Compare Current Cell…</value></data>
-  <data name="Rename Current Column…"><value>Rename Current Column…</value></data>
-  <data name="Save Cell As…"><value>Save Cell As…</value></data>
-  <data name="Pin Current Column"><value>Pin Current Column</value></data>
-  <data name="Unpin All Columns"><value>Unpin All Columns</value></data>
-  <data name="Paging"><value>Paging</value></data>
-  <data name="First Page"><value>First Page</value></data>
-  <data name="Previous Page"><value>Previous Page</value></data>
-  <data name="Next Page"><value>Next Page</value></data>
-  <data name="Last Page"><value>Last Page</value></data>
-  <data name="Paging Status"><value>Paging Status</value></data>
-  <data name="Preview DML…"><value>Preview DML…</value></data>
-  <data name="Reload Result Query"><value>Reload Result Query</value></data>
-  <data name="Restore Original Column Order"><value>Restore Original Column Order</value></data>
-  <data name="Unpin Current Column"><value>Unpin Current Column</value></data>
-  <data name="Clear Current Cell Edits"><value>Clear Current Cell Edits</value></data>
-  <data name="Filter by Column…"><value>Filter by Column…</value></data>
-  <data name="Show / Hide Filter Row"><value>Show / Hide Filter Row</value></data>
-  <data name="Set NULL (Preview UPDATE)"><value>Set NULL (Preview UPDATE)</value></data>
-  <data name="Set Default Value (Preview UPDATE)"><value>Set Default Value (Preview UPDATE)</value></data>
-  <data name="Commit Changes and End Transaction"><value>Commit Changes and End Transaction</value></data>
-  <data name="Open Result Query in Editor and Execute"><value>Open Result Query in Editor and Execute</value></data>
-  <data name="Highlight Result Query in Editor"><value>Highlight Result Query in Editor</value></data>
-  <data name="Copy Column Names and Types"><value>Copy Column Names and Types</value></data>
-  <data name="Copy Result Query"><value>Copy Result Query</value></data>
-  <data name="Show Result Query…"><value>Show Result Query…</value></data>
-  <data name="Copy Paging SQL"><value>Copy Paging SQL</value></data>
-  <data name="Show Paging SQL…"><value>Show Paging SQL…</value></data>
-  <data name="Expand All"><value>Expand All</value></data>
-  <data name="Collapse All"><value>Collapse All</value></data>
-  <data name="Execute Statement at Caret"><value>Execute Statement at Caret</value></data>
-  <data name="Execute Selection / Multiline Statement"><value>Execute Selection / Multiline Statement</value></data>
-  <data name="Execute Caret Statement Plain"><value>Execute Caret Statement Plain</value></data>
-  <data name="Execute Selection"><value>Execute Selection</value></data>
-  <data name="Execute Snippet"><value>Execute Snippet</value></data>
-  <data name="Execute Whole Script"><value>Execute Whole Script</value></data>
-  <data name="Explain Plan…"><value>Explain Plan…</value></data>
-  <data name="Explain Plan (Analyze + Buffers)…"><value>Explain Plan (Analyze + Buffers)…</value></data>
-  <data name="Explain Plan (Analyze Raw)…"><value>Explain Plan (Analyze Raw)…</value></data>
-  <data name="Missing Plan Hint"><value>Missing Plan Hint</value></data>
-  <data name="Browse Query History…"><value>Browse Query History…</value></data>
-  <data name="Workspace Context"><value>Workspace Context</value></data>
-  <data name="Send to Output Client…"><value>Send to Output Client…</value></data>
-  <data name="Open Output in Editor…"><value>Open Output in Editor…</value></data>
-  <data name="Rename Output Tab…"><value>Rename Output Tab…</value></data>
-  <data name="Send to Workspace Console"><value>Send to Workspace Console</value></data>
-  <data name="Stop Execution"><value>Stop Execution</value></data>
-  <data name="Discard Changes and Roll Back"><value>Discard Changes and Roll Back</value></data>
-  <data name="Previous History Statement"><value>Previous History Statement</value></data>
-  <data name="Next History Statement"><value>Next History Statement</value></data>
-  <data name="Compare Plans…"><value>Compare Plans…</value></data>
-  <data name="Rename Object…"><value>Rename Object…</value></data>
-  <data name="Keywords to Uppercase"><value>Keywords to Uppercase</value></data>
-  <data name="Keywords to Lowercase"><value>Keywords to Lowercase</value></data>
-  <data name="Copy Qualified Name"><value>Copy Qualified Name</value></data>
-  <data name="Extract as Parameter…"><value>Extract as Parameter…</value></data>
-  <data name="Restore Parameter Literal…"><value>Restore Parameter Literal…</value></data>
-  <data name="Connect to Data Source…"><value>Connect to Data Source…</value></data>
-  <data name="Select Data Source or Database…"><value>Select Data Source or Database…</value></data>
-  <data name="Edit Current Data Source…"><value>Edit Current Data Source…</value></data>
-  <data name="Select Schemas to Show…"><value>Select Schemas to Show…</value></data>
-  <data name="Refresh Database List"><value>Refresh Database List</value></data>
-  <data name="Reload Structure"><value>Reload Structure</value></data>
-  <data name="Database Diagram…"><value>Database Diagram…</value></data>
-  <data name="Changeset…"><value>Changeset…</value></data>
-  <data name="Data Source History…"><value>Data Source History…</value></data>
-  <data name="Disconnect"><value>Disconnect</value></data>
-  <data name="Settings…"><value>Settings…</value></data>
-  <data name="Server Status…"><value>Server Status…</value></data>
-  <data name="Sessions and Locks…"><value>Sessions and Locks…</value></data>
-  <data name="Database Catalog…"><value>Database Catalog…</value></data>
-  <data name="Custom Actions…"><value>Custom Actions…</value></data>
-  <data name="Compare Structure…"><value>Compare Structure…</value></data>
-  <data name="Export Diagnostics Bundle…"><value>Export Diagnostics Bundle…</value></data>
-  <data name="Favorite Objects…"><value>Favorite Objects…</value></data>
-  <data name="Bookmark Types Management…"><value>Bookmark Types Management…</value></data>
-  <data name="Shortcuts…"><value>Shortcuts…</value></data>
-  <data name="About DataSurf"><value>About DataSurf</value></data>
-  <data name="Appearance"><value>Appearance</value></data>
-  <data name="Editor"><value>Editor</value></data>
-  <data name="Data Sources"><value>Data Sources</value></data>
-  <data name="SQL Execution"><value>SQL Execution</value></data>
-  <data name="Grid and Export"><value>Grid and Export</value></data>
-  <data name="Keymap"><value>Keymap</value></data>
-  <data name="Diagnostics"><value>Diagnostics</value></data>
-  <data name="Theme"><value>Theme</value></data>
-  <data name="Density"><value>Density</value></data>
-  <data name="Interface Language"><value>Interface Language</value></data>
-  <data name="Color Scheme"><value>Color Scheme</value></data>
-  <data name="Region"><value>Region</value></data>
-  <data name="Font Size"><value>Font Size</value></data>
-  <data name="Line Numbers"><value>Line Numbers</value></data>
-  <data name="Check Errors (Table Names, Columns, Brackets)"><value>Check Errors (Table Names, Columns, Brackets)</value></data>
-  <data name="Check Keyword Spelling (Warnings)"><value>Check Keyword Spelling (Warnings)</value></data>
-  <data name="Display"><value>Display</value></data>
-  <data name="Input Inspections"><value>Input Inspections</value></data>
-  <data name="Connections"><value>Connections</value></data>
-  <data name="Driver and Data Source Properties"><value>Driver and Data Source Properties</value></data>
-  <data name="New Data Source…"><value>New Data Source…</value></data>
-  <data name="Default Row Limit"><value>Default Row Limit</value></data>
-  <data name="Connect Timeout"><value>Connect Timeout</value></data>
-  <data name="Command Timeout"><value>Command Timeout</value></data>
-  <data name="Query"><value>Query</value></data>
-  <data name="Timeouts"><value>Timeouts</value></data>
-  <data name="Row Height"><value>Row Height</value></data>
-  <data name="Grid Font Size"><value>Grid Font Size</value></data>
-  <data name="Default Format"><value>Default Format</value></data>
-  <data name="Encoding"><value>Encoding</value></data>
-  <data name="Result Grid"><value>Result Grid</value></data>
-  <data name="Export"><value>Export</value></data>
-  <data name="Mapping Scheme"><value>Mapping Scheme</value></data>
-  <data name="Execution"><value>Execution</value></data>
-  <data name="Navigation"><value>Navigation</value></data>
-  <data name="Editing"><value>Editing</value></data>
-  <data name="Log Level"><value>Log Level</value></data>
-  <data name="Restore Last Session on Startup"><value>Restore Last Session on Startup</value></data>
-  <data name="Default Time Zone"><value>Default Time Zone</value></data>
-  <data name="Configuration File"><value>Configuration File</value></data>
-  <data name="Lock Sources"><value>Lock Sources</value></data>
-  <data name="General"><value>General</value></data>
-  <data name="Options"><value>Options</value></data>
-  <data name="SSH/SSL"><value>SSH/SSL</value></data>
-  <data name="Schemas"><value>Schemas</value></data>
-  <data name="Advanced"><value>Advanced</value></data>
-  <data name="Type"><value>Type</value></data>
-  <data name="Name"><value>Name</value></data>
-  <data name="Color"><value>Color</value></data>
-  <data name="Host"><value>Host</value></data>
-  <data name="Port"><value>Port</value></data>
-  <data name="Database"><value>Database</value></data>
-  <data name="Username"><value>Username</value></data>
-  <data name="Password"><value>Password</value></data>
-  <data name="Database File"><value>Database File</value></data>
-  <data name="Password (optional)"><value>Password (optional)</value></data>
-  <data name="Database Number"><value>Database Number</value></data>
-  <data name="Read-Only Connection"><value>Read-Only Connection</value></data>
-  <data name="Production Environment"><value>Production Environment</value></data>
-  <data name="Time Zone"><value>Time Zone</value></data>
-  <data name="Default Schema"><value>Default Schema</value></data>
-  <data name="Read-Only Session"><value>Read-Only Session</value></data>
-  <data name="Auto-Commit"><value>Auto-Commit</value></data>
-  <data name="Allow Agent Access"><value>Allow Agent Access</value></data>
-  <data name="SSH Jump Host"><value>SSH Jump Host</value></data>
-  <data name="TLS"><value>TLS</value></data>
-  <data name="Proxy"><value>Proxy</value></data>
-  <data name="Jump Host"><value>Jump Host</value></data>
-  <data name="Authentication"><value>Authentication</value></data>
-  <data name="Jump Host Password"><value>Jump Host Password</value></data>
-  <data name="Private Key File"><value>Private Key File</value></data>
-  <data name="Private Key Passphrase (optional)"><value>Private Key Passphrase (optional)</value></data>
-  <data name="Multi-Factor (Keyboard Interactive)"><value>Multi-Factor (Keyboard Interactive)</value></data>
-  <data name="One-Time Code"><value>One-Time Code</value></data>
-  <data name="Root Certificate"><value>Root Certificate</value></data>
-  <data name="Client Certificate"><value>Client Certificate</value></data>
-  <data name="Client Private Key"><value>Client Private Key</value></data>
-  <data name="Proxy Type"><value>Proxy Type</value></data>
-  <data name="Proxy Address"><value>Proxy Address</value></data>
-  <data name="Proxy Username (optional)"><value>Proxy Username (optional)</value></data>
-  <data name="Proxy Password (optional)"><value>Proxy Password (optional)</value></data>
-  <data name="Select None"><value>Select None</value></data>
-  <data name="Connection Information"><value>Connection Information</value></data>
-  <data name="Data Source ID"><value>Data Source ID</value></data>
-  <data name="Connection String"><value>Connection String</value></data>
-  <data name="Driver Version"><value>Driver Version</value></data>
-  <data name="Test Connection"><value>Test Connection</value></data>
-  <data name="Connecting…"><value>Connecting…</value></data>
-  <data name="Connection Succeeded"><value>Connection Succeeded</value></data>
-  <data name="Connection Failed"><value>Connection Failed</value></data>
-  <data name="Version"><value>Version</value></data>
-  <data name="Current User"><value>Current User</value></data>
-  <data name="Writable"><value>Writable</value></data>
-  <data name="Writable Session"><value>Writable Session</value></data>
-  <data name="Not Provided"><value>Not Provided</value></data>
-  <data name="OK"><value>OK</value></data>
-  <data name="Apply"><value>Apply</value></data>
-  <data name="Cancel"><value>Cancel</value></data>
-  <data name="Reset to Default"><value>Reset to Default</value></data>
-  <data name="Connect"><value>Connect</value></data>
-  <data name="Data Source Properties"><value>Data Source Properties</value></data>
-  <data name="Connection, Credentials and Network Settings"><value>Connection, Credentials and Network Settings</value></data>
-  <data name="Search Settings"><value>Search Settings</value></data>
-  <data name="Settings"><value>Settings</value></data>
-  <data name="Main Menu"><value>Main Menu</value></data>
-  <data name="Close"><value>Close</value></data>
-  <data name="Import"><value>Import</value></data>
-  <data name="Confirm and Record"><value>Confirm and Record</value></data>
-  <data name="Confirm Host Note"><value>After confirmation the host record is saved; fingerprint changes are rejected.</value></data>
-  <data name="Rename Note"><value>Only the name changes; the object is not copied or moved.</value></data>
-  <data name="Agent Write Request"><value>Agent Write Request</value></data>
-  <data name="Agent Write Heading"><value>The agent wants to run a write operation on "{0}"</value></data>
-  <data name="Approval Source"><value>Source {0} · approved statements are recorded in the audit</value></data>
-  <data name="Reject"><value>Reject</value></data>
-  <data name="Approve and Execute"><value>Approve and Execute</value></data>
-  <data name="Countdown Remaining"><value>Remaining {0} · auto-rejected on timeout</value></data>
-  <data name="State On"><value>On</value></data>
-  <data name="State Off"><value>Off</value></data>
-  <data name="Custom Actions"><value>Custom Actions</value></data>
-  <data name="Action Name"><value>Action name</value></data>
-  <data name="Description"><value>Description</value></data>
-  <data name="Description (optional)"><value>Description (optional)</value></data>
-  <data name="Connection Scope"><value>Connection-level</value></data>
-  <data name="Table Node Scope"><value>Table node</value></data>
-  <data name="Schema (Table Node Action)"><value>Schema (table-node action)</value></data>
-  <data name="Table Name (Table Node Action)"><value>Table name (table-node action)</value></data>
-  <data name="Action Sql Placeholder"><value>Statement; parameters use :name / @name / $1</value></data>
-  <data name="New"><value>New</value></data>
-  <data name="Delete"><value>Delete</value></data>
-  <data name="Scope and Binding"><value>Scope and binding</value></data>
-  <data name="Action Hint"><value>Table-node actions appear only in the context menu of that table; connection-level actions run directly from the action list.</value></data>
-  <data name="Actions Count"><value>{0} action(s)</value></data>
-  <data name="Action Needs Name and Statement"><value>An action needs a name and a statement</value></data>
-  <data name="Node Action Needs Schema and Table"><value>Table-node actions need a schema and table name</value></data>
-  <data name="Saved"><value>Saved</value></data>
-  <data name="Deleted"><value>Deleted</value></data>
-  <data name="Action No Longer Exists"><value>The action no longer exists</value></data>
-  <data name="Sent to Pipeline"><value>Sent to execution pipeline: {0}</value></data>
-  <data name="Export Actions"><value>Export Actions</value></data>
-  <data name="Import Actions"><value>Import Actions</value></data>
-  <data name="No New Actions"><value>No new actions (same id already exists)</value></data>
-  <data name="Imported Actions"><value>Imported {0} action(s)</value></data>
-  <data name="Recent 200 Log Entries"><value>Recent 200 log entries</value></data>
-  <data name="Connection Configuration Note"><value>Connection configuration (password fields left blank)</value></data>
-  <data name="Interface Settings"><value>Interface settings</value></data>
-  <data name="Local Store Structure"><value>Local store structure version and file list</value></data>
-  <data name="Attach Recent Statements"><value>Attach recent {0} statement text (excluded by default)</value></data>
-  <data name="Statement Warning"><value>Statement text may contain table names, column values and other business data; confirm the recipient before exporting. Result sets are never included.</value></data>
-  <data name="Diagnostics Bundle Contents"><value>Diagnostics bundle contents</value></data>
-  <data name="Bundle Version Hint"><value>Version {0} · Symbols {1} · statement text and result values are not included</value></data>
-  <data name="Export…"><value>Export…</value></data>
-  <data name="Save Diagnostics Bundle"><value>Save diagnostics bundle</value></data>
-  <data name="Exported Result"><value>Exported: {0} ({1} B)</value></data>
-  <data name="Export Failed"><value>Export failed: {0}</value></data>
-  <data name="Problems"><value>Problems</value></data>
-  <data name="No Diagnostics"><value>No diagnostics</value></data>
-  <data name="Diagnostics Count"><value>{0} diagnostics</value></data>
-  <data name="Warning"><value>Warning</value></data>
-  <data name="Error"><value>Error</value></data>
-  <data name="Status"><value>Status</value></data>
-  <data name="Pause"><value>Pause</value></data>
-  <data name="Resume"><value>Resume</value></data>
-  <data name="Seconds 5"><value>5 seconds</value></data>
-  <data name="Seconds 15"><value>15 seconds</value></data>
-  <data name="Seconds 60"><value>60 seconds</value></data>
-  <data name="Refresh"><value>Refresh</value></data>
-  <data name="Refresh Interval"><value>Refresh interval</value></data>
-  <data name="Server Metrics"><value>Server metrics</value></data>
-  <data name="No Metrics"><value>No collectable metrics</value></data>
-  <data name="No Metrics Reason"><value>This connection has no collectable metrics</value></data>
-  <data name="Top Tables Heading"><value>Top 20 tables (pg_total_relation_size, estimated)</value></data>
-  <data name="Not Collected"><value>Not collected: {0}</value></data>
-  <data name="Table Size Failed"><value>Table size collection failed: {0}</value></data>
-  <data name="Collected At"><value>Collected at {0}; source per card</value></data>
-  <data name="No Data"><value>No data</value></data>
-  <data name="Permission Denied"><value>No permission: {0}</value></data>
-  <data name="Collection Failed"><value>Collection failed: {0}</value></data>
-  <data name="Retry"><value>Retry</value></data>
-  <data name="Card Meta"><value>{0} · Collected at {1}</value></data>
-  <data name="Activity Summary"><value>Active {0} · Idle {1} · Limit {2}</value></data>
-  <data name="Xact Summary"><value>Committed {0} · Rolled back {1}</value></data>
-  <data name="About Tagline"><value>PostgreSQL · SQLite · Redis</value></data>
-  <data name="About Stack"><value>Avalonia + FluentAvaloniaUI</value></data>
-  <data name="About Body"><value>The interface follows DataGrip's daily workflow: object tree on the left, SQL editor in the middle, result grid below, data source context on top.</value></data>
-  <data name="Submit"><value>OK</value></data>
-  <data name="Action Scope Connection"><value>connection</value></data>
-  <data name="Exported Actions"><value>Exported: {0}</value></data>
-  <data name="Open Folder"><value>Open Folder</value></data>
-  <data name="Config Pack…"><value>Team Config Pack…</value></data>
-  <data name="Reset Default Question"><value>Restore the current page to defaults?</value></data>
-  <data name="Reset Default Note"><value>Reset affects the current page only; unsaved changes on other pages are kept.</value></data>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data name="File">
+    <value>File</value>
+  </data>
+  <data name="Navigate">
+    <value>Navigate</value>
+  </data>
+  <data name="Edit">
+    <value>Edit</value>
+  </data>
+  <data name="Refactor">
+    <value>Refactor</value>
+  </data>
+  <data name="View">
+    <value>View</value>
+  </data>
+  <data name="Run">
+    <value>Run</value>
+  </data>
+  <data name="Data Source">
+    <value>Data Source</value>
+  </data>
+  <data name="Tools">
+    <value>Tools</value>
+  </data>
+  <data name="Help">
+    <value>Help</value>
+  </data>
+  <data name="New Query Console">
+    <value>New Query Console</value>
+  </data>
+  <data name="Open Console">
+    <value>Open Console</value>
+  </data>
+  <data name="New Empty Console">
+    <value>New Empty Console</value>
+  </data>
+  <data name="New Console for Query">
+    <value>New Console for Query</value>
+  </data>
+  <data name="Open Console from Path…">
+    <value>Open Console from Path…</value>
+  </data>
+  <data name="Open SQL File…">
+    <value>Open SQL File…</value>
+  </data>
+  <data name="Save">
+    <value>Save</value>
+  </data>
+  <data name="Save As…">
+    <value>Save As…</value>
+  </data>
+  <data name="Save All">
+    <value>Save All</value>
+  </data>
+  <data name="Reload from Disk">
+    <value>Reload from Disk</value>
+  </data>
+  <data name="Copy File Path">
+    <value>Copy File Path</value>
+  </data>
+  <data name="Reveal in File Explorer">
+    <value>Reveal in File Explorer</value>
+  </data>
+  <data name="Duplicate Current Document">
+    <value>Duplicate Current Document</value>
+  </data>
+  <data name="New Query Console from Clipboard">
+    <value>New Query Console from Clipboard</value>
+  </data>
+  <data name="Local History…">
+    <value>Local History…</value>
+  </data>
+  <data name="Reopen Closed Console">
+    <value>Reopen Closed Console</value>
+  </data>
+  <data name="Next Tab">
+    <value>Next Tab</value>
+  </data>
+  <data name="Previous Tab">
+    <value>Previous Tab</value>
+  </data>
+  <data name="Rename Current Tab…">
+    <value>Rename Current Tab…</value>
+  </data>
+  <data name="Close Tabs to the Right">
+    <value>Close Tabs to the Right</value>
+  </data>
+  <data name="Close Tabs to the Left">
+    <value>Close Tabs to the Left</value>
+  </data>
+  <data name="Close Unmodified Tabs">
+    <value>Close Unmodified Tabs</value>
+  </data>
+  <data name="Close Duplicate Tabs">
+    <value>Close Duplicate Tabs</value>
+  </data>
+  <data name="Sort Tabs by Title">
+    <value>Sort Tabs by Title</value>
+  </data>
+  <data name="Move Tab Left">
+    <value>Move Tab Left</value>
+  </data>
+  <data name="Move Tab Right">
+    <value>Move Tab Right</value>
+  </data>
+  <data name="First Tab">
+    <value>First Tab</value>
+  </data>
+  <data name="Last Tab">
+    <value>Last Tab</value>
+  </data>
+  <data name="Next Modified Tab">
+    <value>Next Modified Tab</value>
+  </data>
+  <data name="Previous Modified Tab">
+    <value>Previous Modified Tab</value>
+  </data>
+  <data name="Go to Tab">
+    <value>Go to Tab</value>
+  </data>
+  <data name="Pin / Unpin Tab">
+    <value>Pin / Unpin Tab</value>
+  </data>
+  <data name="Pin All Tabs">
+    <value>Pin All Tabs</value>
+  </data>
+  <data name="Unpin All Tabs">
+    <value>Unpin All Tabs</value>
+  </data>
+  <data name="Rename Tab…">
+    <value>Rename Tab…</value>
+  </data>
+  <data name="Move Tab to Front">
+    <value>Move Tab to Front</value>
+  </data>
+  <data name="Move Tab to End">
+    <value>Move Tab to End</value>
+  </data>
+  <data name="Copy Tab Title">
+    <value>Copy Tab Title</value>
+  </data>
+  <data name="Close Other Tabs">
+    <value>Close Other Tabs</value>
+  </data>
+  <data name="Close All Tabs">
+    <value>Close All Tabs</value>
+  </data>
+  <data name="Close Current Tab">
+    <value>Close Current Tab</value>
+  </data>
+  <data name="Exit">
+    <value>Exit</value>
+  </data>
+  <data name="Export Results">
+    <value>Export Results</value>
+  </data>
+  <data name="CSV…">
+    <value>CSV…</value>
+  </data>
+  <data name="Excel Workbook…">
+    <value>Excel Workbook…</value>
+  </data>
+  <data name="JSON…">
+    <value>JSON…</value>
+  </data>
+  <data name="INSERT Statement…">
+    <value>INSERT Statement…</value>
+  </data>
+  <data name="Back">
+    <value>Back</value>
+  </data>
+  <data name="Forward">
+    <value>Forward</value>
+  </data>
+  <data name="Navigation History…">
+    <value>Navigation History…</value>
+  </data>
+  <data name="Clear Navigation History">
+    <value>Clear Navigation History</value>
+  </data>
+  <data name="Last Edit Location">
+    <value>Last Edit Location</value>
+  </data>
+  <data name="Toggle Bookmark">
+    <value>Toggle Bookmark</value>
+  </data>
+  <data name="Next Bookmark">
+    <value>Next Bookmark</value>
+  </data>
+  <data name="Previous Bookmark">
+    <value>Previous Bookmark</value>
+  </data>
+  <data name="Bookmarks List…">
+    <value>Bookmarks List…</value>
+  </data>
+  <data name="Clear Bookmarks in Current File">
+    <value>Clear Bookmarks in Current File</value>
+  </data>
+  <data name="Mnemonic Bookmark…">
+    <value>Mnemonic Bookmark…</value>
+  </data>
+  <data name="Bookmark Slots List…">
+    <value>Bookmark Slots List…</value>
+  </data>
+  <data name="New Bookmark">
+    <value>New Bookmark</value>
+  </data>
+  <data name="Assign Next Bookmark Slot">
+    <value>Assign Next Bookmark Slot</value>
+  </data>
+  <data name="Bookmark All Open Tabs">
+    <value>Bookmark All Open Tabs</value>
+  </data>
+  <data name="Switcher…">
+    <value>Switcher…</value>
+  </data>
+  <data name="Switcher Next">
+    <value>Switcher Next</value>
+  </data>
+  <data name="Switcher Previous">
+    <value>Switcher Previous</value>
+  </data>
+  <data name="Cycle Next Item">
+    <value>Cycle Next Item</value>
+  </data>
+  <data name="Show Modified Only">
+    <value>Show Modified Only</value>
+  </data>
+  <data name="Next Candidate Group">
+    <value>Next Candidate Group</value>
+  </data>
+  <data name="Previous Candidate Group">
+    <value>Previous Candidate Group</value>
+  </data>
+  <data name="Next Candidate Tab">
+    <value>Next Candidate Tab</value>
+  </data>
+  <data name="Previous Candidate Tab">
+    <value>Previous Candidate Tab</value>
+  </data>
+  <data name="Global Search Toolbar">
+    <value>Global Search Toolbar</value>
+  </data>
+  <data name="Find Usages in File">
+    <value>Find Usages in File</value>
+  </data>
+  <data name="Highlight Usages in File">
+    <value>Highlight Usages in File</value>
+  </data>
+  <data name="Next Statement">
+    <value>Next Statement</value>
+  </data>
+  <data name="Previous Statement">
+    <value>Previous Statement</value>
+  </data>
+  <data name="Next Blank Line">
+    <value>Next Blank Line</value>
+  </data>
+  <data name="Previous Blank Line">
+    <value>Previous Blank Line</value>
+  </data>
+  <data name="First Line in Document">
+    <value>First Line in Document</value>
+  </data>
+  <data name="Last Line in Document">
+    <value>Last Line in Document</value>
+  </data>
+  <data name="Select Current Word">
+    <value>Select Current Word</value>
+  </data>
+  <data name="Extend Selection">
+    <value>Extend Selection</value>
+  </data>
+  <data name="Shrink Selection">
+    <value>Shrink Selection</value>
+  </data>
+  <data name="Next Occurrence">
+    <value>Next Occurrence</value>
+  </data>
+  <data name="Previous Occurrence">
+    <value>Previous Occurrence</value>
+  </data>
+  <data name="Undo">
+    <value>Undo</value>
+  </data>
+  <data name="Redo">
+    <value>Redo</value>
+  </data>
+  <data name="Cut">
+    <value>Cut</value>
+  </data>
+  <data name="Copy">
+    <value>Copy</value>
+  </data>
+  <data name="Paste">
+    <value>Paste</value>
+  </data>
+  <data name="Select All">
+    <value>Select All</value>
+  </data>
+  <data name="Find…">
+    <value>Find…</value>
+  </data>
+  <data name="Replace…">
+    <value>Replace…</value>
+  </data>
+  <data name="Find Next">
+    <value>Find Next</value>
+  </data>
+  <data name="Find Previous">
+    <value>Find Previous</value>
+  </data>
+  <data name="Format SQL">
+    <value>Format SQL</value>
+  </data>
+  <data name="Line Operations">
+    <value>Line Operations</value>
+  </data>
+  <data name="Duplicate Selection or Line">
+    <value>Duplicate Selection or Line</value>
+  </data>
+  <data name="Delete Current Line">
+    <value>Delete Current Line</value>
+  </data>
+  <data name="Move Line Up">
+    <value>Move Line Up</value>
+  </data>
+  <data name="Move Line Down">
+    <value>Move Line Down</value>
+  </data>
+  <data name="Insert Line Below">
+    <value>Insert Line Below</value>
+  </data>
+  <data name="Insert Line Above">
+    <value>Insert Line Above</value>
+  </data>
+  <data name="Delete to Line End">
+    <value>Delete to Line End</value>
+  </data>
+  <data name="Toggle Line Comment">
+    <value>Toggle Line Comment</value>
+  </data>
+  <data name="Insert Timestamp">
+    <value>Insert Timestamp</value>
+  </data>
+  <data name="Go to Line…">
+    <value>Go to Line…</value>
+  </data>
+  <data name="Statement">
+    <value>Statement</value>
+  </data>
+  <data name="Select Current Statement">
+    <value>Select Current Statement</value>
+  </data>
+  <data name="Copy Current Statement">
+    <value>Copy Current Statement</value>
+  </data>
+  <data name="Format Current Statement">
+    <value>Format Current Statement</value>
+  </data>
+  <data name="Text Operations">
+    <value>Text Operations</value>
+  </data>
+  <data name="Copy Current Line">
+    <value>Copy Current Line</value>
+  </data>
+  <data name="Toggle Block Comment">
+    <value>Toggle Block Comment</value>
+  </data>
+  <data name="Toggle Case">
+    <value>Toggle Case</value>
+  </data>
+  <data name="Join Lines">
+    <value>Join Lines</value>
+  </data>
+  <data name="Split Line at Cursor">
+    <value>Split Line at Cursor</value>
+  </data>
+  <data name="Selection to JSON">
+    <value>Selection to JSON</value>
+  </data>
+  <data name="Fold Similar Lines">
+    <value>Fold Similar Lines</value>
+  </data>
+  <data name="Sort Selected Lines Alphabetically">
+    <value>Sort Selected Lines Alphabetically</value>
+  </data>
+  <data name="Sort Selected Lines Descending">
+    <value>Sort Selected Lines Descending</value>
+  </data>
+  <data name="Remove Duplicate Selected Lines">
+    <value>Remove Duplicate Selected Lines</value>
+  </data>
+  <data name="Remove Consecutive Duplicate Lines">
+    <value>Remove Consecutive Duplicate Lines</value>
+  </data>
+  <data name="Append Comma to Selected Lines">
+    <value>Append Comma to Selected Lines</value>
+  </data>
+  <data name="Append Semicolon to Selected Lines">
+    <value>Append Semicolon to Selected Lines</value>
+  </data>
+  <data name="Quote Selected Lines as SQL String">
+    <value>Quote Selected Lines as SQL String</value>
+  </data>
+  <data name="To snake_case">
+    <value>To snake_case</value>
+  </data>
+  <data name="To UPPER_SNAKE">
+    <value>To UPPER_SNAKE</value>
+  </data>
+  <data name="To camelCase">
+    <value>To camelCase</value>
+  </data>
+  <data name="Escape SQL Single Quotes">
+    <value>Escape SQL Single Quotes</value>
+  </data>
+  <data name="Unescape SQL Single Quotes">
+    <value>Unescape SQL Single Quotes</value>
+  </data>
+  <data name="Trim Leading Whitespace">
+    <value>Trim Leading Whitespace</value>
+  </data>
+  <data name="Collapse Blank Lines">
+    <value>Collapse Blank Lines</value>
+  </data>
+  <data name="Toggle LF / CRLF">
+    <value>Toggle LF / CRLF</value>
+  </data>
+  <data name="Tabs to Spaces">
+    <value>Tabs to Spaces</value>
+  </data>
+  <data name="Spaces to Tabs">
+    <value>Spaces to Tabs</value>
+  </data>
+  <data name="Reverse Selected Lines">
+    <value>Reverse Selected Lines</value>
+  </data>
+  <data name="Delete Blank Lines">
+    <value>Delete Blank Lines</value>
+  </data>
+  <data name="Trim Trailing Whitespace">
+    <value>Trim Trailing Whitespace</value>
+  </data>
+  <data name="Indent Selection">
+    <value>Indent Selection</value>
+  </data>
+  <data name="Outdent Selection">
+    <value>Outdent Selection</value>
+  </data>
+  <data name="Select Current Line">
+    <value>Select Current Line</value>
+  </data>
+  <data name="Duplicate Line Above">
+    <value>Duplicate Line Above</value>
+  </data>
+  <data name="Go to Matching Bracket">
+    <value>Go to Matching Bracket</value>
+  </data>
+  <data name="Search…">
+    <value>Search…</value>
+  </data>
+  <data name="Find Object…">
+    <value>Find Object…</value>
+  </data>
+  <data name="Set as Baseline">
+    <value>Set as Baseline</value>
+  </data>
+  <data name="Compare with Baseline…">
+    <value>Compare with Baseline…</value>
+  </data>
+  <data name="Clear Baseline">
+    <value>Clear Baseline</value>
+  </data>
+  <data name="Object Details">
+    <value>Object Details</value>
+  </data>
+  <data name="File Outline">
+    <value>File Outline</value>
+  </data>
+  <data name="Execution History">
+    <value>Execution History</value>
+  </data>
+  <data name="Audit">
+    <value>Audit</value>
+  </data>
+  <data name="Tool Windows">
+    <value>Tool Windows</value>
+  </data>
+  <data name="Show Results">
+    <value>Show Results</value>
+  </data>
+  <data name="Show Output">
+    <value>Show Output</value>
+  </data>
+  <data name="Show Query Plan">
+    <value>Show Query Plan</value>
+  </data>
+  <data name="DBMS Output Panel">
+    <value>DBMS Output Panel</value>
+  </data>
+  <data name="Clear Output">
+    <value>Clear Output</value>
+  </data>
+  <data name="Minimize / Expand Result Area">
+    <value>Minimize / Expand Result Area</value>
+  </data>
+  <data name="Light Theme">
+    <value>Light Theme</value>
+  </data>
+  <data name="Show / Hide Line Numbers">
+    <value>Show / Hide Line Numbers</value>
+  </data>
+  <data name="Highlight Current Line">
+    <value>Highlight Current Line</value>
+  </data>
+  <data name="Zoom Editor In">
+    <value>Zoom Editor In</value>
+  </data>
+  <data name="Zoom Editor Out">
+    <value>Zoom Editor Out</value>
+  </data>
+  <data name="Reset Editor Zoom">
+    <value>Reset Editor Zoom</value>
+  </data>
+  <data name="Value Distribution…">
+    <value>Value Distribution…</value>
+  </data>
+  <data name="Copy Value Distribution">
+    <value>Copy Value Distribution</value>
+  </data>
+  <data name="Transpose Result…">
+    <value>Transpose Result…</value>
+  </data>
+  <data name="Copy Transposed TSV">
+    <value>Copy Transposed TSV</value>
+  </data>
+  <data name="Go to Next NULL">
+    <value>Go to Next NULL</value>
+  </data>
+  <data name="Go to Previous NULL">
+    <value>Go to Previous NULL</value>
+  </data>
+  <data name="Go to Next Non-NULL">
+    <value>Go to Next Non-NULL</value>
+  </data>
+  <data name="Go to Previous Non-NULL">
+    <value>Go to Previous Non-NULL</value>
+  </data>
+  <data name="First Value in Column">
+    <value>First Value in Column</value>
+  </data>
+  <data name="Last Value in Column">
+    <value>Last Value in Column</value>
+  </data>
+  <data name="Copy Unique Column Values">
+    <value>Copy Unique Column Values</value>
+  </data>
+  <data name="Copy Non-Null Column Values">
+    <value>Copy Non-Null Column Values</value>
+  </data>
+  <data name="Copy NULL Row Numbers">
+    <value>Copy NULL Row Numbers</value>
+  </data>
+  <data name="Find in Results…">
+    <value>Find in Results…</value>
+  </data>
+  <data name="Record View…">
+    <value>Record View…</value>
+  </data>
+  <data name="Chart View…">
+    <value>Chart View…</value>
+  </data>
+  <data name="Transpose View…">
+    <value>Transpose View…</value>
+  </data>
+  <data name="Reset View">
+    <value>Reset View</value>
+  </data>
+  <data name="Columns…">
+    <value>Columns…</value>
+  </data>
+  <data name="Maximize Current Cell…">
+    <value>Maximize Current Cell…</value>
+  </data>
+  <data name="Close Cell Viewer">
+    <value>Close Cell Viewer</value>
+  </data>
+  <data name="Open Cell in Editor…">
+    <value>Open Cell in Editor…</value>
+  </data>
+  <data name="Compare Current Cell…">
+    <value>Compare Current Cell…</value>
+  </data>
+  <data name="Rename Current Column…">
+    <value>Rename Current Column…</value>
+  </data>
+  <data name="Save Cell As…">
+    <value>Save Cell As…</value>
+  </data>
+  <data name="Pin Current Column">
+    <value>Pin Current Column</value>
+  </data>
+  <data name="Unpin All Columns">
+    <value>Unpin All Columns</value>
+  </data>
+  <data name="Paging">
+    <value>Paging</value>
+  </data>
+  <data name="First Page">
+    <value>First Page</value>
+  </data>
+  <data name="Previous Page">
+    <value>Previous Page</value>
+  </data>
+  <data name="Next Page">
+    <value>Next Page</value>
+  </data>
+  <data name="Last Page">
+    <value>Last Page</value>
+  </data>
+  <data name="Paging Status">
+    <value>Paging Status</value>
+  </data>
+  <data name="Preview DML…">
+    <value>Preview DML…</value>
+  </data>
+  <data name="Reload Result Query">
+    <value>Reload Result Query</value>
+  </data>
+  <data name="Restore Original Column Order">
+    <value>Restore Original Column Order</value>
+  </data>
+  <data name="Unpin Current Column">
+    <value>Unpin Current Column</value>
+  </data>
+  <data name="Clear Current Cell Edits">
+    <value>Clear Current Cell Edits</value>
+  </data>
+  <data name="Filter by Column…">
+    <value>Filter by Column…</value>
+  </data>
+  <data name="Show / Hide Filter Row">
+    <value>Show / Hide Filter Row</value>
+  </data>
+  <data name="Set NULL (Preview UPDATE)">
+    <value>Set NULL (Preview UPDATE)</value>
+  </data>
+  <data name="Set Default Value (Preview UPDATE)">
+    <value>Set Default Value (Preview UPDATE)</value>
+  </data>
+  <data name="Commit Changes and End Transaction">
+    <value>Commit Changes and End Transaction</value>
+  </data>
+  <data name="Open Result Query in Editor and Execute">
+    <value>Open Result Query in Editor and Execute</value>
+  </data>
+  <data name="Highlight Result Query in Editor">
+    <value>Highlight Result Query in Editor</value>
+  </data>
+  <data name="Copy Column Names and Types">
+    <value>Copy Column Names and Types</value>
+  </data>
+  <data name="Copy Result Query">
+    <value>Copy Result Query</value>
+  </data>
+  <data name="Show Result Query…">
+    <value>Show Result Query…</value>
+  </data>
+  <data name="Copy Paging SQL">
+    <value>Copy Paging SQL</value>
+  </data>
+  <data name="Show Paging SQL…">
+    <value>Show Paging SQL…</value>
+  </data>
+  <data name="Expand All">
+    <value>Expand All</value>
+  </data>
+  <data name="Collapse All">
+    <value>Collapse All</value>
+  </data>
+  <data name="Execute Statement at Caret">
+    <value>Execute Statement at Caret</value>
+  </data>
+  <data name="Execute Selection / Multiline Statement">
+    <value>Execute Selection / Multiline Statement</value>
+  </data>
+  <data name="Execute Caret Statement Plain">
+    <value>Execute Caret Statement Plain</value>
+  </data>
+  <data name="Execute Selection">
+    <value>Execute Selection</value>
+  </data>
+  <data name="Execute Snippet">
+    <value>Execute Snippet</value>
+  </data>
+  <data name="Execute Whole Script">
+    <value>Execute Whole Script</value>
+  </data>
+  <data name="Explain Plan…">
+    <value>Explain Plan…</value>
+  </data>
+  <data name="Explain Plan (Analyze + Buffers)…">
+    <value>Explain Plan (Analyze + Buffers)…</value>
+  </data>
+  <data name="Explain Plan (Analyze Raw)…">
+    <value>Explain Plan (Analyze Raw)…</value>
+  </data>
+  <data name="Missing Plan Hint">
+    <value>Missing Plan Hint</value>
+  </data>
+  <data name="Browse Query History…">
+    <value>Browse Query History…</value>
+  </data>
+  <data name="Workspace Context">
+    <value>Workspace Context</value>
+  </data>
+  <data name="Send to Output Client…">
+    <value>Send to Output Client…</value>
+  </data>
+  <data name="Open Output in Editor…">
+    <value>Open Output in Editor…</value>
+  </data>
+  <data name="Rename Output Tab…">
+    <value>Rename Output Tab…</value>
+  </data>
+  <data name="Send to Workspace Console">
+    <value>Send to Workspace Console</value>
+  </data>
+  <data name="Stop Execution">
+    <value>Stop Execution</value>
+  </data>
+  <data name="Discard Changes and Roll Back">
+    <value>Discard Changes and Roll Back</value>
+  </data>
+  <data name="Previous History Statement">
+    <value>Previous History Statement</value>
+  </data>
+  <data name="Next History Statement">
+    <value>Next History Statement</value>
+  </data>
+  <data name="Compare Plans…">
+    <value>Compare Plans…</value>
+  </data>
+  <data name="Rename Object…">
+    <value>Rename Object…</value>
+  </data>
+  <data name="Keywords to Uppercase">
+    <value>Keywords to Uppercase</value>
+  </data>
+  <data name="Keywords to Lowercase">
+    <value>Keywords to Lowercase</value>
+  </data>
+  <data name="Copy Qualified Name">
+    <value>Copy Qualified Name</value>
+  </data>
+  <data name="Extract as Parameter…">
+    <value>Extract as Parameter…</value>
+  </data>
+  <data name="Restore Parameter Literal…">
+    <value>Restore Parameter Literal…</value>
+  </data>
+  <data name="Connect to Data Source…">
+    <value>Connect to Data Source…</value>
+  </data>
+  <data name="Select Data Source or Database…">
+    <value>Select Data Source or Database…</value>
+  </data>
+  <data name="Edit Current Data Source…">
+    <value>Edit Current Data Source…</value>
+  </data>
+  <data name="Select Schemas to Show…">
+    <value>Select Schemas to Show…</value>
+  </data>
+  <data name="Refresh Database List">
+    <value>Refresh Database List</value>
+  </data>
+  <data name="Reload Structure">
+    <value>Reload Structure</value>
+  </data>
+  <data name="Database Diagram…">
+    <value>Database Diagram…</value>
+  </data>
+  <data name="Changeset…">
+    <value>Changeset…</value>
+  </data>
+  <data name="Data Source History…">
+    <value>Data Source History…</value>
+  </data>
+  <data name="Disconnect">
+    <value>Disconnect</value>
+  </data>
+  <data name="Settings…">
+    <value>Settings…</value>
+  </data>
+  <data name="Server Status…">
+    <value>Server Status…</value>
+  </data>
+  <data name="Sessions and Locks…">
+    <value>Sessions and Locks…</value>
+  </data>
+  <data name="Database Catalog…">
+    <value>Database Catalog…</value>
+  </data>
+  <data name="Custom Actions…">
+    <value>Custom Actions…</value>
+  </data>
+  <data name="Compare Structure…">
+    <value>Compare Structure…</value>
+  </data>
+  <data name="Export Diagnostics Bundle…">
+    <value>Export Diagnostics Bundle…</value>
+  </data>
+  <data name="Favorite Objects…">
+    <value>Favorite Objects…</value>
+  </data>
+  <data name="Bookmark Types Management…">
+    <value>Bookmark Types Management…</value>
+  </data>
+  <data name="Shortcuts…">
+    <value>Shortcuts…</value>
+  </data>
+  <data name="About DataSurf">
+    <value>About DataSurf</value>
+  </data>
+  <data name="Appearance">
+    <value>Appearance</value>
+  </data>
+  <data name="Editor">
+    <value>Editor</value>
+  </data>
+  <data name="Data Sources">
+    <value>Data Sources</value>
+  </data>
+  <data name="SQL Execution">
+    <value>SQL Execution</value>
+  </data>
+  <data name="Grid and Export">
+    <value>Grid and Export</value>
+  </data>
+  <data name="Keymap">
+    <value>Keymap</value>
+  </data>
+  <data name="Diagnostics">
+    <value>Diagnostics</value>
+  </data>
+  <data name="Theme">
+    <value>Theme</value>
+  </data>
+  <data name="Density">
+    <value>Density</value>
+  </data>
+  <data name="Interface Language">
+    <value>Interface Language</value>
+  </data>
+  <data name="Color Scheme">
+    <value>Color Scheme</value>
+  </data>
+  <data name="Region">
+    <value>Region</value>
+  </data>
+  <data name="Font Size">
+    <value>Font Size</value>
+  </data>
+  <data name="Line Numbers">
+    <value>Line Numbers</value>
+  </data>
+  <data name="Check Errors (Table Names, Columns, Brackets)">
+    <value>Check Errors (Table Names, Columns, Brackets)</value>
+  </data>
+  <data name="Check Keyword Spelling (Warnings)">
+    <value>Check Keyword Spelling (Warnings)</value>
+  </data>
+  <data name="Display">
+    <value>Display</value>
+  </data>
+  <data name="Input Inspections">
+    <value>Input Inspections</value>
+  </data>
+  <data name="Connections">
+    <value>Connections</value>
+  </data>
+  <data name="Driver and Data Source Properties">
+    <value>Driver and Data Source Properties</value>
+  </data>
+  <data name="New Data Source…">
+    <value>New Data Source…</value>
+  </data>
+  <data name="Default Row Limit">
+    <value>Default Row Limit</value>
+  </data>
+  <data name="Connect Timeout">
+    <value>Connect Timeout</value>
+  </data>
+  <data name="Command Timeout">
+    <value>Command Timeout</value>
+  </data>
+  <data name="Query">
+    <value>Query</value>
+  </data>
+  <data name="Timeouts">
+    <value>Timeouts</value>
+  </data>
+  <data name="Row Height">
+    <value>Row Height</value>
+  </data>
+  <data name="Grid Font Size">
+    <value>Grid Font Size</value>
+  </data>
+  <data name="Default Format">
+    <value>Default Format</value>
+  </data>
+  <data name="Encoding">
+    <value>Encoding</value>
+  </data>
+  <data name="Result Grid">
+    <value>Result Grid</value>
+  </data>
+  <data name="Export">
+    <value>Export</value>
+  </data>
+  <data name="Mapping Scheme">
+    <value>Mapping Scheme</value>
+  </data>
+  <data name="Execution">
+    <value>Execution</value>
+  </data>
+  <data name="Navigation">
+    <value>Navigation</value>
+  </data>
+  <data name="Editing">
+    <value>Editing</value>
+  </data>
+  <data name="Log Level">
+    <value>Log Level</value>
+  </data>
+  <data name="Restore Last Session on Startup">
+    <value>Restore Last Session on Startup</value>
+  </data>
+  <data name="Default Time Zone">
+    <value>Default Time Zone</value>
+  </data>
+  <data name="Configuration File">
+    <value>Configuration File</value>
+  </data>
+  <data name="Lock Sources">
+    <value>Lock Sources</value>
+  </data>
+  <data name="General">
+    <value>General</value>
+  </data>
+  <data name="Options">
+    <value>Options</value>
+  </data>
+  <data name="SSH/SSL">
+    <value>SSH/SSL</value>
+  </data>
+  <data name="Schemas">
+    <value>Schemas</value>
+  </data>
+  <data name="Advanced">
+    <value>Advanced</value>
+  </data>
+  <data name="Type">
+    <value>Type</value>
+  </data>
+  <data name="Name">
+    <value>Name</value>
+  </data>
+  <data name="Color">
+    <value>Color</value>
+  </data>
+  <data name="Host">
+    <value>Host</value>
+  </data>
+  <data name="Port">
+    <value>Port</value>
+  </data>
+  <data name="Database">
+    <value>Database</value>
+  </data>
+  <data name="Username">
+    <value>Username</value>
+  </data>
+  <data name="Password">
+    <value>Password</value>
+  </data>
+  <data name="Database File">
+    <value>Database File</value>
+  </data>
+  <data name="Password (optional)">
+    <value>Password (optional)</value>
+  </data>
+  <data name="Database Number">
+    <value>Database Number</value>
+  </data>
+  <data name="Read-Only Connection">
+    <value>Read-Only Connection</value>
+  </data>
+  <data name="Production Environment">
+    <value>Production Environment</value>
+  </data>
+  <data name="Time Zone">
+    <value>Time Zone</value>
+  </data>
+  <data name="Default Schema">
+    <value>Default Schema</value>
+  </data>
+  <data name="Read-Only Session">
+    <value>Read-Only Session</value>
+  </data>
+  <data name="Auto-Commit">
+    <value>Auto-Commit</value>
+  </data>
+  <data name="Allow Agent Access">
+    <value>Allow Agent Access</value>
+  </data>
+  <data name="SSH Jump Host">
+    <value>SSH Jump Host</value>
+  </data>
+  <data name="TLS">
+    <value>TLS</value>
+  </data>
+  <data name="Proxy">
+    <value>Proxy</value>
+  </data>
+  <data name="Jump Host">
+    <value>Jump Host</value>
+  </data>
+  <data name="Authentication">
+    <value>Authentication</value>
+  </data>
+  <data name="Jump Host Password">
+    <value>Jump Host Password</value>
+  </data>
+  <data name="Private Key File">
+    <value>Private Key File</value>
+  </data>
+  <data name="Private Key Passphrase (optional)">
+    <value>Private Key Passphrase (optional)</value>
+  </data>
+  <data name="Multi-Factor (Keyboard Interactive)">
+    <value>Multi-Factor (Keyboard Interactive)</value>
+  </data>
+  <data name="One-Time Code">
+    <value>One-Time Code</value>
+  </data>
+  <data name="Root Certificate">
+    <value>Root Certificate</value>
+  </data>
+  <data name="Client Certificate">
+    <value>Client Certificate</value>
+  </data>
+  <data name="Client Private Key">
+    <value>Client Private Key</value>
+  </data>
+  <data name="Proxy Type">
+    <value>Proxy Type</value>
+  </data>
+  <data name="Proxy Address">
+    <value>Proxy Address</value>
+  </data>
+  <data name="Proxy Username (optional)">
+    <value>Proxy Username (optional)</value>
+  </data>
+  <data name="Proxy Password (optional)">
+    <value>Proxy Password (optional)</value>
+  </data>
+  <data name="Select None">
+    <value>Select None</value>
+  </data>
+  <data name="Connection Information">
+    <value>Connection Information</value>
+  </data>
+  <data name="Data Source ID">
+    <value>Data Source ID</value>
+  </data>
+  <data name="Connection String">
+    <value>Connection String</value>
+  </data>
+  <data name="Driver Version">
+    <value>Driver Version</value>
+  </data>
+  <data name="Test Connection">
+    <value>Test Connection</value>
+  </data>
+  <data name="Connecting…">
+    <value>Connecting…</value>
+  </data>
+  <data name="Connection Succeeded">
+    <value>Connection Succeeded</value>
+  </data>
+  <data name="Connection Failed">
+    <value>Connection Failed</value>
+  </data>
+  <data name="Version">
+    <value>Version</value>
+  </data>
+  <data name="Current User">
+    <value>Current User</value>
+  </data>
+  <data name="Writable">
+    <value>Writable</value>
+  </data>
+  <data name="Writable Session">
+    <value>Writable Session</value>
+  </data>
+  <data name="Not Provided">
+    <value>Not Provided</value>
+  </data>
+  <data name="OK">
+    <value>OK</value>
+  </data>
+  <data name="Apply">
+    <value>Apply</value>
+  </data>
+  <data name="Cancel">
+    <value>Cancel</value>
+  </data>
+  <data name="Reset to Default">
+    <value>Reset to Default</value>
+  </data>
+  <data name="Connect">
+    <value>Connect</value>
+  </data>
+  <data name="Data Source Properties">
+    <value>Data Source Properties</value>
+  </data>
+  <data name="Connection, Credentials and Network Settings">
+    <value>Connection, Credentials and Network Settings</value>
+  </data>
+  <data name="Search Settings">
+    <value>Search Settings</value>
+  </data>
+  <data name="Settings">
+    <value>Settings</value>
+  </data>
+  <data name="Main Menu">
+    <value>Main Menu</value>
+  </data>
+  <data name="Close">
+    <value>Close</value>
+  </data>
+  <data name="Import">
+    <value>Import</value>
+  </data>
+  <data name="Confirm and Record">
+    <value>Confirm and Record</value>
+  </data>
+  <data name="Confirm Host Note">
+    <value>After confirmation the host record is saved; fingerprint changes are rejected.</value>
+  </data>
+  <data name="Rename Note">
+    <value>Only the name changes; the object is not copied or moved.</value>
+  </data>
+  <data name="Agent Write Request">
+    <value>Agent Write Request</value>
+  </data>
+  <data name="Agent Write Heading">
+    <value>The agent wants to run a write operation on "{0}"</value>
+  </data>
+  <data name="Approval Source">
+    <value>Source {0} · approved statements are recorded in the audit</value>
+  </data>
+  <data name="Reject">
+    <value>Reject</value>
+  </data>
+  <data name="Approve and Execute">
+    <value>Approve and Execute</value>
+  </data>
+  <data name="Countdown Remaining">
+    <value>Remaining {0} · auto-rejected on timeout</value>
+  </data>
+  <data name="State On">
+    <value>On</value>
+  </data>
+  <data name="State Off">
+    <value>Off</value>
+  </data>
+  <data name="Custom Actions">
+    <value>Custom Actions</value>
+  </data>
+  <data name="Action Name">
+    <value>Action name</value>
+  </data>
+  <data name="Description">
+    <value>Description</value>
+  </data>
+  <data name="Description (optional)">
+    <value>Description (optional)</value>
+  </data>
+  <data name="Connection Scope">
+    <value>Connection-level</value>
+  </data>
+  <data name="Table Node Scope">
+    <value>Table node</value>
+  </data>
+  <data name="Schema (Table Node Action)">
+    <value>Schema (table-node action)</value>
+  </data>
+  <data name="Table Name (Table Node Action)">
+    <value>Table name (table-node action)</value>
+  </data>
+  <data name="Action Sql Placeholder">
+    <value>Statement; parameters use :name / @name / $1</value>
+  </data>
+  <data name="New">
+    <value>New</value>
+  </data>
+  <data name="Delete">
+    <value>Delete</value>
+  </data>
+  <data name="Scope and Binding">
+    <value>Scope and binding</value>
+  </data>
+  <data name="Action Hint">
+    <value>Table-node actions appear only in the context menu of that table; connection-level actions run directly from the action list.</value>
+  </data>
+  <data name="Actions Count">
+    <value>{0} action(s)</value>
+  </data>
+  <data name="Action Needs Name and Statement">
+    <value>An action needs a name and a statement</value>
+  </data>
+  <data name="Node Action Needs Schema and Table">
+    <value>Table-node actions need a schema and table name</value>
+  </data>
+  <data name="Saved">
+    <value>Saved</value>
+  </data>
+  <data name="Deleted">
+    <value>Deleted</value>
+  </data>
+  <data name="Action No Longer Exists">
+    <value>The action no longer exists</value>
+  </data>
+  <data name="Sent to Pipeline">
+    <value>Sent to execution pipeline: {0}</value>
+  </data>
+  <data name="Export Actions">
+    <value>Export Actions</value>
+  </data>
+  <data name="Import Actions">
+    <value>Import Actions</value>
+  </data>
+  <data name="No New Actions">
+    <value>No new actions (same id already exists)</value>
+  </data>
+  <data name="Imported Actions">
+    <value>Imported {0} action(s)</value>
+  </data>
+  <data name="Recent 200 Log Entries">
+    <value>Recent 200 log entries</value>
+  </data>
+  <data name="Connection Configuration Note">
+    <value>Connection configuration (password fields left blank)</value>
+  </data>
+  <data name="Interface Settings">
+    <value>Interface settings</value>
+  </data>
+  <data name="Local Store Structure">
+    <value>Local store structure version and file list</value>
+  </data>
+  <data name="Attach Recent Statements">
+    <value>Attach recent {0} statement text (excluded by default)</value>
+  </data>
+  <data name="Statement Warning">
+    <value>Statement text may contain table names, column values and other business data; confirm the recipient before exporting. Result sets are never included.</value>
+  </data>
+  <data name="Diagnostics Bundle Contents">
+    <value>Diagnostics bundle contents</value>
+  </data>
+  <data name="Bundle Version Hint">
+    <value>Version {0} · Symbols {1} · statement text and result values are not included</value>
+  </data>
+  <data name="Export…">
+    <value>Export…</value>
+  </data>
+  <data name="Save Diagnostics Bundle">
+    <value>Save diagnostics bundle</value>
+  </data>
+  <data name="Exported Result">
+    <value>Exported: {0} ({1} B)</value>
+  </data>
+  <data name="Export Failed">
+    <value>Export failed: {0}</value>
+  </data>
+  <data name="Problems">
+    <value>Problems</value>
+  </data>
+  <data name="No Diagnostics">
+    <value>No diagnostics</value>
+  </data>
+  <data name="Diagnostics Count">
+    <value>{0} diagnostics</value>
+  </data>
+  <data name="Warning">
+    <value>Warning</value>
+  </data>
+  <data name="Error">
+    <value>Error</value>
+  </data>
+  <data name="Status">
+    <value>Status</value>
+  </data>
+  <data name="Pause">
+    <value>Pause</value>
+  </data>
+  <data name="Resume">
+    <value>Resume</value>
+  </data>
+  <data name="Seconds 5">
+    <value>5 seconds</value>
+  </data>
+  <data name="Seconds 15">
+    <value>15 seconds</value>
+  </data>
+  <data name="Seconds 60">
+    <value>60 seconds</value>
+  </data>
+  <data name="Refresh">
+    <value>Refresh</value>
+  </data>
+  <data name="Refresh Interval">
+    <value>Refresh interval</value>
+  </data>
+  <data name="Server Metrics">
+    <value>Server metrics</value>
+  </data>
+  <data name="No Metrics">
+    <value>No collectable metrics</value>
+  </data>
+  <data name="No Metrics Reason">
+    <value>This connection has no collectable metrics</value>
+  </data>
+  <data name="Top Tables Heading">
+    <value>Top 20 tables (pg_total_relation_size, estimated)</value>
+  </data>
+  <data name="Not Collected">
+    <value>Not collected: {0}</value>
+  </data>
+  <data name="Table Size Failed">
+    <value>Table size collection failed: {0}</value>
+  </data>
+  <data name="Collected At">
+    <value>Collected at {0}; source per card</value>
+  </data>
+  <data name="No Data">
+    <value>No data</value>
+  </data>
+  <data name="Permission Denied">
+    <value>No permission: {0}</value>
+  </data>
+  <data name="Collection Failed">
+    <value>Collection failed: {0}</value>
+  </data>
+  <data name="Retry">
+    <value>Retry</value>
+  </data>
+  <data name="Card Meta">
+    <value>{0} · Collected at {1}</value>
+  </data>
+  <data name="Activity Summary">
+    <value>Active {0} · Idle {1} · Limit {2}</value>
+  </data>
+  <data name="Xact Summary">
+    <value>Committed {0} · Rolled back {1}</value>
+  </data>
+  <data name="About Tagline">
+    <value>PostgreSQL · SQLite · Redis</value>
+  </data>
+  <data name="About Stack">
+    <value>Avalonia + FluentAvaloniaUI</value>
+  </data>
+  <data name="About Body">
+    <value>The interface follows DataGrip's daily workflow: object tree on the left, SQL editor in the middle, result grid below, data source context on top.</value>
+  </data>
+  <data name="Submit">
+    <value>OK</value>
+  </data>
+  <data name="Action Scope Connection">
+    <value>connection</value>
+  </data>
+  <data name="Exported Actions">
+    <value>Exported: {0}</value>
+  </data>
+  <data name="Open Folder">
+    <value>Open Folder</value>
+  </data>
+  <data name="Config Pack…">
+    <value>Team Config Pack…</value>
+  </data>
+  <data name="Reset Default Question">
+    <value>Restore the current page to defaults?</value>
+  </data>
+  <data name="Reset Default Note">
+    <value>Reset affects the current page only; unsaved changes on other pages are kept.</value>
+  </data>
+  <data name="Open Console for Any Data Source…">
+    <value>Open Console for Any Data Source…</value>
+  </data>
+  <data name="Editor Local History…">
+    <value>Editor Local History…</value>
+  </data>
+  <data name="Next Error">
+    <value>Next Error</value>
+  </data>
+  <data name="Previous Error">
+    <value>Previous Error</value>
+  </data>
+  <data name="Full-Text Search Across Objects…">
+    <value>Full-Text Search Across Objects…</value>
+  </data>
+  <data name="Locate in Structure Tree">
+    <value>Locate in Structure Tree</value>
+  </data>
+  <data name="Explain Plan (Raw)…">
+    <value>Explain Plan (Raw)…</value>
+  </data>
+  <data name="Role / Warehouse Chooser">
+    <value>Role / Warehouse Chooser</value>
+  </data>
+  <data name="Import DDL Script…">
+    <value>Import DDL Script…</value>
+  </data>
+  <data name="SQL Dialects…">
+    <value>SQL Dialects…</value>
+  </data>
+  <data name="SQL Resolution Scopes…">
+    <value>SQL Resolution Scopes…</value>
+  </data>
+  <data name="Deactivate Current Data Source">
+    <value>Deactivate Current Data Source</value>
+  </data>
+  <data name="Bookmark List Options">
+    <value>Bookmark List Options</value>
+  </data>
+  <data name="Confirm Before Delete">
+    <value>Confirm Before Delete</value>
+  </data>
+  <data name="Scroll to Source">
+    <value>Scroll to Source</value>
+  </data>
+  <data name="Scroll from Source to Selection">
+    <value>Scroll from Source to Selection</value>
+  </data>
+  <data name="Group by Line">
+    <value>Group by Line</value>
+  </data>
+  <data name="Bookmarks List">
+    <value>Bookmarks List</value>
+  </data>
+  <data name="Find Bar">
+    <value>Find Bar</value>
+  </data>
+  <data name="Navigation History">
+    <value>Navigation History</value>
+  </data>
+  <data name="Switcher Panel">
+    <value>Switcher</value>
+  </data>
+  <data name="Command Search">
+    <value>Command Search</value>
+  </data>
+  <data name="Project View">
+    <value>Project View</value>
+  </data>
+  <data name="Structure Tree">
+    <value>Structure Tree</value>
+  </data>
+  <data name="Data Source / Services">
+    <value>Data Source / Services</value>
+  </data>
+  <data name="Run / Results">
+    <value>Run / Results</value>
+  </data>
+  <data name="Problems List">
+    <value>Problems List</value>
+  </data>
+  <data name="Hierarchy View">
+    <value>Hierarchy View</value>
+  </data>
+  <data name="Numbered Bookmarks">
+    <value>Numbered Bookmarks</value>
+  </data>
+  <data name="Set Bookmark">
+    <value>Set Bookmark</value>
+  </data>
+  <data name="Go to Bookmark">
+    <value>Go to Bookmark</value>
+  </data>
+  <data name="Clear Bookmark Slots">
+    <value>Clear Bookmark Slots</value>
+  </data>
+  <data name="Tab Number">
+    <value>Tab {0}</value>
+  </data>
+  <data name="Filter…">
+    <value>Filter…</value>
+  </data>
+  <data name="Filter Objects">
+    <value>Filter Objects</value>
+  </data>
+  <data name="Text to Contain">
+    <value>Text to Contain</value>
+  </data>
+  <data name="Filter">
+    <value>Filter</value>
+  </data>
+  <data name="Filter Tree By Object Name">
+    <value>Filter the structure tree by object name; cancel leaves it unchanged.</value>
+  </data>
+  <data name="Clear Filter">
+    <value>Clear Filter</value>
+  </data>
+  <data name="Show All Schemas">
+    <value>Show All Schemas</value>
+  </data>
+  <data name="View Options">
+    <value>View Options</value>
+  </data>
+  <data name="SQL Templates">
+    <value>SQL Templates</value>
+  </data>
+  <data name="Text Transformations">
+    <value>Text Transformations</value>
+  </data>
+  <data name="Result Query">
+    <value>Result Query</value>
+  </data>
+  <data name="Result Query Sql Description">
+    <value>SQL that produced the current result.</value>
+  </data>
+  <data name="No Execution Record">
+    <value>No execution record yet.</value>
+  </data>
+  <data name="Paging SQL">
+    <value>Paging SQL</value>
+  </data>
+  <data name="Paging Sql Description">
+    <value>The SQL actually executed for this page.</value>
+  </data>
+  <data name="No Paging Sql">
+    <value>No paging SQL yet.</value>
+  </data>
+  <data name="Shortcuts">
+    <value>Shortcuts</value>
+  </data>
+  <data name="DataSurf Keymap">
+    <value>DataSurf Keymap</value>
+  </data>
+  <data name="Search Everywhere Tooltip">
+    <value>Search objects and commands (Ctrl+K)</value>
+  </data>
+  <data name="Settings Tooltip">
+    <value>Settings</value>
+  </data>
+  <data name="Execution History Tooltip">
+    <value>Execution History</value>
+  </data>
+  <data name="Server Status Tooltip">
+    <value>Server Status</value>
+  </data>
+  <data name="Appearance Page Description">
+    <value>Theme, UI font size, density and tool-window font; the theme previews immediately, other items apply on Apply.</value>
+  </data>
+  <data name="Editor Page Description">
+    <value>Editor font, caret, folding and smart keys; inspections are structural hints only, not server execution.</value>
+  </data>
+  <data name="Data Sources Page Description">
+    <value>Saved connections, driver directory and default schema / dialect; editing opens the connection dialog.</value>
+  </data>
+  <data name="SQL Execution Page Description">
+    <value>Row limit, connect and command timeouts, transaction mode and confirm-before-execute.</value>
+  </data>
+  <data name="Grid Export Page Description">
+    <value>Result grid density, value editor and NULL / binary display; new result pages use these immediately.</value>
+  </data>
+  <data name="Keymap Page Description">
+    <value>Editor keymap scheme, editable shortcut table and conflict detection.</value>
+  </data>
+  <data name="Diagnostics Page Description">
+    <value>Log level, independent log directory, diagnostics export, session restore and lock sources.</value>
+  </data>
+  <data name="Interface Font Size">
+    <value>UI font size</value>
+  </data>
+  <data name="Tool Window Font">
+    <value>Tool window font</value>
+  </data>
+  <data name="Theme System">
+    <value>Follow system</value>
+  </data>
+  <data name="Theme Dark">
+    <value>Dark</value>
+  </data>
+  <data name="Theme Light">
+    <value>Light</value>
+  </data>
+  <data name="Density Compact">
+    <value>Compact</value>
+  </data>
+  <data name="Density Standard">
+    <value>Standard</value>
+  </data>
+  <data name="Density Comfortable">
+    <value>Comfortable</value>
+  </data>
+  <data name="Theme Hint">
+    <value>Previews immediately; follows the platform light/dark setting.</value>
+  </data>
+  <data name="Density Hint">
+    <value>Density maps to grid row height, synced with the Grid &amp; Export page.</value>
+  </data>
+  <data name="Ui Font Hint">
+    <value>New windows and tool windows render at this font size.</value>
+  </data>
+  <data name="Tool Window Font Hint">
+    <value>Leave empty to follow the system default font.</value>
+  </data>
+  <data name="Language Hint">
+    <value>Applies immediately; unextracted strings follow later batches.</value>
+  </data>
+  <data name="Appearance Card">
+    <value>Appearance</value>
+  </data>
+  <data name="Interface Card">
+    <value>Interface</value>
+  </data>
+  <data name="Smart Completion">
+    <value>Auto-completion</value>
+  </data>
+  <data name="Smart Brackets">
+    <value>Auto-close brackets</value>
+  </data>
+  <data name="Smart Quotes">
+    <value>Auto-close quotes</value>
+  </data>
+  <data name="Show Line Numbers">
+    <value>Show line numbers</value>
+  </data>
+  <data name="Smart Keys Card">
+    <value>Smart Keys</value>
+  </data>
+  <data name="Display and Checks Card">
+    <value>Display and Checks</value>
+  </data>
+  <data name="Font and Caret Card">
+    <value>Font and Caret</value>
+  </data>
+  <data name="Font Family">
+    <value>Font family</value>
+  </data>
+  <data name="Line Height">
+    <value>Line height</value>
+  </data>
+  <data name="Ligatures">
+    <value>Enable ligatures</value>
+  </data>
+  <data name="Cursor Style">
+    <value>Cursor style</value>
+  </data>
+  <data name="Cursor Blink">
+    <value>Cursor blinking</value>
+  </data>
+  <data name="Folding">
+    <value>Enable code folding</value>
+  </data>
+  <data name="Cursor Line">
+    <value>Line</value>
+  </data>
+  <data name="Cursor Block">
+    <value>Block</value>
+  </data>
+  <data name="Cursor Underscore">
+    <value>Underscore</value>
+  </data>
+  <data name="Connections Card">
+    <value>Connections</value>
+  </data>
+  <data name="Embedded List Card">
+    <value>Embedded list</value>
+  </data>
+  <data name="No Saved Data Source">
+    <value>No saved data sources yet.</value>
+  </data>
+  <data name="Defaults Card">
+    <value>Defaults</value>
+  </data>
+  <data name="Driver Directory">
+    <value>Driver directory</value>
+  </data>
+  <data name="Default Dialect">
+    <value>Default dialect</value>
+  </data>
+  <data name="Resolution Scope">
+    <value>Resolution scope</value>
+  </data>
+  <data name="Driver Directory Hint">
+    <value>Leave empty to use the built-in drivers.</value>
+  </data>
+  <data name="Default Schema Hint">
+    <value>Used when a new connection does not specify one.</value>
+  </data>
+  <data name="Search Path Hint">
+    <value>Comma-separated schema search path.</value>
+  </data>
+  <data name="Read Only Suffix">
+    <value>· Read-only</value>
+  </data>
+  <data name="No Saved Data Source Summary">
+    <value>No saved data sources.</value>
+  </data>
+  <data name="Saved Data Sources Summary">
+    <value>{0} data source(s) saved.</value>
+  </data>
+  <data name="Data Source List Note">
+    <value>The list below is provided by the data source module; use the row buttons to edit or add.</value>
+  </data>
+  <data name="Dialect Follow Data Source">
+    <value>Follow data source</value>
+  </data>
+  <data name="Query Card">
+    <value>Query</value>
+  </data>
+  <data name="Timeouts Card">
+    <value>Timeouts</value>
+  </data>
+  <data name="Transaction Card">
+    <value>Transaction</value>
+  </data>
+  <data name="Transaction Control">
+    <value>Transaction mode</value>
+  </data>
+  <data name="Manual Commit">
+    <value>Manual commit</value>
+  </data>
+  <data name="Confirm Before Execute">
+    <value>Confirm before execute</value>
+  </data>
+  <data name="Seconds 30">
+    <value>30 seconds</value>
+  </data>
+  <data name="Seconds 300">
+    <value>300 seconds</value>
+  </data>
+  <data name="Unlimited">
+    <value>Unlimited</value>
+  </data>
+  <data name="Result Grid Card">
+    <value>Result grid</value>
+  </data>
+  <data name="Value Editor Card">
+    <value>Value editor</value>
+  </data>
+  <data name="Value Editor Wrap">
+    <value>Wrap in value editor</value>
+  </data>
+  <data name="Max Lines">
+    <value>Max lines</value>
+  </data>
+  <data name="Null Display">
+    <value>NULL display</value>
+  </data>
+  <data name="Binary Display">
+    <value>Binary display</value>
+  </data>
+  <data name="Hexadecimal">
+    <value>Hexadecimal</value>
+  </data>
+  <data name="Decimal">
+    <value>Decimal</value>
+  </data>
+  <data name="Export Card">
+    <value>Export</value>
+  </data>
+  <data name="UTF-8 BOM">
+    <value>UTF-8 with BOM</value>
+  </data>
+  <data name="Mapping Scheme Card">
+    <value>Mapping scheme</value>
+  </data>
+  <data name="Shortcuts Card">
+    <value>Shortcuts</value>
+  </data>
+  <data name="Reset Keymap">
+    <value>Reset keymap</value>
+  </data>
+  <data name="Conflict Badge">
+    <value>Conflict</value>
+  </data>
+  <data name="No Keymap Conflicts">
+    <value>No keymap conflicts.</value>
+  </data>
+  <data name="Conflict Prefix">
+    <value>Conflict:</value>
+  </data>
+  <data name="Conflict Occupied">
+    <value>occupied by {0} action(s)</value>
+  </data>
+  <data name="Scheme Default">
+    <value>Default (F5 execute)</value>
+  </data>
+  <data name="Scheme Idea">
+    <value>IDEA (Ctrl+Enter execute)</value>
+  </data>
+  <data name="Scheme VS Code">
+    <value>VS Code (Ctrl+Shift+Enter execute)</value>
+  </data>
+  <data name="Search Objects and Commands">
+    <value>Search objects and commands</value>
+  </data>
+  <data name="Open Completion">
+    <value>Open completion</value>
+  </data>
+  <data name="Local History">
+    <value>Local history</value>
+  </data>
+  <data name="Go to Result Row">
+    <value>Go to result row</value>
+  </data>
+  <data name="Copy Current Line Without Selection">
+    <value>Copy current line when there is no selection</value>
+  </data>
+  <data name="Runtime Card">
+    <value>Runtime</value>
+  </data>
+  <data name="Restore Session Check">
+    <value>Prompt to restore last session on startup</value>
+  </data>
+  <data name="Log and Diagnostics Card">
+    <value>Log and diagnostics</value>
+  </data>
+  <data name="Log Directory">
+    <value>Log directory</value>
+  </data>
+  <data name="Export Diagnostics Check">
+    <value>Allow exporting the diagnostics bundle</value>
+  </data>
+  <data name="Log Directory Hint">
+    <value>Leave empty to use the default logs directory.</value>
+  </data>
+  <data name="Configuration File Card">
+    <value>Configuration file</value>
+  </data>
+  <data name="Lock Sources Card">
+    <value>Lock sources</value>
+  </data>
+  <data name="Log Level Info">
+    <value>Info</value>
+  </data>
+  <data name="Log Level Debug">
+    <value>Debug</value>
+  </data>
+  <data name="Lock Source Policy">
+    <value>Policy</value>
+  </data>
+  <data name="No Lock Source Data">
+    <value>No locked-source data</value>
+  </data>
+  <data name="Locked By Prefix">
+    <value>Policy lock:</value>
+  </data>
+  <data name="Locked Prefix">
+    <value>Locked by</value>
+  </data>
+  <data name="Locked Suffix">
+    <value>lock: {0}</value>
+  </data>
+  <data name="Filter Statement or Connection">
+    <value>Filter statement or connection</value>
+  </data>
+  <data name="No Execution Records">
+    <value>No execution records yet.</value>
+  </data>
+  <data name="Double-Click to Restore">
+    <value>Double-click to restore in editor</value>
+  </data>
+  <data name="History Summary">
+    <value>{0} entries · limit {1}</value>
+  </data>
+  <data name="History Recording Paused">
+    <value> · recording paused</value>
+  </data>
+  <data name="Rows Count">
+    <value>{0} rows</value>
+  </data>
+  <data name="Failed Prefix">
+    <value>Failed: {0}</value>
+  </data>
+  <data name="Filter Connection Statement Principal">
+    <value>Filter connection / statement / principal</value>
+  </data>
+  <data name="Export CSV">
+    <value>Export CSV</value>
+  </data>
+  <data name="No Audit Records">
+    <value>No write-operation records yet.</value>
+  </data>
+  <data name="Audit Summary">
+    <value>{0} write operation(s) · append-only, cannot be deleted</value>
+  </data>
+  <data name="Via Agent Suffix">
+    <value> · agent</value>
+  </data>
+  <data name="Affected Suffix">
+    <value> · affected {0}</value>
+  </data>
+  <data name="Changeset">
+    <value>Changeset</value>
+  </data>
+  <data name="Preview Selected">
+    <value>Preview selected</value>
+  </data>
+  <data name="Submit All Pending">
+    <value>Submit all pending</value>
+  </data>
+  <data name="Revert Selected">
+    <value>Revert selected</value>
+  </data>
+  <data name="Pending In Memory">
+    <value>Pending (in memory)</value>
+  </data>
+  <data name="Submitted Read-Only">
+    <value>Submitted (audit trail, read-only)</value>
+  </data>
+  <data name="Changeset Summary">
+    <value>{0} pending · {1} submitted</value>
+  </data>
+  <data name="Changeset Preview">
+    <value>Changeset preview</value>
+  </data>
+  <data name="No Previewable Statement">
+    <value>No statement to preview.</value>
+  </data>
+  <data name="No Pending Changes">
+    <value>No pending changes.</value>
+  </data>
+  <data name="Select A Change First">
+    <value>Select a change first.</value>
+  </data>
+  <data name="Submitted Cannot Roll Back">
+    <value>Submitted changes are already persisted; the panel cannot roll them back automatically. Use a reverse statement on the database side.</value>
+  </data>
+  <data name="Pending Status">
+    <value>Pending</value>
+  </data>
+  <data name="Favorites">
+    <value>Favorites</value>
+  </data>
+  <data name="Add Current to Favorites">
+    <value>Favorite current selection</value>
+  </data>
+  <data name="Remove Selected">
+    <value>Remove selected</value>
+  </data>
+  <data name="Favorites Summary">
+    <value>{0} favorite(s)</value>
+  </data>
+  <data name="Select Object First">
+    <value>Select a database / schema / table / routine in the structure tree first.</value>
+  </data>
+  <data name="Added to Favorites">
+    <value>Added to favorites</value>
+  </data>
+  <data name="Already in Favorites">
+    <value>This object is already in favorites</value>
+  </data>
+  <data name="Removed from Favorites">
+    <value>Removed from favorites</value>
+  </data>
+  <data name="Remove Failed">
+    <value>Remove failed</value>
+  </data>
+  <data name="Data Source History">
+    <value>Data source history</value>
+  </data>
+  <data name="Restore to Current Document">
+    <value>Restore to current document</value>
+  </data>
+  <data name="Restore Missing Object to New Tab">
+    <value>Restore missing / deleted object to new tab</value>
+  </data>
+  <data name="Clear File History">
+    <value>Clear this file history</value>
+  </data>
+  <data name="Save File Hint">
+    <value>Save the file first; local history keeps snapshots per file. No traceable file path yet.</value>
+  </data>
+  <data name="Zero Versions">
+    <value>0 versions</value>
+  </data>
+  <data name="Version Lines">
+    <value>{0} lines · +{1} −{2}</value>
+  </data>
+  <data name="Versions Summary">
+    <value>{0} version(s) total</value>
+  </data>
+  <data name="No History Versions">
+    <value>No history versions yet; save once to create a snapshot.</value>
+  </data>
+  <data name="Source File Missing">
+    <value>The source file no longer exists; can only restore to a new tab: {0}</value>
+  </data>
+  <data name="Version Content Unreadable">
+    <value>This version content cannot be read.</value>
+  </data>
+  <data name="Restored to Current Document">
+    <value>Restored to the current document</value>
+  </data>
+  <data name="Restored to New Tab">
+    <value>History version restored to a new tab</value>
+  </data>
+  <data name="No File History To Clear">
+    <value>No file history to clear</value>
+  </data>
+  <data name="File History Cleared">
+    <value>This file local history has been cleared</value>
+  </data>
+  <data name="Restore This Version">
+    <value>Restore this version</value>
+  </data>
+  <data name="Local History Title">
+    <value>Local History · {0}</value>
+  </data>
+  <data name="Versions With Diff Summary">
+    <value>{0} version(s) total; select to view diff</value>
+  </data>
+  <data name="Restore At">
+    <value>Restore {0}</value>
+  </data>
+  <data name="No History Snapshots">
+    <value>No history snapshots yet; save or run a query to create a version.</value>
+  </data>
+  <data name="Snapshots Summary">
+    <value>{0} snapshot(s); select to preview, double-click to restore</value>
+  </data>
+  <data name="Snapshot Content Unreadable">
+    <value>This snapshot content cannot be read.</value>
+  </data>
+  <data name="Bookmark Types Management">
+    <value>Bookmark types management</value>
+  </data>
+  <data name="New Type">
+    <value>New type</value>
+  </data>
+  <data name="Rename">
+    <value>Rename</value>
+  </data>
+  <data name="Change Color">
+    <value>Change color</value>
+  </data>
+  <data name="Change Group">
+    <value>Change group</value>
+  </data>
+  <data name="Delete Type">
+    <value>Delete type</value>
+  </data>
+  <data name="Bookmark Types Summary">
+    <value>{0} bookmark type(s)</value>
+  </data>
+  <data name="New Bookmark Type">
+    <value>New bookmark type</value>
+  </data>
+  <data name="Type Name">
+    <value>Type name</value>
+  </data>
+  <data name="Marker Color">
+    <value>Marker color</value>
+  </data>
+  <data name="Hex Color">
+    <value>Hex color</value>
+  </data>
+  <data name="Group Name">
+    <value>Group name</value>
+  </data>
+  <data name="Default Group">
+    <value>Default</value>
+  </data>
+  <data name="Type Name Exists Or Empty">
+    <value>Type name already exists or is empty</value>
+  </data>
+  <data name="Type Created">
+    <value>Created type: {0}</value>
+  </data>
+  <data name="Rename Type">
+    <value>Rename type</value>
+  </data>
+  <data name="Renamed To">
+    <value>Renamed to: {0}</value>
+  </data>
+  <data name="Change Marker Color">
+    <value>Change marker color</value>
+  </data>
+  <data name="Marker Color Updated">
+    <value>Marker color updated</value>
+  </data>
+  <data name="Change Bookmark Group">
+    <value>Change group</value>
+  </data>
+  <data name="Group Updated">
+    <value>Group updated: {0}</value>
+  </data>
+  <data name="Default Type Protected">
+    <value>Default type is protected and cannot be deleted</value>
+  </data>
+  <data name="Type Deleted">
+    <value>Deleted type: {0}</value>
+  </data>
+  <data name="Delete Failed">
+    <value>Delete failed</value>
+  </data>
+  <data name="Line Number">
+    <value>Line {0}</value>
+  </data>
+  <data name="Mnemonic Bookmark">
+    <value>Mnemonic bookmark</value>
+  </data>
+  <data name="Slot Occupied">
+    <value>Occupied: line {0}</value>
+  </data>
+  <data name="Mnemonic Hint">
+    <value>Pick a letter to bookmark the current line in this slot.</value>
+  </data>
+  <data name="Scope Catalog">
+    <value>Catalog dependency</value>
+  </data>
+  <data name="Scope Definition">
+    <value>Definition</value>
+  </data>
+  <data name="Type Comment">
+    <value>Comment reference</value>
+  </data>
+  <data name="Type Import">
+    <value>Import declaration</value>
+  </data>
+  <data name="Write Access">
+    <value>Write access</value>
+  </data>
+  <data name="Read Access">
+    <value>Read access</value>
+  </data>
+  <data name="Plain Reference">
+    <value>Plain reference</value>
+  </data>
+  <data name="Unmarked">
+    <value>Unmarked</value>
+  </data>
+  <data name="Switcher Hint">
+    <value>Switcher · arrow keys to move, Enter to open, Esc to close</value>
+  </data>
+  <data name="Bookmarks">
+    <value>Bookmarks</value>
+  </data>
+  <data name="Preview Location">
+    <value>Preview location</value>
+  </data>
+  <data name="Open">
+    <value>Open</value>
+  </data>
+  <data name="Move Up">
+    <value>Move up</value>
+  </data>
+  <data name="Move Down">
+    <value>Move down</value>
+  </data>
+  <data name="Sort by Line Number">
+    <value>Sort by line number</value>
+  </data>
+  <data name="Delete Selected">
+    <value>Delete selected</value>
+  </data>
+  <data name="Bookmark Row Group">
+    <value>Line {0}</value>
+  </data>
+  <data name="Tab Marker">
+    <value>Tab</value>
+  </data>
+  <data name="Filter Object Name Wildcard">
+    <value>Filter object names, supports * wildcard</value>
+  </data>
+  <data name="Refresh Metadata">
+    <value>Refresh metadata</value>
+  </data>
+  <data name="Hide Empty Schema">
+    <value>Hide empty schemas</value>
+  </data>
+  <data name="Sort by Name">
+    <value>Sort by name</value>
+  </data>
+  <data name="Sort by Type">
+    <value>Sort by type</value>
+  </data>
+  <data name="Pin Containers">
+    <value>Pin containers to top</value>
+  </data>
+  <data name="Follow Selection Source">
+    <value>Follow selection source</value>
+  </data>
+  <data name="Write Back Selection from Source">
+    <value>Write back selection from source</value>
+  </data>
+  <data name="Single-Click Expand Directory">
+    <value>Expand directories on single click</value>
+  </data>
+  <data name="Not Connected">
+    <value>Not connected</value>
+  </data>
+  <data name="Connect To Browse Objects">
+    <value>Connect to browse objects here</value>
+  </data>
+  <data name="Schema Read Failed">
+    <value>Failed to read schema: {0}</value>
+  </data>
+  <data name="Read Failed">
+    <value>Read failed: {0}</value>
+  </data>
+  <data name="Select An Object First">
+    <value>Select an object first</value>
+  </data>
+  <data name="Ddl Read Failed">
+    <value>Failed to read DDL: {0}</value>
+  </data>
+  <data name="No Readable Definition">
+    <value>{0} has no readable definition</value>
+  </data>
+  <data name="Opened Definition in Console">
+    <value>{0} definition opened in console</value>
+  </data>
+  <data name="View DDL…">
+    <value>View DDL…</value>
+  </data>
+  <data name="Edit Source Definition…">
+    <value>Edit source definition…</value>
+  </data>
+  <data name="Copy Name">
+    <value>Copy name</value>
+  </data>
+  <data name="Objects Filtered Summary">
+    <value>{0} object(s) match the filter</value>
+  </data>
+  <data name="Schema Object Summary">
+    <value>{0} schema(s) · {1} object(s)</value>
+  </data>
+  <data name="Search Placeholder">
+    <value>Search objects, documents or commands (Enter to run, Esc to close)</value>
+  </data>
+  <data name="Group by Object">
+    <value>By object</value>
+  </data>
+  <data name="Group by Directory">
+    <value>By directory</value>
+  </data>
+  <data name="Group by Directory Structure">
+    <value>By directory structure</value>
+  </data>
+  <data name="Group by File Structure">
+    <value>By file structure</value>
+  </data>
+  <data name="Flatten Modules">
+    <value>Flatten modules</value>
+  </data>
+  <data name="Group by Module">
+    <value>By module</value>
+  </data>
+  <data name="Group by Scope">
+    <value>By scope</value>
+  </data>
+  <data name="Group by Usage Type">
+    <value>By usage type</value>
+  </data>
+  <data name="Short File Path">
+    <value>Short file path</value>
+  </data>
+  <data name="Find Usages Title">
+    <value>Find usages · {0}</value>
+  </data>
+  <data name="Re-Search">
+    <value>Re-search</value>
+  </data>
+  <data name="Filter Comments">
+    <value>Comments</value>
+  </data>
+  <data name="Filter Generated Code">
+    <value>Generated code</value>
+  </data>
+  <data name="Filter Imports">
+    <value>Imports</value>
+  </data>
+  <data name="Recent Searches">
+    <value>Recent searches</value>
+  </data>
+  <data name="Searching Usages…">
+    <value>Searching usages…</value>
+  </data>
+  <data name="Find Usages Failed">
+    <value>Find failed: {0}</value>
+  </data>
+  <data name="Usage Summary">
+    <value>{0} hit(s) · {1} group(s) · depth {2}</value>
+  </data>
+  <data name="Include (Restore Excluded)">
+    <value>Include (restore excluded)</value>
+  </data>
+  <data name="Exclude">
+    <value>Exclude</value>
+  </data>
+  <data name="Remove">
+    <value>Remove</value>
+  </data>
+  <data name="Recent Find Usages">
+    <value>Recent find usages</value>
+  </data>
+  <data name="Sort by Object">
+    <value>Sort: by object</value>
+  </data>
+  <data name="Sort by File">
+    <value>Sort: by file</value>
+  </data>
+  <data name="Hit Count">
+    <value>{0} hit(s) · {1}</value>
+  </data>
+  <data name="No Pending Changeset">
+    <value>No pending changeset</value>
+  </data>
+  <data name="Pending Persisted">
+    <value>Pending changes persisted to database</value>
+  </data>
+  <data name="Pending Not Written Back">
+    <value>There are pending changes not written back to the database</value>
+  </data>
+  <data name="Submit Incomplete">
+    <value>Submit did not complete, or there are no pending changes</value>
+  </data>
+  <data name="Pending Changes Reverted">
+    <value>Pending changes reverted</value>
+  </data>
+  <data name="Pending Reverted Detail">
+    <value>Pending modification reverted: {0}</value>
+  </data>
+  <data name="History Restore Title">
+    <value>History restore · {0}</value>
+  </data>
+  <data name="Highlighted Usages">
+    <value>Highlighted {0} usage(s)</value>
+  </data>
+  <data name="Scope Whole Database">
+    <value>Whole database</value>
+  </data>
+  <data name="Scope Current Schema">
+    <value>Current schema</value>
+  </data>
+  <data name="Scope Current Object">
+    <value>Current object</value>
+  </data>
+  <data name="Scope Current File">
+    <value>Current file</value>
+  </data>
+  <data name="Context Anywhere">
+    <value>Anywhere</value>
+  </data>
+  <data name="Context In Comments">
+    <value>In comments</value>
+  </data>
+  <data name="Context In String Literals">
+    <value>In string literals</value>
+  </data>
+  <data name="Context Except Comments">
+    <value>Except comments</value>
+  </data>
+  <data name="Context Except String Literals">
+    <value>Except string literals</value>
+  </data>
+  <data name="Context Except Comments And Strings">
+    <value>Except comments and strings</value>
+  </data>
+  <data name="File Occurrences">
+    <value>Occurrences in file</value>
+  </data>
+  <data name="Kind Database">
+    <value>Database</value>
+  </data>
+  <data name="Kind Schema">
+    <value>Schema</value>
+  </data>
+  <data name="Kind Table">
+    <value>Table</value>
+  </data>
+  <data name="Kind View">
+    <value>View</value>
+  </data>
+  <data name="Kind Routine">
+    <value>Routine</value>
+  </data>
+  <data name="Kind Foreign Key">
+    <value>Foreign key</value>
+  </data>
+  <data name="Kind Trigger">
+    <value>Trigger</value>
+  </data>
+  <data name="Kind Index">
+    <value>Index</value>
+  </data>
+  <data name="No Selected Schema For Scope">
+    <value>No schema selected; cannot search by schema scope.</value>
+  </data>
+  <data name="No Selected Object For Scope">
+    <value>No object selected; cannot search by object scope.</value>
+  </data>
+  <data name="No Open File For Scope">
+    <value>No open file; cannot search by file scope.</value>
+  </data>
+  <data name="Ready">
+    <value>Ready</value>
+  </data>
+  <data name="Production">
+    <value>Production</value>
+  </data>
+  <data name="Begin Transaction">
+    <value>Begin transaction</value>
+  </data>
+  <data name="Commit">
+    <value>Commit</value>
+  </data>
+  <data name="Rollback">
+    <value>Roll back</value>
+  </data>
+  <data name="Transaction Bar Tip">
+    <value>Transaction: begin, commit or roll back</value>
+  </data>
+  <data name="Commit Transaction">
+    <value>Commit current transaction</value>
+  </data>
+  <data name="Rollback Transaction">
+    <value>Roll back current transaction</value>
+  </data>
+  <data name="Reconnect Tunnel Broken">
+    <value>Tunnel disconnected; reconnect</value>
+  </data>
+  <data name="Read Only Mode">
+    <value>Read-only mode: any write is rejected when checked</value>
+  </data>
+  <data name="Current Data Source And Database">
+    <value>Current data source and database; click to switch</value>
+  </data>
+  <data name="Select Data Source And Database">
+    <value>Select data source and database</value>
+  </data>
+  <data name="Current Database">
+    <value>Current database</value>
+  </data>
 </root>

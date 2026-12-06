@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace;
 
@@ -28,7 +29,7 @@ internal sealed class FavoritesToolWindow : Window
         _currentSelection = currentSelection;
         _open = open;
 
-        Title = "收藏";
+        Title = Ui.T("Favorites");
         Width = 520;
         Height = 460;
         MinWidth = 380;
@@ -47,9 +48,9 @@ internal sealed class FavoritesToolWindow : Window
         _list.Background = Brushes.Transparent;
         _list.DoubleTapped += (_, _) => OpenSelected();
 
-        var add = MakeButton("收藏当前选中", AddCurrent);
-        var remove = MakeButton("移除选中", () => RemoveSelected());
-        var refresh = MakeButton("刷新", Refresh);
+        var add = MakeButton(Ui.T("Add Current to Favorites"), AddCurrent);
+        var remove = MakeButton(Ui.T("Remove Selected"), () => RemoveSelected());
+        var refresh = MakeButton(Ui.T("Refresh"), Refresh);
 
         var actions = new StackPanel
         {
@@ -126,7 +127,7 @@ internal sealed class FavoritesToolWindow : Window
                 },
             },
         }).ToArray();
-        _summary.Text = _model.All.Count + " 条收藏";
+        _summary.Text = Ui.T("Favorites Summary", _model.All.Count);
     }
 
     private void AddCurrent()
@@ -134,11 +135,11 @@ internal sealed class FavoritesToolWindow : Window
         var target = _currentSelection();
         if (target is null)
         {
-            _status.Text = "结构树里先选中一个库 / schema / 表 / 例程";
+            _status.Text = Ui.T("Select Object First");
             return;
         }
 
-        _status.Text = _model.Add(target) ? "已加入收藏" : "该对象已在收藏中";
+        _status.Text = _model.Add(target) ? Ui.T("Added to Favorites") : Ui.T("Already in Favorites");
         Refresh();
     }
 
@@ -151,7 +152,7 @@ internal sealed class FavoritesToolWindow : Window
         }
 
         var removed = _model.Remove(target);
-        _status.Text = removed ? "已移除收藏" : "移除失败";
+        _status.Text = removed ? Ui.T("Removed from Favorites") : Ui.T("Remove Failed");
         Refresh();
         return removed;
     }

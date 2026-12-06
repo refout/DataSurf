@@ -20,6 +20,23 @@ public sealed class I18nAlignmentTests
         "src/DataSurf.Desktop/Shell/DiagnosticsWindow.cs",
         "src/DataSurf.Desktop/Shell/ProblemsListView.cs",
         "src/DataSurf.Desktop/Shell/StatusWindow.cs",
+        "src/DataSurf.Desktop/Workspace/AuditPanel.cs",
+        "src/DataSurf.Desktop/Workspace/BookmarksListView.cs",
+        "src/DataSurf.Desktop/Workspace/BookmarkTypeManagerPanel.cs",
+        "src/DataSurf.Desktop/Workspace/ChangesetPanel.cs",
+        "src/DataSurf.Desktop/Workspace/DataSourceHistoryPanel.cs",
+        "src/DataSurf.Desktop/Workspace/FavoritesModel.cs",
+        "src/DataSurf.Desktop/Workspace/FavoritesToolWindow.cs",
+        "src/DataSurf.Desktop/Workspace/FileHistoryWindow.cs",
+        "src/DataSurf.Desktop/Workspace/HistoryPanel.cs",
+        "src/DataSurf.Desktop/Workspace/LocalHistoryWindow.cs",
+        "src/DataSurf.Desktop/Workspace/MnemonicBookmarkWindow.cs",
+        "src/DataSurf.Desktop/Workspace/OccurrenceListWindow.cs",
+        "src/DataSurf.Desktop/Workspace/ProjectViewPanel.cs",
+        "src/DataSurf.Desktop/Workspace/SwitcherOverlay.cs",
+        "src/DataSurf.Desktop/Workspace/UsageResultModel.cs",
+        "src/DataSurf.Desktop/Workspace/UsageResultsPanel.cs",
+        "src/DataSurf.Desktop/Workspace/UsageTree.cs",
     ];
 
     private static Dictionary<string, string> LoadResx(string relativePath)

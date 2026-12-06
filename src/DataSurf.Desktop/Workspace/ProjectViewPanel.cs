@@ -7,6 +7,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
 using DataSurf.Core.Schema;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace;
 
@@ -25,7 +26,7 @@ internal sealed class ProjectViewPanel : Border
 
     private readonly ProjectViewModel _viewModel = new();
     private readonly TreeView _view = new();
-    private readonly TextBox _filter = new() { PlaceholderText = "过滤对象名，支持 * 通配" };
+    private readonly TextBox _filter = new() { PlaceholderText = Ui.T("Filter Object Name Wildcard") };
     private readonly TextBlock _summary = new();
     private readonly Dictionary<ProjectNode, TreeViewItem> _items = new();
 
@@ -88,7 +89,7 @@ internal sealed class ProjectViewPanel : Border
     {
         var title = new TextBlock
         {
-            Text = "项目视图",
+            Text = Ui.T("Project View"),
             FontSize = 13,
             FontWeight = FontWeight.SemiBold,
             Foreground = Palette.TextStrong,
@@ -112,19 +113,19 @@ internal sealed class ProjectViewPanel : Border
 
     private Control BuildToolbar()
     {
-        var refresh = ToolButton("refresh", "刷新元数据", () => _ = RefreshAsync());
-        var expandAll = ToolButton("expand-all", "展开全部", ExpandAll);
-        var collapseAll = ToolButton("collapse-all", "折叠全部", CollapseAll);
-        var hideEmpty = ToggleToolButton("filter", "隐藏空 schema", () => HideEmptySchemas, value => SetHideEmptySchemas(value));
-        var sortName = ToolButton("sort-up", "按名排序", () => SetSortMode(ProjectSortMode.Name));
-        var sortType = ToolButton("sort-down", "按类型排序", () => SetSortMode(ProjectSortMode.Type));
+        var refresh = ToolButton("refresh", Ui.T("Refresh Metadata"), () => _ = RefreshAsync());
+        var expandAll = ToolButton("expand-all", Ui.T("Expand All"), ExpandAll);
+        var collapseAll = ToolButton("collapse-all", Ui.T("Collapse All"), CollapseAll);
+        var hideEmpty = ToggleToolButton("filter", Ui.T("Hide Empty Schema"), () => HideEmptySchemas, value => SetHideEmptySchemas(value));
+        var sortName = ToolButton("sort-up", Ui.T("Sort by Name"), () => SetSortMode(ProjectSortMode.Name));
+        var sortType = ToolButton("sort-down", Ui.T("Sort by Type"), () => SetSortMode(ProjectSortMode.Type));
         var options = new Button
         {
             Classes = { "icon" },
             Content = Icons.View("more", 14, Palette.Muted),
             Flyout = BuildOptionsFlyout(),
         };
-        ToolTip.SetTip(options, "视图选项");
+        ToolTip.SetTip(options, Ui.T("View Options"));
 
         var bar = new StackPanel
         {
@@ -139,22 +140,22 @@ internal sealed class ProjectViewPanel : Border
     private MenuFlyout BuildOptionsFlyout()
     {
         var flyout = new MenuFlyout();
-        flyout.Items.Add(ToggleItem("隐藏空 schema", () => HideEmptySchemas, SetHideEmptySchemas));
-        flyout.Items.Add(ToggleItem("容器置顶", () => FoldersAlwaysOnTop, SetFoldersAlwaysOnTop));
-        flyout.Items.Add(ToggleItem("选中联动源", () => AutoscrollToSource, SetAutoscrollToSource));
-        flyout.Items.Add(ToggleItem("源回写选中", () => AutoscrollFromSource, SetAutoscrollFromSource));
-        flyout.Items.Add(ToggleItem("单击展开目录", () => OpenDirectoriesWithSingleClick, SetOpenDirectoriesWithSingleClick));
+        flyout.Items.Add(ToggleItem("Hide Empty Schema", () => HideEmptySchemas, SetHideEmptySchemas));
+        flyout.Items.Add(ToggleItem("Pin Containers", () => FoldersAlwaysOnTop, SetFoldersAlwaysOnTop));
+        flyout.Items.Add(ToggleItem("Follow Selection Source", () => AutoscrollToSource, SetAutoscrollToSource));
+        flyout.Items.Add(ToggleItem("Write Back Selection from Source", () => AutoscrollFromSource, SetAutoscrollFromSource));
+        flyout.Items.Add(ToggleItem("Single-Click Expand Directory", () => OpenDirectoriesWithSingleClick, SetOpenDirectoriesWithSingleClick));
         return flyout;
     }
 
-    private static MenuItem ToggleItem(string label, Func<bool> state, Action<bool> onChange)
+    private static MenuItem ToggleItem(string key, Func<bool> state, Action<bool> onChange)
     {
-        var item = new MenuItem { Header = (state() ? "✓ " : string.Empty) + label };
+        var item = new MenuItem { Header = (state() ? "✓ " : string.Empty) + Ui.T(key) };
         item.Click += (_, _) =>
         {
             var next = !state();
             onChange(next);
-            item.Header = (next ? "✓ " : string.Empty) + label;
+            item.Header = (next ? "✓ " : string.Empty) + Ui.T(key);
         };
         return item;
     }
@@ -224,8 +225,8 @@ internal sealed class ProjectViewPanel : Border
 
             if (session is null)
             {
-                _view.Items.Add(LeafNode("尚未连接", Palette.Muted));
-                _summary.Text = "连接后在此浏览对象";
+                _view.Items.Add(LeafNode(Ui.T("Not Connected"), Palette.Muted));
+                _summary.Text = Ui.T("Connect To Browse Objects");
                 return;
             }
 
@@ -243,8 +244,8 @@ internal sealed class ProjectViewPanel : Border
             }
             catch (ProviderException ex)
             {
-                _report("读取 schema 失败：" + ex.Message);
-                _view.Items.Add(LeafNode("读取失败：" + ex.Message, Palette.Error));
+                _report(Ui.T("Schema Read Failed", ex.Message));
+                _view.Items.Add(LeafNode(Ui.T("Read Failed", ex.Message), Palette.Error));
                 return;
             }
 
@@ -262,7 +263,7 @@ internal sealed class ProjectViewPanel : Border
                 }
                 catch (ProviderException ex)
                 {
-                    schemaItem.Items.Add(LeafNode("读取失败：" + ex.Message, Palette.Error));
+                    schemaItem.Items.Add(LeafNode(Ui.T("Read Failed", ex.Message), Palette.Error));
                     continue;
                 }
 
@@ -278,7 +279,7 @@ internal sealed class ProjectViewPanel : Border
             ApplyHideEmptySchemas();
             _viewModel.SortAll();
             RefreshVisibility();
-            _summary.Text = root.Children.Count + " 个 schema · " + CountObjects(root) + " 个对象";
+            _summary.Text = Ui.T("Schema Object Summary", root.Children.Count, CountObjects(root));
         }
     }
 
@@ -336,7 +337,7 @@ internal sealed class ProjectViewPanel : Border
         var node = SelectedNode();
         if (node?.ObjectName is null || _session is null)
         {
-            _report("先选中一个对象");
+            _report(Ui.T("Select An Object First"));
             return;
         }
 
@@ -348,18 +349,18 @@ internal sealed class ProjectViewPanel : Border
         }
         catch (ProviderException ex)
         {
-            _report("读取 DDL 失败：" + ex.Message);
+            _report(Ui.T("Ddl Read Failed", ex.Message));
             return;
         }
 
         if (string.IsNullOrWhiteSpace(ddl))
         {
-            _report(node.Name + " 没有可读的定义");
+            _report(Ui.T("No Readable Definition", node.Name));
             return;
         }
 
         _openDdlInConsole?.Invoke(ddl);
-        _report("已在控制台打开 " + node.Name + " 的定义");
+        _report(Ui.T("Opened Definition in Console", node.Name));
     }
 
     // ------------------------------------------------------------------ 选项开关本体
@@ -462,13 +463,13 @@ internal sealed class ProjectViewPanel : Border
             return;
         }
 
-        var open = new MenuItem { Header = "打开" };
+        var open = new MenuItem { Header = Ui.T("Open") };
         open.Click += (_, _) => ActivateSelected();
-        var ddl = new MenuItem { Header = "查看 DDL…" };
+        var ddl = new MenuItem { Header = Ui.T("View DDL…") };
         ddl.Click += (_, _) => OpenSelectedDefinition();
-        var edit = new MenuItem { Header = "编辑源定义…" };
+        var edit = new MenuItem { Header = Ui.T("Edit Source Definition…") };
         edit.Click += (_, _) => _ = EditSelectedSourceAsync();
-        var copy = new MenuItem { Header = "复制名称" };
+        var copy = new MenuItem { Header = Ui.T("Copy Name") };
         copy.Click += async (_, _) =>
         {
             var node = SelectedNode();
@@ -500,7 +501,7 @@ internal sealed class ProjectViewPanel : Border
     {
         var visible = _viewModel.ApplyFilter(pattern);
         RefreshVisibility();
-        _summary.Text = visible + " 个对象命中过滤";
+        _summary.Text = Ui.T("Objects Filtered Summary", visible);
     }
 
     private void ApplyHideEmptySchemas()

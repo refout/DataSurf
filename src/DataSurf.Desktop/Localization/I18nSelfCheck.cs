@@ -23,12 +23,7 @@ internal static class I18nSelfCheck
         LocalizationService.Instance.Apply(Languages.Pseudo);
         await Task.Delay(300);
 
-        var checkedCount = 0;
-        var clipped = new List<string>();
-        foreach (var control in EnumerateControls(root))
-        {
-            Inspect(control, ref checkedCount, clipped);
-        }
+        var (checkedCount, clipped) = InspectWindow(root);
 
         Console.WriteLine($"i18n pseudo=1 clipped={clipped.Count} checked={checkedCount}");
         foreach (var item in clipped)
@@ -75,6 +70,19 @@ internal static class I18nSelfCheck
                 yield return control;
             }
         }
+    }
+
+    /// <summary>遍历一个窗口（含弹窗）的控件树，返回已核对文案数与被裁剪条目。</summary>
+    public static (int Checked, IReadOnlyList<string> Clipped) InspectWindow(Window root)
+    {
+        var checkedCount = 0;
+        var clipped = new List<string>();
+        foreach (var control in EnumerateControls(root))
+        {
+            Inspect(control, ref checkedCount, clipped);
+        }
+
+        return (checkedCount, clipped);
     }
 
     private static void Inspect(Control control, ref int checkedCount, List<string> clipped)

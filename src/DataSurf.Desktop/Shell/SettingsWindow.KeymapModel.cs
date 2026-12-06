@@ -14,31 +14,31 @@ internal static class KeymapCatalog
     public const string SchemeIdea = "idea";
     public const string SchemeVscode = "vscode";
 
-    /// <summary>全部可编辑动作；顺序即快捷键表的展示顺序。</summary>
+    /// <summary>全部可编辑动作；顺序即快捷键表的展示顺序。Title 为资源键，渲染时经 <c>Ui.T</c> 取串。</summary>
     public static IReadOnlyList<KeymapAction> Actions { get; } =
     [
-        new("execute.statement", "执行光标处语句", ["F5", "Ctrl+Enter", "Ctrl+Shift+Enter"]),
-        new("execute.script", "执行整个脚本", ["Ctrl+Shift+Enter", "Ctrl+Shift+Enter", "F5"]),
-        new("format.sql", "格式化 SQL", ["Ctrl+Alt+L", "Ctrl+Alt+L", "Ctrl+Alt+L"]),
-        new("search.everywhere", "搜索对象和命令", ["Ctrl+K", "Ctrl+K", "Ctrl+K"]),
-        new("completion", "打开补全", ["Ctrl+Space", "Ctrl+Space", "Ctrl+Space"]),
-        new("history.local", "本地历史", ["Ctrl+Shift+H", "Ctrl+Shift+H", "Ctrl+Shift+H"]),
-        new("goto.row", "结果网格转到行", ["Ctrl+G", "Ctrl+G", "Ctrl+G"]),
-        new("file.open", "打开 SQL 文件", ["Ctrl+O", "Ctrl+O", "Ctrl+O"]),
-        new("file.save", "保存", ["Ctrl+S", "Ctrl+S", "Ctrl+S"]),
-        new("editor.duplicate", "复制选中或当前行", ["Ctrl+D", "Ctrl+D", "Ctrl+D"]),
-        new("editor.copy.line", "无选中时复制当前行", ["Ctrl+C", "Ctrl+C", "Ctrl+C"]),
-        new("editor.delete.line", "删除当前行", ["Ctrl+Shift+K", "Ctrl+Shift+K", "Ctrl+Shift+K"]),
-        new("editor.move.up", "上移当前行", ["Alt+Up", "Alt+Up", "Alt+Up"]),
-        new("editor.move.down", "下移当前行", ["Alt+Down", "Alt+Down", "Alt+Down"]),
-        new("comment.line", "切换行注释", ["Ctrl+/", "Ctrl+/", "Ctrl+/"]),
-        new("comment.block", "切换块注释", ["Ctrl+Shift+/", "Ctrl+Shift+/", "Ctrl+Shift+/"]),
-        new("editor.toggle.case", "切换大小写", ["Ctrl+Shift+U", "Ctrl+Shift+U", "Ctrl+Shift+U"]),
-        new("editor.join.lines", "合并行", ["Ctrl+Shift+J", "Ctrl+Shift+J", "Ctrl+Shift+J"]),
-        new("format.selection", "格式化选中/当前语句", ["Ctrl+Alt+Shift+L", "Ctrl+Alt+Shift+L", "Ctrl+Alt+Shift+L"]),
-        new("editor.reopen.tab", "恢复关闭的查询页", ["Ctrl+Shift+T", "Ctrl+Shift+T", "Ctrl+Shift+T"]),
-        new("switch.tab", "下一个页签", ["Ctrl+Tab", "Ctrl+Tab", "Ctrl+Tab"]),
-        new("goto.editor.line", "转到编辑器行", ["Ctrl+L", "Ctrl+L", "Ctrl+L"]),
+        new("execute.statement", "Execute Statement at Caret", ["F5", "Ctrl+Enter", "Ctrl+Shift+Enter"]),
+        new("execute.script", "Execute Whole Script", ["Ctrl+Shift+Enter", "Ctrl+Shift+Enter", "F5"]),
+        new("format.sql", "Format SQL", ["Ctrl+Alt+L", "Ctrl+Alt+L", "Ctrl+Alt+L"]),
+        new("search.everywhere", "Search Objects and Commands", ["Ctrl+K", "Ctrl+K", "Ctrl+K"]),
+        new("completion", "Open Completion", ["Ctrl+Space", "Ctrl+Space", "Ctrl+Space"]),
+        new("history.local", "Local History", ["Ctrl+Shift+H", "Ctrl+Shift+H", "Ctrl+Shift+H"]),
+        new("goto.row", "Go to Result Row", ["Ctrl+G", "Ctrl+G", "Ctrl+G"]),
+        new("file.open", "Open SQL File…", ["Ctrl+O", "Ctrl+O", "Ctrl+O"]),
+        new("file.save", "Save", ["Ctrl+S", "Ctrl+S", "Ctrl+S"]),
+        new("editor.duplicate", "Duplicate Selection or Line", ["Ctrl+D", "Ctrl+D", "Ctrl+D"]),
+        new("editor.copy.line", "Copy Current Line Without Selection", ["Ctrl+C", "Ctrl+C", "Ctrl+C"]),
+        new("editor.delete.line", "Delete Current Line", ["Ctrl+Shift+K", "Ctrl+Shift+K", "Ctrl+Shift+K"]),
+        new("editor.move.up", "Move Line Up", ["Alt+Up", "Alt+Up", "Alt+Up"]),
+        new("editor.move.down", "Move Line Down", ["Alt+Down", "Alt+Down", "Alt+Down"]),
+        new("comment.line", "Toggle Line Comment", ["Ctrl+/", "Ctrl+/", "Ctrl+/"]),
+        new("comment.block", "Toggle Block Comment", ["Ctrl+Shift+/", "Ctrl+Shift+/", "Ctrl+Shift+/"]),
+        new("editor.toggle.case", "Toggle Case", ["Ctrl+Shift+U", "Ctrl+Shift+U", "Ctrl+Shift+U"]),
+        new("editor.join.lines", "Join Lines", ["Ctrl+Shift+J", "Ctrl+Shift+J", "Ctrl+Shift+J"]),
+        new("format.selection", "Format Current Statement", ["Ctrl+Alt+Shift+L", "Ctrl+Alt+Shift+L", "Ctrl+Alt+Shift+L"]),
+        new("editor.reopen.tab", "Reopen Closed Console", ["Ctrl+Shift+T", "Ctrl+Shift+T", "Ctrl+Shift+T"]),
+        new("switch.tab", "Next Tab", ["Ctrl+Tab", "Ctrl+Tab", "Ctrl+Tab"]),
+        new("goto.editor.line", "Go to Line…", ["Ctrl+L", "Ctrl+L", "Ctrl+L"]),
     ];
 
     /// <summary>方案名归一化：认不出回落到 default。</summary>

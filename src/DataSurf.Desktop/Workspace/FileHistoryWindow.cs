@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Core.History;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace;
 /// <summary>
@@ -19,7 +20,7 @@ internal sealed class FileHistoryWindow : Window
     private readonly ListBox _list = new();
     private readonly TextBox _diff = new();
     private readonly TextBlock _hint = new();
-    private readonly Button _restoreButton = new() { Content = "恢复此版本", FontSize = 12 };
+    private readonly Button _restoreButton = new() { Content = Ui.T("Restore This Version"), FontSize = 12 };
     private IReadOnlyList<FileVersionInfo> _versions = Array.Empty<FileVersionInfo>();
 
     public FileHistoryWindow(
@@ -33,7 +34,7 @@ internal sealed class FileHistoryWindow : Window
         _currentText = currentText;
         _restore = restore;
 
-        Title = "本地历史 · " + Path.GetFileName(filePath);
+        Title = Ui.T("Local History Title", Path.GetFileName(filePath));
         Width = 880;
         Height = 560;
         MinWidth = 620;
@@ -62,7 +63,7 @@ internal sealed class FileHistoryWindow : Window
         listHost.Children.Add(_hint);
         listHost.Children.Add(_list);
 
-        var close = new Button { Content = "关闭", FontSize = 12 };
+        var close = new Button { Content = Ui.T("Close"), FontSize = 12 };
         close.Click += (_, _) => Close();
         _restoreButton.IsEnabled = false;
         _restoreButton.Click += async (_, _) => await RestoreSelectedAsync();
@@ -96,12 +97,12 @@ internal sealed class FileHistoryWindow : Window
         _list.Items.Clear();
         if (_versions.Count == 0)
         {
-            _hint.Text = "还没有历史版本，保存一次后才会留下快照";
+            _hint.Text = Ui.T("No History Versions");
             _diff.Text = string.Empty;
             return;
         }
 
-        _hint.Text = "共 " + _versions.Count + " 个版本，选中看差异";
+        _hint.Text = Ui.T("Versions With Diff Summary", _versions.Count);
         foreach (var version in _versions)
         {
             _list.Items.Add(new ListBoxItem
@@ -119,7 +120,7 @@ internal sealed class FileHistoryWindow : Window
                         },
                         new TextBlock
                         {
-                            Text = version.LineCount + " 行 · +" + version.Added + " −" + version.Removed,
+                            Text = Ui.T("Version Lines", version.LineCount, version.Added, version.Removed),
                             FontSize = 11,
                             Foreground = Palette.Faint,
                         },
@@ -143,7 +144,7 @@ internal sealed class FileHistoryWindow : Window
         var version = _versions[index];
         var content = _store.Read(_filePath, version.Id) ?? string.Empty;
         _diff.Text = LineDiff.ToText(LineDiff.Compare(content, _currentText()));
-        _restoreButton.Content = "恢复到 " + version.SavedAt.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+        _restoreButton.Content = Ui.T("Restore At", version.SavedAt.ToLocalTime().ToString("HH:mm:ss", CultureInfo.InvariantCulture));
         _restoreButton.IsEnabled = true;
     }
 
@@ -158,7 +159,7 @@ internal sealed class FileHistoryWindow : Window
         var content = _store.Read(_filePath, _versions[index].Id);
         if (content is null)
         {
-            _hint.Text = "这个版本的内容读不到了";
+            _hint.Text = Ui.T("Version Content Unreadable");
             return;
         }
 

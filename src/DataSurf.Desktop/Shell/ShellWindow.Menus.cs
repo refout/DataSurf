@@ -57,7 +57,7 @@ internal sealed partial class ShellWindow
             Item(Ui.T("New Empty Console"), () => { OpenConsoleNew(); return Task.CompletedTask; }),
             Item(Ui.T("New Console for Query"), () => { OpenConsoleNewGenerate(); return Task.CompletedTask; }),
             Item(Ui.T("Open Console from Path…"), OpenConsoleInPathPickerAsync),
-            Item("打开任意数据源控制台…", OpenConsoleAnyAsync),
+            Item(Ui.T("Open Console for Any Data Source…"), OpenConsoleAnyAsync),
             Item(Ui.Menu("Open SQL File…", "Ctrl+O"), OpenFileAsync),
             Item(Ui.Menu("Save", "Ctrl+S"), () => SaveFileAsync(saveAs: false)),
             Item(Ui.T("Save As…"), () => SaveFileAsync(saveAs: true)),
@@ -70,7 +70,7 @@ internal sealed partial class ShellWindow
             Item(Ui.T("New Query Console from Clipboard"), () => { _ = NewQueryFromClipboardAsync(); return Task.CompletedTask; }),
             new Separator(),
             Item(Ui.Menu("Local History…", "Ctrl+Shift+H"), ShowFileHistoryAsync),
-            Item("编辑器本地历史…", () => { ShowLocalHistory(); return Task.CompletedTask; }),
+            Item(Ui.T("Editor Local History…"), () => { ShowLocalHistory(); return Task.CompletedTask; }),
             export,
             new Separator(),
             Item(Ui.Menu("Reopen Closed Console", "Ctrl+Shift+T"), () => { ReopenClosedDocument(); return Task.CompletedTask; }),
@@ -155,8 +155,8 @@ internal sealed partial class ShellWindow
             Item(Ui.T("Find Usages in File"), () => { ShowOccurrencesInFile(); return Task.CompletedTask; }),
             Item(Ui.T("Highlight Usages in File"), () => { HighlightUsageInFile(); return Task.CompletedTask; }),
             new Separator(),
-            Item("下一处错误", () => { GotoNextErrorAction(); return Task.CompletedTask; }),
-            Item("上一处错误", () => { GotoPreviousErrorAction(); return Task.CompletedTask; }),
+            Item(Ui.T("Next Error"), () => { GotoNextErrorAction(); return Task.CompletedTask; }),
+            Item(Ui.T("Previous Error"), () => { GotoPreviousErrorAction(); return Task.CompletedTask; }),
             new Separator(),
             Item(Ui.T("Next Statement"), () => { GoToAdjacentStatement(forward: true); return Task.CompletedTask; }),
             Item(Ui.T("Previous Statement"), () => { GoToAdjacentStatement(forward: false); return Task.CompletedTask; }),
@@ -308,8 +308,8 @@ internal sealed partial class ShellWindow
                 return Task.CompletedTask;
             }),
             Item(Ui.Menu("Find Object…", "Ctrl+Alt+O"), () => ObjectSearchWindow.ShowAsync(this, _session)),
-            Item("跨对象全文检索…", () => { OpenFullTextSearch(); return Task.CompletedTask; }),
-            Item("从编辑器定位结构树", () => { _ = ScrollFromEditorAsync(); return Task.CompletedTask; }),
+            Item(Ui.T("Full-Text Search Across Objects…"), () => { OpenFullTextSearch(); return Task.CompletedTask; }),
+            Item(Ui.T("Locate in Structure Tree"), () => { _ = ScrollFromEditorAsync(); return Task.CompletedTask; }),
             new Separator(),
             Item(Ui.T("Set as Baseline"), () =>
             {
@@ -485,7 +485,7 @@ internal sealed partial class ShellWindow
             Item(Ui.T("Copy Result Query"), () => { _ = CopyGridTextAsync(_lastSql, "已复制结果查询"); return Task.CompletedTask; }),
             Item(Ui.T("Show Result Query…"), () =>
             {
-                new InfoWindow("结果查询", "生成当前结果的 SQL", string.IsNullOrWhiteSpace(_lastSql) ? "当前没有执行记录" : _lastSql).ShowDialog(this);
+                new InfoWindow(Ui.T("Result Query"), Ui.T("Result Query Sql Description"), string.IsNullOrWhiteSpace(_lastSql) ? Ui.T("No Execution Record") : _lastSql).ShowDialog(this);
                 return Task.CompletedTask;
             }),
             Item(Ui.T("Copy Paging SQL"), () =>
@@ -495,7 +495,7 @@ internal sealed partial class ShellWindow
             }),
             Item(Ui.T("Show Paging SQL…"), () =>
             {
-                new InfoWindow("分页 SQL", "本页实际执行的 SQL", string.IsNullOrWhiteSpace(_pagingLastPageSql) ? "当前没有分页 SQL" : _pagingLastPageSql).ShowDialog(this);
+                new InfoWindow(Ui.T("Paging SQL"), Ui.T("Paging Sql Description"), string.IsNullOrWhiteSpace(_pagingLastPageSql) ? Ui.T("No Paging Sql") : _pagingLastPageSql).ShowDialog(this);
                 return Task.CompletedTask;
             }),
             BuildGridBulkMenu(),
@@ -522,8 +522,8 @@ internal sealed partial class ShellWindow
             Item(Ui.T("Explain Plan…"), ExplainAsync),
             Item(Ui.T("Explain Plan (Analyze + Buffers)…"), ExplainAnalyzeAsync),
             Item(Ui.T("Explain Plan (Analyze Raw)…"), ExplainAnalyzeRawAsync),
-            Item("执行计划（原文）…", ExplainPlanRawAsync),
-            Item("角色 / 仓库选择器", () => { ShowRoleWarehouseChooser(); return Task.CompletedTask; }),
+            Item(Ui.T("Explain Plan (Raw)…"), ExplainPlanRawAsync),
+            Item(Ui.T("Role / Warehouse Chooser"), () => { ShowRoleWarehouseChooser(); return Task.CompletedTask; }),
             Item(Ui.T("Missing Plan Hint"), ShowMissingPlanAsync),
             Item(Ui.T("Browse Query History…"), () => { BrowseQueryHistory(); return Task.CompletedTask; }),
             Item(Ui.T("Workspace Context"), () => { ShowWorkspaceHint(); return Task.CompletedTask; }),
@@ -593,10 +593,10 @@ internal sealed partial class ShellWindow
             Item(Ui.T("Data Source History…"), () => { ShowDataSourceHistoryPanel(); return Task.CompletedTask; }),
             Item(Ui.T("Disconnect"), DisconnectAsync),
             new Separator(),
-            Item("导入 DDL 脚本…", () => { OpenSchemaImport(); return Task.CompletedTask; }),
-            Item("SQL 方言…", () => { OpenSqlDialects(); return Task.CompletedTask; }),
-            Item("SQL 解析作用域…", () => { OpenSqlResolutionScopes(); return Task.CompletedTask; }),
-            Item("停用当前数据源", DeactivateCurrentAsync));
+            Item(Ui.T("Import DDL Script…"), () => { OpenSchemaImport(); return Task.CompletedTask; }),
+            Item(Ui.T("SQL Dialects…"), () => { OpenSqlDialects(); return Task.CompletedTask; }),
+            Item(Ui.T("SQL Resolution Scopes…"), () => { OpenSqlResolutionScopes(); return Task.CompletedTask; }),
+            Item(Ui.T("Deactivate Current Data Source"), DeactivateCurrentAsync));
 
         var sessionsItem = Item(Ui.T("Sessions and Locks…"), () =>
         {
@@ -666,8 +666,8 @@ internal sealed partial class ShellWindow
             Item(Ui.T("Shortcuts…"), () =>
             {
                 new InfoWindow(
-                    "快捷键",
-                    "DataSurf 键位",
+                    Ui.T("Shortcuts"),
+                    Ui.T("DataSurf Keymap"),
                     "F5            执行光标处语句\n" +
                     "Ctrl+Enter    执行光标处语句\n" +
                     "Ctrl+Shift+Enter  执行整个脚本\n" +
@@ -701,13 +701,11 @@ internal sealed partial class ShellWindow
             {
                 var version = typeof(ShellWindow).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
                 new InfoWindow(
-                    "关于 DataSurf",
+                    Ui.T("About DataSurf"),
                     "DataSurf " + version,
-                    "跨平台数据库工作台\n\n" +
-                    "PostgreSQL · SQLite · Redis\n" +
-                    "Avalonia + FluentAvaloniaUI\n\n" +
-                    "界面按 DataGrip 的日常操作路径组织：左侧对象树、\n" +
-                    "中间 SQL 编辑器、下方结果网格、顶部数据源上下文。").ShowDialog(this);
+                    Ui.T("About Tagline") + "\n\n" +
+                    Ui.T("About Stack") + "\n\n" +
+                    Ui.T("About Body")).ShowDialog(this);
                 return Task.CompletedTask;
             }));
 
@@ -751,17 +749,17 @@ internal sealed partial class ShellWindow
     /// <summary>书签列表窗的展示选项子菜单：确认删除、双向滚动与按行分组。</summary>
     private MenuItem BuildBookmarkOptionsMenu()
     {
-        var root = new MenuItem { Header = "书签列表选项" };
-        root.Items.Add(CheckItem("删除前确认",
+        var root = new MenuItem { Header = Ui.T("Bookmark List Options") };
+        root.Items.Add(CheckItem(Ui.T("Confirm Before Delete"),
             () => _bookmarkOptions.AskBeforeDelete,
             () => _bookmarkOptions.AskBeforeDelete = !_bookmarkOptions.AskBeforeDelete));
-        root.Items.Add(CheckItem("定位到源",
+        root.Items.Add(CheckItem(Ui.T("Scroll to Source"),
             () => _bookmarkOptions.AutoscrollToSource,
             () => _bookmarkOptions.AutoscrollToSource = !_bookmarkOptions.AutoscrollToSource));
-        root.Items.Add(CheckItem("从源回写选中",
+        root.Items.Add(CheckItem(Ui.T("Scroll from Source to Selection"),
             () => _bookmarkOptions.AutoscrollFromSource,
             () => _bookmarkOptions.AutoscrollFromSource = !_bookmarkOptions.AutoscrollFromSource));
-        root.Items.Add(CheckItem("按行分组",
+        root.Items.Add(CheckItem(Ui.T("Group by Line"),
             () => _bookmarkOptions.GroupByLine,
             () => _bookmarkOptions.GroupByLine = !_bookmarkOptions.GroupByLine));
         return root;
@@ -775,17 +773,17 @@ internal sealed partial class ShellWindow
         root.Items.Add(Item(Ui.T("File Outline"), () => { ActivateOutlinePanel(); return Task.CompletedTask; }));
         root.Items.Add(Item(Ui.T("Execution History"), () => { ActivateHistoryPanel(); return Task.CompletedTask; }));
         root.Items.Add(Item(Ui.T("Audit"), () => { ActivateAuditPanel(); return Task.CompletedTask; }));
-        root.Items.Add(Item("书签列表", () => { ActivateBookmarksList(); return Task.CompletedTask; }));
-        root.Items.Add(Item("查找栏", () => { ActivateFindBar(); return Task.CompletedTask; }));
-        root.Items.Add(Item("导航历史", () => { ActivateNavigationHistory(); return Task.CompletedTask; }));
-        root.Items.Add(Item("切换器", () => { ActivateSwitcher(); return Task.CompletedTask; }));
-        root.Items.Add(Item("命令搜索", () => { ActivateSearchPalette(); return Task.CompletedTask; }));
-        root.Items.Add(Item("项目视图\tAlt+1", () => { ActivateProjectToolWindow(); return Task.CompletedTask; }));
-        root.Items.Add(Item("结构树\tAlt+7", () => { ActivateStructureToolWindow(); return Task.CompletedTask; }));
-        root.Items.Add(Item("数据源 / Services\tAlt+8", () => { ActivateServicesToolWindow(); return Task.CompletedTask; }));
-        root.Items.Add(Item("运行 / 结果\tAlt+0", () => { ActivateRunToolWindow(); return Task.CompletedTask; }));
-        root.Items.Add(Item("问题列表\tAlt+6", () => { ActivateProblemsViewToolWindow(); return Task.CompletedTask; }));
-        root.Items.Add(Item("层次视图", () => { ActivateHierarchyToolWindow(); return Task.CompletedTask; }));
+        root.Items.Add(Item(Ui.T("Bookmarks List"), () => { ActivateBookmarksList(); return Task.CompletedTask; }));
+        root.Items.Add(Item(Ui.T("Find Bar"), () => { ActivateFindBar(); return Task.CompletedTask; }));
+        root.Items.Add(Item(Ui.T("Navigation History"), () => { ActivateNavigationHistory(); return Task.CompletedTask; }));
+        root.Items.Add(Item(Ui.T("Switcher Panel"), () => { ActivateSwitcher(); return Task.CompletedTask; }));
+        root.Items.Add(Item(Ui.T("Command Search"), () => { ActivateSearchPalette(); return Task.CompletedTask; }));
+        root.Items.Add(Item(Ui.Menu("Project View", "Alt+1"), () => { ActivateProjectToolWindow(); return Task.CompletedTask; }));
+        root.Items.Add(Item(Ui.Menu("Structure Tree", "Alt+7"), () => { ActivateStructureToolWindow(); return Task.CompletedTask; }));
+        root.Items.Add(Item(Ui.Menu("Data Source / Services", "Alt+8"), () => { ActivateServicesToolWindow(); return Task.CompletedTask; }));
+        root.Items.Add(Item(Ui.Menu("Run / Results", "Alt+0"), () => { ActivateRunToolWindow(); return Task.CompletedTask; }));
+        root.Items.Add(Item(Ui.Menu("Problems List", "Alt+6"), () => { ActivateProblemsViewToolWindow(); return Task.CompletedTask; }));
+        root.Items.Add(Item(Ui.T("Hierarchy View"), () => { ActivateHierarchyToolWindow(); return Task.CompletedTask; }));
         return root;
     }
 
@@ -845,9 +843,9 @@ internal sealed partial class ShellWindow
 
     private MenuItem BuildBookmarkSlotMenu()
     {
-        var root = new MenuItem { Header = "编号书签" };
-        var set = new MenuItem { Header = "设置书签" };
-        var go = new MenuItem { Header = "跳到书签" };
+        var root = new MenuItem { Header = Ui.T("Numbered Bookmarks") };
+        var set = new MenuItem { Header = Ui.T("Set Bookmark") };
+        var go = new MenuItem { Header = Ui.T("Go to Bookmark") };
         for (var slot = 1; slot <= 9; slot++)
         {
             var captured = slot;
@@ -863,14 +861,14 @@ internal sealed partial class ShellWindow
         root.Items.Add(go);
         root.Items.Add(BuildBookmarkLetterMenu());
         root.Items.Add(new Separator());
-        root.Items.Add(Item("编号书签列表…", () => { ShowBookmarkSlots(); return Task.CompletedTask; }));
-        root.Items.Add(Item("清除编号书签", () => { ClearBookmarkSlots(); return Task.CompletedTask; }));
+        root.Items.Add(Item(Ui.T("Bookmark Slots List…"), () => { ShowBookmarkSlots(); return Task.CompletedTask; }));
+        root.Items.Add(Item(Ui.T("Clear Bookmark Slots"), () => { ClearBookmarkSlots(); return Task.CompletedTask; }));
         return root;
     }
 
     private MenuItem TabNumberItem(int number)
     {
-        var item = new MenuItem { Header = "第 " + number + " 个页签" };
+        var item = new MenuItem { Header = Ui.T("Tab Number", number) };
         item.Click += (_, _) => GoToDocumentNumber(number);
         return item;
     }
@@ -881,16 +879,16 @@ internal sealed partial class ShellWindow
     /// </summary>
     private Button BuildViewOptionsButton()
     {
-        var filter = new MenuItem { Header = "筛选…", Icon = Icons.View("filter", 14, Palette.Muted) };
+        var filter = new MenuItem { Header = Ui.T("Filter…"), Icon = Icons.View("filter", 14, Palette.Muted) };
         filter.Click += async (_, _) =>
         {
             var text = await PromptWindow.ShowAsync(
                 this,
-                "筛选对象",
-                "包含文本",
+                Ui.T("Filter Objects"),
+                Ui.T("Text to Contain"),
                 string.Empty,
-                "筛选",
-                "按对象名过滤结构树；取消不会改动。");
+                Ui.T("Filter"),
+                Ui.T("Filter Tree By Object Name"));
             if (text is null)
             {
                 return;
@@ -900,14 +898,14 @@ internal sealed partial class ShellWindow
             SetStatus(text.Length == 0 ? "已清除筛选" : "筛选“" + text + "”：" + hits + " 项");
         };
 
-        var clearFilter = new MenuItem { Header = "清除筛选", Icon = Icons.View("close", 14, Palette.Muted) };
+        var clearFilter = new MenuItem { Header = Ui.T("Clear Filter"), Icon = Icons.View("close", 14, Palette.Muted) };
         clearFilter.Click += (_, _) =>
         {
             _tree.ApplyFilter(string.Empty);
             SetStatus("已清除筛选");
         };
 
-        var showAll = new MenuItem { Header = "显示全部模式", Icon = Icons.View("database", 14, Palette.Muted) };
+        var showAll = new MenuItem { Header = Ui.T("Show All Schemas"), Icon = Icons.View("database", 14, Palette.Muted) };
         showAll.Click += async (_, _) =>
         {
             if (_session is null)
@@ -939,13 +937,13 @@ internal sealed partial class ShellWindow
                 },
             },
         };
-        ToolTip.SetTip(button, "视图选项");
+        ToolTip.SetTip(button, Ui.T("View Options"));
         return button;
     }
 
     private MenuItem BuildSqlTemplateMenu()
     {
-        var root = new MenuItem { Header = "SQL 模板" };
+        var root = new MenuItem { Header = Ui.T("SQL Templates") };
         foreach (var group in SqlTemplates.All.GroupBy(static template => template.Category))
         {
             var category = new MenuItem { Header = group.Key };
@@ -965,7 +963,7 @@ internal sealed partial class ShellWindow
 
     private MenuItem BuildTextTransformMenu()
     {
-        var root = new MenuItem { Header = "批量文本" };
+        var root = new MenuItem { Header = Ui.T("Text Transformations") };
         foreach (var group in TextTransformCatalog.All.GroupBy(static transform => transform.Category))
         {
             var category = new MenuItem { Header = group.Key };

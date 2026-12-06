@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell;
 
@@ -28,15 +29,15 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        var ligatures = Check("启用连字", _draft.EditorLigatures);
+        var ligatures = Check(Ui.T("Ligatures"), _draft.EditorLigatures);
         ligatures.IsCheckedChanged += (_, _) =>
         {
             _draft.EditorLigatures = ligatures.IsChecked == true;
             MarkDirty();
         };
-        var ligaturesRow = RegisterCheck(EditorPageKey, ligatures, new[] { "连字", "ligatures" });
+        var ligaturesRow = RegisterCheck(EditorPageKey, ligatures, new[] { "ligatures" });
 
-        var cursorStyle = Choice(new[] { "线条", "块状", "下划线" }, CursorStyleIndex(_draft.CursorStyle));
+        var cursorStyle = Choice(new[] { Ui.T("Cursor Line"), Ui.T("Cursor Block"), Ui.T("Cursor Underscore") }, CursorStyleIndex(_draft.CursorStyle));
         cursorStyle.SelectionChanged += (_, _) =>
         {
             _draft.CursorStyle = cursorStyle.SelectedIndex switch
@@ -48,28 +49,28 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        var cursorBlink = Check("光标闪烁", _draft.CursorBlink);
+        var cursorBlink = Check(Ui.T("Cursor Blink"), _draft.CursorBlink);
         cursorBlink.IsCheckedChanged += (_, _) =>
         {
             _draft.CursorBlink = cursorBlink.IsChecked == true;
             MarkDirty();
         };
-        var cursorBlinkRow = RegisterCheck(EditorPageKey, cursorBlink, new[] { "光标", "闪烁", "blink" });
+        var cursorBlinkRow = RegisterCheck(EditorPageKey, cursorBlink, new[] { "cursor", "blink" });
 
-        var folding = Check("启用代码折叠", _draft.FoldingEnabled);
+        var folding = Check(Ui.T("Folding"), _draft.FoldingEnabled);
         folding.IsCheckedChanged += (_, _) =>
         {
             _draft.FoldingEnabled = folding.IsChecked == true;
             MarkDirty();
         };
-        var foldingRow = RegisterCheck(EditorPageKey, folding, new[] { "折叠", "folding" });
+        var foldingRow = RegisterCheck(EditorPageKey, folding, new[] { "folding" });
 
-        return Card("字体与光标",
-            RegisterRow(EditorPageKey, "字体族", fontFamily, null, new[] { "字体", "font family", "editor font" }),
-            RegisterRow(EditorPageKey, "字号", fontSize, null, new[] { "字号", "font size" }),
-            RegisterRow(EditorPageKey, "行高", lineHeight, null, new[] { "行高", "line height" }),
+        return Card(Ui.T("Font and Caret Card"),
+            RegisterRow(EditorPageKey, Ui.T("Font Family"), fontFamily, null, new[] { "font family", "editor font" }),
+            RegisterRow(EditorPageKey, Ui.T("Font Size"), fontSize, null, new[] { "font size" }),
+            RegisterRow(EditorPageKey, Ui.T("Line Height"), lineHeight, null, new[] { "line height" }),
             ligaturesRow,
-            RegisterRow(EditorPageKey, "光标样式", cursorStyle, null, new[] { "光标", "cursor" }),
+            RegisterRow(EditorPageKey, Ui.T("Cursor Style"), cursorStyle, null, new[] { "cursor" }),
             cursorBlinkRow,
             foldingRow);
     }

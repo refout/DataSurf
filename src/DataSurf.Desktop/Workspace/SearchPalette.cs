@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace;
 /// <summary>搜索面板里的一条：对象、文档或命令，Run 是选中后的动作。</summary>
@@ -45,7 +46,7 @@ internal sealed class SearchPalette : Border
         BorderBrush = Palette.Border;
         BorderThickness = new Thickness(1);
 
-        _query.PlaceholderText = "搜索对象、文档或命令（回车执行，Esc 关闭）";
+        _query.PlaceholderText = Ui.T("Search Placeholder");
         _query.Margin = new Thickness(10, 10, 10, 6);
         _query.KeyDown += OnQueryKeyDown;
         _query.TextChanged += (_, _) => Refresh();

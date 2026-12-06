@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell;
 
@@ -38,22 +39,22 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        return Card("结果网格",
-            RegisterRow(GridExportPageKey, "行高", _gridRowHeight, "gridRowHeight",
-                new[] { "行高", "网格", "row height" }),
-            RegisterRow(GridExportPageKey, "字号", gridFontSize, "gridFontSize",
-                new[] { "字号", "网格", "grid font" }));
+        return Card(Ui.T("Result Grid Card"),
+            RegisterRow(GridExportPageKey, Ui.T("Row Height"), _gridRowHeight, "gridRowHeight",
+                new[] { "row height", "grid" }),
+            RegisterRow(GridExportPageKey, Ui.T("Grid Font Size"), gridFontSize, "gridFontSize",
+                new[] { "font size", "grid font" }));
     }
 
     private Control BuildValueEditorCard()
     {
-        var valueEditorWrap = Check("值编辑器自动换行", _draft.ValueEditorWrap);
+        var valueEditorWrap = Check(Ui.T("Value Editor Wrap"), _draft.ValueEditorWrap);
         valueEditorWrap.IsCheckedChanged += (_, _) =>
         {
             _draft.ValueEditorWrap = valueEditorWrap.IsChecked == true;
             MarkDirty();
         };
-        var valueEditorWrapRow = RegisterCheck(GridExportPageKey, valueEditorWrap, new[] { "值编辑器", "换行", "wrap" });
+        var valueEditorWrapRow = RegisterCheck(GridExportPageKey, valueEditorWrap, new[] { "value editor", "wrap" });
 
         var maxLines = Choice(new[] { "5", "10", "20", "50", "100" }, MaxLinesIndex(_draft.ValueEditorMaxLines));
         maxLines.SelectionChanged += (_, _) =>
@@ -70,7 +71,7 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        var binaryDisplay = Choice(new[] { "十六进制", "Base64", "十进制" }, BinaryIndex(_draft.BinaryDisplay));
+        var binaryDisplay = Choice(new[] { Ui.T("Hexadecimal"), "Base64", Ui.T("Decimal") }, BinaryIndex(_draft.BinaryDisplay));
         binaryDisplay.SelectionChanged += (_, _) =>
         {
             _draft.BinaryDisplay = binaryDisplay.SelectedIndex switch
@@ -82,14 +83,14 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        return Card("值编辑器",
+        return Card(Ui.T("Value Editor Card"),
             valueEditorWrapRow,
-            RegisterRow(GridExportPageKey, "最大行数", maxLines, null,
-                new[] { "值编辑器", "行数", "max lines" }),
-            RegisterRow(GridExportPageKey, "NULL 显示", nullDisplay, null,
-                new[] { "NULL", "空值", "null display" }),
-            RegisterRow(GridExportPageKey, "二进制显示", binaryDisplay, null,
-                new[] { "二进制", "binary", "blob" }));
+            RegisterRow(GridExportPageKey, Ui.T("Max Lines"), maxLines, null,
+                new[] { "value editor", "max lines" }),
+            RegisterRow(GridExportPageKey, Ui.T("Null Display"), nullDisplay, null,
+                new[] { "null", "null display" }),
+            RegisterRow(GridExportPageKey, Ui.T("Binary Display"), binaryDisplay, null,
+                new[] { "binary", "blob" }));
     }
 
     private Control BuildExportCard()
@@ -107,7 +108,7 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        var exportEncoding = Choice(new[] { "UTF-8", "UTF-8 带 BOM", "UTF-16 LE" }, ExportEncodingIndex(_draft.ExportEncoding));
+        var exportEncoding = Choice(new[] { "UTF-8", Ui.T("UTF-8 BOM"), "UTF-16 LE" }, ExportEncodingIndex(_draft.ExportEncoding));
         exportEncoding.SelectionChanged += (_, _) =>
         {
             _draft.ExportEncoding = exportEncoding.SelectedIndex switch
@@ -119,11 +120,11 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        return Card("导出",
-            RegisterRow(GridExportPageKey, "默认格式", exportFormat, "exportFormat",
-                new[] { "导出", "格式", "export", "format" }),
-            RegisterRow(GridExportPageKey, "编码", exportEncoding, "exportEncoding",
-                new[] { "导出", "编码", "encoding" }));
+        return Card(Ui.T("Export Card"),
+            RegisterRow(GridExportPageKey, Ui.T("Default Format"), exportFormat, "exportFormat",
+                new[] { "export", "format" }),
+            RegisterRow(GridExportPageKey, Ui.T("Encoding"), exportEncoding, "exportEncoding",
+                new[] { "export", "encoding" }));
     }
 
     private static int MaxLinesIndex(int lines) => lines switch

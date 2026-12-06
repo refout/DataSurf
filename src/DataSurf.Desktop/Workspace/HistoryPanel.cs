@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Core.History;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace;
 /// <summary>
@@ -12,7 +13,7 @@ internal sealed class HistoryPanel : Border
 {
     private readonly QueryHistoryStore _store;
     private readonly Action<HistoryEntry> _open;
-    private readonly TextBox _filter = new() { PlaceholderText = "过滤语句或连接" };
+    private readonly TextBox _filter = new() { PlaceholderText = Ui.T("Filter Statement or Connection") };
     private readonly StackPanel _list = new() { Spacing = 2 };
     private readonly TextBlock _summary = new();
 
@@ -29,7 +30,7 @@ internal sealed class HistoryPanel : Border
 
         var title = new TextBlock
         {
-            Text = "执行历史",
+            Text = Ui.T("Execution History"),
             FontSize = 13,
             FontWeight = FontWeight.SemiBold,
             Foreground = Palette.TextStrong,
@@ -105,13 +106,13 @@ internal sealed class HistoryPanel : Border
     {
         _list.Children.Clear();
         var entries = _store.Query(text: _filter.Text);
-        _summary.Text = entries.Count + " 条 · 上限 " + _store.Limit + (_store.Enabled ? string.Empty : " · 已暂停记录");
+        _summary.Text = Ui.T("History Summary", entries.Count, _store.Limit) + (_store.Enabled ? string.Empty : Ui.T("History Recording Paused"));
 
         if (entries.Count == 0)
         {
             _list.Children.Add(new TextBlock
             {
-                Text = "还没有执行记录",
+                Text = Ui.T("No Execution Records"),
                 FontSize = 12,
                 Foreground = Palette.Faint,
                 Margin = new Thickness(6, 8, 0, 0),
@@ -149,7 +150,7 @@ internal sealed class HistoryPanel : Border
         {
             Text = entry.At.ToString("HH:mm:ss")
                    + " · " + entry.DurationMs + " ms · "
-                   + (entry.Succeeded ? entry.Rows + " 行" : "失败：" + entry.Error),
+                   + (entry.Succeeded ? Ui.T("Rows Count", entry.Rows) : Ui.T("Failed Prefix", entry.Error ?? string.Empty)),
             FontSize = 11,
             Foreground = Palette.Faint,
             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -170,7 +171,7 @@ internal sealed class HistoryPanel : Border
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
         };
 
-        ToolTip.SetTip(row, "双击放回编辑器");
+        ToolTip.SetTip(row, Ui.T("Double-Click to Restore"));
         row.DoubleTapped += (_, e) =>
         {
             _open(entry);

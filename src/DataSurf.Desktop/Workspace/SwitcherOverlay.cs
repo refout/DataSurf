@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace;
 
@@ -34,7 +35,7 @@ internal sealed class SwitcherOverlay : Border
 
         var header = new TextBlock
         {
-            Text = "切换器 · 上下键移动，回车打开，Esc 关闭",
+            Text = Ui.T("Switcher Hint"),
             FontSize = 11,
             Foreground = Palette.Faint,
             Margin = new Thickness(10, 10, 10, 6),

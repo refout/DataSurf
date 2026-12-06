@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace;
 
@@ -21,7 +22,7 @@ internal sealed class BookmarkTypeManagerPanel : Window
     {
         _model = model ?? BookmarkTypeModel.Default;
 
-        Title = "书签类型管理";
+        Title = Ui.T("Bookmark Types Management");
         Width = 560;
         Height = 480;
         MinWidth = 420;
@@ -39,11 +40,11 @@ internal sealed class BookmarkTypeManagerPanel : Window
 
         _list.Background = Brushes.Transparent;
 
-        var create = MakeButton("新建类型", () => _ = CreateAsync());
-        var rename = MakeButton("重命名", () => _ = RenameAsync());
-        var color = MakeButton("改颜色", () => _ = ChangeColorAsync());
-        var group = MakeButton("改分组", () => _ = ChangeGroupAsync());
-        var delete = MakeButton("删除类型", () => DeleteSelected());
+        var create = MakeButton(Ui.T("New Type"), () => _ = CreateAsync());
+        var rename = MakeButton(Ui.T("Rename"), () => _ = RenameAsync());
+        var color = MakeButton(Ui.T("Change Color"), () => _ = ChangeColorAsync());
+        var group = MakeButton(Ui.T("Change Group"), () => _ = ChangeGroupAsync());
+        var delete = MakeButton(Ui.T("Delete Type"), () => DeleteSelected());
 
         var actions = new StackPanel
         {
@@ -127,21 +128,21 @@ internal sealed class BookmarkTypeManagerPanel : Window
                 },
             },
         }).ToArray();
-        _summary.Text = _model.Types.Count + " 个书签类型";
+        _summary.Text = Ui.T("Bookmark Types Summary", _model.Types.Count);
     }
 
     private async Task CreateAsync()
     {
-        var name = await PromptWindow.ShowAsync(this, "新建书签类型", "类型名称", string.Empty, "新建");
+        var name = await PromptWindow.ShowAsync(this, Ui.T("New Bookmark Type"), Ui.T("Type Name"), string.Empty, Ui.T("New Type"));
         if (string.IsNullOrWhiteSpace(name))
         {
             return;
         }
 
-        var color = await PromptWindow.ShowAsync(this, "标记色", "十六进制颜色", "#3574F0", "确定");
-        var group = await PromptWindow.ShowAsync(this, "所属分组", "分组名", "默认", "确定");
-        var created = _model.Create(name, color ?? "#3574F0", group ?? "默认");
-        _status.Text = created is null ? "类型名已存在或为空" : "已新建类型：" + created.Name;
+        var color = await PromptWindow.ShowAsync(this, Ui.T("Marker Color"), Ui.T("Hex Color"), "#3574F0", Ui.T("OK"));
+        var group = await PromptWindow.ShowAsync(this, Ui.T("Change Bookmark Group"), Ui.T("Group Name"), Ui.T("Default Group"), Ui.T("OK"));
+        var created = _model.Create(name, color ?? "#3574F0", group ?? Ui.T("Default Group"));
+        _status.Text = created is null ? Ui.T("Type Name Exists Or Empty") : Ui.T("Type Created", created.Name);
     }
 
     private async Task RenameAsync()
@@ -152,10 +153,10 @@ internal sealed class BookmarkTypeManagerPanel : Window
             return;
         }
 
-        var name = await PromptWindow.ShowAsync(this, "重命名类型", "类型名称", type.Name, "重命名");
+        var name = await PromptWindow.ShowAsync(this, Ui.T("Rename Type"), Ui.T("Type Name"), type.Name, Ui.T("Rename"));
         if (!string.IsNullOrWhiteSpace(name) && _model.Rename(type.Id, name))
         {
-            _status.Text = "已重命名为：" + name;
+            _status.Text = Ui.T("Renamed To", name);
         }
     }
 
@@ -167,11 +168,11 @@ internal sealed class BookmarkTypeManagerPanel : Window
             return;
         }
 
-        var color = await PromptWindow.ShowAsync(this, "修改标记色", "十六进制颜色", type.Color, "确定");
+        var color = await PromptWindow.ShowAsync(this, Ui.T("Change Marker Color"), Ui.T("Hex Color"), type.Color, Ui.T("OK"));
         if (!string.IsNullOrWhiteSpace(color))
         {
             _model.SetColor(type.Id, color);
-            _status.Text = "已更新标记色";
+            _status.Text = Ui.T("Marker Color Updated");
         }
     }
 
@@ -183,11 +184,11 @@ internal sealed class BookmarkTypeManagerPanel : Window
             return;
         }
 
-        var group = await PromptWindow.ShowAsync(this, "修改分组", "分组名", type.Group, "确定");
+        var group = await PromptWindow.ShowAsync(this, Ui.T("Change Bookmark Group"), Ui.T("Group Name"), type.Group, Ui.T("OK"));
         if (!string.IsNullOrWhiteSpace(group))
         {
             _model.SetGroup(type.Id, group);
-            _status.Text = "已更新分组：" + group;
+            _status.Text = Ui.T("Group Updated", group);
         }
     }
 
@@ -201,12 +202,12 @@ internal sealed class BookmarkTypeManagerPanel : Window
 
         if (type.IsProtected)
         {
-            _status.Text = "默认类型受保护，不能删除";
+            _status.Text = Ui.T("Default Type Protected");
             return false;
         }
 
         var ok = _model.Delete(type.Id);
-        _status.Text = ok ? "已删除类型：" + type.Name : "删除失败";
+        _status.Text = ok ? Ui.T("Type Deleted", type.Name) : Ui.T("Delete Failed");
         return ok;
     }
 

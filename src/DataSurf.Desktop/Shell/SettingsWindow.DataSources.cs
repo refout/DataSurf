@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell;
 
@@ -12,7 +13,7 @@ internal sealed partial class SettingsWindow
     {
         var addSource = new Button
         {
-            Content = "新建数据源…",
+            Content = Ui.T("New Data Source…"),
             MinWidth = 120,
             Height = 32,
             FontSize = 12,
@@ -27,7 +28,7 @@ internal sealed partial class SettingsWindow
         return Page(
             BuildConnectionsCard(),
             BuildDefaultsCard(),
-            Card("嵌入列表", BuildEmbeddedDataSourceHost()),
+            Card(Ui.T("Embedded List Card"), BuildEmbeddedDataSourceHost()),
             addSource);
     }
 
@@ -43,13 +44,13 @@ internal sealed partial class SettingsWindow
         {
             rows.Add(new TextBlock
             {
-                Text = "还没有保存的数据源。",
+                Text = Ui.T("No Saved Data Source"),
                 FontSize = 12,
                 Foreground = Palette.Muted,
             });
         }
 
-        return Card("连接", rows.ToArray());
+        return Card(Ui.T("Connections Card"), rows.ToArray());
     }
 
     private Control BuildDefaultsCard()
@@ -69,7 +70,7 @@ internal sealed partial class SettingsWindow
         };
 
         var dialect = Choice(
-            new[] { "跟随数据源", "PostgreSQL", "MySQL", "SQL Server", "SQLite" },
+            new[] { Ui.T("Dialect Follow Data Source"), "PostgreSQL", "MySQL", "SQL Server", "SQLite" },
             DialectIndex(_draft.DefaultDialect));
         dialect.SelectionChanged += (_, _) =>
         {
@@ -91,22 +92,22 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        return Card("默认值",
-            RegisterRow(DataSourcesPageKey, "驱动目录", driverDirectory, null,
-                new[] { "驱动", "目录", "driver directory" }, "留空使用内置驱动。"),
-            RegisterRow(DataSourcesPageKey, "默认 Schema", defaultSchema, null,
-                new[] { "schema", "默认 schema" }, "新建连接未指定时使用。"),
-            RegisterRow(DataSourcesPageKey, "默认方言", dialect, null,
-                new[] { "方言", "dialect" }),
-            RegisterRow(DataSourcesPageKey, "解析作用域", searchPath, null,
-                new[] { "作用域", "搜索路径", "search path" }, "逗号分隔的 schema 搜索路径。"));
+        return Card(Ui.T("Defaults Card"),
+            RegisterRow(DataSourcesPageKey, Ui.T("Driver Directory"), driverDirectory, null,
+                new[] { "driver", "directory" }, Ui.T("Driver Directory Hint")),
+            RegisterRow(DataSourcesPageKey, Ui.T("Default Schema"), defaultSchema, null,
+                new[] { "schema", "default schema" }, Ui.T("Default Schema Hint")),
+            RegisterRow(DataSourcesPageKey, Ui.T("Default Dialect"), dialect, null,
+                new[] { "dialect" }),
+            RegisterRow(DataSourcesPageKey, Ui.T("Resolution Scope"), searchPath, null,
+                new[] { "scope", "search path" }, Ui.T("Search Path Hint")));
     }
 
     private Control BuildConnectionRow(SavedConnection connection)
     {
         var edit = new Button
         {
-            Content = "编辑",
+            Content = Ui.T("Edit"),
             MinWidth = 56,
             Height = 32,
             FontSize = 11,
@@ -134,7 +135,7 @@ internal sealed partial class SettingsWindow
                 new TextBlock { Text = connection.Name, FontSize = 12, Foreground = Palette.Text },
                 new TextBlock
                 {
-                    Text = providerLabel + (connection.ReadOnly ? " · 只读" : string.Empty),
+                    Text = providerLabel + (connection.ReadOnly ? Ui.T("Read Only Suffix") : string.Empty),
                     FontSize = 10,
                     Foreground = Palette.Faint,
                 },
@@ -223,8 +224,8 @@ internal sealed partial class SettingsWindow
     {
         return new TextBlock
         {
-            Text = (_connections.Count == 0 ? "当前没有已保存的数据源。" : $"当前已保存 {_connections.Count} 个数据源。")
-                + " 下方列表由数据源模块提供，点行内按钮即可编辑或新建。",
+            Text = (_connections.Count == 0 ? Ui.T("No Saved Data Source Summary") : Ui.T("Saved Data Sources Summary", _connections.Count))
+                + " " + Ui.T("Data Source List Note"),
             FontSize = 11,
             Foreground = Palette.Faint,
             TextWrapping = TextWrapping.Wrap,

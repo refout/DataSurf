@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace;
 /// <summary>文件内一次匹配：文档偏移、行号与该行文本。</summary>
@@ -21,7 +22,7 @@ internal sealed class OccurrenceListWindow : Window
 
     public OccurrenceListWindow()
     {
-        Title = "文件内查找用法";
+        Title = Ui.T("File Occurrences");
         Width = 620;
         Height = 420;
         MinWidth = 460;
@@ -32,7 +33,7 @@ internal sealed class OccurrenceListWindow : Window
         _list.Background = Brushes.Transparent;
         _list.DoubleTapped += (_, _) => ActivateCurrent();
 
-        var close = new Button { Content = "关闭", IsCancel = true, MinWidth = 80 };
+        var close = new Button { Content = Ui.T("Close"), IsCancel = true, MinWidth = 80 };
         close.Click += (_, _) => Close();
 
         var actions = new StackPanel
@@ -84,7 +85,7 @@ internal sealed class OccurrenceListWindow : Window
     {
         var line = new TextBlock
         {
-            Text = "第 " + entry.Line + " 行",
+            Text = Ui.T("Line Number", entry.Line),
             FontSize = 11,
             Foreground = Palette.Muted,
             Width = 72,
