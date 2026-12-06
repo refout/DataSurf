@@ -1,0 +1,48 @@
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\connect-before.png 1000x620 connect:before
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\connect-after.png 760x520 connect:after
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\connect-after.png 1000x620 connect:after
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\connect-edge.png 1000x620 connect:edge
+SMOKE step=connect ok=1 detail=version=PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit user=postgres persisted=1
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\connect-fail-before.png 1000x620 connect-fail:before
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\connect-fail-after.png 760x520 connect-fail:after
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\connect-fail-edge.png 760x520 connect-fail:edge
+SMOKE step=connect-fail ok=1 detail=err=password authentication failed for user "postgres"
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\tree-before.png 1000x620 tree:before
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\tree-after.png 1000x620 tree:after
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\tree-edge.png 1000x620 tree:edge
+SMOKE step=tree ok=1 detail=objects=45 after=45 headers=60 menuOk=1 refreshEqual=1
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\open-table-before.png 1000x620 open-table:before
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\open-table-after.png 1000x620 open-table:after
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\open-table-edge.png 1000x620 open-table:edge
+SMOKE step=open-table ok=1 detail=rows=4 cols=2
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\grid-sort-before.png 1000x620 grid-sort:before
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\grid-sort-after.png 1000x620 grid-sort:after
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\grid-sort-edge.png 1000x620 grid-sort:edge
+SMOKE step=grid-sort ok=1 detail=asc=alpha,beta,delta,gamma desc=gamma,delta,beta,alpha none=alpha,beta,gamma,delta
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\grid-filter-before.png 1000x620 grid-filter:before
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\grid-filter-after.png 1000x620 grid-filter:after
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\grid-filter-edge.png 1000x620 grid-filter:edge
+SMOKE step=grid-filter ok=1 detail=total=4 filtered=1 restored=4
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\grid-edit-before.png 1000x620 grid-edit:before
+TABLE_SUMMARY=已提交 1 行修改
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\grid-edit-after.png 1000x620 grid-edit:after
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\grid-edit-edge.png 1000x620 grid-edit:edge
+SMOKE step=grid-edit ok=1 detail=original=alpha afterCommit=alpha-committed afterRevert=alpha-committed
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\settings-before.png 1000x620 settings:before
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\settings-after.png 320x240 settings:after
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\settings-light.png 1000x620 settings:light
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\settings-dark.png 1000x620 settings:dark
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\settings-after.png 1000x620 settings:after
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\settings-edge.png 1000x620 settings:edge
+SMOKE step=settings ok=1 detail=rowHeight=34 connectTimeout=30 theme=dark
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\console-before.png 1000x620 console:before
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\console-after.png 1000x620 console:after
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\console-edge.png 1000x620 console:edge
+SMOKE step=console ok=1 detail=run=1 cancelStopped=1 cancelMs=328 planRows=1
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\error-before.png 1000x620 error:before
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\error-after.png 760x520 error:after
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\error-edge.png 760x520 error:edge
+SMOKE step=error ok=1 detail=err=Failed to connect to 10.0.0.10:59999
+SMOKE total=10 pass=10 fail=0
+SHOT=C:\ds-wt-smoke\artifacts\ui-smoke\20261207-0055\final-shell.png 1000x620
+UI_SHOT=PASS

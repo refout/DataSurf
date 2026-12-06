@@ -49,6 +49,31 @@
 
 目标：一条命令跑完第 1 节核心路径，产出截图与断言结果。
 
-- 入口：`DS_UI_SMOKE=1` 自检（待建），输出 `SMOKE step=<名字> ok=<0/1>` 逐行，最后汇总 `SMOKE total=N pass=M fail=K`。
-- 产物：`artifacts/ui-smoke/<yyyyMMdd-HHmm>/` 下每个步骤 前/后/异常 三张图。
-- 门禁：`fail>0` 不允许合并；新批次 PR 必须附本次 smoke 目录路径。
+### 4.1 入口命令
+
+在仓库根目录执行（PowerShell 7）：
+
+```powershell
+pwsh tools/run-ui-smoke.ps1
+```
+
+脚本口径：清 `bin/obj` → `dotnet build` → `Start-Process` 重定向 stdout/stderr 到文件（禁止管道读子进程）→ PG 超时 60s、其它 provider 90s → 超时显式 Kill → 解析 `SMOKE` 行。等价环境变量：`DS_UI_SHOT=1 DS_UI_SMOKE=1 DS_PROVIDER=postgres DS_CONN=<探针连接串>`，探针连接串可用 `-ConnectionString` 或 `DS_SMOKE_PG` 覆盖。
+
+可用参数：`-Provider`、`-ConnectionString`、`-Configuration`、`-OutDir`、`-TimeoutSeconds`。
+
+### 4.2 产物目录
+
+- 截图与日志：`artifacts/ui-smoke/<yyyyMMdd-HHmm>/`。
+- 每步三张：`<name>-before.png`（动作前）、`<name>-after.png`（动作后）、`<name>-error.png`（异常态）；无异常态的步骤用 `<name>-edge.png` 代替 error 位。设置主题另存 `settings-light.png`、`settings-dark.png`。
+- 断言汇总：`smoke-result.txt`；子进程原始输出：`desktop-stdout.log` / `desktop-stderr.log`；主窗收尾图：`final-shell.png`。
+
+### 4.3 实际首跑结果
+
+首跑（20261207-0041）：`SMOKE total=10 pass=8 fail=2`，失败两步：
+
+- `tree`：刷新后计数 44→0。原因：刷新把树重建到容器层，对象节点靠展开按需加载，驱动未在刷新后重新展开即计数（驱动口径问题，非业务缺陷）。
+- `grid-filter`：清空筛选后可见行数未恢复（4→1）。原因：既有 `ClearLocalView()` 只清状态不触发 `RebuildRows()`；驱动改走既有公开入口 `SetValueFilter(0, null)` 触发重建。
+
+驱动修正后复跑（20261207-0055）：**`SMOKE total=10 pass=10 fail=0`**，产物目录 `artifacts/ui-smoke/20261207-0055/`。
+
+门禁：`fail>0` 退出码非 0，不允许合并；新批次 PR 必须附本次 smoke 目录路径。构建 0 警告、`dotnet test` 494 通过 0 失败、`dotnet format --verify-no-changes` 通过。
