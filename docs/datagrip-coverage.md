@@ -41,14 +41,14 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | 控制台与 SQL 执行 | 39 | 29 | 5 | 5 | 0 | 80.8% | 80.8% |
 | 内置文本编辑 | 8 | 0 | 0 | 0 | 8 | — | 0% |
 | 平台通用编辑器动作 | 1084 | 20 | 1 | 0 | 1063 | — | 1.9% |
-| 数据库结构浏览 | 154 | 83 | 25 | 46 | 0 | 62.0% | 62.0% |
+| 数据库结构浏览 | 154 | 87 | 28 | 39 | 0 | 65.6% | 65.6% |
 | 搜索与导航 | 218 | 100 | 58 | 44 | 16 | 59.2% | 59.2% |
 | 图表与图示 | 121 | 0 | 0 | 0 | 121 | — | 0% |
 | 外部系统与构建 | 263 | 0 | 0 | 0 | 263 | — | 0% |
 | 文档与富文本 | 77 | 0 | 0 | 0 | 77 | — | 0% |
 | 终端 | 57 | 0 | 0 | 0 | 57 | — | 0% |
 | AI 助手与会话 | 234 | 0 | 0 | 0 | 234 | — | 0% |
-| **合计** | **2866** | **338** | **106** | **101** | **2321** | **68.6%** | **13.6%** |
+| **合计** | **2866** | **342** | **109** | **94** | **2321** | **69.7%** | **13.8%** |
 
 
 ## 2. 分组规则与复算方法
@@ -108,12 +108,12 @@ $actions.Count   # 必须为 2866
 pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 ```
 
-复算输出（2026-12-06，结果网格第四批回填后复算）：
+复算输出（2026-12-06，方言参数与输出客户端批次回填后复算）：
 
 ```text
 === 附录 A 复算输出 ===
 清单 action 总数: 2866
-已实现: 338  部分: 106  未实现: 101  不做（边界）: 2321
+已实现: 342  部分: 109  未实现: 94  不做（边界）: 2321
 状态数合计: 2866
 
 模块                 条数    已实现     部分    未实现     不做
@@ -123,7 +123,7 @@ pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 控制台与 SQL 执行        39     29      5      5      0
 内置文本编辑              8      0      0      0      8
 平台通用编辑器动作        1084     20      1      0   1063
-数据库结构浏览           154     83     25     46      0
+数据库结构浏览           154     87     28     39      0
 搜索与导航             218    100     58     44     16
 图表与图示             121      0      0      0    121
 外部系统与构建           263      0      0      0    263
@@ -131,9 +131,9 @@ pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 终端                 57      0      0      0     57
 AI 助手与会话          234      0      0      0    234
 
-数据库域: 已实现 318 部分 104 条数 539 / 539
-数据库域覆盖率: 68.6%
-全量参考覆盖率: 13.6%
+数据库域: 已实现 322 部分 107 条数 539 / 539
+数据库域覆盖率: 69.7%
+全量参考覆盖率: 13.8%
 ```
 
 ## 3. 已实现 / 部分明细表
@@ -426,7 +426,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 
 - **结果网格**：未实现 26 条；代表性 id：Console.TableResult.AddColumn、Console.TableResult.DeleteRows、Console.TableResult.LoadFile、Console.TableResult.OpenLocalFileAction、Console.TableResult.ShowDumpDialogGrid、Console.TableResult.SkipComputedColumns、Console.TableResult.ToggleSqlExpressionMode、Console.TableResult.EditMaximized.Record.ToggleLayout
 - **控制台与 SQL 执行**：未实现 5 条；代表性 id：Console.Jdbc.Debug、Console.Jdbc.RoleAndWarehouseChooser、Console.Toggle.Notebook.Mode、Console.Transaction.Debug.LogTxState、Jdbc.OpenConsole.Any
-- **数据库结构浏览**：未实现 46 条；代表性 id：Database.Output.ChooseClient、Database.Output.OpenClientInEditor、Database.Output.RenameTab、Database.SendQueryToWorkspaceConsole、DatabaseView.AddDataSourceFromUrl、DatabaseView.AddDriver
+- **数据库结构浏览**：未实现 39 条；代表性 id：Database.Output.ChooseClient、Database.Output.OpenClientInEditor、Database.Output.RenameTab、Database.SendQueryToWorkspaceConsole、DatabaseView.AddDataSourceFromUrl、DatabaseView.AddDriver
 - **搜索与导航**：未实现 44 条；代表性 id：ActivateAIAssistantToolWindow、ActivateCommitToolWindow、ActivateDebugToolWindow、ActivateFavoritesToolWindow、ActivateHierarchyToolWindow、ActivateNuGetToolWindow
 
 本批判不做的主要成因（按分组，不逐条铺开）：
@@ -1209,10 +1209,10 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Database.DdlEditor.Schema.SaveToFile | 数据库结构浏览 | 已实现 |
 | Database.DdlEditor.ToggleDdlOptionsVisibility | 数据库结构浏览 | 已实现 |
 | Database.JoinAcrossDataSources | 数据库结构浏览 | 已实现 |
-| Database.Output.ChooseClient | 数据库结构浏览 | 未实现 |
-| Database.Output.OpenClientInEditor | 数据库结构浏览 | 未实现 |
-| Database.Output.RenameTab | 数据库结构浏览 | 未实现 |
-| Database.SendQueryToWorkspaceConsole | 数据库结构浏览 | 未实现 |
+| Database.Output.ChooseClient | 数据库结构浏览 | 已实现 |
+| Database.Output.OpenClientInEditor | 数据库结构浏览 | 已实现 |
+| Database.Output.RenameTab | 数据库结构浏览 | 已实现 |
+| Database.SendQueryToWorkspaceConsole | 数据库结构浏览 | 已实现 |
 | DatabaseView.AddDataSourceFromPath | 数据库结构浏览 | 部分 |
 | DatabaseView.AddDataSourceFromTemplate | 数据库结构浏览 | 已实现 |
 | DatabaseView.AddDataSourceFromThat | 数据库结构浏览 | 未实现 |
@@ -2824,8 +2824,8 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | SpeedSearch | 平台通用编辑器动作 | 不做（边界） |
 | SplitHorizontally | 平台通用编辑器动作 | 不做（边界） |
 | SplitVertically | 平台通用编辑器动作 | 不做（边界） |
-| sql.ChangeDialect | 数据库结构浏览 | 未实现 |
-| Sql.EditParameter | 数据库结构浏览 | 未实现 |
+| sql.ChangeDialect | 数据库结构浏览 | 部分 |
+| Sql.EditParameter | 数据库结构浏览 | 部分 |
 | sql.ExtractFunctionAction | 数据库结构浏览 | 未实现 |
 | sql.ExtractNamedQueryAction | 数据库结构浏览 | 未实现 |
 | sql.IntroduceAliasAction | 数据库结构浏览 | 未实现 |
@@ -2904,7 +2904,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Table-startEditing | 平台通用编辑器动作 | 不做（边界） |
 | table.structure.editor.apply | 数据库结构浏览 | 已实现 |
 | table.structure.editor.revert | 数据库结构浏览 | 未实现 |
-| table.structure.editor.update | 数据库结构浏览 | 未实现 |
+| table.structure.editor.update | 数据库结构浏览 | 部分 |
 | TableResult.GrowSelection | 平台通用编辑器动作 | 不做（边界） |
 | TableResult.SelectAllOccurrences | 平台通用编辑器动作 | 不做（边界） |
 | TableResult.SelectColumn | 平台通用编辑器动作 | 不做（边界） |
