@@ -638,6 +638,10 @@ internal sealed partial class ShellWindow
         DockPanel.SetDock(toolsRow, Dock.Top);
         panel.Children.Add(toolsRow);
 
+        var filterRow = BuildTreeFilterRow();
+        DockPanel.SetDock(filterRow, Dock.Top);
+        panel.Children.Add(filterRow);
+
         var scroll = new ScrollViewer { Content = _tree.View, Padding = new Thickness(0, 0, 0, 8) };
         var emptyState = BuildEmptyStatePanel();
         var leftHost = new AvaloniaGrid { Children = { scroll, emptyState } };

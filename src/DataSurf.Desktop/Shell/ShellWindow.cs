@@ -439,7 +439,9 @@ internal sealed partial class ShellWindow : Window
             ModifyTypeInteractiveAsync,
             DropTypeInteractiveAsync,
             ShowRoleManagerAsync,
-            openDdlInConsole: OpenDdlInTab);
+            openDdlInConsole: OpenDdlInTab,
+            deactivateConnection: DeactivateConnectionAsync,
+            reactivateConnection: ReactivateConnectionAsync);
         TagSettingsBridge.Current = _settings;
         _tree.View.SelectionChanged += (_, _) => OnTreeSelectionChanged();
         _objectPanel.Closed += () => _showObjectDetail.IsChecked = false;

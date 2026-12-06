@@ -843,6 +843,11 @@ public partial class App
             dialog.Close();
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_TREE5B") == "1")
+        {
+            await Tree5bSelfCheck.RunAsync(window);
+        }
+
         return (false, selfCheckFailed);
     }
 }

@@ -143,6 +143,15 @@ public sealed class UiSettings
     /// <summary>最近查找用法记录（容器:对象:命中数:时间），由用法模型读写。</summary>
     public List<string> UsageRecent { get; set; } = new();
 
+    /// <summary>被停用的数据源名；配置保留，重连后才可再次激活。</summary>
+    public List<string> DeactivatedConnections { get; set; } = new();
+
+    /// <summary>SQL 解析作用域：是否把当前文件里出现过的对象纳入补全 / 解析。</summary>
+    public bool ResolveUseFileScope { get; set; } = true;
+
+    /// <summary>SQL 解析作用域里被关闭的 schema 搜索路径名。</summary>
+    public List<string> ResolveDisabledPaths { get; set; } = new();
+
     /// <summary>默认落在 %APPDATA%\DataSurf\ui.json。</summary>
     public static UiSettings CreateDefault()
     {
@@ -429,6 +438,29 @@ public sealed class UiSettings
                     .Select(static entry => entry!)
                     .ToList();
             }
+
+            if (root.TryGetProperty("deactivatedConnections", out var deactivated) && deactivated.ValueKind == JsonValueKind.Array)
+            {
+                settings.DeactivatedConnections = deactivated.EnumerateArray()
+                    .Select(static item => item.GetString())
+                    .Where(static entry => !string.IsNullOrWhiteSpace(entry))
+                    .Select(static entry => entry!)
+                    .ToList();
+            }
+
+            if (root.TryGetProperty("resolveUseFileScope", out var resolveFileScope))
+            {
+                settings.ResolveUseFileScope = resolveFileScope.GetBoolean();
+            }
+
+            if (root.TryGetProperty("resolveDisabledPaths", out var resolvePaths) && resolvePaths.ValueKind == JsonValueKind.Array)
+            {
+                settings.ResolveDisabledPaths = resolvePaths.EnumerateArray()
+                    .Select(static item => item.GetString())
+                    .Where(static entry => !string.IsNullOrWhiteSpace(entry))
+                    .Select(static entry => entry!)
+                    .ToList();
+            }
         }
         catch (JsonException)
         {
@@ -540,6 +572,21 @@ public sealed class UiSettings
             writer.WriteString("usageGrouping", UsageGrouping);
             writer.WriteStartArray("usageRecent");
             foreach (var entry in UsageRecent)
+            {
+                writer.WriteStringValue(entry);
+            }
+
+            writer.WriteEndArray();
+            writer.WriteStartArray("deactivatedConnections");
+            foreach (var entry in DeactivatedConnections)
+            {
+                writer.WriteStringValue(entry);
+            }
+
+            writer.WriteEndArray();
+            writer.WriteBoolean("resolveUseFileScope", ResolveUseFileScope);
+            writer.WriteStartArray("resolveDisabledPaths");
+            foreach (var entry in ResolveDisabledPaths)
             {
                 writer.WriteStringValue(entry);
             }

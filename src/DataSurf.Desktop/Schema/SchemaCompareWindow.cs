@@ -148,32 +148,8 @@ internal sealed class SchemaCompareWindow : Window
             var rightSnapshot = await SchemaCompare.SnapshotAsync(rightSession, CancellationToken.None);
             var (differences, script) = SchemaCompare.Compare(leftSnapshot, rightSnapshot, leftConnection.ProviderId);
 
-            _list.ItemsSource = differences
-                .Select(difference => difference.Direction switch
-                {
-                    SchemaDiffKind.LeftOnly => "仅左侧有 · " + difference.Schema + "." + difference.Object,
-                    SchemaDiffKind.RightOnly => "仅右侧有 · " + difference.Schema + "." + difference.Object,
-                    _ => "两侧不同 · " + difference.Schema + "." + difference.Object,
-                })
-                .ToArray();
-            _summary.Text = "仅左侧 " + differences.Count(d => d.Direction == SchemaDiffKind.LeftOnly)
-                            + " 项，仅右侧 " + differences.Count(d => d.Direction == SchemaDiffKind.RightOnly)
-                            + " 项，两侧不同 " + differences.Count(d => d.Direction == SchemaDiffKind.Changed) + " 项";
-            _script.Text = string.IsNullOrWhiteSpace(script)
-                ? "-- 没有需要生成的语句"
-                : script;
-
-            if (differences.Count > 0)
-            {
-                _list.ItemsSource = differences
-                    .Select(difference => difference.Direction switch
-                    {
-                        SchemaDiffKind.LeftOnly => "仅左侧有 · " + difference.Schema + "." + difference.Object,
-                        SchemaDiffKind.RightOnly => "仅右侧有 · " + difference.Schema + "." + difference.Object,
-                        _ => "两侧不同 · " + difference.Schema + "." + difference.Object + "：" + string.Join("；", difference.Details),
-                    })
-                    .ToArray();
-            }
+            var sameSource = leftConnection.Id.Equals(rightConnection.Id, StringComparison.OrdinalIgnoreCase);
+            Present(differences, script, sameSource);
         }
         catch (ProviderException ex)
         {
@@ -213,5 +189,56 @@ internal sealed class SchemaCompareWindow : Window
         _error.Text = message;
         _error.IsVisible = true;
         _summary.Text = string.Empty;
+    }
+
+    internal string SummaryForTest => _summary.Text ?? string.Empty;
+
+    internal int DifferenceCountForTest => _list.ItemsSource is string[] rows ? rows.Length : 0;
+
+    internal async Task CompareForTestAsync(int left, int right)
+    {
+        _left.SelectedIndex = left;
+        _right.SelectedIndex = right;
+        await CompareAsync();
+    }
+
+    /// <summary>自检：对当前活动会话做自比，快照两侧都取同一会话，断言「无差异」结论。</summary>
+    internal async Task CompareLiveSelfAsync(IDbSession session)
+    {
+        _error.IsVisible = false;
+        _summary.Text = "读取两侧结构…";
+        var leftSnapshot = await SchemaCompare.SnapshotAsync(session, CancellationToken.None);
+        var rightSnapshot = await SchemaCompare.SnapshotAsync(session, CancellationToken.None);
+        var (differences, script) = SchemaCompare.Compare(leftSnapshot, rightSnapshot, session.Descriptor.Id);
+        Present(differences, script, sameSource: true);
+    }
+
+    private void Present(IReadOnlyList<SchemaDifference> differences, string script, bool sameSource)
+    {
+        _list.ItemsSource = differences
+            .Select(difference => difference.Direction switch
+            {
+                SchemaDiffKind.LeftOnly => "仅左侧有 · " + difference.Schema + "." + difference.Object,
+                SchemaDiffKind.RightOnly => "仅右侧有 · " + difference.Schema + "." + difference.Object,
+                _ => "两侧不同 · " + difference.Schema + "." + difference.Object + "：" + string.Join("；", difference.Details),
+            })
+            .ToArray();
+
+        if (differences.Count == 0)
+        {
+            _summary.Text = sameSource
+                ? "同一数据源自比：结构一致，无差异"
+                : "两侧结构一致，无差异";
+        }
+        else
+        {
+            _summary.Text = "仅左侧 " + differences.Count(d => d.Direction == SchemaDiffKind.LeftOnly)
+                            + " 项，仅右侧 " + differences.Count(d => d.Direction == SchemaDiffKind.RightOnly)
+                            + " 项，两侧不同 " + differences.Count(d => d.Direction == SchemaDiffKind.Changed) + " 项";
+        }
+
+        _script.Text = string.IsNullOrWhiteSpace(script)
+            ? "-- 没有需要生成的语句"
+            : script;
     }
 }

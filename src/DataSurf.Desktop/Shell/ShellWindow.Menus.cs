@@ -307,6 +307,8 @@ internal sealed partial class ShellWindow
                 return Task.CompletedTask;
             }),
             Item("对象检索…\tCtrl+Alt+O", () => ObjectSearchWindow.ShowAsync(this, _session)),
+            Item("跨对象全文检索…", () => { OpenFullTextSearch(); return Task.CompletedTask; }),
+            Item("从编辑器定位结构树", () => { _ = ScrollFromEditorAsync(); return Task.CompletedTask; }),
             new Separator(),
             Item("设为比较基准", () =>
             {
@@ -588,7 +590,12 @@ internal sealed partial class ShellWindow
             Item("数据库图表…", ShowDiagramAsync),
             Item("变更集…", () => { ShowChangesetPanel(); return Task.CompletedTask; }),
             Item("数据源历史…", () => { ShowDataSourceHistoryPanel(); return Task.CompletedTask; }),
-            Item("断开连接", DisconnectAsync));
+            Item("断开连接", DisconnectAsync),
+            new Separator(),
+            Item("导入 DDL 脚本…", () => { OpenSchemaImport(); return Task.CompletedTask; }),
+            Item("SQL 方言…", () => { OpenSqlDialects(); return Task.CompletedTask; }),
+            Item("SQL 解析作用域…", () => { OpenSqlResolutionScopes(); return Task.CompletedTask; }),
+            Item("停用当前数据源", DeactivateCurrentAsync));
 
         var sessionsItem = Item("会话与锁…", () =>
         {
