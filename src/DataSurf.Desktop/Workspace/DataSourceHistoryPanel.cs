@@ -29,6 +29,7 @@ internal sealed class DataSourceHistoryPanel : Window
     private readonly Button _restoreNewButton;
     private readonly Button _clearButton;
     private IReadOnlyList<FileVersionInfo> _versions = Array.Empty<FileVersionInfo>();
+    private string _lastRestorePath = "none";
 
     public DataSourceHistoryPanel(
         FileHistoryStore store,
@@ -131,6 +132,17 @@ internal sealed class DataSourceHistoryPanel : Window
 
     internal void LoadForTest() => Load();
 
+    /// <summary>当前历史条目指向的源文件是否已不存在（缺失分支）。</summary>
+    internal bool IsSourceMissingForTest =>
+        !string.IsNullOrWhiteSpace(_filePath()) && !File.Exists(_filePath());
+
+    internal bool RestoreCurrentEnabledForTest => _restoreCurrentButton.IsEnabled;
+
+    internal bool RestoreNewEnabledForTest => _restoreNewButton.IsEnabled;
+
+    /// <summary>上一次还原走的路径：none / current / new。自检回读用。</summary>
+    internal string LastRestorePathForTest => _lastRestorePath;
+
     private void Load()
     {
         var path = _filePath();
@@ -194,8 +206,14 @@ internal sealed class DataSourceHistoryPanel : Window
         var version = _versions[index];
         var content = _store.Read(_filePath() ?? string.Empty, version.Id) ?? string.Empty;
         _diff.Text = LineDiff.ToText(LineDiff.Compare(content, _currentText()));
-        _restoreCurrentButton.IsEnabled = true;
+        var missing = IsSourceMissingForTest;
+        // 源文件已不存在时，覆盖当前文档没有落点，只能走“还原到新页签”路径重建。
+        _restoreCurrentButton.IsEnabled = !missing;
         _restoreNewButton.IsEnabled = true;
+        if (missing)
+        {
+            _hint.Text = "源文件已不存在，只能还原到新页签：" + (_filePath() ?? string.Empty);
+        }
     }
 
     private async Task RestoreSelectedAsync(bool overCurrent)
@@ -214,13 +232,23 @@ internal sealed class DataSourceHistoryPanel : Window
             return;
         }
 
+        var missing = !File.Exists(path);
+        if (overCurrent && missing)
+        {
+            // 缺失分支的兜底：源文件已删，即使误点了“还原到当前”，也改走新页签路径，
+            // 不把历史内容写进一个没有归属的当前编辑器。
+            overCurrent = false;
+        }
+
         if (overCurrent)
         {
+            _lastRestorePath = "current";
             await _restoreOverCurrent(content);
             _report("已还原到当前文档");
         }
         else
         {
+            _lastRestorePath = "new";
             await _restoreAsNew(content);
             _report("已把历史版本还原到新页");
         }

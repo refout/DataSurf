@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using DataSurf.Abstractions;
 using DataSurf.Core.Editing;
+using DataSurf.Core.Sql;
 
 namespace DataSurf.Desktop.Schema;
 
@@ -103,7 +104,7 @@ internal sealed partial class TableDocument
     {
         try
         {
-            var plan = InsertPlanner.Plan(_schema, _table, _columns, values);
+            var plan = InsertPlanner.Plan(_schema, _table, _columns, values, SqlParameterStyle.Named, ActiveDialect);
             var outcome = await _session.ExecuteWithParametersAsync(
                 plan.Sql,
                 plan.Parameters,
@@ -256,6 +257,9 @@ internal sealed partial class TableDocument
         _redo.IsEnabled = _grid.CanRedo;
     }
 
+    /// <summary>按当前会话 provider 解析 DML 标识符引用方言。</summary>
+    private SqlDialect ActiveDialect => CopyAsSql.FromProviderId(_session.Descriptor.Id);
+
     /// <summary>把待提交的改动逐行写成 UPDATE，成功后重新取数。</summary>
     private async Task CommitAsync()
     {
@@ -306,7 +310,7 @@ internal sealed partial class TableDocument
                     originals[names[i]] = row[i];
                 }
 
-                var plan = UpdatePlanner.Plan(_schema, _table, _columns, originals, changes);
+                var plan = UpdatePlanner.Plan(_schema, _table, _columns, originals, changes, SqlParameterStyle.Named, ActiveDialect);
                 var outcome = await _session.ExecuteWithParametersAsync(
                     plan.Sql,
                     plan.Parameters,
@@ -347,5 +351,23 @@ internal sealed partial class TableDocument
         await CommitAsync();
         Console.WriteLine("TABLE_SUMMARY=" + _summary.Text);
         return !_grid.HasEdits;
+    }
+
+    /// <summary>撤销待提交改动后刷新本页改动条（外壳变更集回调走这里）。</summary>
+    internal void RefreshEditBar() => UpdateEditBar();
+
+    /// <summary>自检回读：当前待提交的单元格改动数。</summary>
+    internal int PendingEditCount => _grid.EditCount;
+
+    /// <summary>自检用：按表结构直接插一行（复用工具条“插入行”的同一套 InsertPlanner 链路）。</summary>
+    internal async Task<bool> DebugInsertRowForTestAsync(IReadOnlyList<CellChange> values)
+    {
+        if (_columns.Count == 0)
+        {
+            return false;
+        }
+
+        await ApplyInsertAsync(values);
+        return !(_summary.Text ?? string.Empty).Contains("失败", StringComparison.OrdinalIgnoreCase);
     }
 }

@@ -1,5 +1,6 @@
 using DataSurf.Abstractions;
 using DataSurf.Core.Editing;
+using DataSurf.Core.Sql;
 
 
 namespace DataSurf.Desktop.Shell;
@@ -69,7 +70,7 @@ internal sealed partial class ShellWindow
                     }
                     else if (value is SqlExpressionCellValue expr)
                     {
-                        exprAssignments.Add(UpdatePlanner.Quote(names[column]) + " = " + ResolveExpression(expr));
+                        exprAssignments.Add(UpdatePlanner.Quote(names[column], ActiveDialect) + " = " + ResolveExpression(expr));
                     }
                     else
                     {
@@ -92,17 +93,17 @@ internal sealed partial class ShellWindow
                 string sql;
                 if (normalChanges.Count > 0)
                 {
-                    var plan = UpdatePlanner.PlanWithDefaults(targetSchema, targetTable, targetColumns, originals, normalChanges, defaultColumns);
+                    var plan = UpdatePlanner.PlanWithDefaults(targetSchema, targetTable, targetColumns, originals, normalChanges, defaultColumns, SqlParameterStyle.Named, ActiveDialect);
                     sql = MergeExpressionAssignments(plan.Sql, exprAssignments);
                     parameters = plan.Parameters.ToList();
                 }
                 else
                 {
                     var assignments = defaultColumns
-                        .Select(static column => UpdatePlanner.Quote(column) + " = DEFAULT")
+                        .Select(column => UpdatePlanner.Quote(column, ActiveDialect) + " = DEFAULT")
                         .Concat(exprAssignments)
                         .ToArray();
-                    var defaultPlan = BuildDefaultUpdateSql(targetSchema, targetTable, targetColumns, originals, assignments);
+                    var defaultPlan = BuildDefaultUpdateSql(targetSchema, targetTable, targetColumns, originals, assignments, ActiveDialect);
                     sql = defaultPlan.Sql;
                 }
 
@@ -124,7 +125,8 @@ internal sealed partial class ShellWindow
         string table,
         IReadOnlyList<ColumnInfo> columns,
         IReadOnlyDictionary<string, object?> originals,
-        IReadOnlyList<string> assignments)
+        IReadOnlyList<string> assignments,
+        SqlDialect dialect)
     {
         var keys = columns.Where(static column => column.IsPrimaryKey).ToArray();
         var conditions = new List<string>();
@@ -137,10 +139,10 @@ internal sealed partial class ShellWindow
             }
 
             parameters.Add(keyValue);
-            conditions.Add(UpdatePlanner.Quote(key.Name) + " = @p" + parameters.Count);
+            conditions.Add(UpdatePlanner.Quote(key.Name, dialect) + " = @p" + parameters.Count);
         }
 
-        var sql = "update " + UpdatePlanner.Qualified(schema, table)
+        var sql = "update " + UpdatePlanner.Qualified(schema, table, dialect)
             + " set " + string.Join(", ", assignments)
             + " where " + string.Join(" and ", conditions);
         return (sql, parameters);
