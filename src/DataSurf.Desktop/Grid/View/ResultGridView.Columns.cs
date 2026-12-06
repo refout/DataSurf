@@ -1,0 +1,389 @@
+using Avalonia.Controls;
+using Avalonia.Layout;
+
+namespace DataSurf.Desktop.Grid.View;
+
+internal sealed partial class ResultGridView
+{
+    /// <summary>当前列顺序是否与查询返回的原始顺序一致；供“恢复列原始顺序”与自检断言。</summary>
+    public bool OrderIsOriginal
+    {
+        get
+        {
+            var original = ColumnNames;
+            var display = DisplayColumnNames;
+            if (original.Count != display.Count)
+            {
+                return false;
+            }
+
+            for (var i = 0; i < original.Count; i++)
+            {
+                if (!original[i].Equals(display[i], StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    }
+
+    /// <summary>当前固定（冻结）的列数；0 表示没有固定列。</summary>
+    public int PinnedColumnCount => _grid.FrozenColumnCount;
+
+    /// <summary>按给定列名顺序重排；认不出的列留在末尾。</summary>
+    public void ReorderByNames(IReadOnlyList<string> order)
+    {
+        var rank = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < order.Count; i++)
+        {
+            rank[order[i]] = i;
+        }
+
+        var sorted = _grid.Columns
+            .OrderBy(column => rank.TryGetValue(NameOf(column), out var position) ? position : int.MaxValue)
+            .ThenBy(static column => column.DisplayIndex)
+            .ToArray();
+
+        for (var target = 0; target < sorted.Length; target++)
+        {
+            if (sorted[target].DisplayIndex != target)
+            {
+                sorted[target].DisplayIndex = target;
+            }
+        }
+    }
+
+    private string NameOf(DataGridColumn column) =>
+        column.Tag is int index && _result is not null && index >= 0 && index < _result.Columns.Count
+            ? _result.Columns[index].Name
+            : string.Empty;
+
+    public int HiddenColumnCount => _grid.Columns.Count(static column => !column.IsVisible);
+
+    public string ColumnNameAt(int index) =>
+        _result is not null && index >= 0 && index < _result.Columns.Count
+            ? _result.Columns[index].Name
+            : string.Empty;
+
+    /// <summary>显示名：改过就是别名，否则是原列名。</summary>
+    public string DisplayColumnNameAt(int index) =>
+        _aliases.TryGetValue(index, out var alias) ? alias : ColumnNameAt(index);
+
+    /// <summary>只改列头显示名，不动结果列和 SQL；空名恢复原名。</summary>
+    public void RenameColumn(int index, string? displayName)
+    {
+        if (_result is null || index < 0 || index >= _result.Columns.Count)
+        {
+            return;
+        }
+
+        var original = _result.Columns[index].Name;
+        var next = displayName?.Trim();
+        if (string.IsNullOrEmpty(next) || string.Equals(next, original, StringComparison.Ordinal))
+        {
+            _aliases.Remove(index);
+            next = original;
+        }
+        else
+        {
+            _aliases[index] = next;
+        }
+
+        var column = _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index);
+        if (column is null)
+        {
+            return;
+        }
+
+        var header = BuildHeader(index, next, _result.Columns[index].TypeName);
+        if (header is Control headerControl)
+        {
+            headerControl.Width = column.Width.DisplayValue - 12;
+            headerControl.HorizontalAlignment = HorizontalAlignment.Left;
+        }
+
+        column.Header = header;
+        StatusRequested?.Invoke("列 " + original + " 显示为 " + next);
+    }
+
+    public void ResetColumnAliases()
+    {
+        if (_result is null || _aliases.Count == 0)
+        {
+            return;
+        }
+
+        var indexes = _aliases.Keys.ToArray();
+        _aliases.Clear();
+        foreach (var index in indexes)
+        {
+            RenameColumn(index, null);
+        }
+    }
+
+    public void SetColumnVisible(int index, bool visible)
+    {
+        var column = _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index);
+        if (column is not null)
+        {
+            column.IsVisible = visible;
+        }
+    }
+
+    public bool IsColumnVisible(int index) =>
+        _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index)?.IsVisible ?? true;
+
+    /// <summary>当前列的原始下标；没有选中列返回 -1。</summary>
+    private int CurrentColumnIndex => _grid.CurrentColumn?.Tag is int index ? index : -1;
+
+    private void HideCurrentColumn()
+    {
+        var column = CurrentColumnIndex;
+        if (column >= 0)
+        {
+            SetColumnVisible(column, false);
+            StatusRequested?.Invoke("已隐藏当前列");
+        }
+    }
+
+    /// <summary>只留当前列，其余全隐；列头和值都还在，随时能全部显示回来。</summary>
+    private void HideOtherColumns()
+    {
+        var keep = CurrentColumnIndex;
+        if (keep < 0)
+        {
+            StatusRequested?.Invoke("先选中要保留的列");
+            return;
+        }
+
+        var hidden = 0;
+        foreach (var column in _grid.Columns)
+        {
+            if (column.Tag is int index && index != keep && column.IsVisible)
+            {
+                column.IsVisible = false;
+                hidden++;
+            }
+        }
+
+        StatusRequested?.Invoke(hidden == 0 ? "已只剩当前列" : "已隐藏其他 " + hidden + " 列");
+    }
+
+    /// <summary>恢复列到查询返回的原始顺序；不改变可见性、别名与筛选。</summary>
+    public void RestoreOriginalOrder()
+    {
+        if (_grid.Columns.Count == 0)
+        {
+            return;
+        }
+
+        var sorted = _grid.Columns
+            .OrderBy(static column => column.Tag is int tag ? tag : int.MaxValue)
+            .ToArray();
+        for (var target = 0; target < sorted.Length; target++)
+        {
+            sorted[target].DisplayIndex = target;
+        }
+
+        ColumnOrderChanged?.Invoke(DisplayColumnNames);
+        StatusRequested?.Invoke("已恢复列原始顺序");
+    }
+
+    /// <summary>取消当前列的固定：当前列若在固定区内，把固定区收缩到它左侧。</summary>
+    public void UnpinSelectedColumn()
+    {
+        var current = _grid.CurrentColumn;
+        if (current is null)
+        {
+            StatusRequested?.Invoke("先选中一列再取消固定");
+            return;
+        }
+
+        if (current.DisplayIndex >= _grid.FrozenColumnCount)
+        {
+            StatusRequested?.Invoke("当前列本来就没有固定");
+            return;
+        }
+
+        _grid.FrozenColumnCount = Math.Max(0, current.DisplayIndex);
+        StatusRequested?.Invoke("已取消当前列固定");
+    }
+
+    /// <summary>把当前列及其左侧所有列冻结，横向滚动时保持可见。</summary>
+    private void FreezeThroughCurrent()
+    {
+        var column = _grid.CurrentColumn;
+        if (column is null)
+        {
+            StatusRequested?.Invoke("先选中一列再冻结");
+            return;
+        }
+
+        _grid.FrozenColumnCount = Math.Max(0, column.DisplayIndex + 1);
+        StatusRequested?.Invoke("已冻结左侧 " + _grid.FrozenColumnCount + " 列");
+    }
+
+    private void UnfreezeColumns()
+    {
+        _grid.FrozenColumnCount = 0;
+        StatusRequested?.Invoke("已取消冻结");
+    }
+
+    /// <summary>列表面板里的“固定到此列”：把从首列到该列的区间冻结，横向滚动保持可见。</summary>
+    public void FreezeThroughColumn(int index)
+    {
+        var column = _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index);
+        if (column is null)
+        {
+            return;
+        }
+
+        _grid.FrozenColumnCount = Math.Max(0, column.DisplayIndex + 1);
+        StatusRequested?.Invoke("已冻结到列 " + ColumnNameAt(index));
+    }
+
+    private void MoveCurrentColumn(int delta)
+    {
+        var column = _grid.CurrentColumn;
+        if (column is null)
+        {
+            StatusRequested?.Invoke("先选中一列再移动");
+            return;
+        }
+
+        var target = column.DisplayIndex + delta;
+        if (target < 0 || target >= _grid.Columns.Count)
+        {
+            return;
+        }
+
+        var other = _grid.Columns.FirstOrDefault(item => item.DisplayIndex == target);
+        if (other is null)
+        {
+            return;
+        }
+
+        var current = column.DisplayIndex;
+        column.DisplayIndex = target;
+        other.DisplayIndex = current;
+        ColumnOrderChanged?.Invoke(DisplayColumnNames);
+        StatusRequested?.Invoke(delta < 0 ? "已左移当前列" : "已右移当前列");
+    }
+
+    private void AutoFitColumns()
+    {
+        foreach (var column in _grid.Columns)
+        {
+            column.Width = DataGridLength.Auto;
+        }
+
+        StatusRequested?.Invoke("已按内容自动列宽");
+    }
+
+    private void ResetColumnWidths()
+    {
+        foreach (var column in _grid.Columns)
+        {
+            if (column.Tag is int index && _defaultWidths.TryGetValue(index, out var width))
+            {
+                column.Width = new DataGridLength(width);
+            }
+        }
+
+        StatusRequested?.Invoke("已恢复默认列宽");
+    }
+
+    internal void DebugAutoFitColumns() => AutoFitColumns();
+
+    internal void DebugResetColumnWidths() => ResetColumnWidths();
+
+    internal void DebugHideCurrentColumn() => HideCurrentColumn();
+
+    internal string DebugColumnWidths() =>
+        string.Join(",", _grid.Columns.Select(column => column.Width.DisplayValue.ToString("0.#")));
+
+    internal string DebugVisibleColumns() =>
+        _grid.Columns.Count(column => column.IsVisible) + ":" +
+        string.Join("|", _grid.Columns.Select((column, index) => column.IsVisible ? index.ToString() : "-"));
+
+    /// <summary>把整页都是 NULL/空串的列收起来，和 DataGrip 的“隐藏空列”一致。返回隐藏数量。</summary>
+    public int HideEmptyColumns()
+    {
+        var result = _result;
+        if (result is null || _rows.Count == 0)
+        {
+            return 0;
+        }
+
+        var hidden = 0;
+        foreach (var column in _grid.Columns)
+        {
+            if (column.Tag is not int index || index < 0 || index >= result.Columns.Count)
+            {
+                continue;
+            }
+
+            var empty = _rows.All(row => row.Current(index) switch
+            {
+                null or DBNull => true,
+                string text => text.Length == 0,
+                _ => false,
+            });
+            if (empty && column.IsVisible)
+            {
+                column.IsVisible = false;
+                hidden++;
+            }
+        }
+
+        return hidden;
+    }
+
+    public void ShowAllColumns()
+    {
+        foreach (var column in _grid.Columns)
+        {
+            column.IsVisible = true;
+        }
+    }
+
+    /// <summary>某列当前在屏幕上的位置；列管理里的上移/下移按它算。</summary>
+    public int DisplayPosition(int index) =>
+        _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index)?.DisplayIndex ?? -1;
+
+    /// <summary>把某列挪到指定位置；固定列不在这里做，横滚保持可见交给 DataGrid 的冻结列。</summary>
+    public void MoveColumn(int index, int target)
+    {
+        var column = _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index);
+        if (column is null || _grid.Columns.Count == 0)
+        {
+            return;
+        }
+
+        column.DisplayIndex = Math.Clamp(target, 0, _grid.Columns.Count - 1);
+    }
+
+    public void FreezeFirstColumn(bool freeze)
+    {
+        // DataGrid 的冻结靠 FrozenColumnCount，首列固定时横滚不动
+        _grid.FrozenColumnCount = freeze ? 1 : 0;
+    }
+
+    /// <summary>把当前列挪到最前并固定，等于 DataGrip 的 Pin 当前列。</summary>
+    public bool PinCurrentColumn()
+    {
+        var index = CurrentOutputColumn;
+        if (index < 0)
+        {
+            return false;
+        }
+
+        MoveColumn(index, 0);
+        FreezeColumns(1);
+        return true;
+    }
+
+    public void UnpinAllColumns() => FreezeColumns(0);
+}

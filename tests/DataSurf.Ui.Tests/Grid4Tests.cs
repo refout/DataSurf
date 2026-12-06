@@ -1,6 +1,10 @@
 using DataSurf.Abstractions;
 using DataSurf.Core.Sql;
-using DataSurf.Desktop.Grid;
+using DataSurf.Desktop.Grid.View;
+using DataSurf.Desktop.Grid.Export;
+using DataSurf.Desktop.Grid.Actions;
+using DataSurf.Desktop.Grid.Columns;
+using DataSurf.Desktop.Grid.Filtering;
 
 namespace DataSurf.Ui.Tests;
 

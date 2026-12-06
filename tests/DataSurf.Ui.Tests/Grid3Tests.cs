@@ -1,4 +1,5 @@
-using DataSurf.Desktop.Grid;
+using DataSurf.Desktop.Grid.Actions;
+using DataSurf.Desktop.Grid.View;
 
 namespace DataSurf.Ui.Tests;
 

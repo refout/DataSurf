@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Media;
 using DataSurf.Core.Localization;
 using DataSurf.Core.Settings;
 
