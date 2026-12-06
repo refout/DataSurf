@@ -106,6 +106,53 @@ internal static class GridP2SelfCheck
             grid.DebugClearColumnEncoding(0);
             report["encoding"] = encoding == "utf-16" && grid.DebugColumnEncoding(0) == string.Empty ? 1 : 0;
 
+            // ColumnsList.PinUpToHere / UnpinColumns：冻结到此列区间，再全部取消固定。
+            try
+            {
+                grid.FreezeThroughColumn(0);
+                var pinned = grid.PinnedColumnCount >= 1;
+                grid.UnpinAllColumns();
+                report["pin"] = pinned && grid.PinnedColumnCount == 0 ? 1 : 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("GRIDP2 pin_err=" + ex.GetType().Name);
+                report["pin"] = 0;
+            }
+
+            // ColumnLocalFilterToggle：本地筛选启停开关。
+            try
+            {
+                var enabled = grid.FiltersEnabled;
+                grid.FiltersEnabled = !enabled;
+                var toggled = grid.FiltersEnabled != enabled;
+                grid.FiltersEnabled = enabled;
+                report["filterToggle"] = toggled ? 1 : 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("GRIDP2 filterToggle_err=" + ex.GetType().Name);
+                report["filterToggle"] = 0;
+            }
+
+            // ShowPaginationAction：分页状态文本非空。
+            report["pageStatus"] = !string.IsNullOrWhiteSpace(grid.PageStatus()) ? 1 : 0;
+
+            // SetDefault.Fallback：当前单元格置 DEFAULT，DML 预览含 DEFAULT 后回退改动。
+            try
+            {
+                var editColumn = grid.ColumnCount > 1 ? 1 : 0;
+                grid.SetCellValue(0, editColumn, DefaultCellValue.Instance);
+                var preview = window.DebugBuildDmlPreview();
+                grid.ClearEdits();
+                report["setDefault"] = preview.Contains("DEFAULT", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("GRIDP2 setDefault_err=" + ex.GetType().Name);
+                report["setDefault"] = 0;
+            }
+
             // 复制查询到控制台：只写编辑器，不执行；回读编辑器文本。
             var source = grid.DebugSourceQuery();
             await grid.DebugCopyQueryToConsoleAsync();
@@ -130,6 +177,10 @@ internal static class GridP2SelfCheck
             "cloneRemove=" + report.GetValueOrDefault("cloneRemove"),
             "language=" + report.GetValueOrDefault("language"),
             "encoding=" + report.GetValueOrDefault("encoding"),
+            "pin=" + report.GetValueOrDefault("pin"),
+            "filterToggle=" + report.GetValueOrDefault("filterToggle"),
+            "pageStatus=" + report.GetValueOrDefault("pageStatus"),
+            "setDefault=" + report.GetValueOrDefault("setDefault"),
             "queryToConsole=" + report.GetValueOrDefault("queryToConsole"),
         };
         Console.WriteLine("GRIDP2 " + string.Join(" ", parts));
