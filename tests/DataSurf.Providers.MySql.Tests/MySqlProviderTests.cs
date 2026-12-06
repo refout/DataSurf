@@ -156,6 +156,101 @@ public class MySqlProviderTests
         Assert.False(tlsBuilder.AllowPublicKeyRetrieval);
     }
 
+    /// <summary>
+    /// 门控集成：在真实 MySQL 上建带外键、唯一索引的两张表，逐项核对 provider 的
+    /// 列、索引、外键、定义、参数化写入与事务回滚，最后清理。
+    /// </summary>
+    [Fact]
+    public async Task RealInstance_BuildsSchema_AndRollsBackTransaction()
+    {
+        var connectionString = Environment.GetEnvironmentVariable("DS_MYSQL_CONN");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            return;
+        }
+
+        await using var session = await new MySqlProviderFactory().OpenAsync(
+            new ConnectionProfile("mysql", "probe", connectionString),
+            CancellationToken.None);
+        await session.PingAsync(CancellationToken.None);
+        var container = "datasurf_probe";
+        var token = CancellationToken.None;
+
+        try
+        {
+            await session.ExecuteAsync("drop table if exists ds_it_orders", token);
+            await session.ExecuteAsync("drop table if exists ds_it_users", token);
+            await session.ExecuteAsync(
+                "create table ds_it_users (id int auto_increment primary key, name varchar(32) not null, " +
+                "constraint uq_ds_it_users_name unique (name))",
+                token);
+            await session.ExecuteAsync(
+                "create table ds_it_orders (id int auto_increment primary key, user_id int not null, " +
+                "amount decimal(10,2) not null, created_at datetime default current_timestamp, " +
+                "constraint fk_ds_it_orders_user foreign key (user_id) references ds_it_users (id))",
+                token);
+
+            var objects = await session.GetObjectsAsync(container, token);
+            Assert.Contains(objects, o => o.Name == "ds_it_users" && o.Kind == "table");
+            Assert.Contains(objects, o => o.Name == "ds_it_orders" && o.Kind == "table");
+
+            var columns = await session.GetColumnsAsync(container, "ds_it_orders", token);
+            Assert.Equal(4, columns.Count);
+            Assert.True(columns.Single(c => c.Name == "id").IsPrimaryKey);
+            Assert.False(columns.Single(c => c.Name == "user_id").Nullable);
+
+            var indexes = await session.GetIndexesAsync(container, "ds_it_orders", token);
+            Assert.Contains(indexes, i => i.IsPrimary && i.Columns.SequenceEqual(new[] { "id" }));
+            var userIndexes = await session.GetIndexesAsync(container, "ds_it_users", token);
+            Assert.Contains(userIndexes, i => !i.IsPrimary && i.IsUnique);
+
+            var foreignKeys = await session.GetForeignKeysAsync(container, "ds_it_orders", token);
+            var foreignKey = Assert.Single(foreignKeys);
+            Assert.Equal("user_id", foreignKey.Column);
+            Assert.Equal("ds_it_users", foreignKey.RefTable);
+            Assert.Equal("id", foreignKey.RefColumn);
+
+            var definition = await session.GetObjectDefinitionAsync(container, "ds_it_orders", token);
+            Assert.NotNull(definition);
+            Assert.Contains("ds_it_orders", definition, StringComparison.Ordinal);
+
+            await session.BeginAsync(token);
+            await session.ExecuteWithParametersAsync(
+                "insert into ds_it_users (name) values (@p1)",
+                new object?[] { "rollback-me" },
+                SqlParameterStyle.Named,
+                token);
+            Assert.Equal(1, await CountUsersAsync(session, token));
+            Assert.True(session.InTransaction);
+            await session.RollbackAsync(token);
+            Assert.Equal(0, await CountUsersAsync(session, token));
+
+            await session.BeginAsync(token);
+            await session.ExecuteWithParametersAsync(
+                "insert into ds_it_users (name) values (@p1), (@p2)",
+                new object?[] { "alice", "bob" },
+                SqlParameterStyle.Named,
+                token);
+            await session.CommitAsync(token);
+            Assert.Equal(2, await CountUsersAsync(session, token));
+
+            var planned = await session.ExplainAsync("select * from ds_it_users", token);
+            Assert.NotEmpty(planned.Rows);
+        }
+        finally
+        {
+            await session.ExecuteAsync("drop table if exists ds_it_orders", token);
+            await session.ExecuteAsync("drop table if exists ds_it_users", token);
+        }
+    }
+
+    private static async Task<int> CountUsersAsync(IDbSession session, CancellationToken token)
+    {
+        var counted = await session.ExecuteAsync("select count(*) as total from ds_it_users", token);
+        Assert.Single(counted.Rows);
+        return Convert.ToInt32(counted.Rows[0][0]);
+    }
+
     /// <summary>门控集成：DS_MYSQL_CONN 存在才跑真实库，缺失时明确跳过而不是假装通过。</summary>
     [Fact]
     public async Task RealInstance_CatalogAndPaging_WhenConnectionProvided()
