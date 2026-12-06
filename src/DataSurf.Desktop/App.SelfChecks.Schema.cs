@@ -14,6 +14,10 @@ public partial class App
     {
         var selfCheckFailed = 0;
         await GridActionSelfCheck.RunAsync(window);
+        if (Environment.GetEnvironmentVariable("DS_UI_GRIDP2") == "1")
+        {
+            await GridP2SelfCheck.RunAsync(window);
+        }
 
         if (Environment.GetEnvironmentVariable("DS_UI_STATUS") == "1" && window.SessionForDebug is { } statusSession)
         {
