@@ -750,6 +750,11 @@ public partial class App
             await Connections.DataSourceWizardSelfCheck.RunAsync(window);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_CONN3") == "1")
+        {
+            await Connections.Conn3SelfCheck.RunAsync(window);
+        }
+
         return (false, selfCheckFailed);
     }
 }
