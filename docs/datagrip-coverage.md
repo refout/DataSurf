@@ -41,14 +41,14 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | 控制台与 SQL 执行 | 39 | 29 | 5 | 5 | 0 | 80.8% | 80.8% |
 | 内置文本编辑 | 8 | 0 | 0 | 0 | 8 | — | 0% |
 | 平台通用编辑器动作 | 1084 | 20 | 1 | 0 | 1063 | — | 1.9% |
-| 数据库结构浏览 | 154 | 87 | 28 | 39 | 0 | 65.6% | 65.6% |
-| 搜索与导航 | 218 | 100 | 58 | 44 | 16 | 59.2% | 59.2% |
+| 数据库结构浏览 | 154 | 104 | 15 | 35 | 0 | 72.4% | 72.4% |
+| 搜索与导航 | 218 | 168 | 7 | 27 | 16 | 78.7% | 78.7% |
 | 图表与图示 | 121 | 0 | 0 | 0 | 121 | — | 0% |
 | 外部系统与构建 | 263 | 0 | 0 | 0 | 263 | — | 0% |
 | 文档与富文本 | 77 | 0 | 0 | 0 | 77 | — | 0% |
 | 终端 | 57 | 0 | 0 | 0 | 57 | — | 0% |
 | AI 助手与会话 | 234 | 0 | 0 | 0 | 234 | — | 0% |
-| **合计** | **2866** | **342** | **109** | **94** | **2321** | **69.7%** | **13.8%** |
+| **合计** | **2866** | **427** | **45** | **73** | **2321** | **79.5%** | **15.7%** |
 
 
 ## 2. 分组规则与复算方法
@@ -108,12 +108,12 @@ $actions.Count   # 必须为 2866
 pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 ```
 
-复算输出（2026-12-06，方言参数与输出客户端批次回填后复算）：
+复算输出（2026-12-06，P3 波次 1：B1/B3/B4/B5a 合入后复算）：
 
 ```text
 === 附录 A 复算输出 ===
 清单 action 总数: 2866
-已实现: 342  部分: 109  未实现: 94  不做（边界）: 2321
+已实现: 427  部分: 45  未实现: 73  不做（边界）: 2321
 状态数合计: 2866
 
 模块                 条数    已实现     部分    未实现     不做
@@ -123,17 +123,17 @@ pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 控制台与 SQL 执行        39     29      5      5      0
 内置文本编辑              8      0      0      0      8
 平台通用编辑器动作        1084     20      1      0   1063
-数据库结构浏览           154     87     28     39      0
-搜索与导航             218    100     58     44     16
+数据库结构浏览           154    104     15     35      0
+搜索与导航             218    168      7     27     16
 图表与图示             121      0      0      0    121
 外部系统与构建           263      0      0      0    263
 文档与富文本             77      0      0      0     77
 终端                 57      0      0      0     57
 AI 助手与会话          234      0      0      0    234
 
-数据库域: 已实现 322 部分 107 条数 539 / 539
-数据库域覆盖率: 69.7%
-全量参考覆盖率: 13.8%
+数据库域: 已实现 407 部分 43 条数 539 / 539
+数据库域覆盖率: 79.5%
+全量参考覆盖率: 15.7%
 ```
 
 ## 3. 已实现 / 部分明细表
@@ -1231,7 +1231,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.Alterations.ModifyObject | 数据库结构浏览 | 已实现 |
 | DatabaseView.Alterations.RecompileAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.Alterations.RefreshMatViewAction | 数据库结构浏览 | 已实现 |
-| DatabaseView.Alterations.TruncateTableAction | 数据库结构浏览 | 部分 |
+| DatabaseView.Alterations.TruncateTableAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.AssignColor | 数据库结构浏览 | 已实现 |
 | DatabaseView.ClearSrcStorage | 数据库结构浏览 | 未实现 |
 | DatabaseView.ConfigureLayout | 数据库结构浏览 | 已实现 |
@@ -1247,7 +1247,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.DataSourceCutAction | 数据库结构浏览 | 未实现 |
 | DatabaseView.DataSourceFromModel | 数据库结构浏览 | 未实现 |
 | DatabaseView.DataSourcePasteAction | 数据库结构浏览 | 未实现 |
-| DatabaseView.Ddl.AlterObject | 数据库结构浏览 | 部分 |
+| DatabaseView.Ddl.AlterObject | 数据库结构浏览 | 已实现 |
 | DatabaseView.DeactivateAction | 数据库结构浏览 | 部分 |
 | DatabaseView.DebugRemoteProcess | 数据库结构浏览 | 未实现 |
 | DatabaseView.DebugRoutine | 数据库结构浏览 | 未实现 |
@@ -1289,7 +1289,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.ForestNodeShiftRightAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.ForestNodeShiftUpAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.ForgetModelAction | 数据库结构浏览 | 已实现 |
-| DatabaseView.ForgetSchemaAction | 数据库结构浏览 | 部分 |
+| DatabaseView.ForgetSchemaAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.FullTextSearch | 数据库结构浏览 | 部分 |
 | DatabaseView.GoToScriptsDirectory | 数据库结构浏览 | 已实现 |
 | DatabaseView.HideSchemasAction | 数据库结构浏览 | 已实现 |
@@ -1328,16 +1328,16 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DatabaseView.ShowDiff.Configured | 数据库结构浏览 | 部分 |
 | DatabaseView.ShowNewImport | 数据库结构浏览 | 部分 |
 | DatabaseView.ShowScriptDiagnosticTool | 数据库结构浏览 | 未实现 |
-| DatabaseView.SqlGenerator | 数据库结构浏览 | 部分 |
-| DatabaseView.Tools.RevertChanges | 数据库结构浏览 | 部分 |
+| DatabaseView.SqlGenerator | 数据库结构浏览 | 已实现 |
+| DatabaseView.Tools.RevertChanges | 数据库结构浏览 | 已实现 |
 | DatabaseView.Tools.ShowChanges | 数据库结构浏览 | 已实现 |
-| DatabaseView.Tools.SubmitChanges | 数据库结构浏览 | 部分 |
+| DatabaseView.Tools.SubmitChanges | 数据库结构浏览 | 已实现 |
 | DatabaseView.UnInjectLanguage | 数据库结构浏览 | 已实现 |
 | DatabaseView.UnqualifyIdentifierAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.UnquoteIdentifierAction | 数据库结构浏览 | 已实现 |
 | DataSharingOptions | 平台通用编辑器动作 | 不做（边界） |
 | DataSource.History.Clear | 数据库结构浏览 | 已实现 |
-| DataSource.History.Restore.Missing | 数据库结构浏览 | 部分 |
+| DataSource.History.Restore.Missing | 数据库结构浏览 | 已实现 |
 | DataSource.History.Restore.Removed | 数据库结构浏览 | 已实现 |
 | DataViews.Settings | 数据库结构浏览 | 已实现 |
 | DataViews.Settings.Appearance | 数据库结构浏览 | 已实现 |
@@ -1513,7 +1513,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | DuplicatesForm.SendToLeft | 平台通用编辑器动作 | 不做（边界） |
 | DuplicatesForm.SendToRight | 平台通用编辑器动作 | 不做（边界） |
 | DupLocate | 平台通用编辑器动作 | 不做（边界） |
-| EditBookmark | 搜索与导航 | 部分 |
+| EditBookmark | 搜索与导航 | 已实现 |
 | EditBreakpoint | 平台通用编辑器动作 | 不做（边界） |
 | EditCellPromoAction | 平台通用编辑器动作 | 不做（边界） |
 | EditCustomProperties | 平台通用编辑器动作 | 不做（边界） |
@@ -1958,7 +1958,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | git4idea.commands.TestGitHttpLoginDialogAction | 版本控制与本地历史 | 不做（边界） |
 | GoGenerateFileAction | 平台通用编辑器动作 | 不做（边界） |
 | GotoAction | 平台通用编辑器动作 | 不做（边界） |
-| GotoBookmark0 | 搜索与导航 | 部分 |
+| GotoBookmark0 | 搜索与导航 | 已实现 |
 | GotoBookmark1 | 搜索与导航 | 已实现 |
 | GotoBookmark2 | 搜索与导航 | 已实现 |
 | GotoBookmark3 | 搜索与导航 | 已实现 |
@@ -1970,30 +1970,30 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | GotoBookmark9 | 搜索与导航 | 已实现 |
 | GotoBookmarkA | 搜索与导航 | 已实现 |
 | GotoBookmarkB | 搜索与导航 | 已实现 |
-| GotoBookmarkC | 搜索与导航 | 部分 |
-| GotoBookmarkD | 搜索与导航 | 部分 |
-| GotoBookmarkE | 搜索与导航 | 部分 |
-| GotoBookmarkF | 搜索与导航 | 部分 |
-| GotoBookmarkG | 搜索与导航 | 部分 |
-| GotoBookmarkH | 搜索与导航 | 部分 |
-| GotoBookmarkI | 搜索与导航 | 部分 |
-| GotoBookmarkJ | 搜索与导航 | 部分 |
-| GotoBookmarkK | 搜索与导航 | 部分 |
-| GotoBookmarkL | 搜索与导航 | 部分 |
-| GotoBookmarkM | 搜索与导航 | 部分 |
-| GotoBookmarkN | 搜索与导航 | 部分 |
-| GotoBookmarkO | 搜索与导航 | 部分 |
-| GotoBookmarkP | 搜索与导航 | 部分 |
-| GotoBookmarkQ | 搜索与导航 | 部分 |
-| GotoBookmarkR | 搜索与导航 | 部分 |
-| GotoBookmarkS | 搜索与导航 | 部分 |
-| GotoBookmarkT | 搜索与导航 | 部分 |
-| GotoBookmarkU | 搜索与导航 | 部分 |
-| GotoBookmarkV | 搜索与导航 | 部分 |
-| GotoBookmarkW | 搜索与导航 | 部分 |
-| GotoBookmarkX | 搜索与导航 | 部分 |
-| GotoBookmarkY | 搜索与导航 | 部分 |
-| GotoBookmarkZ | 搜索与导航 | 部分 |
+| GotoBookmarkC | 搜索与导航 | 已实现 |
+| GotoBookmarkD | 搜索与导航 | 已实现 |
+| GotoBookmarkE | 搜索与导航 | 已实现 |
+| GotoBookmarkF | 搜索与导航 | 已实现 |
+| GotoBookmarkG | 搜索与导航 | 已实现 |
+| GotoBookmarkH | 搜索与导航 | 已实现 |
+| GotoBookmarkI | 搜索与导航 | 已实现 |
+| GotoBookmarkJ | 搜索与导航 | 已实现 |
+| GotoBookmarkK | 搜索与导航 | 已实现 |
+| GotoBookmarkL | 搜索与导航 | 已实现 |
+| GotoBookmarkM | 搜索与导航 | 已实现 |
+| GotoBookmarkN | 搜索与导航 | 已实现 |
+| GotoBookmarkO | 搜索与导航 | 已实现 |
+| GotoBookmarkP | 搜索与导航 | 已实现 |
+| GotoBookmarkQ | 搜索与导航 | 已实现 |
+| GotoBookmarkR | 搜索与导航 | 已实现 |
+| GotoBookmarkS | 搜索与导航 | 已实现 |
+| GotoBookmarkT | 搜索与导航 | 已实现 |
+| GotoBookmarkU | 搜索与导航 | 已实现 |
+| GotoBookmarkV | 搜索与导航 | 已实现 |
+| GotoBookmarkW | 搜索与导航 | 已实现 |
+| GotoBookmarkX | 搜索与导航 | 已实现 |
+| GotoBookmarkY | 搜索与导航 | 已实现 |
+| GotoBookmarkZ | 搜索与导航 | 已实现 |
 | GotoChangedFile | 平台通用编辑器动作 | 不做（边界） |
 | GotoClass | 平台通用编辑器动作 | 不做（边界） |
 | GotoCustomRegion | 平台通用编辑器动作 | 不做（边界） |
@@ -2185,8 +2185,8 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Jdbc.OpenConsole.New.Generate | 控制台与 SQL 执行 | 已实现 |
 | Jdbc.OpenConsole.New.InPath | 控制台与 SQL 执行 | 已实现 |
 | Jdbc.OpenEditor.Console | 数据库结构浏览 | 已实现 |
-| Jdbc.OpenEditor.Data | 数据库结构浏览 | 部分 |
-| Jdbc.OpenEditor.DDL | 数据库结构浏览 | 部分 |
+| Jdbc.OpenEditor.Data | 数据库结构浏览 | 已实现 |
+| Jdbc.OpenEditor.DDL | 数据库结构浏览 | 已实现 |
 | Jdbc.OpenEditor.Files | 数据库结构浏览 | 已实现 |
 | Jdbc.OpenEditor.Grid.DDL | 数据库结构浏览 | 已实现 |
 | JsonCopyPointer | 平台通用编辑器动作 | 不做（边界） |
@@ -2824,13 +2824,13 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | SpeedSearch | 平台通用编辑器动作 | 不做（边界） |
 | SplitHorizontally | 平台通用编辑器动作 | 不做（边界） |
 | SplitVertically | 平台通用编辑器动作 | 不做（边界） |
-| sql.ChangeDialect | 数据库结构浏览 | 部分 |
-| Sql.EditParameter | 数据库结构浏览 | 部分 |
-| sql.ExtractFunctionAction | 数据库结构浏览 | 未实现 |
-| sql.ExtractNamedQueryAction | 数据库结构浏览 | 未实现 |
-| sql.IntroduceAliasAction | 数据库结构浏览 | 未实现 |
+| sql.ChangeDialect | 数据库结构浏览 | 已实现 |
+| Sql.EditParameter | 数据库结构浏览 | 已实现 |
+| sql.ExtractFunctionAction | 数据库结构浏览 | 已实现 |
+| sql.ExtractNamedQueryAction | 数据库结构浏览 | 已实现 |
+| sql.IntroduceAliasAction | 数据库结构浏览 | 已实现 |
 | sql.SelectCurrentStatement | 数据库结构浏览 | 已实现 |
-| sql.SelectInDatabaseView | 数据库结构浏览 | 部分 |
+| sql.SelectInDatabaseView | 数据库结构浏览 | 已实现 |
 | SshPromptDialogsInternalAction | 平台通用编辑器动作 | 不做（边界） |
 | Start.Use.Vcs | 平台通用编辑器动作 | 不做（边界） |
 | StartDataGripOnboardingTour | 平台通用编辑器动作 | 不做（边界） |
@@ -2903,8 +2903,8 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Table-selectPreviousRowExtendSelection | 平台通用编辑器动作 | 不做（边界） |
 | Table-startEditing | 平台通用编辑器动作 | 不做（边界） |
 | table.structure.editor.apply | 数据库结构浏览 | 已实现 |
-| table.structure.editor.revert | 数据库结构浏览 | 未实现 |
-| table.structure.editor.update | 数据库结构浏览 | 部分 |
+| table.structure.editor.revert | 数据库结构浏览 | 已实现 |
+| table.structure.editor.update | 数据库结构浏览 | 已实现 |
 | TableResult.GrowSelection | 平台通用编辑器动作 | 不做（边界） |
 | TableResult.SelectAllOccurrences | 平台通用编辑器动作 | 不做（边界） |
 | TableResult.SelectColumn | 平台通用编辑器动作 | 不做（边界） |
@@ -2993,7 +2993,7 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | TodoViewGroupByShowModules | 平台通用编辑器动作 | 不做（边界） |
 | TodoViewGroupByShowPackages | 平台通用编辑器动作 | 不做（边界） |
 | ToggleBookmark | 搜索与导航 | 已实现 |
-| ToggleBookmark0 | 搜索与导航 | 部分 |
+| ToggleBookmark0 | 搜索与导航 | 已实现 |
 | ToggleBookmark1 | 搜索与导航 | 已实现 |
 | ToggleBookmark2 | 搜索与导航 | 已实现 |
 | ToggleBookmark3 | 搜索与导航 | 已实现 |
@@ -3005,31 +3005,31 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | ToggleBookmark9 | 搜索与导航 | 已实现 |
 | ToggleBookmarkA | 搜索与导航 | 已实现 |
 | ToggleBookmarkB | 搜索与导航 | 已实现 |
-| ToggleBookmarkC | 搜索与导航 | 部分 |
-| ToggleBookmarkD | 搜索与导航 | 部分 |
-| ToggleBookmarkE | 搜索与导航 | 部分 |
-| ToggleBookmarkF | 搜索与导航 | 部分 |
-| ToggleBookmarkG | 搜索与导航 | 部分 |
-| ToggleBookmarkH | 搜索与导航 | 部分 |
-| ToggleBookmarkI | 搜索与导航 | 部分 |
-| ToggleBookmarkJ | 搜索与导航 | 部分 |
-| ToggleBookmarkK | 搜索与导航 | 部分 |
-| ToggleBookmarkL | 搜索与导航 | 部分 |
-| ToggleBookmarkM | 搜索与导航 | 部分 |
-| ToggleBookmarkN | 搜索与导航 | 部分 |
-| ToggleBookmarkO | 搜索与导航 | 部分 |
-| ToggleBookmarkP | 搜索与导航 | 部分 |
-| ToggleBookmarkQ | 搜索与导航 | 部分 |
-| ToggleBookmarkR | 搜索与导航 | 部分 |
-| ToggleBookmarkS | 搜索与导航 | 部分 |
-| ToggleBookmarkT | 搜索与导航 | 部分 |
-| ToggleBookmarkU | 搜索与导航 | 部分 |
-| ToggleBookmarkV | 搜索与导航 | 部分 |
-| ToggleBookmarkW | 搜索与导航 | 部分 |
+| ToggleBookmarkC | 搜索与导航 | 已实现 |
+| ToggleBookmarkD | 搜索与导航 | 已实现 |
+| ToggleBookmarkE | 搜索与导航 | 已实现 |
+| ToggleBookmarkF | 搜索与导航 | 已实现 |
+| ToggleBookmarkG | 搜索与导航 | 已实现 |
+| ToggleBookmarkH | 搜索与导航 | 已实现 |
+| ToggleBookmarkI | 搜索与导航 | 已实现 |
+| ToggleBookmarkJ | 搜索与导航 | 已实现 |
+| ToggleBookmarkK | 搜索与导航 | 已实现 |
+| ToggleBookmarkL | 搜索与导航 | 已实现 |
+| ToggleBookmarkM | 搜索与导航 | 已实现 |
+| ToggleBookmarkN | 搜索与导航 | 已实现 |
+| ToggleBookmarkO | 搜索与导航 | 已实现 |
+| ToggleBookmarkP | 搜索与导航 | 已实现 |
+| ToggleBookmarkQ | 搜索与导航 | 已实现 |
+| ToggleBookmarkR | 搜索与导航 | 已实现 |
+| ToggleBookmarkS | 搜索与导航 | 已实现 |
+| ToggleBookmarkT | 搜索与导航 | 已实现 |
+| ToggleBookmarkU | 搜索与导航 | 已实现 |
+| ToggleBookmarkV | 搜索与导航 | 已实现 |
+| ToggleBookmarkW | 搜索与导航 | 已实现 |
 | ToggleBookmarkWithMnemonic | 搜索与导航 | 已实现 |
-| ToggleBookmarkX | 搜索与导航 | 部分 |
-| ToggleBookmarkY | 搜索与导航 | 部分 |
-| ToggleBookmarkZ | 搜索与导航 | 部分 |
+| ToggleBookmarkX | 搜索与导航 | 已实现 |
+| ToggleBookmarkY | 搜索与导航 | 已实现 |
+| ToggleBookmarkZ | 搜索与导航 | 已实现 |
 | ToggleBreakpointEnabled | 平台通用编辑器动作 | 不做（边界） |
 | ToggleCompactMode | 平台通用编辑器动作 | 不做（边界） |
 | ToggleCompletionHintsAction | 平台通用编辑器动作 | 不做（边界） |
@@ -3144,24 +3144,24 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 | Unwrap | 平台通用编辑器动作 | 不做（边界） |
 | UpdateFiles | 平台通用编辑器动作 | 不做（边界） |
 | UpdateRunningApplication | 调试与运行 | 不做（边界） |
-| UsageFiltering.Comments | 搜索与导航 | 未实现 |
-| UsageFiltering.GeneratedCode | 搜索与导航 | 未实现 |
-| UsageFiltering.Imports | 搜索与导航 | 未实现 |
-| UsageFiltering.ReadAccess | 搜索与导航 | 未实现 |
-| UsageFiltering.WriteAccess | 搜索与导航 | 未实现 |
-| UsageGrouping.Directory | 搜索与导航 | 未实现 |
-| UsageGrouping.DirectoryStructure | 搜索与导航 | 未实现 |
-| UsageGrouping.FileStructure | 搜索与导航 | 未实现 |
-| UsageGrouping.FlattenModules | 搜索与导航 | 未实现 |
-| UsageGrouping.Module | 搜索与导航 | 未实现 |
-| UsageGrouping.Scope | 搜索与导航 | 未实现 |
-| UsageGrouping.ShortFilePath | 搜索与导航 | 未实现 |
-| UsageGrouping.UsageType | 搜索与导航 | 未实现 |
-| UsageView.Exclude | 搜索与导航 | 未实现 |
-| UsageView.Include | 搜索与导航 | 未实现 |
-| UsageView.Remove | 搜索与导航 | 未实现 |
+| UsageFiltering.Comments | 搜索与导航 | 已实现 |
+| UsageFiltering.GeneratedCode | 搜索与导航 | 已实现 |
+| UsageFiltering.Imports | 搜索与导航 | 已实现 |
+| UsageFiltering.ReadAccess | 搜索与导航 | 已实现 |
+| UsageFiltering.WriteAccess | 搜索与导航 | 已实现 |
+| UsageGrouping.Directory | 搜索与导航 | 已实现 |
+| UsageGrouping.DirectoryStructure | 搜索与导航 | 已实现 |
+| UsageGrouping.FileStructure | 搜索与导航 | 已实现 |
+| UsageGrouping.FlattenModules | 搜索与导航 | 已实现 |
+| UsageGrouping.Module | 搜索与导航 | 已实现 |
+| UsageGrouping.Scope | 搜索与导航 | 已实现 |
+| UsageGrouping.ShortFilePath | 搜索与导航 | 已实现 |
+| UsageGrouping.UsageType | 搜索与导航 | 已实现 |
+| UsageView.Exclude | 搜索与导航 | 已实现 |
+| UsageView.Include | 搜索与导航 | 已实现 |
+| UsageView.Remove | 搜索与导航 | 已实现 |
 | UsageView.Rerun | 搜索与导航 | 已实现 |
-| UsageView.ShowRecentFindUsages | 搜索与导航 | 未实现 |
+| UsageView.ShowRecentFindUsages | 搜索与导航 | 已实现 |
 | UserInvokedFullAnalysis | 平台通用编辑器动作 | 不做（边界） |
 | ValidateLocalHistory | 平台通用编辑器动作 | 不做（边界） |
 | ValidateXml | 平台通用编辑器动作 | 不做（边界） |
