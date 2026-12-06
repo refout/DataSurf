@@ -94,4 +94,25 @@ internal sealed partial class SchemaTree
             }
         }
     }
+
+    /// <summary>自检用：列出已保存连接右键菜单的全部文案。</summary>
+    internal IReadOnlyList<string> SavedMenuHeadersForTest(SavedConnection saved)
+    {
+        var menu = BuildSavedMenu(saved);
+        var headers = new List<string>();
+        CollectHeaders(menu.Items);
+        return headers;
+
+        void CollectHeaders(System.Collections.IEnumerable menuItems)
+        {
+            foreach (var entry in menuItems)
+            {
+                if (entry is MenuItem item)
+                {
+                    headers.Add(item.Header?.ToString() ?? string.Empty);
+                    CollectHeaders(item.Items);
+                }
+            }
+        }
+    }
 }
