@@ -1,0 +1,496 @@
+using System.Data.Common;
+using System.Globalization;
+using DataSurf.Abstractions;
+using DataSurf.Providers.Sql.Common;
+using Microsoft.Data.SqlClient;
+
+namespace DataSurf.Providers.SqlServer;
+
+/// <summary>
+/// SQL Server 的 provider 入口。目录查询走 sys.*，对象定义走 OBJECT_DEFINITION，
+/// 表 DDL 由目录拼装并标注为生成；Desktop 层不出现任何 T-SQL。
+/// </summary>
+public sealed class SqlServerProviderFactory : RelationalProviderFactory
+{
+    public static readonly ProviderDescriptor SqlServerDescriptor = new(
+        "sqlserver",
+        "SQL Server",
+        Capabilities.Query | Capabilities.Metadata | Capabilities.SchemaBrowse |
+        Capabilities.Transactions | Capabilities.Metrics | Capabilities.SqlFacts |
+        Capabilities.SchemaEdit | Capabilities.BulkWrite | Capabilities.SampleValues);
+
+    public override ProviderDescriptor Descriptor => SqlServerDescriptor;
+
+    protected override DbConnection CreateConnection(string connectionString) =>
+        new SqlConnection(connectionString);
+
+    /// <summary>
+    /// TLS 并进连接串。SqlClient 只认 Encrypt/TrustServerCertificate，不能指定根证书与
+    /// 客户端证书，所以这两种配置直接拒绝，不给“看起来生效”的假象。
+    /// </summary>
+    protected override DbConnection CreateConnection(ConnectionProfile profile)
+    {
+        if (profile.Tls is not { } tls)
+        {
+            return CreateConnection(profile.ConnectionString);
+        }
+
+        if (tls.RootCertificate is { Length: > 0 } || tls.ClientCertificate is { Length: > 0 } || tls.ClientKey is { Length: > 0 })
+        {
+            throw new ProviderException(
+                ProviderErrorKind.Authentication,
+                "SQL Server 驱动不支持按文件指定根证书或客户端证书，只能在系统证书库里部署；已拒绝连接以避免降级为不校验证书");
+        }
+
+        var builder = new SqlConnectionStringBuilder(profile.ConnectionString);
+        switch (tls.Mode)
+        {
+            case TlsMode.Require:
+                builder.Encrypt = SqlConnectionEncryptOption.Mandatory;
+                builder.TrustServerCertificate = false;
+                break;
+            case TlsMode.VerifyFull:
+                builder.Encrypt = SqlConnectionEncryptOption.Strict;
+                builder.TrustServerCertificate = false;
+                break;
+            default:
+                builder.Encrypt = SqlConnectionEncryptOption.Optional;
+                builder.TrustServerCertificate = true;
+                break;
+        }
+
+        return new SqlConnection(builder.ConnectionString);
+    }
+
+    protected override IDbSession CreateSession(DbConnection connection, bool readOnly) =>
+        new SqlServerSession((SqlConnection)connection, readOnly);
+
+    /// <summary>
+    /// SQL Server 没有等价于 PostgreSQL 的会话级只读开关，这里不假装开启：
+    /// 只读完全由会话层的写语句拦截保证，能力位也因此不声明 ServerEnforcedReadOnly。
+    /// </summary>
+    protected override Task EnforceReadOnlyAsync(DbConnection connection, CancellationToken cancellationToken) =>
+        Task.CompletedTask;
+
+    protected override ProviderException TranslateOpen(DbException exception) =>
+        exception is SqlException sql
+            ? SqlServerSession.MapError(sql)
+            : new ProviderException(ProviderErrorKind.Unreachable, exception.Message, exception);
+}
+
+/// <summary>目录查询语句集中在这里，契约测试直接断言文本。</summary>
+public static class SqlServerCatalogSql
+{
+    public const string Containers = """
+        select s.name
+        from sys.schemas s
+        where s.name not in ('sys', 'INFORMATION_SCHEMA', 'guest')
+          and s.name not like 'db[_]%'
+        order by s.name
+        """;
+
+    public const string Objects = """
+        select s.name as schema_name,
+               o.name as object_name,
+               case o.type
+                   when 'U' then 'table'
+                   when 'V' then 'view'
+                   when 'P' then 'procedure'
+                   when 'FN' then 'function'
+                   when 'IF' then 'function'
+                   when 'TF' then 'function'
+                   when 'TR' then 'trigger'
+                   when 'SN' then 'synonym'
+                   else lower(o.type)
+               end as kind
+        from sys.objects o
+        join sys.schemas s on s.schema_id = o.schema_id
+        where s.name = @schema
+          and o.type in ('U', 'V', 'P', 'FN', 'IF', 'TF', 'TR', 'SN')
+          and o.is_ms_shipped = 0
+        order by kind, o.name
+        """;
+
+    /// <summary>列：长度/精度按类型拼回可读类型名，注释取 MS_Description 扩展属性。</summary>
+    public const string Columns = """
+        select c.name,
+               t.name +
+               case
+                   when t.name in ('varchar', 'char', 'varbinary', 'binary')
+                       then '(' + case when c.max_length = -1 then 'max'
+                                       else cast(c.max_length as varchar(10)) end + ')'
+                   when t.name in ('nvarchar', 'nchar')
+                       then '(' + case when c.max_length = -1 then 'max'
+                                       else cast(c.max_length / 2 as varchar(10)) end + ')'
+                   when t.name in ('decimal', 'numeric')
+                       then '(' + cast(c.precision as varchar(10)) + ',' + cast(c.scale as varchar(10)) + ')'
+                   when t.name in ('datetime2', 'time', 'datetimeoffset')
+                       then '(' + cast(c.scale as varchar(10)) + ')'
+                   else ''
+               end as type_name,
+               c.is_nullable,
+               c.column_id,
+               cast(case when exists (
+                   select 1
+                   from sys.indexes i
+                   join sys.index_columns ic
+                     on ic.object_id = i.object_id and ic.index_id = i.index_id
+                   where i.object_id = c.object_id
+                     and i.is_primary_key = 1
+                     and ic.column_id = c.column_id
+               ) then 1 else 0 end as bit) as is_primary_key,
+               c.is_identity,
+               (
+                   select cast(ep.value as nvarchar(4000))
+                   from sys.extended_properties ep
+                   where ep.class = 1
+                     and ep.major_id = c.object_id
+                     and ep.minor_id = c.column_id
+                     and ep.name = 'MS_Description'
+               ) as comment,
+               (
+                   select dc.definition
+                   from sys.default_constraints dc
+                   where dc.parent_object_id = c.object_id
+                     and dc.parent_column_id = c.column_id
+               ) as default_value
+        from sys.columns c
+        join sys.types t on t.user_type_id = c.user_type_id
+        join sys.objects o on o.object_id = c.object_id
+        join sys.schemas s on s.schema_id = o.schema_id
+        where s.name = @schema and o.name = @table
+        order by c.column_id
+        """;
+
+    public const string Indexes = """
+        select i.name,
+               c.name as column_name,
+               i.is_unique,
+               i.is_primary_key
+        from sys.indexes i
+        join sys.index_columns ic
+          on ic.object_id = i.object_id and ic.index_id = i.index_id
+        join sys.columns c
+          on c.object_id = ic.object_id and c.column_id = ic.column_id
+        join sys.objects o on o.object_id = i.object_id
+        join sys.schemas s on s.schema_id = o.schema_id
+        where s.name = @schema
+          and o.name = @table
+          and i.is_hypothetical = 0
+          and ic.is_included_column = 0
+        order by i.name, ic.key_ordinal
+        """;
+
+    public const string ForeignKeys = """
+        select fk.name,
+               pc.name as column_name,
+               rs.name as ref_schema,
+               rt.name as ref_table,
+               rc.name as ref_column
+        from sys.foreign_keys fk
+        join sys.foreign_key_columns fkc on fkc.constraint_object_id = fk.object_id
+        join sys.objects o on o.object_id = fk.parent_object_id
+        join sys.schemas s on s.schema_id = o.schema_id
+        join sys.columns pc on pc.object_id = fkc.parent_object_id and pc.column_id = fkc.parent_column_id
+        join sys.objects rt on rt.object_id = fkc.referenced_object_id
+        join sys.schemas rs on rs.schema_id = rt.schema_id
+        join sys.columns rc on rc.object_id = fkc.referenced_object_id and rc.column_id = fkc.referenced_column_id
+        where s.name = @schema
+          and o.name = @table
+        order by fk.name, fkc.constraint_column_id
+        """;
+
+    /// <summary>视图、过程、函数、触发器的服务器原文；表没有等价函数。</summary>
+    public const string Definition = """
+        select o.type, object_definition(o.object_id)
+        from sys.objects o
+        join sys.schemas s on s.schema_id = o.schema_id
+        where s.name = @schema
+          and o.name = @name
+          and o.type in ('V', 'P', 'FN', 'IF', 'TF', 'TR')
+        """;
+
+    /// <summary>行数只读分区统计，需要 VIEW DATABASE STATE；权限不足时降级为无估算。</summary>
+    public const string RowEstimate = """
+        select sum(ps.row_count)
+        from sys.dm_db_partition_stats ps
+        join sys.objects o on o.object_id = ps.object_id
+        join sys.schemas s on s.schema_id = o.schema_id
+        where s.name = @schema
+          and o.name = @table
+          and ps.index_id in (0, 1)
+        """;
+
+    public static string QuoteIdentifier(string identifier) =>
+        "[" + identifier.Replace("]", "]]", StringComparison.Ordinal) + "]";
+}
+
+/// <summary>结果集到元数据的映射；测试用 DataTable 喂行，不依赖服务器。</summary>
+public static class SqlServerCatalogMap
+{
+    public static ContainerInfo Container(DbDataReader reader)
+    {
+        var name = reader.GetString(0);
+        return new ContainerInfo(name, name);
+    }
+
+    public static DbObject Object(DbDataReader reader) =>
+        new(reader.GetString(0), reader.GetString(1), reader.GetString(2).ToLowerInvariant());
+
+    public static ColumnInfo Column(DbDataReader reader) => new(
+        reader.GetString(0),
+        reader.GetString(1),
+        reader.GetBoolean(2),
+        reader.GetInt32(3),
+        reader.GetBoolean(4),
+        reader.GetBoolean(5),
+        reader.IsDBNull(6) ? null : reader.GetString(6),
+        reader.IsDBNull(7) ? null : reader.GetString(7));
+
+    public static ForeignKeyInfo ForeignKey(DbDataReader reader) => new(
+        reader.GetString(0),
+        reader.GetString(1),
+        reader.GetString(2),
+        reader.GetString(3),
+        reader.GetString(4));
+
+    /// <summary>索引行 → 按索引名聚合，列顺序沿用 key_ordinal 的读入顺序。</summary>
+    public static IReadOnlyList<IndexInfo> Indexes(IReadOnlyList<(string Name, string Column, bool Unique, bool Primary)> rows) =>
+        rows.GroupBy(static row => row.Name, StringComparer.Ordinal)
+            .Select(group => new IndexInfo(
+                group.Key,
+                group.Select(static row => row.Column).ToArray(),
+                group.First().Unique,
+                group.First().Primary))
+            .ToArray();
+}
+
+internal sealed class SqlServerSession : RelationalSession
+{
+    public SqlServerSession(SqlConnection connection, bool readOnly)
+        : base(connection, SqlServerProviderFactory.SqlServerDescriptor, readOnly)
+    {
+    }
+
+    protected override string PingSql => "select 1";
+
+    protected override async Task<IReadOnlyList<ContainerInfo>> LoadContainersAsync(CancellationToken cancellationToken)
+    {
+        var result = new List<ContainerInfo>();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = SqlServerCatalogSql.Containers;
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            result.Add(SqlServerCatalogMap.Container(reader));
+        }
+
+        return result;
+    }
+
+    protected override async Task<IReadOnlyList<DbObject>> LoadObjectsAsync(
+        string container,
+        CancellationToken cancellationToken)
+    {
+        var result = new List<DbObject>();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = SqlServerCatalogSql.Objects;
+        AddParameter(command, "schema", container);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            result.Add(SqlServerCatalogMap.Object(reader));
+        }
+
+        return result;
+    }
+
+    protected override async Task<IReadOnlyList<ColumnInfo>> LoadColumnsAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        var result = new List<ColumnInfo>();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = SqlServerCatalogSql.Columns;
+        AddParameter(command, "schema", container);
+        AddParameter(command, "table", objectName);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            result.Add(SqlServerCatalogMap.Column(reader));
+        }
+
+        return result;
+    }
+
+    protected override async Task<IReadOnlyList<IndexInfo>> LoadIndexesAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        var rows = new List<(string, string, bool, bool)>();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = SqlServerCatalogSql.Indexes;
+        AddParameter(command, "schema", container);
+        AddParameter(command, "table", objectName);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            if (reader.IsDBNull(0))
+            {
+                continue; // 堆表没有索引名
+            }
+
+            rows.Add((reader.GetString(0), reader.GetString(1), reader.GetBoolean(2), reader.GetBoolean(3)));
+        }
+
+        return SqlServerCatalogMap.Indexes(rows);
+    }
+
+    protected override async Task<IReadOnlyList<ForeignKeyInfo>> LoadForeignKeysAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        var result = new List<ForeignKeyInfo>();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = SqlServerCatalogSql.ForeignKeys;
+        AddParameter(command, "schema", container);
+        AddParameter(command, "table", objectName);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            result.Add(SqlServerCatalogMap.ForeignKey(reader));
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// 视图、过程、函数、触发器取 OBJECT_DEFINITION 原文；表没有等价函数，
+    /// 由 sys 目录生成并标注“生成，非原文”。
+    /// </summary>
+    protected override async Task<string?> LoadDefinitionAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        await using (var command = Connection.CreateCommand())
+        {
+            command.CommandText = SqlServerCatalogSql.Definition;
+            AddParameter(command, "schema", container);
+            AddParameter(command, "name", objectName);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (await reader.ReadAsync(cancellationToken) && !reader.IsDBNull(1))
+            {
+                return reader.GetString(1).Trim();
+            }
+        }
+
+        var columns = await LoadColumnsAsync(container, objectName, cancellationToken);
+        if (columns.Count == 0)
+        {
+            return null;
+        }
+
+        var lines = columns.Select(static column =>
+        {
+            var line = "    " + SqlServerCatalogSql.QuoteIdentifier(column.Name) + " " + column.TypeName;
+            if (column.IsIdentity)
+            {
+                line += " identity(1,1)";
+            }
+
+            line += column.Nullable ? " null" : " not null";
+            return line;
+        }).ToList();
+        var keys = columns.Where(static column => column.IsPrimaryKey)
+            .Select(static column => SqlServerCatalogSql.QuoteIdentifier(column.Name))
+            .ToArray();
+        if (keys.Length > 0)
+        {
+            lines.Add("    constraint " + SqlServerCatalogSql.QuoteIdentifier("PK_" + objectName)
+                      + " primary key (" + string.Join(", ", keys) + ")");
+        }
+
+        return "-- 由 sys 目录生成，非服务器原始 DDL\ncreate table "
+               + SqlServerCatalogSql.QuoteIdentifier(container) + "."
+               + SqlServerCatalogSql.QuoteIdentifier(objectName) + " (\n"
+               + string.Join(",\n", lines) + "\n);";
+    }
+
+    /// <summary>
+    /// 采样：行数取分区统计（可能因权限失败，失败就只给结构），列级去重没有
+    /// 等价目录，如实留空，不猜。
+    /// </summary>
+    protected override async Task<TableSample?> LoadSampleAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        var columns = await LoadColumnsAsync(container, objectName, cancellationToken);
+        if (columns.Count == 0)
+        {
+            return null;
+        }
+
+        double? rows = null;
+        var fromStatistics = false;
+        try
+        {
+            await using var command = Connection.CreateCommand();
+            command.CommandText = SqlServerCatalogSql.RowEstimate;
+            AddParameter(command, "schema", container);
+            AddParameter(command, "table", objectName);
+            if (await command.ExecuteScalarAsync(cancellationToken) is { } value && value is not DBNull)
+            {
+                rows = Convert.ToDouble(value, CultureInfo.InvariantCulture);
+                fromStatistics = true;
+            }
+        }
+        catch (SqlException ex) when (ex.Number is 229 or 300)
+        {
+            // 没有 VIEW DATABASE STATE：不给行数估算，也不假装是 0
+        }
+
+        var samples = columns
+            .Select(column => new ColumnSample(
+                column.Name,
+                column.TypeName,
+                null,
+                null,
+                null,
+                null,
+                Array.Empty<string>()))
+            .ToArray();
+
+        return new TableSample(container, objectName, rows, DateTimeOffset.Now, fromStatistics, samples);
+    }
+
+    protected override ProviderException Translate(DbException exception) =>
+        exception is SqlException sql
+            ? MapError(sql)
+            : new ProviderException(ProviderErrorKind.Unknown, exception.Message, exception);
+
+    internal static ProviderException MapError(SqlException exception) =>
+        exception.Number switch
+        {
+            18456 or 18452 => new ProviderException(ProviderErrorKind.Authentication, exception.Message, exception),
+            229 or 230 => new ProviderException(ProviderErrorKind.Permission, exception.Message, exception),
+            102 or 207 or 208 => new ProviderException(ProviderErrorKind.Syntax, exception.Message, exception),
+            2601 or 2627 or 547 => new ProviderException(ProviderErrorKind.Constraint, exception.Message, exception),
+            1222 => new ProviderException(ProviderErrorKind.Cancelled, exception.Message, exception),
+            3906 => new ProviderException(ProviderErrorKind.ReadOnlyViolation, exception.Message, exception),
+            -2 => new ProviderException(ProviderErrorKind.Timeout, exception.Message, exception),
+            _ => new ProviderException(ProviderErrorKind.Unknown, exception.Message, exception),
+        };
+
+    private static void AddParameter(DbCommand command, string name, string value)
+    {
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = name;
+        parameter.Value = value;
+        command.Parameters.Add(parameter);
+    }
+}
