@@ -19,6 +19,12 @@
     <DefineConstants Condition="'$(IncludeSqlServerProvider)' == 'true'">$(DefineConstants);SQLSERVER_PROVIDER</DefineConstants>
   </PropertyGroup>
 
+  <!-- Avalonia.Controls.DataGrid 12.1.0 自己带裁剪与 AOT 聚合告警，第三方程序集改不了；
+       只把这两个聚合码降级为告警，其余 IL 告警仍按错误处理，产物由 CI 冒烟实际跑。 -->
+  <PropertyGroup Condition="'$(PublishAot)' == 'true'">
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);IL2104;IL3053</WarningsNotAsErrors>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- MCP SDK 靠反射遍历工具方法生成 schema，不把本程序集根住，tools/list 会静默为空 -->
     <TrimmerRootAssembly Include="DataSurf.Agent" />
