@@ -339,6 +339,8 @@ internal sealed partial class ResultGridView : UserControl
             _headerFilters.Clear();
             _defaultWidths.Clear();
             _aliases.Clear();
+            _markers.Clear();
+            _clones.Clear();
             _columnConditions.Clear();
             _rows.Clear();
             _grid.Columns.Clear();

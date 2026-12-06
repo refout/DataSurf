@@ -231,6 +231,19 @@ internal sealed partial class ResultGridView
         StatusRequested?.Invoke("已取消冻结");
     }
 
+    /// <summary>列表面板里的“固定到此列”：把从首列到该列的区间冻结，横向滚动保持可见。</summary>
+    public void FreezeThroughColumn(int index)
+    {
+        var column = _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index);
+        if (column is null)
+        {
+            return;
+        }
+
+        _grid.FrozenColumnCount = Math.Max(0, column.DisplayIndex + 1);
+        StatusRequested?.Invoke("已冻结到列 " + ColumnNameAt(index));
+    }
+
     private void MoveCurrentColumn(int delta)
     {
         var column = _grid.CurrentColumn;

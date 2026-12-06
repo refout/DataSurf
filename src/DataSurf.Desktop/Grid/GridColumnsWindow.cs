@@ -96,7 +96,13 @@ internal sealed class GridColumnsWindow : Window
                 _grid.SetColumnVisible(captured, check.IsChecked == true);
                 _summary.Text = "已隐藏 " + _grid.HiddenColumnCount + " 列";
             };
-            _rows.Children.Add(check);
+            var pin = new Button { Content = "固定到此列", MinWidth = 84, FontSize = 11 };
+            pin.Click += (_, _) => _grid.FreezeThroughColumn(captured);
+            var rowPanel = new DockPanel { LastChildFill = true };
+            DockPanel.SetDock(pin, Dock.Right);
+            rowPanel.Children.Add(pin);
+            rowPanel.Children.Add(check);
+            _rows.Children.Add(rowPanel);
         }
 
         _summary.Text = "共 " + _grid.ColumnCount + " 列 · 已隐藏 " + _grid.HiddenColumnCount + " 列";
