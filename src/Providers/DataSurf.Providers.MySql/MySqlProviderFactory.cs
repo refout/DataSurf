@@ -1,0 +1,559 @@
+using System.Data.Common;
+using System.Globalization;
+using System.Net.Sockets;
+using DataSurf.Abstractions;
+using DataSurf.Providers.Sql.Common;
+using MySqlConnector;
+
+namespace DataSurf.Providers.MySql;
+
+/// <summary>
+/// MySQL 的 provider 入口。目录查询全部走 information_schema，DDL 优先用
+/// show create table 拿服务器原文；Desktop 层不出现任何 MySQL 方言 SQL。
+/// </summary>
+public sealed class MySqlProviderFactory : RelationalProviderFactory
+{
+    public static readonly ProviderDescriptor MySqlDescriptor = new(
+        "mysql",
+        "MySQL",
+        Capabilities.Query | Capabilities.Metadata | Capabilities.SchemaBrowse |
+        Capabilities.Transactions | Capabilities.Metrics | Capabilities.SqlFacts |
+        Capabilities.SchemaEdit | Capabilities.BulkWrite | Capabilities.SampleValues);
+
+    public override ProviderDescriptor Descriptor => MySqlDescriptor;
+
+    protected override DbConnection CreateConnection(string connectionString) =>
+        new MySqlConnection(connectionString);
+
+    /// <summary>TLS 选项并进连接串；证书文件不存在当场报，不等到握手才失败。</summary>
+    protected override DbConnection CreateConnection(ConnectionProfile profile)
+    {
+        if (profile.Tls is not { } tls)
+        {
+            return CreateConnection(profile.ConnectionString);
+        }
+
+        var builder = new MySqlConnectionStringBuilder(profile.ConnectionString)
+        {
+            SslMode = tls.Mode switch
+            {
+                TlsMode.Require => MySqlSslMode.Required,
+                TlsMode.VerifyFull => MySqlSslMode.VerifyFull,
+                _ => MySqlSslMode.Preferred,
+            },
+        };
+
+        if (tls.RootCertificate is { Length: > 0 } root)
+        {
+            RequireFile(root, "根证书");
+            builder.SslCa = root;
+        }
+
+        if (tls.ClientCertificate is { Length: > 0 } clientCertificate)
+        {
+            RequireFile(clientCertificate, "客户端证书");
+            builder.SslCert = clientCertificate;
+        }
+
+        if (tls.ClientKey is { Length: > 0 } clientKey)
+        {
+            RequireFile(clientKey, "客户端私钥");
+            builder.SslKey = clientKey;
+        }
+
+        return new MySqlConnection(builder.ConnectionString);
+    }
+
+    private static void RequireFile(string path, string what)
+    {
+        if (!File.Exists(path))
+        {
+            throw new ProviderException(ProviderErrorKind.Authentication, what + "文件不存在：" + path);
+        }
+    }
+
+    protected override IDbSession CreateSession(DbConnection connection, bool readOnly) =>
+        new MySqlSession((MySqlConnection)connection, readOnly);
+
+    /// <summary>
+    /// MySQL 没有 PostgreSQL 那种“默认只读”开关，只能把会话事务设成只读；
+    /// 5.7/8.0 支持，失败时如实报错而不是假装已生效。
+    /// </summary>
+    protected override async Task EnforceReadOnlyAsync(DbConnection connection, CancellationToken cancellationToken)
+    {
+        await using var command = connection.CreateCommand();
+        command.CommandText = "set session transaction read only";
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    protected override ProviderException TranslateOpen(DbException exception) =>
+        exception is MySqlException { InnerException: TimeoutException or SocketException }
+            ? new ProviderException(ProviderErrorKind.Unreachable, "连接超时，检查地址与网络", exception)
+            : exception is MySqlException mysql
+                ? MySqlSession.MapError(mysql)
+                : new ProviderException(ProviderErrorKind.Unreachable, exception.Message, exception);
+}
+
+/// <summary>目录查询语句集中在这里，便于契约测试直接断言 SQL 文本。</summary>
+public static class MySqlCatalogSql
+{
+    /// <summary>容器 = schema；系统库不进树。</summary>
+    public const string Containers = """
+        select schema_name
+        from information_schema.schemata
+        where schema_name not in ('mysql', 'information_schema', 'performance_schema', 'sys')
+        order by schema_name
+        """;
+
+    public const string Objects = """
+        select schema_name, object_name, kind
+        from (
+            select table_schema as schema_name,
+                   table_name as object_name,
+                   case when table_type = 'VIEW' then 'view' else 'table' end as kind
+            from information_schema.tables
+            where table_schema = @schema
+            union all
+            select routine_schema, routine_name, lower(routine_type)
+            from information_schema.routines
+            where routine_schema = @schema
+            union all
+            select trigger_schema, trigger_name, 'trigger'
+            from information_schema.triggers
+            where trigger_schema = @schema
+        ) objects
+        order by kind, object_name
+        """;
+
+    /// <summary>列：类型取 column_type 原文（带长度/无符号），主键与自增各一列布尔。</summary>
+    public const string Columns = """
+        select c.column_name,
+               c.column_type,
+               (c.is_nullable = 'YES'),
+               c.ordinal_position,
+               (c.column_key = 'PRI'),
+               (c.extra like '%auto_increment%'),
+               nullif(c.column_comment, ''),
+               c.column_default
+        from information_schema.columns c
+        where c.table_schema = @schema and c.table_name = @table
+        order by c.ordinal_position
+        """;
+
+    /// <summary>索引：statistics 按列一行，聚合在托管侧做，保留列顺序。</summary>
+    public const string Indexes = """
+        select index_name,
+               column_name,
+               (non_unique = 0),
+               (index_name = 'PRIMARY'),
+               seq_in_index
+        from information_schema.statistics
+        where table_schema = @schema and table_name = @table
+        order by index_name, seq_in_index
+        """;
+
+    /// <summary>外键：key_column_usage 自带被引用位置，复合键按 ordinal_position 保序。</summary>
+    public const string ForeignKeys = """
+        select constraint_name,
+               column_name,
+               referenced_table_schema,
+               referenced_table_name,
+               referenced_column_name
+        from information_schema.key_column_usage
+        where table_schema = @schema
+          and table_name = @table
+          and referenced_table_name is not null
+        order by constraint_name, ordinal_position
+        """;
+
+    public const string ViewDefinition = """
+        select view_definition
+        from information_schema.views
+        where table_schema = @schema and table_name = @name
+        """;
+
+    public const string RoutineDefinition = """
+        select routine_type, routine_definition
+        from information_schema.routines
+        where routine_schema = @schema and routine_name = @name
+        """;
+
+    public const string TriggerDefinition = """
+        select action_timing, event_manipulation, event_object_table, action_statement
+        from information_schema.triggers
+        where trigger_schema = @schema and trigger_name = @name
+        """;
+
+    /// <summary>行数估算只读统计，不扫表。</summary>
+    public const string RowEstimate = """
+        select table_rows
+        from information_schema.tables
+        where table_schema = @schema and table_name = @table
+        """;
+
+    /// <summary>基数取索引首列统计，作为去重估算；没有索引就没有。</summary>
+    public const string ColumnCardinality = """
+        select column_name, cardinality
+        from information_schema.statistics
+        where table_schema = @schema and table_name = @table
+          and seq_in_index = 1
+          and cardinality is not null
+        """;
+
+    /// <summary>表 DDL 优先用服务器原文；这里只拼标识符，值不进来。</summary>
+    public static string ShowCreateTable(string schema, string table) =>
+        "show create table " + QuoteIdentifier(schema) + "." + QuoteIdentifier(table);
+
+    public static string QuoteIdentifier(string identifier) =>
+        "`" + identifier.Replace("`", "``", StringComparison.Ordinal) + "`";
+}
+
+/// <summary>
+/// 结果集到元数据的映射。独立成静态方法，契约测试可以用 DataTable 直接喂行，
+/// 不依赖真实服务器。
+/// </summary>
+public static class MySqlCatalogMap
+{
+    public static ContainerInfo Container(DbDataReader reader)
+    {
+        var name = reader.GetString(0);
+        return new ContainerInfo(name, name);
+    }
+
+    public static DbObject Object(DbDataReader reader) =>
+        new(reader.GetString(0), reader.GetString(1), reader.GetString(2).ToLowerInvariant());
+
+    public static ColumnInfo Column(DbDataReader reader) => new(
+        reader.GetString(0),
+        reader.GetString(1),
+        AsBool(reader, 2),
+        AsInt(reader, 3),
+        AsBool(reader, 4),
+        AsBool(reader, 5),
+        reader.IsDBNull(6) ? null : reader.GetString(6),
+        reader.IsDBNull(7) ? Convert.ToString(reader.GetValue(7), CultureInfo.InvariantCulture) : null);
+
+    public static ForeignKeyInfo ForeignKey(DbDataReader reader) => new(
+        reader.GetString(0),
+        reader.GetString(1),
+        reader.GetString(2),
+        reader.GetString(3),
+        reader.GetString(4));
+
+    /// <summary>索引行 → 按索引名聚合；列顺序沿用 seq_in_index 的读入顺序。</summary>
+    public static IReadOnlyList<IndexInfo> Indexes(IReadOnlyList<(string Name, string Column, bool Unique, bool Primary)> rows) =>
+        rows.GroupBy(static row => row.Name, StringComparer.Ordinal)
+            .Select(group => new IndexInfo(
+                group.Key,
+                group.Select(static row => row.Column).ToArray(),
+                group.First().Unique,
+                group.First().Primary))
+            .ToArray();
+
+    /// <summary>MySQL 的布尔表达式回来是 0/1，不能直接 GetBoolean。</summary>
+    internal static bool AsBool(DbDataReader reader, int ordinal) =>
+        !reader.IsDBNull(ordinal) && AsLong(reader, ordinal) != 0;
+
+    internal static int AsInt(DbDataReader reader, int ordinal) =>
+        (int)AsLong(reader, ordinal);
+
+    internal static long AsLong(DbDataReader reader, int ordinal)
+    {
+        var value = reader.GetValue(ordinal);
+        return value switch
+        {
+            long l => l,
+            int i => i,
+            short s => s,
+            byte b => b,
+            decimal d => (long)d,
+            double d when d >= long.MinValue && d <= long.MaxValue => (long)d,
+            string s => long.Parse(s, CultureInfo.InvariantCulture),
+            _ => Convert.ToInt64(value, CultureInfo.InvariantCulture),
+        };
+    }
+}
+
+internal sealed class MySqlSession : RelationalSession
+{
+    public MySqlSession(MySqlConnection connection, bool readOnly)
+        : base(connection, MySqlProviderFactory.MySqlDescriptor, readOnly)
+    {
+    }
+
+    protected override string PingSql => "select 1";
+
+    protected override async Task<IReadOnlyList<ContainerInfo>> LoadContainersAsync(CancellationToken cancellationToken)
+    {
+        var result = new List<ContainerInfo>();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = MySqlCatalogSql.Containers;
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            result.Add(MySqlCatalogMap.Container(reader));
+        }
+
+        return result;
+    }
+
+    protected override async Task<IReadOnlyList<DbObject>> LoadObjectsAsync(
+        string container,
+        CancellationToken cancellationToken)
+    {
+        var result = new List<DbObject>();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = MySqlCatalogSql.Objects;
+        AddParameter(command, "schema", container);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            result.Add(MySqlCatalogMap.Object(reader));
+        }
+
+        return result;
+    }
+
+    protected override async Task<IReadOnlyList<ColumnInfo>> LoadColumnsAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        var result = new List<ColumnInfo>();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = MySqlCatalogSql.Columns;
+        AddParameter(command, "schema", container);
+        AddParameter(command, "table", objectName);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            result.Add(MySqlCatalogMap.Column(reader));
+        }
+
+        return result;
+    }
+
+    protected override async Task<IReadOnlyList<IndexInfo>> LoadIndexesAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        var rows = new List<(string, string, bool, bool)>();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = MySqlCatalogSql.Indexes;
+        AddParameter(command, "schema", container);
+        AddParameter(command, "table", objectName);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            rows.Add((
+                reader.GetString(0),
+                reader.GetString(1),
+                MySqlCatalogMap.AsBool(reader, 2),
+                MySqlCatalogMap.AsBool(reader, 3)));
+        }
+
+        return MySqlCatalogMap.Indexes(rows);
+    }
+
+    protected override async Task<IReadOnlyList<ForeignKeyInfo>> LoadForeignKeysAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        var result = new List<ForeignKeyInfo>();
+        await using var command = Connection.CreateCommand();
+        command.CommandText = MySqlCatalogSql.ForeignKeys;
+        AddParameter(command, "schema", container);
+        AddParameter(command, "table", objectName);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            result.Add(MySqlCatalogMap.ForeignKey(reader));
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// 定义：视图、例程、触发器在 information_schema 里只有正文，缺参数与选项，
+    /// 所以如实标注“来自目录，非完整 DDL”；表直接 show create table 拿原文。
+    /// </summary>
+    protected override async Task<string?> LoadDefinitionAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        await using (var command = Connection.CreateCommand())
+        {
+            command.CommandText = MySqlCatalogSql.ViewDefinition;
+            AddParameter(command, "schema", container);
+            AddParameter(command, "name", objectName);
+            if (await command.ExecuteScalarAsync(cancellationToken) is string view && view.Length > 0)
+            {
+                return "create or replace view " + MySqlCatalogSql.QuoteIdentifier(container) + "."
+                       + MySqlCatalogSql.QuoteIdentifier(objectName) + " as\n" + view.Trim();
+            }
+        }
+
+        await using (var command = Connection.CreateCommand())
+        {
+            command.CommandText = MySqlCatalogSql.RoutineDefinition;
+            AddParameter(command, "schema", container);
+            AddParameter(command, "name", objectName);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (await reader.ReadAsync(cancellationToken))
+            {
+                var kind = reader.GetString(0).ToLowerInvariant();
+                var body = reader.IsDBNull(1) ? string.Empty : reader.GetString(1);
+                return "-- 例程体来自 information_schema.routines，不含参数列表与特性\ncreate "
+                       + kind + " " + MySqlCatalogSql.QuoteIdentifier(container) + "."
+                       + MySqlCatalogSql.QuoteIdentifier(objectName) + "()\n" + body.Trim();
+            }
+        }
+
+        await using (var command = Connection.CreateCommand())
+        {
+            command.CommandText = MySqlCatalogSql.TriggerDefinition;
+            AddParameter(command, "schema", container);
+            AddParameter(command, "name", objectName);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (await reader.ReadAsync(cancellationToken))
+            {
+                return "create trigger " + MySqlCatalogSql.QuoteIdentifier(objectName) + "\n  "
+                       + reader.GetString(0) + " " + reader.GetString(1) + " on "
+                       + MySqlCatalogSql.QuoteIdentifier(container) + "."
+                       + MySqlCatalogSql.QuoteIdentifier(reader.GetString(2)) + "\n  for each row\n"
+                       + (reader.IsDBNull(3) ? string.Empty : reader.GetString(3).Trim());
+            }
+        }
+
+        try
+        {
+            await using var command = Connection.CreateCommand();
+            command.CommandText = MySqlCatalogSql.ShowCreateTable(container, objectName);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (await reader.ReadAsync(cancellationToken) && reader.FieldCount >= 2 && !reader.IsDBNull(1))
+            {
+                return reader.GetString(1);
+            }
+        }
+        catch (MySqlException ex) when (ex.Number is 1146)
+        {
+            // 不是表（例程、触发器已经处理过），落到下面的生成式摘要
+        }
+
+        var columns = await LoadColumnsAsync(container, objectName, cancellationToken);
+        if (columns.Count == 0)
+        {
+            return null;
+        }
+
+        var lines = columns.Select(static column =>
+        {
+            var line = "  " + MySqlCatalogSql.QuoteIdentifier(column.Name) + " " + column.TypeName;
+            line += column.Nullable ? " null" : " not null";
+            if (column.IsIdentity)
+            {
+                line += " auto_increment";
+            }
+
+            return line;
+        }).ToList();
+        var keys = columns.Where(static column => column.IsPrimaryKey)
+            .Select(static column => MySqlCatalogSql.QuoteIdentifier(column.Name))
+            .ToArray();
+        if (keys.Length > 0)
+        {
+            lines.Add("  primary key (" + string.Join(", ", keys) + ")");
+        }
+
+        return "-- 由列元数据生成，非服务器原始 DDL\ncreate table "
+               + MySqlCatalogSql.QuoteIdentifier(container) + "."
+               + MySqlCatalogSql.QuoteIdentifier(objectName) + " (\n"
+               + string.Join(",\n", lines) + "\n);";
+    }
+
+    /// <summary>
+    /// 采样：行数来自 information_schema.tables 的估算，去重估算来自索引基数，
+    /// 不额外扫表；因此不给空值比例与高频值，界面照实标注。
+    /// </summary>
+    protected override async Task<TableSample?> LoadSampleAsync(
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
+        var columns = await LoadColumnsAsync(container, objectName, cancellationToken);
+        if (columns.Count == 0)
+        {
+            return null;
+        }
+
+        double? rows = null;
+        await using (var command = Connection.CreateCommand())
+        {
+            command.CommandText = MySqlCatalogSql.RowEstimate;
+            AddParameter(command, "schema", container);
+            AddParameter(command, "table", objectName);
+            if (await command.ExecuteScalarAsync(cancellationToken) is { } value && value is not DBNull)
+            {
+                rows = Convert.ToDouble(value, CultureInfo.InvariantCulture);
+            }
+        }
+
+        var cardinality = new Dictionary<string, double?>(StringComparer.Ordinal);
+        await using (var command = Connection.CreateCommand())
+        {
+            command.CommandText = MySqlCatalogSql.ColumnCardinality;
+            AddParameter(command, "schema", container);
+            AddParameter(command, "table", objectName);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                cardinality[reader.GetString(0)] = reader.IsDBNull(1)
+                    ? null
+                    : Convert.ToDouble(reader.GetValue(1), CultureInfo.InvariantCulture);
+            }
+        }
+
+        var samples = columns
+            .Select(column => new ColumnSample(
+                column.Name,
+                column.TypeName,
+                null,
+                cardinality.TryGetValue(column.Name, out var distinct) ? distinct : null,
+                null,
+                null,
+                Array.Empty<string>()))
+            .ToArray();
+
+        return new TableSample(container, objectName, rows, DateTimeOffset.Now, cardinality.Count > 0, samples);
+    }
+
+    protected override ProviderException Translate(DbException exception) =>
+        exception is MySqlException { InnerException: IOException or TimeoutException or SocketException }
+            ? new ProviderException(ProviderErrorKind.Unreachable, "连接已断开，检查网络或服务器是否仍在运行", exception)
+            : exception is MySqlException mysql
+                ? MapError(mysql)
+                : new ProviderException(ProviderErrorKind.Unknown, exception.Message, exception);
+
+    internal static ProviderException MapError(MySqlException exception) =>
+        exception.Number switch
+        {
+            1045 => new ProviderException(ProviderErrorKind.Authentication, exception.Message, exception),
+            1044 or 1142 or 1143 => new ProviderException(ProviderErrorKind.Permission, exception.Message, exception),
+            1064 or 1146 or 1054 => new ProviderException(ProviderErrorKind.Syntax, exception.Message, exception),
+            1062 or 1451 or 1452 => new ProviderException(ProviderErrorKind.Constraint, exception.Message, exception),
+            1317 => new ProviderException(ProviderErrorKind.Cancelled, exception.Message, exception),
+            1792 => new ProviderException(ProviderErrorKind.ReadOnlyViolation, exception.Message, exception),
+            _ => new ProviderException(ProviderErrorKind.Unknown, exception.Message, exception),
+        };
+
+    private static void AddParameter(DbCommand command, string name, string value)
+    {
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = name;
+        parameter.Value = value;
+        command.Parameters.Add(parameter);
+    }
+}
