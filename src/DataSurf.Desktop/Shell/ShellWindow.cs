@@ -5972,10 +5972,18 @@ internal sealed partial class ShellWindow : Window
             return;
         }
 
+        var analyzeSql = _session.Dialect.ExplainAnalyzeJson(sql.Trim().TrimEnd(';'));
+        if (analyzeSql is null)
+        {
+            SetStatus("该数据源不提供 Analyze 计划（JSON）", error: true);
+            AppendOutput("该数据源不提供 Analyze 计划（JSON）：" + Preview(sql));
+            return;
+        }
+
         try
         {
             var plan = await _session.ExecuteAsync(
-                "explain (analyze true, buffers true, verbose false, format json) " + sql.Trim().TrimEnd(';'),
+                analyzeSql,
                 CancellationToken.None);
             ShowPlan(sql, plan);
             KeepPlan(sql, plan);

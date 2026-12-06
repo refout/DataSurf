@@ -76,5 +76,15 @@ public sealed class SqlDialectTests
     public void OtherDialectsDoNotProvideAnalyze(string providerId)
     {
         Assert.Null(SqlDialects.For(providerId).ExplainAnalyze("select 1"));
+        Assert.Null(SqlDialects.For(providerId).ExplainAnalyzeJson("select 1"));
+    }
+
+    [Fact]
+    public void PostgresWrapsAnalyzeAsJsonForPlanPanel()
+    {
+        var analyze = SqlDialects.For("postgres").ExplainAnalyzeJson("select 1");
+        Assert.NotNull(analyze);
+        Assert.Contains("format json", analyze, StringComparison.Ordinal);
+        Assert.EndsWith("select 1", analyze, StringComparison.Ordinal);
     }
 }
