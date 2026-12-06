@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Platform.Storage;
 using Avalonia.Styling;
 using DataSurf.Abstractions;
 
@@ -12,8 +11,9 @@ namespace DataSurf.Desktop.Connections;
 /// 连接对话框：按数据源类型给字段，用户只填主机、端口、库名这类值，
 /// 连接串由对话框拼，不要求手写分号串。
 /// </summary>
-internal sealed class ConnectDialog : Window
+internal sealed partial class ConnectDialog : Window
 {
+
     private readonly IReadOnlyList<ProviderDescriptor> _providers;
     private readonly IReadOnlyList<string> _existingNames;
     private readonly string _dialogTitle;
@@ -435,129 +435,6 @@ internal sealed class ConnectDialog : Window
                 .Where(schema => !_schemaChecks.TryGetValue(schema, out var check) || check.IsChecked != true)
                 .ToArray();
 
-    private Control BuildSchemaList()
-    {
-        var panel = new StackPanel { Spacing = 8 };
-        if (_databases is { Count: > 1 })
-        {
-            var database = new ComboBox
-            {
-                ItemsSource = _databases,
-                SelectedItem = _currentDatabase ?? _databases[0],
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-            };
-            _databaseChoice = database;
-            database.SelectionChanged += async (_, _) =>
-            {
-                if (database.SelectedItem is not string selected || _schemaLoader is null)
-                {
-                    return;
-                }
-
-                _database.Text = selected;
-                _schemaStatus.Text = "正在读取 " + selected + " 的模式…";
-                _schemaStatus.IsVisible = true;
-                try
-                {
-                    _allSchemas = await _schemaLoader(selected);
-                    _schemaStatus.IsVisible = false;
-                    RenderSchemas();
-                }
-                catch (Exception ex)
-                {
-                    _schemaStatus.Text = "读取模式失败：" + ex.Message;
-                    _schemaStatus.IsVisible = true;
-                }
-            };
-            panel.Children.Add(Row("数据库", database));
-        }
-
-        var selectAll = new Button
-        {
-            Content = "全选",
-            Height = 26,
-            MinHeight = 26,
-            Padding = new Thickness(10, 0),
-        };
-        selectAll.Click += (_, _) =>
-        {
-            foreach (var check in _schemaChecks.Values)
-            {
-                check.IsChecked = true;
-            }
-        };
-        var selectNone = new Button
-        {
-            Content = "全不选",
-            Height = 26,
-            MinHeight = 26,
-            Padding = new Thickness(10, 0),
-        };
-        selectNone.Click += (_, _) =>
-        {
-            foreach (var check in _schemaChecks.Values)
-            {
-                check.IsChecked = false;
-            }
-        };
-        panel.Children.Add(new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 8,
-            Children = { selectAll, selectNone },
-        });
-        panel.Children.Add(_schemaStatus);
-        panel.Children.Add(_schemaListHost);
-        RenderSchemas();
-        return panel;
-    }
-
-    private void RenderSchemas()
-    {
-        _schemaChecks.Clear();
-        _schemaListHost.Children.Clear();
-        if (_allSchemas is null)
-        {
-            _schemaStatus.Text = "当前连接没有可读取的模式列表。保存后可在结构树里用“选择模式”调整。";
-            _schemaStatus.IsVisible = true;
-            return;
-        }
-
-        if (_allSchemas.Count == 0)
-        {
-            _schemaStatus.Text = "这个数据库没有模式。";
-            _schemaStatus.IsVisible = true;
-            return;
-        }
-
-        _schemaStatus.IsVisible = false;
-        foreach (var schema in _allSchemas)
-        {
-            var check = new CheckBox
-            {
-                Content = schema,
-                IsChecked = !_hiddenSchemas.Contains(schema),
-                FontSize = 12,
-                MinHeight = 26,
-            };
-            _schemaChecks[schema] = check;
-            _schemaListHost.Children.Add(check);
-        }
-    }
-
-    private void ShowPage()
-    {
-        var index = Math.Clamp(_nav.SelectedIndex, 0, _pages.Length - 1);
-        for (var i = 0; i < _pages.Length; i++)
-        {
-            _pages[i].IsVisible = i == index;
-        }
-    }
-
-    internal void SelectTabForDebug(int index) => _nav.SelectedIndex = index;
-
-    internal void SelectDatabaseForDebug(string database) => _databaseChoice!.SelectedItem = database;
-
     public static Task<ConnectionEditResult?> ShowAsync(
         Window owner,
         IReadOnlyList<ProviderDescriptor> providers,
@@ -589,40 +466,6 @@ internal sealed class ConnectDialog : Window
         if (sql)
         {
             ApplyServerDefaults(id);
-        }
-    }
-
-    /// <summary>主机/端口/库/用户/密码这一组三个服务端库共用，默认值按库切换。</summary>
-    private static bool IsServerBacked(string id) =>
-        id.Equals("postgres", StringComparison.OrdinalIgnoreCase)
-        || id.Equals("mysql", StringComparison.OrdinalIgnoreCase)
-        || id.Equals("sqlserver", StringComparison.OrdinalIgnoreCase);
-
-    private static (string Port, string Database, string User) ServerDefaults(string id) =>
-        id.ToLowerInvariant() switch
-        {
-            "mysql" => ("3306", "mysql", "root"),
-            "sqlserver" => ("1433", "master", "sa"),
-            _ => ("5432", "postgres", "postgres"),
-        };
-
-    /// <summary>只在字段还留着别的库的默认值时才改写，用户自己填过的内容不动。</summary>
-    private void ApplyServerDefaults(string id)
-    {
-        var (port, database, user) = ServerDefaults(id);
-        if (Blank(_port.Text) || _port.Text!.Trim() is "5432" or "3306" or "1433")
-        {
-            _port.Text = port;
-        }
-
-        if (Blank(_database.Text) || _database.Text!.Trim() is "postgres" or "mysql" or "master")
-        {
-            _database.Text = database;
-        }
-
-        if (Blank(_user.Text) || _user.Text!.Trim() is "postgres" or "root" or "sa")
-        {
-            _user.Text = user;
         }
     }
 
@@ -763,60 +606,6 @@ internal sealed class ConnectDialog : Window
         return profile;
     }
 
-    /// <summary>代理只保留类型、地址与账号，口令走凭据库。</summary>
-    private ProxyOptions? ReadProxy()
-    {
-        if (_useProxy.IsChecked != true)
-        {
-            return null;
-        }
-
-        if (Blank(_proxyHost.Text))
-        {
-            return null;
-        }
-
-        return new ProxyOptions(
-            _proxyKind.SelectedIndex == 1 ? ProxyKind.HttpConnect : ProxyKind.Socks5,
-            _proxyHost.Text!.Trim(),
-            ParsePort(_proxyPort.Text, _proxyKind.SelectedIndex == 1 ? 8080 : 1080),
-            Blank(_proxyUser.Text) ? null : _proxyUser.Text!.Trim(),
-            Blank(_proxyPassword.Text) ? null : _proxyPassword.Text);
-    }
-
-    private TlsOptions? ReadTls()
-    {
-        if (_useTls.IsChecked != true)
-        {
-            return null;
-        }
-
-        return new TlsOptions(
-            _tlsMode.SelectedIndex switch
-            {
-                0 => TlsMode.Prefer,
-                1 => TlsMode.Require,
-                _ => TlsMode.VerifyFull,
-            },
-            Blank(_rootCert.Text) ? null : _rootCert.Text!.Trim(),
-            Blank(_clientCert.Text) ? null : _clientCert.Text!.Trim(),
-            Blank(_clientKey.Text) ? null : _clientKey.Text!.Trim());
-    }
-
-    private void UpdateSshAuth()
-    {
-        var keyAuth = _sshAuth.SelectedIndex == 1;
-        _sshPasswordRow.IsVisible = !keyAuth;
-        _sshKeyRow.IsVisible = keyAuth;
-    }
-
-    private ConnectionProfile? Fail(string message)
-    {
-        _error.Text = message;
-        _error.IsVisible = true;
-        return null;
-    }
-
     /// <summary>最近一次连接的字段回填，省得每次重填。</summary>
     private void Prefill(ConnectionProfile profile)
     {
@@ -910,116 +699,7 @@ internal sealed class ConnectDialog : Window
         _password.Text = Value(profile.ConnectionString, "Password") ?? string.Empty;
     }
 
-    private void PrefillTransport(ConnectionProfile profile)
-    {
-        if (profile.Tunnel is { } tunnel)
-        {
-            _useTunnel.IsChecked = true;
-            _sshHost.Text = tunnel.Host;
-            _sshPort.Text = tunnel.Port.ToString();
-            _sshUser.Text = tunnel.User ?? string.Empty;
-            var keyAuth = !string.IsNullOrWhiteSpace(tunnel.PrivateKeyPath);
-            _sshAuth.SelectedIndex = keyAuth ? 1 : 0;
-            _sshPassword.Text = tunnel.Password ?? string.Empty;
-            _sshKeyPath.Text = tunnel.PrivateKeyPath ?? string.Empty;
-            _sshPassphrase.Text = tunnel.PrivateKeyPassphrase ?? string.Empty;
-            _sshMfa.IsChecked = tunnel.OneTimeCode is { Length: > 0 };
-            _sshOtp.Text = tunnel.OneTimeCode ?? string.Empty;
-        }
-
-        if (profile.Tls is { } tls)
-        {
-            _useTls.IsChecked = true;
-            _tlsMode.SelectedIndex = tls.Mode switch
-            {
-                TlsMode.Prefer => 0,
-                TlsMode.Require => 1,
-                _ => 2,
-            };
-            _rootCert.Text = tls.RootCertificate ?? string.Empty;
-            _clientCert.Text = tls.ClientCertificate ?? string.Empty;
-            _clientKey.Text = tls.ClientKey ?? string.Empty;
-        }
-
-        if (profile.Proxy is { Kind: not ProxyKind.None } proxy)
-        {
-            _useProxy.IsChecked = true;
-            _proxyKind.SelectedIndex = proxy.Kind == ProxyKind.Socks5 ? 0 : 1;
-            _proxyHost.Text = proxy.Host;
-            _proxyPort.Text = proxy.Port.ToString();
-            _proxyUser.Text = proxy.User ?? string.Empty;
-            _proxyPassword.Text = proxy.Password ?? string.Empty;
-        }
-    }
-
     private static ConnectionProfile? _lastUsed;
-
-    /// <summary>自检用：切到指定分类页。</summary>
-    internal void ShowPageForTest(int index) => _nav.SelectedIndex = Math.Clamp(index, 0, _pages.Length - 1);
-
-    /// <summary>自检用：切到隧道与 TLS 页。</summary>
-    internal void ExpandTransport() => _nav.SelectedIndex = 2;
-
-    /// <summary>自检用：把三组开关都打开，检查字段排版。</summary>
-    internal void EnableTransportGroups()
-    {
-        _nav.SelectedIndex = 2;
-        _useTunnel.IsChecked = true;
-        _useTls.IsChecked = true;
-        _useProxy.IsChecked = true;
-    }
-
-    private static string? Value(string connection, string key)
-    {
-        foreach (var part in connection.Split(';'))
-        {
-            var pair = part.Split('=', 2);
-            if (pair.Length == 2 && pair[0].Trim().Equals(key, StringComparison.OrdinalIgnoreCase))
-            {
-                return pair[1].Trim();
-            }
-        }
-
-        return null;
-    }
-
-    private static bool Blank(string? text) => string.IsNullOrWhiteSpace(text);
-
-    private static int ParsePort(string? text, int fallback) =>
-        int.TryParse(text?.Trim(), out var port) && port > 0 ? port : fallback;
-
-    /// <summary>连接超时：0 号是“跟随设置”，其余按选项值；空表示不覆盖。</summary>
-    private static int? TimeoutValue(ComboBox box) => box.SelectedIndex switch
-    {
-        1 => 5,
-        2 => 15,
-        3 => 30,
-        4 => 60,
-        _ => null,
-    };
-
-    /// <summary>命令超时：0 号跟随设置，4 号是显式不限（0），其余按秒。</summary>
-    private int? CommandTimeoutValue() => _commandTimeout.SelectedIndex switch
-    {
-        1 => 30,
-        2 => 60,
-        3 => 300,
-        4 => 0,
-        _ => null,
-    };
-
-    /// <summary>同名连接不覆盖，提示换名；编辑旧连接时由调用方排除自身。</summary>
-    internal string? DuplicateMessage(string name) =>
-        _existingNames.Any(existing => existing.Equals(name, StringComparison.OrdinalIgnoreCase))
-            ? "已有同名连接“" + name + "”，换个名字或先删除原连接"
-            : null;
-
-    /// <summary>跟随设置时返回空，打开会话后按全局默认时区显示。</summary>
-    private string? ConnectionTimeZone()
-    {
-        var value = TimeZoneCatalog.Value(_timeZone.SelectedIndex);
-        return value.Length == 0 ? null : value;
-    }
 
     private sealed record NavEntry(string Title, string Icon);
 
@@ -1027,130 +707,4 @@ internal sealed class ConnectDialog : Window
         ConnectionProfile Profile,
         IReadOnlyList<string>? HiddenSchemas,
         bool SavePassword = true);
-
-    private static ScrollViewer Page(string title, string subtitle, params Control[] children)
-    {
-        var panel = new StackPanel
-        {
-            Margin = new Thickness(20, 16),
-            Spacing = 14,
-        };
-        panel.Children.Add(new TextBlock
-        {
-            Text = title,
-            FontSize = 15,
-            FontWeight = FontWeight.SemiBold,
-        });
-        panel.Children.Add(new TextBlock
-        {
-            Text = subtitle,
-            FontSize = 11,
-            Foreground = Palette.Muted,
-            TextWrapping = TextWrapping.Wrap,
-        });
-        foreach (var child in children)
-        {
-            panel.Children.Add(child);
-        }
-
-        return new ScrollViewer
-        {
-            Content = panel,
-            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
-        };
-    }
-
-    private static Control Section(string title, params Control[] children)
-    {
-        var panel = new StackPanel { Spacing = 8 };
-        panel.Children.Add(new TextBlock
-        {
-            Text = title,
-            FontSize = 12,
-            FontWeight = FontWeight.SemiBold,
-            Foreground = Palette.Text,
-        });
-        foreach (var child in children)
-        {
-            panel.Children.Add(child);
-        }
-
-        return panel;
-    }
-
-    private static Border Divider() => new()
-    {
-        Height = 1,
-        Background = Palette.Border,
-        Margin = new Thickness(0, 2),
-    };
-
-    private static StackPanel Group(params Control[] children)
-    {
-        var panel = new StackPanel { Spacing = 10 };
-        foreach (var child in children)
-        {
-            panel.Children.Add(child);
-        }
-
-        return panel;
-    }
-
-    private static Control Pair(string leftLabel, Control left, string rightLabel, Control right, double rightWidth)
-    {
-        var row = new Avalonia.Controls.Grid
-        {
-            ColumnDefinitions = new ColumnDefinitions("*,12," + rightWidth),
-        };
-
-        var first = Row(leftLabel, left);
-        Avalonia.Controls.Grid.SetColumn(first, 0);
-        row.Children.Add(first);
-
-        var second = Row(rightLabel, right);
-        Avalonia.Controls.Grid.SetColumn(second, 2);
-        row.Children.Add(second);
-        return row;
-    }
-
-    private static Control Row(string label, Control field)
-    {
-        field.HorizontalAlignment = HorizontalAlignment.Stretch;
-        return new StackPanel
-        {
-            Spacing = 4,
-            Children =
-            {
-                new TextBlock { Text = label, FontSize = 12, Foreground = Palette.Muted },
-                field,
-            },
-        };
-    }
-
-    /// <summary>文件路径一行：文本框加“浏览…”，选完回填绝对路径。</summary>
-    private Control PathRow(string label, TextBox field)
-    {
-        var browse = new Button { Content = "浏览…", MinHeight = 0, Padding = new Thickness(10, 4) };
-        browse.Click += async (_, _) =>
-        {
-            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-            {
-                Title = label,
-                AllowMultiple = false,
-            });
-            if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)
-            {
-                field.Text = path;
-            }
-        };
-
-        var line = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(browse, Dock.Right);
-        line.Children.Add(browse);
-        field.Margin = new Thickness(0, 0, 6, 0);
-        line.Children.Add(field);
-        return Row(label, line);
-    }
 }
-
-
