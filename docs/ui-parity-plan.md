@@ -40,17 +40,27 @@
 
 | 分页 | 必须包含的字段 | 状态 |
 | --- | --- | --- |
-| General | 名称、主机、端口、数据库、认证方式（用户/密码、Kerberos、IAM）、用户、密码、JDBC URL | 未开始 |
+| General | 名称、主机、端口、数据库、认证方式（用户/密码、Kerberos、IAM）、用户、密码、JDBC URL；底部一行只读「驱动：<名称> <版本>」 | 未开始 |
 | Options | 只读、自动提交、启动脚本、内省范围（默认/Schema/全部）、自动断开（空闲秒数） | 未开始 |
 | SSH/SSL | 跳板机主机/端口/用户、认证（密钥/口令）、私钥路径与口令、SSL 模式、证书链/信任库 | 未开始 |
 | Schemas | 内省 schema 勾选树（按数据源加载真实 schema 列表） | 未开始 |
-| Advanced | 连接属性键值表（增删改）、VM options、驱动类与版本 | 未开始 |
+| Advanced | 连接属性键值表（增删改）、VM options | 未开始 |
 
-驱动与连接测试：
+驱动区（范围已收窄，2026-12-06 裁决）：
 
-1. 驱动版本/缺失状态真实展示（读本地驱动目录，不伪造版本）；缺失给下载入口。
-2. `Test Connection` 对 PG / MySQL / SQL Server / SQLite 各跑一次，成功显示版本 + 当前用户 + 可写性，失败显示错误原文。
-3. 所有字段落盘到 `ConnectionStore`，重开弹窗值仍在。
+1. 只显示两项：驱动名称 + 版本，随内置包版本走，只读一行，不占版面。示例：
+   - PG：`Npgsql 10.x`
+   - MySQL：`MySqlConnector x.x`
+   - SQL Server：`Microsoft.Data.SqlClient x.x`
+   - SQLite：`Microsoft.Data.Sqlite x.x`
+   - Redis：`StackExchange.Redis x.x`
+2. 版本号必须从程序集实际版本读取，不许手写常量；读不到就显示「未知」，不伪造。
+3. 不做（本轮明确排除，避免假按钮）：驱动下载、检查更新、缺失驱动安装入口、Drivers 下载页；驱动若后期独立成模块再单开需求。
+
+连接测试：
+
+1. `Test Connection` 对 PG / MySQL / SQL Server / SQLite 各跑一次，成功显示服务端版本 + 当前用户 + 可写性，失败显示错误原文。
+2. 所有字段落盘到 `ConnectionStore`，重开弹窗值仍在。
 
 ## 4. P4-3 外壳与对话框视觉审计
 
