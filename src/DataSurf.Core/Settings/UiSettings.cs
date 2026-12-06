@@ -93,6 +93,18 @@ public sealed class UiSettings
     /// <summary>结构树里被隐藏的模式，按连接名分开存；没有条目就是全显示。</summary>
     public Dictionary<string, List<string>> HiddenSchemas { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>对象标记色：键 容器/对象（schema 节点键为 @容器），值为 #RRGGBB；空表表示未标记。</summary>
+    public Dictionary<string, string> ObjectColorTags { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>标记色是否向同 schema 下未单独着色的对象传播（继承）。</summary>
+    public bool ColorPropagateToSchema { get; set; }
+
+    /// <summary>标记色是否跨数据源按对象名共享。</summary>
+    public bool ColorShareAcrossConnections { get; set; }
+
+    /// <summary>列内容语言标记：键 表/列，值 json/sql/xml/text；空表表示未标记。</summary>
+    public Dictionary<string, string> ColumnLanguageTags { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>默认落在 %APPDATA%\DataSurf\ui.json。</summary>
     public static UiSettings CreateDefault()
     {
@@ -262,6 +274,38 @@ public sealed class UiSettings
                     settings.HiddenSchemas[connection.Name] = names;
                 }
             }
+
+            if (root.TryGetProperty("objectColorTags", out var colorTags) && colorTags.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var entry in colorTags.EnumerateObject())
+                {
+                    if (entry.Value.ValueKind == JsonValueKind.String)
+                    {
+                        settings.ObjectColorTags[entry.Name] = entry.Value.GetString() ?? string.Empty;
+                    }
+                }
+            }
+
+            if (root.TryGetProperty("colorPropagateToSchema", out var propagate))
+            {
+                settings.ColorPropagateToSchema = propagate.GetBoolean();
+            }
+
+            if (root.TryGetProperty("colorShareAcrossConnections", out var share))
+            {
+                settings.ColorShareAcrossConnections = share.GetBoolean();
+            }
+
+            if (root.TryGetProperty("columnLanguageTags", out var languageTags) && languageTags.ValueKind == JsonValueKind.Object)
+            {
+                foreach (var entry in languageTags.EnumerateObject())
+                {
+                    if (entry.Value.ValueKind == JsonValueKind.String)
+                    {
+                        settings.ColumnLanguageTags[entry.Name] = entry.Value.GetString() ?? string.Empty;
+                    }
+                }
+            }
         }
         catch (JsonException)
         {
@@ -325,6 +369,22 @@ public sealed class UiSettings
                 }
 
                 writer.WriteEndArray();
+            }
+
+            writer.WriteEndObject();
+            writer.WriteStartObject("objectColorTags");
+            foreach (var (tagged, color) in ObjectColorTags)
+            {
+                writer.WriteString(tagged, color);
+            }
+
+            writer.WriteEndObject();
+            writer.WriteBoolean("colorPropagateToSchema", ColorPropagateToSchema);
+            writer.WriteBoolean("colorShareAcrossConnections", ColorShareAcrossConnections);
+            writer.WriteStartObject("columnLanguageTags");
+            foreach (var (tagged, language) in ColumnLanguageTags)
+            {
+                writer.WriteString(tagged, language);
             }
 
             writer.WriteEndObject();
