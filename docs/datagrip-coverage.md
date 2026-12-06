@@ -41,14 +41,14 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 | 控制台与 SQL 执行 | 39 | 29 | 5 | 5 | 0 | 80.8% | 80.8% |
 | 内置文本编辑 | 8 | 0 | 0 | 0 | 8 | — | 0% |
 | 平台通用编辑器动作 | 1084 | 20 | 1 | 0 | 1063 | — | 1.9% |
-| 数据库结构浏览 | 154 | 33 | 13 | 108 | 0 | 25.6% | 25.6% |
+| 数据库结构浏览 | 154 | 36 | 13 | 105 | 0 | 27.6% | 27.6% |
 | 搜索与导航 | 218 | 48 | 55 | 115 | 0 | 34.6% | 34.6% |
 | 图表与图示 | 121 | 0 | 0 | 0 | 121 | — | 0% |
 | 外部系统与构建 | 263 | 0 | 0 | 0 | 263 | — | 0% |
 | 文档与富文本 | 77 | 0 | 0 | 0 | 77 | — | 0% |
 | 终端 | 57 | 0 | 0 | 0 | 57 | — | 0% |
 | AI 助手与会话 | 234 | 0 | 0 | 0 | 234 | — | 0% |
-| **合计** | **2866** | **206** | **79** | **276** | **2305** | **41.7%** | **8.6%** |
+| **合计** | **2866** | **209** | **79** | **273** | **2305** | **42.2%** | **8.7%** |
 
 
 ## 2. 分组规则与复算方法
@@ -108,12 +108,12 @@ $actions.Count   # 必须为 2866
 pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 ```
 
-复算输出（2026-12-06，wt/ledger 按 HEAD 172f874 复算）：
+复算输出（2026-12-06，P1 入口批次合并后按 HEAD 复算；含 DataSourceFromSettings 与 DataViews.Settings 两条状态变更）：
 
 ```text
 === 附录 A 复算输出 ===
 清单 action 总数: 2866
-已实现: 206  部分: 79  未实现: 276  不做（边界）: 2305
+已实现: 209  部分: 79  未实现: 273  不做（边界）: 2305
 状态数合计: 2866
 
 模块                 条数    已实现     部分    未实现     不做
@@ -123,7 +123,7 @@ pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 控制台与 SQL 执行        39     29      5      5      0
 内置文本编辑              8      0      0      0      8
 平台通用编辑器动作        1084     20      1      0   1063
-数据库结构浏览           154     33     13    108      0
+数据库结构浏览           154     36     13    105      0
 搜索与导航             218     48     55    115      0
 图表与图示             121      0      0      0    121
 外部系统与构建           263      0      0      0    263
@@ -131,9 +131,9 @@ pwsh -File $env:TEMP\ds-coverage\recompute-coverage.ps1 -RepoPath .
 终端                 57      0      0      0     57
 AI 助手与会话          234      0      0      0    234
 
-数据库域: 已实现 186 部分 77 条数 539 / 539
-数据库域覆盖率: 41.7%
-全量参考覆盖率: 8.6%
+数据库域: 已实现 189 部分 77 条数 539 / 539
+数据库域覆盖率: 42.2%
+全量参考覆盖率: 8.7%
 ```
 
 ## 3. 已实现 / 部分明细表
@@ -1174,7 +1174,7 @@ AI 助手与会话          234      0      0      0    234
 | DatabaseView.CopyDdlAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.CopyDdlFromDbAction | 数据库结构浏览 | 已实现 |
 | DatabaseView.CopyTable | 数据库结构浏览 | 已实现 |
-| DatabaseView.CreateDataSourceFromSettings | 数据库结构浏览 | 未实现 |
+| DatabaseView.CreateDataSourceFromSettings | 数据库结构浏览 | 已实现 |
 | DatabaseView.CreateDdlMapping | 数据库结构浏览 | 未实现 |
 | DatabaseView.CreateNewFolder | 数据库结构浏览 | 未实现 |
 | DatabaseView.DataSourceCopyAction | 数据库结构浏览 | 未实现 |
@@ -1273,8 +1273,8 @@ AI 助手与会话          234      0      0      0    234
 | DataSource.History.Clear | 数据库结构浏览 | 未实现 |
 | DataSource.History.Restore.Missing | 数据库结构浏览 | 未实现 |
 | DataSource.History.Restore.Removed | 数据库结构浏览 | 未实现 |
-| DataViews.Settings | 数据库结构浏览 | 未实现 |
-| DataViews.Settings.Appearance | 数据库结构浏览 | 未实现 |
+| DataViews.Settings | 数据库结构浏览 | 已实现 |
+| DataViews.Settings.Appearance | 数据库结构浏览 | 已实现 |
 | DDL.Editor.Regenerate | 数据库结构浏览 | 已实现 |
 | Debug | 调试与运行 | 不做（边界） |
 | Debug.PsiViewer | 调试与运行 | 不做（边界） |

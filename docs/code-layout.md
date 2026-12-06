@@ -105,17 +105,32 @@
 - `App.SelfChecks.Grid.cs`：结果网格相关无人值守自检（442 行）。
 - `App.SelfChecks.Schema.cs`：结构树、导航、会话等其余无人值守自检（708 行）。
 
-### 4.6 ConnectDialog（原 1156 行；5 个文件）
+### 4.6 连接对话框与设置窗（P1 入口批次）
 
-- `Connections/ConnectDialog.cs`：对话框主类与连接串拼装（710 行）。
-- `Connections/ConnectDialog.Form.cs`：表单字段、架构清单面板与静态排版构件（256 行）。
-- `Connections/ConnectDialog.Transport.cs`：SSH 跳板机、TLS 证书与代理配置读取及回填（99 行）。
-- `Connections/ConnectDialog.Validation.cs`：校验与默认端口/库/用户推导（95 行）。
-- `Connections/ConnectDialog.Test.cs`：自检/调试钩子与失败信息回显（36 行）。
+连接对话框（`Connections/`，原 1156 行；拆为 10 个分部 + 2 个配套控件）：
+
+- `Connections/ConnectDialog.cs`：主类、草稿装配、保存结果与连接串拼装（682 行）。
+- `Connections/ConnectDialog.List.cs`：左侧连接列表、分组、颜色点与上下移（292 行）。
+- `Connections/ConnectDialog.Form.cs`：右侧分页宿主与排版构件（160 行）。
+- `Connections/ConnectDialog.TestConnection.cs`：Test Connection 结果区（版本/当前用户/可写性）（160 行）。
+- `Connections/ConnectDialog.Schemas.cs`：Schemas 页的模式清单与全选（113 行）。
+- `Connections/ConnectDialog.Transport.cs`：SSH 跳板机、TLS 证书与代理配置读取（89 行）。
+- `Connections/ConnectDialog.Validation.cs`：校验与默认端口/库/用户推导（81 行）。
+- `Connections/ConnectDialog.Test.cs`：自检/调试钩子与失败信息回显（47 行）。
+- `Connections/ConnectDialog.General.cs` / `Options.cs` / `Security.cs` / `Advanced.cs`：四个分页内容（36 / 17 / 19 / 28 行）。
+- `Connections/DataSourceSettingsPage.cs`：可被设置窗嵌入的数据源页控件（133 行）。
+- `Connections/PageTabStrip.cs`：横向分页条控件（58 行）。
+
+设置窗（`Shell/`，主类 + 10 个分部）：
+
+- `Shell/SettingsWindow.cs`：左树右页骨架、待应用模型与 Apply/OK/Cancel（361 行）。
+- `Shell/SettingsWindow.DataSources.cs`：数据源页宿主与嵌入（166 行）。
+- `Shell/SettingsWindow.Diagnostics.cs`：诊断页与锁定来源汇总（130 行）。
+- `Shell/SettingsWindow.{Tree,Draft,Appearance,Editor,SqlExecution,GridExport,Keymap,Search}.cs`：左树、草稿、各设置页与顶部搜索（83 / 67 / 76 / 42 / 69 / 78 / 80 / 67 行）。
 
 ### 4.7 结果网格（待拆）
 
-`ResultGridView` 主文件 4871 行，另有 4 个分部文件（ResultGridViewExtraFormats 667 行、ResultGridViewExtraFormatsMore 349 行、ResultGridViewBulkActions 255 行、ResultGridViewBulkActionsMore 82 行），合计 6224 行。新增网格能力优先落到 `Grid/` 下的新分部文件或独立窗口，不要继续往主文件堆；单文件超过一千行时，按“渲染 / 交互 / 数据动作”拆开。
+`ResultGridView` 已拆：主文件 4871 → 789 行，另有 8 个新增分部（Interaction 795、Export 697、Filter 657、Aggregate 448、Columns 316、Rendering 309、Test 159、Paging 108）与原有 4 个分部（ExtraFormats 563、ExtraFormatsMore 283、BulkActions 219、BulkActionsMore 63），合计仍在 `Grid/` 下。新增网格能力优先落到对应分部或独立窗口；单文件超过一千行时按“渲染 / 交互 / 数据动作”继续拆。
 
 ## 5. 注释与 region
 
