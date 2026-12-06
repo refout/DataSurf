@@ -1,22 +1,10 @@
-using System.Collections.ObjectModel;
-using System.ComponentModel;
 using System.Globalization;
 using System.Text;
 using Avalonia;
-using Avalonia.Automation.Peers;
-using Avalonia.Automation.Provider;
 using Avalonia.Controls;
-using Avalonia.Controls.Templates;
-using Avalonia.Data;
-using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Layout;
-using Avalonia.Media;
 using Avalonia.Styling;
-using Avalonia.VisualTree;
-using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
-using DataSurf.Core.Values;
 
 namespace DataSurf.Desktop.Grid;
 
