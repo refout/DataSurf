@@ -3,8 +3,6 @@ using DataSurf.Abstractions;
 using DataSurf.Core;
 using DataSurf.Core.Schema;
 using DataSurf.Core.Settings;
-using DataSurf.Desktop.Schema;
-using DataSurf.Desktop.Workspace;
 
 namespace DataSurf.Desktop.Shell;
 

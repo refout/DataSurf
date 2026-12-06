@@ -134,11 +134,11 @@ public sealed class SchemaSnapshot
     public static IntrospectionLevel Resolve(
         IntrospectionLevel level,
         IntrospectionLevel inheritedDefault = IntrospectionLevel.Level2) => level switch
-    {
-        IntrospectionLevel.Inherited => inheritedDefault,
-        IntrospectionLevel.Auto => IntrospectionLevel.Level3,
-        _ => level,
-    };
+        {
+            IntrospectionLevel.Inherited => inheritedDefault,
+            IntrospectionLevel.Auto => IntrospectionLevel.Level3,
+            _ => level,
+        };
 
     /// <summary>把配置里的级别文本解析成枚举；认不出时回退到 <paramref name="fallback"/>。</summary>
     public static IntrospectionLevel ParseLevel(string? value, IntrospectionLevel fallback) =>

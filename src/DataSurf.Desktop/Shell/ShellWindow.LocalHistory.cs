@@ -1,6 +1,4 @@
 using DataSurf.Core.History;
-using DataSurf.Core.Settings;
-using DataSurf.Desktop.Workspace;
 
 namespace DataSurf.Desktop.Shell;
 
