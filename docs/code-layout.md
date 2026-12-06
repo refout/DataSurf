@@ -130,7 +130,28 @@
 
 ### 4.7 结果网格（待拆）
 
-`ResultGridView` 已拆：主文件 4871 → 789 行，另有 8 个新增分部（Interaction 795、Export 697、Filter 657、Aggregate 448、Columns 316、Rendering 309、Test 159、Paging 108）与原有 4 个分部（ExtraFormats 563、ExtraFormatsMore 283、BulkActions 219、BulkActionsMore 63），合计仍在 `Grid/` 下。新增网格能力优先落到对应分部或独立窗口；单文件超过一千行时按“渲染 / 交互 / 数据动作”继续拆。
+`ResultGridView` 已拆：主文件 951 行，分部 Interaction 954、Export 813、Filter 749、Aggregate 520、Columns 389、Rendering 351、Test 179、Paging 126、CsvOptions 63、ColumnMarkers 82、CloneColumns 151、QuerySource 72；原有 ExtraFormats 667、ExtraFormatsMore 349、BulkActions 255、BulkActionsMore 82，合计仍在 `Grid/` 下。新增网格能力优先落到对应分部或独立窗口；单文件超过一千行时按“渲染 / 交互 / 数据动作”继续拆。
+
+### 4.8 P2 前三批新增文件（当前 HEAD 实测）
+
+结构浏览（`Schema/`）：
+
+- `Schema/SchemaTree.ObjectActions.cs`：对象/容器节点本地动作——连接摘要复制（口令段脱敏）、元数据预取、本地缓存丢弃、对象查询入控制台；不改库结构（90 行）。
+- `Schema/TreeOpsSelfCheck.cs`：结构树对象/容器动作无人值守自检，输出 `TREEOPS copyconn=…` 一行 flag（139 行）。
+
+搜索与导航（`Shell/`、`Workspace/`）：
+
+- `Shell/NavP2SelfCheck.cs`：书签列表增强、切换器迭代与过滤、全局搜索工具条入口、文件内用法列表的无人值守自检，输出 `NAVP2 bmvCreate=…` 一行 flag（97 行）。
+- `Workspace/OccurrenceFinder.cs`：文件内匹配偏移的纯文本扫描，行号由外壳按文档偏移回填（35 行）。
+- `Workspace/OccurrenceListWindow.cs`：文件内用法列表窗，双击/回车定位到对应偏移；不做跨文件检索（110 行）。
+
+结果网格（`Grid/`）：
+
+- `Grid/ResultGridView.CsvOptions.cs`：CSV 选项静态缓存，首次从既有 `UiSettings` 读出，面板确认后落盘并刷新缓存，附自检回读钩子（63 行）。
+- `Grid/CsvExportOptionsWindow.cs`：CSV 导出设置面板——分隔符、引号、表头、编码、换行符与 NULL 占位，确认后写回 `UiSettings`（145 行）。
+- `Grid/ResultGridView.ColumnMarkers.cs`：列语言/编码标记读写，表头按标记拼后缀（82 行）。
+- `Grid/ResultGridView.CloneColumns.cs`：克隆列快照定格、列头标注来源、副本删除与原始列顺序保持（151 行）。
+- `Grid/ResultGridView.QuerySource.cs`：结果集来源 SQL 取回写覆盖语句、按目标表重建 SELECT 或回落控制台当前语句；查询回送控制台（72 行）。
 
 ## 5. 注释与 region
 
