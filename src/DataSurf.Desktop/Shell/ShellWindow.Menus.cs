@@ -353,6 +353,7 @@ internal sealed partial class ShellWindow
             _showOutline,
             _showHistory,
             _showAudit,
+            BuildToolWindowMenu(),
             new Separator(),
             Item("显示结果", () =>
             {
@@ -703,6 +704,62 @@ internal sealed partial class ShellWindow
         var item = new MenuItem { Header = header };
         item.Click += async (_, _) => await action();
         return item;
+    }
+
+    /// <summary>工具窗子菜单：把既有面板 / 浮层按工具窗口径挂出独立入口。</summary>
+    private MenuItem BuildToolWindowMenu()
+    {
+        var root = new MenuItem { Header = "工具窗" };
+        root.Items.Add(Item("对象详情", () => { ActivateObjectDetail(); return Task.CompletedTask; }));
+        root.Items.Add(Item("文件大纲", () => { ActivateOutlinePanel(); return Task.CompletedTask; }));
+        root.Items.Add(Item("执行历史", () => { ActivateHistoryPanel(); return Task.CompletedTask; }));
+        root.Items.Add(Item("审计", () => { ActivateAuditPanel(); return Task.CompletedTask; }));
+        root.Items.Add(Item("书签列表", () => { ActivateBookmarksList(); return Task.CompletedTask; }));
+        root.Items.Add(Item("查找栏", () => { ActivateFindBar(); return Task.CompletedTask; }));
+        root.Items.Add(Item("导航历史", () => { ActivateNavigationHistory(); return Task.CompletedTask; }));
+        root.Items.Add(Item("切换器", () => { ActivateSwitcher(); return Task.CompletedTask; }));
+        root.Items.Add(Item("命令搜索", () => { ActivateSearchPalette(); return Task.CompletedTask; }));
+        return root;
+    }
+
+    /// <summary>自检回读：收集主菜单全部条目文案（含子菜单层级）。</summary>
+    internal IReadOnlyList<string> MenuHeadersForTest()
+    {
+        var headers = new List<string>();
+        CollectMenuHeaders(_menuButton?.Flyout as MenuFlyout, headers);
+        return headers;
+    }
+
+    private static void CollectMenuHeaders(MenuFlyout? flyout, List<string> headers)
+    {
+        if (flyout is null)
+        {
+            return;
+        }
+
+        foreach (var item in flyout.Items)
+        {
+            CollectMenuHeaders(item as MenuItem, headers);
+        }
+    }
+
+    private static void CollectMenuHeaders(MenuItem? item, List<string> headers)
+    {
+        if (item is null)
+        {
+            return;
+        }
+
+        var header = item.Header?.ToString();
+        if (!string.IsNullOrEmpty(header))
+        {
+            headers.Add(header);
+        }
+
+        foreach (var child in item.Items)
+        {
+            CollectMenuHeaders(child as MenuItem, headers);
+        }
     }
 
     private static int? DigitSlot(Key key) => key switch
