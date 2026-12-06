@@ -105,6 +105,9 @@ public sealed class UiSettings
     /// <summary>列内容语言标记：键 表/列，值 json/sql/xml/text；空表表示未标记。</summary>
     public Dictionary<string, string> ColumnLanguageTags { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>收藏对象清单（编码后的引用串），由收藏模型读写。</summary>
+    public List<string> FavoriteRefs { get; set; } = new();
+
     /// <summary>默认落在 %APPDATA%\DataSurf\ui.json。</summary>
     public static UiSettings CreateDefault()
     {
@@ -306,6 +309,15 @@ public sealed class UiSettings
                     }
                 }
             }
+
+            if (root.TryGetProperty("favoriteRefs", out var favorites) && favorites.ValueKind == JsonValueKind.Array)
+            {
+                settings.FavoriteRefs = favorites.EnumerateArray()
+                    .Select(static item => item.GetString())
+                    .Where(static reference => !string.IsNullOrWhiteSpace(reference))
+                    .Select(static reference => reference!)
+                    .ToList();
+            }
         }
         catch (JsonException)
         {
@@ -388,6 +400,13 @@ public sealed class UiSettings
             }
 
             writer.WriteEndObject();
+            writer.WriteStartArray("favoriteRefs");
+            foreach (var reference in FavoriteRefs)
+            {
+                writer.WriteStringValue(reference);
+            }
+
+            writer.WriteEndArray();
             writer.WriteString("savedAt", DateTimeOffset.Now.ToString("O", CultureInfo.InvariantCulture));
             writer.WriteEndObject();
             writer.Flush();

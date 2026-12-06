@@ -150,6 +150,7 @@ internal sealed partial class ShellWindow
             Item("候选上一标签页", () => { SearchCycleTab(false); return Task.CompletedTask; }),
             Item("全局搜索工具条", () => { OpenSearchEverywhereToolbar(); return Task.CompletedTask; }),
             Item("文件内查找用法", () => { ShowOccurrencesInFile(); return Task.CompletedTask; }),
+            Item("高亮文件内用法", () => { HighlightUsageInFile(); return Task.CompletedTask; }),
             new Separator(),
             Item("下一条语句", () => { GoToAdjacentStatement(forward: true); return Task.CompletedTask; }),
             Item("上一条语句", () => { GoToAdjacentStatement(forward: false); return Task.CompletedTask; }),
@@ -572,6 +573,8 @@ internal sealed partial class ShellWindow
             Item("重新载入结构", ReloadTreeAsync),
             new Separator(),
             Item("数据库图表…", ShowDiagramAsync),
+            Item("变更集…", () => { ShowChangesetPanel(); return Task.CompletedTask; }),
+            Item("数据源历史…", () => { ShowDataSourceHistoryPanel(); return Task.CompletedTask; }),
             Item("断开连接", DisconnectAsync));
 
         var sessionsItem = Item("会话与锁…", () =>
@@ -633,7 +636,9 @@ internal sealed partial class ShellWindow
             {
                 new DiagnosticsWindow().Show(this);
                 return Task.CompletedTask;
-            }));
+            }),
+            Item("收藏对象…", () => { ShowFavoritesToolWindow(); return Task.CompletedTask; }),
+            Item("书签类型管理…", () => { ShowBookmarkTypeManagerPanel(); return Task.CompletedTask; }));
 
         var help = Group(
             "帮助",

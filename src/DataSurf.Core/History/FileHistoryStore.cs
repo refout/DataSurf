@@ -187,6 +187,18 @@ public sealed class FileHistoryStore
         }
     }
 
+    /// <summary>清除指定文件的全部本地历史快照；快照目录一并删除。</summary>
+    public void Clear(string filePath)
+    {
+        var folder = FolderFor(filePath);
+        if (!Directory.Exists(folder))
+        {
+            return;
+        }
+
+        Directory.Delete(folder, recursive: true);
+    }
+
     /// <summary>行数按编辑器的口径：末尾换行不算多一行。</summary>
     private static int CountLines(string content)
     {

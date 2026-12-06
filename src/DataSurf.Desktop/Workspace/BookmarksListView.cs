@@ -10,6 +10,15 @@ internal sealed record BookmarkEntry(string Kind, string Label, int Line, string
 {
     /// <summary>文档级书签（页签收藏）：<see cref="Line"/> 为 0 时用标题定位页签。</summary>
     public string? DocumentTitle { get; init; }
+
+    /// <summary>所属书签类型 id；为空时按默认类型展示。</summary>
+    public string? TypeId { get; init; }
+
+    /// <summary>类型标记色（十六进制），由类型模型回写。</summary>
+    public string? TypeColor { get; init; }
+
+    /// <summary>类型所属分组。</summary>
+    public string? Group { get; init; }
 }
 
 /// <summary>书签列表窗的展示选项：确认删除、双向自动滚动与按行分组都由这里落地。</summary>
@@ -42,6 +51,7 @@ internal sealed class BookmarksListView : Window
     private readonly List<BookmarkEntry> _entries = new();
     private readonly List<BookmarkRow> _rows = new();
     private readonly BookmarkViewOptions _options;
+    private readonly BookmarkTypeModel _types;
     private readonly Button _previewButton;
     private readonly Button _openButton;
     private readonly Button _renameButton;
@@ -69,9 +79,11 @@ internal sealed class BookmarksListView : Window
     /// <summary>删除前的确认回调；返回 <see langword="false"/> 时取消删除。</summary>
     public event Func<BookmarkEntry, Task<bool>>? ConfirmDeleteRequested;
 
-    public BookmarksListView(BookmarkViewOptions? options = null)
+    public BookmarksListView(BookmarkViewOptions? options = null, BookmarkTypeModel? types = null)
     {
         _options = options ?? new BookmarkViewOptions();
+        _types = types ?? BookmarkTypeModel.Default;
+        _types.Changed += Refresh;
         Title = "书签";
         Width = 620;
         Height = 460;
@@ -356,7 +368,24 @@ internal sealed class BookmarksListView : Window
         _sortButton.IsEnabled = _entries.Count > 1;
     }
 
-    private static Control BuildRow(BookmarkRow row)
+    private static IBrush BrushFor(string? hex)
+    {
+        if (!string.IsNullOrWhiteSpace(hex))
+        {
+            try
+            {
+                return new SolidColorBrush(Color.Parse(hex));
+            }
+            catch (FormatException)
+            {
+                // 颜色串坏了退回主题弱化色，不拖垮整页渲染
+            }
+        }
+
+        return Palette.Faint;
+    }
+
+    private Control BuildRow(BookmarkRow row)
     {
         if (row.Header is not null)
         {
@@ -371,6 +400,15 @@ internal sealed class BookmarksListView : Window
         }
 
         var entry = row.Entry!;
+        var type = _types.Find(entry.TypeId);
+        var dot = new Avalonia.Controls.Shapes.Ellipse
+        {
+            Width = 8,
+            Height = 8,
+            Fill = BrushFor(entry.TypeColor ?? type.Color),
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(2, 0, 2, 0),
+        };
         var kind = new TextBlock
         {
             Text = entry.Kind,
@@ -387,12 +425,21 @@ internal sealed class BookmarksListView : Window
             Width = 48,
             VerticalAlignment = VerticalAlignment.Center,
         };
+        var group = entry.Group ?? type.Group;
         var line = new TextBlock
         {
             Text = entry.Line > 0 ? "第 " + entry.Line + " 行" : "页签",
             FontSize = 11,
             Foreground = Palette.Muted,
             Width = 72,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        var groupBlock = new TextBlock
+        {
+            Text = group,
+            FontSize = 11,
+            Foreground = Palette.Faint,
+            Width = 64,
             VerticalAlignment = VerticalAlignment.Center,
         };
         var text = new TextBlock
@@ -409,7 +456,7 @@ internal sealed class BookmarksListView : Window
             Orientation = Orientation.Horizontal,
             Spacing = 6,
             Margin = new Thickness(6, 3),
-            Children = { kind, label, line, text },
+            Children = { dot, kind, label, line, groupBlock, text },
         };
     }
 }
