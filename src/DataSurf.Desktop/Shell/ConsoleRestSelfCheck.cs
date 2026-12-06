@@ -8,6 +8,8 @@ internal static class ConsoleRestSelfCheck
 {
     private const string ProbeTable = "public.demo_customer";
 
+    /// <summary>自检入口：环境变量未开启时直接返回，不影响正常启动。</summary>
+    /// <param name="window">主窗口。</param>
     public static async Task RunAsync(ShellWindow window)
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
