@@ -9,31 +9,16 @@
 - 批次一律短分支 + PR，合并前过 build / test / format / AOT 四道门禁；并发 5，完成一个补一个。
 - 每条证据落 `artifacts/<batch>/`，文件名写清场景；本表「证据」列填绝对路径或 PR 号。
 
-## 2. 台账剩余（21 条）
+## 2. 台账剩余（0 条，2026-12-07 B13 收口）
 
-| # | action id | 模块 | 台账现状 | 归属批次 | 负责人 | 状态 | 证据 |
-| ---: | --- | --- | --- | --- | --- | --- | --- |
-| 1 | DatabaseView.SetAutoIntrospectionLevelAction | 数据库结构浏览 | 部分 | B10 | — | 待派 | — |
-| 2 | DatabaseView.SetColor.Settings | 数据库结构浏览 | 部分 | B10 | — | 待派 | — |
-| 3 | DatabaseView.SetColor.Share | 数据库结构浏览 | 部分 | B10 | — | 待派 | — |
-| 4 | DatabaseView.SetInheritedIntrospectionLevelAction | 数据库结构浏览 | 部分 | B10 | — | 待派 | — |
-| 5 | LocalHistory.ShowHistory | 版本控制与本地历史 | 部分 | B11 | — | 待派 | — |
-| 6 | DatabaseView.DeactivateAction | 数据库结构浏览 | 部分 | B5 | — | 待派 | — |
-| 7 | DatabaseView.Filter | 数据库结构浏览 | 部分 | B5 | — | 待派 | — |
-| 8 | DatabaseView.FullTextSearch | 数据库结构浏览 | 部分 | B5 | — | 待派 | — |
-| 9 | DatabaseView.ScrollFromEditor | 数据库结构浏览 | 部分 | B5 | — | 待派 | — |
-| 10 | DatabaseView.ShowDiff.Configured | 数据库结构浏览 | 部分 | B5 | — | 待派 | — |
-| 11 | DatabaseView.ShowNewImport | 数据库结构浏览 | 部分 | B5 | — | 待派 | — |
-| 12 | MethodHierarchy | 搜索与导航 | 部分 | B9 | — | 待派 | — |
-| 13 | MethodHierarchy.BaseOnThisMethod | 搜索与导航 | 部分 | B9 | — | 待派 | — |
-| 14 | GotoNextError | 搜索与导航 | 未实现 | B12 | — | 待派 | — |
-| 15 | GotoPreviousError | 搜索与导航 | 未实现 | B12 | — | 待派 | — |
-| 16 | DatabaseView.DataSourceFromModel | 数据库结构浏览 | 未实现 | B5 | — | 待派 | — |
-| 17 | DatabaseView.ImportDataSources | 数据库结构浏览 | 未实现 | B5 | — | 待派 | — |
-| 18 | DatabaseView.LayoutSqlDataSource | 数据库结构浏览 | 未实现 | B5 | — | 待派 | — |
-| 19 | DatabaseView.OpenDataSourcesXml | 数据库结构浏览 | 未实现 | B5 | — | 待派 | — |
-| 20 | DatabaseView.OpenSqlDialects | 数据库结构浏览 | 未实现 | B5 | — | 待派 | — |
-| 21 | DatabaseView.OpenSqlResolutionScopes | 数据库结构浏览 | 未实现 | B5 | — | 待派 | — |
+2026-12-07 之前剩余 45 部分 + 73 未实现；经 B2/B6/B7/B8/B9-B12 回填 97 条、B13 复核回填 21 条后，**数据库核心域已无「部分 / 未实现」**。
+
+复算（`%TEMP%\ds-coverage\recompute-coverage.ps1`）：
+
+- 已实现 501 / 部分 0 / 未实现 0 / 不做（边界）2365（合计 2866）
+- 数据库域覆盖率 **88.9%**；全量参考覆盖率 17.7%
+
+逐条明细见 `docs/datagrip-coverage.md` 附录 A；本批闭合记录见 PR #22 描述与 `artifacts/b13/b13-report.md`。
 
 ## 3. 重做与缺陷（优先于新功能）
 
