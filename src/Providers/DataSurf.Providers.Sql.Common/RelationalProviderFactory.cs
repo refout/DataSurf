@@ -39,7 +39,13 @@ public abstract class RelationalProviderFactory : IProviderFactory
             }
         }
 
-        return CreateSession(connection, profile.ReadOnly);
+        var session = CreateSession(connection, profile.ReadOnly);
+        if (session is RelationalSession relational)
+        {
+            relational.CommandTimeoutSeconds = profile.CommandTimeoutSeconds;
+        }
+
+        return session;
     }
 
     protected abstract DbConnection CreateConnection(string connectionString);

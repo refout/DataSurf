@@ -13,4 +13,8 @@
     <PackageReference Include="Npgsql" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="DataSurf.ContractTests" />
+  </ItemGroup>
+
 </Project>

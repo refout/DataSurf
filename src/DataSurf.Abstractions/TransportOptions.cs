@@ -1,10 +1,12 @@
 namespace DataSurf.Abstractions;
 
-/// <summary>TLS 校验强度。Prefer 允许明文回退，Require 加密但不校验证书，VerifyFull 校验证书链与主机名。</summary>
+/// <summary>TLS 校验强度。Disable 不加密；Prefer 允许明文回退；Require 加密但不校验证书；VerifyCA 校验证书链但不校验主机名；VerifyFull 校验证书链与主机名。</summary>
 public enum TlsMode
 {
+    Disable,
     Prefer,
     Require,
+    VerifyCA,
     VerifyFull,
 }
 

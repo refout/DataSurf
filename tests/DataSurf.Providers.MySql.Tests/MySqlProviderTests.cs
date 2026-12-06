@@ -119,6 +119,37 @@ public class MySqlProviderTests
         Assert.Contains("auto_increment", dialect.IdentitySuffix("int"), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(TlsMode.Disable, MySqlSslMode.None)]
+    [InlineData(TlsMode.Prefer, MySqlSslMode.Preferred)]
+    [InlineData(TlsMode.Require, MySqlSslMode.Required)]
+    [InlineData(TlsMode.VerifyCA, MySqlSslMode.VerifyCA)]
+    [InlineData(TlsMode.VerifyFull, MySqlSslMode.VerifyFull)]
+    public void TlsMode_MapsToMySqlSslMode(TlsMode mode, MySqlSslMode expected)
+    {
+        var profile = new ConnectionProfile(
+            "mysql",
+            "probe",
+            "Server=db.local;Database=app",
+            Tls: new TlsOptions(mode));
+
+        var builder = new MySqlConnectionStringBuilder(MySqlProviderFactory.BuildConnectionString(profile));
+        Assert.Equal(expected, builder.SslMode);
+    }
+
+    [Fact]
+    public void ConnectTimeout_GoesIntoMySqlBuilder()
+    {
+        var profile = new ConnectionProfile(
+            "mysql",
+            "probe",
+            "Server=db.local;Database=app",
+            ConnectTimeoutSeconds: 9);
+
+        var builder = new MySqlConnectionStringBuilder(MySqlProviderFactory.BuildConnectionString(profile));
+        Assert.Equal(9u, builder.ConnectionTimeout);
+    }
+
     /// <summary>对话框拼出来的连接串必须能被驱动原样解析，编辑时才能往返。</summary>
     [Fact]
     public void DialogConnectionString_RoundTripsThroughDriverBuilder()

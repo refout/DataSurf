@@ -14,7 +14,7 @@ public static class TlsFailureHint
     /// <returns>面向调用方的异常；不构成证书链/TLS 问题时返回 null。</returns>
     public static ProviderException? Explain(TlsMode mode, string message, Exception? inner)
     {
-        if (mode != TlsMode.VerifyFull)
+        if (mode is not (TlsMode.VerifyCA or TlsMode.VerifyFull))
         {
             return null;
         }
@@ -28,10 +28,13 @@ public static class TlsFailureHint
 
         if (certificate)
         {
+            var scope = mode == TlsMode.VerifyCA
+                ? "证书链校验失败"
+                : "证书链与主机名校验失败";
             return new ProviderException(
                 ProviderErrorKind.Authentication,
-                "证书链校验失败：缺少受信任的根证书，或服务端用的是自签证书。"
-                + "请提供根证书文件，或把 TLS 模式改为「要求加密」（仍加密，但不校验证书链）。"
+                scope + "：缺少受信任的根证书，或服务端用的是自签证书。"
+                + "请提供受信任的根证书文件，或把 TLS 模式改为「要求加密」（仍加密，但不校验证书链）。"
                 + "原始错误：" + text,
                 inner);
         }

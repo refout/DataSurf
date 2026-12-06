@@ -28,24 +28,35 @@ public sealed class SqlServerProviderFactory : RelationalProviderFactory
     /// TLS 并进连接串。SqlClient 只认 Encrypt/TrustServerCertificate，不能指定根证书与
     /// 客户端证书，所以这两种配置直接拒绝，不给“看起来生效”的假象。
     /// </summary>
-    protected override DbConnection CreateConnection(ConnectionProfile profile)
+    /// <summary>
+    /// TLS 并进连接串。SqlClient 只认 Encrypt/TrustServerCertificate，不能指定根证书与
+    /// 客户端证书，所以这两种配置直接拒绝，不给“看起来生效”的假象。
+    /// </summary>
+    internal static string BuildConnectionString(ConnectionProfile profile)
     {
-        if (profile.Tls is not { } tls)
+        if (profile.Tls is { } tls)
         {
-            return CreateConnection(profile.ConnectionString);
-        }
-
-        if (tls.RootCertificate is { Length: > 0 } || tls.ClientCertificate is { Length: > 0 } || tls.ClientKey is { Length: > 0 })
-        {
-            throw new ProviderException(
-                ProviderErrorKind.Authentication,
-                "SQL Server 驱动不支持按文件指定根证书或客户端证书，只能在系统证书库里部署；已拒绝连接以避免降级为不校验证书");
+            if (tls.RootCertificate is { Length: > 0 } || tls.ClientCertificate is { Length: > 0 } || tls.ClientKey is { Length: > 0 })
+            {
+                throw new ProviderException(
+                    ProviderErrorKind.Authentication,
+                    "SQL Server 驱动不支持按文件指定根证书或客户端证书，只能在系统证书库里部署；已拒绝连接以避免降级为不校验证书");
+            }
         }
 
         var builder = new SqlConnectionStringBuilder(profile.ConnectionString);
-        switch (tls.Mode)
+        switch (profile.Tls?.Mode ?? TlsMode.Prefer)
         {
+            case TlsMode.Disable:
+                builder.Encrypt = SqlConnectionEncryptOption.Optional;
+                builder.TrustServerCertificate = true;
+                break;
             case TlsMode.Require:
+                builder.Encrypt = SqlConnectionEncryptOption.Mandatory;
+                builder.TrustServerCertificate = false;
+                break;
+            case TlsMode.VerifyCA:
+                // Mandatory 校验证书链但不校验主机名，等价 PG verify-ca；不勾选信任服务器证书。
                 builder.Encrypt = SqlConnectionEncryptOption.Mandatory;
                 builder.TrustServerCertificate = false;
                 break;
@@ -59,8 +70,16 @@ public sealed class SqlServerProviderFactory : RelationalProviderFactory
                 break;
         }
 
-        return new SqlConnection(builder.ConnectionString);
+        if (profile.ConnectTimeoutSeconds is { } connectTimeout and > 0)
+        {
+            builder.ConnectTimeout = connectTimeout;
+        }
+
+        return builder.ConnectionString;
     }
+
+    protected override DbConnection CreateConnection(ConnectionProfile profile) =>
+        new SqlConnection(BuildConnectionString(profile));
 
     protected override IDbSession CreateSession(DbConnection connection, bool readOnly) =>
         new SqlServerSession((SqlConnection)connection, readOnly);

@@ -30,7 +30,8 @@ public sealed class SshTunnel : ILocalForward
         string targetHost,
         int targetPort,
         KnownHosts knownHosts,
-        TimeSpan? timeout = null)
+        TimeSpan? timeout = null,
+        CancellationToken cancellationToken = default)
     {
         var authentication = BuildAuthentication(options);
         var connectionInfo = new ConnectionInfo(
@@ -72,11 +73,18 @@ public sealed class SshTunnel : ILocalForward
 
         try
         {
-            client.Connect();
+            var connectTask = Task.Run(() => client.Connect(), cancellationToken);
+            connectTask.Wait(cancellationToken);
+            connectTask.GetAwaiter().GetResult();
             var port = new ForwardedPortLocal("127.0.0.1", 0u, targetHost, (uint)targetPort);
             client.AddForwardedPort(port);
             port.Start();
             return new SshTunnel(client, port);
+        }
+        catch (OperationCanceledException)
+        {
+            client.Dispose();
+            throw new ProviderException(ProviderErrorKind.Cancelled, "SSH 隧道建立已取消");
         }
         catch (ProviderException)
         {

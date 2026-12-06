@@ -10,7 +10,7 @@ public static class ConnectionSecretSplitter
     public static (string Sanitized, string? Secret) Split(string providerId, string connectionString) =>
         providerId.ToLowerInvariant() switch
         {
-            "postgres" or "postgresql" => SplitKeyValue(connectionString, "password"),
+            "postgres" or "postgresql" or "mysql" or "sqlserver" or "sqlserverms" => SplitKeyValue(connectionString, "password"),
             "redis" => SplitRedis(connectionString),
             _ => (connectionString, null),
         };
@@ -25,7 +25,7 @@ public static class ConnectionSecretSplitter
 
         return providerId.ToLowerInvariant() switch
         {
-            "postgres" or "postgresql" => AppendKeyValue(connectionString, "Password", secret),
+            "postgres" or "postgresql" or "mysql" or "sqlserver" or "sqlserverms" => AppendKeyValue(connectionString, "Password", secret),
             "redis" => AppendRedis(connectionString, secret),
             _ => connectionString,
         };

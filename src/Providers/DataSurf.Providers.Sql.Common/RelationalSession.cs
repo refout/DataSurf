@@ -32,6 +32,9 @@ public abstract class RelationalSession : IDbSession
 
     public bool ReadOnly { get; }
 
+    /// <summary>命令超时（秒）；null 走驱动默认，0 表示不限时。由工厂从连接配置灌入。</summary>
+    protected internal int? CommandTimeoutSeconds { get; set; }
+
     public bool InTransaction => _transaction is not null;
 
     /// <summary>单次读取的行数上限，超出即截断并在结果里标注。</summary>
@@ -133,6 +136,7 @@ public abstract class RelationalSession : IDbSession
             await using var command = _connection.CreateCommand();
             command.CommandText = text;
             command.Transaction = _transaction;
+            ApplyTimeout(command);
             if (parameters is { Count: > 0 })
             {
                 for (var i = 0; i < parameters.Count; i++)
@@ -282,6 +286,7 @@ public abstract class RelationalSession : IDbSession
         {
             await using var command = _connection.CreateCommand();
             command.CommandText = PingSql;
+            ApplyTimeout(command);
             await command.ExecuteScalarAsync(cancellationToken);
             return true;
         }, cancellationToken);
@@ -367,6 +372,14 @@ public abstract class RelationalSession : IDbSession
     }
 
     protected DbConnection Connection => _connection;
+
+    private void ApplyTimeout(DbCommand command)
+    {
+        if (CommandTimeoutSeconds is { } timeout and >= 0)
+        {
+            command.CommandTimeout = timeout;
+        }
+    }
 
     protected abstract string PingSql { get; }
 

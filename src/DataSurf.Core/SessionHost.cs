@@ -45,7 +45,7 @@ public sealed class SessionHost : IAsyncDisposable
 
             // 代理链路同样只改回环端口，provider 拿到的仍是普通连接串
             var (proxyHost, proxyPort) = TunnelTarget.Resolve(profile.ProviderId, profile.ConnectionString);
-            var proxyTunnel = ProxyTunnel.Open(proxyOptions, proxyHost, proxyPort);
+            var proxyTunnel = ProxyTunnel.Open(proxyOptions, proxyHost, proxyPort, TunnelTimeout(profile), cancellationToken);
             try
             {
                 var forwarded = profile with
@@ -67,7 +67,7 @@ public sealed class SessionHost : IAsyncDisposable
 
         // 先起隧道再把连接串改写到回环端口：provider 拿到的仍是普通连接串
         var (host, port) = TunnelTarget.Resolve(profile.ProviderId, profile.ConnectionString);
-        var tunnel = SshTunnel.Open(tunnelOptions, host, port, _knownHosts);
+        var tunnel = SshTunnel.Open(tunnelOptions, host, port, _knownHosts, TunnelTimeout(profile), cancellationToken);
         try
         {
             var forwarded = profile with
@@ -86,6 +86,11 @@ public sealed class SessionHost : IAsyncDisposable
             throw;
         }
     }
+
+    private static TimeSpan? TunnelTimeout(ConnectionProfile profile) =>
+        profile.ConnectTimeoutSeconds is { } seconds and > 0
+            ? TimeSpan.FromSeconds(seconds)
+            : null;
 
     public async ValueTask DisposeAsync()
     {
