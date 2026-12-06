@@ -49,7 +49,10 @@ internal sealed class UsageResultsPanel : Window
         new(UsageGroupingMode.ShortFilePath, "短文件名"),
     };
 
-    internal sealed record GroupingOption(UsageGroupingMode Mode, string Label);
+    internal sealed record GroupingOption(UsageGroupingMode Mode, string Label)
+    {
+        public override string ToString() => Label;
+    }
 
     private UsageResultsPanel(
         IDbSession session,
@@ -200,7 +203,6 @@ internal sealed class UsageResultsPanel : Window
         {
             MinWidth = 150,
             ItemsSource = GroupingOptions,
-            DisplayMemberBinding = new global::Avalonia.Data.Binding("Label"),
         };
         groupingBox.SelectionChanged += (_, _) =>
         {
