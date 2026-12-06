@@ -735,6 +735,11 @@ public partial class App
             await ProjectViewSelfCheck.RunAsync(window);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_WS4") == "1")
+        {
+            await WorkspaceWs4SelfCheck.RunAsync(window);
+        }
+
         return (false, selfCheckFailed);
     }
 }

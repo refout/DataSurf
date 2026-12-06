@@ -275,6 +275,8 @@ internal sealed partial class ShellWindow : Window
 
     private readonly SearchPalette _search = new();
 
+    private readonly UsageHighlightController _usageController;
+
     private readonly QuickDocPanel _quickDoc = new();
 
     private readonly FileHistoryStore _fileHistory = FileHistoryStore.CreateDefault();
@@ -481,6 +483,7 @@ internal sealed partial class ShellWindow : Window
         _editor.TextArea.LeftMargins.Insert(0, _bookmarkMargin);
         _editor.TextArea.TextView.LineTransformers.Add(_bookmarkColorizer);
         _editor.TextArea.TextView.LineTransformers.Add(_colorizer);
+        _usageController = new UsageHighlightController(_editor);
         _editor.TextArea.Caret.PositionChanged += (_, _) => TrackNavigationPoint();
         _overlay = new SqlDiagnosticOverlay(_editor);
         _editor.TextArea.TextEntered += OnTextEntered;

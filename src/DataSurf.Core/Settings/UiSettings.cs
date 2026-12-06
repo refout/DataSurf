@@ -93,6 +93,9 @@ public sealed class UiSettings
     /// <summary>结构树里被隐藏的模式，按连接名分开存；没有条目就是全显示。</summary>
     public Dictionary<string, List<string>> HiddenSchemas { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>收藏对象清单（编码后的引用串），由收藏模型读写。</summary>
+    public List<string> FavoriteRefs { get; set; } = new();
+
     /// <summary>默认落在 %APPDATA%\DataSurf\ui.json。</summary>
     public static UiSettings CreateDefault()
     {
@@ -262,6 +265,15 @@ public sealed class UiSettings
                     settings.HiddenSchemas[connection.Name] = names;
                 }
             }
+
+            if (root.TryGetProperty("favoriteRefs", out var favorites) && favorites.ValueKind == JsonValueKind.Array)
+            {
+                settings.FavoriteRefs = favorites.EnumerateArray()
+                    .Select(static item => item.GetString())
+                    .Where(static reference => !string.IsNullOrWhiteSpace(reference))
+                    .Select(static reference => reference!)
+                    .ToList();
+            }
         }
         catch (JsonException)
         {
@@ -328,6 +340,13 @@ public sealed class UiSettings
             }
 
             writer.WriteEndObject();
+            writer.WriteStartArray("favoriteRefs");
+            foreach (var reference in FavoriteRefs)
+            {
+                writer.WriteStringValue(reference);
+            }
+
+            writer.WriteEndArray();
             writer.WriteString("savedAt", DateTimeOffset.Now.ToString("O", CultureInfo.InvariantCulture));
             writer.WriteEndObject();
             writer.Flush();
