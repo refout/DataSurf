@@ -135,6 +135,9 @@ internal static class DataEditAdvSelfCheck
             var export = ExportCheck(sample, detail);
             passed += export.CsvOk + export.JsonOk + export.XlsxOk;
 
+            // 在线四库互搬：PG→MySQL→MSSQL→SQLite→PG，各 1000 行 + 抽样回查。
+            await RunReplicationAsync(detail);
+
             var copyRowsText = copyRows > 0 ? copyRows.ToString() : "0";
             Console.WriteLine("DATAEDIT value_null=" + valueNull + " date=" + dateKind + " bool=" + boolKind
                               + " bulk_=" + bulk + " transpose=" + transpose + " aggregate=" + aggregate
@@ -273,6 +276,119 @@ internal static class DataEditAdvSelfCheck
         return (csvOk, jsonOk, xlsxOk);
     }
 
+    private static async Task RunReplicationAsync(List<string> detail)
+    {
+        if (Environment.GetEnvironmentVariable("DS_UI_DATAEDIT_REPL") != "1" || App.Host is null)
+        {
+            return;
+        }
+
+        var ct = CancellationToken.None;
+        var sqlitePath = Path.Combine(Path.GetTempPath(), "datasurf-repl-probe.db");
+        var profiles = new Dictionary<string, (string Id, string Name, string Conn)>
+        {
+            ["pg"] = ("postgres", "PostgreSQL 探针",
+                "Host=10.0.0.10;Port=54321;Username=postgres;Password=88888888;Database=datasurf_probe"),
+            ["mysql"] = ("mysql", "MySQL 探针",
+                "Host=10.0.0.10;Port=33306;Username=root;Password=88888888;Database=datasurf_probe"),
+            ["mssql"] = ("sqlserver", "SQL Server 探针",
+                "Server=10.0.0.10,31433;User ID=sa;Password=DataSurf2026x;Database=datasurf_probe;TrustServerCertificate=True;Encrypt=Optional"),
+            ["sqlite"] = ("sqlite", "SQLite 临时库", "Data Source=" + sqlitePath),
+        };
+
+        IDbSession? pg = null;
+        IDbSession? mysql = null;
+        IDbSession? mssql = null;
+        IDbSession? sqlite = null;
+        try
+        {
+            pg = await OpenProbeAsync(profiles["pg"], ct);
+            mysql = await OpenProbeAsync(profiles["mysql"], ct);
+            mssql = await OpenProbeAsync(profiles["mssql"], ct);
+            sqlite = await OpenProbeAsync(profiles["sqlite"], ct);
+
+            foreach (var session in new[] { pg, mysql, mssql, sqlite })
+            {
+                foreach (var stale in new[] { "ds_repl_mysql", "ds_repl_mssql", "ds_repl_sqlite", "ds_repl_pgback" })
+                {
+                    await session.ExecuteAsync("drop table if exists " + stale, ct);
+                }
+            }
+
+            await SeedSourceAsync(pg, "ds_repl_src", 1000, ct);
+
+            var steps = new (string From, string To, IDbSession Src, string SrcTable, IDbSession Dst, string DstTable)[]
+            {
+                ("pg", "mysql", pg, "ds_repl_src", mysql, "ds_repl_mysql"),
+                ("mysql", "mssql", mysql, "ds_repl_mysql", mssql, "ds_repl_mssql"),
+                ("mssql", "sqlite", mssql, "ds_repl_mssql", sqlite, "ds_repl_sqlite"),
+                ("sqlite", "pg", sqlite, "ds_repl_sqlite", pg, "ds_repl_pgback"),
+            };
+
+            foreach (var step in steps)
+            {
+                var result = await TableCopyReplication.ReplicateAsync(
+                    step.Src, step.SrcTable, step.Dst, step.DstTable, 1000, ct);
+                var skipped = string.Join(",", result.SkippedColumns);
+                var line = step.From + "->" + step.To + " rows=" + result.TargetRows
+                           + " sample_match=" + result.SampleMatched + "/" + result.SampleChecked
+                           + " skipped=[" + skipped + "] ok=" + (result.Ok ? 1 : 0);
+                if (!string.IsNullOrEmpty(result.Error))
+                {
+                    line += " err=" + result.Error;
+                }
+
+                Console.WriteLine("REPL " + line);
+                detail.Add(line);
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("REPL_ERR=" + ex.GetType().Name + ":" + ex.Message);
+            detail.Add("repl error=" + ex.Message);
+        }
+        finally
+        {
+            foreach (var session in new[] { pg, mysql, mssql, sqlite })
+            {
+                if (session is not null)
+                {
+                    await session.DisposeAsync();
+                }
+            }
+        }
+    }
+
+    private static Task<IDbSession> OpenProbeAsync((string Id, string Name, string Conn) profile, CancellationToken ct) =>
+        App.Host!.OpenAsync(new ConnectionProfile(profile.Id, profile.Name, profile.Conn), ct);
+
+    private static async Task SeedSourceAsync(IDbSession session, string table, int count, CancellationToken ct)
+    {
+        await session.ExecuteAsync("drop table if exists " + table, ct);
+        await session.ExecuteAsync(
+            "create table " + table + "(id bigint primary key, name text, active text, born text, payload text)", ct);
+
+        var columns = new[]
+        {
+            new ColumnInfo("id", "bigint", false, 0, IsPrimaryKey: true),
+            new ColumnInfo("name", "text", true, 1),
+            new ColumnInfo("active", "text", true, 2),
+            new ColumnInfo("born", "text", true, 3),
+            new ColumnInfo("payload", "text", true, 4),
+        };
+        var rows = Enumerable.Range(1, count).Select(index => new object?[]
+        {
+            (long)index,
+            "row-" + index,
+            index % 2 == 0 ? "true" : "false",
+            new DateTime(2024, 1, 1).AddDays(index).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
+            "payload-" + index,
+        }).ToList();
+
+        var mappings = TableCopyPlanner.Map(columns, columns);
+        await TableCopyExecutor.ExecuteAsync(session, string.Empty, table, mappings, rows, SqlParameterStyle.Named, null, ct);
+    }
+
     private static async Task CaptureShotsAsync(ShellWindow window, ResultGridView? grid)
     {
         var shotDir = Environment.GetEnvironmentVariable("DS_UI_DATAEDIT_SHOT");
@@ -317,6 +433,27 @@ internal static class DataEditAdvSelfCheck
             }
 
             index++;
+        }
+
+        try
+        {
+            var sample = BuildSample();
+            var dialog = CopyTableWindow.ShowFor(
+                window, null, "ds_copy_target", sample, CopyTableWindow.ProbeTargets());
+            if (dialog is not null)
+            {
+                await Task.Delay(300);
+                var copyPath = Path.Combine(shotDir, "dataedit-4-copy.png");
+                using var copyBitmap = new RenderTargetBitmap(new PixelSize(820, 620), new Vector(96, 96));
+                copyBitmap.Render(dialog);
+                copyBitmap.Save(copyPath, PngBitmapEncoderOptions.Default);
+                Console.WriteLine("SHOT=" + copyPath + " 760x620 dataedit-copy");
+                dialog.Close();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("DATAEDIT_SHOT_FAIL=copy " + ex.GetType().Name + ":" + ex.Message);
         }
     }
 }

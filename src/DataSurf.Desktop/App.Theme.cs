@@ -13,7 +13,9 @@ public partial class App
         var settings = UiSettings.CreateDefault();
         if (Environment.GetEnvironmentVariable("DS_THEME") is { Length: > 0 } theme)
         {
-            settings.DarkTheme = !theme.Equals("light", StringComparison.OrdinalIgnoreCase);
+            var light = theme.Equals("light", StringComparison.OrdinalIgnoreCase);
+            settings.DarkTheme = !light;
+            settings.ThemeMode = light ? "light" : "dark";
         }
 
         // 自检/截图用：用环境变量覆盖启动语言，便于在不写持久化设置的情况下核对 en-US / 伪本地化。

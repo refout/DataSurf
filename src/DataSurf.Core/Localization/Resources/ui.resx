@@ -582,6 +582,9 @@
   <data name="Transpose View…">
     <value>Transpose View…</value>
   </data>
+  <data name="Copy to Other Database…">
+    <value>Copy to Other Database…</value>
+  </data>
   <data name="Reset View">
     <value>Reset View</value>
   </data>

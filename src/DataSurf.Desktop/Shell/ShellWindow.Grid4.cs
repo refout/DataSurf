@@ -31,6 +31,26 @@ internal sealed partial class ShellWindow
         await Task.CompletedTask;
     }
 
+    private void OpenCopyTableDialog()
+    {
+        if (_session is null)
+        {
+            SetStatus("先连接一个数据源", error: true);
+            return;
+        }
+
+        var grid = ActiveGrid;
+        var result = grid.Result;
+        if (result is null || result.Rows.Count == 0)
+        {
+            SetStatus("当前没有可复制的结果");
+            return;
+        }
+
+        var table = string.IsNullOrEmpty(grid.TargetTable) ? "ds_copy_target" : grid.TargetTable;
+        CopyTableWindow.ShowFor(this, _session, table, result, CopyTableWindow.ProbeTargets());
+    }
+
     private async Task OpenGridAddColumnAsync()
     {
         if (_session is null)

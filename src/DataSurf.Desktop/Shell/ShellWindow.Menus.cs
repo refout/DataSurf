@@ -422,6 +422,7 @@ internal sealed partial class ShellWindow
             Item(Ui.T("Record View…"), () => { GridRecordWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
             Item(Ui.T("Chart View…"), () => { GridChartWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
             Item(Ui.T("Transpose View…"), () => { GridTransposeWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
+            Item(Ui.T("Copy to Other Database…"), () => { OpenCopyTableDialog(); return Task.CompletedTask; }),
             Item(Ui.T("Reset View"), () => { ActiveGrid.ResetView(); return Task.CompletedTask; }),
             Item(Ui.T("Columns…"), () => { GridColumnsWindow.ShowFor(ActiveGrid, this); return Task.CompletedTask; }),
             Item(Ui.T("Maximize Current Cell…"), () => { ShowCurrentCell(); return Task.CompletedTask; }),

@@ -582,6 +582,9 @@
   <data name="Transpose View…">
     <value>转置视图…</value>
   </data>
+  <data name="Copy to Other Database…">
+    <value>复制到其他库…</value>
+  </data>
   <data name="Reset View">
     <value>重置视图</value>
   </data>
