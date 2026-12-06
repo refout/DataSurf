@@ -56,6 +56,8 @@ internal static class SessionRecovery
         }
     }
 
+    /// <summary>覆盖写入最近一次未保存查询的快照；写失败不打断编辑。</summary>
+    /// <param name="snapshot">要保存的快照。</param>
     public static void Save(RecoverySnapshot snapshot)
     {
         try
@@ -82,6 +84,7 @@ internal static class SessionRecovery
         }
     }
 
+    /// <summary>删除恢复日志；删不掉留给下次覆盖。</summary>
     public static void Clear()
     {
         try
