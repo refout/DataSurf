@@ -1,0 +1,12 @@
+P3 B9_METHOD up=0 down=0 entries=0 routine=public.add_demo_total
+P3 B9_BASE upstream_only=1 up=0 both_down=0 base_down=0
+P3 B10_AUTO resolved=Level3 cols=75 indexes=17 L1_cols=0 L2_index=0 match_L3=1
+P3 B10_INHERIT inherit_L1_cols=0 L1_cols=0 inherit_L3_index=17 L3_index=17 follows_default=1
+P3 B10_RULES before=0 after=1 match_probe=1
+P3 B10_SHARE exported_tags=0 exported_rules=1 imported_rules=1 tags_match=1 rules_match=1
+P3 B11_HISTORY snapshots=8 preview_len=20 restore_match=1
+P3 B12_NEXT errors=1 moved=1 caret_line=1
+P3 B12_PREV errors=1 moved=1 caret_line=1
+P3=DONE session=postgres
+SHOT=C:\ds-wt-b13\artifacts\b13\pg-p3small-shot.png 1000x620
+UI_SHOT=PASS

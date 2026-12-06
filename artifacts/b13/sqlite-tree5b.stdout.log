@@ -1,0 +1,14 @@
+B5B_SEED seed probe=ready
+B5B_FILTER filter hits=2
+B5B_FILTER_RESET filter hits=0
+B5B_FULLTEXT fulltext dialect=sqlite hits=1
+B5B_SCROLL scroll ref=ds_b5_ft_view schema=main found=True target=main.ds_b5_ft_view
+B5B_COMPARE compare diff=0 summary=同一数据源自比：结构一致，无差异
+B5B_IMPORT import plan=1 verified=1 status=导入完成：1 / 1 条语句成功
+B5B_DEACTIVATE deactivate name=ds-b5-deactivated state=deactivated
+B5B_REACTIVATE reactivate name=ds-b5-deactivated state=active
+B5B_DIALECTS dialects count=4 current=sqlite
+B5B_SCOPES scope file=on paths=1/1 disabled=
+B5B_TEARDOWN teardown probe=dropped
+SHOT=C:\ds-wt-b13\artifacts\b13\sqlite-tree5b-shot.png 1000x620
+UI_SHOT=PASS
