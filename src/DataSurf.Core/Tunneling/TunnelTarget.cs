@@ -11,7 +11,9 @@ public static class TunnelTarget
     public static (string Host, int Port) Resolve(string providerId, string connectionString) =>
         providerId.ToLowerInvariant() switch
         {
-            "postgres" or "postgresql" => ResolveKeyValue(connectionString, 5432),
+            "postgres" or "postgresql" => ResolveEndpoint(connectionString, 5432, "host"),
+            "mysql" => ResolveEndpoint(connectionString, 3306, "server", "host"),
+            "sqlserver" or "sqlserverms" => ResolveSqlServer(connectionString),
             "redis" => ResolveRedis(connectionString, 6379),
             "sqlite" => throw new ProviderException(
                 ProviderErrorKind.Unknown,
@@ -23,15 +25,27 @@ public static class TunnelTarget
     public static string Rewrite(string providerId, string connectionString, int localPort) =>
         providerId.ToLowerInvariant() switch
         {
-            "postgres" or "postgresql" => RewriteKeyValue(connectionString, localPort),
+            "postgres" or "postgresql" => RewriteEndpoint(connectionString, localPort, "Host"),
+            "mysql" => RewriteEndpoint(connectionString, localPort, "Server"),
+            "sqlserver" or "sqlserverms" => RewriteSqlServer(connectionString, localPort),
             "redis" => RewriteRedis(connectionString, localPort),
             _ => throw new ProviderException(ProviderErrorKind.Unknown, "该 provider 未定义隧道改写规则：" + providerId),
         };
 
-    private static (string Host, int Port) ResolveKeyValue(string connectionString, int defaultPort)
+    private static (string Host, int Port) ResolveEndpoint(string connectionString, int defaultPort, params string[] hostKeys)
     {
         var map = ParseKeyValue(connectionString);
-        if (!map.TryGetValue("host", out var host) || string.IsNullOrWhiteSpace(host))
+        string? host = null;
+        foreach (var key in hostKeys)
+        {
+            if (map.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value))
+            {
+                host = value;
+                break;
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(host))
         {
             throw new ProviderException(ProviderErrorKind.Unknown, "连接串缺少 Host，无法确定隧道目标");
         }
@@ -45,23 +59,66 @@ public static class TunnelTarget
         return (host, port);
     }
 
-    private static string RewriteKeyValue(string connectionString, int localPort)
+    private static (string Host, int Port) ResolveSqlServer(string connectionString)
     {
-        var pairs = connectionString
-            .Split(';', StringSplitOptions.RemoveEmptyEntries)
-            .Select(static segment => segment.Split('=', 2))
-            .Where(static parts => parts.Length == 2)
-            .Select(static parts => (Key: parts[0].Trim(), Value: parts[1].Trim()))
-            .Where(static pair => !string.Equals(pair.Key, "host", StringComparison.OrdinalIgnoreCase)
-                && !string.Equals(pair.Key, "port", StringComparison.OrdinalIgnoreCase)
-                && !string.Equals(pair.Key, "server", StringComparison.OrdinalIgnoreCase))
+        var map = ParseKeyValue(connectionString);
+        if (!map.TryGetValue("server", out var server) || string.IsNullOrWhiteSpace(server))
+        {
+            if (!map.TryGetValue("host", out server) || string.IsNullOrWhiteSpace(server))
+            {
+                throw new ProviderException(ProviderErrorKind.Unknown, "连接串缺少 Server，无法确定隧道目标");
+            }
+        }
+
+        var port = 1433;
+        var comma = server.IndexOf(',', StringComparison.Ordinal);
+        if (comma >= 0)
+        {
+            var portText = server[(comma + 1)..];
+            server = server[..comma];
+            if (int.TryParse(portText, out var inlinePort) && inlinePort > 0)
+            {
+                port = inlinePort;
+            }
+        }
+
+        if (map.TryGetValue("port", out var raw) && int.TryParse(raw, out var parsed) && parsed > 0)
+        {
+            port = parsed;
+        }
+
+        return (server, port);
+    }
+
+    private static string RewriteEndpoint(string connectionString, int localPort, string hostLabel)
+    {
+        var pairs = StripEndpointSegments(connectionString)
             .Select(static pair => pair.Key + "=" + pair.Value)
             .ToList();
 
         pairs.Insert(0, "Port=" + localPort);
-        pairs.Insert(0, "Host=127.0.0.1");
+        pairs.Insert(0, hostLabel + "=127.0.0.1");
         return string.Join(';', pairs) + ";";
     }
+
+    private static string RewriteSqlServer(string connectionString, int localPort)
+    {
+        var kept = StripEndpointSegments(connectionString)
+            .Select(static pair => pair.Key + "=" + pair.Value)
+            .ToList();
+
+        kept.Insert(0, "Server=127.0.0.1," + localPort);
+        return string.Join(';', kept) + ";";
+    }
+
+    private static List<(string Key, string Value)> StripEndpointSegments(string connectionString) =>
+        connectionString
+            .Split(';', StringSplitOptions.RemoveEmptyEntries)
+            .Select(static segment => segment.Split('=', 2))
+            .Where(static parts => parts.Length == 2)
+            .Select(static parts => (Key: parts[0].Trim(), Value: parts[1].Trim()))
+            .Where(static pair => !IsEndpointKey(pair.Key))
+            .ToList();
 
     private static (string Host, int Port) ResolveRedis(string connectionString, int defaultPort)
     {
@@ -151,19 +208,10 @@ public static class TunnelTarget
         return false;
     }
 
-    private static bool IsEndpointKey(string segment)
-    {
-        var separator = segment.IndexOf('=', StringComparison.Ordinal);
-        if (separator <= 0)
-        {
-            return false;
-        }
-
-        var key = segment[..separator].Trim();
-        return string.Equals(key, "host", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(key, "server", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(key, "port", StringComparison.OrdinalIgnoreCase);
-    }
+    private static bool IsEndpointKey(string key) =>
+        string.Equals(key, "host", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(key, "server", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(key, "port", StringComparison.OrdinalIgnoreCase);
 
     private static Dictionary<string, string> ParseKeyValue(string connectionString)
     {

@@ -155,7 +155,7 @@ internal static class DsrcSecSelfCheck
         var sshHost = Environment.GetEnvironmentVariable("DS_SSH_HOST");
         if (string.IsNullOrWhiteSpace(sshHost))
         {
-            return (false, "SKIP:DS_SSH_HOST 未设置；本地无 sshd/容器，SSH 三认证证据见 CI SshProbe 与报告");
+            return (false, "SKIP:DS_SSH_HOST 未设置，跳过实时隧道；SSH 本机/CI 证据见 dsrc-sec-report.md");
         }
 
         var tunnel = new SshTunnelOptions(
@@ -183,7 +183,7 @@ internal static class DsrcSecSelfCheck
         var proxyHost = Environment.GetEnvironmentVariable("DS_PROXY_HOST");
         if (string.IsNullOrWhiteSpace(proxyHost))
         {
-            return (false, "SKIP:DS_PROXY_HOST 未设置；本地无代理，代理握手证据见单测与报告");
+            return (false, "SKIP:DS_PROXY_HOST 未设置，跳过实时代理；代理回环桩证据见 dsrc-sec-report.md");
         }
 
         var kind = Environment.GetEnvironmentVariable("DS_PROXY_KIND") == "http"
