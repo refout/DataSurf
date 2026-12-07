@@ -404,7 +404,7 @@ internal sealed partial class SchemaTree
     }
 
     /// <summary>
-    /// 表/视图右键。按 DataGrip 的分组来，不把十几个命令平铺成一列：
+    /// 表/视图右键。按 DataGrip 的分组来，不把命令平铺成一列：
     /// 新建、修改表、复制/粘贴、编辑数据、刷新、重命名，后面才是文档、SQL 脚本、对象操作和导入导出。
     /// </summary>
     private ContextMenu BuildObjectMenu(ObjectRef reference, IDbSession session)

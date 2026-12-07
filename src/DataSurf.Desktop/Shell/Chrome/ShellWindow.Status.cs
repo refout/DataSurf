@@ -10,7 +10,7 @@ namespace DataSurf.Desktop.Shell.Chrome;
 /// </summary>
 internal sealed partial class ShellWindow
 {
-    /// <summary>右下角的轻提示：不抢焦点、不拦鼠标，几秒后自己消失。</summary>
+    /// <summary>右下角的轻提示：不抢焦点、不拦鼠标，5 秒后自动消失。</summary>
     private void ShowToast(string text)
     {
         _toastText.Text = text;
@@ -262,7 +262,7 @@ internal sealed partial class ShellWindow
         return result;
     }
 
-    /// <summary>在当前控制台里上下翻查询历史；翻到最新再往下回到翻之前的草稿。</summary>
+    /// <summary>在当前控制台里上下翻查询历史；到最新条目后继续向下，回到未翻阅时的草稿。</summary>
     private void NavigateHistory(int direction)
     {
         var entries = _history.Snapshot()

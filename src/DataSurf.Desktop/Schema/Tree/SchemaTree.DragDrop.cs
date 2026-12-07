@@ -146,7 +146,7 @@ internal sealed partial class SchemaTree
 
         // 两个坑叠在一起：一是在 PointerReleased 的调用栈里 Open，菜单会被同一次右键释放
         // 当成“点到外面”立刻关掉；二是按 TreeViewItem 定位会被树里的负边距带偏，
-        // 菜单开到屏幕外。排到本次输入处理之后再开，并固定按鼠标位置展开。
+        // 菜单开到屏幕外。菜单在当前输入处理结束后再开，并固定按鼠标位置展开。
         item.IsSelected = true;
         e.Handled = true;
         Dispatcher.UIThread.Post(

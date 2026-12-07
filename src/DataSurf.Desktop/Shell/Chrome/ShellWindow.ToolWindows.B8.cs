@@ -187,24 +187,4 @@ internal sealed partial class ShellWindow
         _editor.TextArea.Caret.Offset = Math.Clamp(diagnostic.Start, 0, length);
         _editor.Focus();
     }
-
-    // ------------------------------------------------------------------ 自检回读
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 }

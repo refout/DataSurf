@@ -22,7 +22,7 @@ internal enum TreeConnectionState
 
 /// <summary>
 /// 左侧结构树。按需展开：点开哪层才查哪层，
-/// 连上就全量拉一遍的做法在几千张表的库上会直接卡住。
+/// 连上即全量预拉会在大库上卡住。
 /// </summary>
 internal sealed partial class SchemaTree
 {

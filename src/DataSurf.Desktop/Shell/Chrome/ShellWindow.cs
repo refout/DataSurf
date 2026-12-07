@@ -106,14 +106,14 @@ internal sealed partial class ShellWindow : Window
     /// <summary>当前连接名，树的隐藏模式按它分组存。</summary>
     private string _connectionName = "默认连接";
 
-    /// <summary>本次连接的会话号与开始时间，审计摘要用。</summary>
+    /// <summary>当前连接的会话号与开始时间，审计摘要用。</summary>
     private string _sessionId = string.Empty;
 
     private DateTimeOffset _sessionStarted = DateTimeOffset.Now;
 
     private IReadOnlyList<string> _hiddenSchemas = Array.Empty<string>();
 
-    /// <summary>“搜索全部模式”之后补进来的候选，换连接时清空。</summary>
+    /// <summary>搜索全部模式追加的候选；换连接时清空。</summary>
     private readonly List<SearchEntry> _extraSearchEntries = new();
 
     /// <summary>意图通道的桌面端监听器与正在排队的草稿。</summary>
@@ -571,7 +571,7 @@ internal sealed partial class ShellWindow : Window
 
     private Window? _planCompareWindow;
 
-    /// <summary>执行键：16 号实心三角，颜色 #4B7D4F。</summary>
+    /// <summary>执行键：16 px 实心三角，颜色 #4B7D4F。</summary>
     private Button? _runButton;
 
     private static readonly HashSet<string> SqlKeywordSet = new(StringComparer.OrdinalIgnoreCase)

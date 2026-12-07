@@ -9,7 +9,7 @@ using DataSurf.Core.Import;
 
 namespace DataSurf.Desktop.Schema.Ddl;
 /// <summary>
-/// 导入数据：选文件、对列、看前 100 行预览、选错误策略，然后分批写。
+/// 导入数据：选文件、对列、预览前 100 行、选错误策略，再分批写入。
 /// 执行中只显示已提交行数，取消即回滚单事务模式。
 /// </summary>
 internal sealed class ImportWindow : Window
@@ -97,7 +97,7 @@ internal sealed class ImportWindow : Window
         };
     }
 
-    /// <summary>窗口直接关闭（点系统叉、Esc 或关闭钮）时，在飞导入立即取消并释放令牌。</summary>
+    /// <summary>窗口直接关闭（点系统叉、Esc 或关闭钮）时，进行中的导入立即取消并释放令牌。</summary>
     private void OnClosed(object? sender, EventArgs e)
     {
         if (_running is { } running)

@@ -12,7 +12,7 @@ internal sealed partial class ShellWindow
 
     /// <summary>
     /// 双击表/视图：开的是这张表的数据页，不是把 select 语句塞进编辑器。
-    /// 同一张表已经开着就切过去，重复双击不会叠出一堆一样的页签。
+    /// 同一张表已经开着就切过去，重复双击不会叠出重复页签。
     /// </summary>
     private async Task<TableDocument?> OpenTableDocumentAsync(
         string container,

@@ -1,7 +1,7 @@
 namespace DataSurf.Desktop.Shell.Chrome;
 /// <summary>
 /// 界面用的字号、间距、圆角和图标号。控件高度不在这里，由各控件按内容决定。
-/// 字号三档：11 辅助、12 次要、13 正文；间距只用 2/4/6/8/12/16；圆角只用 Radius。
+/// 字号三档：11 px 辅助、12 px 次要、13 px 正文；间距只用 2/4/6/8/12/16 px；圆角只用 Radius。
 /// </summary>
 internal static class Tokens
 {

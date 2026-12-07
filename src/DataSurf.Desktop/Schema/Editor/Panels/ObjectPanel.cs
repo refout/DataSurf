@@ -9,7 +9,7 @@ namespace DataSurf.Desktop.Schema.Editor.Panels;
 /// <summary>
 /// 右侧对象详情。选中左树里的表或视图时出现，两个页签：
 /// 列（名称 / 类型 / 主键 / 可空）与 DDL（视图取服务器原文，表由 provider 汇总）。
-/// 宽度固定 260，和左栏一样是"看"而不是"改"的地方。
+/// 宽度固定 300 px，是"看"而不是"改"的地方。
 /// </summary>
 internal sealed partial class ObjectPanel : Border
 {

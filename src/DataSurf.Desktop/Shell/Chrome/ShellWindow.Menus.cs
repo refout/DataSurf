@@ -13,7 +13,7 @@ internal sealed partial class ShellWindow
 
     /// <summary>
     /// DataGrip 的新版主菜单：入口是左上角的导航图标，展开后按“文件 / 编辑 / 视图 /
-    /// 运行 / 数据源 / 工具 / 帮助”分组，而不是把二十多条命令平铺成一张长单。
+    /// 运行 / 数据源 / 工具 / 帮助”分组，而不是把命令平铺成一张长单。
     /// </summary>
     private Control BuildMenu()
     {

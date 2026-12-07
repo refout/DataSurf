@@ -419,7 +419,7 @@ internal sealed partial class TableDocument : UserControl
             Child = bottomRow,
         };
 
-        // 改动栏平时不占位置，一格一格改完才出现，提交前不碰库
+        // 改动栏平时不占位置，出现改动后才显示，提交前不碰库
         _editSummary.FontSize = 12;
         _editSummary.Foreground = Palette.Muted;
         _editSummary.VerticalAlignment = VerticalAlignment.Center;
@@ -674,7 +674,7 @@ internal sealed partial class TableDocument : UserControl
     }
 
     /// <summary>
-    /// 关闭页签时释放：取消在飞读取与行数统计、释放结果集与历史/排序状态，
+    /// 关闭页签时释放：取消进行中的读取与行数统计、释放结果集与历史/排序状态，
     /// 避免异步续体或残留集合把文档挂住；事件订阅随文档与网格一同回收。
     /// </summary>
     internal void Release()
