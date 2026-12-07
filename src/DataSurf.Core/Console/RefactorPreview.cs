@@ -1,7 +1,7 @@
 namespace DataSurf.Core.Console;
 
 /// <summary>
-/// 重构前后对照：别名补全 / CTE 提取等动作在回填编辑器之前，先给这份预览，
+/// 重构前后对照：别名补全 / CTE 提取等动作回填编辑器前先给这份预览，
 /// 用户可接受（回填 Rewritten）或拒绝（保留 Original）。只做词法对照，不校验语义。
 /// </summary>
 public sealed record RefactorPreview(

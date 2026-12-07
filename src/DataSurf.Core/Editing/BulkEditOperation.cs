@@ -22,7 +22,7 @@ public enum BulkEditMode
 public sealed record BulkChange(int RowIndex, int ColumnIndex, object? Value);
 
 /// <summary>
-/// 批量修改纯计划：只算“哪些行的哪一列改成什么”，不碰数据库与界面。
+/// 批量修改纯计划：只算“哪些行的哪一列写入什么”，不碰数据库与界面。
 /// 递增填充遇到非数值行跳过该行（不产生改动），其余口径逐行生成。
 /// </summary>
 public static class BulkEditPlanner

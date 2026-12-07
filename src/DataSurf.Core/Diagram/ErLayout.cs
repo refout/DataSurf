@@ -20,7 +20,7 @@ public sealed record ErEdge(string FromTable, string FromColumn, string ToTable,
 public sealed record ErDiagram(IReadOnlyList<ErTable> Tables, IReadOnlyList<ErEdge> Edges, double Width, double Height);
 
 /// <summary>
-/// ER 布局：按网格排表，每张表高度由可见列数决定；外键指向的表不在本次范围内就不画边。
+/// ER 布局：按网格排表，每张表高度由可见列数决定；外键指向的表不在范围内就不画边。
 /// 不做力导向，位置稳定比“好看”重要。
 /// </summary>
 public static class ErLayout

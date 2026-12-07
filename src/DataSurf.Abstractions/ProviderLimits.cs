@@ -13,7 +13,7 @@ public static class ProviderLimits
     /// <summary>单次读取行数硬上限：100 万行，超出即截断并在结果里标注。</summary>
     public const int MaxResultRowLimit = 1_000_000;
 
-    /// <summary>单次读取的行数上限；默认 20000。</summary>
+    /// <summary>单次读取的行数上限；默认 20 000 行。</summary>
     public static int ResultRowLimit { get; set; } = 20_000;
 
     /// <summary>把外部传入的行上限夹到 [Min, Max] 区间。</summary>

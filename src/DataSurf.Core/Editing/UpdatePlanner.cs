@@ -12,7 +12,7 @@ public sealed record CellChange(string Column, object? Value);
 public sealed record PlannedUpdate(string Sql, IReadOnlyList<object?> Parameters);
 
 /// <summary>
-/// 把“某行的某几个单元格改成了什么”翻译成一条带参数的 UPDATE。
+/// 把“某行的某几个单元格要写入的值”翻译成一条带参数的 UPDATE。
 /// 只按主键定位行：没有主键就直接拒绝，不做全表条件猜测。
 /// </summary>
 public static class UpdatePlanner

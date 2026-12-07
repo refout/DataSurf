@@ -59,7 +59,7 @@ public sealed class ParameterEditModel
     public IReadOnlyList<object?> Parameters() =>
         Entries.Select(entry => Coerce(GetValue(entry.Name))).ToArray();
 
-    /// <summary>字面量展开 SQL：把占位符替换成预览字面量，仅用于阅读理解与回查。</summary>
+    /// <summary>字面量展开 SQL：用预览字面量替换占位符，仅用于阅读理解与回查。</summary>
     public string BoundSql()
     {
         var replacements = Entries

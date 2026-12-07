@@ -2,7 +2,7 @@ namespace DataSurf.Core.Diagnostics;
 
 /// <summary>
 /// 会话与锁的观察查询。这两块各库差异大，用 SQL 直接表达比再造一层接口划算：
-/// 目前只给 PostgreSQL 版本，其它 provider 明确返回“没有这项能力”。
+/// 仅提供 PostgreSQL 版本，其它 provider 明确返回“没有这项能力”。
 /// </summary>
 public static class SessionQueries
 {
