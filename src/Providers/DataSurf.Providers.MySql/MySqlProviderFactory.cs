@@ -26,9 +26,9 @@ public sealed class MySqlProviderFactory : RelationalProviderFactory
         new MySqlConnection(WithPlaintextAuthFallback(connectionString));
 
     /// <summary>
-    /// MySQL 8 默认用 caching_sha2_password。明文连接下客户端要先向服务器取 RSA 公钥才能完成
-    /// 密码校验，MySqlConnector 默认拒绝这一步，报 "Authentication method ... failed"。
-    /// 只在 SslMode=None 时打开 AllowPublicKeyRetrieval，走 TLS 的连接串保持原样。
+    /// MySQL 8 默认使用 caching_sha2_password。明文连接下客户端须先向服务器取 RSA 公钥完成
+    /// 密码校验；MySqlConnector 默认拒绝这一步，报 "Authentication method ... failed"。
+    /// 仅在 SslMode=None 时开启 AllowPublicKeyRetrieval，走 TLS 的连接串保持原样。
     /// </summary>
     public static string WithPlaintextAuthFallback(string connectionString)
     {
@@ -103,8 +103,8 @@ public sealed class MySqlProviderFactory : RelationalProviderFactory
         new MySqlSession((MySqlConnection)connection, readOnly);
 
     /// <summary>
-    /// MySQL 没有 PostgreSQL 那种“默认只读”开关，只能把会话事务设成只读；
-    /// 5.7/8.0 支持，失败时如实报错而不是假装已生效。
+    /// MySQL 没有 PostgreSQL 那种默认只读开关，只能把会话事务设为只读（5.7/8.0 支持）；
+    /// 语句失败时如实报错，不假装只读已生效。
     /// </summary>
     protected override async Task EnforceReadOnlyAsync(DbConnection connection, CancellationToken cancellationToken)
     {
@@ -467,7 +467,7 @@ internal sealed class MySqlSession : RelationalSession
         }
         catch (MySqlException ex) when (ex.Number is 1146)
         {
-            // 不是表（例程、触发器已经处理过），落到下面的生成式摘要
+            // 1146 表示对象不是表：例程与触发器由上方分支覆盖，这里落到列元数据生成的摘要。
         }
 
         var columns = await LoadColumnsAsync(container, objectName, cancellationToken);
