@@ -44,6 +44,12 @@ internal sealed partial class ShellWindow
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
+        // 补全浮层优先分流：无显式选中时回车 / Tab 不补全，按键放行给编辑器默认处理。
+        if (RouteCompletionKeyDown(e))
+        {
+            return;
+        }
+
         var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
         // 设置窗沿用各平台的“首选项”习惯键位
         if (ctrl && e.Key == Key.OemComma)

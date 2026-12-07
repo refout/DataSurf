@@ -3,6 +3,7 @@ using Avalonia.Input;
 using Avalonia.Threading;
 using AvaloniaEdit.CodeCompletion;
 using DataSurf.Abstractions;
+using DataSurf.Core.Editor;
 using DataSurf.Editor;
 using DataSurf.Sql.Structure;
 
@@ -449,6 +450,42 @@ internal sealed partial class ShellWindow
 
         _completion = window;
         window.Show();
+    }
+
+    /// <summary>
+    /// 补全浮层打开期间的按键分流：回车 / Tab / Esc 走 <see cref="CompletionAcceptPolicy"/>。
+    /// 返回 true 表示按键已被浮层处置，不再走后续快捷键与默认输入。
+    /// </summary>
+    private bool RouteCompletionKeyDown(KeyEventArgs e)
+    {
+        var window = _completion;
+        var isOpen = window is { IsVisible: true };
+        var hasSelection = window?.CompletionList.SelectedItem is not null;
+        var candidateCount = window?.CompletionList.CompletionData.Count ?? 0;
+
+        var kind = e.Key switch
+        {
+            Key.Return => CompletionKeyKind.Enter,
+            Key.Tab => CompletionKeyKind.Tab,
+            Key.Escape => CompletionKeyKind.Escape,
+            _ => CompletionKeyKind.Other,
+        };
+
+        var outcome = CompletionAcceptPolicy.Decide(isOpen, hasSelection, candidateCount, kind);
+        switch (outcome)
+        {
+            case CompletionOutcome.Accept:
+                // 接受走 AvaloniaEdit 插入通道：关窗后由 Complete 替换前缀并落光标，不连带执行语句。
+                window!.CompletionList.RequestInsertion(e);
+                e.Handled = true;
+                return true;
+            case CompletionOutcome.CloseOnly:
+                window!.Hide();
+                e.Handled = true;
+                return true;
+            default:
+                return false;
+        }
     }
 
     private static int PrefixLength(string text, int caret)

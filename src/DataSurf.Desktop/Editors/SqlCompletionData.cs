@@ -2,6 +2,7 @@ using Avalonia.Media;
 using AvaloniaEdit.CodeCompletion;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Editing;
+using DataSurf.Core.Editor;
 using DataSurf.Editor;
 
 namespace DataSurf.Desktop.Editors;
@@ -34,5 +35,9 @@ internal sealed class SqlCompletionData : ICompletionData
     };
 
     public void Complete(TextArea textArea, ISegment completionSegment, EventArgs insertionRequestEventArgs)
-        => textArea.Document.Replace(completionSegment, Text);
+    {
+        var suffix = CompletionInsertSuffix.ForKind(_kind);
+        textArea.Document.Replace(completionSegment, Text + suffix);
+        textArea.Caret.Offset = completionSegment.Offset + Text.Length + suffix.Length;
+    }
 }
