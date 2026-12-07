@@ -34,32 +34,39 @@
 | --- | --- | --- | --- | --- | --- |
 | CONSOLE-ADV | 控制台高级：执行计划跨方言解析、参数化查询、事务控制、查询历史、SQL 格式化与重构 | 四库真实计划 JSON/SHOWPLAN 解析节点；事务提交/回滚真落库读回 | 控制台 worker | 已合并 | PR #25，`artifacts/ui-console/`（2 张 + `plans/` 四库原文 + 报告） |
 | STRUCT-TOOLS | 结构工具：完整 DDL、对象依赖、Schema 比较与同步、迁移脚本、ER 图缩放导出、对象搜索、批量计划 | DDL 副本执行回查；比较 diff 归零；ER 三档缩放 | 结构 worker | 已合并 | PR #28，`artifacts/struct/`（四库日志 + 迁移脚本）、`artifacts/ui-struct/`（16 张） |
-| DSRC-SEC | 数据源安全：SSH 隧道、SSL 档位、代理、凭据分离与 DPAPI 保护、超时与取消 | 三库真连 + 错密码原文；凭据文件无明文；超时归因 | 连接 worker | 待合并（冲突处理中） | PR #31，`artifacts/dsrc-sec/`（报告 + 探针证据） |
-| I18N | 中英资源底座 + 接线三批：菜单/工具窗/弹窗/设置框架/Workspace 面板/键位帮助 | 键集对齐、无中文残留、伪本地化截断归零（冻结区除外） | i18n worker | #17/#26/#32 | `artifacts/ui-i18n*/`（6 + 4 + 9 张） |
+| DSRC-SEC | 数据源安全：SSH 隧道、SSL 档位、代理、凭据分离与 DPAPI 保护、超时与取消 | 三库真连 + 错密码原文；凭据文件无明文；超时归因 | 连接 worker | 已合并 | PR #31，`artifacts/dsrc-sec/`（报告 + 探针证据） |
+| I18N | 中英资源底座 + 接线三批：菜单/工具窗/弹窗/设置框架/Workspace 面板/键位帮助 | 键集对齐、无中文残留、伪本地化截断归零（冻结区除外） | i18n worker | 已合并 | PR #17 / #26 / #32（817/817 对齐），`artifacts/ui-i18n*/`（6 + 4 + 9 张） |
 | ARC-0 / ARC-1 | 架构守卫测试落地；`Desktop/Grid` 拆为 7 子目录（58→60 文件，零行为变化） | 目录 ≤20 .cs、依赖方向、文件 ≤1000 行；测试数不减 | 架构 worker | 已合并 | PR #21、#30；`tests/DataSurf.Architecture.Tests/` |
-| ARC-2 | `Desktop/Schema`（85 文件）按功能域拆分为 7 子目录 | 同上；白名单移出 Schema | 结构 worker | 进行中 | — |
-| MEM-SAFE / GRID-PERF | 内存 20 轮不单调上涨 + 关闭释放断言；网格滚动帧率与虚拟化验证、导出流式、LOB 分块、事件解绑 | 20 轮 `released=1`、`aliveDocs/Grids/Results=0`；fps 实测与前后对比 | 网格 worker | MEM 已合并 / GRID-PERF 进行中 | PR #24，`artifacts/mem-safety/`、`artifacts/ui-memory/` |
+| ARC-2 | `Desktop/Schema`（87 文件）按功能域拆分为 10 子目录 | 同上；白名单移出 Schema | 结构 worker | 已合并 | PR #33 |
+| MEM-SAFE / GRID-PERF | 内存 20 轮不单调上涨 + 关闭释放断言；网格滚动帧率与虚拟化验证、导出流式、LOB 分块、事件解绑 | 20 轮 `released=1`、`aliveDocs/Grids/Results=0`；fps 实测与前后对比 | 网格 worker | 已合并 | PR #24（内存）、PR #35（网格性能，fps P50 366/407），`artifacts/mem-safety/`、`artifacts/ui-memory/`、`artifacts/grid-perf/` |
 | PERF-DELIVERY | 10 万行数据侧测量、冷启动、连接复用、单文件打包 | 首屏 ≤1200ms、排序/过滤 ≤100ms；包 ≤100MB | 性能 worker | 已合并 | PR #29，`artifacts/perf/`、`docs/perf-baseline.md` |
-| EDITOR-ADV | SQL 编辑器增强：补全（表/列/别名/CTE）、括号匹配、折叠、多光标、正则查找替换、实时校验、Snippet | 单测 + 真实点界面截图 | 编辑器 worker | 进行中 | — |
-| KEYMAP-HELP | 快捷键帮助窗 + 菜单瞬时反馈 + 筛选摘要格式化串 + 伪本地化矩阵补拍 | 帮助条目与真实绑定一致；无中文残留 | i18n worker | 进行中 | — |
-| DATAEDIT-ADV | 数据编辑高级：值编辑器、批量修改、转置、聚合、库间复制表数据 | 四库真改真读回；转置/聚合结果截图 | 待派 | 待派 | — |
-| SETTINGS-FULL | 设置项全覆盖（主题/编辑器行为/网格行为/语言）+ 键位冲突替代键 + 即刻生效口径 | 改一项即生效或明示重启；重开持久化 | 待派 | 待派 | — |
+| EDITOR-ADV | SQL 编辑器增强：补全（表/列/别名/CTE）、括号匹配、折叠、多光标、正则查找替换、实时校验、Snippet | 单测 + 真实点界面截图 | 编辑器 worker | 已合并（多光标记不做：AvaloniaEdit 12 无 API） | PR #34 |
+| KEYMAP-HELP | 快捷键帮助窗 + 菜单瞬时反馈 + 筛选摘要格式化串 + 伪本地化矩阵补拍 | 帮助条目与真实绑定一致；无中文残留 | i18n worker | 已合并 | PR #36，`artifacts/ui-keymap-help/`（20 张） |
+| DATAEDIT-ADV | 数据编辑高级：值编辑器、批量修改、转置、聚合、库间复制表数据 | 四库真改真读回；转置/聚合结果截图 | 数据编辑 worker | 已合并 | PR #38、#40，`artifacts/dataedit-adv/` |
+| SETTINGS-FULL | 设置项全覆盖（主题/编辑器行为/网格行为/语言）+ 键位冲突替代键 + 即刻生效口径 | 改一项即生效或明示重启；重开持久化 | 设置 worker | 已合并 | PR #39，`artifacts/settings-full/` |
 | VISUAL-AUDIT | 边距（4/8/12/16/24）、16px 图标五态、28/32px 按钮、100/125/150/200% 缩放、浅深主题、空态/错误态 | 实测像素表进 docs/ui-parity-plan.md §5；错位/模糊/裁切即退回 | 随各批 | 进行中 | 各批 `pixel-measurements.md` |
-| ARC-3/4/5 | `Desktop/Shell`（81）、`Desktop/Workspace`（35）、`Desktop/Connections`（29）、`Core/Schema`（23）拆分 | 同上 | 待派 | 待派 | — |
+| ARC-3 | `Desktop/Shell`（81）拆 8 子目录（Chrome/Editor/SelfChecks/Settings/Navigation/Windows/Documents/Grid） | 纯搬移 101 rename、`split_partials=0`、无悬空 using；白名单移出 Shell | 结构 worker | 已合并 | PR #37，`artifacts/arc3/arc3-report.md` |
+| ARC-4 | `Desktop/Workspace`（35）、`Desktop/Connections`（32）、`Core/Schema`（23）拆分 | 同上；白名单三条全删，不调大上限 | 结构 worker | 进行中 | — |
+| THEME-EDIT | 窗口材质三态 + 编辑器行为消费侧 + 语言热刷新 | 材质回退矩阵、逐项改前改后截图、切换同帧截图 | i18n worker | 进行中 | — |
+| SMOKE2-FIX | 四库 UI 冒烟 5 缺陷：探针 schema 预置、SQLite 表数据页重载不回收行 | 四库 `SMOKE2 … fail=0` | 网格 worker | 进行中 | `artifacts/ui-smoke2/smoke2-report.md` |
+| CONSOLE-FINISH | 计划树面板、结果对比三色三图标、历史清空/重跑、`select *` 展开、代价着色图例、重构 diff 预览 | 四库计划树节点数；对比度 ≥4.5:1；六项自检全 1 | 结构 worker | 进行中 | — |
 | DGREF | DataGrip 2026.3 活基准参考图补拍（23 场景） | 需主桌面控制权限 | 主 agent/用户 | 受阻 | `artifacts/datagrip-ref/capture-checklist.md` |
 
 ## 5. 派发队列
 
-1. 合并序列：DSRC-SEC（#31 冲突）→ I18N-3（#32）→ 在跑的 ARC-2 / EDITOR-ADV / GRID-PERF / KEYMAP-HELP 按完成顺序入队。
-2. 未派发：DATAEDIT-ADV、SETTINGS-FULL、VISUAL-AUDIT 补拍、ARC-3/4/5、DGREF（需桌面控制）。
+1. 已合并：#2–#40（除待跑的 #41+ 批次）。
+2. 在跑并行批次（上限 5）：ARC-4、THEME-EDIT、SMOKE2-FIX、DATAEDIT-FIX（D6/D7/D8）、CONSOLE-FINISH。
 3. 每批交付必须含：单测、真实库输出、界面点击路径、截图；不做项写理由与证据。
-4. 并发上限 5；合并前 build / test / format 三绿，UI 冒烟 fail>0 不合。
-5. 合并一律 squash；BEHIND 先 `gh pr update-branch --rebase`，冲突在本地 worktree 手工解。
+4. 合并前 build / test / format 三绿，UI 冒烟 fail>0 不合。
+5. 合并一律 squash；BEHIND 先 `gh pr update-branch --rebase`，冲突在本地 worktree 手工 rebase 后 `push --force-with-lease`。
+6. 受阻：DGREF 23 场景参考图需主桌面控制权限（`artifacts/datagrip-ref/capture-checklist.md`）。
 
 ## 6. 统计
 
 - 台账部分：0 条
 - 台账未实现：0 条
-- 已合并 PR：24 个（#2–#30 中除 #31/#32 外全部合入）
-- 在跑批次：4（ARC-2、EDITOR-ADV、GRID-PERF、KEYMAP-HELP）+ 1 补证（DSRC-SEC）
-- 测试基线：628 → 随批次增长
+- 台账已实现：501 条 / 不做（边界）2365 条 = 2866 行
+- 数据库核心域：479 / 539 = 88.9%；全量 17.5%
+- 已合并 PR：39 个（#2–#40）
+- 在跑批次：5（ARC-4、THEME-EDIT、SMOKE2-FIX、DATAEDIT-FIX、CONSOLE-FINISH）
+- 测试基线：734（Arch 7 / Contract 37 / Core 408 / MySql 17 / SqlServer 15 / Sql.Structure 62 / Ui 188）
