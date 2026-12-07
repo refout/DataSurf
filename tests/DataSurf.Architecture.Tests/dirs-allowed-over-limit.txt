@@ -6,6 +6,6 @@
 # 现状（2026-12-07 ARC-4 完成）：三条超标目录（Desktop/Workspace、Desktop/Connections、Core/Schema）
 # 均已按功能域拆分达标并移出本名单，名单当前为空；后续新增目录若超 20 个 .cs，须先拆分再登记。
 
-# SELFCHECK-2 钩子收敛：Grid/Actions 因每个弹窗/控件各补一个 *.TestHooks.cs 分部而到 23 个 .cs，
-# 属机械挪位（无新增产品能力）；待后续按功能域拆分时移出本名单。
-DataSurf.Desktop/Grid/Actions
+# SELFCHECK-2 钩子收敛：TestHooks 分部拆分导致目录 .cs 数超软上限，属机械挪位（无新增产品能力），
+# 后续按功能域拆分达标后逐条移出本名单。
+DataSurf.Desktop/Grid/Actions  # TestHooks 分部拆分产生，批 1 收敛后复核拆分

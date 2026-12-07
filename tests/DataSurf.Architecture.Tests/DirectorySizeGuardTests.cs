@@ -95,8 +95,8 @@ public class DirectorySizeGuardTests
         }
 
         return File.ReadAllLines(path)
-            .Select(line => line.Trim())
-            .Where(line => line.Length > 0 && !line.StartsWith('#'))
+            .Select(line => line.Split('#')[0].Trim())
+            .Where(line => line.Length > 0)
             .ToArray();
     }
 }
