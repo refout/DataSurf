@@ -558,6 +558,8 @@ internal sealed partial class ShellWindow
         var refactor = Group(
             Ui.T("Refactor"),
             Item(Ui.T("Rename Object…"), RenameObjectAtCaretAsync),
+            Item(Ui.T("Refactor Introduce Alias"), () => RefactorAliasWithPreviewAsync()),
+            Item(Ui.T("Refactor Extract CTE"), () => RefactorCteWithPreviewAsync()),
             Item(Ui.T("Keywords to Uppercase"), () =>
             {
                 ChangeKeywordCase(upper: true);

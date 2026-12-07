@@ -4,6 +4,7 @@ using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
 using DataSurf.Core;
+using DataSurf.Core.Console;
 using DataSurf.Core.Export;
 using DataSurf.Core.Results;
 using DataSurf.Sql.Structure;
@@ -262,7 +263,9 @@ internal sealed partial class ShellWindow
         }
 
         lines.Append('\n').Append("耗时 ").Append(plan.Elapsed.TotalMilliseconds.ToString("F1")).Append(" ms");
-        _planView.Show(lines.ToString(), json);
+
+        var parsed = PlanTreeParser.Parse(ProviderId, PlanText(plan));
+        _planView.Show(parsed, lines.ToString());
         ShowResultTab(ResultTab.Plan);
     }
 

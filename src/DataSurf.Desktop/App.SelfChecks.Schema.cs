@@ -62,6 +62,8 @@ public partial class App
             await ConsoleB7SelfCheck.RunAsync(window);
         if (Environment.GetEnvironmentVariable("DS_UI_CONSOLEADV") == "1")
             await ConsoleAdvSelfCheck.RunAsync(window);
+        if (Environment.GetEnvironmentVariable("DS_UI_CONSOLEFIN") == "1")
+            await ConsoleFinishSelfCheck.RunAsync(window);
         if (Environment.GetEnvironmentVariable("DS_UI_EDITADV") == "1")
             await EditAdvSelfCheck.RunAsync(window);
         if (Environment.GetEnvironmentVariable("DS_UI_TREEREST") == "1")

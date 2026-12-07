@@ -6,6 +6,27 @@
   <resheader name="version">
     <value>2.0</value>
   </resheader>
+  <data name="History Clear Tooltip">
+    <value>清空历史（需确认）</value>
+  </data>
+  <data name="History Rerun Tooltip">
+    <value>重跑（新页签）</value>
+  </data>
+  <data name="History Clear Headline">
+    <value>确定清空全部 {0} 条执行记录？</value>
+  </data>
+  <data name="History Clear Detail">
+    <value>此操作只清历史记录，不改动任何数据源数据，且不可撤销。</value>
+  </data>
+  <data name="History Clear Confirm">
+    <value>清空历史</value>
+  </data>
+  <data name="Refactor Introduce Alias">
+    <value>为表引入别名…</value>
+  </data>
+  <data name="Refactor Extract CTE">
+    <value>把子查询提取为 CTE…</value>
+  </data>
   <data name="File">
     <value>文件</value>
   </data>

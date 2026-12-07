@@ -6,6 +6,27 @@
   <resheader name="version">
     <value>2.0</value>
   </resheader>
+  <data name="History Clear Tooltip">
+    <value>Clear history (requires confirmation)</value>
+  </data>
+  <data name="History Rerun Tooltip">
+    <value>Rerun in a new tab</value>
+  </data>
+  <data name="History Clear Headline">
+    <value>Clear all {0} execution record(s)?</value>
+  </data>
+  <data name="History Clear Detail">
+    <value>Only history records are removed; no source data changes. This cannot be undone.</value>
+  </data>
+  <data name="History Clear Confirm">
+    <value>Clear history</value>
+  </data>
+  <data name="Refactor Introduce Alias">
+    <value>Introduce Table Alias…</value>
+  </data>
+  <data name="Refactor Extract CTE">
+    <value>Extract Subquery to CTE…</value>
+  </data>
   <data name="File">
     <value>File</value>
   </data>

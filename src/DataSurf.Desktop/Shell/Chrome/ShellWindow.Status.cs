@@ -384,6 +384,15 @@ internal sealed partial class ShellWindow
         SetStatus("已从历史放回：" + Preview(entry.Sql));
     }
 
+    /// <summary>重跑历史条目：新开查询页签写入语句并执行，结果进新页签。</summary>
+    private void RerunHistoryEntry(HistoryEntry entry)
+    {
+        AddQueryTab();
+        SetSql(entry.Sql);
+        _ = ExecuteAsync();
+        SetStatus("已在新页签重跑：" + Preview(entry.Sql));
+    }
+
     /// <summary>自检用：打开历史面板。</summary>
     internal void ShowHistoryForTest()
     {

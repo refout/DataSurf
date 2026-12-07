@@ -41,7 +41,7 @@ internal sealed class ResultCompareWindow : Window
             ItemsSource = diff.Rows.Select(ToView).ToArray(),
             GridLinesVisibility = DataGridGridLinesVisibility.Horizontal,
         };
-        grid.Columns.Add(TextColumn("差异", static view => view.Kind, 90));
+        grid.Columns.Add(KindColumn(120));
         grid.Columns.Add(TextColumn("行", static view => view.Label, 140));
         grid.Columns.Add(TextColumn("左 → 右", static view => view.Detail, 1));
 
@@ -81,6 +81,9 @@ internal sealed class ResultCompareWindow : Window
         Content = body;
     }
 
+    /// <summary>当前主题下三类标识的最低对比度比，自检回读。</summary>
+    internal static double MinContrast => DiffColors.MinContrast();
+
     /// <summary>列内容直接取值，不用反射 Binding，保证 NativeAOT 下也能跑。</summary>
     private static DataGridTemplateColumn TextColumn(string header, Func<DiffView, string> read, double width) => new()
     {
@@ -98,13 +101,41 @@ internal sealed class ResultCompareWindow : Window
             true),
     };
 
+    /// <summary>差异列：图标 + 颜色 + 文字三重标识，颜色随主题切换。</summary>
+    private static DataGridTemplateColumn KindColumn(double width) => new()
+    {
+        Header = "差异",
+        Width = new DataGridLength(width),
+        CellTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<DiffView>(
+            (view, _) =>
+            {
+                if (view is null)
+                {
+                    return new Panel();
+                }
+
+                var brush = DiffColors.Foreground(view.Kind);
+                var panel = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Spacing = 6,
+                    VerticalAlignment = VerticalAlignment.Center,
+                };
+                panel.Children.Add(Icons.View(DiffColors.Icon(view.Kind), 13, brush));
+                panel.Children.Add(new TextBlock
+                {
+                    Text = DiffColors.Label(view.Kind),
+                    Foreground = brush,
+                    FontSize = 12,
+                    VerticalAlignment = VerticalAlignment.Center,
+                });
+                return panel;
+            },
+            true),
+    };
+
     private static DiffView ToView(DiffRow row) => new(
-        row.Kind switch
-        {
-            DiffKind.LeftOnly => "仅左有",
-            DiffKind.RightOnly => "仅右有",
-            _ => "值不同",
-        },
+        row.Kind,
         row.Label,
         row.Kind == DiffKind.Changed
             ? string.Join("；", row.Cells.Select(static cell =>
@@ -141,5 +172,5 @@ internal sealed class ResultCompareWindow : Window
         _summary.Text = "已导出：" + path + " · " + _diff.Rows.Count + " 处差异";
     }
 
-    private sealed record DiffView(string Kind, string Label, string Detail);
+    private sealed record DiffView(DiffKind Kind, string Label, string Detail);
 }
