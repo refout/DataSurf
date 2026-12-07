@@ -15,6 +15,9 @@ public interface IDbSession : IAsyncDisposable
     /// <summary>本会话是否以只读方式打开。</summary>
     bool ReadOnly { get; }
 
+    /// <summary>会话当前所在的库/schema；关系型驱动从连接取当前数据库，其余 provider 返回 null。</summary>
+    string? CurrentContainer => null;
+
     /// <summary>执行一条语句并返回结果集。</summary>
     /// <param name="text">待执行的语句文本。</param>
     /// <param name="cancellationToken">取消令牌。</param>

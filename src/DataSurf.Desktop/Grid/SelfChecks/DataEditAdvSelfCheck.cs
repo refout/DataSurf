@@ -314,7 +314,7 @@ internal static class DataEditAdvSelfCheck
                 }
             }
 
-            await SeedSourceAsync(pg, "ds_repl_src", 1000, ct);
+            await SeedSourceAsync(pg, "public", "ds_repl_src", 1000, ct);
 
             var steps = new (string From, string To, IDbSession Src, string SrcTable, IDbSession Dst, string DstTable)[]
             {
@@ -340,6 +340,8 @@ internal static class DataEditAdvSelfCheck
                 Console.WriteLine("REPL " + line);
                 detail.Add(line);
             }
+
+            await RunEdgeCaseChecksAsync(pg, mysql, mssql, sqlite, detail, ct);
         }
         catch (Exception ex)
         {
@@ -361,11 +363,18 @@ internal static class DataEditAdvSelfCheck
     private static Task<IDbSession> OpenProbeAsync((string Id, string Name, string Conn) profile, CancellationToken ct) =>
         App.Host!.OpenAsync(new ConnectionProfile(profile.Id, profile.Name, profile.Conn), ct);
 
-    private static async Task SeedSourceAsync(IDbSession session, string table, int count, CancellationToken ct)
+    private static async Task SeedSourceAsync(
+        IDbSession session,
+        string schema,
+        string table,
+        int count,
+        CancellationToken ct)
     {
-        await session.ExecuteAsync("drop table if exists " + table, ct);
+        var dialect = CopyAsSql.FromProviderId(session.Descriptor.Id);
+        var qualified = UpdatePlanner.Qualified(schema, table, dialect);
+        await session.ExecuteAsync("drop table if exists " + qualified, ct);
         await session.ExecuteAsync(
-            "create table " + table + "(id bigint primary key, name text, active text, born text, payload text)", ct);
+            "create table " + qualified + "(id bigint primary key, name text, active text, born text, payload text)", ct);
 
         var columns = new[]
         {
@@ -385,7 +394,97 @@ internal static class DataEditAdvSelfCheck
         }).ToList();
 
         var mappings = TableCopyPlanner.Map(columns, columns);
-        await TableCopyExecutor.ExecuteAsync(session, string.Empty, table, mappings, rows, SqlParameterStyle.Named, null, ct);
+        await TableCopyExecutor.ExecuteAsync(session, schema, table, mappings, rows, SqlParameterStyle.Named, null, ct);
+    }
+
+    private static async Task RunEdgeCaseChecksAsync(
+        IDbSession pg,
+        IDbSession mysql,
+        IDbSession mssql,
+        IDbSession sqlite,
+        List<string> detail,
+        CancellationToken ct)
+    {
+        // D7：SQL Server 默认容器必须解析到 dbo。
+        var mssqlContainers = (await mssql.GetContainersAsync(ct))
+            .Select(static container => container.Name)
+            .ToList();
+        var mssqlDefault = TableCopyReplication.ResolveDefaultContainer(SqlDialect.SqlServer, mssqlContainers, null);
+        var d7Ok = mssqlDefault.Equals("dbo", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+        var d7Line = "D7 mssql_default_container=" + mssqlDefault + " ok=" + d7Ok;
+        Console.WriteLine(d7Line);
+        detail.Add(d7Line);
+
+        // D6a：PostgreSQL 非默认 schema probe2。
+        await pg.ExecuteAsync("create schema if not exists probe2", ct);
+        await SeedSourceAsync(pg, "probe2", "ds_repl_pg2", 20, ct);
+        var pg2Mysql = await TableCopyReplication.ReplicateAsync(
+            pg, "ds_repl_pg2", mysql, "ds_repl_mysql2", 20, ct, truncateTarget: true);
+        ReportEdge("pg(probe2)->mysql", pg2Mysql, detail);
+
+        // D6b：SQL Server 非默认 schema probe2。
+        try
+        {
+            await mssql.ExecuteAsync("create schema probe2", ct);
+        }
+        catch (Exception)
+        {
+            // schema 已存在时忽略。
+        }
+
+        await SeedSourceAsync(mssql, "probe2", "ds_repl_mssql2", 20, ct);
+        var mssql2Sqlite = await TableCopyReplication.ReplicateAsync(
+            mssql, "ds_repl_mssql2", sqlite, "ds_repl_sqlite2", 20, ct, truncateTarget: true);
+        ReportEdge("mssql(probe2)->sqlite", mssql2Sqlite, detail);
+
+        // D6c：MySQL 另一 database（单独开连接绑定 datasurf_probe2）。
+        await mysql.ExecuteAsync("create database if not exists datasurf_probe2", ct);
+        var mysql2Profile = new ConnectionProfile("mysql", "MySQL 探针2",
+            "Host=10.0.0.10;Port=33306;Username=root;Password=88888888;Database=datasurf_probe2");
+        await using var mysql2 = await App.Host!.OpenAsync(mysql2Profile, ct);
+        await SeedSourceAsync(mysql2, "datasurf_probe2", "ds_repl_mysql2", 20, ct);
+        var mysql2Pg = await TableCopyReplication.ReplicateAsync(
+            mysql2, "ds_repl_mysql2", pg, "ds_repl_pgback2", 20, ct, truncateTarget: true);
+        ReportEdge("mysql(datasurf_probe2)->pg", mysql2Pg, detail);
+
+        // D8：目标预置 3 行；预置行主键抬到高位，避免与源 1..10 冲突。
+        await SeedSourceAsync(sqlite, "main", "ds_repl_trunc", 3, ct);
+        var truncQualified = UpdatePlanner.Qualified("main", "ds_repl_trunc", SqlDialect.Sqlite);
+        await sqlite.ExecuteAsync("update " + truncQualified + " set id = id + 9000", ct);
+
+        var keep = await TableCopyReplication.ReplicateAsync(
+            pg, "ds_repl_src", sqlite, "ds_repl_trunc", 10, ct, truncateTarget: false);
+        var keepOk = keep.TargetRows == 13 ? 1 : 0;
+        var keepLine = "D8 non-truncate target=" + keep.TargetRows + " expect=13 ok=" + keepOk;
+        if (!string.IsNullOrEmpty(keep.Error))
+        {
+            keepLine += " err=" + keep.Error;
+        }
+
+        Console.WriteLine(keepLine);
+        detail.Add(keepLine);
+
+        var truncate = await TableCopyReplication.ReplicateAsync(
+            pg, "ds_repl_src", sqlite, "ds_repl_trunc", 10, ct, truncateTarget: true);
+        var truncateOk = truncate.TargetRows == 10 ? 1 : 0;
+        var truncateLine = "D8 truncate target=" + truncate.TargetRows + " expect=10 ok=" + truncateOk;
+        Console.WriteLine(truncateLine);
+        detail.Add(truncateLine);
+    }
+
+    private static void ReportEdge(string tag, ReplicationResult result, List<string> detail)
+    {
+        var line = tag + " rows=" + result.TargetRows
+                   + " sample=" + result.SampleMatched + "/" + result.SampleChecked
+                   + " skipped=[" + string.Join(",", result.SkippedColumns) + "]"
+                   + " ok=" + (result.Ok ? 1 : 0);
+        if (!string.IsNullOrEmpty(result.Error))
+        {
+            line += " err=" + result.Error;
+        }
+
+        Console.WriteLine("D6 " + line);
+        detail.Add("D6 " + line);
     }
 
     private static async Task CaptureShotsAsync(ShellWindow window, ResultGridView? grid)
@@ -446,7 +545,15 @@ internal static class DataEditAdvSelfCheck
                 using var copyBitmap = new RenderTargetBitmap(new PixelSize(820, 620), new Vector(96, 96));
                 copyBitmap.Render(dialog);
                 copyBitmap.Save(copyPath, PngBitmapEncoderOptions.Default);
-                Console.WriteLine("SHOT=" + copyPath + " 760x620 dataedit-copy");
+                Console.WriteLine("SHOT=" + copyPath + " 820x620 dataedit-copy");
+
+                dialog.SetTruncateForTest(true);
+                await Task.Delay(300);
+                var truncatePath = Path.Combine(shotDir, "dataedit-5-copy-truncate.png");
+                using var truncateBitmap = new RenderTargetBitmap(new PixelSize(820, 620), new Vector(96, 96));
+                truncateBitmap.Render(dialog);
+                truncateBitmap.Save(truncatePath, PngBitmapEncoderOptions.Default);
+                Console.WriteLine("SHOT=" + truncatePath + " 820x620 dataedit-copy-truncate");
                 dialog.Close();
             }
         }

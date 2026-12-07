@@ -32,6 +32,9 @@ public abstract class RelationalSession : IDbSession
 
     public bool ReadOnly { get; }
 
+    /// <inheritdoc />
+    public string? CurrentContainer => _connection.Database;
+
     /// <summary>命令超时（秒）；null 走驱动默认，0 表示不限时。由工厂从连接配置灌入。</summary>
     protected internal int? CommandTimeoutSeconds { get; set; }
 
