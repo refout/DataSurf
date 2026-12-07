@@ -22,24 +22,24 @@ internal sealed partial class ResultGridView
                 SelectCurrentColumn();
                 break;
             case HeaderGestureIntent.AppendAscending:
-                AppendOrder(index, descending: false);
+                AppendOrder(index, descending: false, SortTriggerKind.ToggleClick);
                 break;
             case HeaderGestureIntent.AppendDescending:
-                AppendOrder(index, descending: true);
+                AppendOrder(index, descending: true, SortTriggerKind.Explicit);
                 break;
         }
     }
 
-    /// <summary>追加一条排序：已存在同列则更新方向，否则按次序追加到 ORDER BY。</summary>
-    private void AppendOrder(int index, bool descending)
+    /// <summary>追加一条排序：已存在同列按触发来源裁决方向，否则按次序追加到 ORDER BY。</summary>
+    private void AppendOrder(int index, bool descending, SortTriggerKind kind)
     {
         if (index < 0)
         {
             return;
         }
 
-        AddLocalSort(index, descending);
-        SortDirectionRequested?.Invoke(index, descending);
+        AddLocalSort(index, descending, kind);
+        SortDirectionRequested?.Invoke(index, descending, kind);
         RefreshOrderBar();
     }
 

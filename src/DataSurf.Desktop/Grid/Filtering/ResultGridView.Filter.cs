@@ -94,30 +94,43 @@ internal sealed partial class ResultGridView
     }
 
     /// <summary>本页排序（不动数据库），只对已载入的行生效；append 追加为次级排序。</summary>
-    public void SortLocal(int index, bool descending, bool append = false)
+    public void SortLocal(int index, bool descending, bool append = false, SortTriggerKind kind = SortTriggerKind.Explicit)
     {
+        var resolved = SortToggle.Resolve(CurrentLocalDescending(index), descending, kind);
+
         if (append && _localSortIndex >= 0 && index != _localSortIndex)
         {
             var existing = _localSortMore.FindIndex(pair => pair.Index == index);
             if (existing >= 0)
             {
-                _localSortMore[existing] = (index, descending);
+                _localSortMore[existing] = (index, resolved);
             }
             else
             {
-                _localSortMore.Add((index, descending));
+                _localSortMore.Add((index, resolved));
             }
         }
         else
         {
             _localSortIndex = index;
-            _localSortDesc = descending;
+            _localSortDesc = resolved;
             _localSortMore.Clear();
         }
 
         RebuildRows();
         FilterChanged?.Invoke();
         StatusRequested?.Invoke("本页排序：" + LocalSortText());
+    }
+
+    private bool? CurrentLocalDescending(int index)
+    {
+        if (_localSortIndex == index)
+        {
+            return _localSortDesc;
+        }
+
+        var match = _localSortMore.Find(pair => pair.Index == index);
+        return match.Index == index ? match.Desc : null;
     }
 
     public bool IsLocalSorted(int index) =>
@@ -137,7 +150,8 @@ internal sealed partial class ResultGridView
         return string.Join("，", parts);
     }
 
-    public void AddLocalSort(int index, bool descending) => SortLocal(index, descending, append: true);
+    public void AddLocalSort(int index, bool descending, SortTriggerKind kind = SortTriggerKind.Explicit)
+        => SortLocal(index, descending, append: true, kind);
 
     /// <summary>某列在“已载入的行里”命中多少行，供列头显示命中数。</summary>
     public int ColumnHitCount(int index)
@@ -650,7 +664,7 @@ internal sealed partial class ResultGridView
         var column = CurrentColumnIndex;
         if (column >= 0)
         {
-            SortDirectionRequested?.Invoke(column, descending);
+            SortDirectionRequested?.Invoke(column, descending, SortTriggerKind.Explicit);
         }
     }
 

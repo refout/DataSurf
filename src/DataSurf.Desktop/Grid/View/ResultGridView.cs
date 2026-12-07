@@ -263,8 +263,8 @@ internal sealed partial class ResultGridView : UserControl
     /// <summary>选中范围的 SUM/单元/行摘要，交给外壳显示在状态栏右侧。</summary>
     public event Action<string>? SummaryRequested;
 
-    /// <summary>右键指定绝对排序方向，不经过“点一次翻一次”的状态。</summary>
-    public event Action<int, bool>? SortDirectionRequested;
+    /// <summary>排序方向请求；第三个参数标识触发来源，仅 Alt+单击允许同列翻转。</summary>
+    public event Action<int, bool, SortTriggerKind>? SortDirectionRequested;
 
     /// <summary>清除全部回库排序；外壳据此重跑不带 ORDER BY 的原语句。</summary>
     public event Action? ClearSortRequested;
