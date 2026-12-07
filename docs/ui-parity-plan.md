@@ -311,9 +311,9 @@
 | 项 | 内容 |
 | --- | --- |
 | DataGrip 实测 | 截图清点 16 条动作项（分组标题 `ORDER BY`、`添加到 ORDER BY` 不计入项数）；任务下发口径记 14 项，与截图清点差 2，计数口径列入 §5.5 待复核。 |
-| DataSurf 现状 | `ColumnHeaderMenu.cs:16-30` 共 15 项；置灰 3 项：`ManageColumns:22`、`PivotValues:23`、`HighlightLanguage:30`；桌面接线 `ResultGridView.HeaderMenu.cs:31-57`。 |
-| 条目级差异 | ① DG 有「使列适应窗口」（action `FitColumnWidthToViewport`），repo 无对应项；② DG「添加到 ORDER BY」拆升序 / 降序两条（`ColumnSortAddAsc` / `ColumnSortAddDesc`），repo 合并为单条 `AddToOrderBy`（`ColumnHeaderMenu.cs:27`，接线 `HeaderMenu.cs:95-97`）；③ repo 多出「列值透视图」置灰项（`ColumnHeaderMenu.cs:23`），DG 本菜单截图未见对应 action；④ DG「管理列...」在截图中可访问（`Ctrl+F12`），repo 该项置灰（`ColumnHeaderMenu.cs:22`）。 |
-| 结论 | 待修。条目集未对齐：缺「使列适应窗口」，追加排序需拆两条，多余透视图项待裁。 |
+| DataSurf 现状 | `ColumnHeaderMenu.cs:20-36` 共 17 项；置灰 3 项：`ManageColumns:26`、`PivotValues:27`、`HighlightLanguage:36`；「使列适应窗口」`FitColumnWidthToViewport:29`；「添加到 ORDER BY」拆 `AddToOrderByAscending:32` / `AddToOrderByDescending:33`；桌面接线 `ResultGridView.HeaderMenu.cs:31-105`。 |
+| 条目级差异 | ① DG 的「使列适应窗口」（action `FitColumnWidthToViewport`）已补，实现为按列头与已载入单元格文本估算宽度并 `Clamp(48, 480)`；② DG 把「添加到 ORDER BY」拆升序 / 降序两条，已对齐；③ repo 仍多出「列值透视图」置灰项（`ColumnHeaderMenu.cs:27`），DG 本菜单截图未见对应 action，是否删除待裁；④ DG「管理列...」在截图中可访问（`Ctrl+F12`），repo 该项仍置灰（`ColumnHeaderMenu.cs:26`）。 |
+| 结论 | 已修（本批）。缺项补齐后为 17 项，与 DG 截图清点 16 项差 1，差值是保留待裁的 `PivotValues`；「管理列」启用需先做列管理面板，未在本批。 |
 
 **3. 选中色**
 
@@ -357,7 +357,7 @@
 
 ### 5.5 未验证 / 缺口
 
-- **菜单计数口径**：任务口径 14 项、截图清点 16 条动作项、repo 15 项；分组标题与置灰项是否计入项数，待主桌面复核后统一口径。
+- **菜单计数口径**：任务口径 14 项、截图清点 16 条动作项、repo 对齐后 17 项；分组标题与置灰项是否计入项数，待主桌面复核后统一口径。差值项为 `PivotValues`（列值透视图）。
 - **缩放档位**：150% / 200% 缩放未拍；本轮仅 100% 帧，§4.1 四档缩放要求未覆盖。
 - **DGREF 未拍场景**：Test Connection 成功 / 失败、设置页 Grid、设置页 Diagnostics、改动标记 + Reset to Default、多列排序序号、筛选清空态、Editor General 深色；明细见 `artifacts/datagrip-ref/scenario-map.md` §2。
 - **SUM 摘要串**：`SUM: 115.25  6 个单元  3 行` 未在留存帧内直接读到；帧内可见同格式其他取值，具体数值待主桌面复核。

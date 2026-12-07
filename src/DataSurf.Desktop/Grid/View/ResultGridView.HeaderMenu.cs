@@ -24,7 +24,7 @@ internal sealed partial class ResultGridView
         return true;
     }
 
-    /// <summary>表头右键菜单规格（15 项，顺序照 DataGrip 2026.3）；自检与离线断言共用。</summary>
+    /// <summary>表头右键菜单规格（17 项，顺序照 DataGrip 2026.3）；自检与离线断言共用。</summary>
     internal static IReadOnlyList<ColumnHeaderMenuItem> HeaderMenuSpec => ColumnHeaderMenuItem.Items;
 
     /// <summary>构建表头专用右键菜单；不复用单元格/行菜单。每项接到真实方法，未落地项置灰并写明原因。</summary>
@@ -86,14 +86,20 @@ internal sealed partial class ResultGridView
             case "ResetColumnWidth":
                 ResetColumnWidths();
                 break;
+            case "FitColumnWidthToViewport":
+                FitColumnWidthToViewport(index);
+                break;
             case "OrderAscending":
                 SortDirectionRequested?.Invoke(index, false, SortTriggerKind.Explicit);
                 break;
             case "OrderDescending":
                 SortDirectionRequested?.Invoke(index, true, SortTriggerKind.Explicit);
                 break;
-            case "AddToOrderBy":
+            case "AddToOrderByAscending":
                 AddLocalSort(index, descending: false);
+                break;
+            case "AddToOrderByDescending":
+                AddLocalSort(index, descending: true);
                 break;
             case "LocalFilter":
                 OpenHeaderFilter(index);

@@ -13,8 +13,8 @@ public sealed class GridHeaderSelectionUiTests
     private static readonly string[] ExpectedHeaders =
     [
         "复制列名称", "选择列", "固定列", "将列及之前的列固定", "隐藏列", "隐藏其他列",
-        "管理列", "列值透视图", "重置列宽", "ORDER BY 升序", "ORDER BY 降序", "添加到 ORDER BY",
-        "设置本地筛选器…", "清除排序", "设置高亮显示语言",
+        "管理列", "列值透视图", "重置列宽", "使列适应窗口", "ORDER BY 升序", "ORDER BY 降序",
+        "添加到 ORDER BY 升序", "添加到 ORDER BY 降序", "设置本地筛选器…", "清除排序", "设置高亮显示语言",
     ];
 
     [Fact]
@@ -22,7 +22,7 @@ public sealed class GridHeaderSelectionUiTests
     {
         var items = ResultGridView.HeaderMenuSpec;
 
-        Assert.Equal(15, items.Count);
+        Assert.Equal(17, items.Count);
         Assert.Equal(ExpectedHeaders, items.Select(static item => item.Header).ToArray());
     }
 

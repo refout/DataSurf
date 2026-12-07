@@ -295,6 +295,35 @@ internal sealed partial class ResultGridView
         StatusRequested?.Invoke("已恢复默认列宽");
     }
 
+    /// <summary>按本列已载入行内容（含列头显示名）估算最大宽度并固定到该列；宽度上下限 48～480px。</summary>
+    private void FitColumnWidthToViewport(int index)
+    {
+        if (index < 0 || _result is null)
+        {
+            StatusRequested?.Invoke("先选中一列再适应窗口");
+            return;
+        }
+
+        var column = _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index);
+        if (column is null)
+        {
+            return;
+        }
+
+        var widest = DisplayColumnNameAt(index).Length;
+        foreach (var row in _rows)
+        {
+            var text = CellText(row, index);
+            if (text.Length > widest)
+            {
+                widest = Math.Min(text.Length, 48);
+            }
+        }
+
+        column.Width = new DataGridLength(EstimateColumnWidth(widest, 48, 480));
+        StatusRequested?.Invoke("已按内容调整列宽");
+    }
+
     internal void DebugAutoFitColumns() => AutoFitColumns();
 
     internal void DebugResetColumnWidths() => ResetColumnWidths();
