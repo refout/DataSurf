@@ -302,9 +302,9 @@
 
 | 项 | 内容 |
 | --- | --- |
-| DataGrip 实测 | 裸单击列头只选中整列，不改 ORDER BY；排序走三条入口：列头右键 `ORDER BY 升序` / `ORDER BY 降序`、`Alt+单击` 追加升序、`Alt+双击` 追加降序；同列重复 `Alt+单击` 切换方向；`Ctrl+Alt+Shift+Backspace` 清空排序。 |
-| DataSurf 现状 | 裸单击选列：`ResultGridView.Interaction.cs:778-793`；手势判定 `ResultGridView.HeaderGesture.cs:16-31`、Core 规则 `HeaderGesture.cs:35-43`。Alt+单击 / 双击追加：`ResultGridView.HeaderGesture.cs:24-29`、`ResultGridView.Rendering.cs:157-169`。右键 ORDER BY 升 / 降：`ResultGridView.HeaderMenu.cs:89-94`。追加排序：`ResultGridView.HeaderMenu.cs:95-97`、`ResultGridView.HeaderGesture.cs:34-44`。同列翻转规则回放：`GridHeaderOrderRuleTests.cs:53,76,212-219`。清空快捷键：`ResultGridView.HeaderGesture.cs:55-66`、`HeaderGesture.cs:50-51`。 |
-| 结论 | 已修。手势、三条排序入口与清空路径对齐实拍；同列翻转由规则回归覆盖。 |
+| DataGrip 实测 | 裸单击**列名**只选中整列，不改 ORDER BY；点列名右侧的**箭头图标**才排序（文档口径「点击列标题中的箭头图标」）；`Alt+点击图标` 为叠加排序；右键菜单 `ORDER BY 升序` / `ORDER BY 降序` 另两条入口；`Ctrl+Alt+Shift+Backspace` 清空排序。 |
+| DataSurf 现状 | 裸单击列名选列：`ResultGridView.Interaction.cs:778-793`；手势判定 `ResultGridView.HeaderGesture.cs:16-31`、Core 规则 `HeaderGesture.cs:35-43`。图标热区（#102）：`SortFromIndicator` `ResultGridView.HeaderGesture.cs:53-69`，裸点走 `SortTriggerKind.ReplaceClick`（整份 ORDER BY 换成该列、同列再点翻方向），`Alt+点` 仍走叠加；槽位与四态标记 `ResultGridView.Rendering.cs:132,170,187-265`；列序计算 `Core/Results/GridParity/SortOrderList.cs`。右键 ORDER BY 升 / 降：`ResultGridView.HeaderMenu.cs:89-94`。同列翻转规则回放：`GridHeaderOrderRuleTests.cs:53,76,212-219`、`SortOrderListTests.cs`。清空快捷键：`ResultGridView.HeaderGesture.cs:55-66`、`HeaderGesture.cs:50-51`。 |
+| 结论 | 已修（列头双热区与四态标记收口于 #102）。列名选列、图标排序、Alt 叠加、右键两条、清空路径齐；同列翻转由 `SortToggle` 规则回归覆盖。 |
 
 **2. 列头右键菜单**
 
