@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
 
@@ -39,7 +40,7 @@ internal sealed partial class ResultGridView
         var sql = SourceQueryText();
         if (string.IsNullOrWhiteSpace(sql))
         {
-            StatusRequested?.Invoke("当前结果没有可回送的查询");
+            StatusRequested?.Invoke(Ui.T("Grid No Query To Send"));
             return;
         }
 
@@ -49,7 +50,7 @@ internal sealed partial class ResultGridView
             shell.SetSql(sql);
         }
 
-        StatusRequested?.Invoke(copied ? "已把结果查询送到控制台（未执行）" : "结果查询已写入控制台（剪贴板不可用）");
+        StatusRequested?.Invoke(copied ? Ui.T("Grid Query Sent To Console") : Ui.T("Grid Query Written Clipboard Unavailable"));
     }
 
     /// <summary>只把结果查询复制到剪贴板，不动编辑器。</summary>
@@ -58,7 +59,7 @@ internal sealed partial class ResultGridView
         var sql = SourceQueryText();
         if (string.IsNullOrWhiteSpace(sql))
         {
-            StatusRequested?.Invoke("当前结果没有查询");
+            StatusRequested?.Invoke(Ui.T("Grid No Query"));
             return;
         }
 

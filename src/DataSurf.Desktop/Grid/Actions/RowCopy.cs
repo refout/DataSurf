@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using DataSurf.Core.Sql;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.Actions;
 /// <summary>把结果网格选中的行变成 INSERT / UPDATE：先预览，确认后进剪贴板，不执行。</summary>
@@ -68,7 +69,7 @@ internal static class RowCopy
         {
             if (keyColumns.Count == 0)
             {
-                return ("该表没有主键，只能生成 INSERT", true);
+                return (Ui.T("Grid No Primary Key Insert Only"), true);
             }
 
             statements = CopyAsSql.UpdateMany(schema, table, result, rows, keyColumns, null, dialect);

@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using DataSurf.Abstractions;
 using DataSurf.Core.Results;
 using DataSurf.Core.Sql;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Schema.Editor.Table;
 
@@ -68,7 +69,7 @@ internal sealed partial class TableDocument
 
             UpdateEditability(result);
             _grid.UpdateCopyEnabled = KeyColumns.Count > 0;
-            _grid.UpdateCopyHint = "该表没有主键，只能生成 INSERT";
+            _grid.UpdateCopyHint = Ui.T("Grid No Primary Key Insert Only");
             _foreignKeys = await LoadForeignKeysAsync();
 
             var text = result.Rows.Count + " 行 · " + result.Columns.Count + " 列 · "

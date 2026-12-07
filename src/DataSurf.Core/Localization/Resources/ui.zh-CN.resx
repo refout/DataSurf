@@ -2769,4 +2769,1012 @@
   <data name="Grid Floating Bar Dock Status">
     <value>悬浮分页条：{0}</value>
   </data>
+  <data name="Grid Copy As">
+    <value>复制为</value>
+  </data>
+  <data name="Grid Copy Insert All Columns">
+    <value>INSERT（全部列）</value>
+  </data>
+  <data name="Grid Copy Insert Current Columns">
+    <value>INSERT（当前列）</value>
+  </data>
+  <data name="Grid Copy Update By Primary Key">
+    <value>UPDATE（按主键）</value>
+  </data>
+  <data name="Grid Copy Delete By Primary Key">
+    <value>DELETE（按主键）</value>
+  </data>
+  <data name="Grid Delete Selected Rows…">
+    <value>删除选中行…</value>
+  </data>
+  <data name="Grid Fetch Next Server Batch">
+    <value>取下一批（服务端）</value>
+  </data>
+  <data name="Grid Copy Value">
+    <value>复制值</value>
+  </data>
+  <data name="Grid Copy Cell">
+    <value>单元格</value>
+  </data>
+  <data name="Grid Copy Row Tabs">
+    <value>整行（制表符）</value>
+  </data>
+  <data name="Grid Copy Column Values">
+    <value>当前列全部值</value>
+  </data>
+  <data name="Grid Copy Column Names Tabs">
+    <value>列名（制表符）</value>
+  </data>
+  <data name="Grid Copy Markdown Table">
+    <value>Markdown 表格</value>
+  </data>
+  <data name="Grid Copy Tsv With Header">
+    <value>文本（含表头，制表符）</value>
+  </data>
+  <data name="Grid Copy Csv With Header">
+    <value>CSV（含表头）</value>
+  </data>
+  <data name="Grid Csv Export Options…">
+    <value>CSV 导出设置…</value>
+  </data>
+  <data name="Grid Csv Include Header">
+    <value>CSV 含表头</value>
+  </data>
+  <data name="Grid Copy Html Table">
+    <value>HTML 表格</value>
+  </data>
+  <data name="Grid Copy Json Array">
+    <value>JSON 数组</value>
+  </data>
+  <data name="Grid Copy Current Row Json">
+    <value>当前行 JSON</value>
+  </data>
+  <data name="Grid Copy Current Column In List">
+    <value>当前列 IN 列表</value>
+  </data>
+  <data name="Grid Copy Column Names Comma">
+    <value>列名（逗号分隔）</value>
+  </data>
+  <data name="Grid Copy Sql Values List">
+    <value>SQL VALUES 列表</value>
+  </data>
+  <data name="Grid Copy Cell Coordinate">
+    <value>单元格坐标（列[行]）</value>
+  </data>
+  <data name="Grid Copy Column Definition">
+    <value>当前列定义（名 类型）</value>
+  </data>
+  <data name="Grid Copy Extended Formats">
+    <value>复制为扩展格式</value>
+  </data>
+  <data name="Grid Sort By Current Column">
+    <value>按当前列排序</value>
+  </data>
+  <data name="Grid Sort Ascending">
+    <value>升序</value>
+  </data>
+  <data name="Grid Sort Descending">
+    <value>降序</value>
+  </data>
+  <data name="Grid Filter Keep Current Value">
+    <value>只保留当前值</value>
+  </data>
+  <data name="Grid Filter Exclude Current Value">
+    <value>排除当前值</value>
+  </data>
+  <data name="Grid Filter Hide Row">
+    <value>隐藏筛选行</value>
+  </data>
+  <data name="Grid Filter Show Row">
+    <value>显示筛选行</value>
+  </data>
+  <data name="Grid Filters Disable">
+    <value>停用本地筛选</value>
+  </data>
+  <data name="Grid Filters Enable">
+    <value>启用本地筛选</value>
+  </data>
+  <data name="Grid Filter Clear Current Column">
+    <value>清除当前列筛选</value>
+  </data>
+  <data name="Grid Filter Clear All">
+    <value>清除全部筛选</value>
+  </data>
+  <data name="Grid Go To First Row">
+    <value>转到首行</value>
+  </data>
+  <data name="Grid Go To Last Row">
+    <value>转到末行</value>
+  </data>
+  <data name="Grid Select All Rows In Column">
+    <value>选中当前列所有行</value>
+  </data>
+  <data name="Grid Inspect Large Object…">
+    <value>查看大对象…</value>
+  </data>
+  <data name="Grid Open In Editor">
+    <value>在编辑器中打开</value>
+  </data>
+  <data name="Grid Open Link…">
+    <value>打开链接…</value>
+  </data>
+  <data name="Grid Open Local File…">
+    <value>打开本地文件…</value>
+  </data>
+  <data name="Grid Send Query To Console">
+    <value>发送查询到控制台（不执行）</value>
+  </data>
+  <data name="Grid Compare Cells…">
+    <value>比较单元格…</value>
+  </data>
+  <data name="Grid Edit Value">
+    <value>编辑值</value>
+  </data>
+  <data name="Grid Set Null">
+    <value>设为 NULL</value>
+  </data>
+  <data name="Grid Set Null Pending">
+    <value>已设为 NULL，待提交</value>
+  </data>
+  <data name="Grid Set Empty String">
+    <value>设为空字符串</value>
+  </data>
+  <data name="Grid Set Empty String Pending">
+    <value>已设为空字符串，待提交</value>
+  </data>
+  <data name="Grid Revert Row Edit">
+    <value>撤销当前行改动</value>
+  </data>
+  <data name="Grid Revert All Edits">
+    <value>撤销所有单元格改动</value>
+  </data>
+  <data name="Grid Insert Random Uuid">
+    <value>插入随机 UUID</value>
+  </data>
+  <data name="Grid Set Default">
+    <value>设为 DEFAULT</value>
+  </data>
+  <data name="Grid Set Default Pending">
+    <value>已设为列默认值，待提交</value>
+  </data>
+  <data name="Grid Insert Now Expression">
+    <value>插入 NOW() 表达式</value>
+  </data>
+  <data name="Grid Load From File…">
+    <value>从文件载入…</value>
+  </data>
+  <data name="Grid Duplicate Row…">
+    <value>复制行…</value>
+  </data>
+  <data name="Grid Find Referencing Tables…">
+    <value>查找引用当前行的表…</value>
+  </data>
+  <data name="Grid Rename Column…">
+    <value>重命名列…</value>
+  </data>
+  <data name="Grid Clone Column">
+    <value>克隆此列</value>
+  </data>
+  <data name="Grid Remove Clone Column">
+    <value>删除克隆列</value>
+  </data>
+  <data name="Grid Column Language">
+    <value>列语言</value>
+  </data>
+  <data name="Grid Clear Language Marker">
+    <value>清除语言标记</value>
+  </data>
+  <data name="Grid Column Encoding">
+    <value>列编码</value>
+  </data>
+  <data name="Grid Clear Encoding Marker">
+    <value>清除编码标记</value>
+  </data>
+  <data name="Grid Hide Current Column">
+    <value>隐藏当前列</value>
+  </data>
+  <data name="Grid Filter By Current Cell Value">
+    <value>只显示当前单元格值</value>
+  </data>
+  <data name="Grid Filter Column Cleared">
+    <value>已清除 {0} 的筛选</value>
+  </data>
+  <data name="Grid Group Summary By Column…">
+    <value>按当前列分组统计…</value>
+  </data>
+  <data name="Grid Auto Fit Column Width">
+    <value>自动列宽</value>
+  </data>
+  <data name="Grid Reset Default Column Width">
+    <value>恢复默认列宽</value>
+  </data>
+  <data name="Grid Freeze Through Current">
+    <value>冻结到当前列</value>
+  </data>
+  <data name="Grid Unfreeze Columns">
+    <value>取消冻结</value>
+  </data>
+  <data name="Grid Move Column Left">
+    <value>当前列左移</value>
+  </data>
+  <data name="Grid Move Column Right">
+    <value>当前列右移</value>
+  </data>
+  <data name="Grid Clear Local Sort">
+    <value>清除本地排序</value>
+  </data>
+  <data name="Grid Clear All Sorting">
+    <value>清除全部排序（回库）</value>
+  </data>
+  <data name="Grid Count Rows">
+    <value>统计行数</value>
+  </data>
+  <data name="Grid Aggregate Hide Bar">
+    <value>隐藏聚合条</value>
+  </data>
+  <data name="Grid Aggregate Show Bar">
+    <value>显示聚合条</value>
+  </data>
+  <data name="Grid Copy Aggregate Result">
+    <value>复制聚合结果</value>
+  </data>
+  <data name="Grid Aggregate Enable All">
+    <value>为全部列开启聚合</value>
+  </data>
+  <data name="Grid Aggregate Disable All">
+    <value>关闭全部列聚合</value>
+  </data>
+  <data name="Grid Copy Aggregate Settings">
+    <value>复制聚合设置</value>
+  </data>
+  <data name="Grid Close Chart">
+    <value>关闭图表</value>
+  </data>
+  <data name="Grid Copy Current Row Tabs">
+    <value>复制当前行（制表分隔）</value>
+  </data>
+  <data name="Grid Copy Current Column One Per Line">
+    <value>复制当前列（每行一个值）</value>
+  </data>
+  <data name="Grid Copy As Sql Expression">
+    <value>复制为 SQL 表达式</value>
+  </data>
+  <data name="Grid Copy As Where Condition">
+    <value>复制为 WHERE 条件</value>
+  </data>
+  <data name="Grid Copy Column Names List">
+    <value>复制列名清单</value>
+  </data>
+  <data name="Grid Hide Empty Columns">
+    <value>隐藏空列</value>
+  </data>
+  <data name="Grid Show All Columns">
+    <value>显示全部列</value>
+  </data>
+  <data name="Grid Tree Table View…">
+    <value>树形表视图…</value>
+  </data>
+  <data name="Grid Select Column Before Group">
+    <value>先选中要分组的列</value>
+  </data>
+  <data name="Grid View In Extractor…">
+    <value>以提取器查看…</value>
+  </data>
+  <data name="Grid No Results To Show">
+    <value>没有可展示的结果</value>
+  </data>
+  <data name="Grid Extractor Window Title">
+    <value>结果</value>
+  </data>
+  <data name="Grid Export Format Menu">
+    <value>导出为 {0}{1}…</value>
+  </data>
+  <data name="Grid Export Format Default Suffix">
+    <value>（默认）</value>
+  </data>
+  <data name="Grid Locate Result Column First">
+    <value>先定位到有结果的列</value>
+  </data>
+  <data name="Grid Non Null Label">
+    <value>非 NULL</value>
+  </data>
+  <data name="Grid Row Number At">
+    <value>{0}：第 {1} 行</value>
+  </data>
+  <data name="Grid No Non Null Values">
+    <value>当前列没有非 NULL 值</value>
+  </data>
+  <data name="Grid No Null Values">
+    <value>当前列没有 NULL 值</value>
+  </data>
+  <data name="Grid Select Cell First">
+    <value>先选中一个单元格</value>
+  </data>
+  <data name="Grid Cell No Pending Edit">
+    <value>当前单元格没有待提交改动</value>
+  </data>
+  <data name="Grid Cell Edit Cleared">
+    <value>已清空当前单元格改动</value>
+  </data>
+  <data name="Grid Result Not Editable">
+    <value>当前结果不可编辑</value>
+  </data>
+  <data name="Grid Select Row First">
+    <value>先选中一行</value>
+  </data>
+  <data name="Grid Row No Pending Edit">
+    <value>当前行没有待提交改动</value>
+  </data>
+  <data name="Grid Row Edit Reverted">
+    <value>已撤销当前行的待提交改动</value>
+  </data>
+  <data name="Grid Truncated Prefix Note">
+    <value>-- 已截断，仅显示前 {0} 字符</value>
+  </data>
+  <data name="Grid Update Copy Needs Primary Key">
+    <value>需要主键才能生成 UPDATE</value>
+  </data>
+  <data name="Grid No Primary Key Insert Only">
+    <value>该表没有主键，只能生成 INSERT</value>
+  </data>
+  <data name="Grid Column Renamed">
+    <value>列 {0} 显示为 {1}</value>
+  </data>
+  <data name="Grid Current Column Hidden">
+    <value>已隐藏当前列</value>
+  </data>
+  <data name="Grid Select Keep Column First">
+    <value>先选中要保留的列</value>
+  </data>
+  <data name="Grid Only Current Column Left">
+    <value>已只剩当前列</value>
+  </data>
+  <data name="Grid Other Columns Hidden">
+    <value>已隐藏其他 {0} 列</value>
+  </data>
+  <data name="Grid Select Column Before Unpin">
+    <value>先选中一列再取消固定</value>
+  </data>
+  <data name="Grid Column Not Pinned">
+    <value>当前列本来就没有固定</value>
+  </data>
+  <data name="Grid Current Column Unpinned">
+    <value>已取消当前列固定</value>
+  </data>
+  <data name="Grid Select Column Before Freeze">
+    <value>先选中一列再冻结</value>
+  </data>
+  <data name="Grid Left Columns Frozen">
+    <value>已冻结左侧 {0} 列</value>
+  </data>
+  <data name="Grid Unfrozen">
+    <value>已取消冻结</value>
+  </data>
+  <data name="Grid Frozen To Column">
+    <value>已冻结到列 {0}</value>
+  </data>
+  <data name="Grid Select Column Before Move">
+    <value>先选中一列再移动</value>
+  </data>
+  <data name="Grid Column Moved Left">
+    <value>已左移当前列</value>
+  </data>
+  <data name="Grid Column Moved Right">
+    <value>已右移当前列</value>
+  </data>
+  <data name="Grid Auto Fit Applied">
+    <value>已按内容自动列宽</value>
+  </data>
+  <data name="Grid Default Widths Restored">
+    <value>已恢复默认列宽</value>
+  </data>
+  <data name="Grid Select Column Before Fit">
+    <value>先选中一列再适应窗口</value>
+  </data>
+  <data name="Grid Column Width Fit Applied">
+    <value>已按内容调整列宽</value>
+  </data>
+  <data name="Grid Sql Expression Written Pending">
+    <value>已写入 SQL 表达式，待提交</value>
+  </data>
+  <data name="Grid Load Url Title">
+    <value>从 URL 载入</value>
+  </data>
+  <data name="Grid Load Url Address Label">
+    <value>http/https 地址</value>
+  </data>
+  <data name="Grid Load Url Hint">
+    <value>拉取内容写入当前单元格</value>
+  </data>
+  <data name="Grid Load Blob To Cell">
+    <value>载入二进制到单元格</value>
+  </data>
+  <data name="Grid Load File To Cell">
+    <value>载入文件到单元格</value>
+  </data>
+  <data name="Grid All Files">
+    <value>全部文件</value>
+  </data>
+  <data name="Grid Bytes Loaded Pending">
+    <value>已载入 {0} 字节，待提交</value>
+  </data>
+  <data name="Grid Sql Expression Menu">
+    <value>SQL 表达式</value>
+  </data>
+  <data name="Grid Edit As Sql Expression…">
+    <value>编辑为 SQL 表达式…</value>
+  </data>
+  <data name="Grid Insert Current Date Expression">
+    <value>插入 CURRENT_DATE 表达式</value>
+  </data>
+  <data name="Grid Toggle Expression Mode">
+    <value>切换表达式模式</value>
+  </data>
+  <data name="Grid Load Blob From File…">
+    <value>从文件载入（BLOB）…</value>
+  </data>
+  <data name="Grid Load Url Menu…">
+    <value>从 URL 载入…</value>
+  </data>
+  <data name="Grid Column Options…">
+    <value>列选项…</value>
+  </data>
+  <data name="Grid Import Csv…">
+    <value>导入 CSV…</value>
+  </data>
+  <data name="Grid Add Column…">
+    <value>加列…</value>
+  </data>
+  <data name="Grid Export Insert…">
+    <value>导出 INSERT…</value>
+  </data>
+  <data name="Grid Batch Not Supported Prefix">
+    <value>不支持分批：{0}</value>
+  </data>
+  <data name="Grid No Result To Append">
+    <value>当前没有可追加的结果集</value>
+  </data>
+  <data name="Grid Append Column Count Mismatch">
+    <value>列数不一致：本页 {0} 列，下一批 {1} 列，拒绝追加</value>
+  </data>
+  <data name="Grid Append Column Name Mismatch">
+    <value>列名不一致：第 {0} 列本页为 “{1}”，下一批为 “{2}”，拒绝追加</value>
+  </data>
+  <data name="Grid Page Status Unpaged">
+    <value>未分页 · 共 {0} 行</value>
+  </data>
+  <data name="Grid Page Status Paged">
+    <value>第 {0} / {1} 页 · 每页 {2} 行 · 共 {3} 行</value>
+  </data>
+  <data name="Grid Select Column Before Criteria">
+    <value>先选中一列再编辑条件</value>
+  </data>
+  <data name="Grid No Sortable Result">
+    <value>当前没有可排序的结果</value>
+  </data>
+  <data name="Grid Select Column Before Language">
+    <value>先选中一列再切换语言</value>
+  </data>
+  <data name="Grid Switched To Table View">
+    <value>已切换到表视图（行详情）</value>
+  </data>
+  <data name="Grid Switched Back To Grid">
+    <value>已切换回结果网格</value>
+  </data>
+  <data name="Grid No Result To Locate">
+    <value>当前没有结果可定位</value>
+  </data>
+  <data name="Grid Not Editable Cannot Set Null">
+    <value>当前结果不可编辑，无法置 NULL</value>
+  </data>
+  <data name="Grid Select Cell Before Set Null">
+    <value>先选中一个单元格，才能置 NULL</value>
+  </data>
+  <data name="Grid Null Set Pending">
+    <value>已置 NULL，待提交</value>
+  </data>
+  <data name="Grid Result Set Operations">
+    <value>结果集操作 (B2)</value>
+  </data>
+  <data name="Grid Edit Criteria…">
+    <value>编辑条件…</value>
+  </data>
+  <data name="Grid Edit Ordering…">
+    <value>编辑排序…</value>
+  </data>
+  <data name="Grid Toggle Filters Enabled">
+    <value>启用/停用筛选</value>
+  </data>
+  <data name="Grid Cell Editor Language">
+    <value>单元格编辑器语言</value>
+  </data>
+  <data name="Grid Language Plain Text">
+    <value>纯文本</value>
+  </data>
+  <data name="Grid Maximize Cell">
+    <value>最大化查看单元格</value>
+  </data>
+  <data name="Grid Record Panel Bottom">
+    <value>记录面板移到底部</value>
+  </data>
+  <data name="Grid Record Panel Right">
+    <value>记录面板移到右侧</value>
+  </data>
+  <data name="Grid Switch To Table View">
+    <value>切到表视图（行详情）</value>
+  </data>
+  <data name="Grid Navigate To Definition">
+    <value>定位对象定义</value>
+  </data>
+  <data name="Grid Set Null Menu">
+    <value>置 NULL</value>
+  </data>
+  <data name="Grid Floating Paging Bar">
+    <value>悬浮分页条</value>
+  </data>
+  <data name="Grid Hide Paging Bar">
+    <value>隐藏分页条</value>
+  </data>
+  <data name="Grid Customize Paging Bar…">
+    <value>自定义分页条…</value>
+  </data>
+  <data name="Grid No Openable Link">
+    <value>当前单元格没有可打开的链接</value>
+  </data>
+  <data name="Grid Link Opened In Browser">
+    <value>已在系统浏览器打开：{0}</value>
+  </data>
+  <data name="Grid Link Open Failed Prefix">
+    <value>链接打开失败：{0}</value>
+  </data>
+  <data name="Grid No Openable Local File">
+    <value>当前单元格没有可打开的本地文件</value>
+  </data>
+  <data name="Grid File Opened In System">
+    <value>已在系统默认程序打开：{0}</value>
+  </data>
+  <data name="Grid File Open Failed Prefix">
+    <value>文件打开失败：{0}</value>
+  </data>
+  <data name="Grid Load Text To Cell">
+    <value>载入文本到单元格</value>
+  </data>
+  <data name="Grid File Type Text">
+    <value>文本</value>
+  </data>
+  <data name="Grid Text Loaded Pending">
+    <value>已从文件载入，待提交</value>
+  </data>
+  <data name="Grid Hide Deleted Rows">
+    <value>已隐藏标记删除的行</value>
+  </data>
+  <data name="Grid Show Deleted Rows">
+    <value>已显示标记删除的行</value>
+  </data>
+  <data name="Grid Record Panel At Bottom">
+    <value>记录视图：面板在底部</value>
+  </data>
+  <data name="Grid Record Panel At Right">
+    <value>记录视图：面板在右侧</value>
+  </data>
+  <data name="Grid Record Layout Horizontal">
+    <value>记录视图：横向（面板底部）</value>
+  </data>
+  <data name="Grid Record Layout Vertical">
+    <value>记录视图：纵向（面板右侧）</value>
+  </data>
+  <data name="Grid No Query To Send">
+    <value>当前结果没有可回送的查询</value>
+  </data>
+  <data name="Grid Query Sent To Console">
+    <value>已把结果查询送到控制台（未执行）</value>
+  </data>
+  <data name="Grid Query Written Clipboard Unavailable">
+    <value>结果查询已写入控制台（剪贴板不可用）</value>
+  </data>
+  <data name="Grid No Query">
+    <value>当前结果没有查询</value>
+  </data>
+  <data name="Grid Empty String Button">
+    <value>空串</value>
+  </data>
+  <data name="Grid Bytes Suffix">
+    <value>{0} 字节</value>
+  </data>
+  <data name="Grid Save Binary As">
+    <value>另存为二进制</value>
+  </data>
+  <data name="Grid Now Expression Inserted Pending">
+    <value>已插入 NOW() 表达式，待提交</value>
+  </data>
+  <data name="Grid Current Date Expression Inserted Pending">
+    <value>已插入 CURRENT_DATE 表达式，待提交</value>
+  </data>
+  <data name="Grid Expression Mode On">
+    <value>表达式模式已开启：键入内容按 SQL 表达式提交</value>
+  </data>
+  <data name="Grid Expression Mode Off">
+    <value>表达式模式已关闭</value>
+  </data>
+  <data name="Grid Local Sort Status">
+    <value>本页排序：{0}</value>
+  </data>
+  <data name="Grid Local Sort None">
+    <value>无</value>
+  </data>
+  <data name="Grid Local Sort Desc Suffix">
+    <value> 降序</value>
+  </data>
+  <data name="Grid Local Sort Asc Suffix">
+    <value> 升序</value>
+  </data>
+  <data name="Grid Local Sort Separator">
+    <value>，</value>
+  </data>
+  <data name="Grid Filter No Match Value">
+    <value>没有匹配的值</value>
+  </data>
+  <data name="Grid Local Sort Ascending">
+    <value>本页升序（不重查）</value>
+  </data>
+  <data name="Grid Local Sort Descending">
+    <value>本页降序（不重查）</value>
+  </data>
+  <data name="Grid Local Sort Append Ascending">
+    <value>追加本页升序</value>
+  </data>
+  <data name="Grid Local Sort Append Descending">
+    <value>追加本页降序</value>
+  </data>
+  <data name="Grid Filter Clear This Column">
+    <value>清除本列筛选</value>
+  </data>
+  <data name="Grid View Reset">
+    <value>已重置视图</value>
+  </data>
+  <data name="Grid Locate Result Cell First">
+    <value>先定位到有结果的单元格</value>
+  </data>
+  <data name="Grid Filter Excluded">
+    <value>已排除 {0} = {1}</value>
+  </data>
+  <data name="Grid Filter Kept">
+    <value>只保留 {0} = {1}</value>
+  </data>
+  <data name="Grid Column No Filter">
+    <value>当前列没有筛选</value>
+  </data>
+  <data name="Grid Current Column Filter Cleared">
+    <value>已清除当前列筛选</value>
+  </data>
+  <data name="Grid No Filter">
+    <value>没有筛选</value>
+  </data>
+  <data name="Grid All Filters Cleared">
+    <value>已清除全部筛选</value>
+  </data>
+  <data name="Grid Filter Show Only">
+    <value>只显示 {0} = {1}</value>
+  </data>
+  <data name="Grid No Local Sort">
+    <value>当前没有本地排序</value>
+  </data>
+  <data name="Grid Local Sort Cleared">
+    <value>已清除本地排序</value>
+  </data>
+  <data name="Grid Aggregate Enabled All">
+    <value>已为全部列开启聚合</value>
+  </data>
+  <data name="Grid Aggregate Disabled All">
+    <value>已关闭全部列聚合</value>
+  </data>
+  <data name="Grid Aggregate No Rows">
+    <value>没有可统计的行</value>
+  </data>
+  <data name="Grid Aggregate All Selected">
+    <value>全部列  ·  选中 {0} / {1} 行</value>
+  </data>
+  <data name="Grid Aggregate All Rows">
+    <value>全部列  ·  行 {0}</value>
+  </data>
+  <data name="Grid Aggregate More Columns Collapsed">
+    <value>还有 {0} 列未展开</value>
+  </data>
+  <data name="Grid Aggregate Selected Rows">
+    <value>选中 {0} / {1} 行</value>
+  </data>
+  <data name="Grid Aggregate Row Count">
+    <value>行 {0}</value>
+  </data>
+  <data name="Grid Select Column To Aggregate">
+    <value>选择一列查看统计</value>
+  </data>
+  <data name="Grid Aggregate Non Null">
+    <value>非空 {0}</value>
+  </data>
+  <data name="Grid Aggregate Distinct">
+    <value>去重 {0}</value>
+  </data>
+  <data name="Grid Aggregate Sum">
+    <value>求和 {0}</value>
+  </data>
+  <data name="Grid Aggregate Avg">
+    <value>平均 {0}</value>
+  </data>
+  <data name="Grid Aggregate Min">
+    <value>最小 {0}</value>
+  </data>
+  <data name="Grid Aggregate Max">
+    <value>最大 {0}</value>
+  </data>
+  <data name="Grid Frequency Header">
+    <value>值	次数	占比	分布</value>
+  </data>
+  <data name="Grid Aggregate Bar Shown">
+    <value>已显示聚合条</value>
+  </data>
+  <data name="Grid Aggregate Bar Hidden">
+    <value>已隐藏聚合条</value>
+  </data>
+  <data name="Grid Aggregate Bar Hidden Before Copy">
+    <value>聚合条未显示，先显示再复制</value>
+  </data>
+  <data name="Grid Aggregate Bar Empty">
+    <value>聚合条没有内容</value>
+  </data>
+  <data name="Grid Aggregate Result Copied">
+    <value>已复制聚合结果</value>
+  </data>
+  <data name="Grid Clipboard Unavailable">
+    <value>剪贴板不可用</value>
+  </data>
+  <data name="Grid Aggregate Settings Copied">
+    <value>已复制聚合设置</value>
+  </data>
+  <data name="Grid No Open Chart">
+    <value>当前没有打开的图表</value>
+  </data>
+  <data name="Grid Chart Closed">
+    <value>已关闭图表</value>
+  </data>
+  <data name="Grid No Exportable Result">
+    <value>当前没有可导出的结果</value>
+  </data>
+  <data name="Grid No Copyable Result">
+    <value>当前没有可复制的结果</value>
+  </data>
+  <data name="Grid No Target Table Add Column">
+    <value>当前结果没有目标表，无法加列</value>
+  </data>
+  <data name="Grid Column Added">
+    <value>已加列 {0}</value>
+  </data>
+  <data name="Grid Selected File Unreadable">
+    <value>无法读取所选文件</value>
+  </data>
+  <data name="Grid No Target Table Import">
+    <value>当前结果没有目标表，无法导入</value>
+  </data>
+  <data name="Grid Rows Imported">
+    <value>已导入 {0} 行</value>
+  </data>
+  <data name="Grid Criteria Local Fallback">
+    <value>定位不到目标表，已按本地包含筛选：{0}</value>
+  </data>
+  <data name="Grid Criteria Pushed">
+    <value>已下推条件：{0}</value>
+  </data>
+  <data name="Grid Criteria Push Failed">
+    <value>条件下推失败，已退回本地筛选：{0}</value>
+  </data>
+  <data name="Grid Sorting Cleared">
+    <value>已清除排序</value>
+  </data>
+  <data name="Grid Ordering Pushed">
+    <value>已下推排序：{0}</value>
+  </data>
+  <data name="Grid Ordering Push Failed">
+    <value>排序下推失败，已退回本页排序：{0}</value>
+  </data>
+  <data name="Grid Empty Columns Hidden">
+    <value>已隐藏 {0} 个空列</value>
+  </data>
+  <data name="Grid Cell Copied">
+    <value>已复制单元格</value>
+  </data>
+  <data name="Grid Row Copied">
+    <value>已复制当前行</value>
+  </data>
+  <data name="Grid Column Copied">
+    <value>已复制当前列</value>
+  </data>
+  <data name="Grid Column Names Copied">
+    <value>已复制列名</value>
+  </data>
+  <data name="Grid Row Numbers Copied">
+    <value>已复制行号</value>
+  </data>
+  <data name="Grid Coordinate Copied">
+    <value>已复制坐标</value>
+  </data>
+  <data name="Grid Max Value Copied">
+    <value>已复制最大值</value>
+  </data>
+  <data name="Grid Min Value Copied">
+    <value>已复制最小值</value>
+  </data>
+  <data name="Grid Copy Clipboard Failed">
+    <value>复制失败：剪贴板不可用</value>
+  </data>
+  <data name="Grid No Transposable Result">
+    <value>没有可转置的结果</value>
+  </data>
+  <data name="Grid No Copyable Content">
+    <value>当前列没有可复制的内容</value>
+  </data>
+  <data name="Grid No Result To Find">
+    <value>当前没有结果可查找</value>
+  </data>
+  <data name="Grid Enter Find Text First">
+    <value>先输入要查找的文本</value>
+  </data>
+  <data name="Grid Find Located">
+    <value>已定位：{0}</value>
+  </data>
+  <data name="Grid Find Not Found">
+    <value>未找到：{0}</value>
+  </data>
+  <data name="Grid Query Generated">
+    <value>已生成查询：{0}</value>
+  </data>
+  <data name="Grid Definition Open Failed">
+    <value>查看对象定义失败：{0} · {1}</value>
+  </data>
+  <data name="Grid Cell Editor Label">
+    <value>单元格</value>
+  </data>
+  <data name="Grid Opened In Editor">
+    <value>已在编辑器中打开 {0} · {1} 字符</value>
+  </data>
+  <data name="Grid No Open Cell Viewer">
+    <value>当前没有打开的单元格查看器</value>
+  </data>
+  <data name="Grid Cell Viewer Closed">
+    <value>已关闭单元格查看器</value>
+  </data>
+  <data name="Grid Lob Saved To">
+    <value>已保存 LOB 到 {0} · {1} 字节</value>
+  </data>
+  <data name="Grid Cell Saved To">
+    <value>已保存单元格到 {0} · {1} 字符</value>
+  </data>
+  <data name="Grid No Rerunnable Result Query">
+    <value>当前没有可重新执行的结果查询</value>
+  </data>
+  <data name="Grid Result Query Rerun">
+    <value>已重新执行结果查询，保留列顺序 / 别名 / 筛选</value>
+  </data>
+  <data name="Grid Select Column First">
+    <value>先选中一列</value>
+  </data>
+  <data name="Grid Transaction Committed Ended">
+    <value>修改已提交，事务已结束</value>
+  </data>
+  <data name="Grid No Transaction Committed Changes">
+    <value>没有进行中的事务，待保存的修改已提交</value>
+  </data>
+  <data name="Grid Result Query Not Found In Editor">
+    <value>编辑器里找不到对应的结果查询</value>
+  </data>
+  <data name="Grid Result Query Highlighted">
+    <value>已高亮编辑器中的结果查询</value>
+  </data>
+  <data name="Grid Not Large Field">
+    <value>这个单元格不是大字段（超过 64 KB 或二进制才有查看器）</value>
+  </data>
+  <data name="Grid Pending Items Count">
+    <value>{0} 项待提交</value>
+  </data>
+  <data name="Grid No Target Table Update">
+    <value>没有读到目标表结构，无法生成 UPDATE</value>
+  </data>
+  <data name="Grid Rows Modified Committed">
+    <value>已提交 {0} 行修改</value>
+  </data>
+  <data name="Grid No Target Table Delete">
+    <value>没有读到目标表结构，无法删除行</value>
+  </data>
+  <data name="Grid No Primary Key Delete">
+    <value>该表没有主键，无法按行定位删除：未执行 DELETE，也不标记成功</value>
+  </data>
+  <data name="Grid Current No Result">
+    <value>当前没有结果</value>
+  </data>
+  <data name="Grid Rows Deleted">
+    <value>已删除 {0} 行</value>
+  </data>
+  <data name="Grid Delete Failed Prefix">
+    <value>删除失败：{0}</value>
+  </data>
+  <data name="Grid Result No Target Table">
+    <value>当前结果定位不到目标表</value>
+  </data>
+  <data name="Grid Server No Table Definition">
+    <value>服务器未返回该表定义</value>
+  </data>
+  <data name="Grid Rerun Failed Prefix">
+    <value>重新查询失败：{0}</value>
+  </data>
+  <data name="Grid Transaction Commit Ended Label">
+    <value>已提交并结束事务</value>
+  </data>
+  <data name="Grid Run Query Before Export">
+    <value>先执行一条查询再导出</value>
+  </data>
+  <data name="Grid Rows Exported To">
+    <value>已导出 {0} 行到 {1}</value>
+  </data>
+  <data name="Grid Plan Compare Two First">
+    <value>先生成两次执行计划再比较</value>
+  </data>
+  <data name="Grid No Row To Locate">
+    <value>当前结果没有可定位的行</value>
+  </data>
+  <data name="Grid Row Number Out Of Range">
+    <value>行号超出范围：1 - {0}</value>
+  </data>
+  <data name="Grid Row Located">
+    <value>已定位到第 {0} 行</value>
+  </data>
+  <data name="Grid Paging Not Supported">
+    <value>当前结果不支持分批取数</value>
+  </data>
+  <data name="Grid Last Page No More Rows">
+    <value>已经是末页，没有更多行</value>
+  </data>
+  <data name="Grid Append Structure Mismatch">
+    <value>下一批结果列结构不一致，拒绝追加</value>
+  </data>
+  <data name="Grid Result Summary Rows Cols">
+    <value>{0} 行 · {1} 列 · {2} ms</value>
+  </data>
+  <data name="Grid Result Summary Affected Rows">
+    <value>影响 {0} 行 · {1} ms</value>
+  </data>
+  <data name="Grid Result Truncated Flag">
+    <value>已截断</value>
+  </data>
+  <data name="Grid Summary Last Page">
+    <value>已到末页 · 共 {0} 行 · {1} 列</value>
+  </data>
+  <data name="Grid Summary Loaded More">
+    <value>已加载 {0} 行 · {1} 列 · 可继续取下一批</value>
+  </data>
+  <data name="Grid Status Last Page">
+    <value>已到末页 · 共 {0} 行</value>
+  </data>
+  <data name="Grid Status Appended Rows">
+    <value>已追加 {0} 行 · 共 {1} 行</value>
+  </data>
+  <data name="Grid No Result To Pin">
+    <value>当前没有可固定的结果</value>
+  </data>
+  <data name="Grid Baseline Label">
+    <value>{0} 行 · {1}</value>
+  </data>
+  <data name="Grid Baseline Captured">
+    <value>已设为比较基准：{0}</value>
+  </data>
+  <data name="Grid Capture Baseline First">
+    <value>先「设为比较基准」再比较</value>
+  </data>
+  <data name="Grid Compare Current Label">
+    <value>{0} 行 · 当前</value>
+  </data>
+  <data name="Grid Compare Done">
+    <value>比较完成：{0} 处差异</value>
+  </data>
+  <data name="Grid No Result Query">
+    <value>当前没有结果查询</value>
+  </data>
 </root>

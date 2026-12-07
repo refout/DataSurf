@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using DataSurf.Abstractions;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
 
@@ -12,7 +13,7 @@ internal sealed partial class ResultGridView
         _pagingEnded = false;
         if (_fetchNextItem is not null)
         {
-            ToolTip.SetTip(_fetchNextItem, string.IsNullOrWhiteSpace(reason) ? null : "不支持分批：" + reason);
+            ToolTip.SetTip(_fetchNextItem, string.IsNullOrWhiteSpace(reason) ? null : Ui.T("Grid Batch Not Supported Prefix", reason));
         }
 
         RefreshPagingMenu();
@@ -26,14 +27,14 @@ internal sealed partial class ResultGridView
     {
         if (_result is null || _result.Columns.Count == 0)
         {
-            return new AppendResult(false, "当前没有可追加的结果集", false);
+            return new AppendResult(false, Ui.T("Grid No Result To Append"), false);
         }
 
         if (next.Columns.Count != _result.Columns.Count)
         {
             return new AppendResult(
                 false,
-                "列数不一致：本页 " + _result.Columns.Count + " 列，下一批 " + next.Columns.Count + " 列，拒绝追加",
+                Ui.T("Grid Append Column Count Mismatch", _result.Columns.Count, next.Columns.Count),
                 false);
         }
 
@@ -43,7 +44,7 @@ internal sealed partial class ResultGridView
             {
                 return new AppendResult(
                     false,
-                    "列名不一致：第 " + (i + 1) + " 列本页为 “" + _result.Columns[i].Name + "”，下一批为 “" + next.Columns[i].Name + "”，拒绝追加",
+                    Ui.T("Grid Append Column Name Mismatch", (i + 1), _result.Columns[i].Name, next.Columns[i].Name),
                     false);
             }
         }
@@ -123,6 +124,6 @@ internal sealed partial class ResultGridView
     }
 
     public string PageStatus() => PageSize <= 0
-        ? "未分页 · 共 " + _rows.Count + " 行"
-        : "第 " + CurrentPage + " / " + PageCount + " 页 · 每页 " + PageSize + " 行 · 共 " + _rows.Count + " 行";
+        ? Ui.T("Grid Page Status Unpaged", _rows.Count)
+        : Ui.T("Grid Page Status Paged", CurrentPage, PageCount, PageSize, _rows.Count);
 }

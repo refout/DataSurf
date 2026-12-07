@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using DataSurf.Core.Values;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
 
@@ -47,7 +48,7 @@ internal sealed partial class ResultGridView
         };
         if (text.Length > 100_000)
         {
-            text = text[..100_000] + Environment.NewLine + "-- 已截断，仅显示前 100000 字符";
+            text = text[..100_000] + Environment.NewLine + Ui.T("Grid Truncated Prefix Note", 100_000);
         }
 
         return true;
@@ -236,19 +237,19 @@ internal sealed partial class ResultGridView
     {
         var menu = new ContextMenu();
 
-        var copy = new MenuItem { Header = "复制为" };
+        var copy = new MenuItem { Header = Ui.T("Grid Copy As") };
 
-        var insertAll = new MenuItem { Header = "INSERT（全部列）" };
+        var insertAll = new MenuItem { Header = Ui.T("Grid Copy Insert All Columns") };
         insertAll.Click += (_, _) => CopySqlRequested?.Invoke("insert-all", SelectedRowIndexes, Array.Empty<string>());
         copy.Items.Add(insertAll);
 
-        var insertSelected = new MenuItem { Header = "INSERT（当前列）" };
+        var insertSelected = new MenuItem { Header = Ui.T("Grid Copy Insert Current Columns") };
         insertSelected.Click += (_, _) => CopySqlRequested?.Invoke("insert-selected", SelectedRowIndexes, SelectedColumnNames);
         copy.Items.Add(insertSelected);
 
         var update = new MenuItem
         {
-            Header = "UPDATE（按主键）",
+            Header = Ui.T("Grid Copy Update By Primary Key"),
             IsEnabled = UpdateCopyEnabled,
         };
         if (!UpdateCopyEnabled)
@@ -260,7 +261,7 @@ internal sealed partial class ResultGridView
         copy.Items.Add(update);
         var delete = new MenuItem
         {
-            Header = "DELETE（按主键）",
+            Header = Ui.T("Grid Copy Delete By Primary Key"),
             IsEnabled = UpdateCopyEnabled,
         };
         if (!UpdateCopyEnabled)
@@ -274,7 +275,7 @@ internal sealed partial class ResultGridView
 
         var deleteRows = new MenuItem
         {
-            Header = "删除选中行…",
+            Header = Ui.T("Grid Delete Selected Rows…"),
             IsEnabled = UpdateCopyEnabled,
         };
         if (!UpdateCopyEnabled)
@@ -287,39 +288,39 @@ internal sealed partial class ResultGridView
 
         var showDdl = new MenuItem
         {
-            Header = "查看 DDL…",
+            Header = Ui.T("View DDL…"),
             IsEnabled = UpdateCopyEnabled,
         };
         showDdl.Click += (_, _) => ShowDdlRequested?.Invoke();
         menu.Items.Add(showDdl);
 
-        _fetchNextItem = new MenuItem { Header = "取下一批（服务端）", IsEnabled = false };
+        _fetchNextItem = new MenuItem { Header = Ui.T("Grid Fetch Next Server Batch"), IsEnabled = false };
         _fetchNextItem.Click += (_, _) => FetchNextRequested?.Invoke();
         menu.Items.Add(_fetchNextItem);
 
-        var copyValue = new MenuItem { Header = "复制值" };
-        var copyCell = new MenuItem { Header = "单元格" };
+        var copyValue = new MenuItem { Header = Ui.T("Grid Copy Value") };
+        var copyCell = new MenuItem { Header = Ui.T("Grid Copy Cell") };
         copyCell.Click += async (_, _) => await CopyCellAsync();
         copyValue.Items.Add(copyCell);
-        var copyRow = new MenuItem { Header = "整行（制表符）" };
+        var copyRow = new MenuItem { Header = Ui.T("Grid Copy Row Tabs") };
         copyRow.Click += async (_, _) => await CopyRowAsync();
         copyValue.Items.Add(copyRow);
-        var copyColumn = new MenuItem { Header = "当前列全部值" };
+        var copyColumn = new MenuItem { Header = Ui.T("Grid Copy Column Values") };
         copyColumn.Click += async (_, _) => await CopyColumnAsync();
         copyValue.Items.Add(copyColumn);
-        var copyNames = new MenuItem { Header = "列名（制表符）" };
+        var copyNames = new MenuItem { Header = Ui.T("Grid Copy Column Names Tabs") };
         copyNames.Click += async (_, _) => await CopyTextAsync(string.Join("\t", ColumnNames));
         copyValue.Items.Add(copyNames);
-        var copyMarkdown = new MenuItem { Header = "Markdown 表格" };
+        var copyMarkdown = new MenuItem { Header = Ui.T("Grid Copy Markdown Table") };
         copyMarkdown.Click += async (_, _) => await CopyTextAsync(MarkdownTable());
         copyValue.Items.Add(copyMarkdown);
-        var copyTsv = new MenuItem { Header = "文本（含表头，制表符）" };
+        var copyTsv = new MenuItem { Header = Ui.T("Grid Copy Tsv With Header") };
         copyTsv.Click += async (_, _) => await CopyTextAsync(TsvWithHeader());
         copyValue.Items.Add(copyTsv);
-        var copyCsv = new MenuItem { Header = "CSV（含表头）" };
+        var copyCsv = new MenuItem { Header = Ui.T("Grid Copy Csv With Header") };
         copyCsv.Click += async (_, _) => await CopyTextAsync(CsvText());
         copyValue.Items.Add(copyCsv);
-        var csvSettings = new MenuItem { Header = "CSV 导出设置…" };
+        var csvSettings = new MenuItem { Header = Ui.T("Grid Csv Export Options…") };
         csvSettings.Click += (_, _) =>
         {
             if (TopLevel.GetTopLevel(this) is Window owner)
@@ -330,38 +331,38 @@ internal sealed partial class ResultGridView
         copyValue.Items.Add(csvSettings);
         var csvHeader = new MenuItem
         {
-            Header = (CsvOptions.IncludeHeader ? "✓ " : string.Empty) + "CSV 含表头",
+            Header = (CsvOptions.IncludeHeader ? "✓ " : string.Empty) + Ui.T("Grid Csv Include Header"),
         };
         csvHeader.Click += (_, _) =>
             SaveCsvOptions(CsvOptions with { IncludeHeader = !CsvOptions.IncludeHeader });
         copyValue.Items.Add(csvHeader);
-        var copyHtml = new MenuItem { Header = "HTML 表格" };
+        var copyHtml = new MenuItem { Header = Ui.T("Grid Copy Html Table") };
         copyHtml.Click += async (_, _) => await CopyTextAsync(HtmlTable());
         copyValue.Items.Add(copyHtml);
-        var copyJson = new MenuItem { Header = "JSON 数组" };
+        var copyJson = new MenuItem { Header = Ui.T("Grid Copy Json Array") };
         copyJson.Click += async (_, _) => await CopyTextAsync(JsonArray());
         copyValue.Items.Add(copyJson);
-        var copyJsonRow = new MenuItem { Header = "当前行 JSON" };
+        var copyJsonRow = new MenuItem { Header = Ui.T("Grid Copy Current Row Json") };
         copyJsonRow.Click += async (_, _) => await CopyTextAsync(JsonFirstRow());
         copyValue.Items.Add(copyJsonRow);
-        var copyInList = new MenuItem { Header = "当前列 IN 列表" };
+        var copyInList = new MenuItem { Header = Ui.T("Grid Copy Current Column In List") };
         copyInList.Click += async (_, _) => await CopyTextAsync(CurrentColumnInList());
         copyValue.Items.Add(copyInList);
-        var copyColumnList = new MenuItem { Header = "列名（逗号分隔）" };
+        var copyColumnList = new MenuItem { Header = Ui.T("Grid Copy Column Names Comma") };
         copyColumnList.Click += async (_, _) => await CopyTextAsync(string.Join(", ", ColumnNames));
         copyValue.Items.Add(copyColumnList);
-        var copyValues = new MenuItem { Header = "SQL VALUES 列表" };
+        var copyValues = new MenuItem { Header = Ui.T("Grid Copy Sql Values List") };
         copyValues.Click += async (_, _) => await CopyTextAsync(ValuesList());
         copyValue.Items.Add(copyValues);
-        var copyCoordinate = new MenuItem { Header = "单元格坐标（列[行]）" };
+        var copyCoordinate = new MenuItem { Header = Ui.T("Grid Copy Cell Coordinate") };
         copyCoordinate.Click += async (_, _) => await CopyTextAsync(CurrentCellCoordinate());
         copyValue.Items.Add(copyCoordinate);
-        var copyType = new MenuItem { Header = "当前列定义（名 类型）" };
+        var copyType = new MenuItem { Header = Ui.T("Grid Copy Column Definition") };
         copyType.Click += async (_, _) => await CopyTextAsync(CurrentColumnDefinition());
         copyValue.Items.Add(copyType);
         menu.Items.Add(copyValue);
 
-        var extended = new MenuItem { Header = "复制为扩展格式" };
+        var extended = new MenuItem { Header = Ui.T("Grid Copy Extended Formats") };
         foreach (var (title, format) in ExtendedFormats())
         {
             var captured = format;
@@ -372,22 +373,22 @@ internal sealed partial class ResultGridView
 
         menu.Items.Add(extended);
 
-        var copySort = new MenuItem { Header = "按当前列排序" };
-        var ascending = new MenuItem { Header = "升序" };
+        var copySort = new MenuItem { Header = Ui.T("Grid Sort By Current Column") };
+        var ascending = new MenuItem { Header = Ui.T("Grid Sort Ascending") };
         ascending.Click += (_, _) => SortCurrentColumn(descending: false);
         copySort.Items.Add(ascending);
-        var descending = new MenuItem { Header = "降序" };
+        var descending = new MenuItem { Header = Ui.T("Grid Sort Descending") };
         descending.Click += (_, _) => SortCurrentColumn(descending: true);
         copySort.Items.Add(descending);
         menu.Items.Add(copySort);
-        var filter = new MenuItem { Header = "筛选" };
-        var keepValue = new MenuItem { Header = "只保留当前值" };
+        var filter = new MenuItem { Header = Ui.T("Filter") };
+        var keepValue = new MenuItem { Header = Ui.T("Grid Filter Keep Current Value") };
         keepValue.Click += (_, _) => FilterCurrentValue(exclude: false);
         filter.Items.Add(keepValue);
-        var dropValue = new MenuItem { Header = "排除当前值" };
+        var dropValue = new MenuItem { Header = Ui.T("Grid Filter Exclude Current Value") };
         dropValue.Click += (_, _) => FilterCurrentValue(exclude: true);
         filter.Items.Add(dropValue);
-        var conditionItem = new MenuItem { Header = "按列条件筛选…" };
+        var conditionItem = new MenuItem { Header = Ui.T("Filter by Column…") };
         conditionItem.Click += (_, _) =>
         {
             var index = CurrentOutputColumn;
@@ -399,36 +400,36 @@ internal sealed partial class ResultGridView
         filter.Items.Add(conditionItem);
         var toggleFilterRow = new MenuItem
         {
-            Header = FilterRowVisible ? "隐藏筛选行" : "显示筛选行",
+            Header = FilterRowVisible ? Ui.T("Grid Filter Hide Row") : Ui.T("Grid Filter Show Row"),
         };
         toggleFilterRow.Click += (_, _) => FilterRowVisible = !FilterRowVisible;
         filter.Items.Add(toggleFilterRow);
         var toggleFiltersEnabled = new MenuItem
         {
-            Header = FiltersEnabled ? "停用本地筛选" : "启用本地筛选",
+            Header = FiltersEnabled ? Ui.T("Grid Filters Disable") : Ui.T("Grid Filters Enable"),
         };
         toggleFiltersEnabled.Click += (_, _) => FiltersEnabled = !FiltersEnabled;
         filter.Items.Add(toggleFiltersEnabled);
         filter.Items.Add(new Separator());
-        var clearColumn = new MenuItem { Header = "清除当前列筛选" };
+        var clearColumn = new MenuItem { Header = Ui.T("Grid Filter Clear Current Column") };
         clearColumn.Click += (_, _) => ClearCurrentColumnFilter();
         filter.Items.Add(clearColumn);
-        var clearAll = new MenuItem { Header = "清除全部筛选" };
+        var clearAll = new MenuItem { Header = Ui.T("Grid Filter Clear All") };
         clearAll.Click += (_, _) => ClearAllFilters();
         filter.Items.Add(clearAll);
         menu.Items.Add(filter);
-        var navigate = new MenuItem { Header = "导航" };
-        var firstRow = new MenuItem { Header = "转到首行" };
+        var navigate = new MenuItem { Header = Ui.T("Keymap Group Navigation") };
+        var firstRow = new MenuItem { Header = Ui.T("Grid Go To First Row") };
         firstRow.Click += (_, _) => GoToEdgeRow(last: false);
         navigate.Items.Add(firstRow);
-        var lastRow = new MenuItem { Header = "转到末行" };
+        var lastRow = new MenuItem { Header = Ui.T("Grid Go To Last Row") };
         lastRow.Click += (_, _) => GoToEdgeRow(last: true);
         navigate.Items.Add(lastRow);
-        var selectColumn = new MenuItem { Header = "选中当前列所有行" };
+        var selectColumn = new MenuItem { Header = Ui.T("Grid Select All Rows In Column") };
         selectColumn.Click += (_, _) => SelectCurrentColumn();
         navigate.Items.Add(selectColumn);
         menu.Items.Add(navigate);
-        var inspect = new MenuItem { Header = "查看大对象…" };
+        var inspect = new MenuItem { Header = Ui.T("Grid Inspect Large Object…") };
         inspect.Click += (_, _) =>
         {
             if (TryGetCurrentCell(out var column, out var value))
@@ -437,7 +438,7 @@ internal sealed partial class ResultGridView
             }
         };
         menu.Items.Add(inspect);
-        var showInEditor = new MenuItem { Header = "在编辑器中打开" };
+        var showInEditor = new MenuItem { Header = Ui.T("Grid Open In Editor") };
         showInEditor.Click += (_, _) =>
         {
             if (TryGetCurrentCellText(out var column, out var text))
@@ -446,21 +447,21 @@ internal sealed partial class ResultGridView
             }
         };
         menu.Items.Add(showInEditor);
-        var openLink = new MenuItem { Header = "打开链接…" };
+        var openLink = new MenuItem { Header = Ui.T("Grid Open Link…") };
         openLink.Click += (_, _) => _ = OpenCurrentLinkAsync();
         menu.Items.Add(openLink);
-        var openLocalFile = new MenuItem { Header = "打开本地文件…" };
+        var openLocalFile = new MenuItem { Header = Ui.T("Grid Open Local File…") };
         openLocalFile.Click += (_, _) => _ = OpenCurrentLocalFileAsync();
         menu.Items.Add(openLocalFile);
 
-        var copyResultSetQuery = new MenuItem { Header = "复制结果查询" };
+        var copyResultSetQuery = new MenuItem { Header = Ui.T("Copy Result Query") };
         copyResultSetQuery.Click += async (_, _) => await CopyResultSetQueryAsync();
         menu.Items.Add(copyResultSetQuery);
-        var sendQueryToConsole = new MenuItem { Header = "发送查询到控制台（不执行）" };
+        var sendQueryToConsole = new MenuItem { Header = Ui.T("Grid Send Query To Console") };
         sendQueryToConsole.Click += async (_, _) => await CopyQueryToConsoleAsync();
         menu.Items.Add(sendQueryToConsole);
 
-        var compareCell = new MenuItem { Header = "比较单元格…" };
+        var compareCell = new MenuItem { Header = Ui.T("Grid Compare Cells…") };
         compareCell.Click += (_, _) =>
         {
             if (TryGetCurrentCellText(out var column, out var text))
@@ -469,42 +470,42 @@ internal sealed partial class ResultGridView
             }
         };
         menu.Items.Add(compareCell);
-        var editValue = new MenuItem { Header = "编辑值", IsEnabled = Editable };
-        var setNull = new MenuItem { Header = "设为 NULL" };
-        setNull.Click += (_, _) => SetCurrentCellValue(null, "已设为 NULL，待提交");
+        var editValue = new MenuItem { Header = Ui.T("Grid Edit Value"), IsEnabled = Editable };
+        var setNull = new MenuItem { Header = Ui.T("Grid Set Null") };
+        setNull.Click += (_, _) => SetCurrentCellValue(null, Ui.T("Grid Set Null Pending"));
         editValue.Items.Add(setNull);
-        var setEmpty = new MenuItem { Header = "设为空字符串" };
-        setEmpty.Click += (_, _) => SetCurrentCellValue(string.Empty, "已设为空字符串，待提交");
+        var setEmpty = new MenuItem { Header = Ui.T("Grid Set Empty String") };
+        setEmpty.Click += (_, _) => SetCurrentCellValue(string.Empty, Ui.T("Grid Set Empty String Pending"));
         editValue.Items.Add(setEmpty);
         editValue.Items.Add(new Separator());
-        var revertRow = new MenuItem { Header = "撤销当前行改动" };
+        var revertRow = new MenuItem { Header = Ui.T("Grid Revert Row Edit") };
         revertRow.Click += (_, _) => RevertCurrentRow();
         editValue.Items.Add(revertRow);
-        var revertAll = new MenuItem { Header = "撤销所有单元格改动" };
+        var revertAll = new MenuItem { Header = Ui.T("Grid Revert All Edits") };
         revertAll.Click += (_, _) => RevertAllEdits();
         editValue.Items.Add(revertAll);
-        var insertUuid = new MenuItem { Header = "插入随机 UUID", IsEnabled = Editable };
+        var insertUuid = new MenuItem { Header = Ui.T("Grid Insert Random Uuid"), IsEnabled = Editable };
         insertUuid.Click += (_, _) => InsertRandomUuid();
         editValue.Items.Add(insertUuid);
-        var setDefault = new MenuItem { Header = "设为 DEFAULT", IsEnabled = Editable };
-        setDefault.Click += (_, _) => SetCurrentCellValue(DefaultCellValue.Instance, "已设为列默认值，待提交");
+        var setDefault = new MenuItem { Header = Ui.T("Grid Set Default"), IsEnabled = Editable };
+        setDefault.Click += (_, _) => SetCurrentCellValue(DefaultCellValue.Instance, Ui.T("Grid Set Default Pending"));
         editValue.Items.Add(setDefault);
-        var nowExpression = new MenuItem { Header = "插入 NOW() 表达式", IsEnabled = Editable };
+        var nowExpression = new MenuItem { Header = Ui.T("Grid Insert Now Expression"), IsEnabled = Editable };
         nowExpression.Click += (_, _) => InsertNowExpression();
         editValue.Items.Add(nowExpression);
-        var loadFile = new MenuItem { Header = "从文件载入…", IsEnabled = Editable };
+        var loadFile = new MenuItem { Header = Ui.T("Grid Load From File…"), IsEnabled = Editable };
         loadFile.Click += (_, _) => _ = LoadFileAsync();
         editValue.Items.Add(loadFile);
         menu.Items.Add(editValue);
-        var duplicate = new MenuItem { Header = "复制行…" };
+        var duplicate = new MenuItem { Header = Ui.T("Grid Duplicate Row…") };
         duplicate.Click += (_, _) => DuplicateRowRequested?.Invoke();
         menu.Items.Add(duplicate);
-        var referencing = new MenuItem { Header = "查找引用当前行的表…" };
+        var referencing = new MenuItem { Header = Ui.T("Grid Find Referencing Tables…") };
         referencing.Click += (_, _) => ReferencingRowsRequested?.Invoke();
         menu.Items.Add(referencing);
 
         menu.Items.Add(new Separator());
-        var renameCurrent = new MenuItem { Header = "重命名列…" };
+        var renameCurrent = new MenuItem { Header = Ui.T("Grid Rename Column…") };
         renameCurrent.Click += (_, _) =>
         {
             var index = CurrentOutputColumn;
@@ -514,14 +515,14 @@ internal sealed partial class ResultGridView
             }
         };
         menu.Items.Add(renameCurrent);
-        var cloneColumn = new MenuItem { Header = "克隆此列" };
+        var cloneColumn = new MenuItem { Header = Ui.T("Grid Clone Column") };
         cloneColumn.Click += (_, _) => CloneCurrentColumn();
         menu.Items.Add(cloneColumn);
-        var removeClone = new MenuItem { Header = "删除克隆列", IsEnabled = CurrentColumnIsClone };
+        var removeClone = new MenuItem { Header = Ui.T("Grid Remove Clone Column"), IsEnabled = CurrentColumnIsClone };
         removeClone.Click += (_, _) => RemoveCurrentCloneColumn();
         menu.Items.Add(removeClone);
 
-        var languageMenu = new MenuItem { Header = "列语言" };
+        var languageMenu = new MenuItem { Header = Ui.T("Grid Column Language") };
         foreach (var language in ColumnMarkerMap.LanguageValues)
         {
             var captured = language;
@@ -531,12 +532,12 @@ internal sealed partial class ResultGridView
             languageMenu.Items.Add(item);
         }
 
-        var clearLanguage = new MenuItem { Header = "清除语言标记" };
+        var clearLanguage = new MenuItem { Header = Ui.T("Grid Clear Language Marker") };
         clearLanguage.Click += (_, _) => SetColumnLanguage(CurrentOutputColumn, null);
         languageMenu.Items.Add(clearLanguage);
         menu.Items.Add(languageMenu);
 
-        var encodingMenu = new MenuItem { Header = "列编码" };
+        var encodingMenu = new MenuItem { Header = Ui.T("Grid Column Encoding") };
         foreach (var encoding in ColumnMarkerMap.EncodingValues)
         {
             var captured = encoding;
@@ -546,131 +547,131 @@ internal sealed partial class ResultGridView
             encodingMenu.Items.Add(item);
         }
 
-        var clearEncoding = new MenuItem { Header = "清除编码标记" };
+        var clearEncoding = new MenuItem { Header = Ui.T("Grid Clear Encoding Marker") };
         clearEncoding.Click += (_, _) => SetColumnEncoding(CurrentOutputColumn, null);
         encodingMenu.Items.Add(clearEncoding);
         menu.Items.Add(encodingMenu);
-        var hideCurrent = new MenuItem { Header = "隐藏当前列" };
+        var hideCurrent = new MenuItem { Header = Ui.T("Grid Hide Current Column") };
         hideCurrent.Click += (_, _) => HideCurrentColumn();
         menu.Items.Add(hideCurrent);
-        var hideOthers = new MenuItem { Header = "隐藏其他列" };
+        var hideOthers = new MenuItem { Header = Ui.T("Grid Column Hide Others") };
         hideOthers.Click += (_, _) => HideOtherColumns();
         menu.Items.Add(hideOthers);
-        var filterByCell = new MenuItem { Header = "只显示当前单元格值" };
+        var filterByCell = new MenuItem { Header = Ui.T("Grid Filter By Current Cell Value") };
         filterByCell.Click += (_, _) => FilterByCurrentCell();
         menu.Items.Add(filterByCell);
-        var clearColumnFilter = new MenuItem { Header = "清除当前列筛选" };
+        var clearColumnFilter = new MenuItem { Header = Ui.T("Grid Filter Clear Current Column") };
         clearColumnFilter.Click += (_, _) =>
         {
             var index = CurrentOutputColumn;
             if (index >= 0 && HasValueFilter(index))
             {
                 SetValueFilter(index, null);
-                StatusRequested?.Invoke("已清除 " + ColumnNameAt(index) + " 的筛选");
+                StatusRequested?.Invoke(Ui.T("Grid Filter Column Cleared", ColumnNameAt(index)));
             }
         };
         menu.Items.Add(clearColumnFilter);
-        var groupSummary = new MenuItem { Header = "按当前列分组统计…" };
+        var groupSummary = new MenuItem { Header = Ui.T("Grid Group Summary By Column…") };
         groupSummary.Click += (_, _) => _ = ShowGroupSummaryAsync();
         menu.Items.Add(groupSummary);
-        var autoFit = new MenuItem { Header = "自动列宽" };
+        var autoFit = new MenuItem { Header = Ui.T("Grid Auto Fit Column Width") };
         autoFit.Click += (_, _) => AutoFitColumns();
         menu.Items.Add(autoFit);
-        var resetWidths = new MenuItem { Header = "恢复默认列宽" };
+        var resetWidths = new MenuItem { Header = Ui.T("Grid Reset Default Column Width") };
         resetWidths.Click += (_, _) => ResetColumnWidths();
         menu.Items.Add(resetWidths);
-        var freeze = new MenuItem { Header = "冻结到当前列" };
+        var freeze = new MenuItem { Header = Ui.T("Grid Freeze Through Current") };
         freeze.Click += (_, _) => FreezeThroughCurrent();
         menu.Items.Add(freeze);
-        var unfreeze = new MenuItem { Header = "取消冻结" };
+        var unfreeze = new MenuItem { Header = Ui.T("Grid Unfreeze Columns") };
         unfreeze.Click += (_, _) => UnfreezeColumns();
         menu.Items.Add(unfreeze);
-        var unpinAll = new MenuItem { Header = "取消全部固定" };
+        var unpinAll = new MenuItem { Header = Ui.T("Unpin All Columns") };
         unpinAll.Click += (_, _) => UnpinAllColumns();
         menu.Items.Add(unpinAll);
-        var moveLeft = new MenuItem { Header = "当前列左移" };
+        var moveLeft = new MenuItem { Header = Ui.T("Grid Move Column Left") };
         moveLeft.Click += (_, _) => MoveCurrentColumn(-1);
         menu.Items.Add(moveLeft);
-        var moveRight = new MenuItem { Header = "当前列右移" };
+        var moveRight = new MenuItem { Header = Ui.T("Grid Move Column Right") };
         moveRight.Click += (_, _) => MoveCurrentColumn(1);
         menu.Items.Add(moveRight);
-        var restoreOrder = new MenuItem { Header = "恢复列原始顺序" };
+        var restoreOrder = new MenuItem { Header = Ui.T("Restore Original Column Order") };
         restoreOrder.Click += (_, _) => RestoreOriginalOrder();
         menu.Items.Add(restoreOrder);
-        var unpinSelected = new MenuItem { Header = "取消当前列固定" };
+        var unpinSelected = new MenuItem { Header = Ui.T("Unpin Current Column") };
         unpinSelected.Click += (_, _) => UnpinSelectedColumn();
         menu.Items.Add(unpinSelected);
-        var clearCell = new MenuItem { Header = "清空当前单元格改动" };
+        var clearCell = new MenuItem { Header = Ui.T("Clear Current Cell Edits") };
         clearCell.Click += (_, _) => ClearCurrentCellEdit();
         menu.Items.Add(clearCell);
-        var clearSort = new MenuItem { Header = "清除本地排序" };
+        var clearSort = new MenuItem { Header = Ui.T("Grid Clear Local Sort") };
         clearSort.Click += (_, _) => ClearLocalSort();
         menu.Items.Add(clearSort);
-        var clearServerSort = new MenuItem { Header = "清除全部排序（回库）" };
+        var clearServerSort = new MenuItem { Header = Ui.T("Grid Clear All Sorting") };
         clearServerSort.Click += (_, _) => ClearSortRequested?.Invoke();
         menu.Items.Add(clearServerSort);
-        var countRows = new MenuItem { Header = "统计行数" };
+        var countRows = new MenuItem { Header = Ui.T("Grid Count Rows") };
         countRows.Click += (_, _) => ReportRowCount();
         menu.Items.Add(countRows);
-        var pageStatus = new MenuItem { Header = "分页状态" };
+        var pageStatus = new MenuItem { Header = Ui.T("Paging Status") };
         pageStatus.Click += (_, _) => StatusRequested?.Invoke(PageStatus());
         menu.Items.Add(pageStatus);
         var toggleAggregate = new MenuItem
         {
-            Header = _aggregateBar?.IsVisible == true ? "隐藏聚合条" : "显示聚合条",
+            Header = _aggregateBar?.IsVisible == true ? Ui.T("Grid Aggregate Hide Bar") : Ui.T("Grid Aggregate Show Bar"),
         };
         toggleAggregate.Click += (_, _) => ToggleAggregation();
         menu.Items.Add(toggleAggregate);
-        var copyAggregate = new MenuItem { Header = "复制聚合结果" };
+        var copyAggregate = new MenuItem { Header = Ui.T("Grid Copy Aggregate Result") };
         copyAggregate.Click += (_, _) => _ = CopyAggregationAsync();
         menu.Items.Add(copyAggregate);
-        var enableAllAggregators = new MenuItem { Header = "为全部列开启聚合" };
+        var enableAllAggregators = new MenuItem { Header = Ui.T("Grid Aggregate Enable All") };
         enableAllAggregators.Click += (_, _) => EnableAllAggregators();
         menu.Items.Add(enableAllAggregators);
-        var disableAllAggregators = new MenuItem { Header = "关闭全部列聚合" };
+        var disableAllAggregators = new MenuItem { Header = Ui.T("Grid Aggregate Disable All") };
         disableAllAggregators.Click += (_, _) => DisableAllAggregators();
         menu.Items.Add(disableAllAggregators);
-        var copyAggregatorSettings = new MenuItem { Header = "复制聚合设置" };
+        var copyAggregatorSettings = new MenuItem { Header = Ui.T("Grid Copy Aggregate Settings") };
         copyAggregatorSettings.Click += (_, _) => _ = CopyAggregatorSettingsAsync();
         menu.Items.Add(copyAggregatorSettings);
-        var closeChart = new MenuItem { Header = "关闭图表" };
+        var closeChart = new MenuItem { Header = Ui.T("Grid Close Chart") };
         closeChart.Click += (_, _) => CloseChart();
         menu.Items.Add(closeChart);
-        var copyRowValues = new MenuItem { Header = "复制当前行（制表分隔）" };
+        var copyRowValues = new MenuItem { Header = Ui.T("Grid Copy Current Row Tabs") };
         copyRowValues.Click += (_, _) => _ = CopyCurrentRowAsync();
         menu.Items.Add(copyRowValues);
-        var copyColumnValues = new MenuItem { Header = "复制当前列（每行一个值）" };
+        var copyColumnValues = new MenuItem { Header = Ui.T("Grid Copy Current Column One Per Line") };
         copyColumnValues.Click += (_, _) => _ = CopyCurrentColumnAsync();
         menu.Items.Add(copyColumnValues);
-        var copyCellSql = new MenuItem { Header = "复制为 SQL 表达式" };
+        var copyCellSql = new MenuItem { Header = Ui.T("Grid Copy As Sql Expression") };
         copyCellSql.Click += (_, _) => _ = CopyCurrentCellSqlAsync();
         menu.Items.Add(copyCellSql);
-        var copyWhere = new MenuItem { Header = "复制为 WHERE 条件" };
+        var copyWhere = new MenuItem { Header = Ui.T("Grid Copy As Where Condition") };
         copyWhere.Click += (_, _) => _ = CopyCurrentCellWhereAsync();
         menu.Items.Add(copyWhere);
-        var copyColumnNames = new MenuItem { Header = "复制列名清单" };
+        var copyColumnNames = new MenuItem { Header = Ui.T("Grid Copy Column Names List") };
         copyColumnNames.Click += (_, _) => _ = CopyColumnNamesAsync();
         menu.Items.Add(copyColumnNames);
         menu.Items.Add(new Separator());
-        var hideEmpty = new MenuItem { Header = "隐藏空列" };
+        var hideEmpty = new MenuItem { Header = Ui.T("Grid Hide Empty Columns") };
         hideEmpty.Click += (_, _) => HideEmptyColumns();
         menu.Items.Add(hideEmpty);
-        var showAll = new MenuItem { Header = "显示全部列" };
+        var showAll = new MenuItem { Header = Ui.T("Grid Show All Columns") };
         showAll.Click += (_, _) => ShowAllColumns();
         menu.Items.Add(showAll);
-        var resetView = new MenuItem { Header = "重置视图" };
+        var resetView = new MenuItem { Header = Ui.T("Reset View") };
         resetView.Click += (_, _) => ResetView();
         menu.Items.Add(resetView);
-        var transpose = new MenuItem { Header = "转置视图…" };
+        var transpose = new MenuItem { Header = Ui.T("Transpose View…") };
         transpose.Click += (_, _) => TransposeRequested?.Invoke();
         menu.Items.Add(transpose);
-        var treeTable = new MenuItem { Header = "树形表视图…" };
+        var treeTable = new MenuItem { Header = Ui.T("Grid Tree Table View…") };
         treeTable.Click += (_, _) =>
         {
             var index = CurrentOutputColumn;
             if (index < 0)
             {
-                StatusRequested?.Invoke("先选中要分组的列");
+                StatusRequested?.Invoke(Ui.T("Grid Select Column Before Group"));
                 return;
             }
 
@@ -681,7 +682,7 @@ internal sealed partial class ResultGridView
         };
         menu.Items.Add(treeTable);
 
-        var extractor = new MenuItem { Header = "以提取器查看…" };
+        var extractor = new MenuItem { Header = Ui.T("Grid View In Extractor…") };
         extractor.Click += (_, _) =>
         {
             if (TopLevel.GetTopLevel(this) is not Window owner)
@@ -692,11 +693,11 @@ internal sealed partial class ResultGridView
             var (columns, rows, index) = BuildExtractor();
             if (columns.Length == 0)
             {
-                StatusRequested?.Invoke("没有可展示的结果");
+                StatusRequested?.Invoke(Ui.T("Grid No Results To Show"));
                 return;
             }
 
-            GridExtractorWindow.ShowFor(owner, "结果", columns, rows, index);
+            GridExtractorWindow.ShowFor(owner, Ui.T("Grid Extractor Window Title"), columns, rows, index);
         };
         menu.Items.Add(extractor);
 
@@ -709,7 +710,7 @@ internal sealed partial class ResultGridView
         foreach (var format in ordered)
         {
             var isDefault = format.Equals(DefaultExportFormat, StringComparison.OrdinalIgnoreCase);
-            var item = new MenuItem { Header = "导出为 " + format + (isDefault ? "（默认）" : string.Empty) + "…" };
+            var item = new MenuItem { Header = Ui.T("Grid Export Format Menu", format, isDefault ? Ui.T("Grid Export Format Default Suffix") : string.Empty) };
             var captured = format.ToLowerInvariant();
             item.Click += (_, _) => ExportRequested?.Invoke(captured);
             menu.Items.Add(item);
@@ -723,7 +724,7 @@ internal sealed partial class ResultGridView
         var column = CurrentOutputColumn;
         if (column < 0 || _rows.Count == 0)
         {
-            StatusRequested?.Invoke("先定位到有结果的列");
+            StatusRequested?.Invoke(Ui.T("Grid Locate Result Column First"));
             return;
         }
 
@@ -739,12 +740,12 @@ internal sealed partial class ResultGridView
                 _grid.SelectedIndex = index;
                 _grid.CurrentColumn = _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == column);
                 _grid.ScrollIntoView(_rows[index], _grid.CurrentColumn!);
-                StatusRequested?.Invoke((nonNull ? "非 NULL" : "NULL") + "：第 " + _rows[index].Number + " 行");
+                StatusRequested?.Invoke(Ui.T("Grid Row Number At", nonNull ? Ui.T("Grid Non Null Label") : "NULL", _rows[index].Number));
                 return;
             }
         }
 
-        StatusRequested?.Invoke(nonNull ? "当前列没有非 NULL 值" : "当前列没有 NULL 值");
+        StatusRequested?.Invoke(nonNull ? Ui.T("Grid No Non Null Values") : Ui.T("Grid No Null Values"));
     }
 
     public void GoToColumnEdge(bool last)
@@ -752,7 +753,7 @@ internal sealed partial class ResultGridView
         var column = CurrentOutputColumn;
         if (column < 0 || _rows.Count == 0)
         {
-            StatusRequested?.Invoke("先定位到有结果的列");
+            StatusRequested?.Invoke(Ui.T("Grid Locate Result Column First"));
             return;
         }
 
@@ -760,7 +761,7 @@ internal sealed partial class ResultGridView
         _grid.SelectedIndex = index;
         _grid.CurrentColumn = _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == column);
         _grid.ScrollIntoView(_rows[index], _grid.CurrentColumn!);
-        StatusRequested?.Invoke((last ? "当前列最后一个值" : "当前列第一个值") + "：第 " + _rows[index].Number + " 行");
+        StatusRequested?.Invoke(Ui.T("Grid Row Number At", last ? Ui.T("Last Value in Column") : Ui.T("First Value in Column"), _rows[index].Number));
     }
 
     private void GoToEdgeRow(bool last)
@@ -809,20 +810,20 @@ internal sealed partial class ResultGridView
         var column = CurrentOutputColumn;
         if (rowIndex < 0 || rowIndex >= _rows.Count || column < 0)
         {
-            StatusRequested?.Invoke("先选中一个单元格");
+            StatusRequested?.Invoke(Ui.T("Grid Select Cell First"));
             return false;
         }
 
         var row = _rows[rowIndex];
         if (!row.Pending.Remove(column))
         {
-            StatusRequested?.Invoke("当前单元格没有待提交改动");
+            StatusRequested?.Invoke(Ui.T("Grid Cell No Pending Edit"));
             return false;
         }
 
         row.Cells[column].Refresh();
         EditsChanged?.Invoke();
-        StatusRequested?.Invoke("已清空当前单元格改动");
+        StatusRequested?.Invoke(Ui.T("Grid Cell Edit Cleared"));
         return true;
     }
 
@@ -830,7 +831,7 @@ internal sealed partial class ResultGridView
     {
         if (!Editable)
         {
-            StatusRequested?.Invoke("当前结果不可编辑");
+            StatusRequested?.Invoke(Ui.T("Grid Result Not Editable"));
             return;
         }
 
@@ -838,7 +839,7 @@ internal sealed partial class ResultGridView
         var column = CurrentColumnIndex;
         if (row < 0 || row >= _rows.Count || column < 0)
         {
-            StatusRequested?.Invoke("先选中一个单元格");
+            StatusRequested?.Invoke(Ui.T("Grid Select Cell First"));
             return;
         }
 
@@ -851,14 +852,14 @@ internal sealed partial class ResultGridView
         var index = _grid.SelectedIndex;
         if (index < 0 || index >= _rows.Count)
         {
-            StatusRequested?.Invoke("先选中一行");
+            StatusRequested?.Invoke(Ui.T("Grid Select Row First"));
             return;
         }
 
         var row = _rows[index];
         if (row.Pending.Count == 0)
         {
-            StatusRequested?.Invoke("当前行没有待提交改动");
+            StatusRequested?.Invoke(Ui.T("Grid Row No Pending Edit"));
             return;
         }
 
@@ -870,7 +871,7 @@ internal sealed partial class ResultGridView
         }
 
         EditsChanged?.Invoke();
-        StatusRequested?.Invoke("已撤销当前行的待提交改动");
+        StatusRequested?.Invoke(Ui.T("Grid Row Edit Reverted"));
     }
 
     internal void DebugSelectFirstCell()

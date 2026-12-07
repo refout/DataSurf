@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Core.Results.GridParity;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 /// <summary>
@@ -33,7 +34,7 @@ internal sealed partial class ShellWindow
 
         var visibility = new MenuItem { Header = "列可见性" };
         visibility.Items.Add(Item("显示全部列", () => { ActiveGrid.ShowAllColumns(); return Task.CompletedTask; }));
-        visibility.Items.Add(Item("隐藏空列", () => { SetStatus("已隐藏 " + ActiveGrid.HideEmptyColumns() + " 个空列"); return Task.CompletedTask; }));
+        visibility.Items.Add(Item("隐藏空列", () => { SetStatus(Ui.T("Grid Empty Columns Hidden", ActiveGrid.HideEmptyColumns())); return Task.CompletedTask; }));
         visibility.Items.Add(Item("隐藏当前列", () => { ActiveGrid.SetColumnVisible(ActiveGrid.CurrentOutputColumn, false); return Task.CompletedTask; }));
         visibility.Items.Add(Item("显示当前列", () => { ActiveGrid.SetColumnVisible(ActiveGrid.CurrentOutputColumn, true); return Task.CompletedTask; }));
         root.Items.Add(visibility);
@@ -73,12 +74,12 @@ internal sealed partial class ShellWindow
         root.Items.Add(navigation);
 
         var copy = new MenuItem { Header = "复制" };
-        copy.Items.Add(Item("当前单元格", () => { _ = CopyGridTextAsync(ActiveGrid.CurrentCellText(), "已复制单元格"); return Task.CompletedTask; }));
-        copy.Items.Add(Item("当前行", () => { _ = CopyGridTextAsync(ActiveGrid.CurrentRowText(), "已复制当前行"); return Task.CompletedTask; }));
-        copy.Items.Add(Item("当前列", () => { _ = CopyGridTextAsync(ActiveGrid.CurrentColumnText(), "已复制当前列"); return Task.CompletedTask; }));
-        copy.Items.Add(Item("列名", () => { _ = CopyGridTextAsync(ActiveGrid.ColumnNamesText(), "已复制列名"); return Task.CompletedTask; }));
-        copy.Items.Add(Item("选中行号", () => { _ = CopyGridTextAsync(ActiveGrid.SelectedRowNumbersText(), "已复制行号"); return Task.CompletedTask; }));
-        copy.Items.Add(Item("单元格坐标", () => { _ = CopyGridTextAsync(ActiveGrid.CurrentCoordinateText(), "已复制坐标"); return Task.CompletedTask; }));
+        copy.Items.Add(Item("当前单元格", () => { _ = CopyGridTextAsync(ActiveGrid.CurrentCellText(), Ui.T("Grid Cell Copied")); return Task.CompletedTask; }));
+        copy.Items.Add(Item("当前行", () => { _ = CopyGridTextAsync(ActiveGrid.CurrentRowText(), Ui.T("Grid Row Copied")); return Task.CompletedTask; }));
+        copy.Items.Add(Item("当前列", () => { _ = CopyGridTextAsync(ActiveGrid.CurrentColumnText(), Ui.T("Grid Column Copied")); return Task.CompletedTask; }));
+        copy.Items.Add(Item("列名", () => { _ = CopyGridTextAsync(ActiveGrid.ColumnNamesText(), Ui.T("Grid Column Names Copied")); return Task.CompletedTask; }));
+        copy.Items.Add(Item("选中行号", () => { _ = CopyGridTextAsync(ActiveGrid.SelectedRowNumbersText(), Ui.T("Grid Row Numbers Copied")); return Task.CompletedTask; }));
+        copy.Items.Add(Item("单元格坐标", () => { _ = CopyGridTextAsync(ActiveGrid.CurrentCoordinateText(), Ui.T("Grid Coordinate Copied")); return Task.CompletedTask; }));
         root.Items.Add(copy);
         return root;
     }
@@ -130,8 +131,8 @@ internal sealed partial class ShellWindow
         var extreme = new MenuItem { Header = "极值" };
         extreme.Items.Add(Item("跳到最大值行", () => { ActiveGrid.GoToExtremeValue(true); return Task.CompletedTask; }));
         extreme.Items.Add(Item("跳到最小值行", () => { ActiveGrid.GoToExtremeValue(false); return Task.CompletedTask; }));
-        extreme.Items.Add(Item("复制最大值", () => { _ = CopyGridTextAsync(ActiveGrid.ExtremeValueText(true), "已复制最大值"); return Task.CompletedTask; }));
-        extreme.Items.Add(Item("复制最小值", () => { _ = CopyGridTextAsync(ActiveGrid.ExtremeValueText(false), "已复制最小值"); return Task.CompletedTask; }));
+        extreme.Items.Add(Item("复制最大值", () => { _ = CopyGridTextAsync(ActiveGrid.ExtremeValueText(true), Ui.T("Grid Max Value Copied")); return Task.CompletedTask; }));
+        extreme.Items.Add(Item("复制最小值", () => { _ = CopyGridTextAsync(ActiveGrid.ExtremeValueText(false), Ui.T("Grid Min Value Copied")); return Task.CompletedTask; }));
         root.Items.Add(extreme);
 
         root.Items.Add(Item("显示可见/总行数", () =>
@@ -291,7 +292,7 @@ internal sealed partial class ShellWindow
         var text = ActiveGrid.FrequencyText();
         if (text.Length == 0)
         {
-            SetStatus("先定位到有结果的列");
+            SetStatus(Ui.T("Grid Locate Result Column First"));
             return;
         }
 
@@ -308,12 +309,12 @@ internal sealed partial class ShellWindow
         var text = ActiveGrid.FrequencyText();
         if (text.Length == 0)
         {
-            SetStatus("先定位到有结果的列");
+            SetStatus(Ui.T("Grid Locate Result Column First"));
             return;
         }
 
         var copied = await ClipboardText.SetAsync(this, text);
-        SetStatus(copied ? "已复制值分布" : "复制失败：剪贴板不可用", error: !copied);
+        SetStatus(copied ? Ui.T("Copy Value Distribution") : Ui.T("Grid Copy Clipboard Failed"), error: !copied);
     }
 
     private void ShowTransposeWindow()
@@ -321,7 +322,7 @@ internal sealed partial class ShellWindow
         var text = ActiveGrid.TransposeText();
         if (text.Length == 0)
         {
-            SetStatus("没有可转置的结果");
+            SetStatus(Ui.T("Grid No Transposable Result"));
             return;
         }
 
@@ -333,31 +334,31 @@ internal sealed partial class ShellWindow
         var text = ActiveGrid.TransposeText();
         if (text.Length == 0)
         {
-            SetStatus("没有可转置的结果");
+            SetStatus(Ui.T("Grid No Transposable Result"));
             return;
         }
 
         var copied = await ClipboardText.SetAsync(this, text);
-        SetStatus(copied ? "已复制转置 TSV" : "复制失败：剪贴板不可用", error: !copied);
+        SetStatus(copied ? Ui.T("Copy Transposed TSV") : Ui.T("Grid Copy Clipboard Failed"), error: !copied);
     }
 
     private async Task CopyGridTextAsync(string text, string success)
     {
         if (text.Length == 0)
         {
-            SetStatus("当前列没有可复制的内容");
+            SetStatus(Ui.T("Grid No Copyable Content"));
             return;
         }
 
         var copied = await ClipboardText.SetAsync(this, text);
-        SetStatus(copied ? success : "复制失败：剪贴板不可用", error: !copied);
+        SetStatus(copied ? success : Ui.T("Grid Copy Clipboard Failed"), error: !copied);
     }
 
     private async Task FindInGridAsync()
     {
         if (ActiveGrid.TotalRowCount == 0)
         {
-            SetStatus("当前没有结果可查找", error: true);
+            SetStatus(Ui.T("Grid No Result To Find"), error: true);
             return;
         }
 
@@ -381,13 +382,13 @@ internal sealed partial class ShellWindow
     {
         if (_lastGridFind.Length == 0)
         {
-            SetStatus("先输入要查找的文本", error: true);
+            SetStatus(Ui.T("Grid Enter Find Text First"), error: true);
             return;
         }
 
         SetStatus(ActiveGrid.FindNext(_lastGridFind, forward: true)
-            ? "已定位：" + _lastGridFind
-            : "未找到：" + _lastGridFind, error: false);
+            ? Ui.T("Grid Find Located", _lastGridFind)
+            : Ui.T("Grid Find Not Found", _lastGridFind), error: false);
     }
 
     internal string DebugRenameColumn(string alias)

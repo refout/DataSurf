@@ -2769,4 +2769,1012 @@
   <data name="Grid Floating Bar Dock Status">
     <value>Floating paging bar: {0}</value>
   </data>
+  <data name="Grid Copy As">
+    <value>Copy as</value>
+  </data>
+  <data name="Grid Copy Insert All Columns">
+    <value>INSERT (all columns)</value>
+  </data>
+  <data name="Grid Copy Insert Current Columns">
+    <value>INSERT (current columns)</value>
+  </data>
+  <data name="Grid Copy Update By Primary Key">
+    <value>UPDATE (by primary key)</value>
+  </data>
+  <data name="Grid Copy Delete By Primary Key">
+    <value>DELETE (by primary key)</value>
+  </data>
+  <data name="Grid Delete Selected Rows…">
+    <value>Delete selected rows…</value>
+  </data>
+  <data name="Grid Fetch Next Server Batch">
+    <value>Fetch next batch (server-side)</value>
+  </data>
+  <data name="Grid Copy Value">
+    <value>Copy value</value>
+  </data>
+  <data name="Grid Copy Cell">
+    <value>Cell</value>
+  </data>
+  <data name="Grid Copy Row Tabs">
+    <value>Row (tabs)</value>
+  </data>
+  <data name="Grid Copy Column Values">
+    <value>All values in current column</value>
+  </data>
+  <data name="Grid Copy Column Names Tabs">
+    <value>Column names (tabs)</value>
+  </data>
+  <data name="Grid Copy Markdown Table">
+    <value>Markdown table</value>
+  </data>
+  <data name="Grid Copy Tsv With Header">
+    <value>Text (with header, tabs)</value>
+  </data>
+  <data name="Grid Copy Csv With Header">
+    <value>CSV (with header)</value>
+  </data>
+  <data name="Grid Csv Export Options…">
+    <value>CSV export options…</value>
+  </data>
+  <data name="Grid Csv Include Header">
+    <value>CSV with header</value>
+  </data>
+  <data name="Grid Copy Html Table">
+    <value>HTML table</value>
+  </data>
+  <data name="Grid Copy Json Array">
+    <value>JSON array</value>
+  </data>
+  <data name="Grid Copy Current Row Json">
+    <value>Current row JSON</value>
+  </data>
+  <data name="Grid Copy Current Column In List">
+    <value>Current column IN list</value>
+  </data>
+  <data name="Grid Copy Column Names Comma">
+    <value>Column names (comma-separated)</value>
+  </data>
+  <data name="Grid Copy Sql Values List">
+    <value>SQL VALUES list</value>
+  </data>
+  <data name="Grid Copy Cell Coordinate">
+    <value>Cell coordinate (col[row])</value>
+  </data>
+  <data name="Grid Copy Column Definition">
+    <value>Current column definition (name type)</value>
+  </data>
+  <data name="Grid Copy Extended Formats">
+    <value>Copy as extended format</value>
+  </data>
+  <data name="Grid Sort By Current Column">
+    <value>Sort by current column</value>
+  </data>
+  <data name="Grid Sort Ascending">
+    <value>Ascending</value>
+  </data>
+  <data name="Grid Sort Descending">
+    <value>Descending</value>
+  </data>
+  <data name="Grid Filter Keep Current Value">
+    <value>Keep current value only</value>
+  </data>
+  <data name="Grid Filter Exclude Current Value">
+    <value>Exclude current value</value>
+  </data>
+  <data name="Grid Filter Hide Row">
+    <value>Hide filter row</value>
+  </data>
+  <data name="Grid Filter Show Row">
+    <value>Show filter row</value>
+  </data>
+  <data name="Grid Filters Disable">
+    <value>Disable local filters</value>
+  </data>
+  <data name="Grid Filters Enable">
+    <value>Enable local filters</value>
+  </data>
+  <data name="Grid Filter Clear Current Column">
+    <value>Clear current column filter</value>
+  </data>
+  <data name="Grid Filter Clear All">
+    <value>Clear all filters</value>
+  </data>
+  <data name="Grid Go To First Row">
+    <value>Go to first row</value>
+  </data>
+  <data name="Grid Go To Last Row">
+    <value>Go to last row</value>
+  </data>
+  <data name="Grid Select All Rows In Column">
+    <value>Select all rows in current column</value>
+  </data>
+  <data name="Grid Inspect Large Object…">
+    <value>Inspect large object…</value>
+  </data>
+  <data name="Grid Open In Editor">
+    <value>Open in editor</value>
+  </data>
+  <data name="Grid Open Link…">
+    <value>Open link…</value>
+  </data>
+  <data name="Grid Open Local File…">
+    <value>Open local file…</value>
+  </data>
+  <data name="Grid Send Query To Console">
+    <value>Send query to console (don't execute)</value>
+  </data>
+  <data name="Grid Compare Cells…">
+    <value>Compare cells…</value>
+  </data>
+  <data name="Grid Edit Value">
+    <value>Edit value</value>
+  </data>
+  <data name="Grid Set Null">
+    <value>Set NULL</value>
+  </data>
+  <data name="Grid Set Null Pending">
+    <value>Set to NULL, pending commit</value>
+  </data>
+  <data name="Grid Set Empty String">
+    <value>Set to empty string</value>
+  </data>
+  <data name="Grid Set Empty String Pending">
+    <value>Set to empty string, pending commit</value>
+  </data>
+  <data name="Grid Revert Row Edit">
+    <value>Revert current row changes</value>
+  </data>
+  <data name="Grid Revert All Edits">
+    <value>Revert all cell changes</value>
+  </data>
+  <data name="Grid Insert Random Uuid">
+    <value>Insert random UUID</value>
+  </data>
+  <data name="Grid Set Default">
+    <value>Set to DEFAULT</value>
+  </data>
+  <data name="Grid Set Default Pending">
+    <value>Set to column default, pending commit</value>
+  </data>
+  <data name="Grid Insert Now Expression">
+    <value>Insert NOW() expression</value>
+  </data>
+  <data name="Grid Load From File…">
+    <value>Load from file…</value>
+  </data>
+  <data name="Grid Duplicate Row…">
+    <value>Duplicate row…</value>
+  </data>
+  <data name="Grid Find Referencing Tables…">
+    <value>Find tables referencing this row…</value>
+  </data>
+  <data name="Grid Rename Column…">
+    <value>Rename column…</value>
+  </data>
+  <data name="Grid Clone Column">
+    <value>Clone this column</value>
+  </data>
+  <data name="Grid Remove Clone Column">
+    <value>Remove clone column</value>
+  </data>
+  <data name="Grid Column Language">
+    <value>Column language</value>
+  </data>
+  <data name="Grid Clear Language Marker">
+    <value>Clear language marker</value>
+  </data>
+  <data name="Grid Column Encoding">
+    <value>Column encoding</value>
+  </data>
+  <data name="Grid Clear Encoding Marker">
+    <value>Clear encoding marker</value>
+  </data>
+  <data name="Grid Hide Current Column">
+    <value>Hide current column</value>
+  </data>
+  <data name="Grid Filter By Current Cell Value">
+    <value>Show only current cell value</value>
+  </data>
+  <data name="Grid Filter Column Cleared">
+    <value>Filter cleared for {0}</value>
+  </data>
+  <data name="Grid Group Summary By Column…">
+    <value>Group summary by current column…</value>
+  </data>
+  <data name="Grid Auto Fit Column Width">
+    <value>Auto-fit column width</value>
+  </data>
+  <data name="Grid Reset Default Column Width">
+    <value>Restore default column width</value>
+  </data>
+  <data name="Grid Freeze Through Current">
+    <value>Freeze through current column</value>
+  </data>
+  <data name="Grid Unfreeze Columns">
+    <value>Unfreeze</value>
+  </data>
+  <data name="Grid Move Column Left">
+    <value>Move current column left</value>
+  </data>
+  <data name="Grid Move Column Right">
+    <value>Move current column right</value>
+  </data>
+  <data name="Grid Clear Local Sort">
+    <value>Clear local sort</value>
+  </data>
+  <data name="Grid Clear All Sorting">
+    <value>Clear all sorting (re-query)</value>
+  </data>
+  <data name="Grid Count Rows">
+    <value>Count rows</value>
+  </data>
+  <data name="Grid Aggregate Hide Bar">
+    <value>Hide aggregation bar</value>
+  </data>
+  <data name="Grid Aggregate Show Bar">
+    <value>Show aggregation bar</value>
+  </data>
+  <data name="Grid Copy Aggregate Result">
+    <value>Copy aggregate result</value>
+  </data>
+  <data name="Grid Aggregate Enable All">
+    <value>Enable aggregation for all columns</value>
+  </data>
+  <data name="Grid Aggregate Disable All">
+    <value>Disable aggregation for all columns</value>
+  </data>
+  <data name="Grid Copy Aggregate Settings">
+    <value>Copy aggregate settings</value>
+  </data>
+  <data name="Grid Close Chart">
+    <value>Close chart</value>
+  </data>
+  <data name="Grid Copy Current Row Tabs">
+    <value>Copy current row (tab-separated)</value>
+  </data>
+  <data name="Grid Copy Current Column One Per Line">
+    <value>Copy current column (one value per line)</value>
+  </data>
+  <data name="Grid Copy As Sql Expression">
+    <value>Copy as SQL expression</value>
+  </data>
+  <data name="Grid Copy As Where Condition">
+    <value>Copy as WHERE condition</value>
+  </data>
+  <data name="Grid Copy Column Names List">
+    <value>Copy column name list</value>
+  </data>
+  <data name="Grid Hide Empty Columns">
+    <value>Hide empty columns</value>
+  </data>
+  <data name="Grid Show All Columns">
+    <value>Show all columns</value>
+  </data>
+  <data name="Grid Tree Table View…">
+    <value>Tree table view…</value>
+  </data>
+  <data name="Grid Select Column Before Group">
+    <value>Select a column before grouping</value>
+  </data>
+  <data name="Grid View In Extractor…">
+    <value>View in extractor…</value>
+  </data>
+  <data name="Grid No Results To Show">
+    <value>No results to display</value>
+  </data>
+  <data name="Grid Extractor Window Title">
+    <value>Result</value>
+  </data>
+  <data name="Grid Export Format Menu">
+    <value>Export as {0}{1}…</value>
+  </data>
+  <data name="Grid Export Format Default Suffix">
+    <value> (default)</value>
+  </data>
+  <data name="Grid Locate Result Column First">
+    <value>Locate a column with results first</value>
+  </data>
+  <data name="Grid Non Null Label">
+    <value>Non-NULL</value>
+  </data>
+  <data name="Grid Row Number At">
+    <value>{0}: row {1}</value>
+  </data>
+  <data name="Grid No Non Null Values">
+    <value>Current column has no non-NULL values</value>
+  </data>
+  <data name="Grid No Null Values">
+    <value>Current column has no NULL values</value>
+  </data>
+  <data name="Grid Select Cell First">
+    <value>Select a cell first</value>
+  </data>
+  <data name="Grid Cell No Pending Edit">
+    <value>Current cell has no pending changes</value>
+  </data>
+  <data name="Grid Cell Edit Cleared">
+    <value>Current cell changes cleared</value>
+  </data>
+  <data name="Grid Result Not Editable">
+    <value>Current result is not editable</value>
+  </data>
+  <data name="Grid Select Row First">
+    <value>Select a row first</value>
+  </data>
+  <data name="Grid Row No Pending Edit">
+    <value>Current row has no pending changes</value>
+  </data>
+  <data name="Grid Row Edit Reverted">
+    <value>Pending changes in current row reverted</value>
+  </data>
+  <data name="Grid Truncated Prefix Note">
+    <value>-- Truncated, showing first {0} characters</value>
+  </data>
+  <data name="Grid Update Copy Needs Primary Key">
+    <value>A primary key is required to generate UPDATE</value>
+  </data>
+  <data name="Grid No Primary Key Insert Only">
+    <value>This table has no primary key; only INSERT can be generated</value>
+  </data>
+  <data name="Grid Column Renamed">
+    <value>Column {0} displayed as {1}</value>
+  </data>
+  <data name="Grid Current Column Hidden">
+    <value>Current column hidden</value>
+  </data>
+  <data name="Grid Select Keep Column First">
+    <value>Select the column to keep first</value>
+  </data>
+  <data name="Grid Only Current Column Left">
+    <value>Only the current column remains</value>
+  </data>
+  <data name="Grid Other Columns Hidden">
+    <value>{0} other columns hidden</value>
+  </data>
+  <data name="Grid Select Column Before Unpin">
+    <value>Select a column before unpinning</value>
+  </data>
+  <data name="Grid Column Not Pinned">
+    <value>Current column is not pinned</value>
+  </data>
+  <data name="Grid Current Column Unpinned">
+    <value>Current column unpinned</value>
+  </data>
+  <data name="Grid Select Column Before Freeze">
+    <value>Select a column before freezing</value>
+  </data>
+  <data name="Grid Left Columns Frozen">
+    <value>{0} left column(s) frozen</value>
+  </data>
+  <data name="Grid Unfrozen">
+    <value>Unfrozen</value>
+  </data>
+  <data name="Grid Frozen To Column">
+    <value>Frozen to column {0}</value>
+  </data>
+  <data name="Grid Select Column Before Move">
+    <value>Select a column before moving</value>
+  </data>
+  <data name="Grid Column Moved Left">
+    <value>Current column moved left</value>
+  </data>
+  <data name="Grid Column Moved Right">
+    <value>Current column moved right</value>
+  </data>
+  <data name="Grid Auto Fit Applied">
+    <value>Column widths fitted to content</value>
+  </data>
+  <data name="Grid Default Widths Restored">
+    <value>Default column widths restored</value>
+  </data>
+  <data name="Grid Select Column Before Fit">
+    <value>Select a column before fitting</value>
+  </data>
+  <data name="Grid Column Width Fit Applied">
+    <value>Column width fitted to content</value>
+  </data>
+  <data name="Grid Sql Expression Written Pending">
+    <value>SQL expression written, pending commit</value>
+  </data>
+  <data name="Grid Load Url Title">
+    <value>Load from URL</value>
+  </data>
+  <data name="Grid Load Url Address Label">
+    <value>http/https address</value>
+  </data>
+  <data name="Grid Load Url Hint">
+    <value>Fetch the content and write it to the current cell</value>
+  </data>
+  <data name="Grid Load Blob To Cell">
+    <value>Load binary into cell</value>
+  </data>
+  <data name="Grid Load File To Cell">
+    <value>Load file into cell</value>
+  </data>
+  <data name="Grid All Files">
+    <value>All files</value>
+  </data>
+  <data name="Grid Bytes Loaded Pending">
+    <value>{0} bytes loaded, pending commit</value>
+  </data>
+  <data name="Grid Sql Expression Menu">
+    <value>SQL expression</value>
+  </data>
+  <data name="Grid Edit As Sql Expression…">
+    <value>Edit as SQL expression…</value>
+  </data>
+  <data name="Grid Insert Current Date Expression">
+    <value>Insert CURRENT_DATE expression</value>
+  </data>
+  <data name="Grid Toggle Expression Mode">
+    <value>Toggle expression mode</value>
+  </data>
+  <data name="Grid Load Blob From File…">
+    <value>Load from file (BLOB)…</value>
+  </data>
+  <data name="Grid Load Url Menu…">
+    <value>Load from URL…</value>
+  </data>
+  <data name="Grid Column Options…">
+    <value>Column options…</value>
+  </data>
+  <data name="Grid Import Csv…">
+    <value>Import CSV…</value>
+  </data>
+  <data name="Grid Add Column…">
+    <value>Add column…</value>
+  </data>
+  <data name="Grid Export Insert…">
+    <value>Export INSERT…</value>
+  </data>
+  <data name="Grid Batch Not Supported Prefix">
+    <value>Batch fetch not supported: {0}</value>
+  </data>
+  <data name="Grid No Result To Append">
+    <value>No result set available to append</value>
+  </data>
+  <data name="Grid Append Column Count Mismatch">
+    <value>Column count mismatch: current page has {0} columns, next batch has {1}; append rejected</value>
+  </data>
+  <data name="Grid Append Column Name Mismatch">
+    <value>Column name mismatch: column {0} is “{1}” on current page but “{2}” in next batch; append rejected</value>
+  </data>
+  <data name="Grid Page Status Unpaged">
+    <value>Not paged · {0} rows total</value>
+  </data>
+  <data name="Grid Page Status Paged">
+    <value>Page {0}/{1} · {2} rows per page · {3} rows total</value>
+  </data>
+  <data name="Grid Select Column Before Criteria">
+    <value>Select a column before editing criteria</value>
+  </data>
+  <data name="Grid No Sortable Result">
+    <value>No sortable result currently</value>
+  </data>
+  <data name="Grid Select Column Before Language">
+    <value>Select a column before switching language</value>
+  </data>
+  <data name="Grid Switched To Table View">
+    <value>Switched to table view (record details)</value>
+  </data>
+  <data name="Grid Switched Back To Grid">
+    <value>Switched back to result grid</value>
+  </data>
+  <data name="Grid No Result To Locate">
+    <value>No result available to locate</value>
+  </data>
+  <data name="Grid Not Editable Cannot Set Null">
+    <value>Result is not editable; cannot set NULL</value>
+  </data>
+  <data name="Grid Select Cell Before Set Null">
+    <value>Select a cell before setting NULL</value>
+  </data>
+  <data name="Grid Null Set Pending">
+    <value>Set to NULL, pending commit</value>
+  </data>
+  <data name="Grid Result Set Operations">
+    <value>Result set operations (B2)</value>
+  </data>
+  <data name="Grid Edit Criteria…">
+    <value>Edit criteria…</value>
+  </data>
+  <data name="Grid Edit Ordering…">
+    <value>Edit ordering…</value>
+  </data>
+  <data name="Grid Toggle Filters Enabled">
+    <value>Enable/disable filters</value>
+  </data>
+  <data name="Grid Cell Editor Language">
+    <value>Cell editor language</value>
+  </data>
+  <data name="Grid Language Plain Text">
+    <value>Plain text</value>
+  </data>
+  <data name="Grid Maximize Cell">
+    <value>Maximize cell</value>
+  </data>
+  <data name="Grid Record Panel Bottom">
+    <value>Move record panel to bottom</value>
+  </data>
+  <data name="Grid Record Panel Right">
+    <value>Move record panel to right</value>
+  </data>
+  <data name="Grid Switch To Table View">
+    <value>Switch to table view (record details)</value>
+  </data>
+  <data name="Grid Navigate To Definition">
+    <value>Go to object definition</value>
+  </data>
+  <data name="Grid Set Null Menu">
+    <value>Set NULL</value>
+  </data>
+  <data name="Grid Floating Paging Bar">
+    <value>Floating paging bar</value>
+  </data>
+  <data name="Grid Hide Paging Bar">
+    <value>Hide paging bar</value>
+  </data>
+  <data name="Grid Customize Paging Bar…">
+    <value>Customize paging bar…</value>
+  </data>
+  <data name="Grid No Openable Link">
+    <value>Current cell has no openable link</value>
+  </data>
+  <data name="Grid Link Opened In Browser">
+    <value>Opened in system browser: {0}</value>
+  </data>
+  <data name="Grid Link Open Failed Prefix">
+    <value>Failed to open link: {0}</value>
+  </data>
+  <data name="Grid No Openable Local File">
+    <value>Current cell has no openable local file</value>
+  </data>
+  <data name="Grid File Opened In System">
+    <value>Opened in system default app: {0}</value>
+  </data>
+  <data name="Grid File Open Failed Prefix">
+    <value>Failed to open file: {0}</value>
+  </data>
+  <data name="Grid Load Text To Cell">
+    <value>Load text into cell</value>
+  </data>
+  <data name="Grid File Type Text">
+    <value>Text</value>
+  </data>
+  <data name="Grid Text Loaded Pending">
+    <value>Loaded from file, pending commit</value>
+  </data>
+  <data name="Grid Hide Deleted Rows">
+    <value>Hide rows marked deleted</value>
+  </data>
+  <data name="Grid Show Deleted Rows">
+    <value>Show rows marked deleted</value>
+  </data>
+  <data name="Grid Record Panel At Bottom">
+    <value>Record view: panel at bottom</value>
+  </data>
+  <data name="Grid Record Panel At Right">
+    <value>Record view: panel on right</value>
+  </data>
+  <data name="Grid Record Layout Horizontal">
+    <value>Record view: horizontal (panel at bottom)</value>
+  </data>
+  <data name="Grid Record Layout Vertical">
+    <value>Record view: vertical (panel on right)</value>
+  </data>
+  <data name="Grid No Query To Send">
+    <value>Current result has no query to send</value>
+  </data>
+  <data name="Grid Query Sent To Console">
+    <value>Result query sent to console (not executed)</value>
+  </data>
+  <data name="Grid Query Written Clipboard Unavailable">
+    <value>Result query written to console (clipboard unavailable)</value>
+  </data>
+  <data name="Grid No Query">
+    <value>Current result has no query</value>
+  </data>
+  <data name="Grid Empty String Button">
+    <value>Empty string</value>
+  </data>
+  <data name="Grid Bytes Suffix">
+    <value>{0} bytes</value>
+  </data>
+  <data name="Grid Save Binary As">
+    <value>Save binary as</value>
+  </data>
+  <data name="Grid Now Expression Inserted Pending">
+    <value>NOW() expression inserted, pending commit</value>
+  </data>
+  <data name="Grid Current Date Expression Inserted Pending">
+    <value>CURRENT_DATE expression inserted, pending commit</value>
+  </data>
+  <data name="Grid Expression Mode On">
+    <value>Expression mode on: typed content is submitted as a SQL expression</value>
+  </data>
+  <data name="Grid Expression Mode Off">
+    <value>Expression mode off</value>
+  </data>
+  <data name="Grid Local Sort Status">
+    <value>Local sort: {0}</value>
+  </data>
+  <data name="Grid Local Sort None">
+    <value>None</value>
+  </data>
+  <data name="Grid Local Sort Desc Suffix">
+    <value> desc</value>
+  </data>
+  <data name="Grid Local Sort Asc Suffix">
+    <value> asc</value>
+  </data>
+  <data name="Grid Local Sort Separator">
+    <value>, </value>
+  </data>
+  <data name="Grid Filter No Match Value">
+    <value>No matching value</value>
+  </data>
+  <data name="Grid Local Sort Ascending">
+    <value>Local ascending (no re-query)</value>
+  </data>
+  <data name="Grid Local Sort Descending">
+    <value>Local descending (no re-query)</value>
+  </data>
+  <data name="Grid Local Sort Append Ascending">
+    <value>Append local ascending</value>
+  </data>
+  <data name="Grid Local Sort Append Descending">
+    <value>Append local descending</value>
+  </data>
+  <data name="Grid Filter Clear This Column">
+    <value>Clear this column filter</value>
+  </data>
+  <data name="Grid View Reset">
+    <value>View reset</value>
+  </data>
+  <data name="Grid Locate Result Cell First">
+    <value>Locate a cell with results first</value>
+  </data>
+  <data name="Grid Filter Excluded">
+    <value>Excluded {0} = {1}</value>
+  </data>
+  <data name="Grid Filter Kept">
+    <value>Keep only {0} = {1}</value>
+  </data>
+  <data name="Grid Column No Filter">
+    <value>Current column has no filter</value>
+  </data>
+  <data name="Grid Current Column Filter Cleared">
+    <value>Current column filter cleared</value>
+  </data>
+  <data name="Grid No Filter">
+    <value>No filters</value>
+  </data>
+  <data name="Grid All Filters Cleared">
+    <value>All filters cleared</value>
+  </data>
+  <data name="Grid Filter Show Only">
+    <value>Show only {0} = {1}</value>
+  </data>
+  <data name="Grid No Local Sort">
+    <value>No local sort currently</value>
+  </data>
+  <data name="Grid Local Sort Cleared">
+    <value>Local sort cleared</value>
+  </data>
+  <data name="Grid Aggregate Enabled All">
+    <value>Aggregation enabled for all columns</value>
+  </data>
+  <data name="Grid Aggregate Disabled All">
+    <value>Aggregation disabled for all columns</value>
+  </data>
+  <data name="Grid Aggregate No Rows">
+    <value>No rows to aggregate</value>
+  </data>
+  <data name="Grid Aggregate All Selected">
+    <value>All columns  ·  selected {0} / {1} rows</value>
+  </data>
+  <data name="Grid Aggregate All Rows">
+    <value>All columns  ·  {0} rows</value>
+  </data>
+  <data name="Grid Aggregate More Columns Collapsed">
+    <value>{0} more column(s) collapsed</value>
+  </data>
+  <data name="Grid Aggregate Selected Rows">
+    <value>Selected {0} / {1} rows</value>
+  </data>
+  <data name="Grid Aggregate Row Count">
+    <value>{0} rows</value>
+  </data>
+  <data name="Grid Select Column To Aggregate">
+    <value>Select a column to view statistics</value>
+  </data>
+  <data name="Grid Aggregate Non Null">
+    <value>Non-null {0}</value>
+  </data>
+  <data name="Grid Aggregate Distinct">
+    <value>Distinct {0}</value>
+  </data>
+  <data name="Grid Aggregate Sum">
+    <value>Sum {0}</value>
+  </data>
+  <data name="Grid Aggregate Avg">
+    <value>Avg {0}</value>
+  </data>
+  <data name="Grid Aggregate Min">
+    <value>Min {0}</value>
+  </data>
+  <data name="Grid Aggregate Max">
+    <value>Max {0}</value>
+  </data>
+  <data name="Grid Frequency Header">
+    <value>Value	Count	Share	Distribution</value>
+  </data>
+  <data name="Grid Aggregate Bar Shown">
+    <value>Aggregation bar shown</value>
+  </data>
+  <data name="Grid Aggregate Bar Hidden">
+    <value>Aggregation bar hidden</value>
+  </data>
+  <data name="Grid Aggregate Bar Hidden Before Copy">
+    <value>Aggregation bar is hidden; show it before copying</value>
+  </data>
+  <data name="Grid Aggregate Bar Empty">
+    <value>Aggregation bar has no content</value>
+  </data>
+  <data name="Grid Aggregate Result Copied">
+    <value>Aggregate result copied</value>
+  </data>
+  <data name="Grid Clipboard Unavailable">
+    <value>Clipboard unavailable</value>
+  </data>
+  <data name="Grid Aggregate Settings Copied">
+    <value>Aggregate settings copied</value>
+  </data>
+  <data name="Grid No Open Chart">
+    <value>No open chart currently</value>
+  </data>
+  <data name="Grid Chart Closed">
+    <value>Chart closed</value>
+  </data>
+  <data name="Grid No Exportable Result">
+    <value>No result available to export</value>
+  </data>
+  <data name="Grid No Copyable Result">
+    <value>No result available to copy</value>
+  </data>
+  <data name="Grid No Target Table Add Column">
+    <value>Current result has no target table; cannot add column</value>
+  </data>
+  <data name="Grid Column Added">
+    <value>Column {0} added</value>
+  </data>
+  <data name="Grid Selected File Unreadable">
+    <value>Selected file could not be read</value>
+  </data>
+  <data name="Grid No Target Table Import">
+    <value>Current result has no target table; cannot import</value>
+  </data>
+  <data name="Grid Rows Imported">
+    <value>{0} rows imported</value>
+  </data>
+  <data name="Grid Criteria Local Fallback">
+    <value>Target table could not be located; fell back to local contains filter: {0}</value>
+  </data>
+  <data name="Grid Criteria Pushed">
+    <value>Criteria pushed down: {0}</value>
+  </data>
+  <data name="Grid Criteria Push Failed">
+    <value>Criteria pushdown failed; fell back to local filter: {0}</value>
+  </data>
+  <data name="Grid Sorting Cleared">
+    <value>Sorting cleared</value>
+  </data>
+  <data name="Grid Ordering Pushed">
+    <value>Ordering pushed down: {0}</value>
+  </data>
+  <data name="Grid Ordering Push Failed">
+    <value>Ordering pushdown failed; fell back to local sort: {0}</value>
+  </data>
+  <data name="Grid Empty Columns Hidden">
+    <value>{0} empty column(s) hidden</value>
+  </data>
+  <data name="Grid Cell Copied">
+    <value>Cell copied</value>
+  </data>
+  <data name="Grid Row Copied">
+    <value>Current row copied</value>
+  </data>
+  <data name="Grid Column Copied">
+    <value>Current column copied</value>
+  </data>
+  <data name="Grid Column Names Copied">
+    <value>Column names copied</value>
+  </data>
+  <data name="Grid Row Numbers Copied">
+    <value>Row numbers copied</value>
+  </data>
+  <data name="Grid Coordinate Copied">
+    <value>Coordinate copied</value>
+  </data>
+  <data name="Grid Max Value Copied">
+    <value>Maximum value copied</value>
+  </data>
+  <data name="Grid Min Value Copied">
+    <value>Minimum value copied</value>
+  </data>
+  <data name="Grid Copy Clipboard Failed">
+    <value>Copy failed: clipboard unavailable</value>
+  </data>
+  <data name="Grid No Transposable Result">
+    <value>No result to transpose</value>
+  </data>
+  <data name="Grid No Copyable Content">
+    <value>Current column has no content to copy</value>
+  </data>
+  <data name="Grid No Result To Find">
+    <value>No result available to find</value>
+  </data>
+  <data name="Grid Enter Find Text First">
+    <value>Enter the text to find first</value>
+  </data>
+  <data name="Grid Find Located">
+    <value>Located: {0}</value>
+  </data>
+  <data name="Grid Find Not Found">
+    <value>Not found: {0}</value>
+  </data>
+  <data name="Grid Query Generated">
+    <value>Query generated: {0}</value>
+  </data>
+  <data name="Grid Definition Open Failed">
+    <value>Failed to open object definition: {0} · {1}</value>
+  </data>
+  <data name="Grid Cell Editor Label">
+    <value>Cell</value>
+  </data>
+  <data name="Grid Opened In Editor">
+    <value>Opened {0} in editor · {1} characters</value>
+  </data>
+  <data name="Grid No Open Cell Viewer">
+    <value>No open cell viewer</value>
+  </data>
+  <data name="Grid Cell Viewer Closed">
+    <value>Cell viewer closed</value>
+  </data>
+  <data name="Grid Lob Saved To">
+    <value>LOB saved to {0} · {1} bytes</value>
+  </data>
+  <data name="Grid Cell Saved To">
+    <value>Cell saved to {0} · {1} characters</value>
+  </data>
+  <data name="Grid No Rerunnable Result Query">
+    <value>No result query available to rerun</value>
+  </data>
+  <data name="Grid Result Query Rerun">
+    <value>Result query rerun; column order / alias / filters preserved</value>
+  </data>
+  <data name="Grid Select Column First">
+    <value>Select a column first</value>
+  </data>
+  <data name="Grid Transaction Committed Ended">
+    <value>Changes committed, transaction ended</value>
+  </data>
+  <data name="Grid No Transaction Committed Changes">
+    <value>No active transaction; pending changes submitted</value>
+  </data>
+  <data name="Grid Result Query Not Found In Editor">
+    <value>Matching result query not found in editor</value>
+  </data>
+  <data name="Grid Result Query Highlighted">
+    <value>Result query highlighted in editor</value>
+  </data>
+  <data name="Grid Not Large Field">
+    <value>This cell is not a large field (only values over 64 KB or binary have a viewer)</value>
+  </data>
+  <data name="Grid Pending Items Count">
+    <value>{0} pending</value>
+  </data>
+  <data name="Grid No Target Table Update">
+    <value>Target table structure could not be read; cannot generate UPDATE</value>
+  </data>
+  <data name="Grid Rows Modified Committed">
+    <value>{0} row(s) modified and committed</value>
+  </data>
+  <data name="Grid No Target Table Delete">
+    <value>Target table structure could not be read; cannot delete rows</value>
+  </data>
+  <data name="Grid No Primary Key Delete">
+    <value>This table has no primary key; rows cannot be located for deletion. No DELETE executed, and success is not marked</value>
+  </data>
+  <data name="Grid Current No Result">
+    <value>No result currently</value>
+  </data>
+  <data name="Grid Rows Deleted">
+    <value>{0} row(s) deleted</value>
+  </data>
+  <data name="Grid Delete Failed Prefix">
+    <value>Delete failed: {0}</value>
+  </data>
+  <data name="Grid Result No Target Table">
+    <value>Current result cannot locate a target table</value>
+  </data>
+  <data name="Grid Server No Table Definition">
+    <value>Server returned no definition for this table</value>
+  </data>
+  <data name="Grid Rerun Failed Prefix">
+    <value>Re-query failed: {0}</value>
+  </data>
+  <data name="Grid Transaction Commit Ended Label">
+    <value>Commit and end transaction</value>
+  </data>
+  <data name="Grid Run Query Before Export">
+    <value>Execute a query before exporting</value>
+  </data>
+  <data name="Grid Rows Exported To">
+    <value>Exported {0} rows to {1}</value>
+  </data>
+  <data name="Grid Plan Compare Two First">
+    <value>Generate two execution plans before comparing</value>
+  </data>
+  <data name="Grid No Row To Locate">
+    <value>Current result has no locatable row</value>
+  </data>
+  <data name="Grid Row Number Out Of Range">
+    <value>Row number out of range: 1 - {0}</value>
+  </data>
+  <data name="Grid Row Located">
+    <value>Located at row {0}</value>
+  </data>
+  <data name="Grid Paging Not Supported">
+    <value>Current result does not support batch fetching</value>
+  </data>
+  <data name="Grid Last Page No More Rows">
+    <value>Already on the last page; no more rows</value>
+  </data>
+  <data name="Grid Append Structure Mismatch">
+    <value>Next batch result columns differ; append rejected</value>
+  </data>
+  <data name="Grid Result Summary Rows Cols">
+    <value>{0} rows · {1} columns · {2} ms</value>
+  </data>
+  <data name="Grid Result Summary Affected Rows">
+    <value>Affected {0} rows · {1} ms</value>
+  </data>
+  <data name="Grid Result Truncated Flag">
+    <value>Truncated</value>
+  </data>
+  <data name="Grid Summary Last Page">
+    <value>Last page reached · {0} rows total · {1} columns</value>
+  </data>
+  <data name="Grid Summary Loaded More">
+    <value>Loaded {0} rows · {1} columns · more batches available</value>
+  </data>
+  <data name="Grid Status Last Page">
+    <value>Last page reached · {0} rows total</value>
+  </data>
+  <data name="Grid Status Appended Rows">
+    <value>Appended {0} rows · {1} rows total</value>
+  </data>
+  <data name="Grid No Result To Pin">
+    <value>No result available to pin</value>
+  </data>
+  <data name="Grid Baseline Label">
+    <value>{0} rows · {1}</value>
+  </data>
+  <data name="Grid Baseline Captured">
+    <value>Set as comparison baseline: {0}</value>
+  </data>
+  <data name="Grid Capture Baseline First">
+    <value>Capture a baseline before comparing</value>
+  </data>
+  <data name="Grid Compare Current Label">
+    <value>{0} rows · current</value>
+  </data>
+  <data name="Grid Compare Done">
+    <value>Comparison complete: {0} difference(s)</value>
+  </data>
+  <data name="Grid No Result Query">
+    <value>No result query available</value>
+  </data>
 </root>

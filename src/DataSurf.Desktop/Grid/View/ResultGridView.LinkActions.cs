@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using DataSurf.Desktop.Localization;
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 
@@ -19,17 +20,17 @@ internal sealed partial class ResultGridView
     {
         if (!TryGetCurrentCellText(out _, out var text))
         {
-            StatusRequested?.Invoke("先选中一个单元格");
+            StatusRequested?.Invoke(Ui.T("Grid Select Cell First"));
             return;
         }
 
         if (!GridLinkMatcher.TryExtractUrl(text, out var url))
         {
-            StatusRequested?.Invoke("当前单元格没有可打开的链接");
+            StatusRequested?.Invoke(Ui.T("Grid No Openable Link"));
             return;
         }
 
-        await LaunchAsync(url, "已在系统浏览器打开：" + url, "链接打开失败：");
+        await LaunchAsync(url, Ui.T("Grid Link Opened In Browser", url), "Grid Link Open Failed Prefix");
     }
 
     /// <summary>右键“打开本地文件…”：把当前单元格里的本地路径交给系统默认程序。</summary>
@@ -37,20 +38,20 @@ internal sealed partial class ResultGridView
     {
         if (!TryGetCurrentCellText(out _, out var text))
         {
-            StatusRequested?.Invoke("先选中一个单元格");
+            StatusRequested?.Invoke(Ui.T("Grid Select Cell First"));
             return;
         }
 
         if (!GridLinkMatcher.TryExtractLocalPath(text, out var path))
         {
-            StatusRequested?.Invoke("当前单元格没有可打开的本地文件");
+            StatusRequested?.Invoke(Ui.T("Grid No Openable Local File"));
             return;
         }
 
-        await LaunchAsync(path, "已在系统默认程序打开：" + path, "文件打开失败：");
+        await LaunchAsync(path, Ui.T("Grid File Opened In System", path), "Grid File Open Failed Prefix");
     }
 
-    private async Task LaunchAsync(string target, string okMessage, string failPrefix)
+    private async Task LaunchAsync(string target, string okMessage, string failKey)
     {
         try
         {
@@ -59,7 +60,7 @@ internal sealed partial class ResultGridView
         }
         catch (Exception ex)
         {
-            StatusRequested?.Invoke(failPrefix + ex.Message);
+            StatusRequested?.Invoke(Ui.T(failKey, ex.Message));
         }
 
         await Task.CompletedTask;
@@ -76,12 +77,12 @@ internal sealed partial class ResultGridView
 
         var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "载入文本到单元格",
+            Title = Ui.T("Grid Load Text To Cell"),
             AllowMultiple = false,
             FileTypeFilter = new[]
             {
-                new FilePickerFileType("文本") { Patterns = new[] { "*.txt", "*.csv", "*.json", "*.sql", "*.log" } },
-                new FilePickerFileType("全部文件") { Patterns = new[] { "*" } },
+                new FilePickerFileType(Ui.T("Grid File Type Text")) { Patterns = new[] { "*.txt", "*.csv", "*.json", "*.sql", "*.log" } },
+                new FilePickerFileType(Ui.T("Grid All Files")) { Patterns = new[] { "*" } },
             },
         });
 
@@ -96,7 +97,7 @@ internal sealed partial class ResultGridView
             return;
         }
 
-        LoadTextIntoCurrentCell(await File.ReadAllTextAsync(path), "已从文件载入，待提交");
+        LoadTextIntoCurrentCell(await File.ReadAllTextAsync(path), Ui.T("Grid Text Loaded Pending"));
     }
 
     /// <summary>自检/共用内核：把文本写进当前单元格的待提交改动；不可编辑时回落提示。</summary>
@@ -104,7 +105,7 @@ internal sealed partial class ResultGridView
     {
         if (!Editable)
         {
-            StatusRequested?.Invoke("当前结果不可编辑");
+            StatusRequested?.Invoke(Ui.T("Grid Result Not Editable"));
             return false;
         }
 
@@ -112,7 +113,7 @@ internal sealed partial class ResultGridView
         var column = CurrentColumnIndex;
         if (row < 0 || row >= _rows.Count || column < 0)
         {
-            StatusRequested?.Invoke("先选中一个单元格");
+            StatusRequested?.Invoke(Ui.T("Grid Select Cell First"));
             return false;
         }
 
