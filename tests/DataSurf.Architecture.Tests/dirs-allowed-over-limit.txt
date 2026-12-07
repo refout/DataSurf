@@ -10,5 +10,4 @@
 # 后续按功能域拆分达标后逐条移出本名单。
 DataSurf.Desktop/Grid/Actions  # TestHooks 分部拆分产生，批 1 收敛后复核拆分
 DataSurf.Desktop/Shell/Chrome  # TestHooks 分部拆分产生，批 2 收敛后复核拆分
-DataSurf.Desktop/Schema/Tree  # TestHooks 分部拆分产生，批 2 收敛后复核拆分
 DataSurf.Desktop/Schema/Windows  # TestHooks 分部拆分产生，批 2 收敛后复核拆分

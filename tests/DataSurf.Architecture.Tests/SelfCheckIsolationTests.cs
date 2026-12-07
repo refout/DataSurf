@@ -87,14 +87,9 @@ public class SelfCheckIsolationTests
         AssertGuard("src/DataSurf.Desktop 目录树里不得新增名为 SelfChecks 的目录；自检代码应落在独立程序集。", violations);
     }
 
-    // #56 自检程序集外置时遗留的三处按区域自检目录，尚未迁入 DataSurf.Desktop.SelfChecks；
-    // 属存量豁免，迁移完成后应从本清单移除。新代码不得在 Desktop 下新建 SelfChecks 目录。
-    private static readonly HashSet<string> AllowedLegacySelfCheckDirs = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "src/DataSurf.Desktop/Connections/SelfChecks",
-        "src/DataSurf.Desktop/Grid/SelfChecks",
-        "src/DataSurf.Desktop/Workspace/SelfChecks",
-    };
+    // 历史上 #56 外置时遗留的三处按区域自检目录已在本批全部迁入
+    // DataSurf.Desktop.SelfChecks；Desktop 目录树下不再允许任何 SelfChecks 目录。
+    private static readonly HashSet<string> AllowedLegacySelfCheckDirs = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// Release 发布产物不含自检程序集。默认跳过：全量本地测试不触发 publish；

@@ -1,0 +1,292 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media.Imaging;
+using Avalonia.VisualTree;
+using DataSurf.Abstractions;
+
+namespace DataSurf.Desktop.SelfChecks.Connections;
+
+/// <summary>
+/// P4-2 数据源管理弹窗无人值守自检（门控 DS_UI_DLG2=1）。
+/// 覆盖：五分页字段存在性、驱动只读行、SSH/SSL 开关、Test Connection 成功/失败回显、
+/// Advanced 属性表往返。输出 DLG2 step=&lt;name&gt; ok=&lt;0/1&gt;，末行 DLG2 total=N pass=M。
+/// </summary>
+internal static class Dlg2SelfCheck
+{
+    public static async Task RunAsync(ShellWindow window)
+    {
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
+        var steps = new List<(string Name, int Ok, string Detail)>();
+
+        var providers = DataSurf.Desktop.App.Host?.Providers ?? Array.Empty<ProviderDescriptor>();
+        var themeEnv = Environment.GetEnvironmentVariable("DS_THEME");
+        if (!string.IsNullOrWhiteSpace(themeEnv))
+        {
+            ThemeManager.Apply(!themeEnv.Equals("light", StringComparison.OrdinalIgnoreCase));
+        }
+
+        ConnectDialog? dialog = null;
+        try
+        {
+            var schemaNames = (Environment.GetEnvironmentVariable("DS_SCHEMAS") ?? string.Empty)
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            dialog = new ConnectDialog(providers, "postgres", null, null, null, null,
+                schemaNames, null, true, null, null, null);
+            dialog.Show();
+
+            // 1. 打开：五分页骨架在位。
+            steps.Add(Step("open", dialog.PageCountForTest == 5, "pages=" + dialog.PageCountForTest));
+
+            // 2. General：认证方式 / JDBC URL / 驱动行 / 颜色。
+            var general = dialog.PageHostForTest(0);
+            steps.Add(Step("general",
+                HasLabel(general, "类型") && HasLabel(general, "名称")
+                                          && HasLabel(general, "认证方式")
+                                          && HasLabel(general, "JDBC URL")
+                                          && HasLabel(general, "颜色"),
+                "general fields"));
+
+            // 3. Options：启动脚本 / 内省范围 / 空闲断开。
+            var options = dialog.PageHostForTest(1);
+            steps.Add(Step("options",
+                options is not null && dialog.StartupScriptField != null
+                                     && dialog.IntrospectionField != null
+                                     && dialog.IdleDisconnectField != null,
+                "options fields"));
+
+            // 4. SSH/SSL：信任库行存在；三组开关可打开。
+            var security = dialog.PageHostForTest(2);
+            steps.Add(Step("security", security is not null && dialog.TrustStoreField != null, "trust store"));
+            dialog.EnableTransportGroups();
+            steps.Add(Step("transport", IsGroupVisible(dialog, "ssh") && IsGroupVisible(dialog, "tls") && IsGroupVisible(dialog, "proxy"),
+                "groups visible"));
+            dialog.CollapseTransportForTest();
+
+            // 5. Schemas：树状宿主在位。
+            var schemas = dialog.PageHostForTest(3);
+            steps.Add(Step("schemas", schemas is not null, "schema host"));
+
+            // 6. Advanced：属性表 + VM options。
+            var advanced = dialog.PageHostForTest(4);
+            dialog.AddPropertyRowForTest("dialect", "probe");
+            var properties = dialog.PropertiesForTest();
+            steps.Add(Step("advanced",
+                dialog.VmOptionsForTest != null && properties.TryGetValue("dialect", out var dialect) && dialect == "probe",
+                "properties=" + properties.Count));
+
+            // 7. 驱动只读行：格式「名称 版本」或「名称 未知」，不出现硬编码“未提供”。
+            var driver = dialog.DriverRowTextForTest ?? string.Empty;
+            var driverOk = driver.StartsWith("驱动：", StringComparison.Ordinal)
+                           && !driver.Contains("未提供", StringComparison.Ordinal)
+                           && (driver.Contains("未知", StringComparison.Ordinal) || driver.Contains(" ", StringComparison.Ordinal));
+            steps.Add(Step("driver", driverOk, driver));
+
+            // 8. 草稿往返：默认认证方式落进 profile；属性表随 profile 带出。
+            var profile = dialog.ProfileForTest();
+            steps.Add(Step("roundtrip",
+                profile is not null && profile.AuthMethod == "password"
+                                    && profile.Properties is { Count: > 0 },
+                "auth=" + profile?.AuthMethod + " props=" + profile?.Properties?.Count));
+
+            // 9. Test Connection 成功（仅当 DS_CONN 提供探针连接）。
+            var connectionString = Environment.GetEnvironmentVariable("DS_CONN") ?? string.Empty;
+            var provider = Environment.GetEnvironmentVariable("DS_PROVIDER") ?? "postgres";
+            var shotPath = Environment.GetEnvironmentVariable("DS_UI_DLG2_SHOT");
+            if (!string.IsNullOrWhiteSpace(shotPath))
+            {
+                await CaptureMatrixAsync(dialog, shotPath, provider, connectionString);
+            }
+            else if (string.IsNullOrWhiteSpace(connectionString) || DataSurf.Desktop.App.Host is null)
+            {
+                steps.Add(Step("probe", false, "SKIP:DS_CONN 为空或无会话宿主"));
+                await CaptureAsync(dialog);
+            }
+            else
+            {
+                await FillProbeAsync(dialog, provider, connectionString);
+                var success = await dialog.RunTestConnectionForTestAsync();
+                steps.Add(Step("probe", success.Ok, success.Ok ? "version=" + success.Version : "error=" + success.Error));
+
+                // 10. Test Connection 失败回显：错密码必须给出底层错误文本；SQLite 无密码概念，用空文件路径触发校验失败。
+                dialog.RenameForTest("dlg2-fail");
+                var failureProvider = Environment.GetEnvironmentVariable("DS_PROVIDER") ?? "postgres";
+                if (failureProvider.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
+                {
+                    dialog.FileField.Text = string.Empty;
+                }
+                else
+                {
+                    dialog.PrefillProbeForTest("10.0.0.10", "54321", "datasurf_probe", "postgres", "wrong-password-dlg2");
+                }
+
+                var failure = await dialog.RunTestConnectionForTestAsync();
+                steps.Add(Step("failure", !failure.Ok && !string.IsNullOrWhiteSpace(failure.Error),
+                    failure.Ok ? "unexpected-ok" : "error=" + failure.Error));
+                await CaptureAsync(dialog);
+            }
+        }
+        catch (Exception ex)
+        {
+            steps.Add(Step("exception", false, ex.Message));
+        }
+        finally
+        {
+            dialog?.Close();
+        }
+
+        var total = steps.Count;
+        var pass = steps.Count(step => step.Ok == 1);
+        foreach (var step in steps)
+        {
+            Console.WriteLine("DLG2 step=" + step.Name + " ok=" + step.Ok + (step.Detail.Length > 0 ? " " + step.Detail : string.Empty));
+        }
+
+        Console.WriteLine("DLG2 total=" + total + " pass=" + pass);
+    }
+
+    private static (string Name, int Ok, string Detail) Step(string name, bool ok, string detail) =>
+        (name, ok ? 1 : 0, detail);
+
+    private static bool HasLabel(Control page, string text)
+    {
+        foreach (var visual in page.GetVisualDescendants())
+        {
+            if (visual is TextBlock block && block.Text?.Contains(text, StringComparison.OrdinalIgnoreCase) == true)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static bool IsGroupVisible(ConnectDialog dialog, string kind) => kind switch
+    {
+        "ssh" => dialog.SshFieldsVisible,
+        "tls" => dialog.TlsFieldsVisible,
+        _ => dialog.ProxyFieldsVisible,
+    };
+
+    private static async Task FillProbeAsync(ConnectDialog dialog, string provider, string connectionString)
+    {
+        var values = ParsePairs(connectionString);
+        dialog.SelectProviderForTest(provider);
+        var host = values.GetValueOrDefault("Host") ?? values.GetValueOrDefault("Server") ?? "10.0.0.10";
+        var port = values.GetValueOrDefault("Port") ?? DefaultPort(provider);
+        var database = values.GetValueOrDefault("Database") ?? "datasurf_probe";
+        var user = values.GetValueOrDefault("Username") ?? values.GetValueOrDefault("User ID") ?? "sa";
+        var password = values.GetValueOrDefault("Password") ?? string.Empty;
+        if (provider.Equals("sqlserver", StringComparison.OrdinalIgnoreCase))
+        {
+            var comma = host.IndexOf(',');
+            if (comma > 0)
+            {
+                port = host[(comma + 1)..];
+                host = host[..comma];
+            }
+        }
+
+        if (provider.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
+        {
+            var file = values.GetValueOrDefault("Data Source") ?? string.Empty;
+            dialog.FileField.Text = file;
+            return;
+        }
+
+        dialog.PrefillProbeForTest(host, port, database, user, password);
+        await Task.CompletedTask;
+    }
+
+    private static Dictionary<string, string> ParsePairs(string connectionString)
+    {
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var segment in connectionString.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var pair = segment.Split('=', 2);
+            if (pair.Length == 2)
+            {
+                result[pair[0].Trim()] = pair[1].Trim();
+            }
+        }
+
+        return result;
+    }
+
+    private static string DefaultPort(string provider) => provider switch
+    {
+        "mysql" => "33306",
+        "sqlserver" => "31433",
+        "sqlite" => string.Empty,
+        _ => "54321",
+    };
+
+    private static async Task CaptureAsync(ConnectDialog dialog)
+    {
+        var shot = Environment.GetEnvironmentVariable("DS_UI_SHOT");
+        if (string.IsNullOrWhiteSpace(shot))
+        {
+            return;
+        }
+
+        await Task.Delay(400);
+        await RenderAsync(dialog, shot, 1.0);
+        Console.WriteLine("SHOT=" + shot + " 1440x900 dlg2");
+    }
+
+    private static async Task CaptureMatrixAsync(ConnectDialog dialog, string shotPath, string provider, string connectionString)
+    {
+        var page = 0;
+        if (int.TryParse(Environment.GetEnvironmentVariable("DS_UI_DLG2_PAGE"), out var parsedPage) && parsedPage is >= 0 and <= 4)
+        {
+            page = parsedPage;
+        }
+
+        var scale = 1.0;
+        if (double.TryParse(Environment.GetEnvironmentVariable("DS_UI_DLG2_SCALE"), out var parsedScale) && parsedScale is > 0)
+        {
+            scale = parsedScale;
+        }
+
+        var state = Environment.GetEnvironmentVariable("DS_UI_DLG2_STATE") ?? string.Empty;
+        if (state.Equals("transport", StringComparison.OrdinalIgnoreCase))
+        {
+            dialog.EnableTransportGroups();
+        }
+        else if (state.Equals("success", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(connectionString))
+        {
+            await FillProbeAsync(dialog, provider, connectionString);
+            await dialog.RunTestConnectionForTestAsync();
+        }
+        else if (state.Equals("failure", StringComparison.OrdinalIgnoreCase))
+        {
+            if (provider.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
+            {
+                dialog.FileField.Text = string.Empty;
+            }
+            else
+            {
+                dialog.PrefillProbeForTest("10.0.0.10", "54321", "datasurf_probe", "postgres", "wrong-password-dlg2");
+            }
+
+            await dialog.RunTestConnectionForTestAsync();
+        }
+
+        dialog.ShowPageForTest(page);
+        await Task.Delay(300);
+        await RenderAsync(dialog, shotPath, scale);
+        Console.WriteLine("SHOT=" + shotPath + " dlg2 page=" + page + " scale=" + scale);
+    }
+
+    private static async Task RenderAsync(ConnectDialog dialog, string path, double scale)
+    {
+        var logicalWidth = dialog.Width > 0 ? dialog.Width : 880.0;
+        var logicalHeight = dialog.Height > 0 ? dialog.Height : 640.0;
+        var pixelWidth = (int)Math.Round(logicalWidth * scale);
+        var pixelHeight = (int)Math.Round(logicalHeight * scale);
+        await Task.Delay(50);
+
+        using var bitmap = new RenderTargetBitmap(new PixelSize(pixelWidth, pixelHeight), new Vector(96 * scale, 96 * scale));
+        bitmap.Render(dialog);
+        bitmap.Save(path, PngBitmapEncoderOptions.Default);
+    }
+}
