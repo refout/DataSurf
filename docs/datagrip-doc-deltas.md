@@ -197,14 +197,14 @@
 - **文档说法**：在工具栏下的 ORDER BY 字段输入查询（语法同 ORDER BY 子句，但不写 `ORDER BY` 关键字），按 Enter 生效；叠加排序用逗号分隔列名；清除按钮重置。
 - **我们现状**：ORDER BY 条只读展示已有排序（待静态复核是否有输入框）。
 - **处置**：`缺功能（进 backlog）`——ORDER BY 条支持内联输入 + Enter 提交 + 清除。
-- **分类**：缺功能（进 backlog）。
-
-### D22 筛选历史入口与容量
+- **落地**：已实现（PR #106）。条由只读 `TextBlock` 改成可输入 `TextBox`；`OrderByExpression.Parse` 认 `列名` / `列名 asc|desc` / 逗号多列，列名大小写不敏感并归一到结果列名，列序复用 `SortOrderList` 同一 `(string Column, bool Descending)` 模型；Enter 经新事件 `OrderByReplaced` 下推回库，Esc 还原，清除沿用 `ClearSortRequested`；未知列 / 格式错 / 空表达式三类给确定提示并保留原排序。条可见性由「无排序即隐藏」改为「有列即可见」（依据：文档里该字段常驻网格上方，要留输入入口）。**未覆盖**：WHERE 字段在 `SqlInlineEditor`，与本地搜索框都未接 `Alt+↓`，`FilterHistoryStore.Where` 分桶已预留。
+- **分类**：缺功能（已实现 #106）。
 
 - **文档说法**：点击 WHERE 或 ORDER BY 字段后按 `Alt+↓` 打开筛选历史；条目数由「筛选历史大小」控制（默认 10）。
 - **我们现状**：无筛选历史、无 `Alt+↓` 绑定、UiSettings 无该字段。
 - **处置**：`缺功能（进 backlog）`——补 `Alt+↓` 弹层、历史环形缓冲、容量设置项。
-- **分类**：缺功能（进 backlog）。
+- **落地**：已实现（PR #106）。`Alt+↓` 在 ORDER BY 条拉起历史弹层，选中只回填不直接提交；`FilterHistory` 是会话内存环形缓冲，置顶、重复去重、按容量截断，**不落盘**（依据：文档只规定入口与容量，没有持久化口径）；`UiSettings.FilterHistorySize` 默认 10、范围 1–100，属性 / `Save()` / `Load()` 三处接线且越界钳制；设置页「网格与导出」卡片给 5/10/20/50 下拉，`Draft` 往返可落盘。
+- **分类**：缺功能（已实现 #106）。
 
 ### D23 分页控件位置四选与每页显示数预设
 
@@ -218,7 +218,9 @@
 - **文档说法**：布尔显示为「文本」时，`true` 前显示白点以便与 `false` 区分；编辑可用下拉、Space 切换、首字母 `f`/`t`/`n`/`g`/`c` 快速置值。
 - **我们现状**：布尔三态下拉有，白点与首字母作弊键无。
 - **处置**：`缺功能（进 backlog）`（视觉细节 + 输入快捷键）。
-- **分类**：缺功能（进 backlog）。
+- **落地**：已实现（PR #105）。`true` 前画 `Ellipse`（`Palette.TextStrong`，深浅主题自适应、垂直居中），`false` / NULL 不画；直径与文字间距文档无数字，写 `TODO(d24)` 挂待实拍，只落「有/无 + 相对位置」语义。`Space` 轮转 true→false→null→true；`f` / `t` / `d` / `n` 置 false / true / 默认值 / NULL；`g`（generated）与 `c`（computed）模型未建，只提示不改值。五个键位进 `KeymapCatalog`（分组 Grid），键位帮助可查。NULL 与 DEFAULT 待提交值仍走原 `SetCellValue`，`UpdatePlanner` 拒绝规则与四库 NULL 语义未动。
+- **依据补注**：字母语义取自 JetBrains 2026.2 英文文档 `settings-tools-database-data-views.html`；归档的 2026.3 页面没有字母表，`d`=default 也来自该文档，与本节初版「f/t/n/g/c」不完全一致，以官方文档为准。`g` / `c` 的语义要靠生成列 / 计算列状态建模才落地，本轮不动。
+- **分类**：缺功能（已实现 #105；白点像素与 g/c 待实拍/待建模）。
 
 ### D25 设置页三组缺失：数据排序 / 数据修改 / 自定义日期时间格式
 
@@ -250,6 +252,7 @@
 - **未取得**：150% / 200% 缩放对照图、列头排序图标在悬停与排序后的形态、设置页下半（数据排序 / 数据修改）、筛选历史弹层与多列级别数字实拍。
 - **受阻原因**：桌面捕获在 23:5x 后整屏全黑（DataGrip 进程存活，`list_apps` 仍可见），GUI 通道无法观察；且同轮内网格区坐标点击多次落偏（归一化坐标 0–1000，网格无 AX 节点可对齐）。
 - **后续口径**：上述四项挂 `待实拍`，禁止凭文档图例直接实现像素细节；实拍恢复后按「键盘动作 + 屏幕裁图」方式取证，不再用裸坐标点击网格。
+- **待实拍项未挂追踪（2026-12-07 夜间复核）**：#102 落地 D19/D20 后，代码（`ResultGridView.Rendering.cs` / `HeaderGesture.cs`）与本节都没写下「排序图标悬停形态、150%/200% 缩放下的图标尺寸与级别号字号 / 颜色」这组待实拍项，`docs/datagrip-window-checklist.md` 也没有对应 W-PAR 行。这组仍未取证，按上一行口径处理，不许按文档图例补。
 
 ## 六、2026.3 实机设置项逐项对照（D28）
 
@@ -263,7 +266,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 1 | 页面大小限制 | 500，**已勾选** | `UiSettings.DefaultRowLimit = 500`（`src/DataSurf.Core/Settings/UiSettings.cs:30`）；无「启用页大小限制」独立勾选，行上限始终生效 | 部分一致 | 数值默认已对齐，不改；启用勾选列 backlog，落点 `UiSettings` 增 `PageSizeLimitEnabled`，设置页 SqlExecution 卡接线 |
 | 2 | 结果集预取 | 100 | 无对应字段 / 持久化（见 D7） | 缺设置项 | backlog：`UiSettings` 增 `ResultSetPrefetchSize`（默认 100），连接读取链路消费 |
-| 3 | 筛选器历史 | 10 | 无字段；筛选浮层历史未落盘（见 D22） | 缺设置项 | backlog：`UiSettings` 增 `FilterHistorySize`（默认 10），筛选浮层历史下拉消费 |
+| 3 | 筛选器历史 | 10 | `UiSettings.FilterHistorySize`（默认 10，范围 1–100）已随 #106 落地，设置页「网格与导出」给 5/10/20/50 下拉，`FilterHistory` 会话内存环形缓冲按此截断 | 一致（容量）；持久化口径未取证 | 历史不落盘：文档只规定入口与容量，没有持久化口径，待实拍确认后再定 |
 | 4 | 每值最大字节 | 204800 | 无字段；大对象走 LOB 查看窗（见 D7） | 缺设置项 | backlog：`UiSettings` 增 `MaxBytesPerValue`（默认 204800） |
 | 5 | 显示文档中前 10 行预览 | 默认开启 | 无字段 | 缺设置项 | backlog：`UiSettings` 增 `PreviewFirstRowsEnabled`（默认 true），预览行数常量 10 |
 | 6 | 默认在「编辑器中结果」中启用分页 | **未勾选** | 无字段 | 缺设置项 | backlog：`UiSettings` 增 `PagingInEditorResultEnabled`（默认 false） |
@@ -281,4 +284,4 @@
 | 18 | 将数组值作为文本编辑 | **未勾选** | 无字段 | 缺设置项 | backlog：`UiSettings` 增 `ArrayAsTextEditable`（默认 false） |
 | 19 | 自定义数字格式 | 小数点分隔符 `.`；无限 `Infinity`；NaN `NaN` | 无字段（见 D26） | 缺设置项 | backlog：`UiSettings` 增数字格式三元组（DecimalSeparator="."、Infinity="Infinity"、NaN="NaN"） |
 
-**本批对照汇总**：一致 2（#7 底部浮动位置、#15 本地筛选默认开启）；部分一致 1（#1 数值 500 一致，启用勾选缺设置项）；不一致 0；缺设置项 16（#2、#3、#4、#5、#6、#8、#9、#10、#11、#12、#13、#14、#16、#17、#18、#19）。
+**本批对照汇总**：一致 3（#3 筛选器历史 10、#7 底部浮动位置、#15 本地筛选默认开启）；部分一致 1（#1 数值 500 一致，启用勾选缺设置项）；不一致 0；缺设置项 15（#2、#4、#5、#6、#8、#9、#10、#11、#12、#13、#14、#16、#17、#18、#19）。
