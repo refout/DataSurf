@@ -7,20 +7,23 @@ using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Workspace.History;
 /// <summary>
-/// 右侧执行历史：按时间倒序列出最近的执行，可按语句或连接过滤，双击把语句放回编辑器。
+/// 右侧执行历史：按时间倒序列出最近的执行，可按语句或连接过滤；双击把语句放回编辑器，
+/// 小按钮重跑并在新页签出结果；头部按钮带确认后清空整段历史。
 /// </summary>
 internal sealed class HistoryPanel : Border
 {
     private readonly QueryHistoryStore _store;
     private readonly Action<HistoryEntry> _open;
+    private readonly Action<HistoryEntry> _rerun;
     private readonly TextBox _filter = new() { PlaceholderText = Ui.T("Filter Statement or Connection") };
     private readonly StackPanel _list = new() { Spacing = 2 };
     private readonly TextBlock _summary = new();
 
-    public HistoryPanel(QueryHistoryStore store, Action<HistoryEntry> open)
+    public HistoryPanel(QueryHistoryStore store, Action<HistoryEntry> open, Action<HistoryEntry> rerun)
     {
         _store = store;
         _open = open;
+        _rerun = rerun;
 
         Width = 320;
         IsVisible = false;
@@ -37,6 +40,15 @@ internal sealed class HistoryPanel : Border
             VerticalAlignment = VerticalAlignment.Center,
         };
 
+        var clear = new Button
+        {
+            Classes = { "icon" },
+            Content = Icons.View("trash", 14, Palette.Muted),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        clear.Click += async (_, _) => await ClearAllAsync();
+        ToolTip.SetTip(clear, Ui.T("History Clear Tooltip"));
+
         var close = new Button
         {
             Classes = { "icon" },
@@ -51,8 +63,14 @@ internal sealed class HistoryPanel : Border
             LastChildFill = false,
         };
         header.Children.Add(title);
-        DockPanel.SetDock(close, Dock.Right);
-        header.Children.Add(close);
+        var actions = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 2,
+            Children = { clear, close },
+        };
+        DockPanel.SetDock(actions, Dock.Right);
+        header.Children.Add(actions);
 
         _filter.Margin = new Thickness(12, 0, 12, 6);
         _filter.TextChanged += (_, _) => Refresh();
@@ -85,6 +103,9 @@ internal sealed class HistoryPanel : Border
 
     /// <summary>面板当前是否可见。</summary>
     public bool IsOpen => IsVisible;
+
+    /// <summary>当前历史条数（自检回读）。</summary>
+    internal int Count => _store.Count;
 
     /// <summary>打开历史页、刷新列表并把焦点交给过滤框。</summary>
     public void ShowPanel()
@@ -126,6 +147,35 @@ internal sealed class HistoryPanel : Border
         }
     }
 
+    private async Task ClearAllAsync()
+    {
+        var count = _store.Count;
+        if (count == 0)
+        {
+            return;
+        }
+
+        var owner = TopLevel.GetTopLevel(this) as Window;
+        if (owner is null)
+        {
+            return;
+        }
+
+        var ok = await ConfirmWindow.ShowAsync(
+            owner,
+            "Execution History",
+            Ui.T("History Clear Headline", count),
+            Ui.T("History Clear Detail"),
+            Ui.T("History Clear Confirm"));
+        if (!ok)
+        {
+            return;
+        }
+
+        _store.Clear();
+        Refresh();
+    }
+
     private Control Row(HistoryEntry entry)
     {
         var dot = new Avalonia.Controls.Shapes.Ellipse
@@ -159,9 +209,20 @@ internal sealed class HistoryPanel : Border
 
         var text = new StackPanel { Children = { sql, meta }, Margin = new Thickness(6, 0, 0, 0) };
 
+        var rerun = new Button
+        {
+            Classes = { "icon" },
+            Content = Icons.View("play", 13, Palette.Accent),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        rerun.Click += (_, _) => _rerun(entry);
+        ToolTip.SetTip(rerun, Ui.T("History Rerun Tooltip"));
+
         var content = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(dot, Dock.Left);
         content.Children.Add(dot);
+        DockPanel.SetDock(rerun, Dock.Right);
+        content.Children.Add(rerun);
         content.Children.Add(text);
 
         var row = new Button

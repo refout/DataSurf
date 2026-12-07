@@ -420,7 +420,7 @@ internal sealed partial class ShellWindow
         }
 
         var note = "未生成执行计划：该数据源未返回计划文本（" + Preview(sql) + "）";
-        _planView.Show(note, null);
+        _planView.ShowNote(note);
         ShowResultTab(ResultTab.Plan);
         AppendOutput(note);
     }

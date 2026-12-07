@@ -41,12 +41,21 @@ public static class PlanTreeParser
 
         if (providerId.Contains("postgres", StringComparison.OrdinalIgnoreCase))
         {
-            return TryParseJson(text, mysql: false);
+            var json = TryParseJson(text, mysql: false);
+            return json.Parsed ? json : ParseIndentedTextTree(text, pg: true);
         }
 
         if (providerId.Contains("mysql", StringComparison.OrdinalIgnoreCase))
         {
-            return TryParseJson(text, mysql: true);
+            var json = TryParseJson(text, mysql: true);
+            if (json.Parsed)
+            {
+                return json;
+            }
+
+            return LooksLikeMysqlTree(text)
+                ? ParseIndentedTextTree(text, pg: false)
+                : ParseMysqlTraditional(text);
         }
 
         if (providerId.Contains("sqlite", StringComparison.OrdinalIgnoreCase))
@@ -321,12 +330,32 @@ public static class PlanTreeParser
         }
 
         var kids = new List<PlanNode>();
+
+        if (block.TryGetProperty("ordering_operation", out var ordering) && ordering.ValueKind == JsonValueKind.Object)
+        {
+            var orderKids = CollectMysqlKids(ordering).ToArray();
+            if (orderKids.Length > 0)
+            {
+                kids.Add(new PlanNode("Sort", null, null, null, GetMysqlCost(ordering), null, orderKids));
+            }
+        }
+
+        kids.AddRange(CollectMysqlKids(block));
+
+        var selectId = GetNumber(block, "select_id");
+        var operation = kids.Count > 0 ? "Query Block" : "Select";
+        var objectName = selectId is null ? null : "select #" + selectId.Value.ToString(CultureInfo.InvariantCulture);
+        return new PlanNode(operation, objectName, null, null, GetMysqlCost(block), null, kids.ToArray());
+    }
+
+    private static IEnumerable<PlanNode> CollectMysqlKids(JsonElement block)
+    {
         if (block.TryGetProperty("table", out var table))
         {
             var node = ParseMysqlTable(table);
             if (node is not null)
             {
-                kids.Add(node);
+                yield return node;
             }
         }
 
@@ -337,15 +366,10 @@ public static class PlanTreeParser
                 var parsed = ParseMysqlBlock(loop);
                 if (parsed is not null)
                 {
-                    kids.Add(parsed);
+                    yield return parsed;
                 }
             }
         }
-
-        var selectId = GetNumber(block, "select_id");
-        var operation = kids.Count > 0 ? "Query Block" : "Select";
-        var objectName = selectId is null ? null : "select #" + selectId.Value.ToString(CultureInfo.InvariantCulture);
-        return new PlanNode(operation, objectName, null, null, GetMysqlCost(block), null, kids);
     }
 
     private static PlanNode? ParseMysqlTable(JsonElement table)
@@ -373,6 +397,192 @@ public static class PlanTreeParser
             .ToArray();
 
         return new PlanNode(operation, objectName, estimated, actualRows, cost, actualTime, kids);
+    }
+
+    private static (string Operation, string? Object, double? Cost, double? Rows) ParseIndentedHead(string body)
+    {
+        var parenIndex = body.IndexOf('(');
+        var head = parenIndex < 0 ? body : body[..parenIndex];
+        var paren = parenIndex < 0 ? string.Empty : body[parenIndex..];
+
+        double? cost = null;
+        var costMatch = Regex.Match(paren, @"cost=([0-9.]+(?:\.\.[0-9.]+)?)");
+        if (costMatch.Success)
+        {
+            var rawCost = costMatch.Groups[1].Value;
+            var range = rawCost.Split("..", StringSplitOptions.None);
+            var costText = range.Length > 1 ? range[^1] : range[0];
+            if (double.TryParse(costText, NumberStyles.Any, CultureInfo.InvariantCulture, out var costValue))
+            {
+                cost = costValue;
+            }
+        }
+
+        double? rows = null;
+        var rowsMatch = Regex.Match(paren, @"rows=([0-9]+)");
+        if (rowsMatch.Success && double.TryParse(rowsMatch.Groups[1].Value, NumberStyles.Any, CultureInfo.InvariantCulture, out var rowValue))
+        {
+            rows = rowValue;
+        }
+
+        string operation;
+        string? objectName = null;
+        var onIndex = head.IndexOf(" on ", StringComparison.OrdinalIgnoreCase);
+        if (onIndex >= 0)
+        {
+            operation = head[..onIndex].Trim();
+            var afterOn = head[(onIndex + 4)..].Trim();
+            objectName = afterOn.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+        }
+        else
+        {
+            var colonIndex = head.IndexOf(':');
+            if (colonIndex >= 0)
+            {
+                operation = head[..colonIndex].Trim();
+                objectName = head[(colonIndex + 1)..].Trim();
+            }
+            else
+            {
+                operation = head.Trim();
+            }
+        }
+
+        return (operation, objectName, cost, rows);
+    }
+
+    private static bool LooksLikeMysqlTree(string text) =>
+        text.Contains("->", StringComparison.Ordinal)
+        || text.Contains("Table scan", StringComparison.OrdinalIgnoreCase)
+        || text.Contains("Nested loop", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// 解析 PG 文本缩进树 / MySQL TREE 计划：按缩进挂父子，<c>-></c> 或 <c>cost=</c> 开头为节点行，
+    /// 其余续行（Sort Key / Hash Cond / Filter 备注）挂到最近节点，不另建节点。
+    /// </summary>
+    private static PlanParseResult ParseIndentedTextTree(string text, bool pg)
+    {
+        var entries = new List<(int Indent, PlanNode Node)>();
+        foreach (var rawLine in text.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (string.IsNullOrWhiteSpace(rawLine))
+            {
+                continue;
+            }
+
+            var indent = CountIndent(rawLine);
+            var trimmed = rawLine.TrimStart();
+            var hadArrow = trimmed.StartsWith("->", StringComparison.Ordinal);
+            var body = hadArrow ? trimmed[2..].TrimStart() : trimmed;
+            var isNode = hadArrow || body.Contains("cost=", StringComparison.Ordinal);
+            if (!isNode)
+            {
+                continue;
+            }
+
+            var (operation, objectName, cost, rows) = ParseIndentedHead(body);
+            entries.Add((indent, new PlanNode(operation, objectName, rows, null, cost, null, Array.Empty<PlanNode>())));
+        }
+
+        if (entries.Count == 0)
+        {
+            return PlanParseResult.Empty(pg ? "PG 文本计划里没有可识别的节点" : "MySQL TREE 计划里没有可识别的节点");
+        }
+
+        var children = new Dictionary<PlanNode, List<PlanNode>>();
+        var roots = new List<PlanNode>();
+        var stack = new Stack<(int Indent, PlanNode Node)>();
+        foreach (var (indent, node) in entries)
+        {
+            while (stack.Count > 0 && stack.Peek().Indent >= indent)
+            {
+                stack.Pop();
+            }
+
+            if (stack.Count == 0)
+            {
+                roots.Add(node);
+            }
+            else
+            {
+                if (!children.TryGetValue(stack.Peek().Node, out var list))
+                {
+                    children[stack.Peek().Node] = list = new List<PlanNode>();
+                }
+
+                list.Add(node);
+            }
+
+            stack.Push((indent, node));
+        }
+
+        var root = roots.Count == 1
+            ? roots[0]
+            : new PlanNode("Query Plan", null, null, null, null, null, roots.ToArray());
+        var rebuilt = RebuildTextNode(root, children);
+        return new PlanParseResult(true, rebuilt, PlanParseResult.Flatten(rebuilt), null);
+    }
+
+    private static PlanNode RebuildTextNode(PlanNode node, IReadOnlyDictionary<PlanNode, List<PlanNode>> children)
+    {
+        var kids = children.TryGetValue(node, out var own)
+            ? own.Select(child => RebuildTextNode(child, children)).ToArray()
+            : Array.Empty<PlanNode>();
+        return node with { Children = kids };
+    }
+
+    private static int CountIndent(string line)
+    {
+        var count = 0;
+        foreach (var ch in line)
+        {
+            if (ch == ' ')
+            {
+                count++;
+            }
+            else if (ch == '\t')
+            {
+                count += 2;
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>解析 MySQL 传统（TRADITIONAL）表格计划：一行一张表访问，按列序取类型 / 表名 / 估算行数。</summary>
+    private static PlanParseResult ParseMysqlTraditional(string text)
+    {
+        var rows = new List<PlanNode>();
+        foreach (var rawLine in text.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var tokens = rawLine.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+            if (tokens.Length < 10)
+            {
+                continue;
+            }
+
+            var objectName = tokens[2];
+            var access = tokens[4];
+            double? estimated = null;
+            if (double.TryParse(tokens[9], NumberStyles.Any, CultureInfo.InvariantCulture, out var rowEstimate))
+            {
+                estimated = rowEstimate;
+            }
+
+            rows.Add(new PlanNode(access, objectName, estimated, null, null, null, Array.Empty<PlanNode>()));
+        }
+
+        if (rows.Count == 0)
+        {
+            return PlanParseResult.Empty("MySQL 传统计划里没有可识别的表访问行");
+        }
+
+        var root = new PlanNode("Select", null, null, null, null, null, rows.ToArray());
+        return new PlanParseResult(true, root, PlanParseResult.Flatten(root), null);
     }
 
     private static (string Operation, string? Object) SplitSqliteDetail(string detail)

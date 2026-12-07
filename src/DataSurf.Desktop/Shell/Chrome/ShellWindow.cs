@@ -453,7 +453,7 @@ internal sealed partial class ShellWindow : Window
         TagSettingsBridge.Current = _settings;
         _tree.View.SelectionChanged += (_, _) => OnTreeSelectionChanged();
         _objectPanel.Closed += () => _showObjectDetail.IsChecked = false;
-        _historyPanel = new HistoryPanel(_history, OpenHistoryEntry);
+        _historyPanel = new HistoryPanel(_history, OpenHistoryEntry, RerunHistoryEntry);
         _historyPanel.Closed += () => _showHistory.IsChecked = false;
         _auditPanel = new AuditPanel(AuditStore.Default, ExportAuditAsync);
         _auditPanel.Closed += () => _showAudit.IsChecked = false;
