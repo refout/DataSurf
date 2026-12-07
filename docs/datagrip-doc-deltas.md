@@ -236,9 +236,9 @@
 ### D27 列头右键菜单项集合（实拍）
 
 - **实拍**（DataGrip 2026.3，中文界面，右键列头）：复制列名称 / 选择列 `Ctrl+W` / 固定列 / 将此列及之前的列固定 / 隐藏列 / 隐藏其他列 / 管理列… `Ctrl+F12`。
-- **我们现状**：#62 落地 17 项菜单，含适应窗口、排序升/降、ORDER BY 拆分等，但**固定列**相关三项缺失。
-- **处置**：`部分`——补「固定列 / 将此列及之前的列固定」两项；其余文档未列出的项保留但需在 `docs/ui-parity-plan.md` 注明来源为实拍猜测，待完整实拍确认。
-- **分类**：缺功能（进 backlog，部分项待实拍复核）。
+- **我们现状**：#62 落地 17 项菜单，含适应窗口、排序升/降、ORDER BY 拆分等。**复核更正（2026-12-07 夜间）**：固定列两条并不缺失——`ColumnHeaderMenu.cs:28-29` 已登记 `FreezeColumn` / `FreezeThroughColumn`，`ResultGridView.HeaderMenu.cs:75-80` 接到 `PinCurrentColumn` / `FreezeThroughCurrent`，落 `ResultGridView.Columns.cs:216-245` 的 `FrozenColumnCount`，点下去真的改冻结区并回写状态栏。
+- **处置**：`部分`——条目集待裁：实拍 7 项（复制列名称 / 选择列 `Ctrl+W` / 固定列 / 将此列及之前的列固定 / 隐藏列 / 隐藏其他列 / 管理列 `Ctrl+F12`）我方已齐；多出 10 项（`PivotValues`、`ResetColumnWidth`、`FitColumnWidthToViewport`、`OrderAscending`、`OrderDescending`、`AddToOrderByAscending`、`AddToOrderByDescending`、`LocalFilter`、`ClearSort`、`HighlightLanguage`）文档与实拍都不出现，来源一律记**推测**，删减待完整实拍（含子菜单与分组标题）后裁定；「管理列…」需先做列管理面板才能从置灰改为可用。
+- **分类**：部分（条目集待裁，进 backlog）。
 
 ## 五、本轮取证受阻记录（2026-12-07 23:5x）
 

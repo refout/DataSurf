@@ -61,15 +61,32 @@
 5. 合并一律 squash；BEHIND 先 `gh pr update-branch --rebase`，冲突在本地 worktree 手工 rebase 后 `push --force-with-lease`。
 6. 受阻：DGREF 23 场景参考图需主桌面控制权限（`artifacts/datagrip-ref/capture-checklist.md`）；PARITY-DIFF 38 格渲染实测、SMOKE2 四库桌面复跑同样需桌面空闲。
 
+### 5.1 D 系列差异 backlog（`docs/datagrip-doc-deltas.md` 二次取证，2026-12-07）
+
+来源为官方文档 2026.3 两篇原文（`tables-sort.html`、`settings-tools-database-data-views.html`）与 DataGrip 右键列头实拍；逐条判定见 `docs/datagrip-doc-deltas.md` 第四节。
+
+| 编号 | 范围 | 落点 | 状态 |
+| --- | --- | --- | --- |
+| D19 | 排序标记四态：未排序上下双箭头 / 升 / 降 / 带级别，级别数字在标记右侧、首列也显示 1 | `ResultGridView.Rendering.cs` | 已进实现队列 |
+| D20 | 列头拆两热区：列名区选列、图标区裸点排序、Alt+点图标叠加 | `ResultGridView.HeaderGesture.cs`、`Core/Results/GridParity/HeaderGesture.cs` | 已进实现队列 |
+| D21 | ORDER BY 条内联输入（不写 `ORDER BY` 关键字）+ Enter 生效 + 清除；叠加排序用逗号分隔列名 | 结果视图 ORDER BY 条 | 排队 |
+| D22 | `Alt+↓` 打开筛选历史；容量取设置项「筛选历史大小」（默认 10） | 筛选浮层 + `UiSettings` | 排队 |
+| D23 | 分页位置四选（网格底部 / 左下角 / 右下角浮动 / 数据编辑器工具栏）；每页预设 1 / 4 / 10 / 100 / 500 / 1,000 / All / Custom…；底部 `Change Default: 500` | 分页线 + `UiSettings` | 排队 |
+| D24 | 布尔「文本」模式真值白点区分 `true` / `false`；编辑期 Space 切换与 `f`/`t`/`n`/`g`/`c` 作弊键 | 网格编辑器线 | 排队 |
+| D25 | 设置页三组：数据排序（通过 ORDER BY 排序 / 按数字主键排序表 升·降 / 添加列到排序中 Alt+点击）、数据修改（立即提交更改）、自定义日期时间格式（7 类 + 日期模式链接） | `Shell/Settings/Pages/` + `UiSettings` | 排队 |
+| D27 | 列头菜单条目集：实拍 7 项已齐（含固定列两条，`ColumnHeaderMenu.cs:28-29` 已接线）；多出 10 项来源为推测待裁；「管理列…」启用需先做列管理面板 | `Core/Results/GridParity/ColumnHeaderMenu.cs` | 部分：条目集待裁 |
+
+D26（自定义数字格式默认值 `.` / 空 / `Infinity` / `NaN`）与实拍一致，不改，仅留档。
+
 ## 6. 统计
 
 - 台账部分：0 条
 - 台账未实现：0 条
 - 台账已实现：501 条 / 不做（边界）2365 条 = 2866 行
 - 数据库核心域：479 / 539 = 88.9%；全量 17.5%
-- 已合并 PR：49 个（#2–#50）
-- 在跑批次：UI 补证队列（SMOKE2 四库 → PARITY 9 类 → THEME 18 行 → CORE-EDGE 16 条；DGREF 23 场景留主会话）
-- 测试基线：787（Arch 7 / Contract 37 / Core 433 / MySql 17 / SqlServer 15 / Sql.Structure 62 / Ui 216）
+- 已合并 PR：#2–#99（#66 并入 #76 后关闭；#51–#62、#63–#99 逐条见 `gh pr list --state merged`）
+- 在跑批次：PARITY 编辑器 4 条 FAIL 修复（#16/#17/#18/#20）、D19/D20 表头热区与排序标记、DataGrip 设置默认值落库
+- 测试基线：874（Arch 11 / Contract 37 / Core 491 / MySql 17 / SqlServer 20 / Sql.Structure 62 / Ui 229 / Headless 7）
 
 ## 7. 桌面占用中断（2026-12-07，用户要用桌面）
 
