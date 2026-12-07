@@ -74,7 +74,11 @@ internal static class RepositoryModel
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
             var dir = Path.GetDirectoryName(csproj)!;
-            var sourceFiles = Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories);
+            // bin/obj 里是编译器生成的 .cs（AssemblyInfo、resx 代码生成等），不是源码；
+            // 扫进来会让每个用例把生成物也读一遍，Desktop 项目单次耗时从秒级涨到分钟级。
+            var sourceFiles = Directory.GetFiles(dir, "*.cs", SearchOption.AllDirectories)
+                .Where(file => !IsBuildOutput(file, dir))
+                .ToArray();
             result.Add(new ProjectInfo(
                 Path.GetFileNameWithoutExtension(csproj),
                 Path.GetRelativePath(SrcDir, dir).Replace('\\', '/'),
@@ -86,7 +90,7 @@ internal static class RepositoryModel
         return result;
     }
 
-    /// <summary>读取项目源码里出现的全部 using 命名空间（含 static/alias 形式）。</summary>
+    /// <summary>判断项目源码里出现的全部 using 命名空间（含 static/alias 形式）。</summary>
     public static IReadOnlyList<(string Namespace, string File)> ReadUsings(ProjectInfo project)
     {
         var usings = new List<(string Namespace, string File)>();
@@ -103,6 +107,15 @@ internal static class RepositoryModel
         }
 
         return usings;
+    }
+
+    private static bool IsBuildOutput(string file, string projectDir)
+    {
+        var relative = Path.GetRelativePath(projectDir, file).Replace('\\', '/');
+        return relative.StartsWith("bin/", StringComparison.OrdinalIgnoreCase)
+            || relative.StartsWith("obj/", StringComparison.OrdinalIgnoreCase)
+            || relative.Contains("/bin/", StringComparison.OrdinalIgnoreCase)
+            || relative.Contains("/obj/", StringComparison.OrdinalIgnoreCase);
     }
 
     private static Regex UsingsRegex() =>
