@@ -10,7 +10,7 @@ namespace DataSurf.Desktop.Schema.Ddl;
 /// 结构导入向导：粘贴 DDL 脚本，先切分预览要执行的语句，确认后逐条在当前会话上建对象；
 /// 单条失败记入结果清单并继续后续语句。执行完成后回调外壳刷新结构树。
 /// </summary>
-internal sealed class SchemaImportWindow : Window
+internal sealed partial class SchemaImportWindow : Window
 {
     private readonly IDbSession? _session;
     private readonly Action _onImported;
@@ -47,29 +47,11 @@ internal sealed class SchemaImportWindow : Window
         return window;
     }
 
-    internal static SchemaImportWindow ForTest(IDbSession? session, Action onImported) =>
-        new(session, onImported);
 
-    /// <summary>预览到的待执行语句条数。</summary>
-    internal int PlanCountForTest => _current.Count;
 
-    internal string LastStatusForTest => _status.Text ?? string.Empty;
 
-    internal bool IsClosedForTest => _closed;
 
-    /// <summary>自检写入脚本并刷新预览。</summary>
-    internal void SetScriptForTest(string script)
-    {
-        _script.Text = script;
-        RebuildPlan();
-    }
 
-    /// <summary>自检直接跑执行流程，返回状态行摘要。</summary>
-    internal async Task<string> ExecuteForTestAsync()
-    {
-        await ExecuteAsync();
-        return _status.Text ?? string.Empty;
-    }
 
     private void BuildLayout()
     {

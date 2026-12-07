@@ -11,7 +11,7 @@ namespace DataSurf.Desktop.Schema.Windows;
 /// 回车跳转到对象数据页并记入导航历史，Esc 关闭。入口固定为“搜索”菜单的
 /// “对象检索… Ctrl+Alt+O”。
 /// </summary>
-internal sealed class ObjectSearchWindow : Window
+internal sealed partial class ObjectSearchWindow : Window
 {
     private readonly ShellWindow _shell;
     private readonly IDbSession _session;
@@ -57,49 +57,14 @@ internal sealed class ObjectSearchWindow : Window
         return Task.CompletedTask;
     }
 
-    internal static ObjectSearchWindow ForTest(ShellWindow shell, IDbSession session, NavigationHistory history) =>
-        new(shell, session, history);
 
-    internal IReadOnlyList<ObjectSearchEntry> ShownForTest => _shown;
 
-    internal ObjectSearchEntry? LastOpenedForTest { get; private set; }
 
-    internal bool IsClosedForTest => _closed;
 
-    internal async Task LoadForTestAsync() => await LoadAsync();
 
-    internal int SetQueryForTest(string text)
-    {
-        _query.Text = text;
-        ApplyFilter();
-        return _shown.Count;
-    }
 
-    internal void SelectForTest(ObjectSearchEntry entry)
-    {
-        var index = -1;
-        for (var i = 0; i < _shown.Count; i++)
-        {
-            if (ReferenceEquals(_shown[i], entry))
-            {
-                index = i;
-                break;
-            }
-        }
 
-        if (index >= 0)
-        {
-            _list.SelectedIndex = index;
-        }
-    }
 
-    internal void CloseForTest()
-    {
-        _closed = true;
-        Close();
-    }
-
-    internal async Task<TableDocument?> ActivateForTestAsync() => await ActivateCurrentAsync();
 
     private void BuildLayout()
     {

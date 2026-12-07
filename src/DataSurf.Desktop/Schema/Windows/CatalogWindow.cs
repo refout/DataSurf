@@ -12,7 +12,7 @@ namespace DataSurf.Desktop.Schema.Windows;
 /// 服务器目录：函数、设置、排序规则、类型全部来自 pg_catalog。
 /// 只读浏览，名称可复制或插入编辑器，不在这一层生成 DDL。
 /// </summary>
-internal sealed class CatalogWindow : Window
+internal sealed partial class CatalogWindow : Window
 {
     private readonly IDbSession _session;
     private readonly Action<string> _insert;
@@ -46,12 +46,8 @@ internal sealed class CatalogWindow : Window
     public static void ShowFor(IDbSession session, Window owner, Action<string> insert) =>
         new CatalogWindow(session, insert).Show(owner);
 
-    internal static CatalogWindow ForTest(IDbSession session, Action<string> insert) =>
-        new CatalogWindow(session, insert);
 
-    internal string SummaryForTest => _status.Text ?? string.Empty;
 
-    internal int ShownForTest => _shown.Count;
 
     private Control BuildLayout()
     {

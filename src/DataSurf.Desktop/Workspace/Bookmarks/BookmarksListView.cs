@@ -49,7 +49,7 @@ internal sealed record BookmarkRow(BookmarkEntry? Entry, string? Header);
 /// 上下调整顺序、按行号排序、重命名、打开选中与删除选中。分组 / 类型管理模型暂未落地，
 /// 对应 BookmarksView 类型子动作不在此窗内提供。
 /// </summary>
-internal sealed class BookmarksListView : Window
+internal sealed partial class BookmarksListView : Window
 {
     private readonly ListBox _list = new();
     private readonly List<BookmarkEntry> _entries = new();
@@ -150,18 +150,10 @@ internal sealed class BookmarksListView : Window
         SyncButtons();
     }
 
-    internal int CountForTest => _entries.Count;
 
-    internal int SelectedLineForTest =>
-        _list.SelectedIndex >= 0 && _list.SelectedIndex < _entries.Count
-            ? _entries[_list.SelectedIndex].Line
-            : -1;
 
-    internal IReadOnlyList<string> OrderLabelsForTest => _entries.Select(static entry => entry.Label).ToArray();
 
-    internal IReadOnlyList<int> OrderLinesForTest => _entries.Select(static entry => entry.Line).ToArray();
 
-    internal BookmarkViewOptions OptionsForTest => _options;
 
     /// <summary>替换书签条目列表并重刷展示。</summary>
     /// <param name="entries">当前页的书签、数字槽与字母槽条目。</param>
@@ -172,21 +164,13 @@ internal sealed class BookmarksListView : Window
         Refresh();
     }
 
-    internal void PreviewSelectedForTest() => PreviewSelected();
 
-    internal void OpenSelectedForTest() => OpenSelected();
 
-    internal void RenameSelectedForTest(string label) => ApplyRename(SelectedEntry(), label);
 
-    internal void MoveSelectedForTest(int delta) => MoveSelected(delta);
 
-    internal void SortForTest() => SortByLine();
 
-    internal bool DeleteSelectedForTest() => RemoveEntry(SelectedEntry());
 
-    internal void SelectLineForTest(int line) => SelectLine(line);
 
-    internal bool GroupedForTest => _options.GroupByLine;
 
     private static ToggleButton MakeToggle(string header, bool initial, Action<bool> onChange)
     {

@@ -11,7 +11,7 @@ namespace DataSurf.Desktop.Schema.Windows;
 /// 跨对象全文检索：对象名 + 服务器定义文本（函数/过程体、视图定义、模块正文）。
 /// 检索走当前会话的系统目录，命中列表双击跳到对应对象；未连接时只提示，不建空窗口。
 /// </summary>
-internal sealed class SchemaFullTextWindow : Window
+internal sealed partial class SchemaFullTextWindow : Window
 {
     private readonly IDbSession? _session;
     private readonly Action<ObjectRef> _openTable;
@@ -48,31 +48,14 @@ internal sealed class SchemaFullTextWindow : Window
         return window;
     }
 
-    internal static SchemaFullTextWindow ForTest(IDbSession? session, Action<ObjectRef> openTable, Action<ObjectRef> openDefinition) =>
-        new(session, openTable, openDefinition);
 
     /// <summary>最近一次检索命中数；自检据此回读真实请求的结果规模。</summary>
     internal int LastHitCount => _hits.Count;
 
-    internal IReadOnlyList<DefinitionSearchHit> LastHitsForTest => _hits;
 
-    internal bool IsClosedForTest => _closed;
 
-    internal async Task RunForTestAsync(string keyword)
-    {
-        _query.Text = keyword;
-        await SearchAsync();
-    }
 
-    internal DefinitionSearchHit? LastActivatedForTest { get; private set; }
 
-    internal void ActivateFirstForTest()
-    {
-        if (_hits.Count > 0)
-        {
-            Activate(_hits[0]);
-        }
-    }
 
     private void BuildLayout()
     {

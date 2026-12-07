@@ -10,7 +10,7 @@ namespace DataSurf.Desktop.Schema.Ddl;
 /// DDL 预览窗：普通定义预览与两段 DDL 比较复用同一个窗口，
 /// 复制、另存为、在控制台打开三个入口也只挂这一处。只读展示，不在窗内执行 DDL。
 /// </summary>
-internal sealed class DdlPreviewWindow : Window
+internal sealed partial class DdlPreviewWindow : Window
 {
     private readonly Action<string>? _openInConsole;
     private string _currentText;
@@ -106,8 +106,6 @@ internal sealed class DdlPreviewWindow : Window
         return window;
     }
 
-    /// <summary>自检用：当前窗口展示的 DDL 正文。</summary>
-    internal string CurrentDdlForTest => _currentText;
 
     private static void ReplaceBody(DdlPreviewWindow window, Control body)
     {

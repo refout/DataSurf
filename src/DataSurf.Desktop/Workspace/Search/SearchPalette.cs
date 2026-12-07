@@ -22,7 +22,7 @@ internal sealed record SearchEntry(string Kind, string Title, string Detail, Act
 /// 顶部两行选择结构范围（整库 / 当前 schema / 当前对象 / 当前文件）与文本上下文口径，
 /// 选择会真的收窄候选；范围数据缺失时如实提示，不静默返回全部。
 /// </summary>
-internal sealed class SearchPalette : Border
+internal sealed partial class SearchPalette : Border
 {
     private readonly TextBox _query = new();
     private readonly ListBox _list = new();
@@ -177,37 +177,18 @@ internal sealed class SearchPalette : Border
         Refresh();
     }
 
-    /// <summary>自检用：写入查询词并返回当前候选条数。</summary>
-    internal int SetQueryForTest(string text)
-    {
-        _query.Text = text;
-        Refresh();
-        return _shown.Count;
-    }
 
-    internal void ActivateForTest() => ActivateCurrent();
 
-    internal void MoveToGroupForTest(bool forward) => MoveToGroup(forward);
 
-    internal void CycleTabForTest(bool forward) => CycleTab(forward);
 
-    internal string? ActiveKindFilterForTest => _kindFilter;
 
-    internal int SelectedIndexForTest => _list.SelectedIndex;
 
-    internal SearchScope ScopeForTest => Scope;
 
-    internal SearchTextContext TextContextForTest => TextContext;
 
-    internal int FilteredCountForTest => _shown.Count;
 
-    internal string? ScopeHintForTest => _scopeHint;
 
-    internal void RefreshForTest() => Refresh();
 
-    internal void SetScopeForTest(SearchScope scope) => _scopeBox.SelectedIndex = (int)scope;
 
-    internal void SetTextContextForTest(SearchTextContext context) => _contextBox.SelectedIndex = (int)context;
 
     private void OnQueryKeyDown(object? sender, KeyEventArgs e)
     {

@@ -97,11 +97,4 @@ internal sealed partial class ShellWindow
             + " mssql=\"" + mssql.Sql + "\"";
     }
 
-    /// <summary>自检：按指定 provider 把编辑器当前语句参数化并回填，返回改写文本。</summary>
-    internal string DialectParamForTest(string providerId)
-    {
-        var rewritten = SqlParameterRewrite.Parameterize(_editor.Text ?? string.Empty, providerId);
-        SetSql(rewritten.Sql);
-        return rewritten.Sql;
-    }
 }

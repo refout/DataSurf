@@ -10,17 +10,6 @@ namespace DataSurf.Desktop.Shell.Chrome;
 /// </summary>
 internal sealed partial class ShellWindow
 {
-    /// <summary>自检用：展开全局菜单。</summary>
-    internal void OpenMenuForTest()
-    {
-        _menuButton?.Flyout?.ShowAt(_menuButton);
-        var headers = (_menuButton?.Flyout as MenuFlyout)?.Items
-            .OfType<MenuItem>()
-            .Select(static item => item.Header?.ToString() ?? "-");
-        Console.WriteLine("MENU open=" + (_menuButton?.Flyout?.IsOpen)
-            + " items=" + (_menuButton?.Flyout as MenuFlyout)?.Items.Count
-            + " headers=" + string.Join("|", headers ?? Array.Empty<string>()));
-    }
 
     /// <summary>
     /// DataGrip 的新版主菜单：入口是左上角的导航图标，展开后按“文件 / 编辑 / 视图 /
@@ -706,14 +695,6 @@ internal sealed partial class ShellWindow
         return button;
     }
 
-    /// <summary>自检 / 截图用：展开主菜单弹出层。</summary>
-    internal void ShowMainMenuForTest()
-    {
-        if (_menuButton?.Flyout is { } flyout)
-        {
-            flyout.ShowAt(_menuButton);
-        }
-    }
 
     private MenuItem Item(string header, Func<Task> action)
     {
@@ -770,13 +751,6 @@ internal sealed partial class ShellWindow
         return root;
     }
 
-    /// <summary>自检回读：收集主菜单全部条目文案（含子菜单层级）。</summary>
-    internal IReadOnlyList<string> MenuHeadersForTest()
-    {
-        var headers = new List<string>();
-        CollectMenuHeaders(_menuButton?.Flyout as MenuFlyout, headers);
-        return headers;
-    }
 
     private static void CollectMenuHeaders(MenuFlyout? flyout, List<string> headers)
     {

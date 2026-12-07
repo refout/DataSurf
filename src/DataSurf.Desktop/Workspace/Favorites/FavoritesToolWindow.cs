@@ -10,7 +10,7 @@ namespace DataSurf.Desktop.Workspace.Favorites;
 /// 收藏对象工具窗：把选中的库 / schema / 表 / 例程加入收藏，双击打开对应对象，
 /// 收藏清单持久化到用户设置。选中对象与打开动作由外壳回调提供，面板不碰结构树。
 /// </summary>
-internal sealed class FavoritesToolWindow : Window
+internal sealed partial class FavoritesToolWindow : Window
 {
     private readonly FavoritesModel _model;
     private readonly Func<FavoriteTarget?> _currentSelection;
@@ -74,21 +74,10 @@ internal sealed class FavoritesToolWindow : Window
         Loaded += (_, _) => Refresh();
     }
 
-    /// <summary>当前收藏条数，自检回读用。</summary>
-    internal int CountForTest => _model.All.Count;
 
-    internal FavoriteTarget? SelectedForTest => Selected();
 
-    internal bool AddForTest(FavoriteTarget target)
-    {
-        var added = _model.Add(target);
-        Refresh();
-        return added;
-    }
 
-    internal bool RemoveSelectedForTest() => RemoveSelected();
 
-    internal void OpenSelectedForTest() => OpenSelected();
 
     private void Refresh()
     {

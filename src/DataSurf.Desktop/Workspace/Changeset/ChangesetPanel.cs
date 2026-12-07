@@ -12,7 +12,7 @@ namespace DataSurf.Desktop.Workspace.Changeset;
 /// 撤销待提交改动。已提交部分只读展示审计留痕；已落库的变更不在面板内自动回滚，
 /// 无法回滚时如实说明原因。
 /// </summary>
-internal sealed class ChangesetPanel : Window
+internal sealed partial class ChangesetPanel : Window
 {
     private readonly ChangesetModel _model = new();
     private readonly Func<IReadOnlyList<ChangeRecord>> _pendingSource;
@@ -108,11 +108,7 @@ internal sealed class ChangesetPanel : Window
         Loaded += (_, _) => Refresh();
     }
 
-    /// <summary>面板当前待提交条数，自检回读用。</summary>
-    internal int PendingCountForTest => _model.Pending.Count;
 
-    /// <summary>面板当前已提交留痕条数。</summary>
-    internal int SubmittedCountForTest => _model.Submitted.Count;
 
     internal void Refresh()
     {
@@ -124,9 +120,7 @@ internal sealed class ChangesetPanel : Window
         SyncButtons();
     }
 
-    internal Task<(bool Ok, string Message)> SubmitForTestAsync() => SubmitAllAsync();
 
-    internal (bool Ok, string Message) RevertSelectedForTest() => RevertSelected();
 
     private static TextBlock SectionLabel(string text) => new()
     {

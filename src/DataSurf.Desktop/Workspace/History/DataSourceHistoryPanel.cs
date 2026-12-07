@@ -13,7 +13,7 @@ namespace DataSurf.Desktop.Workspace.History;
 /// 列出版本、对比差异，支持还原到当前文档、把缺失 / 已删对象还原到新页，以及清除历史。
 /// 没有文件路径或没有快照时如实提示，不编造历史条目。
 /// </summary>
-internal sealed class DataSourceHistoryPanel : Window
+internal sealed partial class DataSourceHistoryPanel : Window
 {
     private readonly FileHistoryStore _store;
     private readonly Func<string?> _filePath;
@@ -112,37 +112,16 @@ internal sealed class DataSourceHistoryPanel : Window
         Loaded += (_, _) => Load();
     }
 
-    /// <summary>当前版本条数，自检回读用。</summary>
-    internal int VersionCountForTest => _versions.Count;
 
-    internal string? HintForTest => _hint.Text;
 
-    internal void SelectForTest(int index)
-    {
-        if (index >= 0 && index < _versions.Count)
-        {
-            _list.SelectedIndex = index;
-        }
-    }
 
-    internal Task RestoreCurrentForTestAsync() => RestoreSelectedAsync(overCurrent: true);
 
-    internal Task RestoreNewForTestAsync() => RestoreSelectedAsync(overCurrent: false);
 
-    internal void ClearHistoryForTest() => ClearHistory();
 
-    internal void LoadForTest() => Load();
 
-    /// <summary>当前历史条目指向的源文件是否已不存在（缺失分支）。</summary>
-    internal bool IsSourceMissingForTest =>
-        !string.IsNullOrWhiteSpace(_filePath()) && !File.Exists(_filePath());
 
-    internal bool RestoreCurrentEnabledForTest => _restoreCurrentButton.IsEnabled;
 
-    internal bool RestoreNewEnabledForTest => _restoreNewButton.IsEnabled;
 
-    /// <summary>上一次还原走的路径：none / current / new。自检回读用。</summary>
-    internal string LastRestorePathForTest => _lastRestorePath;
 
     private void Load()
     {

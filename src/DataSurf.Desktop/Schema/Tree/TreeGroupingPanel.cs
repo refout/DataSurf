@@ -8,7 +8,7 @@ namespace DataSurf.Desktop.Schema.Tree;
 /// 结构树分组面板：文件夹归类、对象归属、同级排序与缩进层级都在内存态模型上改。
 /// 模型只保存在当前会话，重启不保留；主结构树的数据库目录层级不动。
 /// </summary>
-internal sealed class TreeGroupingPanel : Window
+internal sealed partial class TreeGroupingPanel : Window
 {
     private readonly TreeView _view = new();
     private readonly TreeGroupingModel _model = new();
@@ -60,14 +60,8 @@ internal sealed class TreeGroupingPanel : Window
         return panel;
     }
 
-    /// <summary>自检用：分组模型本体。</summary>
-    internal TreeGroupingModel ModelForTest => _model;
 
-    /// <summary>自检用：当前选中节点。</summary>
-    internal GroupNode? SelectedForTest => _selected;
 
-    /// <summary>自检用：把指定节点设为选中并回写模型选择。</summary>
-    internal void SelectForTest(GroupNode node) => _selected = node;
 
     /// <summary>ConfigureLayout：按当前勾选重排。</summary>
     internal void ApplyLayout()

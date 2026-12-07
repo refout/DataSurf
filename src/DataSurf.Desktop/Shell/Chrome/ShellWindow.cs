@@ -374,10 +374,7 @@ internal sealed partial class ShellWindow : Window
     /// <summary>自检取当前会话用，界面本身不读这个属性。</summary>
     internal IDbSession? SessionForDebug => _session;
 
-    /// <summary>自检复用外壳既有设置实例，保持用法面板偏好落同一文件。</summary>
-    internal UiSettings SettingsForTest => _settings;
 
-    internal ResultGridView CurrentGridForTest => ActiveGrid;
 
     internal bool HasQueryForDebug => _activeQuery is not null;
 

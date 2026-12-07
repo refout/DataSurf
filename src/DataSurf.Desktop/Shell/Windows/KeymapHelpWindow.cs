@@ -14,7 +14,7 @@ internal sealed record KeymapHelpEntry(string Action, string Shortcut, string Gr
 /// 快捷键跟随当前键位方案与用户覆盖解析；顶部搜索框按动作 / 快捷键 / 分组过滤。
 /// 快捷键列只读，不在此窗编辑（编辑走设置页键位表）。
 /// </summary>
-internal sealed class KeymapHelpWindow : Window
+internal sealed partial class KeymapHelpWindow : Window
 {
     private readonly string _scheme;
     private readonly IReadOnlyDictionary<string, string> _overrides;
@@ -29,11 +29,7 @@ internal sealed class KeymapHelpWindow : Window
 
     private readonly List<TextBlock> _actionLabels = new();
 
-    /// <summary>目录解析出的全部条目（未过滤），供对齐测试与自检计数。</summary>
-    public IReadOnlyList<KeymapHelpEntry> EntriesForTest { get; }
 
-    /// <summary>当前过滤后可见的条目数。</summary>
-    public int VisibleCountForTest => _body.Children.Count;
 
     /// <summary>参与文案截断测量的动作标签数。</summary>
     public int CheckedTextCount => _actionLabels.Count;
@@ -42,8 +38,6 @@ internal sealed class KeymapHelpWindow : Window
     public int MeasureClippedCount() =>
         _actionLabels.Count(label => label.DesiredSize.Width > label.Bounds.Width + 0.5);
 
-    /// <summary>存在条目的分组数。</summary>
-    public int GroupCountForTest { get; }
 
     public KeymapHelpWindow(string scheme, IReadOnlyDictionary<string, string> overrides)
     {

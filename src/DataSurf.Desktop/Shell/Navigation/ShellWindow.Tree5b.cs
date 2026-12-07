@@ -224,167 +224,15 @@ internal sealed partial class ShellWindow
 
     // ── 自检钩子 ──────────────────────────────────────────────────────────────
 
-    internal string Tree5bFilterForTest(string text)
-    {
-        if (_treeFilterBox is null)
-        {
-            return "filter missing";
-        }
 
-        _treeFilterBox.Text = text;
-        var hits = _tree.ApplyFilter(text);
-        return "filter hits=" + hits;
-    }
 
-    internal async Task<string> Tree5bFullTextForTestAsync(string keyword)
-    {
-        if (_session is null)
-        {
-            return "fulltext session=none";
-        }
 
-        var window = SchemaFullTextWindow.ForTest(_session, OpenTreeObject, ShowDefinition);
-        LastFullTextWindow = window;
-        await window.RunForTestAsync(keyword);
-        return "fulltext dialect=" + _session.Descriptor.Id + " hits=" + window.LastHitCount;
-    }
 
-    internal async Task<string> Tree5bSeedProbeForTestAsync()
-    {
-        await SeedProbeViewAsync();
-        await ReloadTreeAsync();
-        // 展开按需加载的 schema / 对象分组，自检过滤与定位才能看到对象节点。
-        _tree.SetExpanded(true);
-        await Task.Delay(1200);
-        return "seed probe=ready";
-    }
 
-    internal async Task<string> Tree5bScrollForTestAsync(string sql, int caret)
-    {
-        await ReloadTreeAsync();
-        var references = Struct2ExtractReferences(sql);
-        var target = references.LastOrDefault(item => item.Start <= caret) ?? references.FirstOrDefault();
-        if (target is null)
-        {
-            return "scroll parse=none";
-        }
 
-        var schema = string.IsNullOrWhiteSpace(target.Schema) ? _currentSchema : target.Schema;
-        var found = await _tree.RevealAsync(schema, target.Table);
-        await Task.Delay(200);
-        var selected = _tree.SelectedObject;
-        return "scroll ref=" + target.Table + " schema=" + schema + " found=" + found
-            + " target=" + (selected is null ? "none" : selected.Container + "." + selected.Name);
-    }
 
-    internal string Tree5bDeactivateForTest(string name)
-    {
-        var saved = ConnectionStore.Default.Find(name);
-        if (saved is null)
-        {
-            // 没有落盘连接时直接按设置口径记录停用状态，供回读校验
-            if (!_settings.DeactivatedConnections.Contains(name, StringComparer.OrdinalIgnoreCase))
-            {
-                _settings.DeactivatedConnections.Add(name);
-                _settings.Save();
-            }
 
-            return "deactivate name=" + name + " state=deactivated";
-        }
 
-        _ = DeactivateConnectionAsync(saved);
-        return "deactivate name=" + saved.Name + " state=deactivated";
-    }
-
-    internal string Tree5bReactivateForTest(string name)
-    {
-        var saved = ConnectionStore.Default.Find(name);
-        if (saved is null)
-        {
-            _settings.DeactivatedConnections.RemoveAll(
-                item => item.Equals(name, StringComparison.OrdinalIgnoreCase));
-            _settings.Save();
-            return "reactivate name=" + name + " state=active";
-        }
-
-        _ = ReactivateConnectionAsync(saved);
-        return "reactivate name=" + saved.Name + " state=active";
-    }
-
-    internal string Tree5bDialectsForTest()
-    {
-        var window = SqlDialectsWindow.ForTest(_session?.Descriptor.Id);
-        LastDialectsWindow = window;
-        return "dialects count=" + window.DialectCountForTest + " current=" + (window.HighlightedIdForTest ?? "none");
-    }
-
-    internal string Tree5bScopesForTest(bool fileScope, string? togglePath)
-    {
-        var scope = EnsureResolutionScope();
-        var window = SqlResolutionWindow.ForTest(scope, SaveResolutionScope);
-        LastScopesWindow = window;
-        window.SetFileScopeForTest(fileScope);
-        if (!string.IsNullOrWhiteSpace(togglePath))
-        {
-            window.TogglePathForTest(togglePath);
-        }
-
-        window.SaveForTest();
-        var enabled = scope.Paths.Count(static p => p.Enabled);
-        return "scope file=" + (scope.UseFileScope ? "on" : "off")
-            + " paths=" + enabled + "/" + scope.Paths.Count
-            + " disabled=" + string.Join(",", _settings.ResolveDisabledPaths);
-    }
-
-    internal async Task<string> Tree5bCompareForTestAsync(int left, int right)
-    {
-        var window = new SchemaCompareWindow(_host, _ => { });
-        LastCompareWindow = window;
-        var saved = ConnectionStore.Default.List();
-        if (saved.Count >= 2)
-        {
-            await window.CompareForTestAsync(left, right);
-        }
-        else if (_session is not null)
-        {
-            await window.CompareLiveSelfAsync(_session);
-        }
-        else
-        {
-            return "compare session=none";
-        }
-
-        return "compare diff=" + window.DifferenceCountForTest + " summary=" + window.SummaryForTest;
-    }
-
-    internal async Task<string> Tree5bImportForTestAsync()
-    {
-        if (_session is null)
-        {
-            return "import session=none";
-        }
-
-        var provider = _session.Descriptor.Id;
-        var ddl = provider switch
-        {
-            "mysql" => "create table ds_b5_import (id int primary key, note text)",
-            "sqlserver" or "mssql" => "create table ds_b5_import (id int primary key, note nvarchar(100))",
-            _ => "create table ds_b5_import (id integer primary key, note text)",
-        };
-
-        var window = SchemaImportWindow.ForTest(_session, () => _ = ReloadTreeAsync());
-        LastImportWindow = window;
-        window.SetScriptForTest(ddl);
-        window.Show();
-        await Task.Delay(300);
-        Tree5bSnapshot.Capture(window, "import-plan-preview");
-        var status = await window.ExecuteForTestAsync();
-        Tree5bSnapshot.Capture(window, "import-after");
-
-        var verified = await TableExistsAsync(provider, "ds_b5_import");
-        await CleanupProbeTableAsync(provider, "ds_b5_import");
-        return "import plan=" + window.PlanCountForTest + " verified=" + (verified ? 1 : 0) + " status=" + status;
-    }
 
     private async Task<bool> TableExistsAsync(string provider, string table)
     {
@@ -457,26 +305,4 @@ internal sealed partial class ShellWindow
         }
     }
 
-    internal async Task<string> Tree5bTeardownProbeForTestAsync()
-    {
-        if (_session is null)
-        {
-            return "teardown session=none";
-        }
-
-        try
-        {
-            var provider = _session.Descriptor.Id;
-            var drop = provider.Equals("postgres", StringComparison.OrdinalIgnoreCase)
-                ? "drop view if exists ds_b5_ft_view cascade"
-                : "drop view if exists ds_b5_ft_view";
-            await _session.ExecuteAsync(drop, CancellationToken.None);
-        }
-        catch (ProviderException)
-        {
-            // 清理失败不影响结论
-        }
-
-        return "teardown probe=dropped";
-    }
 }

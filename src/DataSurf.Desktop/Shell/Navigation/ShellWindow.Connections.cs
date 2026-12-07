@@ -187,34 +187,6 @@ internal sealed partial class ShellWindow
         flyout.ShowAt(target);
     }
 
-    /// <summary>自检用代理串：socks5://host:port 或 http://host:port。</summary>
-    private static ProxyOptions? ParseProxyForTest(string? text)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-        {
-            return null;
-        }
-
-        var kind = text.StartsWith("socks5://", StringComparison.OrdinalIgnoreCase)
-            ? ProxyKind.Socks5
-            : text.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
-                ? ProxyKind.HttpConnect
-                : ProxyKind.None;
-        if (kind == ProxyKind.None)
-        {
-            return null;
-        }
-
-        var rest = text[(text.IndexOf("://", StringComparison.Ordinal) + 3)..];
-        var hostPort = rest.Split('/')[0];
-        var colon = hostPort.LastIndexOf(':');
-        if (colon <= 0 || !int.TryParse(hostPort[(colon + 1)..], out var port))
-        {
-            return null;
-        }
-
-        return new ProxyOptions(kind, hostPort[..colon], port);
-    }
 
     /// <summary>编辑已保存连接：同一 Id 覆盖，名字变了就迁移隐藏 schema 设置。</summary>
     private async Task EditConnectionAsync(SavedConnection saved)
@@ -478,77 +450,8 @@ internal sealed partial class ShellWindow
     private static bool CanEditSchema(IDbSession session) =>
         session is { ReadOnly: false } && session.Descriptor.Has(Capabilities.SchemaEdit);
 
-    /// <summary>自检用：造一个连接对话框但不连，用来截图核对字段布局。</summary>
-    internal ConnectDialog CreateConnectDialogForTest(string provider) =>
-        new(_providers, provider, existingNames: SavedConnections().Select(static c => c.Name).ToArray());
 
-    /// <summary>自检用：按已保存连接造一个编辑对话框，检查回填与布局。</summary>
-    internal ConnectDialog? CreateEditDialogForTest(
-        string connectionName,
-        IReadOnlyList<string>? schemas = null)
-    {
-        var saved = SavedConnections().FirstOrDefault(
-            connection => connection.Name.Equals(connectionName, StringComparison.OrdinalIgnoreCase));
-        if (saved is null)
-        {
-            return null;
-        }
 
-        var profile = ConnectionStore.Default.ToProfile(saved.Name);
-        var names = SavedConnections()
-            .Where(connection => !connection.Id.Equals(saved.Id, StringComparison.OrdinalIgnoreCase))
-            .Select(static connection => connection.Name)
-            .ToArray();
-        return new ConnectDialog(
-            _providers,
-            profile.ProviderId,
-            profile,
-            names,
-            "编辑数据源",
-            "保存",
-            schemas,
-            schemas is null ? null : new[] { "pg_catalog" });
-    }
-
-    /// <summary>自检用：按库里的真实 schema 造一个选择窗，不写设置。</summary>
-    internal async Task<Window?> CreateSchemaPickerForTestAsync(string connectionName)
-    {
-        var saved = SavedConnections().FirstOrDefault(
-            connection => connection.Name.Equals(connectionName, StringComparison.OrdinalIgnoreCase));
-        if (saved is null)
-        {
-            return null;
-        }
-
-        var session = saved.Name.Equals(_connectionName, StringComparison.OrdinalIgnoreCase)
-            ? _session
-            : _openSessions.GetValueOrDefault(saved.Name);
-        var temporary = session is null;
-        if (session is null)
-        {
-            var profile = ConnectionStore.Default.ToProfile(saved.Name);
-            session = await _host.OpenAsync(profile, CancellationToken.None);
-        }
-        try
-        {
-            var containers = await session.GetContainersAsync(CancellationToken.None);
-            var all = containers
-                .Where(static container => !container.Name.StartsWith("pg_toast", StringComparison.OrdinalIgnoreCase))
-                .Select(static container => container.Name)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToArray();
-            var window = SchemaPickerWindow.ForTest(saved.Name, all, HiddenSchemasFor(saved.Name));
-            window.Show(this);
-            return window;
-        }
-        finally
-        {
-            if (temporary)
-            {
-                await session.DisposeAsync();
-            }
-        }
-    }
 
     /// <summary>自检：数据源属性对话框。</summary>
     internal async Task DebugEditConnectionAsync(string name)
@@ -577,56 +480,10 @@ internal sealed partial class ShellWindow
         return window;
     }
 
-    /// <summary>自检用：已保存连接的名字，确认换连接后旧的还在。</summary>
-    internal string SavedConnectionNamesForTest() =>
-        string.Join("|", SavedConnections().Select(static c => c.Name + ":" + c.ProviderId));
 
-    internal async Task ConnectSavedForTestAsync(string name)
-    {
-        var saved = SavedConnections().FirstOrDefault(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
-        if (saved is not null)
-        {
-            await ConnectSavedAsync(saved, _tree.SavedNodeForTest(saved.Name));
-        }
-    }
 
-    internal async Task<string> BeginTransactionForTestAsync()
-    {
-        if (_session is null)
-        {
-            return "NO_SESSION";
-        }
 
-        try
-        {
-            await _session.BeginAsync(CancellationToken.None);
-            UpdateTransactionBar();
-            return "OK";
-        }
-        catch (Exception ex)
-        {
-            return "ERR " + ex.Message;
-        }
-    }
 
-    internal async Task RollbackForTestAsync()
-    {
-        if (_session is null)
-        {
-            return;
-        }
-
-        try
-        {
-            await _session.RollbackAsync(CancellationToken.None);
-        }
-        finally
-        {
-            UpdateTransactionBar();
-        }
-    }
-
-    internal Task ReconnectForTestAsync() => ReconnectTunnelAsync();
 
     // --- F01 连接长尾：重名校验与连接失败分类 ---
 
@@ -638,25 +495,6 @@ internal sealed partial class ShellWindow
         DatabaseMissing,
     }
 
-    /// <summary>
-    /// 外壳侧重名校验：与既有已保存连接重名（按 Id 排除自身）时返回与对话框一致的提示；
-    /// 名字为空或不重名返回 null。
-    /// </summary>
-    internal string? DuplicateNameForTest(string name, string? excludeId)
-    {
-        if (string.IsNullOrWhiteSpace(name))
-        {
-            return null;
-        }
-
-        var trimmed = name.Trim();
-        var hit = SavedConnections().FirstOrDefault(
-            connection => !connection.Id.Equals(excludeId, StringComparison.OrdinalIgnoreCase)
-                          && connection.Name.Equals(trimmed, StringComparison.OrdinalIgnoreCase));
-        return hit is null
-            ? null
-            : "已有同名连接“" + trimmed + "”，换个名字或先删除原连接";
-    }
 
     /// <summary>把 provider 原始错误归成认证失败 / 库不存在 / 其他；不吞掉原始消息。</summary>
     internal static ConnectFailureKind ClassifyConnectFailure(ProviderException ex)
@@ -692,23 +530,7 @@ internal sealed partial class ShellWindow
         || message.Contains("Unknown database", StringComparison.OrdinalIgnoreCase)
         || message.Contains("Cannot open database", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>自检回读：按错误类别与原始消息分类，返回归类名称。</summary>
-    internal static string ClassifyConnectFailureForTest(string kind, string message)
-    {
-        var errorKind = Enum.TryParse<ProviderErrorKind>(kind, ignoreCase: true, out var parsed)
-            ? parsed
-            : ProviderErrorKind.Unknown;
-        return ClassifyConnectFailure(new ProviderException(errorKind, message)).ToString();
-    }
 
-    /// <summary>自检回读：按错误类别与原始消息生成带归类前缀的文案。</summary>
-    internal static string DescribeConnectFailureForTest(string kind, string message)
-    {
-        var errorKind = Enum.TryParse<ProviderErrorKind>(kind, ignoreCase: true, out var parsed)
-            ? parsed
-            : ProviderErrorKind.Unknown;
-        return DescribeConnectFailure(new ProviderException(errorKind, message));
-    }
 
     /// <summary>数据源长尾子菜单项：统一图标与点击派发。</summary>
     private static MenuItem LongTailItem(string header, string icon, Action onClick)

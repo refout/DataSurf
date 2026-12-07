@@ -1,0 +1,211 @@
+using Avalonia.Controls;
+using DataSurf.Core.Settings;
+using DataSurf.Sql.Structure;
+
+namespace DataSurf.Desktop.Shell.Chrome;
+
+internal sealed partial class ShellWindow : Window
+{
+    /// <summary>自检复用外壳既有设置实例，保持用法面板偏好落同一文件。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal UiSettings SettingsForTest => _settings;
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal ResultGridView CurrentGridForTest => ActiveGrid;
+
+    /// <summary>自检用：构造设置窗但不走模态阻塞，便于截图后关闭。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal SettingsWindow OpenSettingsWindowForTest() =>
+        new SettingsWindow(
+            _settings,
+            ApplySettings,
+            SavedConnections(),
+            saved => _ = EditConnectionAsync(saved),
+            () => _ = ShowNewDataSourceWizardAsync());
+
+    /// <summary>自检用：展开全局菜单。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void OpenMenuForTest()
+    {
+        _menuButton?.Flyout?.ShowAt(_menuButton);
+        var headers = (_menuButton?.Flyout as MenuFlyout)?.Items
+            .OfType<MenuItem>()
+            .Select(static item => item.Header?.ToString() ?? "-");
+        Console.WriteLine("MENU open=" + (_menuButton?.Flyout?.IsOpen)
+            + " items=" + (_menuButton?.Flyout as MenuFlyout)?.Items.Count
+            + " headers=" + string.Join("|", headers ?? Array.Empty<string>()));
+    }
+
+    /// <summary>自检 / 截图用：展开主菜单弹出层。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ShowMainMenuForTest()
+    {
+        if (_menuButton?.Flyout is { } flyout)
+        {
+            flyout.ShowAt(_menuButton);
+        }
+    }
+
+    /// <summary>自检回读：收集主菜单全部条目文案（含子菜单层级）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IReadOnlyList<string> MenuHeadersForTest()
+    {
+        var headers = new List<string>();
+        CollectMenuHeaders(_menuButton?.Flyout as MenuFlyout, headers);
+        return headers;
+    }
+
+    /// <summary>自检：打开审计侧栏。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ShowAuditForTest()
+    {
+        _showAudit.IsChecked = true;
+        _auditPanel.ShowPanel();
+    }
+
+    /// <summary>自检：审计侧栏当前条数。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal int AuditRowCountForTest() => _auditPanel.RowCount;
+
+    /// <summary>自检用：打开历史面板。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ShowHistoryForTest()
+    {
+        _showHistory.IsChecked = true;
+        ToggleHistoryPanel();
+        Console.WriteLine("HISTORY count=" + _history.Count);
+    }
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string StatusForTest => _status.Text ?? string.Empty;
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool ReconnectVisibleForTest => _reconnect.IsVisible;
+
+    /// <summary>自检 / 截图用：直接往状态栏通道写一条反馈文案（不弹模态）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetStatusForTest(string message, bool error = false) => SetStatus(message, error);
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal int SwitcherCountForTest => _switcher.CountForTest;
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string SwitcherSelectedTitleForTest => _switcher.SelectedTitleForTest;
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void OpenSwitcherForTest() => OpenSwitcher();
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SwitcherMoveForTest(int delta) => SwitcherMove(delta);
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ActivateProjectToolWindowForTest() => ActivateProjectToolWindow();
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ActivateStructureToolWindowForTest() => ActivateStructureToolWindow();
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ActivateServicesToolWindowForTest() => ActivateServicesToolWindow();
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ActivateRunToolWindowForTest() => ActivateRunToolWindow();
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ActivateProblemsViewToolWindowForTest() => ActivateProblemsViewToolWindow();
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ActivateHierarchyToolWindowForTest() => ActivateHierarchyToolWindow();
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool ProjectViewOpenForTest => _projectView?.IsOpen == true;
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool ProjectViewFilterFocusedForTest => _projectView?.FilterFocusedForTest == true;
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool StructureTreeVisibleForTest => _tree.View.IsVisible;
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool StructureTreeFocusedForTest => _tree.FocusTreeAndReportForTest();
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool ServicesPanelOpenForTest => _servicesPanel is { IsVisible: true };
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool ResultPanelOpenForTest => _resultPanel?.IsVisible == true && !_resultCollapsed;
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool ProblemsViewOpenForTest => _problemsView is { IsVisible: true };
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal int ProblemsCountForTest => _problemsView?.CountForTest ?? 0;
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool HierarchyWindowOpenForTest => _hierarchyWindow is { IsVisible: true };
+
+    /// <summary>自检：往覆盖层塞一条合成诊断，验证问题列表的汇总与跳转链路。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SeedProblemsDiagnosticForTest()
+    {
+        _overlay.SetDiagnostics(new[]
+        {
+            new SqlDiagnostic(0, 6, "probe", "自检合成诊断：对象不存在", null, SqlDiagnosticSeverity.Error),
+        });
+    }
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ProblemsJumpFirstForTest() => _problemsView?.JumpFirstForTest();
+
+    /// <summary>自检：关闭数据源面板，验证再次激活能重新打开。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void CloseServicesPanelForTest() => _servicesPanel?.Close();
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ActivateObjectDetailForTest() => ActivateObjectDetail();
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ActivateOutlinePanelForTest() => ActivateOutlinePanel();
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ActivateHistoryPanelForTest() => ActivateHistoryPanel();
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ActivateAuditPanelForTest() => ActivateAuditPanel();
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ActivateBookmarksListForTest() => ActivateBookmarksList();
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ActivateFindBarForTest() => ActivateFindBar();
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ActivateNavigationHistoryForTest() => ActivateNavigationHistory();
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ActivateSwitcherForTest() => ActivateSwitcher();
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ActivateSearchPaletteForTest() => ActivateSearchPalette();
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool ObjectDetailPanelOpenForTest => _showObjectDetail.IsChecked == true;
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool OutlinePanelOpenForTest => _showOutline.IsChecked == true;
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool HistoryPanelOpenForTest => _showHistory.IsChecked == true;
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool AuditPanelOpenForTest => _auditPanel.IsOpen;
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool FindBarOpenForTest => _findBar?.IsVisible == true;
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool SearchPaletteOpenForTest => _search.IsOpen;
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool SwitcherOpenForTest => _switcher.IsOpen;
+
+}

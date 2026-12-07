@@ -14,7 +14,7 @@ internal sealed record SwitcherItem(string Title, string Detail, Action Activate
 /// 切换器浮层：列出打开的页签与最近对象，上下键移动，回车激活，Esc 关闭。
 /// 与命令面板同属浮层，隐藏时不占位也不吃鼠标。
 /// </summary>
-internal sealed class SwitcherOverlay : Border
+internal sealed partial class SwitcherOverlay : Border
 {
     private readonly ListBox _list = new();
     private readonly List<SwitcherItem> _items = new();
@@ -70,16 +70,9 @@ internal sealed class SwitcherOverlay : Border
         }
     }
 
-    internal int CountForTest => _shown.Count;
 
-    internal int AllCountForTest => _items.Count;
 
-    internal bool ChangedOnlyForTest => _changedOnly;
 
-    internal string SelectedTitleForTest =>
-        _list.SelectedIndex >= 0 && _list.SelectedIndex < _shown.Count
-            ? _shown[_list.SelectedIndex].Title
-            : string.Empty;
 
     /// <summary>替换候选项并选中第一项。</summary>
     /// <param name="items">页签与最近对象候选项。</param>

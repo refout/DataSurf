@@ -352,15 +352,7 @@ internal sealed partial class ShellWindow
         }
     }
 
-    /// <summary>自检：打开审计侧栏。</summary>
-    internal void ShowAuditForTest()
-    {
-        _showAudit.IsChecked = true;
-        _auditPanel.ShowPanel();
-    }
 
-    /// <summary>自检：审计侧栏当前条数。</summary>
-    internal int AuditRowCountForTest() => _auditPanel.RowCount;
 
     private void ToggleHistoryPanel()
     {
@@ -393,13 +385,6 @@ internal sealed partial class ShellWindow
         SetStatus("已在新页签重跑：" + Preview(entry.Sql));
     }
 
-    /// <summary>自检用：打开历史面板。</summary>
-    internal void ShowHistoryForTest()
-    {
-        _showHistory.IsChecked = true;
-        ToggleHistoryPanel();
-        Console.WriteLine("HISTORY count=" + _history.Count);
-    }
 
     /// <summary>执行成功后记一条历史；写入失败只提示一次，不影响执行。</summary>
     private void RecordHistory(string sql, TimeSpan elapsed, int rows)
@@ -428,9 +413,7 @@ internal sealed partial class ShellWindow
         }
     }
 
-    internal string StatusForTest => _status.Text ?? string.Empty;
 
-    internal bool ReconnectVisibleForTest => _reconnect.IsVisible;
 
     private void SetStatus(string message, bool error = false)
     {
@@ -441,6 +424,4 @@ internal sealed partial class ShellWindow
 
     internal string StatusText => _status.Text ?? string.Empty;
 
-    /// <summary>自检 / 截图用：直接往状态栏通道写一条反馈文案（不弹模态）。</summary>
-    internal void SetStatusForTest(string message, bool error = false) => SetStatus(message, error);
 }

@@ -11,7 +11,7 @@ namespace DataSurf.Desktop.Schema.Editor.Panels;
 /// 列（名称 / 类型 / 主键 / 可空）与 DDL（视图取服务器原文，表由 provider 汇总）。
 /// 宽度固定 260，和左栏一样是"看"而不是"改"的地方。
 /// </summary>
-internal sealed class ObjectPanel : Border
+internal sealed partial class ObjectPanel : Border
 {
     private readonly TextBlock _title = new();
     private readonly TextBlock _subtitle = new();
@@ -361,25 +361,11 @@ internal sealed class ObjectPanel : Border
         }
     }
 
-    /// <summary>自检用：当前面板展示的对象名与类型，只读状态回读。</summary>
-    internal string CurrentNameForTest => _name;
 
-    internal string CurrentKindForTest => _kind;
 
-    /// <summary>自检用：DDL 正文与选项状态；动作按钮不经过文件选择器时走这里。</summary>
-    internal string CurrentDdlForTest => _ddl.Text ?? string.Empty;
 
-    internal DdlEditorOptions DdlOptionsForTest => _ddlOptions;
 
-    internal Task SaveDdlToPathForTestAsync(string path) => SaveDdlToPathAsync(path);
 
-    internal void OpenInConsoleForTest()
-    {
-        if (!string.IsNullOrWhiteSpace(_ddl.Text))
-        {
-            OpenDdlRequested?.Invoke(_ddl.Text);
-        }
-    }
 
     /// <summary>清掉已缓存的定义并重新从服务器拉取；“重新生成”按钮与无人值守自检共用。</summary>
     internal Task RegenerateDdlAsync()

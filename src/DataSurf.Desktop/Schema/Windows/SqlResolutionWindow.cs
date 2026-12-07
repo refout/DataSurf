@@ -8,7 +8,7 @@ namespace DataSurf.Desktop.Schema.Windows;
 /// 「SQL 解析作用域」页：当前文件作用域开关 + 数据源级 schema 搜索路径清单。
 /// 改动落在 <see cref="ResolutionScope"/> 模型上，保存后补全 / 解析按启用路径过滤候选。
 /// </summary>
-internal sealed class SqlResolutionWindow : Window
+internal sealed partial class SqlResolutionWindow : Window
 {
     private readonly ResolutionScope _scope;
     private readonly Action<ResolutionScope> _onSave;
@@ -41,29 +41,11 @@ internal sealed class SqlResolutionWindow : Window
         return window;
     }
 
-    internal static SqlResolutionWindow ForTest(ResolutionScope scope, Action<ResolutionScope> onSave) =>
-        new(scope, onSave);
 
-    internal ResolutionScope ScopeForTest => _scope;
 
-    internal string LastStatusForTest => _status.Text ?? string.Empty;
 
-    /// <summary>自检切换文件作用域开关。</summary>
-    internal void SetFileScopeForTest(bool enabled)
-    {
-        _fileScope.IsChecked = enabled;
-        _scope.UseFileScope = enabled;
-    }
 
-    /// <summary>自检切换某条 schema 路径开关。</summary>
-    internal void TogglePathForTest(string schema)
-    {
-        _scope.Toggle(schema);
-        RefreshPaths();
-    }
 
-    /// <summary>自检触发保存回调。</summary>
-    internal void SaveForTest() => SaveScope();
 
     private void BuildLayout()
     {

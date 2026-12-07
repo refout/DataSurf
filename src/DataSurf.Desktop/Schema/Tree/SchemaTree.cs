@@ -2,7 +2,6 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 using DataSurf.Abstractions;
 
 namespace DataSurf.Desktop.Schema.Tree;
@@ -198,20 +197,6 @@ internal sealed partial class SchemaTree
         }
     }
 
-    /// <summary>自检：先激活顶层窗口再聚焦树，回读焦点是否落在树本体或其子元素上。</summary>
-    internal bool FocusTreeAndReportForTest()
-    {
-        var topLevel = TopLevel.GetTopLevel(_view);
-        if (topLevel is Window window)
-        {
-            window.Activate();
-        }
-
-        _view.Focus();
-        var focused = topLevel?.FocusManager?.GetFocusedElement();
-        return focused is Control control &&
-               (ReferenceEquals(control, _view) || control.FindAncestorOfType<TreeView>() is not null);
-    }
 
 
     /// <summary>已经加载出来的对象节点，全局搜索按这批建索引（未展开的层不在内）。</summary>

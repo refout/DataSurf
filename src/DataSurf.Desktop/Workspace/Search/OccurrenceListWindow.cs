@@ -12,7 +12,7 @@ internal sealed record OccurrenceEntry(int Offset, int Line, string Text);
 /// 文件内用法列表：列出当前单词 / 选中文本在当前文档里的全部匹配，
 /// 双击或回车把光标定位到对应偏移。不做跨文件检索，跨库用法走对象检索入口。
 /// </summary>
-internal sealed class OccurrenceListWindow : Window
+internal sealed partial class OccurrenceListWindow : Window
 {
     private readonly ListBox _list = new();
     private readonly List<OccurrenceEntry> _entries = new();
@@ -51,12 +51,7 @@ internal sealed class OccurrenceListWindow : Window
         Content = body;
     }
 
-    internal int CountForTest => _entries.Count;
 
-    internal int SelectedLineForTest =>
-        _list.SelectedIndex >= 0 && _list.SelectedIndex < _entries.Count
-            ? _entries[_list.SelectedIndex].Line
-            : -1;
 
     /// <summary>替换匹配条目并选中第一条。</summary>
     /// <param name="entries">文档内全部匹配。</param>
@@ -68,7 +63,6 @@ internal sealed class OccurrenceListWindow : Window
         _list.SelectedIndex = _entries.Count > 0 ? 0 : -1;
     }
 
-    internal void ActivateForTest() => ActivateCurrent();
 
     private void ActivateCurrent()
     {

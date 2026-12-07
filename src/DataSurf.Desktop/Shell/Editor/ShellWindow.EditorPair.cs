@@ -18,6 +18,4 @@ internal sealed partial class ShellWindow
     private void RefreshPairHighlight() =>
         _pairRenderer?.Refresh(_editor.Text ?? string.Empty, _editor.TextArea.Caret.Offset);
 
-    /// <summary>自检用：按当前编辑器内容与光标位置刷新配对高亮。</summary>
-    internal void RefreshPairHighlightForTest() => RefreshPairHighlight();
 }

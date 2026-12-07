@@ -36,35 +36,19 @@ internal sealed partial class ShellWindow
 
     private void ActivateSearchPalette() => OpenSearch();
 
-    internal void ActivateObjectDetailForTest() => ActivateObjectDetail();
 
-    internal void ActivateOutlinePanelForTest() => ActivateOutlinePanel();
 
-    internal void ActivateHistoryPanelForTest() => ActivateHistoryPanel();
 
-    internal void ActivateAuditPanelForTest() => ActivateAuditPanel();
 
-    internal void ActivateBookmarksListForTest() => ActivateBookmarksList();
 
-    internal void ActivateFindBarForTest() => ActivateFindBar();
 
-    internal void ActivateNavigationHistoryForTest() => ActivateNavigationHistory();
 
-    internal void ActivateSwitcherForTest() => ActivateSwitcher();
 
-    internal void ActivateSearchPaletteForTest() => ActivateSearchPalette();
 
-    internal bool ObjectDetailPanelOpenForTest => _showObjectDetail.IsChecked == true;
 
-    internal bool OutlinePanelOpenForTest => _showOutline.IsChecked == true;
 
-    internal bool HistoryPanelOpenForTest => _showHistory.IsChecked == true;
 
-    internal bool AuditPanelOpenForTest => _auditPanel.IsOpen;
 
-    internal bool FindBarOpenForTest => _findBar?.IsVisible == true;
 
-    internal bool SearchPaletteOpenForTest => _search.IsOpen;
 
-    internal bool SwitcherOpenForTest => _switcher.IsOpen;
 }

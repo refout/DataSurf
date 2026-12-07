@@ -12,7 +12,7 @@ internal sealed record DialectProfile(string Id, string DisplayName, string Vers
 /// 「SQL 方言」页：列出 PostgreSQL / MySQL / SQL Server / SQLite 及各自版本特性，
 /// 当前连接所用方言高亮标出。档案为静态口径，不向数据库发请求。
 /// </summary>
-internal sealed class SqlDialectsWindow : Window
+internal sealed partial class SqlDialectsWindow : Window
 {
     private readonly ListBox _list = new();
     private readonly string? _currentId;
@@ -40,16 +40,9 @@ internal sealed class SqlDialectsWindow : Window
         return window;
     }
 
-    internal static SqlDialectsWindow ForTest(string? currentId) => new(currentId);
 
-    /// <summary>方言档案条数（固定 4）。</summary>
-    internal int DialectCountForTest => Profiles.Count;
 
-    /// <summary>被高亮的当前方言标识；没有连接时为 null。</summary>
-    internal string? HighlightedIdForTest => _currentId;
 
-    /// <summary>全部档案，自检核对特性口径。</summary>
-    internal IReadOnlyList<DialectProfile> ProfilesForTest => Profiles;
 
     private static IReadOnlyList<DialectProfile> Profiles { get; } = new List<DialectProfile>
     {

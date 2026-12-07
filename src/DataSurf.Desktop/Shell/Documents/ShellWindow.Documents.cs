@@ -97,9 +97,6 @@ internal sealed partial class ShellWindow
         await OpenTableDocumentAsync(foreignKey.RefContainer, foreignKey.RefTable, foreignKey.RefColumn, value);
     }
 
-    /// <summary>无人值守复核用：等价于在左树里双击一张表。</summary>
-    internal Task<TableDocument?> OpenTableDocumentForTestAsync(string schema, string table) =>
-        OpenTableDocumentAsync(schema, table);
 
     /// <summary>文档页切换：按 _docOrder 里的顺序显示查询编辑器或某个数据页。</summary>
     private void ShowDocument(int index)
@@ -947,17 +944,9 @@ internal sealed partial class ShellWindow
         }
     }
 
-    /// <summary>自检回读：当前打开的页签总数。</summary>
-    internal int DocumentCountForTest => _docOrder.Count;
 
-    /// <summary>自检回读：当前查询页签标题。</summary>
-    internal string ActiveQueryTitleForTest => _activeQuery?.Title ?? string.Empty;
 
-    /// <summary>自检回读：当前编辑器文本。</summary>
-    internal string ActiveQueryTextForTest => _editor.Text ?? string.Empty;
 
-    /// <summary>自检回读：当前会话是否处于已连接状态。</summary>
-    internal bool SessionConnectedForTest => _session is not null;
 
     /// <summary>把定义放进新查询页，不执行。</summary>
     private void OpenDdlInTab(string ddl)
@@ -969,14 +958,4 @@ internal sealed partial class ShellWindow
         SetStatus("定义已放入新标签页");
     }
 
-    /// <summary>自检用：关掉全部页签，验证空态。</summary>
-    internal void CloseAllDocumentsForTest()
-    {
-        while (_docOrder.Count > 0)
-        {
-            CloseDocument(_docOrder.Count - 1);
-        }
-
-        Console.WriteLine("DOCS=0 EMPTY=" + (_emptyDoc?.IsVisible == true));
-    }
 }

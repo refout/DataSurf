@@ -69,10 +69,6 @@ internal sealed partial class ShellWindow
         return true;
     }
 
-    internal bool GotoNextErrorForTest() => GotoDiagnostic(forward: true);
 
-    internal bool GotoPreviousErrorForTest() => GotoDiagnostic(forward: false);
 
-    internal int ErrorDiagnosticCountForTest =>
-        _overlay.CurrentDiagnostics.Count(static diagnostic => diagnostic.Severity == SqlDiagnosticSeverity.Error);
 }

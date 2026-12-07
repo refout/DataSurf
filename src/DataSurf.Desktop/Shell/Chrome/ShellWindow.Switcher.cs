@@ -55,11 +55,7 @@ internal sealed partial class ShellWindow
         }
     }
 
-    internal int SwitcherCountForTest => _switcher.CountForTest;
 
-    internal string SwitcherSelectedTitleForTest => _switcher.SelectedTitleForTest;
 
-    internal void OpenSwitcherForTest() => OpenSwitcher();
 
-    internal void SwitcherMoveForTest(int delta) => SwitcherMove(delta);
 }

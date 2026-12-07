@@ -90,9 +90,5 @@ internal sealed partial class ShellWindow
         _snippetIndex = -1;
     }
 
-    /// <summary>自检/外部改文用：清掉上一次模板留下的占位符区间，避免旧偏移落到新文档上。</summary>
-    internal void ClearSnippetStateForTest() => ClearPlaceholders();
 
-    /// <summary>自检用：当前占位符数量。</summary>
-    internal int SnippetPlaceholderCountForTest => _snippetPlaceholders.Count;
 }

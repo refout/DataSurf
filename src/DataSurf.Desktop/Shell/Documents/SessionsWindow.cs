@@ -12,7 +12,7 @@ namespace DataSurf.Desktop.Shell.Documents;
 /// 会话与锁。两块网格上下摞着：上面是客户端连接，下面是拿不到锁的等待。
 /// 查询语句本身来自 Core.Diagnostics，界面只负责跑和画，不另编一份 SQL。
 /// </summary>
-internal sealed class SessionsWindow : Window
+internal sealed partial class SessionsWindow : Window
 {
     private readonly IDbSession _session;
     private readonly string _connectionName;
@@ -130,10 +130,7 @@ internal sealed class SessionsWindow : Window
         return window.ShowDialog(owner);
     }
 
-    internal static SessionsWindow ForTest(IDbSession session, string connectionName) =>
-        new(session, connectionName);
 
-    internal string SummaryForTest => _summary.Text ?? string.Empty;
 
     private static Control Section(string title, ResultGridView view)
     {

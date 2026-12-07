@@ -10,7 +10,7 @@ namespace DataSurf.Desktop.Schema.Windows;
 /// 配色规则设置对话框：按对象类型与名称模式批量上色。规则顺序即列表顺序，
 /// 先命中者生效；改动写入 <see cref="UiSettings.ColorRules"/> 并落盘，树渲染按规则上色。
 /// </summary>
-internal sealed class ColorRuleSettingsPanel : Window
+internal sealed partial class ColorRuleSettingsPanel : Window
 {
     private static readonly string[] KindValues = ["", "table", "view", "function", "procedure"];
     private static readonly string[] KindLabels = ["任意类型", "表", "视图", "函数", "过程"];
@@ -121,17 +121,8 @@ internal sealed class ColorRuleSettingsPanel : Window
         return panel;
     }
 
-    internal int RuleCountForTest => _settings.ColorRules.Count;
 
-    internal IReadOnlyList<ColorRule> RulesForTest => _settings.ColorRules;
 
-    internal void AddRuleForTest(string kind, string pattern, string color)
-    {
-        _settings.ColorRules.Add(new ColorRule(kind, pattern, color));
-        _settings.Save();
-        RefreshList();
-        _onChanged?.Invoke(_settings);
-    }
 
     private void RefreshList()
     {

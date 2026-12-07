@@ -13,8 +13,6 @@ internal sealed partial class ShellWindow
 {
     private EmptyStatePanel? _emptyStatePanel;
 
-    /// <summary>自检回读空状态面板实例。</summary>
-    internal EmptyStatePanel EmptyStatePanelForTest => _emptyStatePanel!;
 
     private EmptyStatePanel BuildEmptyStatePanel()
     {
@@ -84,12 +82,7 @@ internal sealed partial class ShellWindow
         await ConnectAsync(profile);
     }
 
-    /// <summary>自检/装配用：按连接定义开一个临时会话，不进外壳会话表。</summary>
-    internal Task<IDbSession> OpenDemoSessionForTestAsync(ConnectionProfile profile) => OpenWithTimeoutAsync(profile);
 
-    /// <summary>自检钩子：链接面板按连接名取会话，复用已开会话或开临时会话。</summary>
-    internal Task<(IDbSession Session, bool Owned)> OpenLinkedSessionForTestAsync(string connectionName) =>
-        OpenLinkedSessionAsync(connectionName);
 
     private async Task<(IDbSession Session, bool Owned)> OpenLinkedSessionAsync(string connectionName)
     {

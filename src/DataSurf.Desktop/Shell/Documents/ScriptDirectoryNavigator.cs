@@ -76,7 +76,7 @@ internal static class ScriptDirectoryNavigator
 }
 
 /// <summary>脚本目录导航窗：三组动作平铺，运行按钮交回外壳执行管道。</summary>
-internal sealed class ScriptDirectoryWindow : Window
+internal sealed partial class ScriptDirectoryWindow : Window
 {
     private readonly List<ScriptDirectoryGroup> _groups;
 
@@ -104,16 +104,8 @@ internal sealed class ScriptDirectoryWindow : Window
         Content = new ScrollViewer { Content = root, Padding = new Thickness(0, 0, 0, 8) };
     }
 
-    /// <summary>自检回读：分组数。</summary>
-    public int GroupCountForTest => _groups.Count;
 
-    /// <summary>自检回读：动作总数。</summary>
-    public int ActionCountForTest => _groups.Sum(static group => group.Actions.Count);
 
-    /// <summary>自检回读：各组标题与条数。</summary>
-    public string SummaryForTest => string.Join(
-        " | ",
-        _groups.Select(static group => group.Title + "=" + group.Actions.Count));
 
     private Control BuildGroup(ScriptDirectoryGroup group)
     {

@@ -13,7 +13,7 @@ namespace DataSurf.Desktop.Schema.Ddl;
 /// 执行计划页：消费 Core 归一后的 <see cref="PlanParseResult"/> 树，跨方言显示节点操作、对象、
 /// 代价、行数、实际耗时与代价占比条；原始文本留一个切页。支持展开收起、复制子树、导出 JSON / 文本。
 /// </summary>
-internal sealed class PlanView : UserControl
+internal sealed partial class PlanView : UserControl
 {
     private readonly TreeView _tree = new()
     {
@@ -126,8 +126,6 @@ internal sealed class PlanView : UserControl
     /// <summary>解析备注（含降级原因，自检回读）。</summary>
     internal string? LastNote => _result?.Note;
 
-    /// <summary>代价图例是否可见（自检回读）。</summary>
-    internal bool LegendVisibleForTest => _legend.IsVisible;
 
     /// <summary>显示一次跨方言计划；解析失败时退回原始文本并在备注里写明原因。</summary>
     public void Show(PlanParseResult result, string rawText)
