@@ -15,6 +15,7 @@ internal sealed partial class SettingsWindow
     private Control BuildGridCard()
     {
         _gridRowHeight = Choice(new[] { "24", "28", "32", "36" }, GridHeightIndex(_draft.GridRowHeight));
+        _host.GridRowHeightField = _gridRowHeight;
         _gridRowHeight.SelectionChanged += (_, _) =>
         {
             _draft.GridRowHeight = _gridRowHeight.SelectedIndex switch
@@ -24,9 +25,9 @@ internal sealed partial class SettingsWindow
                 3 => 36,
                 _ => 28,
             };
-            if (_density is not null)
+            if (_host.DensityField is not null)
             {
-                _density.SelectedIndex = DensityIndex(_draft.GridRowHeight);
+                _host.DensityField.SelectedIndex = DensityIndex(_draft.GridRowHeight);
             }
 
             MarkDirty();
@@ -126,6 +127,21 @@ internal sealed partial class SettingsWindow
             RegisterRow(GridExportPageKey, Ui.T("Encoding"), exportEncoding, "exportEncoding",
                 new[] { "export", "encoding" }));
     }
+
+    private static int DensityIndex(int rowHeight) => rowHeight switch
+    {
+        <= 24 => 0,
+        <= 28 => 1,
+        _ => 2,
+    };
+
+    private static int GridHeightIndex(int rowHeight) => rowHeight switch
+    {
+        <= 24 => 0,
+        <= 28 => 1,
+        32 => 2,
+        _ => 3,
+    };
 
     private static int MaxLinesIndex(int lines) => lines switch
     {

@@ -136,12 +136,29 @@
 - `Connections/DataSourceSettingsPage.cs`：可被设置窗嵌入的数据源页控件（133 行）。
 - `Connections/PageTabStrip.cs`：横向分页条控件（58 行）。
 
-设置窗（`Shell/`，主类 + 10 个分部）：
+设置窗（`Shell/Settings/`，外壳主类 + 宿主/契约 + 页面目录）：
 
-- `Shell/SettingsWindow.cs`：左树右页骨架、待应用模型与 Apply/OK/Cancel（361 行）。
-- `Shell/SettingsWindow.DataSources.cs`：数据源页宿主与嵌入（166 行）。
-- `Shell/SettingsWindow.Diagnostics.cs`：诊断页与锁定来源汇总（130 行）。
-- `Shell/SettingsWindow.{Tree,Draft,Appearance,Editor,SqlExecution,GridExport,Keymap,Search}.cs`：左树、草稿、各设置页与顶部搜索（83 / 67 / 76 / 42 / 69 / 78 / 80 / 67 行）。
+- `Shell/SettingsWindow.cs`：左树右页骨架、待应用模型与 Apply/OK/Cancel（352 行）。
+- `Shell/Settings/SettingsWindowHost.cs`：页面宿主/装配层：条目表、当前页、构建中标记、脏标记与共享构件工厂（359 行）。
+- `Shell/Settings/SettingsPageContext.cs`：页面上下文门面，页面经它读写草稿/策略、登记行、取构件与脏标记（58 行）。
+- `Shell/Settings/ISettingsPage.cs`：页面契约：标题/图标/关键词/说明/内容构建（29 行）。
+- `Shell/Settings/Pages/DiagnosticsPage.cs`：诊断页，N2-1 迁出（184 行）。
+- `Shell/Settings/Pages/AppearancePage.cs`：外观页，N2-2 迁出（248 行）。
+- `Shell/SettingsWindow.{Controls,Tree,Search,TestHooks,DataSources,Editor,EditorFont,SqlExecution,GridExport,Keymap}.cs`：旧路径页面装配与外壳转发门面；未迁出页继续经 `BuildLegacyPage` 回调接入。
+- `Shell/Settings/Models/`：草稿、策略锁定、搜索命中与键位目录等模型类型。
+
+### 4.6.1 设置页拆分记录（N2 批次）
+
+页面按 `ISettingsPage` 契约分批从 `SettingsWindow` 分部迁出到 `Pages/`，行数为当前工作树实测：
+
+| 批次 | 页面 | 新文件 | 迁出的旧分部 |
+| --- | --- | --- | --- |
+| N2-1 | Diagnostics | `Pages/DiagnosticsPage.cs`（184 行） | `SettingsWindow.Diagnostics.cs`（已删除） |
+| N2-2 | Appearance | `Pages/AppearancePage.cs`（248 行） | `SettingsWindow.Appearance.cs`（已删除） |
+
+仍走旧路径，留待后续批次：Editor（`Editor.cs` + `EditorFont.cs` 同页两卡）、DataSources、SqlExecution、GridExport、Keymap。
+
+外观密度与网格行高的双向桥接引用暂挂在 `SettingsWindowHost` 的 `DensityField` / `GridRowHeightField`，待 GridExport 迁出后再收口到页面间上下文。
 
 ### 4.7 结果网格（待拆）
 
