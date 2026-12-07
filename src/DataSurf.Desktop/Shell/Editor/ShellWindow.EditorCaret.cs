@@ -299,8 +299,19 @@ internal sealed partial class ShellWindow
         }
 
         var ch = text[0];
+        if (TrySmartPairInsert(ch))
+        {
+            e.Handled = true;
+            return;
+        }
+
         var isWord = char.IsLetter(ch) || ch == '_';
         if (!isWord && ch != '.')
+        {
+            return;
+        }
+
+        if (!_settings.SmartCompletion)
         {
             return;
         }
@@ -318,6 +329,78 @@ internal sealed partial class ShellWindow
         }
 
         Dispatcher.UIThread.Post(() => _ = CompleteAsync(quiet: true), DispatcherPriority.Background);
+    }
+
+    /// <summary>括号/引号自动补全：启用时成对插入；光标后已是对应闭合符则直接跳过。</summary>
+    private bool TrySmartPairInsert(char ch)
+    {
+        var closing = ch switch
+        {
+            '(' => ")",
+            '[' => "]",
+            '{' => "}",
+            _ => string.Empty,
+        };
+        var isQuote = ch is '"' or '\'';
+        if (closing.Length == 0 && !isQuote)
+        {
+            return false;
+        }
+
+        if (closing.Length > 0 && !_settings.SmartBrackets)
+        {
+            return false;
+        }
+
+        if (isQuote && !_settings.SmartQuotes)
+        {
+            return false;
+        }
+
+        var caret = _editor.TextArea.Caret.Offset;
+        var document = _editor.Text ?? string.Empty;
+
+        // 闭合符已在光标后：跳过它，避免重复输入。
+        if (caret < document.Length && document[caret] == ch)
+        {
+            _editor.TextArea.Caret.Offset = caret + 1;
+            return true;
+        }
+
+        var pair = closing.Length > 0 ? $"{ch}{closing}" : $"{ch}{ch}";
+        _suppressAutoComplete = true;
+        _editor.Document.Insert(caret, pair);
+        _editor.TextArea.Caret.Offset = caret + 1;
+        _suppressAutoComplete = false;
+        return true;
+    }
+
+    /// <summary>回车续缩进/续注释：沿用上行缩进，SQL <c>--</c> 与块注释续行加前缀。</summary>
+    private bool TrySmartEnter()
+    {
+        var document = _editor.Document;
+        var caret = _editor.TextArea.Caret.Offset;
+        var line = document.GetLineByOffset(caret);
+        var lineText = document.GetText(line.Offset, line.Length);
+        var leading = new string(lineText.TakeWhile(static c => char.IsWhiteSpace(c)).ToArray());
+        var trimmed = lineText.TrimStart();
+
+        var continuation = leading;
+        if (trimmed.StartsWith("--", StringComparison.Ordinal))
+        {
+            continuation += "-- ";
+        }
+        else if (trimmed.StartsWith("/*", StringComparison.Ordinal))
+        {
+            continuation += " * ";
+        }
+
+        var insert = "\n" + continuation;
+        _suppressAutoComplete = true;
+        document.Insert(caret, insert);
+        _editor.TextArea.Caret.Offset = caret + insert.Length;
+        _suppressAutoComplete = false;
+        return true;
     }
 
     private async Task CompleteAsync(bool quiet = false)

@@ -81,6 +81,8 @@ internal sealed partial class ShellWindow
         _editor.ShowLineNumbers = _settings.ShowLineNumbers;
         EditorGutterStyle.Apply(_editor);
         _themeItem.IsChecked = _settings.ThemeMode.Equals("light", StringComparison.OrdinalIgnoreCase);
+        ApplyWindowMaterial();
+        ApplyEditorSettings();
         RunDiagnostics(silent: true);
         _editor.TextArea.TextView.InvalidateVisual();
         InvalidateVisual();
@@ -472,6 +474,12 @@ internal sealed partial class ShellWindow
 
     /// <summary>自检用：直接切到浅色，避免跟随系统判定影响截图口径。</summary>
     internal void ApplyLightThemeForTest() => ThemeManager.Apply(false);
+
+    /// <summary>自检用：直接切到深色。</summary>
+    internal void ApplyDarkThemeForTest() => ThemeManager.Apply(true);
+
+    /// <summary>自检用：改完偏好后重放一次设置消费侧接线。</summary>
+    internal void ApplySettingsForTest() => ApplySettings();
 
     /// <summary>自检用：给当前表数据页写入筛选词。</summary>
     internal void FilterTableForTest(string text)

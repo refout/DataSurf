@@ -708,8 +708,7 @@ internal sealed partial class ShellWindow
 
     private Control BuildWorkArea()
     {
-        _editor.FontFamily = FontFamily.Parse(Palette.MonoFont);
-        _editor.FontSize = _settings.EditorFontSize;
+        ApplyEditorSettings();
         _editor.ShowLineNumbers = _settings.ShowLineNumbers;
         _editor.Background = Palette.Background;
         _editor.Padding = new Thickness(6, 6, 0, 6);
