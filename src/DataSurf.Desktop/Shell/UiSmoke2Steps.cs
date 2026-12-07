@@ -622,11 +622,12 @@ internal static class UiSmoke2Steps
     {
         var window = context.Window.UiSmoke2OpenShortcutsForTest();
         window.Show();
-        await Task.Delay(200);
-        var ok = !string.IsNullOrWhiteSpace(window.Title);
+        await Task.Delay(400);
+        var entries = window.EntriesForTest.Count;
+        var ok = entries > 0;
         UiSmoke2Runner.ShootFinal(context.OutDir, "help-shortcuts", window, ok);
         window.Close();
-        return (ok, "title=" + window.Title);
+        return (ok, "entries=" + entries);
     }
 
     internal static async Task<(bool Ok, string Detail)> CloseAllAsync(Smoke2Context context)
