@@ -5,7 +5,7 @@ using DataSurf.Core.Export;
 using DataSurf.Core.Localization;
 using DataSurf.Core.Settings;
 
-namespace DataSurf.Desktop.Shell;
+namespace DataSurf.Desktop.Shell.Smoke2;
 
 /// <summary>
 /// SMOKE2 全链路回归各步骤的具体驱动与断言。每步只调用既有公开/ForTest 入口，不改业务行为；

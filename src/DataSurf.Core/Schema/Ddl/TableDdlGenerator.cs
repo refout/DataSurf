@@ -19,7 +19,7 @@ public static class TableDdlGenerator
         }
 
         dialect ??= new AnsiSqlDialect();
-        var targetName = qualifySchema
+        var targetName = qualifySchema && !string.IsNullOrWhiteSpace(schema)
             ? dialect.Quote(schema) + "." + dialect.Quote(table)
             : dialect.Quote(table);
         var lines = columns

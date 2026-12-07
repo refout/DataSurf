@@ -54,7 +54,7 @@ if ($LASTEXITCODE -ne 0) {
 
 # 3. 格式校验。
 Write-Host "[regression] 3/4 dotnet format --verify-no-changes"
-dotnet format $solution --verify-no-changes --nologo
+dotnet format $solution --verify-no-changes
 if ($LASTEXITCODE -ne 0) {
     Fail "FORMAT DIRTY exit=$LASTEXITCODE" 1
 }
