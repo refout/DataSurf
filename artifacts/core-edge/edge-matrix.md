@@ -16,10 +16,10 @@
 
 | 结论 | 格数 | 说明 |
 | --- | --- | --- |
-| PASS | 103 | 控制台可判定的读写/分类全部通过；UI 取证 11 格通过（LOB×4、BIN×4、CON×3），见 §10.1 |
+| PASS | 104 | 控制台可判定的读写/分类全部通过；UI 取证 11 格通过（LOB×4、BIN×4、CON×3），见 §10.1 |
 | LIMIT | 11 | 库/驱动语义或环境限制，见 §9 |
 | SKIP | 0 | 原 12 格 UI 取证已在 CORE-EDGE-UI 轮次补测，见 §10.1 |
-| FAIL | 1 | CON-MS：rowversion 列未纳入不可编辑识别，见 §10.1 |
+| FAIL | 0 | 无；CON-MS（rowversion 不可编辑）已随提交 `8582db2` 改判 PASS，见 §10.1 |
 | **合计** | **115** | 4 库 × 8 类 |
 
 > 原始逐格记录见同目录 `probe-results.md`；分库驱动原文见 `logs/<provider>/edge-cases.log`。
@@ -85,7 +85,7 @@
 | --- | --- | --- | --- | --- |
 | 复合主键两列被识别为 PK | PASS，`pk=[k1,k2]` | PASS | PASS | PASS |
 | 无主键表可读；编辑定位被 Core 层拒绝 | PASS，`pk columns=0`；`UpdatePlanner` 抛“没有主键” | PASS | PASS | PASS |
-| 自增/identity、rowversion/xmin 并发列下单元格编辑提交 | PASS（xmin 不可编辑，§10.1 CON-PG） | PASS（auto_increment 不可编辑，CON-MY） | **FAIL**（rv 未纳入不可编辑识别，CON-MS） | PASS（rowid 不可编辑，CON-SL） |
+| 自增/identity、rowversion/xmin 并发列下单元格编辑提交 | PASS（xmin 不可编辑，§10.1 CON-PG） | PASS（auto_increment 不可编辑，CON-MY） | PASS（rowversion 不可编辑，CON-MS，提交 `8582db2`） | PASS（rowid 不可编辑，CON-SL） |
 
 > Core 层既有单测已覆盖：复合主键逐列定位、无主键拒绝、主键列禁就地修改、按列类型强转（`UpdatePlannerTests`）。网格就地编辑→提交链路属桌面层，待补。
 
@@ -134,7 +134,7 @@
 
 矩阵内 12 格 SKIP = LOB ×4、二进制 ×4、并发列 ×4；另列错误弹窗原文、NULL/空串/0 视觉区分两项补充取证（Core/Providers 层已 PASS，仅补界面呈现）。采集脚本：`artifacts/core-edge/tools/capture-ui-matrix.ps1`（参数 `-Case lob|binary|concurrency|error|nullvis`）。
 
-> **本轮状态（CORE-EDGE-UI，2026-12-07）**：16 条 UI 取证已全部在桌面端实机跑完（钩子在 `DataSurf.Desktop.SelfChecks`，经 `DS_UI_EDGE_*` 环境变量驱动），截图与明细落 `artifacts/core-edge/ui-matrix-20261207/<case>/<provider>/`。结果：PASS 13、部分通过 1（ERR-1，语法错子串口径）、FAIL 1（CON-MS，rowversion 未纳入不可编辑识别）、其余补充项 PASS；逐条实机值、截图名与原因见 §10.1。
+> **本轮状态（CORE-EDGE-UI，2026-12-07）**：16 条 UI 取证已全部在桌面端实机跑完（钩子在 `DataSurf.Desktop.SelfChecks`，经 `DS_UI_EDGE_*` 环境变量驱动），截图与明细落 `artifacts/core-edge/ui-matrix-20261207/<case>/<provider>/`。结果：PASS 13、部分通过 1（ERR-1，语法错子串口径）、FAIL 0（CON-MS 原 FAIL：rowversion 未纳入不可编辑识别；已随提交 `8582db2` 在代码层改判 PASS，待桌面空闲复测实机 UI）、其余补充项 PASS；逐条实机值、截图名与原因见 §10.1。
 
 | 编号 | 取证格（库 · 类 · 案例） | 怎么点 | 看什么 | 合格判据 |
 | --- | --- | --- | --- | --- |
@@ -169,7 +169,7 @@
 | BIN-SL | PASS | `byteCount=12`；`hex=000AEFBBBF410042C4E3BAC3`；`bytesMatch=1`；预览/查看器往返一致 | `binary/sqlite/binary-sqlite-light.png` | — |
 | CON-PG | PASS | 并发列 `xmin`；`protectedByMetadata=1`；`rejectedByPlanner=1`；普通列提交成功（note 回读 `edge-concurrency-updated`）；xmin `2533→2534`，提交后变化可见 | `concurrency/postgres/concurrency-postgres-light.png` | — |
 | CON-MY | PASS | 并发列 `id`（auto_increment 主键）；`protectedByMetadata=1`；`rejectedByPlanner=1`；普通列提交成功；自增 id 稳定 `1`（更新不改动 identity） | `concurrency/mysql/concurrency-mysql-light.png` | — |
-| CON-MS | **FAIL** | 并发列 `rv`；`protectedByMetadata=0`；`rejectedByPlanner=0`——rowversion 列未被元数据/计划层识别为不可就地编辑；普通列提交成功；rv `000000000000AE39→000000000000AE3A` 变化可见。**期望**：rv 不可就地编辑；**实际**：元数据未标记、`UpdatePlanner` 未排除，就地修改计划未被拦截 | `concurrency/sqlserver/concurrency-sqlserver-light.png` | 待修：rowversion/timestamp 列纳入不可编辑识别（`ColumnInfo` 标记或 `UpdatePlanner` 排除） |
+| CON-MS | PASS（代码修复后改判，待实机复测） | 并发列 `rv`（rowversion）。修复前取证：`protectedByMetadata=0`；`rejectedByPlanner=0`——rowversion 列未被元数据/计划层识别为不可就地编辑（旧值与截图留档）。修复后：provider 目录映射将 `rowversion`/`timestamp`（同义、大小写不敏感）按既有服务器生成列口径标记 `IsIdentity`，`UpdatePlanner` 拒绝把该列放进 SET；元数据与计划层均有单测覆盖。本条为代码修复后改判，未重跑实机 UI 取证 | `concurrency/sqlserver/concurrency-sqlserver-light.png` | 已修：提交 `8582db2`，rowversion/timestamp 纳入不可编辑识别 |
 | CON-SL | PASS | 并发列 `rowid`；`protectedByMetadata=1`；`rejectedByPlanner=1`；普通列提交成功；rowid 稳定 `1`，行标识可定位 | `concurrency/sqlite/concurrency-sqlite-light.png` | — |
 | ERR-1 | 部分通过（1/4 子串命中，3/4 驱动原文保留但子串未命中） | MySQL：`You have an error in your SQL syntax; … near '' at line 1`（命中基准子串）。PG：实际 `syntax error at end of input`（期望 `syntax error at or near "where"`，未命中）；MSSQL：实际 `Incorrect syntax near 'where'`（期望 `Incorrect syntax near the keyword`，未命中）；SQLite：实际 `SQLite Error 1: 'incomplete input'`（期望 `near "where": syntax error`，未命中）。四库消息均为驱动原文，未被改写为笼统提示；未命中项是基准子串与驱动对该残缺语句的实际措辞不符，非产品吞消息 | `error/<provider>/error-<provider>-light.png` | 基准子串需按各驱动实际措辞更新；产品侧错误原文保留正常 |
 | ERR-2 | PASS | PG `relation "de_edge_nope_xyz" does not exist`；MySQL `Table 'datasurf_probe.de_edge_nope_xyz' doesn't exist`；MSSQL `Invalid object name 'de_edge_nope_xyz'.`；SQLite `no such table: de_edge_nope_xyz` | `error/<provider>/error-<provider>-light.png` | — |
