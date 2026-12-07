@@ -1,4 +1,4 @@
-using DataSurf.Desktop.Connections;
+using DataSurf.Desktop.Connections.Dialog;
 
 namespace DataSurf.Ui.Tests;
 

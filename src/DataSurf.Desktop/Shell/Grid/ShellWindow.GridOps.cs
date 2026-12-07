@@ -449,7 +449,7 @@ internal sealed partial class ShellWindow
         }
 
         var result = await _session.ExecuteAsync(
-            DataSurf.Core.Schema.SchemaUsage.FindingsSql(schema, table),
+            DataSurf.Core.Schema.Usage.SchemaUsage.FindingsSql(schema, table),
             CancellationToken.None);
         var rows = result.Rows
             .Select(static row => (
@@ -467,7 +467,7 @@ internal sealed partial class ShellWindow
         }
 
         var columns = await _session.GetColumnsAsync(schema, table, CancellationToken.None);
-        var sql = DataSurf.Core.Schema.InsertTemplateGenerator.Create(schema, table, columns);
+        var sql = DataSurf.Core.Schema.Ddl.InsertTemplateGenerator.Create(schema, table, columns);
         return "INSERT len=" + sql.Length + " head=" + sql.Split('\n')[0];
     }
 
@@ -479,7 +479,7 @@ internal sealed partial class ShellWindow
         }
 
         var columns = await _session.GetColumnsAsync(schema, table, CancellationToken.None);
-        var ddl = DataSurf.Core.Schema.TableDdlGenerator.CreateTable(schema, table, columns, _session.Dialect);
+        var ddl = DataSurf.Core.Schema.Ddl.TableDdlGenerator.CreateTable(schema, table, columns, _session.Dialect);
         return "DDL lines=" + ddl.Split('\n').Length
                              + " columns=" + columns.Count
                              + " pk=" + columns.Count(static column => column.IsPrimaryKey)

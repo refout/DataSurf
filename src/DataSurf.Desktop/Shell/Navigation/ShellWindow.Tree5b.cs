@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using DataSurf.Abstractions;
 using DataSurf.Core.Connections;
-using DataSurf.Core.Schema;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 

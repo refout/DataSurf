@@ -1,4 +1,4 @@
-using DataSurf.Core.Schema;
+using DataSurf.Core.Schema.Ddl;
 
 namespace DataSurf.Core.Tests;
 

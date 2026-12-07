@@ -2,7 +2,6 @@ using System.Text;
 using Avalonia;
 using Avalonia.Media.Imaging;
 using DataSurf.Abstractions;
-using DataSurf.Core.Schema;
 using DataSurf.Core.Settings;
 
 namespace DataSurf.Desktop.Schema.Ddl;

@@ -303,9 +303,9 @@ public static partial class CliRunner
 
                         await using var leftSession = await host.OpenAsync(leftProfile, cancellationToken);
                         await using var rightSession = await host.OpenAsync(rightProfile, cancellationToken);
-                        var leftSnapshot = await DataSurf.Core.Schema.SchemaCompare.SnapshotAsync(leftSession, cancellationToken);
-                        var rightSnapshot = await DataSurf.Core.Schema.SchemaCompare.SnapshotAsync(rightSession, cancellationToken);
-                        var (differences, script) = DataSurf.Core.Schema.SchemaCompare.Compare(
+                        var leftSnapshot = await DataSurf.Core.Schema.Diff.SchemaCompare.SnapshotAsync(leftSession, cancellationToken);
+                        var rightSnapshot = await DataSurf.Core.Schema.Diff.SchemaCompare.SnapshotAsync(rightSession, cancellationToken);
+                        var (differences, script) = DataSurf.Core.Schema.Diff.SchemaCompare.Compare(
                             leftSnapshot,
                             rightSnapshot,
                             leftProfile.ProviderId);
@@ -316,9 +316,9 @@ public static partial class CliRunner
                         }
 
                         Console.WriteLine("COMPARE left=" + leftSnapshot.Count + " right=" + rightSnapshot.Count
-                                          + " leftOnly=" + differences.Count(d => d.Direction == DataSurf.Core.Schema.SchemaDiffKind.LeftOnly)
-                                          + " rightOnly=" + differences.Count(d => d.Direction == DataSurf.Core.Schema.SchemaDiffKind.RightOnly)
-                                          + " changed=" + differences.Count(d => d.Direction == DataSurf.Core.Schema.SchemaDiffKind.Changed));
+                                          + " leftOnly=" + differences.Count(d => d.Direction == DataSurf.Core.Schema.Diff.SchemaDiffKind.LeftOnly)
+                                          + " rightOnly=" + differences.Count(d => d.Direction == DataSurf.Core.Schema.Diff.SchemaDiffKind.RightOnly)
+                                          + " changed=" + differences.Count(d => d.Direction == DataSurf.Core.Schema.Diff.SchemaDiffKind.Changed));
                         if (options.GetValueOrDefault("out") is { Length: > 0 } scriptPath)
                         {
                             await File.WriteAllTextAsync(scriptPath, script, cancellationToken);

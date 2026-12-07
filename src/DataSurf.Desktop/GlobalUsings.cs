@@ -1,6 +1,17 @@
 // 桌面层按功能分成六个目录，命名空间跟随目录（IDE0130）。各目录之间互相引用很密，
 // 逐文件补 using 只会制造噪音，这里统一放开；根命名空间只留 App 与入口，不被下层引用。
-global using DataSurf.Desktop.Connections;
+global using DataSurf.Core.Schema.Batch;
+global using DataSurf.Core.Schema.Ddl;
+global using DataSurf.Core.Schema.Dependency;
+global using DataSurf.Core.Schema.Diff;
+global using DataSurf.Core.Schema.Migration;
+global using DataSurf.Core.Schema.Model;
+global using DataSurf.Core.Schema.Sync;
+global using DataSurf.Core.Schema.Usage;
+global using DataSurf.Desktop.Connections.Dialog;
+global using DataSurf.Desktop.Connections.Wizard;
+global using DataSurf.Desktop.Connections.Profiles;
+global using DataSurf.Desktop.Connections.Testing;
 global using DataSurf.Desktop.Editors;
 global using DataSurf.Desktop.Grid.View;
 global using DataSurf.Desktop.Grid.Filtering;
@@ -26,3 +37,11 @@ global using DataSurf.Desktop.Shell.Settings;
 global using DataSurf.Desktop.Shell.Windows;
 global using DataSurf.Desktop.Shell.SelfChecks;
 global using DataSurf.Desktop.Workspace;
+global using DataSurf.Desktop.Workspace.Bookmarks;
+global using DataSurf.Desktop.Workspace.Favorites;
+global using DataSurf.Desktop.Workspace.Changeset;
+global using DataSurf.Desktop.Workspace.History;
+global using DataSurf.Desktop.Workspace.ProjectView;
+global using DataSurf.Desktop.Workspace.Search;
+global using DataSurf.Desktop.Workspace.Switcher;
+global using DataSurf.Desktop.Workspace.SelfChecks;

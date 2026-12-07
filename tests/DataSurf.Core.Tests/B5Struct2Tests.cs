@@ -1,7 +1,7 @@
 using DataSurf.Abstractions;
 using DataSurf.Core.Actions;
-using DataSurf.Core.Schema;
 using DataSurf.Core.Sql;
+using DataSurf.Core.Schema.Ddl;
 
 namespace DataSurf.Core.Tests;
 

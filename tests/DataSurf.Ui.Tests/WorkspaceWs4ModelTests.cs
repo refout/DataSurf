@@ -1,5 +1,7 @@
 using DataSurf.Core.Settings;
-using DataSurf.Desktop.Workspace;
+using DataSurf.Desktop.Workspace.Bookmarks;
+using DataSurf.Desktop.Workspace.Favorites;
+using DataSurf.Desktop.Workspace.Search;
 
 namespace DataSurf.Ui.Tests;
 

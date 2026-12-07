@@ -1,5 +1,5 @@
 using System.Text.Json;
-using DataSurf.Core.Schema;
+using DataSurf.Core.Schema.Model;
 
 namespace DataSurf.Core.Settings;
 

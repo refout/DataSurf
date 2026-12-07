@@ -202,7 +202,7 @@ internal sealed partial class SettingsWindow
         var host = new StackPanel { Spacing = 12 };
         host.Children.Add(BuildConnectionSummary());
 
-        var page = new DataSurf.Desktop.Connections.DataSourceSettingsPage(
+        var page = new DataSurf.Desktop.Connections.Profiles.DataSourceSettingsPage(
             _connections,
             onEdit: connection =>
             {

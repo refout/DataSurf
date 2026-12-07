@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
-using DataSurf.Core.Schema;
 using DataSurf.Core.Settings;
 
 namespace DataSurf.Desktop.Schema.Tree;

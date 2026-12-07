@@ -788,27 +788,27 @@ public partial class App
 
         if (Environment.GetEnvironmentVariable("DS_UI_DSWIZ") == "1")
         {
-            await Connections.DataSourceWizardSelfCheck.RunAsync(window);
+            await Connections.SelfChecks.DataSourceWizardSelfCheck.RunAsync(window);
         }
 
         if (Environment.GetEnvironmentVariable("DS_UI_CONN3") == "1")
         {
-            await Connections.Conn3SelfCheck.RunAsync(window);
+            await Connections.SelfChecks.Conn3SelfCheck.RunAsync(window);
         }
 
         if (Environment.GetEnvironmentVariable("DS_UI_DSRC2") == "1")
         {
-            await Connections.Dsrc2SelfCheck.RunAsync(window);
+            await Connections.SelfChecks.Dsrc2SelfCheck.RunAsync(window);
         }
 
         if (Environment.GetEnvironmentVariable("DS_UI_DLG2") == "1")
         {
-            await Connections.Dlg2SelfCheck.RunAsync(window);
+            await Connections.SelfChecks.Dlg2SelfCheck.RunAsync(window);
         }
 
         if (Environment.GetEnvironmentVariable("DS_UI_DSRCSEC") == "1")
         {
-            await Connections.DsrcSecSelfCheck.RunAsync(window);
+            await Connections.SelfChecks.DsrcSecSelfCheck.RunAsync(window);
         }
 
         if (Environment.GetEnvironmentVariable("DS_UI_WS4") == "1")

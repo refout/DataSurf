@@ -1,5 +1,7 @@
 using DataSurf.Abstractions;
-using DataSurf.Core.Schema;
+using DataSurf.Core.Schema.Dependency;
+using DataSurf.Core.Schema.Diff;
+using DataSurf.Core.Schema.Model;
 
 namespace DataSurf.Ui.Tests;
 

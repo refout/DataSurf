@@ -1,4 +1,6 @@
-using DataSurf.Desktop.Workspace;
+using DataSurf.Desktop.Workspace.Bookmarks;
+using DataSurf.Desktop.Workspace.Search;
+using DataSurf.Desktop.Workspace.Switcher;
 
 namespace DataSurf.Ui.Tests;
 

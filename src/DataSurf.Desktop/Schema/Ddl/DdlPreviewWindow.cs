@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
-using DataSurf.Core.Schema;
 
 namespace DataSurf.Desktop.Schema.Ddl;
 

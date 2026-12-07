@@ -1,5 +1,5 @@
 using DataSurf.Abstractions;
-using DataSurf.Desktop.Connections;
+using DataSurf.Desktop.Connections.Wizard;
 
 namespace DataSurf.Ui.Tests;
 

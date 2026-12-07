@@ -1,7 +1,7 @@
 using DataSurf.Abstractions;
-using DataSurf.Core.Schema;
 using DataSurf.Providers.Redis;
 using DataSurf.Providers.Sqlite;
+using DataSurf.Core.Schema.Dependency;
 
 namespace DataSurf.ContractTests;
 
