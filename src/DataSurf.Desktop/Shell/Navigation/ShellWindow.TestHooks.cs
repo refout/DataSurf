@@ -2,6 +2,7 @@ using DataSurf.Abstractions;
 using DataSurf.Core.Connections;
 using Avalonia.Controls;
 using DataSurf.Core;
+using DataSurf.Desktop.Diagnostics;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 
@@ -466,7 +467,7 @@ internal sealed partial class ShellWindow
         var headers = string.Join("|", menu.Items.OfType<MenuItem>().Select(item => item.Header));
         Console.WriteLine($"TREE_MENU items={menu.Items.Count} headers={headers}");
 
-        if (Environment.GetEnvironmentVariable("DS_UI_TREE_SELECT") == "1")
+        if (EnvSwitches.UiTreeSelect)
         {
             if (node.Tag is ObjectRef reference)
             {
@@ -670,9 +671,9 @@ internal sealed partial class ShellWindow
         window.SetScriptForTest(ddl);
         window.Show();
         await Task.Delay(300);
-        Tree5bSnapshot.Capture(window, "import-plan-preview");
+        App.SnapshotSink?.Capture(window, new UiSnapshotOptions("import-plan-preview", null, 920, 620, null));
         var status = await window.ExecuteForTestAsync();
-        Tree5bSnapshot.Capture(window, "import-after");
+        App.SnapshotSink?.Capture(window, new UiSnapshotOptions("import-after", null, 920, 620, null));
 
         var verified = await TableExistsAsync(provider, "ds_b5_import");
         await CleanupProbeTableAsync(provider, "ds_b5_import");

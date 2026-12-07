@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using DataSurf.Core;
+using DataSurf.Desktop.Diagnostics;
 
 namespace DataSurf.Desktop;
 
@@ -18,6 +19,12 @@ public partial class App : Application
     /// </summary>
     internal static SelfCheckCallback? SelfCheckCallback { get; set; }
 
+    /// <summary>
+    /// 截图注入点：由自检程序集在入口处注入；Release 构建不引用自检程序集，
+    /// 此处保持为 null，桌面正常启动不触发任何截图分支。
+    /// </summary>
+    internal static IUiSnapshotSink? SnapshotSink { get; set; }
+
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
     public override void OnFrameworkInitializationCompleted()
@@ -30,14 +37,11 @@ public partial class App : Application
             var window = new ShellWindow(Host ?? throw new InvalidOperationException("SessionHost 未注入"), settings);
             desktop.MainWindow = window;
 
-            var shot = Environment.GetEnvironmentVariable("DS_UI_SHOT");
-            var edgeCase = Environment.GetEnvironmentVariable("DS_UI_EDGE_CASE");
-            var edgeShot = Environment.GetEnvironmentVariable("DS_UI_EDGE_SHOT");
-            var shotPath = !string.IsNullOrWhiteSpace(shot)
-                ? shot
-                : !string.IsNullOrWhiteSpace(edgeCase) && !string.IsNullOrWhiteSpace(edgeShot)
-                    ? edgeShot
-                    : null;
+            var shotPath = EnvSwitches.UiShotPath;
+            if (shotPath is null && EnvSwitches.UiEdgeCase is not null)
+            {
+                shotPath = EnvSwitches.UiEdgeShot;
+            }
             if (shotPath is not null && SelfCheckCallback is not null)
             {
                 window.Opened += async (_, _) => await SelfCheckCallback(window, desktop, shotPath);

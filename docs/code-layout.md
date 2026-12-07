@@ -29,7 +29,7 @@
 
 - 宿主只在 Debug 配置或显式开关 `EnableSelfChecks=true` 下条件引用该程序集，并注入 `ENABLE_SELF_CHECKS` 编译常量；Release 产物不打包自检 dll。
 - 自检类经 `InternalsVisibleTo` 访问 Desktop 内部成员，成员保持 `internal`，不为自检把生产 API 改成 `public`。
-- 两个纯截图辅助（`Tree5bSnapshot`、`UiSmokeCapture`）被 Desktop 生产/Runner 直接调用，留在 `DataSurf.Desktop/Shell/Capture/`，不随自检迁走。
+- 截图接触面反转为接口：Desktop 在 `Diagnostics/IUiSnapshotSink.cs` 只暴露注入点 `App.SnapshotSink`；渲染落盘实现（`UiSmokeCapture`、`Tree5bSnapshot`）留在自检程序集 `Shell/Capture/`，经注入接口供 Desktop 钩子调用，Desktop 不直接引用自检侧类型。
 - 目录与命名空间对齐：`App/` 用 `DataSurf.Desktop.SelfChecks.App`，`Shell/` 用 `...SelfChecks.Shell`，`Shell/Finish/` 用 `...SelfChecks.Shell.Finish`。
 
 ## 3. 代码风格检查点

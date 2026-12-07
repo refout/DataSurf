@@ -30,7 +30,6 @@ global using DataSurf.Desktop.Schema.Sync;
 global using DataSurf.Desktop.Schema.Diagram;
 global using DataSurf.Desktop.Schema.Windows;
 global using DataSurf.Desktop.Shell.Chrome;
-global using DataSurf.Desktop.Shell.Capture;
 global using DataSurf.Desktop.Shell.Editor;
 global using DataSurf.Desktop.Shell.Documents;
 global using DataSurf.Desktop.Shell.Settings;
