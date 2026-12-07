@@ -27,4 +27,11 @@ internal sealed partial class ShellWindow
 
     /// <summary>打开设置窗口，供冒烟核对行高/超时/主题持久化。</summary>
     internal Window UiSmokeOpenSettingsWindow() => CreateSettingsForTest();
+
+    /// <summary>自检钩子：打开主端真实的快捷键帮助窗（同菜单「帮助 → 键盘快捷键」）。</summary>
+    internal KeymapHelpWindow UiSmoke2OpenShortcutsForTest()
+    {
+        var settings = SettingsForTest;
+        return new KeymapHelpWindow(settings.Keymap, settings.ShortcutOverrides);
+    }
 }

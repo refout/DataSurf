@@ -22,6 +22,9 @@
 
 .PARAMETER TimeoutSeconds
     覆盖默认超时（秒）。
+
+.PARAMETER Suite
+    冒烟套件：smoke（默认，DS_UI_SMOKE=1，原 10 步）；smoke2（DS_UI_SMOKE2=1，全链路回归）。
 #>
 [CmdletBinding()]
 param(
@@ -29,7 +32,9 @@ param(
     [string]$ConnectionString = "",
     [string]$Configuration = "Debug",
     [string]$OutDir = "",
-    [int]$TimeoutSeconds = 0
+    [int]$TimeoutSeconds = 0,
+    [ValidateSet("smoke", "smoke2")]
+    [string]$Suite = "smoke"
 )
 
 Set-StrictMode -Version Latest
@@ -91,10 +96,16 @@ foreach ($log in @($stdoutLog, $stderrLog)) {
 
 # 4. 起桌面进程，输出重定向到文件；不通过管道读子进程。
 $env:DS_UI_SHOT = Join-Path $OutDir "final-shell.png"
-$env:DS_UI_SMOKE = "1"
-$env:DS_UI_SMOKE_OUT = $OutDir
 $env:DS_PROVIDER = $Provider
 $env:DS_CONN = $ConnectionString
+if ($Suite -eq "smoke2") {
+    $env:DS_UI_SMOKE2 = "1"
+    $env:DS_UI_SMOKE2_OUT = $OutDir
+}
+else {
+    $env:DS_UI_SMOKE = "1"
+    $env:DS_UI_SMOKE_OUT = $OutDir
+}
 
 Write-Host "[ui-smoke] start $exe timeout=${TimeoutSeconds}s out=$OutDir"
 $proc = Start-Process -FilePath $exe -WorkingDirectory $repoRoot `
@@ -118,11 +129,13 @@ if (-not $proc.HasExited) {
 }
 
 # 5. 解析输出。
+$stepPattern = if ($Suite -eq "smoke2") { '^SMOKE2 step=' } else { '^SMOKE step=' }
+$totalPattern = if ($Suite -eq "smoke2") { '^SMOKE2 total=' } else { '^SMOKE total=' }
 $stepLines = @()
 $totalLine = $null
 if (Test-Path $stdoutLog) {
-    $stepLines = Select-String -Path $stdoutLog -Pattern '^SMOKE step=' | ForEach-Object { $_.Line }
-    $totalMatch = Select-String -Path $stdoutLog -Pattern '^SMOKE total=' | Select-Object -Last 1
+    $stepLines = Select-String -Path $stdoutLog -Pattern $stepPattern | ForEach-Object { $_.Line }
+    $totalMatch = Select-String -Path $stdoutLog -Pattern $totalPattern | Select-Object -Last 1
     if ($totalMatch) {
         $totalLine = $totalMatch.Line
     }

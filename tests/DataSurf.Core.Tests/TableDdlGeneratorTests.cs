@@ -59,6 +59,18 @@ public sealed class TableDdlGeneratorTests
     }
 
     [Fact]
+    public void EmptySchemaDegradesToBareTableName()
+    {
+        var ddl = TableDdlGenerator.CreateTable(
+            string.Empty,
+            "ds_smoke2_probe",
+            new[] { new ColumnInfo("id", "integer", false, 1, IsPrimaryKey: true) });
+
+        Assert.Contains("create table \"ds_smoke2_probe\"", ddl, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"\".\"", ddl, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void RejectsEmptyColumns()
     {
         Assert.Throws<ArgumentException>(() =>

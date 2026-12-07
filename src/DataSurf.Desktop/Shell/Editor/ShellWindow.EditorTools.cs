@@ -780,6 +780,9 @@ internal sealed partial class ShellWindow
         SetStatus("已格式化");
     }
 
+    /// <summary>自检钩子：格式化当前编辑器文本，等价菜单「格式化 SQL」。</summary>
+    internal void FormatSqlForTest() => FormatSql();
+
     private void ZoomEditor(double delta)
     {
         _settings.EditorFontSize = Math.Clamp(_settings.EditorFontSize + delta, 9, 32);

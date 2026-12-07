@@ -85,3 +85,54 @@ pwsh tools/run-ui-smoke.ps1
 - 场景：10 万行结果 → 滚动 → 排序 → 过滤 → 关闭页签，循环 20 轮；每轮强制 GC 后采样托管堆与 LOH。
 - 产物：`artifacts/ui-memory/<yyyyMMdd-HHmm>/` 下 `memory-result.txt`、`memory-curve.csv`（20 轮曲线）、桌面日志；审计结论见 `artifacts/mem-safety/mem-report.md`。
 - 判据：`monotonic=1`（托管堆逐轮不回落）或 `released=0`（关闭后文档 / 网格 / 结果集弱引用仍可达）不允许合并；首末差与中位偏差写进报告。
+
+### 4.5 SMOKE2 全链路回归
+
+在原 10 步冒烟（§4.1–4.3）之上扩成覆盖已合并全部功能的端到端闸门，每批合并前跑一遍。
+
+- 入口：`pwsh tools/run-ui-smoke2.ps1`；四库各跑一遍加 `-AllProviders`（postgres / mysql / sqlserver / sqlite，SQLite 用临时文件库）。等价环境变量：`DS_UI_SMOKE2=1 DS_UI_SMOKE2_OUT=<目录> DS_PROVIDER=<provider> DS_CONN=<探针连接串>`。
+- 串行回归闸门：`pwsh tools/run-regression.ps1`，按 build → test → format → smoke2 顺序执行，任一非零即中止并退出；`-SkipSmoke` 可跳过末步 UI 冒烟。
+- 输出：每步 `SMOKE2 step=<n> name=<x> ok=<0|1> ms=<n> detail=...`，末行 `SMOKE2 total=N pass=M fail=K provider=<p>`；失败步落原因与 `<name>-error.png`。
+- 产物：`artifacts/ui-smoke2/<runid>/<provider>/` 下 `smoke2-result.txt`、每步截图、`desktop-stdout.log` / `desktop-stderr.log`、`final-shell.png`、ER 图 `er-diagram.png`。
+
+步骤表（35 步）：
+
+| 分组 | 步骤 | 驱动断言 |
+| --- | --- | --- |
+| 连接/外壳 | shell-ready | 启动无残留页签 |
+| 连接/外壳 | connect-ok | 探针库连通、探活通过、容器/ schema 解析、探针表落库 |
+| 连接/外壳 | connect-fail | 错误密码测试连接失败，回显人话错误（无堆栈） |
+| 连接/外壳 | dialog-fields | 数据源弹窗分页数 >0、草稿可构造 Profile |
+| 结构树 | tree-refresh | 刷新 + 展开后已加载对象 >0 |
+| 结构树 | tree-search | 按表名检索定位到节点 |
+| 结构树 | tree-menu | 右键菜单含查看 DDL / 依赖关系 / 复制名称 |
+| 结构树 | ddl-preview | 探针表 DDL 文本非空、含 columns 计数 |
+| 结构树 | dependency | 引用/依赖弹窗可打开，非 NO_DOC |
+| 结构树 | er-diagram | ER 图渲染并落盘截图 |
+| 网格 | open-table | 双击表打开，行 >0、列 >0 |
+| 网格 | grid-sort | 升序 / 降序 / 清空三态排序有序且复原 |
+| 网格 | grid-filter | 关键字收窄可见行，清空后恢复全量 |
+| 网格 | grid-select | 选中单元格后行/列文本可读 |
+| 网格 | grid-edit | 单元格提交落库、回滚后恢复原值 |
+| 网格 | value-editor | 值/表达式编辑器预览非空 |
+| 网格 | transpose | 转置窗文本非空 |
+| 网格 | aggregate | 全列聚合摘要多行且含首列名，可关闭 |
+| 网格 | export-csv | CSV 导出文本含表头 |
+| 网格 | export-json | JSON 导出含 rows 数组 |
+| 网格 | export-xlsx | XLSX 字节 >0 |
+| 控制台 | console-execute | `select 1` 首行回读为 1 |
+| 控制台 | console-plan | 执行计划文本非空 |
+| 控制台 | console-params | 占位符识别 params=2 |
+| 控制台 | tx-commit | 显式事务内更新提交后库内生效 |
+| 控制台 | tx-rollback | 事务内更新回滚后库内未变 |
+| 控制台 | history | 执行后历史条数 >0 |
+| 控制台 | format-sql | 编辑器排版结果与 SqlFormatter 一致 |
+| 控制台 | split-stmts | 两条语句切分 STMT=2 |
+| 设置 | settings-persist | 行高/超时改值落盘，重载读回一致 |
+| 设置 | keymap-conflict | 快捷键冲突检出 1 组、涉 2 动作 |
+| 设置 | settings-reset | 当前页恢复默认，字号回到默认值 |
+| 语言 | language-switch | 切 en-US 生效，切回 zh-CN 生效 |
+| 帮助 | help-shortcuts | 快捷键帮助窗可打开、标题非空 |
+| 收尾 | close-all | 关闭全部页签，文档计数归 0 |
+
+判据：`fail>0` 退出码非 0，不允许合并；四库结果与缺陷清单写进本批回归报告。
