@@ -1626,6 +1626,9 @@
   <data name="Material">
     <value>Window material</value>
   </data>
+  <data name="Material System">
+    <value>Follow system</value>
+  </data>
   <data name="Material Solid">
     <value>Solid</value>
   </data>
@@ -1638,11 +1641,14 @@
   <data name="Material Hint">
     <value>Mica applies to the main window on Windows 11; Acrylic applies to popups and transient dialogs.</value>
   </data>
+  <data name="Material Current">
+    <value>Current: {0}</value>
+  </data>
   <data name="Material Fallback Note">
     <value>Falls back to solid: {0}</value>
   </data>
   <data name="Material Fallback NonWindows">
-    <value>not supported on this operating system</value>
+    <value>requires Windows 11 build 22000 or later</value>
   </data>
   <data name="Material Fallback Rdp">
     <value>remote desktop session</value>

@@ -1626,6 +1626,9 @@
   <data name="Material">
     <value>窗口材质</value>
   </data>
+  <data name="Material System">
+    <value>跟随系统</value>
+  </data>
   <data name="Material Solid">
     <value>纯色</value>
   </data>
@@ -1638,11 +1641,14 @@
   <data name="Material Hint">
     <value>云母仅作用于 Windows 11 主窗；亚克力作用于右键菜单、浮层与临时弹窗。</value>
   </data>
+  <data name="Material Current">
+    <value>当前：{0}</value>
+  </data>
   <data name="Material Fallback Note">
     <value>已回退为纯色：{0}</value>
   </data>
   <data name="Material Fallback NonWindows">
-    <value>当前操作系统不支持透明材质</value>
+    <value>需要 Windows 11 22000 或更高版本</value>
   </data>
   <data name="Material Fallback Rdp">
     <value>处于远程桌面会话</value>

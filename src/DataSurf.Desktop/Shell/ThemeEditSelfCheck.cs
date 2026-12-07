@@ -7,8 +7,9 @@ using DataSurf.Core.Settings;
 namespace DataSurf.Desktop.Shell;
 
 /// <summary>
-/// THEME-EDITOR-WIRE 无人值守自检：材质三态与回退、编辑器设置消费侧前后对照、语言热刷新、伪本地化矩阵。
-/// 证据行：<c>THEMEEDIT material=&lt;solid|mica|acrylic&gt; fallback=&lt;原因码&gt; editor=&lt;项数&gt; hotlang=&lt;0|1&gt; checked=&lt;n&gt;</c>。
+/// THEME-EDITOR-WIRE 无人值守自检：材质四档（跟随系统/纯色/云母/亚克力）与回退、临时小窗作用范围、
+/// 编辑器设置消费侧前后对照、语言热刷新、伪本地化矩阵。
+/// 证据行：<c>THEMEEDIT choice=&lt;system|solid|mica|acrylic&gt; material=&lt;solid|mica|acrylic&gt; fallback=&lt;原因码&gt; editor=&lt;项数&gt; hotlang=&lt;0|1&gt; checked=&lt;n&gt;</c>。
 /// 截图目录由 <c>DS_UI_THEMEEDIT_SHOT_DIR</c> 指定；模式由 <c>DS_UI_THEMEEDIT_MODE</c> 选择。
 /// </summary>
 internal static class ThemeEditSelfCheck
@@ -34,6 +35,9 @@ internal static class ThemeEditSelfCheck
             case "material-fallback":
                 await CaptureFallbackNoteAsync(window, shotDir);
                 break;
+            case "transient":
+                await CaptureTransientAsync(window, shotDir);
+                break;
             case "editor":
                 editorItems = await CaptureEditorPairsAsync(window, shotDir);
                 break;
@@ -46,7 +50,8 @@ internal static class ThemeEditSelfCheck
         }
 
         checkedItems += editorItems;
-        Console.WriteLine("THEMEEDIT material=" + window.ActiveMaterial
+        Console.WriteLine("THEMEEDIT choice=" + window.SettingsForTest.WindowMaterial
+            + " material=" + window.ActiveMaterial
             + " fallback=" + window.ActiveMaterialReason
             + " editor=" + editorItems
             + " hotlang=1"
@@ -55,7 +60,7 @@ internal static class ThemeEditSelfCheck
 
     private static async Task CaptureMaterialAsync(ShellWindow window, string? shotDir)
     {
-        var requested = Environment.GetEnvironmentVariable("DS_UI_THEMEEDIT_MATERIAL") ?? "solid";
+        var requested = Environment.GetEnvironmentVariable("DS_UI_THEMEEDIT_MATERIAL") ?? "system";
         window.SettingsForTest.WindowMaterial = requested;
         window.ApplySettingsForTest();
 
@@ -64,7 +69,13 @@ internal static class ThemeEditSelfCheck
             return;
         }
 
-        var name = requested switch { "mica" => "material-mica", "acrylic" => "material-acrylic", _ => "material-solid" };
+        var name = requested switch
+        {
+            "solid" => "material-solid",
+            "mica" => "material-mica",
+            "acrylic" => "material-acrylic",
+            _ => "material-system",
+        };
         await CaptureAsync(window, Path.Combine(shotDir, name + ".png"));
     }
 
@@ -86,6 +97,26 @@ internal static class ThemeEditSelfCheck
         await Task.Delay(400);
         await CaptureAsync(dialog, Path.Combine(shotDir, "material-fallback-" + force + ".png"));
         dialog.Close();
+    }
+
+    private static async Task CaptureTransientAsync(ShellWindow window, string? shotDir)
+    {
+        if (string.IsNullOrWhiteSpace(shotDir))
+        {
+            return;
+        }
+
+        var confirm = ConfirmWindow.Create("Confirm", "Headline", "detail text", "note");
+        confirm.Show();
+        await Task.Delay(400);
+        await CaptureAsync(confirm, Path.Combine(shotDir, "transient-confirm.png"));
+        confirm.Close();
+
+        var prompt = PromptWindow.Create("Rename", "Name", "orders");
+        prompt.Show();
+        await Task.Delay(400);
+        await CaptureAsync(prompt, Path.Combine(shotDir, "transient-prompt.png"));
+        prompt.Close();
     }
 
     private static async Task<int> CaptureEditorPairsAsync(ShellWindow window, string? shotDir)

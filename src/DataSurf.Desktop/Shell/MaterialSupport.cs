@@ -5,82 +5,100 @@ using Microsoft.Win32;
 namespace DataSurf.Desktop.Shell;
 
 /// <summary>
-/// 窗口材质支持度判定：把环境探测与纯策略判定分开，<see cref="Resolve"/> 不碰系统 API，便于离屏单测。
-/// 回退原因码：non-windows / rdp / high-contrast / transparency-off / win10 / 空串（未回退）。
+/// 窗口材质支持度判定：环境探测（<see cref="Detect"/>）与纯策略解析（<see cref="Resolve"/>）分开，
+/// 策略入口不碰系统 API，平台信息由注入的 <see cref="PlatformSnapshot"/> 承载，便于离屏单测覆盖全矩阵。
+/// 回退原因码：<c>PLATFORM_NOT_WIN11 / RDP_SESSION / HIGH_CONTRAST / TRANSPARENCY_OFF</c>；空串表示未回退。
 /// </summary>
 internal static class MaterialSupport
 {
-    /// <summary>环境口径快照；由 <see cref="Detect"/> 填充，测试可直接构造。</summary>
-    public sealed record Caps(
+    /// <summary>平台与会话口径快照；由 <see cref="Detect"/> 填充，测试可直接构造。</summary>
+    public sealed record PlatformSnapshot(
         bool IsWindows,
+        bool IsMac,
+        bool IsLinux,
         int WindowsBuild,
         bool IsRdp,
-        bool HighContrast,
+        bool IsHighContrast,
         bool TransparencyEnabled);
 
-    /// <summary>按当前进程环境探测支持度；自检可经 <c>DS_MATERIAL_FORCE</c> 强制模拟回退场景。</summary>
-    public static Caps Detect()
+    /// <summary>按当前进程环境探测快照；自检可经 <c>DS_MATERIAL_FORCE</c> 强制模拟回退场景。</summary>
+    public static PlatformSnapshot Detect()
     {
         var force = Environment.GetEnvironmentVariable("DS_MATERIAL_FORCE");
         var isWindows = OperatingSystem.IsWindows();
-        var build = Environment.OSVersion.Version.Build;
-        var sessionName = Environment.GetEnvironmentVariable("SESSIONNAME") ?? string.Empty;
-        var isRdp = sessionName.StartsWith("RDP", StringComparison.OrdinalIgnoreCase);
-        var highContrast = isWindows && ReadHighContrast();
-        var transparency = !isWindows || ReadTransparencyEnabled();
+        var snapshot = new PlatformSnapshot(
+            IsWindows: isWindows,
+            IsMac: OperatingSystem.IsMacOS(),
+            IsLinux: OperatingSystem.IsLinux(),
+            WindowsBuild: Environment.OSVersion.Version.Build,
+            IsRdp: (Environment.GetEnvironmentVariable("SESSIONNAME") ?? string.Empty)
+                .StartsWith("RDP", StringComparison.OrdinalIgnoreCase),
+            IsHighContrast: isWindows && ReadHighContrast(),
+            TransparencyEnabled: !isWindows || ReadTransparencyEnabled());
 
         return force switch
         {
-            "non-windows" => new Caps(false, build, false, false, true),
-            "rdp" => new Caps(true, build, true, false, true),
-            "high-contrast" => new Caps(true, build, false, true, true),
-            "transparency-off" => new Caps(true, build, false, false, false),
-            "win10" => new Caps(true, 19045, false, false, true),
-            _ => new Caps(isWindows, build, isRdp, highContrast, transparency),
+            "non-windows" => snapshot with { IsWindows = false, IsLinux = true, IsMac = false, WindowsBuild = 0 },
+            "linux" => snapshot with { IsWindows = false, IsLinux = true, IsMac = false, WindowsBuild = 0 },
+            "macos" => snapshot with { IsWindows = false, IsMac = true, IsLinux = false, WindowsBuild = 0 },
+            "rdp" => snapshot with { IsRdp = true },
+            "high-contrast" => snapshot with { IsHighContrast = true },
+            "transparency-off" => snapshot with { TransparencyEnabled = false },
+            "win10" => snapshot with { WindowsBuild = 19045 },
+            _ => snapshot,
         };
     }
 
-    /// <summary>把请求材质解析为实际生效材质；不被支持时回退纯色并给出原因码。</summary>
-    public static (string Material, string Reason) Resolve(string requested, Caps caps)
+    /// <summary>
+    /// 把用户选择解析为实际生效材质。平台不满足时回退纯色并给出原因码；
+    /// 「跟随系统」在平台满足（Win11 22000+、透明开启、非 RDP、非高对比）时落 Mica。
+    /// </summary>
+    public static (string Material, string Reason) Resolve(string choice, PlatformSnapshot snapshot)
     {
-        var material = requested switch
+        var requested = choice switch
         {
             "mica" => "mica",
             "acrylic" => "acrylic",
+            "system" => "system",
             _ => "solid",
         };
 
-        if (material == "solid")
+        if (requested == "solid")
         {
             return ("solid", string.Empty);
         }
 
-        if (!caps.IsWindows)
+        if (!snapshot.IsWindows)
         {
-            return ("solid", "non-windows");
+            return ("solid", "PLATFORM_NOT_WIN11");
         }
 
-        if (caps.IsRdp)
+        if (snapshot.IsRdp)
         {
-            return ("solid", "rdp");
+            return ("solid", "RDP_SESSION");
         }
 
-        if (caps.HighContrast)
+        if (snapshot.IsHighContrast)
         {
-            return ("solid", "high-contrast");
+            return ("solid", "HIGH_CONTRAST");
         }
 
-        if (!caps.TransparencyEnabled)
+        if (!snapshot.TransparencyEnabled)
         {
-            return ("solid", "transparency-off");
+            return ("solid", "TRANSPARENCY_OFF");
         }
 
-        if (material == "mica" && caps.WindowsBuild < 22000)
+        if (snapshot.WindowsBuild < 22000)
         {
-            return ("solid", "win10");
+            return ("solid", "PLATFORM_NOT_WIN11");
         }
 
-        return (material, string.Empty);
+        return requested switch
+        {
+            "mica" => ("mica", string.Empty),
+            "acrylic" => ("acrylic", string.Empty),
+            _ => ("mica", string.Empty),
+        };
     }
 
     private static bool ReadTransparencyEnabled()

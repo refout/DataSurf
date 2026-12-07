@@ -23,8 +23,8 @@ public sealed class UiSettings
     /// <summary>主题口径：system / dark / light。旧配置只有 darkTheme 时按它折算。</summary>
     public string ThemeMode { get; set; } = "dark";
 
-    /// <summary>窗口材质：solid 纯色 / mica 云母 / acrylic 亚克力；不被环境支持时自动回退纯色。</summary>
-    public string WindowMaterial { get; set; } = "solid";
+    /// <summary>窗口材质：system 跟随系统 / solid 纯色 / mica 云母 / acrylic 亚克力；不被环境支持时自动回退纯色。</summary>
+    public string WindowMaterial { get; set; } = "system";
 
     /// <summary>表数据页默认取多少行；新开的页生效，已打开的不变。</summary>
     public int DefaultRowLimit { get; set; } = 500;
@@ -583,9 +583,10 @@ public sealed class UiSettings
         {
             settings.WindowMaterial = material.GetString() switch
             {
+                "system" => "system",
                 "mica" => "mica",
                 "acrylic" => "acrylic",
-                _ => "solid",
+                _ => "system",
             };
         }
     }

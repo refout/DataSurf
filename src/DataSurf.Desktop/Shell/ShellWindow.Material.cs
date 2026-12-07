@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Media;
 using DataSurf.Core.Diagnostics;
-using DataSurf.Desktop.Schema.Tree;
 
 namespace DataSurf.Desktop.Shell;
 
@@ -19,8 +18,8 @@ internal sealed partial class ShellWindow
 
     private void ApplyWindowMaterial()
     {
-        var caps = MaterialSupport.Detect();
-        var (material, reason) = MaterialSupport.Resolve(_settings.WindowMaterial, caps);
+        var snapshot = MaterialSupport.Detect();
+        var (material, reason) = MaterialSupport.Resolve(_settings.WindowMaterial, snapshot);
         ActiveMaterial = material;
         ActiveMaterialReason = reason;
 
@@ -46,9 +45,9 @@ internal static class TransientMaterial
 {
     public static void Apply(Window window)
     {
-        var requested = TagSettingsBridge.Resolve().WindowMaterial;
-        var caps = MaterialSupport.Detect();
-        var (material, _) = MaterialSupport.Resolve(requested, caps);
+        var snapshot = MaterialSupport.Detect();
+        // 临时小窗（确认/信息/输入）统一走亚克力；云母仅限主窗，不在浮层上使用。
+        var (material, _) = MaterialSupport.Resolve("acrylic", snapshot);
         if (material == "solid")
         {
             window.TransparencyLevelHint = new[] { WindowTransparencyLevel.None };

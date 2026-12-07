@@ -82,4 +82,8 @@ internal sealed class PromptWindow : Window
         string? submit = null,
         string? note = null) =>
         new PromptWindow(title, label, value, submit ?? string.Empty, note).ShowDialog<string?>(owner);
+
+    /// <summary>自检截图用：直接构造输入框，不走模态等待。</summary>
+    internal static PromptWindow Create(string title, string label, string value, string? submit = null, string? note = null) =>
+        new(title, label, value, submit ?? string.Empty, note);
 }

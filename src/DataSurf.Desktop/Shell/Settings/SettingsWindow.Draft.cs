@@ -8,7 +8,7 @@ internal sealed class Draft
 {
     public string ThemeMode { get; set; } = "dark";
 
-    public string WindowMaterial { get; set; } = "solid";
+    public string WindowMaterial { get; set; } = "system";
 
     public double UiFontSize { get; set; } = 12;
 
