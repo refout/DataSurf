@@ -69,6 +69,7 @@ internal sealed partial class SettingsWindow : Window
         MinWidth = 760;
         MinHeight = 520;
         Background = Palette.Background;
+        TransparencyLevelHint = new[] { WindowTransparencyLevel.None };
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
         var footer = BuildFooter();

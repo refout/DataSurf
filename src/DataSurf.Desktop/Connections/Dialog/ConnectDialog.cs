@@ -180,6 +180,7 @@ internal sealed partial class ConnectDialog : Window
         MinHeight = 520;
         CanResize = true;
         Background = Palette.Surface;
+        TransparencyLevelHint = new[] { WindowTransparencyLevel.None };
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
         _optionsReadOnly = new CheckBox { Content = "只读会话", FontSize = 12 };

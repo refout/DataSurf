@@ -5,18 +5,20 @@
 #   伪本地化单帧：pwsh -File artifacts\theme-edit\capture-theme-edit.ps1 -Scene pseudo -Scale 150 -Theme light
 #
 # 场景清单（场景 → 开窗/状态 → 截图文件名）：
-#   material-system        主窗，材质=跟随系统          material-system.png
+#   material-system        主窗，材质=跟随系统          material-system.png（浅色 100%）
 #   material-solid         主窗，材质=纯色              material-solid.png
 #   material-mica          主窗，材质=云母              material-mica.png
 #   material-acrylic       主窗，材质=亚克力           material-acrylic.png
+#   非默认口径：-Scale 150|200 → material-system-150.png / -200.png；-Theme dark → material-mica-dark-100.png
 #   transient-confirm      确认框（亚克力/回退纯色）     transient-confirm.png
 #   transient-prompt       输入框（亚克力/回退纯色）     transient-prompt.png
-#   fallback-win10         设置页，模拟 Win10           material-fallback-win10.png
-#   fallback-linux         设置页，模拟 Linux          material-fallback-linux.png
-#   fallback-macos         设置页，模拟 macOS          material-fallback-macos.png
-#   fallback-rdp          设置页，模拟 RDP 会话        material-fallback-rdp.png
-#   fallback-hc            设置页，模拟高对比度          material-fallback-high-contrast.png
-#   fallback-transparency-off 设置页，模拟透明关闭     material-fallback-transparency-off.png
+#   fallback-win10         设置页，模拟 Win10；-Choice system|solid|mica|acrylic
+#                          material-fallback-win10-<choice>.png
+#   fallback-linux         设置页，模拟 Linux          material-fallback-linux-<choice>.png
+#   fallback-macos         设置页，模拟 macOS          material-fallback-macos-<choice>.png
+#   fallback-rdp          设置页，模拟 RDP 会话        material-fallback-rdp-<choice>.png
+#   fallback-hc            设置页，模拟高对比度          material-fallback-high-contrast-<choice>.png
+#   fallback-transparency-off 设置页，模拟透明关闭     material-fallback-transparency-off-<choice>.png
 #   editor-font-family    编辑器，改字体族前后对照      font-family-before.png / editor-font-family-after.png
 #   editor-font-size      编辑器，改字号前后对照        font-size-before.png / editor-font-size-after.png
 #   editor-line-height    编辑器，改行高前后对照         line-height-before.png / editor-line-height-after.png
@@ -29,7 +31,8 @@
 param(
     [string]$Scene = 'all',
     [ValidateRange(100, 200)][double]$Scale = 0,
-    [string]$Theme = ''
+    [string]$Theme = '',
+    [string]$Choice = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -46,12 +49,15 @@ function Invoke-Capture([hashtable]$cfg)
     $env:DS_UI_THEMEEDIT_MODE = $cfg.Mode
     $env:DS_UI_THEMEEDIT_SHOT_DIR = $dir
 
-    if ($cfg.Material) { $env:DS_UI_THEMEEDIT_MATERIAL = $cfg.Material } else { Remove-Item Env:DS_UI_THEMEEDIT_MATERIAL -ErrorAction SilentlyContinue }
+    $choice = if ($cfg.Material) { $cfg.Material } elseif ($Choice) { $Choice } else { '' }
+    if ($choice) { $env:DS_UI_THEMEEDIT_MATERIAL = $choice } else { Remove-Item Env:DS_UI_THEMEEDIT_MATERIAL -ErrorAction SilentlyContinue }
     if ($cfg.Force) { $env:DS_MATERIAL_FORCE = $cfg.Force } else { Remove-Item Env:DS_MATERIAL_FORCE -ErrorAction SilentlyContinue }
     if ($cfg.Transient) { $env:DS_UI_THEMEEDIT_TRANSIENT = $cfg.Transient } else { Remove-Item Env:DS_UI_THEMEEDIT_TRANSIENT -ErrorAction SilentlyContinue }
     if ($cfg.Editor) { $env:DS_UI_THEMEEDIT_EDITOR = $cfg.Editor } else { Remove-Item Env:DS_UI_THEMEEDIT_EDITOR -ErrorAction SilentlyContinue }
-    if ($cfg.Scale) { $env:DS_UI_THEMEEDIT_SCALE = $cfg.Scale } else { Remove-Item Env:DS_UI_THEMEEDIT_SCALE -ErrorAction SilentlyContinue }
-    if ($cfg.Theme) { $env:DS_UI_THEMEEDIT_THEME = $cfg.Theme } else { Remove-Item Env:DS_UI_THEMEEDIT_THEME -ErrorAction SilentlyContinue }
+    $scale = if ($cfg.Scale) { $cfg.Scale } elseif ($Scale -gt 0) { "$Scale" } else { '' }
+    $theme = if ($cfg.Theme) { $cfg.Theme } elseif ($Theme) { $Theme } else { '' }
+    if ($scale) { $env:DS_UI_THEMEEDIT_SCALE = $scale } else { Remove-Item Env:DS_UI_THEMEEDIT_SCALE -ErrorAction SilentlyContinue }
+    if ($theme) { $env:DS_UI_THEMEEDIT_THEME = $theme } else { Remove-Item Env:DS_UI_THEMEEDIT_THEME -ErrorAction SilentlyContinue }
 
     $p = Start-Process -FilePath $exe -RedirectStandardOutput $out -PassThru -WindowStyle Hidden
     Start-Sleep -Seconds 16

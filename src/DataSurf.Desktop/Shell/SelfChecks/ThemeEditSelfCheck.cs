@@ -70,22 +70,51 @@ internal static class ThemeEditSelfCheck
     private static async Task CaptureMaterialAsync(ShellWindow window, string? shotDir)
     {
         var requested = Environment.GetEnvironmentVariable("DS_UI_THEMEEDIT_MATERIAL") ?? "system";
+        var scaleTag = Environment.GetEnvironmentVariable("DS_UI_THEMEEDIT_SCALE") ?? "100";
+        var theme = Environment.GetEnvironmentVariable("DS_UI_THEMEEDIT_THEME") ?? "light";
         window.SettingsForTest.WindowMaterial = requested;
         window.ApplySettingsForTest();
+        if (theme == "dark")
+        {
+            window.ApplyDarkThemeForTest();
+        }
+        else
+        {
+            window.ApplyLightThemeForTest();
+        }
 
         if (string.IsNullOrWhiteSpace(shotDir))
         {
             return;
         }
 
-        var name = requested switch
+        var scale = scaleTag switch
+        {
+            "150" => 1.5,
+            "200" => 2.0,
+            _ => 1.0,
+        };
+        var baseName = requested switch
         {
             "solid" => "material-solid",
             "mica" => "material-mica",
             "acrylic" => "material-acrylic",
             _ => "material-system",
         };
-        await CaptureAsync(window, Path.Combine(shotDir, name + ".png"));
+        var parts = new List<string> { baseName };
+        if (theme == "dark")
+        {
+            parts.Add("dark");
+        }
+
+        // 非默认（深色或 150/200%）时文件名带主题与缩放口径；浅色 100% 沿用既有文件名。
+        if (theme == "dark" || scaleTag is "150" or "200")
+        {
+            parts.Add(scaleTag);
+        }
+
+        var name = string.Join("-", parts);
+        await CaptureAsync(window, Path.Combine(shotDir, name + ".png"), scale);
     }
 
     private static async Task CaptureFallbackNoteAsync(ShellWindow window, string? shotDir)
@@ -96,15 +125,17 @@ internal static class ThemeEditSelfCheck
         }
 
         var force = Environment.GetEnvironmentVariable("DS_MATERIAL_FORCE") ?? "unknown";
-        // 高对比度场景用亚克力请求，其余回退场景用云母请求；环境不支持时设置页内联显示回退原因。
-        var requested = force == "high-contrast" ? "acrylic" : "mica";
+        // 请求档位由 DS_UI_THEMEEDIT_MATERIAL 指定（矩阵逐档取证）；缺省沿用旧口径：高对比亚克力，其余云母。
+        var requested = Environment.GetEnvironmentVariable("DS_UI_THEMEEDIT_MATERIAL")
+            ?? (force == "high-contrast" ? "acrylic" : "mica");
         window.SettingsForTest.WindowMaterial = requested;
+        window.ApplySettingsForTest();
 
         var dialog = window.OpenSettingsWindowForTest();
         dialog.SelectPageForTest(SettingsWindow.AppearancePageKey);
         dialog.Show();
         await Task.Delay(400);
-        await CaptureAsync(dialog, Path.Combine(shotDir, "material-fallback-" + force + ".png"));
+        await CaptureAsync(dialog, Path.Combine(shotDir, "material-fallback-" + force + "-" + requested + ".png"));
         dialog.Close();
     }
 
@@ -113,6 +144,17 @@ internal static class ThemeEditSelfCheck
         if (string.IsNullOrWhiteSpace(shotDir))
         {
             return;
+        }
+
+        // 临时小窗随主窗主题；默认浅色 100%，与主窗帧同口径。
+        var transientTheme = Environment.GetEnvironmentVariable("DS_UI_THEMEEDIT_THEME") ?? "light";
+        if (transientTheme == "dark")
+        {
+            window.ApplyDarkThemeForTest();
+        }
+        else
+        {
+            window.ApplyLightThemeForTest();
         }
 
         var only = Environment.GetEnvironmentVariable("DS_UI_THEMEEDIT_TRANSIENT") ?? "all";
