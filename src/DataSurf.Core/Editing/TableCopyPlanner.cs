@@ -91,7 +91,7 @@ public static class TableCopyPlanner
         var targetNames = usable.Select(static mapping => mapping.TargetName).ToArray();
         var sourceIndexes = usable.Select(mapping => mappingList.IndexOf(mapping)).ToArray();
 
-        // SQL Server 单语句参数上限 2100，按列数回推行数；其余方言沿用 500 行/批。
+        // SQL Server 单语句参数上限 2100 个参数，按列数回推行数；其余方言沿用 500 行/批。
         var batchRows = dialect == SqlDialect.SqlServer
             ? Math.Max(1, Math.Min(BatchSize, 2000 / Math.Max(1, usable.Length)))
             : BatchSize;

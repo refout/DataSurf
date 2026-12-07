@@ -29,7 +29,7 @@ public sealed class UiSettings
     /// <summary>表数据页默认取多少行；新开的页生效，已打开的不变。</summary>
     public int DefaultRowLimit { get; set; } = 500;
 
-    /// <summary>单次结果集读取行数上限；默认 20000，硬上限 100 万，超出即截断并提示。</summary>
+    /// <summary>单次结果集读取行数上限；默认 20 000 行，硬上限 100 万行，超出即截断并提示。</summary>
     public int ResultRowLimit { get; set; } = 20_000;
 
     /// <summary>建立连接的默认超时秒数。</summary>
@@ -53,10 +53,10 @@ public sealed class UiSettings
     /// <summary>键位映射：default / idea / vscode。</summary>
     public string Keymap { get; set; } = "default";
 
-    /// <summary>网格行高，20–60。</summary>
+    /// <summary>网格行高（px），20–60。</summary>
     public int GridRowHeight { get; set; } = 28;
 
-    /// <summary>网格字号，10–20。</summary>
+    /// <summary>网格字号（px），10–20。</summary>
     public double GridFontSize { get; set; } = 12;
 
     /// <summary>导出默认格式：csv / json / insert。</summary>
@@ -159,7 +159,7 @@ public sealed class UiSettings
     /// <summary>SQL 解析作用域里被关闭的 schema 搜索路径名。</summary>
     public List<string> ResolveDisabledPaths { get; set; } = new();
 
-    /// <summary>界面字号，9–20。</summary>
+    /// <summary>界面字号（px），9–20。</summary>
     public double UiFontSize { get; set; } = 12;
 
     /// <summary>工具窗字体族；空串表示跟随系统默认字体。</summary>
@@ -213,7 +213,7 @@ public sealed class UiSettings
     /// <summary>值编辑器是否自动换行。</summary>
     public bool ValueEditorWrap { get; set; } = true;
 
-    /// <summary>值编辑器最大行数，4–200。</summary>
+    /// <summary>值编辑器最大行数，4–200 行。</summary>
     public int ValueEditorMaxLines { get; set; } = 20;
 
     /// <summary>网格 NULL 值显示文本。</summary>

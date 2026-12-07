@@ -6,7 +6,7 @@ namespace DataSurf.Core.Actions;
 /// </summary>
 public static class DialectSwitch
 {
-    /// <summary>本批次接入显式切换的三种方言标识。</summary>
+    /// <summary>支持显式切换的三种方言标识。</summary>
     public static readonly IReadOnlyList<string> KnownDialects = ["postgres", "mysql", "sqlserver"];
 
     /// <summary>解析生效方言：覆盖值非空且可识别时用覆盖，否则回落会话 provider。</summary>

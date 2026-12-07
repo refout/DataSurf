@@ -117,7 +117,9 @@ public sealed class AuditStore
         }
     }
 
-    /// <summary>按时间倒序读最近若干条；读不动的坏行跳过，不让一条脏数据拖垮整页。</summary>
+    /// <summary>按时间倒序读取，最多取 <paramref name="max"/> 条；坏行跳过，不让一条脏数据拖垮整页。</summary>
+    /// <param name="kind">审计分类。</param>
+    /// <param name="max">最多返回的条数，默认 500 条。</param>
     public IReadOnlyList<AuditEntry> Read(string kind = "write", int max = 500)
     {
         var path = Path.Combine(_folder, FileName(kind));

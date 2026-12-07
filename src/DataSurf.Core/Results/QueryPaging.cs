@@ -210,7 +210,6 @@ public static class QueryPaging
                 }
             }
 
-            // AS
             if (i >= tokens.Count || !tokens[i].TextOf(source).Equals("as", StringComparison.OrdinalIgnoreCase))
             {
                 reason = "WITH 子句缺少 AS，无法分批取数";

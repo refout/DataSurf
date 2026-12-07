@@ -18,7 +18,7 @@ public static class SortToggle
     /// 与当前一致时取相反方向；请求方向不同、或是显式触发、或是首次排序，都按请求方向落。
     /// </summary>
     /// <param name="currentDescending">该列当前是否降序；未排过序为 null。</param>
-    /// <param name="requestedDescending">本次触发请求的方向。</param>
+    /// <param name="requestedDescending">触发请求时的方向。</param>
     /// <param name="kind">触发来源。</param>
     public static bool Resolve(bool? currentDescending, bool requestedDescending, SortTriggerKind kind)
     {

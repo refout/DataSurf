@@ -61,7 +61,7 @@ public static class ReferencingRows
         """ + CopyAsSql.Literal(schema) + "\n  and fc.relname = " + CopyAsSql.Literal(table) + "\norder by con.conname, k.ord";
 
     /// <summary>
-    /// SQLite 目录：pragma_foreign_key_list 是表值函数，按子表名相关连接。
+    /// SQLite 目录：pragma_foreign_key_list 是表值函数，按子表名返回该表的外键列。
     /// 六列与 PostgreSQL 目录一致：约束名、schema、子表、子列、父列、序号；
     /// 约束名按“子表#pragma id”合成，schema 固定 main，组合外键按 seq 保序。
     /// </summary>

@@ -56,7 +56,7 @@ public sealed class KnownHosts
     public IReadOnlyDictionary<string, string> Entries => _entries;
 
     /// <summary>
-    /// 判定本次连接是否可以继续。未知主机只有在显式接受时才记录；已知主机指纹不符直接拒绝。
+    /// 判定当前连接是否可以继续。未知主机只有在显式接受时才记录；已知主机指纹不符直接拒绝。
     /// </summary>
     public void Verify(string host, int port, string fingerprint, bool acceptUnknown)
     {

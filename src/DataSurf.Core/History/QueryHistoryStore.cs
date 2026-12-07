@@ -163,7 +163,7 @@ public sealed class QueryHistoryStore
         }
     }
 
-    /// <summary>清空；给了时间点就只删这个时间之前的。</summary>
+    /// <summary>清空；给了时间点就只删早于该时间点的记录。</summary>
     public int Clear(DateTimeOffset? before = null)
     {
         lock (_gate)

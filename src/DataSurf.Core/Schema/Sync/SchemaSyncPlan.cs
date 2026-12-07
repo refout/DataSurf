@@ -245,7 +245,7 @@ public static class SchemaSyncPlanBuilder
 
     private static List<SyncStatement> OrderStatements(IReadOnlyList<SyncStatement> statements)
     {
-        // 先建表 / 加列 / 加索引，再改属性，最后删索引 / 删列 / 删表。
+        // 语句顺序：ADD（建表、加列、加索引）→ ALTER（改属性）→ DROP（删索引、删列、删表）。
         var rank = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
         {
             ["ADD"] = 0,
