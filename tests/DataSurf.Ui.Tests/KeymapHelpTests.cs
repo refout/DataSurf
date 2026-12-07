@@ -1,5 +1,5 @@
 using System.Xml.Linq;
-using DataSurf.Desktop.Shell.Settings;
+using DataSurf.Desktop.Shell.Settings.Models;
 using DataSurf.Desktop.Shell.Windows;
 
 namespace DataSurf.Ui.Tests;

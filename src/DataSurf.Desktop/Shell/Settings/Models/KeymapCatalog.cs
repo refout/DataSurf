@@ -1,9 +1,6 @@
 using System.Text;
 
-namespace DataSurf.Desktop.Shell.Settings;
-
-/// <summary>键位动作目录条目：动作 id、显示名、分组资源键与三套方案的默认快捷键。</summary>
-internal sealed record KeymapAction(string Id, string Title, string Group, string[] SchemeDefaults);
+namespace DataSurf.Desktop.Shell.Settings.Models;
 
 /// <summary>
 /// 键位目录与冲突检测纯逻辑：不依赖界面控件，方案默认、用户覆盖解析与重复快捷键判定都收在这里。
@@ -199,6 +196,3 @@ internal static class KeymapCatalog
         }
     }
 }
-
-/// <summary>一组冲突：同一快捷键被多个动作占用；<paramref name="Suggestion"/> 为未占用的替代组合，无空闲候选时为空串。</summary>
-internal sealed record KeymapConflict(string Shortcut, IReadOnlyList<string> ActionIds, string Suggestion);
