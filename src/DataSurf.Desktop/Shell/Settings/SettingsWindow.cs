@@ -7,6 +7,7 @@ using Avalonia.Media;
 using DataSurf.Abstractions;
 using DataSurf.Core.Actions;
 using DataSurf.Core.Connections;
+using DataSurf.Core.Localization;
 using DataSurf.Core.Settings;
 using DataSurf.Desktop.Localization;
 
@@ -184,6 +185,7 @@ internal sealed partial class SettingsWindow : Window
         Draft.ApplyTo(_settings, _draft);
         PolicySettings.Load(_dataFolder).Apply(_settings);
         DataSurf.Core.Diagnostics.Log.SetLevel(_settings.LogLevel);
+        LocalizationService.Instance.Apply(_settings.Language);
         _settings.Save();
         ThemeManager.Apply(_settings);
         _apply();
@@ -309,6 +311,7 @@ internal sealed partial class SettingsWindow : Window
         {
             case AppearancePageKey:
                 draft.ThemeMode = defaults.ThemeMode;
+                draft.WindowMaterial = defaults.WindowMaterial;
                 draft.UiFontSize = defaults.UiFontSize;
                 draft.ToolWindowFont = defaults.ToolWindowFont;
                 draft.GridRowHeight = defaults.GridRowHeight;

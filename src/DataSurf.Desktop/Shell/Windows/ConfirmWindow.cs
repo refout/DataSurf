@@ -17,7 +17,7 @@ internal sealed class ConfirmWindow : Window
         Width = 520;
         Height = 260;
         CanResize = false;
-        Background = Palette.Surface;
+        TransientMaterial.Apply(this);
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
         var cancel = new Button { Content = Ui.T("Cancel"), IsCancel = true, MinWidth = 88, Height = 32 };
@@ -72,7 +72,7 @@ internal sealed class ConfirmWindow : Window
             content.Children.Add(child);
         }
 
-        Content = content;
+        Content = new Border { Background = Palette.Surface, Child = content };
     }
 
     /// <summary>弹出确认框；<paramref name="note"/> 为空时沿用已知主机记录的默认提示。</summary>

@@ -17,7 +17,7 @@ internal sealed class PromptWindow : Window
         Width = 440;
         Height = 190;
         CanResize = false;
-        Background = Palette.Surface;
+        TransientMaterial.Apply(this);
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
         _value = new TextBox
@@ -35,7 +35,7 @@ internal sealed class PromptWindow : Window
             Close(string.IsNullOrWhiteSpace(text) ? null : text);
         };
 
-        Content = new StackPanel
+        var body = new StackPanel
         {
             Margin = new Thickness(18, 16),
             Spacing = 8,
@@ -64,6 +64,8 @@ internal sealed class PromptWindow : Window
                 },
             },
         };
+
+        Content = new Border { Background = Palette.Surface, Child = body };
 
         Opened += (_, _) =>
         {

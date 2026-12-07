@@ -18,7 +18,7 @@ internal sealed class InfoWindow : Window
         Height = 380;
         MinWidth = 420;
         MinHeight = 260;
-        Background = Palette.Surface;
+        TransientMaterial.Apply(this);
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
         var close = new Button
@@ -64,7 +64,7 @@ internal sealed class InfoWindow : Window
             },
         };
 
-        var root = new DockPanel { Margin = new Thickness(20, 16, 20, 16) };
+        var root = new DockPanel { Margin = new Thickness(20, 16, 20, 16), Background = Palette.Surface };
         DockPanel.SetDock(close, Dock.Bottom);
         close.Margin = new Thickness(0, 12, 0, 0);
         root.Children.Add(close);

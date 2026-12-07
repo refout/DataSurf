@@ -490,6 +490,7 @@ internal sealed partial class ShellWindow : Window
         };
 
         Content = BuildLayout();
+        ApplyWindowMaterial();
         SubscribeLanguageChanged();
         _tree.ShowSavedConnections(SavedConnections());
 
