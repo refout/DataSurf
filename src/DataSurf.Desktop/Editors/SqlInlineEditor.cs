@@ -8,6 +8,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
+using DataSurf.Core.Editor;
 using DataSurf.Editor;
 using DataSurf.Sql.Structure;
 
@@ -233,10 +234,45 @@ internal sealed class SqlInlineEditor : UserControl
                 return;
             }
 
+            if (e.Key == Key.Home)
+            {
+                SelectCompletion(CompletionSelection.Home(_completionList.ItemCount));
+                e.Handled = true;
+                return;
+            }
+
+            if (e.Key == Key.End)
+            {
+                SelectCompletion(CompletionSelection.End(_completionList.ItemCount));
+                e.Handled = true;
+                return;
+            }
+
             if (e.Key is Key.Enter or Key.Tab)
             {
-                ApplyCompletion();
-                e.Handled = true;
+                var kind = e.Key == Key.Tab ? CompletionKeyKind.Tab : CompletionKeyKind.Enter;
+                var outcome = CompletionAcceptPolicy.Decide(
+                    isOpen: true,
+                    _completionList.SelectedItem is CompletionItem,
+                    _completionList.ItemCount,
+                    kind);
+                if (outcome == CompletionOutcome.Accept)
+                {
+                    // 只补全：浮层打开时回车不触发 Submitted，提交仍归浮层关闭后的回车。
+                    ApplyCompletion();
+                    e.Handled = true;
+                }
+                else if (outcome == CompletionOutcome.CloseOnly)
+                {
+                    CloseCompletion();
+                    e.Handled = true;
+                }
+                else
+                {
+                    // 无选中 / 无候选：关窗放行，不吞按键。
+                    CloseCompletion();
+                }
+
                 return;
             }
 
@@ -257,13 +293,15 @@ internal sealed class SqlInlineEditor : UserControl
     }
 
     private void MoveCompletion(int delta)
+        => SelectCompletion(CompletionSelection.Move(_completionList.SelectedIndex, delta, _completionList.ItemCount));
+
+    private void SelectCompletion(int index)
     {
         if (_completionList.ItemCount == 0)
         {
             return;
         }
 
-        var index = Math.Clamp(_completionList.SelectedIndex + delta, 0, _completionList.ItemCount - 1);
         _completionList.SelectedIndex = index;
         _completionList.ScrollIntoView(index);
     }
@@ -306,6 +344,7 @@ internal sealed class SqlInlineEditor : UserControl
 
         _prefixStart = start;
         _completionList.ItemsSource = items;
+        // 打开即高亮第一项；重新过滤后选中回到第一项并同步滚动。
         _completionList.SelectedIndex = 0;
         if (!_completion.IsOpen)
         {
@@ -322,7 +361,7 @@ internal sealed class SqlInlineEditor : UserControl
 
         var text = _box.Text ?? string.Empty;
         var caret = Math.Clamp(_box.CaretIndex, 0, text.Length);
-        var suffix = item.Kind == "keyword" ? " " : string.Empty;
+        var suffix = CompletionInsertSuffix.ForKind(item.Kind);
         var replacement = item.Text + suffix;
         _suppressCompletion = true;
         _box.Text = text[.._prefixStart] + replacement + text[caret..];
