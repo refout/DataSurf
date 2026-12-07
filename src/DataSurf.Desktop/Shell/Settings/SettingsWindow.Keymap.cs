@@ -129,7 +129,7 @@ internal sealed partial class SettingsWindow
         Avalonia.Controls.Grid.SetColumn(badge, 2);
 
         var entry = new SettingEntry(KeymapPageKey, Ui.T(action.Title), new[] { action.Id, "shortcut", "keybinding" }, grid, box);
-        _entries.Add(entry);
+        _host.AddEntry(entry);
         return grid;
     }
 

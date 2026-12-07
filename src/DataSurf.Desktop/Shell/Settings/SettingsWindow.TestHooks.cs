@@ -12,7 +12,7 @@ internal sealed partial class SettingsWindow : Window
     internal int LockedCountForTest => SettingLocks.Sources(_policy).Count;
 
     // 仅供测试/自检使用：产品代码不得调用。
-    internal int SearchResultCountForTest => SettingsSearch.Matches(_entries, _searchQuery).Count;
+    internal int SearchResultCountForTest => SettingsSearch.Matches(_host.Entries, _searchQuery).Count;
 
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool HasPendingChangesForTest => _dirty;
@@ -27,7 +27,7 @@ internal sealed partial class SettingsWindow : Window
     internal UiSettings SettingsForTest => _settings;
 
     // 仅供测试/自检使用：产品代码不得调用。
-    internal IReadOnlyList<SettingEntry> EntriesForTest => _entries;
+    internal IReadOnlyList<SettingEntry> EntriesForTest => _host.Entries;
 
     // 仅供测试/自检使用：产品代码不得调用。
     internal void SelectPageForTest(string name)

@@ -7,9 +7,9 @@ internal sealed partial class SettingsWindow
     private void ApplySearch(string? text)
     {
         _searchQuery = (text ?? string.Empty).Trim();
-        var filtered = SettingsSearch.FilterPages(Pages, _entries, _searchQuery).ToArray();
+        var filtered = SettingsSearch.FilterPages(Pages, _host.Entries, _searchQuery).ToArray();
         _nav.ItemsSource = filtered;
-        if (filtered.Length > 0 && filtered.All(page => page.Key != _currentPage))
+        if (filtered.Length > 0 && filtered.All(page => page.Key != _host.CurrentKey))
         {
             ShowPage(filtered[0].Key);
         }
@@ -22,7 +22,7 @@ internal sealed partial class SettingsWindow
     private void HighlightMatches()
     {
         var query = _searchQuery;
-        foreach (var entry in _entries)
+        foreach (var entry in _host.Entries)
         {
             var match = query.Length > 0 && SettingsSearch.Matches(entry, query);
             entry.Row.Opacity = match || query.Length == 0 ? 1 : 0.4;
