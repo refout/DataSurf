@@ -40,7 +40,7 @@ param(
     [ValidateSet('light', 'dark')]
     [string]$Theme = 'light',
 
-    [string]$Repo = 'C:\ds-wt-aot',
+    [string]$Repo = 'C:\ds-wt-edge-ui',
 
     [switch]$DryRun
 )
@@ -60,8 +60,8 @@ $connections = [ordered]@{
 $providerOrder = @('postgres', 'mysql', 'sqlserver', 'sqlite')
 if ($Provider -ne 'all') { $providerOrder = @($Provider) }
 
-$uiDir = Join-Path $Repo 'artifacts\core-edge\ui'
-New-Item -ItemType Directory -Force -Path $uiDir | Out-Null
+$uiRoot = Join-Path $Repo 'artifacts\core-edge\ui-matrix-20261207'
+New-Item -ItemType Directory -Force -Path $uiRoot | Out-Null
 
 # --------------------------------------------------------------------------- #
 # 种子 DDL/DML 与断言表（按 provider 方言分化）
@@ -74,16 +74,17 @@ $seed['lob'] = @{
     expected = @{
         textChars   = 1000000
         blobBytes   = 8000000
-        blobSha256  = '35ED18BEE3FB05D317C18F556F90CEFFB9B0A4605FA8912D63D80540A7654C48'
+        # 本轮固定种子 Random(20261207) 生成的 8MB blob 哈希；判定以“源 → 库 → 查看器”往返一致为准。
+        blobSha256  = '323B6CDF52764DB4B994292D687651A7316A35DE3097AE2839F0FC5F414A1891'
     }
     ddl = @{
-        postgres  = 'create table de_edge_lob (id int primary key, doc text, blob bytea)'
-        mysql     = 'create table de_edge_lob (id int primary key, doc LONGTEXT, blob LONGBLOB)'
-        sqlserver = 'create table de_edge_lob (id int primary key, doc nvarchar(max), blob varbinary(max))'
-        sqlite    = 'create table de_edge_lob (id int primary key, doc TEXT, blob BLOB)'
+        postgres  = 'create table de_edge_lob (id int primary key, doc text, payload bytea)'
+        mysql     = 'create table de_edge_lob (id int primary key, doc LONGTEXT, payload LONGBLOB)'
+        sqlserver = 'create table de_edge_lob (id int primary key, doc nvarchar(max), payload varbinary(max))'
+        sqlite    = 'create table de_edge_lob (id int primary key, doc TEXT, payload BLOB)'
     }
-    # 8MB 随机字节与 1MB 文本由探针/自检按基准哈希回填；此处仅记录口径。
-    note = 'blob 8,000,000 随机字节，SHA256 35ED18BE…7654C48；文本 1,000,000 字符（前缀 中文-abc…）。'
+    # 8MB 随机字节与 1MB 文本由自检按固定种子生成；哈希 323B6CDF…14A1891，文本 1,000,000 字符（前缀 中文-abc…）。
+    note = 'blob 8,000,000 固定种子随机字节，SHA256 323B6CDF…14A1891；文本 1,000,000 字符（前缀 中文-abc…）。'
 }
 
 # --- 二进制 / 控制字节 ------------------------------------------------------ #
@@ -151,8 +152,8 @@ $seed['error'] = @{
     }
     ddl = @{
         postgres  = 'create table de_edge_uq (code text unique)'
-        mysql     = 'create table de_edge_uq (code text unique)'
-        sqlserver = 'create table de_edge_uq (code nvarchar(max) unique)'
+        mysql     = 'create table de_edge_uq (code varchar(100) unique)'
+        sqlserver = 'create table de_edge_uq (code nvarchar(100) unique)'
         sqlite    = 'create table de_edge_uq (code text unique)'
     }
 }
@@ -182,9 +183,16 @@ function Get-ExePath {
 
 foreach ($p in $providerOrder) {
     $tag = "$Case-$p-$Theme"
-    $shotPath = Join-Path $uiDir "$tag.png"
-    $logPath  = Join-Path $uiDir "$tag.log"
-    $conn = if ($p -eq 'sqlite') { ($connections[$p] -f (Join-Path $env:TEMP 'datasurf_edge_ui.sqlite')) } else { $connections[$p] }
+    $providerDir = Join-Path (Join-Path $uiRoot $Case) $p
+    New-Item -ItemType Directory -Force -Path $providerDir | Out-Null
+    $shotPath = Join-Path $providerDir "$tag.png"
+    $logPath  = Join-Path $providerDir "$tag.log"
+    $sqliteDb = Join-Path $providerDir 'datasurf_edge_ui.sqlite'
+    $conn = if ($p -eq 'sqlite') { ($connections[$p] -f $sqliteDb) } else { $connections[$p] }
+
+    # 同一时刻只允许一条 GUI 线：开窗前清掉残留的 DataSurf 进程。
+    Get-Process -Name DataSurf -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Milliseconds 300
 
     Write-Host "==> [$Case] $p ($Theme)  shot=$shotPath"
 
@@ -210,9 +218,11 @@ foreach ($p in $providerOrder) {
 
     try {
         $proc = Start-Process -FilePath $exe -RedirectStandardOutput $stdout -PassThru -WindowStyle Hidden
-        # 自检钩子应在完成后打印 EDGE-DONE；超时兜底 60s 后收进程。
-        $exited = $proc.WaitForExit(60000)
+        # 自检钩子应在完成后打印 EDGE-DONE；超时兜底 120s 后收进程。
+        $exited = $proc.WaitForExit(120000)
         if (-not $exited) { Stop-Process -Id $proc.Id -Force }
+        Start-Sleep -Milliseconds 300
+        Get-Process -Name DataSurf -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 
         $lines = Get-Content $stdout -ErrorAction SilentlyContinue
         $asserts = @($lines | Where-Object { $_ -match '^EDGE-ASSERT ' } | ForEach-Object { $_.Trim() })

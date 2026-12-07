@@ -1,0 +1,6 @@
+﻿2026-12-07T19:59:27.9101015+08:00 case=error
+2026-12-07T19:59:27.9103043+08:00 provider=postgres
+2026-12-07T19:59:27.9103102+08:00 theme=light
+2026-12-07T19:59:31.1275744+08:00 syntax=syntax error at end of input | 19:59:30  执行：select 1 where  19:59:30  失败：syntax error at end of input
+2026-12-07T19:59:31.5445199+08:00 missing-table=1 处错误 | 19:59:31  执行：select * from de_edge_nope_xyz  19:59:31  失败：relation "de_edge_nope_xyz" does not exist
+2026-12-07T19:59:31.9763260+08:00 unique=duplicate key value violates unique constraint "de_edge_uq_code_key" | 19:59:31  执行：insert into de_edge_uq (code) values ('dup')  19:59:31  失败：duplicate key value violates unique constraint "de_edge_uq_code_key"

@@ -31,9 +31,16 @@ public partial class App : Application
             desktop.MainWindow = window;
 
             var shot = Environment.GetEnvironmentVariable("DS_UI_SHOT");
-            if (!string.IsNullOrWhiteSpace(shot) && SelfCheckCallback is not null)
+            var edgeCase = Environment.GetEnvironmentVariable("DS_UI_EDGE_CASE");
+            var edgeShot = Environment.GetEnvironmentVariable("DS_UI_EDGE_SHOT");
+            var shotPath = !string.IsNullOrWhiteSpace(shot)
+                ? shot
+                : !string.IsNullOrWhiteSpace(edgeCase) && !string.IsNullOrWhiteSpace(edgeShot)
+                    ? edgeShot
+                    : null;
+            if (shotPath is not null && SelfCheckCallback is not null)
             {
-                window.Opened += async (_, _) => await SelfCheckCallback(window, desktop, shot);
+                window.Opened += async (_, _) => await SelfCheckCallback(window, desktop, shotPath);
             }
 
             // 冷启动计时：进程启动到主窗 Opened（首次布局完成），供 PERF 基线采集。

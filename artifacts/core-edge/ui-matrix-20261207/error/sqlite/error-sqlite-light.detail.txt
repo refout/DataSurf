@@ -1,0 +1,6 @@
+﻿2026-12-07T19:59:52.2151181+08:00 case=error
+2026-12-07T19:59:52.2152497+08:00 provider=sqlite
+2026-12-07T19:59:52.2152531+08:00 theme=light
+2026-12-07T19:59:52.9916459+08:00 syntax=SQLite Error 1: 'incomplete input'. | 19:59:52  执行：select 1 where  19:59:52  失败：SQLite Error 1: 'incomplete input'.
+2026-12-07T19:59:53.4044579+08:00 missing-table=SQLite Error 1: 'no such table: de_edge_nope_xyz'. | 19:59:52  执行：select * from de_edge_nope_xyz  19:59:52  失败：SQLite Error 1: 'no such table: de_edge_nope_xyz'.
+2026-12-07T19:59:53.8348934+08:00 unique=SQLite Error 19: 'UNIQUE constraint failed: de_edge_uq.code'. | 19:59:53  执行：insert into de_edge_uq (code) values ('dup')  19:59:53  失败：SQLite Error 19: 'UNIQUE constraint failed: de_edge_uq.code'.

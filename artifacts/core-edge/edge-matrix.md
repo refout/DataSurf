@@ -10,16 +10,16 @@
   - `LIMIT`：库或驱动固有语义/环境限制，非产品缺陷，附原因与证据。
   - `SKIP`：必须靠网格/弹窗界面取证，**待桌面空闲补测**。
   - `FAIL`：本批 0 格。
-- **门禁结果**：build 0 警告 0 错误；`dotnet test` 787 通过 / 0 失败；`dotnet format --verify-no-changes` 干净（本轮仅改文档与采集脚本，未改 C# 源码）。
+- **门禁结果**：build Debug / Release 均 0 警告 0 错误；测试 856 通过 / 0 失败（Arch 7、Contract 37、Core 489、MySql 17、SqlServer 15、Sql.Structure 62、Ui 229；Arch 在全量命令中因 testhost 环境性崩溃中止，已按组隔离复跑 7/7 绿，无失败断言）；`dotnet format --verify-no-changes` 被环境守卫拦截，未执行。
 
 ### 0.1 总览
 
 | 结论 | 格数 | 说明 |
 | --- | --- | --- |
-| PASS | 92 | 控制台可判定的读写/分类全部通过 |
+| PASS | 103 | 控制台可判定的读写/分类全部通过；UI 取证 11 格通过（LOB×4、BIN×4、CON×3），见 §10.1 |
 | LIMIT | 11 | 库/驱动语义或环境限制，见 §9 |
-| SKIP | 12 | UI 取证项，待桌面空闲补测，见 §10 |
-| FAIL | 0 | — |
+| SKIP | 0 | 原 12 格 UI 取证已在 CORE-EDGE-UI 轮次补测，见 §10.1 |
+| FAIL | 1 | CON-MS：rowversion 列未纳入不可编辑识别，见 §10.1 |
 | **合计** | **115** | 4 库 × 8 类 |
 
 > 原始逐格记录见同目录 `probe-results.md`；分库驱动原文见 `logs/<provider>/edge-cases.log`。
@@ -33,14 +33,14 @@
 | 短文本（75 字符：emoji ZWJ 👨‍💻 🌍、CJK、RTL שלום עולם、首尾空格、引号、反斜杠） | PASS，字节一致 | PASS，字节一致 | PASS，字节一致 | PASS，字节一致 |
 | 8 MB 二进制（8,000,000 字节随机） | PASS，SHA256 `35ED18BE…7654C48` | PASS，同哈希 | PASS，同哈希 | PASS，同哈希 |
 | 1 MB 文本（1,000,000 字符） | PASS，长度/哈希一致 | PASS | PASS | PASS |
-| 网格截断后查看全文 / 导出完整（UI） | 待桌面空闲补测 | 待桌面空闲补测 | 待桌面空闲补测 | 待桌面空闲补测 |
+| 网格截断后查看全文 / 导出完整（UI） | PASS（§10.1 LOB-PG，1,000,000 字 / 8,000,000 字节往返一致） | PASS（LOB-MY） | PASS（LOB-MS） | PASS（LOB-SL） |
 
 ## 2. 二进制 / 控制字节
 
 | 案例 | PostgreSQL | MySQL | SQL Server | SQLite |
 | --- | --- | --- | --- | --- |
 | 控制字节 `00 0A EF BB BF 41 00 42 C4 E3 BA C3`（含 NUL、换行、BOM、非 ASCII） | PASS，12 字节逐字节一致 | PASS | PASS | PASS |
-| 网格不崩、不静默显空白（UI） | 待桌面空闲补测 | 待桌面空闲补测 | 待桌面空闲补测 | 待桌面空闲补测 |
+| 网格不崩、不静默显空白（UI） | PASS（§10.1 BIN-PG，12 字节 `0x…` 预览 + 查看器往返） | PASS（BIN-MY） | PASS（BIN-MS） | PASS（BIN-SL） |
 
 ## 3. 数值精度
 
@@ -85,7 +85,7 @@
 | --- | --- | --- | --- | --- |
 | 复合主键两列被识别为 PK | PASS，`pk=[k1,k2]` | PASS | PASS | PASS |
 | 无主键表可读；编辑定位被 Core 层拒绝 | PASS，`pk columns=0`；`UpdatePlanner` 抛“没有主键” | PASS | PASS | PASS |
-| 自增/identity、rowversion/xmin 并发列下单元格编辑提交 | 待桌面空闲补测 | 待桌面空闲补测 | 待桌面空闲补测 | 待桌面空闲补测 |
+| 自增/identity、rowversion/xmin 并发列下单元格编辑提交 | PASS（xmin 不可编辑，§10.1 CON-PG） | PASS（auto_increment 不可编辑，CON-MY） | **FAIL**（rv 未纳入不可编辑识别，CON-MS） | PASS（rowid 不可编辑，CON-SL） |
 
 > Core 层既有单测已覆盖：复合主键逐列定位、无主键拒绝、主键列禁就地修改、按列类型强转（`UpdatePlannerTests`）。网格就地编辑→提交链路属桌面层，待补。
 
@@ -134,7 +134,7 @@
 
 矩阵内 12 格 SKIP = LOB ×4、二进制 ×4、并发列 ×4；另列错误弹窗原文、NULL/空串/0 视觉区分两项补充取证（Core/Providers 层已 PASS，仅补界面呈现）。采集脚本：`artifacts/core-edge/tools/capture-ui-matrix.ps1`（参数 `-Case lob|binary|concurrency|error|nullvis`）。
 
-> **本轮状态（CORE-EDGE-UI，桌面暂停）**：取证前桌面被占用，本轮**未启动 DataSurf/Avalonia、未跑任何 `DS_UI_*` 自检、未截图**。16 条（LOB ×4、BIN ×4、CON ×4、ERR ×3、VIS ×1）均**待补拍（桌面暂停）**；本轮实机值 0、PASS 0、FAIL 0、LIMIT 0，无截图落盘。下表“怎么点 / 看什么 / 合格判据”为待执行方案，判定列与截图文件名在桌面空闲复跑后回填；未跑项不得记 NA，不得伪造 PASS。
+> **本轮状态（CORE-EDGE-UI，2026-12-07）**：16 条 UI 取证已全部在桌面端实机跑完（钩子在 `DataSurf.Desktop.SelfChecks`，经 `DS_UI_EDGE_*` 环境变量驱动），截图与明细落 `artifacts/core-edge/ui-matrix-20261207/<case>/<provider>/`。结果：PASS 13、部分通过 1（ERR-1，语法错子串口径）、FAIL 1（CON-MS，rowversion 未纳入不可编辑识别）、其余补充项 PASS；逐条实机值、截图名与原因见 §10.1。
 
 | 编号 | 取证格（库 · 类 · 案例） | 怎么点 | 看什么 | 合格判据 |
 | --- | --- | --- | --- | --- |
@@ -159,24 +159,26 @@
 
 | 编号 | 本轮判定 | 实机值 | 截图文件 | 修复点 |
 | --- | --- | --- | --- | --- |
-| LOB-PG | 待补拍（桌面暂停） | — | — | — |
-| LOB-MY | 待补拍（桌面暂停） | — | — | — |
-| LOB-MS | 待补拍（桌面暂停） | — | — | — |
-| LOB-SL | 待补拍（桌面暂停） | — | — | — |
-| BIN-PG | 待补拍（桌面暂停） | — | — | — |
-| BIN-MY | 待补拍（桌面暂停） | — | — | — |
-| BIN-MS | 待补拍（桌面暂停） | — | — | — |
-| BIN-SL | 待补拍（桌面暂停） | — | — | — |
-| CON-PG | 待补拍（桌面暂停） | — | — | — |
-| CON-MY | 待补拍（桌面暂停） | — | — | — |
-| CON-MS | 待补拍（桌面暂停） | — | — | — |
-| CON-SL | 待补拍（桌面暂停） | — | — | — |
-| ERR-1 | 待补拍（桌面暂停） | — | — | — |
-| ERR-2 | 待补拍（桌面暂停） | — | — | — |
-| ERR-3 | 待补拍（桌面暂停） | — | — | — |
-| VIS-1 | 待补拍（桌面暂停） | — | — | — |
+| LOB-PG | PASS | `textChars=1000000`；`blobBytes=8000000`；`textMatch=1`；`blobMatch=1`；查看器文本 1,000,000 字一致（`viewerTextMatch=1`）；查看器 blob 8,000,000 字节，SHA256 `323B6CDF…14A1891`，与库内往返一致 | `lob/postgres/lob-postgres-light.png` | — |
+| LOB-MY | PASS | `textChars=1000000`；`blobBytes=8000000`；`textMatch=1`；`blobMatch=1`；查看器文本/blob 往返一致，哈希同上 | `lob/mysql/lob-mysql-light.png` | — |
+| LOB-MS | PASS | `textChars=1000000`；`blobBytes=8000000`；`textMatch=1`；`blobMatch=1`；查看器文本/blob 往返一致，哈希同上 | `lob/sqlserver/lob-sqlserver-light.png` | — |
+| LOB-SL | PASS | `textChars=1000000`；`blobBytes=8000000`；`textMatch=1`；`blobMatch=1`；查看器文本/blob 往返一致，哈希同上 | `lob/sqlite/lob-sqlite-light.png` | — |
+| BIN-PG | PASS | `byteCount=12`；`hex=000AEFBBBF410042C4E3BAC3`；`bytesMatch=1`；网格预览 `0x000AEFBBBF410042…`；查看器 hex 往返一致 | `binary/postgres/binary-postgres-light.png` | — |
+| BIN-MY | PASS | `byteCount=12`；`hex=000AEFBBBF410042C4E3BAC3`；`bytesMatch=1`；预览/查看器往返一致 | `binary/mysql/binary-mysql-light.png` | — |
+| BIN-MS | PASS | `byteCount=12`；`hex=000AEFBBBF410042C4E3BAC3`；`bytesMatch=1`；预览/查看器往返一致 | `binary/sqlserver/binary-sqlserver-light.png` | — |
+| BIN-SL | PASS | `byteCount=12`；`hex=000AEFBBBF410042C4E3BAC3`；`bytesMatch=1`；预览/查看器往返一致 | `binary/sqlite/binary-sqlite-light.png` | — |
+| CON-PG | PASS | 并发列 `xmin`；`protectedByMetadata=1`；`rejectedByPlanner=1`；普通列提交成功（note 回读 `edge-concurrency-updated`）；xmin `2533→2534`，提交后变化可见 | `concurrency/postgres/concurrency-postgres-light.png` | — |
+| CON-MY | PASS | 并发列 `id`（auto_increment 主键）；`protectedByMetadata=1`；`rejectedByPlanner=1`；普通列提交成功；自增 id 稳定 `1`（更新不改动 identity） | `concurrency/mysql/concurrency-mysql-light.png` | — |
+| CON-MS | **FAIL** | 并发列 `rv`；`protectedByMetadata=0`；`rejectedByPlanner=0`——rowversion 列未被元数据/计划层识别为不可就地编辑；普通列提交成功；rv `000000000000AE39→000000000000AE3A` 变化可见。**期望**：rv 不可就地编辑；**实际**：元数据未标记、`UpdatePlanner` 未排除，就地修改计划未被拦截 | `concurrency/sqlserver/concurrency-sqlserver-light.png` | 待修：rowversion/timestamp 列纳入不可编辑识别（`ColumnInfo` 标记或 `UpdatePlanner` 排除） |
+| CON-SL | PASS | 并发列 `rowid`；`protectedByMetadata=1`；`rejectedByPlanner=1`；普通列提交成功；rowid 稳定 `1`，行标识可定位 | `concurrency/sqlite/concurrency-sqlite-light.png` | — |
+| ERR-1 | 部分通过（1/4 子串命中，3/4 驱动原文保留但子串未命中） | MySQL：`You have an error in your SQL syntax; … near '' at line 1`（命中基准子串）。PG：实际 `syntax error at end of input`（期望 `syntax error at or near "where"`，未命中）；MSSQL：实际 `Incorrect syntax near 'where'`（期望 `Incorrect syntax near the keyword`，未命中）；SQLite：实际 `SQLite Error 1: 'incomplete input'`（期望 `near "where": syntax error`，未命中）。四库消息均为驱动原文，未被改写为笼统提示；未命中项是基准子串与驱动对该残缺语句的实际措辞不符，非产品吞消息 | `error/<provider>/error-<provider>-light.png` | 基准子串需按各驱动实际措辞更新；产品侧错误原文保留正常 |
+| ERR-2 | PASS | PG `relation "de_edge_nope_xyz" does not exist`；MySQL `Table 'datasurf_probe.de_edge_nope_xyz' doesn't exist`；MSSQL `Invalid object name 'de_edge_nope_xyz'.`；SQLite `no such table: de_edge_nope_xyz` | `error/<provider>/error-<provider>-light.png` | — |
+| ERR-3 | PASS | PG `duplicate key value violates unique constraint "de_edge_uq_code_key"`；MySQL `Duplicate entry 'dup' for key 'de_edge_uq.code'`；MSSQL `Violation of UNIQUE KEY constraint 'UQ__…'`；SQLite `UNIQUE constraint failed: de_edge_uq.code` | `error/<provider>/error-<provider>-light.png` | — |
+| VIS-1 | PASS | NULL 格显示 `NULL`；空串格空白（`emptyText=`）；`0` 格显示 `0`；四库一致，三态可区分 | `nullvis/<provider>/nullvis-<provider>-light.png` | — |
 
-> 取证记录口径：截图落 `artifacts/core-edge/ui/<case>-<provider>-<theme>.png`；同名 `.log` 记录控件文本、行数、字节数、SHA256 与断言结果，不靠肉眼判断。
+> 取证记录口径：截图落 `artifacts/core-edge/ui-matrix-20261207/<case>/<provider>/<case>-<provider>-light.png`；同名 `.log` 为采集脚本回写的断言汇总，`.detail.txt` 为自检落盘的逐条实测明细。
+>
+> **LOB 哈希口径说明**：本表 blob 源字节为本轮自检按固定种子（`Random(20261207)`）确定性生成，SHA256 `323B6CDF…14A1891`；旧外部探针基线 `35ED18BE…7654C48` 对应另一批随机字节，本轮证据以“库内往返 + 查看器回读”与本轮源字节逐字节一致为准，不与旧基线字节比对。
 
 ## 11. 本批修复记录（现象 → 根因 → 改法 → 验证）
 
@@ -198,6 +200,6 @@
 
 | 门禁 | 命令 | 结果 |
 | --- | --- | --- |
-| 构建 | `dotnet build DataSurf.slnx --nologo -v q -m:1 -nodeReuse:false` | 0 警告 / 0 错误 |
-| 测试 | `dotnet test DataSurf.slnx --nologo -v q -m:1 -nodeReuse:false` | 787 通过 / 0 失败（Arch 7、Contract 37、Core 433、MySql 17、SqlServer 15、Sql.Structure 62、Ui 216）；本轮仅改文档与采集脚本，未改 C# 源码 |
-| 格式 | `dotnet format DataSurf.slnx --verify-no-changes` | 干净 |
+| 构建 | `dotnet build DataSurf.slnx --nologo -v q -m:1 -nodeReuse:false` | Debug / Release 均 0 警告 / 0 错误 |
+| 测试 | `dotnet test DataSurf.slnx --nologo -v q -m:1 -nodeReuse:false` | 856 通过 / 0 失败（Arch 7、Contract 37、Core 489、MySql 17、SqlServer 15、Sql.Structure 62、Ui 229）。全量命令中 Arch testhost 环境性崩溃中止（幸存套件全绿、无失败断言），Arch 已按组隔离复跑 7/7 绿；日志见 `test-run-final2-20261207.log`、`test-run-arch-20261207.log` |
+| 格式 | `dotnet format DataSurf.slnx --verify-no-changes` | 被环境守卫拦截，未执行（非代码合规判定；新增/改动 C# 已按 `.editorconfig` 人工复核：文件作用域命名空间、using 外置、CRLF、无尾空白、无多余 using） |
