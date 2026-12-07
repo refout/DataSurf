@@ -49,17 +49,17 @@
 | ARC-4 | `Desktop/Workspace`（35）、`Desktop/Connections`（32）、`Core/Schema`（23）拆分 | 同上；白名单三条全删，不调大上限 | 结构 worker | 进行中 | — |
 | THEME-EDIT | 窗口材质三态 + 编辑器行为消费侧 + 语言热刷新 | 材质回退矩阵、逐项改前改后截图、切换同帧截图 | i18n worker | 进行中 | — |
 | SMOKE2-FIX | 四库 UI 冒烟 5 缺陷：探针 schema 预置、SQLite 表数据页重载不回收行 | 四库 `SMOKE2 … fail=0` | 网格 worker | 进行中 | `artifacts/ui-smoke2/smoke2-report.md` |
-| CONSOLE-FINISH | 计划树面板、结果对比三色三图标、历史清空/重跑、`select *` 展开、代价着色图例、重构 diff 预览 | 四库计划树节点数；对比度 ≥4.5:1；六项自检全 1 | 结构 worker | 进行中 | — |
+| CONSOLE-FINISH | 计划树面板、结果对比三色三图标、历史清空/重跑、`select *` 展开、代价着色图例、重构 diff 预览 | 四库计划树节点数；对比度 ≥4.5:1；六项自检全 1 | 结构 worker | 待合并（rebase 中） | PR #41；`artifacts/ui-console-finish/`（33 张 + `plan-parse.log`） |
 | DGREF | DataGrip 2026.3 活基准参考图补拍（23 场景） | 需主桌面控制权限 | 主 agent/用户 | 受阻 | `artifacts/datagrip-ref/capture-checklist.md` |
 
 ## 5. 派发队列
 
-1. 已合并：#2–#40（除待跑的 #41+ 批次）。
-2. 在跑并行批次（上限 5）：ARC-4、THEME-EDIT、SMOKE2-FIX、DATAEDIT-FIX（D6/D7/D8）、CONSOLE-FINISH。
+1. 已合并：#2–#46。
+2. 在跑：CORE-EDGE（`wt/core-edge`，控制台探针）；CONSOLE-FINISH 收尾 rebase。
 3. 每批交付必须含：单测、真实库输出、界面点击路径、截图；不做项写理由与证据。
 4. 合并前 build / test / format 三绿，UI 冒烟 fail>0 不合。
 5. 合并一律 squash；BEHIND 先 `gh pr update-branch --rebase`，冲突在本地 worktree 手工 rebase 后 `push --force-with-lease`。
-6. 受阻：DGREF 23 场景参考图需主桌面控制权限（`artifacts/datagrip-ref/capture-checklist.md`）。
+6. 受阻：DGREF 23 场景参考图需主桌面控制权限（`artifacts/datagrip-ref/capture-checklist.md`）；PARITY-DIFF 38 格渲染实测、SMOKE2 四库桌面复跑同样需桌面空闲。
 
 ## 6. 统计
 
@@ -67,20 +67,22 @@
 - 台账未实现：0 条
 - 台账已实现：501 条 / 不做（边界）2365 条 = 2866 行
 - 数据库核心域：479 / 539 = 88.9%；全量 17.5%
-- 已合并 PR：41 个（#2–#44）
-- 在跑批次：4（THEME-EDIT、SMOKE2-FIX、CONSOLE-FINISH、PARITY-DIFF），另 CORE-EDGE 待起
-- 测试基线：742（ARCH-4 后 734，DATAEDIT-FIX +8；THEME-EDIT 分支上 759 待合）
+- 已合并 PR：45 个（#2–#46）
+- 在跑批次：2（CONSOLE-FINISH #41、CORE-EDGE）
+- 测试基线：781（Arch 7 / Contract 37 / Core 431 / MySql 17 / SqlServer 15 / Sql.Structure 62 / Ui 212）
 
 ## 7. 桌面占用中断（2026-12-07，用户要用桌面）
 
 用户要求立刻停掉一切开窗口的任务，只保留 build / 非 UI 单测 / format / git / PR。以下为各 worktree 的续做点，**不要 reset、不要丢弃未提交改动**：
 
-| worktree | 分支 / HEAD | 未提交状态 | 续做点 |
+| worktree | 分支 / HEAD | 状态 | 续做点 |
 | --- | --- | --- | --- |
-| `C:\ds-wt-console-finish` | `wt/console-finish` / `ad89c24` | 有：`ConsoleAdvActions.cs` 改动、`ConsoleFinishSelfCheck.cs`→`Shell/SelfChecks/`、`RefactorPreviewWindow.cs`→`Shell/Windows/` 两个 rename、`artifacts/ui-console-finish/` 未跟踪 | ④ `select *` 展开的桌面侧接线（纯逻辑可做）；四库活库计划树截图、冒烟复跑需桌面空闲时补；随后 rebase 到 main 再跑门禁 |
-| `C:\ds-wt-smoke2` | `wt/smoke2` / `2e9f259` | 有：`TableDocument*.cs` 三处、`UiSmoke2Runner/Steps`、`run-ui-smoke2.ps1`、4 个文件的 using 回退（main 已清，取 main 版本） | 5 缺陷的代码修复继续写；四库 `SMOKE2` 冒烟与截图需桌面空闲时补 |
-| `C:\ds-wt-theme-edit` | `wt/theme-edit` / `87fb1c0` | 有：`MaterialSupport.cs`→`Shell/Chrome/`、`ShellWindow.Material.cs`→`Shell/Chrome/`、`ShellWindow.EditorStyle.cs`→`Shell/Editor/`、`ThemeEditSelfCheck.cs`→`Shell/SelfChecks/` 四个 rename + `MaterialSupportTests.cs` 改动 | rebase 到 main（ARC-3/ARC-4 目录搬迁已落）、跑 build/test/format、`push --force-with-lease` 更新 PR #43；32 张截图已入库，不重拍 |
-| `C:\ds-wt-parity` | `wt/parity` / `4309df6` | clean（WIP 已提交） | 八区域像素表只量到样式常量，实机像素与截图需桌面空闲时补 |
-| `C:\ds-wt-aot` | `wt/aot` / `6cbfa8d` | clean | CORE-EDGE 只做控制台探针（psql/mysql/sqlcmd + 自写控制台程序），UI 取证项挂「需桌面空闲时补」 |
-| 主工作区 | `main` / `6cbfa8d` | 仅未跟踪 `artifacts/**` | — |
+| `C:\ds-wt-console-finish` | `wt/console-finish` / `4aa8a7a` | 已推、PR #41 OPEN，正在本地 rebase 解 `dbb6096` 冲突 | 六项功能齐（星号真实展开、四库计划解析 5 类格式）；待桌面补：四库计划树浅色截图、`DS_UI_CONSOLEFIN` 整轮活库自检、第三次干净冒烟 |
+| `C:\ds-wt-smoke2` | `wt/smoke2` / 已并入 main（#46） | 已合并 | 待桌面补：Ui.Tests 全套、`run-regression.ps1` 四步串行输出、四库 `-AllProviders` 复跑 |
+| `C:\ds-wt-theme-edit` | `wt/theme-edit` / 已并入 main（#43） | 已合并 | 待桌面补：无（32 张截图已入库）；材质实机复核并入 PARITY 待补第 5/9 类 |
+| `C:\ds-wt-parity` | `wt/parity` / 已并入 main（#45） | 已合并 | 待桌面补：38 格渲染实测、9 类交互态区域（菜单展开、图标五态、选中态、150/200% 缩放） |
+| `C:\ds-wt-aot` | `wt/core-edge` | 进行中，纯控制台 | 六类数据边界矩阵 + 错误码映射；UI 取证标「需桌面空闲补」 |
+| 主工作区 | `main` / `dbb6096` | 仅未跟踪 `artifacts/**` | — |
+
+**本轮（不开窗）已合并**：#43 窗口材质四档（767 测试）、#45 PARITY-DIFF（7 条样式常量）、#46 SMOKE2-FIX（四库 `total=35 pass=35 fail=0`、空 schema 退化、探针会话守卫）。测试基线 767 → 781。
 
