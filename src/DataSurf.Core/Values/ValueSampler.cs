@@ -16,6 +16,9 @@ public static class ValueSampler
 
     private const int PrefixLength = 8;
 
+    /// <summary>按列名判断是否为凭据类列；这类列的取值不对外暴露。</summary>
+    /// <param name="name">列名。</param>
+    /// <returns>命中凭据类关键字时为 true。</returns>
     public static bool IsCredentialColumn(string name)
     {
         var normalized = name.ToLowerInvariant();
@@ -30,12 +33,18 @@ public static class ValueSampler
         return false;
     }
 
+    /// <summary>按列类型判断是否为二进制列。</summary>
+    /// <param name="dataType">数据库列类型名。</param>
+    /// <returns>二进制类型为 true。</returns>
     public static bool IsBinaryType(string dataType)
     {
         var type = BaseType(dataType);
         return type is "bytea" or "blob" or "binary" or "varbinary" or "image" or "bit";
     }
 
+    /// <summary>按列类型判断是否为数值列。</summary>
+    /// <param name="dataType">数据库列类型名。</param>
+    /// <returns>数值类型为 true。</returns>
     public static bool IsNumericType(string dataType)
     {
         var type = BaseType(dataType);
@@ -44,6 +53,9 @@ public static class ValueSampler
             or "float8" or "money" or "serial" or "bigserial" or "number";
     }
 
+    /// <summary>按列类型判断是否为日期时间列。</summary>
+    /// <param name="dataType">数据库列类型名。</param>
+    /// <returns>日期时间类型为 true。</returns>
     public static bool IsTemporalType(string dataType)
     {
         var type = BaseType(dataType);
@@ -52,6 +64,9 @@ public static class ValueSampler
             || type.StartsWith("time", StringComparison.Ordinal);
     }
 
+    /// <summary>按列类型判断是否为文本或类文本列。</summary>
+    /// <param name="dataType">数据库列类型名。</param>
+    /// <returns>文本类类型为 true。</returns>
     public static bool IsTextType(string dataType)
     {
         var type = BaseType(dataType);

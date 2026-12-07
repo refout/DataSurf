@@ -24,20 +24,32 @@ public sealed record ConfigPayload(
     IReadOnlyList<CustomAction> Actions,
     IReadOnlyDictionary<string, string> Settings);
 
+/// <summary>配置包读取结果的状态。</summary>
 public enum ConfigPackStatus
 {
+    /// <summary>签名与版本校验通过，载荷可导入。</summary>
     Ok,
+
+    /// <summary>包未签名，来源未经签名验证。</summary>
     Unsigned,
+
+    /// <summary>签名校验失败，包在传输或存放过程中被改动。</summary>
     BadSignature,
+
+    /// <summary>包要求的程序版本高于当前版本。</summary>
     RequiresNewer,
+
+    /// <summary>包结构不完整或无法解析。</summary>
     Malformed,
 }
 
+/// <summary>读取配置包的结果：状态、解析出的载荷与说明信息。</summary>
 public sealed record ConfigPackResult(ConfigPackStatus Status, ConfigPayload? Payload, string Message);
 
 /// <summary>包格式与签名。签的是 payload 的原始字节，改一个字节就验不过。</summary>
 public static class ConfigPackage
 {
+    /// <summary>配置包首行魔数，标识文件格式与版本。</summary>
     public const string Magic = "DATASURF-CONFIG 1";
 
     /// <summary>本机签名密钥；首次导出时生成，存 PEM，不随包外发。</summary>
@@ -56,6 +68,11 @@ public static class ConfigPackage
         return rsa;
     }
 
+    /// <summary>把连接、动作与设置序列化成包载荷 JSON。</summary>
+    /// <param name="connections">待导出的已保存连接。</param>
+    /// <param name="actions">待导出的自定义动作。</param>
+    /// <param name="settings">随包导出的设置片段，可空。</param>
+    /// <returns>载荷的 JSON 文本。</returns>
     public static string BuildPayload(
         IEnumerable<SavedConnection> connections,
         IEnumerable<CustomAction> actions,
@@ -118,6 +135,11 @@ public static class ConfigPackage
         File.WriteAllText(path, text);
     }
 
+    /// <summary>读取并校验配置包；返回状态、载荷与可读说明。</summary>
+    /// <param name="path">包文件路径。</param>
+    /// <param name="currentVersion">当前程序版本，用于版本下限比对。</param>
+    /// <param name="keyDirectory">本机签名密钥所在目录。</param>
+    /// <returns>包读取结果；载荷仅在状态可接受时存在。</returns>
     public static ConfigPackResult Read(string path, string currentVersion, string keyDirectory)
     {
         string[] lines;

@@ -21,12 +21,17 @@ public sealed class CustomActionStore
 {
     private readonly string _path;
 
+    /// <summary>以指定 JSON 文件路径构造动作存储。</summary>
+    /// <param name="path">动作 JSON 文件路径。</param>
     public CustomActionStore(string path) => _path = path;
 
+    /// <summary>用户目录下默认的动作存储实例。</summary>
     public static CustomActionStore Default { get; } = new(Path.Combine(
         DataSurf.Core.Connections.ConnectionStore.DefaultDirectory(),
         "actions.json"));
 
+    /// <summary>读取全部已保存动作；文件缺失或损坏时返回空列表。</summary>
+    /// <returns>动作列表。</returns>
     public IReadOnlyList<CustomAction> List()
     {
         try
@@ -50,6 +55,8 @@ public sealed class CustomActionStore
         }
     }
 
+    /// <summary>新增或覆盖一条动作；同 id 的既有动作被替换。</summary>
+    /// <param name="action">要保存的动作。</param>
     public void Save(CustomAction action)
     {
         var actions = List().Where(item => !item.Id.Equals(action.Id, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -57,6 +64,9 @@ public sealed class CustomActionStore
         Write(actions);
     }
 
+    /// <summary>按 id 删除动作。</summary>
+    /// <param name="id">要删除的动作 id。</param>
+    /// <returns>删到条目时为 true；列表里没有该 id 时为 false。</returns>
     public bool Remove(string id)
     {
         var actions = List().ToList();
@@ -84,8 +94,12 @@ public sealed class CustomActionStore
         return added.Count;
     }
 
+    /// <summary>把全部动作写到指定文件，便于备份或迁移。</summary>
+    /// <param name="path">导出文件路径。</param>
     public void Export(string path) => WriteTo(path, List());
 
+    /// <summary>生成带 act- 前缀的新动作 id。</summary>
+    /// <returns>新动作 id。</returns>
     public static string NewId() => "act-" + Guid.NewGuid().ToString("N")[..10];
 
     private IReadOnlyList<CustomAction> ReadFile(string path)

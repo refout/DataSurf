@@ -18,12 +18,17 @@ public sealed class NamedQueryStore
 {
     private readonly string _path;
 
+    /// <summary>以指定 JSON 文件路径构造命名查询存储。</summary>
+    /// <param name="path">命名查询 JSON 文件路径。</param>
     public NamedQueryStore(string path) => _path = path;
 
+    /// <summary>用户目录下默认的命名查询存储实例。</summary>
     public static NamedQueryStore Default { get; } = new(Path.Combine(
         DataSurf.Core.Connections.ConnectionStore.DefaultDirectory(),
         "named-queries.json"));
 
+    /// <summary>读取全部已保存命名查询；文件缺失或损坏时返回空列表。</summary>
+    /// <returns>命名查询列表。</returns>
     public IReadOnlyList<NamedQuery> List()
     {
         try
@@ -50,6 +55,8 @@ public sealed class NamedQueryStore
         }
     }
 
+    /// <summary>新增或覆盖一条命名查询；同 id 的既有查询被替换。</summary>
+    /// <param name="query">要保存的命名查询。</param>
     public void Save(NamedQuery query)
     {
         var queries = List().Where(item => !item.Id.Equals(query.Id, StringComparison.OrdinalIgnoreCase)).ToList();
@@ -57,6 +64,9 @@ public sealed class NamedQueryStore
         Write(queries);
     }
 
+    /// <summary>按 id 删除命名查询。</summary>
+    /// <param name="id">要删除的查询 id。</param>
+    /// <returns>删到条目时为 true；列表里没有该 id 时为 false。</returns>
     public bool Remove(string id)
     {
         var queries = List().ToList();
@@ -69,6 +79,8 @@ public sealed class NamedQueryStore
         return true;
     }
 
+    /// <summary>生成带 nq- 前缀的新命名查询 id。</summary>
+    /// <returns>新命名查询 id。</returns>
     public static string NewId() => "nq-" + Guid.NewGuid().ToString("N")[..10];
 
     private static NamedQuery Read(JsonElement item) => new(

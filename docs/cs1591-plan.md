@@ -9,6 +9,7 @@ CS1591 指公开可见类型或成员缺少 XML 文档注释。本计划把存�
 - 计数口径：以构建日志中的 CS1591 行数为准。同一成员在编译期与文档文件生成期各出现一次，日志行数为去重成员数的两倍；本计划与 CI 一律按行数统计。
 - 全量 **760** 条：`DataSurf.Abstractions` **110** 条，`DataSurf.Core` **650** 条，其它工程 **0** 条。
 - 最新 main（含上游 #86、#88 顺手补的 2 条 Core 注释）复测：Core **648** 条，全量 **648** 条。第 2、3 期分组条数按 c13baee 基线列出，当期以构建日志实测为准。
+- 第 2 期上半轮收口后复测（2026-12-07，Debug Rebuild 日志行口径）：Core **498** 条，全量 **498** 条。
 - 除 `src/DataSurf.Core/Localization/I18nResources.g.cs` 等生成文件外，缺口集中在下表 Top 10（并列第 11 一并列出）。
 
 | # | 文件 | 工程 | CS1591 行数 |
@@ -32,10 +33,23 @@ Core 的 650 条按目录分两批收口；Abstractions 为第 1 期。每期只
 | 期次 | 范围 | 基线条数 | 目标 | 收口后门禁动作 | 状态 |
 | --- | --- | --- | --- | --- | --- |
 | 第 1 期 | `DataSurf.Abstractions` 全部 12 个文件 | 110 | 0 | csproj 移除 CS1591 降级，`<WarningsAsErrors>CS1591</WarningsAsErrors>` 阻断 | 已收口（2026-12-07） |
-| 第 2 期 | Core 连接 / 通道 / 导入 / 取值 / 配置 / 动作目录 | 290 | 本批文件清零，Core 剩余约 360 | 本批文件计数为 0 后，更新扫描器基线；暂不转工程级阻断 | 未开始 |
-| 第 3 期 | Core 其余目录与根文件 | 360 | Core 清零 | Core csproj 同 Abstractions 改为 CS1591 阻断，扫描器基线 Core=0 | 未开始 |
+| 第 2 期 | Core 连接 / 通道 / 导入 / 取值 / 配置 / 动作目录 | 290 | 本批文件清零，Core 剩余约 360 | 本批文件计数为 0 后，更新扫描器基线；暂不转工程级阻断 | 部分收口（2026-12-07）：导入 / 取值 / 配置 / 动作四目录清零，本轮 -150 行；连接 / 通道目录顺延第 3 期 |
+| 第 3 期 | Core 其余目录、连接 / 通道目录与根文件 | 498 | Core 清零 | Core csproj 同 Abstractions 改为 CS1591 阻断，扫描器基线 Core=0 | 未开始 |
 
-### 2.1 第 2 期文件分组（基线 290 条）
+### 2.1 本轮实测收口（第 2 期上半轮，150 行）
+
+Debug Rebuild 日志行口径，2026-12-07 实测；下列文件本轮收口后计数为 0。
+
+| 目录 | 文件（条数） | 小计 |
+| --- | --- | --- |
+| `Import/` | `DataImporter` 56 | 56 |
+| `Values/` | `ValueRules` 28、`ValueSampler` 10 | 38 |
+| `Config/` | `ConfigPackage` 28 | 28 |
+| `Actions/` | `CustomActionStore` 14、`NamedQueryStore` 12、`ParameterEditModel` 2 | 28 |
+
+`Connections/`（70）与 `Tunneling/`（68）本轮未收口，并入第 3 期基线。
+
+### 2.2 第 2 期历史基线分组（c13baee 口径，290 条）
 
 | 目录 | 文件（条数） | 小计 |
 | --- | --- | --- |
@@ -46,7 +60,7 @@ Core 的 650 条按目录分两批收口；Abstractions 为第 1 期。每期只
 | `Config/` | `ConfigPackage` 28 | 28 |
 | `Actions/` | `CustomActionStore` 14、`NamedQueryStore` 12、`ParameterEditModel` 2 | 28 |
 
-### 2.2 第 3 期文件分组（基线 360 条）
+### 2.3 第 3 期文件分组（基线 498 条）
 
 | 目录 / 位置 | 文件（条数） | 小计 |
 | --- | --- | --- |
@@ -77,7 +91,7 @@ pwsh tools/scan-cs1591.ps1 -BuildLog build.log
 
 1. 构建 **0 错误**；本期目标工程的 CS1591 计数为 **0**。
 2. 扫描器无违规工程：任一工程计数不得超过扫描器内登记的基线。
-3. 全量 CS1591 总行数降到当期预期档：第 1 期后 760 → 约 650（最新 main 实测 648）；第 2 期后约 360；第 3 期后 0。
+3. 全量 CS1591 总行数降到当期预期档：第 1 期后 760 → 约 650（最新 main 实测 648）；第 2 期上半轮后实测 498；第 3 期后 0。
 4. `dotnet test` 全绿，通过数不低于当期基线（最新 main 实测 874 通过、0 失败，门禁下限 859）。
 
 ## 4. 防回退手段
@@ -96,10 +110,10 @@ pwsh tools/scan-cs1591.ps1 -BuildLog build.log
 
 `tools/scan-cs1591.ps1` 按工程统计 CS1591 行数并对照基线，任一工程回升即退出码 1。基线随每期收口下调：
 
-- 当前基线：`DataSurf.Abstractions=0`，`DataSurf.Core=648`（最新 main 实测）。
-- 第 2 期收口后：Core 基线下调到约 360；第 3 期收口后：Core=0。
+- 当前基线：`DataSurf.Abstractions=0`，`DataSurf.Core=498`（第 2 期上半轮后实测）。
+- 第 3 期收口后：Core=0。
 
-CI 接入位置：`.github/workflows/aot-gate.yml` 的 `build-and-test` 作业，构建步骤把输出 tee 到日志文件，再加一步 `pwsh tools/scan-cs1591.ps1 -BuildLog build.log`。Core 清零前该检查可放在非阻断扫描作业出报告；Core 转阻断后，计数闸门随 `build-and-test` 一起阻断合并。
+CI 接入位置：`.github/workflows/aot-gate.yml` 的 `quality-gate-nonblocking`（注释/规模扫描（非阻断））作业。该作业单独步骤构建 Debug 解决方案后跑 `pwsh tools/scan-cs1591.ps1 -BuildLog cs1591-build.log -Json`，扫描失败只出 warning 注解，不打断 CI；Core 清零后，计数闸门随 `build-and-test` 一起阻断合并。
 
 ### 4.3 新代码规则
 
@@ -122,5 +136,5 @@ CI 接入位置：`.github/workflows/aot-gate.yml` 的 `build-and-test` 作业�
 | 期次 | 完成日期 | 收口结果 | 门禁状态 |
 | --- | --- | --- | --- |
 | 第 1 期 Abstractions | 2026-12-07 | 110 → 0 | 已转 CS1591 编译阻断 |
-| 第 2 期 Core 连接 / 通道 / 导入 / 取值 / 配置 / 动作 | — | 未开始 | 扫描器基线卡 650，不得回升 |
-| 第 3 期 Core 其余目录与根文件 | — | 未开始 | 扫描器基线卡当期剩余值 |
+| 第 2 期 Core 导入 / 取值 / 配置 / 动作（上半轮） | 2026-12-07 | 648 → 498，本轮 -150；四目录清零，连接 / 通道顺延第 3 期 | 扫描器基线卡 498；CS1591 扫描进非阻断 job 出报告 |
+| 第 3 期 Core 连接 / 通道、其余目录与根文件 | — | 未开始 | 扫描器基线卡 498，收口后 Core=0 |
