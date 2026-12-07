@@ -8,6 +8,7 @@
     <Project Path="src/DataSurf.Editor/DataSurf.Editor.csproj" />
     <Project Path="src/DataSurf.Grid/DataSurf.Grid.csproj" />
     <Project Path="src/DataSurf.Desktop/DataSurf.Desktop.csproj" />
+    <Project Path="src/DataSurf.Desktop.SelfChecks/DataSurf.Desktop.SelfChecks.csproj" />
     <Project Path="src/DataSurf.Agent/DataSurf.Agent.csproj" />
   </Folder>
   <Folder Name="/src/Providers/">

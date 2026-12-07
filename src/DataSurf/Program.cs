@@ -9,6 +9,9 @@ using DataSurf.Providers.Sqlite;
 #if SQLSERVER_PROVIDER
 using DataSurf.Providers.SqlServer;
 #endif
+#if DEBUG || ENABLE_SELF_CHECKS
+using DataSurf.Desktop.SelfChecks.App;
+#endif
 
 namespace DataSurf;
 
@@ -44,7 +47,11 @@ internal static class Program
             var host = new SessionHost(factories);
             try
             {
+#if DEBUG || ENABLE_SELF_CHECKS
+                return DesktopShell.Run(host, SelfCheckRunner.RunAsync);
+#else
                 return DesktopShell.Run(host);
+#endif
             }
             finally
             {

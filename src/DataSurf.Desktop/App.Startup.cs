@@ -1,15 +1,22 @@
 using System.Diagnostics;
+using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using DataSurf.Core;
 
 namespace DataSurf.Desktop;
 
-public partial class App
+public partial class App : Application
 {
 
     /// <summary>组合根建的会话宿主，由 DesktopShell 在启动前塞进来。</summary>
     internal static SessionHost? Host { get; set; }
+
+    /// <summary>
+    /// 自检入口回调：由宿主在 Debug / 显式开关下注入；Release 构建不引用自检程序集，
+    /// 此处保持为 null，桌面正常启动不走任何自检分支。
+    /// </summary>
+    internal static SelfCheckCallback? SelfCheckCallback { get; set; }
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
 
@@ -24,9 +31,9 @@ public partial class App
             desktop.MainWindow = window;
 
             var shot = Environment.GetEnvironmentVariable("DS_UI_SHOT");
-            if (!string.IsNullOrWhiteSpace(shot))
+            if (!string.IsNullOrWhiteSpace(shot) && SelfCheckCallback is not null)
             {
-                window.Opened += async (_, _) => await CaptureAsync(desktop, window, shot);
+                window.Opened += async (_, _) => await SelfCheckCallback(window, desktop, shot);
             }
 
             // 冷启动计时：进程启动到主窗 Opened（首次布局完成），供 PERF 基线采集。

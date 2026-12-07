@@ -23,6 +23,15 @@
 
 `Abstractions` 放契约，`Providers` 放各数据库实现，`Core` 放与界面无关的服务，`Desktop` 只认 `QueryResult`、`ColumnInfo`、`ISqlDialect`。桌面层不写某一家的专有 SQL，方言差异走 `ISqlDialect`。
 
+### 2.1 自检程序集 `DataSurf.Desktop.SelfChecks`
+
+无人值守自检代码从 `DataSurf.Desktop` 外置到独立类库 `src/DataSurf.Desktop.SelfChecks`。依赖方向固定为 `DataSurf`（宿主）→ `DataSurf.Desktop.SelfChecks` → `DataSurf.Desktop`，反向引用一律禁止；自检程序集不得被 Desktop 生产代码引用。
+
+- 宿主只在 Debug 配置或显式开关 `EnableSelfChecks=true` 下条件引用该程序集，并注入 `ENABLE_SELF_CHECKS` 编译常量；Release 产物不打包自检 dll。
+- 自检类经 `InternalsVisibleTo` 访问 Desktop 内部成员，成员保持 `internal`，不为自检把生产 API 改成 `public`。
+- 两个纯截图辅助（`Tree5bSnapshot`、`UiSmokeCapture`）被 Desktop 生产/Runner 直接调用，留在 `DataSurf.Desktop/Shell/Capture/`，不随自检迁走。
+- 目录与命名空间对齐：`App/` 用 `DataSurf.Desktop.SelfChecks.App`，`Shell/` 用 `...SelfChecks.Shell`，`Shell/Finish/` 用 `...SelfChecks.Shell.Finish`。
+
 ## 3. 代码风格检查点
 
 按 `.editorconfig` 执行，提交前至少过一遍这几条：
@@ -101,9 +110,8 @@
 - `App.axaml.cs`：Application 入口与生命周期接线（87 行）。
 - `App.Startup.cs`：组合根与会话宿主装配（34 行）。
 - `App.Theme.cs`：主题变体、界面偏好与日志级别（21 行）。
-- `App.SelfChecks.Console.cs`：控制台相关无人值守自检（630 行）。
-- `App.SelfChecks.Grid.cs`：结果网格相关无人值守自检（442 行）。
-- `App.SelfChecks.Schema.cs`：结构树、导航、会话等其余无人值守自检（708 行）。
+
+原 `App.SelfChecks.Console.cs` / `App.SelfChecks.Grid.cs` / `App.SelfChecks.Schema.cs`（及 B1、DialectParam、GridFix 等分部）已迁至自检程序集 `DataSurf.Desktop.SelfChecks/App/`，见 §2.1。
 
 ### 4.6 连接对话框与设置窗（P1 入口批次）
 
