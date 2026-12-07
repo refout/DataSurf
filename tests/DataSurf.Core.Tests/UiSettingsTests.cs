@@ -64,6 +64,21 @@ public sealed class UiSettingsTests : IDisposable
     }
 
     [Fact]
+    public void SaveAndLoadKeepsWindowMaterialAndNormalizesInvalid()
+    {
+        var settings = UiSettings.Load(FilePath);
+        settings.WindowMaterial = "mica";
+        settings.Save();
+
+        var loaded = UiSettings.Load(FilePath);
+        Assert.Equal("mica", loaded.WindowMaterial);
+
+        File.WriteAllText(FilePath, JsonSerializer.Serialize(new { windowMaterial = "neon" }));
+        var normalized = UiSettings.Load(FilePath);
+        Assert.Equal("solid", normalized.WindowMaterial);
+    }
+
+    [Fact]
     public void PolicyOverridesThemeAndNewFields()
     {
         File.WriteAllText(Path.Combine(_folder, "policy.json"), JsonSerializer.Serialize(new
