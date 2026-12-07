@@ -22,6 +22,9 @@ public sealed class SqliteProviderFactory : RelationalProviderFactory
     protected override IDbSession CreateSession(DbConnection connection, bool readOnly) =>
         new SqliteSession((SqliteConnection)connection, readOnly);
 
+    /// <summary>
+    /// 执行 <c>pragma query_only = on</c>，在会话侧禁止写入；只读约束由 SQLite 引擎强制执行。
+    /// </summary>
     protected override async Task EnforceReadOnlyAsync(DbConnection connection, CancellationToken cancellationToken)
     {
         await using var command = connection.CreateCommand();
