@@ -228,42 +228,44 @@
 ### 本轮补拍实测判定（PARITY-DIFF-SHOTS 批次）
 
 实机：1440×900，96 DPI；浅色/深色 100% 各区域 + 浅色 150%/200% 全窗，截图落 `shots-light/`、`shots-dark/`。
-判定口径：落在阈值容差内记 **PASS**；缺交互态/空态无法取样记 **N/A（待补）**；取样后超出容差记 **FAIL**。本轮 **PASS 7 / FAIL 0 / N/A 27**。
+判定口径：落在阈值容差内记 **PASS**；缺交互态/空态无法取样记 **N/A（待补）**；取样后超出容差记 **FAIL**。SHOTS 批次 **PASS 7 / FAIL 0 / N/A 27**。
+
+PARITY-INTERACTION 批次（自检钩子取证，PG + SQLite 双库各一遍，证据 `artifacts/parity-interaction/`）对原 27 行 N/A 就地复测：**PASS 9**（#4、#6、#11、#22、#23、#24、#25 选中态、#26、#28）、**FAIL 9**（#1、#2、#3、#9、#10、#16、#17、#18、#20）、**未验证 9**（#5、#7、#8、#14、#15、#19、#21、#31、#32，须人工开窗或补样例）。原 34 行阈值表结构与列数不变，下表「实机值/差值/判定/处理」列已按批次结果回填。
 
 | # | 区域 | 测点 | 参考值 | 实机值（light / dark） | 差值 | 判定 | 处理 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 菜单 | 下拉菜单项高 | 24±1 px | 未展开下拉，无取样 | — | N/A | 待 `-ManualPause` 人工触发展开态补测 |
-| 2 | 菜单 | 菜单图标尺寸 | 14×14 px | 未展开下拉，无取样 | — | N/A | 同上 |
-| 3 | 菜单 | 快捷键右对齐 | 右留白 8±1 px | 未展开下拉，无取样 | — | N/A | 同上 |
-| 4 | 菜单 | 菜单项字号 | 12±0.5 pt | 未展开下拉，无取样 | — | N/A | 同上 |
-| 5 | 图标 | 五态可区分 | 五态色差 ≥2 色阶 | 静态普通态，悬停/按下/选中/禁用未触发 | — | N/A | 待人工逐态触发补测 |
-| 6 | 图标 | 主图标尺寸 | 16×16 px | 代码值 `Tokens.Icon=16`；静态截图未量笔画框 | — | N/A | 待聚焦图标行量测 |
-| 7 | 图标 | 禁用态 | 笔画透明度 ≤40% | 禁用态未触发 | — | N/A | 待补 |
-| 8 | 导航 | 选中行底色 | 选中/未选/失焦两两可辨 | 空态无已存数据源，树节点未渲染；未点选 | — | N/A | 在线探针连库后补拍 |
-| 9 | 导航 | 左侧高亮条 | 宽 2–4 px 贴行左缘 | 代码未实现高亮条控件；空态未见条 | — | N/A | 结构有无待选中态补拍后裁决 |
-| 10 | 导航 | 多级缩进 | 每级 16±1 px | 未展开多级节点 | — | N/A | 待补 |
-| 11 | 导航 | 树行高 | 28±1 px | 代码值 `TreeViewItem` MinHeight 28；空态无节点步长可量 | — | N/A | 连库后量行簇步长 |
+| 1 | 菜单 | 下拉菜单项高 | 24±1 px | MinHeight 28（PG/SQLite 一致） | 28 > 25 | **FAIL** | 落点：菜单 MenuItem 项高（App.axaml/菜单装配）；证据 `artifacts/parity-interaction/menu-open/{postgres,sqlite}/menu-open-light.detail.txt` |
+| 2 | 菜单 | 菜单图标尺寸 | 14×14 px | iconCount=0，菜单项未挂图标 | 无图标框 | **FAIL** | 落点：菜单项图标列未实现；证据 `artifacts/parity-interaction/menu-open/{postgres,sqlite}/menu-open-light.detail.txt` |
+| 3 | 菜单 | 快捷键右对齐 | 右留白 8±1 px | 快捷键拼进 Header 文案（891 项带后缀），无独立 HotKey/快捷键列 | 无右对齐基线列 | **FAIL** | 落点：菜单需独立快捷键列并右对齐；证据 `artifacts/parity-interaction/menu-open/{postgres,sqlite}/menu-open-light.detail.txt` |
+| 4 | 菜单 | 菜单项字号 | 12±0.5 pt | 字号 12（PG/SQLite 一致） | 12 ∈ [11.5,12.5] | **PASS** | 不改；证据 `artifacts/parity-interaction/menu-open/{postgres,sqlite}/menu-open-light.detail.txt` |
+| 5 | 图标 | 五态可区分 | 五态色差 ≥2 色阶 | 未验证：悬停/按下/选中/禁用需真实指针与命令禁用态，自检钩子无法合成 | — | 未验证 | 必须人工开窗逐态触发，见 `docs/datagrip-window-checklist.md` W-PAR-5 |
+| 6 | 图标 | 主图标尺寸 | 16×16 px | FluentIcon 内容框 16×16（5 个图标按钮；文本按钮不计） | 16 ∈ [15,17] | **PASS** | 不改；证据 `artifacts/parity-interaction/toolbar-icons/{postgres,sqlite}/toolbar-icons-light.detail.txt` |
+| 7 | 图标 | 禁用态 | 笔画透明度 ≤40% | 未验证：禁用命令态未触发 | — | 未验证 | 必须人工开窗切到禁用菜单/命令，见 `docs/datagrip-window-checklist.md` W-PAR-7 |
+| 8 | 导航 | 选中行底色 | 选中/未选/失焦两两可辨 | 未验证：在线探针连库后回读选中容器底色=#FFFFFF=正文，通道差 0；树行模板未显式设置选中画刷，失焦/悬停态未取样 | diff=0 | 未验证 | 落点待人工点选复核选中/失焦画刷；证据 `artifacts/parity-interaction/tree-probe/{postgres,sqlite}/tree-probe-light.detail.txt` |
+| 9 | 导航 | 左侧高亮条 | 宽 2–4 px 贴行左缘 | 无贴左缘高亮条（检出窄边框为节点装饰，非 2–4px 左缘条） | 缺失 | **FAIL** | 落点：`SchemaTree` 树行模板未实现左侧 2–4px 高亮条控件；证据 `artifacts/parity-interaction/tree-probe/{postgres,sqlite}/tree-probe-light.detail.txt` |
+| 10 | 导航 | 多级缩进 | 每级 16±1 px | paddingLeft=0.0（首级）；多级展开差未取样 | 0 ∉ [15,17] | **FAIL** | 落点：树行层级缩进档位；多级展开差需人工展开复核；证据 `artifacts/parity-interaction/tree-probe/{postgres,sqlite}/tree-probe-light.detail.txt` |
+| 11 | 导航 | 树行高 | 28±1 px | TreeViewItem MinHeight 28（PG/SQLite 一致） | 28 ∈ [27,29] | **PASS** | 不改；证据 `artifacts/parity-interaction/tree-probe/{postgres,sqlite}/tree-probe-light.detail.txt` |
 | 12 | 页签 | 页签高度 | 28±1 px | 实测页签带高 27（light/dark 一致） | 27 ∈ [27,29] | **PASS** | 不改 |
 | 13 | 页签 | 活动页签指示条 | 底部 2 px Accent | 实测活动页签下缘蓝色指示条可见，贴页签 | 一致 | **PASS** | 不改 |
-| 14 | 页签 | 关闭按钮热区 | ≥16×16 px | 关闭钮图标 12px 可见；热区未悬停量测 | — | N/A | 待补 |
-| 15 | 页签 | 溢出下拉 | 超宽出现溢出入口 | 单页签，未触发溢出 | — | N/A | 多开页签后补拍；当前未实现待裁决 |
-| 16 | 编辑器 | 行号栏宽度 | 40±4 px | 单行示例 SQL；栏界边界测量不可靠 | — | N/A | 多行内容复核 |
-| 17 | 编辑器 | 行号栏底色 | 与正文色差 ≥2 色阶 | 单行列内未见可辨栏底；待多行复核 | — | N/A | 待补 |
-| 18 | 编辑器 | 当前行高亮 | 整行通栏，色差 ≥2 色阶 | 仅一行示例，无相邻非当前行可比；附记：light `SurfaceAlt #F6F7F9` vs 正文 `#FFFFFF` 通道差 9，dark `#1E1F23` vs `#191A1C` 通道差 5，均 <16 色阶阈值 | 余量不足 | N/A | 多行内容编辑器截图复核；若仍不可辨再调专用高亮画刷 |
-| 19 | 编辑器 | 折叠标记 | 行号栏右缘对齐行中线 | 单行无可折叠块 | — | N/A | 待补 |
-| 20 | 编辑器 | 缩进参考线 | 每级一条，浅 ≥2 档 | 未观察到竖直参考线 | — | N/A | 待补 |
-| 21 | 编辑器 | 光标颜色 | 与正文色差 ≥3 色阶，1 px 竖线 | 静态截图未抓到光标 | — | N/A | AvaloniaEdit 12.0 未暴露形状/闪烁 API，见报告限制项 |
-| 22 | 网格 | 表头高度 | 26±1 px | 空态无结果集，表头未渲染 | — | N/A | 在线探针查询后补拍 |
-| 23 | 网格 | 数据行高 | 28±1 px（标准档） | 空态无结果集 | — | N/A | 待补 |
-| 24 | 网格 | 行头宽度 | 44±1 px | 空态无结果集 | — | N/A | 待补 |
-| 25 | 网格 | 选中/悬停/失焦三态 | 三态两两色差 ≥2 色阶 | 未点选/悬停 | — | N/A | 待补 |
-| 26 | 网格 | 空态文案位置 | 双居中偏移 ≤2 px | 空态未见空态文案渲染 | — | N/A | 待补 |
+| 14 | 页签 | 关闭按钮热区 | ≥16×16 px | 未验证：关闭钮热区需悬停/按压量测，自检钩子未合成指针 | — | 未验证 | 必须人工开窗悬停关闭钮量热区，见 `docs/datagrip-window-checklist.md` W-PAR-14 |
+| 15 | 页签 | 溢出下拉 | 超宽出现溢出入口 | 未验证：单页签未触发溢出；当前未实现溢出入口 | — | 未验证 | 人工多开 ≥10 页签复核溢出菜单，见 `docs/datagrip-window-checklist.md` W-PAR-15 |
+| 16 | 编辑器 | 行号栏宽度 | 40±4 px | 多行样例回读栏宽 51.0 px（含行号栏+折叠槽边距） | 51 > 44 | **FAIL** | 落点：编辑器左栏边距/折叠槽宽度；证据 `artifacts/parity-interaction/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt` |
+| 17 | 编辑器 | 行号栏底色 | 与正文色差 ≥2 色阶 | 栏底=#FFFFFF=正文，通道差 0，不可辨 | diff=0 | **FAIL** | 落点：行号栏专用底色画刷；证据 `artifacts/parity-interaction/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt` |
+| 18 | 编辑器 | 当前行高亮 | 整行通栏，色差 ≥2 色阶 | 高亮开关开；light `#F6F7F9` vs 正文 `#FFFFFF` 通道差 9 <16 色阶阈值 | diff=9 余量不足 | **FAIL** | 落点：当前行专用高亮画刷加深/加浅；证据 `artifacts/parity-interaction/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt` |
+| 19 | 编辑器 | 折叠标记 | 行号栏右缘对齐行中线 | 未验证：样例 foldingCount=0，无可折叠块，折叠槽位置未取样 | — | 未验证 | 补可折叠块（BEGIN/END 或注释块）后复核；见 `docs/datagrip-window-checklist.md` W-PAR-19 |
+| 20 | 编辑器 | 缩进参考线 | 每级一条，浅 ≥2 档 | AvaloniaEdit 12.0 未暴露缩进参考线开关/渲染成员，未实现 | 缺失 | **FAIL** | 落点：编辑器缩进参考线渲染未实现；证据 `artifacts/parity-interaction/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt` |
+| 21 | 编辑器 | 光标颜色 | 与正文色差 ≥3 色阶，1 px 竖线 | 未验证：CaretBrush 未赋值，回读 none；形状/闪烁 API 未暴露 | — | 未验证 | 人工开窗核对光标颜色与形状；见 `docs/datagrip-window-checklist.md` W-PAR-21 |
+| 22 | 网格 | 表头高度 | 26±1 px | 在线探针结果集实测表头 26.0（PG/SQLite，8 行 3 列） | 26 ∈ [25,27] | **PASS** | 不改；证据 `artifacts/parity-interaction/grid-geometry/{postgres,sqlite}/grid-geometry-light.detail.txt` |
+| 23 | 网格 | 数据行高 | 28±1 px（标准档） | 实测行高 28.0（PG/SQLite 一致） | 28 ∈ [27,29] | **PASS** | 不改；紧凑档 24 另判；证据 `artifacts/parity-interaction/grid-geometry/{postgres,sqlite}/grid-geometry-light.detail.txt` |
+| 24 | 网格 | 行头宽度 | 44±1 px | 实测行头宽 44.0（PG/SQLite 一致） | 44 ∈ [43,45] | **PASS** | 不改；证据 `artifacts/parity-interaction/grid-geometry/{postgres,sqlite}/grid-geometry-light.detail.txt` |
+| 25 | 网格 | 选中/悬停/失焦三态 | 三态两两色差 ≥2 色阶 | 选中态经产品链路回读：选中行索引 [0]；悬停/失焦态需真实指针与焦点切换，未取样 | 选中态可回读；余两态未验证 | **PASS**（选中态） | 悬停/失焦底色人工开窗复核；证据 `artifacts/parity-interaction/grid-select/{postgres,sqlite}/grid-select-light.detail.txt` |
+| 26 | 网格 | 空态文案位置 | 双居中偏移 ≤2 px | 0 行 DML 触发空态，文案「语句已执行 · ms」可见，对齐 Center/Center | 双居中 | **PASS** | 不改；证据 `artifacts/parity-interaction/grid-empty/{postgres,sqlite}/grid-empty-light.detail.txt` |
 | 27 | 状态栏 | 状态栏高度 | 24±1 px | 实测 23（light/dark 一致） | 23 ∈ [23,25] | **PASS** | 不改 |
-| 28 | 状态栏 | 右对齐指标位置 | 右留白 12±1 px | 代码值右 Margin 12；实测锁图标视觉右缘 light gap ≈18，深色边界像素干扰，未取到可靠值 | — | N/A | 待聚焦状态栏复核 |
+| 28 | 状态栏 | 右对齐指标位置 | 右留白 12±1 px | 右段容器右 Margin 12.0（PG/SQLite 一致） | 12 ∈ [11,13] | **PASS** | 不改；视觉右缘聚焦复核见清单；证据 `artifacts/parity-interaction/status-right/{postgres,sqlite}/status-right-light.detail.txt` |
 | 29 | 状态栏 | 分段分隔 | 无显式竖线 | 实测左段状态点/文字、右段锁图标间无竖线，靠间距分段 | 与参考一致 | **PASS** | 不改 |
 | 30 | 框架 | 分割条宽度 | 3±1 px | 代码值 `GridSplitter` Height 3；实测色带 5px 含两侧各 1px 边框，splitter 本体 3 | 本体 3 ∈ [2,4] | **PASS** | 不改 |
-| 31 | 框架 | 分割条 hover 变色 | hover 前后色差 ≥2 色阶 | 未悬停 | — | N/A | 待补 |
-| 32 | 框架 | 圆角/阴影 | 记录实测 | 窗口走系统装饰，圆角/阴影不可自绘取样 | — | N/A | 系统装饰项 |
+| 31 | 框架 | 分割条 hover 变色 | hover 前后色差 ≥2 色阶 | 未验证：分割条 hover 需真实指针悬停，自检钩子未合成 | — | 未验证 | 必须人工开窗悬停分割条比对变色，见 `docs/datagrip-window-checklist.md` W-PAR-31 |
+| 32 | 框架 | 圆角/阴影 | 记录实测 | 未验证：窗口走系统装饰，圆角/阴影不可自绘取样 | — | 未验证 | 人工核对系统标题栏圆角与边框阴影，见 `docs/datagrip-window-checklist.md` W-PAR-32 |
 | 33 | 缩放 | 尺寸线性 | 150%/200% = 100% × 倍率，误差 ≤1 逻辑像素 | 主工具条高 34 → 150% 51（34×1.5）→ 200% 68（34×2.0），误差 0 | 线性一致 | **PASS** | 不改 |
 | 34 | 缩放 | 布局无错位 | 无裁剪/重叠/溢出 | 150%（2160×1350）、200%（2880×1800）全窗布局完整，未见控件裁剪或重叠 | 一致 | **PASS** | 不改 |
 

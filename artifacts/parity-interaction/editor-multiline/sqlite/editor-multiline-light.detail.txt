@@ -1,0 +1,11 @@
+﻿case=editor-multiline
+provider=sqlite
+theme=light
+time=2026-12-07T22:10:28.9073309+08:00
+editorState=lineCount=11 | showLineNumbers=True | marginCount=4 | gutterWidth=51.0 | currentLineHighlight=True | currentLineBackground=#F6F7F9 | viewBackground=#FFFFFF | caretColor=none | foldingCount=0
+verdict #16 FAIL measured=[51.0] threshold=[40±4 px] note=[行号栏宽度回读]
+verdict #17 FAIL measured=[gutter=#FFFFFF body=#FFFFFF diff=0] threshold=[与正文色差 ≥2 色阶(16)] note=[行号栏底色与正文分栏色差回读]
+verdict #18 FAIL measured=[highlight=True bg=#F6F7F9 body=#FFFFFF diff=9] threshold=[整行通栏，色差 ≥2 色阶(16)] note=[当前行高亮开关与底色回读；余量不足时需调专用高亮画刷]
+verdict #19 未验证 measured=[foldingCount=0] threshold=[行号栏右缘对齐行中线] note=[样例无可折叠块，折叠槽位置未取样]
+verdict #20 FAIL measured=[AvaloniaEdit 12.0 未暴露缩进参考线开关/渲染成员] threshold=[每级一条，浅 ≥2 档] note=[落点：编辑器缩进参考线渲染未实现]
+verdict #21 未验证 measured=[caret=none body=#FFFFFF diff=-1] threshold=[与正文色差 ≥3 色阶，1 px 竖线] note=[光标画刷回读；形状/闪烁未取样]

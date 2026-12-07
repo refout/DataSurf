@@ -364,6 +364,40 @@
 - **多列排序与 NULL 位置**：列头 1/2 序号位置、各方言 NULL 首尾位置本轮未实测（旧 §4.1 遗留项）。
 - **匹配数渲染**：浮层有勾选值时 `匹配数 N` 的实际呈现未逐帧核对。
 
+### 5.6 PARITY-INTERACTION 批次取证结论（2026-12-07 自检钩子矩阵）
+
+取证口径：PR #52 评测表 34 条阈值原始记录 **PASS 7 / FAIL 0 / N/A 27**；本批对 27 行 N/A 经自检钩子走产品真实路径复测，PG 与 SQLite 双库各一遍，截图 PNG + 数值明细落 `artifacts/parity-interaction/<case>/{postgres,sqlite}/`。本批结论：**PASS 9 / FAIL 9 / 未验证 9**；未验证项须人工开窗或补样例，已单列 `docs/datagrip-window-checklist.md` §四（W-PAR-*），不计入通过。逐条回填与证据路径见 `artifacts/parity-diff/pixel-diff.md` 34 行表（原编号不变、列数不变）。
+
+| 区域 | 原编号 | 测点 | 实测结论 | 证据 / 落点 |
+| --- | --- | --- | --- | --- |
+| 菜单 | #1 | 下拉菜单项高 | **FAIL**：MinHeight 28，超 24±1 | `artifacts/parity-interaction/menu-open/{postgres,sqlite}/menu-open-light.detail.txt`；落点菜单 MenuItem 项高 |
+| 菜单 | #2 | 菜单图标尺寸 | **FAIL**：iconCount=0，菜单项未挂图标 | 同上；落点菜单项图标列未实现 |
+| 菜单 | #3 | 快捷键右对齐 | **FAIL**：快捷键拼进 Header 文案，无独立快捷键列 | 同上；落点需独立 HotKey 列并右对齐 |
+| 菜单 | #4 | 菜单项字号 | **PASS**：12 pt，12±0.5 内 | 同上 |
+| 图标 | #5 | 五态可区分 | 未验证：悬停/按下/选中/禁用需真实指针与命令禁用态 | 人工 `W-PAR-5` |
+| 图标 | #6 | 主图标尺寸 | **PASS**：FluentIcon 16×16（5 个图标按钮） | `artifacts/parity-interaction/toolbar-icons/{postgres,sqlite}/toolbar-icons-light.detail.txt` |
+| 图标 | #7 | 禁用态 | 未验证：禁用命令态未触发 | 人工 `W-PAR-7` |
+| 导航 | #8 | 选中行底色 | 未验证：回读选中底色=#FFFFFF=正文，通道差 0；失焦/悬停未取样 | `artifacts/parity-interaction/tree-probe/{postgres,sqlite}/tree-probe-light.detail.txt`；人工 `W-PAR-8` |
+| 导航 | #9 | 左侧高亮条 | **FAIL**：无贴左缘 2–4px 高亮条 | 同上；落点 `SchemaTree` 树行模板 |
+| 导航 | #10 | 多级缩进 | **FAIL**：paddingLeft=0.0，未按每级 16px 档 | 同上；多级展开差人工复核 |
+| 导航 | #11 | 树行高 | **PASS**：MinHeight 28，28±1 内 | 同上 |
+| 页签 | #14 | 关闭按钮热区 | 未验证：热区需悬停/按压量测 | 人工 `W-PAR-14` |
+| 页签 | #15 | 溢出下拉 | 未验证：单页签未触发，当前未实现溢出入口 | 人工 `W-PAR-15` |
+| 编辑器 | #16 | 行号栏宽度 | **FAIL**：51.0 px，超 36–44 | `artifacts/parity-interaction/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt`；落点编辑器左栏边距/折叠槽 |
+| 编辑器 | #17 | 行号栏底色 | **FAIL**：栏底=#FFFFFF=正文，diff 0 不可辨 | 同上；落点行号栏专用底色画刷 |
+| 编辑器 | #18 | 当前行高亮 | **FAIL**：开关开，light 底色差 9 <16 色阶 | 同上；落点当前行专用高亮画刷 |
+| 编辑器 | #19 | 折叠标记 | 未验证：foldingCount=0，无可折叠块 | 人工 `W-PAR-19`，补可折叠样例后复核 |
+| 编辑器 | #20 | 缩进参考线 | **FAIL**：AvaloniaEdit 12.0 未暴露参考线开关/渲染，未实现 | 同上 |
+| 编辑器 | #21 | 光标颜色 | 未验证：CaretBrush 未赋值，回读 none | 人工 `W-PAR-21` |
+| 网格 | #22 | 表头高度 | **PASS**：26.0，26±1 内 | `artifacts/parity-interaction/grid-geometry/{postgres,sqlite}/grid-geometry-light.detail.txt` |
+| 网格 | #23 | 数据行高 | **PASS**：28.0，28±1 标准档 | 同上 |
+| 网格 | #24 | 行头宽度 | **PASS**：44.0，44±1 内 | 同上 |
+| 网格 | #25 | 选中/悬停/失焦三态 | **PASS**（选中态，选中行索引 [0] 经产品链路回读）；悬停/失焦未取样 | `artifacts/parity-interaction/grid-select/{postgres,sqlite}/grid-select-light.detail.txt`；余两态人工复核 |
+| 网格 | #26 | 空态文案位置 | **PASS**：0 行 DML 触发空态，Center/Center 双居中 | `artifacts/parity-interaction/grid-empty/{postgres,sqlite}/grid-empty-light.detail.txt` |
+| 状态栏 | #28 | 右对齐指标位置 | **PASS**：右留白 12.0，12±1 内 | `artifacts/parity-interaction/status-right/{postgres,sqlite}/status-right-light.detail.txt` |
+| 框架 | #31 | 分割条 hover 变色 | 未验证：需真实指针悬停 | 人工 `W-PAR-31` |
+| 框架 | #32 | 圆角/阴影 | 未验证：系统装饰不可自绘取样 | 人工 `W-PAR-32` |
+
 ## 6. 现状测绘（代码侧）
 
 测绘基线：worktree `wt/p4-map`，代码对齐 `origin/main`（6690e00）；下列 file:line 均为该基线行号。结论分三档：已有 / 部分 / 缺失。

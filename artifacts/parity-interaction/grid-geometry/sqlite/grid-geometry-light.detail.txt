@@ -1,0 +1,12 @@
+﻿case=grid-geometry
+provider=sqlite
+theme=light
+time=2026-12-07T22:09:46.8771112+08:00
+headerHeight=26.0
+rowHeight=28.0
+rowHeaderWidth=44.0
+columns=3
+rows=8
+verdict #22 PASS measured=[26.0] threshold=[26±1 px] note=[表头物理高度回读]
+verdict #23 PASS measured=[28.0] threshold=[28±1 px（标准档）] note=[数据行物理高度回读]
+verdict #24 PASS measured=[44.0] threshold=[44±1 px] note=[行号栏物理宽度回读]

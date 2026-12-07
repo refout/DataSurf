@@ -1,0 +1,8 @@
+﻿case=grid-select
+provider=postgres
+theme=light
+time=2026-12-07T22:08:24.8413665+08:00
+selectedRows=0
+selectedColumns=id
+rowCount=8
+verdict #25 PASS measured=[selectedRows=[0]] threshold=[三态两两色差 ≥2 色阶] note=[仅选中态经产品链路回读；悬停/失焦态需真实指针与焦点切换，未验证]

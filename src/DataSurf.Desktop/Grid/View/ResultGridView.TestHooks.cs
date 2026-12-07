@@ -10,4 +10,33 @@ internal sealed partial class ResultGridView
         && ImportCsvRequested is not null
         && ColumnOptionsRequested is not null;
 
+    /// <summary>PARITY 取证回读：列表头物理高度（DIP）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal double ParityHeaderHeightForTest => _grid.ColumnHeaderHeight;
+
+    /// <summary>PARITY 取证回读：数据行物理高度（DIP）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal double ParityRowHeightForTest => _grid.RowHeight;
+
+    /// <summary>PARITY 取证回读：行号栏物理宽度（DIP）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal double ParityRowHeaderWidthForTest => _grid.RowHeaderWidth;
+
+    /// <summary>PARITY 取证回读：当前可见列数。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal int ParityColumnCountForTest => _grid.Columns.Count;
+
+    /// <summary>PARITY 取证回读：空态文案。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string ParityEmptyTextForTest => _empty.Text ?? string.Empty;
+
+    /// <summary>PARITY 取证回读：空态文案对齐方式（水平/垂直）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string ParityEmptyAlignForTest =>
+        _empty.HorizontalAlignment + "/" + _empty.VerticalAlignment;
+
+    /// <summary>PARITY 取证回读：空态文案是否可见。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool ParityEmptyVisibleForTest => _empty.IsVisible;
+
 }

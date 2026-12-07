@@ -1,4 +1,6 @@
+using System.Globalization;
 using Avalonia.Controls;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using DataSurf.Abstractions;
 
@@ -145,5 +147,47 @@ internal sealed partial class SchemaTree
             }
         }
     }
+
+    /// <summary>PARITY 取证：选中第一棵可用节点，回读选中态底色、左侧高亮条、缩进与行高。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string ParityTreeStateForTest()
+    {
+        var rootItems = _view.Items.OfType<TreeViewItem>().ToArray();
+        var selected = _view.SelectedItem as TreeViewItem ?? rootItems.FirstOrDefault();
+        if (selected is null)
+        {
+            return "TREE items=0";
+        }
+
+        _view.SelectedItem = selected;
+        var barBorders = selected.GetVisualDescendants()
+            .OfType<Border>()
+            .Count(static border => border.Width is >= 2 and <= 4);
+        var barRects = selected.GetVisualDescendants()
+            .OfType<Avalonia.Controls.Shapes.Rectangle>()
+            .Count(static rect => rect.Width is >= 2 and <= 4);
+
+        var background = BrushHex(selected.Background);
+        var padding = selected.Padding;
+        var minHeight = selected.MinHeight;
+        var label = selected.Header is Control headerControl
+            ? headerControl.GetType().Name
+            : selected.Header?.ToString() ?? string.Empty;
+        return string.Join(
+            "\n",
+            [
+                $"rootItems={rootItems.Length}",
+                $"selected=[{label}]",
+                $"selectedBackground={background}",
+                $"highlightBars={barBorders + barRects}",
+                $"paddingLeft={padding.Left.ToString("F1", CultureInfo.InvariantCulture)}",
+                $"minHeight={(double.IsNaN(minHeight) ? "inherit" : minHeight.ToString("F1", CultureInfo.InvariantCulture))}",
+            ]);
+    }
+
+    private static string BrushHex(IBrush? brush) =>
+        brush is SolidColorBrush solid
+            ? $"#{solid.Color.R:X2}{solid.Color.G:X2}{solid.Color.B:X2}"
+            : "none";
 
 }
