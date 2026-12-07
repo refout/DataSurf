@@ -236,10 +236,10 @@ internal sealed partial class ResultGridView
         root.Items.Add(MenuItem("置 NULL", _ => SetNullFallback()));
 
         var paging = new MenuItem { Header = "悬浮分页条" };
-        paging.Items.Add(PagingItem("编辑器工具栏", FloatingPagingDock.EditorToolbar));
-        paging.Items.Add(PagingItem("网格左侧", FloatingPagingDock.GridLeft));
-        paging.Items.Add(PagingItem("网格居中", FloatingPagingDock.GridCenter));
-        paging.Items.Add(PagingItem("网格右侧", FloatingPagingDock.GridRight));
+        paging.Items.Add(PagingItem(PagingDockText(FloatingPagingDock.EditorToolbar), FloatingPagingDock.EditorToolbar));
+        paging.Items.Add(PagingItem(PagingDockText(FloatingPagingDock.GridLeft), FloatingPagingDock.GridLeft));
+        paging.Items.Add(PagingItem(PagingDockText(FloatingPagingDock.GridCenter), FloatingPagingDock.GridCenter));
+        paging.Items.Add(PagingItem(PagingDockText(FloatingPagingDock.GridRight), FloatingPagingDock.GridRight));
         paging.Items.Add(new Separator());
         paging.Items.Add(MenuItem("隐藏分页条", _ => DisableFloatingToolbar()));
         paging.Items.Add(MenuItem("自定义分页条…", _ => CustomizeFloatingToolbar()));

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Core.Results.GridParity;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
 
@@ -125,11 +126,11 @@ internal sealed partial class ResultGridView
     private void OpenRowCountMenu(Control anchor)
     {
         var flyout = new MenuFlyout();
-        var copyCount = new MenuItem { Header = "复制行计数" };
-        copyCount.Click += (_, _) => _ = CopyTextAsync(VisibleRowCount + " 行");
-        var firstRow = new MenuItem { Header = "跳到首行" };
+        var copyCount = new MenuItem { Header = Ui.T("Grid Row Count Copy Count") };
+        copyCount.Click += (_, _) => _ = CopyTextAsync(Ui.T("Grid Row Count Text", VisibleRowCount));
+        var firstRow = new MenuItem { Header = Ui.T("Grid Row Count Go To First") };
         firstRow.Click += (_, _) => GoToEdgeRow(last: false);
-        var lastRow = new MenuItem { Header = "跳到末行" };
+        var lastRow = new MenuItem { Header = Ui.T("Grid Row Count Go To Last") };
         lastRow.Click += (_, _) => GoToEdgeRow(last: true);
         flyout.Items.Add(copyCount);
         flyout.Items.Add(firstRow);
@@ -156,7 +157,7 @@ internal sealed partial class ResultGridView
         _pagingEnabled = true;
         ApplyPagingBarLayout();
         RefreshPagingStatus();
-        StatusRequested?.Invoke("悬浮分页条：" + PagingDockText(dock));
+        StatusRequested?.Invoke(Ui.T("Grid Floating Bar Dock Status", PagingDockText(dock)));
     }
 
     /// <summary>Console.TableResult.DisableGridFloatingToolbar：整体隐藏悬浮分页条。</summary>
@@ -164,7 +165,7 @@ internal sealed partial class ResultGridView
     {
         _pagingEnabled = false;
         ApplyPagingBarLayout();
-        StatusRequested?.Invoke("已隐藏悬浮分页条；可通过“自定义悬浮分页条”恢复");
+        StatusRequested?.Invoke(Ui.T("Grid Floating Bar Hidden Status"));
     }
 
     /// <summary>Console.TableResult.CustomizeGridFloatingToolbar：恢复分页条并打开落点/显隐自定义浮层。</summary>
@@ -177,7 +178,7 @@ internal sealed partial class ResultGridView
             OpenPagingCustomizeFlyout(_pagingBar);
         }
 
-        StatusRequested?.Invoke("自定义悬浮分页条：选择停靠位置或隐藏");
+        StatusRequested?.Invoke(Ui.T("Grid Floating Bar Customize Status"));
     }
 
     private void OpenPagingCustomizeFlyout(Control anchor)
@@ -201,7 +202,7 @@ internal sealed partial class ResultGridView
         }
 
         flyout.Items.Add(new Separator());
-        var hide = new MenuItem { Header = "隐藏悬浮分页条" };
+        var hide = new MenuItem { Header = Ui.T("Grid Floating Bar Hide") };
         hide.Click += (_, _) => DisableFloatingToolbar();
         flyout.Items.Add(hide);
 
@@ -251,10 +252,10 @@ internal sealed partial class ResultGridView
 
     private static string PagingDockText(FloatingPagingDock dock) => dock switch
     {
-        FloatingPagingDock.EditorToolbar => "编辑器工具栏",
-        FloatingPagingDock.GridCenter => "网格居中",
-        FloatingPagingDock.GridRight => "网格右侧",
-        _ => "网格左侧",
+        FloatingPagingDock.EditorToolbar => Ui.T("Grid Floating Bar Dock Editor Toolbar"),
+        FloatingPagingDock.GridCenter => Ui.T("Grid Floating Bar Dock Grid Center"),
+        FloatingPagingDock.GridRight => Ui.T("Grid Floating Bar Dock Grid Right"),
+        _ => Ui.T("Grid Floating Bar Dock Grid Left"),
     };
 
     /// <summary>自检：回读停靠位置、显隐与对齐方式。</summary>

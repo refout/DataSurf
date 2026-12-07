@@ -8,6 +8,7 @@ using Avalonia.Media;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
 using DataSurf.Core.Results.GridParity;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
 
@@ -118,7 +119,7 @@ internal sealed partial class ResultGridView
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Center,
         };
-        ToolTip.SetTip(filter, "筛选此列…");
+        ToolTip.SetTip(filter, Ui.T("Grid Filter Column Tooltip"));
 
         var flyout = new Flyout
         {
@@ -141,7 +142,7 @@ internal sealed partial class ResultGridView
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Center,
         };
-        ToolTip.SetTip(sortButton, "单击选中整列；Alt+单击追加升序；Alt+双击追加降序");
+        ToolTip.SetTip(sortButton, Ui.T("Grid Header Gesture Tooltip"));
         sortButton.PointerPressed += (_, e) =>
         {
             HandleHeaderGesture(index, false, e.KeyModifiers.HasFlag(KeyModifiers.Alt),

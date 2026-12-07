@@ -2631,4 +2631,142 @@
   <data name="Conflict Suggestion">
     <value>suggested: {0}</value>
   </data>
+  <data name="Grid Column Copy Name">
+    <value>Copy Column Name</value>
+  </data>
+  <data name="Grid Column Select">
+    <value>Select Column</value>
+  </data>
+  <data name="Grid Column Pin">
+    <value>Pin Column</value>
+  </data>
+  <data name="Grid Column Pin Through">
+    <value>Pin Column and Columns Before It</value>
+  </data>
+  <data name="Grid Column Hide">
+    <value>Hide Column</value>
+  </data>
+  <data name="Grid Column Hide Others">
+    <value>Hide Other Columns</value>
+  </data>
+  <data name="Grid Column Manage">
+    <value>Manage Columns</value>
+  </data>
+  <data name="Grid Column Pivot Values">
+    <value>Pivot Values</value>
+  </data>
+  <data name="Grid Column Reset Width">
+    <value>Reset Column Width</value>
+  </data>
+  <data name="Grid Column Fit To Viewport">
+    <value>Fit Column to Viewport</value>
+  </data>
+  <data name="Grid Column Order Ascending">
+    <value>Order By Ascending</value>
+  </data>
+  <data name="Grid Column Order Descending">
+    <value>Order By Descending</value>
+  </data>
+  <data name="Grid Column Add To Order By Ascending">
+    <value>Add to ORDER BY Ascending</value>
+  </data>
+  <data name="Grid Column Add To Order By Descending">
+    <value>Add to ORDER BY Descending</value>
+  </data>
+  <data name="Grid Column Local Filter">
+    <value>Set Local Filter…</value>
+  </data>
+  <data name="Grid Column Clear Sort">
+    <value>Clear Sorting</value>
+  </data>
+  <data name="Grid Column Highlight Language">
+    <value>Set Highlighting Language</value>
+  </data>
+  <data name="Grid Column Manage Disabled Reason">
+    <value>The column management panel is not wired yet; the desktop UI slot is pending.</value>
+  </data>
+  <data name="Grid Column Pivot Disabled Reason">
+    <value>The pivot view is not wired yet; the desktop UI slot is pending.</value>
+  </data>
+  <data name="Grid Column Highlight Language Disabled Reason">
+    <value>This column's language is used only for text coloring; a language switch entry is not provided yet.</value>
+  </data>
+  <data name="Grid Filter Popup Title">
+    <value>Local filter for {0}</value>
+  </data>
+  <data name="Grid Filter Popup Value Header">
+    <value>Value</value>
+  </data>
+  <data name="Grid Filter Popup Count Header">
+    <value>Count</value>
+  </data>
+  <data name="Grid Filter Popup Select Hint">
+    <value>Filter rows by selecting a checkbox</value>
+  </data>
+  <data name="Grid Filter Popup Matched">
+    <value>Matches: {0}</value>
+  </data>
+  <data name="Grid Order Bar Prefix">
+    <value>ORDER BY </value>
+  </data>
+  <data name="Grid Order By Descending Token">
+    <value>DESC</value>
+  </data>
+  <data name="Grid Order Clear Accessible Name">
+    <value>Clear sorting</value>
+  </data>
+  <data name="Grid Row Pill">
+    <value>{0} rows ⋮</value>
+  </data>
+  <data name="Grid Row Count Text">
+    <value>{0} rows</value>
+  </data>
+  <data name="Grid Status Sum">
+    <value>SUM: {0}  {1} cells  {2} rows</value>
+  </data>
+  <data name="Grid Row Count Copy Count">
+    <value>Copy Row Count</value>
+  </data>
+  <data name="Grid Row Count Go To First">
+    <value>Go to First Row</value>
+  </data>
+  <data name="Grid Row Count Go To Last">
+    <value>Go to Last Row</value>
+  </data>
+  <data name="Grid Action Not Wired">
+    <value>This column action is not wired yet.</value>
+  </data>
+  <data name="Grid Select Column Before Filter">
+    <value>Select a column before opening the filter</value>
+  </data>
+  <data name="Grid Header Gesture Tooltip">
+    <value>Click to select the column; Alt+click appends ascending sort; Alt+double-click appends descending sort</value>
+  </data>
+  <data name="Grid Filter Column Tooltip">
+    <value>Filter this column…</value>
+  </data>
+  <data name="Grid Floating Bar Dock Editor Toolbar">
+    <value>Editor toolbar</value>
+  </data>
+  <data name="Grid Floating Bar Dock Grid Left">
+    <value>Grid left</value>
+  </data>
+  <data name="Grid Floating Bar Dock Grid Center">
+    <value>Grid center</value>
+  </data>
+  <data name="Grid Floating Bar Dock Grid Right">
+    <value>Grid right</value>
+  </data>
+  <data name="Grid Floating Bar Hide">
+    <value>Hide floating paging bar</value>
+  </data>
+  <data name="Grid Floating Bar Hidden Status">
+    <value>Floating paging bar hidden; restore it from the “Customize floating paging bar” command</value>
+  </data>
+  <data name="Grid Floating Bar Customize Status">
+    <value>Customize floating paging bar: choose a dock position or hide it</value>
+  </data>
+  <data name="Grid Floating Bar Dock Status">
+    <value>Floating paging bar: {0}</value>
+  </data>
 </root>

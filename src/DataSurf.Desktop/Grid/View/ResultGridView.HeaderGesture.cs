@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
@@ -108,6 +109,7 @@ internal sealed partial class ResultGridView
             Padding = new Thickness(4, 0),
             VerticalAlignment = VerticalAlignment.Center,
         };
+        AutomationProperties.SetName(_orderClear, OrderBarSpec.ClearAccessibleName);
         _orderClear.Click += (_, _) => HandleClearSort();
 
         var row = new DockPanel { LastChildFill = true, Children = { _orderBarText, _orderClear } };

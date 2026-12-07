@@ -2631,4 +2631,142 @@
   <data name="Conflict Suggestion">
     <value>建议：{0}</value>
   </data>
+  <data name="Grid Column Copy Name">
+    <value>复制列名称</value>
+  </data>
+  <data name="Grid Column Select">
+    <value>选择列</value>
+  </data>
+  <data name="Grid Column Pin">
+    <value>固定列</value>
+  </data>
+  <data name="Grid Column Pin Through">
+    <value>将列及之前的列固定</value>
+  </data>
+  <data name="Grid Column Hide">
+    <value>隐藏列</value>
+  </data>
+  <data name="Grid Column Hide Others">
+    <value>隐藏其他列</value>
+  </data>
+  <data name="Grid Column Manage">
+    <value>管理列</value>
+  </data>
+  <data name="Grid Column Pivot Values">
+    <value>列值透视图</value>
+  </data>
+  <data name="Grid Column Reset Width">
+    <value>重置列宽</value>
+  </data>
+  <data name="Grid Column Fit To Viewport">
+    <value>使列适应窗口</value>
+  </data>
+  <data name="Grid Column Order Ascending">
+    <value>ORDER BY 升序</value>
+  </data>
+  <data name="Grid Column Order Descending">
+    <value>ORDER BY 降序</value>
+  </data>
+  <data name="Grid Column Add To Order By Ascending">
+    <value>添加到 ORDER BY 升序</value>
+  </data>
+  <data name="Grid Column Add To Order By Descending">
+    <value>添加到 ORDER BY 降序</value>
+  </data>
+  <data name="Grid Column Local Filter">
+    <value>设置本地筛选器…</value>
+  </data>
+  <data name="Grid Column Clear Sort">
+    <value>清除排序</value>
+  </data>
+  <data name="Grid Column Highlight Language">
+    <value>设置高亮显示语言</value>
+  </data>
+  <data name="Grid Column Manage Disabled Reason">
+    <value>列管理面板尚未接入，待桌面 UI 槽位补齐</value>
+  </data>
+  <data name="Grid Column Pivot Disabled Reason">
+    <value>透视图视图尚未接入，待桌面 UI 槽位补齐</value>
+  </data>
+  <data name="Grid Column Highlight Language Disabled Reason">
+    <value>当前列语言仅作文本着色，尚未提供语言切换入口</value>
+  </data>
+  <data name="Grid Filter Popup Title">
+    <value>{0} 的本地筛选器</value>
+  </data>
+  <data name="Grid Filter Popup Value Header">
+    <value>值</value>
+  </data>
+  <data name="Grid Filter Popup Count Header">
+    <value>计数</value>
+  </data>
+  <data name="Grid Filter Popup Select Hint">
+    <value>选择一个复选框来筛选行</value>
+  </data>
+  <data name="Grid Filter Popup Matched">
+    <value>匹配数 {0}</value>
+  </data>
+  <data name="Grid Order Bar Prefix">
+    <value>ORDER BY </value>
+  </data>
+  <data name="Grid Order By Descending Token">
+    <value>DESC</value>
+  </data>
+  <data name="Grid Order Clear Accessible Name">
+    <value>清除排序</value>
+  </data>
+  <data name="Grid Row Pill">
+    <value>{0} 行 ⋮</value>
+  </data>
+  <data name="Grid Row Count Text">
+    <value>{0} 行</value>
+  </data>
+  <data name="Grid Status Sum">
+    <value>SUM: {0}  {1} 个单元  {2} 行</value>
+  </data>
+  <data name="Grid Row Count Copy Count">
+    <value>复制行计数</value>
+  </data>
+  <data name="Grid Row Count Go To First">
+    <value>跳到首行</value>
+  </data>
+  <data name="Grid Row Count Go To Last">
+    <value>跳到末行</value>
+  </data>
+  <data name="Grid Action Not Wired">
+    <value>该列操作尚未接入</value>
+  </data>
+  <data name="Grid Select Column Before Filter">
+    <value>先选中一列再打开筛选</value>
+  </data>
+  <data name="Grid Header Gesture Tooltip">
+    <value>单击选中整列；Alt+单击追加升序；Alt+双击追加降序</value>
+  </data>
+  <data name="Grid Filter Column Tooltip">
+    <value>筛选此列…</value>
+  </data>
+  <data name="Grid Floating Bar Dock Editor Toolbar">
+    <value>编辑器工具栏</value>
+  </data>
+  <data name="Grid Floating Bar Dock Grid Left">
+    <value>网格左侧</value>
+  </data>
+  <data name="Grid Floating Bar Dock Grid Center">
+    <value>网格居中</value>
+  </data>
+  <data name="Grid Floating Bar Dock Grid Right">
+    <value>网格右侧</value>
+  </data>
+  <data name="Grid Floating Bar Hide">
+    <value>隐藏悬浮分页条</value>
+  </data>
+  <data name="Grid Floating Bar Hidden Status">
+    <value>已隐藏悬浮分页条；可通过“自定义悬浮分页条”恢复</value>
+  </data>
+  <data name="Grid Floating Bar Customize Status">
+    <value>自定义悬浮分页条：选择停靠位置或隐藏</value>
+  </data>
+  <data name="Grid Floating Bar Dock Status">
+    <value>悬浮分页条：{0}</value>
+  </data>
 </root>
