@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Core.Results.GridParity;
+using DataSurf.Desktop.Grid.Paging;
 using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
@@ -31,6 +32,10 @@ internal sealed partial class ResultGridView
     private bool _pagingEnabled = true;
     private Border? _rowCountPill;
     private TextBlock? _rowCountPillText;
+    private Border? _pagingToolbarStrip;
+    private StackPanel? _pagingToolbarHost;
+    private Panel? _pagingOverlayHost;
+    private GridPagingBar? _pagingSizeBar;
 
     /// <summary>当前悬浮分页条停靠位置。</summary>
     public FloatingPagingDock PagingDock => _pagingDock;
@@ -73,13 +78,19 @@ internal sealed partial class ResultGridView
         var customize = new Button { Content = "⚙", MinWidth = 28, MinHeight = 26, FontSize = 12 };
         customize.Click += (_, _) => OpenPagingCustomizeFlyout(customize);
 
-        var pageSize = BuildPageSizeButton();
+        _pagingSizeBar = new GridPagingBar
+        {
+            PageSize = PageSize,
+            DefaultPageSize = DefaultPageSize,
+        };
+        _pagingSizeBar.PageSizeChanged += ApplyPageSize;
+        _pagingSizeBar.ChangeDefaultRequested += size => ChangeDefaultPageSizeRequested?.Invoke(size);
 
         var row = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 4,
-            Children = { prev, _pagingStatus, pageSize, next, customize },
+            Children = { prev, _pagingStatus, _pagingSizeBar, next, customize },
         };
 
         _pagingBar = new Border
@@ -243,6 +254,57 @@ internal sealed partial class ResultGridView
                 _pagingBar.HorizontalAlignment = HorizontalAlignment.Left;
                 _pagingBar.Margin = new Thickness(8, 0, 0, 8);
                 break;
+        }
+    }
+
+    /// <summary>构建数据编辑器工具条区的分页条承载条；仅落点为编辑器工具栏时显示。</summary>
+    private Border BuildPagingToolbarStrip()
+    {
+        _pagingToolbarHost = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 4,
+            Margin = new Thickness(8, 2),
+        };
+        _pagingToolbarStrip = new Border
+        {
+            Background = Palette.SurfaceAlt,
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 0, 0, 1),
+            Child = _pagingToolbarHost,
+            IsVisible = false,
+        };
+        return _pagingToolbarStrip;
+    }
+
+    /// <summary>按落点把分页条挂到浮层覆盖层或工具条承载条；切换父容器前先摘除旧父级。</summary>
+    private void ReparentPagingBar()
+    {
+        if (_pagingBar is null)
+        {
+            return;
+        }
+
+        var inToolbar = _pagingDock == FloatingPagingDock.EditorToolbar;
+        var target = inToolbar ? (Panel?)_pagingToolbarHost : _pagingOverlayHost;
+        if (target is null)
+        {
+            return;
+        }
+
+        if (_pagingBar.Parent is Panel oldParent && !ReferenceEquals(oldParent, target))
+        {
+            oldParent.Children.Remove(_pagingBar);
+        }
+
+        if (_pagingBar.Parent is null)
+        {
+            target.Children.Add(_pagingBar);
+        }
+
+        if (_pagingToolbarStrip is not null)
+        {
+            _pagingToolbarStrip.IsVisible = inToolbar;
         }
     }
 

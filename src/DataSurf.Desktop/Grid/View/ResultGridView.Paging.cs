@@ -110,6 +110,57 @@ internal sealed partial class ResultGridView
     /// <summary>视图分页大小；0 表示不分页。分页只换选中与滚动位置，不改结果集。</summary>
     public int PageSize { get; set; } = DefaultPageSize;
 
+    /// <summary>构造期套入静态默认口径：每页行数与落点一并落到当前网格。</summary>
+    internal void ApplyPagingDefaults()
+    {
+        PageSize = DefaultPageSize;
+        ApplyPagingPosition();
+        SyncPagingSizeBar();
+    }
+
+    /// <summary>设置窗 Apply 后只刷新落点；当前网格会话内改过的每页行数保留不动。</summary>
+    internal void ApplyPagingPosition()
+    {
+        _pagingDock = DefaultPagingDock;
+        ApplyPagingBarLayout();
+    }
+
+    private void SyncPagingSizeBar()
+    {
+        if (_pagingSizeBar is not null)
+        {
+            _pagingSizeBar.PageSize = PageSize;
+            _pagingSizeBar.DefaultPageSize = DefaultPageSize;
+            _pagingSizeBar.Refresh();
+        }
+    }
+
+    private void ApplyPageSize(int size)
+    {
+        PageSize = size;
+        RefreshPagingStatus();
+        SyncPagingSizeBar();
+    }
+
+    /// <summary>偏好设置位置串 → 落点枚举；非法值回落左下浮动。</summary>
+    internal static FloatingPagingDock DockFromSetting(string? position) =>
+        (position ?? string.Empty).ToLowerInvariant() switch
+        {
+            "gridbottom" => FloatingPagingDock.GridCenter,
+            "gridright" => FloatingPagingDock.GridRight,
+            "editortoolbar" => FloatingPagingDock.EditorToolbar,
+            _ => FloatingPagingDock.GridLeft,
+        };
+
+    /// <summary>落点枚举 → 偏好设置位置串。</summary>
+    internal static string SettingFromDock(FloatingPagingDock dock) => dock switch
+    {
+        FloatingPagingDock.GridCenter => "gridBottom",
+        FloatingPagingDock.GridRight => "gridRight",
+        FloatingPagingDock.EditorToolbar => "editorToolbar",
+        _ => "gridLeft",
+    };
+
     public int PageCount => PageSize <= 0 || _rows.Count == 0
         ? 1
         : (_rows.Count + PageSize - 1) / PageSize;
