@@ -17,6 +17,7 @@ internal sealed partial class SelfCheckRunner
         IClassicDesktopStyleApplicationLifetime desktop,
         string path)
     {
+        DataSurf.Desktop.App.SnapshotSink = new UiSnapshotSink();
         var failed = 0;
         try
         {

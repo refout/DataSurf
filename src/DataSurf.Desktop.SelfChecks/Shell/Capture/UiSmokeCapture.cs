@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 
-namespace DataSurf.Desktop.Shell.Capture;
+namespace DataSurf.Desktop.SelfChecks.Shell.Capture;
 
 /// <summary>
 /// UI 冒烟截图辅助：把指定控件渲成 PNG 落到产物目录；渲染失败只记日志，不回抛打断主流程。

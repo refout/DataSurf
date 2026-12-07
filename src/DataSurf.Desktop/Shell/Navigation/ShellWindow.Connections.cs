@@ -2,6 +2,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using DataSurf.Abstractions;
 using DataSurf.Core.Connections;
+using DataSurf.Desktop.Diagnostics;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 /// <summary>
@@ -281,7 +282,7 @@ internal sealed partial class ShellWindow
             databases,
             DatabaseName(profile),
             schemaLoader);
-        if (Environment.GetEnvironmentVariable("DS_UI_CONN_EDIT") is { Length: > 0 })
+        if (EnvSwitches.UiConnEdit is not null)
         {
             dialog.Show(this);
             DebugConnectionDialog = dialog;

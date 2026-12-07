@@ -1,18 +1,15 @@
 using Avalonia.Controls;
-using DataSurf.Abstractions;
 using DataSurf.Core.Settings;
+using DataSurf.Desktop.Diagnostics;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 
 /// <summary>
-/// UI 冒烟专用的薄钩子：只把既有私有成员/既有自检入口暴露给 <see cref="UiSmokeRunner"/>，
-/// 不改业务行为；控件一律显式构造，不走反射装配。
+/// 自检/冒烟最小驱动钩子：只把既有私有成员暴露给注入的自检入口，不改业务行为；
+/// 控件一律显式构造，不走反射装配。截图一律走 <see cref="IUiSnapshotSink"/> 注入点，不在此分部落盘。
 /// </summary>
 internal sealed partial class ShellWindow
 {
-    /// <summary>当前会话（自检只读口径同 <see cref="SessionForDebug"/>）。</summary>
-    internal IDbSession? UiSmokeSession => _session;
-
     /// <summary>界面偏好模型落盘口径。</summary>
     internal UiSettings UiSmokeSettings => _settings;
 

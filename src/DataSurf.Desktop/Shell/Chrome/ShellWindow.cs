@@ -12,6 +12,7 @@ using DataSurf.Core;
 using DataSurf.Core.Audit;
 using DataSurf.Core.History;
 using DataSurf.Core.Settings;
+using DataSurf.Desktop.Diagnostics;
 using DataSurf.Sql.Structure;
 using DataSurf.Workspace;
 
@@ -544,7 +545,7 @@ internal sealed partial class ShellWindow : Window
                 ShowToast("偏好文件损坏，已回退默认设置");
             }
 
-            if (Environment.GetEnvironmentVariable("DS_UI_SKIP_RECOVERY") != "1")
+            if (!EnvSwitches.UiSkipRecovery)
             {
                 await RestoreRecoveryAsync();
             }

@@ -1,5 +1,4 @@
-using Avalonia;
-using Avalonia.Media.Imaging;
+using DataSurf.Desktop.Diagnostics;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 
@@ -43,17 +42,16 @@ internal sealed partial class ShellWindow
         await Task.Delay(400);
         window.SelectForTest(0);
         Console.WriteLine("FHIST_WINDOW=" + window.Title + " " + window.Bounds.Width + "x" + window.Bounds.Height);
-        if (Environment.GetEnvironmentVariable("DS_UI_FHIST_SHOT") is { Length: > 0 } shot)
+        var shot = EnvSwitches.UiFileHistoryShot;
+        if (shot is not null)
         {
             var width = (int)Math.Max(window.Bounds.Width, 320);
             var height = (int)Math.Max(window.Bounds.Height, 240);
-            using var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
-            bitmap.Render(window);
-            bitmap.Save(shot, PngBitmapEncoderOptions.Default);
+            App.SnapshotSink?.Capture(window, new UiSnapshotOptions("fhist", shot, width, height, "FHIST"));
             Console.WriteLine("FHIST_SHOT=" + shot);
         }
 
-        if (Environment.GetEnvironmentVariable("DS_UI_FHIST_RESTORE") == "1")
+        if (EnvSwitches.UiFileHistoryRestore)
         {
             var versions = _fileHistory.List(path);
             var oldest = _fileHistory.Read(path, versions[^1].Id) ?? string.Empty;

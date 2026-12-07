@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Media.Imaging;
 
-namespace DataSurf.Desktop.Shell.Capture;
+namespace DataSurf.Desktop.SelfChecks.Shell.Capture;
 
 /// <summary>B13 无人值守截图：把窗口 / 控件离屏渲染成 PNG，落到 artifacts\ui-b13 目录。</summary>
 internal static class Tree5bSnapshot
