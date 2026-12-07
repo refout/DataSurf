@@ -310,10 +310,10 @@
 
 | 项 | 内容 |
 | --- | --- |
-| DataGrip 实测 | 截图清点 16 条动作项（分组标题 `ORDER BY`、`添加到 ORDER BY` 不计入项数）；任务下发口径记 14 项，与截图清点差 2，计数口径列入 §5.5 待复核。 |
+| DataGrip 实测 | **2026-12-07 右键列头实拍 7 项**：复制列名称 / 选择列 `Ctrl+W` / 固定列 / 将此列及之前的列固定 / 隐藏列 / 隐藏其他列 / 管理列… `Ctrl+F12`。此前按截图清点的 16 条与任务下发口径 14 项均高于本次实拍，计数口径见 §5.5。 |
 | DataSurf 现状 | `ColumnHeaderMenu.cs:20-36` 共 17 项；置灰 3 项：`ManageColumns:26`、`PivotValues:27`、`HighlightLanguage:36`；「使列适应窗口」`FitColumnWidthToViewport:29`；「添加到 ORDER BY」拆 `AddToOrderByAscending:32` / `AddToOrderByDescending:33`；桌面接线 `ResultGridView.HeaderMenu.cs:31-105`。 |
-| 条目级差异 | ① DG 的「使列适应窗口」（action `FitColumnWidthToViewport`）已补，实现为按列头与已载入单元格文本估算宽度并 `Clamp(48, 480)`；② DG 把「添加到 ORDER BY」拆升序 / 降序两条，已对齐；③ repo 仍多出「列值透视图」置灰项（`ColumnHeaderMenu.cs:27`），DG 本菜单截图未见对应 action，是否删除待裁；④ DG「管理列...」在截图中可访问（`Ctrl+F12`），repo 该项仍置灰（`ColumnHeaderMenu.cs:26`）。 |
-| 结论 | 已修（本批）。缺项补齐后为 17 项，与 DG 截图清点 16 项差 1，差值是保留待裁的 `PivotValues`；「管理列」启用需先做列管理面板，未在本批。 |
+| 条目级差异 | ① 「使列适应窗口」`FitColumnWidthToViewport` 在实拍 7 项中不出现、官方文档也未列，来源记**推测**；实现沿用按列头与已载入单元格文本估算宽度并 `Clamp(48, 480)`，保留待复核。② 「添加到 ORDER BY」拆升 / 降两条：实拍菜单无 `ORDER BY` 分组，来源记**推测**。③ 「列值透视图」`PivotValues` 置灰，文档与实拍均无对应项，来源记**推测**，可删待裁。④ 「管理列…」实拍可点（`Ctrl+F12`），repo 该项置灰（`ColumnHeaderMenu.cs:32`），差异在启用条件，不在条目缺失。⑤ 固定列两条**不属缺项**：`ColumnHeaderMenu.cs:28-29` 已登记，`ResultGridView.HeaderMenu.cs:75-80` 接到 `PinCurrentColumn` / `FreezeThroughCurrent`，落 `ResultGridView.Columns.cs:200-245` 的 `FrozenColumnCount`。⑥ 余下 `ResetColumnWidth` / `OrderAscending` / `OrderDescending` / `LocalFilter` / `ClearSort` / `HighlightLanguage` 六项实拍菜单与文档均未出现，同样记**推测**。 |
+| 结论 | 未对齐。17 项中只有 7 项有实拍支撑（复制列名称、选择列、固定列、将此列及之前的列固定、隐藏列、隐藏其他列、管理列）；多出 10 项来源为推测，不按已证实处理；「管理列」启用需先做列管理面板。多出项删减待完整实拍（含子菜单与分组标题）后裁定，本轮不动代码。 |
 
 **3. 选中色**
 
@@ -352,12 +352,12 @@
 | 项 | 内容 |
 | --- | --- |
 | DataGrip 实测 | `Islands` 族：`Islands Light` / `Islands Dark`（设置页主题下拉；本地配置 `laf.xml` 当前 `Islands Light`）。 |
-| DataSurf 现状 | 主题模式字段 `UiSettings.cs:21,24`；Appearance 页主题控件 `SettingsWindow.Appearance.cs:22-30`，选项为 system / dark / light，未登记 Islands 族命名。 |
+| DataSurf 现状 | 主题模式字段 `UiSettings.cs:21,24`；外观页主题下拉 `Shell/Settings/Pages/AppearancePage.cs:44-46`（N2-2 迁出，原 `SettingsWindow.Appearance.cs` 已删），选项为 `Theme System` / `Theme Dark` / `Theme Light`，未登记 Islands 族命名。 |
 | 结论 | 待修。repo 主题选项未做 Islands 族命名对照。 |
 
 ### 5.5 未验证 / 缺口
 
-- **菜单计数口径**：任务口径 14 项、截图清点 16 条动作项、repo 对齐后 17 项；分组标题与置灰项是否计入项数，待主桌面复核后统一口径。差值项为 `PivotValues`（列值透视图）。
+- **菜单计数口径**：以 2026-12-07 右键列头实拍为准 —— **7 项**；repo 现有 17 项，其中 10 项文档与实拍都不出现，来源记**推测**，不按已证实项统计。此前「任务口径 14 项 / 截图清点 16 项」均不再作为判据。
 - **缩放档位**：150% / 200% 缩放未拍；本轮仅 100% 帧，§4.1 四档缩放要求未覆盖。
 - **DGREF 未拍场景**：Test Connection 成功 / 失败、设置页 Grid、设置页 Diagnostics、改动标记 + Reset to Default、多列排序序号、筛选清空态、Editor General 深色；明细见 `artifacts/datagrip-ref/scenario-map.md` §2。
 - **SUM 摘要串**：`SUM: 115.25  6 个单元  3 行` 未在留存帧内直接读到；帧内可见同格式其他取值，具体数值待主桌面复核。
@@ -801,7 +801,7 @@
 - 未达标 / 待办：
   - DataGrip 同位叠对比图：执行环境未安装 DataGrip，无参考截图可叠，待主桌面采集 DataGrip 同位置画面后补叠。
   - 按钮五态（普通 / 悬停 / 按下 / 选中 / 禁用）未逐态出静态截图；禁用态由 FluentAvalonia 主题禁用色 + 边框区分，未只降透明度。
-- 待修（2026.3 实拍对照）：列头右键菜单条目集未对齐（缺「使列适应窗口」、追加排序需拆两条、多余透视图项待裁），见 §5.4 第 2 条；设置树多出独立 Diagnostics 分类，见 §5.4 第 6 条；主题选项未做 Islands 族命名对照，见 §5.4 第 7 条。
+- 待修（2026.3 实拍对照）：列头右键菜单条目集未对齐（实拍 7 项 vs repo 17 项，多出 10 项来源为推测待裁、「管理列」仍置灰），见 §5.4 第 2 条；设置树多出独立 Diagnostics 分类，见 §5.4 第 6 条；主题选项未做 Islands 族命名对照，见 §5.4 第 7 条。
 - 明细报告：`artifacts/gridfix/gridfix-report.md`。
 
 ## 10. 文档 ↔ 实拍冲突裁决规则（2026-12-07 增补）
