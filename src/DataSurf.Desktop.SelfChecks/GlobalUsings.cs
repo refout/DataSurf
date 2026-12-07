@@ -22,7 +22,7 @@ global using DataSurf.Desktop.Shell.Editor;
 global using DataSurf.Desktop.Shell.Documents;
 global using DataSurf.Desktop.Shell.Settings;
 global using DataSurf.Desktop.Shell.Windows;
-global using DataSurf.Desktop.Shell.Smoke2;
+global using DataSurf.Desktop.SelfChecks.Shell.Smoke2;
 global using DataSurf.Desktop.Workspace.Bookmarks;
 global using DataSurf.Desktop.Workspace.History;
 global using DataSurf.Desktop.Workspace.SelfChecks;

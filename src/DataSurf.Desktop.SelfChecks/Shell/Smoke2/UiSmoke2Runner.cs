@@ -4,7 +4,7 @@ using System.Text;
 using Avalonia.Controls;
 using DataSurf.Abstractions;
 
-namespace DataSurf.Desktop.Shell.Smoke2;
+namespace DataSurf.Desktop.SelfChecks.Shell.Smoke2;
 
 /// <summary>
 /// SMOKE2 全链路回归主控（DS_UI_SMOKE2=1）：把现有 10 步冒烟扩成覆盖已合并功能的
