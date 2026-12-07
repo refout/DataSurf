@@ -134,6 +134,8 @@
 
 矩阵内 12 格 SKIP = LOB ×4、二进制 ×4、并发列 ×4；另列错误弹窗原文、NULL/空串/0 视觉区分两项补充取证（Core/Providers 层已 PASS，仅补界面呈现）。采集脚本：`artifacts/core-edge/tools/capture-ui-matrix.ps1`（参数 `-Case lob|binary|concurrency|error|nullvis`）。
 
+> **本轮状态（CORE-EDGE-UI，桌面暂停）**：取证前桌面被占用，本轮**未启动 DataSurf/Avalonia、未跑任何 `DS_UI_*` 自检、未截图**。16 条（LOB ×4、BIN ×4、CON ×4、ERR ×3、VIS ×1）均**待补拍（桌面暂停）**；本轮实机值 0、PASS 0、FAIL 0、LIMIT 0，无截图落盘。下表“怎么点 / 看什么 / 合格判据”为待执行方案，判定列与截图文件名在桌面空闲复跑后回填；未跑项不得记 NA，不得伪造 PASS。
+
 | 编号 | 取证格（库 · 类 · 案例） | 怎么点 | 看什么 | 合格判据 |
 | --- | --- | --- | --- | --- |
 | LOB-PG | PostgreSQL · lob · grid-truncate-view | 打开含 8 MB bytea 与 1 MB 文本的表 → 双击被截断的长单元格打开全文查看器 → 全选复制 → 导出文件 | 查看器字数/字节数、复制文本长度、导出文件 SHA256 | 字数与源一致；可全选复制；导出文件字节数与 SHA256 与源 blob/文本一致，无截断 |
@@ -152,6 +154,27 @@
 | ERR-2 | 四库 · error · missing-table（补充取证） | 查询不存在的表 `de_edge_nope_xyz` → 查看错误呈现 | 表不存在的驱动原文 | 文本含驱动原文（PG `relation … does not exist`；MySQL `Table … doesn't exist`；MSSQL `Invalid object name`；SQLite `no such table`） |
 | ERR-3 | 四库 · error · unique-conflict（补充取证） | 向唯一约束列插入重复值 → 查看错误呈现 | 唯一冲突的驱动原文 | 文本含驱动原文（PG `duplicate key value violates unique constraint`；MySQL `Duplicate entry`；MSSQL `Violation of UNIQUE KEY constraint`；SQLite `UNIQUE constraint failed`） |
 | VIS-1 | 四库 · null · null/empty/zero 视觉区分（补充取证） | 打开含 NULL、空串 `''`、`0` 三列的表 → 对比三格网格呈现 | NULL 格、空串格、`0` 格的视觉样式 | NULL 格有可识别标记（如 `NULL`），空串格为空白，`0` 格显示数字 `0`；三者视觉可区分，不混同为空白 |
+
+### 10.1 本轮逐条状态
+
+| 编号 | 本轮判定 | 实机值 | 截图文件 | 修复点 |
+| --- | --- | --- | --- | --- |
+| LOB-PG | 待补拍（桌面暂停） | — | — | — |
+| LOB-MY | 待补拍（桌面暂停） | — | — | — |
+| LOB-MS | 待补拍（桌面暂停） | — | — | — |
+| LOB-SL | 待补拍（桌面暂停） | — | — | — |
+| BIN-PG | 待补拍（桌面暂停） | — | — | — |
+| BIN-MY | 待补拍（桌面暂停） | — | — | — |
+| BIN-MS | 待补拍（桌面暂停） | — | — | — |
+| BIN-SL | 待补拍（桌面暂停） | — | — | — |
+| CON-PG | 待补拍（桌面暂停） | — | — | — |
+| CON-MY | 待补拍（桌面暂停） | — | — | — |
+| CON-MS | 待补拍（桌面暂停） | — | — | — |
+| CON-SL | 待补拍（桌面暂停） | — | — | — |
+| ERR-1 | 待补拍（桌面暂停） | — | — | — |
+| ERR-2 | 待补拍（桌面暂停） | — | — | — |
+| ERR-3 | 待补拍（桌面暂停） | — | — | — |
+| VIS-1 | 待补拍（桌面暂停） | — | — | — |
 
 > 取证记录口径：截图落 `artifacts/core-edge/ui/<case>-<provider>-<theme>.png`；同名 `.log` 记录控件文本、行数、字节数、SHA256 与断言结果，不靠肉眼判断。
 
