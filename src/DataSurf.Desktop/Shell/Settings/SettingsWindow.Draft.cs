@@ -8,6 +8,8 @@ internal sealed class Draft
 {
     public string ThemeMode { get; set; } = "dark";
 
+    public string WindowMaterial { get; set; } = "system";
+
     public double UiFontSize { get; set; } = 12;
 
     public string ToolWindowFont { get; set; } = string.Empty;
@@ -91,6 +93,7 @@ internal sealed class Draft
     public static Draft Capture(Core.Settings.UiSettings settings) => new()
     {
         ThemeMode = settings.ThemeMode,
+        WindowMaterial = settings.WindowMaterial,
         UiFontSize = settings.UiFontSize,
         ToolWindowFont = settings.ToolWindowFont,
         EditorFontSize = settings.EditorFontSize,
@@ -137,6 +140,7 @@ internal sealed class Draft
     public static void ApplyTo(Core.Settings.UiSettings settings, Draft draft)
     {
         settings.ThemeMode = draft.ThemeMode;
+        settings.WindowMaterial = draft.WindowMaterial;
         settings.DarkTheme = ThemeManager.ResolveDark(settings);
         settings.UiFontSize = draft.UiFontSize;
         settings.ToolWindowFont = draft.ToolWindowFont;

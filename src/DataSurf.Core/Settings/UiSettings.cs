@@ -23,6 +23,9 @@ public sealed class UiSettings
     /// <summary>主题口径：system / dark / light。旧配置只有 darkTheme 时按它折算。</summary>
     public string ThemeMode { get; set; } = "dark";
 
+    /// <summary>窗口材质：system 跟随系统 / solid 纯色 / mica 云母 / acrylic 亚克力；不被环境支持时自动回退纯色。</summary>
+    public string WindowMaterial { get; set; } = "system";
+
     /// <summary>表数据页默认取多少行；新开的页生效，已打开的不变。</summary>
     public int DefaultRowLimit { get; set; } = 500;
 
@@ -563,7 +566,7 @@ public sealed class UiSettings
         return settings;
     }
 
-    /// <summary>外观偏好回读：界面字号与工具窗字体。</summary>
+    /// <summary>外观偏好回读：界面字号、工具窗字体与窗口材质。</summary>
     private static void LoadAppearance(JsonElement root, UiSettings settings)
     {
         if (root.TryGetProperty("uiFontSize", out var uiFont) && uiFont.TryGetDouble(out var fontSize))
@@ -574,6 +577,17 @@ public sealed class UiSettings
         if (root.TryGetProperty("toolWindowFont", out var toolFont) && toolFont.ValueKind == JsonValueKind.String)
         {
             settings.ToolWindowFont = toolFont.GetString() ?? string.Empty;
+        }
+
+        if (root.TryGetProperty("windowMaterial", out var material) && material.ValueKind == JsonValueKind.String)
+        {
+            settings.WindowMaterial = material.GetString() switch
+            {
+                "system" => "system",
+                "mica" => "mica",
+                "acrylic" => "acrylic",
+                _ => "system",
+            };
         }
     }
 
@@ -733,6 +747,7 @@ public sealed class UiSettings
             writer.WriteStartObject();
             writer.WriteBoolean("darkTheme", DarkTheme);
             writer.WriteString("themeMode", ThemeMode);
+            writer.WriteString("windowMaterial", WindowMaterial);
             writer.WriteNumber("defaultRowLimit", DefaultRowLimit);
             writer.WriteNumber("resultRowLimit", ResultRowLimit);
             writer.WriteNumber("connectTimeoutSeconds", ConnectTimeoutSeconds);

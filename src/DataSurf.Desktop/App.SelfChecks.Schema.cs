@@ -943,6 +943,11 @@ public partial class App
             await Settings1SelfCheck.RunAsync(window);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_THEMEEDIT") == "1")
+        {
+            await ThemeEditSelfCheck.RunAsync(window);
+        }
+
         if (Environment.GetEnvironmentVariable("DS_UI_MEMORY") == "1")
         {
             var memoryFailed = await UiMemoryRunner.RunAsync(window);

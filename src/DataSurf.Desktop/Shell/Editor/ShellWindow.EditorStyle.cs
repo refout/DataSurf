@@ -1,0 +1,30 @@
+using Avalonia.Media;
+using AvaloniaEdit;
+
+namespace DataSurf.Desktop.Shell.Chrome;
+
+/// <summary>
+/// 编辑器设置消费侧接线：字体族/字号/行高/连字/折叠/智能键在初始化与 ApplySettings 时统一落编辑器。
+/// 光标样式与闪烁：AvaloniaEdit 12.0 的 <c>Caret</c> 未暴露形状/闪烁 API，暂不可接线（见报告限制项）。
+/// </summary>
+internal sealed partial class ShellWindow
+{
+    /// <summary>把偏好里的编辑器外观与智能键口径落到当前编辑器；新开页签复用同一编辑器时同样生效。</summary>
+    private void ApplyEditorSettings()
+    {
+        _editor.FontFamily = FontFamily.Parse(EditorFontFamily());
+        _editor.FontSize = _settings.EditorFontSize;
+        _editor.Options.LineHeightFactor = _settings.EditorLineHeight;
+        ApplyLigatures(_editor, _settings.EditorLigatures);
+    }
+
+    private string EditorFontFamily() =>
+        string.IsNullOrWhiteSpace(_settings.EditorFontFamily) ? Palette.MonoFont : _settings.EditorFontFamily;
+
+    private static void ApplyLigatures(TextEditor editor, bool enabled)
+    {
+        editor.FontFeatures = enabled
+            ? new FontFeatureCollection { new FontFeature { Tag = "liga", Value = 1 } }
+            : new FontFeatureCollection();
+    }
+}

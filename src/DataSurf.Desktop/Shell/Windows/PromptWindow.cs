@@ -17,7 +17,7 @@ internal sealed class PromptWindow : Window
         Width = 440;
         Height = 190;
         CanResize = false;
-        Background = Palette.Surface;
+        TransientMaterial.Apply(this);
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
         _value = new TextBox
@@ -35,7 +35,7 @@ internal sealed class PromptWindow : Window
             Close(string.IsNullOrWhiteSpace(text) ? null : text);
         };
 
-        Content = new StackPanel
+        var body = new StackPanel
         {
             Margin = new Thickness(18, 16),
             Spacing = 8,
@@ -65,6 +65,8 @@ internal sealed class PromptWindow : Window
             },
         };
 
+        Content = new Border { Background = Palette.Surface, Child = body };
+
         Opened += (_, _) =>
         {
             _value.Focus();
@@ -80,4 +82,8 @@ internal sealed class PromptWindow : Window
         string? submit = null,
         string? note = null) =>
         new PromptWindow(title, label, value, submit ?? string.Empty, note).ShowDialog<string?>(owner);
+
+    /// <summary>自检截图用：直接构造输入框，不走模态等待。</summary>
+    internal static PromptWindow Create(string title, string label, string value, string? submit = null, string? note = null) =>
+        new(title, label, value, submit ?? string.Empty, note);
 }

@@ -14,6 +14,17 @@ internal sealed partial class ShellWindow
     /// <summary>按当前编辑器文本重建折叠区，并恢复本页保存的折叠状态。</summary>
     internal void RebuildEditorFoldings()
     {
+        if (!_settings.FoldingEnabled)
+        {
+            if (_foldingManager is not null)
+            {
+                FoldingManager.Uninstall(_foldingManager);
+                _foldingManager = null;
+            }
+
+            return;
+        }
+
         var text = _editor.Text ?? string.Empty;
         var regions = SqlFoldRegions.Build(text);
         var folds = regions

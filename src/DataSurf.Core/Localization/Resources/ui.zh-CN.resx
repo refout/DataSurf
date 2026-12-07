@@ -1623,6 +1623,45 @@
   <data name="Density Hint">
     <value>密度落到网格行高，与“Grid &amp; Export”页的行高同步。</value>
   </data>
+  <data name="Material">
+    <value>窗口材质</value>
+  </data>
+  <data name="Material System">
+    <value>跟随系统</value>
+  </data>
+  <data name="Material Solid">
+    <value>纯色</value>
+  </data>
+  <data name="Material Mica">
+    <value>云母 Mica</value>
+  </data>
+  <data name="Material Acrylic">
+    <value>亚克力 Acrylic</value>
+  </data>
+  <data name="Material Hint">
+    <value>云母仅作用于 Windows 11 主窗；亚克力作用于右键菜单、浮层与临时弹窗。</value>
+  </data>
+  <data name="Material Current">
+    <value>当前：{0}</value>
+  </data>
+  <data name="Material Fallback Note">
+    <value>已回退为纯色：{0}</value>
+  </data>
+  <data name="Material Fallback NonWindows">
+    <value>需要 Windows 11 22000 或更高版本</value>
+  </data>
+  <data name="Material Fallback Rdp">
+    <value>处于远程桌面会话</value>
+  </data>
+  <data name="Material Fallback HighContrast">
+    <value>处于高对比度模式</value>
+  </data>
+  <data name="Material Fallback Transparency">
+    <value>系统已关闭透明效果</value>
+  </data>
+  <data name="Material Fallback Win10">
+    <value>需要 Windows 11 22000 及以上版本</value>
+  </data>
   <data name="Ui Font Hint">
     <value>新开的窗口与工具窗按该字号渲染。</value>
   </data>

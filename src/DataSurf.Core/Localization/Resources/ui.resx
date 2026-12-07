@@ -1623,6 +1623,45 @@
   <data name="Density Hint">
     <value>Density maps to grid row height, synced with the Grid &amp; Export page.</value>
   </data>
+  <data name="Material">
+    <value>Window material</value>
+  </data>
+  <data name="Material System">
+    <value>Follow system</value>
+  </data>
+  <data name="Material Solid">
+    <value>Solid</value>
+  </data>
+  <data name="Material Mica">
+    <value>Mica</value>
+  </data>
+  <data name="Material Acrylic">
+    <value>Acrylic</value>
+  </data>
+  <data name="Material Hint">
+    <value>Mica applies to the main window on Windows 11; Acrylic applies to popups and transient dialogs.</value>
+  </data>
+  <data name="Material Current">
+    <value>Current: {0}</value>
+  </data>
+  <data name="Material Fallback Note">
+    <value>Falls back to solid: {0}</value>
+  </data>
+  <data name="Material Fallback NonWindows">
+    <value>requires Windows 11 build 22000 or later</value>
+  </data>
+  <data name="Material Fallback Rdp">
+    <value>remote desktop session</value>
+  </data>
+  <data name="Material Fallback HighContrast">
+    <value>high contrast mode</value>
+  </data>
+  <data name="Material Fallback Transparency">
+    <value>system transparency is disabled</value>
+  </data>
+  <data name="Material Fallback Win10">
+    <value>requires Windows 11 build 22000 or later</value>
+  </data>
   <data name="Ui Font Hint">
     <value>New windows and tool windows render at this font size.</value>
   </data>
