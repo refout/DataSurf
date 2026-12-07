@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 using System.Security;
 using Microsoft.Win32;
 
-namespace DataSurf.Desktop.Shell;
+namespace DataSurf.Desktop.Shell.Chrome;
 
 /// <summary>
 /// 窗口材质支持度判定：环境探测（<see cref="Detect"/>）与纯策略解析（<see cref="Resolve"/>）分开，

@@ -2,7 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using DataSurf.Core.Diagnostics;
 
-namespace DataSurf.Desktop.Shell;
+namespace DataSurf.Desktop.Shell.Chrome;
 
 /// <summary>
 /// 主窗材质接线：Mica 只上主窗；环境不支持时由 <see cref="MaterialSupport"/> 回退纯色并记诊断日志。

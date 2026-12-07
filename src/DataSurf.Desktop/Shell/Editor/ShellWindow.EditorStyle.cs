@@ -1,7 +1,7 @@
 using Avalonia.Media;
 using AvaloniaEdit;
 
-namespace DataSurf.Desktop.Shell;
+namespace DataSurf.Desktop.Shell.Chrome;
 
 /// <summary>
 /// 编辑器设置消费侧接线：字体族/字号/行高/连字/折叠/智能键在初始化与 ApplySettings 时统一落编辑器。

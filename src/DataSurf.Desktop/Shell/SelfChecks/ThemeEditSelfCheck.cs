@@ -4,7 +4,7 @@ using Avalonia.Media.Imaging;
 using DataSurf.Core.Localization;
 using DataSurf.Core.Settings;
 
-namespace DataSurf.Desktop.Shell;
+namespace DataSurf.Desktop.Shell.SelfChecks;
 
 /// <summary>
 /// THEME-EDITOR-WIRE 无人值守自检：材质四档（跟随系统/纯色/云母/亚克力）与回退、临时小窗作用范围、

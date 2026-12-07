@@ -1,4 +1,4 @@
-using DataSurf.Desktop.Shell;
+using DataSurf.Desktop.Shell.Chrome;
 
 namespace DataSurf.Ui.Tests;
 
