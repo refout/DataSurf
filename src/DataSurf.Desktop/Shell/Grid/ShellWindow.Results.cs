@@ -979,21 +979,4 @@ internal sealed partial class ShellWindow
     private static int ResultRowCount(QueryResult result) =>
         result.Rows.Count > 0 ? result.Rows.Count : result.AffectedRows;
 
-    internal async Task<string> RunSqlForTestAsync(string sql)
-    {
-        if (_session is null)
-        {
-            return "NO_SESSION";
-        }
-
-        try
-        {
-            var result = await _session.ExecuteAsync(sql, CancellationToken.None);
-            return "OK rows=" + result.Rows.Count;
-        }
-        catch (Exception ex)
-        {
-            return "ERR " + ex.Message;
-        }
-    }
 }

@@ -12,7 +12,7 @@ namespace DataSurf.Desktop.Grid.Actions;
 /// 网格 dump 对话框：把选中行导出为按方言生成的 INSERT 语句（标识符引用、NULL、日期/二进制类型各按方言），
 /// 可复制到剪贴板或存成 .sql 文件；不执行任何语句。
 /// </summary>
-internal sealed class GridDumpDialog : Window
+internal sealed partial class GridDumpDialog : Window
 {
     private readonly TextBox _body;
     private readonly TextBlock _summary;
@@ -92,9 +92,7 @@ internal sealed class GridDumpDialog : Window
         return CopyAsSql.InsertMany(schema, table, result, rows, keep, dialect);
     }
 
-    internal static GridDumpDialog ForTest(IReadOnlyList<string> statements) => new("probe", statements);
 
-    internal string? BodyForTest => _body.Text;
 
     private async Task SaveFileAsync()
     {

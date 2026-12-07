@@ -223,12 +223,6 @@ internal sealed partial class TableDocument
         ForeignKeyJumpRequested?.Invoke(key, value);
     }
 
-    /// <summary>自检用：双击第 column 列，模拟外键跳转。</summary>
-    internal void ActivateCellForTest(int column)
-    {
-        _grid.SelectRow(0);
-        OnCellActivated(column);
-    }
 
     /// <summary>双击外键单元格：请求外壳打开被引用的那张表并定位到这一行。</summary>
     public event Action<ForeignKeyInfo, object?>? ForeignKeyJumpRequested;
@@ -359,15 +353,4 @@ internal sealed partial class TableDocument
     /// <summary>自检回读：当前待提交的单元格改动数。</summary>
     internal int PendingEditCount => _grid.EditCount;
 
-    /// <summary>自检用：按表结构直接插一行（复用工具条“插入行”的同一套 InsertPlanner 链路）。</summary>
-    internal async Task<bool> DebugInsertRowForTestAsync(IReadOnlyList<CellChange> values)
-    {
-        if (_columns.Count == 0)
-        {
-            return false;
-        }
-
-        await ApplyInsertAsync(values);
-        return !(_summary.Text ?? string.Empty).Contains("失败", StringComparison.OrdinalIgnoreCase);
-    }
 }

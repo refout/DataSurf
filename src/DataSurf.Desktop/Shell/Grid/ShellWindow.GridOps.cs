@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
-using DataSurf.Abstractions;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 /// <summary>
@@ -283,13 +282,6 @@ internal sealed partial class ShellWindow
         return panel;
     }
 
-    /// <summary>自检用：切到结果区的某一页，截图核对页签选中态。</summary>
-    internal void ShowResultTabForTest(string tab) =>
-        ShowResultTab(tab.Equals("output", StringComparison.OrdinalIgnoreCase)
-            ? ResultTab.Output
-            : tab.Equals("plan", StringComparison.OrdinalIgnoreCase)
-                ? ResultTab.Plan
-                : ResultTab.Data);
 
     private void ShowFrequencyWindow()
     {
@@ -634,82 +626,11 @@ internal sealed partial class ShellWindow
                " UNIQUE=" + unique.Length;
     }
 
-    /// <summary>自检：造两份计划打开对比窗口。</summary>
-    internal void ShowPlanCompareForTest()
-    {
-        _previousPlan = ("select * from users where status='active'",
-            "Seq Scan on users  (cost=0.00..1.10 rows=10 width=40)\n  Filter: (status = 'active'::text)\n  Buffers: shared hit=1");
-        _lastPlan = ("select * from users where id=1",
-            "Index Scan using users_pkey on users  (cost=0.00..8.30 rows=1 width=40)\n  Index Cond: (id = 1)\n  Buffers: shared hit=3");
-        ComparePlans();
-    }
 
-    internal string PlanCompareSummaryForTest()
-    {
-        if (_previousPlan is not { } left || _lastPlan is not { } right)
-        {
-            return "none";
-        }
 
-        var lines = PlanCompareWindow.Build(left.Text, right.Text);
-        return "both=" + lines.Count(line => line.Side == PlanSide.Both)
-               + " left=" + lines.Count(line => line.Side == PlanSide.Left)
-               + " right=" + lines.Count(line => line.Side == PlanSide.Right);
-    }
 
-    internal Window? PlanCompareWindowForTest() => _planCompareWindow;
 
-    /// <summary>自检：造两个结果集比较，验证差异分类与只读窗口。</summary>
-    internal Task RunCompareForTestAsync()
-    {
-        ColumnInfo[] columns =
-        [
-            new ColumnInfo("id", "bigint", false, 0, IsPrimaryKey: true),
-            new ColumnInfo("name", "text", true, 1),
-        ];
-        var left = new QueryResult(
-            columns,
-            new List<object?[]>
-            {
-                new object?[] { 1L, "alice" },
-                new object?[] { 2L, "bob" },
-                new object?[] { 3L, "carol" },
-            },
-            3,
-            TimeSpan.Zero,
-            null);
-        var right = new QueryResult(
-            columns,
-            new List<object?[]>
-            {
-                new object?[] { 1L, "alice2" },
-                new object?[] { 3L, "carol" },
-                new object?[] { 4L, "dave" },
-            },
-            3,
-            TimeSpan.Zero,
-            null);
 
-        _lastCompare = DataSurf.Core.Results.ResultSetDiff.Compare(left, right, new[] { "id" });
-        _compareWindow = new ResultCompareWindow(_lastCompare, "基准 3 行", "当前 3 行");
-        _compareWindow.Show(this);
-        return Task.CompletedTask;
-    }
-
-    /// <summary>自检：比较窗口本身，供渲染截图。</summary>
-    internal Window? CompareWindowForTest() => _compareWindow;
-
-    internal string CompareSummaryForTest()
-    {
-        if (_lastCompare is null)
-        {
-            return "none";
-        }
-
-        var counts = Enum.GetValues<DataSurf.Core.Results.DiffKind>()
-            .Select(kind => kind + "=" + _lastCompare.Rows.Count(row => row.Kind == kind));
-        return _lastCompare.Strategy + " rows=" + _lastCompare.Rows.Count + " " + string.Join(",", counts);
-    }
 
     /// <summary>自检：隐藏全空列。</summary>
     internal int DebugHideEmptyColumns() => _grid.HideEmptyColumns();

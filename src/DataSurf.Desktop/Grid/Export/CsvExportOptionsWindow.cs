@@ -8,7 +8,7 @@ namespace DataSurf.Desktop.Grid.Export;
 /// CSV 导出前的小设置面板：分隔符、引号、表头、编码、换行符与 NULL 占位。
 /// 确认后写回既有 <see cref="UiSettings"/>，复制与导出 CSV 都按这套口径生成。
 /// </summary>
-internal sealed class CsvExportOptionsWindow : Window
+internal sealed partial class CsvExportOptionsWindow : Window
 {
     private static readonly (string Label, string Value)[] Delimiters =
     [
@@ -91,9 +91,7 @@ internal sealed class CsvExportOptionsWindow : Window
     public static void ShowFor(Window owner, CsvExportOptions current) =>
         new CsvExportOptionsWindow(current).Show(owner);
 
-    internal static CsvExportOptionsWindow ForTest(CsvExportOptions current) => new(current);
 
-    internal CsvExportOptions OptionsForTest => BuildOptions();
 
     private static ComboBox Combo((string Label, string Value)[] entries, string selected)
     {

@@ -5,7 +5,7 @@ using Avalonia.Media;
 
 namespace DataSurf.Desktop.Grid.Actions;
 /// <summary>提取器视图：一行数据按“列 = 值”纵向展开，可逐行翻阅并整块复制。</summary>
-internal sealed class GridExtractorWindow : Window
+internal sealed partial class GridExtractorWindow : Window
 {
     private readonly string[] _columns;
     private readonly IReadOnlyList<string[]> _rows;
@@ -101,10 +101,6 @@ internal sealed class GridExtractorWindow : Window
         _label.Text = (_index + 1) + " / " + _rows.Count;
     }
 
-    internal string SummaryForTest =>
-        "EXTRACTOR row=" + (_index + 1) + "/" + _rows.Count
-        + " cols=" + _columns.Length
-        + " first=" + (_columns.Length > 0 ? _columns[0] : "-");
 
     public static void ShowFor(
         Window owner,
@@ -114,10 +110,4 @@ internal sealed class GridExtractorWindow : Window
         int index) =>
         new GridExtractorWindow(title, columns, rows, index).Show(owner);
 
-    internal static GridExtractorWindow ForTest(
-        string title,
-        string[] columns,
-        IReadOnlyList<string[]> rows,
-        int index = 0) =>
-        new GridExtractorWindow(title, columns, rows, index);
 }

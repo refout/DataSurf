@@ -202,5 +202,4 @@ internal sealed partial class TableDocument
         }
     }
 
-    internal IReadOnlyList<ForeignKeyInfo> ForeignKeysForTest => _foreignKeys;
 }

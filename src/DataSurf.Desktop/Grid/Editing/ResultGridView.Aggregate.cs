@@ -269,20 +269,6 @@ internal sealed partial class ResultGridView
             .ToArray();
     }
 
-    internal GridGroupWindow.Group[] GroupSummaryForTest()
-    {
-        if (_result is null || _result.Columns.Count == 0)
-        {
-            return Array.Empty<GridGroupWindow.Group>();
-        }
-
-        return _rows
-            .GroupBy(row => Format(row.Current(0)), StringComparer.Ordinal)
-            .Select(pair => new GridGroupWindow.Group(pair.Key, pair.Count()))
-            .OrderByDescending(item => item.Count)
-            .ThenBy(item => item.Value, StringComparer.Ordinal)
-            .ToArray();
-    }
 
     /// <summary>当前列的值分布，按次数倒序；只看当前可见行。</summary>
     public IReadOnlyList<(string Value, int Count, double Percent)> CurrentColumnFrequency()

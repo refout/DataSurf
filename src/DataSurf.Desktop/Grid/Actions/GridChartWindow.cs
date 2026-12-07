@@ -5,7 +5,7 @@ using Avalonia.Layout;
 
 namespace DataSurf.Desktop.Grid.Actions;
 /// <summary>结果图表：当前数值列按可见行画横向条形图，不聚合、不改结果。</summary>
-internal sealed class GridChartWindow : Window
+internal sealed partial class GridChartWindow : Window
 {
     private readonly ResultGridView _grid;
     private readonly ComboBox _columns = new();
@@ -34,15 +34,8 @@ internal sealed class GridChartWindow : Window
         window.Show(owner);
     }
 
-    internal static GridChartWindow ForTest(ResultGridView grid) => new GridChartWindow(grid);
 
-    internal string SummaryForTest => _summary.Text ?? string.Empty;
 
-    internal int OrderForTest
-    {
-        get => _order.SelectedIndex;
-        set => _order.SelectedIndex = value;
-    }
 
     private Control BuildLayout()
     {

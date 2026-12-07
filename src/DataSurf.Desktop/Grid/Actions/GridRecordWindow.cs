@@ -6,7 +6,7 @@ using AvaloniaGrid = Avalonia.Controls.Grid;
 
 namespace DataSurf.Desktop.Grid.Actions;
 /// <summary>记录视图：把当前结果行按列纵向展开，长文本不再被列宽截断。</summary>
-internal sealed class GridRecordWindow : Window
+internal sealed partial class GridRecordWindow : Window
 {
     private readonly ResultGridView _grid;
     private readonly ListBox _list = new();
@@ -27,7 +27,6 @@ internal sealed class GridRecordWindow : Window
 
     public static void ShowFor(ResultGridView grid, Window owner) => new GridRecordWindow(grid).Show(owner);
 
-    internal static GridRecordWindow ForTest(ResultGridView grid) => new GridRecordWindow(grid);
 
     private Control BuildLayout()
     {

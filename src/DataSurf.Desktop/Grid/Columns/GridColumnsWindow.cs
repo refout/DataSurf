@@ -5,7 +5,7 @@ using Avalonia.Media;
 
 namespace DataSurf.Desktop.Grid.Columns;
 /// <summary>列表面板：逐列勾选可见性，并可复制列名或列名加类型。</summary>
-internal sealed class GridColumnsWindow : Window
+internal sealed partial class GridColumnsWindow : Window
 {
     private readonly ResultGridView _grid;
     private readonly TextBlock _summary = new();
@@ -25,7 +25,6 @@ internal sealed class GridColumnsWindow : Window
 
     public static void ShowFor(ResultGridView grid, Window owner) => new GridColumnsWindow(grid).Show(owner);
 
-    internal static GridColumnsWindow ForTest(ResultGridView grid) => new GridColumnsWindow(grid);
 
     private Control BuildLayout()
     {
