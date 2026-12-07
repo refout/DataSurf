@@ -28,7 +28,7 @@ public static class GridQueryBuilder
         _ => "=",
     };
 
-    /// <summary>把单列条件拼成 WHERE 谓词；标识符按方言引用，值走 <see cref="CopyAsSql.Literal"/>。</summary>
+    /// <summary>把单列条件拼成 WHERE 谓词；标识符按方言引用，值走 CopyAsSql.Literal。</summary>
     public static string BuildWhere(string column, FilterOperator op, object? value, SqlDialect dialect)
     {
         var quoted = CopyAsSql.Quote(column, dialect);

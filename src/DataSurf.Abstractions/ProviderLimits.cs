@@ -2,7 +2,7 @@ namespace DataSurf.Abstractions;
 
 /// <summary>
 /// 跨层共享的取数上限。Provider 读取侧不直接依赖界面设置，
-/// 启动时由桌面层把 <see cref="DataSurf.Core.Settings.UiSettings"/> 里的行上限同步进来；
+/// 启动时由桌面层把 UiSettings 里的行上限同步进来；
 /// 未同步时回落到默认值。
 /// </summary>
 public static class ProviderLimits

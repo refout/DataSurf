@@ -206,3 +206,35 @@ jobs:
           set -e
           echo "exit=$code"
           [ "$code" -eq 1 ]
+
+  # 非阻断门禁：注释 / 文案 / 规模 / 空 catch 扫描。
+  # 只出 warning 注解与 job summary，不允许打断上面 7 项全绿；扫描器自身退出码恒为 0。
+  # verify-comment-only-diff.ps1 是按 diff 自检的本地工具，不进 CI。
+  quality-gate-nonblocking:
+    name: 注释/规模扫描（非阻断）
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 跑扫描器并汇总（非阻断）
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          summary="### 注释与规模扫描（非阻断门禁）\n"
+          for script in \
+            scan-comment-banned \
+            scan-comment-changelog \
+            scan-ui-hardcoded-zh \
+            scan-empty-catch \
+            scan-size-limits
+          do
+            json="$(pwsh "tools/${script}.ps1" -Json 2>&1)"
+            count="$(printf '%s' "$json" | grep -o '"HitCount":[ ]*[0-9]*' | grep -o '[0-9]*' | head -1)"
+            count="${count:-0}"
+            if [ "$count" -gt 0 ]; then
+              echo "::warning::${script} 命中 ${count} 条（非阻断，不合并门槛）"
+            fi
+            summary="${summary}- \`${script}\`：${count} 条\n"
+          done
+          printf '%b' "$summary" >> "$GITHUB_STEP_SUMMARY"

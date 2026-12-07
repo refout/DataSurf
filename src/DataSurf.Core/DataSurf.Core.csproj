@@ -2,6 +2,9 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- CS1591（缺 XML 注释）分期纳入：先不升级为错误，门槛待 L 线定；不覆盖全局 WarningsNotAsErrors。 -->
+    <WarningsNotAsErrors>CS1591$(WarningsNotAsErrors)</WarningsNotAsErrors>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="SSH.NET" />
