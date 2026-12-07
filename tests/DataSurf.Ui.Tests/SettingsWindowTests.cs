@@ -80,6 +80,7 @@ public sealed class SettingsWindowTests : IDisposable
             RestoreSession = false,
             TimeZone = "UTC",
             Language = "zh-CN",
+            FilterHistorySize = 20,
         };
 
         var draft = Draft.Capture(settings);
@@ -103,6 +104,21 @@ public sealed class SettingsWindowTests : IDisposable
         Assert.Equal("warn", restored.LogLevel);
         Assert.False(restored.RestoreSession);
         Assert.Equal("UTC", restored.TimeZone);
+        Assert.Equal(20, restored.FilterHistorySize);
+    }
+
+    [Fact]
+    public void ResetGridPageRestoresFilterHistoryDefault()
+    {
+        var settings = new UiSettings(Path.Combine(_folder, "ui.json"))
+        {
+            FilterHistorySize = 50,
+        };
+
+        var draft = Draft.Capture(settings);
+        SettingsWindow.RestorePageDefaults(draft, SettingsWindow.GridExportPageKey);
+
+        Assert.Equal(10, draft.FilterHistorySize);
     }
 
     [Fact]

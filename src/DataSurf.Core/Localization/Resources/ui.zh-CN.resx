@@ -2715,6 +2715,24 @@
   <data name="Grid Order Clear Accessible Name">
     <value>清除排序</value>
   </data>
+  <data name="Grid Order By Placeholder">
+    <value>输入列名，如 amount DESC</value>
+  </data>
+  <data name="Grid Order By Parse Empty">
+    <value>请输入要排序的列名。</value>
+  </data>
+  <data name="Grid Order By Parse Unknown Column">
+    <value>结果中找不到列「{0}」。</value>
+  </data>
+  <data name="Grid Order By Parse Malformed">
+    <value>无法解析「{0}」：使用列名，可跟 asc 或 desc。</value>
+  </data>
+  <data name="Grid Order History Empty">
+    <value>还没有排序历史。</value>
+  </data>
+  <data name="Filter History Size">
+    <value>筛选历史大小</value>
+  </data>
   <data name="Grid Row Pill">
     <value>{0} 行 ⋮</value>
   </data>

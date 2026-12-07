@@ -79,6 +79,29 @@ public sealed class UiSettingsTests : IDisposable
     }
 
     [Fact]
+    public void FilterHistorySizeDefaultsToTenAndRoundTrips()
+    {
+        var fresh = UiSettings.Load(FilePath);
+        Assert.Equal(10, fresh.FilterHistorySize);
+
+        fresh.FilterHistorySize = 20;
+        fresh.Save();
+
+        var loaded = UiSettings.Load(FilePath);
+        Assert.Equal(20, loaded.FilterHistorySize);
+    }
+
+    [Fact]
+    public void FilterHistorySizeClampsOutOfRangeOnLoad()
+    {
+        File.WriteAllText(FilePath, JsonSerializer.Serialize(new { filterHistorySize = 500 }));
+        Assert.Equal(100, UiSettings.Load(FilePath).FilterHistorySize);
+
+        File.WriteAllText(FilePath, JsonSerializer.Serialize(new { filterHistorySize = 0 }));
+        Assert.Equal(1, UiSettings.Load(FilePath).FilterHistorySize);
+    }
+
+    [Fact]
     public void PolicyOverridesThemeAndNewFields()
     {
         File.WriteAllText(Path.Combine(_folder, "policy.json"), JsonSerializer.Serialize(new

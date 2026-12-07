@@ -5,6 +5,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Core.Results.GridParity;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
 
@@ -113,18 +114,39 @@ internal sealed partial class ResultGridView
         return string.Join(", ", orders.Select(order => OrderByLabel.Render(order.Column, order.Descending)));
     }
 
-    /// <summary>构建顶部可折叠 ORDER BY 条；无排序时整条隐藏。</summary>
+    /// <summary>ORDER BY 条当前已提交的表达式（不含前缀）；Esc 与解析失败时还原到这份文本。</summary>
+    private string _orderBarCommittedText = string.Empty;
+
+    /// <summary>把整份 ORDER BY 列序交回外壳回库重跑；列序模型与列头点击链路一致。</summary>
+    public event Action<IReadOnlyList<(string Column, bool Descending)>>? OrderByReplaced;
+
+    /// <summary>构建顶部 ORDER BY 条：前缀标签 + 可编辑表达式框 + 清除按钮；结果有列后整条可见。</summary>
     private Border BuildOrderBar()
     {
-        _orderBarText = new TextBlock
+        var prefix = new TextBlock
         {
+            Text = OrderBarSpec.Prefix,
             FontFamily = MonoFamily,
             FontSize = 12,
             Foreground = Palette.Muted,
             VerticalAlignment = VerticalAlignment.Center,
-            TextTrimming = TextTrimming.CharacterEllipsis,
-            Margin = new Thickness(8, 0),
+            Margin = new Thickness(8, 0, 0, 0),
+            IsHitTestVisible = false,
         };
+
+        _orderBarInput = new TextBox
+        {
+            FontFamily = MonoFamily,
+            FontSize = 12,
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            VerticalContentAlignment = VerticalAlignment.Center,
+            Padding = new Thickness(4, 2, 8, 2),
+            AcceptsReturn = false,
+            PlaceholderText = Ui.T("Grid Order By Placeholder"),
+        };
+        _orderBarInput.KeyDown += OnOrderBarKeyDown;
+
         _orderClear = new Button
         {
             Classes = { "icon" },
@@ -134,11 +156,13 @@ internal sealed partial class ResultGridView
             MinHeight = 22,
             Padding = new Thickness(4, 0),
             VerticalAlignment = VerticalAlignment.Center,
+            IsEnabled = false,
         };
         AutomationProperties.SetName(_orderClear, OrderBarSpec.ClearAccessibleName);
         _orderClear.Click += (_, _) => HandleClearSort();
 
-        var row = new DockPanel { LastChildFill = true, Children = { _orderBarText, _orderClear } };
+        var row = new DockPanel { LastChildFill = true, Children = { prefix, _orderBarInput, _orderClear } };
+        DockPanel.SetDock(prefix, Dock.Left);
         DockPanel.SetDock(_orderClear, Dock.Right);
 
         return new Border
@@ -150,21 +174,85 @@ internal sealed partial class ResultGridView
         };
     }
 
-    /// <summary>按当前回库/本地排序刷新 ORDER BY 条文本与可见性；无排序时整条隐藏。</summary>
+    /// <summary>按当前回库/本地排序刷新条文本、可见性与清除按钮开关；空表达式时清除按钮置灰。</summary>
     internal void RefreshOrderBar()
     {
-        if (_orderBar is null || _orderBarText is null)
+        if (_orderBar is null || _orderBarInput is null)
         {
             return;
         }
 
         var hasOrder = SortOrders.Count > 0 || _localSortIndex >= 0;
-        _orderBar.IsVisible = hasOrder;
-        _orderBarText.Text = hasOrder ? OrderBarSpec.Prefix + OrderByBarText() : string.Empty;
+        _orderBar.IsVisible = ColumnCount > 0;
+        _orderBarCommittedText = hasOrder ? OrderByBarText() : string.Empty;
+        _orderBarInput.Text = _orderBarCommittedText;
+        if (_orderClear is not null)
+        {
+            _orderClear.IsEnabled = _orderBarCommittedText.Length > 0;
+        }
     }
 
-    /// <summary>自检：ORDER BY 条当前文本。</summary>
-    internal string OrderBarText => _orderBarText?.Text ?? string.Empty;
+    private void OnOrderBarKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            e.Handled = true;
+            SubmitOrderBar();
+            return;
+        }
+
+        if (e.Key == Key.Escape)
+        {
+            e.Handled = true;
+            CancelOrderBarEdit();
+            return;
+        }
+
+        if (e.Key == Key.Down && e.KeyModifiers.HasFlag(KeyModifiers.Alt))
+        {
+            e.Handled = true;
+            OpenOrderHistory();
+        }
+    }
+
+    /// <summary>回车提交：解析成功则替换整份 ORDER BY 并下推；失败给确定提示并还原文本、保留原排序。</summary>
+    private void SubmitOrderBar()
+    {
+        if (_orderBarInput is null)
+        {
+            return;
+        }
+
+        var result = OrderByExpression.Parse(_orderBarInput.Text, ColumnNames);
+        if (!result.Ok)
+        {
+            StatusRequested?.Invoke(Ui.T(result.ErrorKey!, result.ErrorArg ?? string.Empty));
+            _orderBarInput.Text = _orderBarCommittedText;
+            return;
+        }
+
+        SortOrders = result.Orders.ToArray();
+        _orderBarCommittedText = OrderByBarText();
+        _orderBarInput.Text = _orderBarCommittedText;
+        RecordOrderHistory(_orderBarCommittedText);
+        OrderByReplaced?.Invoke(result.Orders);
+        RefreshOrderBar();
+    }
+
+    /// <summary>放弃编辑：还原到上次已提交的表达式，不动当前排序。</summary>
+    private void CancelOrderBarEdit()
+    {
+        if (_orderBarInput is null)
+        {
+            return;
+        }
+
+        _orderBarInput.Text = _orderBarCommittedText;
+    }
+
+    /// <summary>自检：ORDER BY 条当前文本（含前缀）。</summary>
+    internal string OrderBarText =>
+        _orderBarInput is null ? string.Empty : OrderBarSpec.Prefix + _orderBarInput.Text;
 
     /// <summary>自检：ORDER BY 条当前是否可见。</summary>
     internal bool OrderBarVisible => _orderBar?.IsVisible ?? false;

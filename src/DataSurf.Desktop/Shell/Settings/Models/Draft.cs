@@ -90,6 +90,9 @@ internal sealed class Draft
 
     public bool ExportDiagnostics { get; set; }
 
+    /// <summary>筛选 / 排序字段历史保留条数，默认 10。</summary>
+    public int FilterHistorySize { get; set; } = 10;
+
     public static Draft Capture(Core.Settings.UiSettings settings) => new()
     {
         ThemeMode = settings.ThemeMode,
@@ -134,6 +137,7 @@ internal sealed class Draft
         Language = settings.Language,
         LogDirectory = settings.LogDirectory,
         ExportDiagnostics = settings.ExportDiagnostics,
+        FilterHistorySize = settings.FilterHistorySize,
     };
 
     /// <summary>把草稿写回偏好对象；主题明暗按 ThemeMode 重新折算。纯数据映射，不落盘。</summary>
@@ -182,5 +186,6 @@ internal sealed class Draft
         settings.Language = draft.Language;
         settings.LogDirectory = draft.LogDirectory;
         settings.ExportDiagnostics = draft.ExportDiagnostics;
+        settings.FilterHistorySize = draft.FilterHistorySize;
     }
 }

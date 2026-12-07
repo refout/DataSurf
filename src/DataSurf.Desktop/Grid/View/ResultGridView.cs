@@ -104,7 +104,7 @@ internal sealed partial class ResultGridView : UserControl
     private readonly Dictionary<int, string> _aliases = new();
 
     private Border? _orderBar;
-    private TextBlock? _orderBarText;
+    private TextBox? _orderBarInput;
     private Button? _orderClear;
 
     /// <summary>筛选行（表头漏斗与条件输入入口）是否可见；纯 UI 状态，不影响已存的筛选值。</summary>

@@ -61,6 +61,13 @@ internal sealed partial class SettingsWindow
             Margin = new Thickness(4, 0),
         };
 
+        var historySize = Choice(new[] { "5", "10", "20", "50" }, HistorySizeIndex(_draft.FilterHistorySize));
+        historySize.SelectionChanged += (_, _) =>
+        {
+            _draft.FilterHistorySize = HistorySizeValue(historySize.SelectedIndex);
+            MarkDirty();
+        };
+
         return Card(Ui.T("Result Grid Card"),
             RegisterRow(GridExportPageKey, Ui.T("Row Height"), _gridRowHeight, "gridRowHeight",
                 new[] { "row height", "grid" }),
@@ -69,8 +76,26 @@ internal sealed partial class SettingsWindow
             RegisterRow(GridExportPageKey, Ui.T("Font Family"), defaultFontFamily, null,
                 new[] { "font family", "grid font", "default" }),
             RegisterRow(GridExportPageKey, Ui.T("Line Height"), defaultLineHeight, null,
-                new[] { "line height", "grid font", "default" }));
+                new[] { "line height", "grid font", "default" }),
+            RegisterRow(GridExportPageKey, Ui.T("Filter History Size"), historySize, null,
+                new[] { "filter", "history", "size", "order by" }));
     }
+
+    private static int HistorySizeIndex(int size) => size switch
+    {
+        <= 5 => 0,
+        <= 10 => 1,
+        <= 20 => 2,
+        _ => 3,
+    };
+
+    private static int HistorySizeValue(int index) => index switch
+    {
+        0 => 5,
+        1 => 10,
+        2 => 20,
+        _ => 50,
+    };
 
     private Control BuildValueEditorCard()
     {

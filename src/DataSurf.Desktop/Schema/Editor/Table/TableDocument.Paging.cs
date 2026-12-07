@@ -174,6 +174,18 @@ internal sealed partial class TableDocument
         await ReloadAsync();
     }
 
+    /// <summary>ORDER BY 条直接录入整份列序：替换既有排序，条件保持原样并重载第一页。</summary>
+    private async Task ApplyOrdersAsync(IReadOnlyList<(string Column, bool Descending)> orders)
+    {
+        _orders.Clear();
+        _orders.AddRange(orders);
+        _orderByClause = string.Empty;
+        _offset = 0;
+        _totalRows = null;
+        _orderBy.Text = string.Join(", ", _orders.Select(order => Quote(order.Column) + (order.Descending ? " desc" : " asc")));
+        await ReloadAsync();
+    }
+
     /// <summary>清除全部回库排序，回到主键/原始行序并重载第一页。</summary>
     private async Task ClearSortAsync()
     {
