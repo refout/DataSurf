@@ -111,6 +111,57 @@ public class SqlServerProviderTests
         Assert.Equal("((0))", column.DefaultValue);
     }
 
+    /// <summary>
+    /// rowversion 与 timestamp 同义，均为服务器维护的行版本列，按既有服务器生成列口径
+    /// 标记为不可就地编辑；类型名原样保留，大小写不敏感。
+    /// </summary>
+    [Theory]
+    [InlineData("rowversion")]
+    [InlineData("timestamp")]
+    [InlineData("RowVersion")]
+    [InlineData("TIMESTAMP")]
+    public void ColumnMap_MarksRowVersionTypesAsServerManaged(string typeName)
+    {
+        using var reader = Table(
+            ("name", typeof(string), "rv"),
+            ("type", typeof(string), typeName),
+            ("nullable", typeof(bool), false),
+            ("ordinal", typeof(int), 2),
+            ("pk", typeof(bool), false),
+            ("identity", typeof(bool), false),
+            ("comment", typeof(string), DBNull.Value),
+            ("default", typeof(string), DBNull.Value)).CreateDataReader();
+
+        Assert.True(reader.Read());
+        var column = SqlServerCatalogMap.Column(reader);
+
+        Assert.Equal("rv", column.Name);
+        Assert.Equal(typeName, column.TypeName);
+        Assert.False(column.IsPrimaryKey);
+        // 不可就地编辑：复用既有服务器生成列标记，不另造字段。
+        Assert.True(column.IsIdentity);
+    }
+
+    [Fact]
+    public void ColumnMap_LeavesOrdinaryColumnUnmanaged()
+    {
+        using var reader = Table(
+            ("name", typeof(string), "note"),
+            ("type", typeof(string), "nvarchar(32)"),
+            ("nullable", typeof(bool), true),
+            ("ordinal", typeof(int), 1),
+            ("pk", typeof(bool), false),
+            ("identity", typeof(bool), false),
+            ("comment", typeof(string), DBNull.Value),
+            ("default", typeof(string), DBNull.Value)).CreateDataReader();
+
+        Assert.True(reader.Read());
+        var column = SqlServerCatalogMap.Column(reader);
+
+        Assert.False(column.IsPrimaryKey);
+        Assert.False(column.IsIdentity);
+    }
+
     [Fact]
     public void IndexMap_GroupsColumnsInKeyOrder()
     {

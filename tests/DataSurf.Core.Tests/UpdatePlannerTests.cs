@@ -90,6 +90,30 @@ public sealed class UpdatePlannerTests
         Assert.Contains("主键列不能就地修改", error.Message, StringComparison.Ordinal);
     }
 
+    /// <summary>行版本列（rowversion/timestamp）属服务器生成列，不能进 UPDATE 的 SET。</summary>
+    [Theory]
+    [InlineData("rowversion")]
+    [InlineData("timestamp")]
+    public void RejectsServerManagedColumnFromSet(string typeName)
+    {
+        ColumnInfo[] columns =
+        [
+            new("id", "bigint", false, 0, IsPrimaryKey: true, IsIdentity: true),
+            new("rv", typeName, false, 1, IsIdentity: true),
+            new("note", "text", true, 2),
+        ];
+
+        var error = Assert.Throws<ProviderException>(() => UpdatePlanner.Plan(
+            "dbo",
+            "de_edge_con",
+            columns,
+            new Dictionary<string, object?> { ["id"] = 1L },
+            [new CellChange("rv", "0x01")]));
+
+        Assert.Contains("数据库生成列不能就地修改", error.Message, StringComparison.Ordinal);
+        Assert.Contains("rv", error.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void RejectsMissingKeyValueAndUnknownColumn()
     {
