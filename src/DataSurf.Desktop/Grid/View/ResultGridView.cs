@@ -156,7 +156,11 @@ internal sealed partial class ResultGridView : UserControl
             },
         });
 
-        _grid.SelectionChanged += (_, _) => UpdateAggregation();
+        _grid.SelectionChanged += (_, _) =>
+        {
+            UpdateAggregation();
+            EmitSummary();
+        };
 
         _aggregateBar = new Border
         {
@@ -239,8 +243,8 @@ internal sealed partial class ResultGridView : UserControl
     /// <summary>复制、列宽这类轻动作的状态提示，交给外壳统一显示。</summary>
     public event Action<string>? StatusRequested;
 
-    /// <summary>列头点击：按该列回库排序；按住 Shift 追加为多列。</summary>
-    public event Action<int, bool>? SortRequested;
+    /// <summary>选中范围的 SUM/单元/行摘要，交给外壳显示在状态栏右侧。</summary>
+    public event Action<string>? SummaryRequested;
 
     /// <summary>右键指定绝对排序方向，不经过“点一次翻一次”的状态。</summary>
     public event Action<int, bool>? SortDirectionRequested;
@@ -445,6 +449,8 @@ internal sealed partial class ResultGridView : UserControl
             }
 
             UpdateAggregation();
+            RefreshRowCountPill();
+            EmitSummary();
         }
         finally
         {

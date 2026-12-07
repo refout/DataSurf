@@ -386,4 +386,41 @@ internal sealed partial class ResultGridView
     }
 
     public void UnpinAllColumns() => FreezeColumns(0);
+
+    /// <summary>按内容坐标 x 找列；右键与自检共用，避免两套命中口径。</summary>
+    private DataGridColumn? ColumnAt(double x)
+    {
+        var left = 0d;
+        foreach (var column in _grid.Columns.OrderBy(static item => item.DisplayIndex))
+        {
+            if (!column.IsVisible || column.ActualWidth <= 0)
+            {
+                continue;
+            }
+
+            if (x >= left && x < left + column.ActualWidth)
+            {
+                return column;
+            }
+
+            left += column.ActualWidth;
+        }
+
+        return null;
+    }
+
+    internal string DebugHitTestColumns()
+    {
+        var visible = _grid.Columns.Where(static column => column.IsVisible && column.ActualWidth > 0)
+            .OrderBy(static column => column.DisplayIndex)
+            .ToArray();
+        if (visible.Length < 2)
+        {
+            return "not-enough-columns";
+        }
+
+        var first = ColumnAt(1);
+        var second = ColumnAt(visible[0].ActualWidth + 1);
+        return (first?.Tag as int? ?? -1) + ":" + (second?.Tag as int? ?? -1);
+    }
 }

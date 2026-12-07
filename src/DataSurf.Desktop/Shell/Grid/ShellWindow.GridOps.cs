@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
-using DataSurf.Core.Sql;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 /// <summary>
@@ -200,19 +199,6 @@ internal sealed partial class ShellWindow
 
         var tabs = _resultTabs;
         tabs.VerticalAlignment = VerticalAlignment.Bottom;
-        _grid.SortRequested += (index, append) =>
-        {
-            var names = _grid.ColumnNames;
-            if (index < 0 || index >= names.Count)
-            {
-                return;
-            }
-
-            // 三态循环在视图的排序列表上计算：升序 → 降序 → 不排序；Shift 追加多列。
-            var next = GridQueryBuilder.NextOrder(_grid.SortOrders, names[index], append);
-            _ = PushOrderingAsync(next);
-            UpdateResultSummary();
-        };
         _grid.SortDirectionRequested += (index, descending) =>
         {
             var names = _grid.ColumnNames;

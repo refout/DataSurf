@@ -513,6 +513,7 @@ internal sealed partial class ShellWindow : Window
 
         _grid.EditsChanged += UpdateEditBar;
         _grid.StatusRequested += message => SetStatus(message);
+        _grid.SummaryRequested += summary => _infoLabel.Text = summary;
         _grid.ExportRequested += format => _ = ExportAsync(format);
         _grid.InspectRequested += (column, value) => ShowLargeObject(column, value);
         _grid.TransposeRequested += () => GridTransposeWindow.ShowFor(_grid, this);

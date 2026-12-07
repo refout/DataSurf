@@ -116,3 +116,54 @@ WCAG 对比度核算（`Contrast.Ratio`，AA 正文阈值 4.5:1）：
 3. 筛选浮层重做：210px、`值/计数` 两列表头、标题文案、底部提示与「匹配数 N」、漏斗下方展开不遮表头。
 4. 右下 `N 行 ⋮` 胶囊与状态栏 `SUM: … 个单元 … 行` 控件落地，数值随选列/选行联动。
 5. 上述接线完成后补 Ui.Tests 用例，并在可开窗槽位截图比对 `pixel-diff.md` 阈值。
+
+## 6. 第二批：运行时行为接线（本批落地）
+
+分支 `wt/smoke2`（PR #55 保持 OPEN）。全程未开窗：未启动 `DataSurf.exe`、未跑 `DS_UI_*` 自检、未截图。
+
+### 6.1 五项落地 file:line
+
+1. **列头单击 = 选列（不触发 ORDER BY）**
+   - 排序热区按下：`src/DataSurf.Desktop/Grid/View/ResultGridView.Rendering.cs:140-145`（`sortButton.PointerPressed` → `HandleHeaderGesture`）。
+   - 列名按下：`ResultGridView.Rendering.cs:157-162`（`label.PointerPressed` → `HandleHeaderGesture`）。
+   - 手势收敛：`src/DataSurf.Desktop/Grid/View/ResultGridView.HeaderGesture.cs:12-27`（`HandleHeaderGesture`，裸单击 → `SelectCurrentColumn`，不发排序事件）。
+   - 整列选中：`src/DataSurf.Desktop/Grid/View/ResultGridView.Interaction.cs:778-793`（`SelectCurrentColumn` 选中全部行并回写当前列）。
+
+2. **排序手势**
+   - Alt+单击追加升序、Alt+双击追加降序：`ResultGridView.Rendering.cs:163-169`（`label.DoubleTapped` Alt → `AppendOrder(descending:true)`）；追加入口 `HeaderGesture.cs:30-39`（`AppendOrder`，同列更新方向、异列按序追加）。
+   - 清除排序 `Ctrl+Alt+Shift+Backspace`：`HeaderGesture.cs:42-60`（`HandleClearSort` / `TryHandleClearSortKey`），按键分发在 `ResultGridView.Interaction.cs` `OnGridKeyDown`。
+   - 顶部条文本：`HeaderGesture.cs:72-80`（`OrderByBarText`，按追加次序渲染 `amount` / `amount DESC`）。
+
+3. **列头右键专用菜单（不复用单元格/行菜单）**
+   - 命中分发：`ResultGridView.HeaderMenu.cs:13-25`（`TryOpenHeaderContextMenu`，命中 `DataGridColumnHeader` 才打开）；入口在 `ResultGridView.Interaction.cs` `OnGridPointerPressed`。
+   - 构建 15 项：`ResultGridView.HeaderMenu.cs:31-57`；启用项接真实动作、置灰项挂 `ToolTip` 原因：`ResultGridView.HeaderMenu.cs:60-108`（`InvokeHeaderMenuItem`）。
+   - 规格固定顺序与置灰原因：`src/DataSurf.Core/Results/GridParity/ColumnHeaderMenu.cs:14-31`。
+
+4. **筛选浮层（重做）**
+   - 浮层主体：`src/DataSurf.Desktop/Grid/Filtering/ResultGridView.Filter.cs:241-399`（`BuildValueFilterPanel`：宽 210、标题 `<列名> 的本地筛选器`、`值/计数` 两列表头、逐值复选框带计数、底部「选择一个复选框来筛选行」、`匹配数 N`；勾选即 `SetValueFilter` 实时筛）。
+   - 规格常量：`src/DataSurf.Core/Results/GridParity/GridParityText.cs:6-26`（`FilterPopupSpec.Width=210` / `Title` / `ValueHeader` / `CountHeader` / `SelectHint` / `Matched`）。
+
+5. **右下胶囊 + 状态栏 SUM**
+   - 胶囊控件与菜单：`src/DataSurf.Desktop/Grid/View/ResultGridView.P3FloatingBar.cs:93-138`（右下 `N 行 ⋮`；菜单「复制行计数 / 跳到首行 / 跳到末行」接 `CopyTextAsync`、`GoToEdgeRow`）；刷新 `:141-147`。
+   - 状态栏摘要：`src/DataSurf.Desktop/Grid/Editing/ResultGridView.Aggregate.cs:156-182`（`StatusSummaryText` 走 `ValueAggregates.Compute` 求和；`EmitSummary` 推送）。
+   - 外壳绑定到右侧 `_infoLabel`：`src/DataSurf.Desktop/Shell/Chrome/ShellWindow.cs:516`；摘要事件声明 `ResultGridView.cs`（`SummaryRequested`）。
+
+### 6.2 测试
+
+- Ui.Tests：`tests/DataSurf.Ui.Tests/GridParityUiTests.cs` 新增 **6 个用例**（5 `Fact` + 1 `Theory`×2 数据行）：15 项顺序、置灰原因齐全、浮层宽度 210/标题/表头/提示/匹配数、ORDER BY 方向标签、胶囊与 SUM 文本格式。
+- 运行结果：Ui **222**（基线 216 + 6）；Core **444**；Structure 62；Contract 37；MySql 17；SqlServer 15；Arch 7。全绿。
+- 说明：本仓库 `ResultGridView` 无法在 headless 测试中构造（构造期 `BuildContextMenu` 对 SelectedItems 写 `ItemCollection`，无 ItemsSource 可写即抛），因此控件级断言（选列状态、排序描述追加、清除排序清空）在本无头环境不可行；可测面落在纯规格/格式/文案层。Core 规则层回归用例保留。
+
+### 6.3 门禁
+
+- `dotnet build DataSurf.slnx -c Debug`：**0 警告 / 0 错误**。
+- `dotnet format DataSurf.slnx --verify-no-changes`：干净（exit 0）。
+- 未跑整链 `dotnet test DataSurf.slnx`；未启动桌面宿主。
+
+### 6.4 仍未做 / 待可开窗槽位
+
+1. **整列单元格高亮视觉**：当前 `SelectCurrentColumn` 选中整列对应全部行；DataGrid 原生不支持按列高亮单元格，列级底色需自定义绘制，待窗口槽位评估。
+2. **顶部 ORDER BY 条可见控件**：`OrderByBarText()` 已按序产出文本，但界面上尚无独立顶部排序条控件承载；现有条目标口径待窗口槽位接渲染。
+3. **浮层定位像素级复核**：210px 宽、漏斗下方展开不遮表头（Top 对齐列头底边）的实际像素与箭头/序号视觉，需可开窗截图比对 `pixel-diff.md` 阈值。
+4. **筛选/分页后胶囊与摘要即时刷新**：当前在载入与选择变化时刷新；筛选、翻页后未主动重推摘要，待窗口槽位补触发点。
+5. 置灰三项（管理列 / 列值透视图 / 设置高亮显示语言）对应面板与切换入口尚未实现，按原因挂起。

@@ -136,10 +136,11 @@ internal sealed partial class ResultGridView
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Center,
         };
-        ToolTip.SetTip(sortButton, "排序：升序 → 降序 → 不排序（Shift 追加多列）");
+        ToolTip.SetTip(sortButton, "单击选中整列；Alt+单击追加升序；Alt+双击追加降序");
         sortButton.PointerPressed += (_, e) =>
         {
-            SortRequested?.Invoke(index, e.KeyModifiers.HasFlag(KeyModifiers.Shift));
+            HandleHeaderGesture(index, false, e.KeyModifiers.HasFlag(KeyModifiers.Alt),
+                e.KeyModifiers.HasFlag(KeyModifiers.Shift), e.KeyModifiers.HasFlag(KeyModifiers.Control));
             e.Handled = true;
         };
 
@@ -155,9 +156,16 @@ internal sealed partial class ResultGridView
 
         label.PointerPressed += (_, e) =>
         {
-            var append = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
-            SortRequested?.Invoke(index, append);
+            HandleHeaderGesture(index, false, e.KeyModifiers.HasFlag(KeyModifiers.Alt),
+                e.KeyModifiers.HasFlag(KeyModifiers.Shift), e.KeyModifiers.HasFlag(KeyModifiers.Control));
             e.Handled = true;
+        };
+        label.DoubleTapped += (_, e) =>
+        {
+            if (e.KeyModifiers.HasFlag(KeyModifiers.Alt))
+            {
+                AppendOrder(index, descending: true);
+            }
         };
 
         var header = new DockPanel
