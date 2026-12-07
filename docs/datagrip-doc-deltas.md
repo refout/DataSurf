@@ -233,7 +233,10 @@
   - 自定义日期/时间格式：日期时间/时间戳、带时区的日期时间/时间戳、时间、带时区的时间、日期、时区，外加「日期模式」链接。
 - **我们现状**：设置页三组均无对应控件，UiSettings 无对应字段。
 - **处置**：`缺功能（进 backlog）`——按文档文案逐项补控件与持久化；「按数字主键排序表」需接打开表时的默认 ORDER BY。
-- **分类**：缺功能（进 backlog）。
+- **落地**：已实现（PR #108）。持久化拆到 `Core/Settings/UiSettings.DataEditorViews.cs`（10 个字段，主文件保持 917 行），`Draft` 的 Capture / ApplyTo 与「恢复默认」同步接；18 条文案键进双 resx，`I18nResources.g.cs` 重生成后 en / zh-CN 各 1298 键对等。消费点：「通过 ORDER BY 排序」关掉后打开表不再补主键默认排序，显式 ORDER BY 与点列头排序仍生效（`TableDocument.DataPage.cs:40,53-58`）；「按数字主键排序表」升 / 降只套数字类型主键，无数字主键时摘要栏与状态栏给确定提示（`GridQueryBuilder.cs:136-153`、`DataPage.cs:42-50,121-122`）；「添加列到排序中」写 `HeaderGesture.AppendModifier`，复用既有手势链，启动期 `ShellWindow.cs:413-419` 与 Apply 时 `ShellWindow.Tree.cs:80-86` 两处灌入；「立即提交更改」接表数据页 `CommitAsync` 与结果网格 `CommitEditsAsync`，Issues 非空不自动提交，并有 `_committingImmediately` 防重入。
+- **日期时间格式出口**：`ResultGridView.Rendering.cs:421` 私有 `Format` 按 CLR 类型路由到 `Core/Values/TemporalDisplay.cs`——`DateTime`→日期时间格式、`DateTimeOffset`→带时区日期时间格式（先按 `DisplayTimeZone` 换算）、`DateOnly`→日期格式、`TimeOnly`→时间格式；null / bool / byte[] / 其它 `IFormattable` 保持原口径，空串或非法模式回退默认且不抛不变空。跨库覆盖：PG `timestamptz`、SQL Server `datetimeoffset` 走 DateTimeOffset 分支，MySQL `datetime` 走 DateTime 分支，SQLite 文本原样透传。
+- **BCL 限制**：`TimeWithZone` / `TimeZone` 两类在 BCL 没有「纯时区时间」类型，当前单值渲染不拆字段，等偏移 / 时区标识单独成列时再对接（`Rendering.cs:418-420` 有注释）。
+- **分类**：缺功能（已实现 #108）；两类时区格式待列拆分后对接。
 
 ### D26 自定义数字格式默认值
 
