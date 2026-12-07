@@ -138,6 +138,7 @@ if ($Json) {
     [pscustomobject]@{
         RepoPath = $RepoPath
         ScannedFiles = $csFiles.Count
+        HitCount = $hits.Count
         Counts = [pscustomobject]@{
             FileOver600 = @($hits | Where-Object Category -eq '文件新文件超限').Count
             FileOver1000 = @($hits | Where-Object Category -eq '文件存量超限必拆').Count
