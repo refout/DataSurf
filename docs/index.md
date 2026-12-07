@@ -1,0 +1,45 @@
+# DataSurf ↔ DataGrip 2026.3 文档复刻核查索引
+
+本目录以 JetBrains 官方 2026.3 文档为取证渠道，建立「文档功能点 ↔ 本地实现」矩阵，做静态复刻核查，并沉淀差异台账与裁决规则。
+
+## 交付物
+
+| 文件 | 作用 | 首轮状态 |
+| --- | --- | --- |
+| `datagrip-doc-feature-matrix.md` | 5 列功能矩阵：功能点 / 文档 URL / 文档原文要点 / 我们的状态 / action id 或代码位置 | 第 1（Data editor and viewer）、2（Run queries）节完整；第 3–11 节骨架占位 |
+| `datagrip-doc-deltas.md` | 逐条「文档说法 / 我们现状 / 差异 / 处置」，三类差异：语义错（必须改）/ 缺功能（进 backlog）/ 纯文档口径（不改） | D1–D10，含三条已知冲突核查结论 |
+| `ui-parity-plan.md` | 复刻对标总规则；§10 为文档 ↔ 实拍冲突裁决规则 | §10 首轮增补 |
+| `datagrip-window-checklist.md` | 第三阶段「必须开窗核对」清单，交 GUI 串行队列 | 首轮条目，第二轮随全量矩阵补充 |
+| `../artifacts/datagrip-docs/` | 官方文档关键段落原文归档（英文原词） | 首轮 6 篇 |
+
+## 状态口径
+
+- 矩阵状态四值：`已实现` / `部分` / `未做` / `不在范围`。
+- `已实现` 必须给代码位置（文件或类型名）；`部分` 写清缺哪一半（入口 / 参数 / 回显 / 持久化）。
+- 与 `datagrip-coverage.md` 的 539 条 action 对齐：可映射的填 action id 并标「台账已收口」；映射不上的列入矩阵末「台账遗漏」一节。
+
+## 覆盖顺序
+
+1. Data editor and viewer
+2. Run queries
+3. Database Explorer
+4. User interface
+5. Connection to a database
+6. Database objects
+7. Export and import
+8. Schema comparison and migration
+9. Database diagrams
+10. Modify source code
+11. User files
+
+## 取证约束
+
+- 仅 `jetbrains.com/help/datagrip`、`jetbrains.com.cn/help/datagrip`；优先 `/2026.3/` 版本化 URL。
+- 从 `getting-started.html` 目录页逐层进入，不猜 URL；抓不到记「目录有条目、页面取不到 + 抓取日期」。
+- 死链：`user-interface.html` 与 `/2026.3/user-interface.html` 均取不到；目录实测条目为 `guided-tour-around-the-user-interface.html`。
+
+## 首轮范围与门禁
+
+- 基线：worktree `C:\ds-wt-docmatrix`，分支 `docs/datagrip-feature-matrix`，基线 commit `e6c590a`。
+- 本轮只改 md；发现代码级半截实现只记录、不动 `src/**`。
+- 不开窗、不跑 `DS_UI_*`、不截图、不杀 `DataSurf.exe`。
