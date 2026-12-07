@@ -60,8 +60,12 @@ internal sealed partial class ResultGridView
             }
         }
 
-        return Math.Clamp(widest * 7.8 + 92, 110, 360);
+        return EstimateColumnWidth(widest, 110, 360);
     }
+
+    /// <summary>按字符数折算列宽：7.8px/字符 + 92px 余量，落到给定上下限之间。</summary>
+    private static double EstimateColumnWidth(int chars, double min, double max) =>
+        Math.Clamp(chars * 7.8 + 92, min, max);
 
     /// <summary>
     /// 列头：名称点一下回库排序（Shift 追加多列），右侧漏斗打开本页取值筛选，
