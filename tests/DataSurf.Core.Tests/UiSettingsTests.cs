@@ -75,7 +75,7 @@ public sealed class UiSettingsTests : IDisposable
 
         File.WriteAllText(FilePath, JsonSerializer.Serialize(new { windowMaterial = "neon" }));
         var normalized = UiSettings.Load(FilePath);
-        Assert.Equal("solid", normalized.WindowMaterial);
+        Assert.Equal("system", normalized.WindowMaterial);
     }
 
     [Fact]
