@@ -67,9 +67,9 @@
 - 台账未实现：0 条
 - 台账已实现：501 条 / 不做（边界）2365 条 = 2866 行
 - 数据库核心域：479 / 539 = 88.9%；全量 17.5%
-- 已合并 PR：45 个（#2–#46）
-- 在跑批次：2（CONSOLE-FINISH #41、CORE-EDGE）
-- 测试基线：781（Arch 7 / Contract 37 / Core 431 / MySql 17 / SqlServer 15 / Sql.Structure 62 / Ui 212）
+- 已合并 PR：49 个（#2–#50）
+- 在跑批次：UI 补证队列（SMOKE2 四库 → PARITY 9 类 → THEME 18 行 → CORE-EDGE 16 条；DGREF 23 场景留主会话）
+- 测试基线：787（Arch 7 / Contract 37 / Core 433 / MySql 17 / SqlServer 15 / Sql.Structure 62 / Ui 216）
 
 ## 7. 桌面占用中断（2026-12-07，用户要用桌面）
 
@@ -84,5 +84,9 @@
 | `C:\ds-wt-aot` | `wt/core-edge` | 进行中，纯控制台 | 六类数据边界矩阵 + 错误码映射；UI 取证标「需桌面空闲补」 |
 | 主工作区 | `main` / `dbb6096` | 仅未跟踪 `artifacts/**` | — |
 
-**本轮（不开窗）已合并**：#43 窗口材质四档（767 测试）、#45 PARITY-DIFF（7 条样式常量）、#46 SMOKE2-FIX（四库 `total=35 pass=35 fail=0`、空 schema 退化、探针会话守卫）。测试基线 767 → 781。
+**本轮已合并**：#43 窗口材质四档（767 测试）、#45 PARITY-DIFF（7 条样式常量）、#46 SMOKE2-FIX（四库 `total=35 pass=35 fail=0`、空 schema 退化、探针会话守卫）、#47 CORE-EDGE（115 格：92 PASS / 11 LIMIT / 12 SKIP / 0 FAIL，修 CSV NULL 占位与 MSSQL 156 语法错映射）、#48 THEME SHOT-PREP（21 场景脚本、28 行四档×快照矩阵、7 条作用范围断言）、#49 CORE-EDGE UI 清单（16 条 + 采集脚本）、#50 CONSOLE 取证（MySQL JSON 回落 6 节点、SQLite 节点名取 detail、星号展开自检兜底）。测试基线 767 → 787。
+
+**桌面取证已完成**：控制台四库计划树面板节点数 = 解析值（PG 5 / MySQL 6 / MSSQL 2 / SQLite 4 = 17），`CONSOLEFIN plan_tree=17 compare_contrast=5.13 history_clear=1 rerun=1 star_expand=1 cost_legend=1 refactor_diff=1 checked=22`；截图 `artifacts/ui-console-finish/plan-*-light-100.png` + `selfcheck/` 5 张。
+
+**UI 队列剩余（串行单窗口）**：SMOKE2 MSSQL/SQLite 补跑 → PARITY 9 类 34 阈值（P1 `r5-editor-body`、`r3-nav-tree`）→ THEME 18 行补拍 → CORE-EDGE 16 条 → DGREF 23 场景（主会话接手）。
 
