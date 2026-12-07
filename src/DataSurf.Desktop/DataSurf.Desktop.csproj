@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="DataSurf.Ui.Tests" />
+    <InternalsVisibleTo Include="DataSurf.Ui.Headless.Tests" />
     <InternalsVisibleTo Include="DataSurf.Desktop.SelfChecks" />
     <InternalsVisibleTo Include="DataSurf" />
   </ItemGroup>

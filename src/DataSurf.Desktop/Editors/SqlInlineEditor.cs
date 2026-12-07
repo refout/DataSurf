@@ -209,6 +209,19 @@ internal sealed class SqlInlineEditor : UserControl
     /// <summary>把焦点交给编辑器输入框。</summary>
     public void FocusEditor() => _box.Focus();
 
+    /// <summary>仅供无头测试：当前补全浮层是否打开。</summary>
+    internal bool CompletionIsOpenForTest => _completion.IsOpen;
+
+    /// <summary>仅供无头测试：向内部输入框投递一次按键。</summary>
+    internal void RaiseKeyForTest(Key key, KeyModifiers modifiers = KeyModifiers.None)
+        => _box.RaiseEvent(new KeyEventArgs
+        {
+            RoutedEvent = InputElement.KeyDownEvent,
+            Key = key,
+            KeyModifiers = modifiers,
+            Source = _box,
+        });
+
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.Space && e.KeyModifiers.HasFlag(KeyModifiers.Control))

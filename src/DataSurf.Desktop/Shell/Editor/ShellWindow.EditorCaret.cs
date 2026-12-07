@@ -450,6 +450,13 @@ internal sealed partial class ShellWindow
 
         _completion = window;
         window.Show();
+
+        // AvaloniaEdit 程序化 Show 不会自动预选首项（headless 实测 SelectedItem=null、SelectedIndex=-1），
+        // 这里显式高亮第一项并滚到顶部。
+        if (window.CompletionList.CompletionData.Count > 0)
+        {
+            window.CompletionList.SelectedItem = window.CompletionList.CompletionData[0];
+        }
     }
 
     /// <summary>
@@ -484,6 +491,13 @@ internal sealed partial class ShellWindow
                 e.Handled = true;
                 return true;
             default:
+                // 浮层打开但无选中项时，先关窗剥离堆叠输入处理器，避免库默认逻辑吞掉回车 / Tab；
+                // 方向键等其他按键不在此关窗。
+                if (isOpen && kind is CompletionKeyKind.Enter or CompletionKeyKind.Tab)
+                {
+                    window!.Hide();
+                }
+
                 return false;
         }
     }
