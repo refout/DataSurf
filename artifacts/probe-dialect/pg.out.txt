@@ -1,0 +1,5 @@
+DIALECT_PARAM param=1 unparam=1 count=2 roundtrip=1 dialect_pg=1 dialect_mysql=1 dialect_mssql=1 pg="select id from users where id = $1 and name = $2" mysql="select id from users where id = ? and name = ?" mssql="select id from users where id = @p0 and name = @p1"
+DIALECT_PARAM_EDITOR provider=postgres sql="select id, name from users where id = $1 and name = $2"
+DIALECT_OUTPUT output=1 choice=console editor=1 rename=1 workspace=1
+SHOT=C:\Users\xizxi\DoubaoWork\chats\2026-12-02\new-chat\probe-dialect\pg.png 1440x900
+UI_SHOT=PASS

@@ -1,0 +1,7 @@
+HIER call_up=0 call_down=0 type_up=0 type_down=0
+HIER menu_call=1 menu_sub=1 menu_super=1 call=1 call_base=1 method=1 method_base=1 type=1 type_class=1 sub=0 super=0 type_base=1 unsupported=0 objects=26 session=postgres connEnv=97 providerEnv=postgres
+SHOT=C:\Users\xizxi\DoubaoWork\chats\2026-12-02\new-chat\ds-hier-wizard-evidence\pg-reload-hier.png 720x520 hierarchy
+DSWIZ providers=5 picker=1 validate_ok=1 validate_dup=1 save=0 reload=1 saved=10.0.0.10,cmp右,ds-wiz-probe,probe-mssql,probe-mysql,probe-pg,本地
+SHOT=C:\Users\xizxi\DoubaoWork\chats\2026-12-02\new-chat\ds-hier-wizard-evidence\pg-reload-wizard.png 640x520 wizard
+SHOT=C:\Users\xizxi\DoubaoWork\chats\2026-12-02\new-chat\ds-hier-wizard-evidence\pg-reload-main.png 1440x900
+UI_SHOT=PASS
