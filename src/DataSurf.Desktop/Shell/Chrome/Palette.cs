@@ -25,7 +25,7 @@ internal static class Palette
     public static readonly SolidColorBrush AccentEdge = Brush("#2D4981");
     public static readonly SolidColorBrush TabActive = Brush("#2B2D30");
     public static readonly SolidColorBrush TabHover = Brush("#232528");
-    public static readonly SolidColorBrush RowSelected = Brush("#2E436E");
+    public static readonly SolidColorBrush RowSelected = Brush("#214283");
     public static readonly SolidColorBrush RowSelectedUnfocused = Brush("#26303D");
     public static readonly SolidColorBrush RowHover = Brush("#232528");
     public static readonly SolidColorBrush Error = Brush("#DB5C5C");
@@ -104,7 +104,7 @@ internal static class Palette
         Color.Parse("#2D4981"),
         Color.Parse("#2B2D30"),
         Color.Parse("#232528"),
-        Color.Parse("#223352"),
+        Color.Parse("#214283"),
         Color.Parse("#26303D"),
         Color.Parse("#232528"),
         Color.Parse("#DB5C5C"),
@@ -137,7 +137,7 @@ internal static class Palette
         Color.Parse("#C7D9F7"),
         Color.Parse("#FFFFFF"),
         Color.Parse("#EDEFF2"),
-        Color.Parse("#CCE8FF"),
+        Color.Parse("#A6D2FF"),
         Color.Parse("#EAF3FF"),
         Color.Parse("#F2F6FC"),
         Color.Parse("#C0392B"),
