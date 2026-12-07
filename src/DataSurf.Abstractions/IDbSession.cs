@@ -115,7 +115,10 @@ public interface IDbSession : IAsyncDisposable
 /// <summary>参数占位符风格：Named 用 @p1，Positional 用 $1。</summary>
 public enum SqlParameterStyle
 {
+    /// <summary>命名占位符，形如 @p1。</summary>
     Named,
+
+    /// <summary>位置占位符，形如 $1。</summary>
     Positional
 }
 
