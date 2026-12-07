@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
 
@@ -44,7 +45,7 @@ internal sealed partial class ResultGridView
         var column = CurrentOutputColumn;
         if (column < 0)
         {
-            StatusRequested?.Invoke("先选中一列再编辑条件");
+            StatusRequested?.Invoke(Ui.T("Grid Select Column Before Criteria"));
             return;
         }
 
@@ -69,7 +70,7 @@ internal sealed partial class ResultGridView
     {
         if (_result is null || ColumnCount == 0)
         {
-            StatusRequested?.Invoke("当前没有可排序的结果");
+            StatusRequested?.Invoke(Ui.T("Grid No Sortable Result"));
             return;
         }
 
@@ -98,7 +99,7 @@ internal sealed partial class ResultGridView
         var column = CurrentOutputColumn;
         if (column < 0)
         {
-            StatusRequested?.Invoke("先选中一列再切换语言");
+            StatusRequested?.Invoke(Ui.T("Grid Select Column Before Language"));
             return;
         }
 
@@ -127,7 +128,7 @@ internal sealed partial class ResultGridView
     {
         if (!TryGetCurrentCell(out _, out _))
         {
-            StatusRequested?.Invoke("先选中一个单元格");
+            StatusRequested?.Invoke(Ui.T("Grid Select Cell First"));
             return;
         }
 
@@ -139,7 +140,7 @@ internal sealed partial class ResultGridView
     {
         IsRecordView = !IsRecordView;
         TableViewToggleRequested?.Invoke();
-        StatusRequested?.Invoke(IsRecordView ? "已切换到表视图（行详情）" : "已切换回结果网格");
+        StatusRequested?.Invoke(IsRecordView ? Ui.T("Grid Switched To Table View") : Ui.T("Grid Switched Back To Grid"));
         return IsRecordView;
     }
 
@@ -148,7 +149,7 @@ internal sealed partial class ResultGridView
     {
         if (_result is null)
         {
-            StatusRequested?.Invoke("当前没有结果可定位");
+            StatusRequested?.Invoke(Ui.T("Grid No Result To Locate"));
             return;
         }
 
@@ -163,7 +164,7 @@ internal sealed partial class ResultGridView
     {
         if (!Editable)
         {
-            StatusRequested?.Invoke("当前结果不可编辑，无法置 NULL");
+            StatusRequested?.Invoke(Ui.T("Grid Not Editable Cannot Set Null"));
             return false;
         }
 
@@ -171,12 +172,12 @@ internal sealed partial class ResultGridView
         var column = CurrentColumnIndex;
         if (row < 0 || row >= _rows.Count || column < 0)
         {
-            StatusRequested?.Invoke("先选中一个单元格，才能置 NULL");
+            StatusRequested?.Invoke(Ui.T("Grid Select Cell Before Set Null"));
             return false;
         }
 
         SetCellValue(row, column, null);
-        StatusRequested?.Invoke("已置 NULL，待提交");
+        StatusRequested?.Invoke(Ui.T("Grid Null Set Pending"));
         return true;
     }
 
@@ -207,42 +208,42 @@ internal sealed partial class ResultGridView
 
     private MenuItem BuildP3Menu()
     {
-        var root = new MenuItem { Header = "结果集操作 (B2)" };
+        var root = new MenuItem { Header = Ui.T("Grid Result Set Operations") };
 
-        var filterCriteria = new MenuItem { Header = "编辑条件…" };
+        var filterCriteria = new MenuItem { Header = Ui.T("Grid Edit Criteria…") };
         filterCriteria.Click += (_, _) => _ = EditFilterCriteriaAsync();
         root.Items.Add(filterCriteria);
 
-        var ordering = new MenuItem { Header = "编辑排序…" };
+        var ordering = new MenuItem { Header = Ui.T("Grid Edit Ordering…") };
         ordering.Click += (_, _) => _ = EditOrderingAsync();
         root.Items.Add(ordering);
 
         root.Items.Add(new Separator());
-        root.Items.Add(MenuItem("显示/隐藏过滤行", _ => ToggleFilterComponent()));
-        root.Items.Add(MenuItem("启用/停用筛选", _ => ToggleFilters()));
+        root.Items.Add(MenuItem(Ui.T("Show / Hide Filter Row"), _ => ToggleFilterComponent()));
+        root.Items.Add(MenuItem(Ui.T("Grid Toggle Filters Enabled"), _ => ToggleFilters()));
 
-        var language = new MenuItem { Header = "单元格编辑器语言" };
+        var language = new MenuItem { Header = Ui.T("Grid Cell Editor Language") };
         language.Items.Add(LanguageItem("SQL", "sql"));
-        language.Items.Add(LanguageItem("纯文本", "text"));
+        language.Items.Add(LanguageItem(Ui.T("Grid Language Plain Text"), "text"));
         language.Items.Add(LanguageItem("JSON", "json"));
         root.Items.Add(language);
 
         root.Items.Add(new Separator());
-        root.Items.Add(MenuItem("最大化查看单元格", _ => EditValueMaximized()));
-        root.Items.Add(MenuItem("记录面板移到底部", _ => MoveLayoutBottom()));
-        root.Items.Add(MenuItem("记录面板移到右侧", _ => MoveLayoutRight()));
-        root.Items.Add(MenuItem("切到表视图（行详情）", _ => SwitchToTableView()));
-        root.Items.Add(MenuItem("定位对象定义", _ => NavigateToDefinition()));
-        root.Items.Add(MenuItem("置 NULL", _ => SetNullFallback()));
+        root.Items.Add(MenuItem(Ui.T("Grid Maximize Cell"), _ => EditValueMaximized()));
+        root.Items.Add(MenuItem(Ui.T("Grid Record Panel Bottom"), _ => MoveLayoutBottom()));
+        root.Items.Add(MenuItem(Ui.T("Grid Record Panel Right"), _ => MoveLayoutRight()));
+        root.Items.Add(MenuItem(Ui.T("Grid Switch To Table View"), _ => SwitchToTableView()));
+        root.Items.Add(MenuItem(Ui.T("Grid Navigate To Definition"), _ => NavigateToDefinition()));
+        root.Items.Add(MenuItem(Ui.T("Grid Set Null Menu"), _ => SetNullFallback()));
 
-        var paging = new MenuItem { Header = "悬浮分页条" };
+        var paging = new MenuItem { Header = Ui.T("Grid Floating Paging Bar") };
         paging.Items.Add(PagingItem(PagingDockText(FloatingPagingDock.EditorToolbar), FloatingPagingDock.EditorToolbar));
         paging.Items.Add(PagingItem(PagingDockText(FloatingPagingDock.GridLeft), FloatingPagingDock.GridLeft));
         paging.Items.Add(PagingItem(PagingDockText(FloatingPagingDock.GridCenter), FloatingPagingDock.GridCenter));
         paging.Items.Add(PagingItem(PagingDockText(FloatingPagingDock.GridRight), FloatingPagingDock.GridRight));
         paging.Items.Add(new Separator());
-        paging.Items.Add(MenuItem("隐藏分页条", _ => DisableFloatingToolbar()));
-        paging.Items.Add(MenuItem("自定义分页条…", _ => CustomizeFloatingToolbar()));
+        paging.Items.Add(MenuItem(Ui.T("Grid Hide Paging Bar"), _ => DisableFloatingToolbar()));
+        paging.Items.Add(MenuItem(Ui.T("Grid Customize Paging Bar…"), _ => CustomizeFloatingToolbar()));
         root.Items.Add(paging);
 
         return root;

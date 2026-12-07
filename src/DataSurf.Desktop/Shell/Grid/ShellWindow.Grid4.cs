@@ -1,6 +1,7 @@
 using DataSurf.Abstractions;
 using DataSurf.Core.Sql;
 using Avalonia.Platform.Storage;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 
@@ -13,7 +14,7 @@ internal sealed partial class ShellWindow
         var result = grid.Result;
         if (result is null || result.Rows.Count == 0)
         {
-            SetStatus("当前没有可导出的结果");
+            SetStatus(Ui.T("Grid No Exportable Result"));
             return;
         }
 
@@ -35,7 +36,7 @@ internal sealed partial class ShellWindow
     {
         if (_session is null)
         {
-            SetStatus("先连接一个数据源", error: true);
+            SetStatus(Ui.T("Connect A Data Source First"), error: true);
             return;
         }
 
@@ -43,7 +44,7 @@ internal sealed partial class ShellWindow
         var result = grid.Result;
         if (result is null || result.Rows.Count == 0)
         {
-            SetStatus("当前没有可复制的结果");
+            SetStatus(Ui.T("Grid No Copyable Result"));
             return;
         }
 
@@ -55,7 +56,7 @@ internal sealed partial class ShellWindow
     {
         if (_session is null)
         {
-            SetStatus("先连接一个数据源", error: true);
+            SetStatus(Ui.T("Connect A Data Source First"), error: true);
             return;
         }
 
@@ -64,7 +65,7 @@ internal sealed partial class ShellWindow
         var table = string.IsNullOrEmpty(grid.TargetTable) ? _targetTable : grid.TargetTable;
         if (string.IsNullOrEmpty(table))
         {
-            SetStatus("当前结果没有目标表，无法加列", error: true);
+            SetStatus(Ui.T("Grid No Target Table Add Column"), error: true);
             return;
         }
 
@@ -79,7 +80,7 @@ internal sealed partial class ShellWindow
         {
             await _session.ExecuteAsync(plan.Ddl, CancellationToken.None);
             AppendOutput("ALTER TABLE：" + plan.Ddl);
-            SetStatus("已加列 " + plan.ColumnName);
+            SetStatus(Ui.T("Grid Column Added", plan.ColumnName));
             if (CurrentTableDoc is { } document)
             {
                 await document.ReloadAsync();
@@ -95,7 +96,7 @@ internal sealed partial class ShellWindow
     {
         if (_session is null)
         {
-            SetStatus("先连接一个数据源", error: true);
+            SetStatus(Ui.T("Connect A Data Source First"), error: true);
             return;
         }
 
@@ -119,7 +120,7 @@ internal sealed partial class ShellWindow
         var path = files[0].TryGetLocalPath();
         if (string.IsNullOrEmpty(path))
         {
-            SetStatus("无法读取所选文件", error: true);
+            SetStatus(Ui.T("Grid Selected File Unreadable"), error: true);
             return;
         }
 
@@ -128,7 +129,7 @@ internal sealed partial class ShellWindow
         var table = string.IsNullOrEmpty(grid.TargetTable) ? _targetTable : grid.TargetTable;
         if (string.IsNullOrEmpty(table))
         {
-            SetStatus("当前结果没有目标表，无法导入", error: true);
+            SetStatus(Ui.T("Grid No Target Table Import"), error: true);
             return;
         }
 
@@ -141,7 +142,7 @@ internal sealed partial class ShellWindow
             _session, schema, table, columns, path, options, CancellationToken.None);
         if (report.Error is null)
         {
-            SetStatus("已导入 " + report.Inserted + " 行");
+            SetStatus(Ui.T("Grid Rows Imported", report.Inserted));
             AppendOutput("CSV 导入：" + report.Inserted + " 行");
             if (CurrentTableDoc is { } document)
             {

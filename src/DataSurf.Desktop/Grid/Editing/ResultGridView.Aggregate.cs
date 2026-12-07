@@ -7,6 +7,7 @@ using Avalonia.Styling;
 using DataSurf.Abstractions;
 using DataSurf.Core.Results;
 using DataSurf.Core.Results.GridParity;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
 
@@ -39,7 +40,7 @@ internal sealed partial class ResultGridView
         _aggregateLabel.VerticalAlignment = VerticalAlignment.Top;
         _aggregateLabel.Margin = new Thickness(10, 4, 0, 0);
         UpdateAggregation();
-        StatusRequested?.Invoke("已为全部列开启聚合");
+        StatusRequested?.Invoke(Ui.T("Grid Aggregate Enabled All"));
     }
 
     /// <summary>Console.TableResult.DisableAllAggregators：退回只统计当前列，聚合条本身不收起。</summary>
@@ -51,7 +52,7 @@ internal sealed partial class ResultGridView
         _aggregateLabel.VerticalAlignment = VerticalAlignment.Center;
         _aggregateLabel.Margin = new Thickness(10, 0, 0, 0);
         UpdateAggregation();
-        StatusRequested?.Invoke("已关闭全部列聚合");
+        StatusRequested?.Invoke(Ui.T("Grid Aggregate Disabled All"));
     }
 
     private void UpdateAggregation()
@@ -64,7 +65,7 @@ internal sealed partial class ResultGridView
         var result = _result;
         if (result is null || _rows.Count == 0)
         {
-            _aggregateText.Text = "没有可统计的行";
+            _aggregateText.Text = Ui.T("Grid Aggregate No Rows");
             return;
         }
 
@@ -74,8 +75,8 @@ internal sealed partial class ResultGridView
         if (_aggregateAllColumns)
         {
             var header = selected.Count > 0
-                ? "全部列  ·  选中 " + rows.Count + " / " + _rows.Count + " 行"
-                : "全部列  ·  行 " + rows.Count;
+                ? Ui.T("Grid Aggregate All Selected", rows.Count, _rows.Count)
+                : Ui.T("Grid Aggregate All Rows", rows.Count);
             var lines = new List<string> { header };
             const int maxLines = 8;
             for (var i = 0; i < result.Columns.Count && i < maxLines; i++)
@@ -85,7 +86,7 @@ internal sealed partial class ResultGridView
 
             if (result.Columns.Count > maxLines)
             {
-                lines.Add("还有 " + (result.Columns.Count - maxLines) + " 列未展开");
+                lines.Add(Ui.T("Grid Aggregate More Columns Collapsed", result.Columns.Count - maxLines));
             }
 
             _aggregateText.Text = string.Join("\n", lines);
@@ -95,12 +96,12 @@ internal sealed partial class ResultGridView
         var column = _grid.CurrentColumn?.Tag is int index && index < result.Columns.Count ? index : -1;
         var counts = new List<string>
         {
-            selected.Count > 0 ? "选中 " + rows.Count + " / " + _rows.Count + " 行" : "行 " + rows.Count,
+            selected.Count > 0 ? Ui.T("Grid Aggregate Selected Rows", rows.Count, _rows.Count) : Ui.T("Grid Aggregate Row Count", rows.Count),
         };
 
         if (column < 0)
         {
-            counts.Add("选择一列查看统计");
+            counts.Add(Ui.T("Grid Select Column To Aggregate"));
             _aggregateText.Text = string.Join("  ·  ", counts);
             return;
         }
@@ -116,8 +117,8 @@ internal sealed partial class ResultGridView
         var present = values.Where(static value => value is not null and not DBNull).ToList();
         var counts = new List<string>
         {
-            "非空 " + present.Count,
-            "去重 " + present.Select(Format).Distinct(StringComparer.Ordinal).Count(),
+            Ui.T("Grid Aggregate Non Null", present.Count),
+            Ui.T("Grid Aggregate Distinct", present.Select(Format).Distinct(StringComparer.Ordinal).Count()),
         };
 
         if (IsNumericColumn(result, column) && present.Count > 0)
@@ -133,10 +134,10 @@ internal sealed partial class ResultGridView
 
             if (numbers.Count > 0)
             {
-                counts.Add("求和 " + FormatNumber(numbers.Sum()));
-                counts.Add("平均 " + FormatNumber(numbers.Sum() / numbers.Count));
-                counts.Add("最小 " + FormatNumber(numbers.Min()));
-                counts.Add("最大 " + FormatNumber(numbers.Max()));
+                counts.Add(Ui.T("Grid Aggregate Sum", FormatNumber(numbers.Sum())));
+                counts.Add(Ui.T("Grid Aggregate Avg", FormatNumber(numbers.Sum() / numbers.Count)));
+                counts.Add(Ui.T("Grid Aggregate Min", FormatNumber(numbers.Min())));
+                counts.Add(Ui.T("Grid Aggregate Max", FormatNumber(numbers.Max())));
             }
         }
 
@@ -298,7 +299,7 @@ internal sealed partial class ResultGridView
         }
 
         var builder = new StringBuilder();
-        builder.AppendLine("值\t次数\t占比\t分布");
+        builder.AppendLine(Ui.T("Grid Frequency Header"));
         foreach (var (value, count, percent) in frequency)
         {
             builder.Append(value).Append('\t').Append(count).Append('\t')
@@ -393,26 +394,26 @@ internal sealed partial class ResultGridView
     private void ToggleAggregation()
     {
         AggregationVisible = !AggregationVisible;
-        StatusRequested?.Invoke(AggregationVisible ? "已显示聚合条" : "已隐藏聚合条");
+        StatusRequested?.Invoke(AggregationVisible ? Ui.T("Grid Aggregate Bar Shown") : Ui.T("Grid Aggregate Bar Hidden"));
     }
 
     private async Task CopyAggregationAsync()
     {
         if (!AggregationVisible)
         {
-            StatusRequested?.Invoke("聚合条未显示，先显示再复制");
+            StatusRequested?.Invoke(Ui.T("Grid Aggregate Bar Hidden Before Copy"));
             return;
         }
 
         var text = _aggregateText.Text ?? string.Empty;
         if (text.Length == 0)
         {
-            StatusRequested?.Invoke("聚合条没有内容");
+            StatusRequested?.Invoke(Ui.T("Grid Aggregate Bar Empty"));
             return;
         }
 
         var ok = TopLevel.GetTopLevel(this) is Window owner && await ClipboardText.SetAsync(owner, text);
-        StatusRequested?.Invoke(ok ? "已复制聚合结果" : "剪贴板不可用");
+        StatusRequested?.Invoke(ok ? Ui.T("Grid Aggregate Result Copied") : Ui.T("Grid Clipboard Unavailable"));
     }
 
     /// <summary>Console.TableResult.CopyAggregator.Settings：把聚合条当前的口径抄成一行文本。</summary>
@@ -426,7 +427,7 @@ internal sealed partial class ResultGridView
         var text = "aggregate: " + scope + "; functions=count,distinct,sum,avg,min,max; scope=" +
                    (_grid.SelectedItems?.Count > 0 ? "selected" : "visible");
         var ok = TopLevel.GetTopLevel(this) is Window owner && await ClipboardText.SetAsync(owner, text);
-        StatusRequested?.Invoke(ok ? "已复制聚合设置" : "剪贴板不可用");
+        StatusRequested?.Invoke(ok ? Ui.T("Grid Aggregate Settings Copied") : Ui.T("Grid Clipboard Unavailable"));
     }
 
     /// <summary>Distinct 值计数窗：双击某个值就把本页过滤到该值。</summary>
@@ -435,7 +436,7 @@ internal sealed partial class ResultGridView
         var column = CurrentColumnIndex;
         if (column < 0 || _result is null)
         {
-            StatusRequested?.Invoke("先选中要分组的列");
+            StatusRequested?.Invoke(Ui.T("Grid Select Column Before Group"));
             return;
         }
 
@@ -449,7 +450,7 @@ internal sealed partial class ResultGridView
         if (picked is not null)
         {
             SetValueFilter(column, new[] { picked });
-            StatusRequested?.Invoke("只显示 " + ColumnNameAt(column) + " = " + picked);
+            StatusRequested?.Invoke(Ui.T("Grid Filter Show Only", ColumnNameAt(column), picked));
         }
     }
 
@@ -514,13 +515,13 @@ internal sealed partial class ResultGridView
         var window = _chartWindow;
         if (window is null)
         {
-            StatusRequested?.Invoke("当前没有打开的图表");
+            StatusRequested?.Invoke(Ui.T("Grid No Open Chart"));
             return false;
         }
 
         _chartWindow = null;
         window.Close();
-        StatusRequested?.Invoke("已关闭图表");
+        StatusRequested?.Invoke(Ui.T("Grid Chart Closed"));
         return true;
     }
 

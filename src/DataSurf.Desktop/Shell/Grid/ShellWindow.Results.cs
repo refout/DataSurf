@@ -8,6 +8,7 @@ using DataSurf.Core.Console;
 using DataSurf.Core.Export;
 using DataSurf.Core.Results;
 using DataSurf.Sql.Structure;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 /// <summary>
@@ -24,7 +25,7 @@ internal sealed partial class ShellWindow
         result ??= _grid.Result;
         if (result is null || result.Columns.Count == 0)
         {
-            SetStatus("先执行一条查询再导出", error: true);
+            SetStatus(Ui.T("Grid Run Query Before Export"), error: true);
             return;
         }
 
@@ -55,7 +56,7 @@ internal sealed partial class ShellWindow
         {
             await using var workbook = await file.OpenWriteAsync();
             await workbook.WriteAsync(DataSurf.Core.Export.ExcelResultWriter.ToBytes(result));
-            SetStatus("已导出 " + result.Rows.Count + " 行到 " + file.Name);
+            SetStatus(Ui.T("Grid Rows Exported To", result.Rows.Count, file.Name));
             AppendOutput("导出 XLSX：" + file.Path.LocalPath);
             return;
         }
@@ -102,7 +103,7 @@ internal sealed partial class ShellWindow
             await writer.WriteAsync(text);
         }
 
-        SetStatus("已导出 " + result.Rows.Count + " 行到 " + file.Name);
+        SetStatus(Ui.T("Grid Rows Exported To", result.Rows.Count, file.Name));
         AppendOutput("导出 " + format.ToUpperInvariant() + "：" + file.Path.LocalPath);
     }
 
@@ -294,7 +295,7 @@ internal sealed partial class ShellWindow
     {
         if (_lastPlan is not { } right || _previousPlan is not { } left)
         {
-            SetStatus("先生成两次执行计划再比较", error: true);
+            SetStatus(Ui.T("Grid Plan Compare Two First"), error: true);
             return;
         }
 
@@ -636,7 +637,7 @@ internal sealed partial class ShellWindow
     {
         if (_grid.VisibleRowCount == 0)
         {
-            SetStatus("当前结果没有可定位的行", error: true);
+            SetStatus(Ui.T("Grid No Row To Locate"), error: true);
             return;
         }
 
@@ -654,11 +655,11 @@ internal sealed partial class ShellWindow
 
         if (!int.TryParse(text, out var number) || !_grid.GoToRow(number))
         {
-            SetStatus("行号超出范围：1 - " + _grid.VisibleRowCount, error: true);
+            SetStatus(Ui.T("Grid Row Number Out Of Range", _grid.VisibleRowCount), error: true);
             return;
         }
 
-        SetStatus("已定位到第 " + number + " 行");
+        SetStatus(Ui.T("Grid Row Located", number));
     }
 
     private void ShowResultInGrid(QueryResult result)
@@ -670,11 +671,9 @@ internal sealed partial class ShellWindow
         _grid.SetResult(result);
         UpdateEditBar();
         _resultBaseSummary = result.Columns.Count > 0
-            ? result.Rows.Count + " 行 · " + result.Columns.Count + " 列 · "
-              + result.Elapsed.TotalMilliseconds.ToString("F1") + " ms"
-            : "影响 " + result.AffectedRows + " 行 · "
-              + result.Elapsed.TotalMilliseconds.ToString("F1") + " ms";
-        _resultFlags.Text = result.Truncated ? "已截断" : string.Empty;
+            ? Ui.T("Grid Result Summary Rows Cols", result.Rows.Count, result.Columns.Count, result.Elapsed.TotalMilliseconds.ToString("F1"))
+            : Ui.T("Grid Result Summary Affected Rows", result.AffectedRows, result.Elapsed.TotalMilliseconds.ToString("F1"));
+        _resultFlags.Text = result.Truncated ? Ui.T("Grid Result Truncated Flag") : string.Empty;
         UpdateResultSummary();
     }
 
@@ -694,7 +693,7 @@ internal sealed partial class ShellWindow
     {
         if (_session is null)
         {
-            SetStatus("先连接一个数据源", error: true);
+            SetStatus(Ui.T("Connect A Data Source First"), error: true);
             return;
         }
 
@@ -706,13 +705,13 @@ internal sealed partial class ShellWindow
 
         if (!_pagingCanPage)
         {
-            SetStatus(string.IsNullOrWhiteSpace(_pagingReason) ? "当前结果不支持分批取数" : _pagingReason, error: true);
+            SetStatus(string.IsNullOrWhiteSpace(_pagingReason) ? Ui.T("Grid Paging Not Supported") : _pagingReason, error: true);
             return;
         }
 
         if (_pagingEnded)
         {
-            SetStatus("已经是末页，没有更多行");
+            SetStatus(Ui.T("Grid Last Page No More Rows"));
             return;
         }
 
@@ -739,7 +738,7 @@ internal sealed partial class ShellWindow
             var append = _grid.AppendPage(outcome.Result, QueryPaging.DefaultBatchSize);
             if (!append.Ok)
             {
-                var reason = append.Reason ?? "下一批结果列结构不一致，拒绝追加";
+                var reason = append.Reason ?? Ui.T("Grid Append Structure Mismatch");
                 SetStatus(reason, error: true);
                 AppendOutput("下一批追加失败：" + reason);
                 return;
@@ -750,14 +749,14 @@ internal sealed partial class ShellWindow
             var total = _grid.LoadedRowCount;
             var columnCount = _grid.ColumnCount;
             _resultBaseSummary = append.Ended
-                ? "已到末页 · 共 " + total + " 行 · " + columnCount + " 列"
-                : "已加载 " + total + " 行 · " + columnCount + " 列 · 可继续取下一批";
+                ? Ui.T("Grid Summary Last Page", total, columnCount)
+                : Ui.T("Grid Summary Loaded More", total, columnCount);
             _resultFlags.Text = string.Empty;
             _grid.RefreshAggregation();
             UpdateResultSummary();
             SetStatus(append.Ended
-                ? "已到末页 · 共 " + total + " 行"
-                : "已追加 " + outcome.Result.Rows.Count + " 行 · 共 " + total + " 行");
+                ? Ui.T("Grid Status Last Page", total)
+                : Ui.T("Grid Status Appended Rows", outcome.Result.Rows.Count, total));
             AppendOutput("下一批：offset=" + offset + "，取 " + outcome.Result.Rows.Count + " 行");
         }
         catch (OperationCanceledException)
@@ -930,13 +929,13 @@ internal sealed partial class ShellWindow
         var result = _grid.Result;
         if (result is null || result.Columns.Count == 0)
         {
-            SetStatus("当前没有可固定的结果", error: true);
+            SetStatus(Ui.T("Grid No Result To Pin"), error: true);
             return;
         }
 
         _baselineResult = result;
-        _baselineLabel = result.Rows.Count + " 行 · " + DateTime.Now.ToString("HH:mm:ss");
-        SetStatus("已设为比较基准：" + _baselineLabel);
+        _baselineLabel = Ui.T("Grid Baseline Label", result.Rows.Count, DateTime.Now.ToString("HH:mm:ss"));
+        SetStatus(Ui.T("Grid Baseline Captured", _baselineLabel));
     }
 
     /// <summary>当前结果与基准比行级差异；只读窗口，没有执行入口。</summary>
@@ -945,20 +944,20 @@ internal sealed partial class ShellWindow
         var current = _grid.Result;
         if (_baselineResult is null)
         {
-            SetStatus("先「设为比较基准」再比较", error: true);
+            SetStatus(Ui.T("Grid Capture Baseline First"), error: true);
             return;
         }
 
         if (current is null)
         {
-            SetStatus("当前没有结果", error: true);
+            SetStatus(Ui.T("Grid Current No Result"), error: true);
             return;
         }
 
         var keys = current.Columns.Where(static column => column.IsPrimaryKey).Select(static column => column.Name).ToArray();
         var diff = DataSurf.Core.Results.ResultSetDiff.Compare(_baselineResult, current, keys);
-        new ResultCompareWindow(diff, _baselineLabel, current.Rows.Count + " 行 · 当前").Show(this);
-        SetStatus("比较完成：" + diff.Rows.Count + " 处差异");
+        new ResultCompareWindow(diff, _baselineLabel, Ui.T("Grid Compare Current Label", current.Rows.Count)).Show(this);
+        SetStatus(Ui.T("Grid Compare Done", diff.Rows.Count));
     }
 
     /// <summary>自检：折叠结果区。</summary>

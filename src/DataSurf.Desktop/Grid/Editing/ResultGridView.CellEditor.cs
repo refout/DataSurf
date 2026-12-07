@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Platform.Storage;
 using DataSurf.Core.Values;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
 
@@ -65,7 +66,7 @@ internal sealed partial class ResultGridView
 
             var nullButton = new Button { Content = "NULL", Padding = new Thickness(8, 2) };
             nullButton.Click += (_, _) => _box.Text = "NULL";
-            var emptyButton = new Button { Content = "空串", Padding = new Thickness(8, 2) };
+            var emptyButton = new Button { Content = Ui.T("Grid Empty String Button"), Padding = new Thickness(8, 2) };
             emptyButton.Click += (_, _) => _box.Text = string.Empty;
             var actions = new StackPanel
             {
@@ -83,11 +84,11 @@ internal sealed partial class ResultGridView
             {
                 var size = new TextBlock
                 {
-                    Text = blob.Length.ToString(CultureInfo.InvariantCulture) + " 字节",
+                    Text = Ui.T("Grid Bytes Suffix", blob.Length.ToString(CultureInfo.InvariantCulture)),
                     VerticalAlignment = VerticalAlignment.Center,
                     Foreground = Palette.Muted,
                 };
-                var save = new Button { Content = "另存为…", Padding = new Thickness(8, 2) };
+                var save = new Button { Content = Ui.T("Save As…"), Padding = new Thickness(8, 2) };
                 save.Click += async (_, _) => await SaveBlobAsync(blob);
                 var blobBar = new StackPanel
                 {
@@ -115,7 +116,7 @@ internal sealed partial class ResultGridView
 
             var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
             {
-                Title = "另存为二进制",
+                Title = Ui.T("Grid Save Binary As"),
                 SuggestedFileName = "blob.bin",
             });
             if (file is null)

@@ -12,6 +12,7 @@ using Avalonia.Styling;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
 using DataSurf.Core.Results.GridParity;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
 /// <summary>追加一批服务器结果的结论：是否成功、失败原因、是否已到末页。</summary>
@@ -227,7 +228,7 @@ internal sealed partial class ResultGridView : UserControl
     /// <summary>右键能选“复制为”；没有主键时 UPDATE 灰着并给出原因。</summary>
     public bool UpdateCopyEnabled { get; set; } = true;
 
-    public string UpdateCopyHint { get; set; } = "需要主键才能生成 UPDATE";
+    public string UpdateCopyHint { get; set; } = Ui.T("Grid Update Copy Needs Primary Key");
 
     /// <summary>只读时双击单元格：把列号报给外壳，用外键跳转。</summary>
     public event Action<int>? CellActivated;

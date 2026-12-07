@@ -7,6 +7,7 @@ using Avalonia.Styling;
 using Avalonia.VisualTree;
 using DataSurf.Core.Results.GridParity;
 using AvaloniaGrid = Avalonia.Controls.Grid;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
 
@@ -119,7 +120,7 @@ internal sealed partial class ResultGridView
 
         RebuildRows();
         FilterChanged?.Invoke();
-        StatusRequested?.Invoke("本页排序：" + LocalSortText());
+        StatusRequested?.Invoke(Ui.T("Grid Local Sort Status", LocalSortText()));
     }
 
     private bool? CurrentLocalDescending(int index)
@@ -141,13 +142,13 @@ internal sealed partial class ResultGridView
     {
         if (_localSortIndex < 0)
         {
-            return "无";
+            return Ui.T("Grid Local Sort None");
         }
 
-        var parts = new List<string> { ColumnNameAt(_localSortIndex) + (_localSortDesc ? " 降序" : " 升序") };
+        var parts = new List<string> { ColumnNameAt(_localSortIndex) + (_localSortDesc ? Ui.T("Grid Local Sort Desc Suffix") : Ui.T("Grid Local Sort Asc Suffix")) };
         parts.AddRange(_localSortMore.Select(pair =>
-            ColumnNameAt(pair.Index) + (pair.Desc ? " 降序" : " 升序")));
-        return string.Join("，", parts);
+            ColumnNameAt(pair.Index) + (pair.Desc ? Ui.T("Grid Local Sort Desc Suffix") : Ui.T("Grid Local Sort Asc Suffix"))));
+        return string.Join(Ui.T("Grid Local Sort Separator"), parts);
     }
 
     public void AddLocalSort(int index, bool descending, SortTriggerKind kind = SortTriggerKind.Explicit)
@@ -265,7 +266,7 @@ internal sealed partial class ResultGridView
         var list = new StackPanel { Spacing = 0 };
         var empty = new TextBlock
         {
-            Text = "没有匹配的值",
+            Text = Ui.T("Grid Filter No Match Value"),
             FontSize = 11,
             Foreground = Palette.Faint,
             Margin = new Thickness(8, 12, 8, 12),
@@ -426,7 +427,7 @@ internal sealed partial class ResultGridView
             SetValueFilter(index, keep.Length == values.Count ? null : keep);
         }
 
-        var all = new MenuItem { Header = "全选" };
+        var all = new MenuItem { Header = Ui.T("Select All") };
         all.Click += (_, _) =>
         {
             foreach (var (box, _) in boxes)
@@ -434,7 +435,7 @@ internal sealed partial class ResultGridView
                 box.IsChecked = true;
             }
         };
-        var none = new MenuItem { Header = "全不选" };
+        var none = new MenuItem { Header = Ui.T("Select None") };
         none.Click += (_, _) =>
         {
             foreach (var (box, _) in boxes)
@@ -460,13 +461,13 @@ internal sealed partial class ResultGridView
         }
 
         flyout.Items.Add(new Separator());
-        var sortAsc = new MenuItem { Header = "本页升序（不重查）" };
+        var sortAsc = new MenuItem { Header = Ui.T("Grid Local Sort Ascending") };
         sortAsc.Click += (_, _) =>
         {
             SortLocal(index, false);
             FilterChanged?.Invoke();
         };
-        var sortDesc = new MenuItem { Header = "本页降序（不重查）" };
+        var sortDesc = new MenuItem { Header = Ui.T("Grid Local Sort Descending") };
         sortDesc.Click += (_, _) =>
         {
             SortLocal(index, true);
@@ -474,14 +475,14 @@ internal sealed partial class ResultGridView
         };
         flyout.Items.Add(sortAsc);
         flyout.Items.Add(sortDesc);
-        var sortAppendAsc = new MenuItem { Header = "追加本页升序" };
+        var sortAppendAsc = new MenuItem { Header = Ui.T("Grid Local Sort Append Ascending") };
         sortAppendAsc.Click += (_, _) => AddLocalSort(index, false);
-        var sortAppendDesc = new MenuItem { Header = "追加本页降序" };
+        var sortAppendDesc = new MenuItem { Header = Ui.T("Grid Local Sort Append Descending") };
         sortAppendDesc.Click += (_, _) => AddLocalSort(index, true);
         flyout.Items.Add(sortAppendAsc);
         flyout.Items.Add(sortAppendDesc);
 
-        var clear = new MenuItem { Header = "清除本列筛选" };
+        var clear = new MenuItem { Header = Ui.T("Grid Filter Clear This Column") };
         clear.Click += (_, _) => SetValueFilter(index, null);
         flyout.Items.Add(clear);
     }
@@ -590,7 +591,7 @@ internal sealed partial class ResultGridView
         ResetColumnWidths();
         _grid.FrozenColumnCount = 0;
         EditsChanged?.Invoke();
-        StatusRequested?.Invoke("已重置视图");
+        StatusRequested?.Invoke(Ui.T("Grid View Reset"));
     }
 
     /// <summary>清掉本页筛选、取值筛选与本地排序；新执行的结果从干净状态开始。</summary>
@@ -608,7 +609,7 @@ internal sealed partial class ResultGridView
     {
         if (!TryGetCurrentCell(out var column, out var value) || CurrentOutputColumn < 0)
         {
-            StatusRequested?.Invoke("先定位到有结果的单元格");
+            StatusRequested?.Invoke(Ui.T("Grid Locate Result Cell First"));
             return;
         }
 
@@ -622,7 +623,7 @@ internal sealed partial class ResultGridView
             ? all.Where(item => !string.Equals(item, text, StringComparison.Ordinal))
             : new[] { text };
         SetValueFilter(CurrentOutputColumn, allowed);
-        StatusRequested?.Invoke((exclude ? "已排除 " : "只保留 ") + column + " = " + text);
+        StatusRequested?.Invoke(Ui.T(exclude ? "Grid Filter Excluded" : "Grid Filter Kept", column, text));
     }
 
     private void ClearCurrentColumnFilter()
@@ -630,19 +631,19 @@ internal sealed partial class ResultGridView
         var index = CurrentColumnIndex;
         if (index < 0 || !HasValueFilter(index))
         {
-            StatusRequested?.Invoke("当前列没有筛选");
+            StatusRequested?.Invoke(Ui.T("Grid Column No Filter"));
             return;
         }
 
         SetValueFilter(index, null);
-        StatusRequested?.Invoke("已清除当前列筛选");
+        StatusRequested?.Invoke(Ui.T("Grid Current Column Filter Cleared"));
     }
 
     private void ClearAllFilters()
     {
         if (_valueFilters.Count == 0 && _filter.Length == 0)
         {
-            StatusRequested?.Invoke("没有筛选");
+            StatusRequested?.Invoke(Ui.T("Grid No Filter"));
             return;
         }
 
@@ -656,7 +657,7 @@ internal sealed partial class ResultGridView
         }
 
         FilterChanged?.Invoke();
-        StatusRequested?.Invoke("已清除全部筛选");
+        StatusRequested?.Invoke(Ui.T("Grid All Filters Cleared"));
     }
 
     private void SortCurrentColumn(bool descending)
@@ -673,13 +674,13 @@ internal sealed partial class ResultGridView
         var column = CurrentColumnIndex;
         if (column < 0)
         {
-            StatusRequested?.Invoke("先选中一个单元格");
+            StatusRequested?.Invoke(Ui.T("Grid Select Cell First"));
             return;
         }
 
         var value = SelectedValue(column);
         SetValueFilter(column, new[] { Format(value) });
-        StatusRequested?.Invoke("只显示 " + ColumnNameAt(column) + " = " + Format(value));
+        StatusRequested?.Invoke(Ui.T("Grid Filter Show Only", ColumnNameAt(column), Format(value)));
     }
 
     /// <summary>给某一列录入本地包含条件；传 null 或空串清除该列条件。</summary>
@@ -728,7 +729,7 @@ internal sealed partial class ResultGridView
     {
         if (_localSortIndex < 0)
         {
-            StatusRequested?.Invoke("当前没有本地排序");
+            StatusRequested?.Invoke(Ui.T("Grid No Local Sort"));
             return;
         }
 
@@ -737,7 +738,7 @@ internal sealed partial class ResultGridView
         _localSortMore.Clear();
         RebuildRows();
         FilterChanged?.Invoke();
-        StatusRequested?.Invoke("已清除本地排序");
+        StatusRequested?.Invoke(Ui.T("Grid Local Sort Cleared"));
     }
 
     private static bool Passes(object?[] values, string[] tokens)

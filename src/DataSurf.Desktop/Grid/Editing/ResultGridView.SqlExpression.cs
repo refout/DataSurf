@@ -1,4 +1,5 @@
 using DataSurf.Abstractions;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
 
@@ -66,18 +67,18 @@ internal sealed partial class ResultGridView
     public bool ExpressionMode { get; private set; }
 
     /// <summary>右键“插入 NOW() 表达式”：把当前格标为当前时间 SQL 表达式，待提交。</summary>
-    private void InsertNowExpression() => SetExpressionCell(SqlExpressionCellValue.Now, "已插入 NOW() 表达式，待提交");
+    private void InsertNowExpression() => SetExpressionCell(SqlExpressionCellValue.Now, Ui.T("Grid Now Expression Inserted Pending"));
 
     /// <summary>右键“插入 CURRENT_DATE 表达式”：把当前格标为当前日期 SQL 表达式，待提交。</summary>
     private void InsertCurrentDateExpression() =>
-        SetExpressionCell(SqlExpressionCellValue.CurrentDate, "已插入 CURRENT_DATE 表达式，待提交");
+        SetExpressionCell(SqlExpressionCellValue.CurrentDate, Ui.T("Grid Current Date Expression Inserted Pending"));
 
     /// <summary>把一个表达式标记写进当前格；不可编辑/未定位到格时回落提示。</summary>
     private bool SetExpressionCell(SqlExpressionCellValue expression, string message)
     {
         if (!Editable)
         {
-            StatusRequested?.Invoke("当前结果不可编辑");
+            StatusRequested?.Invoke(Ui.T("Grid Result Not Editable"));
             return false;
         }
 
@@ -85,7 +86,7 @@ internal sealed partial class ResultGridView
         var column = CurrentColumnIndex;
         if (row < 0 || row >= _rows.Count || column < 0)
         {
-            StatusRequested?.Invoke("先选中一个单元格");
+            StatusRequested?.Invoke(Ui.T("Grid Select Cell First"));
             return false;
         }
 
@@ -98,7 +99,7 @@ internal sealed partial class ResultGridView
     public bool ToggleExpressionMode()
     {
         ExpressionMode = !ExpressionMode;
-        StatusRequested?.Invoke(ExpressionMode ? "表达式模式已开启：键入内容按 SQL 表达式提交" : "表达式模式已关闭");
+        StatusRequested?.Invoke(ExpressionMode ? Ui.T("Grid Expression Mode On") : Ui.T("Grid Expression Mode Off"));
         return ExpressionMode;
     }
 

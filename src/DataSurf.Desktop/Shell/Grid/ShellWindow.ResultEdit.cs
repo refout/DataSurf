@@ -2,6 +2,7 @@ using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
 using DataSurf.Core.Editing;
 using DataSurf.Core.Sql;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 /// <summary>
@@ -15,7 +16,7 @@ internal sealed partial class ShellWindow
     {
         if (_session is null)
         {
-            SetStatus("尚未连接");
+            SetStatus(Ui.T("Not Connected"));
             return;
         }
 
@@ -29,7 +30,7 @@ internal sealed partial class ShellWindow
         document.Insert(offset, prefix + sql);
         _editor.TextArea.Caret.Offset = document.TextLength;
         _editor.Focus();
-        SetStatus("已生成查询：" + reference.Name);
+        SetStatus(Ui.T("Grid Query Generated", reference.Name));
     }
 
     /// <summary>右键"查看 DDL"：右侧对象详情直接切到 DDL 页。</summary>
@@ -38,7 +39,7 @@ internal sealed partial class ShellWindow
         var session = _session;
         if (session is null)
         {
-            SetStatus("尚未连接");
+            SetStatus(Ui.T("Not Connected"));
             return;
         }
 
@@ -51,7 +52,7 @@ internal sealed partial class ShellWindow
         }
         catch (Exception ex)
         {
-            SetStatus("查看对象定义失败：" + reference.Name + " · " + ex.Message, error: true);
+            SetStatus(Ui.T("Grid Definition Open Failed", reference.Name, ex.Message), error: true);
         }
     }
 
@@ -135,7 +136,7 @@ internal sealed partial class ShellWindow
     private SqlDialect ActiveDialect =>
         _session is null ? SqlDialect.Postgres : CopyAsSql.FromProviderId(_session.Descriptor.Id);
 
-    internal void ShowCellTextInEditor(string text) => ShowTextInEditor("单元格", text);
+    internal void ShowCellTextInEditor(string text) => ShowTextInEditor(Ui.T("Grid Cell Editor Label"), text);
 
     internal string DebugShowInEditor(string column, string text)
     {
@@ -173,14 +174,14 @@ internal sealed partial class ShellWindow
         _editor.Document.Text = text;
         _editor.TextArea.Caret.Offset = 0;
         _editor.Focus();
-        SetStatus("已在编辑器中打开 " + column + " · " + text.Length + " 字符");
+        SetStatus(Ui.T("Grid Opened In Editor", column, text.Length));
     }
 
     private void ShowCurrentCell()
     {
         if (!ActiveGrid.TryGetCurrentCell(out var column, out var value))
         {
-            SetStatus("先选中一个单元格", error: true);
+            SetStatus(Ui.T("Grid Select Cell First"), error: true);
             return;
         }
 
@@ -194,13 +195,13 @@ internal sealed partial class ShellWindow
     {
         if (_cellTextViewer is null)
         {
-            SetStatus("当前没有打开的单元格查看器");
+            SetStatus(Ui.T("Grid No Open Cell Viewer"));
             return;
         }
 
         _cellTextViewer.Close();
         _cellTextViewer = null;
-        SetStatus("已关闭单元格查看器");
+        SetStatus(Ui.T("Grid Cell Viewer Closed"));
     }
 
 
@@ -213,7 +214,7 @@ internal sealed partial class ShellWindow
     {
         if (!ActiveGrid.TryGetCurrentCell(out var column, out var value))
         {
-            SetStatus("先选中一个单元格", error: true);
+            SetStatus(Ui.T("Grid Select Cell First"), error: true);
             return;
         }
 
@@ -245,14 +246,14 @@ internal sealed partial class ShellWindow
         if (binary is not null)
         {
             await stream.WriteAsync(binary);
-            SetStatus("已保存 LOB 到 " + file.Name + " · " + binary.Length + " 字节");
+            SetStatus(Ui.T("Grid Lob Saved To", file.Name, binary.Length));
             return;
         }
 
         var text = value?.ToString() ?? string.Empty;
         await using var writer = new StreamWriter(stream, new System.Text.UTF8Encoding(false));
         await writer.WriteAsync(text);
-        SetStatus("已保存单元格到 " + file.Name + " · " + text.Length + " 字符");
+        SetStatus(Ui.T("Grid Cell Saved To", file.Name, text.Length));
     }
 
 
@@ -261,13 +262,13 @@ internal sealed partial class ShellWindow
     {
         if (_session is null)
         {
-            SetStatus("先连接一个数据源", error: true);
+            SetStatus(Ui.T("Connect A Data Source First"), error: true);
             return;
         }
 
         if (string.IsNullOrWhiteSpace(_lastSql))
         {
-            SetStatus("当前没有可重新执行的结果查询", error: true);
+            SetStatus(Ui.T("Grid No Rerunnable Result Query"), error: true);
             return;
         }
 
@@ -297,7 +298,7 @@ internal sealed partial class ShellWindow
         }
 
         grid.FiltersEnabled = filtersEnabled;
-        SetStatus("已重新执行结果查询，保留列顺序 / 别名 / 筛选");
+        SetStatus(Ui.T("Grid Result Query Rerun"));
     }
 
     /// <summary>弹输入框给当前列录本地包含条件；空串清除该列条件。</summary>
@@ -306,7 +307,7 @@ internal sealed partial class ShellWindow
         var grid = ActiveGrid;
         if (index < 0)
         {
-            SetStatus("先选中一列", error: true);
+            SetStatus(Ui.T("Grid Select Column First"), error: true);
             return;
         }
 
@@ -330,7 +331,7 @@ internal sealed partial class ShellWindow
         var column = grid.CurrentOutputColumn;
         if (row < 0 || row >= grid.LoadedRowCount || column < 0)
         {
-            SetStatus("先选中一个单元格", error: true);
+            SetStatus(Ui.T("Grid Select Cell First"), error: true);
             return;
         }
 
@@ -343,7 +344,7 @@ internal sealed partial class ShellWindow
     {
         if (_session is null)
         {
-            SetStatus("先连接一个数据源", error: true);
+            SetStatus(Ui.T("Connect A Data Source First"), error: true);
             return;
         }
 
@@ -354,12 +355,12 @@ internal sealed partial class ShellWindow
 
         if (_session.InTransaction)
         {
-            await RunTransactionAsync("已提交并结束事务", static (session, token) => session.CommitAsync(token));
-            SetStatus("修改已提交，事务已结束");
+            await RunTransactionAsync(Ui.T("Grid Transaction Commit Ended Label"), static (session, token) => session.CommitAsync(token));
+            SetStatus(Ui.T("Grid Transaction Committed Ended"));
         }
         else
         {
-            SetStatus("没有进行中的事务，待保存的修改已提交");
+            SetStatus(Ui.T("Grid No Transaction Committed Changes"));
         }
     }
 
@@ -368,7 +369,7 @@ internal sealed partial class ShellWindow
     {
         if (string.IsNullOrWhiteSpace(_lastSql))
         {
-            SetStatus("当前没有结果查询", error: true);
+            SetStatus(Ui.T("Grid No Result Query"), error: true);
             return;
         }
 
@@ -382,7 +383,7 @@ internal sealed partial class ShellWindow
     {
         if (string.IsNullOrWhiteSpace(_lastSql))
         {
-            SetStatus("当前没有结果查询", error: true);
+            SetStatus(Ui.T("Grid No Result Query"), error: true);
             return;
         }
 
@@ -391,7 +392,7 @@ internal sealed partial class ShellWindow
         var offset = text.IndexOf(target, StringComparison.OrdinalIgnoreCase);
         if (offset < 0)
         {
-            SetStatus("编辑器里找不到对应的结果查询", error: true);
+            SetStatus(Ui.T("Grid Result Query Not Found In Editor"), error: true);
             return;
         }
 
@@ -399,7 +400,7 @@ internal sealed partial class ShellWindow
         _editor.TextArea.Caret.Offset = offset;
         _editor.TextArea.Caret.BringCaretToView();
         _editor.Focus();
-        SetStatus("已高亮编辑器中的结果查询");
+        SetStatus(Ui.T("Grid Result Query Highlighted"));
     }
 
     /// <summary>自检：重新执行结果查询。</summary>
@@ -440,7 +441,7 @@ internal sealed partial class ShellWindow
 
         if (bytes is null)
         {
-            SetStatus("这个单元格不是大字段（超过 64 KB 或二进制才有查看器）", error: true);
+            SetStatus(Ui.T("Grid Not Large Field"), error: true);
             return;
         }
 
@@ -457,7 +458,7 @@ internal sealed partial class ShellWindow
     private void UpdateEditBar()
     {
         var count = _grid.EditCount;
-        _editSummary.Text = count == 0 ? string.Empty : count + " 项待提交";
+        _editSummary.Text = count == 0 ? string.Empty : Ui.T("Grid Pending Items Count", count);
         _editSummary.IsVisible = count > 0;
         _commitEditsButton.IsVisible = count > 0;
         _revertEditsButton.IsVisible = count > 0;
@@ -476,7 +477,7 @@ internal sealed partial class ShellWindow
 
         if (_tableColumns.Count == 0)
         {
-            SetStatus("没有读到目标表结构，无法生成 UPDATE", error: true);
+            SetStatus(Ui.T("Grid No Target Table Update"), error: true);
             return;
         }
 
@@ -573,7 +574,7 @@ internal sealed partial class ShellWindow
 
             _grid.ClearEdits();
             UpdateEditBar();
-            SetStatus("已提交 " + affected + " 行修改");
+            SetStatus(Ui.T("Grid Rows Modified Committed", affected));
 
             if (!string.IsNullOrWhiteSpace(_lastSql))
             {
@@ -602,7 +603,7 @@ internal sealed partial class ShellWindow
         }
         catch (ProviderException ex)
         {
-            SetStatus("重新查询失败：" + ex.Message, error: true);
+            SetStatus(Ui.T("Grid Rerun Failed Prefix", ex.Message), error: true);
         }
     }
 
@@ -702,7 +703,7 @@ internal sealed partial class ShellWindow
         var grid = ActiveGrid;
         if (session is null)
         {
-            SetStatus("先连接一个数据源", error: true);
+            SetStatus(Ui.T("Connect A Data Source First"), error: true);
             return;
         }
 
@@ -711,21 +712,21 @@ internal sealed partial class ShellWindow
         var table = grid.TargetColumns.Count > 0 ? grid.TargetTable : _targetTable;
         if (columns.Count == 0 || table.Length == 0)
         {
-            SetStatus("没有读到目标表结构，无法删除行", error: true);
+            SetStatus(Ui.T("Grid No Target Table Delete"), error: true);
             return;
         }
 
         var keys = columns.Where(static column => column.IsPrimaryKey).ToArray();
         if (keys.Length == 0)
         {
-            SetStatus("该表没有主键，无法按行定位删除：未执行 DELETE，也不标记成功", error: true);
+            SetStatus(Ui.T("Grid No Primary Key Delete"), error: true);
             return;
         }
 
         var result = grid.Result;
         if (result is null)
         {
-            SetStatus("当前没有结果", error: true);
+            SetStatus(Ui.T("Grid Current No Result"), error: true);
             return;
         }
 
@@ -764,11 +765,11 @@ internal sealed partial class ShellWindow
             }
 
             await ReloadCurrentResultAsync();
-            SetStatus("已删除 " + affected + " 行");
+            SetStatus(Ui.T("Grid Rows Deleted", affected));
         }
         catch (ProviderException ex)
         {
-            SetStatus("删除失败：" + ex.Message, error: true);
+            SetStatus(Ui.T("Grid Delete Failed Prefix", ex.Message), error: true);
         }
     }
 
@@ -778,7 +779,7 @@ internal sealed partial class ShellWindow
         var session = _session;
         if (session is null)
         {
-            SetStatus("先连接一个数据源", error: true);
+            SetStatus(Ui.T("Connect A Data Source First"), error: true);
             return;
         }
 
@@ -787,7 +788,7 @@ internal sealed partial class ShellWindow
         var table = grid.TargetColumns.Count > 0 ? grid.TargetTable : _targetTable;
         if (table.Length == 0)
         {
-            SetStatus("当前结果定位不到目标表", error: true);
+            SetStatus(Ui.T("Grid Result No Target Table"), error: true);
             return;
         }
 
@@ -798,13 +799,13 @@ internal sealed partial class ShellWindow
         }
         catch (ProviderException ex)
         {
-            SetStatus("读取 DDL 失败：" + ex.Message, error: true);
+            SetStatus(Ui.T("Ddl Read Failed", ex.Message), error: true);
             return;
         }
 
         if (string.IsNullOrWhiteSpace(ddl))
         {
-            SetStatus("服务器未返回该表定义");
+            SetStatus(Ui.T("Grid Server No Table Definition"));
             return;
         }
 

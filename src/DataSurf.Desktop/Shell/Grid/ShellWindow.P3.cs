@@ -3,6 +3,7 @@ using System.Text;
 using Avalonia.Controls;
 using DataSurf.Abstractions;
 using DataSurf.Core.Sql;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 
@@ -29,7 +30,7 @@ internal sealed partial class ShellWindow
         if (session is null || table.Length == 0)
         {
             ApplyLocalCondition(grid, criteria);
-            SetStatus("定位不到目标表，已按本地包含筛选：" + criteria.Column);
+            SetStatus(Ui.T("Grid Criteria Local Fallback", criteria.Column));
             return;
         }
 
@@ -44,12 +45,12 @@ internal sealed partial class ShellWindow
         try
         {
             await RerunAsync(wrapped);
-            SetStatus("已下推条件：" + predicate);
+            SetStatus(Ui.T("Grid Criteria Pushed", predicate));
         }
         catch (ProviderException ex)
         {
             ApplyLocalCondition(grid, criteria);
-            SetStatus("条件下推失败，已退回本地筛选：" + ex.Message, error: true);
+            SetStatus(Ui.T("Grid Criteria Push Failed", ex.Message), error: true);
         }
     }
 
@@ -80,13 +81,13 @@ internal sealed partial class ShellWindow
         {
             await RerunAsync(wrapped);
             grid.SortOrders = orders.ToArray();
-            SetStatus(orderBy.Length == 0 ? "已清除排序" : "已下推排序：" + orderBy);
+            SetStatus(orderBy.Length == 0 ? Ui.T("Grid Sorting Cleared") : Ui.T("Grid Ordering Pushed", orderBy));
         }
         catch (ProviderException ex)
         {
             ApplyLocalOrder(grid, orders);
             grid.SortOrders = orders.ToArray();
-            SetStatus("排序下推失败，已退回本页排序：" + ex.Message, error: true);
+            SetStatus(Ui.T("Grid Ordering Push Failed", ex.Message), error: true);
         }
     }
 

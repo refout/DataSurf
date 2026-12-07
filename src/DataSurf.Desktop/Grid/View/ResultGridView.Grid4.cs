@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
 
@@ -26,7 +27,7 @@ internal sealed partial class ResultGridView
         var owner = OwnerWindow;
         if (owner is null || !Editable)
         {
-            StatusRequested?.Invoke("当前结果不可编辑");
+            StatusRequested?.Invoke(Ui.T("Grid Result Not Editable"));
             return;
         }
 
@@ -36,7 +37,7 @@ internal sealed partial class ResultGridView
         var expression = await SqlExpressionEditorWindow.ShowAsync(owner, columnName, null);
         if (expression is not null)
         {
-            SetExpressionCell(expression, "已写入 SQL 表达式，待提交");
+            SetExpressionCell(expression, Ui.T("Grid Sql Expression Written Pending"));
         }
     }
 
@@ -55,7 +56,7 @@ internal sealed partial class ResultGridView
             return;
         }
 
-        var url = await PromptWindow.ShowAsync(owner, "从 URL 载入", "http/https 地址", string.Empty, "拉取内容写入当前单元格");
+        var url = await PromptWindow.ShowAsync(owner, Ui.T("Grid Load Url Title"), Ui.T("Grid Load Url Address Label"), string.Empty, Ui.T("Grid Load Url Hint"));
         if (string.IsNullOrWhiteSpace(url))
         {
             return;
@@ -76,11 +77,11 @@ internal sealed partial class ResultGridView
 
         var files = await topLevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = asBlob ? "载入二进制到单元格" : "载入文件到单元格",
+            Title = asBlob ? Ui.T("Grid Load Blob To Cell") : Ui.T("Grid Load File To Cell"),
             AllowMultiple = false,
             FileTypeFilter = new[]
             {
-                new FilePickerFileType("全部文件") { Patterns = ["*"] },
+                new FilePickerFileType(Ui.T("Grid All Files")) { Patterns = ["*"] },
             },
         });
 
@@ -112,12 +113,12 @@ internal sealed partial class ResultGridView
         var column = CurrentColumnIndex;
         if (row < 0 || row >= _rows.Count || column < 0)
         {
-            StatusRequested?.Invoke("先选中一个单元格");
+            StatusRequested?.Invoke(Ui.T("Grid Select Cell First"));
             return;
         }
 
         SetCellValue(row, column, result.Value);
-        StatusRequested?.Invoke("已载入 " + result.Size + " 字节，待提交");
+        StatusRequested?.Invoke(Ui.T("Grid Bytes Loaded Pending", result.Size));
     }
 
     private ColumnInfo? CurrentColumnInfo()
@@ -154,36 +155,36 @@ internal sealed partial class ResultGridView
     {
         menu.Items.Add(new Separator());
 
-        var expression = new MenuItem { Header = "SQL 表达式", IsEnabled = Editable };
-        var editExpression = new MenuItem { Header = "编辑为 SQL 表达式…" };
+        var expression = new MenuItem { Header = Ui.T("Grid Sql Expression Menu"), IsEnabled = Editable };
+        var editExpression = new MenuItem { Header = Ui.T("Grid Edit As Sql Expression…") };
         editExpression.Click += async (_, _) => await OpenExpressionEditorAsync();
-        var insertCurrentDate = new MenuItem { Header = "插入 CURRENT_DATE 表达式" };
+        var insertCurrentDate = new MenuItem { Header = Ui.T("Grid Insert Current Date Expression") };
         insertCurrentDate.Click += (_, _) => InsertCurrentDateExpression();
-        var toggleExpression = new MenuItem { Header = "切换表达式模式" };
+        var toggleExpression = new MenuItem { Header = Ui.T("Grid Toggle Expression Mode") };
         toggleExpression.Click += (_, _) => ToggleExpressionMode();
         expression.Items.Add(editExpression);
         expression.Items.Add(insertCurrentDate);
         expression.Items.Add(toggleExpression);
         menu.Items.Add(expression);
 
-        var openLocal = new MenuItem { Header = "打开本地文件…" };
+        var openLocal = new MenuItem { Header = Ui.T("Grid Open Local File…") };
         openLocal.Click += async (_, _) => await OpenLocalFileAsync();
-        var loadBlob = new MenuItem { Header = "从文件载入（BLOB）…" };
+        var loadBlob = new MenuItem { Header = Ui.T("Grid Load Blob From File…") };
         loadBlob.Click += async (_, _) => await LoadFileAsync();
-        var loadUrl = new MenuItem { Header = "从 URL 载入…" };
+        var loadUrl = new MenuItem { Header = Ui.T("Grid Load Url Menu…") };
         loadUrl.Click += async (_, _) => await LoadUrlAsync();
         menu.Items.Add(openLocal);
         menu.Items.Add(loadBlob);
         menu.Items.Add(loadUrl);
 
         menu.Items.Add(new Separator());
-        var columnOptions = new MenuItem { Header = "列选项…" };
+        var columnOptions = new MenuItem { Header = Ui.T("Grid Column Options…") };
         columnOptions.Click += (_, _) => RaiseColumnOptions();
-        var importCsv = new MenuItem { Header = "导入 CSV…" };
+        var importCsv = new MenuItem { Header = Ui.T("Grid Import Csv…") };
         importCsv.Click += (_, _) => RaiseImportCsv();
-        var addColumn = new MenuItem { Header = "加列…" };
+        var addColumn = new MenuItem { Header = Ui.T("Grid Add Column…") };
         addColumn.Click += (_, _) => RaiseAddColumn();
-        var dump = new MenuItem { Header = "导出 INSERT…" };
+        var dump = new MenuItem { Header = Ui.T("Grid Export Insert…") };
         dump.Click += (_, _) => RaiseDump();
         menu.Items.Add(columnOptions);
         menu.Items.Add(importCsv);

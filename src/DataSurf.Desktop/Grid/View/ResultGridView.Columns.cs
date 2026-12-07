@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Layout;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
 
@@ -105,7 +106,7 @@ internal sealed partial class ResultGridView
         }
 
         column.Header = header;
-        StatusRequested?.Invoke("列 " + original + " 显示为 " + next);
+        StatusRequested?.Invoke(Ui.T("Grid Column Renamed", original, next));
     }
 
     public void ResetColumnAliases()
@@ -144,7 +145,7 @@ internal sealed partial class ResultGridView
         if (column >= 0)
         {
             SetColumnVisible(column, false);
-            StatusRequested?.Invoke("已隐藏当前列");
+            StatusRequested?.Invoke(Ui.T("Grid Current Column Hidden"));
         }
     }
 
@@ -154,7 +155,7 @@ internal sealed partial class ResultGridView
         var keep = CurrentColumnIndex;
         if (keep < 0)
         {
-            StatusRequested?.Invoke("先选中要保留的列");
+            StatusRequested?.Invoke(Ui.T("Grid Select Keep Column First"));
             return;
         }
 
@@ -168,7 +169,7 @@ internal sealed partial class ResultGridView
             }
         }
 
-        StatusRequested?.Invoke(hidden == 0 ? "已只剩当前列" : "已隐藏其他 " + hidden + " 列");
+        StatusRequested?.Invoke(hidden == 0 ? Ui.T("Grid Only Current Column Left") : Ui.T("Grid Other Columns Hidden", hidden));
     }
 
     /// <summary>恢复列到查询返回的原始顺序；不改变可见性、别名与筛选。</summary>
@@ -188,7 +189,7 @@ internal sealed partial class ResultGridView
         }
 
         ColumnOrderChanged?.Invoke(DisplayColumnNames);
-        StatusRequested?.Invoke("已恢复列原始顺序");
+        StatusRequested?.Invoke(Ui.T("Restore Original Column Order"));
     }
 
     /// <summary>取消当前列的固定：当前列若在固定区内，把固定区收缩到它左侧。</summary>
@@ -197,18 +198,18 @@ internal sealed partial class ResultGridView
         var current = _grid.CurrentColumn;
         if (current is null)
         {
-            StatusRequested?.Invoke("先选中一列再取消固定");
+            StatusRequested?.Invoke(Ui.T("Grid Select Column Before Unpin"));
             return;
         }
 
         if (current.DisplayIndex >= _grid.FrozenColumnCount)
         {
-            StatusRequested?.Invoke("当前列本来就没有固定");
+            StatusRequested?.Invoke(Ui.T("Grid Column Not Pinned"));
             return;
         }
 
         _grid.FrozenColumnCount = Math.Max(0, current.DisplayIndex);
-        StatusRequested?.Invoke("已取消当前列固定");
+        StatusRequested?.Invoke(Ui.T("Grid Current Column Unpinned"));
     }
 
     /// <summary>把当前列及其左侧所有列冻结，横向滚动时保持可见。</summary>
@@ -217,18 +218,18 @@ internal sealed partial class ResultGridView
         var column = _grid.CurrentColumn;
         if (column is null)
         {
-            StatusRequested?.Invoke("先选中一列再冻结");
+            StatusRequested?.Invoke(Ui.T("Grid Select Column Before Freeze"));
             return;
         }
 
         _grid.FrozenColumnCount = Math.Max(0, column.DisplayIndex + 1);
-        StatusRequested?.Invoke("已冻结左侧 " + _grid.FrozenColumnCount + " 列");
+        StatusRequested?.Invoke(Ui.T("Grid Left Columns Frozen", _grid.FrozenColumnCount));
     }
 
     private void UnfreezeColumns()
     {
         _grid.FrozenColumnCount = 0;
-        StatusRequested?.Invoke("已取消冻结");
+        StatusRequested?.Invoke(Ui.T("Grid Unfrozen"));
     }
 
     /// <summary>列表面板里的“固定到此列”：把从首列到该列的区间冻结，横向滚动保持可见。</summary>
@@ -241,7 +242,7 @@ internal sealed partial class ResultGridView
         }
 
         _grid.FrozenColumnCount = Math.Max(0, column.DisplayIndex + 1);
-        StatusRequested?.Invoke("已冻结到列 " + ColumnNameAt(index));
+        StatusRequested?.Invoke(Ui.T("Grid Frozen To Column", ColumnNameAt(index)));
     }
 
     private void MoveCurrentColumn(int delta)
@@ -249,7 +250,7 @@ internal sealed partial class ResultGridView
         var column = _grid.CurrentColumn;
         if (column is null)
         {
-            StatusRequested?.Invoke("先选中一列再移动");
+            StatusRequested?.Invoke(Ui.T("Grid Select Column Before Move"));
             return;
         }
 
@@ -269,7 +270,7 @@ internal sealed partial class ResultGridView
         column.DisplayIndex = target;
         other.DisplayIndex = current;
         ColumnOrderChanged?.Invoke(DisplayColumnNames);
-        StatusRequested?.Invoke(delta < 0 ? "已左移当前列" : "已右移当前列");
+        StatusRequested?.Invoke(delta < 0 ? Ui.T("Grid Column Moved Left") : Ui.T("Grid Column Moved Right"));
     }
 
     private void AutoFitColumns()
@@ -279,7 +280,7 @@ internal sealed partial class ResultGridView
             column.Width = DataGridLength.Auto;
         }
 
-        StatusRequested?.Invoke("已按内容自动列宽");
+        StatusRequested?.Invoke(Ui.T("Grid Auto Fit Applied"));
     }
 
     private void ResetColumnWidths()
@@ -292,7 +293,7 @@ internal sealed partial class ResultGridView
             }
         }
 
-        StatusRequested?.Invoke("已恢复默认列宽");
+        StatusRequested?.Invoke(Ui.T("Grid Default Widths Restored"));
     }
 
     /// <summary>按本列已载入行内容（含列头显示名）估算最大宽度并固定到该列；宽度上下限 48～480px。</summary>
@@ -300,7 +301,7 @@ internal sealed partial class ResultGridView
     {
         if (index < 0 || _result is null)
         {
-            StatusRequested?.Invoke("先选中一列再适应窗口");
+            StatusRequested?.Invoke(Ui.T("Grid Select Column Before Fit"));
             return;
         }
 
@@ -321,7 +322,7 @@ internal sealed partial class ResultGridView
         }
 
         column.Width = new DataGridLength(EstimateColumnWidth(widest, 48, 480));
-        StatusRequested?.Invoke("已按内容调整列宽");
+        StatusRequested?.Invoke(Ui.T("Grid Column Width Fit Applied"));
     }
 
     internal void DebugAutoFitColumns() => AutoFitColumns();

@@ -1,3 +1,5 @@
+using DataSurf.Desktop.Localization;
+
 namespace DataSurf.Desktop.Grid.View;
 
 /// <summary>最大化查看器关闭后需要保留的界面状态：滚动偏移与是否曾打开。</summary>
@@ -25,7 +27,7 @@ internal sealed partial class ResultGridView
     public bool ToggleHideDeletedRows()
     {
         HideDeletedRows = !HideDeletedRows;
-        StatusRequested?.Invoke(HideDeletedRows ? "已隐藏标记删除的行" : "已显示标记删除的行");
+        StatusRequested?.Invoke(HideDeletedRows ? Ui.T("Grid Hide Deleted Rows") : Ui.T("Grid Show Deleted Rows"));
         return HideDeletedRows;
     }
 
@@ -34,7 +36,7 @@ internal sealed partial class ResultGridView
     {
         HorizontalLayout = true;
         MaximizedLayoutChanged?.Invoke(true);
-        StatusRequested?.Invoke("记录视图：面板在底部");
+        StatusRequested?.Invoke(Ui.T("Grid Record Panel At Bottom"));
     }
 
     /// <summary>Console.TableResult.EditMaximized.MoveToRight：条目面板定位到右侧（纵向布局）。</summary>
@@ -42,7 +44,7 @@ internal sealed partial class ResultGridView
     {
         HorizontalLayout = false;
         MaximizedLayoutChanged?.Invoke(false);
-        StatusRequested?.Invoke("记录视图：面板在右侧");
+        StatusRequested?.Invoke(Ui.T("Grid Record Panel At Right"));
     }
 
     /// <summary>Console.TableResult.EditMaximized.Record.ToggleLayout：纵向/横向布局切换。</summary>
@@ -50,7 +52,7 @@ internal sealed partial class ResultGridView
     {
         HorizontalLayout = !HorizontalLayout;
         MaximizedLayoutChanged?.Invoke(HorizontalLayout);
-        StatusRequested?.Invoke(HorizontalLayout ? "记录视图：横向（面板底部）" : "记录视图：纵向（面板右侧）");
+        StatusRequested?.Invoke(HorizontalLayout ? Ui.T("Grid Record Layout Horizontal") : Ui.T("Grid Record Layout Vertical"));
         return HorizontalLayout;
     }
 
