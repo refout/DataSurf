@@ -71,7 +71,7 @@
 | D20 | 列头拆两热区：列名区选列、图标区裸点排序、Alt+点图标叠加 | `ResultGridView.HeaderGesture.cs`、`Core/Results/GridParity/HeaderGesture.cs` | 已合并 #102 |
 | D21 | ORDER BY 条内联输入（不写 `ORDER BY` 关键字）+ Enter 生效 + 清除；叠加排序用逗号分隔列名 | 结果视图 ORDER BY 条 | 已合并 #106（WHERE 字段与本地搜索框未接） |
 | D22 | `Alt+↓` 打开筛选历史；容量取设置项「筛选历史大小」（默认 10） | 筛选浮层 + `UiSettings` | 已合并 #106 |
-| D23 | 分页位置四选（网格底部 / 左下角 / 右下角浮动 / 数据编辑器工具栏）；每页预设 1 / 4 / 10 / 100 / 500 / 1,000 / All / Custom…；底部 `Change Default: 500` | 分页线 + `UiSettings` | PR #107 在修架构门禁（Grid/View 21 个 .cs） |
+| D23 | 分页位置四选（网格底部 / 左下角 / 右下角浮动 / 数据编辑器工具栏）；每页预设 1 / 4 / 10 / 100 / 500 / 1,000 / All / Custom…；底部 `Change Default: 500` | 分页线 + `UiSettings` | 已合并 #107（默认每页 100→500） |
 | D24 | 布尔「文本」模式真值白点区分 `true` / `false`；编辑期 Space 切换与 `f`/`t`/`d`/`n` 作弊键（`g`/`c` 待建模） | 网格编辑器线 | 已合并 #105 |
 | D25 | 设置页三组：数据排序（通过 ORDER BY 排序 / 按数字主键排序表 升·降 / 添加列到排序中 Alt+点击）、数据修改（立即提交更改）、自定义日期时间格式（7 类 + 日期模式链接） | `Shell/Settings/Pages/` + `UiSettings` | 排队 |
 | D27 | 列头菜单条目集：实拍 7 项已齐（含固定列两条，`ColumnHeaderMenu.cs:28-29` 已接线）；多出 10 项来源为推测待裁；「管理列…」启用需先做列管理面板 | `Core/Results/GridParity/ColumnHeaderMenu.cs` | 部分：条目集待裁 |
@@ -86,7 +86,7 @@ D26（自定义数字格式默认值 `.` / 空 / `Infinity` / `NaN`）与实拍�
 - 数据库核心域：479 / 539 = 88.9%；全量 17.5%
 - 已合并 PR：#2–#99（#66 并入 #76 后关闭；#51–#62、#63–#99 逐条见 `gh pr list --state merged`）
 - 在跑批次：PARITY 编辑器 4 条 FAIL 修复（#16/#17/#18/#20）、D19/D20 表头热区与排序标记、DataGrip 设置默认值落库
-- 测试基线：931（Arch 11 / Contract 37 / Core 537 / MySql 17 / SqlServer 20 / Sql.Structure 62 / Ui 236 / Headless 11）
+- 测试基线：966（Arch 11 / Contract 37 / Core 563 / MySql 17 / SqlServer 20 / Sql.Structure 62 / Ui 245 / Headless 11）
 
 ## 7. 桌面占用中断（2026-12-07，用户要用桌面）
 
