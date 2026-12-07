@@ -4,7 +4,7 @@ using Avalonia.Media;
 namespace DataSurf.Desktop.Connections.Profiles;
 /// <summary>
 /// 数据源自己的品牌图标：树里的连接节点、连接对话框的类型列表、查询页签都用它，
-/// 不拿一个通用数据库字形代替。字形取自 simple-icons（CC0），按 24×24 视口缩放。
+/// 不拿一个通用数据库字形代替。字形取自 simple-icons（CC0），按 24×24 px 视口缩放。
 /// </summary>
 internal static class ProviderBrand
 {

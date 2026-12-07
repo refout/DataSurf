@@ -103,7 +103,7 @@ internal sealed class UsageResultModel
 
     public UsageFilters Filters { get; } = new();
 
-    /// <summary>原始命中数（过滤 / 排除 / 移除之前）。</summary>
+    /// <summary>原始命中数（未过滤、未排除、未移除）。</summary>
     public int TotalCount => _hits.Count;
 
     /// <summary>通过五条过滤开关后的命中数（尚未计排除 / 移除）。</summary>
