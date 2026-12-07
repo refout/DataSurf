@@ -2787,6 +2787,33 @@
   <data name="Grid Floating Bar Dock Status">
     <value>Floating paging bar: {0}</value>
   </data>
+  <data name="Grid Page Size All">
+    <value>All</value>
+  </data>
+  <data name="Grid Page Size Custom">
+    <value>Custom…</value>
+  </data>
+  <data name="Grid Page Size Change Default">
+    <value>Change Default: {0}</value>
+  </data>
+  <data name="Grid Page Size Invalid">
+    <value>Enter a whole number greater than 0</value>
+  </data>
+  <data name="Grid Page Size Dialog Title">
+    <value>Custom page size</value>
+  </data>
+  <data name="Grid Page Size Input Label">
+    <value>Rows per page</value>
+  </data>
+  <data name="Grid Page Size Default Saved">
+    <value>Default page size saved: {0}</value>
+  </data>
+  <data name="Grid Paging Position">
+    <value>Pagination control position</value>
+  </data>
+  <data name="Grid Default Page Size">
+    <value>Default page size</value>
+  </data>
   <data name="Grid Copy As">
     <value>Copy as</value>
   </data>

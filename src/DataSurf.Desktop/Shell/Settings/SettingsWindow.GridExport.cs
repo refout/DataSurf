@@ -1,6 +1,8 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using DataSurf.Core.Results;
 using DataSurf.Core.Results.GridParity;
 using DataSurf.Desktop.Localization;
 
@@ -14,6 +16,16 @@ internal sealed partial class SettingsWindow
         BuildGridCard(),
         BuildValueEditorCard(),
         BuildExportCard());
+
+    private static readonly FloatingPagingDock[] PagingPositionChoices =
+    [
+        FloatingPagingDock.GridCenter,
+        FloatingPagingDock.GridLeft,
+        FloatingPagingDock.GridRight,
+        FloatingPagingDock.EditorToolbar,
+    ];
+
+    private static readonly int[] PageSizeChoices = [1, 4, 10, 100, 500, 1000, GridPageSize.All];
 
     private Control BuildGridCard()
     {
@@ -68,6 +80,26 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
+        var pagingPosition = Choice(
+            PagingPositionChoices.Select(PagingPositionLabel).ToArray(),
+            PagingPositionIndex(_draft.PagingControlPosition));
+        pagingPosition.SelectionChanged += (_, _) =>
+        {
+            var index = Math.Clamp(pagingPosition.SelectedIndex, 0, PagingPositionChoices.Length - 1);
+            _draft.PagingControlPosition = ResultGridView.SettingFromDock(PagingPositionChoices[index]);
+            MarkDirty();
+        };
+
+        var defaultPageSize = Choice(
+            PageSizeChoices.Select(PageSizeChoiceLabel).ToArray(),
+            PageSizeIndex(_draft.DefaultPageSize));
+        defaultPageSize.SelectionChanged += (_, _) =>
+        {
+            var index = Math.Clamp(defaultPageSize.SelectedIndex, 0, PageSizeChoices.Length - 1);
+            _draft.DefaultPageSize = PageSizeChoices[index];
+            MarkDirty();
+        };
+
         return Card(Ui.T("Result Grid Card"),
             RegisterRow(GridExportPageKey, Ui.T("Row Height"), _gridRowHeight, "gridRowHeight",
                 new[] { "row height", "grid" }),
@@ -78,7 +110,33 @@ internal sealed partial class SettingsWindow
             RegisterRow(GridExportPageKey, Ui.T("Line Height"), defaultLineHeight, null,
                 new[] { "line height", "grid font", "default" }),
             RegisterRow(GridExportPageKey, Ui.T("Filter History Size"), historySize, null,
-                new[] { "filter", "history", "size", "order by" }));
+                new[] { "filter", "history", "size", "order by" }),
+            RegisterRow(GridExportPageKey, Ui.T("Grid Paging Position"), pagingPosition, "pagingControlPosition",
+                new[] { "paging", "position", "pagination" }),
+            RegisterRow(GridExportPageKey, Ui.T("Grid Default Page Size"), defaultPageSize, "defaultPageSize",
+                new[] { "page size", "rows", "paging" }));
+    }
+
+    private static string PagingPositionLabel(FloatingPagingDock dock) => dock switch
+    {
+        FloatingPagingDock.GridCenter => Ui.T("Grid Floating Bar Dock Grid Center"),
+        FloatingPagingDock.GridRight => Ui.T("Grid Floating Bar Dock Grid Right"),
+        FloatingPagingDock.EditorToolbar => Ui.T("Grid Floating Bar Dock Editor Toolbar"),
+        _ => Ui.T("Grid Floating Bar Dock Grid Left"),
+    };
+
+    private static int PagingPositionIndex(string position) =>
+        Math.Max(0, Array.IndexOf(PagingPositionChoices, ResultGridView.DockFromSetting(position)));
+
+    private static string PageSizeChoiceLabel(int size) =>
+        size == GridPageSize.All
+            ? Ui.T("Grid Page Size All")
+            : size.ToString("N0", CultureInfo.InvariantCulture).Replace(",", " ");
+
+    private static int PageSizeIndex(int size)
+    {
+        var index = Array.IndexOf(PageSizeChoices, size);
+        return index >= 0 ? index : 4;
     }
 
     private static int HistorySizeIndex(int size) => size switch

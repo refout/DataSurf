@@ -233,6 +233,17 @@ public sealed class UiSettings
     /// <summary>筛选 / 排序字段 Alt+↓ 历史保留条数；默认 10，范围 1–100。</summary>
     public int FilterHistorySize { get; set; } = 10;
 
+    // ---- D23 ----
+
+    /// <summary>
+    /// 分页控件位置：gridBottom / gridLeft / gridRight / editorToolbar；
+    /// 读取时归一化，非法值回落 gridLeft。
+    /// </summary>
+    public string PagingControlPosition { get; set; } = "gridLeft";
+
+    /// <summary>新开结果网格的默认每页行数；0 表示不分页（All）。</summary>
+    public int DefaultPageSize { get; set; } = 500;
+
     /// <summary>动作 id → 快捷键文本的用户覆盖；空表用方案默认。</summary>
     public Dictionary<string, string> ShortcutOverrides { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
@@ -555,6 +566,7 @@ public sealed class UiSettings
             LoadDataSources(root, settings);
             LoadSqlExecution(root, settings);
             LoadGridExport(root, settings);
+            LoadPaging(root, settings);
             LoadDiagnostics(root, settings);
             LoadShortcutOverrides(root, settings);
         }
@@ -711,6 +723,29 @@ public sealed class UiSettings
             settings.FilterHistorySize = Math.Clamp(size, 1, 100);
         }
     }
+
+    /// <summary>D23 分页偏好回读：控件位置归一化；每页行数只接受非负整数，非法回落默认 500。</summary>
+    private static void LoadPaging(JsonElement root, UiSettings settings)
+    {
+        if (root.TryGetProperty("pagingControlPosition", out var position) && position.ValueKind == JsonValueKind.String)
+        {
+            settings.PagingControlPosition = NormalizePagingPosition(position.GetString());
+        }
+
+        if (root.TryGetProperty("defaultPageSize", out var pageSize) && pageSize.TryGetInt32(out var size))
+        {
+            settings.DefaultPageSize = size >= 0 ? size : 500;
+        }
+    }
+
+    private static string NormalizePagingPosition(string? raw) => (raw ?? string.Empty).ToLowerInvariant() switch
+    {
+        "gridbottom" => "gridBottom",
+        "gridleft" => "gridLeft",
+        "gridright" => "gridRight",
+        "editortoolbar" => "editorToolbar",
+        _ => "gridLeft",
+    };
 
     /// <summary>诊断偏好回读：独立日志目录与诊断导出开关。</summary>
     private static void LoadDiagnostics(JsonElement root, UiSettings settings)
@@ -881,6 +916,8 @@ public sealed class UiSettings
             writer.WriteNumber("valueEditorMaxLines", ValueEditorMaxLines);
             writer.WriteString("nullDisplay", NullDisplay);
             writer.WriteString("binaryDisplay", BinaryDisplay);
+            writer.WriteString("pagingControlPosition", PagingControlPosition);
+            writer.WriteNumber("defaultPageSize", DefaultPageSize);
             writer.WriteString("logDirectory", LogDirectory);
             writer.WriteBoolean("exportDiagnostics", ExportDiagnostics);
 

@@ -122,6 +122,23 @@ public sealed class SettingsWindowTests : IDisposable
     }
 
     [Fact]
+    public void DraftRoundTripKeepsPagingDefaults()
+    {
+        var settings = new UiSettings(Path.Combine(_folder, "paging.json"))
+        {
+            PagingControlPosition = "editorToolbar",
+            DefaultPageSize = 250,
+        };
+
+        var draft = Draft.Capture(settings);
+        var restored = new UiSettings(Path.Combine(_folder, "paging-restored.json"));
+        Draft.ApplyTo(restored, draft);
+
+        Assert.Equal("editorToolbar", restored.PagingControlPosition);
+        Assert.Equal(250, restored.DefaultPageSize);
+    }
+
+    [Fact]
     public void ResetAppearancePersistsDefaultsAfterApply()
     {
         Directory.CreateDirectory(_folder);

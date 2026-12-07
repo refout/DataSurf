@@ -98,8 +98,17 @@ internal sealed partial class ResultGridView
         _fetchNextItem.IsEnabled = CanFetchNext;
     }
 
+    /// <summary>新开网格的默认每页行数；由外壳从偏好设置写入，0 表示不分页（All）。</summary>
+    public static int DefaultPageSize { get; set; } = 500;
+
+    /// <summary>新开网格的分页控件默认落点；由外壳从偏好设置写入。</summary>
+    public static FloatingPagingDock DefaultPagingDock { get; set; } = FloatingPagingDock.GridLeft;
+
+    /// <summary>把当前每页行数写成新的全局默认；外壳负责落盘并回写静态口径。</summary>
+    public event Action<int>? ChangeDefaultPageSizeRequested;
+
     /// <summary>视图分页大小；0 表示不分页。分页只换选中与滚动位置，不改结果集。</summary>
-    public int PageSize { get; set; } = 100;
+    public int PageSize { get; set; } = DefaultPageSize;
 
     public int PageCount => PageSize <= 0 || _rows.Count == 0
         ? 1

@@ -27,7 +27,7 @@ internal sealed partial class ResultGridView
 {
     private Border? _pagingBar;
     private TextBlock? _pagingStatus;
-    private FloatingPagingDock _pagingDock = FloatingPagingDock.GridLeft;
+    private FloatingPagingDock _pagingDock = DefaultPagingDock;
     private bool _pagingEnabled = true;
     private Border? _rowCountPill;
     private TextBlock? _rowCountPillText;
@@ -41,6 +41,7 @@ internal sealed partial class ResultGridView
     /// <summary>把悬浮分页条挂到网格覆盖层；构造期调用一次。</summary>
     private void AttachPagingBar(Panel host)
     {
+        _pagingOverlayHost = host;
         var prev = new Button { Content = "‹", MinWidth = 28, MinHeight = 26, FontSize = 12 };
         prev.Click += (_, _) =>
         {
@@ -72,11 +73,13 @@ internal sealed partial class ResultGridView
         var customize = new Button { Content = "⚙", MinWidth = 28, MinHeight = 26, FontSize = 12 };
         customize.Click += (_, _) => OpenPagingCustomizeFlyout(customize);
 
+        var pageSize = BuildPageSizeButton();
+
         var row = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 4,
-            Children = { prev, _pagingStatus, next, customize },
+            Children = { prev, _pagingStatus, pageSize, next, customize },
         };
 
         _pagingBar = new Border
@@ -217,11 +220,12 @@ internal sealed partial class ResultGridView
         }
 
         _pagingBar.IsVisible = _pagingEnabled;
+        ReparentPagingBar();
         switch (_pagingDock)
         {
             case FloatingPagingDock.EditorToolbar:
-                _pagingBar.VerticalAlignment = VerticalAlignment.Top;
-                _pagingBar.HorizontalAlignment = HorizontalAlignment.Stretch;
+                _pagingBar.VerticalAlignment = VerticalAlignment.Center;
+                _pagingBar.HorizontalAlignment = HorizontalAlignment.Left;
                 _pagingBar.Margin = new Thickness(0);
                 break;
             case FloatingPagingDock.GridCenter:
@@ -258,10 +262,11 @@ internal sealed partial class ResultGridView
         _ => Ui.T("Grid Floating Bar Dock Grid Left"),
     };
 
-    /// <summary>自检：回读停靠位置、显隐与对齐方式。</summary>
+    /// <summary>自检：回读停靠位置、显隐、对齐方式与承载容器（工具栏条 / 浮层覆盖层）。</summary>
     internal string DebugPagingBarState()
     {
         var align = _pagingBar is null ? "none" : _pagingBar.HorizontalAlignment.ToString();
-        return "dock=" + _pagingDock + " enabled=" + (_pagingEnabled ? 1 : 0) + " align=" + align;
+        var mount = ReferenceEquals(_pagingBar?.Parent, _pagingToolbarHost) ? "toolbar" : "overlay";
+        return "dock=" + _pagingDock + " enabled=" + (_pagingEnabled ? 1 : 0) + " align=" + align + " mount=" + mount;
     }
 }

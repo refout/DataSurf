@@ -2787,6 +2787,33 @@
   <data name="Grid Floating Bar Dock Status">
     <value>悬浮分页条：{0}</value>
   </data>
+  <data name="Grid Page Size All">
+    <value>全部</value>
+  </data>
+  <data name="Grid Page Size Custom">
+    <value>自定义…</value>
+  </data>
+  <data name="Grid Page Size Change Default">
+    <value>设为默认：{0}</value>
+  </data>
+  <data name="Grid Page Size Invalid">
+    <value>请输入大于 0 的整数</value>
+  </data>
+  <data name="Grid Page Size Dialog Title">
+    <value>自定义每页行数</value>
+  </data>
+  <data name="Grid Page Size Input Label">
+    <value>每页行数</value>
+  </data>
+  <data name="Grid Page Size Default Saved">
+    <value>已保存默认每页行数：{0}</value>
+  </data>
+  <data name="Grid Paging Position">
+    <value>分页控件位置</value>
+  </data>
+  <data name="Grid Default Page Size">
+    <value>默认每页行数</value>
+  </data>
   <data name="Grid Copy As">
     <value>复制为</value>
   </data>

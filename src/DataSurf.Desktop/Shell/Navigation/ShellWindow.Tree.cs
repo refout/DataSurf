@@ -76,7 +76,10 @@ internal sealed partial class ShellWindow
         ResultGridView.CellFontSize = _settings.GridFontSize;
         ResultGridView.DisplayTimeZone = ResolveTimeZone(_profile?.TimeZone ?? _settings.TimeZone);
         ResultGridView.DefaultExportFormat = _settings.ExportFormat;
+        ResultGridView.DefaultPageSize = _settings.DefaultPageSize;
+        ResultGridView.DefaultPagingDock = ResultGridView.DockFromSetting(_settings.PagingControlPosition);
         _grid.ApplyDensity();
+        _grid.ApplyPagingPosition();
         _editor.FontSize = _settings.EditorFontSize;
         _editor.ShowLineNumbers = _settings.ShowLineNumbers;
         EditorGutterStyle.Apply(_editor);
