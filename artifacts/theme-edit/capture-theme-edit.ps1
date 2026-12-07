@@ -1,4 +1,4 @@
-# THEME-EDITOR-WIRE 证据截图采集：材质三态 + 回退说明、编辑器前后对照、语言热刷新、伪本地化矩阵。
+# THEME-EDITOR-WIRE 证据截图采集：材质四档 + 回退矩阵、临时小窗作用范围、编辑器前后对照、语言热刷新、伪本地化矩阵。
 # 用法：在仓库根目录执行 `pwsh -File artifacts\theme-edit\capture-theme-edit.ps1`
 $ErrorActionPreference = 'Stop'
 $repo = 'C:\ds-wt-theme-edit'
@@ -44,14 +44,22 @@ function Invoke-Capture([string]$mode, [string]$material, [string]$force)
     Remove-Item $out -ErrorAction SilentlyContinue
 }
 
-# 材质三态：纯色 / 云母 / 亚克力主窗。
+# 材质四档（同一主窗同一内容）：跟随系统 / 纯色 / 云母 / 亚克力。
+Invoke-Capture 'material' 'system' ''
 Invoke-Capture 'material' 'solid' ''
 Invoke-Capture 'material' 'mica' ''
 Invoke-Capture 'material' 'acrylic' ''
 
-# 回退场景：系统透明关闭（云母回退纯色）、高对比度（亚克力回退纯色），设置页内联说明可见。
-Invoke-Capture 'material-fallback' 'mica' 'transparency-off'
-Invoke-Capture 'material-fallback' 'acrylic' 'high-contrast'
+# 临时小窗作用范围：确认框 / 输入框走亚克力。
+Invoke-Capture 'transient' '' ''
+
+# 回退矩阵场景：Win10 / Linux / macOS / RDP / 高对比度 / 系统透明关闭，设置页内联显示原因码。
+Invoke-Capture 'material-fallback' '' 'win10'
+Invoke-Capture 'material-fallback' '' 'linux'
+Invoke-Capture 'material-fallback' '' 'macos'
+Invoke-Capture 'material-fallback' '' 'rdp'
+Invoke-Capture 'material-fallback' '' 'high-contrast'
+Invoke-Capture 'material-fallback' '' 'transparency-off'
 
 # 编辑器逐项改前/改后。
 Invoke-Capture 'editor' '' ''

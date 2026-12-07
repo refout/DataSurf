@@ -1,6 +1,6 @@
 # THEME-EDITOR-WIRE 交付报告
 
-批次：窗口材质全量落地 + 编辑器设置消费侧接线 + 语言热刷新。
+批次：窗口材质全量落地（四档 + 作用范围 + 回退矩阵）+ 编辑器设置消费侧接线 + 语言热刷新。
 分支：`wt/theme-edit`，base `main`（rebase 到 `70e9321`，含 #39）。
 实测环境：Windows 11 专业版 build 26300，Console 会话（非 RDP），net11.0，Avalonia 12.2.1，AvaloniaEdit 12.0.0。
 
@@ -9,41 +9,75 @@
 | 门禁 | 结果 |
 | --- | --- |
 | `dotnet build DataSurf.slnx` | 0 警告 0 错误 |
-| `dotnet test DataSurf.slnx` | 全绿，总计 **742**（Core 409 / Ui 195 / Sql.Structure 62 / Contract 37 / Arch 7 / MySql 17 / SqlServer 15），失败 0 |
+| `dotnet test DataSurf.slnx` | 全绿，总计 **759**（Core 409 / Ui 212 / Sql.Structure 62 / Contract 37 / Arch 7 / MySql 17 / SqlServer 15），失败 0 |
 | `dotnet format style/whitespace --verify-no-changes`（本批改动文件） | 干净，无残留改动 |
-| i18n 对齐 | en/zh 键集一致（865/865），en-US 无 CJK 残留；引用键均在资源中 |
+| i18n 对齐 | en/zh 键集一致（867/867），en-US 无 CJK 残留；引用键均在资源中 |
 
 自检输出（编辑器组进程）：
 
 ```
-THEMEEDIT material=solid fallback= editor=6 hotlang=1 checked=6
+THEMEEDIT choice=system material=mica fallback= editor=6 hotlang=1 checked=6
 ```
 
 ## 2. 窗口材质
 
-### 2.1 落地口径
+### 2.1 四档选项与解析规则
 
-- 设置项：外观页「窗口材质」下拉，选项 纯色 / 云母 Mica / 亚克力 Acrylic，默认**纯色**。
-- Mica 仅主窗；Acrylic 仅临时弹窗/浮层（`PromptWindow` / `ConfirmWindow` / `InfoWindow`），弹窗统一走亚克力，不在浮层上使用云母。
-- 内容层保留不透明底板：主窗编辑器/网格/树为纯色底板，材质只透标题栏与空白区；弹窗内容包一层 `Palette.Surface` 底板，保证正文对比度 ≥4.5:1。
-- 回退不在弹窗报错：设置项旁以内联说明行给出回退原因；主窗回退记 `Log.Warn("material","fallback",…)`。
+外观页「窗口材质」下拉四档，默认 **跟随系统**：
 
-### 2.2 回退矩阵（环境 → 生效材质 → 原因码）
+| 选项（存储值） | 含义 |
+| --- | --- |
+| 跟随系统（`system`，默认） | 按平台条件解析，满足条件落 Mica，否则纯色 |
+| 纯色（`solid`） | 恒不透明，不参与回退判定 |
+| 云母 Mica（`mica`） | 仅主窗 |
+| 亚克力 Acrylic（`acrylic`） | 仅临时弹窗/浮层 |
 
-| # | 环境/前提 | 请求材质 | 生效材质 | 原因码 | 取证 |
+**跟随系统口径（写死，无模糊判断）**：Windows 11（build ≥ 22000）且系统「透明效果」开启、非 RDP 会话、非高对比度主题 → Mica；任一条不满足 → 纯色。
+
+判定单一入口 `MaterialSupport.Resolve(MaterialChoice, PlatformSnapshot)`：平台信息由注入的 `PlatformSnapshot`（IsWindows / IsMac / IsLinux / WindowsBuild / IsRdp / IsHighContrast / TransparencyEnabled）承载；注册表与 Win32 读取只在 `Detect()` 探测层，不散落到 UI 代码。设置项副标题显示当前解析结果（如「当前：云母」「当前：纯色 · 已回退为纯色：…」）。
+
+### 2.2 作用范围矩阵（窗口 → 材质 → 理由）
+
+| 区域 | 生效材质 | 理由 |
+| --- | --- | --- |
+| 主窗标题栏与空白区 | Mica / Acrylic（按选择） | 主窗支持透明材质；内容区保留不透明底板，编辑器/网格/树不透材质 |
+| 主窗编辑器正文、结果网格、结构树 | 纯色底板 | 避免透明背景导致文字发虚，保证正文对比度 ≥4.5:1 |
+| 确认框 `ConfirmWindow` | Acrylic | 临时小窗走亚克力；环境回退时纯色 |
+| 信息窗 `InfoWindow` | Acrylic | 同上 |
+| 输入框 `PromptWindow` | Acrylic | 同上 |
+| 设置页 `SettingsWindow` | 纯色 | 设置页不铺亚克力/云母，正文与控件保持不透明 |
+| 数据源弹窗 / 结果网格 / 编辑器正文 | 纯色 | 不挂透明级别，内容层 `Palette.Surface/Background` 不透明底板 |
+
+### 2.3 平台回退矩阵（解析结果 + 原因码 + 取证）
+
+原因码：`PLATFORM_NOT_WIN11`（非 Windows 或 Win10/build <22000）、`RDP_SESSION`、`HIGH_CONTRAST`、`TRANSPARENCY_OFF`；空串表示未回退。
+
+| # | 平台/前提 | 用户选择 | 生效材质 | 原因码 | 截图文件 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Win11 26300，Console，高对比关，透明开 | solid | solid | — | `material-solid.png` |
-| 2 | 同上 | mica | mica | — | `material-mica.png` |
-| 3 | 同上 | acrylic | acrylic | — | `material-acrylic.png` |
-| 4 | 非 Windows | mica / acrylic | solid | `non-windows` | 单测覆盖（无对应 OS 截图） |
-| 5 | RDP 会话（SESSIONNAME 以 RDP 开头） | mica | solid | `rdp` | 单测覆盖 |
-| 6 | 高对比度模式 | acrylic | solid | `high-contrast` | `material-fallback-high-contrast.png`（设置页内联「已回退为纯色：处于高对比度模式」） |
-| 7 | 系统透明效果关闭 | mica | solid | `transparency-off` | `material-fallback-transparency-off.png`（设置页内联「已回退为纯色：系统已关闭透明效果」） |
-| 8 | Win10（build < 22000） | mica | solid | `win10` | 单测覆盖 |
+| 1 | Win11 26300，Console，高对比关，透明开 | system | mica | — | `material-system.png` |
+| 2 | 同上 | solid | solid | — | `material-solid.png` |
+| 3 | 同上 | mica | mica | — | `material-mica.png` |
+| 4 | 同上 | acrylic | acrylic | — | `material-acrylic.png` |
+| 5 | Win10（build 19045） | system / mica / acrylic | solid | `PLATFORM_NOT_WIN11` | `material-fallback-win10.png` |
+| 6 | Linux | system / mica / acrylic | solid | `PLATFORM_NOT_WIN11` | `material-fallback-linux.png` |
+| 7 | macOS | system / mica / acrylic | solid | `PLATFORM_NOT_WIN11` | `material-fallback-macos.png` |
+| 8 | Win11，RDP 会话 | system / mica / acrylic | solid | `RDP_SESSION` | `material-fallback-rdp.png` |
+| 9 | Win11，高对比度模式 | system / mica / acrylic | solid | `HIGH_CONTRAST` | `material-fallback-high-contrast.png` |
+| 10 | Win11，系统透明效果关闭 | system / mica / acrylic | solid | `TRANSPARENCY_OFF` | `material-fallback-transparency-off.png` |
+| 11 | 任意平台 | solid | solid | — | 恒纯色，无回退 |
 
-检测来源：OS/版本号取 `OperatingSystem.IsWindows()` + `Environment.OSVersion.Version.Build`；RDP 取 `SESSIONNAME` 环境变量；高对比走 Win32 `SystemParametersInfo(SPI_HIGHCONTRAST)`；透明开关读注册表 `HKCU\…\Themes\Personalize\EnableTransparency`。自检可用 `DS_MATERIAL_FORCE=non-windows|rdp|high-contrast|transparency-off|win10` 强制模拟上述场景。
+检测来源：OS/版本号取 `OperatingSystem.IsWindows()` + `Environment.OSVersion.Version.Build`；RDP 取 `SESSIONNAME` 环境变量；高对比走 Win32 `SystemParametersInfo(SPI_HIGHCONTRAST)`；透明开关读注册表 `HKCU\…\Themes\Personalize\EnableTransparency`。自检可用 `DS_MATERIAL_FORCE=win10|linux|macos|rdp|high-contrast|transparency-off` 强制模拟上述场景。
 
-### 2.3 性能护栏
+### 2.4 回退矩阵单测覆盖
+
+`tests/DataSurf.Ui.Tests/MaterialSupportTests.cs` 覆盖 OS（Win11 / Win10 / Linux / macOS）× RDP × 高对比 × 透明 × 用户选择（system / solid / mica / acrylic）全组合：
+
+- Win11 干净环境：system→mica、mica→mica、acrylic→acrylic、solid→solid，原因码空。
+- Win10 / Linux / macOS：三种非 solid 选择均回退纯色，原因码 `PLATFORM_NOT_WIN11`。
+- RDP / 高对比 / 透明关闭：分别回退纯色，原因码 `RDP_SESSION` / `HIGH_CONTRAST` / `TRANSPARENCY_OFF`。
+- solid 在全部快照下恒纯色、无原因码；非法选择归一化为 solid。
+
+### 2.5 性能护栏
 
 - 环境能力不满足时在解析阶段即回退纯色，不向窗口下发不被支持的透明级别。
 - 帧率阈值自动回退：本批 Shell 侧未挂渲染循环（帧测量在 GRID-PERF 网格管线），未引入独立定时器；已预留回退诊断日志钩子。**未做**：基于实测帧率的动态降级，待网格帧测量口径接入 Shell 后补。
@@ -116,10 +150,11 @@ THEMEEDIT material=solid fallback= editor=6 hotlang=1 checked=6
 - 未改 `Schema/**` 代码（仅只读复用既有 `TagSettingsBridge.Resolve()` 取当前设置）。
 - 未改 `Connections/**`。
 
-## 6. 截图清单（25 张，不含 `smoke-main.png` 兜底帧）
+## 6. 截图清单（32 张，不含 `smoke-main.png` 兜底帧）
 
-材质三态 3：`material-solid.png`、`material-mica.png`、`material-acrylic.png`。
-回退说明 2：`material-fallback-transparency-off.png`、`material-fallback-high-contrast.png`。
+材质四档 4：`material-system.png`、`material-solid.png`、`material-mica.png`、`material-acrylic.png`。
+临时小窗 2：`transient-confirm.png`（确认框）、`transient-prompt.png`（输入框）。
+回退矩阵 6：`material-fallback-win10.png`、`material-fallback-linux.png`、`material-fallback-macos.png`、`material-fallback-rdp.png`、`material-fallback-high-contrast.png`、`material-fallback-transparency-off.png`。
 编辑器前后对照 12：字体族/字号/行高/连字/折叠/智能键 各 1 对。
 语言热刷新 2：`lang-en-main.png`、`lang-zh-main.png`。
 伪本地化矩阵 6：见 §4.3。
