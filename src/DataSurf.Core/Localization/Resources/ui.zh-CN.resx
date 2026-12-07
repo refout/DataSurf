@@ -2937,6 +2937,30 @@
   <data name="Grid Set Default Pending">
     <value>已设为列默认值，待提交</value>
   </data>
+  <data name="Grid Boolean Toggle">
+    <value>切换布尔值</value>
+  </data>
+  <data name="Grid Boolean Set True">
+    <value>布尔置 true</value>
+  </data>
+  <data name="Grid Boolean Set False">
+    <value>布尔置 false</value>
+  </data>
+  <data name="Grid Boolean Set Null">
+    <value>布尔置 NULL</value>
+  </data>
+  <data name="Grid Boolean Set Default">
+    <value>布尔置 DEFAULT</value>
+  </data>
+  <data name="Grid Boolean True Pending">
+    <value>已设为 true，待提交</value>
+  </data>
+  <data name="Grid Boolean False Pending">
+    <value>已设为 false，待提交</value>
+  </data>
+  <data name="Grid Boolean Unsupported">
+    <value>generated / computed 布尔值暂不支持直接置值</value>
+  </data>
   <data name="Grid Insert Now Expression">
     <value>插入 NOW() 表达式</value>
   </data>
