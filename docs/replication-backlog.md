@@ -67,8 +67,8 @@
 
 | 编号 | 范围 | 落点 | 状态 |
 | --- | --- | --- | --- |
-| D19 | 排序标记四态：未排序上下双箭头 / 升 / 降 / 带级别，级别数字在标记右侧、首列也显示 1 | `ResultGridView.Rendering.cs` | 已进实现队列 |
-| D20 | 列头拆两热区：列名区选列、图标区裸点排序、Alt+点图标叠加 | `ResultGridView.HeaderGesture.cs`、`Core/Results/GridParity/HeaderGesture.cs` | 已进实现队列 |
+| D19 | 排序标记四态：未排序上下双箭头 / 升 / 降 / 带级别，级别数字在标记右侧、首列也显示 1 | `ResultGridView.Rendering.cs` | 已合并 #102 |
+| D20 | 列头拆两热区：列名区选列、图标区裸点排序、Alt+点图标叠加 | `ResultGridView.HeaderGesture.cs`、`Core/Results/GridParity/HeaderGesture.cs` | 已合并 #102 |
 | D21 | ORDER BY 条内联输入（不写 `ORDER BY` 关键字）+ Enter 生效 + 清除；叠加排序用逗号分隔列名 | 结果视图 ORDER BY 条 | 排队 |
 | D22 | `Alt+↓` 打开筛选历史；容量取设置项「筛选历史大小」（默认 10） | 筛选浮层 + `UiSettings` | 排队 |
 | D23 | 分页位置四选（网格底部 / 左下角 / 右下角浮动 / 数据编辑器工具栏）；每页预设 1 / 4 / 10 / 100 / 500 / 1,000 / All / Custom…；底部 `Change Default: 500` | 分页线 + `UiSettings` | 排队 |
