@@ -10,7 +10,7 @@
   - `LIMIT`：库或驱动固有语义/环境限制，非产品缺陷，附原因与证据。
   - `SKIP`：必须靠网格/弹窗界面取证，**待桌面空闲补测**。
   - `FAIL`：本批 0 格。
-- **门禁结果**：build 0 警告 0 错误；`dotnet test` 768 通过 / 0 失败（基线 767 + 本批新增 1）；`dotnet format --verify-no-changes` 干净。
+- **门禁结果**：build 0 警告 0 错误；`dotnet test` 787 通过 / 0 失败；`dotnet format --verify-no-changes` 干净（本轮仅改文档与采集脚本，未改 C# 源码）。
 
 ### 0.1 总览
 
@@ -117,15 +117,43 @@
 | L10 | SQL Server | 超时分类 | `-2` → `Timeout` 分支已存在，但本环境未实测触发 | 探针会话未制造超时 | 不做；分支保留，待超时场景补测 |
 | L11 | SQLite | 超时分类 | 无超时分支 | SQLite 单文件库默认无锁等待超时错误 | 不做 |
 
-> 边界观察（未在本矩阵复测）：PostgreSQL `numeric` 宽度超出 .NET `decimal` 范围时，Npgsql `ToDecimal` 抛 `OverflowException`（栈定位 `RelationalSession.cs:188`），当前未兜底为字符串。记录为已知边界，不在本批改动。
+> **边界观察：PostgreSQL `numeric` 超 .NET `decimal` 宽度（本批复核，未修）**
+>
+> 实测探针（Npgsql 11.0.0，`numeric(50,10)` 超范围值 `1234567890123456789012345678901234567890.1234567890`）：
+>
+> | 读取方式 | 结果 |
+> | --- | --- |
+> | `reader.GetValue(i)` | `OverflowException: Numeric value does not fit in a System.Decimal` |
+> | `GetFieldValueAsync<string>(i)` | `InvalidCastException: Reading as 'System.String' is not supported for fields having DataTypeName 'numeric'` |
+> | `GetTextReader(i)` | `InvalidCastException: Reading as 'System.IO.TextReader' is not supported for fields having DataTypeName 'numeric'` |
+> | SQL `v::text` 后读字符串 | OK，返回原文 `1234567890123456789012345678901234567890.1234567890` |
+>
+> **结论（不做 + 原因 + 证据）**：Npgsql 公开 API 拒绝把 `numeric` 按字符串/文本读取，也未暴露公开的任意精度（BigDecimal）返回类型；唯一保留原文的路径是 SQL 层 `CAST(col AS TEXT)`，需要改写调用方的 SELECT（表达式列、无主键行、别名等场景需单独处理），属独立特性，不在本批安全范围内。当前超宽 `numeric` 会在 `RelationalSession.cs:188` 读值处抛 `OverflowException`，未兜底为字符串；记为已知边界。后续若做，方向是在 Provider 层注册自定义类型解析器或对结果集数值列做文本化包装，而非在网格层补显示。
 
-## 10. 待桌面空闲补测（SKIP 12 格）
+## 10. 待桌面空闲补测（SKIP 12 格 + 补充 UI 取证）
 
-1. LOB 全文查看窗：8 MB blob / 1 MB 文本在网格截断后能否打开全文、导出完整内容。
-2. 二进制单元格：含 NUL/控制字节的 `byte[]` 在网格不崩、不静默显空白。
-3. 并发列编辑提交：identity / rowversion / xmin 等并发列下，网格就地编辑→提交→乐观并发校验链路。
-4. 错误弹窗：语法错/表不存在/唯一约束冲突的驱动原文在错误弹窗中的呈现截图。
-5. 三态显示：网格内 NULL、空串、`0` 的视觉区分。
+矩阵内 12 格 SKIP = LOB ×4、二进制 ×4、并发列 ×4；另列错误弹窗原文、NULL/空串/0 视觉区分两项补充取证（Core/Providers 层已 PASS，仅补界面呈现）。采集脚本：`artifacts/core-edge/tools/capture-ui-matrix.ps1`（参数 `-Case lob|binary|concurrency|error|nullvis`）。
+
+| 编号 | 取证格（库 · 类 · 案例） | 怎么点 | 看什么 | 合格判据 |
+| --- | --- | --- | --- | --- |
+| LOB-PG | PostgreSQL · lob · grid-truncate-view | 打开含 8 MB bytea 与 1 MB 文本的表 → 双击被截断的长单元格打开全文查看器 → 全选复制 → 导出文件 | 查看器字数/字节数、复制文本长度、导出文件 SHA256 | 字数与源一致；可全选复制；导出文件字节数与 SHA256 与源 blob/文本一致，无截断 |
+| LOB-MY | MySQL · lob · grid-truncate-view | 同上（LONGBLOB / LONGTEXT） | 同上 | 同上 |
+| LOB-MS | SQL Server · lob · grid-truncate-view | 同上（varbinary(max) / nvarchar(max)） | 同上 | 同上 |
+| LOB-SL | SQLite · lob · grid-truncate-view | 同上（BLOB / TEXT） | 同上 | 同上 |
+| BIN-PG | PostgreSQL · binary · grid-no-crash | 打开含控制字节 `00 0A EF BB BF 41 00 42 C4 E3 BA C3` 的 bytea 单元格 | 网格预览是否为 `0x…` 十六进制而非空白；打开查看器是否抛异常 | 预览显示 `0x` 前缀十六进制，不静默显空白；查看器打开不抛异常；十六进制往返一致 |
+| BIN-MY | MySQL · binary · grid-no-crash | 同上（LONGBLOB） | 同上 | 同上 |
+| BIN-MS | SQL Server · binary · grid-no-crash | 同上（varbinary(max)） | 同上 | 同上 |
+| BIN-SL | SQLite · binary · grid-no-crash | 同上（BLOB） | 同上 | 同上 |
+| CON-PG | PostgreSQL · pk · identity/rowversion/xmin | 打开含 `xmin`（及主键）的表 → 尝试就地编辑 `xmin` 单元格 → 提交一次普通列修改后回读 | 并发列是否置灰不可编辑；提交后并发列值是否变化可见 | `xmin` 等系统并发列不可就地编辑（置灰/拒绝）；普通列提交成功；提交后 `xmin` 变化在网格可见 |
+| CON-MY | MySQL · pk · identity/rowversion/xmin | 打开含自增主键列的表 → 尝试编辑自增列 → 提交普通列修改后回读 | 自增列是否不可编辑；提交后自增值是否可见 | 自增列不可就地编辑；普通列提交成功；新行自增值可见 |
+| CON-MS | SQL Server · pk · identity/rowversion/xmin | 打开含 `rowversion`/`identity` 列的表 → 尝试编辑并发列 → 提交普通列修改后回读 | 并发列是否置灰；提交后 rowversion 是否变化可见 | `rowversion`/identity 不可就地编辑；普通列提交成功；rowversion 提交后变化可见 |
+| CON-SL | SQLite · pk · identity/rowversion/xmin | 打开含 `rowid` 的表 → 尝试编辑 `rowid` → 提交普通列修改后回读 | 隐藏 rowid 是否不可编辑；提交后行标识是否稳定 | `rowid` 不可就地编辑；普通列提交成功；行标识稳定可定位 |
+| ERR-1 | 四库 · error · syntax（补充取证） | 控制台/编辑器执行 `select 1 where` 触发语法错 → 查看错误弹窗或行内 tooltip | 弹窗/tooltip 文本是否为驱动原文 | 文本含驱动原文（PG `syntax error at or near "where"`；MySQL `You have an error in your SQL syntax`；MSSQL `Incorrect syntax near the keyword`；SQLite `near "where": syntax error`），未被改写为笼统提示 |
+| ERR-2 | 四库 · error · missing-table（补充取证） | 查询不存在的表 `de_edge_nope_xyz` → 查看错误呈现 | 表不存在的驱动原文 | 文本含驱动原文（PG `relation … does not exist`；MySQL `Table … doesn't exist`；MSSQL `Invalid object name`；SQLite `no such table`） |
+| ERR-3 | 四库 · error · unique-conflict（补充取证） | 向唯一约束列插入重复值 → 查看错误呈现 | 唯一冲突的驱动原文 | 文本含驱动原文（PG `duplicate key value violates unique constraint`；MySQL `Duplicate entry`；MSSQL `Violation of UNIQUE KEY constraint`；SQLite `UNIQUE constraint failed`） |
+| VIS-1 | 四库 · null · null/empty/zero 视觉区分（补充取证） | 打开含 NULL、空串 `''`、`0` 三列的表 → 对比三格网格呈现 | NULL 格、空串格、`0` 格的视觉样式 | NULL 格有可识别标记（如 `NULL`），空串格为空白，`0` 格显示数字 `0`；三者视觉可区分，不混同为空白 |
+
+> 取证记录口径：截图落 `artifacts/core-edge/ui/<case>-<provider>-<theme>.png`；同名 `.log` 记录控件文本、行数、字节数、SHA256 与断言结果，不靠肉眼判断。
 
 ## 11. 本批修复记录（现象 → 根因 → 改法 → 验证）
 
@@ -148,5 +176,5 @@
 | 门禁 | 命令 | 结果 |
 | --- | --- | --- |
 | 构建 | `dotnet build DataSurf.slnx --nologo -v q -m:1 -nodeReuse:false` | 0 警告 / 0 错误 |
-| 测试 | `dotnet test DataSurf.slnx --nologo -v q -m:1 -nodeReuse:false` | 768 通过 / 0 失败（Arch 7、Contract 37、Core 418、MySql 17、SqlServer 15、Sql.Structure 62、Ui 212） |
+| 测试 | `dotnet test DataSurf.slnx --nologo -v q -m:1 -nodeReuse:false` | 787 通过 / 0 失败（Arch 7、Contract 37、Core 433、MySql 17、SqlServer 15、Sql.Structure 62、Ui 216）；本轮仅改文档与采集脚本，未改 C# 源码 |
 | 格式 | `dotnet format DataSurf.slnx --verify-no-changes` | 干净 |
