@@ -131,7 +131,13 @@ public sealed class SqlServerDialect : ISqlDialect
 
     public string Truncate(string qualifiedTable) => "truncate table " + qualifiedTable + ";";
 
-    public string IdentitySuffix(string typeName) => " identity(1,1)";
+    public string IdentitySuffix(string typeName) =>
+        IsRowVersionType(typeName) ? string.Empty : " identity(1,1)";
+
+    /// <summary><c>rowversion</c>/<c>timestamp</c> 是行版本类型，不是 identity，不能拼自增后缀。</summary>
+    private static bool IsRowVersionType(string typeName) =>
+        typeName.Equals("rowversion", StringComparison.OrdinalIgnoreCase)
+        || typeName.Equals("timestamp", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>SQL Server 的 Analyze 走会话级 STATISTICS PROFILE 开关，方言不拼单条 SQL。</summary>
     public string? ExplainAnalyze(string body) => null;

@@ -34,14 +34,20 @@ public static class UpdatePlanner
         var byName = columns.ToDictionary(static column => column.Name, StringComparer.OrdinalIgnoreCase);
         foreach (var change in changes)
         {
-            if (!byName.ContainsKey(change.Column))
+            if (!byName.TryGetValue(change.Column, out var column))
             {
                 throw new ProviderException(ProviderErrorKind.Unknown, "表里没有这一列：" + change.Column);
             }
 
-            if (byName[change.Column].IsPrimaryKey)
+            if (column.IsPrimaryKey)
             {
                 throw new ProviderException(ProviderErrorKind.Unknown, "主键列不能就地修改：" + change.Column + "（删除后重插或直接写 SQL）");
+            }
+
+            // identity 与 rowversion/timestamp 同属服务器生成列，不进 UPDATE 的 SET。
+            if (column.IsIdentity)
+            {
+                throw new ProviderException(ProviderErrorKind.Unknown, "数据库生成列不能就地修改：" + change.Column + "（标识/行版本列由服务器维护，删除后重插或直接写 SQL）");
             }
         }
 

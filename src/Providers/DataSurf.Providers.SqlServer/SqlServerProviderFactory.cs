@@ -256,15 +256,28 @@ public static class SqlServerCatalogMap
     public static DbObject Object(DbDataReader reader) =>
         new(reader.GetString(0), reader.GetString(1), reader.GetString(2).ToLowerInvariant());
 
-    public static ColumnInfo Column(DbDataReader reader) => new(
-        reader.GetString(0),
-        reader.GetString(1),
-        reader.GetBoolean(2),
-        reader.GetInt32(3),
-        reader.GetBoolean(4),
-        reader.GetBoolean(5),
-        reader.IsDBNull(6) ? null : reader.GetString(6),
-        reader.IsDBNull(7) ? null : reader.GetString(7));
+    public static ColumnInfo Column(DbDataReader reader)
+    {
+        var typeName = reader.GetString(1);
+        return new ColumnInfo(
+            reader.GetString(0),
+            typeName,
+            reader.GetBoolean(2),
+            reader.GetInt32(3),
+            reader.GetBoolean(4),
+            reader.GetBoolean(5) || IsRowVersionType(typeName),
+            reader.IsDBNull(6) ? null : reader.GetString(6),
+            reader.IsDBNull(7) ? null : reader.GetString(7));
+    }
+
+    /// <summary>
+    /// <c>rowversion</c> 与 <c>timestamp</c> 是同义的行版本类型，由服务器维护、
+    /// 不能显式写入。它和 identity 同属“服务器生成列”口径，复用既有 <see cref="ColumnInfo.IsIdentity"/>
+    /// 标记纳入不可编辑识别，不另造一套标记；大小写不敏感。
+    /// </summary>
+    internal static bool IsRowVersionType(string typeName) =>
+        typeName.Equals("rowversion", StringComparison.OrdinalIgnoreCase)
+        || typeName.Equals("timestamp", StringComparison.OrdinalIgnoreCase);
 
     public static ForeignKeyInfo ForeignKey(DbDataReader reader) => new(
         reader.GetString(0),
@@ -520,7 +533,7 @@ internal sealed class SqlServerSession : RelationalSession
         var lines = columns.Select(static column =>
         {
             var line = "    " + SqlServerCatalogSql.QuoteIdentifier(column.Name) + " " + column.TypeName;
-            if (column.IsIdentity)
+            if (column.IsIdentity && !SqlServerCatalogMap.IsRowVersionType(column.TypeName))
             {
                 line += " identity(1,1)";
             }
