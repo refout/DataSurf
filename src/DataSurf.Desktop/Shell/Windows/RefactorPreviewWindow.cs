@@ -100,4 +100,7 @@ internal sealed class RefactorPreviewWindow : Window
     /// <summary>弹出预览；返回 true 表示接受改写，false 表示拒绝。</summary>
     public static Task<bool> ShowAsync(Window owner, RefactorPreview preview) =>
         new RefactorPreviewWindow(preview).ShowDialog<bool>(owner);
+
+    /// <summary>自检截图用：直接构造预览窗，不走模态等待。</summary>
+    internal static RefactorPreviewWindow Create(RefactorPreview preview) => new(preview);
 }

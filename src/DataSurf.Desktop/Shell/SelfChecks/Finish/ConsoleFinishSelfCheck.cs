@@ -1,8 +1,10 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using DataSurf.Abstractions;
 using DataSurf.Core.Console;
 using DataSurf.Core.History;
+using Results = DataSurf.Core.Results;
 
 namespace DataSurf.Desktop.Shell.SelfChecks.Finish;
 
@@ -57,6 +59,7 @@ internal static class ConsoleFinishSelfCheck
         flags["refactor_diff"] = preview.Contains("preview=1", StringComparison.Ordinal) ? 1 : 0;
 
         var checkedItems = flags.Values.Sum();
+        await CaptureScenariosAsync(window, Environment.GetEnvironmentVariable("DS_UI_CONSOLEFIN_SHOT"));
         Console.WriteLine("CONSOLEFIN plan_tree=" + planTree
                           + " compare_contrast=" + contrastText
                           + " history_clear=" + flags["history_clear"]
@@ -94,7 +97,17 @@ internal static class ConsoleFinishSelfCheck
                             + "join ds_fin_order o on c.cid = o.cid "
                             + "where o.amount > 0 order by o.amount";
 
-                var plan = await session.ExplainPlanRawAsync(joinSql, ct);
+                QueryResult plan;
+                if (providerId == "mysql")
+                {
+                    // 桌面默认传统口径只出 3 节点；取证口径对齐探针 JSON（6 节点），显式要 JSON 计划。
+                    plan = await session.ExecuteAsync("explain format=json " + joinSql, ct);
+                }
+                else
+                {
+                    plan = await session.ExplainPlanRawAsync(joinSql, ct);
+                }
+
                 var raw = RawText(plan);
                 var parsed = ParsePlan(providerId, plan, raw);
 
@@ -109,7 +122,7 @@ internal static class ConsoleFinishSelfCheck
                 if (!string.IsNullOrWhiteSpace(shotDir))
                 {
                     Directory.CreateDirectory(shotDir);
-                    await CaptureAsync(window, Path.Combine(shotDir, "plan-" + key + ".png"));
+                    await CaptureAsync(window, Path.Combine(shotDir, "plan-" + key + "-light-100.png"));
                 }
             }
             catch (Exception ex)
@@ -134,7 +147,7 @@ internal static class ConsoleFinishSelfCheck
         if (providerId.Contains("sqlite", StringComparison.OrdinalIgnoreCase))
         {
             var rows = plan.Rows
-                .Select(static row => (row.Length >= 3 ? ToSqliteRow(row) : null))
+                .Select(static row => (row.Length >= 4 ? ToSqliteRow(row) : null))
                 .Where(static row => row is not null)
                 .ToArray();
             return PlanTreeParser.ParseSqlite(rows!);
@@ -187,6 +200,21 @@ internal static class ConsoleFinishSelfCheck
             session = window.SessionForDebug;
         }
 
+        // 外壳自动连接尚未就绪时，按 DS_PROVIDER / DS_CONN 开一条临时会话并绑到外壳，
+        // 与其它自检的兜底口径一致；不伪造表结构。
+        if (session is null)
+        {
+            var provider = Environment.GetEnvironmentVariable("DS_PROVIDER") ?? "postgres";
+            var connection = Environment.GetEnvironmentVariable("DS_CONN");
+            if (!string.IsNullOrWhiteSpace(connection))
+            {
+                var fallback = await App.Host!.OpenAsync(
+                    new ConnectionProfile(provider, "fin-star", connection), CancellationToken.None);
+                window.Struct2BindSession(fallback);
+                session = fallback;
+            }
+        }
+
         if (session is null)
         {
             return "star=disconnected";
@@ -208,7 +236,10 @@ internal static class ConsoleFinishSelfCheck
         }
 
         window.SetEditorTextForTest("select * from " + StarTable + " where cid > 0 order by cid");
-        return await window.RefactorExpandStarFromSchemaForTestAsync();
+        await CaptureShellAsync(window, Environment.GetEnvironmentVariable("DS_UI_CONSOLEFIN_SHOT"), "star-expand-before-light-100.png");
+        var summary = await window.RefactorExpandStarFromSchemaForTestAsync();
+        await CaptureShellAsync(window, Environment.GetEnvironmentVariable("DS_UI_CONSOLEFIN_SHOT"), "star-expand-after-light-100.png");
+        return summary;
     }
 
     private static string RawText(QueryResult plan)
@@ -227,7 +258,8 @@ internal static class ConsoleFinishSelfCheck
         new(
             Convert.ToInt32(row[0], System.Globalization.CultureInfo.InvariantCulture),
             Convert.ToInt32(row[1], System.Globalization.CultureInfo.InvariantCulture),
-            row[2]?.ToString() ?? string.Empty);
+            // QP 列为 id / parent / notused / detail，对象与动作在第 4 列。
+            row[3]?.ToString() ?? string.Empty);
 
     private static ShowplanRow? ToShowplanRow(object?[] row, IReadOnlyList<ColumnInfo> columns)
     {
@@ -277,6 +309,74 @@ internal static class ConsoleFinishSelfCheck
         }
 
         return -1;
+    }
+
+    private static async Task CaptureScenariosAsync(ShellWindow window, string? shotDir)
+    {
+        if (string.IsNullOrWhiteSpace(shotDir))
+        {
+            return;
+        }
+
+        var dir = Path.Combine(shotDir, "selfcheck");
+        Directory.CreateDirectory(dir);
+
+        // 结果集对比：删除（仅左）/ 新增（仅右）/ 修改 三色三图标同屏。
+        var diffRows = new List<Results.DiffRow>
+        {
+            new(Results.DiffKind.LeftOnly, "第 1 行", 0, null, Array.Empty<Results.DiffCell>()),
+            new(Results.DiffKind.RightOnly, "第 2 行", null, 1, Array.Empty<Results.DiffCell>()),
+            new(Results.DiffKind.Changed, "第 3 行", 2, 2, new[] { new Results.DiffCell("amount", "5.5", "15.0") }),
+        };
+        var diff = new Results.DiffResult(diffRows, new[] { "cid", "cname", "amount" }, "主键匹配", false);
+        var compare = new ResultCompareWindow(diff, "基准 3 行", "当前 3 行");
+        compare.Show();
+        await Task.Delay(500);
+        await SaveWindowAsync(compare, Path.Combine(dir, "compare-three-icons-light-100.png"), 900, 560);
+        compare.Close();
+
+        // 重构 diff 预览：左右对照，接受 / 拒绝按钮可见。
+        var original = "select * from users where id = 1";
+        var alias = SqlRefactor.IntroduceAlias(original);
+        var preview = RefactorPreview.Build(original, alias);
+        var refactor = RefactorPreviewWindow.Create(preview);
+        refactor.Show();
+        await Task.Delay(500);
+        await SaveWindowAsync(refactor, Path.Combine(dir, "refactor-preview-light-100.png"), 720, 420);
+        refactor.Close();
+
+        // 历史清空确认弹窗。
+        var confirm = ConfirmWindow.Create(
+            "清空历史",
+            "确认清空全部执行历史？",
+            "此操作会移除本地保存的全部历史语句，且不可恢复。",
+            null,
+            "清空");
+        confirm.Show();
+        await Task.Delay(500);
+        await SaveWindowAsync(confirm, Path.Combine(dir, "history-clear-confirm-light-100.png"), 520, 260);
+        confirm.Close();
+    }
+
+    private static async Task CaptureShellAsync(ShellWindow window, string? shotDir, string fileName)
+    {
+        if (string.IsNullOrWhiteSpace(shotDir))
+        {
+            return;
+        }
+
+        var dir = Path.Combine(shotDir, "selfcheck");
+        Directory.CreateDirectory(dir);
+        await CaptureAsync(window, Path.Combine(dir, fileName));
+    }
+
+    private static async Task SaveWindowAsync(Window window, string path, int width, int height)
+    {
+        await Task.Delay(200);
+        using var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
+        bitmap.Render(window);
+        bitmap.Save(path, PngBitmapEncoderOptions.Default);
+        Console.WriteLine("SHOT=" + path + " scenario");
     }
 
     private static async Task CaptureAsync(Avalonia.Controls.Control control, string path)

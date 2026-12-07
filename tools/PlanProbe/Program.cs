@@ -122,7 +122,7 @@ internal static class Program
     private static IReadOnlyList<SqlitePlanRow>? SqliteRows(string provider, QueryResult plan)
     {
         if (!provider.Contains("sqlite", StringComparison.OrdinalIgnoreCase)
-            || plan.Rows.Count == 0 || plan.Rows[0].Length < 3)
+            || plan.Rows.Count == 0 || plan.Rows[0].Length < 4)
         {
             return null;
         }
@@ -130,7 +130,8 @@ internal static class Program
         return plan.Rows.Select(row => new SqlitePlanRow(
             Convert.ToInt32(row[0], CultureInfo.InvariantCulture),
             Convert.ToInt32(row[1], CultureInfo.InvariantCulture),
-            row[2]?.ToString() ?? string.Empty)).ToArray();
+            // QP 列为 id / parent / notused / detail，对象与动作在第 4 列。
+            row[3]?.ToString() ?? string.Empty)).ToArray();
     }
 
     private static PlanParseResult ParsePlan(string provider, QueryResult plan, string raw)
