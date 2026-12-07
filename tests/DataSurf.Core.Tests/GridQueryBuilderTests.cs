@@ -104,4 +104,39 @@ public class GridQueryBuilderTests
         var removeAppended = GridQueryBuilder.NextOrder(toggleAppended, "b", append: true);
         Assert.Equal(new[] { ("a", true) }, removeAppended);
     }
+
+    [Fact]
+    public void BuildDefaultKeyOrderAppliesDirectionToNumericKeyOnly()
+    {
+        var keys = new[] { ("id", true), ("code", false) };
+
+        var descending = GridQueryBuilder.BuildDefaultKeyOrder(keys, descending: true, SqlDialect.Postgres, out var eligibleDesc);
+        var ascending = GridQueryBuilder.BuildDefaultKeyOrder(keys, descending: false, SqlDialect.Postgres, out var eligibleAsc);
+
+        Assert.True(eligibleDesc);
+        Assert.True(eligibleAsc);
+        Assert.Equal("\"id\" desc, \"code\" asc", descending);
+        Assert.Equal("\"id\" asc, \"code\" asc", ascending);
+    }
+
+    [Fact]
+    public void BuildDefaultKeyOrderReportsNoNumericEligibleForTextKey()
+    {
+        var keys = new[] { ("name", false) };
+
+        var order = GridQueryBuilder.BuildDefaultKeyOrder(keys, descending: true, SqlDialect.MySql, out var eligible);
+
+        Assert.False(eligible);
+        Assert.Equal("`name` asc", order);
+    }
+
+    [Fact]
+    public void BuildDefaultKeyOrderEmptyWithoutPrimaryKey()
+    {
+        var order = GridQueryBuilder.BuildDefaultKeyOrder(
+            Array.Empty<(string Column, bool Numeric)>(), descending: false, SqlDialect.Postgres, out var eligible);
+
+        Assert.False(eligible);
+        Assert.Equal(string.Empty, order);
+    }
 }

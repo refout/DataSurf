@@ -1836,6 +1836,60 @@
   <data name="Binary Display">
     <value>二进制显示</value>
   </data>
+  <data name="Data Sorting Card">
+    <value>数据排序</value>
+  </data>
+  <data name="Sort Via Order By">
+    <value>通过 ORDER BY 排序</value>
+  </data>
+  <data name="Sort By Numeric Primary Key">
+    <value>按数字主键排序表</value>
+  </data>
+  <data name="Add Columns To Sorting">
+    <value>添加列到排序中</value>
+  </data>
+  <data name="Data Modification Card">
+    <value>数据修改</value>
+  </data>
+  <data name="Submit Changes Immediately">
+    <value>立即提交更改</value>
+  </data>
+  <data name="Custom Date Formats Card">
+    <value>自定义日期/时间格式</value>
+  </data>
+  <data name="Date Time Format">
+    <value>日期时间 / 时间戳</value>
+  </data>
+  <data name="Date Time With Zone Format">
+    <value>带时区的日期时间 / 时间戳</value>
+  </data>
+  <data name="Time Format">
+    <value>时间</value>
+  </data>
+  <data name="Time With Zone Format">
+    <value>带时区的时间</value>
+  </data>
+  <data name="Date Format">
+    <value>日期</value>
+  </data>
+  <data name="Time Zone Format">
+    <value>时区</value>
+  </data>
+  <data name="Date Pattern Link">
+    <value>日期模式…</value>
+  </data>
+  <data name="Modifier Alt Click">
+    <value>Alt+点击</value>
+  </data>
+  <data name="Modifier Ctrl Click">
+    <value>Ctrl+点击</value>
+  </data>
+  <data name="Modifier Shift Click">
+    <value>Shift+点击</value>
+  </data>
+  <data name="Data Editor Non Numeric Primary Key Hint">
+    <value>主键列非数字，未套用数字主键排序方向</value>
+  </data>
   <data name="Hexadecimal">
     <value>十六进制</value>
   </data>

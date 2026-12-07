@@ -11,7 +11,9 @@ using DataSurf.Abstractions;
 using DataSurf.Core;
 using DataSurf.Core.Audit;
 using DataSurf.Core.History;
+using DataSurf.Core.Results.GridParity;
 using DataSurf.Core.Settings;
+using DataSurf.Core.Values;
 using DataSurf.Desktop.Diagnostics;
 using DataSurf.Sql.Structure;
 using DataSurf.Workspace;
@@ -333,6 +335,9 @@ internal sealed partial class ShellWindow : Window
 
     private readonly Button _revertEditsButton = new();
 
+    /// <summary>即时提交进行中标记：避免改动事件在等待回库期间重复触发提交。</summary>
+    private bool _committingImmediately;
+
     private IReadOnlyList<ColumnInfo> _tableColumns = Array.Empty<ColumnInfo>();
 
     private string _targetSchema = string.Empty;
@@ -405,9 +410,18 @@ internal sealed partial class ShellWindow : Window
         ResultGridView.RowHeight = _settings.GridRowHeight;
         ResultGridView.CellFontSize = _settings.GridFontSize;
         ResultGridView.DisplayTimeZone = ResolveTimeZone(_settings.TimeZone);
+        ResultGridView.TemporalFormats = new TemporalFormats(
+            _settings.DateTimeFormat,
+            _settings.DateTimeWithZoneFormat,
+            _settings.TimeFormat,
+            _settings.TimeWithZoneFormat,
+            _settings.DateFormat,
+            _settings.TimeZoneFormat);
         ResultGridView.DefaultExportFormat = _settings.ExportFormat;
         ResultGridView.DefaultPageSize = _settings.DefaultPageSize;
         ResultGridView.DefaultPagingDock = ResultGridView.DockFromSetting(_settings.PagingControlPosition);
+        // 追加排序修饰键同属网格静态口径，启动时按持久化偏好落静态配置，不必等设置窗 Apply。
+        HeaderGesture.AppendModifier = _settings.SortAppendModifier;
         _providers = host.Providers;
         _grid.ApplyPagingDefaults();
         _databaseChip = BuildDatabaseChip();

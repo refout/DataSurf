@@ -102,6 +102,55 @@ public sealed class UiSettingsTests : IDisposable
     }
 
     [Fact]
+    public void SaveAndLoadKeepsDataEditorViewFields()
+    {
+        var settings = UiSettings.Load(FilePath);
+        settings.SortViaOrderBy = false;
+        settings.NumericPrimaryKeySort = "desc";
+        settings.SortAppendModifier = "ctrl";
+        settings.SubmitChangesImmediately = true;
+        settings.DateTimeFormat = "yyyy/MM/dd HH:mm";
+        settings.DateTimeWithZoneFormat = "yyyy/MM/dd HH:mm zzz";
+        settings.TimeFormat = "HH.mm";
+        settings.TimeWithZoneFormat = "HH.mm zzz";
+        settings.DateFormat = "yyyy/MM/dd";
+        settings.TimeZoneFormat = "zzz";
+        settings.Save();
+
+        var loaded = UiSettings.Load(FilePath);
+
+        Assert.False(loaded.SortViaOrderBy);
+        Assert.Equal("desc", loaded.NumericPrimaryKeySort);
+        Assert.Equal("ctrl", loaded.SortAppendModifier);
+        Assert.True(loaded.SubmitChangesImmediately);
+        Assert.Equal("yyyy/MM/dd HH:mm", loaded.DateTimeFormat);
+        Assert.Equal("yyyy/MM/dd HH:mm zzz", loaded.DateTimeWithZoneFormat);
+        Assert.Equal("HH.mm", loaded.TimeFormat);
+        Assert.Equal("HH.mm zzz", loaded.TimeWithZoneFormat);
+        Assert.Equal("yyyy/MM/dd", loaded.DateFormat);
+        Assert.Equal("zzz", loaded.TimeZoneFormat);
+    }
+
+    [Fact]
+    public void DataEditorViewInvalidValuesNormalizeToDefaults()
+    {
+        File.WriteAllText(FilePath, JsonSerializer.Serialize(new
+        {
+            numericPrimaryKeySort = "sideways",
+            sortAppendModifier = "meta",
+            dateTimeFormat = "",
+        }));
+
+        var normalized = UiSettings.Load(FilePath);
+
+        Assert.True(normalized.SortViaOrderBy);
+        Assert.Equal("asc", normalized.NumericPrimaryKeySort);
+        Assert.Equal("alt", normalized.SortAppendModifier);
+        Assert.False(normalized.SubmitChangesImmediately);
+        Assert.Equal("yyyy-MM-dd HH:mm:ss", normalized.DateTimeFormat);
+    }
+
+    [Fact]
     public void PolicyOverridesThemeAndNewFields()
     {
         File.WriteAllText(Path.Combine(_folder, "policy.json"), JsonSerializer.Serialize(new

@@ -127,4 +127,28 @@ public static class GridQueryBuilder
         var text = Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
         return text.Length > 0 && text.StartsWith('%') && text.EndsWith('%') ? text : "%" + text + "%";
     }
+
+    /// <summary>
+    /// 打开表时按主键拼默认排序片段（不含 ORDER BY 关键字）。
+    /// DataGrip 口径：数字主键按设置的升 / 降序排；非数字主键保持升序，只作分页稳定用，不套方向。
+    /// <paramref name="numericEligible"/> 告知是否存在可套方向的数字主键；调用方据此给「无数字主键」确定提示。
+    /// </summary>
+    public static string BuildDefaultKeyOrder(
+        IReadOnlyList<(string Column, bool Numeric)> keys,
+        bool descending,
+        SqlDialect dialect,
+        out bool numericEligible)
+    {
+        ArgumentNullException.ThrowIfNull(keys);
+        numericEligible = keys.Any(static key => key.Numeric);
+        if (keys.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var suffix = descending ? " desc" : " asc";
+        var parts = keys.Select(key =>
+            CopyAsSql.Quote(key.Column, dialect) + (key.Numeric ? suffix : " asc"));
+        return string.Join(", ", parts);
+    }
 }

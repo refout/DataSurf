@@ -9,7 +9,7 @@ namespace DataSurf.Core.Settings;
 /// <summary>
 /// 界面偏好：主题、ER 图是否显示列。写失败不抛，读不到就用默认值。
 /// </summary>
-public sealed class UiSettings
+public sealed partial class UiSettings
 {
     private readonly string _path;
 
@@ -567,6 +567,7 @@ public sealed class UiSettings
             LoadSqlExecution(root, settings);
             LoadGridExport(root, settings);
             LoadPaging(root, settings);
+            LoadDataEditorViews(root, settings);
             LoadDiagnostics(root, settings);
             LoadShortcutOverrides(root, settings);
         }
@@ -918,6 +919,7 @@ public sealed class UiSettings
             writer.WriteString("binaryDisplay", BinaryDisplay);
             writer.WriteString("pagingControlPosition", PagingControlPosition);
             writer.WriteNumber("defaultPageSize", DefaultPageSize);
+            SaveDataEditorViews(writer);
             writer.WriteString("logDirectory", LogDirectory);
             writer.WriteBoolean("exportDiagnostics", ExportDiagnostics);
 

@@ -1,9 +1,11 @@
+using System.Diagnostics;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using DataSurf.Core.Results;
 using DataSurf.Core.Results.GridParity;
+using DataSurf.Core.Values;
 using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell.Settings;
@@ -12,10 +14,16 @@ internal sealed partial class SettingsWindow
 {
     private ComboBox _gridRowHeight = null!;
 
+    /// <summary>DataGrip 数据编辑器与查看器设置页官方文档地址；「日期模式」链接指向它，不用占位。</summary>
+    private const string DataEditorDocUrl = "https://www.jetbrains.com/help/datagrip/2026.3/settings-tools-database-data-views.html";
+
     private Control BuildGridExportPage() => Page(
         BuildGridCard(),
         BuildValueEditorCard(),
-        BuildExportCard());
+        BuildExportCard(),
+        BuildDataSortingCard(),
+        BuildDataModificationCard(),
+        BuildCustomFormatsCard());
 
     private static readonly FloatingPagingDock[] PagingPositionChoices =
     [
@@ -289,5 +297,142 @@ internal sealed partial class SettingsWindow
         "utf-8-bom" => 1,
         "utf-16" => 2,
         _ => 0,
+    };
+
+    private Control BuildDataSortingCard()
+    {
+        var sortViaOrderBy = Check(Ui.T("Sort Via Order By"), _draft.SortViaOrderBy);
+        sortViaOrderBy.IsCheckedChanged += (_, _) =>
+        {
+            _draft.SortViaOrderBy = sortViaOrderBy.IsChecked == true;
+            MarkDirty();
+        };
+        var sortViaOrderByRow = RegisterCheck(GridExportPageKey, sortViaOrderBy, new[] { "order by", "sort", "server" });
+
+        var primaryKeySort = Choice(
+            new[] { Ui.T("Grid Sort Ascending"), Ui.T("Grid Sort Descending") },
+            PrimaryKeySortIndex(_draft.NumericPrimaryKeySort));
+        primaryKeySort.SelectionChanged += (_, _) =>
+        {
+            _draft.NumericPrimaryKeySort = PrimaryKeySortValue(primaryKeySort.SelectedIndex);
+            MarkDirty();
+        };
+
+        var appendModifier = Choice(
+            new[] { Ui.T("Modifier Alt Click"), Ui.T("Modifier Ctrl Click"), Ui.T("Modifier Shift Click") },
+            AppendModifierIndex(_draft.SortAppendModifier));
+        appendModifier.SelectionChanged += (_, _) =>
+        {
+            _draft.SortAppendModifier = AppendModifierValue(appendModifier.SelectedIndex);
+            MarkDirty();
+        };
+
+        return Card(Ui.T("Data Sorting Card"),
+            sortViaOrderByRow,
+            RegisterRow(GridExportPageKey, Ui.T("Sort By Numeric Primary Key"), primaryKeySort, null,
+                new[] { "primary key", "sort", "ascending", "descending" }),
+            RegisterRow(GridExportPageKey, Ui.T("Add Columns To Sorting"), appendModifier, null,
+                new[] { "append", "stacked", "sort", "modifier" }));
+    }
+
+    private Control BuildDataModificationCard()
+    {
+        var submitImmediately = Check(Ui.T("Submit Changes Immediately"), _draft.SubmitChangesImmediately);
+        submitImmediately.IsCheckedChanged += (_, _) =>
+        {
+            _draft.SubmitChangesImmediately = submitImmediately.IsChecked == true;
+            MarkDirty();
+        };
+        var submitImmediatelyRow = RegisterCheck(
+            GridExportPageKey, submitImmediately, new[] { "submit", "commit", "immediate", "edit" });
+
+        return Card(Ui.T("Data Modification Card"), submitImmediatelyRow);
+    }
+
+    private Control BuildCustomFormatsCard()
+    {
+        var dateTime = PatternInput(_draft.DateTimeFormat, TemporalFormats.Default.DateTime,
+            value => _draft.DateTimeFormat = value);
+        var dateTimeWithZone = PatternInput(_draft.DateTimeWithZoneFormat, TemporalFormats.Default.DateTimeWithZone,
+            value => _draft.DateTimeWithZoneFormat = value);
+        var time = PatternInput(_draft.TimeFormat, TemporalFormats.Default.Time,
+            value => _draft.TimeFormat = value);
+        var timeWithZone = PatternInput(_draft.TimeWithZoneFormat, TemporalFormats.Default.TimeWithZone,
+            value => _draft.TimeWithZoneFormat = value);
+        var date = PatternInput(_draft.DateFormat, TemporalFormats.Default.Date,
+            value => _draft.DateFormat = value);
+        var timeZone = PatternInput(_draft.TimeZoneFormat, TemporalFormats.Default.TimeZone,
+            value => _draft.TimeZoneFormat = value);
+
+        return Card(Ui.T("Custom Date Formats Card"),
+            RegisterRow(GridExportPageKey, Ui.T("Date Time Format"), dateTime, null,
+                new[] { "date", "time", "timestamp", "format" }),
+            RegisterRow(GridExportPageKey, Ui.T("Date Time With Zone Format"), dateTimeWithZone, null,
+                new[] { "timestamp", "time zone", "format" }),
+            RegisterRow(GridExportPageKey, Ui.T("Time Format"), time, null,
+                new[] { "time", "format" }),
+            RegisterRow(GridExportPageKey, Ui.T("Time With Zone Format"), timeWithZone, null,
+                new[] { "time", "time zone", "format" }),
+            RegisterRow(GridExportPageKey, Ui.T("Date Format"), date, null,
+                new[] { "date", "format" }),
+            RegisterRow(GridExportPageKey, Ui.T("Time Zone Format"), timeZone, null,
+                new[] { "time zone", "offset", "format" }),
+            RegisterRow(GridExportPageKey, Ui.T("Date Pattern Link"), DatePatternLink(), null,
+                new[] { "date", "pattern", "docs" }));
+    }
+
+    private TextBox PatternInput(string value, string fallback, Action<string> apply)
+    {
+        var box = TextBoxInput(value);
+        box.TextChanged += (_, _) =>
+        {
+            var raw = box.Text?.Trim() ?? string.Empty;
+            apply(string.IsNullOrEmpty(raw) ? fallback : raw);
+            MarkDirty();
+        };
+        return box;
+    }
+
+    /// <summary>「日期模式」链接：打开官方设置页原文，不挂 # 占位。</summary>
+    private static Button DatePatternLink()
+    {
+        var button = new Button
+        {
+            Content = Ui.T("Date Pattern Link"),
+            MinWidth = 104,
+            Height = 32,
+            HorizontalAlignment = HorizontalAlignment.Left,
+        };
+        button.Click += (_, _) =>
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo { FileName = DataEditorDocUrl, UseShellExecute = true });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("OPEN_DOC=" + ex.Message);
+            }
+        };
+        return button;
+    }
+
+    private static int PrimaryKeySortIndex(string sort) =>
+        string.Equals(sort, "desc", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
+
+    private static string PrimaryKeySortValue(int index) => index == 1 ? "desc" : "asc";
+
+    private static int AppendModifierIndex(string modifier) => modifier.ToLowerInvariant() switch
+    {
+        "ctrl" => 1,
+        "shift" => 2,
+        _ => 0,
+    };
+
+    private static string AppendModifierValue(int index) => index switch
+    {
+        1 => "ctrl",
+        2 => "shift",
+        _ => "alt",
     };
 }

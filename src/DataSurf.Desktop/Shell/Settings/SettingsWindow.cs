@@ -342,6 +342,16 @@ internal sealed partial class SettingsWindow : Window
         draft.BinaryDisplay = defaults.BinaryDisplay;
         draft.PagingControlPosition = defaults.PagingControlPosition;
         draft.DefaultPageSize = defaults.DefaultPageSize;
+        draft.SortViaOrderBy = defaults.SortViaOrderBy;
+        draft.NumericPrimaryKeySort = defaults.NumericPrimaryKeySort;
+        draft.SortAppendModifier = defaults.SortAppendModifier;
+        draft.SubmitChangesImmediately = defaults.SubmitChangesImmediately;
+        draft.DateTimeFormat = defaults.DateTimeFormat;
+        draft.DateTimeWithZoneFormat = defaults.DateTimeWithZoneFormat;
+        draft.TimeFormat = defaults.TimeFormat;
+        draft.TimeWithZoneFormat = defaults.TimeWithZoneFormat;
+        draft.DateFormat = defaults.DateFormat;
+        draft.TimeZoneFormat = defaults.TimeZoneFormat;
         draft.ExportFormat = defaults.ExportFormat;
         draft.ExportEncoding = defaults.ExportEncoding;
         draft.FilterHistorySize = defaults.FilterHistorySize;
