@@ -65,7 +65,7 @@ internal sealed partial class ShellWindow
         }
         else
         {
-            ShowDefinition(new ObjectRef(target.Container, target.Name, target.Kind));
+            _ = ShowDefinitionAsync(new ObjectRef(target.Container, target.Name, target.Kind));
         }
     }
 

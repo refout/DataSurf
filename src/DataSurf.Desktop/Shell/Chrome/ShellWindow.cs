@@ -411,7 +411,7 @@ internal sealed partial class ShellWindow : Window
         _tree = new SchemaTree(
             message => SetStatus(message),
             OpenTable,
-            ShowDefinition,
+            ShowDefinitionAsync,
             GenerateSelect,
             reference => _ = ShowImportAsync(reference),
             reference => _ = ShowSchemaEditorAsync(reference),
@@ -449,7 +449,7 @@ internal sealed partial class ShellWindow : Window
             deactivateConnection: DeactivateConnectionAsync,
             reactivateConnection: ReactivateConnectionAsync);
         TagSettingsBridge.Current = _settings;
-        _tree.View.SelectionChanged += (_, _) => OnTreeSelectionChanged();
+        _tree.View.SelectionChanged += (_, _) => _ = OnTreeSelectionChangedAsync();
         _objectPanel.Closed += () => _showObjectDetail.IsChecked = false;
         _historyPanel = new HistoryPanel(_history, OpenHistoryEntry, RerunHistoryEntry);
         _historyPanel.Closed += () => _showHistory.IsChecked = false;

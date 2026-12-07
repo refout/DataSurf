@@ -54,7 +54,7 @@ internal static class TreeRestSelfCheck
         var headlessTree = new SchemaTree(
             _ => { },
             (_, _) => { },
-            _ => { },
+            _ => Task.CompletedTask,
             _ => { },
             openDdlInConsole: text => capturedDdl = text);
 

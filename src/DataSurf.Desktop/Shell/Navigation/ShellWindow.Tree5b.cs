@@ -30,7 +30,7 @@ internal sealed partial class ShellWindow
     private void OpenFullTextSearch()
     {
         _fullTextWindow?.Close();
-        _fullTextWindow = SchemaFullTextWindow.Show(this, _session, OpenTreeObject, ShowDefinition);
+        _fullTextWindow = SchemaFullTextWindow.Show(this, _session, OpenTreeObject, ShowDefinitionAsync);
     }
 
     /// <summary>把树滚动并选中当前编辑器光标所在对象。</summary>

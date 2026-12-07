@@ -139,7 +139,7 @@ internal static class SchemaRestSelfCheck
         var headlessTree = new SchemaTree(
             _ => { },
             (_, _) => { },
-            _ => { },
+            _ => Task.CompletedTask,
             _ => { },
             renameObject: (_, _) => Task.CompletedTask,
             dropObject: (_, _) => Task.CompletedTask);

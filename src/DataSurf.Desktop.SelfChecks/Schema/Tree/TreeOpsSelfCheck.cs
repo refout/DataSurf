@@ -22,7 +22,7 @@ internal static class TreeOpsSelfCheck
         var headlessTree = new SchemaTree(
             _ => { },
             (_, _) => { },
-            _ => { },
+            _ => Task.CompletedTask,
             _ => { },
             openDdlInConsole: text => capturedQuery = text);
 

@@ -11,6 +11,9 @@ namespace DataSurf.Core.Tunneling;
 /// </summary>
 public sealed class SshTunnel : ILocalForward
 {
+    /// <summary>未显式传入超时时的连接等待上限 15 秒，与连接设置的默认连接超时一致。</summary>
+    private static readonly TimeSpan DefaultConnectTimeout = TimeSpan.FromSeconds(15);
+
     private readonly SshClient _client;
     private readonly ForwardedPortLocal _port;
     private bool _disposed;
@@ -25,7 +28,14 @@ public sealed class SshTunnel : ILocalForward
     /// <summary>本机实际绑定的端口，由系统分配后读回，交给连接串改写使用。</summary>
     public int LocalPort { get; }
 
-    public static SshTunnel Open(
+    /// <summary>建立 SSH 隧道并启动本地转发端口；连接等待受超时与取消令牌双重约束。</summary>
+    /// <param name="options">跳板机地址、账号与认证材料。</param>
+    /// <param name="targetHost">转发目标主机。</param>
+    /// <param name="targetPort">转发目标端口。</param>
+    /// <param name="knownHosts">主机指纹校验依据。</param>
+    /// <param name="timeout">连接等待上限；缺省取 <see cref="DefaultConnectTimeout"/>。</param>
+    /// <param name="cancellationToken">取消令牌，取消与超时分别归类为 <see cref="ProviderErrorKind.Cancelled"/> 与 <see cref="ProviderErrorKind.Timeout"/>。</param>
+    public static async Task<SshTunnel> OpenAsync(
         SshTunnelOptions options,
         string targetHost,
         int targetPort,
@@ -33,6 +43,7 @@ public sealed class SshTunnel : ILocalForward
         TimeSpan? timeout = null,
         CancellationToken cancellationToken = default)
     {
+        var connectTimeout = timeout ?? DefaultConnectTimeout;
         var authentication = BuildAuthentication(options);
         var connectionInfo = new ConnectionInfo(
             options.Host,
@@ -40,7 +51,7 @@ public sealed class SshTunnel : ILocalForward
             options.User ?? Environment.UserName,
             authentication)
         {
-            Timeout = timeout ?? TimeSpan.FromSeconds(15),
+            Timeout = connectTimeout,
         };
 
         var client = new SshClient(connectionInfo);
@@ -74,8 +85,8 @@ public sealed class SshTunnel : ILocalForward
         try
         {
             var connectTask = Task.Run(() => client.Connect(), cancellationToken);
-            connectTask.Wait(cancellationToken);
-            connectTask.GetAwaiter().GetResult();
+            // WaitAsync 超时抛 TimeoutException，令牌取消抛 OperationCanceledException，两类不在此合并
+            await connectTask.WaitAsync(connectTimeout, cancellationToken);
             var port = new ForwardedPortLocal("127.0.0.1", 0u, targetHost, (uint)targetPort);
             client.AddForwardedPort(port);
             port.Start();
@@ -85,6 +96,14 @@ public sealed class SshTunnel : ILocalForward
         {
             client.Dispose();
             throw new ProviderException(ProviderErrorKind.Cancelled, "SSH 隧道建立已取消");
+        }
+        catch (TimeoutException ex)
+        {
+            client.Dispose();
+            throw new ProviderException(
+                ProviderErrorKind.Timeout,
+                "SSH 隧道连接超时（" + connectTimeout.TotalSeconds + " 秒）：" + options.Host + ":" + options.Port,
+                ex);
         }
         catch (ProviderException)
         {

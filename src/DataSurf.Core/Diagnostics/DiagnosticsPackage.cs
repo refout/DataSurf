@@ -88,6 +88,7 @@ public static class DiagnosticsPackage
             }
             catch (IOException)
             {
+                // 临时目录删不掉就留在系统临时目录，已导出的诊断包不受影响；不回滚导出结果
             }
         }
     }

@@ -548,7 +548,7 @@ internal sealed partial class ShellWindow
         {
             if (_tree.SelectedObject is { } reference)
             {
-                ShowDefinition(reference);
+                _ = ShowDefinitionAsync(reference);
             }
             else
             {

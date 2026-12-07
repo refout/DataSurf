@@ -67,7 +67,7 @@ public sealed class SessionHost : IAsyncDisposable
 
         // 先起隧道再把连接串改写到回环端口：provider 拿到的仍是普通连接串
         var (host, port) = TunnelTarget.Resolve(profile.ProviderId, profile.ConnectionString);
-        var tunnel = SshTunnel.Open(tunnelOptions, host, port, _knownHosts, TunnelTimeout(profile), cancellationToken);
+        var tunnel = await SshTunnel.OpenAsync(tunnelOptions, host, port, _knownHosts, TunnelTimeout(profile), cancellationToken);
         try
         {
             var forwarded = profile with

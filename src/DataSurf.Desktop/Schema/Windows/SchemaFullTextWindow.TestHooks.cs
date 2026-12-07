@@ -6,7 +6,7 @@ namespace DataSurf.Desktop.Schema.Windows;
 internal sealed partial class SchemaFullTextWindow : Window
 {
     // 仅供测试/自检使用：产品代码不得调用。
-    internal static SchemaFullTextWindow ForTest(IDbSession? session, Action<ObjectRef> openTable, Action<ObjectRef> openDefinition) =>
+    internal static SchemaFullTextWindow ForTest(IDbSession? session, Action<ObjectRef> openTable, Func<ObjectRef, Task> openDefinition) =>
         new(session, openTable, openDefinition);
 
     // 仅供测试/自检使用：产品代码不得调用。

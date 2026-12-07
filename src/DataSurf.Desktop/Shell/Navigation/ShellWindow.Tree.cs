@@ -193,7 +193,7 @@ internal sealed partial class ShellWindow
                 }
                 else
                 {
-                    ShowDefinition(target);
+                    _ = ShowDefinitionAsync(target);
                 }
             }));
         }
@@ -387,7 +387,7 @@ internal sealed partial class ShellWindow
                         }
                         else
                         {
-                            ShowDefinition(new ObjectRef(target.Schema, target.Name, target.Kind));
+                            _ = ShowDefinitionAsync(new ObjectRef(target.Schema, target.Name, target.Kind));
                         }
                     }));
             }
@@ -702,16 +702,23 @@ internal sealed partial class ShellWindow
         _objectPanel.IsVisible = show;
         if (show)
         {
-            OnTreeSelectionChanged();
+            _ = OnTreeSelectionChangedAsync();
         }
     }
 
-    private async void OnTreeSelectionChanged()
+    private async Task OnTreeSelectionChangedAsync()
     {
         var selected = _tree.View.SelectedItem as TreeViewItem;
         if (selected?.Tag is SchemaRef schema)
         {
-            await SwitchSchemaAsync(schema.Name);
+            try
+            {
+                await SwitchSchemaAsync(schema.Name);
+            }
+            catch (Exception ex)
+            {
+                SetStatus("切换结构模式失败：" + schema.Name + " · " + ex.Message, error: true);
+            }
             return;
         }
 
@@ -732,7 +739,7 @@ internal sealed partial class ShellWindow
         }
         catch (Exception ex)
         {
-            SetStatus("读取对象详情失败：" + ex.Message, error: true);
+            SetStatus("读取对象详情失败：" + reference.Name + " · " + ex.Message, error: true);
         }
     }
 

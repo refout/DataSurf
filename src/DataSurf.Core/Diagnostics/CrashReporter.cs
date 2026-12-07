@@ -76,6 +76,7 @@ public static class CrashReporter
         }
         catch (UnauthorizedAccessException)
         {
+            // 转储目录无权限写入时同样不再抛，避免崩溃处理本身二次崩溃；本次不留转储文件
         }
     }
 }

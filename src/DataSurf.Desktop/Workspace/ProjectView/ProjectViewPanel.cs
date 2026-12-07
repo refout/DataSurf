@@ -19,7 +19,7 @@ namespace DataSurf.Desktop.Workspace.ProjectView;
 internal sealed partial class ProjectViewPanel : Border
 {
     private readonly Action<string, string> _openTable;
-    private readonly Action<ObjectRef> _openDefinition;
+    private readonly Func<ObjectRef, Task> _openDefinition;
     private readonly Action<string>? _openDdlInConsole;
     private readonly Action<string> _report;
 
@@ -41,7 +41,7 @@ internal sealed partial class ProjectViewPanel : Border
 
     public ProjectViewPanel(
         Action<string, string> openTable,
-        Action<ObjectRef> openDefinition,
+        Func<ObjectRef, Task> openDefinition,
         Action<string> report,
         Action<string>? openDdlInConsole = null)
     {
@@ -452,7 +452,7 @@ internal sealed partial class ProjectViewPanel : Border
             return;
         }
 
-        _openDefinition(new ObjectRef(node.Container ?? string.Empty, node.Name, node.RawKind ?? node.Kind.ToString()));
+        _ = _openDefinition(new ObjectRef(node.Container ?? string.Empty, node.Name, node.RawKind ?? node.Kind.ToString()));
     }
 
     private void OnContextRequested(object? sender, ContextRequestedEventArgs e)
