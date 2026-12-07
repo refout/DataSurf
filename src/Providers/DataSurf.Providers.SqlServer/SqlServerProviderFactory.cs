@@ -26,11 +26,7 @@ public sealed class SqlServerProviderFactory : RelationalProviderFactory
 
     /// <summary>
     /// TLS 并进连接串。SqlClient 只认 Encrypt/TrustServerCertificate，不能指定根证书与
-    /// 客户端证书，所以这两种配置直接拒绝，不给“看起来生效”的假象。
-    /// </summary>
-    /// <summary>
-    /// TLS 并进连接串。SqlClient 只认 Encrypt/TrustServerCertificate，不能指定根证书与
-    /// 客户端证书，所以这两种配置直接拒绝，不给“看起来生效”的假象。
+    /// 客户端证书，这两种配置直接拒绝，不给“看起来生效”的假象。
     /// </summary>
     internal static string BuildConnectionString(ConnectionProfile profile)
     {
@@ -56,7 +52,7 @@ public sealed class SqlServerProviderFactory : RelationalProviderFactory
                 builder.TrustServerCertificate = false;
                 break;
             case TlsMode.VerifyCA:
-                // Mandatory 校验证书链但不校验主机名，等价 PG verify-ca；不勾选信任服务器证书。
+                // Mandatory 校验证书链但不校验主机名，对应 PostgreSQL verify-ca 口径；不开启信任服务器证书。
                 builder.Encrypt = SqlConnectionEncryptOption.Mandatory;
                 builder.TrustServerCertificate = false;
                 break;
@@ -271,9 +267,9 @@ public static class SqlServerCatalogMap
     }
 
     /// <summary>
-    /// <c>rowversion</c> 与 <c>timestamp</c> 是同义的行版本类型，由服务器维护、
-    /// 不能显式写入。它和 identity 同属“服务器生成列”口径，复用既有 <see cref="ColumnInfo.IsIdentity"/>
-    /// 标记纳入不可编辑识别，不另造一套标记；大小写不敏感。
+    /// <c>rowversion</c> 与 <c>timestamp</c> 是同义的行版本类型，由服务器维护、不能显式写入。
+    /// 二者与 identity 同属服务器生成列，复用既有 <see cref="ColumnInfo.IsIdentity"/>
+    /// 标记识别为不可编辑，不另设一套标记；类型名比较大小写不敏感。
     /// </summary>
     internal static bool IsRowVersionType(string typeName) =>
         typeName.Equals("rowversion", StringComparison.OrdinalIgnoreCase)
@@ -398,7 +394,7 @@ internal sealed class SqlServerSession : RelationalSession
         while (await reader.NextResultAsync(cancellationToken));
 
         // 目标实例经连接通道未回传实际计划结果集（实测 SQL Server 2022 on Linux 探针实例如此）。
-        // 不能把普通数据结果集当成计划展示；这里给一条明确的缺失说明，由界面层如实呈现。
+        // 不能把普通数据结果集当成计划展示；结果集缺失时返回明确说明，由界面层如实呈现。
         return QueryResult.Empty(stopwatch.Elapsed, "当前 SQL Server 连接未返回实际执行计划（STATISTICS PROFILE 结果集缺失）");
     }
 
