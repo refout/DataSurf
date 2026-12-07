@@ -63,4 +63,29 @@ public sealed class GridParityUiTests
         Assert.Equal("3 行 ⋮", GridStatusText.Pill(3));
         Assert.Equal("SUM: 115.25  6 个单元  3 行", GridStatusText.Sum("115.25", 6, 3));
     }
+
+    [Fact]
+    public void ORDERBY条前缀与清除图标对齐()
+    {
+        Assert.Equal("ORDER BY ", OrderBarSpec.Prefix);
+        Assert.Equal("✕", OrderBarSpec.ClearGlyph);
+        Assert.Equal("ORDER BY amount, amount DESC", OrderBarSpec.Prefix + OrderByLabel.Render("amount", false) + ", " + OrderByLabel.Render("amount", true));
+    }
+
+    [Fact]
+    public void 列选中class名与配色透明度对齐()
+    {
+        Assert.Equal("column-selected", ColumnSelectionSpec.Class);
+        Assert.Equal("#A6D2FF", ColumnSelectionSpec.LightFill);
+        Assert.Equal("#214283", ColumnSelectionSpec.DarkFill);
+        Assert.Equal(0.4, ColumnSelectionSpec.Opacity, 6);
+    }
+
+    [Fact]
+    public void 筛选翻页后摘要与胶囊随行数重算()
+    {
+        Assert.Equal("SUM: 0  4 个单元  4 行", GridStatusText.Sum(null, 4, 4));
+        Assert.Equal("SUM: 88.4  10 个单元  5 行", GridStatusText.Sum("88.4", 10, 5));
+        Assert.Equal("5 行 ⋮", GridStatusText.Pill(5));
+    }
 }

@@ -1,4 +1,8 @@
+using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Layout;
+using Avalonia.Media;
 using DataSurf.Core.Results.GridParity;
 
 namespace DataSurf.Desktop.Grid.View;
@@ -36,6 +40,7 @@ internal sealed partial class ResultGridView
 
         AddLocalSort(index, descending);
         SortDirectionRequested?.Invoke(index, descending);
+        RefreshOrderBar();
     }
 
     /// <summary>清除排序：同时清回库 ORDER BY 与本页本地排序。</summary>
@@ -43,6 +48,7 @@ internal sealed partial class ResultGridView
     {
         ClearLocalSort();
         ClearSortRequested?.Invoke();
+        RefreshOrderBar();
     }
 
     /// <summary>Ctrl+Alt+Shift+Backspace 清除排序；命中按键组合返回已处理。</summary>
@@ -79,4 +85,59 @@ internal sealed partial class ResultGridView
 
         return string.Join(", ", orders.Select(order => OrderByLabel.Render(order.Column, order.Descending)));
     }
+
+    /// <summary>构建顶部可折叠 ORDER BY 条；无排序时整条隐藏。</summary>
+    private Border BuildOrderBar()
+    {
+        _orderBarText = new TextBlock
+        {
+            FontFamily = MonoFamily,
+            FontSize = 12,
+            Foreground = Palette.Muted,
+            VerticalAlignment = VerticalAlignment.Center,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            Margin = new Thickness(8, 0),
+        };
+        _orderClear = new Button
+        {
+            Classes = { "icon" },
+            Content = OrderBarSpec.ClearGlyph,
+            FontSize = 11,
+            MinWidth = 22,
+            MinHeight = 22,
+            Padding = new Thickness(4, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        _orderClear.Click += (_, _) => HandleClearSort();
+
+        var row = new DockPanel { LastChildFill = true, Children = { _orderBarText, _orderClear } };
+        DockPanel.SetDock(_orderClear, Dock.Right);
+
+        return new Border
+        {
+            Height = 24,
+            Background = Palette.SurfaceAlt,
+            Child = row,
+            IsVisible = false,
+        };
+    }
+
+    /// <summary>按当前回库/本地排序刷新 ORDER BY 条文本与可见性；无排序时整条隐藏。</summary>
+    internal void RefreshOrderBar()
+    {
+        if (_orderBar is null || _orderBarText is null)
+        {
+            return;
+        }
+
+        var hasOrder = SortOrders.Count > 0 || _localSortIndex >= 0;
+        _orderBar.IsVisible = hasOrder;
+        _orderBarText.Text = hasOrder ? OrderBarSpec.Prefix + OrderByBarText() : string.Empty;
+    }
+
+    /// <summary>自检：ORDER BY 条当前文本。</summary>
+    internal string OrderBarText => _orderBarText?.Text ?? string.Empty;
+
+    /// <summary>自检：ORDER BY 条当前是否可见。</summary>
+    internal bool OrderBarVisible => _orderBar?.IsVisible ?? false;
 }

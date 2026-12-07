@@ -82,6 +82,8 @@ internal sealed partial class ResultGridView
         }
 
         RefreshPagingMenu();
+        RefreshRowCountPill();
+        EmitSummary();
         return new AppendResult(true, null, ended);
     }
 

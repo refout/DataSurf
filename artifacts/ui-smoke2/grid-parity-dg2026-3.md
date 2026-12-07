@@ -167,3 +167,44 @@ WCAG 对比度核算（`Contrast.Ratio`，AA 正文阈值 4.5:1）：
 3. **浮层定位像素级复核**：210px 宽、漏斗下方展开不遮表头（Top 对齐列头底边）的实际像素与箭头/序号视觉，需可开窗截图比对 `pixel-diff.md` 阈值。
 4. **筛选/分页后胶囊与摘要即时刷新**：当前在载入与选择变化时刷新；筛选、翻页后未主动重推摘要，待窗口槽位补触发点。
 5. 置灰三项（管理列 / 列值透视图 / 设置高亮显示语言）对应面板与切换入口尚未实现，按原因挂起。
+
+## 7. 第三批：ORDER BY 条、筛选/翻页刷新、列级高亮（本批落地）
+
+分支 `wt/smoke2`（PR #55 保持 OPEN）。全程未开窗：未启动 `DataSurf.exe`、未跑 `DS_UI_*`、未截图。
+
+### 7.1 三项落点 file:line
+
+1. **顶部 ORDER BY 条控件**
+   - 字段声明：`src/DataSurf.Desktop/Grid/View/ResultGridView.cs`（`_orderBar` / `_orderBarText` / `_orderClear`）。
+   - 挂载到结果网格上方（Dock.Top）：`ResultGridView.cs:201`。
+   - 构建条（高 24、文本 `ORDER BY …`、右侧 `✕` 清除按钮，按钮等于 `HandleClearSort()`）：`ResultGridView.HeaderGesture.cs:90-118`。
+   - 可见性/文本刷新（无排序整条 `IsVisible=false`）：`ResultGridView.HeaderGesture.cs:126-136`；自检回读 `:139`、`:142`。
+   - 单元格/表头选中底色样式注册：`ResultGridView.cs:162-170`。
+
+2. **筛选 / 翻页后摘要与胶囊即时刷新**
+   - 重建可见行后统一刷新胶囊、摘要、ORDER BY 条、列高亮：`ResultGridView.cs:657-664`（`RebuildRows` 尾）。
+   - 追加批次（翻页取数）后刷新胶囊与摘要：`ResultGridView.Paging.cs:84-88`（`AppendPage` 尾）。
+   - 载入结果后刷新：`ResultGridView.cs:468-474`；空结果分支隐藏 ORDER BY 条：`:412`、`:423`。
+
+3. **列级高亮**
+   - 按选中列通过 `DataGridColumn.CellStyleClasses` 与表头 class 增删 `column-selected`（列切换不残留）：`ResultGridView.ColumnHighlight.cs:14-30`。
+   - 选中列单元格/表头半透明底色画刷：`ColumnHighlight.cs:44-57`（浅 `#A6D2FF` / 深 `#214283`，40% 透明；表头 55%）。
+   - 选中变化触发重算：`ResultGridView.cs:173-177`（`SelectionChanged`）。
+   - 规格常量：`src/DataSurf.Core/Results/GridParity/GridParityText.cs`（`ColumnSelectionSpec` / `OrderBarSpec`）。
+
+### 7.2 测试
+
+- Ui.Tests 本批再增 **3 个用例**：ORDER BY 条前缀/清除图标/组合文本、列选中 class 名与配色透明度、筛选翻页后摘要与胶囊随行数重算。
+- 累计 Ui **225**（基线 216 + 9）；Core 444；Structure 62；Contract 37；MySql 17；SqlServer 15；Arch 7。全绿。
+- 说明同 6.2：控件在 headless 下不可构造，行为断言落在纯规格/格式/文案层；控件级选列/排序描述追加仍无法在无头环境实例化验证。
+
+### 7.3 门禁
+
+- `dotnet build DataSurf.slnx -c Debug`：**0 警告 / 0 错误**。
+- `dotnet format DataSurf.slnx --verify-no-changes`：干净（exit 0）。
+
+### 7.4 仍未做 / 待可开窗槽位
+
+1. **浮层与条目的像素比对**：ORDER BY 条 24px 高、配色衔接、筛选浮层 210px 宽与「不遮表头」定位的实际像素，需开窗截图比对 `pixel-diff.md` 阈值。
+2. **列高亮视觉复核**：`CellStyleClasses`/表头 class 已挂、样式已定义；实际底色叠加、表头加深效果待开窗目视。
+3. 置灰三项（管理列 / 列值透视图 / 设置高亮显示语言）面板与切换入口未实现，按原因挂起。

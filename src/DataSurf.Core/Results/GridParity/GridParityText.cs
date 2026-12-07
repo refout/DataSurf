@@ -56,3 +56,29 @@ public static class ParityColors
     /// <summary>深色主题选中行底色。</summary>
     public const string DarkSelected = "#214283";
 }
+
+/// <summary>选中列（列级高亮）的 class 名、配色与透明度规格。</summary>
+public static class ColumnSelectionSpec
+{
+    /// <summary>选中列单元格与表头挂载的 class 名。</summary>
+    public const string Class = "column-selected";
+
+    /// <summary>浅色主题选中列底色。</summary>
+    public const string LightFill = "#A6D2FF";
+
+    /// <summary>深色主题选中列底色。</summary>
+    public const string DarkFill = "#214283";
+
+    /// <summary>列底色不透明度（0~1）。</summary>
+    public const double Opacity = 0.4;
+}
+
+/// <summary>顶部 ORDER BY 条文案规格。</summary>
+public static class OrderBarSpec
+{
+    /// <summary>条目标题前缀。</summary>
+    public const string Prefix = "ORDER BY ";
+
+    /// <summary>清除排序按钮文案/图标。</summary>
+    public const string ClearGlyph = "✕";
+}
