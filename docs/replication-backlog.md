@@ -67,6 +67,20 @@
 - 台账未实现：0 条
 - 台账已实现：501 条 / 不做（边界）2365 条 = 2866 行
 - 数据库核心域：479 / 539 = 88.9%；全量 17.5%
-- 已合并 PR：39 个（#2–#40）
-- 在跑批次：5（ARC-4、THEME-EDIT、SMOKE2-FIX、DATAEDIT-FIX、CONSOLE-FINISH）
-- 测试基线：734（Arch 7 / Contract 37 / Core 408 / MySql 17 / SqlServer 15 / Sql.Structure 62 / Ui 188）
+- 已合并 PR：41 个（#2–#44）
+- 在跑批次：4（THEME-EDIT、SMOKE2-FIX、CONSOLE-FINISH、PARITY-DIFF），另 CORE-EDGE 待起
+- 测试基线：742（ARCH-4 后 734，DATAEDIT-FIX +8；THEME-EDIT 分支上 759 待合）
+
+## 7. 桌面占用中断（2026-12-07，用户要用桌面）
+
+用户要求立刻停掉一切开窗口的任务，只保留 build / 非 UI 单测 / format / git / PR。以下为各 worktree 的续做点，**不要 reset、不要丢弃未提交改动**：
+
+| worktree | 分支 / HEAD | 未提交状态 | 续做点 |
+| --- | --- | --- | --- |
+| `C:\ds-wt-console-finish` | `wt/console-finish` / `ad89c24` | 有：`ConsoleAdvActions.cs` 改动、`ConsoleFinishSelfCheck.cs`→`Shell/SelfChecks/`、`RefactorPreviewWindow.cs`→`Shell/Windows/` 两个 rename、`artifacts/ui-console-finish/` 未跟踪 | ④ `select *` 展开的桌面侧接线（纯逻辑可做）；四库活库计划树截图、冒烟复跑需桌面空闲时补；随后 rebase 到 main 再跑门禁 |
+| `C:\ds-wt-smoke2` | `wt/smoke2` / `2e9f259` | 有：`TableDocument*.cs` 三处、`UiSmoke2Runner/Steps`、`run-ui-smoke2.ps1`、4 个文件的 using 回退（main 已清，取 main 版本） | 5 缺陷的代码修复继续写；四库 `SMOKE2` 冒烟与截图需桌面空闲时补 |
+| `C:\ds-wt-theme-edit` | `wt/theme-edit` / `87fb1c0` | 有：`MaterialSupport.cs`→`Shell/Chrome/`、`ShellWindow.Material.cs`→`Shell/Chrome/`、`ShellWindow.EditorStyle.cs`→`Shell/Editor/`、`ThemeEditSelfCheck.cs`→`Shell/SelfChecks/` 四个 rename + `MaterialSupportTests.cs` 改动 | rebase 到 main（ARC-3/ARC-4 目录搬迁已落）、跑 build/test/format、`push --force-with-lease` 更新 PR #43；32 张截图已入库，不重拍 |
+| `C:\ds-wt-parity` | `wt/parity` / `4309df6` | clean（WIP 已提交） | 八区域像素表只量到样式常量，实机像素与截图需桌面空闲时补 |
+| `C:\ds-wt-aot` | `wt/aot` / `6cbfa8d` | clean | CORE-EDGE 只做控制台探针（psql/mysql/sqlcmd + 自写控制台程序），UI 取证项挂「需桌面空闲时补」 |
+| 主工作区 | `main` / `6cbfa8d` | 仅未跟踪 `artifacts/**` | — |
+
