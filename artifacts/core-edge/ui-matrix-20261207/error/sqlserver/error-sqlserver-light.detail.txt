@@ -1,0 +1,6 @@
+﻿2026-12-07T20:01:27.9391166+08:00 case=error
+2026-12-07T20:01:27.9392882+08:00 provider=sqlserver
+2026-12-07T20:01:27.9392935+08:00 theme=light
+2026-12-07T20:01:31.1491926+08:00 syntax=Incorrect syntax near 'where'. | 20:01:30  执行：select 1 where  20:01:30  失败：Incorrect syntax near 'where'.
+2026-12-07T20:01:31.5805980+08:00 missing-table=1 处错误 | 20:01:31  执行：select * from de_edge_nope_xyz  20:01:31  失败：Invalid object name 'de_edge_nope_xyz'.
+2026-12-07T20:01:32.1256339+08:00 unique=1 处错误 | 20:01:31  执行：insert into de_edge_uq (code) values ('dup')  20:01:31  失败：Violation of UNIQUE KEY constraint 'UQ__de_edge___357D4CF9D401D377'. Cannot insert duplicate key in object 'dbo.de_edge_uq'. The duplicate key value is (dup).  The statement has been terminated.

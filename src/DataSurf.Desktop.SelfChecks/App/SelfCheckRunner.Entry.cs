@@ -20,6 +20,12 @@ internal sealed partial class SelfCheckRunner
         var failed = 0;
         try
         {
+            if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DS_UI_EDGE_CASE")))
+            {
+                await DataSurf.Desktop.SelfChecks.Shell.Edge.EdgeUiSelfCheck.RunAsync(window, desktop);
+                return;
+            }
+
             await Task.Delay(1500);
 
             var gridQuickResult = await RunGridQuickChecksAsync(window, path, desktop);

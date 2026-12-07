@@ -199,6 +199,9 @@ internal sealed partial class ShellWindow
 
 
 
+    /// <summary>自检：回读跟踪中的单元格最大化查看器实例。</summary>
+    internal CellTextWindow? CellTextViewerForTest() => _cellTextViewer;
+
     private async Task SaveCurrentCellAsync()
     {
         if (!ActiveGrid.TryGetCurrentCell(out var column, out var value))
@@ -440,6 +443,9 @@ internal sealed partial class ShellWindow
     }
 
 
+
+    /// <summary>自检：回读大对象查看器的强类型实例，便于回读字节/哈希/十六进制。</summary>
+    internal LargeObjectWindow? LargeObjectViewerForTest() => _largeObjectWindow as LargeObjectWindow;
 
     private void UpdateEditBar()
     {

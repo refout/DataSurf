@@ -344,6 +344,9 @@ internal sealed class CellTextWindow : Window
         "expression=" + (_expressionActive ? 1 : 0)
         + " layout=" + (_grid?.HorizontalLayout == true ? "bottom" : "right");
 
+    /// <summary>自检：回读查看器承载的完整单元格文本（未截断）。</summary>
+    internal string TextForTest => _text;
+
     public static void ShowFor(string column, int row, string text, Window owner, ResultGridView? grid = null) =>
         Create(column, row, text, owner, grid).Show(owner);
 

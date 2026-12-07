@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
@@ -228,4 +229,16 @@ internal sealed class LargeObjectWindow : Window
         < 1024 * 1024 => (bytes / 1024.0).ToString("F1") + " KB",
         _ => (bytes / 1024.0 / 1024.0).ToString("F1") + " MB",
     };
+
+    /// <summary>自检：回读大对象字节长度（未截断）。</summary>
+    internal int SizeForTest => _bytes.Length;
+
+    /// <summary>自检：回读大对象原始字节（查看器分块加载不影响这份全量引用）。</summary>
+    internal byte[] BytesForTest => _bytes;
+
+    /// <summary>自检：大对象字节的 SHA256，大写十六进制。</summary>
+    internal string Sha256ForTest() => Convert.ToHexString(SHA256.HashData(_bytes));
+
+    /// <summary>自检：大对象字节的纯十六进制（大写、无偏移与 ASCII 列），供往返比对。</summary>
+    internal string HexForTest() => Convert.ToHexString(_bytes);
 }
