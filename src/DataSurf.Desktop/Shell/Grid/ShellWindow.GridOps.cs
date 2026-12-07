@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
+using DataSurf.Core.Results.GridParity;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 /// <summary>
@@ -199,7 +200,7 @@ internal sealed partial class ShellWindow
 
         var tabs = _resultTabs;
         tabs.VerticalAlignment = VerticalAlignment.Bottom;
-        _grid.SortDirectionRequested += (index, descending) =>
+        _grid.SortDirectionRequested += (index, descending, kind) =>
         {
             var names = _grid.ColumnNames;
             if (index < 0 || index >= names.Count)
@@ -211,13 +212,15 @@ internal sealed partial class ShellWindow
             var current = _grid.SortOrders.ToList();
             var existing = current.FindIndex(order =>
                 order.Column.Equals(name, StringComparison.OrdinalIgnoreCase));
+            bool? existingDescending = existing >= 0 ? current[existing].Descending : null;
+            var resolved = SortToggle.Resolve(existingDescending, descending, kind);
             if (existing >= 0)
             {
-                current[existing] = (name, descending);
+                current[existing] = (name, resolved);
             }
             else
             {
-                current.Add((name, descending));
+                current.Add((name, resolved));
             }
 
             _ = PushOrderingAsync(current);

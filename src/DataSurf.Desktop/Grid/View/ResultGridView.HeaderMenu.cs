@@ -87,10 +87,10 @@ internal sealed partial class ResultGridView
                 ResetColumnWidths();
                 break;
             case "OrderAscending":
-                SortDirectionRequested?.Invoke(index, false);
+                SortDirectionRequested?.Invoke(index, false, SortTriggerKind.Explicit);
                 break;
             case "OrderDescending":
-                SortDirectionRequested?.Invoke(index, true);
+                SortDirectionRequested?.Invoke(index, true, SortTriggerKind.Explicit);
                 break;
             case "AddToOrderBy":
                 AddLocalSort(index, descending: false);

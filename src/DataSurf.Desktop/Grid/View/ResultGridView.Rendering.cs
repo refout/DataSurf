@@ -7,6 +7,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
+using DataSurf.Core.Results.GridParity;
 
 namespace DataSurf.Desktop.Grid.View;
 
@@ -164,7 +165,7 @@ internal sealed partial class ResultGridView
         {
             if (e.KeyModifiers.HasFlag(KeyModifiers.Alt))
             {
-                AppendOrder(index, descending: true);
+                AppendOrder(index, descending: true, SortTriggerKind.Explicit);
             }
         };
 
