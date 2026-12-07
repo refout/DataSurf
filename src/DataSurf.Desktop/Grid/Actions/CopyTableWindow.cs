@@ -23,6 +23,8 @@ internal sealed class CopyTableWindow : Window
     private readonly ComboBox _targetBox;
     private readonly TextBox _targetTable;
     private readonly CheckBox _createMissing;
+    private readonly RadioButton _keepExisting;
+    private readonly RadioButton _truncateExisting;
     private readonly StackPanel _mappingList;
     private readonly ProgressBar _progress;
     private readonly TextBlock _summary;
@@ -59,6 +61,33 @@ internal sealed class CopyTableWindow : Window
         _targetTable = new TextBox { Text = sourceTable, MinWidth = 150 };
         _createMissing = new CheckBox { Content = "目标表不存在时新建同名表", IsChecked = true };
 
+        _keepExisting = new RadioButton
+        {
+            Content = "中止：保留原有行（默认）",
+            GroupName = "target-existing",
+            IsChecked = true,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        _truncateExisting = new RadioButton
+        {
+            Content = "清空后写入",
+            GroupName = "target-existing",
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        _truncateExisting.IsCheckedChanged += OnTruncateChanged;
+
+        var existingRow = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 12,
+            Children =
+            {
+                new TextBlock { Text = "目标表已有数据：", VerticalAlignment = VerticalAlignment.Center },
+                _keepExisting,
+                _truncateExisting,
+            },
+        };
+
         var targetRow = new StackPanel
         {
             Spacing = 6,
@@ -78,6 +107,7 @@ internal sealed class CopyTableWindow : Window
                     },
                 },
                 _createMissing,
+                existingRow,
             },
         };
 
@@ -214,6 +244,20 @@ internal sealed class CopyTableWindow : Window
         _mappingList.Children.Add(line);
     }
 
+    /// <summary>自检/截图用：切换「清空后写入」口径并刷新按钮文案与配色。</summary>
+    internal void SetTruncateForTest(bool truncate)
+    {
+        _truncateExisting.IsChecked = truncate;
+        _keepExisting.IsChecked = !truncate;
+    }
+
+    private void OnTruncateChanged(object? sender, RoutedEventArgs e)
+    {
+        var truncate = _truncateExisting.IsChecked == true;
+        _start.Content = truncate ? "开始复制（先清空目标表）" : "开始复制";
+        _start.Foreground = truncate ? Palette.Error : null;
+    }
+
     private async void OnStart(object? sender, RoutedEventArgs e)
     {
         if (App.Host is null || _source is null)
@@ -229,6 +273,22 @@ internal sealed class CopyTableWindow : Window
         }
 
         var targetTable = string.IsNullOrWhiteSpace(_targetTable.Text) ? _sourceTable : _targetTable.Text.Trim();
+        var truncateTarget = _truncateExisting.IsChecked == true;
+        if (truncateTarget)
+        {
+            var confirmed = await ConfirmWindow.ShowAsync(
+                this,
+                "确认清空目标表",
+                "将先删除目标表已有数据，再写入本次复制内容",
+                $"目标表：{targetTable}；原有行删除后无法恢复。",
+                confirmText: "清空并复制");
+            if (!confirmed)
+            {
+                _summary.Text = "已取消：未清空目标表。";
+                return;
+            }
+        }
+
         _start.IsEnabled = false;
         _summary.Text = "正在打开目标连接并分批复制…";
         _progress.Value = 0;
@@ -252,7 +312,8 @@ internal sealed class CopyTableWindow : Window
 
             var report = await TableCopyReplication.ReplicateAsync(
                 _source, _sourceTable, target, targetTable, _sourceResult.Rows.Count,
-                CancellationToken.None, _createMissing.IsChecked == true, progress, selectedMappings);
+                CancellationToken.None, _createMissing.IsChecked == true, progress, selectedMappings,
+                truncateTarget);
 
             _progress.Value = 100;
             var skipped = string.Join(", ", report.SkippedColumns);

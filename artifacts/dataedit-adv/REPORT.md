@@ -44,6 +44,58 @@ REPL sqlite->pg rows=1000 sample_match=5/5 skipped=[] ok=1
 - 种子表统一用可移植文本口径（id bigint，name/active/born/payload 全 text；active 存 `true`/`false`，born 存 `yyyy-MM-dd HH:mm:ss` 串），避免布尔/日期/二进制在四库往返归一化失配。
 - SQL Server 单语句参数上限 2100：批次大小按方言回退（MSSQL `min(500, 2000/列数)`），其余方言 500 行/批。
 
+## DATAEDIT-FIX 缺陷修复（D6 / D7 / D8）
+
+静态审出三处缺陷，本轮在同一分支续做；Core 纯逻辑 + 对话框接线 + 在线真跑回查。
+
+### D6 源侧 SQL 不带 schema 限定
+
+- 原缺陷：`TableCopyReplication` 源表读取、`ReadCountAsync`、`ReadSampleAsync` 只拼表名，非默认 schema / 另一 database 下解析错对象。
+- 修复点（`Core/Editing/TableCopyReplication.cs`）：
+  - 源读 SQL 改为 `UpdatePlanner.Qualified(sourceContainer, sourceTable, sourceDialect)`（第 60–61 行）；行数回查与抽样读取同样带容器 + 方言限定（第 228–229、247–248 行）。
+  - 容器定位 `ResolveContainerAsync`（第 142 行）：先按方言默认容器取列，取不到再逐容器扫描对象名，避免被猜成 `public` / 当前库。
+  - 容器取源会话自身解析结果，不猜 `public`。
+- 在线实测（非默认 schema / 另一 database 各一轮，20 行，抽样 5/5）：
+
+```
+D6 pg(probe2)->mysql rows=20 sample=5/5 skipped=[] ok=1
+D6 mssql(probe2)->sqlite rows=20 sample=5/5 skipped=[] ok=1
+D6 mysql(datasurf_probe2)->pg rows=20 sample=5/5 skipped=[] ok=1
+```
+
+### D7 默认容器缺 `dbo`
+
+- 原缺陷：默认容器只找 `public` / `main` / 第一个非空，SQL Server 解析不到 `dbo`。
+- 修复点：纯函数 `ResolveDefaultContainer`（第 191 行）按方言给首选——PG→`public`、MySQL→会话当前 database（`IDbSession.CurrentContainer`，`RelationalSession` 用 `_connection.Database` 实现）、SQL Server→`dbo`、SQLite→`main`；首选缺失退回第一个非空容器。
+- 在线实测：
+
+```
+D7 mssql_default_container=dbo ok=1
+```
+
+### D8 静默清空目标表
+
+- 原缺陷：插入前无条件 `delete from <target>`，对话框无任何提示。
+- 修复点：
+  - `ReplicateAsync` 追加 `bool truncateTarget = false`（第 46 行），仅 `true` 才发 DELETE（第 80–85 行）；`false` 时原有行保留、新行追加。
+  - 对话框 `CopyTableWindow`：「目标表已有数据：中止：保留原有行（默认）/ 清空后写入」单选；选清空时按钮文案变为「开始复制（先清空目标表）」并标红（`Palette.Error`），经 `ConfirmWindow.ShowAsync` 二次确认后才执行；取消则保留目标表不动。
+- 在线实测（目标预置 3 行，源取 10 行）：
+
+```
+D8 non-truncate target=13 expect=13 ok=1
+D8 truncate target=10 expect=10 ok=1
+```
+
+不清空口径：原有 3 行保留 + 追加 10 行 = 13；清空口径：先删后写，严格等于源行数 10。
+
+### 本轮新增单测
+
+`tests/DataSurf.Core.Tests/TableCopyReplicationTests.cs`，共 8 条：
+
+- 限定表名 SQL 文本断言（PG 双引号 `schema.table`）。
+- 四方言默认容器解析（PG `public` / MySQL 当前库 / MSSQL `dbo` / SQLite `main`）+ 首选缺失回退。
+- `truncate=false` 不发 DELETE 且保留原行；`truncate=true` 发 DELETE 且行数等于源行数。
+
 ## 逐项实现
 
 ### 1. 值编辑器（Grid/Editing、Grid/Actions 接线）
@@ -88,15 +140,15 @@ REPL sqlite->pg rows=1000 sample_match=5/5 skipped=[] ok=1
 
 | 测试工程 | 结果 |
 | --- | --- |
-| DataSurf.Core.Tests | 408 通过 / 0 失败 |
-| DataSurf.Ui.Tests | 183 通过 / 0 失败 |
+| DataSurf.Core.Tests | 416 通过 / 0 失败（含本轮新增 8 条） |
+| DataSurf.Ui.Tests | 188 通过 / 0 失败 |
 | DataSurf.Architecture.Tests | 7 通过 / 0 失败（单文件 ≤1000 行、目录 ≤20 个 .cs 守卫通过） |
 | DataSurf.ContractTests | 37 通过 / 0 失败 |
 | DataSurf.Sql.Structure.Tests | 62 通过 / 0 失败 |
 | Providers.MySql.Tests | 17 通过 / 0 失败 |
 | Providers.SqlServer.Tests | 15 通过 / 0 失败 |
 
-合计 722 通过 / 0 失败。解决方案编译：0 警告 / 0 错误。
+合计 742 通过 / 0 失败。解决方案编译：0 警告 / 0 错误。
 
 ## 导出文件（离线自检落盘）
 
@@ -118,9 +170,10 @@ REPL sqlite->pg rows=1000 sample_match=5/5 skipped=[] ok=1
 | `dataedit-1-transpose.png` | 转置视图（首列 `column`，`row 1..N` 列表头） | ✓ | ✓ |
 | `dataedit-2-bulk.png` | 批量置值后待提交状态 | ✓ | ✓ |
 | `dataedit-3-aggregate.png` | 选区聚合状态 | ✓ | ✓ |
-| `dataedit-4-copy.png` | 跨库复制对话框（目标连接/表/映射/跳过强制/进度区） | ✓ | ✓ |
+| `dataedit-4-copy.png` | 跨库复制对话框（默认「中止：保留原有行」，按钮常态） | ✓ | ✓ |
+| `dataedit-5-copy-truncate.png` | 选「清空后写入」：按钮文案变红「开始复制（先清空目标表）」 | ✓ | ✓ |
 
-合计 10 张（深浅各 5）。
+合计 12 张（深浅各 6）。
 
 ## 未做项与理由
 

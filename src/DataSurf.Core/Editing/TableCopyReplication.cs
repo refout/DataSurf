@@ -30,6 +30,8 @@ public static class TableCopyReplication
     /// <summary>
     /// 把 <paramref name="sourceTable"/> 的前 <paramref name="rowLimit"/> 行搬到 <paramref name="targetTable"/>，
     /// 回查目标行数并逐列比对前 <see cref="SampleSize"/> 行。
+    /// <paramref name="truncateTarget"/> 为 <see langword="true"/> 时先清空目标表；默认 <see langword="false"/>，
+    /// 原有行保留，新行追加。
     /// </summary>
     public static async Task<ReplicationResult> ReplicateAsync(
         IDbSession source,
@@ -40,19 +42,23 @@ public static class TableCopyReplication
         CancellationToken cancellationToken,
         bool createIfMissing = true,
         IProgress<(int DoneRows, int TotalRows)>? progress = null,
-        IReadOnlyList<ColumnMapping>? overrideMappings = null)
+        IReadOnlyList<ColumnMapping>? overrideMappings = null,
+        bool truncateTarget = false)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(target);
 
         var sourceId = source.Descriptor.Id;
         var targetId = target.Descriptor.Id;
+        var sourceDialect = CopyAsSql.FromProviderId(source.Descriptor.Id);
+        var targetDialect = CopyAsSql.FromProviderId(target.Descriptor.Id);
         try
         {
-            var sourceContainer = await DefaultContainerAsync(source, cancellationToken);
-            var targetContainer = await DefaultContainerAsync(target, cancellationToken);
+            var sourceContainer = await ResolveContainerAsync(source, sourceTable, cancellationToken);
+            var targetContainer = await ResolveContainerAsync(target, targetTable, cancellationToken);
             var sourceColumns = await source.GetColumnsAsync(sourceContainer, sourceTable, cancellationToken);
-            var read = await source.ExecuteAsync("select * from " + Quote(source, sourceTable), cancellationToken);
+            var sourceQualified = UpdatePlanner.Qualified(sourceContainer, sourceTable, sourceDialect);
+            var read = await source.ExecuteAsync("select * from " + sourceQualified, cancellationToken);
             var rows = read.Rows.Take(rowLimit).ToList();
 
             if (createIfMissing)
@@ -71,15 +77,18 @@ public static class TableCopyReplication
                 .Select(static mapping => mapping.SourceName + "：" + mapping.Warning)
                 .ToArray();
 
-            await target.ExecuteAsync(
-                "delete from " + UpdatePlanner.Qualified(targetContainer, targetTable, CopyAsSql.FromProviderId(target.Descriptor.Id)),
-                cancellationToken);
+            if (truncateTarget)
+            {
+                await target.ExecuteAsync(
+                    "delete from " + UpdatePlanner.Qualified(targetContainer, targetTable, targetDialect),
+                    cancellationToken);
+            }
 
             var copyReport = await TableCopyExecutor.ExecuteAsync(
                 target, targetContainer, targetTable, mappings, rows, SqlParameterStyle.Named, progress, cancellationToken);
 
-            var targetCount = await ReadCountAsync(target, targetTable, cancellationToken);
-            var sample = await ReadSampleAsync(target, targetTable, cancellationToken);
+            var targetCount = await ReadCountAsync(target, targetContainer, targetTable, targetDialect, cancellationToken);
+            var sample = await ReadSampleAsync(target, targetContainer, targetTable, targetDialect, cancellationToken);
             var (checkedRows, matchedRows) = CompareSample(rows, sample);
 
             var ok = copyReport.Ok && targetCount == rows.Count && matchedRows == checkedRows;
@@ -122,15 +131,102 @@ public static class TableCopyReplication
     {
         var containers = await session.GetContainersAsync(cancellationToken);
         var names = containers.Select(static container => container.Name).ToList();
-        return names.FirstOrDefault(static name => name.Equals("public", StringComparison.OrdinalIgnoreCase))
-            ?? names.FirstOrDefault(static name => name.Equals("main", StringComparison.OrdinalIgnoreCase))
-            ?? names.FirstOrDefault(static name => !string.IsNullOrEmpty(name))
-            ?? "public";
+        return ResolveDefaultContainer(
+            CopyAsSql.FromProviderId(session.Descriptor.Id), names, session.CurrentContainer);
     }
 
-    private static async Task<int> ReadCountAsync(IDbSession session, string table, CancellationToken cancellationToken)
+    /// <summary>
+    /// 定位对象所在容器：先按方言默认容器取列；取不到再逐容器扫描对象名，
+    /// 避免非默认 schema / 另一 database 下被误判到 public / 当前库。
+    /// </summary>
+    private static async Task<string> ResolveContainerAsync(
+        IDbSession session,
+        string table,
+        CancellationToken cancellationToken)
     {
-        var result = await session.ExecuteAsync("select count(*) from " + Quote(session, table), cancellationToken);
+        var fallback = await DefaultContainerAsync(session, cancellationToken);
+        try
+        {
+            var columns = await session.GetColumnsAsync(fallback, table, cancellationToken);
+            if (columns.Count > 0)
+            {
+                return fallback;
+            }
+        }
+        catch (Exception)
+        {
+            // 默认容器探测失败时继续逐容器扫描。
+        }
+
+        var containers = await session.GetContainersAsync(cancellationToken);
+        foreach (var container in containers)
+        {
+            if (container.Name.Equals(fallback, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            try
+            {
+                var objects = await session.GetObjectsAsync(container.Name, cancellationToken);
+                if (objects.Any(objectName =>
+                        objectName.Name.Equals(table, StringComparison.OrdinalIgnoreCase)))
+                {
+                    return container.Name;
+                }
+            }
+            catch (Exception)
+            {
+                // 单个容器不可探测时跳过。
+            }
+        }
+
+        return fallback;
+    }
+
+    /// <summary>
+    /// 按方言给默认容器：PG→<c>public</c>、MySQL→当前 database、SQL Server→<c>dbo</c>、SQLite→<c>main</c>；
+    /// 首选缺失时退回第一个非空容器。纯函数，便于单测断言。
+    /// </summary>
+    public static string ResolveDefaultContainer(
+        SqlDialect dialect,
+        IReadOnlyList<string> containers,
+        string? currentContainer)
+    {
+        return dialect switch
+        {
+            SqlDialect.Postgres => PreferContainer(containers, "public"),
+            SqlDialect.MySql => PreferContainer(containers, currentContainer),
+            SqlDialect.SqlServer => PreferContainer(containers, "dbo"),
+            SqlDialect.Sqlite => PreferContainer(containers, "main"),
+            _ => PreferContainer(containers, null),
+        };
+    }
+
+    private static string PreferContainer(IReadOnlyList<string> containers, string? preferred)
+    {
+        if (!string.IsNullOrWhiteSpace(preferred))
+        {
+            var hit = containers.FirstOrDefault(name =>
+                name.Equals(preferred, StringComparison.OrdinalIgnoreCase));
+            if (hit is not null)
+            {
+                return hit;
+            }
+        }
+
+        return containers.FirstOrDefault(static name => !string.IsNullOrEmpty(name)) ?? preferred ?? "public";
+    }
+
+    private static async Task<int> ReadCountAsync(
+        IDbSession session,
+        string container,
+        string table,
+        SqlDialect dialect,
+        CancellationToken cancellationToken)
+    {
+        var qualified = UpdatePlanner.Qualified(container, table, dialect);
+        var result = await session.ExecuteAsync("select count(*) from " + qualified, cancellationToken);
         if (result.Rows.Count == 0 || result.Rows[0].Length == 0)
         {
             return 0;
@@ -143,10 +239,13 @@ public static class TableCopyReplication
 
     private static async Task<List<object?[]>> ReadSampleAsync(
         IDbSession session,
+        string container,
         string table,
+        SqlDialect dialect,
         CancellationToken cancellationToken)
     {
-        var result = await session.ExecuteAsync("select * from " + Quote(session, table), cancellationToken);
+        var qualified = UpdatePlanner.Qualified(container, table, dialect);
+        var result = await session.ExecuteAsync("select * from " + qualified, cancellationToken);
         return result.Rows.Take(SampleSize).ToList();
     }
 
@@ -201,6 +300,4 @@ public static class TableCopyReplication
         _ => "text",
     };
 
-    private static string Quote(IDbSession session, string identifier) =>
-        UpdatePlanner.Quote(identifier, CopyAsSql.FromProviderId(session.Descriptor.Id));
 }
