@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using DataSurf.Core.Localization;
 using DataSurf.Core.Settings;
@@ -8,9 +9,12 @@ namespace DataSurf.Desktop.Shell.SelfChecks;
 
 /// <summary>
 /// THEME-EDITOR-WIRE 无人值守自检：材质四档（跟随系统/纯色/云母/亚克力）与回退、临时小窗作用范围、
-/// 编辑器设置消费侧前后对照、语言热刷新、伪本地化矩阵。
+/// 编辑器设置消费侧前后对照、语言热刷新、伪本地化矩阵、作用范围纯色底板断言。
 /// 证据行：<c>THEMEEDIT choice=&lt;system|solid|mica|acrylic&gt; material=&lt;solid|mica|acrylic&gt; fallback=&lt;原因码&gt; editor=&lt;项数&gt; hotlang=&lt;0|1&gt; checked=&lt;n&gt;</c>。
+/// 作用范围断言行：<c>SCOPE item=&lt;项&gt; expect=&lt;口径&gt; actual=&lt;实测&gt; PASS|FAIL</c>。
 /// 截图目录由 <c>DS_UI_THEMEEDIT_SHOT_DIR</c> 指定；模式由 <c>DS_UI_THEMEEDIT_MODE</c> 选择。
+/// 单场景过滤：<c>DS_UI_THEMEEDIT_TRANSIENT=confirm|prompt|all</c>、<c>DS_UI_THEMEEDIT_EDITOR=&lt;项&gt;</c>、
+/// <c>DS_UI_THEMEEDIT_SCALE=100|150|200</c>、<c>DS_UI_THEMEEDIT_THEME=light|dark</c>。
 /// </summary>
 internal static class ThemeEditSelfCheck
 {
@@ -26,6 +30,7 @@ internal static class ThemeEditSelfCheck
 
         var editorItems = 0;
         var checkedItems = 0;
+        var scopeFailures = 0;
 
         switch (mode)
         {
@@ -47,6 +52,9 @@ internal static class ThemeEditSelfCheck
             case "pseudo":
                 await CapturePseudoMatrixAsync(window, shotDir);
                 break;
+            case "scope":
+                scopeFailures = await CaptureScopeAsync(window, shotDir);
+                break;
         }
 
         checkedItems += editorItems;
@@ -55,7 +63,8 @@ internal static class ThemeEditSelfCheck
             + " fallback=" + window.ActiveMaterialReason
             + " editor=" + editorItems
             + " hotlang=1"
-            + " checked=" + checkedItems);
+            + " checked=" + checkedItems
+            + " scope-fail=" + scopeFailures);
     }
 
     private static async Task CaptureMaterialAsync(ShellWindow window, string? shotDir)
@@ -106,17 +115,24 @@ internal static class ThemeEditSelfCheck
             return;
         }
 
-        var confirm = ConfirmWindow.Create("Confirm", "Headline", "detail text", "note");
-        confirm.Show();
-        await Task.Delay(400);
-        await CaptureAsync(confirm, Path.Combine(shotDir, "transient-confirm.png"));
-        confirm.Close();
+        var only = Environment.GetEnvironmentVariable("DS_UI_THEMEEDIT_TRANSIENT") ?? "all";
+        if (only is "all" or "confirm")
+        {
+            var confirm = ConfirmWindow.Create("Confirm", "Headline", "detail text", "note");
+            confirm.Show();
+            await Task.Delay(400);
+            await CaptureAsync(confirm, Path.Combine(shotDir, "transient-confirm.png"));
+            confirm.Close();
+        }
 
-        var prompt = PromptWindow.Create("Rename", "Name", "orders");
-        prompt.Show();
-        await Task.Delay(400);
-        await CaptureAsync(prompt, Path.Combine(shotDir, "transient-prompt.png"));
-        prompt.Close();
+        if (only is "all" or "prompt")
+        {
+            var prompt = PromptWindow.Create("Rename", "Name", "orders");
+            prompt.Show();
+            await Task.Delay(400);
+            await CaptureAsync(prompt, Path.Combine(shotDir, "transient-prompt.png"));
+            prompt.Close();
+        }
     }
 
     private static async Task<int> CaptureEditorPairsAsync(ShellWindow window, string? shotDir)
@@ -125,6 +141,7 @@ internal static class ThemeEditSelfCheck
         var sample = "select id, name, email <= active_flag\nfrom users\nwhere id >= 100;";
         window.SetEditorTextForTest(sample);
 
+        var onlyEditor = Environment.GetEnvironmentVariable("DS_UI_THEMEEDIT_EDITOR");
         var pairs = new (string Key, Action<UiSettings> Mutate, string After)[]
         {
             ("font-family", s => s.EditorFontFamily = "Consolas", "editor-font-family-after.png"),
@@ -134,6 +151,10 @@ internal static class ThemeEditSelfCheck
             ("folding", s => s.FoldingEnabled = false, "editor-folding-after.png"),
             ("smart-keys", s => { s.SmartBrackets = false; s.SmartQuotes = false; s.SmartCompletion = false; }, "editor-smart-keys-after.png"),
         };
+        if (!string.IsNullOrWhiteSpace(onlyEditor))
+        {
+            pairs = pairs.Where(p => p.Key == onlyEditor).ToArray();
+        }
 
         var defaults = UiSettings.CreateDefault();
         var count = 0;
@@ -197,16 +218,119 @@ internal static class ThemeEditSelfCheck
             return;
         }
 
+        var onlyScale = Environment.GetEnvironmentVariable("DS_UI_THEMEEDIT_SCALE");
+        var onlyTheme = Environment.GetEnvironmentVariable("DS_UI_THEMEEDIT_THEME");
         LocalizationService.Instance.Apply(Languages.Pseudo);
         var scales = new (double Scale, string Tag)[] { (1.0, "100"), (1.5, "150"), (2.0, "200") };
         foreach (var (scale, tag) in scales)
         {
-            window.ApplyLightThemeForTest();
-            await CaptureAsync(window, Path.Combine(shotDir, "pseudo-light-" + tag + ".png"), scale);
-            window.ApplyDarkThemeForTest();
-            await CaptureAsync(window, Path.Combine(shotDir, "pseudo-dark-" + tag + ".png"), scale);
+            if (!string.IsNullOrWhiteSpace(onlyScale) && onlyScale != tag)
+            {
+                continue;
+            }
+
+            if (string.IsNullOrWhiteSpace(onlyTheme) || onlyTheme == "light")
+            {
+                window.ApplyLightThemeForTest();
+                await CaptureAsync(window, Path.Combine(shotDir, "pseudo-light-" + tag + ".png"), scale);
+            }
+
+            if (string.IsNullOrWhiteSpace(onlyTheme) || onlyTheme == "dark")
+            {
+                window.ApplyDarkThemeForTest();
+                await CaptureAsync(window, Path.Combine(shotDir, "pseudo-dark-" + tag + ".png"), scale);
+            }
         }
     }
+
+    /// <summary>
+    /// 作用范围断言：主窗内容区/编辑器正文/结果网格/设置页/数据源弹窗必须纯色不透明底板；
+    /// 临时小窗按平台走亚克力或回退纯色，内容底板不透明。逐条输出 PASS/FAIL，返回失败条数。
+    /// </summary>
+    private static async Task<int> CaptureScopeAsync(ShellWindow window, string? shotDir)
+    {
+        var failures = 0;
+
+        // 主窗编辑器正文：纯色底板，不允许透明背景。
+        failures += ReportScope("editor-body", "solid-bg", IsOpaque(window.EditorForTest.Background));
+
+        // 主窗结果网格：纯色底板。
+        failures += ReportScope("result-grid", "solid-bg", IsOpaque(window.CurrentGridForTest.Background));
+
+        // 主窗内容区不透明底板：非纯色材质下窗口标题栏/空白区透材质，但编辑器与网格底板已在上两条断言为不透明。
+        var mainContentOpaque = IsOpaque(window.EditorForTest.Background) && IsOpaque(window.CurrentGridForTest.Background);
+        failures += ReportScope("main-content", "opaque-panel", mainContentOpaque);
+
+        // 设置页：不挂透明级别，根底板不透明。
+        var settings = window.OpenSettingsWindowForTest();
+        settings.Show();
+        await Task.Delay(300);
+        var settingsSolid = IsNoneHint(settings) && IsOpaque(settings.Background);
+        failures += ReportScope("settings-window", "none+solid-bg", settingsSolid);
+        if (!string.IsNullOrWhiteSpace(shotDir))
+        {
+            await CaptureAsync(settings, Path.Combine(shotDir, "scope-settings.png"));
+        }
+
+        // 数据源弹窗：不挂透明级别，根底板不透明。
+        var connect = window.CreateConnectDialogForTest("postgres");
+        connect.Show();
+        await Task.Delay(300);
+        var connectSolid = IsNoneHint(connect) && IsOpaque(connect.Background);
+        failures += ReportScope("connect-dialog", "none+solid-bg", connectSolid);
+        if (!string.IsNullOrWhiteSpace(shotDir))
+        {
+            await CaptureAsync(connect, Path.Combine(shotDir, "scope-connect.png"));
+        }
+
+        // 临时小窗：支持亚克力时挂 AcrylicBlur，回退时 None；内容 Border 底板必须不透明。
+        var snapshot = MaterialSupport.Detect();
+        var (transientMaterial, _) = MaterialSupport.Resolve("acrylic", snapshot);
+        var confirm = ConfirmWindow.Create("Confirm", "Headline", "detail text", "note");
+        confirm.Show();
+        await Task.Delay(300);
+        var confirmContent = confirm.Content as Border;
+        var confirmOpaque = IsOpaque(confirmContent?.Background);
+        var confirmHint = transientMaterial == "acrylic" ? IsAcrylicHint(confirm) : IsNoneHint(confirm);
+        failures += ReportScope("transient-confirm", transientMaterial == "acrylic" ? "acrylic+solid-bg" : "none+solid-bg", confirmHint && confirmOpaque);
+        if (!string.IsNullOrWhiteSpace(shotDir))
+        {
+            await CaptureAsync(confirm, Path.Combine(shotDir, "scope-transient-confirm.png"));
+        }
+
+        var prompt = PromptWindow.Create("Rename", "Name", "orders");
+        prompt.Show();
+        await Task.Delay(300);
+        var promptContent = prompt.Content as Border;
+        var promptOpaque = IsOpaque(promptContent?.Background);
+        var promptHint = transientMaterial == "acrylic" ? IsAcrylicHint(prompt) : IsNoneHint(prompt);
+        failures += ReportScope("transient-prompt", transientMaterial == "acrylic" ? "acrylic+solid-bg" : "none+solid-bg", promptHint && promptOpaque);
+        if (!string.IsNullOrWhiteSpace(shotDir))
+        {
+            await CaptureAsync(prompt, Path.Combine(shotDir, "scope-transient-prompt.png"));
+        }
+
+        settings.Close();
+        connect.Close();
+        confirm.Close();
+        prompt.Close();
+        return failures;
+    }
+
+    private static int ReportScope(string item, string expect, bool pass)
+    {
+        Console.WriteLine("SCOPE item=" + item + " expect=" + expect + " actual=" + (pass ? "ok" : "mismatch") + " " + (pass ? "PASS" : "FAIL"));
+        return pass ? 0 : 1;
+    }
+
+    private static bool IsNoneHint(Window window) =>
+        window.TransparencyLevelHint is { Count: 1 } hint && hint[0] == WindowTransparencyLevel.None;
+
+    private static bool IsAcrylicHint(Window window) =>
+        window.TransparencyLevelHint.Contains(WindowTransparencyLevel.AcrylicBlur);
+
+    private static bool IsOpaque(IBrush? brush) =>
+        brush is not SolidColorBrush { Color.A: < 255 };
 
     private static async Task CaptureAsync(Control control, string path, double scale = 1.0)
     {
