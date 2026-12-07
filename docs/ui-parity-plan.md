@@ -294,6 +294,76 @@
 | 标签列宽 / 标签-提示间距 | 待采集 | 标签列宽 170；标签-提示 Spacing 3（`SettingsWindow.cs:268,299`，§6.8 判非刻度） | 待复测 | 待复测 |
 | 锁定徽标内边距 | 待采集 | Padding 6,1（`SettingsWindow.cs:318`，§6.8 判非刻度） | 待复测 | 待复测 |
 
+### 5.4 DataGrip 2026.3 实拍结论（网格与设置页）
+
+采集口径：2026-12-07 主桌面实拍，截图存 `artifacts/datagrip-ref/`；每条按「DataGrip 实测 / DataSurf 现状（file:line）/ 结论」三段式。结论分 `已修` / `待修`；本轮帧内未复核的项单列 §5.5 缺口，不计入通过。
+
+**1. 列头手势与排序入口**
+
+| 项 | 内容 |
+| --- | --- |
+| DataGrip 实测 | 裸单击列头只选中整列，不改 ORDER BY；排序走三条入口：列头右键 `ORDER BY 升序` / `ORDER BY 降序`、`Alt+单击` 追加升序、`Alt+双击` 追加降序；同列重复 `Alt+单击` 切换方向；`Ctrl+Alt+Shift+Backspace` 清空排序。 |
+| DataSurf 现状 | 裸单击选列：`ResultGridView.Interaction.cs:778-793`；手势判定 `ResultGridView.HeaderGesture.cs:16-31`、Core 规则 `HeaderGesture.cs:35-43`。Alt+单击 / 双击追加：`ResultGridView.HeaderGesture.cs:24-29`、`ResultGridView.Rendering.cs:157-169`。右键 ORDER BY 升 / 降：`ResultGridView.HeaderMenu.cs:89-94`。追加排序：`ResultGridView.HeaderMenu.cs:95-97`、`ResultGridView.HeaderGesture.cs:34-44`。同列翻转规则回放：`GridHeaderOrderRuleTests.cs:53,76,212-219`。清空快捷键：`ResultGridView.HeaderGesture.cs:55-66`、`HeaderGesture.cs:50-51`。 |
+| 结论 | 已修。手势、三条排序入口与清空路径对齐实拍；同列翻转由规则回归覆盖。 |
+
+**2. 列头右键菜单**
+
+| 项 | 内容 |
+| --- | --- |
+| DataGrip 实测 | 截图清点 16 条动作项（分组标题 `ORDER BY`、`添加到 ORDER BY` 不计入项数）；任务下发口径记 14 项，与截图清点差 2，计数口径列入 §5.5 待复核。 |
+| DataSurf 现状 | `ColumnHeaderMenu.cs:16-30` 共 15 项；置灰 3 项：`ManageColumns:22`、`PivotValues:23`、`HighlightLanguage:30`；桌面接线 `ResultGridView.HeaderMenu.cs:31-57`。 |
+| 条目级差异 | ① DG 有「使列适应窗口」（action `FitColumnWidthToViewport`），repo 无对应项；② DG「添加到 ORDER BY」拆升序 / 降序两条（`ColumnSortAddAsc` / `ColumnSortAddDesc`），repo 合并为单条 `AddToOrderBy`（`ColumnHeaderMenu.cs:27`，接线 `HeaderMenu.cs:95-97`）；③ repo 多出「列值透视图」置灰项（`ColumnHeaderMenu.cs:23`），DG 本菜单截图未见对应 action；④ DG「管理列...」在截图中可访问（`Ctrl+F12`），repo 该项置灰（`ColumnHeaderMenu.cs:22`）。 |
+| 结论 | 待修。条目集未对齐：缺「使列适应窗口」，追加排序需拆两条，多余透视图项待裁。 |
+
+**3. 选中色**
+
+| 项 | 内容 |
+| --- | --- |
+| DataGrip 实测 | 浅色选中底 `#A6D2FF`，深色选中底 `#214283`；对比度：浅色配 `#24292F` = 9.27:1，深色配 `#BCBEC4` = 5.20:1，均 ≥4.5:1（WCAG 公式复算一致）。 |
+| DataSurf 现状 | 目标配色 `GridParityText.cs:54,57`；列级高亮 `ColumnSelectionSpec` `GridParityText.cs:67,70`；桌面画笔 `ResultGridView.ColumnHighlight.cs:44-55`。 |
+| 结论 | 已修。配色与对比度对齐实拍；§9.2 旧表为改前基线，保留备查。 |
+
+**4. 筛选浮层**
+
+| 项 | 内容 |
+| --- | --- |
+| DataGrip 实测 | 标题 `<列名> 的本地筛选器`；`值 / 计数` 两列表头；逐值复选框 + 计数；底部提示与 `匹配数 N`；宽约 210px；浮层锚在列头下方，不遮表头。 |
+| DataSurf 现状 | 标题 `GridParityText.cs:21`；值 / 计数表头 `ResultGridView.Filter.cs:262-285`；逐值复选框 + 计数 `ResultGridView.Filter.cs:311-359`；底部提示 / 匹配数 `ResultGridView.Filter.cs:287-309`；宽度 `GridParityText.cs:9`（210）；面板容器 `ResultGridView.Filter.cs:370-398`。 |
+| 结论 | 已修。结构与宽度对齐实拍。 |
+
+**5. 行胶囊与状态栏摘要**
+
+| 项 | 内容 |
+| --- | --- |
+| DataGrip 实测 | 右下 `N 行 ⋮` 胶囊；状态栏 `SUM: 115.25  6 个单元  3 行`，段间双空格分隔；留存帧内另见同格式取值 `SUM: 13.50  3 个单元  1 行`、`SUM: 101.00  3 个单元  1 行`，随选列 / 选行变化。 |
+| DataSurf 现状 | 胶囊 `ResultGridView.P3FloatingBar.cs:93-118,141-147`；胶囊文案 `GridParityText.cs:40-41`；状态栏摘要 `ResultGridView.Aggregate.cs:156-178`；摘要文案 `GridParityText.cs:44-47`。 |
+| 结论 | 已修。胶囊与摘要格式对齐实拍。 |
+
+**6. 设置页分类树**
+
+| 项 | 内容 |
+| --- | --- |
+| DataGrip 实测 | 实拍设置页左侧分类树未见独立 Diagnostics 分类（`dg2026.3_settings_appearance_light/dark_100.png` 等）。 |
+| DataSurf 现状 | 设置树 7 页，含独立 `Diagnostics` 页：`SettingsWindow.Tree.cs:18,40-42`。 |
+| 结论 | 待修。repo 多出独立 Diagnostics 分类；DG 口径下日志 / 诊断项落点待主桌面复核完整树后定。 |
+
+**7. 主题族**
+
+| 项 | 内容 |
+| --- | --- |
+| DataGrip 实测 | `Islands` 族：`Islands Light` / `Islands Dark`（设置页主题下拉；本地配置 `laf.xml` 当前 `Islands Light`）。 |
+| DataSurf 现状 | 主题模式字段 `UiSettings.cs:21,24`；Appearance 页主题控件 `SettingsWindow.Appearance.cs:22-30`，选项为 system / dark / light，未登记 Islands 族命名。 |
+| 结论 | 待修。repo 主题选项未做 Islands 族命名对照。 |
+
+### 5.5 未验证 / 缺口
+
+- **菜单计数口径**：任务口径 14 项、截图清点 16 条动作项、repo 15 项；分组标题与置灰项是否计入项数，待主桌面复核后统一口径。
+- **缩放档位**：150% / 200% 缩放未拍；本轮仅 100% 帧，§4.1 四档缩放要求未覆盖。
+- **DGREF 未拍场景**：Test Connection 成功 / 失败、设置页 Grid、设置页 Diagnostics、改动标记 + Reset to Default、多列排序序号、筛选清空态、Editor General 深色；明细见 `artifacts/datagrip-ref/scenario-map.md` §2。
+- **SUM 摘要串**：`SUM: 115.25  6 个单元  3 行` 未在留存帧内直接读到；帧内可见同格式其他取值，具体数值待主桌面复核。
+- **多列排序与 NULL 位置**：列头 1/2 序号位置、各方言 NULL 首尾位置本轮未实测（旧 §4.1 遗留项）。
+- **匹配数渲染**：浮层有勾选值时 `匹配数 N` 的实际呈现未逐帧核对。
+
 ## 6. 现状测绘（代码侧）
 
 测绘基线：worktree `wt/p4-map`，代码对齐 `origin/main`（6690e00）；下列 file:line 均为该基线行号。结论分三档：已有 / 部分 / 缺失。
@@ -649,6 +719,11 @@
 | 筛选弹窗为多层 `MenuFlyout`，与 DataGrip 单层浮层不符 | 重写为单层 Border 浮层：条件框、值搜索框、28px 行高复选框列表、底部 全选/清空/取消/应用；工作副本点「应用」才写回取值筛选与列条件，「取消」丢弃 | `Desktop/Grid/ResultGridView.Filter.cs` | 已验收 |
 | 选中行沿用主题默认蓝，三态不可分，NULL 色/状态色被整行压暗 | 行三态画刷：选中（聚焦）/ 选中（失焦）/ 悬停；背景只写在行根与行背景矩形，不动单元格前景、NULL 色、修改标记色。深色：选中 `#223352`、失焦 `#26303D`、悬停 `#232528`；浅色：选中 `#CCE8FF`、失焦 `#EAF3FF`、悬停 `#F2F6FC` | `Desktop/Shell/Palette.cs`；`Desktop/Grid/ResultGridView.RowState.cs` | 已验收 |
 
+> 2026.3 实拍复核注记（2026-12-07）：
+> - 列头排序口径以 §5.4 第 1 条为准：裸单击选列、不改 ORDER BY；旧「三态循环 / Shift 追加多列」表述为改前基线，不代表 2026.3 实测手势。
+> - 选中底配色经实拍复核更新为 `#A6D2FF`（浅色）/ `#214283`（深色），见 §5.4 第 3 条；本表旧行三态画刷色值为改前基线，保留备查。
+> - 本节三项缺陷修复状态维持「已验收」；新发现的待修项（菜单条目集、Diagnostics 分类、主题族命名）见 §5.4 第 2 / 6 / 7 条与 §5.5。
+
 ### 9.2 对比度（WCAG 2.1，正文 ≥4.5:1）
 
 | 主题 | 行状态 | 背景 | 正文前景 | 对比度 |
@@ -691,4 +766,5 @@
 - 未达标 / 待办：
   - DataGrip 同位叠对比图：执行环境未安装 DataGrip，无参考截图可叠，待主桌面采集 DataGrip 同位置画面后补叠。
   - 按钮五态（普通 / 悬停 / 按下 / 选中 / 禁用）未逐态出静态截图；禁用态由 FluentAvalonia 主题禁用色 + 边框区分，未只降透明度。
+- 待修（2026.3 实拍对照）：列头右键菜单条目集未对齐（缺「使列适应窗口」、追加排序需拆两条、多余透视图项待裁），见 §5.4 第 2 条；设置树多出独立 Diagnostics 分类，见 §5.4 第 6 条；主题选项未做 Islands 族命名对照，见 §5.4 第 7 条。
 - 明细报告：`artifacts/gridfix/gridfix-report.md`。

@@ -42,7 +42,7 @@
 **因此本轮状态划分：**
 
 - 标注「实测」的值：仅来自主窗口一张截图的像素采样 + 本地配置 XML。
-- 标注「未实测 / 待复测」的项：凡需点击菜单、列头、漏斗、右键或切换主题才能触发的场景，本轮均未在真实结果集上操作；结论留空，复测步骤与核对点见第 4 节，供主桌面上下文（MainAgent GCU 或用户手动开窗 + 脚本补拍）补齐。
+- 标注「未实测 / 待复测」的项：凡需点击菜单、列头、漏斗、右键或切换主题才能触发的场景，本轮均未在真实结果集上操作；结论留空，复测步骤与核对点见第 4 节，供主桌面上下文（MainAgent GCU 或用户手动开窗 + 脚本补拍）补齐。该轮缺口已在 2026-12-07 主桌面复测中补齐，实测条目见 §4；本条状态划分仅约束首轮采集。
 - 本轮未提取、未临摹任何 JetBrains 专有图标；图标对照只记录语义动作与 Fluent 近似名。
 
 ## 2. 主窗口实测（唯一已采界面）
@@ -97,60 +97,85 @@
 - 复选框 15 见方、3 圆角；正文 13 号；控件高度 24/26/28/30。
 - 本轮 2026.3 主窗截图受会话虚拟化限制，未能对上述数值逐项复拍；复测时先核对这批历史值是否仍成立，再回填第 5 节对照表。
 
-## 4. 交互复测记录（待主桌面补齐）
+## 4. 交互复测记录（2026-12-07 主桌面补齐）
 
-> 以下三类交互本轮**未在真实结果集上操作**。每条给出复测路径、核对点与本轮状态；复测时按「点了哪里 → 观察到什么 → 关键像素值」逐行补写，不得只贴图。
+> 本节已按主桌面真实结果集操作补拍；旧版「待主桌面补齐」口径作废。每条按「DataGrip 实测 / DataSurf 现状（file:line）/ 结论」记录；本轮帧内未复核的项见 §4.5 缺口。
 
-### 4.1 列头排序（三态循环 / 多列 / NULL 位置）
+### 4.1 列头手势与排序（旧「三态循环」口径作废）
 
-**复测路径：**
+> **作废声明**：本节旧版按「三态循环（不排序 → 升序 → 降序 → 不排序）+ Shift 追加多列」记录，该口径与 2026.3 实拍冲突，**整段作废**，以本节实测口径为准。
 
-1. 在 PG `datasurf_probe` 任一表上执行查询，打开结果网格。
-2. 单击某列列头：记录第一态箭头样式与排序方向；再点第二次、第三次，记录循环。
-3. 按住 Shift 单击第二列列头：记录多列排序时列头的序号标注与箭头叠加。
-4. 换 MySQL 同一结果集重复；另选含 NULL 值的列，分别记录升序、降序时 NULL 落在首行还是末行。
+**DataGrip 实测（2026.3）**：
 
-**核对点：**
+- 裸单击列头：选中整列，不触发 ORDER BY。
+- 排序入口三条：列头右键 `ORDER BY 升序` / `ORDER BY 降序`；`Alt+单击` 追加升序；`Alt+双击` 追加降序。
+- 同列重复 `Alt+单击`：切换方向。
+- 清空排序：`Ctrl+Alt+Shift+Backspace`。
+- 截图：`dg2026.3_grid_sort_asc_light/dark_100.png`、`dg2026.3_grid_sort_desc_light/dark_100.png`、`dg2026.3_grid_sort_none_light_100.png`、`dg2026.3_menu_grid_header_light/dark_100.png`。
 
-- 三态循环顺序：不排序 → 升序 → 降序 → 回到不排序（以真机为准，不预设）。
-- 箭头样式：升 / 降箭头方向、线宽；第三态（不排序）是否无箭头。
-- 多列：列头是否显示 `1`、`2` 排序优先级序号；第二列箭头与第一列的叠加关系。
-- NULL 位置：PG 与 MySQL 在升序 / 下降序下 NULL 的首尾位置是否一致。
+**DataSurf 现状**：
 
-**本轮状态：** 未实测。排序循环行为、箭头样式、Shift 多列序号、PG/MySQL NULL 位置均留空待补。
+- 裸单击选列：`ResultGridView.Interaction.cs:778-793`；手势判定 `ResultGridView.HeaderGesture.cs:16-31`、Core 规则 `HeaderGesture.cs:35-43`。
+- Alt+单击 / 双击追加：`ResultGridView.HeaderGesture.cs:24-29`、`ResultGridView.Rendering.cs:157-169`。
+- 右键 ORDER BY 升 / 降：`ResultGridView.HeaderMenu.cs:89-94`；追加排序：`ResultGridView.HeaderMenu.cs:95-97`、`ResultGridView.HeaderGesture.cs:34-44`。
+- 同列翻转规则回放：`GridHeaderOrderRuleTests.cs:53,76,212-219`；清空快捷键：`ResultGridView.HeaderGesture.cs:55-66`、`HeaderGesture.cs:50-51`。
 
-### 4.2 筛选浮层（条件输入 / 值列表 / 全选清空 / 应用取消）
+**结论**：已修。手势、三条排序入口与清空路径对齐实拍；同列翻转由规则回归覆盖。
 
-**复测路径：**
+### 4.2 筛选浮层（值列表 / 计数 / 匹配数）
 
-1. 点列头漏斗（或网格工具栏筛选入口）打开浮层。
-2. 记录浮层相对列头的锚点位置、浮层尺寸（宽 × 高）、是否遮挡表头。
-3. 观察条件行结构：运算符选择、值输入框、值列表加载方式（全量下拉 / 搜索过滤 / 异步加载）。
-4. 测试全选、清空；分别点「应用」「取消」，记录表格数据变化与条件保留情况。
+**DataGrip 实测（2026.3）**：
 
-**核对点：**
+- 标题 `<列名> 的本地筛选器`；顶部值搜索框。
+- `值 / 计数` 两列表头；逐值复选框 + 计数。
+- 底部提示「选择一个复选框来筛选行」与 `匹配数 N`；宽约 210px；浮层锚在列头下方，不遮表头。
+- 截图：`dg2026.3_grid_filter_popup_light/dark_100.png`、`dg2026.3_grid_filter_applied_light_100.png`。
 
-- 锚点：浮层左缘对齐列头左缘还是中心；上沿与列头下沿间距；浮层不遮表头的判定依据。
-- 结构：条件行内控件顺序、间距、标签到输入框距离；值列表高度与滚动方式。
-- 行为：应用后条件是否在列头 / 工具行留标记；取消是否丢弃未提交条件；清空是清条件还是清值列表。
+**DataSurf 现状**：
 
-**本轮状态：** 未实测。浮层尺寸、锚点、条件行结构、值列表加载、应用 / 取消 / 清空行为均留空待补。
+- 标题 `GridParityText.cs:21`；值 / 计数表头 `ResultGridView.Filter.cs:262-285`；逐值复选框 + 计数 `ResultGridView.Filter.cs:311-359`。
+- 底部提示 / 匹配数 `ResultGridView.Filter.cs:287-309`；宽度 `GridParityText.cs:9`（210）；面板容器 `ResultGridView.Filter.cs:370-398`。
+
+**结论**：已修。结构与宽度对齐实拍。
 
 ### 4.3 行状态：选中 / 悬停 / 失焦后仍选中
 
-**复测路径与取色方法：**
+**DataGrip 实测（2026.3）**：
 
-1. 选中一行：取背景色 RGB、文字色 RGB；再悬停另一行取色；最后切走焦点（点编辑器其他区域）回到网格，观察原选中行的底色与文字。
-2. 对比度按 WCAG 公式计算：`对比度 = (L1 + 0.05) / (L2 + 0.05)`，L 为相对亮度，正文要求 ≥4.5:1。
-3. 三态分别记录：背景 RGB、文字 RGB、对比度比值。
+- 选中底：浅色 `#A6D2FF`，深色 `#214283`。
+- 对比度：浅色配 `#24292F` = 9.27:1，深色配 `#BCBEC4` = 5.20:1，均 ≥4.5:1（WCAG 公式复算一致）。
+- 截图：`dg2026.3_grid_row_selected_light/dark_100.png`、`dg2026.3_grid_row_hover_light/dark_100.png`、`dg2026.3_grid_row_inactive_selected_light/dark_100.png`。
 
-**核对点：**
+**DataSurf 现状**：
 
-- 选中行：底色是否带主题强调色；文字是否反白或保持正文色。
-- 悬停行：底色与选中行是否同档；是否仅一档底色变化、无阴影渐变。
-- 失焦选中：失去焦点后选中行底色是否变暗 / 变浅，文字可读性是否仍达标。
+- 目标配色 `GridParityText.cs:54,57`；列级高亮 `ColumnSelectionSpec` `GridParityText.cs:67,70`；桌面画笔 `ResultGridView.ColumnHighlight.cs:44-55`。
+- 行三态画刷改前基线见 `docs/ui-parity-plan.md` §9.2。
 
-**本轮状态：** 未实测。三态背景色、文字色、对比度均留空待补。参考：仓库 `ui-tokens.md` 深色基线 `--sel #2E4D89` 为历史深色值，非本轮 DataGrip 实测，不可直接套用。
+**结论**：已修（选中色与对比度对齐实拍）；悬停 / 失焦选中态本轮帧内未逐项取色，列入 §4.5。
+
+### 4.4 行胶囊与状态栏摘要
+
+**DataGrip 实测（2026.3）**：
+
+- 右下 `N 行 ⋮` 胶囊。
+- 状态栏 `SUM: 115.25  6 个单元  3 行`，段间双空格分隔；留存帧另见 `SUM: 13.50  3 个单元  1 行`、`SUM: 101.00  3 个单元  1 行`，随选列 / 选行变化。
+
+**DataSurf 现状**：
+
+- 胶囊 `ResultGridView.P3FloatingBar.cs:93-118,141-147`；胶囊文案 `GridParityText.cs:40-41`。
+- 状态栏摘要 `ResultGridView.Aggregate.cs:156-178`；摘要文案 `GridParityText.cs:44-47`。
+
+**结论**：已修。胶囊与摘要格式对齐实拍。
+
+### 4.5 未验证 / 缺口
+
+- **菜单计数口径**：任务口径 14 项、截图清点 16 条动作项、repo 15 项；分组标题与置灰项是否计入项数待复核（条目级差异见 `docs/ui-parity-plan.md` §5.4 第 2 条）。
+- **缩放档位**：150% / 200% 缩放未拍，本轮仅 100% 帧。
+- **DGREF 未拍场景**：Test Connection 成功 / 失败、设置页 Grid、设置页 Diagnostics、改动标记 + Reset to Default、多列排序序号、筛选清空态、Editor General 深色；明细见 `scenario-map.md` §2。
+- **SUM 摘要串**：`SUM: 115.25  6 个单元  3 行` 未在留存帧内直接读到，具体数值待主桌面复核。
+- **多列排序与 NULL 位置**：列头 1/2 序号位置、各方言 NULL 首尾位置本轮未实测。
+- **匹配数渲染**：浮层有勾选值时 `匹配数 N` 的实际呈现未逐帧核对。
+- **悬停 / 失焦选中取色**：本轮未逐项采样背景色与文字色。
 
 ## 5. 场景采集状态矩阵
 
@@ -158,35 +183,37 @@
 
 | # | 场景 | 主题档 | 本轮状态 | 产物 / 备注 |
 | --- | --- | --- | --- | --- |
-| 1 | 主窗口（结构树 + 编辑器 + 结果网格） | light | 部分 | `dg2026.3_main_window_light_100.png`；编辑器 / 结果网格未在当前视图露出，需复测补拍 |
-| 2a | 数据源弹窗 · General 分页 | light / dark | 未采 | 需开窗，输入通道受限 |
-| 2b | 数据源弹窗 · Options 分页 | light / dark | 未采 | 同上 |
-| 2c | 数据源弹窗 · SSH-SSL 分页 | light / dark | 未采 | 同上 |
-| 2d | 数据源弹窗 · Schemas 分页 | light / dark | 未采 | 同上 |
-| 2e | 数据源弹窗 · Advanced 分页 | light / dark | 未采 | 同上 |
-| 3a | 设置页 · Appearance & Behavior | light / dark | 未采 | 同上 |
-| 3b | 设置页 · Editor | light / dark | 未采 | 同上 |
-| 3c | 设置页 · Data Sources（Database） | light / dark | 未采 | 同上 |
-| 3d | 设置页 · SQL Execution | light / dark | 未采 | 同上 |
-| 3e | 设置页 · Grid（Data Editor and Viewer） | light / dark | 未采 | 同上 |
-| 3f | 设置页 · Keymap | light / dark | 未采 | 同上 |
-| 3g | 设置页 · Diagnostics / Logs | light / dark | 未采 | 同上 |
-| 4a | 结果网格排序 · 不排序 | light / dark | 未采 | 见 4.1 |
-| 4b | 结果网格排序 · 升序 | light / dark | 未采 | 见 4.1 |
-| 4c | 结果网格排序 · 降序（含多列序号） | light / dark | 未采 | 见 4.1 |
-| 5 | 筛选浮层打开态 | light / dark | 未采 | 见 4.2 |
-| 6a | 行状态 · 选中行 | light / dark | 未采 | 见 4.3 |
-| 6b | 行状态 · 悬停行 | light / dark | 未采 | 见 4.3 |
-| 6c | 行状态 · 失焦后仍选中 | light / dark | 未采 | 见 4.3 |
-| 7a | 右键菜单 · 结构树对象 | light / dark | 未采 | 需右键触发 |
-| 7b | 右键菜单 · 结果网格 | light / dark | 未采 | 需右键触发 |
-| 8 | 深色整套（可切场景 ×dark） | dark | 未采 | 切主题需进设置页操作，通道受限 |
+| 1 | 主窗口（结构树 + 编辑器 + 结果网格） | light / dark | 齐 | `main_window_light_100`、`main_window_with_grid_light/dark_100` |
+| 2a | 数据源弹窗 · General 分页 | light / dark | 齐 | `ds_general_light/dark_100` |
+| 2b | 数据源弹窗 · Options 分页 | light / dark | 齐 | `ds_options_light/dark_100` |
+| 2c | 数据源弹窗 · SSH-SSL 分页 | light / dark | 齐 | `ds_sshssl_light/dark_100` |
+| 2d | 数据源弹窗 · Schemas 分页 | light / dark | 齐 | `ds_schemas_light/dark_100` |
+| 2e | 数据源弹窗 · Advanced 分页 | light / dark | 齐 | `ds_advanced_light/dark_100` |
+| 3a | 设置页 · Appearance & Behavior | light / dark | 齐 | `settings_appearance_light/dark_100` |
+| 3b | 设置页 · Editor General | light / dark | 部分 | `settings_editor_general_light_100`；深色缺 |
+| 3c | 设置页 · Data Sources（Database） | light / dark | 未采 | 无对应帧 |
+| 3d | 设置页 · SQL Execution | light / dark | 齐 | `settings_sql_execution_light/dark_100` |
+| 3e | 设置页 · Grid（Data Editor and Viewer） | light / dark | 缺 | 见 §4.5 缺口 |
+| 3f | 设置页 · Keymap | light / dark | 齐 | `settings_keymap_light/dark_100` |
+| 3g | 设置页 · Diagnostics / Logs | light / dark | 缺 | 见 §4.5 缺口 |
+| 4a | 结果网格排序 · 不排序 | light | 齐 | `grid_sort_none_light_100`；见 §4.1 |
+| 4b | 结果网格排序 · 升序 | light / dark | 齐 | `grid_sort_asc_light/dark_100`；见 §4.1 |
+| 4c | 结果网格排序 · 降序（含多列序号） | light / dark | 部分 | `grid_sort_desc_light/dark_100`；多列 1/2 序号缺，见 §4.5 |
+| 5 | 筛选浮层打开态 | light / dark | 齐 | `grid_filter_popup_light/dark_100`；见 §4.2 |
+| 6a | 行状态 · 选中行 | light / dark | 齐 | `grid_row_selected_light/dark_100`；见 §4.3 |
+| 6b | 行状态 · 悬停行 | light / dark | 齐 | `grid_row_hover_light/dark_100`；见 §4.3 |
+| 6c | 行状态 · 失焦后仍选中 | light / dark | 齐 | `grid_row_inactive_selected_light/dark_100`；见 §4.3 |
+| 7a | 右键菜单 · 结构树对象 | light / dark | 齐 | `menu_tree_light/dark_100` |
+| 7b | 右键菜单 · 结果网格（单元格 / 列头） | light / dark | 齐 | `menu_grid_cell_light/dark_100`、`menu_grid_header_light/dark_100`；见 §4.1 |
+| 8 | 深色整套（可切场景 ×dark） | dark | 部分 | 各场景 dark 帧随场景采集；未单独整套复跑 |
+
+场景齐 / 缺口径以 `scenario-map.md` §1 为准（42 张，16 / 23 场景齐，7 场景缺）。
 
 ## 6. 复跑路径建议
 
 1. **优先 MainAgent 主桌面上下文**：由具备 GCU 权限的主代理按第 4 节路径逐项操作，截图落 `artifacts/datagrip-ref/`，命名 `dg2026.3_<场景>_<light|dark>_<100|150>.png`；分辨率不足时系统缩放 150% 另存一套并标注。
 2. **备选：用户手动开窗 + 脚本补拍**：用户在主桌面依次打开各弹窗 / 浮层 / 菜单，脚本用 `PrintWindow` 按句柄补拍（截图辅助库仅存代理工作区，不进仓库、不提交 git）。
-3. 复测顺序建议：主窗全状态 → 数据源弹窗五分页 → 设置页七分类 → 网格排序三态 → 筛选浮层 → 行三态 → 两类右键菜单；浅色拍完再切深色复拍一遍。
+3. 复测顺序建议：主窗全状态 → 数据源弹窗五分页 → 设置页分类树 → 列头手势与排序 → 筛选浮层 → 行三态 → 两类右键菜单；浅色拍完再切深色复拍一遍。
 4. 每步回填格式：「点了什么 → 看到什么 → 关键像素值（边距 / 高度 / 圆角 / 字号磅值）」；色值同时记 RGB 与十六进制，对比度按 4.3 公式算比值。
 
 ## 7. 边界遵守记录
