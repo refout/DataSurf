@@ -1,0 +1,168 @@
+﻿[PASS] lob/text-small
+  expected: unicode text byte-identical
+  actual:   string[75] emoji=👨‍💻 🌍 CJK=中文测试 RTL=שלום עולם sp…
+  clr:      System.String
+  evidence: expected len 75
+
+[PASS] lob/blob-8mb
+  expected: byte[8000000] sha256 match
+  actual:   byte[8000000] sha256=35ED18BEE3FB05D317C18F556F90CEFFB9B0A4605FA8912D63D80540A7654C48
+  clr:      System.Byte[]
+  evidence: expected sha256 35ED18BEE3FB05D317C18F556F90CEFFB9B0A4605FA8912D63D80540A7654C48
+
+[PASS] lob/text-1mb
+  expected: string[1000000] sha256 match
+  actual:   string[1000000] prefix-中文-klmnopqrstuvwxyzabcdefghijklmn…
+  clr:      System.String
+  evidence: expected sha256 F90C4A5A36C67884E227FCA81529939A28213232D84557A5E9CBE2E8BBD239DB
+
+[SKIP] lob/grid-truncate-view
+  expected: 网格截断后可查看全文/导出完整（UI）
+  actual:   待桌面空闲补测
+  clr:      
+  evidence: 控制台层只验证 provider 回读完整性；全文查看窗属 UI
+
+[PASS] binary/control-bytes
+  expected: byte[12] 00 0A EF BB BF 41 00 42 C4 E3 BA C3
+  actual:   00 0A EF BB BF 41 00 42 C4 E3 BA C3
+  clr:      System.Byte[]
+  evidence: expected sha256 5ABE69ECDD96144573D98B09E23BB9B01378ED9492D9604BF386A20E9934A7C5
+
+[SKIP] binary/grid-no-crash
+  expected: 网格不崩、不静默显空白（UI）
+  actual:   待桌面空闲补测
+  clr:      
+  evidence: 控制台层不渲染网格；0x00/0x0A/BOM/GBK 乱码字节的显示属 UI
+
+[LIMIT] numeric/high-precision
+  expected: 高精度数字往返不丢位
+  actual:   12345678901234568
+  clr:      System.Int64
+  evidence: SQLite 无固定十进制类型，NUMERIC 亲和把小数值压成 INTEGER；其余库 decimal 往返
+
+[PASS] numeric/double-0.1+0.2
+  expected: 0.30000000000000004 (double 语义)
+  actual:   0.30000000000000004
+  clr:      System.Double
+  evidence: double 二进制语义保留
+
+[LIMIT] numeric/negative-zero
+  expected: -0.0 符号可识别往返
+  actual:   0
+  clr:      System.Double
+  evidence: 驱动/库把 -0.0 规范化为 0，负号丢失（DB/driver 语义）
+
+[PASS] temporal/col-1
+  expected: 时间值往返并保留亚秒/时区信息
+  actual:   string[10] 2026-03-01
+  clr:      System.String
+  evidence: 记录 CLR 类型/Kind/偏移；亚秒截断规则见矩阵备注
+
+[PASS] temporal/col-2
+  expected: 时间值往返并保留亚秒/时区信息
+  actual:   string[32] 2026-03-01 13:45:30.123456+08:00
+  clr:      System.String
+  evidence: 记录 CLR 类型/Kind/偏移；亚秒截断规则见矩阵备注
+
+[PASS] unicode/emoji-zwj
+  expected: len 75 byte-identical
+  actual:   len 75 hash=DABACB19C621
+  clr:      System.String
+  evidence: expected hash DABACB19C621
+
+[PASS] unicode/cjk
+  expected: len 12 byte-identical
+  actual:   len 12 hash=1C65F81DD7FE
+  clr:      System.String
+  evidence: expected hash 1C65F81DD7FE
+
+[PASS] unicode/rtl
+  expected: len 9 byte-identical
+  actual:   len 9 hash=5FDD1AFB5CEF
+  clr:      System.String
+  evidence: expected hash 5FDD1AFB5CEF
+
+[PASS] unicode/spaces
+  expected: len 24 byte-identical
+  actual:   len 24 hash=2EF763CA2F4F
+  clr:      System.String
+  evidence: expected hash 2EF763CA2F4F
+
+[PASS] unicode/quote-backslash
+  expected: len 27 byte-identical
+  actual:   len 27 hash=AC8AAA4E1CD7
+  clr:      System.String
+  evidence: expected hash AC8AAA4E1CD7
+
+[PASS] unicode/long-4000
+  expected: len 4000 byte-identical
+  actual:   len 4000 hash=ADE784A367A1
+  clr:      System.String
+  evidence: expected hash ADE784A367A1
+
+[PASS] unicode/long-65535
+  expected: len 65535 byte-identical
+  actual:   len 65535 hash=7F244D686F19
+  clr:      System.String
+  evidence: expected hash 7F244D686F19
+
+[PASS] null/null-vs-empty-vs-zero
+  expected: NULL / '' / 0 三态可区分
+  actual:   a=null:True b=empty:True c=zero:True
+  clr:      null
+  evidence: a=<null> b=string[0]  c=0
+
+[PASS] null/csv-null-token
+  expected: CSV 中 NULL 落 NULL 标记、空串落空字段、0 落 0，三态可区分
+  actual:   a,b,c\nNULL,,0\n
+  clr:      
+  evidence: fields=[NULL |  | 0]
+
+[PASS] pk/composite-metadata
+  expected: 复合主键两列被识别为 PK
+  actual:   pk=[k1,k2]
+  clr:      
+  evidence: GetColumnsAsync 元数据
+
+[PASS] pk/no-pk-table
+  expected: 无主键表可读；编辑定位被 Core 层拒绝
+  actual:   pk columns=0
+  clr:      
+  evidence: 网格就地编辑流程属 UI，待桌面补测
+
+[SKIP] pk/identity-rowversion-xmin
+  expected: 自增/identity、rowversion/xmin 并发列下编辑提交
+  actual:   待桌面空闲补测
+  clr:      
+  evidence: 并发列的单元格编辑提交链路在网格/桌面层；Core 层 UpdatePlanner 已支持复合主键定位
+
+[PASS] error/syntax
+  expected: 分类合理且消息为驱动原文
+  actual:   kind=Syntax message=SQLite Error 1: 'near "where": syntax error'.
+  clr:      
+  evidence: SQLite Error 1: 'near "where": syntax error'.
+
+[PASS] error/missing-table
+  expected: 分类合理且消息为驱动原文
+  actual:   kind=Syntax message=SQLite Error 1: 'no such table: de_edge_nope_xyz'.
+  clr:      
+  evidence: SQLite Error 1: 'no such table: de_edge_nope_xyz'.
+
+[PASS] error/unique-conflict
+  expected: 分类合理且消息为驱动原文
+  actual:   kind=Constraint message=SQLite Error 19: 'UNIQUE constraint failed: de_edge_uq.code'.
+  clr:      
+  evidence: SQLite Error 19: 'UNIQUE constraint failed: de_edge_uq.code'.
+
+[LIMIT] error/permission-denied
+  expected: 权限拒绝被映射 Permission
+  actual:   环境限制：探针账号为库 owner/超管，无法触发授权不足
+  clr:      
+  evidence: 需另建低权限账号复现；现有 MapError 已含 Permission 分支（PG 42501 / MySQL 1044 / MSSQL 229,230）
+
+[LIMIT] error/timeout
+  expected: 查询超时映射 Timeout
+  actual:   环境/映射限制：仅 MSSQL 将 -2 映射 Timeout；PG 57014→Cancelled，MySQL/SQLite 无超时分支
+  clr:      
+  evidence: 需长事务/慢查询复现；分类缺口记入矩阵
+

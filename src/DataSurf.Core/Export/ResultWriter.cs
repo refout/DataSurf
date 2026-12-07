@@ -111,7 +111,8 @@ public static class ResultWriter
 
     private static string FormatCsvValue(object? value) => value switch
     {
-        null => string.Empty,
+        // NULL 用可识别占位符写出，避免与空字符串 '' 在 CSV 里都落成空字段而无法区分。
+        null => "NULL",
         bool flag => flag ? "true" : "false",
         DateTime time => time.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
         DateTimeOffset time => time.ToString("yyyy-MM-dd HH:mm:sszzz", CultureInfo.InvariantCulture),

@@ -61,8 +61,29 @@ public sealed class ExportAndRiskTests
         var lines = csv.TrimEnd().Split('\n').Select(static line => line.TrimEnd('\r')).ToArray();
         Assert.Equal("id,name,flag", lines[0]);
         Assert.Equal("1,\"a,b\",true", lines[1]);
-        Assert.Equal("2,\"say \"\"hi\"\"\",", lines[2]);
-        Assert.Equal("3,,false", lines[3]);
+        Assert.Equal("2,\"say \"\"hi\"\"\",NULL", lines[2]);
+        Assert.Equal("3,NULL,false", lines[3]);
+    }
+
+    [Fact]
+    public void CsvDistinguishesNullEmptyStringAndZero()
+    {
+        var result = new QueryResult(
+            new[]
+            {
+                new ColumnInfo("n", "text", true, 0),
+                new ColumnInfo("e", "text", true, 1),
+                new ColumnInfo("z", "int", true, 2),
+            },
+            new[] { new object?[] { null, string.Empty, 0 } },
+            1,
+            TimeSpan.Zero,
+            null);
+
+        var lines = ResultWriter.ToCsv(result).TrimEnd().Split('\n').Select(static line => line.TrimEnd('\r')).ToArray();
+        // NULL 落成可识别占位符，空串仍是空字段，0 保留数字 0，三态可区分。
+        Assert.Equal("n,e,z", lines[0]);
+        Assert.Equal("NULL,,0", lines[1]);
     }
 
     [Fact]

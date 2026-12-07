@@ -1,0 +1,56 @@
+CORE-EDGE 控制台运行记录（全程未启动桌面 UI、未截图）
+======================================================
+
+环境
+- OS: Windows 11, PowerShell 7.6.4, dotnet 11.0.100
+- 仓库: C:\ds-wt-aot  分支: wt/core-edge  基线: 6e54fcf
+- 探针: 仓库外独立控制台项目（不引 Avalonia / Desktop），经仓库真实 Providers 的 IDbSession 连四库
+
+连接
+- PostgreSQL: Host=10.0.0.10;Port=54321;Username=postgres;Database=datasurf_probe
+- MySQL:      Host=10.0.0.10;Port=33306;Username=root;Database=datasurf_probe
+- SQL Server: Server=10.0.0.10,31433;User ID=sa;Database=datasurf_probe;TrustServerCertificate=True;Encrypt=Optional
+- SQLite:     本地临时文件 %TEMP%\datasurf_core_edge.sqlite（启动即删重建）
+
+探针执行（dotnet run，控制台输出）
+- 命令: dotnet run -nologo
+- 结果: 总计 115 格
+  PASS:  92
+  LIMIT: 11
+  SKIP:  12
+  FAIL:   0
+- 分库原始记录: logs/<postgres|mysql|sqlserver|sqlite>/edge-cases.log
+- 逐格汇总: artifacts/core-edge/probe-results.md
+
+门禁
+1) 构建
+   命令: dotnet build DataSurf.slnx --nologo -v q -m:1 -nodeReuse:false
+   结果: 已成功生成。0 个警告，0 个错误。
+
+2) 测试
+   命令: dotnet test DataSurf.slnx --nologo -v q -m:1 -nodeReuse:false
+   结果: 768 通过 / 0 失败 / 0 跳过
+     DataSurf.Architecture.Tests ........ 7
+     DataSurf.ContractTests ............. 37
+     DataSurf.Core.Tests ................ 418 (基线 417 + 本批新增 1)
+     DataSurf.Providers.MySql.Tests ..... 17
+     DataSurf.Providers.SqlServer.Tests  15
+     DataSurf.Sql.Structure.Tests ....... 62
+     DataSurf.Ui.Tests .................. 212
+
+3) 格式
+   命令: dotnet format DataSurf.slnx --verify-no-changes
+   结果: 干净（exit 0，无待格式化改动）
+
+本批源码改动
+- src/DataSurf.Core/Export/ResultWriter.cs        CSV NULL 落 "NULL" 占位符，区分空串
+- tests/DataSurf.Core.Tests/ExportAndRiskTests.cs 更新既有 CSV 断言 + 新增三态区分单测
+- src/Providers/DataSurf.Providers.SqlServer/SqlServerProviderFactory.cs  MapError Syntax 分支补 156
+
+未做（环境/库限制，详见 edge-matrix.md §9）
+- 权限拒绝: 探针账号为 owner/超管，无法触发授权不足（四库）
+- 超时分类: PG 取消归 Cancelled；MySQL/SQLite 无超时分支；MSSQL 分支存在未实测触发
+- MySQL/SQLite 负零规范化为 0；SQLite NUMERIC 亲和压整数丢小数位
+
+待桌面空闲补测（详见 edge-matrix.md §10）
+- LOB 全文查看/导出完整、二进制网格不崩、并发列编辑提交链路、错误弹窗原文截图、NULL/空串/0 网格视觉区分
