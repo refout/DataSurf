@@ -716,9 +716,8 @@ internal sealed partial class ShellWindow
         _editor.Padding = new Thickness(6, 6, 0, 6);
         EditorGutterStyle.Attach(_editor);
 
-        // 当前行高亮与行号配色跟着主题走
+        // 当前行高亮与行号配色跟着主题走（画刷由 EditorGutterStyle 统一出口挂载）
         _editor.Options.HighlightCurrentLine = true;
-        _editor.TextArea.TextView.CurrentLineBackground = Palette.SurfaceAlt;
         _editor.TextArea.TextView.CurrentLineBorder = new Pen(Palette.Border, 1);
         _editor.TextChanged += (_, _) =>
         {

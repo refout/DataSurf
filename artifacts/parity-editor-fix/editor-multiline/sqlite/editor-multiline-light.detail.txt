@@ -1,0 +1,12 @@
+﻿case=editor-multiline
+provider=sqlite
+theme=light
+time=2026-12-08T00:08:16.8431743+08:00
+editorState=lineCount=11 | showLineNumbers=True | marginCount=4 | gutterWidth=43.0 | margins=BookmarkMargin:10.0;GutterLineNumberMargin:16.0;Line:4.0;CompactFoldingMargin:13.0 | gutterBackground=#ECEEF1 | currentLineHighlight=True | currentLineBackground=#EBF0F6 | viewBackground=#FFFFFF | caretColor=none | foldingCount=0 | indentGuides=1 | guideBrush=#DDE1E6
+gutterMargins=BookmarkMargin:10.0;GutterLineNumberMargin:16.0;Line:4.0;CompactFoldingMargin:13.0
+verdict #16 PASS measured=[43.0] threshold=[40±4 px] note=[行号栏宽度回读]
+verdict #17 PASS measured=[gutter=#ECEEF1 body=#FFFFFF diff=19] threshold=[与正文色差 ≥2 色阶(16)] note=[行号栏底色与正文分栏色差回读]
+verdict #18 PASS measured=[highlight=True bg=#EBF0F6 body=#FFFFFF diff=20] threshold=[整行通栏，色差 ≥2 色阶(16)] note=[当前行高亮开关与底色回读；余量不足时需调专用高亮画刷]
+verdict #19 未验证 measured=[foldingCount=0] threshold=[行号栏右缘对齐行中线] note=[样例无可折叠块，折叠槽位置未取样]
+verdict #20 PASS measured=[guides=1 brush=#DDE1E6 body=#FFFFFF diff=34] threshold=[每级一条，浅 ≥2 档] note=[后台渲染器自绘缩进参考线，画刷取 IndentGuide token]
+verdict #21 未验证 measured=[caret=none body=#FFFFFF diff=-1] threshold=[与正文色差 ≥3 色阶，1 px 竖线] note=[光标画刷回读；形状/闪烁未取样]

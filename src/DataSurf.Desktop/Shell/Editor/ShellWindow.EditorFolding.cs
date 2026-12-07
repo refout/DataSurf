@@ -1,4 +1,5 @@
 using AvaloniaEdit.Folding;
+using DataSurf.Desktop.Editors.Gutter;
 using DataSurf.Sql.Structure;
 
 namespace DataSurf.Desktop.Shell.Chrome;
@@ -32,8 +33,27 @@ internal sealed partial class ShellWindow
             .ToList();
 
         _foldingManager ??= FoldingManager.Install(_editor.TextArea);
+        ReplaceWithCompactFoldingMargin();
         _foldingManager.UpdateFoldings(folds, -1);
         RestoreFoldState();
+    }
+
+    /// <summary>把库默认的等比折叠列宽换成固定槽位的紧凑边栏，并补齐 gutter 底色。</summary>
+    private void ReplaceWithCompactFoldingMargin()
+    {
+        var margins = _editor.TextArea.LeftMargins;
+        for (var i = 0; i < margins.Count; i++)
+        {
+            if (margins[i] is not FoldingMargin existing || existing is CompactFoldingMargin)
+            {
+                continue;
+            }
+
+            var compact = new CompactFoldingMargin { FoldingManager = _foldingManager };
+            margins.RemoveAt(i);
+            margins.Insert(i, compact);
+            break;
+        }
     }
 
     /// <summary>把当前折叠状态记到活动查询页；切页签前调用。</summary>

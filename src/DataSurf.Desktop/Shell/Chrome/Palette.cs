@@ -38,6 +38,8 @@ internal static class Palette
     public static readonly SolidColorBrush Comment = Brush("#7A7E85");
     public static readonly SolidColorBrush Identifier = Brush("#C77DBB");
     public static readonly SolidColorBrush GutterBackground = Brush("#191A1C");
+    public static readonly SolidColorBrush CurrentLineBackground = Brush("#1E1F23");
+    public static readonly SolidColorBrush IndentGuide = Brush("#2F3136");
 
     public const string MonoFont = "Cascadia Mono, JetBrains Mono, Consolas, Menlo, monospace";
 
@@ -81,6 +83,8 @@ internal static class Palette
         Comment.Color = c.Comment;
         Identifier.Color = c.Identifier;
         GutterBackground.Color = c.GutterBackground;
+        CurrentLineBackground.Color = c.CurrentLineBackground;
+        IndentGuide.Color = c.IndentGuide;
     }
 
     private static SolidColorBrush Brush(string hex) => new(Color.Parse(hex));
@@ -116,7 +120,9 @@ internal static class Palette
         Color.Parse("#2AACB8"),
         Color.Parse("#7A7E85"),
         Color.Parse("#C77DBB"),
-        Color.Parse("#191A1C"));
+        Color.Parse("#26282D"),
+        Color.Parse("#272930"),
+        Color.Parse("#33363C"));
 
     private static readonly Scheme Light = new(
         Color.Parse("#FFFFFF"),
@@ -149,7 +155,9 @@ internal static class Palette
         Color.Parse("#1750EB"),
         Color.Parse("#8C8C8C"),
         Color.Parse("#871094"),
-        Color.Parse("#F7F8FA"));
+        Color.Parse("#ECEEF1"),
+        Color.Parse("#EBF0F6"),
+        Color.Parse("#DDE1E6"));
 
     private sealed record Scheme(
         Color Background,
@@ -182,5 +190,7 @@ internal static class Palette
         Color Number,
         Color Comment,
         Color Identifier,
-        Color GutterBackground);
+        Color GutterBackground,
+        Color CurrentLineBackground,
+        Color IndentGuide);
 }

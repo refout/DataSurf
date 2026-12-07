@@ -1,3 +1,5 @@
+using DataSurf.Desktop.Editors.Gutter;
+
 namespace DataSurf.Desktop.Shell.Chrome;
 
 /// <summary>
@@ -7,10 +9,12 @@ namespace DataSurf.Desktop.Shell.Chrome;
 internal sealed partial class ShellWindow
 {
     private EditorPairRenderer? _pairRenderer;
+    private EditorIndentGuideRenderer? _guideRenderer;
 
     private void InitEditorPair()
     {
         _pairRenderer = new EditorPairRenderer(_editor);
+        _guideRenderer = new EditorIndentGuideRenderer(_editor);
         _editor.TextArea.Caret.PositionChanged += (_, _) => RefreshPairHighlight();
         _editor.TextChanged += (_, _) => RefreshPairHighlight();
     }

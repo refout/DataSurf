@@ -367,6 +367,7 @@
 ### 5.6 PARITY-INTERACTION 批次取证结论（2026-12-07 自检钩子矩阵）
 
 取证口径：PR #52 评测表 34 条阈值原始记录 **PASS 7 / FAIL 0 / N/A 27**；本批对 27 行 N/A 经自检钩子走产品真实路径复测，PG 与 SQLite 双库各一遍，截图 PNG + 数值明细落 `artifacts/parity-interaction/<case>/{postgres,sqlite}/`。本批结论：**PASS 9 / FAIL 9 / 未验证 9**；未验证项须人工开窗或补样例，已单列 `docs/datagrip-window-checklist.md` §四（W-PAR-*），不计入通过。逐条回填与证据路径见 `artifacts/parity-diff/pixel-diff.md` 34 行表（原编号不变、列数不变）。
+> 编辑器修复批次（证据 `artifacts/parity-editor-fix/`）：#16、#17、#18、#20 已由 FAIL 转 **PASS**；当前残留 FAIL 为 #1、#2、#3、#9、#10。
 
 | 区域 | 原编号 | 测点 | 实测结论 | 证据 / 落点 |
 | --- | --- | --- | --- | --- |
@@ -383,11 +384,11 @@
 | 导航 | #11 | 树行高 | **PASS**：MinHeight 28，28±1 内 | 同上 |
 | 页签 | #14 | 关闭按钮热区 | 未验证：热区需悬停/按压量测 | 人工 `W-PAR-14` |
 | 页签 | #15 | 溢出下拉 | 未验证：单页签未触发，当前未实现溢出入口 | 人工 `W-PAR-15` |
-| 编辑器 | #16 | 行号栏宽度 | **FAIL**：51.0 px，超 36–44 | `artifacts/parity-interaction/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt`；落点编辑器左栏边距/折叠槽 |
-| 编辑器 | #17 | 行号栏底色 | **FAIL**：栏底=#FFFFFF=正文，diff 0 不可辨 | 同上；落点行号栏专用底色画刷 |
-| 编辑器 | #18 | 当前行高亮 | **FAIL**：开关开，light 底色差 9 <16 色阶 | 同上；落点当前行专用高亮画刷 |
+| 编辑器 | #16 | 行号栏宽度 | **PASS**：改后 43.0 px（light/dark 一致），落在 36–44；分解 书签 10 + 行号 16 + 分隔 4 + 折叠 13 | `artifacts/parity-editor-fix/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt`、深色 `.../postgres/editor-multiline-dark.detail.txt`；落点 `Tokens.EditorBookmarkMarginWidth` / `EditorFoldingMarginWidth` |
+| 编辑器 | #17 | 行号栏底色 | **PASS**：light `#ECEEF1` diff 19、dark `#26282D` diff 17，与正文可辨 | `artifacts/parity-editor-fix/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt`；落点 `Palette.GutterBackground`，三边栏同铺 |
+| 编辑器 | #18 | 当前行高亮 | **PASS**：light `#EBF0F6` diff 20、dark `#272930` diff 20，整行通栏 | `artifacts/parity-editor-fix/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt`；落点 `Palette.CurrentLineBackground`（独立高亮色，不再复用 SurfaceAlt） |
 | 编辑器 | #19 | 折叠标记 | 未验证：foldingCount=0，无可折叠块 | 人工 `W-PAR-19`，补可折叠样例后复核 |
-| 编辑器 | #20 | 缩进参考线 | **FAIL**：AvaloniaEdit 12.0 未暴露参考线开关/渲染，未实现 | 同上 |
+| 编辑器 | #20 | 缩进参考线 | **PASS**：核实 AvaloniaEdit 12.0.0 无 Guide 渲染成员，经 `EditorIndentGuideRenderer`（`IBackgroundRenderer`）自绘，每缩进级一条；light `#DDE1E6` diff 34、dark `#33363C` diff 32 | `artifacts/parity-editor-fix/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt`；画刷 `Palette.IndentGuide` |
 | 编辑器 | #21 | 光标颜色 | 未验证：CaretBrush 未赋值，回读 none | 人工 `W-PAR-21` |
 | 网格 | #22 | 表头高度 | **PASS**：26.0，26±1 内 | `artifacts/parity-interaction/grid-geometry/{postgres,sqlite}/grid-geometry-light.detail.txt` |
 | 网格 | #23 | 数据行高 | **PASS**：28.0，28±1 标准档 | 同上 |

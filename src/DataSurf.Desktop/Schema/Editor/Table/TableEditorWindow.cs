@@ -163,7 +163,7 @@ internal sealed partial class TableEditorWindow : Window
         _preview.Foreground = Palette.Code;
         _preview.Padding = new Thickness(8, 6, 8, 6);
         _preview.TextArea.TextView.LineTransformers.Add(_previewColorizer);
-        _preview.TextArea.TextView.CurrentLineBackground = Palette.SurfaceAlt;
+        _preview.TextArea.TextView.CurrentLineBackground = Palette.CurrentLineBackground;
         _preview.TextArea.TextView.CurrentLineBorder = new Pen(Brushes.Transparent, 0);
 
         _error.FontSize = 11;
