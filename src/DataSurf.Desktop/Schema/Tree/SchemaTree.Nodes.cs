@@ -136,7 +136,7 @@ internal sealed partial class SchemaTree
                 tip: "schema " + container.Name + " · 单击设为当前 schema");
             containerNode.Tag = new SchemaRef(container.Name);
             containerNode.ContextMenu = BuildContainerMenu(container, session);
-            // 先挂占位，模板才会给 schema 画出展开三角；展开时再换成真实对象组。
+            // 先挂占位，模板才会给 schema 画出展开三角；展开时再载入真实对象组。
             containerNode.Items.Add(Node("载入中…", Palette.Faint));
             parent.Items.Add(containerNode);
 
@@ -433,7 +433,7 @@ internal sealed partial class SchemaTree
                     continue;
                 }
 
-                // 展开时先给个占位，保证三角能点开，再异步换成真实内容
+                // 展开时先给个占位，保证三角能点开，再异步载入真实内容
                 objectNode.Items.Add(Node("载入中…", Palette.Faint));
                 var columnsLoaded = false;
                 objectNode.Expanded += async (_, _) =>

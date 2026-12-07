@@ -23,7 +23,7 @@ internal sealed partial class SchemaTree
             return string.Empty;
         }
 
-        // 连接串按分号或逗号拆分；键值对里的 password/pwd/secret 段替换成占位符。
+        // 连接串按分号或逗号拆分；键值对里的 password/pwd/secret 段以占位符替换。
         var parts = connectionString.Split([';', ','], StringSplitOptions.RemoveEmptyEntries);
         var scrubbed = parts.Select(static part =>
         {
@@ -73,7 +73,7 @@ internal sealed partial class SchemaTree
         ApplyFilter(string.Empty);
     }
 
-    /// <summary>把对象的查询语句送入新控制台页：复用 DDL 入控制台的同一通道，正文换成 SELECT。</summary>
+    /// <summary>把对象的查询语句送入新控制台页：复用 DDL 入控制台的同一通道，正文取 SELECT。</summary>
     internal void OpenObjectQueryInConsole(ObjectRef reference, IDbSession session)
     {
         if (_openDdlInConsole is null)

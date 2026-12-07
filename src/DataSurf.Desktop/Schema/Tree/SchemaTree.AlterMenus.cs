@@ -7,9 +7,7 @@ namespace DataSurf.Desktop.Schema.Tree;
 
 /// <summary>
 /// B-ALTER / B-COLOR 右键菜单装配：结构变更（注释、约束、外键、主键）与对象标记色。
-/// 本分部不改受保护的树文件；合并时在 <c>SchemaTree.Menus.cs</c> 的 <c>BuildObjectMenu</c>
-/// 末尾（<c>AddHierarchyMenuItems(menu, reference, session);</c> 之后，当前第 890 行）接一行：
-/// <c>AddAlterMenuItems(menu, reference, session);</c>
+/// 菜单项由 <c>SchemaTree.Menus.cs</c> 的 <c>BuildObjectMenu</c> 末尾接入。
 /// </summary>
 internal sealed partial class SchemaTree
 {

@@ -13,7 +13,7 @@ namespace DataSurf.Desktop.Shell.Chrome;
 /// </summary>
 internal sealed partial class ShellWindow
 {
-    /// <summary>窗口与任务栏图标，取自 brand/datasurf-icon.svg 栅格化的 512 图。</summary>
+    /// <summary>窗口与任务栏图标，取自 brand/datasurf-icon.svg 栅格化的 512 px 图。</summary>
     private static WindowIcon LoadAppIcon()
     {
         using var stream = AssetLoader.Open(new Uri("avares://DataSurf.Desktop/Assets/appicon.png"));

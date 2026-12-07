@@ -209,8 +209,6 @@ internal sealed partial class ProjectViewPanel : Border
         Closed?.Invoke();
     }
 
-    // ------------------------------------------------------------------ 数据装配
-
     /// <summary>载入当前会话的连接、schema 与对象节点。</summary>
     public async Task LoadAsync(IDbSession? session, string? connectionName, IReadOnlyList<SavedConnection> saved)
     {
@@ -284,8 +282,6 @@ internal sealed partial class ProjectViewPanel : Border
 
     /// <summary>强制刷新：重读目录元数据，不重连。</summary>
     public Task RefreshAsync() => LoadAsync(_session, _connectionName, _saved);
-
-    // ------------------------------------------------------------------ 树动作本体
 
     /// <summary>全部折叠到连接层。</summary>
     public void CollapseAll() => SetExpanded(_view.Items, expand: false);
@@ -362,8 +358,6 @@ internal sealed partial class ProjectViewPanel : Border
         _report(Ui.T("Opened Definition in Console", node.Name));
     }
 
-    // ------------------------------------------------------------------ 选项开关本体
-
     public bool HideEmptySchemas => _viewModel.Options.HideEmptySchemas;
 
     public bool FoldersAlwaysOnTop => _viewModel.Options.FoldersAlwaysOnTop;
@@ -400,8 +394,6 @@ internal sealed partial class ProjectViewPanel : Border
         _viewModel.Options.SortMode = mode;
         _viewModel.SortAll();
     }
-
-    // ------------------------------------------------------------------ 选中与激活
 
     private ProjectNode? SelectedNode() =>
         _view.SelectedItem is TreeViewItem { Tag: ProjectNode node } ? node : null;
@@ -494,8 +486,6 @@ internal sealed partial class ProjectViewPanel : Border
         }
     }
 
-    // ------------------------------------------------------------------ 过滤与可见性
-
     private void ApplyFilter(string? pattern)
     {
         var visible = _viewModel.ApplyFilter(pattern);
@@ -535,8 +525,6 @@ internal sealed partial class ProjectViewPanel : Border
             }
         }
     }
-
-    // ------------------------------------------------------------------ 节点构建
 
     private TreeViewItem BuildNodeItem(ProjectNode node)
     {
@@ -664,22 +652,6 @@ internal sealed partial class ProjectViewPanel : Border
             }
         }
     }
-
-    // ------------------------------------------------------------------ 自检回读
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     private static bool AnyExpanded(IEnumerable<object?> items)
     {

@@ -272,7 +272,7 @@ internal sealed partial class TableDocument
         var issues = _grid.Issues;
         if (issues.Count > 0)
         {
-            // 形状没过就不发请求，用户改到能解析为止
+            // 校验未通过就不发请求，用户改到值能解析为止
             _summary.Text = "有 " + issues.Count + " 处值格式不符：" + string.Join("；", issues.Take(3));
             _summary.Foreground = Palette.Error;
             return;

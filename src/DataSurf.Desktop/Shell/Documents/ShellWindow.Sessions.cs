@@ -122,7 +122,7 @@ internal sealed partial class ShellWindow
     }
 
     /// <summary>
-    /// 切当前 schema。除了改标题，PostgreSQL 还真的改会话的 search_path，
+    /// 切当前 schema。除了改标题，PostgreSQL 还会改会话的 search_path，
     /// 这样未写 schema 的 SQL 也会落到用户刚选的 schema，而不是继续用 public。
     /// </summary>
     private async Task SwitchSchemaAsync(string schema)
@@ -661,7 +661,7 @@ internal sealed partial class ShellWindow
     }
 
     /// <summary>
-    /// M1 只取一个容器做元数据快照：优先 public，其次第一个非系统 schema。
+    /// 只取一个容器做元数据快照：优先 public，其次第一个非系统 schema。
     /// PG 的容器列表里混着 pg_toast_temp_* 这类临时 schema，直接取第一个会拿到空的。
     /// </summary>
     private static async Task<string> PickContainerAsync(IDbSession session)

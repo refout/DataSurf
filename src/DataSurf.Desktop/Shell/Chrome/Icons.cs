@@ -77,7 +77,7 @@ internal static partial class Icons
     public static Control Solid(string name, double size = 16, IBrush? brush = null) =>
         Make(name, size, brush, IconVariant.Filled);
 
-    /// <summary>图标元数据（语义名 → 字形枚举）的有界 LRU 缓存；容量 256，超出淘汰最久未用。</summary>
+    /// <summary>图标元数据（语义名 → 字形枚举）的有界 LRU 缓存；容量 256 条，超出淘汰最久未用。</summary>
     private static readonly BoundedResourceCache<string, Icon> IconCache = new(256);
 
 

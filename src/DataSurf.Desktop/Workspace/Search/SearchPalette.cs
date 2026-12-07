@@ -265,7 +265,7 @@ internal sealed partial class SearchPalette : Border
         Activated?.Invoke(entry);
     }
 
-    /// <summary>空格分隔的每个词都要出现；标题命中的排在详情命中之前。</summary>
+    /// <summary>空格分隔的每个词都要出现；标题命中优先于详情命中。</summary>
     private void Refresh()
     {
         var tokens = (_query.Text ?? string.Empty)
