@@ -710,9 +710,14 @@ internal sealed partial class TableDocument : UserControl
     /// <summary>载入完成后把行数摘要回写给主窗状态栏。</summary>
     internal Action<string>? StatusSink { get; set; }
 
+    /// <summary>限定名：把 schema 与表名都加引号，避免大小写与关键字冲突；schema 为空时退化为裸表名。</summary>
+    internal static string QualifiedName(ISqlDialect dialect, string? schema, string table) =>
+        string.IsNullOrEmpty(schema)
+            ? dialect.Quote(table)
+            : dialect.Quote(schema) + "." + dialect.Quote(table);
+
     /// <summary>限定名：把 schema 与表名都加引号，避免大小写与关键字冲突。</summary>
-    internal string Qualified(string schema, string table) =>
-        string.IsNullOrEmpty(schema) ? Quote(table) : Quote(schema) + "." + Quote(table);
+    internal string Qualified(string schema, string table) => QualifiedName(_session.Dialect, schema, table);
 
     private string Quote(string identifier) => _session.Dialect.Quote(identifier);
 }

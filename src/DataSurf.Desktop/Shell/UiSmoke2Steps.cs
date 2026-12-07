@@ -25,6 +25,15 @@ internal static class UiSmoke2Steps
 
     internal static async Task<(bool Ok, string Detail)> ConnectOkAsync(Smoke2Context context)
     {
+        try
+        {
+            await UiSmoke2Runner.EnsureProbeAsync(context);
+        }
+        catch (Exception ex)
+        {
+            return (false, "probe-bootstrap=" + ex.GetType().Name + ":" + ex.Message);
+        }
+
         var session = await UiSmoke2Runner.EnsureSessionAsync(context);
         if (session is null)
         {

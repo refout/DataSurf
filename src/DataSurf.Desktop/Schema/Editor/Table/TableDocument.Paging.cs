@@ -54,7 +54,7 @@ internal sealed partial class TableDocument
     }
 
     private string CountSql() =>
-        "select count(*) from " + Quote(_schema) + "." + Quote(_table)
+        "select count(*) from " + Qualified(_schema, _table)
         + (string.IsNullOrEmpty(_whereClause) ? string.Empty : " where " + _whereClause) + ";";
 
     private async Task<long?> CountRowsAsync(bool showStatus)

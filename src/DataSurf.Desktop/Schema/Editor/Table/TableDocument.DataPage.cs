@@ -14,6 +14,9 @@ internal sealed partial class TableDocument
         var token = _loadCts.Token;
         _stop.IsEnabled = true;
         _summary.Text = "载入中…";
+        // 重载先丢掉上一轮的结果与列定义：不能在旧行/旧列上追加，否则第二次载入行数翻倍、列残留旧表结构。
+        _lastResult = null;
+        _columns = Array.Empty<ColumnInfo>();
         try
         {
             if (_columns.Count == 0)
@@ -40,7 +43,7 @@ internal sealed partial class TableDocument
                     "该表没有主键，SQL Server 的 offset/fetch 分页必须先排序：点一下列头排序再翻页");
             }
 
-            var baseSelect = "select * from " + Quote(_schema) + "." + Quote(_table)
+            var baseSelect = "select * from " + Qualified(_schema, _table)
                               + (string.IsNullOrEmpty(_whereClause) ? string.Empty : " where " + _whereClause)
                               + (string.IsNullOrEmpty(orderBy) ? string.Empty : " order by " + orderBy);
             var sql = _session.Dialect.Page(baseSelect, limit, _offset) + ";";

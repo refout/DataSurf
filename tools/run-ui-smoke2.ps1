@@ -104,6 +104,19 @@ function Invoke-Smoke2Run([string]$runProvider, [string]$runConnection, [string]
         }
     }
 
+    # 环境隔离：冒烟只认 DS_PROVIDER/DS_CONN 这条临时连接。本机残留的已保存数据源若进结构树，
+    # 展开旧连接会把当前活动会话顶替成别的 provider，后续限定名查询在错会话上报 3F000。
+    # 运行前备份并清空保存连接，进程退出后原样恢复，不改动本机真实数据源。
+    $storeDir = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::ApplicationData)) "DataSurf"
+    $connPath = Join-Path $storeDir "connections.json"
+    $connBak = Join-Path $runOutDir "connections.bak.json"
+    $hadBackup = Test-Path $connPath
+    if ($hadBackup) {
+        Copy-Item $connPath $connBak -Force
+    }
+
+    Set-Content -Path $connPath -Value '{"connections":[]}' -Encoding UTF8
+
     $env:DS_UI_SHOT = Join-Path $runOutDir "final-shell.png"
     $env:DS_UI_SMOKE2 = "1"
     $env:DS_UI_SMOKE2_OUT = $runOutDir
@@ -129,6 +142,14 @@ function Invoke-Smoke2Run([string]$runProvider, [string]$runConnection, [string]
 
     if (-not $proc.HasExited) {
         $proc.WaitForExit(3000) | Out-Null
+    }
+
+    # 还原本机真实保存的数据源。
+    if ($hadBackup) {
+        Copy-Item $connBak $connPath -Force
+    }
+    else {
+        Remove-Item $connPath -Force -ErrorAction SilentlyContinue
     }
 
     $stepLines = @()

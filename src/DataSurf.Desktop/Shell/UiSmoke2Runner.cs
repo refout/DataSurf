@@ -129,12 +129,72 @@ internal static class UiSmoke2Runner
         return fail;
     }
 
+    /// <summary>
+    /// 探针前置预置：在主会话打开前，用临时会话到系统目录确保探针库/schema 存在。
+    /// 幂等：已存在则不报错；SQLite 走临时文件库、PG 沿用既有 demo schema，均无需预置。
+    /// </summary>
+    internal static async Task EnsureProbeAsync(Smoke2Context context)
+    {
+        switch (context.Provider)
+        {
+            case "mysql":
+                await BootstrapAsync(context, StripDatabase(context.Connection),
+                    "create database if not exists datasurf_probe character set utf8mb4");
+                break;
+            case "sqlserver":
+                await BootstrapAsync(context, ReplaceDatabase(context.Connection, "master"),
+                    "if db_id('datasurf_probe') is null create database datasurf_probe");
+                break;
+            default:
+                return;
+        }
+    }
+
+    private static async Task BootstrapAsync(Smoke2Context context, string bootstrapConnection, string statement)
+    {
+        var profile = new ConnectionProfile(context.Provider, "smoke2-bootstrap", bootstrapConnection);
+        await using var session = await context.Window.OpenDemoSessionForTestAsync(profile);
+        await session.ExecuteAsync(statement, CancellationToken.None);
+    }
+
+    /// <summary>从连接串里去掉 Database 段，用于连到服务器本身建库。</summary>
+    private static string StripDatabase(string connection) =>
+        ReplaceDatabase(connection, null);
+
+    /// <summary>把连接串里的 Database 段换成指定库；<paramref name="database"/> 为 null 时移除该段。</summary>
+    private static string ReplaceDatabase(string connection, string? database)
+    {
+        var kept = new List<string>();
+        foreach (var part in connection.Split(';', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var pair = part.Split('=', 2);
+            if (pair[0].Trim().Equals("Database", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            kept.Add(part);
+        }
+
+        if (!string.IsNullOrWhiteSpace(database))
+        {
+            kept.Add("Database=" + database);
+        }
+
+        return string.Join(";", kept);
+    }
+
     /// <summary>确保主会话已连上探针库；连不上返回 null，由各步如实判 FAIL。</summary>
     internal static async Task<IDbSession?> EnsureSessionAsync(Smoke2Context context)
     {
         if (context.Window.SessionForDebug is { } existing)
         {
-            return existing;
+            // 守卫：外壳当前会话的 provider 必须与本次冒烟目标一致；被别的启动路径换成别的库时，
+            // 重连到目标 provider，后续步骤不再沿用错会话（错会话本身是业务缺陷，记入报告）。
+            if (existing.Descriptor.Id.Equals(context.Provider, StringComparison.OrdinalIgnoreCase))
+            {
+                return existing;
+            }
         }
 
         await context.Window.DebugConnectForTestAsync(context.Provider, context.Connection);
