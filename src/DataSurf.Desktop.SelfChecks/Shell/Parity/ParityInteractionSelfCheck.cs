@@ -400,16 +400,23 @@ internal static class ParityInteractionSelfCheck
         report.Record("editorState", state.Replace("\n", " | "));
 
         var gutterWidth = ExtractNumber(state, "gutterWidth=");
-        var gutterBg = ExtractText(state, "viewBackground=");
+        var gutterBg = ExtractText(state, "gutterBackground=");
         var caret = ExtractText(state, "caretColor=");
         var currentLineOn = ExtractText(state, "currentLineHighlight=") == "True";
         var currentLineBg = ExtractText(state, "currentLineBackground=");
         var foldingCount = int.TryParse(ExtractText(state, "foldingCount="), out var folds) ? folds : 0;
+        var guideOn = ExtractText(state, "indentGuides=") == "1";
+        var guideBrush = ExtractText(state, "guideBrush=");
+        var margins = ExtractText(state, "margins=");
+        var guideFlag = guideOn ? 1 : 0;
 
         var bodyBg = $"#{Palette.Background.Color.R:X2}{Palette.Background.Color.G:X2}{Palette.Background.Color.B:X2}";
         var gutterDiff = ChannelDiff(gutterBg, bodyBg);
         var lineDiff = ChannelDiff(currentLineBg, bodyBg);
         var caretDiff = ChannelDiff(caret, bodyBg);
+        var guideDiff = ChannelDiff(guideBrush, bodyBg);
+
+        report.Record("gutterMargins", margins ?? "none");
 
         report.Verdict("16", gutterWidth is null ? "未验证" : Within(gutterWidth.Value, 36, 44) ? "PASS" : "FAIL",
             gutterWidth?.ToString("F1", CultureInfo.InvariantCulture) ?? "未取到",
@@ -423,9 +430,10 @@ internal static class ParityInteractionSelfCheck
         report.Verdict("19", foldingCount > 0 ? "PASS" : "未验证",
             $"foldingCount={foldingCount}", "行号栏右缘对齐行中线",
             foldingCount == 0 ? "样例无可折叠块，折叠槽位置未取样" : "折叠标记数量回读");
-        report.Verdict("20", "FAIL",
-            "AvaloniaEdit 12.0 未暴露缩进参考线开关/渲染成员",
-            "每级一条，浅 ≥2 档", "落点：编辑器缩进参考线渲染未实现");
+        report.Verdict("20", !guideOn ? "FAIL" : guideDiff >= 16 ? "PASS" : "FAIL",
+            $"guides={guideFlag} brush={guideBrush} body={bodyBg} diff={guideDiff}",
+            "每级一条，浅 ≥2 档",
+            guideOn ? "后台渲染器自绘缩进参考线，画刷取 IndentGuide token" : "缩进参考线渲染未挂载");
         report.Verdict("21", caretDiff < 0 ? "未验证" : caretDiff >= 16 ? "PASS" : "FAIL",
             $"caret={caret} body={bodyBg} diff={caretDiff}", "与正文色差 ≥3 色阶，1 px 竖线",
             "光标画刷回读；形状/闪烁未取样");

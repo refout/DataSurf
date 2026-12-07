@@ -25,6 +25,9 @@
 | Accent | `#3574F0` | 主按钮、焦点边 |
 | AccentSoft | `#233558` | 选中页签、树选中 |
 | AccentEdge | `#2D4981` | 页签顶边 |
+| GutterBackground | dark `#26282D` / light `#ECEEF1` | 编辑器行号栏（gutter）底色，与正文分栏可辨 |
+| CurrentLineBackground | dark `#272930` / light `#EBF0F6` | 编辑器当前行高亮底色（独立高亮色，不复用 SurfaceAlt） |
+| IndentGuide | dark `#33363C` / light `#DDE1E6` | 编辑器缩进参考线 |
 
 代码着色另有一组（Code / Keyword / String / Number / Comment / Identifier），也是从同一张截图取的近似值。
 
@@ -39,6 +42,7 @@
 | 圆角 | 3 / 4 | 3 是默认，4 只给品牌方块 |
 | 图标 | 14 / 15 | 14 行内与树、15 按钮 |
 | 结果网格 | 行 24 / 表头 26 / 行号栏 44 | 与 DataGrip 实测一致 |
+| 编辑器边栏 | 书签槽 10 / 折叠槽 13；gutter 总宽 43（区间 36–44） | `Tokens.EditorBookmarkMarginWidth` / `EditorFoldingMarginWidth`；折叠槽由字号等比改为固定槽位 |
 
 ## 为什么是这些数
 

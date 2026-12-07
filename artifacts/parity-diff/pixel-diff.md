@@ -231,6 +231,7 @@
 判定口径：落在阈值容差内记 **PASS**；缺交互态/空态无法取样记 **N/A（待补）**；取样后超出容差记 **FAIL**。SHOTS 批次 **PASS 7 / FAIL 0 / N/A 27**。
 
 PARITY-INTERACTION 批次（自检钩子取证，PG + SQLite 双库各一遍，证据 `artifacts/parity-interaction/`）对原 27 行 N/A 就地复测：**PASS 9**（#4、#6、#11、#22、#23、#24、#25 选中态、#26、#28）、**FAIL 9**（#1、#2、#3、#9、#10、#16、#17、#18、#20）、**未验证 9**（#5、#7、#8、#14、#15、#19、#21、#31、#32，须人工开窗或补样例）。原 34 行阈值表结构与列数不变，下表「实机值/差值/判定/处理」列已按批次结果回填。
+> 后续编辑器修复批次（证据 `artifacts/parity-editor-fix/`）：#16、#17、#18、#20 已由 FAIL 转 **PASS**；当前残留 FAIL 为 #1、#2、#3、#9、#10 五条。
 
 | # | 区域 | 测点 | 参考值 | 实机值（light / dark） | 差值 | 判定 | 处理 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -249,11 +250,11 @@ PARITY-INTERACTION 批次（自检钩子取证，PG + SQLite 双库各一遍，�
 | 13 | 页签 | 活动页签指示条 | 底部 2 px Accent | 实测活动页签下缘蓝色指示条可见，贴页签 | 一致 | **PASS** | 不改 |
 | 14 | 页签 | 关闭按钮热区 | ≥16×16 px | 未验证：关闭钮热区需悬停/按压量测，自检钩子未合成指针 | — | 未验证 | 必须人工开窗悬停关闭钮量热区，见 `docs/datagrip-window-checklist.md` W-PAR-14 |
 | 15 | 页签 | 溢出下拉 | 超宽出现溢出入口 | 未验证：单页签未触发溢出；当前未实现溢出入口 | — | 未验证 | 人工多开 ≥10 页签复核溢出菜单，见 `docs/datagrip-window-checklist.md` W-PAR-15 |
-| 16 | 编辑器 | 行号栏宽度 | 40±4 px | 多行样例回读栏宽 51.0 px（含行号栏+折叠槽边距） | 51 > 44 | **FAIL** | 落点：编辑器左栏边距/折叠槽宽度；证据 `artifacts/parity-interaction/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt` |
-| 17 | 编辑器 | 行号栏底色 | 与正文色差 ≥2 色阶 | 栏底=#FFFFFF=正文，通道差 0，不可辨 | diff=0 | **FAIL** | 落点：行号栏专用底色画刷；证据 `artifacts/parity-interaction/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt` |
-| 18 | 编辑器 | 当前行高亮 | 整行通栏，色差 ≥2 色阶 | 高亮开关开；light `#F6F7F9` vs 正文 `#FFFFFF` 通道差 9 <16 色阶阈值 | diff=9 余量不足 | **FAIL** | 落点：当前行专用高亮画刷加深/加浅；证据 `artifacts/parity-interaction/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt` |
+| 16 | 编辑器 | 行号栏宽度 | 40±4 px | 改后栏宽 43.0 px（light/dark 一致；分解 书签 10 + 行号 16 + 分隔 4 + 折叠 13） | 43 ∈ [36,44] | **PASS** | 落点：书签边栏收敛到 10、折叠边栏由字号等比改为固定槽位 13（`Tokens.EditorBookmarkMarginWidth` / `EditorFoldingMarginWidth`）；证据 `artifacts/parity-editor-fix/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt`、深色 `artifacts/parity-editor-fix/editor-multiline/postgres/editor-multiline-dark.detail.txt` |
+| 17 | 编辑器 | 行号栏底色 | 与正文色差 ≥2 色阶 | 改后 light 栏底 `#ECEEF1` vs 正文 `#FFFFFF` diff=19；dark `#26282D` vs `#191A1C` diff=17 | diff ≥16 | **PASS** | 落点：gutter 专用底色画刷 `Palette.GutterBackground`，行号/书签/折叠三边栏同铺；证据 `artifacts/parity-editor-fix/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt`、深色 `artifacts/parity-editor-fix/editor-multiline/postgres/editor-multiline-dark.detail.txt` |
+| 18 | 编辑器 | 当前行高亮 | 整行通栏，色差 ≥2 色阶 | 改后 light `#EBF0F6` vs 正文 `#FFFFFF` diff=20；dark `#272930` vs `#191A1C` diff=20；整行通栏 | diff ≥16 | **PASS** | 落点：当前行专用画刷 `Palette.CurrentLineBackground`（由复用 `SurfaceAlt` 改为独立高亮色）；证据 `artifacts/parity-editor-fix/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt`、深色 `artifacts/parity-editor-fix/editor-multiline/postgres/editor-multiline-dark.detail.txt` |
 | 19 | 编辑器 | 折叠标记 | 行号栏右缘对齐行中线 | 未验证：样例 foldingCount=0，无可折叠块，折叠槽位置未取样 | — | 未验证 | 补可折叠块（BEGIN/END 或注释块）后复核；见 `docs/datagrip-window-checklist.md` W-PAR-19 |
-| 20 | 编辑器 | 缩进参考线 | 每级一条，浅 ≥2 档 | AvaloniaEdit 12.0 未暴露缩进参考线开关/渲染成员，未实现 | 缺失 | **FAIL** | 落点：编辑器缩进参考线渲染未实现；证据 `artifacts/parity-interaction/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt` |
+| 20 | 编辑器 | 缩进参考线 | 每级一条，浅 ≥2 档 | 改后由后台渲染器自绘，每缩进级一条；light 画刷 `#DDE1E6` vs 正文 diff=34；dark `#33363C` vs `#191A1C` diff=32 | 色差 ≥2 档 | **PASS** | 核实 AvaloniaEdit 12.0.0 仅含缩进策略/缩进尺寸选项、无 Guide 渲染成员，故经 `IBackgroundRenderer`（`EditorIndentGuideRenderer`）自绘，画刷取 `Palette.IndentGuide`；证据 `artifacts/parity-editor-fix/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt`、深色 `artifacts/parity-editor-fix/editor-multiline/postgres/editor-multiline-dark.detail.txt` |
 | 21 | 编辑器 | 光标颜色 | 与正文色差 ≥3 色阶，1 px 竖线 | 未验证：CaretBrush 未赋值，回读 none；形状/闪烁 API 未暴露 | — | 未验证 | 人工开窗核对光标颜色与形状；见 `docs/datagrip-window-checklist.md` W-PAR-21 |
 | 22 | 网格 | 表头高度 | 26±1 px | 在线探针结果集实测表头 26.0（PG/SQLite，8 行 3 列） | 26 ∈ [25,27] | **PASS** | 不改；证据 `artifacts/parity-interaction/grid-geometry/{postgres,sqlite}/grid-geometry-light.detail.txt` |
 | 23 | 网格 | 数据行高 | 28±1 px（标准档） | 实测行高 28.0（PG/SQLite 一致） | 28 ∈ [27,29] | **PASS** | 不改；紧凑档 24 另判；证据 `artifacts/parity-interaction/grid-geometry/{postgres,sqlite}/grid-geometry-light.detail.txt` |

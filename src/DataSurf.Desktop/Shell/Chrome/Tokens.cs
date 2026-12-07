@@ -25,4 +25,11 @@ internal static class Tokens
     // 图标
     public const double Icon = 16;
     public const double IconSmall = 14;
+
+    // 编辑器边栏
+    /// <summary>书签边栏宽度（圆点槽位）。</summary>
+    public const double EditorBookmarkMarginWidth = 10;
+
+    /// <summary>折叠边栏宽度（折叠标记槽位）。</summary>
+    public const double EditorFoldingMarginWidth = 13;
 }
