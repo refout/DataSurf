@@ -221,4 +221,115 @@ public sealed class PlanTreeParserTests
         Assert.False(result.Parsed);
         Assert.NotNull(result.Note);
     }
+
+    [Fact]
+    public void ParsesProbePgJsonFixtureIntoTree()
+    {
+        var text = LoadFixture("pg-json.txt");
+
+        var result = PlanTreeParser.Parse("postgres", text);
+
+        Assert.True(result.Parsed);
+        Assert.Equal(5, result.NodeCount);
+        Assert.Equal("Sort", result.Root!.Operation);
+        Assert.Equal(72, result.Root.EstimatedRows);
+        Assert.Equal(25.35, result.Root.Cost);
+        var scan = result.Nodes.FirstOrDefault(node => node.Operation == "Seq Scan");
+        Assert.NotNull(scan);
+        Assert.Equal("demo_customer", scan!.Object);
+    }
+
+    [Fact]
+    public void ParsesProbePgTextTreeFixtureWithCostAndRows()
+    {
+        var text = LoadFixture("pg-text.txt");
+
+        var result = PlanTreeParser.Parse("postgres", text);
+
+        Assert.True(result.Parsed);
+        Assert.Equal(5, result.NodeCount);
+        Assert.Equal("Sort", result.Root!.Operation);
+        Assert.Equal(72, result.Root.EstimatedRows);
+        Assert.Equal(25.35, result.Root.Cost);
+        var join = Assert.Single(result.Root.Children);
+        Assert.Equal("Hash Join", join.Operation);
+        Assert.Equal(22.95, join.Cost);
+        var scan = result.Nodes.FirstOrDefault(node => node.Object == "demo_order");
+        Assert.NotNull(scan);
+        Assert.Equal(72, scan!.EstimatedRows);
+    }
+
+    [Fact]
+    public void ParsesProbeMysqlJsonFixtureWithOrderingOperation()
+    {
+        var text = LoadFixture("mysql-json.txt");
+
+        var result = PlanTreeParser.Parse("mysql", text);
+
+        Assert.True(result.Parsed);
+        Assert.Equal(6, result.NodeCount);
+        Assert.Equal("Query Block", result.Root!.Operation);
+        Assert.Equal(2.45, result.Root.Cost);
+        var sort = Assert.Single(result.Root.Children);
+        Assert.Equal("Sort", sort.Operation);
+        Assert.Equal(2, sort.Children.Count);
+    }
+
+    [Fact]
+    public void ParsesProbeMysqlTreeFixtureByIndentation()
+    {
+        var text = LoadFixture("mysql-tree.txt");
+
+        var result = PlanTreeParser.Parse("mysql", text);
+
+        Assert.True(result.Parsed);
+        Assert.Equal(5, result.NodeCount);
+        Assert.Equal("Nested loop inner join", result.Root!.Operation);
+        Assert.Equal(4, result.Root.EstimatedRows);
+        Assert.Equal(1.38, result.Root.Cost);
+        Assert.Equal(2, result.Root.Children.Count);
+        Assert.Equal("Sort", result.Root.Children[0].Operation);
+        Assert.Equal("o.amount", result.Root.Children[0].Object);
+        var lookup = result.Root.Children[1];
+        Assert.Equal("Single-row index lookup", lookup.Operation);
+        Assert.Equal("c", lookup.Object);
+        Assert.Equal(1, lookup.EstimatedRows);
+    }
+
+    [Fact]
+    public void ParsesProbeMysqlTraditionalFixtureRows()
+    {
+        var text = LoadFixture("mysql-traditional.txt");
+
+        var result = PlanTreeParser.Parse("mysql", text);
+
+        Assert.True(result.Parsed);
+        Assert.Equal(3, result.NodeCount);
+        Assert.Equal("Select", result.Root!.Operation);
+        Assert.Equal(2, result.Root.Children.Count);
+        Assert.Equal("ALL", result.Root.Children[0].Operation);
+        Assert.Equal("o", result.Root.Children[0].Object);
+        Assert.Equal(4, result.Root.Children[0].EstimatedRows);
+        Assert.Equal("eq_ref", result.Root.Children[1].Operation);
+        Assert.Equal("c", result.Root.Children[1].Object);
+        Assert.Equal(1, result.Root.Children[1].EstimatedRows);
+    }
+
+    private static string LoadFixture(string fileName)
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !Directory.Exists(Path.Combine(dir.FullName, "src")))
+        {
+            dir = dir.Parent;
+        }
+
+        var path = Path.Combine(
+            dir!.FullName,
+            "tests",
+            "DataSurf.Core.Tests",
+            "Console",
+            "PlanSamples",
+            fileName);
+        return File.ReadAllText(path);
+    }
 }

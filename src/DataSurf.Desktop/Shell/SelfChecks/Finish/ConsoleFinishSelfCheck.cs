@@ -4,7 +4,7 @@ using DataSurf.Abstractions;
 using DataSurf.Core.Console;
 using DataSurf.Core.History;
 
-namespace DataSurf.Desktop.Shell.SelfChecks;
+namespace DataSurf.Desktop.Shell.SelfChecks.Finish;
 
 /// <summary>
 /// CONSOLE-FINISH 无人值守自检：四库活库计划树真实节点数、对比三重标识对比度、历史清空与重跑、

@@ -37,6 +37,7 @@ global using DataSurf.Desktop.Shell.Settings;
 global using DataSurf.Desktop.Shell.Windows;
 global using DataSurf.Desktop.Shell.SelfChecks;
 global using DataSurf.Desktop.Shell.Smoke2;
+global using DataSurf.Desktop.Shell.SelfChecks.Finish;
 global using DataSurf.Desktop.Workspace;
 global using DataSurf.Desktop.Workspace.Bookmarks;
 global using DataSurf.Desktop.Workspace.Favorites;

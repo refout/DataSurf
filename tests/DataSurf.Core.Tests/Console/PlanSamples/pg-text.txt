@@ -1,0 +1,9 @@
+﻿
+Sort  (cost=25.17..25.35 rows=72 width=37)
+  Sort Key: o.amount
+  ->  Hash Join  (cost=2.80..22.95 rows=72 width=37)
+        Hash Cond: (c.id = o.customer_id)
+        ->  Seq Scan on demo_customer c  (cost=0.00..15.80 rows=580 width=40)
+        ->  Hash  (cost=1.90..1.90 rows=72 width=13)
+              ->  Seq Scan on demo_order o  (cost=0.00..1.90 rows=72 width=13)
+                    Filter: (amount > '0'::numeric)

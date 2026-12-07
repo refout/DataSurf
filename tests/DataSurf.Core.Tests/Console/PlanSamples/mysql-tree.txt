@@ -1,0 +1,6 @@
+﻿
+-> Nested loop inner join  (cost=1.38 rows=4)
+    -> Sort: o.amount  (cost=0.65 rows=4)
+        -> Filter: ((o.amount > 0.00) and (o.cid is not null))  (cost=0.65 rows=4)
+            -> Table scan on o  (cost=0.65 rows=4)
+    -> Single-row index lookup on c using PRIMARY (cid=o.cid)  (cost=0.325 rows=1)
