@@ -209,21 +209,9 @@ internal sealed partial class ShellWindow
             }
 
             var name = names[index];
-            var current = _grid.SortOrders.ToList();
-            var existing = current.FindIndex(order =>
-                order.Column.Equals(name, StringComparison.OrdinalIgnoreCase));
-            bool? existingDescending = existing >= 0 ? current[existing].Descending : null;
-            var resolved = SortToggle.Resolve(existingDescending, descending, kind);
-            if (existing >= 0)
-            {
-                current[existing] = (name, resolved);
-            }
-            else
-            {
-                current.Add((name, resolved));
-            }
+            var next = SortOrderList.Apply(_grid.SortOrders, name, descending, kind);
 
-            _ = PushOrderingAsync(current);
+            _ = PushOrderingAsync(next.ToList());
             UpdateResultSummary();
         };
         _grid.ClearSortRequested += () =>

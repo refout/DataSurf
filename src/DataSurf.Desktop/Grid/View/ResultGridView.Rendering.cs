@@ -129,26 +129,7 @@ internal sealed partial class ResultGridView
         filter.Flyout = flyout;
         _headerFilters.Add(filter);
 
-        // 排序热区：28×28 透明点击区；箭头与序号画在列名右侧的指示槽里，避免图标被拉伸。
-        var sortButton = new Button
-        {
-            Classes = { "icon" },
-            Width = 28,
-            Height = 28,
-            Padding = new Thickness(0),
-            Background = Brushes.Transparent,
-            BorderThickness = new Thickness(0),
-            Content = new Border { Width = 10, Height = 10 },
-            VerticalAlignment = VerticalAlignment.Center,
-            HorizontalAlignment = HorizontalAlignment.Center,
-        };
-        ToolTip.SetTip(sortButton, Ui.T("Grid Header Gesture Tooltip"));
-        sortButton.PointerPressed += (_, e) =>
-        {
-            HandleHeaderGesture(index, false, e.KeyModifiers.HasFlag(KeyModifiers.Alt),
-                e.KeyModifiers.HasFlag(KeyModifiers.Shift), e.KeyModifiers.HasFlag(KeyModifiers.Control));
-            e.Handled = true;
-        };
+        // 排序热区就在列名右侧的指示槽上（见 SortIndicatorSlot），列名本身只负责选列。
 
         void RefreshHit()
         {
@@ -181,23 +162,63 @@ internal sealed partial class ResultGridView
         };
         DockPanel.SetDock(filter, Dock.Right);
         header.Children.Add(filter);
-        DockPanel.SetDock(sortButton, Dock.Right);
-        header.Children.Add(sortButton);
         header.Children.Add(new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 0,
             VerticalAlignment = VerticalAlignment.Center,
-            Children = { typeGlyph, label, SortIndicatorSlot(order), hit },
+            Children = { typeGlyph, label, SortIndicatorSlot(order, index), hit },
         });
+
+        // 列名与图标之外的表头空白也归到选列，避免点空处毫无反应。
+        header.PointerPressed += (_, e) =>
+        {
+            HandleHeaderGesture(index, false, e.KeyModifiers.HasFlag(KeyModifiers.Alt),
+                e.KeyModifiers.HasFlag(KeyModifiers.Shift), e.KeyModifiers.HasFlag(KeyModifiers.Control));
+            e.Handled = true;
+        };
         return header;
     }
 
-    /// <summary>列名右侧的排序指示槽：未排序留空位保持对齐；多列时与右侧按钮上的指示一致。</summary>
-    private static Control SortIndicatorSlot((bool Descending, int Priority)? order) =>
-        order is null
-            ? new Border { Width = 14, Margin = new Thickness(4, 0, 0, 0) }
-            : SortIndicator(order.Value.Descending, order.Value.Priority);
+    /// <summary>
+    /// 列名右侧的排序指示槽：未排序时画 DataGrip 那种上下双箭头占位，排序后画方向箭头加级别号。
+    /// 槽本身就是排序热区——裸点按不叠加排序，Alt+点叠加。
+    /// </summary>
+    private Control SortIndicatorSlot((bool Descending, int Priority)? order, int index)
+    {
+        var slot = new Button
+        {
+            Classes = { "icon" },
+            Width = 18,
+            Height = 20,
+            Padding = new Thickness(0),
+            Margin = new Thickness(4, 0, 0, 0),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            Content = order is null ? SortMarkerIdle() : SortIndicator(order.Value.Descending, order.Value.Priority),
+        };
+        ToolTip.SetTip(slot, Ui.T("Grid Header Gesture Tooltip"));
+        slot.PointerPressed += (_, e) =>
+        {
+            SortFromIndicator(index, e.KeyModifiers.HasFlag(KeyModifiers.Alt));
+            e.Handled = true;
+        };
+        return slot;
+    }
+
+    /// <summary>未排序态的排序标记：上下两个小实心三角，低对比，和 DataGrip 的初始标记同形。</summary>
+    private static Control SortMarkerIdle() => new Avalonia.Controls.Shapes.Path
+    {
+        Data = Geometry.Parse("M0,4 L4,1 L8,4 Z M0,8 L4,11 L8,8 Z"),
+        Fill = Palette.Faint,
+        Width = 8,
+        Height = 12,
+        Stretch = Stretch.Fill,
+        VerticalAlignment = VerticalAlignment.Center,
+        HorizontalAlignment = HorizontalAlignment.Center,
+    };
 
     /// <summary>DataGrip 表头那种小漏斗；启用筛选时填色，未启用只描边。</summary>
     private static Control FunnelGlyph(IBrush brush, bool filled = false) => new Avalonia.Controls.Shapes.Path
@@ -212,8 +233,8 @@ internal sealed partial class ResultGridView
     };
 
     /// <summary>
-    /// 排序指示：升序画向上实心三角，降序画向下实心三角；多列排序时箭头左侧挂优先级序号。
-    /// 未排序由调用方给空位，这里不画任何箭头。
+    /// 排序指示：升序画向上实心三角，降序画向下实心三角；排序级别号固定在箭头右侧。
+    /// DataGrip 对首列也显示级别 1，所以这里不再按优先级跳过数字。
     /// </summary>
     private static Control SortIndicator(bool descending, int priority)
     {
@@ -232,22 +253,21 @@ internal sealed partial class ResultGridView
         var panel = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 4,
+            Spacing = 2,
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Center,
-        };
-        if (priority > 1)
-        {
-            panel.Children.Add(new TextBlock
+            Children =
             {
-                Text = priority.ToString(CultureInfo.InvariantCulture),
-                FontSize = 9,
-                Foreground = Palette.Accent,
-                VerticalAlignment = VerticalAlignment.Center,
-            });
-        }
-
-        panel.Children.Add(arrow);
+                arrow,
+                new TextBlock
+                {
+                    Text = priority.ToString(CultureInfo.InvariantCulture),
+                    FontSize = 9,
+                    Foreground = Palette.Accent,
+                    VerticalAlignment = VerticalAlignment.Center,
+                },
+            },
+        };
         return panel;
     }
 
