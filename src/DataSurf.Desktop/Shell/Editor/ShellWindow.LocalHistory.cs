@@ -25,16 +25,9 @@ internal sealed partial class ShellWindow
         window.Show(this);
     }
 
-    internal void SnapshotEditorHistoryForTest(string source, string content) =>
-        _editorHistory.Snapshot(source, content);
 
-    internal int LocalHistoryCountForTest(string source) => _editorHistory.List(source).Count;
 
-    internal string? LocalHistoryContentForTest(string source, string id) =>
-        _editorHistory.Read(source, id);
 
-    internal void ShowLocalHistoryForTest() => ShowLocalHistory();
 
-    internal EditorHistoryStore EditorHistoryForTest => _editorHistory;
 
 }

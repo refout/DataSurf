@@ -419,57 +419,20 @@ internal sealed partial class SettingsWindow : Window
 
     // 自检回读钩子
 
-    internal int NodeCountForTest => _nav.ItemsSource is IReadOnlyList<SettingPage> pages ? pages.Count : 0;
 
-    internal int LockedCountForTest => SettingLocks.Sources(_policy).Count;
 
-    internal int SearchResultCountForTest => SettingsSearch.Matches(_entries, _searchQuery).Count;
 
-    internal bool HasPendingChangesForTest => _dirty;
 
-    internal string ThemeModeForTest => _draft.ThemeMode;
 
-    internal Draft DraftForTest => _draft;
 
-    internal UiSettings SettingsForTest => _settings;
 
-    internal IReadOnlyList<SettingEntry> EntriesForTest => _entries;
 
-    internal void SelectPageForTest(string name)
-    {
-        var page = Pages.FirstOrDefault(item => item.Key == name);
-        if (page is not null)
-        {
-            ShowPage(page.Key);
-        }
-    }
 
-    internal void SetSearchQueryForTest(string query)
-    {
-        _navSearch.Text = query;
-    }
 
-    internal bool ApplyForTest()
-    {
-        CommitDraft();
-        return _settings.LastError is null;
-    }
 
-    internal void ResetCurrentPageForTest() => ResetCurrentPage();
 
-    internal string LockSummaryForTest => SettingLocks.Describe(_policy);
 
-    internal void SetThemeModeForTest(string mode)
-    {
-        _theme.SelectedIndex = mode.ToLowerInvariant() switch
-        {
-            "light" => 2,
-            "system" => 0,
-            _ => 1,
-        };
-    }
 
-    internal bool IsDarkForTest => Palette.IsDark;
 
     /// <summary>开窗前的主题口径，Cancel 时还原用。</summary>
     private readonly record struct ThemeBackup(bool Dark)

@@ -15,7 +15,7 @@ public sealed record CopyTargetProfile(string Name, string ProviderId, string Co
 /// 跨库复制对话框：选目标连接与目标表、勾选列映射、查看不兼容告警并选择跳过/强制，
 /// 进度条回传批次进度，完成后给出行数与抽样比对摘要。列表项全部代码构造，不走反射绑定。
 /// </summary>
-internal sealed class CopyTableWindow : Window
+internal sealed partial class CopyTableWindow : Window
 {
     private readonly IDbSession? _source;
     private readonly string _sourceTable;
@@ -244,12 +244,6 @@ internal sealed class CopyTableWindow : Window
         _mappingList.Children.Add(line);
     }
 
-    /// <summary>自检/截图用：切换「清空后写入」口径并刷新按钮文案与配色。</summary>
-    internal void SetTruncateForTest(bool truncate)
-    {
-        _truncateExisting.IsChecked = truncate;
-        _keepExisting.IsChecked = !truncate;
-    }
 
     private void OnTruncateChanged(object? sender, RoutedEventArgs e)
     {

@@ -1,4 +1,3 @@
-using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
 using DataSurf.Core.Editing;
@@ -10,32 +9,6 @@ namespace DataSurf.Desktop.Shell.Chrome;
 /// </summary>
 internal sealed partial class ShellWindow
 {
-    /// <summary>自检用：打印当前表数据页选中行还原出的 INSERT 或 UPDATE 文本，并写一次剪贴板。</summary>
-    internal async Task CopyRowForTestAsync(bool asUpdate)
-    {
-        var document = CurrentTableDoc;
-        if (document is null)
-        {
-            Console.WriteLine("COPY_SQL none");
-            return;
-        }
-
-        var result = document.Result;
-        if (result is null || result.Rows.Count == 0)
-        {
-            Console.WriteLine("COPY_SQL none");
-            return;
-        }
-
-        var row = document.SelectedRowIndex < 0 ? 0 : document.SelectedRowIndex;
-        var sql = asUpdate
-            ? CopyAsSql.Update(document.Schema, document.Table, result, row, document.KeyColumns)
-            : CopyAsSql.Insert(document.Schema, document.Table, result, row);
-        Console.WriteLine("COPY_SQL " + sql);
-
-        var (message, error) = await document.CopyAsync(asUpdate);
-        Console.WriteLine("COPY_CLIP " + (error ? "FAIL " : "PASS ") + message);
-    }
 
     /// <summary>右键"生成 SELECT"：把限定表名的查询接在文档末尾，不执行。</summary>
     private void GenerateSelect(ObjectRef reference)
@@ -130,158 +103,15 @@ internal sealed partial class ShellWindow
         return null;
     }
 
-    /// <summary>无人值守复核用：打开表，改一格，返回可编辑状态。</summary>
-    internal async Task TableEditForTestAsync(string schema, string table, int row, int column, string value)
-    {
-        var document = await OpenTableDocumentAsync(schema, table);
-        if (document is null)
-        {
-            Console.WriteLine("TABLE_EDIT=NO_DOC");
-            return;
-        }
 
-        Console.WriteLine("TABLE_EDIT " + document.DebugEditCell(row, column, value));
-    }
 
-    /// <summary>无人值守复核用：表数据页的列冻结/移动/排序/设 NULL/撤销。</summary>
-    internal async Task TableGridOpsForTestAsync(string schema, string table)
-    {
-        var document = await OpenTableDocumentAsync(schema, table);
-        if (document is null)
-        {
-            Console.WriteLine("TABLE_GRID=NO_DOC");
-            return;
-        }
 
-        Console.WriteLine("TABLE_GRID " + document.DebugGridColumnOps());
-        Console.WriteLine("TABLE_EDITOPS " + document.DebugEditableOps());
-    }
 
-    /// <summary>无人值守复核用：打开表数据页并翻一页。</summary>
-    internal async Task PageForTestAsync(string schema, string table, int direction)
-    {
-        var document = await OpenTableDocumentAsync(schema, table);
-        if (document is null)
-        {
-            Console.WriteLine("PAGE=NO_DOC");
-            return;
-        }
 
-        Console.WriteLine(await document.DebugPageAsync(direction));
-    }
 
-    /// <summary>无人值守复核用：打开表数据页并跳到指定页。</summary>
-    internal async Task PageToForTestAsync(string schema, string table, int page)
-    {
-        var document = await OpenTableDocumentAsync(schema, table);
-        if (document is null)
-        {
-            Console.WriteLine("GOTOPAGE=NO_DOC");
-            return;
-        }
 
-        Console.WriteLine(await document.DebugPageToAsync(page));
-    }
 
-    /// <summary>无人值守复核用：统计表数据页当前筛选下的总行数。</summary>
-    internal async Task CountForTestAsync(string schema, string table)
-    {
-        var document = await OpenTableDocumentAsync(schema, table);
-        if (document is null)
-        {
-            Console.WriteLine("COUNT=NO_DOC");
-            return;
-        }
 
-        Console.WriteLine(await document.DebugCountAsync());
-    }
-
-    /// <summary>无人值守复核用：跳到表数据页最后一页。</summary>
-    internal async Task LastPageForTestAsync(string schema, string table)
-    {
-        var document = await OpenTableDocumentAsync(schema, table);
-        if (document is null)
-        {
-            Console.WriteLine("LASTPAGE=NO_DOC");
-            return;
-        }
-
-        Console.WriteLine(await document.DebugLastPageAsync());
-    }
-
-    /// <summary>无人值守复核用：打印表数据页最近一次执行的 SQL。</summary>
-    internal async Task TableSqlForTestAsync(string schema, string table)
-    {
-        var document = await OpenTableDocumentAsync(schema, table);
-        if (document is null)
-        {
-            Console.WriteLine("TABLESQL=NO_DOC");
-            return;
-        }
-
-        Console.WriteLine("TABLESQL " + document.LastSqlForTest);
-    }
-
-    /// <summary>无人值守复核用：把表数据页的改动提交回库。</summary>
-    internal async Task TableCommitForTestAsync()
-    {
-        var document = CurrentTableDoc;
-        if (document is null)
-        {
-            Console.WriteLine("TABLE_COMMIT=NO_DOC");
-            return;
-        }
-
-        var ok = await document.DebugCommitAsync();
-        Console.WriteLine("TABLE_COMMIT=" + (ok ? "PASS" : "FAIL"));
-    }
-
-    /// <summary>无人值守复核用：打开表并套一个服务端 WHERE。</summary>
-    internal async Task WhereForTestAsync(string schema, string table, string where)
-    {
-        var document = await OpenTableDocumentAsync(schema, table);
-        if (document is null)
-        {
-            Console.WriteLine("WHERE=NO_DOC");
-            return;
-        }
-
-        await document.SetWhereForTestAsync(where);
-    }
-
-    /// <summary>无人值守复核用：打开表并把某一列当外键双击。</summary>
-    internal async Task ForeignKeyForTestAsync(string schema, string table, string column)
-    {
-        var document = await OpenTableDocumentAsync(schema, table);
-        if (document is null)
-        {
-            Console.WriteLine("FK=NO_DOC");
-            return;
-        }
-
-        var index = -1;
-        var result = document.Result;
-        if (result is not null)
-        {
-            for (var i = 0; i < result.Columns.Count; i++)
-            {
-                if (result.Columns[i].Name.Equals(column, StringComparison.OrdinalIgnoreCase))
-                {
-                    index = i;
-                    break;
-                }
-            }
-        }
-
-        Console.WriteLine("FK_KEYS=" + document.ForeignKeysForTest.Count + " FK_COLUMN=" + index);
-        if (index >= 0)
-        {
-            document.ActivateCellForTest(index);
-        }
-
-        await Task.Delay(600);
-        Console.WriteLine("FK_STATUS=" + StatusText);
-    }
 
     private ResultGridView ActiveGrid
     {
@@ -366,12 +196,8 @@ internal sealed partial class ShellWindow
         SetStatus("已关闭单元格查看器");
     }
 
-    /// <summary>自检：打开/关闭最大化查看器并回读是否仍在打开。</summary>
-    internal void ShowCurrentCellForTest() => ShowCurrentCell();
 
-    internal void CloseCellTextViewerForTest() => CloseCellTextViewer();
 
-    internal bool CellTextViewerOpenForTest() => _cellTextViewer is not null;
 
     private async Task SaveCurrentCellAsync()
     {
@@ -613,14 +439,7 @@ internal sealed partial class ShellWindow
         window.Show(this);
     }
 
-    /// <summary>自检：造一段大文本打开查看器。</summary>
-    internal void ShowLargeObjectForTest()
-    {
-        var text = new string('a', 200) + "\n" + new string('b', 100);
-        ShowLargeObject("note", System.Text.Encoding.UTF8.GetBytes(text));
-    }
 
-    internal Window? LargeObjectWindowForTest() => _largeObjectWindow;
 
     private void UpdateEditBar()
     {

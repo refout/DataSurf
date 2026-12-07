@@ -7,7 +7,7 @@ namespace DataSurf.Desktop.Workspace.Bookmarks;
 /// <summary>
 /// 助记符书签选择窗：列出 A–Z，已占用的字母标注行号，点击后把当前行记到该字母槽。
 /// </summary>
-internal sealed class MnemonicBookmarkWindow : Window
+internal sealed partial class MnemonicBookmarkWindow : Window
 {
     private readonly Action<char> _pick;
     private readonly WrapPanel _panel = new();
@@ -52,7 +52,6 @@ internal sealed class MnemonicBookmarkWindow : Window
         Content = body;
     }
 
-    internal void PickForTest(char letter) => Pick(letter);
 
     private void Pick(char letter)
     {

@@ -210,31 +210,11 @@ internal sealed partial class ShellWindow
         return root;
     }
 
-    internal IReadOnlyDictionary<string, BookmarkSlotEntry> LetterSlotsForTest() => ActiveBookmarkSlots();
 
-    internal void SetBookmarkLetterForTest(char letter) => ToggleBookmarkSlot(letter.ToString());
 
-    internal void GoToBookmarkLetterForTest(char letter) => GoToBookmarkSlot(letter.ToString());
 
-    internal void AssignMnemonicForTest(char letter) => ToggleBookmarkSlot(letter.ToString());
 
-    internal bool ToggleBookmarkSlotForTest(string slot) => ToggleBookmarkSlot(slot);
 
-    internal bool GoToBookmarkSlotForTest(string slot) => GoToBookmarkSlot(slot);
 
-    internal string? BookmarkDescriptionForTest(string slot) =>
-        ActiveBookmarkSlots().TryGetValue(slot, out var entry) ? entry.DescriptionOrEmpty : null;
 
-    internal void SetBookmarkDescriptionForTest(string slot, string description)
-    {
-        var slots = ActiveBookmarkSlots();
-        if (!slots.TryGetValue(slot, out var entry))
-        {
-            return;
-        }
-
-        slots[slot] = entry with { Description = description };
-        PersistActiveSlots();
-        RefreshBookmarks();
-    }
 }

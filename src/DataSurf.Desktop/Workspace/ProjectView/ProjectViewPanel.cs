@@ -16,7 +16,7 @@ namespace DataSurf.Desktop.Workspace.ProjectView;
 /// <see cref="IDbSession.GetObjectsAsync"/>），不另写一套对象 SQL；
 /// 双击表 / 视图走既有数据页路径，双击例程走既有 DDL 预览路径。
 /// </summary>
-internal sealed class ProjectViewPanel : Border
+internal sealed partial class ProjectViewPanel : Border
 {
     private readonly Action<string, string> _openTable;
     private readonly Action<ObjectRef> _openDefinition;
@@ -667,40 +667,19 @@ internal sealed class ProjectViewPanel : Border
 
     // ------------------------------------------------------------------ 自检回读
 
-    internal int RootCountForTest => _viewModel.Roots.Count;
 
-    internal int NodeCountForTest => _viewModel.Roots.Sum(static root => Walk(root).Count());
 
-    internal int VisibleObjectCountForTest => _viewModel.VisibleObjectCount();
 
-    internal string? SelectedObjectNameForTest => SelectedNode()?.Name;
 
-    internal ProjectNode? SelectedNodeForTest => SelectedNode();
 
-    internal bool FilterFocusedForTest => _filter.IsFocused;
 
-    internal int ApplyFilterForTest(string text)
-    {
-        _filter.Text = text;
-        return _viewModel.ApplyFilter(text);
-    }
 
-    internal bool LocateForTest(string name) => LocateByName(name);
 
-    internal Task RefreshForTestAsync() => RefreshAsync();
 
-    internal Task EditSelectedSourceForTestAsync() => EditSelectedSourceAsync();
 
-    internal void ActivateSelectedForTest() => ActivateSelected();
 
-    internal ProjectNode? FirstNodeForTest(Func<ProjectNode, bool> predicate) =>
-        _viewModel.Roots.SelectMany(Walk).FirstOrDefault(predicate);
 
-    /// <summary>自检：当前是否所有节点都处于收起状态。</summary>
-    internal bool AllCollapsedForTest => !AnyExpanded(_view.Items);
 
-    /// <summary>自检：容器节点是否全部展开。</summary>
-    internal bool ContainersExpandedForTest => AllContainersExpanded(_view.Items);
 
     private static bool AnyExpanded(IEnumerable<object?> items)
     {

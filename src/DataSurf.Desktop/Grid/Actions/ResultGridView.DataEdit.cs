@@ -52,33 +52,6 @@ internal sealed partial class ResultGridView
         return new BulkApplyResult(changes.Count, "已生成待提交改动");
     }
 
-    internal BulkApplyResult ApplyBulkEditForTest(BulkEditMode mode, object? argument, int column)
-    {
-        var result = _result;
-        if (result is null || column < 0)
-        {
-            return new BulkApplyResult(0, "未定位到可编辑列");
-        }
-
-        var rows = BulkRowIndexes()
-            .Select(index => _rows[index].Values)
-            .ToList();
-        if (rows.Count == 0)
-        {
-            return new BulkApplyResult(0, "没有选中行");
-        }
-
-        var changes = BulkEditPlanner.Plan(rows, column, mode, argument);
-        foreach (var change in changes)
-        {
-            if (change.RowIndex >= 0 && change.RowIndex < _rows.Count)
-            {
-                SetCellValue(change.RowIndex, column, change.Value);
-            }
-        }
-
-        return new BulkApplyResult(changes.Count, "已生成待提交改动");
-    }
 
     /// <summary>
     /// 批量/聚合作用域：有多选行时只取选中行；没有显式多选时覆盖全部可见行（与聚合条默认口径一致）。

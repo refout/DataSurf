@@ -12,7 +12,7 @@ internal sealed record LevelOption(IntrospectionLevel Level, string Label);
 /// 内省级别面板：选择自动 / 继承 / 级别 1–3，并触发模型强制加载或遗忘。
 /// 级别只影响下一次取数范围；切换本身不改数据库。
 /// </summary>
-internal sealed class IntrospectionLevelPanel : Window
+internal sealed partial class IntrospectionLevelPanel : Window
 {
     private readonly ListBox _levels = new();
     private readonly Button _forceLoad = new() { Content = "强制加载模型", MinWidth = 120 };
@@ -93,6 +93,4 @@ internal sealed class IntrospectionLevelPanel : Window
         return panel;
     }
 
-    /// <summary>自检用：当前选中级别。</summary>
-    internal IntrospectionLevel LevelForTest => _current;
 }

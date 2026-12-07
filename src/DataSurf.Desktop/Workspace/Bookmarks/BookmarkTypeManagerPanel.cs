@@ -11,7 +11,7 @@ namespace DataSurf.Desktop.Workspace.Bookmarks;
 /// 以及把书签重写到指定类型。改动直接落进 <see cref="BookmarkTypeModel"/>，
 /// 书签列表窗订阅模型变化后按新颜色 / 分组刷新。
 /// </summary>
-internal sealed class BookmarkTypeManagerPanel : Window
+internal sealed partial class BookmarkTypeManagerPanel : Window
 {
     private readonly BookmarkTypeModel _model;
     private readonly ListBox _list = new();
@@ -69,28 +69,13 @@ internal sealed class BookmarkTypeManagerPanel : Window
         Loaded += (_, _) => Refresh();
     }
 
-    /// <summary>当前类型条数，自检回读用。</summary>
-    internal int TypeCountForTest => _model.Types.Count;
 
-    internal string? SelectedTypeIdForTest => Selected()?.Id;
 
-    internal BookmarkTypeRecord? CreateForTest(string name, string color, string group) =>
-        _model.Create(name, color, group);
 
-    internal bool DeleteSelectedForTest() => DeleteSelected();
 
-    internal bool RenameSelectedForTest(string name) =>
-        Selected() is { } type && _model.Rename(type.Id, name);
 
-    internal bool SetColorSelectedForTest(string color) =>
-        Selected() is { } type && _model.SetColor(type.Id, color);
 
-    internal bool SetGroupSelectedForTest(string group) =>
-        Selected() is { } type && _model.SetGroup(type.Id, group);
 
-    /// <summary>把一条书签重写到选中类型，返回带类型信息的新条目。</summary>
-    internal BookmarkEntry RewriteTypeForTest(BookmarkEntry entry) =>
-        Selected() is { } type ? _model.AssignType(entry, type.Id) : entry;
 
     private void Refresh()
     {

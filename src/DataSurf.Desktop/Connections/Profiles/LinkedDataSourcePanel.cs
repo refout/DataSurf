@@ -20,7 +20,7 @@ internal sealed record ColumnMappingRow(
 /// 预览目标端建表 DDL；映射持久化到 <see cref="LinkedMappingStore"/>，可重载、清除、定位源数据源。
 /// 破坏性建表不在面板内自动执行：只出 DDL 预览，落库须另走明确确认流程。
 /// </summary>
-internal sealed class LinkedDataSourcePanel : Window
+internal sealed partial class LinkedDataSourcePanel : Window
 {
     private readonly IReadOnlyList<SavedConnection> _saved;
     private readonly Func<string, Task<(IDbSession Session, bool Owned)>> _openSession;
@@ -134,26 +134,11 @@ internal sealed class LinkedDataSourcePanel : Window
     /// <summary>自检回读：当前列映射行数。</summary>
     public int MappingRowCount => _mappingRows.Count;
 
-    /// <summary>自检回读：是否判定两表同构。</summary>
-    public bool SameStructureForTest => _sameStructure;
 
-    /// <summary>自检回读：当前 DDL 预览文本。</summary>
-    public string DdlPreviewForTest => _ddlPreviewText;
 
     /// <summary>自检回读：已持久化映射条数（从存储重读）。</summary>
     public int PersistedMappingCount => _store.Count;
 
-    /// <summary>自检装载：选定源/目标连接与表后重建映射与 DDL。</summary>
-    public async Task LoadForTestAsync(string sourceConnection, string sourceTable, string targetConnection, string targetTable)
-    {
-        await SelectAsync(_sourceConn, sourceConnection);
-        await OnSourceConnectionChangedAsync();
-        await SelectAsync(_sourceTable, sourceTable);
-        await SelectAsync(_targetConn, targetConnection);
-        await OnTargetConnectionChangedAsync();
-        await SelectAsync(_targetTable, targetTable);
-        await RebuildMappingAsync();
-    }
 
     private string SourceConnectionName => (_sourceConn.SelectedItem as string) ?? string.Empty;
 
@@ -419,12 +404,7 @@ internal sealed class LinkedDataSourcePanel : Window
             .ToArray();
     }
 
-    /// <summary>自检钩子：保存当前映射到持久化存储。</summary>
-    internal Task PersistMappingForTestAsync() => SaveMappingAsync();
 
-    /// <summary>自检钩子：列出某连接下的表名。</summary>
-    internal async Task<string[]> TableNamesForTestAsync(string connectionName) =>
-        (await TableNamesAsync(connectionName)).ToArray();
 
     private static async Task SelectAsync(ComboBox combo, string value)
     {

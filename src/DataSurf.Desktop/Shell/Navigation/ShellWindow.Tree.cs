@@ -105,23 +105,6 @@ internal sealed partial class ShellWindow
         _diagramWindow = null;
     }
 
-    /// <summary>自检：开图表窗口，截图并报告表数与边数。</summary>
-    internal async Task DiagramForTestAsync(string container, string shot)
-    {
-        if (_session is null)
-        {
-            Console.WriteLine("ER=NO_SESSION");
-            return;
-        }
-
-        var window = new DiagramWindow(_session, container, _settings);
-        _diagramWindow = window;
-        window.Show(this);
-        Console.WriteLine(await window.CaptureForTestAsync(shot));
-        window.Close();
-        _diagramWindow = null;
-        await Task.Delay(200);
-    }
 
     /// <summary>窗口重新获得焦点时对一下文件时间戳；有未保存改动就不覆盖。</summary>
     private async Task CheckExternalChangeAsync()
@@ -189,13 +172,6 @@ internal sealed partial class ShellWindow
         SetStatus("第 " + (document.GetLineByOffset(from).LineNumber) + " 行");
     }
 
-    /// <summary>自检用：打开大纲并打印条目数。</summary>
-    internal void ShowOutlineForTest()
-    {
-        _showOutline.IsChecked = true;
-        ToggleOutlinePanel();
-        Console.WriteLine("OUTLINE count=" + _outline.Count);
-    }
 
     /// <summary>
     /// 全局搜索的索引：已展开的对象、已开的文档、常用命令。
@@ -462,50 +438,12 @@ internal sealed partial class ShellWindow
         SetStatus(hidden.Count == 0 ? "已显示全部模式" : "已隐藏 " + hidden.Count + " 个模式");
     }
 
-    /// <summary>自检用：写入树内搜索词，打印命中数。</summary>
-    internal void TreeFilterForTest(string text)
-    {
-        var hits = _tree.ApplyFilter(text);
-        Console.WriteLine("TREE_FILTER=" + text + " hits=" + hits);
-    }
 
-    /// <summary>自检用：切一次明暗，截图核对两套配色在运行时的效果。</summary>
-    internal void ToggleThemeForTest() => ToggleTheme();
 
-    /// <summary>自检用：直接切到浅色，避免跟随系统判定影响截图口径。</summary>
-    internal void ApplyLightThemeForTest() => ThemeManager.Apply(false);
 
-    /// <summary>自检用：直接切到深色。</summary>
-    internal void ApplyDarkThemeForTest() => ThemeManager.Apply(true);
 
-    /// <summary>自检用：改完偏好后重放一次设置消费侧接线。</summary>
-    internal void ApplySettingsForTest() => ApplySettings();
 
-    /// <summary>自检用：给当前表数据页写入筛选词。</summary>
-    internal void FilterTableForTest(string text)
-    {
-        var table = CurrentTableDoc;
-        if (table is null)
-        {
-            Console.WriteLine("FILTER none");
-            return;
-        }
 
-        table.SetFilterForTest(text);
-        Console.WriteLine("FILTER text=" + text);
-    }
-
-    /// <summary>自检用：打开搜索并写入查询词，可选直接执行第一条。</summary>
-    internal void SearchForTest(string query, bool activate)
-    {
-        OpenSearch();
-        var count = _search.SetQueryForTest(query);
-        Console.WriteLine("SEARCH q=" + query + " count=" + count);
-        if (activate && count > 0)
-        {
-            _search.ActivateForTest();
-        }
-    }
 
     /// <summary>Ctrl+Q：光标处的对象名能对上已载入的对象就出浮层，对不上不猜。</summary>
     private async Task ShowQuickDocAsync()
@@ -546,28 +484,7 @@ internal sealed partial class ShellWindow
         await _quickDoc.ShowAsync(session, target.Container, target.Name, target.Kind);
     }
 
-    /// <summary>无人值守复核用：写入 SQL 并把光标停在某个标识符上再按 Ctrl+Q。</summary>
-    internal async Task QuickDocForTestAsync(string schema, string table)
-    {
-        _editor.Text = "select * from " + schema + "." + table + ";";
-        var offset = _editor.Text.Length - 1;
-        _editor.TextArea.Caret.Offset = offset;
-        _editor.Focus();
-        await ShowQuickDocAsync();
-        await Task.Delay(500);
-        Console.WriteLine("QDOC=" + _quickDoc.IsVisible + " TITLE=" + _quickDoc.ObjectName + " COLUMN=" + _quickDoc.ColumnName);
-    }
 
-    /// <summary>自检：光标停在列名上按 Ctrl+Q。</summary>
-    internal async Task ColumnDocForTestAsync(string schema, string table, string column)
-    {
-        _editor.Text = "select " + column + " from " + schema + "." + table + ";";
-        _editor.TextArea.Caret.Offset = 8;
-        _editor.Focus();
-        await ShowQuickDocAsync();
-        await Task.Delay(500);
-        Console.WriteLine("COLQDOC=" + _quickDoc.IsVisible + " COLUMN=" + _quickDoc.ColumnName + " TITLE=" + _quickDoc.ObjectName);
-    }
 
     /// <summary>无人值守复核用：复制查询页与从剪贴板新建。</summary>
     internal async Task<string> DebugWorkspaceAsync()
@@ -778,37 +695,6 @@ internal sealed partial class ShellWindow
                " ZOOM=" + beforeZoom + "/" + _settings.EditorFontSize;
     }
 
-    /// <summary>自检用：展开第一个表节点的右键菜单，可顺带触发"生成 SELECT"。</summary>
-    internal async Task OpenTreeMenuForTestAsync()
-    {
-        if (_tree.FindFirstObjectNode() is null)
-        {
-            _tree.SetExpanded(true);
-            await Task.Delay(1200);
-        }
-
-        var node = _tree.FindFirstObjectNode();
-        if (node?.ContextMenu is not { } menu)
-        {
-            Console.WriteLine("TREE_MENU node=none");
-            return;
-        }
-
-        var headers = string.Join("|", menu.Items.OfType<MenuItem>().Select(item => item.Header));
-        Console.WriteLine($"TREE_MENU items={menu.Items.Count} headers={headers}");
-
-        if (Environment.GetEnvironmentVariable("DS_UI_TREE_SELECT") == "1")
-        {
-            if (node.Tag is ObjectRef reference)
-            {
-                GenerateSelect(reference);
-            }
-
-            return;
-        }
-
-        menu.Open(node);
-    }
 
     private void ToggleObjectPanel()
     {
@@ -850,25 +736,9 @@ internal sealed partial class ShellWindow
         }
     }
 
-    /// <summary>自检用：整棵树展开，等下层的异步加载完成再截图。</summary>
-    internal void ExpandTreeForTest() => _tree.SetExpanded(true);
 
-    /// <summary>自检用：把隐藏模式补进搜索并查一个词。</summary>
-    internal async Task SearchHiddenForTestAsync(string query)
-    {
-        await LoadHiddenSchemasIntoSearchAsync();
-        var count = _search.SetQueryForTest(query ?? string.Empty);
-        Console.WriteLine("SEARCH_ALL extra=" + _extraSearchEntries.Count + " count=" + count);
-    }
 
-    /// <summary>自检用：隐藏一个模式并回写设置。</summary>
-    internal Task HideSchemaForTestAsync(string schema) =>
-        ApplyHiddenSchemasAsync(_hiddenSchemas.Append(schema).Distinct(StringComparer.OrdinalIgnoreCase).ToArray());
 
-    internal Task ShowAllSchemasForTestAsync() => ApplyHiddenSchemasAsync(Array.Empty<string>());
 
-    internal string HiddenSchemasForTest() => string.Join(",", _hiddenSchemas);
 
-    /// <summary>自检用：单独渲染设置窗。</summary>
-    internal Window CreateSettingsForTest() => new SettingsWindow(_settings, ApplySettings);
 }

@@ -49,7 +49,7 @@ internal sealed class UsageHighlightTransformer : DocumentColorizingTransformer
 /// 把匹配区间写进 <see cref="UsageHighlightTransformer"/> 并重绘编辑器。
 /// 查找复用 <see cref="OccurrenceFinder"/>，词法分类复用 <see cref="SearchContextModel"/>。
 /// </summary>
-internal sealed class UsageHighlightController
+internal sealed partial class UsageHighlightController
 {
     private readonly TextEditor _editor;
     private readonly UsageHighlightTransformer _transformer;
@@ -82,15 +82,6 @@ internal sealed class UsageHighlightController
         return matches.Count;
     }
 
-    /// <summary>自检用：按显式词高亮，不依赖当前选区或光标位置。</summary>
-    internal int HighlightForTest(string needle)
-    {
-        var matches = SearchContextModel.FilterOccurrences(_editor.Text ?? string.Empty, needle, Context);
-        _transformer.SetHighlights(matches);
-        LastHighlightCount = matches.Count;
-        _editor.TextArea.TextView.InvalidateVisual();
-        return matches.Count;
-    }
 
     /// <summary>清除编辑器内的用法高亮。</summary>
     public void ClearHighlight()

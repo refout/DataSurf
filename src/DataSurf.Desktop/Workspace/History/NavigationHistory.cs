@@ -10,7 +10,7 @@ internal sealed record ObjectTarget(string Schema, string Name)
 /// 从历史里走到一半又打开新对象时，裁掉被越过的前进记录。
 /// 与编辑器光标级历史相互独立，只记库对象。
 /// </summary>
-internal sealed class NavigationHistory
+internal sealed partial class NavigationHistory
 {
     private const int MaxEntries = 100;
 
@@ -80,7 +80,5 @@ internal sealed class NavigationHistory
         return true;
     }
 
-    internal int CountForTest => _entries.Count;
 
-    internal int IndexForTest => _index;
 }

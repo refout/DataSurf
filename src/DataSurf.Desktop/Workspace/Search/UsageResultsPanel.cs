@@ -18,7 +18,7 @@ internal sealed record UsageRow(UsageTreeNode Node, int Depth);
 /// 查询逻辑在 Core 层 <see cref="UsageSearch"/>，本类只做装配与交互；
 /// 过滤与分组选择持久化到 <see cref="UiSettings"/>，跨重启保留。
 /// </summary>
-internal sealed class UsageResultsPanel : Window
+internal sealed partial class UsageResultsPanel : Window
 {
     private readonly IDbSession _session;
     private readonly UiSettings _settings;
@@ -102,97 +102,26 @@ internal sealed class UsageResultsPanel : Window
         return panel;
     }
 
-    internal int ResultsCountForTest => _model.TotalCount;
 
-    internal int GroupCountForTest => _model.GroupCount;
 
-    internal int VisibleCountForTest => _model.VisibleCount;
 
-    internal int FilteredCountForTest => _model.FilteredCount;
 
-    internal int TreeDepthForTest => UsageTreeBuilder.Depth(_model.Tree);
 
-    internal int RecentCountForTest => _model.Recent.Count;
 
-    internal UsageGroupingMode CurrentGroupingForTest => _model.Grouping;
 
-    internal UiSettings SettingsForTest => _settings;
 
-    internal string? PreviewForTest => string.IsNullOrWhiteSpace(_previewText) ? null : _previewText;
 
-    internal UsageHit? SelectedHitForTest { get; private set; }
 
-    internal bool IsLoadedForTest => _loaded;
 
-    internal Task RerunForTestAsync() => LoadAsync();
 
-    internal void ToggleSortForTest()
-    {
-        _model.CycleSortMode();
-        RefreshList();
-    }
 
-    internal void SetFilterForTest(UsageFilterKind kind, bool value)
-    {
-        _model.SetFilter(kind, value);
-        Persist();
-        RefreshList();
-    }
 
-    internal void SetGroupingForTest(UsageGroupingMode mode)
-    {
-        _model.SetGrouping(mode);
-        Persist();
-        RefreshList();
-    }
 
-    internal void ExcludeSelectedForTest()
-    {
-        _operatedNode = SelectedNode();
-        _model.ExcludeNode(_operatedNode);
-        RefreshList();
-    }
 
-    internal void IncludeSelectedForTest()
-    {
-        _model.IncludeNode(_operatedNode);
-        RefreshList();
-    }
 
-    internal void RemoveSelectedForTest()
-    {
-        _operatedNode = SelectedNode();
-        _model.RemoveNode(_operatedNode);
-        RefreshList();
-    }
 
-    internal void PersistSettingsForTest()
-    {
-        _model.WriteSettings(_settings);
-        _settings.Save();
-    }
 
-    internal void SelectFirstForTest()
-    {
-        var hitIndex = _rows.FindIndex(static row => row.Node.IsLeaf);
-        if (hitIndex >= 0)
-        {
-            _list.SelectedIndex = hitIndex;
-        }
-    }
 
-    internal UsageHit? ActivateFirstForTest()
-    {
-        var row = _rows.FirstOrDefault(static item => item.Node.IsLeaf);
-        if (row is null)
-        {
-            return null;
-        }
-
-        _list.SelectedIndex = _rows.IndexOf(row);
-        _onJump(row.Node.Hit!);
-        return row.Node.Hit;
-    }
 
     private void BuildLayout()
     {

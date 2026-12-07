@@ -176,21 +176,5 @@ internal sealed partial class SchemaTree
         }
     }
 
-    /// <summary>自检用：取对象 DDL 正文。</summary>
-    internal Task<string?> DdlForTestAsync(ObjectRef reference, IDbSession session) =>
-        SchemaDefinition.GetAsync(
-            session,
-            reference.Container,
-            reference.Name,
-            reference.Kind,
-            CancellationToken.None);
 
-    /// <summary>自检用：取对象依赖条目。</summary>
-    internal Task<IReadOnlyList<DependencyEntry>> DependenciesForTestAsync(ObjectRef reference, IDbSession session) =>
-        SchemaDependencies.LoadAsync(
-            session,
-            reference.Container,
-            reference.Name,
-            reference.Kind,
-            CancellationToken.None);
 }

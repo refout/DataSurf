@@ -1,5 +1,4 @@
 using System.Globalization;
-using AvaloniaEdit;
 using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell.Chrome;
@@ -15,11 +14,8 @@ internal sealed partial class ShellWindow
 
     internal UsageHighlightController UsageController => _usageController;
 
-    internal SearchPalette SearchPaletteForTest => _search;
 
-    internal TextEditor EditorForTest => _editor;
 
-    internal FavoritesModel FavoritesModelForTest => _favoritesModel ??= new FavoritesModel(_settings);
 
     internal async Task<(bool Ok, string Message)> SubmitPendingAsync()
     {

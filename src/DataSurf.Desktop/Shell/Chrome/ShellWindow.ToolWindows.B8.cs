@@ -190,47 +190,21 @@ internal sealed partial class ShellWindow
 
     // ------------------------------------------------------------------ 自检回读
 
-    internal void ActivateProjectToolWindowForTest() => ActivateProjectToolWindow();
 
-    internal void ActivateStructureToolWindowForTest() => ActivateStructureToolWindow();
 
-    internal void ActivateServicesToolWindowForTest() => ActivateServicesToolWindow();
 
-    internal void ActivateRunToolWindowForTest() => ActivateRunToolWindow();
 
-    internal void ActivateProblemsViewToolWindowForTest() => ActivateProblemsViewToolWindow();
 
-    internal void ActivateHierarchyToolWindowForTest() => ActivateHierarchyToolWindow();
 
-    internal bool ProjectViewOpenForTest => _projectView?.IsOpen == true;
 
-    internal bool ProjectViewFilterFocusedForTest => _projectView?.FilterFocusedForTest == true;
 
-    internal bool StructureTreeVisibleForTest => _tree.View.IsVisible;
 
-    internal bool StructureTreeFocusedForTest => _tree.FocusTreeAndReportForTest();
 
-    internal bool ServicesPanelOpenForTest => _servicesPanel is { IsVisible: true };
 
-    internal bool ResultPanelOpenForTest => _resultPanel?.IsVisible == true && !_resultCollapsed;
 
-    internal bool ProblemsViewOpenForTest => _problemsView is { IsVisible: true };
 
-    internal int ProblemsCountForTest => _problemsView?.CountForTest ?? 0;
 
-    internal bool HierarchyWindowOpenForTest => _hierarchyWindow is { IsVisible: true };
 
-    /// <summary>自检：往覆盖层塞一条合成诊断，验证问题列表的汇总与跳转链路。</summary>
-    internal void SeedProblemsDiagnosticForTest()
-    {
-        _overlay.SetDiagnostics(new[]
-        {
-            new SqlDiagnostic(0, 6, "probe", "自检合成诊断：对象不存在", null, SqlDiagnosticSeverity.Error),
-        });
-    }
 
-    internal void ProblemsJumpFirstForTest() => _problemsView?.JumpFirstForTest();
 
-    /// <summary>自检：关闭数据源面板，验证再次激活能重新打开。</summary>
-    internal void CloseServicesPanelForTest() => _servicesPanel?.Close();
 }

@@ -133,25 +133,15 @@ internal sealed partial class ShellWindow
         return item;
     }
 
-    internal string OutputTextForTest => _outputLog.Text ?? string.Empty;
 
-    internal bool ShortenTitlesForTest => _shortenTabTitles;
 
-    internal int FoldedRangeCountForTest => _foldedRangeCount;
 
-    internal string? LastJsonLiteralForTest => _lastJsonLiteral;
 
-    internal void ShowDbmsOutputForTest() => ShowDbmsOutput();
 
-    internal void ClearConsoleOutputForTest() => ClearConsoleOutput();
 
-    internal string? ShowSelectionAsJsonForTest() => ShowSelectionAsJson();
 
-    internal int FoldLinesLikeThisForTest() => FoldLinesLikeThis();
 
-    internal void ToggleShortenTabTitlesForTest() => ToggleShortenTabTitles();
 
-    internal void SelectAllEditorForTest() => _editor.SelectAll();
 
     /// <summary>手工转 JSON 字符串字面量；AOT 下不走反射序列化。</summary>
     private static string ToJsonLiteral(string value)

@@ -6,7 +6,7 @@ using AvaloniaGrid = Avalonia.Controls.Grid;
 
 namespace DataSurf.Desktop.Grid.Filtering;
 /// <summary>按列分组统计：显示每个值的行数，双击某个值就把结果过滤到该值。</summary>
-internal sealed class GridGroupWindow : Window
+internal sealed partial class GridGroupWindow : Window
 {
     internal sealed record Group(string Value, int Count);
 
@@ -109,6 +109,4 @@ internal sealed class GridGroupWindow : Window
     public static Task<string?> ShowAsync(Window owner, string column, IReadOnlyList<Group> groups) =>
         new GridGroupWindow(column, groups).ShowDialog<string?>(owner);
 
-    internal static GridGroupWindow ForTest(string column, IReadOnlyList<Group> groups) =>
-        new(column, groups);
 }

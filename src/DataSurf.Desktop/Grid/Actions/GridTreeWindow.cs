@@ -8,7 +8,7 @@ namespace DataSurf.Desktop.Grid.Actions;
 /// 树形表：按选中列把结果分组，展开后逐行看同级其他列。
 /// 只读视图，不改结果也不重查；对应 DataGrip 的 TreeTable 视图。
 /// </summary>
-internal sealed class GridTreeWindow : Window
+internal sealed partial class GridTreeWindow : Window
 {
     internal sealed record Node(string Value, int Count, IReadOnlyList<string> Lines);
 
@@ -91,6 +91,4 @@ internal sealed class GridTreeWindow : Window
     public static void ShowFor(string column, IReadOnlyList<Node> nodes, Window owner) =>
         new GridTreeWindow(column, nodes).Show(owner);
 
-    internal static GridTreeWindow ForTest(string column, IReadOnlyList<Node> nodes) =>
-        new(column, nodes);
 }

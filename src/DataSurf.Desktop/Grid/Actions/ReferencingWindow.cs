@@ -5,7 +5,7 @@ using Avalonia.Media;
 
 namespace DataSurf.Desktop.Grid.Actions;
 /// <summary>反向引用选择窗：列出指向当前表的子表，双击把生成的 SELECT 放进新查询页。</summary>
-internal sealed class ReferencingWindow : Window
+internal sealed partial class ReferencingWindow : Window
 {
     internal sealed record Option(string Label, string Sql);
 
@@ -93,5 +93,4 @@ internal sealed class ReferencingWindow : Window
     public static Task<string?> ShowAsync(Window owner, IReadOnlyList<Option> options) =>
         new ReferencingWindow(options).ShowDialog<string?>(owner);
 
-    internal static ReferencingWindow ForTest(IReadOnlyList<Option> options) => new(options);
 }

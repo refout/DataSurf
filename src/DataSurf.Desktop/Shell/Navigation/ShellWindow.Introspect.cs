@@ -68,29 +68,15 @@ internal sealed partial class ShellWindow
     /// <summary>打开内省级别与模型面板。</summary>
     private void OpenIntrospectionPanel() => IntrospectionLevelPanel.ShowFor(this, _introspectionLevel);
 
-    internal IntrospectionLevel IntrospectionLevelForTest => _introspectionLevel;
 
-    internal int SnapshotTableCountForTest => _schema.TableCount;
 
-    internal int SnapshotColumnCountForTest => _schema.ColumnCount;
 
-    internal int SnapshotIndexCountForTest => _schema.IndexCount;
 
-    internal void SetIntrospectionLevelForTest(IntrospectionLevel level) => SetIntrospectionLevel(level);
 
-    internal void SetAutoIntrospectionLevelForTest() => SetAutoIntrospectionLevelAction();
 
-    internal void SetInheritedIntrospectionLevelForTest() => SetInheritedIntrospectionLevelAction();
 
-    internal IntrospectionLevel InheritedDefaultForTest => ResolveInheritedDefault();
 
-    internal Task ForceLoadModelForTestAsync() => ForceLoadModelAsync();
 
-    internal void ForgetModelForTest() => ForgetModelAction();
 
-    /// <summary>自检用：结构树本体。</summary>
-    internal SchemaTree TreeForTest => _tree;
 
-    /// <summary>自检用：树里已加载对象。</summary>
-    internal IEnumerable<ObjectRef> TreeLoadedObjectsForTest() => _tree.LoadedObjects();
 }

@@ -38,11 +38,7 @@ internal sealed partial class ShellWindow
 
     private void ActivateProjectView() => _projectView?.ShowPanel();
 
-    internal ProjectViewPanel? ProjectViewPanelForTest => _projectView;
 
-    internal void ActivateProjectViewForTest() => ActivateProjectView();
 
-    internal int TableDocumentCountForTest => _tableDocs.Count;
 
-    internal void RefreshProjectViewForTest() => RefreshProjectView();
 }

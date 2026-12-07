@@ -865,59 +865,14 @@ internal sealed partial class ShellWindow
     /// <summary>自检用：弹出第一条诊断的就地提示。</summary>
     internal void ShowDiagnosticTip() => _overlay.ShowFirst();
 
-    /// <summary>自检用：把第一条带建议的诊断就地改掉，返回改完的 SQL。</summary>
-    internal string ApplyFirstSuggestionForTest()
-    {
-        var text = _editor.Text ?? string.Empty;
-        var first = SqlDiagnostics.Run(text, _schema.Tables)
-            .FirstOrDefault(static diagnostic => diagnostic.Suggestion is not null);
-        if (first is null)
-        {
-            return text;
-        }
 
-        _editor.CaretOffset = first.Start + 1;
-        ApplySuggestionAtCaret();
-        return _editor.Text ?? string.Empty;
-    }
 
-    /// <summary>自检用：关掉第一条提示，返回还剩几条。</summary>
-    internal string DismissFirstHintForTest()
-    {
-        var first = SqlDiagnostics.Run(_editor.Text ?? string.Empty, _schema.Tables)
-            .FirstOrDefault(diagnostic => !IsDismissed(diagnostic));
-        if (first is null)
-        {
-            return "none";
-        }
 
-        _editor.CaretOffset = first.Start + 1;
-        DismissHintAtCaret();
-        return SqlDiagnostics.Run(_editor.Text ?? string.Empty, _schema.Tables)
-            .Count(diagnostic => !IsDismissed(diagnostic))
-            .ToString();
-    }
 
-    /// <summary>自检用：跑一遍停顿诊断并返回当前问题数。</summary>
-    internal void RunDiagnosticsForTest() => RunDiagnostics(silent: true);
 
-    internal int CurrentDiagnosticCountForTest => _overlay.CurrentDiagnostics.Count;
 
-    /// <summary>自检用：光标移到文本末尾。</summary>
-    internal void MoveCaretToEndForTest() =>
-        _editor.TextArea.Caret.Offset = (_editor.Text ?? string.Empty).Length;
 
-    /// <summary>自检用：把光标放到指定偏移。</summary>
-    internal void SetCaretOffsetForTest(int offset) => _editor.TextArea.Caret.Offset = offset;
 
-    /// <summary>自检用：打开当前光标处的补全浮层。</summary>
-    internal Task OpenCompletionForTestAsync() => CompleteAsync(quiet: false);
-
-    /// <summary>自检用：取当前已打开的补全浮层（顶层窗口，主窗位图不包含它）。</summary>
-    internal CompletionWindow? CompletionWindowForTest => _completion;
-
-    /// <summary>自检用：关闭补全浮层。</summary>
-    internal void CloseCompletionForTest() => _completion?.Close();
 
     /// <summary>给无人值守自检用：数一下当前光标处能补出多少候选。</summary>
     internal async Task<int> CountCompletionsAsync()

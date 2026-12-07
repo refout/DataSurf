@@ -12,7 +12,7 @@ namespace DataSurf.Desktop.Editors;
 /// 标记持久化到 <see cref="UiSettings.ColumnLanguageTags"/> 并影响网格与编辑器高亮；
 /// 另提供子查询包装与表达式翻转两个文本变换。复用现有 <c>SetColumnLanguage</c> 标记通道。
 /// </summary>
-internal sealed class LanguageInjectionPanel : Window
+internal sealed partial class LanguageInjectionPanel : Window
 {
     private readonly IDbSession _session;
     private readonly ObjectRef _reference;
@@ -84,11 +84,6 @@ internal sealed class LanguageInjectionPanel : Window
         return panel;
     }
 
-    /// <summary>自检用：某列当前持久化的语言标记；未标记返回空串。</summary>
-    internal string InjectedLanguageForTest(string column) =>
-        _settings.ColumnLanguageTags.TryGetValue(ObjectTagKeys.LanguageColumn(_reference.Name, column), out var language)
-            ? language
-            : string.Empty;
 
     private void BuildLayout()
     {

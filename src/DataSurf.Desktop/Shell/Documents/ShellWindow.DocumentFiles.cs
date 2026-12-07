@@ -1,10 +1,8 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
-using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 
 namespace DataSurf.Desktop.Shell.Chrome;
@@ -347,77 +345,12 @@ internal sealed partial class ShellWindow
         label.Text = doc.Pinned ? "📌 " + title : title;
     }
 
-    /// <summary>自检用：按路径打开、保存，避免依赖文件选择框。</summary>
-    internal async Task OpenFileForTestAsync(string path) => await LoadFileAsync(path);
 
-    internal async Task SaveFileForTestAsync(string path)
-    {
-        _filePath = path;
-        await SaveFileAsync(saveAs: false);
-        Console.WriteLine("FILE_SAVE " + path + " " + (File.Exists(path) ? "PASS" : "FAIL"));
-    }
 
     /// <summary>为 true 时编辑器里有没落盘的改动。</summary>
     internal bool HasUnsavedChanges => !string.Equals(_editor.Text ?? string.Empty, _savedText, StringComparison.Ordinal);
 
-    /// <summary>自检：写三次不同内容再开历史窗口，验证列表、diff 与恢复按钮。</summary>
-    internal async Task FileHistoryForTestAsync(string path)
-    {
-        _editor.Text = "-- v1\nselect 1;\n";
-        await SaveFileForTestAsync(path);
-        _editor.Text = "-- v1\nselect 1;\nselect 2;\n";
-        await SaveFileForTestAsync(path);
-        _editor.Text = "-- v1\nselect 1;\nselect 2;\nselect 3;\n";
-        await SaveFileForTestAsync(path);
-        _editor.Text = "-- v1\nselect 1;\nselect 3;\n";
 
-        var window = new FileHistoryWindow(
-            _fileHistory,
-            path,
-            () => _editor.Text ?? string.Empty,
-            content =>
-            {
-                _editor.Text = content;
-                return Task.CompletedTask;
-            });
-        _historyWindow = window;
-        window.Show(this);
-        await Task.Delay(400);
-        window.SelectForTest(0);
-        Console.WriteLine("FHIST_WINDOW=" + window.Title + " " + window.Bounds.Width + "x" + window.Bounds.Height);
-        if (Environment.GetEnvironmentVariable("DS_UI_FHIST_SHOT") is { Length: > 0 } shot)
-        {
-            var width = (int)Math.Max(window.Bounds.Width, 320);
-            var height = (int)Math.Max(window.Bounds.Height, 240);
-            using var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
-            bitmap.Render(window);
-            bitmap.Save(shot, PngBitmapEncoderOptions.Default);
-            Console.WriteLine("FHIST_SHOT=" + shot);
-        }
-
-        if (Environment.GetEnvironmentVariable("DS_UI_FHIST_RESTORE") == "1")
-        {
-            var versions = _fileHistory.List(path);
-            var oldest = _fileHistory.Read(path, versions[^1].Id) ?? string.Empty;
-            window.Close();
-            await RestoreFileVersionAsync(oldest);
-            var restored = File.ReadAllText(path);
-            Console.WriteLine("FHIST_RESTORE=" + (restored == oldest ? "PASS" : "FAIL")
-                              + " VERSIONS=" + _fileHistory.List(path).Count);
-        }
-    }
-
-    /// <summary>自检用：新建查询页并写入一段文本，返回页签序号。</summary>
-    internal int AddQueryTabForTest(string text)
-    {
-        var index = AddQueryTab();
-        if (!string.IsNullOrEmpty(text))
-        {
-            SetSql(text);
-        }
-
-        return index;
-    }
 
     /// <summary>调试用：当前页签总数。</summary>
     internal int DocumentTabCount => _docOrder.Count;

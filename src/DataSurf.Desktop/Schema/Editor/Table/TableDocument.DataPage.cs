@@ -366,18 +366,7 @@ internal sealed partial class TableDocument
     internal string DebugFilterState =>
         "VISIBLE=" + _grid.VisibleRowCount + " HASFILTER=" + _grid.HasLocalView + " SUMMARY=" + _summary.Text;
 
-    internal async Task SetWhereForTestAsync(string where)
-    {
-        _where.Text = where;
-        _whereClause = where.Trim();
-        _offset = 0;
-        _totalRows = null;
-        await ReloadAsync();
-        Console.WriteLine("WHERE=" + _whereClause + " ROWS=" + (_lastResult?.Rows.Count ?? 0) + " SUMMARY=" + _summary.Text);
-    }
 
-    /// <summary>自检用：直接写入筛选词。</summary>
-    internal void SetFilterForTest(string text) => _filter.Text = text;
 
     /// <summary>被别的表外键跳过来时，只留这一行。</summary>
     public bool FilterToKey(string column, object? value)

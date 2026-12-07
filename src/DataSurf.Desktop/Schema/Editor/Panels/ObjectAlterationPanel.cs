@@ -22,7 +22,7 @@ internal enum AlterPanelMode
 /// DDL 先在预览区生成，执行前走 <see cref="DropConfirmWindow"/> 式确认，
 /// 执行后由 <see cref="AlterationRunner"/> 回读目录验证；面板本身不拼语句。
 /// </summary>
-internal sealed class ObjectAlterationPanel : Window
+internal sealed partial class ObjectAlterationPanel : Window
 {
     private readonly IDbSession _session;
     private readonly ObjectRef _reference;
@@ -90,11 +90,7 @@ internal sealed class ObjectAlterationPanel : Window
         return panel;
     }
 
-    /// <summary>自检用：当前预览区的 DDL 正文。</summary>
-    internal string PreviewDdlForTest => _preview.Text ?? string.Empty;
 
-    /// <summary>自检用：最近一次执行状态明细。</summary>
-    internal string StatusForTest => _status.Text ?? string.Empty;
 
     private void BuildLayout()
     {

@@ -12,7 +12,7 @@ namespace DataSurf.Desktop.Workspace.History;
 /// SQL 编辑器本地历史：左边快照列表（时间戳 + 摘要），右边选中快照原文预览；
 /// 双击或按“恢复”把快照内容写回编辑器。快照由 <see cref="EditorHistoryStore"/> 落盘，跨重启保留。
 /// </summary>
-internal sealed class LocalHistoryWindow : Window
+internal sealed partial class LocalHistoryWindow : Window
 {
     private readonly EditorHistoryStore _store;
     private readonly string _source;
@@ -89,21 +89,11 @@ internal sealed class LocalHistoryWindow : Window
         Opened += (_, _) => Load();
     }
 
-    internal int CountForTest => _entries.Count;
 
-    internal EditorHistoryEntry? SelectedForTest =>
-        _list.SelectedIndex >= 0 && _list.SelectedIndex < _entries.Count
-            ? _entries[_list.SelectedIndex]
-            : null;
 
-    internal string? PreviewForTest => _preview.Text;
 
-    internal void SelectForTest(int index) => _list.SelectedIndex = index;
 
-    internal void LoadForTest() => Load();
 
-    internal string? RestoreSelectedContentForTest() =>
-        SelectedForTest is { } entry ? _store.Read(_source, entry.Id) : null;
 
     private void Load()
     {

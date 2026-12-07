@@ -322,51 +322,24 @@ internal sealed partial class ShellWindow
         return (start, Math.Max(1, end - start));
     }
 
-    internal void SearchMoveToGroupForTest(bool forward) => _search.MoveToGroup(forward);
 
-    internal void SearchCycleTabForTest(bool forward) => _search.CycleTab(forward);
 
-    internal string? SearchActiveKindFilterForTest => _search.ActiveKindFilterForTest;
 
-    internal int SearchSelectedIndexForTest => _search.SelectedIndexForTest;
 
-    internal BookmarksListView? BookmarksListViewForTest { get; private set; }
 
-    internal BookmarksListView BuildBookmarksListViewForTest() => BuildBookmarksListView();
 
-    internal int CaretLineForTest => _editor.TextArea.Caret.Line;
 
-    internal int CaretColumnForTest => _editor.TextArea.Caret.Column;
 
-    internal void SetCaretForTest(int line, int column)
-    {
-        var safeLine = Math.Clamp(line, 1, _editor.Document.LineCount);
-        var maxColumn = _editor.Document.GetLineByNumber(safeLine).Length + 1;
-        _editor.TextArea.Caret.Line = safeLine;
-        _editor.TextArea.Caret.Column = Math.Clamp(column, 1, maxColumn);
-    }
 
-    internal BookmarkViewOptions BookmarkOptionsForTest => _bookmarkOptions;
 
-    internal int BookmarkTabCountForTest => _bookmarkTabs.Count;
 
-    internal void CreateBookmarkOnCaretForTest() => CreateBookmarkOnCaret();
 
-    internal string? AddAnotherBookmarkSlotForTest() => AddAnotherBookmarkSlot();
 
-    internal void BookmarkOpenTabsForTest() => BookmarkOpenTabs();
 
-    internal void SwitcherIterateForTest() => SwitcherIterate();
 
-    internal void ToggleSwitcherChangedOnlyForTest() => ToggleSwitcherChangedOnly();
 
-    internal bool SwitcherChangedOnlyForTest => _switcher.ChangedOnly;
 
-    internal void OpenSearchEverywhereToolbarForTest() => OpenSearchEverywhereToolbar();
 
-    internal void ShowOccurrencesInFileForTest() => PrepareOccurrenceWindow();
 
-    internal int OccurrenceCountForTest => _occurrenceWindow?.CountForTest ?? 0;
 
-    internal BookmarksListView? CurrentBookmarkViewForTest => _bookmarksView;
 }

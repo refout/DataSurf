@@ -7,7 +7,7 @@ namespace DataSurf.Desktop.Shell.Chrome;
 /// </summary>
 /// <typeparam name="TKey">缓存键，须可空安全且可比较。</typeparam>
 /// <typeparam name="TValue">缓存值。</typeparam>
-internal sealed class BoundedResourceCache<TKey, TValue> where TKey : notnull
+internal sealed partial class BoundedResourceCache<TKey, TValue> where TKey : notnull
 {
     private readonly int _capacity;
     private readonly Dictionary<TKey, LinkedListNode<(TKey Key, TValue Value)>> _map;
@@ -62,7 +62,4 @@ internal sealed class BoundedResourceCache<TKey, TValue> where TKey : notnull
         return value;
     }
 
-    /// <summary>自检回读：当前项数、容量、命中、未命中、淘汰。</summary>
-    public (int Count, int Capacity, long Hits, long Misses, long Evictions) StatsForTest() =>
-        (Count, _capacity, Hits, Misses, Evictions);
 }

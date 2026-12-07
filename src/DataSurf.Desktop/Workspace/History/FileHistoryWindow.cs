@@ -11,7 +11,7 @@ namespace DataSurf.Desktop.Workspace.History;
 /// 文件本地历史：左边版本列表，右边该版本与当前内容的 diff，底下恢复按钮。
 /// 恢复动作本身也留一份快照，误恢复还能退回来。
 /// </summary>
-internal sealed class FileHistoryWindow : Window
+internal sealed partial class FileHistoryWindow : Window
 {
     private readonly FileHistoryStore _store;
     private readonly string _filePath;
@@ -167,10 +167,4 @@ internal sealed class FileHistoryWindow : Window
         Close();
     }
 
-    /// <summary>自检：选中第 index 个版本，读出 diff 与恢复按钮文案。</summary>
-    internal void SelectForTest(int index)
-    {
-        _list.SelectedIndex = index;
-        Console.WriteLine("HISTORY_ITEMS=" + _versions.Count + " RESTORE=" + _restoreButton.Content + " DIFF_LINES=" + (_diff.Text ?? string.Empty).Split('\n').Length);
-    }
 }

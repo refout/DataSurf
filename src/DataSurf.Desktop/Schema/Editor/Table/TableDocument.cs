@@ -704,7 +704,6 @@ internal sealed partial class TableDocument : UserControl
     /// <summary>工具条右侧那行统计，外壳把它顺手拿去写状态栏。</summary>
     public string RowSummary => _summary.Text ?? string.Empty;
 
-    internal string LastSqlForTest => _lastSql;
 
     /// <summary>载入完成后把行数摘要回写给主窗状态栏。</summary>
     internal Action<string>? StatusSink { get; set; }

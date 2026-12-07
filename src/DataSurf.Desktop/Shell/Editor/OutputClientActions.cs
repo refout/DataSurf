@@ -99,22 +99,4 @@ internal sealed partial class ShellWindow
         + " rename=" + _outputTabRenameCount
         + " workspace=" + _workspaceForwardCount;
 
-    /// <summary>自检：绕开模态弹窗，直接按所选客户端投递；可选顺带重命名新页签。</summary>
-    internal async Task OutputChannelForTestAsync(string clientKey, string payload, string? renameTo)
-    {
-        _outputClientChoice = clientKey;
-        RouteToOutputClient(clientKey, payload);
-        if (renameTo is not null && _activeQuery is not null)
-        {
-            _activeQuery.Title = renameTo;
-            if (_activeQuery.HeaderText is { } label)
-            {
-                label.Text = renameTo;
-            }
-
-            _outputTabRenameCount++;
-        }
-
-        await Task.CompletedTask;
-    }
 }

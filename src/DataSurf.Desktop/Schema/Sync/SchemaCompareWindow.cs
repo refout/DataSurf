@@ -12,7 +12,7 @@ namespace DataSurf.Desktop.Schema.Sync;
 /// 结构比较：选两条已保存连接，按“仅左 / 仅右 / 不同”列差异，
 /// 生成从左到右的迁移脚本；界面不提供执行按钮。
 /// </summary>
-internal sealed class SchemaCompareWindow : Window
+internal sealed partial class SchemaCompareWindow : Window
 {
     private readonly SessionHost _host;
     private readonly IReadOnlyList<SavedConnection> _connections;
@@ -190,16 +190,8 @@ internal sealed class SchemaCompareWindow : Window
         _summary.Text = string.Empty;
     }
 
-    internal string SummaryForTest => _summary.Text ?? string.Empty;
 
-    internal int DifferenceCountForTest => _list.ItemsSource is string[] rows ? rows.Length : 0;
 
-    internal async Task CompareForTestAsync(int left, int right)
-    {
-        _left.SelectedIndex = left;
-        _right.SelectedIndex = right;
-        await CompareAsync();
-    }
 
     /// <summary>自检：对当前活动会话做自比，快照两侧都取同一会话，断言「无差异」结论。</summary>
     internal async Task CompareLiveSelfAsync(IDbSession session)

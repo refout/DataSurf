@@ -26,7 +26,7 @@ internal enum HierarchyDirection
 /// 数据全部来自 <see cref="SchemaDependencies"/> 真实系统目录；目录不覆盖的方言如实提示，
 /// 不列空树冒充实现。双击表/视图节点交回外壳打开数据页。
 /// </summary>
-internal sealed class HierarchyWindow : Window
+internal sealed partial class HierarchyWindow : Window
 {
     private readonly Action<string, string>? _openTable;
     private readonly IDbSession _session;
@@ -104,30 +104,14 @@ internal sealed class HierarchyWindow : Window
         Opened += async (_, _) => await LoadAsync(direction);
     }
 
-    /// <summary>自检用构造：不挂外壳打开回调，只回读节点与提示文案。</summary>
-    internal static HierarchyWindow ForTest(
-        IDbSession session,
-        ObjectRef root,
-        HierarchyKind kind,
-        HierarchyDirection direction) =>
-        new(null, session, root, kind, direction);
 
-    internal IReadOnlyList<HierarchyNode> UpstreamForTest => _upstream;
 
-    internal IReadOnlyList<HierarchyNode> DownstreamForTest => _downstream;
 
-    internal bool IsUnsupportedForTest => _unsupported;
 
-    internal string? StatusTextForTest => _status.Text;
 
-    internal bool BaseOnThisMethodForTest => _baseToggle.IsChecked == true;
 
-    internal IReadOnlyList<DependencyEntry> EntriesForTest => _entries;
 
-    internal void SetBaseOnThisMethodForTest(bool value) => _baseToggle.IsChecked = value;
 
-    /// <summary>自检用：异步加载一次层次数据。</summary>
-    internal Task LoadForTestAsync(HierarchyDirection direction) => LoadAsync(direction);
 
     private async Task LoadAsync(HierarchyDirection direction)
     {

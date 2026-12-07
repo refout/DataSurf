@@ -1,0 +1,149 @@
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+using DataSurf.Abstractions;
+
+namespace DataSurf.Desktop.Schema.Tree;
+
+internal sealed partial class SchemaTree
+{
+    /// <summary>自检：先激活顶层窗口再聚焦树，回读焦点是否落在树本体或其子元素上。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool FocusTreeAndReportForTest()
+    {
+        var topLevel = TopLevel.GetTopLevel(_view);
+        if (topLevel is Window window)
+        {
+            window.Activate();
+        }
+
+        _view.Focus();
+        var focused = topLevel?.FocusManager?.GetFocusedElement();
+        return focused is Control control &&
+               (ReferenceEquals(control, _view) || control.FindAncestorOfType<TreeView>() is not null);
+    }
+
+    /// <summary>自检用：取对象 DDL 正文。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Task<string?> DdlForTestAsync(ObjectRef reference, IDbSession session) =>
+        SchemaDefinition.GetAsync(
+            session,
+            reference.Container,
+            reference.Name,
+            reference.Kind,
+            CancellationToken.None);
+
+    /// <summary>自检用：取对象依赖条目。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Task<IReadOnlyList<DependencyEntry>> DependenciesForTestAsync(ObjectRef reference, IDbSession session) =>
+        SchemaDependencies.LoadAsync(
+            session,
+            reference.Container,
+            reference.Name,
+            reference.Kind,
+            CancellationToken.None);
+
+    /// <summary>显示全部模式用的入口；隐藏集合为空时等价于刷新。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ClearHiddenForTest() => _hiddenChanged?.Invoke(Array.Empty<string>());
+
+    /// <summary>自检用：按名字找根层的已保存连接节点。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal TreeViewItem? SavedNodeForTest(string name) =>
+        _view.Items.OfType<TreeViewItem>().FirstOrDefault(
+            node => node.Tag is SavedConnection saved
+                    && saved.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>自检用：走一遍菜单同款装配与派发逻辑，回读送出的 DDL 正文。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal async Task OpenDdlInConsoleForTestAsync(ObjectRef reference, IDbSession session) =>
+        await OpenDdlInConsoleAsync(reference, session);
+
+    /// <summary>自检用：列出对象右键菜单的全部文案，核对动作确实挂出。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IReadOnlyList<string> ObjectMenuHeadersForTest(ObjectRef reference, IDbSession session)
+    {
+        var menu = BuildObjectMenu(reference, session);
+        var headers = new List<string>();
+        CollectHeaders(menu.Items);
+        return headers;
+
+        void CollectHeaders(System.Collections.IEnumerable menuItems)
+        {
+            foreach (var entry in menuItems)
+            {
+                if (entry is MenuItem item)
+                {
+                    headers.Add(item.Header?.ToString() ?? string.Empty);
+                    CollectHeaders(item.Items);
+                }
+            }
+        }
+    }
+
+    /// <summary>自检用：列出模式右键菜单的全部文案。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IReadOnlyList<string> ContainerMenuHeadersForTest(ContainerInfo container, IDbSession session)
+    {
+        var menu = BuildContainerMenu(container, session);
+        var headers = new List<string>();
+        CollectHeaders(menu.Items);
+        return headers;
+
+        void CollectHeaders(System.Collections.IEnumerable menuItems)
+        {
+            foreach (var entry in menuItems)
+            {
+                if (entry is MenuItem item)
+                {
+                    headers.Add(item.Header?.ToString() ?? string.Empty);
+                    CollectHeaders(item.Items);
+                }
+            }
+        }
+    }
+
+    /// <summary>自检用：列出数据库节点右键菜单的全部文案，核对“修改授权”入口挂出。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IReadOnlyList<string> DatabaseMenuHeadersForTest(string database)
+    {
+        var menu = BuildDatabaseMenu(database);
+        var headers = new List<string>();
+        CollectHeaders(menu.Items);
+        return headers;
+
+        void CollectHeaders(System.Collections.IEnumerable menuItems)
+        {
+            foreach (var entry in menuItems)
+            {
+                if (entry is MenuItem item)
+                {
+                    headers.Add(item.Header?.ToString() ?? string.Empty);
+                    CollectHeaders(item.Items);
+                }
+            }
+        }
+    }
+
+    /// <summary>自检用：列出已保存连接右键菜单的全部文案。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IReadOnlyList<string> SavedMenuHeadersForTest(SavedConnection saved)
+    {
+        var menu = BuildSavedMenu(saved);
+        var headers = new List<string>();
+        CollectHeaders(menu.Items);
+        return headers;
+
+        void CollectHeaders(System.Collections.IEnumerable menuItems)
+        {
+            foreach (var entry in menuItems)
+            {
+                if (entry is MenuItem item)
+                {
+                    headers.Add(item.Header?.ToString() ?? string.Empty);
+                    CollectHeaders(item.Items);
+                }
+            }
+        }
+    }
+
+}

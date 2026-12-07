@@ -66,6 +66,4 @@ internal sealed partial class ShellWindow
         }
     }
 
-    /// <summary>自检用：当前折叠区数量。</summary>
-    internal int EditorFoldingCountForTest => _foldingManager is null ? 0 : _foldingManager.AllFoldings.Count();
 }

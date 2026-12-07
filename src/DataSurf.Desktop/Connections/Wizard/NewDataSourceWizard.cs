@@ -10,7 +10,7 @@ namespace DataSurf.Desktop.Connections.Wizard;
 /// 新建数据源向导：选驱动类型 → 复用既有连接表单（<see cref="ConnectDialog"/>）填参数并测试连接 →
 /// 命名保存到既有设置存储 → 完成后出现在左侧连接列表。表单控件全部复用，不另起一套。
 /// </summary>
-internal sealed class NewDataSourceWizard : Window
+internal sealed partial class NewDataSourceWizard : Window
 {
     private readonly IReadOnlyList<ProviderDescriptor> _providers;
     private readonly IReadOnlyList<string> _existingNames;
@@ -53,31 +53,10 @@ internal sealed class NewDataSourceWizard : Window
         return wizard.ShowDialog(owner);
     }
 
-    /// <summary>自检用构造：不挂保存回调，只回读驱动列表与选中项。</summary>
-    internal static NewDataSourceWizard ForTest(IReadOnlyList<ProviderDescriptor> providers, IReadOnlyList<string> existingNames) =>
-        new(providers, existingNames, null);
 
-    internal ProviderDescriptor? SelectedForTest => _selected;
 
-    internal SavedConnection? SavedForTest => _saved;
 
-    internal IReadOnlyList<ProviderDescriptor> ProvidersForTest => NewDataSourceWizardModel.OrderProviders(_providers);
 
-    /// <summary>自检用：按 id 选中一个驱动。</summary>
-    internal bool SelectForTest(string providerId)
-    {
-        foreach (var provider in ProvidersForTest)
-        {
-            if (provider.Id.Equals(providerId, StringComparison.OrdinalIgnoreCase))
-            {
-                _selected = provider;
-                _picker.SelectedItem = provider;
-                return true;
-            }
-        }
-
-        return false;
-    }
 
     private void BuildPicker()
     {

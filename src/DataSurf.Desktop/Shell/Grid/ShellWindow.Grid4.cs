@@ -164,10 +164,4 @@ internal sealed partial class ShellWindow
     private string ResolveExpression(SqlExpressionCellValue expr) =>
         _session is null ? expr.RawSql : expr.Resolve(_session.Dialect);
 
-    /// <summary>自检用：按 provider 与连接串直连探针库，不落已保存连接。</summary>
-    internal Task DebugConnectForTestAsync(string providerId, string connectionString)
-    {
-        var profile = new ConnectionProfile(providerId, "grid4-probe", connectionString);
-        return ConnectAsync(profile, remember: false);
-    }
 }

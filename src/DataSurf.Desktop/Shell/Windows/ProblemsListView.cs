@@ -13,7 +13,7 @@ namespace DataSurf.Desktop.Shell.Windows;
 /// 汇总成一行一条的列表，列出严重级别 / 位置 / 消息；双击或回车跳到编辑器对应偏移。
 /// 列表项全部显式构造 TextBlock，不走绑定表达式或 DisplayMemberBinding，AOT/裁剪安全。
 /// </summary>
-internal sealed class ProblemsListView : Window
+internal sealed partial class ProblemsListView : Window
 {
     private readonly ListBox _list = new();
     private readonly TextBlock _status = new();
@@ -116,21 +116,6 @@ internal sealed class ProblemsListView : Window
     private SqlDiagnostic? SelectedDiagnostic() =>
         _list.SelectedItem is Control { Tag: SqlDiagnostic diagnostic } ? diagnostic : null;
 
-    /// <summary>自检回读：当前列表条数。</summary>
-    internal int CountForTest => _diagnostics.Count;
 
-    /// <summary>自检回读：当前选中的诊断。</summary>
-    internal SqlDiagnostic? SelectedForTest => SelectedDiagnostic();
 
-    /// <summary>自检：选中第一条并触发跳转。</summary>
-    internal void JumpFirstForTest()
-    {
-        if (_diagnostics.Count == 0)
-        {
-            return;
-        }
-
-        _list.SelectedIndex = 0;
-        JumpSelected();
-    }
 }

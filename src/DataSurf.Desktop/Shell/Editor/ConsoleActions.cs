@@ -1,7 +1,5 @@
 using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
-using DataSurf.Editor;
-using DataSurf.Sql.Structure;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 /// <summary>
@@ -464,104 +462,37 @@ internal sealed partial class ShellWindow
 
     #region 自检回读
 
-    internal int QueryDocumentCountForTest => _queryDocs.Count;
 
-    internal int HistoryCountForTest => _history.Count;
 
-    internal string EditorTextForTest => _editor.Text ?? string.Empty;
 
-    internal void SetEditorTextForTest(string text)
-    {
-        ClearSnippetStateForTest();
-        SetSql(text);
-    }
 
-    internal void OpenConsoleInPathForTest(string? path) => OpenConsoleInPath(path);
 
-    internal void OpenConsoleForTest() => OpenConsole();
 
-    internal int OpenConsoleNewForTest() => OpenConsoleNew();
 
-    internal void OpenConsoleNewGenerateForTest() => OpenConsoleNewGenerate();
 
-    internal void DuplicateQueryDocumentForTest() => DuplicateQueryDocument();
 
-    internal void ConsoleSplitLineForTest() => ConsoleSplitLine();
 
-    internal void BrowseQueryHistoryForTest() => BrowseQueryHistory();
 
-    internal void ShowWorkspaceHintForTest() => ShowWorkspaceHint();
 
-    internal Task ExecuteMultilineForTestAsync() => ExecuteMultilineAsync();
 
-    internal Task ExecuteCaretPlainForTestAsync() => ExecuteCaretPlainAsync();
 
-    internal Task ExecuteSelectionForTestAsync() => ExecuteSelectionAsync();
 
-    internal Task ExecuteSnippetForTestAsync() => ExecuteSnippetAsync();
 
-    internal Task ExplainAnalyzeRawForTestAsync() => ExplainAnalyzeRawAsync();
 
-    internal Task ExplainPlanRawForTestAsync() => ExplainPlanRawAsync();
 
-    internal void ShowRoleWarehouseChooserForTest() => ShowRoleWarehouseChooser();
 
-    internal Task OpenConsoleAnyForTestAsync(string? savedName = null) => OpenConsoleAnyAsync(savedName);
 
-    internal Task ShowMissingPlanForTestAsync() => ShowMissingPlanAsync();
 
-    internal int QueryDocCountForTest => _queryDocs.Count;
 
-    internal string QueryDocTitleForTest(int index) => _queryDocs[index].Title;
 
-    internal string QueryDocTextForTest(int index) => _queryDocs[index].Text;
 
-    internal void ShowQueryDocForTest(int index) => ShowDocument(index);
 
-    internal void SelectRangeForTest(int start, int length)
-    {
-        _editor.SelectionStart = start;
-        _editor.SelectionLength = length;
-    }
 
-    /// <summary>自检：按语句切分当前控制台，回传条数与各片段，便于核对字符串 / 注释 / GO 边界。</summary>
-    internal string SplitConsoleStatementsForTest()
-    {
-        var text = _editor.Text ?? string.Empty;
-        var ranges = StatementSplitter.Split(text);
-        var slices = ranges.Select(range => text.Substring(range.Start, range.Length).Trim());
-        return "STMT=" + ranges.Count + "|" + string.Join(" ;; ", slices);
-    }
 
-    internal int GridRowCountForTest => _grid.TotalRowCount;
 
-    internal string GridFirstRowForTest()
-    {
-        if (_grid.TotalRowCount == 0)
-        {
-            return string.Empty;
-        }
 
-        var values = _grid.RowValuesAt(0);
-        return string.Join("  ", values.Select(static value => value?.ToString() ?? "NULL"));
-    }
 
-    internal string LastPlanTextForTest => _lastPlan?.Text ?? string.Empty;
 
-    /// <summary>自检：按表 / 列 / 关键字归类当前光标处的补全候选数。</summary>
-    internal async Task<string> CompletionBreakdownForTest()
-    {
-        var text = _editor.Text ?? string.Empty;
-        var items = await new SqlCompletionProvider(_schema.Tables, _session?.Descriptor.Id)
-            .GetAsync(new CompletionRequest(text, _editor.TextArea.Caret.Offset, null, null), CancellationToken.None);
-        var byKind = items.GroupBy(item => item.Kind).ToDictionary(group => group.Key, group => group.Count());
-        return "total=" + items.Count +
-               " table=" + byKind.GetValueOrDefault("table") +
-               " column=" + byKind.GetValueOrDefault("column") +
-               " keyword=" + byKind.GetValueOrDefault("keyword");
-    }
-
-    internal Task RevertAndRollbackForTestAsync() => RevertAndRollbackAsync();
 
     #endregion
 }

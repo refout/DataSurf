@@ -9,7 +9,7 @@ namespace DataSurf.Desktop.Shell.Chrome;
 /// 不依赖系统装没装 Fluent 字体）。语义名到 <see cref="Icon"/> 的映射收在这里，
 /// 界面里只写业务语义（"table"、"lock"），换图标集时只改这张表。
 /// </summary>
-internal static class Icons
+internal static partial class Icons
 {
     private static readonly Dictionary<string, Icon> Map = new(StringComparer.Ordinal)
     {
@@ -80,9 +80,6 @@ internal static class Icons
     /// <summary>图标元数据（语义名 → 字形枚举）的有界 LRU 缓存；容量 256，超出淘汰最久未用。</summary>
     private static readonly BoundedResourceCache<string, Icon> IconCache = new(256);
 
-    /// <summary>自检回读图标缓存命中 / 淘汰统计。</summary>
-    internal static (int Count, int Capacity, long Hits, long Misses, long Evictions) IconCacheStatsForTest() =>
-        IconCache.StatsForTest();
 
     private static FluentIcon Make(string name, double size, IBrush? brush, IconVariant variant) => new()
     {

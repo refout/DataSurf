@@ -14,7 +14,7 @@ public sealed record AddColumnPlan(string ColumnName, string TypeName, bool NotN
 /// 结果网格“加列”确认框：填列名/类型/可空/默认值，预览 <c>ALTER TABLE ... ADD COLUMN</c>；
 /// 可取消，不直接落库。标识符按会话方言引用（PG 双引号、MySQL 反引号、SQL Server 方括号）。
 /// </summary>
-internal sealed class GridAddColumnDialog : Window
+internal sealed partial class GridAddColumnDialog : Window
 {
     private static readonly string[] SuggestedTypes =
     [
@@ -93,7 +93,6 @@ internal sealed class GridAddColumnDialog : Window
     public static Task<AddColumnPlan?> ShowAsync(Window owner, string? schema, string table, SqlDialect dialect) =>
         new GridAddColumnDialog(schema, table, dialect).ShowDialog<AddColumnPlan?>(owner);
 
-    internal string? PreviewForTest => _preview.Text;
 
     private void Confirm()
     {

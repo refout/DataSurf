@@ -8,7 +8,7 @@ namespace DataSurf.Desktop.Schema.Windows;
 /// 选择这条连接要显示哪些 schema。DataGrip 把这项放在数据源属性的 Schemas 页签里，
 /// 这里做成一个可复用的多选窗，勾选结果按连接名落到设置里。
 /// </summary>
-internal sealed class SchemaPickerWindow : Window
+internal sealed partial class SchemaPickerWindow : Window
 {
     private readonly List<(string Name, CheckBox Box)> _items = new();
 
@@ -131,11 +131,6 @@ internal sealed class SchemaPickerWindow : Window
         IReadOnlyList<string> hidden) =>
         new SchemaPickerWindow(connection, all, hidden).ShowDialog<IReadOnlyList<string>?>(owner);
 
-    internal static SchemaPickerWindow ForTest(
-        string connection,
-        IReadOnlyList<string> all,
-        IReadOnlyList<string> hidden) =>
-        new(connection, all, hidden);
 
     private IReadOnlyList<string> Collect() =>
         _items.Where(static item => item.Box.IsChecked != true)

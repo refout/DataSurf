@@ -91,15 +91,7 @@ internal sealed partial class ShellWindow
         SetStatus((forward ? "下一个" : "上一个") + "问题：" + hit.Message + scope);
     }
 
-    /// <summary>自检：回退清单打开次数。</summary>
-    internal int SwitcherFallbackCountForTest => _switcherFallbackCount;
 
-    /// <summary>自检：迭代激活次数。</summary>
-    internal int SwitcherIterateCountForTest => _switcherIterateCount;
 
-    /// <summary>自检：问题项跳转次数。</summary>
-    internal int ProblemNavigatedCountForTest => _problemNavigatedCount;
 
-    /// <summary>自检：当前是否处于“仅未保存修改”过滤。</summary>
-    internal bool RecentEditedChangedOnlyForTest => _switcher.ChangedOnly;
 }

@@ -10,7 +10,7 @@ namespace DataSurf.Desktop.Schema.Windows;
 /// 对象标记色面板：给 schema/表选颜色标签，配置传播规则与跨数据源共享；
 /// 选中即写入 <see cref="UiSettings.ObjectColorTags"/> 并落盘，重启后保留。
 /// </summary>
-internal sealed class ObjectColorTagPanel : Window
+internal sealed partial class ObjectColorTagPanel : Window
 {
     private readonly ObjectRef _reference;
     private readonly UiSettings _settings;
@@ -134,11 +134,6 @@ internal sealed class ObjectColorTagPanel : Window
         return panel;
     }
 
-    /// <summary>自检用：当前对象落库的颜色值；未标记返回空串。</summary>
-    internal string SelectedColorForTest =>
-        _settings.ObjectColorTags.TryGetValue(ObjectTagKeys.ColorObject(_reference.Container, _reference.Name), out var hex)
-            ? hex
-            : string.Empty;
 
     private void Assign(string hex)
     {

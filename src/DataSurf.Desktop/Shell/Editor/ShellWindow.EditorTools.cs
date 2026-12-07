@@ -493,23 +493,8 @@ internal sealed partial class ShellWindow
         RefreshFindMatches();
     }
 
-    /// <summary>自检用：打开查找（可带替换行）浮层。</summary>
-    internal void ShowFindForTest(bool replace) => ShowFind(replace);
 
-    /// <summary>自检用：关闭查找浮层。</summary>
-    internal void CloseFindBarForTest() => CloseFindBar();
 
-    /// <summary>自检用：填充查找/替换框并刷新命中。</summary>
-    internal void PopulateFindForTest(string find, string? replace)
-    {
-        _findBox.Text = find;
-        if (replace is not null)
-        {
-            _replaceBox.Text = replace;
-        }
-
-        RefreshFindMatches();
-    }
 
     private (int Start, int Length)? CurrentSelectionRange() =>
         _editor.SelectionLength > 0 ? (_editor.SelectionStart, _editor.SelectionLength) : null;
@@ -780,8 +765,6 @@ internal sealed partial class ShellWindow
         SetStatus("已格式化");
     }
 
-    /// <summary>自检钩子：格式化当前编辑器文本，等价菜单「格式化 SQL」。</summary>
-    internal void FormatSqlForTest() => FormatSql();
 
     private void ZoomEditor(double delta)
     {
