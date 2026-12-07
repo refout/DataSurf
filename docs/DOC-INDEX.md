@@ -19,6 +19,11 @@
 | `docs/datagrip-actions.txt` | DataGrip 2026.3 内置 action id 基线清单（2866 条） | `datagrip-coverage.md` 台账的基线输入，不单独判定状态 | 2026-12-05 |
 | `docs/architecture-review.md` | 架构盘点、超标目录与拆分批次、分层落地检查项 | 目录拆分批次与分层检查项依据；行数 / 方法门槛以 `code-layout.md` 为准 | 2026-12-07 |
 | `docs/cleanup-log.md` | 历次文档、分支、缓存与证据归位的清理记录 | 清理动作与去向的追溯记录 | 2026-12-07 |
+| `docs/index.md` | 官方文档功能矩阵的三个入口与覆盖统计 | 文档驱动复刻的阅读顺序 | 2026-12-07 |
+| `docs/datagrip-doc-feature-matrix.md` | DataGrip 2026.3 官方文档 11 个主题 × 我们侧实现状态的 5 列矩阵（210 行） | **官方文档口径的唯一映射表**；判定与代码落点以本文为准 | 2026-12-07 |
+| `docs/datagrip-doc-deltas.md` | 官方文档与我们侧实现的硬冲突差异（D1–D17） | 文档语义与实现分歧的唯一清单；修复或放弃必须在此登记 | 2026-12-07 |
+| `docs/datagrip-window-checklist.md` | 必须开窗人工验证的条目（W1–W25） | 开窗取证任务清单依据 | 2026-12-07 |
+| `docs/quality-audit-20261207.md` | 只读代码质量审计（Q-01–Q-15，含实测证据） | 代码质量整改项的来源清单；修完逐条销账 | 2026-12-07 |
 
 ## 归档区（archived，只读）
 
