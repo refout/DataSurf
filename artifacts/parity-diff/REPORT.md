@@ -55,6 +55,7 @@
 - `shots-light/_baseline-light.png`、`shots-dark/_baseline-dark.png`：改前基线对照。
 - `tools/analyze_ref.py`、`tools/analyze_ours.py`：参考图/实机带高与采样分析脚本；`tools/crop_regions.py`：区域裁切脚本。
 - 待补：150% / 200% 主窗各一张；在线结果集网格三态截图。
+- 时效说明：现有 light/dark 主窗与区域截图是 rebase 到 #43 之前的二进制所采；#43 编辑器设置接线与样式改动后的实机复核，列入待补第 5/9 类，桌面空闲后重拍。
 
 ## 边界与禁区
 
