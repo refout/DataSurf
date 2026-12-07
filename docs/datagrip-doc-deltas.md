@@ -155,6 +155,14 @@
 - **处置**：`缺功能（进 backlog）`；补 Save 策略，选「不保存」时口令不落盘。
 - **分类**：缺功能（进 backlog）。
 
+### D18 结果工具窗快捷键口径错位
+
+- **文档说法**（`guided-tour-around-the-user-interface.html#tool-windows`）：To open the Database Output tool window, press Alt+8.
+- **我们现状**：Alt+8 绑定 `ActivateServicesToolWindow`（数据源 / Services 面板）；Alt+0 绑定 `ActivateRunToolWindow`（结果网格，即 Database Output 类比）`Shell/Chrome/ShellWindow.Keyboard.cs:75-82`；菜单文案「运行 / 结果 Alt+0」`Shell/ShellWindow.Menus.cs:771`。
+- **差异**：同一 Alt+8 在 DG 是结果窗，我方是 Services 窗；结果窗占用 Alt+0。工具窗快捷键映射与文档口径不一致。
+- **处置**：`待开窗核对后裁决`；若对齐 DG，需把结果窗改绑 Alt+8，Services 面板另择未占用快捷键，并同步菜单文案与台账 action 绑定记录。
+- **分类**：语义口径差异（快捷键映射，待裁决）。
+
 ## 三、待第二阶段静态核对的条目
 
 - 菜单入口 → 实现链路抽查：`已实现` 行的 action 是否能从 UI 入口走到实现、符号是否存在、有无半截实现（方法在但无人调用）。

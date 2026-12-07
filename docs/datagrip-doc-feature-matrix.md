@@ -2,9 +2,9 @@
 
 - 取证渠道：仅 JetBrains 官方 `jetbrains.com/help/datagrip` 与 `jetbrains.com.cn/help/datagrip`；优先 `/2026.3/` 版本化 URL；取不到版本化页时记「版本无关页 + 抓取日期」。
 - 目录入口：一律从 `https://www.jetbrains.com/help/datagrip/2026.3/getting-started.html` 逐层进入，不猜 URL；目录有条目但页面取不到的，在状态列注明。
-- 对齐台账：`docs/datagrip-coverage.md`（539 条数据库核心域 action）。能映射的填 action id 并标「台账已收口」；映射不上的汇总到本文末「台账遗漏」一节。
+- 对齐台账：`docs/datagrip-coverage.md`（539 条数据库核心域 action）。能映射的填 action id 并标「台账已收口」；映射不上的汇总到本文末「台账遗漏（首轮）」表与 `docs/datagrip-ledger-gaps.md`（第三轮文档驱动清单）。
 - 原文归档：关键段落英文原词落 `artifacts/datagrip-docs/<topic>.md`，本矩阵「文档原文要点」列保留英文原词，不翻译。
-- 基线：首轮 worktree `C:\ds-wt-docmatrix`，分支 `docs/datagrip-feature-matrix`，基线 commit `e6c590a`；第二轮 worktree `C:\ds-wt-docmatrix2`，分支 `docs/datagrip-feature-matrix-r2`，基于 `origin/main`（`eb35d04`）。
+- 基线：首轮 worktree `C:\ds-wt-docmatrix`，分支 `docs/datagrip-feature-matrix`，基线 commit `e6c590a`；第二轮 worktree `C:\ds-wt-docmatrix2`，分支 `docs/datagrip-feature-matrix-r2`，基于 `origin/main`（`eb35d04`）；第三轮 worktree `C:\ds-wt-docmatrix3`，分支 `docs/datagrip-matrix-r3`，基于最新 `origin/main`。
 
 ## 状态图例
 
@@ -33,7 +33,7 @@
 10. Modify source code
 11. User files
 
-> 首轮交付：第 1、2 节完整行；第二轮补全第 3–11 节。全量总行数目标 200–300。
+> 首轮交付：第 1、2 节完整行；第二轮补全第 3–11 节；第三轮逐节比对子页补面 44 行。当前矩阵 254 数据行，全量总行数目标 200–300。
 
 ---
 
@@ -93,6 +93,23 @@
 | 数据提取器（内置格式 / 自定义脚本 / CSV Formats 对话框） | `data-extractors.html` | Predefined scripts … SQL Inserts, SQL Updates, Where Clause, CSV, TSV, Pipe-separated, Excel, HTML, JSON, Markdown, XML … Create them using Groovy or JavaScript. | 部分 | `Console.TableResult.ExportToClipboard` / `CopyColumnName` 等（台账已收口）；`src/DataSurf.Desktop/Grid/Export/CsvExportOptionsWindow.cs`；缺：XLSX / HTML / Markdown / XML 提取器、脚本自定义提取器 API、CSV Formats 对话框全套配置 |
 | 整表复制到剪贴板（不受页大小限制） | `cells.html#context-menu` | Export Table to Clipboard: Copy the whole table to the clipboard. This action does not depend on Limit page size to setting. | 未做 | 台账无映射；整表（跨页）复制到剪贴板未落地 |
 | 比较两个结果集（Compare Data 选第二个结果集） | `viewing-query-results.html#compare-two-result-sets` | In the Database Output tool window, click Compare Data, and select the result set that you want to add to diff. | 部分 | `src/DataSurf.Desktop/Grid/Export/ResultCompareWindow.cs`；结果集间 diff 入口与 Tolerance 待静态复核 |
+| 恢复默认列宽（Reset Columns Width） | `tables-view-data.html#fit-columns-to-window` | To restore the default column widths, select Reset Columns Width from the same context menu. | 已实现 | `ResetColumnWidths` `src/DataSurf.Desktop/Grid/View/ResultGridView.Columns.cs:286`；菜单 `ResultGridView.HeaderMenu.cs:87`、`ResultGridView.Interaction.cs:581` |
+| 列管理弹窗快捷键与导航（Ctrl+F12；Space 显隐；Alt+↑↓ 调序；Enter 定位列） | `tables-view-data.html#manage-columns` | To open the popup, click Manage Columns… or press Ctrl+F12. Select columns and press Space to toggle their visibility. Reorder with Alt+↑ or Alt+↓. Press Enter or double-click to navigate to the column in the grid. | 部分 | 列面板 `src/DataSurf.Desktop/Grid/Columns/GridColumnsWindow.cs:18`；缺：Ctrl+F12 快捷键、Space 批量显隐、Alt+↑↓ 调序、Enter 跳列定位（待静态复核） |
+| 聚合算子清单与自定义聚合脚本（AVG/COUNT/MAX/MIN/SUM/MEDIAN…；Go to Scripts Directory） | `tables-view-data.html#aggregate-view` | Click the gear icon on the Aggregates tab to view, enable, and disable aggregates. To access the bundled aggregator, select Go to Scripts Directory. You can create your own aggregate scripts. | 部分 | 聚合条 `src/DataSurf.Desktop/Grid/Editing/ResultGridView.Aggregate.cs:34`、`:47`、`:420` 复制聚合口径；缺：内置算子清单（MEDIAN/方差等）、脚本目录入口、自定义聚合脚本加载 |
+| 记录视图单 / 双列布局切换（Ctrl+Shift+Enter；面板设置切布局） | `tables-view-data.html#single-record-view` | Press Ctrl+Shift+Enter. For the single record view, there are two layouts: single-column and two-column. Switch by clicking Single record view settings. | 部分 | `src/DataSurf.Desktop/Grid/Actions/GridRecordWindow.cs:19`；缺：单 / 双列布局切换设置、Ctrl+Shift+Enter 快捷键 |
+| 分页页大小选择列表（10/100/250/500/1000/All/Custom/Change Default） | `rows.html#set-the-number-of-rows-in-the-data-editor` | Click the current row range in the grid pagination control and select the desired value from the Page Size list: 10, 100, 250, 500, 1,000, All, Custom…, Change Default. | 部分 | `src/DataSurf.Desktop/Grid/View/ResultGridView.Paging.cs:102` `PageSize`、`:126` `PageStatus`；缺：页大小下拉档位、All 不分页、Custom 与 Change Default 入口 |
+| 多行选中（行号槽点击 + Ctrl 点选多行） | `rows.html#delete-a-row` | To select multiple rows, click numbers in the gutter. Also, you can press Ctrl and click the necessary rows. | 未做 | 无对应实现；网格当前为单选行，无行号槽多选 |
+| 单元格 Change Display Type（按值类型切换显示格式） | `rows.html#manipulating-rows` | Change Display Type in the cell context menu. | 未做 | 无对应实现 |
+| 单元格级提取器切换（Change Data Extractor；按提取器复制单项值） | `rows.html#manipulating-rows` | Change Data Extractor (CSV); Copy Using Data Extractor (CSV). | 部分 | 提取器视图 `src/DataSurf.Desktop/Grid/Actions/GridExtractorWindow.cs:22`；缺：单元格级提取器切换与按提取器复制单项值 |
+| 设置：Use custom font（数据区专用字体，不含控制台与 SQL 文件） | `settings-tools-database-data-views.html#data-presentation` | Use custom font: set the dedicated font for your data. The font is applied for query results and data editor, not for query consoles and your SQL files. | 部分 | 网格字号 `src/DataSurf.Core/Settings/UiSettings.cs:60` `GridFontSize`、编辑器字体族 `:169`；缺：数据区专用字体族设置项 |
+| 设置：Alternate row colors（隔行交替底色） | `settings-tools-database-data-views.html#data-presentation` | Alternate row colors: select this checkbox to make the table row colors alternate between two kinds of colors. | 未做 | 无对应实现；渲染无隔行底色分支 |
+| 设置：Automatically detect binary values（二进制默认显示类型探测） | `settings-tools-database-data-views.html#data-presentation` | Automatically detect binary values: enables the default display type for binary values. | 部分 | 二进制显示 `src/DataSurf.Core/Settings/UiSettings.cs:223` `BinaryDisplay`（hex/base64/decimal）；缺：按值自动探测显示类型的口径 |
+| 设置：Show geometry values as hex strings（几何值 WKT / 十六进制切换） | `settings-tools-database-data-views.html#data-presentation` | Show geometry values as hex strings: enables displaying geometry data as WKT or hexadecimal strings. | 未做 | 无对应实现 |
+| 设置：Edit array values as text（数组按纯文本编辑，替代专用网格） | `settings-tools-database-data-views.html#data-presentation` | Edit array values as text: enables editing array values as plain text instead of using the dedicated grid in the Value editor. | 未做 | 无对应实现；值编辑器 `src/DataSurf.Desktop/Grid/Editing/CellTextWindow.cs:40` 无数组分支 |
+| 设置：Display temporal data in time zone（日期时间按指定时区显示） | `settings-tools-database-data-views.html#data-presentation` | Display temporal data in time zone: set the time zone to display the date and time data in. | 已实现 | `src/DataSurf.Core/Settings/UiSettings.cs:48` `TimeZone`；连接级 `SavedConnection.TimeZone`；网格换算 `src/DataSurf.Desktop/Grid/View/ResultGridView.Rendering.cs:379`；解析 `src/DataSurf.Desktop/Shell/Documents/ShellWindow.Sessions.cs:608` |
+| 提取器默认持久化（上次选中提取器成为新页签默认；MongoDB 固定 JSON） | `data-editor-and-viewer.html#export-data` | The last selected extractor becomes the default one for newly opened editor tabs. For MongoDB, the default extractor is always JSON. | 部分 | 导出默认格式 `src/DataSurf.Core/Settings/UiSettings.cs:63` `ExportFormat`（csv/json/insert）；缺：按提取器粒度记住上次选择、MongoDB JSON 固定口径 |
+| Update Interval（当前表定时刷新：选择 / 暂停 / 禁用 / 自定义间隔） | `data-editor-and-viewer.html#reference-toolbar-controls` | Update Interval: select, pause, or disable update interval for the current table. You can also set a custom one. | 未做 | 无对应实现；仅手动 Reload Page |
+| Configure CSV Format 对话框（DSV 文件 Edit as Table；CSV/TSV/Pipe 三预设 + 自定义） | `data-editor-and-viewer.html#view-user-files-data-as-a-table` | In the Configure CSV Format for `<file_name>` dialog, specify format settings. The dialog has three predefined formats (CSV, TSV, and Pipe-separated) and lets you create a custom format. | 未做 | 无对应实现；导入窗 `src/DataSurf.Desktop/Schema/Ddl/ImportWindow.cs:15` 为数据导入，非文件格式配置弹窗 |
 
 ---
 
@@ -128,6 +145,10 @@
 | 新查询开新页签 / 自定义页签名（注释后文本）/ 固定结果页签 | `viewing-query-results.html` | Open a new tab for each new query. … You can define a tab title in the comment section before the query. … Right-click the tab header and select Pin Tab. | 未做 | 台账无映射；页签固定、注释取标题、每次新查询开新页签未落地 |
 | 结果集在编辑器标签页打开（Open in Editor Tab） | `viewing-query-results.html#open-result-sets-in-editor-tabs` | On the result toolbar, click Open in Editor Tab. The result set opens in an editor tab, like a database table. | 未做 | 台账无映射 |
 | Output 标签页查看查询日志（用户与内部查询） | `viewing-query-results.html#view-query-log` | On the Output tab of the Database Output tool window, you can see a log of user and internal queries. | 部分 | `Console.DbmsOutput` / `ConsoleView.ClearAll`（台账已收口）；输出面板存在；内部查询日志未与用户查询区分 |
+| 从 Scratch 文件 / 用户文件执行查询（控制台、scratch、user files 三类入口） | `run-a-query.html` | You can do this from query consoles, scratch files, and user files. | 未做 | 无对应实现；无 scratch 文件体系 |
+| 查询历史快捷键 Ctrl+Alt+E（Browse Query History 按钮） | `run-a-query.html#view-history-of-executed-statements` | To open the Query History dialog, click the Browse Query History button on the toolbar, or press Ctrl+Alt+E. | 部分 | `Console.Jdbc.BrowseHistory`（台账已收口）；`src/DataSurf.Desktop/Workspace/History/HistoryPanel.cs:34`；Ctrl+Alt+E 快捷键绑定待静态复核 |
+| 导出对话框提取器与格式参数闭环（Execute to File → Export Data dialog） | `run-a-query.html#run-select-statements-and-save-results-into-files` | In the Export Data dialog, specify the extractor that you want to use and other settings. | 部分 | 导出菜单 `src/DataSurf.Desktop/Shell/ShellWindow.cs:1504`；缺：导出对话框内提取器切换与格式参数配置闭环 |
+| 控制台与普通 SQL 文件同构（唯一区别：控制台已连数据源，可直接执行） | `run-a-query.html` | A query console does not differ from other SQL files like user files and scratches. The only difference is that the query console is already connected to a data source, so you can type and run your code right away. | 未做 | 无对应实现；本地 SQL 文件附着与会话归属链路未落地（见第 11 节） |
 
 ---
 
@@ -163,6 +184,12 @@
 | 工具栏 Go to DDL（Ctrl+B，打开对象 DDL 脚本） | `database-explorer.html#toolbar` | Go to DDL Ctrl+B — Open the DDL script of the selected object. | 已实现 | `Schema/Tree/SchemaTree.Actions.cs:43` `OpenDdlInConsoleAsync`；菜单 `SchemaTree.Menus.cs:743` |
 | 工具栏 Compare Schema Structure（Ctrl+D，两同类对象结构比较，Diff Viewer 显示） | `database-explorer.html#toolbar` | Compare Schema Structure Ctrl+D — Compare the structure of two database objects in the Migration dialog. The comparison results are shown in the Diff Viewer. | 部分 | 比较窗 `Schema/Sync/SchemaCompareWindow.cs:15`；入口 `ShellWindow.Menus.cs:649`；缺树内多选对象 Ctrl+D 直入（见 delta D11） |
 | 头部上下文菜单：Autoscroll from Editor / Show Toolbar / View Mode / Move to / Resize / Remove from Sidebar | `database-explorer.html#header-context-menu` | Autoscroll from Editor; Show Toolbar; View Mode; Move to; Resize; Remove from Sidebar. | 未做 | 无对应实现；工具窗停靠 / 浮动 / 移出侧栏 / 移除侧栏等 shell 布局动作未落地 |
+| New 命令 Alt+Insert（树内创建数据源并连接） | `database-explorer.html#overview` | You can also use the New command Alt+Insert to create a data source and connect to a database. | 部分 | 新建向导 `src/DataSurf.Desktop/Connections/Wizard/NewDataSourceWizard.cs:10`；Alt+Insert 树内快捷键绑定待静态复核 |
+| Speed Search Filter 开关（切换树内速查过滤） | `database-explorer.html#find-database-objects` | To toggle the speed search filter, click Speed Search Filter. | 未做 | 无对应实现（见 delta D14） |
+| Move \| To Folder 弹窗（既有文件夹 / 新建文件夹并入 / 回到顶层） | `database-explorer.html#move-tree-items-to-folders` | In the Move to Folder popup, select the folder you want to move the item to. You can move the item to an existing folder, create a new folder and move it in it, or move the item to the top level. | 部分 | 分组模型 `src/DataSurf.Desktop/Schema/Tree/TreeGroupingModel.cs:38`、分组面板 `TreeGroupingPanel.cs:46`；缺：Move To Folder 弹窗与新建文件夹并入入口 |
+| 头部菜单 Show Query Console Toolbar（控制台页签工具条显隐） | `database-explorer.html#header-context-menu` | Show Query Console Toolbar: display the toolbar in the query console tabs. | 未做 | 无对应实现 |
+| 头部菜单 Speed search（打开工具窗速查输入框） | `database-explorer.html#header-context-menu` | Speed search: opens the input field of the Speed Search in tool windows feature. | 未做 | 无对应实现 |
+| 配色显示区域设置（Show database colors 勾选树 / 编辑器 / 页签 / 网格 / 工具条） | `database-explorer.html#assign-colors-to-folders-and-database-objects` | Open the IDE Settings dialog by pressing Ctrl+Alt+S and go to Database \| Database Explorer. Then select Show database colors and select the areas. | 部分 | 树配色 `src/DataSurf.Desktop/Schema/Tree/SchemaTree.ColorTags.cs:19`、面板 `Schema/Windows/ObjectColorTagPanel.cs`；缺：分区域（编辑器 / 页签 / 网格 / 工具条）配色显示开关 |
 
 ## 4. User interface
 
@@ -196,6 +223,9 @@
 | VCS widget（当前分支、更新 / 提交 / 推送） | `guided-tour-around-the-user-interface.html#toolbar` | The widget shows the current branch, allows switching branches, and provides the most popular VCS actions. | 不在范围 | VCS 集成整体不在 DataSurf 当前定位；无对应实现 |
 | Gutter：动作图标、行号、断点、书签、代码折叠、改动标记、代码覆盖率 | `guided-tour-around-the-user-interface.html#gutter` | The gutter contains action icons. Line numbers, breakpoints, and bookmarks are also shown in the gutter. The gutter also allows you to fold code, marks modified lines, and shows code coverage results. | 部分 | 书签 `ShellWindow.cs:37/404`、书签 Margin `ShellWindow.cs:37`；代码折叠 `ShellWindow.cs:169` `ClosedFoldLines`；行号；断点 / 改动标记 / 代码覆盖率未落地 |
 | Settings window（Ctrl+Alt+S；默认非模态；可设模态；Pin Window；项目级；标题显项目名） | `guided-tour-around-the-user-interface.html#settings-window` | By default, the window is non-modal. To make it modal, clear the Show settings in a non-modal dialog option. Click Pin Window in the top-right corner. The Settings window title shows the name of the current project. | 部分 | 设置窗 `Shell/Settings/SettingsWindow.cs:138` `ShowDialog`（模态）；非模态 / Pin Window / 项目级标题口径未落地 |
+| Database Output 工具窗快捷键口径（DG Alt+8） | `guided-tour-around-the-user-interface.html#tool-windows` | To open the Database Output tool window, press Alt+8. | 部分 | 结果工具窗 `ActivateRunToolWindow`（台账已收口）；快捷键 `src/DataSurf.Desktop/Shell/Chrome/ShellWindow.Keyboard.cs:73-76`（现状 Alt+0，与 DG Alt+8 口径不一致，待开窗核对） |
+| 状态栏控件顺序拖拽持久化；右键勾选显隐控件 | `guided-tour-around-the-user-interface.html#status-bar` | To change the order of widgets, drag them to the required positions in the status bar. DataGrip saves the widget layout between sessions. Right-click the status bar to select the widgets that you want to show or hide. | 未做 | 无对应实现 |
+| 工具窗标题右键排列菜单（停靠 / 浮动 / 调整 / 隐藏） | `guided-tour-around-the-user-interface.html#tool-windows` | Right-click the title of the tool window or click in the title for its arrangement options. | 部分 | 工具窗面板存在；标题右键排列菜单未落地 |
 
 ## 5. Connection to a database
 
@@ -214,6 +244,7 @@
 | 新建会话时机：开控制台（动作触发连）/ 开表（自动连）/ 附着 SQL 文件（自动连） | `connecting-to-a-database.html#create-a-new-session` | For a query console, the session will be connected once you perform an action that requires interaction with the database. For a table, the session is connected automatically. For an SQL file, the session is connected automatically. | 部分 | 控制台执行触发连接、打开表自动取数（首轮矩阵）；SQL 文件附着自动连未落地 |
 | 绿点表示连接状态 | `connecting-to-a-database.html#session` | The green dot in the corner of a session's icon indicates the connected status. | 已实现 | 连接状态点 `Schema/Tree/SchemaTree.Nodes.cs:333`（绿=已连接 / 黄=连接中 / 红=失败 / 灰=未连接） |
 | 服务工具窗（Services tool window）查看数据源下会话 | `connecting-to-a-database.html#see-also` | In the Services tool window, the new session node appears under the data source node with a client node under it. | 部分 | 服务面板 `Shell/Chrome/ShellWindow.ToolWindows.B8.cs:33-34`；会话节点树未落地 |
+| Provider / Driver 选择（Connection type: default；Driver 下拉） | `connecting-to-a-database.html#data-source` | Dialog fields: Connection type: default; Driver: PostgreSQL; Host; Port; Authentication; User; Password; Database; URL. | 部分 | Provider 下拉 `src/DataSurf.Desktop/Connections/Dialog/ConnectDialog.cs:192` `_providerBox`；驱动行为只读标签 `ConnectDialog.General.cs:14/38`；无独立 Driver 选择与驱动登记 |
 
 ## 6. Database objects
 
@@ -231,6 +262,9 @@
 | 虚拟视图（virtual views） | `database-objects.html#virtual-objects` | Create virtual views. | 未做 | 无对应实现；仓库无 VirtualView 相关代码 |
 | 虚拟列（virtual columns） | `database-objects.html#virtual-objects` | Create virtual columns. | 未做 | 无对应实现；仓库无 VirtualColumn 相关代码 |
 | Create and Modify 对话框（对象创建 / 修改向导表单） | `database-objects.html#editors-and-dialogs` | Create and Modify dialogs. | 部分 | 各类编辑器窗口即表单（见本节首行）；统一 Create / Modify 对话框框架待静态复核 |
+| 默认 schema 选择（select the default one） | `database-objects.html#schemas` | Display the schemas you need, select the default one, change the search path, and generate a diagram for your schema. | 部分 | 默认 schema `src/DataSurf.Core/Settings/UiSettings.cs:199` `DefaultSchema`、设置页 `SettingsWindow.DataSources.cs:65`；树内默认 schema 标记与切换入口待静态复核 |
+| Schema 搜索路径（change the search_path） | `database-objects.html#schemas` | Change the search path. | 部分 | 搜索路径 `src/DataSurf.Core/Settings/UiSettings.cs:205` `SchemaSearchPath`、设置页 `:88`；解析作用域消费口径待静态复核 |
+| 列添加对话框（名称 / 类型 / 非空 / 默认表达式 → DDL） | `database-objects.html#columns` | Add and modify columns. | 部分 | `src/DataSurf.Desktop/Grid/Columns/GridAddColumnDialog.cs:17`（`AddColumnPlan`、`AddColumnDdlBuilder :150`）；写入门控与树内建列链路待静态复核 |
 
 ## 7. Export and import
 
@@ -245,6 +279,8 @@
 | 全量数据备份：MySQL / PostgreSQL full dump（创建全库 dump） | `exporting-and-importing-data.html#full-dumps` | Create a full data dump for MySQL and PostgreSQL. | 未做 | 无对应实现；仅有行级 INSERT 导出 `Grid/Actions/GridDumpDialog.cs:15`（不调用 pg_dump / mysqldump） |
 | 全量 dump 恢复：MySQL / PostgreSQL full dump 还原 | `exporting-and-importing-data.html#full-dumps` | Restore a full dump for MySQL and PostgreSQL. | 未做 | 无对应实现；无全量备份还原链路 |
 | 导入对话框参考（分隔符、编码、首行表头、类型推断等选项） | `exporting-and-importing-data.html#import_dialogs` | Import dialog; dialog reference. | 部分 | `ImportWindow.cs` 有对列 / 预览 / 错误策略；完整导入选项对话框（分隔符 / 编码 / 首行表头 / 类型推断）待静态复核 |
+| 基于 CSV / DSV 格式的自定义提取器 | `data-editor-and-viewer.html#export-data` | You can use a built-in data extractor, configure a custom extractor based on CSV or DSV format, and create a custom data extractor using a provided API. | 未做 | 无对应实现；CSV 导出选项 `src/DataSurf.Desktop/Grid/Export/CsvExportOptionsWindow.cs:11`，无可配置提取器骨架 |
+| 提取器脚本 API（Groovy / JavaScript 自定义提取器） | `data-extractors.html` | Create them using Groovy or JavaScript. | 未做 | 无对应实现；无脚本运行时与提取器 API |
 
 ## 8. Schema comparison and migration
 
@@ -266,6 +302,8 @@
 | DDL Diff 导航：上一 / 下一差异 Shift+F7 / F7；Jump to Source F4 | `schema-comparison-and-migration.html#controls-of-ddl-diff` | Previous / Next Difference: Shift+F7 / F7. Jump to Source: F4. | 未做 | 无对应实现 |
 | DDL Diff 视图：Side-by-side / Unified；空白处理；高亮模式 Words / Lines / Split / Symbols / None；同步滚动 | `schema-comparison-and-migration.html#controls-of-ddl-diff` | Side-by-side viewer / Unified viewer; Whitespaces: None / Trim / Ignore / Ignore whitespaces and empty lines; Highlighting mode: Words / Lines / Split changes / Highlight Symbols / None; Synchronize Scrolling. | 未做 | 无对应实现 |
 | DDL Diff 设置：显示空白 / 行号 / 缩进引导 / 软换行 / 高亮级别 / Annotate | `schema-comparison-and-migration.html#controls-of-ddl-diff` | Settings: Show Whitespaces; Show Line Numbers; Show Indent Guides; Soft-Wrap; Highlighting Level; Annotate. | 未做 | 无对应实现 |
+| Expand All / Collapse All 节点展开收起 | `schema-comparison-and-migration.html#controls-of-the-migration-dialog` | Expand All: expands all the collapsed nodes. Collapse All: collapses all the expanded nodes. | 未做 | 无对应实现；`src/DataSurf.Desktop/Schema/Sync/SchemaCompareWindow.cs:23` 单列表无节点树 |
+| Show grants in user definition（生成全部可访问对象 grant） | `schema-comparison-and-migration.html#controls-of-the-migration-dialog` | Show grants in user definition: generate grants on all accessible objects. | 未做 | 无对应实现 |
 
 ## 9. Database diagrams
 
@@ -289,6 +327,8 @@
 | Analyze Graph：两节点间路径 / 节点邻域聚焦；中心度度量（连接度 / 图中心 / 介数 / 接近中心） | `creating-diagrams.html#analyze-graph` | Focus On Paths Between Two Nodes; Focus on Node Neighborhood; Measure Centrality: Number of connected edges; Graph centrality; Node betweenness centrality; Closeness centrality. | 未做 | 无对应实现 |
 | 图配置默认项（关键列 / 列 / 虚拟外键 / 注释可见性；默认范围；节点样式；网格 / 动画 / 语法高亮；默认布局 / 切换布局 / 动画时长 / 布局后适配） | `creating-diagrams.html#diagram-configuration-settings` | Tools \| Diagrams: Key columns; Columns; Virtual foreign keys; Comments; Default Scope; Node item style; Show grid by default; Enable animations; Enable node items syntax highlighting; Default Layout; Layout on category switch; Fit content after layout. | 部分 | 仅显示列开关 `DiagramWindow.cs:52-60`（`UiSettings.DiagramShowsColumns`）；其余配置项未落地 |
 | 图工具条 / 上下文菜单：主键列 / 其他列 / 虚拟 FK / 注释显隐；实际大小 / 适配窗口 / 应用布局 / 边自动路由；节点动作；注释；布局方向；外观；行为 | `creating-diagrams.html#toolbar-and-context-menu` | Toggle primary key columns; toggle other columns; virtual foreign keys; comments; actual size; fit to window; apply current layout; scale diagram to edges; Selected Element Actions; New note; Layout; Orientation; Appearance; Behaviour. | 未做 | 无对应实现；图窗工具条仅缩放 / 显示列 / 刷新 / 截图 |
+| Diagrams 插件启用开关（Settings \| Plugins 启用 Diagrams） | `creating-diagrams.html#overview` | This functionality relies on the Diagrams plugin bundled and enabled by default. If the relevant features are not available, press Ctrl+Alt+S, select Plugins, find the Diagrams plugin and click Enable. | 不在范围 | 我方为内置简化 ER 图，无插件体系；无对应实现 |
+| 复制选中元素到剪贴板（Copy Selection to Clipboard） | `creating-diagrams.html#toolbar-and-context-menu` | Copy Diagram to Clipboard; Copy Selection to Clipboard. | 未做 | 无对应实现；仅有整图截图 `DiagramWindow.cs:373` `CaptureDiagramAsync` |
 
 ## 10. Modify source code
 
@@ -307,6 +347,8 @@
 | 提交冲突处理：Possible Loss of Changes（Cancel / Abort Refactoring and Synchronize / Force Refactoring） | `modifying-source-code-of-database-objects.html#outdated-cached-objects` | Possible Loss of Changes: Cancel; Abort Refactoring and Synchronize; Force Refactoring. | 未做 | 无对应实现；提交前无冲突检测分支 |
 | 冲突持续：Revert local / Keep local / Merge 三方合并 diff（Accept Left / Right / Cancel / Apply） | `modifying-source-code-of-database-objects.html#outdated-cached-objects` | Revert local changes; Keep local changes; Merge: display the diff dialog to merge two versions of the object source code. | 未做 | 无对应实现；无三方合并对话框 |
 | 对象状态着色：黑=无改 / 蓝=已改无冲突 / 红=冲突 | `modifying-source-code-of-database-objects.html#colors-of-the-object-state` | By default, all the objects are displayed in black. Changed but no conflicts: blue. Conflicts: red. | 未做 | 无对应实现；树节点无状态着色 |
+| 内省信息复用（树展示 / DDL / 补全建议均来自 introspection） | `modifying-source-code-of-database-objects.html#updating-source-code` | This information is used to show the objects in the Database Explorer, display their DDL, suggest them during completion, and in other features for coding assistance. | 已实现 | 内省模型 `src/DataSurf.Core/Schema/`；树 `Schema/SchemaTree.Nodes.cs`；DDL `Schema/Editor/Panels/ObjectPanel.cs:108`；补全 `Editor/SqlCompletionProvider.cs:9` |
+| DDL 引用未限定 vs SQL Generator 可运行脚本两套口径 | `modifying-source-code-of-database-objects.html#edit-source-code-of-an-object` | The object references in the generated script are not qualified (for example, `<view_name>` instead of `<schema_name>.<view_name>`). For a runnable DDL script that includes `CREATE OR REPLACE`, qualified references, and so on, use the SQL Generator. | 部分 | DDL 面板 `ObjectPanel.cs:108`；SQL Generator `DatabaseView.SqlGenerator`（台账已收口）；未限定 / 可运行两套口径差异待静态复核 |
 
 ## 11. User files
 
@@ -327,6 +369,8 @@
 | 图片弹窗预览（Ctrl+Shift+I） | `working-with-user-files.html#view-images-in-datagrip` | To preview an image in a popup instead of in a separate tab, select the image file and press Ctrl+Shift+I. | 未做 | 无对应实现 |
 | 外部编辑器打开图片（Ctrl+Alt+F4）；默认外部编辑器路径配置（Edit Path to External Editor） | `working-with-user-files.html#view-images-in-an-external-editor` | Right-click the image file and select Jump to external editor. Alternatively, press Ctrl+Alt+F4. Edit Path to External Editor…; Path to External Editor dialog. | 未做 | 无对应实现 |
 | 图片查看工具条：棋盘格 / 网格 / 放大 / 缩小 / 实际大小 / 适配窗口 / 取色器 | `working-with-user-files.html#toolbar-and-context-menu-actions` | Show Chessboard; Show Grid; Zoom In; Zoom Out; Actual Size; Fit Zoom To Window; Show Color Picker. | 未做 | 无对应实现 |
+| 附着目录纳入项目索引（搜索 / 导航 / 高亮均包含） | `working-with-user-files.html#managing-files-and-directories` | The attached directories become associated with the project, DataGrip indexes them during project analysis and includes them into search, navigation, highlighting, and so on. | 未做 | 无对应实现 |
+| Show Excluded Files 选项（Options \| Tree Appearance 控制排除项显隐） | `working-with-user-files.html#exclude-files-and-directories-from-project` | The item will remain in Files tool window highlighted unless the Show Excluded Files option is enabled in Options \| Tree Appearance. | 未做 | 无对应实现 |
 
 ---
 
