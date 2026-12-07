@@ -77,12 +77,14 @@
 
 | worktree | 分支 / HEAD | 状态 | 续做点 |
 | --- | --- | --- | --- |
-| `C:\ds-wt-console-finish` | `wt/console-finish` / `4aa8a7a` | 已推、PR #41 OPEN，正在本地 rebase 解 `dbb6096` 冲突 | 六项功能齐（星号真实展开、四库计划解析 5 类格式）；待桌面补：四库计划树浅色截图、`DS_UI_CONSOLEFIN` 整轮活库自检、第三次干净冒烟 |
-| `C:\ds-wt-smoke2` | `wt/smoke2` / 已并入 main（#46） | 已合并 | 待桌面补：Ui.Tests 全套、`run-regression.ps1` 四步串行输出、四库 `-AllProviders` 复跑 |
-| `C:\ds-wt-theme-edit` | `wt/theme-edit` / 已并入 main（#43） | 已合并 | 待桌面补：无（32 张截图已入库）；材质实机复核并入 PARITY 待补第 5/9 类 |
-| `C:\ds-wt-parity` | `wt/parity` / 已并入 main（#45） | 已合并 | 待桌面补：38 格渲染实测、9 类交互态区域（菜单展开、图标五态、选中态、150/200% 缩放） |
-| `C:\ds-wt-aot` | `wt/core-edge` | 进行中，纯控制台 | 六类数据边界矩阵 + 错误码映射；UI 取证标「需桌面空闲补」 |
-| 主工作区 | `main` / `dbb6096` | 仅未跟踪 `artifacts/**` | — |
+| `C:\ds-wt-console-finish` | `wt/console-finish` | 已合并（#41 / #50） | 无 |
+| `C:\ds-wt-smoke2` | `wt/smoke2` | 已合并（#46 / #51），四库 `total=35 pass=35 fail=0`、68 张截图 | 待补：`run-regression.ps1` 四步整链一次串行复核 |
+| `C:\ds-wt-theme-edit` | `wt/theme-edit` | 已合并（#43 / #48 / #53），28/28 PASS、58 张库内 PNG | 无；作用是范围 7 条断言全 PASS |
+| `C:\ds-wt-parity` | `wt/parity` | 已合并（#45 / #52），34 阈值 PASS 7 / FAIL 0 / N/A 27 | **待补：27 条交互态**（菜单展开、图标五态、树选中、页签热区、网格三态、hover、圆角阴影）需代码级触发（pseudo-class / 程序化打开浮层），不能靠人工点 |
+| `C:\ds-wt-aot` | `wt/core-edge` | #47 / #49 已合并；**UI 16 条取证本轮被打断** | 续做：`capture-ui-matrix.ps1 -Case lob|binary|concurrency|error|nullvis` 逐 Case 跑，已跑部分按实填，其余标 `待补拍（桌面暂停）` |
+| 主工作区 | `main` / 本地 `a05e48d`（含 DGREF 42 张） | origin/main `40c4c04`；推送时 GitHub 502，待重试 | DGREF 42 张参考图已入库待推 |
+
+**桌面暂停（2026-12-07 第二轮）**：用户要用电脑，全部 UI/桌面任务已停；`DataSurf` / `testhost` / `vstest` / `MSBuild` / `VBCSCompiler` / `dotnet` 进程均清至 0。恢复条件：用户确认桌面可用后再按 PARITY 交互态 → CORE-EDGE 16 条 → DGREF 23 场景顺序推进。
 
 **本轮已合并**：#43 窗口材质四档（767 测试）、#45 PARITY-DIFF（7 条样式常量）、#46 SMOKE2-FIX（四库 `total=35 pass=35 fail=0`、空 schema 退化、探针会话守卫）、#47 CORE-EDGE（115 格：92 PASS / 11 LIMIT / 12 SKIP / 0 FAIL，修 CSV NULL 占位与 MSSQL 156 语法错映射）、#48 THEME SHOT-PREP（21 场景脚本、28 行四档×快照矩阵、7 条作用范围断言）、#49 CORE-EDGE UI 清单（16 条 + 采集脚本）、#50 CONSOLE 取证（MySQL JSON 回落 6 节点、SQLite 节点名取 detail、星号展开自检兜底）。测试基线 767 → 787。
 
