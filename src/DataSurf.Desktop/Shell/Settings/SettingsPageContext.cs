@@ -49,4 +49,10 @@ internal sealed class SettingsPageContext
 
     internal Control RegisterCheck(string pageKey, CheckBox box, string[] keywords) =>
         _host.RegisterCheck(pageKey, box, keywords);
+
+    /// <summary>外观页密度下拉引用，供尚未迁出的网格页行高下拉反向同步选中项。</summary>
+    internal ComboBox? DensityField { get => _host.DensityField; set => _host.DensityField = value; }
+
+    /// <summary>网格页行高下拉引用，供外观页密度下拉反向同步选中项。</summary>
+    internal ComboBox? GridRowHeightField { get => _host.GridRowHeightField; set => _host.GridRowHeightField = value; }
 }

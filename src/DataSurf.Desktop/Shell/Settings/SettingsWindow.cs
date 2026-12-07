@@ -211,7 +211,6 @@ internal sealed partial class SettingsWindow : Window
     /// <summary>旧路径页面构建回调：已迁移页面由宿主直接装配，这里只接尚未迁出的页。</summary>
     private Control BuildLegacyPage(string key) => key switch
     {
-        AppearancePageKey => BuildAppearancePage(),
         EditorPageKey => BuildEditorPage(),
         DataSourcesPageKey => BuildDataSourcesPage(),
         SqlExecutionPageKey => BuildSqlExecutionPage(),

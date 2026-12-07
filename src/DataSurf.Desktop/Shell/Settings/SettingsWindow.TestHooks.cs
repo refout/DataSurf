@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using DataSurf.Core.Settings;
+using DataSurf.Desktop.Shell.Settings.Pages;
 
 namespace DataSurf.Desktop.Shell.Settings;
 
@@ -61,12 +62,10 @@ internal sealed partial class SettingsWindow : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal void SetThemeModeForTest(string mode)
     {
-        _theme.SelectedIndex = mode.ToLowerInvariant() switch
+        if (_host.MigratedPage<AppearancePage>(AppearancePageKey) is { } appearance)
         {
-            "light" => 2,
-            "system" => 0,
-            _ => 1,
-        };
+            appearance.SetThemeModeForTest(mode);
+        }
     }
 
     // 仅供测试/自检使用：产品代码不得调用。

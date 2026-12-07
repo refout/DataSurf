@@ -37,6 +37,7 @@ internal sealed class SettingsWindowHost
         Context = new SettingsPageContext(this);
 
         _migrated[SettingsWindow.DiagnosticsPageKey] = new DiagnosticsPage();
+        _migrated[SettingsWindow.AppearancePageKey] = new AppearancePage();
     }
 
     internal Draft Draft { get; }
@@ -55,6 +56,11 @@ internal sealed class SettingsWindowHost
 
     internal string CurrentKey => _currentKey;
 
+    /// <summary>外观页密度下拉与网格页行高下拉的双向桥接引用；两页都迁出后再收口。</summary>
+    internal ComboBox? DensityField { get; set; }
+
+    internal ComboBox? GridRowHeightField { get; set; }
+
     internal event Action? DirtyChanged;
 
     internal void BuildAll()
@@ -66,6 +72,10 @@ internal sealed class SettingsWindowHost
     }
 
     internal bool TryGetPage(string key, out Control page) => _pages.TryGetValue(key, out page!);
+
+    /// <summary>取已迁移页的强类型实例；未迁出或类型不符时返回空。</summary>
+    internal T? MigratedPage<T>(string key) where T : class, ISettingsPage =>
+        _migrated.TryGetValue(key, out var page) ? page as T : null;
 
     internal void SetCurrentKey(string key) => _currentKey = key;
 
