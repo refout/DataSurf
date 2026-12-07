@@ -79,12 +79,12 @@ internal sealed class DockTabStrip : UserControl
             Child = stack,
         };
 
-        // 左右留白靠 Padding，最小高度锁住 30：Fluent 按钮内容决定高度，太扁会把页签压成一条
+        // 左右留白靠 Padding，最小高度锁住 28：Fluent 按钮内容决定高度，太扁会把页签压成一条
         var button = new Button
         {
             Content = surface,
             Padding = new Thickness(10, 0, 10, 0),
-            MinHeight = 30,
+            MinHeight = 28,
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
             CornerRadius = new CornerRadius(0),

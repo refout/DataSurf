@@ -123,8 +123,8 @@ internal sealed partial class ResultGridView : UserControl
         _grid.SelectionMode = DataGridSelectionMode.Extended;
         _grid.IsReadOnly = true;
         _grid.RowHeight = RowHeight;
-        _grid.ColumnHeaderHeight = 32;
-        _grid.RowHeaderWidth = 34;
+        _grid.ColumnHeaderHeight = 26;
+        _grid.RowHeaderWidth = 44;
         _grid.GridLinesVisibility = DataGridGridLinesVisibility.All;
         _grid.HorizontalGridLinesBrush = Palette.Border;
         _grid.VerticalGridLinesBrush = Palette.Border;
