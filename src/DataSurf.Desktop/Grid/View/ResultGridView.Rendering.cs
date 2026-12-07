@@ -2,12 +2,14 @@ using System.ComponentModel;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
 using DataSurf.Core.Results.GridParity;
+using DataSurf.Core.Values;
 using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
@@ -271,7 +273,7 @@ internal sealed partial class ResultGridView
         return panel;
     }
 
-    private static Control BuildCell(DataRow row, int index, bool numeric)
+    private static Control BuildCell(DataRow row, int index, bool numeric, bool isBool)
     {
         var cell = row.Cells[index];
         // 数据用等宽字体是取数工具的排版约定，不算控件参数；字号、内边距吃库的默认值
@@ -283,6 +285,19 @@ internal sealed partial class ResultGridView
             TextTrimming = TextTrimming.CharacterEllipsis,
             Text = cell.Text,
             Foreground = cell.Brush,
+        };
+
+        // 文本模式下 true 前画一个白点，和 false 区分；false 与 NULL 不画。
+        // TODO(d24): 白点直径与距文字间距待 DataGrip 实拍量值回填；当前按字号等比占位，
+        // 只保证位于文字左侧、垂直居中、深浅主题下可辨。
+        var dot = new Ellipse
+        {
+            Fill = Palette.TextStrong,
+            VerticalAlignment = VerticalAlignment.Center,
+            Width = CellFontSize * 0.5,
+            Height = CellFontSize * 0.5,
+            Margin = new Thickness(0, 0, 4, 0),
+            IsVisible = false,
         };
 
         // 未提交的单元格左上角一小块绿色角标，和 DataGrip 的未提交标记一致
@@ -302,12 +317,21 @@ internal sealed partial class ResultGridView
             text.Text = cell.Text;
             text.Foreground = cell.Brush;
             marker.IsVisible = cell.Edited;
+            dot.IsVisible = isBool
+                && BooleanInputRules.StateOf(row.Current(index)) == BooleanCycleState.True;
         }
 
+        Sync(null, new PropertyChangedEventArgs(string.Empty));
         cell.PropertyChanged += Sync;
         text.DetachedFromVisualTree += (_, _) => cell.PropertyChanged -= Sync;
 
-        return new AvaloniaGrid { Children = { text, marker } };
+        var content = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children = { dot, text },
+        };
+        return new AvaloniaGrid { Children = { content, marker } };
     }
 
     /// <summary>按列类型给的编辑器：布尔给三态下拉，日期给日历，其余仍是可直接键入的文本框。</summary>

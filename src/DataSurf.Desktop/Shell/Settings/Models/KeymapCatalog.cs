@@ -36,6 +36,11 @@ internal static class KeymapCatalog
         new("editor.reopen.tab", "Reopen Closed Console", "Keymap Group File", ["Ctrl+Shift+T", "Ctrl+Shift+T", "Ctrl+Shift+T"]),
         new("switch.tab", "Next Tab", "Keymap Group Navigation", ["Ctrl+Tab", "Ctrl+Tab", "Ctrl+Tab"]),
         new("goto.editor.line", "Go to Line…", "Keymap Group Navigation", ["Ctrl+L", "Ctrl+L", "Ctrl+L"]),
+        new("grid.bool.toggle", "Grid Boolean Toggle", "Keymap Group Grid", ["Space", "Space", "Space"]),
+        new("grid.bool.true", "Grid Boolean Set True", "Keymap Group Grid", ["T", "T", "T"]),
+        new("grid.bool.false", "Grid Boolean Set False", "Keymap Group Grid", ["F", "F", "F"]),
+        new("grid.bool.null", "Grid Boolean Set Null", "Keymap Group Grid", ["N", "N", "N"]),
+        new("grid.bool.default", "Grid Boolean Set Default", "Keymap Group Grid", ["D", "D", "D"]),
     ];
 
     /// <summary>分组展示顺序；未出现在此列表的分组按目录顺序追加。</summary>

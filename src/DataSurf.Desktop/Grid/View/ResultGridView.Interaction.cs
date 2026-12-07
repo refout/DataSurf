@@ -215,6 +215,11 @@ internal sealed partial class ResultGridView
 
     private void OnGridKeyDown(object? sender, KeyEventArgs e)
     {
+        if (TryHandleBooleanQuickKey(e))
+        {
+            return;
+        }
+
         if (TryHandleClearSortKey(e))
         {
             return;

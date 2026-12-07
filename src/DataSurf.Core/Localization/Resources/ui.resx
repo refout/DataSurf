@@ -2937,6 +2937,30 @@
   <data name="Grid Set Default Pending">
     <value>Set to column default, pending commit</value>
   </data>
+  <data name="Grid Boolean Toggle">
+    <value>Toggle Boolean</value>
+  </data>
+  <data name="Grid Boolean Set True">
+    <value>Set Boolean True</value>
+  </data>
+  <data name="Grid Boolean Set False">
+    <value>Set Boolean False</value>
+  </data>
+  <data name="Grid Boolean Set Null">
+    <value>Set Boolean NULL</value>
+  </data>
+  <data name="Grid Boolean Set Default">
+    <value>Set Boolean DEFAULT</value>
+  </data>
+  <data name="Grid Boolean True Pending">
+    <value>true, pending commit</value>
+  </data>
+  <data name="Grid Boolean False Pending">
+    <value>false, pending commit</value>
+  </data>
+  <data name="Grid Boolean Unsupported">
+    <value>Generated / computed booleans cannot be set here</value>
+  </data>
   <data name="Grid Insert Now Expression">
     <value>Insert NOW() expression</value>
   </data>
