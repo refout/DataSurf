@@ -1,11 +1,9 @@
-using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
-using DataSurf.Core.Actions;
 using DataSurf.Core.Connections;
 using DataSurf.Core.Localization;
 using DataSurf.Core.Settings;
@@ -16,6 +14,7 @@ namespace DataSurf.Desktop.Shell.Settings;
 /// <summary>
 /// 设置窗：DataGrip 式左树右页布局，顶部搜索过滤节点；改动先进入草稿，
 /// Apply / OK 落盘并回调宿主刷新，Cancel 丢弃草稿并还原主题。
+/// 外壳、导航与 Footer 留在本类型；页面装配、条目登记与当前页状态走 <see cref="SettingsWindowHost"/>。
 /// </summary>
 internal sealed partial class SettingsWindow : Window
 {
@@ -28,18 +27,15 @@ internal sealed partial class SettingsWindow : Window
     private readonly string _dataFolder;
     private readonly Draft _draft;
     private readonly ThemeBackup _themeBackup;
+    private readonly SettingsWindowHost _host;
 
     private readonly ListBox _nav = new();
     private readonly TextBox _navSearch = new();
     private readonly TextBlock _pageTitle = new();
     private readonly TextBlock _pageDescription = new();
     private readonly ContentControl _pageHost = new();
-    private readonly Dictionary<string, Control> _pages = new(StringComparer.Ordinal);
-    private readonly List<SettingEntry> _entries = new();
-    private string _currentPage = AppearancePageKey;
     private string _searchQuery = string.Empty;
     private bool _dirty;
-    private bool _buildingPage;
     private Button _applyButton = null!;
     private Button _resetButton = null!;
 
@@ -60,8 +56,11 @@ internal sealed partial class SettingsWindow : Window
         _draft = Draft.Capture(settings);
         _themeBackup = ThemeBackup.Capture(settings);
 
+        _host = new SettingsWindowHost(this, _draft, _policy, _dataFolder, BuildLegacyPage);
+        _host.DirtyChanged += MarkDirty;
+
         BuildNavigation();
-        BuildPages();
+        _host.BuildAll();
 
         Title = Ui.T("Settings");
         Width = 920;
@@ -124,7 +123,7 @@ internal sealed partial class SettingsWindow : Window
         Avalonia.Controls.Grid.SetColumn(right, 1);
         Content = root;
 
-        ShowPage(_currentPage);
+        ShowPage(_host.CurrentKey);
     }
 
     /// <summary>设置窗只需要一个入口，别处不关心它怎么建。</summary>
@@ -202,74 +201,33 @@ internal sealed partial class SettingsWindow : Window
         _applyButton.IsEnabled = true;
     }
 
-    private void MarkEntryChanged(SettingEntry entry)
-    {
-        if (_buildingPage)
-        {
-            return;
-        }
-
-        entry.Changed = true;
-        if (entry.MarkerBar is not null)
-        {
-            entry.MarkerBar.IsVisible = true;
-        }
-
-        MarkDirty();
-    }
-
     private void ClearMarkers()
     {
         _dirty = false;
         _applyButton.IsEnabled = false;
-        foreach (var entry in _entries)
-        {
-            entry.Changed = false;
-            if (entry.MarkerBar is not null)
-            {
-                entry.MarkerBar.IsVisible = false;
-            }
-        }
+        _host.ClearMarkers();
     }
 
-    private void BuildPages()
+    /// <summary>旧路径页面构建回调：已迁移页面由宿主直接装配，这里只接尚未迁出的页。</summary>
+    private Control BuildLegacyPage(string key) => key switch
     {
-        foreach (var page in Pages)
-        {
-            _pages[page.Key] = BuildPage(page.Key);
-        }
-    }
-
-    private Control BuildPage(string key)
-    {
-        _buildingPage = true;
-        try
-        {
-            return key switch
-            {
-                EditorPageKey => BuildEditorPage(),
-                DataSourcesPageKey => BuildDataSourcesPage(),
-                SqlExecutionPageKey => BuildSqlExecutionPage(),
-                GridExportPageKey => BuildGridExportPage(),
-                KeymapPageKey => BuildKeymapPage(),
-                DiagnosticsPageKey => BuildDiagnosticsPage(),
-                _ => BuildAppearancePage(),
-            };
-        }
-        finally
-        {
-            _buildingPage = false;
-        }
-    }
+        AppearancePageKey => BuildAppearancePage(),
+        EditorPageKey => BuildEditorPage(),
+        DataSourcesPageKey => BuildDataSourcesPage(),
+        SqlExecutionPageKey => BuildSqlExecutionPage(),
+        GridExportPageKey => BuildGridExportPage(),
+        KeymapPageKey => BuildKeymapPage(),
+        _ => new Panel(),
+    };
 
     private void ShowPage(string name)
     {
-        if (!_pages.TryGetValue(name, out var page))
+        if (!_host.TryGetPage(name, out var page))
         {
             return;
         }
 
-        _currentPage = name;
+        _host.SetCurrentKey(name);
         var catalog = Pages.FirstOrDefault(item => item.Key == name);
         _pageTitle.Text = catalog is null ? name : Ui.T(catalog.Title);
         _pageDescription.Text = catalog is null ? string.Empty : Ui.T(catalog.Description);
@@ -296,17 +254,16 @@ internal sealed partial class SettingsWindow : Window
         catch (Exception ex)
         {
             // 事件处理器不能让异常落到同步上下文；当前页标题随日志事件带上，便于定位是哪一页恢复失败
-            DataSurf.Core.Diagnostics.Log.Error("settings", "reset-page " + _currentPage, ex);
+            DataSurf.Core.Diagnostics.Log.Error("settings", "reset-page " + _host.CurrentKey, ex);
         }
     }
 
     /// <summary>当前页恢复默认：草稿对应字段回到出厂值，重建该页控件并标记未保存。</summary>
     private void ResetCurrentPage()
     {
-        RestorePageDefaults(_currentPage);
-        _entries.RemoveAll(entry => entry.PageKey == _currentPage);
-        _pages[_currentPage] = BuildPage(_currentPage);
-        ShowPage(_currentPage);
+        RestorePageDefaults(_host.CurrentKey);
+        _host.Rebuild(_host.CurrentKey);
+        ShowPage(_host.CurrentKey);
         MarkDirty();
     }
 
@@ -387,60 +344,6 @@ internal sealed partial class SettingsWindow : Window
         draft.ExportFormat = defaults.ExportFormat;
         draft.ExportEncoding = defaults.ExportEncoding;
     }
-
-    /// <summary>配置目录占位按钮：沿用既有数据目录，不新开第二套存储。</summary>
-    private Button OpenFolderButton()
-    {
-        var button = new Button
-        {
-            Content = Ui.T("Open Folder"),
-            MinWidth = 104,
-            Height = 32,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        button.Click += (_, _) =>
-        {
-            try
-            {
-                Process.Start(new ProcessStartInfo { FileName = _dataFolder, UseShellExecute = true });
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("OPEN_FOLDER=" + ex.Message);
-            }
-        };
-        return button;
-    }
-
-    private Button ConfigPackButton()
-    {
-        var button = new Button
-        {
-            Content = Ui.T("Config Pack…"),
-            MinWidth = 120,
-            Height = 32,
-            HorizontalAlignment = HorizontalAlignment.Left,
-        };
-        button.Click += (_, _) => new ConfigPackWindow(ConnectionStore.Default, CustomActionStore.Default, _dataFolder).Show(this);
-        return button;
-    }
-
-    // 自检回读钩子
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
     /// <summary>开窗前的主题口径，Cancel 时还原用。</summary>
     private readonly record struct ThemeBackup(bool Dark)

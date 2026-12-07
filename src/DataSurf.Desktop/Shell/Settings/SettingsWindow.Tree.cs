@@ -17,7 +17,7 @@ internal sealed partial class SettingsWindow
     internal const string KeymapPageKey = "Keymap";
     internal const string DiagnosticsPageKey = "Diagnostics";
 
-    private static readonly SettingPage[] Pages =
+    internal static readonly SettingPage[] Pages =
     {
         new(AppearancePageKey, "Appearance", "palette",
             new[] { "theme", "color", "density", "font size", "tool window font", "language" },
