@@ -5,7 +5,7 @@ using Avalonia.Media;
 using DataSurf.Core.Console;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
-namespace DataSurf.Desktop.Shell;
+namespace DataSurf.Desktop.Shell.Windows;
 
 /// <summary>
 /// 重构 diff 预览：别名补全 / CTE 提取回填编辑器前，左右对照原文与改写结果，

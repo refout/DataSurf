@@ -1,5 +1,7 @@
+using DataSurf.Abstractions;
 using DataSurf.Core.Console;
 using DataSurf.Core.History;
+using DataSurf.Core.Sql;
 using DataSurf.Sql.Structure;
 
 namespace DataSurf.Desktop.Shell.Chrome;
@@ -43,6 +45,73 @@ internal sealed partial class ShellWindow
     internal string RefactorExpandStarForTest() =>
         ApplyStatementRefactor(sql => SqlRefactor.ExpandStar(sql, Array.Empty<string>()));
 
+    /// <summary>
+    /// 按当前活动会话的表结构真实展开光标语句里的 <c>*</c>：解析 FROM/JOIN 首表 →
+    /// <see cref="IDbSession.GetColumnsAsync"/> 取列清单 → 原地替换。未连接 / 解析不到表 /
+    /// 取列失败时保留 <c>*</c> 并在状态栏写明具体原因，不静默降级。
+    /// </summary>
+    internal async Task<string> RefactorExpandStarFromSchemaForTestAsync()
+    {
+        if (CurrentStatementRange() is not { } range)
+        {
+            SetStatus("不支持该语法：未识别到当前语句", error: true);
+            return "star=unsupported reason=no-statement";
+        }
+
+        var original = _editor.Document.GetText(range.Start, range.Length);
+        if (!original.Contains('*'))
+        {
+            SetStatus("语句里没有 *", error: true);
+            return "star=no-star before=" + original;
+        }
+
+        if (_session is null)
+        {
+            SetStatus("未连接数据源，保留 *", error: true);
+            return "star=disconnected before=" + original;
+        }
+
+        var references = TableReferenceExtractor.Extract(original);
+        if (references.Count == 0)
+        {
+            SetStatus("不支持该语法：未解析到 FROM / JOIN 表，保留 *", error: true);
+            return "star=unsupported reason=no-table before=" + original;
+        }
+
+        var reference = references[0];
+        var schema = reference.Schema ?? _tree.SelectedObject?.Container ?? _currentSchema;
+        var qualified = string.IsNullOrWhiteSpace(schema) ? reference.Table : schema + "." + reference.Table;
+
+        IReadOnlyList<ColumnInfo> columns;
+        try
+        {
+            columns = await _session.GetColumnsAsync(schema, reference.Table, CancellationToken.None);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("找不到表 " + qualified + "：" + ex.Message, error: true);
+            return "star=lookup-fail table=" + qualified + " reason=" + ex.Message;
+        }
+
+        if (columns.Count == 0)
+        {
+            SetStatus("找不到表 " + qualified + "：没有可读列，保留 *", error: true);
+            return "star=empty table=" + qualified;
+        }
+
+        var names = columns.Select(static column => column.Name).ToArray();
+        var result = SqlRefactor.ExpandStar(original, names);
+        if (string.Equals(result.Sql, original, StringComparison.Ordinal))
+        {
+            SetStatus("不支持该语法：星号位置未匹配，保留 *", error: true);
+            return "star=degrade before=" + original;
+        }
+
+        _editor.Document.Replace(range.Start, range.Length, result.Sql);
+        SetStatus("已展开 " + names.Length + " 列：" + qualified);
+        return "star=ok columns=" + names.Length + " before=" + original + " after=" + result.Sql;
+    }
+
     /// <summary>自检：当前计划树解析出的节点总数。</summary>
     internal int PlanViewNodeCountForTest => _planView.NodeCount;
 
@@ -51,6 +120,13 @@ internal sealed partial class ShellWindow
     {
         var parsed = PlanTreeParser.Parse(provider, text);
         _planView.Show(parsed, text);
+    }
+
+    /// <summary>自检：把已经归一的计划结果回填计划页并切到计划页签。</summary>
+    internal void LoadPlanResultForTest(PlanParseResult parsed, string raw)
+    {
+        _planView.Show(parsed, raw);
+        ShowResultTab(ResultTab.Plan);
     }
 
     /// <summary>自检：代价图例是否随计划树显示。</summary>
