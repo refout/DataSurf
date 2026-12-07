@@ -101,7 +101,14 @@ public class DependencyDirectionTests
     public void 除组合根外_下层项目_不得引用_Desktop()
     {
         // DataSurf 可执行项目是组合根，允许引用 Desktop；Desktop 自身除外。
-        var allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "DataSurf", "DataSurf.Desktop" };
+        // DataSurf.Desktop.SelfChecks 是自检专用外壳，依赖方向为 宿主 → SelfChecks → Desktop，
+        // 允许它引用 Desktop；其余下层库仍不得反向依赖桌面 UI 层。
+        var allowed = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "DataSurf",
+            "DataSurf.Desktop",
+            "DataSurf.Desktop.SelfChecks",
+        };
         var violations = new List<string>();
 
         foreach (var project in Projects.Where(p => !allowed.Contains(p.Name)))

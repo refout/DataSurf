@@ -20,6 +20,10 @@
     <IncludeSqlServerProvider Condition="'$(IncludeSqlServerProvider)' == ''">true</IncludeSqlServerProvider>
     <IncludeSqlServerProvider Condition="'$(IncludeSqlServerProvider)' == 'true' and '$(PublishAot)' == 'true' and '$(RuntimeIdentifier)' != '' and '$(IncludeSqlServerInAot)' != 'true'">false</IncludeSqlServerProvider>
     <DefineConstants Condition="'$(IncludeSqlServerProvider)' == 'true'">$(DefineConstants);SQLSERVER_PROVIDER</DefineConstants>
+
+    <!-- 自检程序集只在 Debug 或显式 -p:EnableSelfChecks=true 时参与编译；Release 默认不带。 -->
+    <EnableSelfChecks Condition="'$(EnableSelfChecks)' == ''">false</EnableSelfChecks>
+    <DefineConstants Condition="'$(EnableSelfChecks)' == 'true'">$(DefineConstants);ENABLE_SELF_CHECKS</DefineConstants>
   </PropertyGroup>
 
   <!-- Avalonia.Controls.DataGrid 12.1.0 自己带裁剪与 AOT 聚合告警，第三方程序集改不了；
@@ -47,6 +51,11 @@
 
   <ItemGroup Condition="'$(IncludeSqlServerProvider)' == 'true'">
     <ProjectReference Include="..\Providers\DataSurf.Providers.SqlServer\DataSurf.Providers.SqlServer.csproj" />
+  </ItemGroup>
+
+  <!-- 自检程序集：仅 Debug 或 EnableSelfChecks=true 引用，Release 产物不打包。 -->
+  <ItemGroup Condition="'$(Configuration)'=='Debug' or '$(EnableSelfChecks)'=='true'">
+    <ProjectReference Include="..\DataSurf.Desktop.SelfChecks\DataSurf.Desktop.SelfChecks.csproj" />
   </ItemGroup>
 
 </Project>
