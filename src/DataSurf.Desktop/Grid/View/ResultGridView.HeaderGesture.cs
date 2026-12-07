@@ -44,6 +44,32 @@ internal sealed partial class ResultGridView
         RefreshOrderBar();
     }
 
+    /// <summary>
+    /// 列名右侧排序图标的点击：不按修饰键时按 DataGrip 口径「不叠加」——先清掉其它列，
+    /// 只留本列排序，同列再点在同一方向上翻转；按住 Alt 时改为叠加一条。
+    /// </summary>
+    /// <param name="index">列序号。</param>
+    /// <param name="alt">是否按住 Alt。</param>
+    internal void SortFromIndicator(int index, bool alt)
+    {
+        if (index < 0)
+        {
+            return;
+        }
+
+        if (alt)
+        {
+            AppendOrder(index, descending: false, SortTriggerKind.ToggleClick);
+            return;
+        }
+
+        // 已经按本列升序排过时，再点要翻成降序；其余情况一律先按升序落。
+        var flip = _localSortIndex == index && !_localSortDesc;
+        SortLocal(index, flip, append: false, SortTriggerKind.ReplaceClick);
+        SortDirectionRequested?.Invoke(index, flip, SortTriggerKind.ReplaceClick);
+        RefreshOrderBar();
+    }
+
     /// <summary>清除排序：同时清回库 ORDER BY 与本页本地排序。</summary>
     internal void HandleClearSort()
     {
