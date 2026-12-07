@@ -12,7 +12,7 @@ internal sealed partial class ShellWindow
     {
         var panel = new ProjectViewPanel(
             OpenTable,
-            OpenProjectDefinition,
+            OpenProjectDefinitionAsync,
             message => SetStatus(message),
             OpenDdlInTab);
         panel.EnsureLoaded += RefreshProjectView;
@@ -25,7 +25,7 @@ internal sealed partial class ShellWindow
         _projectView?.LoadAsync(_session, _connectionName, SavedConnections());
 
     /// <summary>例程 / 其他对象：走结构树同一套 DDL 预览（SchemaDefinition + DdlPreviewWindow）。</summary>
-    private async void OpenProjectDefinition(ObjectRef reference)
+    private async Task OpenProjectDefinitionAsync(ObjectRef reference)
     {
         if (_session is null)
         {
@@ -33,7 +33,14 @@ internal sealed partial class ShellWindow
             return;
         }
 
-        await _tree.ShowDdlPreviewAsync(reference, _session);
+        try
+        {
+            await _tree.ShowDdlPreviewAsync(reference, _session);
+        }
+        catch (Exception ex)
+        {
+            SetStatus("打开对象定义失败：" + reference.Name + " · " + ex.Message, error: true);
+        }
     }
 
     private void ActivateProjectView() => _projectView?.ShowPanel();

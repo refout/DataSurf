@@ -67,7 +67,7 @@ internal static class SchemaHierarchySelfCheck
         var headlessTree = new SchemaTree(
             _ => { },
             (_, _) => { },
-            _ => { },
+            _ => Task.CompletedTask,
             _ => { },
             openDdlInConsole: _ => { });
 

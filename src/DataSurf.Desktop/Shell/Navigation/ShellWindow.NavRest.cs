@@ -62,7 +62,7 @@ internal sealed partial class ShellWindow
         window.PreviewRequested += entry => GoToBookmarkLine(entry.Line);
         window.DeleteRequested += RemoveBookmarkEntry;
         window.OpenRequested += OpenBookmarkEntry;
-        window.RenameRequested += HandleBookmarkRename;
+        window.RenameRequested += HandleBookmarkRenameAsync;
         window.ConfirmDeleteRequested += ConfirmBookmarkDeleteAsync;
         return window;
     }
@@ -116,9 +116,19 @@ internal sealed partial class ShellWindow
         GoToBookmarkLine(entry.Line);
     }
 
-    private async void HandleBookmarkRename(BookmarkEntry entry, string currentLabel)
+    private async Task HandleBookmarkRenameAsync(BookmarkEntry entry, string currentLabel)
     {
-        var label = await PromptWindow.ShowAsync(this, "重命名书签", "书签标签", currentLabel, "重命名");
+        string? label;
+        try
+        {
+            label = await PromptWindow.ShowAsync(this, "重命名书签", "书签标签", currentLabel, "重命名");
+        }
+        catch (Exception ex)
+        {
+            SetStatus("重命名书签失败：" + entry.Text + " · " + ex.Message, error: true);
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(label))
         {
             return;

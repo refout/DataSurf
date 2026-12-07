@@ -732,7 +732,7 @@ internal sealed partial class SchemaTree
         menu.Items.Add(new Separator());
 
         var docs = new MenuItem { Header = "快速文档", Icon = Icons.View("file-text", 14, Palette.Muted) };
-        docs.Click += (_, _) => _openDefinition(reference);
+        docs.Click += (_, _) => _ = _openDefinition(reference);
         menu.Items.Add(docs);
 
         var navigation = new MenuItem { Header = "导航", Icon = Icons.View("folder", 14, Palette.Muted) };

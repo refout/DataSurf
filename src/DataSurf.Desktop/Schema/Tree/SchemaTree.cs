@@ -34,7 +34,7 @@ internal sealed partial class SchemaTree
 
     private readonly Action<string> _report;
     private readonly Action<string, string> _openTable;
-    private readonly Action<ObjectRef> _openDefinition;
+    private readonly Func<ObjectRef, Task> _openDefinition;
     private readonly Action<ObjectRef> _generateSelect;
     private readonly Action<ObjectRef>? _importData;
     private readonly Action<ObjectRef>? _editSchema;
@@ -78,7 +78,7 @@ internal sealed partial class SchemaTree
     public SchemaTree(
         Action<string> report,
         Action<string, string> openTable,
-        Action<ObjectRef> openDefinition,
+        Func<ObjectRef, Task> openDefinition,
         Action<ObjectRef> generateSelect,
         Action<ObjectRef>? importData = null,
         Action<ObjectRef>? editSchema = null,

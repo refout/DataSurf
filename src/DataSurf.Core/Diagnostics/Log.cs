@@ -59,6 +59,7 @@ public static class Log
         }
         catch (UnauthorizedAccessException)
         {
+            // 旧日志文件无权限删除时留着，不影响启动与后续新日志写入
         }
     }
 

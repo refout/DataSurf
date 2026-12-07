@@ -90,7 +90,7 @@ internal sealed partial class ShellWindow
     }
 
     /// <summary>编辑当前行书签的描述：改完同步到落盘存储、书签列表与边栏标记。</summary>
-    private async void EditBookmark()
+    private async Task EditBookmarkAsync()
     {
         var slot = SlotAtCaretLine();
         if (slot is null)
@@ -101,7 +101,17 @@ internal sealed partial class ShellWindow
 
         var slots = ActiveBookmarkSlots();
         var current = slots[slot];
-        var description = await PromptWindow.ShowAsync(this, "编辑书签", "书签描述", current.DescriptionOrEmpty, "保存");
+        string? description;
+        try
+        {
+            description = await PromptWindow.ShowAsync(this, "编辑书签", "书签描述", current.DescriptionOrEmpty, "保存");
+        }
+        catch (Exception ex)
+        {
+            SetStatus("编辑书签失败：" + slot + " · " + ex.Message, error: true);
+            return;
+        }
+
         if (description is null)
         {
             return;
@@ -205,7 +215,7 @@ internal sealed partial class ShellWindow
         root.Items.Add(set);
         root.Items.Add(go);
         var edit = new MenuItem { Header = "编辑当前行书签…" };
-        edit.Click += (_, _) => EditBookmark();
+        edit.Click += (_, _) => _ = EditBookmarkAsync();
         root.Items.Add(edit);
         return root;
     }

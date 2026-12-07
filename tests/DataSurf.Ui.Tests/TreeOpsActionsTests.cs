@@ -44,7 +44,7 @@ public sealed class TreeOpsActionsTests
     [Fact]
     public void SavedMenuExposesConnectionSummaryEntry()
     {
-        var tree = new SchemaTree(_ => { }, (_, _) => { }, _ => { }, _ => { });
+        var tree = new SchemaTree(_ => { }, (_, _) => { }, _ => Task.CompletedTask, _ => { });
         var saved = new SavedConnection("c1", "演示库", "mysql", "Host=db;Username=root;Password=secret");
 
         var headers = tree.SavedMenuHeadersForTest(saved);
@@ -55,7 +55,7 @@ public sealed class TreeOpsActionsTests
     [Fact]
     public void ContainerMenuExposesPrefetchAndUnloadEntries()
     {
-        var tree = new SchemaTree(_ => { }, (_, _) => { }, _ => { }, _ => { });
+        var tree = new SchemaTree(_ => { }, (_, _) => { }, _ => Task.CompletedTask, _ => { });
         var session = new StubSession();
 
         var headers = tree.ContainerMenuHeadersForTest(new ContainerInfo("public", "public"), session);
@@ -67,7 +67,7 @@ public sealed class TreeOpsActionsTests
     [Fact]
     public void ObjectMenuExposesOpenQueryConsoleEntry()
     {
-        var tree = new SchemaTree(_ => { }, (_, _) => { }, _ => { }, _ => { });
+        var tree = new SchemaTree(_ => { }, (_, _) => { }, _ => Task.CompletedTask, _ => { });
         var session = new StubSession();
         var reference = new ObjectRef("public", "users", "table");
 
@@ -83,7 +83,7 @@ public sealed class TreeOpsActionsTests
         var tree = new SchemaTree(
             _ => { },
             (_, _) => { },
-            _ => { },
+            _ => Task.CompletedTask,
             _ => { },
             openDdlInConsole: text => sent = text);
         var session = new StubSession();

@@ -15,14 +15,14 @@ internal sealed partial class SchemaFullTextWindow : Window
 {
     private readonly IDbSession? _session;
     private readonly Action<ObjectRef> _openTable;
-    private readonly Action<ObjectRef> _openDefinition;
+    private readonly Func<ObjectRef, Task> _openDefinition;
     private readonly TextBox _query = new();
     private readonly ListBox _list = new();
     private readonly TextBlock _status = new();
     private IReadOnlyList<DefinitionSearchHit> _hits = Array.Empty<DefinitionSearchHit>();
     private bool _closed;
 
-    private SchemaFullTextWindow(IDbSession? session, Action<ObjectRef> openTable, Action<ObjectRef> openDefinition)
+    private SchemaFullTextWindow(IDbSession? session, Action<ObjectRef> openTable, Func<ObjectRef, Task> openDefinition)
     {
         _session = session;
         _openTable = openTable;
@@ -41,7 +41,7 @@ internal sealed partial class SchemaFullTextWindow : Window
     }
 
     /// <summary>打开检索窗口。</summary>
-    public static SchemaFullTextWindow Show(Window owner, IDbSession? session, Action<ObjectRef> openTable, Action<ObjectRef> openDefinition)
+    public static SchemaFullTextWindow Show(Window owner, IDbSession? session, Action<ObjectRef> openTable, Func<ObjectRef, Task> openDefinition)
     {
         var window = new SchemaFullTextWindow(session, openTable, openDefinition);
         window.Show(owner);
@@ -142,7 +142,7 @@ internal sealed partial class SchemaFullTextWindow : Window
         }
         else
         {
-            _openDefinition(reference);
+            _ = _openDefinition(reference);
         }
     }
 

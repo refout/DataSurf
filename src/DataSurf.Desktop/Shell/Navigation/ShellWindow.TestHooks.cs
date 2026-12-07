@@ -529,7 +529,7 @@ internal sealed partial class ShellWindow
             return "fulltext session=none";
         }
 
-        var window = SchemaFullTextWindow.ForTest(_session, OpenTreeObject, ShowDefinition);
+        var window = SchemaFullTextWindow.ForTest(_session, OpenTreeObject, ShowDefinitionAsync);
         LastFullTextWindow = window;
         await window.RunForTestAsync(keyword);
         return "fulltext dialect=" + _session.Descriptor.Id + " hits=" + window.LastHitCount;

@@ -49,7 +49,7 @@ internal sealed partial class ShellWindow
                 }
                 else
                 {
-                    ShowDefinition(target);
+                    _ = ShowDefinitionAsync(target);
                 }
             });
         }

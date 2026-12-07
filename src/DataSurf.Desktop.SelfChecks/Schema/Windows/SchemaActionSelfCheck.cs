@@ -25,7 +25,7 @@ internal static class SchemaActionSelfCheck
         var headlessTree = new SchemaTree(
             _ => { },
             (_, _) => { },
-            _ => { },
+            _ => Task.CompletedTask,
             _ => { });
         await headlessTree.ForceRefreshAsync();
         flags["refresh"] = 1;

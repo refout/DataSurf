@@ -33,7 +33,7 @@ internal sealed partial class ShellWindow
     }
 
     /// <summary>右键"查看 DDL"：右侧对象详情直接切到 DDL 页。</summary>
-    private async void ShowDefinition(ObjectRef reference)
+    private async Task ShowDefinitionAsync(ObjectRef reference)
     {
         var session = _session;
         if (session is null)
@@ -42,10 +42,17 @@ internal sealed partial class ShellWindow
             return;
         }
 
-        _showObjectDetail.IsChecked = true;
-        _objectPanel.IsVisible = true;
-        await _objectPanel.ShowAsync(session, reference.Container, reference.Name, reference.Kind);
-        await _objectPanel.ShowDdlAsync();
+        try
+        {
+            _showObjectDetail.IsChecked = true;
+            _objectPanel.IsVisible = true;
+            await _objectPanel.ShowAsync(session, reference.Container, reference.Name, reference.Kind);
+            await _objectPanel.ShowDdlAsync();
+        }
+        catch (Exception ex)
+        {
+            SetStatus("查看对象定义失败：" + reference.Name + " · " + ex.Message, error: true);
+        }
     }
 
     /// <summary>列名只在当前语句提到的表里找，找不到不猜。</summary>

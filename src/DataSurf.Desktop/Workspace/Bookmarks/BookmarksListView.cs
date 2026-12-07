@@ -75,7 +75,7 @@ internal sealed partial class BookmarksListView : Window
     public event Action<BookmarkEntry>? DeleteRequested;
 
     /// <summary>把选中书签改名为给定标签，由外壳回写持久化字典。</summary>
-    public event Action<BookmarkEntry, string>? RenameRequested;
+    public event Func<BookmarkEntry, string, Task>? RenameRequested;
 
     /// <summary>在对应页签与编辑器位置打开选中书签。</summary>
     public event Action<BookmarkEntry>? OpenRequested;
@@ -220,7 +220,7 @@ internal sealed partial class BookmarksListView : Window
             return;
         }
 
-        RenameRequested?.Invoke(entry, entry.Label);
+        _ = RenameRequested?.Invoke(entry, entry.Label);
     }
 
     internal void ApplyRename(BookmarkEntry? entry, string label)

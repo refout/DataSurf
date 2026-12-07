@@ -279,16 +279,24 @@ internal sealed partial class SettingsWindow : Window
 
     private async void OnResetClick(object? sender, RoutedEventArgs e)
     {
-        var confirmed = await ConfirmWindow.ShowAsync(
-            this,
-            Ui.T("Reset to Default"),
-            Ui.T("Reset Default Question"),
-            _pageTitle.Text ?? string.Empty,
-            Ui.T("Reset Default Note"),
-            Ui.T("Reset to Default"));
-        if (confirmed)
+        try
         {
-            ResetCurrentPage();
+            var confirmed = await ConfirmWindow.ShowAsync(
+                this,
+                Ui.T("Reset to Default"),
+                Ui.T("Reset Default Question"),
+                _pageTitle.Text ?? string.Empty,
+                Ui.T("Reset Default Note"),
+                Ui.T("Reset to Default"));
+            if (confirmed)
+            {
+                ResetCurrentPage();
+            }
+        }
+        catch (Exception ex)
+        {
+            // 事件处理器不能让异常落到同步上下文；当前页标题随日志事件带上，便于定位是哪一页恢复失败
+            DataSurf.Core.Diagnostics.Log.Error("settings", "reset-page " + _currentPage, ex);
         }
     }
 

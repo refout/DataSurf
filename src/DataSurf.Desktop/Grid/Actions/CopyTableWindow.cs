@@ -321,7 +321,7 @@ internal sealed partial class CopyTableWindow : Window
         }
         catch (Exception error)
         {
-            _summary.Text = "复制失败：" + error.Message;
+            _summary.Text = "复制失败（" + _sourceTable + " → " + targetTable + "）：" + error.Message;
         }
         finally
         {

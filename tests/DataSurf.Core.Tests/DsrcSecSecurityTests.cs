@@ -71,14 +71,14 @@ public sealed class DsrcSecSecurityTests : IDisposable
     }
 
     [Fact]
-    public void SshTunnel_AlreadyCancelledToken_ThrowsCancelled_DoesNotOpenSocket()
+    public async Task SshTunnel_AlreadyCancelledToken_ThrowsCancelled_DoesNotOpenSocket()
     {
         var options = new SshTunnelOptions("127.0.0.1", 22, "u", Password: "x");
         using var cancelled = new CancellationTokenSource();
         cancelled.Cancel();
 
-        var error = Assert.Throws<ProviderException>(() =>
-            SshTunnel.Open(options, "127.0.0.1", 5432, new KnownHosts(Path.Combine(_directory, "hosts.json")), cancellationToken: cancelled.Token));
+        var error = await Assert.ThrowsAsync<ProviderException>(() =>
+            SshTunnel.OpenAsync(options, "127.0.0.1", 5432, new KnownHosts(Path.Combine(_directory, "hosts.json")), cancellationToken: cancelled.Token));
 
         Assert.Equal(ProviderErrorKind.Cancelled, error.Kind);
     }
