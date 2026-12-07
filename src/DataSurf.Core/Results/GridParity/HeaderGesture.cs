@@ -30,7 +30,7 @@ public static class HeaderGesture
     /// 解释一次列头点击：无修饰键只选列；按住 Alt 时单击追加升序、双击追加降序。
     /// 普通点击绝不触发 ORDER BY。
     /// </summary>
-    /// <param name="doubleClick">本次是否为双击。</param>
+    /// <param name="doubleClick">是否为双击。</param>
     /// <param name="modifiers">修饰键快照。</param>
     public static HeaderGestureIntent Interpret(bool doubleClick, HeaderModifiers modifiers)
     {

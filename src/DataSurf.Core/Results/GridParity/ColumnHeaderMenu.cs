@@ -19,7 +19,7 @@ public sealed record ColumnHeaderMenuItem(string Key, string HeaderKey, bool Ena
     /// <summary>
     /// 列头右键菜单固定顺序，共 17 项；桌面接线必须保持这个顺序。
     /// 与 DataGrip 2026.3 截图清点的 16 条动作项差 1 项：保留置灰的 <c>PivotValues</c>（列值透视图），
-    /// DG 该菜单留存截图未见对应 action，是否删除待用户裁定。
+    /// DG 该菜单留存截图未见对应 action。
     /// </summary>
     public static IReadOnlyList<ColumnHeaderMenuItem> Items { get; } =
     [

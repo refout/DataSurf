@@ -21,7 +21,7 @@ public static class TunnelTarget
             _ => throw new ProviderException(ProviderErrorKind.Unknown, "该 provider 未定义隧道目标：" + providerId),
         };
 
-    /// <summary>把连接串里的主机与端口替换成回环地址上的转发端口，其余参数原样保留。</summary>
+    /// <summary>把连接串里的主机与端口替换为回环地址上的转发端口，其余参数原样保留。</summary>
     public static string Rewrite(string providerId, string connectionString, int localPort) =>
         providerId.ToLowerInvariant() switch
         {

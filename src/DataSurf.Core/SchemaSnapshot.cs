@@ -52,7 +52,7 @@ public sealed class SchemaSnapshot
     /// <summary>按表名对齐的列类型名，顺序与 <see cref="Tables"/> 中列名一一对应；缺级别为空。</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<string>> ColumnTypes { get; }
 
-    /// <summary>本次抓取实际采用的内省级别。</summary>
+    /// <summary>实际采用的内省级别。</summary>
     public IntrospectionLevel Level { get; }
 
     public TimeSpan LoadedIn { get; }
