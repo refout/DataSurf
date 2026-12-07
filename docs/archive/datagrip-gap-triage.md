@@ -1,5 +1,7 @@
 # DataGrip 功能缺口分诊（A/B/C）
 
+> **归档于 2026-12-07，替代文档：`docs/datagrip-coverage.md`（539 条 action 台账主口径）。** 本文分诊基数（未实现 230 / 部分 89）以台账现行口径为准，本文为历史记录，不参与现行开发依据；正文未回改。
+
 - 基底：`try/fluentavalonia` @ `e3f8c49`；对照台账 `docs/datagrip-coverage.md`（全量 2866 条，未实现 230、部分 89）。
 - 覆盖率口径：数据库域 539 / 全量 2866；复算脚本 `%TEMP%\ds-coverage\recompute-coverage.ps1 -RepoPath .`；'不做（边界）'不进分子。
 - 分诊范围：230 条'未实现'逐条定类；89 条'部分'另列附录 A，写清尚缺分支。

@@ -43,3 +43,52 @@
 - worktree 删除前用 `git worktree list` 确认无进程占用，`--force` 仅用于已合入批次。
 - 分支删除统一 `git branch -D`（已合并，无 -f 推送，不改历史）。
 - `bin/obj` 与 `%TEMP%` 属可再生缓存，未做 rg 引用检查（不在版本控制内）。
+
+## 2026-12-07 第二轮：文档归档、索引建立与证据归位
+
+分支：`docs/cleanup-archive`（基于 `main`，未建 worktree）。范围仅限 `docs/` 与 `artifacts/`；未改 `src/`、`tests/`、`.github/`，未跑 build / 测试，未开窗。
+
+### 1. 归档文档（7 份，`git mv` 进 `docs/archive/`，文件头加归档说明）
+
+| 原路径 | 归档路径 | 理由 | 替代文档 |
+| --- | --- | --- | --- |
+| `docs/architecture.md` | `docs/archive/architecture.md` | 头部「M1 后端已实现，界面待启动」已失真；边界 / 选型由结构与环境文档承接 | `docs/code-layout.md`、`docs/dev-environment.md`、`docs/datagrip-coverage.md` |
+| `docs/features.md` | `docs/archive/features.md` | 「待界面」旧状态；F01–F45 验收与台账大量重叠 | `docs/datagrip-coverage.md`、`docs/replication-backlog.md` |
+| `docs/datagrip-gap-plan.md` | `docs/archive/datagrip-gap-plan.md` | 「剩余 203 条」口径与主口径（未实现 230 / 部分 89）冲突 | `docs/datagrip-coverage.md`、`docs/replication-backlog.md` |
+| `docs/datagrip-gap-triage.md` | `docs/archive/datagrip-gap-triage.md` | 同上口径冲突，分诊基数已并入台账 | `docs/datagrip-coverage.md` |
+| `docs/ui-handoff.md` | `docs/archive/ui-handoff.md` | 停在 v1.1 / 40 屏交接说明，已被对齐计划取代 | `docs/ui-parity-plan.md` |
+| `docs/ui-coverage.md` | `docs/archive/ui-coverage.md` | 停在 v1.1 / 40 屏覆盖矩阵，已被对齐计划取代 | `docs/ui-parity-plan.md` |
+| `docs/ui-spec.md` | `docs/archive/ui-spec.md` | 经判断无独立现行价值：视觉数值已由 `ui-tokens.md` 实测口径取代且旧值失真，40 屏原型已移除，组件 / 硬规则未被现行活文档引用 | `docs/ui-tokens.md`、`docs/ui-parity-plan.md` |
+
+归档文档正文旧状态、旧批次记录均未回改，只在文件头标注归档日期与替代文档；归档区规则见 `docs/archive/README.md`。
+
+### 2. 改写文档（1 份，不归档）
+
+- `docs/architecture-review.md`：删掉自写的旧口径「单文件 ≤1000 行、方法 ≤80 行」（含落地检查项中的对应数字），改为「行数与方法门槛以 `docs/code-layout.md` 为准」，未复制任何行数 / 方法数字。
+
+### 3. 根目录证据归位（5 处，移入 `artifacts/` 主题子目录）
+
+这些产物原均为**未跟踪文件**，未产生 git 历史 rename，按文件系统移动；旧路径已不存在，新路径如下。
+
+| 旧路径（根目录） | 新路径（artifacts/） | 主题 |
+| --- | --- | --- |
+| `ds-hier-wizard-report.md` | `artifacts/hier-wizard/ds-hier-wizard-report.md` | 层次视图 + 新建数据源向导批次回报 |
+| `ds-hier-wizard-evidence/` | `artifacts/hier-wizard/ds-hier-wizard-evidence/` | 上述批次三库输出 / 截图 / 探针库 / 复跑脚本 |
+| `ds-p2grid-report.md` | `artifacts/p2grid/ds-p2grid-report.md` | 结果网格第二批（P2Grid）回报 |
+| `probe-dialect/` | `artifacts/probe-dialect/` | 三库 + 冒烟方言探针输出 |
+| `runs/` | `artifacts/runs/` | alter 批次三库日志与截图（`runs/alter/`）；其中 `*.log` 受 `.gitignore` 的 `*.log` 规则忽略，未纳入版本控制，文件保留在工作区 |
+
+### 4. 索引与产出
+
+- 新增 `docs/DOC-INDEX.md`：现行文档用途 / 状态 / 唯一权威范围 / 最后更新日期，归档区单列对照。
+- 新增 `docs/archive/README.md`：归档区只读、不参与开发依据、按替代文档查活口径。
+- 本日志追加本轮记录。
+
+### 5. 删除清单
+
+本轮**无删除项**。默认只归档不删：归档文档含历史批次记录与取证过程，非被完全覆盖；如后续确认某份内容已被完全覆盖且 `diff` 无独有信息，再列清单经确认后处理。
+
+### 6. 未动项
+
+- 禁碰文档：`docs/datagrip-doc-feature-matrix.md`、`docs/datagrip-doc-deltas.md`（本轮工作区未出现，未触碰）。
+- 根目录其余未跟踪 / 既有目录（`ds-grid3/`、`tools/`、`probe/`、`logs/`、`brand/` 及 `artifacts/` 既有证据目录）不在本轮清单，保持原样。

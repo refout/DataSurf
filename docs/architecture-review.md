@@ -2,7 +2,7 @@
 
 盘点时间：2026-12-07
 范围：`src/**` 410 个 `.cs`，10 个项目；`tests/**` 77 个 `.cs`。
-判定口径：用户 2026-12-07 裁决——按功能/领域分目录、单目录软上限 20 个 `.cs`、禁 `Utils/Helpers/Common`、一文件一主类型、单文件 ≤1000 行、方法 ≤80 行、嵌套 ≤4 层、`Abstractions` 不引用 Avalonia 与驱动、`Providers` 不引用 Desktop、`Core` 不出现单库专属分支、方言差异走能力描述/策略对象、组合根统一注册、架构测试锁依赖方向。
+判定口径：用户 2026-12-07 裁决——按功能/领域分目录、单目录软上限 20 个 `.cs`、禁 `Utils/Helpers/Common`、一文件一主类型、行数与方法门槛以 `docs/code-layout.md` 为准、嵌套 ≤4 层、`Abstractions` 不引用 Avalonia 与驱动、`Providers` 不引用 Desktop、`Core` 不出现单库专属分支、方言差异走能力描述/策略对象、组合根统一注册、架构测试锁依赖方向。
 
 ## 1. 超标目录（软上限 20）
 
@@ -87,7 +87,7 @@
 4. 连接 / 执行 / 元数据 / 导出各自独立接口；DI 统一在组合根，禁止 service locator 与静态可变全局状态。
 5. 架构测试（`tests/DataSurf.Architecture.Tests`，用 NetArchTest 或基于 `MetadataLoadContext` 的等效实现）锁四条：Abstractions 不依赖 Avalonia/Providers；Providers 不依赖 Desktop；Core 不依赖 Providers；Desktop 不得被任何下层引用。
 6. 目录规模测试：扫描 `src/**`，任一目录 `.cs` > 20 即失败，输出违规目录清单（防回涨）。
-7. 单文件 > 1000 行、方法 > 80 行、嵌套 > 4 层：以 Roslyn 分析器或架构测试断言，先纳入 CI 为「警告必须清零」的清单，再转为失败。
+7. 文件行数与方法长度门槛以 `docs/code-layout.md` 为准；嵌套 > 4 层：以 Roslyn 分析器或架构测试断言，先纳入 CI 为「警告必须清零」的清单，再转为失败。
 
 ## 4. 执行批次与冲突闸门
 

@@ -1,0 +1,35 @@
+# 文档索引（INDEX）
+
+本页是 `docs/` 的入口：每份现行文档一行，标注用途、状态、唯一权威范围与最后更新日期；归档区单列在文末。口径冲突时，以「唯一权威范围」列指定的文档为准，归档文档不作为开发依据。
+
+## 现行文档（active）
+
+| 文档 | 用途 | 唯一权威范围 | 最后更新 |
+| --- | --- | --- | --- |
+| `docs/ui-parity-plan.md` | UI 对齐计划（P4 设置页 / 数据源弹窗 / 外壳审计 / 结果网格）与 DataGrip 实测对照、未验证缺口 | **UI 对齐唯一口径**；网格、设置页、弹窗的验收只认本文 | 2026-12-07 |
+| `docs/code-layout.md` | 工程目录摆放规则、分层边界、文件规模与命名门槛、拆分记录 | **目录结构、分层边界、行数与方法门槛的唯一依据**；其它文档不得自写行数/方法数字 | 2026-12-07 |
+| `docs/comment-conventions.md` | 注释写法与 `#region` 使用规则 | 注释与 region 规范唯一依据 | 2026-12-06 |
+| `docs/datagrip-coverage.md` | DataGrip 内置 action 覆盖台账（数据库核心域 539 条 / 全量 2866 条基线映射） | **action 实现状态主口径**；未实现 / 部分 / 已实现的判定以本台账为准 | 2026-12-07 |
+| `docs/replication-backlog.md` | 复刻批次台账（由台账附录 A 生成） | 批次排期、回填状态唯一台账；勿手改行数据 | 2026-12-07 |
+| `docs/perf-baseline.md` | 性能与交付基线阈值、采集环境 | 性能报警阈值唯一依据；换机器或升级 SDK 后重采刷新 | 2026-12-07 |
+| `docs/ui-acceptance.md` | 功能交付验收台账（测试 / 真实库 / 点击路径 / 截图四样证据） | 界面与功能交付的验收依据；`dotnet test` 通过不算完成 | 2026-12-07 |
+| `docs/ui-tokens.md` | 界面颜色、字号、间距、控件高度等实测数值与三层 token 结构 | **界面像素数值唯一出处**；控件里不另写裸数字 | 2026-12-03 |
+| `docs/dev-environment.md` | 本机开发环境、取证工具位置与限制 | 环境与工具位置依据；换机时重写本页 | 2026-12-03 |
+| `docs/i18n-plan.md` | 国际化基础设施规则与文案抽取排期 | i18n 底座与抽取批次依据 | 2026-12-07 |
+| `docs/datagrip-actions.txt` | DataGrip 2026.3 内置 action id 基线清单（2866 条） | `datagrip-coverage.md` 台账的基线输入，不单独判定状态 | 2026-12-05 |
+| `docs/architecture-review.md` | 架构盘点、超标目录与拆分批次、分层落地检查项 | 目录拆分批次与分层检查项依据；行数 / 方法门槛以 `code-layout.md` 为准 | 2026-12-07 |
+| `docs/cleanup-log.md` | 历次文档、分支、缓存与证据归位的清理记录 | 清理动作与去向的追溯记录 | 2026-12-07 |
+
+## 归档区（archived，只读）
+
+归档文档存于 `docs/archive/`，**不参与开发依据**；查现行口径请按「替代文档」回到上表现行文档。归档区说明见 `docs/archive/README.md`。
+
+| 归档文档 | 原主题 | 替代文档 | 归档日期 |
+| --- | --- | --- | --- |
+| `docs/archive/architecture.md` | 早期架构设计（边界 / 选型 / 里程碑） | `docs/code-layout.md`、`docs/dev-environment.md`、`docs/datagrip-coverage.md` | 2026-12-07 |
+| `docs/archive/features.md` | F01–F45 功能规格与验收断言总纲 | `docs/datagrip-coverage.md`、`docs/replication-backlog.md` | 2026-12-07 |
+| `docs/archive/datagrip-gap-plan.md` | 旧「剩余 203 条」缺口排期 | `docs/datagrip-coverage.md`、`docs/replication-backlog.md` | 2026-12-07 |
+| `docs/archive/datagrip-gap-triage.md` | A/B/C 缺口分诊（230 / 89 基数） | `docs/datagrip-coverage.md` | 2026-12-07 |
+| `docs/archive/ui-handoff.md` | v1.1 / 40 屏界面交接说明 | `docs/ui-parity-plan.md` | 2026-12-07 |
+| `docs/archive/ui-coverage.md` | v1.1 / 40 屏功能-屏幕覆盖矩阵 | `docs/ui-parity-plan.md` | 2026-12-07 |
+| `docs/archive/ui-spec.md` | 早期原型界面规范（栅格 / 配色 / 组件 / 40 屏） | `docs/ui-tokens.md`、`docs/ui-parity-plan.md` | 2026-12-07 |
