@@ -9,7 +9,7 @@
 | 门禁 | 结果 |
 | --- | --- |
 | `dotnet build DataSurf.slnx` | 0 警告 0 错误 |
-| `dotnet test DataSurf.slnx` | 全绿，总计 **759**（Core 409 / Ui 212 / Sql.Structure 62 / Contract 37 / Arch 7 / MySql 17 / SqlServer 15），失败 0 |
+| `dotnet test DataSurf.slnx` | 全绿，总计 **787**（Core 433 / Ui 216 / Sql.Structure 62 / Contract 37 / Arch 7 / MySql 17 / SqlServer 15），失败 0 |
 | `dotnet format style/whitespace --verify-no-changes`（本批改动文件） | 干净，无残留改动 |
 | i18n 对齐 | en/zh 键集一致（867/867），en-US 无 CJK 残留；引用键均在资源中 |
 
@@ -48,23 +48,68 @@ THEMEEDIT choice=system material=mica fallback= editor=6 hotlang=1 checked=6
 | 设置页 `SettingsWindow` | 纯色 | 设置页不铺亚克力/云母，正文与控件保持不透明 |
 | 数据源弹窗 / 结果网格 / 编辑器正文 | 纯色 | 不挂透明级别，内容层 `Palette.Surface/Background` 不透明底板 |
 
-### 2.3 平台回退矩阵（解析结果 + 原因码 + 取证）
+### 2.2.1 作用范围自检断言（`scope` 模式）
+
+`ThemeEditSelfCheck` 的 `scope` 模式逐条核对底板与透明级别，输出 `SCOPE item=<项> expect=<口径> actual=<实测> PASS|FAIL`，失败计入 `scope-fail`：
+
+| 断言项 | 口径 | 核对内容 |
+| --- | --- | --- |
+| `editor-body` | 纯色底板 | 编辑器正文 `Background` 不透明（alpha 255），不允许透明背景 |
+| `result-grid` | 纯色底板 | 结果网格 `Background` 不透明 |
+| `main-content` | 内容区不透明底板 | 编辑器与网格底板均不透明；非纯色材质下仅标题栏/空白区透材质 |
+| `settings-window` | None + 纯色底板 | 设置窗 `TransparencyLevelHint=None`，根 `Background` 不透明 |
+| `connect-dialog` | None + 纯色底板 | 数据源弹窗 `TransparencyLevelHint=None`，根 `Background` 不透明 |
+| `transient-confirm` | 亚克力或回退纯色 + 纯色底板 | 支持亚克力时挂 `AcrylicBlur`，回退时 `None`；内容 `Border` 底板不透明 |
+| `transient-prompt` | 亚克力或回退纯色 + 纯色底板 | 同上 |
+
+纯策略判定仍由 `MaterialSupport.Resolve` 单测覆盖；底板/透明级别断言在自检进程内对真实控件实测，重拍时按 `SCOPE ... PASS/FAIL` 自动判定。
+
+### 2.3 平台回退矩阵（四档选择 × 七组平台快照 → 生效材质 + 原因码 + 取证）
 
 原因码：`PLATFORM_NOT_WIN11`（非 Windows 或 Win10/build <22000）、`RDP_SESSION`、`HIGH_CONTRAST`、`TRANSPARENCY_OFF`；空串表示未回退。
 
-| # | 平台/前提 | 用户选择 | 生效材质 | 原因码 | 截图文件 |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Win11 26300，Console，高对比关，透明开 | system | mica | — | `material-system.png` |
-| 2 | 同上 | solid | solid | — | `material-solid.png` |
-| 3 | 同上 | mica | mica | — | `material-mica.png` |
-| 4 | 同上 | acrylic | acrylic | — | `material-acrylic.png` |
-| 5 | Win10（build 19045） | system / mica / acrylic | solid | `PLATFORM_NOT_WIN11` | `material-fallback-win10.png` |
-| 6 | Linux | system / mica / acrylic | solid | `PLATFORM_NOT_WIN11` | `material-fallback-linux.png` |
-| 7 | macOS | system / mica / acrylic | solid | `PLATFORM_NOT_WIN11` | `material-fallback-macos.png` |
-| 8 | Win11，RDP 会话 | system / mica / acrylic | solid | `RDP_SESSION` | `material-fallback-rdp.png` |
-| 9 | Win11，高对比度模式 | system / mica / acrylic | solid | `HIGH_CONTRAST` | `material-fallback-high-contrast.png` |
-| 10 | Win11，系统透明效果关闭 | system / mica / acrylic | solid | `TRANSPARENCY_OFF` | `material-fallback-transparency-off.png` |
-| 11 | 任意平台 | solid | solid | — | 恒纯色，无回退 |
+平台快照口径：
+
+- **S1** Win11 26300，Console 会话，高对比关，透明开。
+- **S2** Win10（build 19045），其余同 S1。
+- **S3** Linux。
+- **S4** macOS。
+- **S5** Win11，RDP 会话。
+- **S6** Win11，高对比度模式。
+- **S7** Win11，系统透明效果关闭。
+
+| 快照 | 用户选择 | 生效材质 | 原因码 | 截图状态 |
+| --- | --- | --- | --- | --- |
+| S1 | system | mica | — | `material-system.png` |
+| S1 | solid | solid | — | `material-solid.png` |
+| S1 | mica | mica | — | `material-mica.png` |
+| S1 | acrylic | acrylic | — | `material-acrylic.png` |
+| S2 | system | solid | `PLATFORM_NOT_WIN11` | 待补拍 |
+| S2 | solid | solid | — | 待补拍（solid 恒纯色，可与 S2 system 同帧核对） |
+| S2 | mica | solid | `PLATFORM_NOT_WIN11` | `material-fallback-win10.png`（旧口径：请求 mica，四档 system 未覆盖） |
+| S2 | acrylic | solid | `PLATFORM_NOT_WIN11` | 待补拍 |
+| S3 | system | solid | `PLATFORM_NOT_WIN11` | 待补拍 |
+| S3 | solid | solid | — | 待补拍 |
+| S3 | mica | solid | `PLATFORM_NOT_WIN11` | `material-fallback-linux.png`（旧口径：请求 mica） |
+| S3 | acrylic | solid | `PLATFORM_NOT_WIN11` | 待补拍 |
+| S4 | system | solid | `PLATFORM_NOT_WIN11` | 待补拍 |
+| S4 | solid | solid | — | 待补拍 |
+| S4 | mica | solid | `PLATFORM_NOT_WIN11` | `material-fallback-macos.png`（旧口径：请求 mica） |
+| S4 | acrylic | solid | `PLATFORM_NOT_WIN11` | 待补拍 |
+| S5 | system | solid | `RDP_SESSION` | 待补拍 |
+| S5 | solid | solid | — | 待补拍 |
+| S5 | mica | solid | `RDP_SESSION` | `material-fallback-rdp.png`（旧口径：请求 mica） |
+| S5 | acrylic | solid | `RDP_SESSION` | 待补拍 |
+| S6 | system | solid | `HIGH_CONTRAST` | 待补拍 |
+| S6 | solid | solid | — | 待补拍 |
+| S6 | mica | solid | `HIGH_CONTRAST` | 待补拍（旧帧为 acrylic 请求） |
+| S6 | acrylic | solid | `HIGH_CONTRAST` | `material-fallback-high-contrast.png`（旧口径：请求 acrylic） |
+| S7 | system | solid | `TRANSPARENCY_OFF` | 待补拍 |
+| S7 | solid | solid | — | 待补拍 |
+| S7 | mica | solid | `TRANSPARENCY_OFF` | `material-fallback-transparency-off.png`（旧口径：请求 mica） |
+| S7 | acrylic | solid | `TRANSPARENCY_OFF` | 待补拍 |
+
+矩阵共 **28** 行：已有截图覆盖 **10** 行（S1 四档 4 + 回退旧帧 6），待补拍 **18** 行。旧 6 张回退帧按三档时期采集，仅覆盖 mica（高对比帧为 acrylic）请求；四档 `system` 选择与同快照另一档需按下表场景重拍。
 
 检测来源：OS/版本号取 `OperatingSystem.IsWindows()` + `Environment.OSVersion.Version.Build`；RDP 取 `SESSIONNAME` 环境变量；高对比走 Win32 `SystemParametersInfo(SPI_HIGHCONTRAST)`；透明开关读注册表 `HKCU\…\Themes\Personalize\EnableTransparency`。自检可用 `DS_MATERIAL_FORCE=win10|linux|macos|rdp|high-contrast|transparency-off` 强制模拟上述场景。
 
@@ -150,11 +195,24 @@ THEMEEDIT choice=system material=mica fallback= editor=6 hotlang=1 checked=6
 - 未改 `Schema/**` 代码（仅只读复用既有 `TagSettingsBridge.Resolve()` 取当前设置）。
 - 未改 `Connections/**`。
 
-## 6. 截图清单（32 张，不含 `smoke-main.png` 兜底帧）
+## 6. 截图清单与补拍脚本
 
-材质四档 4：`material-system.png`、`material-solid.png`、`material-mica.png`、`material-acrylic.png`。
-临时小窗 2：`transient-confirm.png`（确认框）、`transient-prompt.png`（输入框）。
-回退矩阵 6：`material-fallback-win10.png`、`material-fallback-linux.png`、`material-fallback-macos.png`、`material-fallback-rdp.png`、`material-fallback-high-contrast.png`、`material-fallback-transparency-off.png`。
-编辑器前后对照 12：字体族/字号/行高/连字/折叠/智能键 各 1 对。
-语言热刷新 2：`lang-en-main.png`、`lang-zh-main.png`。
-伪本地化矩阵 6：见 §4.3。
+采集脚本 `capture-theme-edit.ps1` 已场景化，可单场景串行补拍：
+
+```
+pwsh -File artifacts\theme-edit\capture-theme-edit.ps1 -Scene <场景>
+pwsh -File artifacts\theme-edit\capture-theme-edit.ps1 -Scene pseudo -Scale 150 -Theme light
+```
+
+场景共 **21** 个：四档主窗 4（`material-system/solid/mica/acrylic`）、临时小窗 2（`transient-confirm/prompt`）、回退 6（`fallback-win10/linux/macos/rdp/hc/transparency-off`）、编辑器 6（`editor-font-family/font-size/line-height/ligatures/folding/smart-keys`）、语言 1（`lang-switch`）、伪本地化 1（`pseudo`，按 `-Scale/-Theme` 出单帧）、作用范围 1（`scope`）。
+
+已入库 32 张（不含 `smoke-main.png` 兜底帧）：
+
+- 材质四档 4：`material-system.png`、`material-solid.png`、`material-mica.png`、`material-acrylic.png`。
+- 临时小窗 2：`transient-confirm.png`（确认框）、`transient-prompt.png`（输入框）。
+- 回退矩阵 6（旧口径，见 §2.3 标注）：`material-fallback-win10.png`、`material-fallback-linux.png`、`material-fallback-macos.png`、`material-fallback-rdp.png`、`material-fallback-high-contrast.png`、`material-fallback-transparency-off.png`。
+- 编辑器前后对照 12：字体族/字号/行高/连字/折叠/智能键 各 1 对。
+- 语言热刷新 2：`lang-en-main.png`、`lang-zh-main.png`。
+- 伪本地化矩阵 6：见 §4.3。
+
+待补拍 18 行（§2.3 矩阵标注「待补拍」），按场景清单逐帧重拍后回填文件名。
