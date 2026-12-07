@@ -4,6 +4,7 @@ using DataSurf.Abstractions;
 using DataSurf.Core;
 using DataSurf.Core.Audit;
 using DataSurf.Core.Connections;
+using DataSurf.Desktop.Diagnostics;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 /// <summary>
@@ -327,16 +328,18 @@ internal sealed partial class ShellWindow
 
     private async Task AutoConnectAsync()
     {
-        var connection = Environment.GetEnvironmentVariable("DS_CONN");
-        if (string.IsNullOrWhiteSpace(connection))
+        var connection = EnvSwitches.Connection;
+        if (connection is null)
         {
-            SetStatus("未自动连接：点“连接”选择数据源，或设置 DS_CONN 环境变量");
+            SetStatus(EnvSwitches.ShowVariableHints
+                ? "未自动连接。点「连接」选择数据源，或设置 DS_CONN 环境变量"
+                : "未自动连接。点「连接」选择数据源。");
             return;
         }
 
-        var provider = Environment.GetEnvironmentVariable("DS_PROVIDER") ?? "postgres";
-        var environment = Environment.GetEnvironmentVariable("DS_ENV");
-        var proxy = ParseProxyForTest(Environment.GetEnvironmentVariable("DS_PROXY"));
+        var provider = EnvSwitches.ProviderId ?? "postgres";
+        var environment = EnvSwitches.EnvironmentName;
+        var proxy = ParseProxyForTest(EnvSwitches.Proxy);
         await ConnectAsync(new ConnectionProfile(
             provider, "临时连接", connection, _readOnly.IsChecked == true, environment, Proxy: proxy), remember: false);
     }
