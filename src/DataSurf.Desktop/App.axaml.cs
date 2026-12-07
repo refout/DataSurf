@@ -88,9 +88,15 @@ public partial class App : Application
 
             await Task.Delay(800);
 
-            var width = (int)Math.Max(window.Bounds.Width, 320);
-            var height = (int)Math.Max(window.Bounds.Height, 240);
-            using var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96, 96));
+            var scale = 1.0;
+            if (double.TryParse(Environment.GetEnvironmentVariable("DS_UI_SHOT_SCALE"), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var shotScale))
+            {
+                scale = Math.Clamp(shotScale, 0.5, 3.0);
+            }
+
+            var width = (int)Math.Max(Math.Round(window.Bounds.Width * scale), 320);
+            var height = (int)Math.Max(Math.Round(window.Bounds.Height * scale), 240);
+            using var bitmap = new RenderTargetBitmap(new PixelSize(width, height), new Vector(96 * scale, 96 * scale));
             bitmap.Render(window);
             bitmap.Save(path, PngBitmapEncoderOptions.Default);
             Console.WriteLine("SHOT=" + path + " " + width + "x" + height);

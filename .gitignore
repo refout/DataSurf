@@ -13,3 +13,6 @@ prototype/_ud_*/
 prototype/*.bak_v*
 prototype/_v*.html
 prototype/v*.png
+
+# PARITY-DIFF 全窗临时位图（交付截图在 shots-light/、shots-dark/）
+artifacts/parity-diff/tools/_tmp/
