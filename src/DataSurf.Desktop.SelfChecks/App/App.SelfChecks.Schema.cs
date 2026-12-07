@@ -31,7 +31,7 @@ internal sealed partial class SelfCheckRunner
 
         if (Environment.GetEnvironmentVariable("DS_UI_DATAEDIT") == "1")
         {
-            await DataSurf.Desktop.Grid.SelfChecks.DataEditAdvSelfCheck.RunAsync(window);
+            await DataSurf.Desktop.SelfChecks.Grid.DataEditAdvSelfCheck.RunAsync(window);
         }
 
         if (Environment.GetEnvironmentVariable("DS_UI_STATUS") == "1" && window.SessionForDebug is { } statusSession)
@@ -790,27 +790,27 @@ internal sealed partial class SelfCheckRunner
 
         if (Environment.GetEnvironmentVariable("DS_UI_DSWIZ") == "1")
         {
-            await Connections.SelfChecks.DataSourceWizardSelfCheck.RunAsync(window);
+            await DataSurf.Desktop.SelfChecks.Connections.DataSourceWizardSelfCheck.RunAsync(window);
         }
 
         if (Environment.GetEnvironmentVariable("DS_UI_CONN3") == "1")
         {
-            await Connections.SelfChecks.Conn3SelfCheck.RunAsync(window);
+            await DataSurf.Desktop.SelfChecks.Connections.Conn3SelfCheck.RunAsync(window);
         }
 
         if (Environment.GetEnvironmentVariable("DS_UI_DSRC2") == "1")
         {
-            await Connections.SelfChecks.Dsrc2SelfCheck.RunAsync(window);
+            await DataSurf.Desktop.SelfChecks.Connections.Dsrc2SelfCheck.RunAsync(window);
         }
 
         if (Environment.GetEnvironmentVariable("DS_UI_DLG2") == "1")
         {
-            await Connections.SelfChecks.Dlg2SelfCheck.RunAsync(window);
+            await DataSurf.Desktop.SelfChecks.Connections.Dlg2SelfCheck.RunAsync(window);
         }
 
         if (Environment.GetEnvironmentVariable("DS_UI_DSRCSEC") == "1")
         {
-            await Connections.SelfChecks.DsrcSecSelfCheck.RunAsync(window);
+            await DataSurf.Desktop.SelfChecks.Connections.DsrcSecSelfCheck.RunAsync(window);
         }
 
         if (Environment.GetEnvironmentVariable("DS_UI_WS4") == "1")
@@ -830,14 +830,14 @@ internal sealed partial class SelfCheckRunner
 
         if (Environment.GetEnvironmentVariable("DS_UI_I18N") == "1")
         {
-            await DataSurf.Desktop.Localization.I18nSelfCheck.RunAsync(
+            await DataSurf.Desktop.SelfChecks.Localization.I18nSelfCheck.RunAsync(
                 window,
                 Environment.GetEnvironmentVariable("DS_UI_I18N_SHOT"));
         }
 
         if (Environment.GetEnvironmentVariable("DS_UI_I18N_CJK") == "1")
         {
-            var cjk = DataSurf.Desktop.Localization.I18nSelfCheck.CollectCjkTexts(window);
+            var cjk = DataSurf.Desktop.SelfChecks.Localization.I18nSelfCheck.CollectCjkTexts(window);
             Console.WriteLine($"i18n cjk={cjk.Count}");
             foreach (var item in cjk.Take(20))
             {
@@ -858,7 +858,7 @@ internal sealed partial class SelfCheckRunner
             settingsDialog.Show();
             await Task.Delay(400);
             var (settingsChecked, settingsClipped) =
-                DataSurf.Desktop.Localization.I18nSelfCheck.InspectWindow(settingsDialog);
+                DataSurf.Desktop.SelfChecks.Localization.I18nSelfCheck.InspectWindow(settingsDialog);
             dialogChecked += settingsChecked;
             dialogClipped.AddRange(settingsClipped);
             settingsDialog.Close();
@@ -867,7 +867,7 @@ internal sealed partial class SelfCheckRunner
             connectDialog.Show();
             await Task.Delay(400);
             var (connectChecked, connectClipped) =
-                DataSurf.Desktop.Localization.I18nSelfCheck.InspectWindow(connectDialog);
+                DataSurf.Desktop.SelfChecks.Localization.I18nSelfCheck.InspectWindow(connectDialog);
             dialogChecked += connectChecked;
             dialogClipped.AddRange(connectClipped);
             connectDialog.Close();
@@ -877,7 +877,7 @@ internal sealed partial class SelfCheckRunner
             confirmDialog.Show();
             await Task.Delay(300);
             var (confirmChecked, confirmClipped) =
-                DataSurf.Desktop.Localization.I18nSelfCheck.InspectWindow(confirmDialog);
+                DataSurf.Desktop.SelfChecks.Localization.I18nSelfCheck.InspectWindow(confirmDialog);
             dialogChecked += confirmChecked;
             dialogClipped.AddRange(confirmClipped);
             if (Environment.GetEnvironmentVariable("DS_UI_I18N3_CONFIRM_SHOT") is { Length: > 0 } confirmShot)
