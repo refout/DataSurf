@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DataSurf.Core.Results.GridParity;
 
 namespace DataSurf.Desktop.Grid.View;
 
@@ -27,6 +28,8 @@ internal sealed partial class ResultGridView
     private TextBlock? _pagingStatus;
     private FloatingPagingDock _pagingDock = FloatingPagingDock.GridLeft;
     private bool _pagingEnabled = true;
+    private Border? _rowCountPill;
+    private TextBlock? _rowCountPillText;
 
     /// <summary>当前悬浮分页条停靠位置。</summary>
     public FloatingPagingDock PagingDock => _pagingDock;
@@ -86,9 +89,65 @@ internal sealed partial class ResultGridView
         };
 
         host.Children.Add(_pagingBar);
+
+        _rowCountPillText = new TextBlock
+        {
+            FontSize = 11,
+            Foreground = Palette.Muted,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        _rowCountPill = new Border
+        {
+            Background = Palette.SurfaceAlt,
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(6, 3),
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Margin = new Thickness(0, 0, 8, 8),
+            Child = _rowCountPillText,
+        };
+        _rowCountPill.PointerReleased += (_, e) =>
+        {
+            if (e.GetCurrentPoint(_rowCountPill).Properties.IsLeftButtonPressed)
+            {
+                OpenRowCountMenu(_rowCountPill);
+            }
+        };
+        host.Children.Add(_rowCountPill);
+
         ApplyPagingBarLayout();
         RefreshPagingStatus();
+        RefreshRowCountPill();
     }
+
+    private void OpenRowCountMenu(Control anchor)
+    {
+        var flyout = new MenuFlyout();
+        var copyCount = new MenuItem { Header = "复制行计数" };
+        copyCount.Click += (_, _) => _ = CopyTextAsync(VisibleRowCount + " 行");
+        var firstRow = new MenuItem { Header = "跳到首行" };
+        firstRow.Click += (_, _) => GoToEdgeRow(last: false);
+        var lastRow = new MenuItem { Header = "跳到末行" };
+        lastRow.Click += (_, _) => GoToEdgeRow(last: true);
+        flyout.Items.Add(copyCount);
+        flyout.Items.Add(firstRow);
+        flyout.Items.Add(lastRow);
+        flyout.ShowAt(anchor);
+    }
+
+    /// <summary>按当前可见行数刷新右下胶囊文本；行数随筛选/分页实时变化。</summary>
+    internal void RefreshRowCountPill()
+    {
+        if (_rowCountPillText is not null)
+        {
+            _rowCountPillText.Text = GridStatusText.Pill(VisibleRowCount);
+        }
+    }
+
+    /// <summary>自检：回读右下胶囊文本。</summary>
+    internal string RowCountPillText => _rowCountPillText?.Text ?? string.Empty;
 
     /// <summary>Console.TableResult.MoveGridFloatingPaging.*：把悬浮分页条移到指定落点并恢复显示。</summary>
     public void MoveFloatingPaging(FloatingPagingDock dock)

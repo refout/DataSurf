@@ -5,6 +5,8 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Styling;
 using DataSurf.Abstractions;
+using DataSurf.Core.Results;
+using DataSurf.Core.Results.GridParity;
 
 namespace DataSurf.Desktop.Grid.View;
 
@@ -146,6 +148,37 @@ internal sealed partial class ResultGridView
 
     /// <summary>修改单元格后重算聚合。</summary>
     public void RefreshAggregation() => UpdateAggregation();
+
+    /// <summary>
+    /// 状态栏右侧汇总：`SUM: &lt;和&gt;  &lt;单元&gt; 个单元  &lt;行&gt; 行`。
+    /// 求和按当前选中列的非空数值；单元/行数随选列、选行实时变化。
+    /// </summary>
+    internal string StatusSummaryText()
+    {
+        var result = _result;
+        if (result is null || _rows.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var selected = _grid.SelectedItems?.OfType<DataRow>().ToList() ?? new List<DataRow>();
+        var rows = selected.Count > 0 ? selected : _rows.ToList();
+        var column = CurrentOutputColumn;
+        decimal? sum = null;
+        if (column >= 0)
+        {
+            var stats = ValueAggregates.Compute(rows.Select(row => row.Current(column)).ToList(), Format);
+            sum = stats.Sum;
+        }
+
+        var visibleColumns = _grid.Columns.Count(static column => column.IsVisible);
+        var cells = selected.Count > 0 ? rows.Count * Math.Max(1, visibleColumns) : rows.Count;
+        var sumText = sum.HasValue ? FormatNumber(sum.Value) : "0";
+        return GridStatusText.Sum(sumText, cells, rows.Count);
+    }
+
+    /// <summary>把当前选中范围的 SUM 摘要推给状态栏右侧；选列/选行/载入后实时刷新。</summary>
+    internal void EmitSummary() => SummaryRequested?.Invoke(StatusSummaryText());
 
     public IReadOnlyList<(string Value, int Count)> ValueCounts(int index, int max = 500)
     {

@@ -157,54 +157,23 @@ internal sealed partial class ResultGridView
             return;
         }
 
-        if (source.FindAncestorOfType<DataGridRow>(includeSelf: true) is { } row)
-        {
-            _grid.SelectedIndex = row.Index;
-        }
-
         var x = e.GetPosition(_grid).X - _grid.RowHeaderWidth +
             (_grid.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault()?.Offset.X ?? 0);
         if (ColumnAt(x) is { } column)
         {
             _grid.CurrentColumn = column;
         }
-    }
 
-    /// <summary>按内容坐标 x 找列；右键与自检共用，避免两套命中口径。</summary>
-    private DataGridColumn? ColumnAt(double x)
-    {
-        var left = 0d;
-        foreach (var column in _grid.Columns.OrderBy(static item => item.DisplayIndex))
+        // 表头右键走列头专用菜单；单元格/行右键才进旧菜单。
+        if (TryOpenHeaderContextMenu(source, e))
         {
-            if (!column.IsVisible || column.ActualWidth <= 0)
-            {
-                continue;
-            }
-
-            if (x >= left && x < left + column.ActualWidth)
-            {
-                return column;
-            }
-
-            left += column.ActualWidth;
+            return;
         }
 
-        return null;
-    }
-
-    internal string DebugHitTestColumns()
-    {
-        var visible = _grid.Columns.Where(static column => column.IsVisible && column.ActualWidth > 0)
-            .OrderBy(static column => column.DisplayIndex)
-            .ToArray();
-        if (visible.Length < 2)
+        if (source.FindAncestorOfType<DataGridRow>(includeSelf: true) is { } row)
         {
-            return "not-enough-columns";
+            _grid.SelectedIndex = row.Index;
         }
-
-        var first = ColumnAt(1);
-        var second = ColumnAt(visible[0].ActualWidth + 1);
-        return (first?.Tag as int? ?? -1) + ":" + (second?.Tag as int? ?? -1);
     }
 
     internal string DebugEditableOps()
@@ -245,12 +214,18 @@ internal sealed partial class ResultGridView
 
     private void OnGridKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.D && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        if (TryHandleClearSortKey(e))
+        {
+            return;
+        }
+
+        var modifiers = e.KeyModifiers;
+        if (e.Key == Key.D && modifiers.HasFlag(KeyModifiers.Control))
         {
             e.Handled = true;
             DuplicateRowRequested?.Invoke();
         }
-        else if (e.Key == Key.G && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        else if (e.Key == Key.G && modifiers.HasFlag(KeyModifiers.Control))
         {
             e.Handled = true;
             GoToRowRequested?.Invoke();

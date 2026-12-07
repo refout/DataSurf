@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
+using DataSurf.Core.Results.GridParity;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
 namespace DataSurf.Desktop.Grid.View;
@@ -240,11 +241,11 @@ internal sealed partial class ResultGridView
     private Control BuildValueFilterPanel(int index, string columnName, Flyout? flyout)
     {
         var counts = ValueCounts(index);
+        var countByValue = counts.ToDictionary(static pair => pair.Value, static pair => pair.Count, StringComparer.Ordinal);
         // 打开时默认全勾：取消某个值才开始筛，全部勾回来就清掉该列筛选。
         var selected = HasValueFilter(index)
             ? new HashSet<string>(_valueFilters[index], StringComparer.Ordinal)
             : new HashSet<string>(counts.Select(static pair => pair.Value), StringComparer.Ordinal);
-        var condition = _columnConditions.TryGetValue(index, out var existing) ? existing : string.Empty;
 
         var rows = new List<(string Value, CheckBox Box, Control Row)>();
         var list = new StackPanel { Spacing = 0 };
@@ -256,6 +257,56 @@ internal sealed partial class ResultGridView
             Margin = new Thickness(8, 12, 8, 12),
             IsVisible = false,
         };
+
+        // 表头两列：值 / 计数。
+        var filterHeader = new AvaloniaGrid
+        {
+            ColumnDefinitions = new ColumnDefinitions("26,*,54"),
+            Height = 24,
+        };
+        var headerValue = new TextBlock
+        {
+            Text = FilterPopupSpec.ValueHeader,
+            FontSize = 11,
+            Foreground = Palette.Faint,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        var headerCount = new TextBlock
+        {
+            Text = FilterPopupSpec.CountHeader,
+            FontSize = 11,
+            Foreground = Palette.Faint,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        AvaloniaGrid.SetColumn(headerValue, 1);
+        filterHeader.Children.Add(headerValue);
+        AvaloniaGrid.SetColumn(headerCount, 2);
+        filterHeader.Children.Add(headerCount);
+
+        var matchedLabel = new TextBlock
+        {
+            FontSize = 11,
+            Foreground = Palette.Muted,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        var hintLabel = new TextBlock
+        {
+            Text = FilterPopupSpec.SelectHint,
+            FontSize = 11,
+            Foreground = Palette.Faint,
+            VerticalAlignment = VerticalAlignment.Center,
+            IsVisible = false,
+        };
+
+        void RefreshMatched()
+        {
+            var matched = rows
+                .Where(pair => pair.Box.IsChecked == true)
+                .Sum(pair => countByValue.TryGetValue(pair.Value, out var count) ? count : 0);
+            matchedLabel.Text = FilterPopupSpec.Matched(matched);
+            hintLabel.IsVisible = matched == 0;
+        }
 
         foreach (var (value, count) in counts)
         {
@@ -295,45 +346,19 @@ internal sealed partial class ResultGridView
             AvaloniaGrid.SetColumn(number, 2);
             row.Children.Add(number);
 
-            rows.Add((value, box, row));
+            var captured = value;
+            box.IsCheckedChanged += (_, _) =>
+            {
+                var keep = rows.Where(pair => pair.Box.IsChecked == true).Select(pair => pair.Value).ToArray();
+                SetValueFilter(index, keep.Length == 0 || keep.Length == counts.Count ? null : keep);
+                RefreshMatched();
+            };
+
+            rows.Add((captured, box, row));
             list.Children.Add(row);
         }
 
-        var conditionBox = new TextBox
-        {
-            Height = 28,
-            Text = condition,
-            PlaceholderText = "条件（包含）",
-            Padding = new Thickness(8, 0, 8, 0),
-            VerticalContentAlignment = VerticalAlignment.Center,
-        };
-
-        var search = new TextBox
-        {
-            Height = 28,
-            PlaceholderText = "搜索值",
-            Padding = new Thickness(28, 0, 8, 0),
-            VerticalContentAlignment = VerticalAlignment.Center,
-        };
-        var searchIcon = Icons.View("search", 16, Palette.Faint);
-        searchIcon.HorizontalAlignment = HorizontalAlignment.Left;
-        searchIcon.VerticalAlignment = VerticalAlignment.Center;
-        searchIcon.Margin = new Thickness(8, 0, 0, 0);
-        searchIcon.IsHitTestVisible = false;
-        var searchBox = new Panel { Children = { search, searchIcon } };
-        search.TextChanged += (_, _) =>
-        {
-            var query = (search.Text ?? string.Empty).Trim();
-            var any = false;
-            foreach (var (value, _, row) in rows)
-            {
-                var visible = query.Length == 0 || value.Contains(query, StringComparison.OrdinalIgnoreCase);
-                row.IsVisible = visible;
-                any |= visible;
-            }
-
-            empty.IsVisible = !any;
-        };
+        RefreshMatched();
 
         var scroller = new ScrollViewer
         {
@@ -342,92 +367,15 @@ internal sealed partial class ResultGridView
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
         };
 
-        void Close() => flyout?.Hide();
-
-        void Apply()
-        {
-            var keep = rows.Where(pair => pair.Box.IsChecked == true).Select(pair => pair.Value).ToArray();
-            SetValueFilter(index, keep.Length == 0 || keep.Length == counts.Count ? null : keep);
-            SetColumnCondition(index, conditionBox.Text);
-            Close();
-        }
-
-        var selectAll = new Button
-        {
-            Content = "全选",
-            Height = 28,
-            MinWidth = 72,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-        };
-        selectAll.Click += (_, _) =>
-        {
-            foreach (var (_, box, _) in rows)
-            {
-                box.IsChecked = true;
-            }
-        };
-        var clearAll = new Button
-        {
-            Content = "清空",
-            Height = 28,
-            MinWidth = 72,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-        };
-        clearAll.Click += (_, _) =>
-        {
-            foreach (var (_, box, _) in rows)
-            {
-                box.IsChecked = false;
-            }
-        };
-        var cancel = new Button
-        {
-            Content = "取消",
-            Height = 28,
-            MinWidth = 72,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-        };
-        cancel.Click += (_, _) => Close();
-        var apply = new Button
-        {
-            Content = "应用",
-            Height = 28,
-            MinWidth = 72,
-            IsDefault = true,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-        };
-        apply.Click += (_, _) => Apply();
-
-        var leftGroup = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 8,
-            Children = { selectAll, clearAll },
-        };
-        var rightGroup = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 8,
-            HorizontalAlignment = HorizontalAlignment.Right,
-            Children = { cancel, apply },
-        };
-        var footer = new DockPanel
-        {
-            LastChildFill = false,
-            Children = { leftGroup, rightGroup },
-        };
-        DockPanel.SetDock(leftGroup, Dock.Left);
-        DockPanel.SetDock(rightGroup, Dock.Right);
-
         return new Border
         {
-            Width = 420,
+            Width = FilterPopupSpec.Width,
             Background = Palette.Surface,
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(8),
             BoxShadow = BoxShadows.Parse("0 8 24 0 #33000000"),
-            Padding = new Thickness(12),
+            Padding = new Thickness(10),
             Child = new StackPanel
             {
                 Spacing = 8,
@@ -435,16 +383,16 @@ internal sealed partial class ResultGridView
                 {
                     new TextBlock
                     {
-                        Text = columnName,
+                        Text = FilterPopupSpec.Title(columnName),
                         FontSize = 12,
                         FontWeight = FontWeight.SemiBold,
                         VerticalAlignment = VerticalAlignment.Center,
                     },
-                    conditionBox,
-                    searchBox,
+                    filterHeader,
                     scroller,
                     empty,
-                    footer,
+                    matchedLabel,
+                    hintLabel,
                 },
             },
         };

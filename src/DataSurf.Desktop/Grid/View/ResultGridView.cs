@@ -11,6 +11,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
+using DataSurf.Core.Results.GridParity;
 
 namespace DataSurf.Desktop.Grid.View;
 /// <summary>追加一批服务器结果的结论：是否成功、失败原因、是否已到末页。</summary>
@@ -101,6 +102,10 @@ internal sealed partial class ResultGridView : UserControl
     private readonly Dictionary<int, double> _defaultWidths = new();
     private readonly Dictionary<int, string> _aliases = new();
 
+    private Border? _orderBar;
+    private TextBlock? _orderBarText;
+    private Button? _orderClear;
+
     /// <summary>筛选行（表头漏斗与条件输入入口）是否可见；纯 UI 状态，不影响已存的筛选值。</summary>
     private bool _filterRowVisible = true;
 
@@ -155,8 +160,21 @@ internal sealed partial class ResultGridView : UserControl
                 new Setter(DataGridColumnHeader.BackgroundProperty, Palette.SurfaceAlt),
             },
         });
+        _grid.Styles.Add(new Style(x => x.OfType<DataGridCell>().Class(ColumnSelectionSpec.Class))
+        {
+            Setters = { new Setter(DataGridCell.BackgroundProperty, ColumnSelectedBrush()) },
+        });
+        _grid.Styles.Add(new Style(x => x.OfType<DataGridColumnHeader>().Class(ColumnSelectionSpec.Class))
+        {
+            Setters = { new Setter(DataGridColumnHeader.BackgroundProperty, ColumnSelectedHeaderBrush()) },
+        });
 
-        _grid.SelectionChanged += (_, _) => UpdateAggregation();
+        _grid.SelectionChanged += (_, _) =>
+        {
+            UpdateAggregation();
+            EmitSummary();
+            ApplyColumnHighlight();
+        };
 
         _aggregateBar = new Border
         {
@@ -180,6 +198,9 @@ internal sealed partial class ResultGridView : UserControl
         var content = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(_aggregateBar, Dock.Bottom);
         content.Children.Add(_aggregateBar);
+        _orderBar = BuildOrderBar();
+        DockPanel.SetDock(_orderBar, Dock.Top);
+        content.Children.Add(_orderBar);
         var hostGrid = new AvaloniaGrid { Children = { _grid, _empty } };
         AttachPagingBar(hostGrid);
         content.Children.Add(hostGrid);
@@ -239,8 +260,8 @@ internal sealed partial class ResultGridView : UserControl
     /// <summary>复制、列宽这类轻动作的状态提示，交给外壳统一显示。</summary>
     public event Action<string>? StatusRequested;
 
-    /// <summary>列头点击：按该列回库排序；按住 Shift 追加为多列。</summary>
-    public event Action<int, bool>? SortRequested;
+    /// <summary>选中范围的 SUM/单元/行摘要，交给外壳显示在状态栏右侧。</summary>
+    public event Action<string>? SummaryRequested;
 
     /// <summary>右键指定绝对排序方向，不经过“点一次翻一次”的状态。</summary>
     public event Action<int, bool>? SortDirectionRequested;
@@ -388,6 +409,7 @@ internal sealed partial class ResultGridView : UserControl
             {
                 ShowEmpty("执行后在此显示结果");
                 UpdateAggregation();
+                RefreshOrderBar();
                 return;
             }
 
@@ -398,6 +420,7 @@ internal sealed partial class ResultGridView : UserControl
                     : result.Message ?? "语句已执行";
                 ShowEmpty(text + " · " + result.Elapsed.TotalMilliseconds.ToString("F1", CultureInfo.InvariantCulture) + " ms");
                 UpdateAggregation();
+                RefreshOrderBar();
                 return;
             }
 
@@ -445,6 +468,10 @@ internal sealed partial class ResultGridView : UserControl
             }
 
             UpdateAggregation();
+            RefreshRowCountPill();
+            EmitSummary();
+            RefreshOrderBar();
+            ApplyColumnHighlight();
         }
         finally
         {
@@ -631,6 +658,10 @@ internal sealed partial class ResultGridView : UserControl
         }
 
         UpdateAggregation();
+        RefreshRowCountPill();
+        EmitSummary();
+        RefreshOrderBar();
+        ApplyColumnHighlight();
     }
 
     private static int CompareValues(object? left, object? right)
