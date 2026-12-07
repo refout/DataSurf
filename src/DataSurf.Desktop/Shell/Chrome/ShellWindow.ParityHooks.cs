@@ -1,0 +1,105 @@
+using System.Globalization;
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+
+namespace DataSurf.Desktop.Shell.Chrome;
+
+internal sealed partial class ShellWindow
+{
+    /// <summary>PARITY 取证用：结构树入口（自检侧读树选中态/缩进/行高）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal SchemaTree ParityTreeForTest => _tree;
+
+    /// <summary>
+    /// PARITY 取证回读：主菜单浮层全部条目的规格（层级、文案、行高、字号、图标、快捷键列）。
+    /// 递归走产品装配出来的 <see cref="MenuFlyout"/> 条目，不另造菜单。
+    /// </summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string ParityMenuSpecForTest()
+    {
+        var flyout = _menuButton?.Flyout as MenuFlyout;
+        if (flyout is null)
+        {
+            return "MENU flyout=null";
+        }
+
+        var lines = new List<string>();
+        CollectMenuEntries(flyout.Items, 0, lines);
+        return lines.Count == 0 ? "MENU items=0" : string.Join("\n", lines);
+    }
+
+    private static void CollectMenuEntries(System.Collections.IEnumerable? items, int depth, List<string> lines)
+    {
+        if (items is null)
+        {
+            return;
+        }
+
+        foreach (var entry in items)
+        {
+            if (entry is not MenuItem item)
+            {
+                continue;
+            }
+
+            var rawHeader = item.Header?.ToString() ?? string.Empty;
+            var header = rawHeader.Replace("\t", "⇥");
+            var minHeight = FormatDouble(item.MinHeight);
+            var fontSize = FormatDouble(item.FontSize);
+            var hasIcon = item.Icon is not null ? 1 : 0;
+            var hotkey = item.HotKey?.ToString() ?? string.Empty;
+            var gesture = rawHeader.Contains('\t') ? rawHeader.Split('\t')[1] : hotkey;
+            lines.Add(
+                $"depth={depth} header=[{header}] minHeight={minHeight} fontSize={fontSize} " +
+                $"icon={hasIcon} gesture=[{gesture}]");
+            CollectMenuEntries(item.Items, depth + 1, lines);
+        }
+    }
+
+    /// <summary>PARITY 取证回读：状态栏右侧分段的可见性与外边距（右对齐位置判据）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string ParityStatusRightForTest()
+    {
+        var breadcrumbMargin = _breadcrumb.Margin;
+        var rightPanel = this.GetVisualDescendants().OfType<StackPanel>()
+            .FirstOrDefault(sp => sp.Children.Contains(_infoLabel));
+        var bar = rightPanel?.Parent as DockPanel;
+        var barRight = bar?.Margin.Right;
+        return string.Join(
+            "\n",
+            [
+                $"infoLabelVisible={_infoLabel.IsVisible} text=[{_infoLabel.Text}]",
+                $"breadcrumbVisible={_breadcrumb.IsVisible} text=[{_breadcrumb.Text}] " +
+                $"breadcrumbMarginRight={breadcrumbMargin.Right.ToString("F1", CultureInfo.InvariantCulture)}",
+                $"barMarginRight={(barRight is null ? "-" : barRight.Value.ToString("F1", CultureInfo.InvariantCulture))}",
+                $"readOnlyVisible={_readOnly.IsVisible}",
+            ]);
+    }
+
+    /// <summary>PARITY 取证回读：主工具条图标按钮数量与图标内容尺寸（DIP）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string ParityToolbarIconSpecForTest()
+    {
+        if (_toolbarBorder?.Child is not { } root)
+        {
+            return "TOOLBAR root=null";
+        }
+
+        var buttons = root.GetVisualDescendants().OfType<Button>().ToArray();
+        var lines = new List<string> { $"buttons={buttons.Length}" };
+        foreach (var button in buttons)
+        {
+            var icon = button.Content as Control;
+            var width = icon is null ? "-" : FormatDouble(icon.DesiredSize.Width);
+            var height = icon is null ? "-" : FormatDouble(icon.DesiredSize.Height);
+            lines.Add($"icon=[{button.Content?.GetType().Name}] desired={width}x{height}");
+        }
+
+        return string.Join("\n", lines);
+    }
+
+    private static string FormatDouble(double value) =>
+        double.IsNaN(value)
+            ? "inherit"
+            : value.ToString("F1", CultureInfo.InvariantCulture);
+}

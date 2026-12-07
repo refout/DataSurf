@@ -1,0 +1,8 @@
+﻿case=toolbar-icons
+provider=sqlite
+theme=light
+time=2026-12-07T22:10:22.9988879+08:00
+toolbarSpec=buttons=6 | icon=[FluentIcon] desired=16.0x16.0 | icon=[StackPanel] desired=83.0x17.0 | icon=[FluentIcon] desired=16.0x16.0 | icon=[FluentIcon] desired=16.0x16.0 | icon=[FluentIcon] desired=16.0x16.0 | icon=[FluentIcon] desired=16.0x16.0
+iconButtons=5
+textButtons=1
+verdict #6 PASS measured=[16,16,16,16,16] threshold=[16×16 px] note=[主工具条图标内容框尺寸回读（Tokens.Icon=16）；文本按钮不计入图标尺寸]

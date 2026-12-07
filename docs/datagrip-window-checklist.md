@@ -41,3 +41,19 @@
 | W23 | Diagrams | 现有 DiagramWindow 入口与能力边界实拍 | `https://www.jetbrains.com/help/datagrip/2026.3/creating-diagrams.html` | `Schema/Diagram/DiagramWindow.cs:18`；入口 `ShellWindow.Tree.cs:92` | 缩放档位 / 显示列开关 / 截图导出实拍；与 DG Diagrams 插件（拖拽加表、注释、配色、导出多格式、Analyze Graph）差距逐项核对 |
 | W24 | User files | Files 工具窗附着目录 / 新建 SQL / 排除分离操作形态 | `https://www.jetbrains.com/help/datagrip/2026.3/working-with-user-files.html` | 无对应实现；单文件打开 `Shell/Documents/ShellWindow.DocumentFiles.cs:17` | Attach Directory 入口；New SQL File 对话框；Exclude / Include / Detach / Delete 菜单形态；确认整体缺口范围 |
 | W25 | User interface | 状态栏控件全集与 SettingsWindow 模态 / Pin 口径 | `https://www.jetbrains.com/help/datagrip/2026.3/guided-tour-around-the-user-interface.html` | 瞬时消息 `SetStatus`；只读锁 `ShellWindow.cs:251`；设置窗 `Shell/Settings/SettingsWindow.cs:138` | 行列号 / 换行 / 编码 / 缩进 / 内存 / 通知 widget 实拍；Settings 默认非模态、Pin Window、项目级标题；我方模态口径差距 |
+
+## 四、PARITY-INTERACTION 批次未取证项（W-PAR-*，对应 `artifacts/parity-diff/pixel-diff.md` 34 行表原编号）
+
+> 下列 9 条自检钩子无法合成真实指针 / 焦点切换 / 禁用态，或缺可折叠样例，本轮记「未验证」，未标 PASS。证据明细见 `artifacts/parity-interaction/<case>/{postgres,sqlite}/`。
+
+| # | 原表编号 | 核对项 | 现状代码线索 | 核对要点 |
+| --- | --- | --- | --- | --- |
+| W-PAR-5 | #5 | 图标五态（普通/悬停/按下/选中/禁用）可区分 | 主工具条 `ShellWindow.Layout.cs` 工具条装配 | 逐态切换后量底色/笔画色色差 ≥2 色阶；悬停、按下、选中、禁用分别取样 |
+| W-PAR-7 | #7 | 图标禁用态笔画透明度 ≤40% | 命令禁用态接线 | 切到禁用菜单/命令后量笔画透明度，明显淡于普通态 |
+| W-PAR-8 | #8 | 导航选中行底色（选中/未选/失焦两两可辨） | `Schema/Tree/SchemaTree.TestHooks.cs`；树行模板 `App.axaml` | 点选一行后量选中底色；切出窗口失焦后复核仍可辨；与未选态色差 ≥2 色阶 |
+| W-PAR-14 | #14 | 页签关闭按钮热区 ≥16×16 px | `DockTabStrip.cs`、页签关闭钮 | 悬停关闭钮量点击热区 16–28 px；图标 12×12 居中 |
+| W-PAR-15 | #15 | 页签溢出下拉（超宽出现溢出入口） | 页签宿主 `ShellWindow.Layout.cs` | 多开 ≥10 页签超出宽度后核对溢出菜单入口与形态；当前未实现待裁决 |
+| W-PAR-19 | #19 | 编辑器折叠标记位置（行号栏右缘对齐行中线） | `Shell/Editor/ShellWindow.ParityHooks.cs`；折叠管理 `_foldingManager` | 补 BEGIN/END 或注释块样例后，核对折叠槽纵向居中于行、贴行号栏右缘 |
+| W-PAR-21 | #21 | 编辑器光标颜色（与正文色差 ≥3 色阶，1 px 竖线） | `_editor.TextArea.Caret.CaretBrush` | 开窗核对光标颜色与正文色差、1 px 竖线形状与闪烁；CaretBrush 当前未显式赋值 |
+| W-PAR-31 | #31 | 分割条 hover 变色（hover 前后色差 ≥2 色阶） | `GridSplitter` 装配 `ShellWindow.Layout.cs` | 真实指针悬停分割条，比对 hover 前后变深/变浅色差 |
+| W-PAR-32 | #32 | 窗口圆角/阴影（系统装饰实测） | 系统窗口装饰 | 记录实测圆角半径与阴影边宽；核对我方系统装饰与 DG 差距 |

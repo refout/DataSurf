@@ -1,0 +1,9 @@
+﻿case=tree-probe
+provider=sqlite
+theme=light
+time=2026-12-07T22:10:10.0453207+08:00
+treeState=rootItems=2 | selected=[StackPanel] | selectedBackground=#FFFFFF | highlightBars=1 | paddingLeft=0.0 | minHeight=28.0
+verdict #8 未验证 measured=[selectedBackground=#FFFFFF body=#FFFFFF diff=0] threshold=[选中/未选/失焦两两色差 ≥2 色阶] note=[树行模板未显式设置选中画刷，回读底色等同正文；失焦/悬停态未取样，需人工点选复核]
+verdict #9 FAIL measured=[highlightBars=1（检出窄边框为节点装饰，非贴左缘高亮条）] threshold=[宽 2–4 px 贴行左缘] note=[落点：SchemaTree 树行模板未实现左侧 2–4px 高亮条控件]
+verdict #10 FAIL measured=[0.0] threshold=[每级 16±1 px] note=[首级缩进回读；多级展开差待人工复核]
+verdict #11 PASS measured=[28.0] threshold=[28±1 px] note=[树行 MinHeight 回读]

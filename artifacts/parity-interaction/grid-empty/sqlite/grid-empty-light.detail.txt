@@ -1,0 +1,8 @@
+﻿case=grid-empty
+provider=sqlite
+theme=light
+time=2026-12-07T22:10:03.0765929+08:00
+emptyText=语句已执行 · 0.3 ms
+emptyAlign=Center/Center
+emptyVisible=1
+verdict #26 PASS measured=[align=Center/Center text=[语句已执行 · 0.3 ms]] threshold=[双居中偏移 ≤2 px] note=[空态文案对齐方式回读]
