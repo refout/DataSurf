@@ -228,6 +228,11 @@ public sealed class UiSettings
     /// <summary>是否允许导出诊断信息包。</summary>
     public bool ExportDiagnostics { get; set; }
 
+    // ---- D21/D22 ----
+
+    /// <summary>筛选 / 排序字段 Alt+↓ 历史保留条数；默认 10，范围 1–100。</summary>
+    public int FilterHistorySize { get; set; } = 10;
+
     /// <summary>动作 id → 快捷键文本的用户覆盖；空表用方案默认。</summary>
     public Dictionary<string, string> ShortcutOverrides { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
@@ -700,6 +705,11 @@ public sealed class UiSettings
         {
             settings.BinaryDisplay = binary.GetString() ?? "hex";
         }
+
+        if (root.TryGetProperty("filterHistorySize", out var historySize) && historySize.TryGetInt32(out var size))
+        {
+            settings.FilterHistorySize = Math.Clamp(size, 1, 100);
+        }
     }
 
     /// <summary>诊断偏好回读：独立日志目录与诊断导出开关。</summary>
@@ -873,6 +883,9 @@ public sealed class UiSettings
             writer.WriteString("binaryDisplay", BinaryDisplay);
             writer.WriteString("logDirectory", LogDirectory);
             writer.WriteBoolean("exportDiagnostics", ExportDiagnostics);
+
+            // ---- D21/D22 ----
+            writer.WriteNumber("filterHistorySize", FilterHistorySize);
             writer.WriteStartObject("shortcutOverrides");
             foreach (var (actionId, shortcut) in ShortcutOverrides)
             {

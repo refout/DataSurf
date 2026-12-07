@@ -79,6 +79,7 @@ internal sealed partial class TableDocument : UserControl
         _grid.ReferencingRowsRequested += () => _ = FindReferencingAsync();
         _grid.SortDirectionRequested += (index, descending, _kind) => _ = SortByColumnAsync(index, append: false, descending);
         _grid.ClearSortRequested += () => _ = ClearSortAsync();
+        _grid.OrderByReplaced += orders => _ = ApplyOrdersAsync(orders);
         _grid.ColumnOrderChanged += order =>
         {
             if (!_applyingLayout)

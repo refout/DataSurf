@@ -342,6 +342,7 @@ internal sealed partial class SettingsWindow : Window
         draft.BinaryDisplay = defaults.BinaryDisplay;
         draft.ExportFormat = defaults.ExportFormat;
         draft.ExportEncoding = defaults.ExportEncoding;
+        draft.FilterHistorySize = defaults.FilterHistorySize;
     }
 
     /// <summary>开窗前的主题口径，Cancel 时还原用。</summary>

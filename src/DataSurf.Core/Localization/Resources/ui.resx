@@ -2715,6 +2715,24 @@
   <data name="Grid Order Clear Accessible Name">
     <value>Clear sorting</value>
   </data>
+  <data name="Grid Order By Placeholder">
+    <value>Type a column name, e.g. amount DESC</value>
+  </data>
+  <data name="Grid Order By Parse Empty">
+    <value>Type a column name to sort by.</value>
+  </data>
+  <data name="Grid Order By Parse Unknown Column">
+    <value>Column {0} was not found in the result.</value>
+  </data>
+  <data name="Grid Order By Parse Malformed">
+    <value>Cannot parse {0}; use a column name optionally followed by asc or desc.</value>
+  </data>
+  <data name="Grid Order History Empty">
+    <value>No ordering history yet.</value>
+  </data>
+  <data name="Filter History Size">
+    <value>Filter history size</value>
+  </data>
   <data name="Grid Row Pill">
     <value>{0} rows ⋮</value>
   </data>

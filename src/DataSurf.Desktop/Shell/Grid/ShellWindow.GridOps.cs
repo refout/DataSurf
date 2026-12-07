@@ -219,6 +219,11 @@ internal sealed partial class ShellWindow
             _ = PushOrderingAsync(Array.Empty<(string Column, bool Descending)>());
             UpdateResultSummary();
         };
+        _grid.OrderByReplaced += orders =>
+        {
+            _ = PushOrderingAsync(orders);
+            UpdateResultSummary();
+        };
 
         var header = new DockPanel { LastChildFill = false };
         DockPanel.SetDock(tabs, Dock.Left);
