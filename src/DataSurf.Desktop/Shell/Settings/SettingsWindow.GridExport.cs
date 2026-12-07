@@ -1,4 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
+using DataSurf.Core.Results.GridParity;
 using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell.Settings;
@@ -40,11 +43,33 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
+        // DG 未勾选「使用自定义字体」时的默认字体参考：只读灰显，不参与实际字体切换（台账 D28 #10）。
+        var defaultFontFamily = new TextBlock
+        {
+            Text = GridFontDefaultSpec.FamilyDisplay,
+            Foreground = Palette.Faint,
+            VerticalAlignment = VerticalAlignment.Center,
+            IsEnabled = false,
+            Margin = new Thickness(4, 0),
+        };
+        var defaultLineHeight = new TextBlock
+        {
+            Text = GridFontDefaultSpec.LineHeightDisplay,
+            Foreground = Palette.Faint,
+            VerticalAlignment = VerticalAlignment.Center,
+            IsEnabled = false,
+            Margin = new Thickness(4, 0),
+        };
+
         return Card(Ui.T("Result Grid Card"),
             RegisterRow(GridExportPageKey, Ui.T("Row Height"), _gridRowHeight, "gridRowHeight",
                 new[] { "row height", "grid" }),
             RegisterRow(GridExportPageKey, Ui.T("Grid Font Size"), gridFontSize, "gridFontSize",
-                new[] { "font size", "grid font" }));
+                new[] { "font size", "grid font" }),
+            RegisterRow(GridExportPageKey, Ui.T("Font Family"), defaultFontFamily, null,
+                new[] { "font family", "grid font", "default" }),
+            RegisterRow(GridExportPageKey, Ui.T("Line Height"), defaultLineHeight, null,
+                new[] { "line height", "grid font", "default" }));
     }
 
     private Control BuildValueEditorCard()

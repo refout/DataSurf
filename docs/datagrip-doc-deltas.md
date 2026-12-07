@@ -7,6 +7,8 @@
   - `纯文档口径（不改）`：双方口径一致，或仅文案 / 归类差异，不改代码。
 - 每条结构：文档说法 / 我们现状 / 差异 / 处置。代码位置为静态核对结果；标注「待静态复核」的项在第二阶段补证据。
 
+> **磁盘告警注记（2026-12-07）**：D 段期间 DataGrip 弹出的「系统目录分区剩余少于 50MiB」告警为 DataGrip 误报；本机 C 盘实际剩余 18.3GB，不构成构建 / 测试阻塞，本台账不据此记录任何磁盘清理动作。
+
 ## 一、已知冲突核查结论（首轮必交）
 
 ### D1 排序触发点：列名旁排序图标 vs Alt+列头
@@ -248,3 +250,35 @@
 - **未取得**：150% / 200% 缩放对照图、列头排序图标在悬停与排序后的形态、设置页下半（数据排序 / 数据修改）、筛选历史弹层与多列级别数字实拍。
 - **受阻原因**：桌面捕获在 23:5x 后整屏全黑（DataGrip 进程存活，`list_apps` 仍可见），GUI 通道无法观察；且同轮内网格区坐标点击多次落偏（归一化坐标 0–1000，网格无 AX 节点可对齐）。
 - **后续口径**：上述四项挂 `待实拍`，禁止凭文档图例直接实现像素细节；实拍恢复后按「键盘动作 + 屏幕裁图」方式取证，不再用裸坐标点击网格。
+
+## 六、2026.3 实机设置项逐项对照（D28）
+
+> 取证基线：2026-12-07 在 DataGrip 2026.3 实机逐项核对；实测值为用户实机口径，最高优先级，不再猜测或改值。本批只同步能确定的部分；我方侧无对应设置项的条目记「缺设置项」并写明落点，不放假按钮 / 占位控件。与 §四 D7、D9、D22、D23、D26 交叉引用，不重复展开 backlog 细节。
+
+### D28 数据编辑器和查看器设置默认值（19 项逐项对照）
+
+判定口径：`一致` = 我方已有对应设置且默认值 / 状态对齐；`部分一致` = 值对齐但配套开关 / 持久化缺；`缺设置项` = 我方无对应字段与持久化；`不一致` = 已有对应项但默认值 / 状态与实拍不同。
+
+| # | 设置项 | DataGrip 2026.3 实测 | 我方现状（代码落点） | 判定 | 动作 / 落点说明 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 页面大小限制 | 500，**已勾选** | `UiSettings.DefaultRowLimit = 500`（`src/DataSurf.Core/Settings/UiSettings.cs:30`）；无「启用页大小限制」独立勾选，行上限始终生效 | 部分一致 | 数值默认已对齐，不改；启用勾选列 backlog，落点 `UiSettings` 增 `PageSizeLimitEnabled`，设置页 SqlExecution 卡接线 |
+| 2 | 结果集预取 | 100 | 无对应字段 / 持久化（见 D7） | 缺设置项 | backlog：`UiSettings` 增 `ResultSetPrefetchSize`（默认 100），连接读取链路消费 |
+| 3 | 筛选器历史 | 10 | 无字段；筛选浮层历史未落盘（见 D22） | 缺设置项 | backlog：`UiSettings` 增 `FilterHistorySize`（默认 10），筛选浮层历史下拉消费 |
+| 4 | 每值最大字节 | 204800 | 无字段；大对象走 LOB 查看窗（见 D7） | 缺设置项 | backlog：`UiSettings` 增 `MaxBytesPerValue`（默认 204800） |
+| 5 | 显示文档中前 10 行预览 | 默认开启 | 无字段 | 缺设置项 | backlog：`UiSettings` 增 `PreviewFirstRowsEnabled`（默认 true），预览行数常量 10 |
+| 6 | 默认在「编辑器中结果」中启用分页 | **未勾选** | 无字段 | 缺设置项 | backlog：`UiSettings` 增 `PagingInEditorResultEnabled`（默认 false） |
+| 7 | 网格分页控件位置 | 网格底部（浮动） | `_pagingDock = GridLeft`（`src/DataSurf.Desktop/Grid/View/ResultGridView.P3FloatingBar.cs:30`），底部浮动；水平左 / 中 / 右对齐实拍未注明（见 D23） | 一致（位置类别）；水平对齐待取证 | 底部浮动口径已对齐；水平对齐列入开窗复核（W6），不预判改左 / 中 / 右 |
+| 8 | 显示单元的快速操作弹出工具栏 | **勾选** | 无字段 | 缺设置项 | backlog：`UiSettings` 增 `CellQuickActionToolbarEnabled`（默认 true） |
+| 9 | 启用快速操作弹出工具栏的自定义 | **勾选** | 无字段 | 缺设置项 | backlog：`UiSettings` 增 `CellQuickActionToolbarCustomizable`（默认 true） |
+| 10 | 使用自定义字体 | **未勾选**；JetBrains Mono 13.0 / 行高 1.2 灰显不可编辑 | 网格字体无勾选 / 族 / 行高持久化；编辑器字体另属 EditorFont 卡（`SettingsWindow.EditorFont.cs`） | 缺设置项；灰显展示值按本批落地 | 本批在网格设置卡加只读灰显参考行展示「JetBrains Mono 13 · 1.2」，不切字体；勾选与持久化（`UseCustomGridFont / GridFontFamily / GridFontSize / GridLineHeight`）列 backlog |
+| 11 | 交替行颜色 | **未勾选** | 无字段；无斑马纹开关 | 缺设置项 | backlog：`UiSettings` 增 `AlternatingRowColorEnabled`（默认 false） |
+| 12 | 布尔值显示 | 文本 | 无全局显示方式字段；单元格布尔三态下拉是编辑路径（见 D9、D24） | 缺设置项 | backlog：`UiSettings` 增 `BooleanDisplay`（默认 text），渲染按文本 / 复选框切换 |
+| 13 | 自动转置 | 从不 | 无自动转置策略字段；转置仅手动菜单（见 D8） | 缺设置项 | backlog：`UiSettings` 增 `AutoTranspose`（默认 never） |
+| 14 | 自动检测二进制值 | 文本 + UUID | `BinaryDisplay`（`UiSettings.cs:223`，hex / base64 / decimal）是二进制渲染格式，与「自动检测二进制值」下拉属不同控制 | 缺设置项 | backlog：新增 `BinaryAutoDetect`（默认 text+uuid）；现有 `BinaryDisplay` 保留不动 |
+| 15 | 默认启用本地筛选器 | **勾选** | `_filtersEnabled = true`（`ResultGridView.cs:100`），实例默认开启；未持久化到 `UiSettings` | 一致（默认态） | 默认态已对齐；「新网格默认值」的持久化口径列后续项，不在本批改 |
+| 16 | 在网格文本单元中启用即时补全 | **勾选** | 无字段 | 缺设置项 | backlog：`UiSettings` 增 `GridInlineCompletionEnabled`（默认 true） |
+| 17 | 将几何值显示为十六进制字符串 | **未勾选** | 无字段 | 缺设置项 | backlog：`UiSettings` 增 `GeometryAsHex`（默认 false） |
+| 18 | 将数组值作为文本编辑 | **未勾选** | 无字段 | 缺设置项 | backlog：`UiSettings` 增 `ArrayAsTextEditable`（默认 false） |
+| 19 | 自定义数字格式 | 小数点分隔符 `.`；无限 `Infinity`；NaN `NaN` | 无字段（见 D26） | 缺设置项 | backlog：`UiSettings` 增数字格式三元组（DecimalSeparator="."、Infinity="Infinity"、NaN="NaN"） |
+
+**本批对照汇总**：一致 2（#7 底部浮动位置、#15 本地筛选默认开启）；部分一致 1（#1 数值 500 一致，启用勾选缺设置项）；不一致 0；缺设置项 16（#2、#3、#4、#5、#6、#8、#9、#10、#11、#12、#13、#14、#16、#17、#18、#19）。
