@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using DataSurf.Abstractions;
-using DataSurf.Core.Schema;
 
 namespace DataSurf.Desktop.Schema.Tree;
 /// <summary>
@@ -640,7 +639,7 @@ internal sealed partial class SchemaTree
                 try
                 {
                     var columns = await session.GetColumnsAsync(reference.Container, reference.Name, CancellationToken.None);
-                    var ddl = DataSurf.Core.Schema.TableDdlGenerator.CreateTable(
+                    var ddl = DataSurf.Core.Schema.Ddl.TableDdlGenerator.CreateTable(
                         reference.Container,
                         reference.Name,
                         columns,
@@ -827,7 +826,7 @@ internal sealed partial class SchemaTree
                     try
                     {
                         var columns = await session.GetColumnsAsync(reference.Container, reference.Name, CancellationToken.None);
-                        _insertText(DataSurf.Core.Schema.InsertTemplateGenerator.Create(
+                        _insertText(DataSurf.Core.Schema.Ddl.InsertTemplateGenerator.Create(
                             reference.Container,
                             reference.Name,
                             columns));

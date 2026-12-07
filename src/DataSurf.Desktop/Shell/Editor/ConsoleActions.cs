@@ -372,7 +372,7 @@ internal sealed partial class ShellWindow
         }
 
         var picked = savedName is null
-            ? await Connections.DataSourcePickerWindow.ShowAsync(this, saved)
+            ? await Connections.Profiles.DataSourcePickerWindow.ShowAsync(this, saved)
             : saved.FirstOrDefault(connection => connection.Name.Equals(savedName, StringComparison.OrdinalIgnoreCase));
         if (picked is null)
         {

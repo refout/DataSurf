@@ -1,4 +1,5 @@
 using DataSurf.Abstractions;
+using DataSurf.Core.Schema.Model;
 
 namespace DataSurf.Core.Schema.Ddl;
 

@@ -1,5 +1,3 @@
-using DataSurf.Core.Schema;
-
 namespace DataSurf.Desktop.Schema.Tree;
 
 /// <summary>层次视图节点：一条依赖边解析出的可导航对象。</summary>

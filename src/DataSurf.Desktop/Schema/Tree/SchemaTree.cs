@@ -4,7 +4,6 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DataSurf.Abstractions;
-using DataSurf.Core.Schema;
 
 namespace DataSurf.Desktop.Schema.Tree;
 /// <summary>树节点上挂的对象身份，右侧详情面板和“给这张表生成查询”都靠它。</summary>

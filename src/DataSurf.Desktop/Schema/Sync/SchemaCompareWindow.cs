@@ -6,7 +6,6 @@ using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
 using DataSurf.Core;
 using DataSurf.Core.Connections;
-using DataSurf.Core.Schema;
 
 namespace DataSurf.Desktop.Schema.Sync;
 /// <summary>

@@ -1,5 +1,7 @@
 using System.Text;
 using DataSurf.Abstractions;
+using DataSurf.Core.Schema.Ddl;
+using DataSurf.Core.Schema.Diff;
 
 namespace DataSurf.Core.Schema.Sync;
 

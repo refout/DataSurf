@@ -1,6 +1,6 @@
-using DataSurf.Core.Schema;
 using DataSurf.Core.Settings;
-using DataSurf.Desktop.Workspace;
+using DataSurf.Core.Schema.Usage;
+using DataSurf.Desktop.Workspace.Search;
 
 namespace DataSurf.Ui.Tests;
 

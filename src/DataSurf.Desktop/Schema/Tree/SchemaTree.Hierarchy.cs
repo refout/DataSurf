@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using DataSurf.Abstractions;
-using DataSurf.Core.Schema;
 
 namespace DataSurf.Desktop.Schema.Tree;
 

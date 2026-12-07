@@ -235,7 +235,7 @@ internal sealed partial class TableDocument
         }
 
         QueryResult rows;
-        var catalogSql = DataSurf.Core.Schema.ReferencingRows.CatalogSqlFor(_schema, _table, _session.Dialect);
+        var catalogSql = DataSurf.Core.Schema.Dependency.ReferencingRows.CatalogSqlFor(_schema, _table, _session.Dialect);
         if (catalogSql is null)
         {
             _summary.Foreground = Palette.Muted;
@@ -254,7 +254,7 @@ internal sealed partial class TableDocument
             return;
         }
 
-        var keys = DataSurf.Core.Schema.ReferencingRows.Parse(rows);
+        var keys = DataSurf.Core.Schema.Dependency.ReferencingRows.Parse(rows);
         if (keys.Count == 0)
         {
             _summary.Foreground = Palette.Muted;
@@ -266,11 +266,11 @@ internal sealed partial class TableDocument
         var options = new List<ReferencingWindow.Option>();
         foreach (var key in keys)
         {
-            var sql = DataSurf.Core.Schema.ReferencingRows.SelectFor(key, values, dialect: _session.Dialect);
+            var sql = DataSurf.Core.Schema.Dependency.ReferencingRows.SelectFor(key, values, dialect: _session.Dialect);
             if (sql is not null)
             {
                 options.Add(new ReferencingWindow.Option(
-                    DataSurf.Core.Schema.ReferencingRows.Label(key),
+                    DataSurf.Core.Schema.Dependency.ReferencingRows.Label(key),
                     sql));
             }
         }
@@ -313,16 +313,16 @@ internal sealed partial class TableDocument
 
     internal async Task<string> DebugReferencingAsync()
     {
-        var catalogSql = DataSurf.Core.Schema.ReferencingRows.CatalogSqlFor(_schema, _table, _session.Dialect);
+        var catalogSql = DataSurf.Core.Schema.Dependency.ReferencingRows.CatalogSqlFor(_schema, _table, _session.Dialect);
         if (catalogSql is null)
         {
             return "REFERENCING unsupported dialect=" + _session.Dialect.Id;
         }
 
         var rows = await _session.ExecuteAsync(catalogSql, CancellationToken.None);
-        var keys = DataSurf.Core.Schema.ReferencingRows.Parse(rows);
+        var keys = DataSurf.Core.Schema.Dependency.ReferencingRows.Parse(rows);
         var values = SelectedRowValues();
-        var sql = keys.Count == 0 ? null : DataSurf.Core.Schema.ReferencingRows.SelectFor(keys[0], values, dialect: _session.Dialect);
+        var sql = keys.Count == 0 ? null : DataSurf.Core.Schema.Dependency.ReferencingRows.SelectFor(keys[0], values, dialect: _session.Dialect);
         return "REFERENCING count=" + keys.Count +
                " first=" + (keys.Count > 0 ? keys[0].Schema + "." + keys[0].Table : "-") +
                " hasSql=" + (sql is null ? 0 : 1) +

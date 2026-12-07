@@ -4,7 +4,6 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
-using DataSurf.Core.Schema;
 
 namespace DataSurf.Desktop.Schema.Windows;
 

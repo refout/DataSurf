@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using DataSurf.Abstractions;
-using DataSurf.Core.Schema;
 
 namespace DataSurf.Desktop.Schema.Dependency;
 

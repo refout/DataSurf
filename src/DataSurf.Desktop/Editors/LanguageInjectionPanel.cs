@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
-using DataSurf.Core.Schema;
 using DataSurf.Core.Settings;
 
 namespace DataSurf.Desktop.Editors;

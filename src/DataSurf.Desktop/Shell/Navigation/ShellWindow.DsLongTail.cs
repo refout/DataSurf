@@ -16,7 +16,7 @@ internal sealed partial class ShellWindow
     // 1. DatabaseView.AddDataSourceFromPath：本地 DB 文件或连接串文件 → 落库并连接。
     internal async Task AddDataSourceFromPathAsync(string? explicitPath = null)
     {
-        var path = explicitPath ?? await DataSurf.Desktop.Connections.DataSourcePromptWindow.ShowAsync(
+        var path = explicitPath ?? await DataSurf.Desktop.Connections.Wizard.DataSourcePromptWindow.ShowAsync(
             this,
             "从路径新建数据源",
             "本地数据库文件，或写有连接串的文本文件路径",
@@ -38,7 +38,7 @@ internal sealed partial class ShellWindow
     // 2. DatabaseView.AddDataSourceFromUrl：JDBC / scheme URL → 解析方言与库名 → 落库并连接。
     internal async Task AddDataSourceFromUrlAsync(string? explicitUrl = null)
     {
-        var url = explicitUrl ?? await DataSurf.Desktop.Connections.DataSourcePromptWindow.ShowAsync(
+        var url = explicitUrl ?? await DataSurf.Desktop.Connections.Wizard.DataSourcePromptWindow.ShowAsync(
             this,
             "从 URL 新建数据源",
             "JDBC URL 或标准连接 URL",
@@ -77,7 +77,7 @@ internal sealed partial class ShellWindow
     // 5. DatabaseView.AddDriver：新增自定义驱动条目，落驱动存储并可被选用。
     internal void AddDriver()
     {
-        DataSurf.Desktop.Connections.CustomDriverDialog.ShowAsync(this, _providers, _ => RefreshSavedConnections());
+        DataSurf.Desktop.Connections.Dialog.CustomDriverDialog.ShowAsync(this, _providers, _ => RefreshSavedConnections());
     }
 
     // 6. DatabaseView.AddSrcToFiles：把数据源配置导出成可再导入的 JSON 文件（保留布局顺序）。

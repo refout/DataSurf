@@ -1,4 +1,4 @@
-using DataSurf.Desktop.Workspace;
+using DataSurf.Desktop.Workspace.ProjectView;
 
 namespace DataSurf.Ui.Tests;
 

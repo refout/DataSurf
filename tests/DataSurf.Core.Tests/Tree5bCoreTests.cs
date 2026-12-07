@@ -1,5 +1,7 @@
 using DataSurf.Abstractions;
-using DataSurf.Core.Schema;
+using DataSurf.Core.Schema.Ddl;
+using DataSurf.Core.Schema.Model;
+using DataSurf.Core.Schema.Usage;
 
 namespace DataSurf.Core.Tests;
 

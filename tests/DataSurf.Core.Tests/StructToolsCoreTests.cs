@@ -1,10 +1,10 @@
 using DataSurf.Abstractions;
-using DataSurf.Core.Schema;
 using DataSurf.Core.Schema.Batch;
 using DataSurf.Core.Schema.Ddl;
 using DataSurf.Core.Schema.Dependency;
 using DataSurf.Core.Schema.Migration;
 using DataSurf.Core.Schema.Sync;
+using DataSurf.Core.Schema.Diff;
 
 namespace DataSurf.Core.Tests;
 

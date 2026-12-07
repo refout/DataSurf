@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using DataSurf.Core.Schema;
 
 namespace DataSurf.Desktop.Schema.Dependency;
 

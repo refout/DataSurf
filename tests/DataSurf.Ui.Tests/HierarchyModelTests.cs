@@ -1,5 +1,5 @@
-using DataSurf.Core.Schema;
 using DataSurf.Desktop.Schema.Tree;
+using DataSurf.Core.Schema.Dependency;
 
 namespace DataSurf.Ui.Tests;
 

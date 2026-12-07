@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
-using DataSurf.Core.Schema;
 
 namespace DataSurf.Desktop.Schema.Windows;
 

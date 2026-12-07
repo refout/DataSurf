@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using DataSurf.Abstractions;
 using DataSurf.Core.Localization;
-using DataSurf.Core.Schema;
+using DataSurf.Core.Schema.Model;
 
 namespace DataSurf.Core.Settings;
 

@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 using DataSurf.Abstractions;
-using DataSurf.Core.Schema;
+using DataSurf.Core.Schema.Ddl;
 
 namespace DataSurf.Core.Connections;
 
