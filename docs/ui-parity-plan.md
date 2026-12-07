@@ -697,6 +697,7 @@
 | 取消/超时 | 语句取消 1s 内生效，超时按设置中断并留结果 | 未开始 |
 | 内存占用 | 空闲 ≤ 300MB，10 万行后 ≤ 600MB | 未开始 |
 | AOT 产物体积与启动 | win-x64 单文件 ≤ 60MB，冷启动 ≤ 2s | 未开始 |
+| 集合与绑定变更线程 | `ObservableCollection` 与绑定属性变更必须在 UI 线程；Debug 下加线程断言——现状仓库尚无该断言（待加），现有跨线程回切见 `EditorGutterStyle.cs:17`、`SchemaTree.DragDrop.cs:152`、`ShellWindow.Status.cs:39,79`；Release 下靠 review | 未开始 |
 
 ## 8. P6 交付（待排期）
 
