@@ -4,13 +4,13 @@
 
 ## 交付物
 
-| 文件 | 作用 | 首轮状态 |
+| 文件 | 作用 | 状态 |
 | --- | --- | --- |
-| `datagrip-doc-feature-matrix.md` | 5 列功能矩阵：功能点 / 文档 URL / 文档原文要点 / 我们的状态 / action id 或代码位置 | 第 1（Data editor and viewer）、2（Run queries）节完整；第 3–11 节骨架占位 |
-| `datagrip-doc-deltas.md` | 逐条「文档说法 / 我们现状 / 差异 / 处置」，三类差异：语义错（必须改）/ 缺功能（进 backlog）/ 纯文档口径（不改） | D1–D10，含三条已知冲突核查结论 |
+| `datagrip-doc-feature-matrix.md` | 5 列功能矩阵：功能点 / 文档 URL / 文档原文要点 / 我们的状态 / action id 或代码位置 | 11 节全部覆盖（首轮 1–2 节 + 第二轮 3–11 节），共 210 数据行 |
+| `datagrip-doc-deltas.md` | 逐条「文档说法 / 我们现状 / 差异 / 处置」，三类差异：语义错（必须改）/ 缺功能（进 backlog）/ 纯文档口径（不改） | D1–D17（首轮 D1–D10 + 第二轮 D11–D17） |
 | `ui-parity-plan.md` | 复刻对标总规则；§10 为文档 ↔ 实拍冲突裁决规则 | §10 首轮增补 |
-| `datagrip-window-checklist.md` | 第三阶段「必须开窗核对」清单，交 GUI 串行队列 | 首轮条目，第二轮随全量矩阵补充 |
-| `../artifacts/datagrip-docs/` | 官方文档关键段落原文归档（英文原词） | 首轮 6 篇 |
+| `datagrip-window-checklist.md` | 第三阶段「必须开窗核对」清单，交 GUI 串行队列 | W1–W25（首轮 W1–W15 + 第二轮 W16–W25） |
+| `../artifacts/datagrip-docs/` | 官方文档关键段落原文归档（英文原词） | 共 14 篇（首轮 5 篇 + 第二轮 9 篇） |
 
 ## 状态口径
 
@@ -38,8 +38,22 @@
 - 从 `getting-started.html` 目录页逐层进入，不猜 URL；抓不到记「目录有条目、页面取不到 + 抓取日期」。
 - 死链：`user-interface.html` 与 `/2026.3/user-interface.html` 均取不到；目录实测条目为 `guided-tour-around-the-user-interface.html`。
 
+## 覆盖统计（第二轮收口）
+
+- 主题覆盖：11 / 11（Data editor and viewer、Run queries、Database Explorer、User interface、Connection to a database、Database objects、Export and import、Schema comparison and migration、Database diagrams、Modify source code、User files）。
+- 矩阵数据行：210 行（首轮 76 行；第二轮新增 134 行）。第二轮各主题行数：Database Explorer 26、User interface 26、Connection 11、Database objects 10、Export and import 7、Schema comparison 14、Diagrams 16、Modify source code 11、User files 13。
+- 差异台账：D1–D17（第二轮新增 D11–D17，均为缺功能进 backlog）。
+- 开窗清单：W1–W25（第二轮新增 W16–W25）。
+- 原文归档：14 篇（第二轮 9 篇：`database-explorer.md`、`guided-tour-around-the-user-interface.md`、`connecting-to-a-database.md`、`database-objects.md`、`exporting-and-importing-data.md`、`schema-comparison-and-migration.md`、`creating-diagrams.md`、`modifying-source-code-of-database-objects.md`、`working-with-user-files.md`）。其中 `database-objects.html`、`exporting-and-importing-data.html` 为目录聚合页，无独立正文功能点，已在归档与矩阵中标注。
+
 ## 首轮范围与门禁
 
 - 基线：worktree `C:\ds-wt-docmatrix`，分支 `docs/datagrip-feature-matrix`，基线 commit `e6c590a`。
 - 本轮只改 md；发现代码级半截实现只记录、不动 `src/**`。
 - 不开窗、不跑 `DS_UI_*`、不截图、不杀 `DataSurf.exe`。
+
+## 第二轮范围与门禁
+
+- 基线：worktree `C:\ds-wt-docmatrix2`，分支 `docs/datagrip-feature-matrix-r2`，基于 `origin/main`（`eb35d04`）。
+- 本轮只改 md 与 `artifacts/datagrip-docs/` 归档；判定依据只来自 `src/` 真实代码，找不到证据记「未做 / 无对应实现」，不猜。
+- 不开窗、不跑 `dotnet build` / `dotnet test`；docs-only PR 不等 CI。

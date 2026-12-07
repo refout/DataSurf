@@ -27,9 +27,17 @@
 | W14 | 执行计划面板（树形 / 原始 / Analyze + Buffers） | 同上 | `PlanView.cs:55-56` | 页签命名、复制计划文本按钮位置；Analyze  buffers 列 |
 | W15 | 查询历史对话框形态（筛选 / 双击粘贴 / Delete 单条） | 同上 | `HistoryPanel.cs:34,150` | 历史条目列、筛选框、单条删除按钮 / 快捷键；双击回写控制台 |
 
-## 三、待第二轮矩阵展开后补充
+## 三、第二轮矩阵展开补充（W16–W25）
 
-- Database Explorer 树节点、工具条、右键菜单条目。
-- Connection 向导步骤与字段。
-- Export / Import 向导步骤与提取器格式清单。
-- Schema comparison 结果 diff 配色与列对齐。
+| # | 主题 | 核对项 | 文档链接 | 现状代码线索 | 核对要点 |
+| --- | --- | --- | --- | --- | --- |
+| W16 | Database Explorer | 树内对象类型 item filter 勾选面板、Object filter 正则语法提示 | `https://www.jetbrains.com/help/datagrip/2026.3/database-explorer.html#filter-database-objects` | 无对应实现；独立搜索窗 `Schema/Windows/ObjectSearchWindow.cs:55` | DG Filter 弹窗类型勾选（All / None / Invert）形态；Object filter 模式语法与 Ctrl+Q 提示；核对我方缺哪个 |
+| W17 | Database Explorer | 树视图选项分组开关（Data Sources / Databases and Schemas / Server and Database Objects / Object Elements / Schema Objects） | `database-explorer.html#customize-the-view-of-objects` | `Schema/Tree/TreeGroupingModel.cs:32`、`TreeGroupingPanel.cs:15-17` | View Options 分组清单逐项实拍；分组生效口径；我方按类型 / 名称分组与 DG 差距 |
+| W18 | Database Explorer | 数据源配色 Set Color 子菜单与颜色显示区域 | `database-explorer.html#assign-colors-to-folders-and-database-objects` | `SchemaTree.ColorTags.cs:19`；菜单 `SchemaTree.AlterMenus.cs:40`；面板 `Windows/ObjectColorTagPanel.cs` | Auto / No Color / 预设色 / Custom / Apply to Children 子菜单；颜色在树 / 编辑器 / 页签 / 网格 / 工具条的显示范围 |
+| W19 | Connection | 认证方式 Kerberos / IAM 链路；口令保存策略选项 | `https://www.jetbrains.com/help/datagrip/2026.3/connecting-to-a-database.html#data-source` | `Connections/Dialog/ConnectDialog.General.cs:11`；口令 `ConnectDialog.cs:45-49` | Kerberos / IAM 认证是否可连通；Save: Forever / 不保存 / 会话内下拉形态；我方策略缺口 |
+| W20 | Schema comparison | Migration 对话框双栏树、绿 / 蓝 / 红三色编码、Show identical、勾选排除变更 | `https://www.jetbrains.com/help/datagrip/2026.3/schema-comparison-and-migration.html` | `Schema/Sync/SchemaCompareWindow.cs:15,23` | Origin / Target 双栏树布局；新增 / 修改 / 删除状态色；Show identical 勾选；差异行勾选排除 / 全选全不选 |
+| W21 | Schema comparison | DDL Diff 控件：前后差异跳转、Unified / Side-by-side、空白与高亮模式、同步滚动 | `schema-comparison-and-migration.html#controls-of-ddl-diff` | 无对应实现；`Schema/Ddl/DiffView.cs` 非对象 DDL 比对 | F7 / Shift+F7 跳转；Side-by-side / Unified 切换；Whitespaces 四档；Highlighting 五档；Synchronize Scrolling |
+| W22 | Modify source code | 例程 / 视图 / 触发器 / 序列 / 类型编辑器提交：迁移脚本核对对话框与执行口径 | `https://www.jetbrains.com/help/datagrip/2026.3/modifying-source-code-of-database-objects.html` | `Editor/Database/DatabaseEditorWindow.Submit.cs:31`；`Editor/Table/TableEditorWindow.Submit.cs:232` | 提交前是否弹迁移脚本核对框；脚本生成口径（CREATE OR REPLACE / 限定引用）；有无冲突检测分支 |
+| W23 | Diagrams | 现有 DiagramWindow 入口与能力边界实拍 | `https://www.jetbrains.com/help/datagrip/2026.3/creating-diagrams.html` | `Schema/Diagram/DiagramWindow.cs:18`；入口 `ShellWindow.Tree.cs:92` | 缩放档位 / 显示列开关 / 截图导出实拍；与 DG Diagrams 插件（拖拽加表、注释、配色、导出多格式、Analyze Graph）差距逐项核对 |
+| W24 | User files | Files 工具窗附着目录 / 新建 SQL / 排除分离操作形态 | `https://www.jetbrains.com/help/datagrip/2026.3/working-with-user-files.html` | 无对应实现；单文件打开 `Shell/Documents/ShellWindow.DocumentFiles.cs:17` | Attach Directory 入口；New SQL File 对话框；Exclude / Include / Detach / Delete 菜单形态；确认整体缺口范围 |
+| W25 | User interface | 状态栏控件全集与 SettingsWindow 模态 / Pin 口径 | `https://www.jetbrains.com/help/datagrip/2026.3/guided-tour-around-the-user-interface.html` | 瞬时消息 `SetStatus`；只读锁 `ShellWindow.cs:251`；设置窗 `Shell/Settings/SettingsWindow.cs:138` | 行列号 / 换行 / 编码 / 缩进 / 内存 / 通知 widget 实拍；Settings 默认非模态、Pin Window、项目级标题；我方模态口径差距 |

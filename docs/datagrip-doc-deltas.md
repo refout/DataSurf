@@ -99,6 +99,62 @@
 - **处置**：第二阶段静态核对 `_filtersEnabled` 初始值与设置持久化后再定分类；当前记 `待静态复核`。
 - **分类**：待静态复核（暂不归入三类）。
 
+### D11 结构比较入口与对象范围：连接级下拉 vs 树内选两个同类型对象
+
+- **文档说法**（`schema-comparison-and-migration.html#show-differences-between-objects`）：In the Database Explorer, select two objects of the same type (schema / table / routine). Right-click Compare Structure With, or press Ctrl+D. Databases with objects can be hosted on different servers.
+- **我们现状**：比较窗 `Schema/Sync/SchemaCompareWindow.cs:15`；两侧为已保存连接下拉 `:19-20`；限同 provider `:134`；入口在主菜单 `Shell/Chrome/ShellWindow.Menus.cs:649`「Compare Structure…」。
+- **差异**：比较粒度是连接级而非对象级；无树内多选对象 Ctrl+D 直入；跨 provider / 跨服务器比较被同 provider 校验挡住。
+- **处置**：`缺功能（进 backlog）`；先在比较窗支持选择对象（schema / 表 / 例程），入口挂树内多选 Ctrl+D；跨 provider 比较列为后续项。
+- **分类**：缺功能（进 backlog）。
+
+### D12 Migration 结果形态：无双栏树与三色编码
+
+- **文档说法**（`schema-comparison-and-migration.html#color-coding`）：Migration 对话框分 Origin / Target 双栏；绿=Origin 新增（Target 将创建）、蓝=修改、红=Origin 删除（Target 将删除）。
+- **我们现状**：单列表格 `SchemaCompareWindow.cs:23` `_list` + 只读脚本 `:24-32`；无 Origin / Target 双栏树；无绿 / 蓝 / 红状态色；无 Object Properties Diff、DDL Diff 页签。
+- **差异**：差异不可视化归类，属性级 / DDL 级差异看不清。
+- **处置**：`缺功能（进 backlog）`；先补 Object Properties Diff 属性表，再补 Origin / Target 双栏树与状态色，最后补 DDL Diff。
+- **分类**：缺功能（进 backlog）。
+
+### D13 迁移执行链路缺失：只展示不执行
+
+- **文档说法**（`schema-comparison-and-migration.html#migrate-changes-between-objects`）：In the Script Preview tab, verify the migration scripts are correct. Click Execute. Alternatively, click Open Query in Console to open all the scripts in a query console.
+- **我们现状**：窗口明示「迁移脚本（左 → 右，只展示不执行）」`SchemaCompareWindow.cs:98`；仅有「导出 SQL」`:57` `ExportAsync` 与「送入编辑器」`:59-67`；无 Execute 按钮。
+- **差异**：比较结果不能落地为目标库变更；Open Query in Console 与控制台页签的对齐口径未闭环。
+- **处置**：`缺功能（进 backlog）`；脚本核对后补 Execute（事务 + 确认对话框），并把「送入编辑器」对齐到控制台页签。
+- **分类**：缺功能（进 backlog）。
+
+### D14 树内 speed search 缺失：独立搜索窗 vs 树内命中高亮
+
+- **文档说法**（`database-explorer.html#find-database-objects`）：To search for a database object in Database Explorer, start typing the object's name. Matching objects will be highlighted. To move between several highlighted items, press ↑ and ↓.
+- **我们现状**：仅独立全局搜索窗 `Schema/Windows/ObjectSearchWindow.cs:55`，入口 `ShellWindow.Menus.cs:310`「Find Object… Ctrl+Alt+O」；无树内输入过滤 / 命中高亮 / ↑↓ 切换。
+- **差异**：树内定位对象需弹窗跳转，交互口径与 DG 不同。
+- **处置**：`缺功能（进 backlog）`；树控件支持输入即过滤 / 命中高亮，↑↓ 在命中项间移动。
+- **分类**：缺功能（进 backlog）。
+
+### D15 分组配置不持久化：会话内存 vs `.idea/db-forest-config.xml`
+
+- **文档说法**（`database-explorer.html#use-folders-in-the-tree`）：Folders configuration is stored in `.idea/db-forest-config.xml`. You can add this configuration file to the VCS to share it with your colleagues, or ignore it.
+- **我们现状**：分组模型 `Schema/Tree/TreeGroupingModel.cs:38` 注释明示「只保存在当前会话内存，重启后不保留；不回写数据库目录」；分组面板 `TreeGroupingPanel.cs:46`；拖拽 `SchemaTree.DragDrop.cs`。
+- **差异**：分组 / 排序 / 置顶配置重启即丢，多机不可共享。
+- **处置**：`缺功能（进 backlog）`；分组配置落盘到用户配置（类比 db-forest-config），支持导入导出。
+- **分类**：缺功能（进 backlog）。
+
+### D16 源码对象改动生命周期缺失
+
+- **文档说法**（`modifying-source-code-of-database-objects.html`）：Database Changes 工具窗汇总所有改动；gutter 行级高亮 + Show Diff for Lines；缓存对象过期通知（Synchronize / Disable check）；提交冲突三态（Cancel / Abort Refactoring and Synchronize / Force Refactoring）；冲突持续时 Revert local / Keep local / Merge 三方合并；对象状态黑=无改 / 蓝=已改无冲突 / 红=冲突。
+- **我们现状**：无对应实现（见矩阵第 10 节各行）；仅有各类编辑器提交链路 `Editor/Database/DatabaseEditorWindow.Submit.cs:31`、`Editor/Table/TableEditorWindow.Submit.cs:232`；无本地版本快照、无改动汇总窗、无过期检测、无冲突合并、无状态着色。
+- **差异**：多人 / 第三方改动场景下提交无保护，改动不可追溯。
+- **处置**：`缺功能（进 backlog）`；分期落地——先 Database Changes 汇总 + 本地版本快照，再做缓存过期检测与冲突合并对话框。
+- **分类**：缺功能（进 backlog）。
+
+### D17 口令保存策略缺失
+
+- **文档说法**（`connecting-to-a-database.html#data-source`）：Password 旁有 Save: Forever 保存策略选项。
+- **我们现状**：口令随连接配置持久化 `Connections/Dialog/ConnectDialog.cs:45-49`；无 Save 策略下拉（Forever / 不保存 / 会话内）。
+- **差异**：口令留存口径不可配，与 DG 敏感信息策略不同。
+- **处置**：`缺功能（进 backlog）`；补 Save 策略，选「不保存」时口令不落盘。
+- **分类**：缺功能（进 backlog）。
+
 ## 三、待第二阶段静态核对的条目
 
 - 菜单入口 → 实现链路抽查：`已实现` 行的 action 是否能从 UI 入口走到实现、符号是否存在、有无半截实现（方法在但无人调用）。
