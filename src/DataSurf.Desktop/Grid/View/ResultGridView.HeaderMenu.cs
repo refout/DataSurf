@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using DataSurf.Core.Results.GridParity;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
 
@@ -108,7 +109,7 @@ internal sealed partial class ResultGridView
                 HandleClearSort();
                 break;
             default:
-                StatusRequested?.Invoke("该列操作尚未接入");
+                StatusRequested?.Invoke(Ui.T("Grid Action Not Wired"));
                 break;
         }
     }
@@ -118,7 +119,7 @@ internal sealed partial class ResultGridView
     {
         if (index < 0 || index >= _headerFilters.Count)
         {
-            StatusRequested?.Invoke("先选中一列再打开筛选");
+            StatusRequested?.Invoke(Ui.T("Grid Select Column Before Filter"));
             return;
         }
 

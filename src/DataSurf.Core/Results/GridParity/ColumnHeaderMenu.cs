@@ -5,11 +5,17 @@ namespace DataSurf.Core.Results.GridParity;
 /// 不允许出现没有功能也不置灰的假按钮。
 /// </summary>
 /// <param name="Key">稳定标识，桌面菜单据此绑定处理器与自检断言。</param>
-/// <param name="Header">显示文案，按 DataGrip 2026.3 实拍口径。</param>
+/// <param name="HeaderKey">菜单标题资源键；经本地化解析后即 <see cref="Header"/>。</param>
 /// <param name="Enabled">当前是否可点击。</param>
-/// <param name="DisableReason">置灰原因；启用项为 null。</param>
-public sealed record ColumnHeaderMenuItem(string Key, string Header, bool Enabled, string? DisableReason)
+/// <param name="DisableReasonKey">置灰原因资源键；启用项为 null。</param>
+public sealed record ColumnHeaderMenuItem(string Key, string HeaderKey, bool Enabled, string? DisableReasonKey)
 {
+    /// <summary>当前语言下的菜单显示文案。</summary>
+    public string Header => Locale.Get(HeaderKey);
+
+    /// <summary>置灰原因；启用项为 null。</summary>
+    public string? DisableReason => DisableReasonKey is null ? null : Locale.Get(DisableReasonKey);
+
     /// <summary>
     /// 列头右键菜单固定顺序，共 17 项；桌面接线必须保持这个顺序。
     /// 与 DataGrip 2026.3 截图清点的 16 条动作项差 1 项：保留置灰的 <c>PivotValues</c>（列值透视图），
@@ -17,22 +23,22 @@ public sealed record ColumnHeaderMenuItem(string Key, string Header, bool Enable
     /// </summary>
     public static IReadOnlyList<ColumnHeaderMenuItem> Items { get; } =
     [
-        new("CopyColumnName", "复制列名称", true, null),
-        new("SelectColumn", "选择列", true, null),
-        new("FreezeColumn", "固定列", true, null),
-        new("FreezeThroughColumn", "将列及之前的列固定", true, null),
-        new("HideColumn", "隐藏列", true, null),
-        new("HideOtherColumns", "隐藏其他列", true, null),
-        new("ManageColumns", "管理列", false, "列管理面板尚未接入，待桌面 UI 槽位补齐"),
-        new("PivotValues", "列值透视图", false, "透视图视图尚未接入，待桌面 UI 槽位补齐"),
-        new("ResetColumnWidth", "重置列宽", true, null),
-        new("FitColumnWidthToViewport", "使列适应窗口", true, null),
-        new("OrderAscending", "ORDER BY 升序", true, null),
-        new("OrderDescending", "ORDER BY 降序", true, null),
-        new("AddToOrderByAscending", "添加到 ORDER BY 升序", true, null),
-        new("AddToOrderByDescending", "添加到 ORDER BY 降序", true, null),
-        new("LocalFilter", "设置本地筛选器…", true, null),
-        new("ClearSort", "清除排序", true, null),
-        new("HighlightLanguage", "设置高亮显示语言", false, "当前列语言仅作文本着色，尚未提供语言切换入口"),
+        new("CopyColumnName", "Grid Column Copy Name", true, null),
+        new("SelectColumn", "Grid Column Select", true, null),
+        new("FreezeColumn", "Grid Column Pin", true, null),
+        new("FreezeThroughColumn", "Grid Column Pin Through", true, null),
+        new("HideColumn", "Grid Column Hide", true, null),
+        new("HideOtherColumns", "Grid Column Hide Others", true, null),
+        new("ManageColumns", "Grid Column Manage", false, "Grid Column Manage Disabled Reason"),
+        new("PivotValues", "Grid Column Pivot Values", false, "Grid Column Pivot Disabled Reason"),
+        new("ResetColumnWidth", "Grid Column Reset Width", true, null),
+        new("FitColumnWidthToViewport", "Grid Column Fit To Viewport", true, null),
+        new("OrderAscending", "Grid Column Order Ascending", true, null),
+        new("OrderDescending", "Grid Column Order Descending", true, null),
+        new("AddToOrderByAscending", "Grid Column Add To Order By Ascending", true, null),
+        new("AddToOrderByDescending", "Grid Column Add To Order By Descending", true, null),
+        new("LocalFilter", "Grid Column Local Filter", true, null),
+        new("ClearSort", "Grid Column Clear Sort", true, null),
+        new("HighlightLanguage", "Grid Column Highlight Language", false, "Grid Column Highlight Language Disabled Reason"),
     ];
 }
