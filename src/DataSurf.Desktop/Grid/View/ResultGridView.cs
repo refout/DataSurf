@@ -12,6 +12,7 @@ using Avalonia.Styling;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
 using DataSurf.Core.Results.GridParity;
+using DataSurf.Core.Values;
 using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
@@ -55,6 +56,9 @@ internal sealed partial class ResultGridView : UserControl
 
     /// <summary>导出菜单里排第一并标“默认”的格式。</summary>
     public static string DefaultExportFormat { get; set; } = "csv";
+
+    /// <summary>日期时间 / 时间戳等六类显示格式；默认口径与改造前网格硬编码一致。</summary>
+    public static TemporalFormats TemporalFormats { get; set; } = TemporalFormats.Default;
 
     private readonly DataGrid _grid = new();
     private readonly ObservableCollection<DataRow> _rows = new();

@@ -3,6 +3,7 @@ using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
 using DataSurf.Core.Catalog;
 using DataSurf.Core.Results.GridParity;
+using DataSurf.Core.Values;
 using DataSurf.Editor;
 
 namespace DataSurf.Desktop.Shell.Chrome;
@@ -76,6 +77,13 @@ internal sealed partial class ShellWindow
         ResultGridView.RowHeight = _settings.GridRowHeight;
         ResultGridView.CellFontSize = _settings.GridFontSize;
         ResultGridView.DisplayTimeZone = ResolveTimeZone(_profile?.TimeZone ?? _settings.TimeZone);
+        ResultGridView.TemporalFormats = new TemporalFormats(
+            _settings.DateTimeFormat,
+            _settings.DateTimeWithZoneFormat,
+            _settings.TimeFormat,
+            _settings.TimeWithZoneFormat,
+            _settings.DateFormat,
+            _settings.TimeZoneFormat);
         ResultGridView.DefaultExportFormat = _settings.ExportFormat;
         ResultGridView.DefaultPageSize = _settings.DefaultPageSize;
         ResultGridView.DefaultPagingDock = ResultGridView.DockFromSetting(_settings.PagingControlPosition);

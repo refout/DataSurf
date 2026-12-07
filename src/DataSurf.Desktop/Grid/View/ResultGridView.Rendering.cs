@@ -415,15 +415,24 @@ internal sealed partial class ResultGridView
         return seen > 0;
     }
 
+    // 六类格式映射：DateTime→DateTimeFormat；DateTimeOffset→DateTimeWithZoneFormat；DateOnly→DateFormat；TimeOnly→TimeFormat。
+    // BCL 没有纯时区时间类型：带时区的时间只能由 DateTimeOffset 承载；TimeWithZoneFormat / TimeZoneFormat 两类模式
+    // 保留给偏移（DateTimeOffset.Offset）或时区标识（TimeZoneInfo.Id）单独成列时使用，当前出口按单值渲染不拆字段，未匹配类型回退默认。
     private static string Format(object? value) => value switch
     {
         null => "NULL",
         bool flag => flag ? "true" : "false",
-        DateTime dateTime => dateTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
-        DateTimeOffset offset => (DisplayTimeZone is null ? offset : TimeZoneInfo.ConvertTime(offset, DisplayTimeZone))
-            .ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
+        DateTime dateTime => TemporalDisplay.Format(dateTime, TemporalFormats),
+        DateTimeOffset offset => TemporalDisplay.Format(
+            DisplayTimeZone is null ? offset : TimeZoneInfo.ConvertTime(offset, DisplayTimeZone),
+            TemporalFormats),
+        DateOnly date => TemporalDisplay.Format(date, TemporalFormats),
+        TimeOnly time => TemporalDisplay.Format(time, TemporalFormats),
         byte[] bytes => "0x" + System.Convert.ToHexString(bytes, 0, Math.Min(bytes.Length, 8)) + (bytes.Length > 8 ? "…" : string.Empty),
         IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
         _ => value.ToString() ?? string.Empty
     };
+
+    /// <summary>自检 / 测试回读单元格格式化出口；不绕过任何格式回退口径。</summary>
+    internal static string DebugFormatValue(object? value) => Format(value);
 }

@@ -51,4 +51,36 @@ public sealed class TemporalDisplayTests
         Assert.Equal("42", TemporalDisplay.Format(42, TemporalFormats.Default));
         Assert.Equal(string.Empty, TemporalDisplay.Format(null, TemporalFormats.Default));
     }
+
+    [Fact]
+    public void CrossProviderTemporalTypesFollowTheirClrBranch()
+    {
+        var formats = TemporalFormats.Default with
+        {
+            DateTime = "yyyy/MM/dd HH:mm",
+            DateTimeWithZone = "HH:mm:ss zzz",
+        };
+
+        // MySQL datetime 落到 DateTime 分支。
+        Assert.Equal("2026/01/31 09:30",
+            TemporalDisplay.Format(new DateTime(2026, 1, 31, 9, 30, 0), formats));
+        // PG timestamptz 与 SQL Server datetimeoffset 落到 DateTimeOffset 分支。
+        var offset = new DateTimeOffset(2026, 1, 31, 9, 30, 0, TimeSpan.FromHours(8));
+        Assert.Equal("09:30:00 +08:00", TemporalDisplay.Format(offset, formats));
+        // SQLite 文本原样走非时间分支，不套日期模式。
+        Assert.Equal("2026-01-31 09:30:00",
+            TemporalDisplay.Format("2026-01-31 09:30:00", formats));
+    }
+
+    [Fact]
+    public void EmptyPatternFallsBackToDefault()
+    {
+        var formats = TemporalFormats.Default with { DateTime = "   " };
+
+        var text = TemporalDisplay.Format(new DateTime(2026, 1, 31, 9, 30, 0), formats);
+
+        Assert.Equal(
+            TemporalDisplay.Format(new DateTime(2026, 1, 31, 9, 30, 0), TemporalFormats.Default),
+            text);
+    }
 }
