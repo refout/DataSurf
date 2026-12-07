@@ -5,8 +5,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <!-- CS1591（缺 XML 注释）分期纳入：先不升级为错误，门槛待 L 线定；不覆盖全局 WarningsNotAsErrors。 -->
-    <WarningsNotAsErrors>CS1591$(WarningsNotAsErrors)</WarningsNotAsErrors>
+    <!-- Abstractions 公开 API 已补齐 XML 注释（见 docs/cs1591-plan.md 第 1 期）；
+         CS1591 随全局 TreatWarningsAsErrors 阻断，新增缺注释代码直接编译失败。 -->
+    <WarningsAsErrors>CS1591</WarningsAsErrors>
   </PropertyGroup>
 
 </Project>
