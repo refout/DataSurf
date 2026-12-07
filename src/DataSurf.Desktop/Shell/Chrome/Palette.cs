@@ -122,7 +122,7 @@ internal static class Palette
         Color.Parse("#FFFFFF"),
         Color.Parse("#FFFFFF"),
         Color.Parse("#F6F7F9"),
-        Color.Parse("#F2F3F5"),
+        Color.Parse("#E9EAEE"),
         Color.Parse("#DDE1E6"),
         Color.Parse("#E8EAED"),
         Color.Parse("#2B2F36"),

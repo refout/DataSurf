@@ -24,11 +24,11 @@
     <!-- AvaloniaEdit 的控件模板 -->
     <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
 
-    <!-- 图标按钮：DataGrip 的工具栏按钮没有常驻边框和底色，只有悬停时才出现浅底 -->
+    <!-- 图标按钮：DataGrip 的工具栏按钮没有常驻边框和底色，只有悬停时才出现浅底；点击区 28×28 -->
     <Style Selector=":is(Button).icon">
       <Setter Property="Padding" Value="0" />
-      <Setter Property="Width" Value="24" />
-      <Setter Property="Height" Value="24" />
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="28" />
       <Setter Property="Background" Value="Transparent" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="CornerRadius" Value="4" />
@@ -84,9 +84,9 @@
       <Setter Property="Background" Value="Transparent" />
     </Style>
 
-    <!-- 树：行更紧，三角和文字之间的空隙收窄 -->
+    <!-- 树：行高 28，三角和文字之间的空隙收窄 -->
     <Style Selector="TreeViewItem">
-      <Setter Property="MinHeight" Value="24" />
+      <Setter Property="MinHeight" Value="28" />
       <Setter Property="Padding" Value="0" />
     </Style>
 
@@ -110,7 +110,7 @@
     <Style Selector="DataGridColumnHeader">
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="Padding" Value="8,0" />
-      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="MinHeight" Value="26" />
     </Style>
   </Application.Styles>
 

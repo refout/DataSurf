@@ -496,10 +496,12 @@ internal sealed partial class ShellWindow
 
         return new Border
         {
+            Height = 24,
+            MinHeight = 24,
             Background = Palette.Toolbar,
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(0, 1, 0, 0),
-            Padding = new Thickness(0, Tokens.Space2),
+            Padding = new Thickness(0),
             Child = bar
         };
     }
