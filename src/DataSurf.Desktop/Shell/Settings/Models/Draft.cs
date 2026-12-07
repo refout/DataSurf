@@ -1,4 +1,4 @@
-namespace DataSurf.Desktop.Shell.Settings;
+namespace DataSurf.Desktop.Shell.Settings.Models;
 
 /// <summary>
 /// 设置窗草稿：把控件上的改动先落在这份副本上，Apply 才写回既有偏好存储，

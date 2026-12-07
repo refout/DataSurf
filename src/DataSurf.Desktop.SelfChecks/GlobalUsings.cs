@@ -21,6 +21,7 @@ global using DataSurf.Desktop.Shell.Capture;
 global using DataSurf.Desktop.Shell.Editor;
 global using DataSurf.Desktop.Shell.Documents;
 global using DataSurf.Desktop.Shell.Settings;
+global using DataSurf.Desktop.Shell.Settings.Models;
 global using DataSurf.Desktop.Shell.Windows;
 global using DataSurf.Desktop.SelfChecks.Shell.Smoke2;
 global using DataSurf.Desktop.Workspace.Bookmarks;

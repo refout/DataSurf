@@ -1,6 +1,7 @@
 using DataSurf.Core.Localization;
 using DataSurf.Core.Settings;
 using DataSurf.Desktop.Shell.Settings;
+using DataSurf.Desktop.Shell.Settings.Models;
 
 namespace DataSurf.Ui.Tests;
 
