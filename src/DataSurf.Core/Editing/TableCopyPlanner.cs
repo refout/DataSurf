@@ -16,12 +16,13 @@ public enum ColumnCompatibility
     Incompatible,
 }
 
-/// <summary>一列的映射结论：源列名、目标列名、兼容状态与告警文案。</summary>
+/// <summary>一列的映射结论：源列名、目标列名、兼容状态、告警文案与是否强制写入。</summary>
 public sealed record ColumnMapping(
     string SourceName,
     string TargetName,
     ColumnCompatibility Status,
-    string? Warning);
+    string? Warning,
+    bool Force = false);
 
 /// <summary>一批 INSERT：参数化 SQL 与本批行数。</summary>
 public sealed record CopyBatch(string Sql, IReadOnlyList<object?> Parameters, int RowCount);
@@ -79,7 +80,7 @@ public static class TableCopyPlanner
 
         var mappingList = mappings.ToList();
         var usable = mappingList
-            .Where(static mapping => mapping.Status != ColumnCompatibility.Incompatible)
+            .Where(static mapping => mapping.Status != ColumnCompatibility.Incompatible || mapping.Force)
             .ToArray();
         if (usable.Length == 0 || rows.Count == 0)
         {
@@ -90,9 +91,14 @@ public static class TableCopyPlanner
         var targetNames = usable.Select(static mapping => mapping.TargetName).ToArray();
         var sourceIndexes = usable.Select(mapping => mappingList.IndexOf(mapping)).ToArray();
 
-        for (var start = 0; start < rows.Count; start += BatchSize)
+        // SQL Server 单语句参数上限 2100，按列数回推行数；其余方言沿用 500 行/批。
+        var batchRows = dialect == SqlDialect.SqlServer
+            ? Math.Max(1, Math.Min(BatchSize, 2000 / Math.Max(1, usable.Length)))
+            : BatchSize;
+
+        for (var start = 0; start < rows.Count; start += batchRows)
         {
-            var size = Math.Min(BatchSize, rows.Count - start);
+            var size = Math.Min(batchRows, rows.Count - start);
             var parameters = new List<object?>(size * usable.Length);
             var valueTuples = new List<string>(size);
 

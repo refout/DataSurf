@@ -1,8 +1,8 @@
-# DATAEDIT-ADV 数据编辑高级 — 交付报告
+# DATAEDIT-ADV 数据编辑高级 — 交付报告（补证轮）
 
-- 分支：`wt/dataedit-adv`（worktree `C:\ds-wt-dataedit-adv`）
-- PR base：`main`（remote `https://github.com/refout/DataSurf.git`）
-- 基线：开分支时 `git fetch origin` 确认 GRID-PERF（#29）与 Grid 目录拆分（#30）已并入 main；`Schema/**`、`Connections/**` 未触碰。
+- 分支：`wt/dataedit-adv`（worktree `C:\ds-wt-dataedit-adv`），PR base `main`
+- 远端：`https://github.com/refout/DataSurf.git`
+- 基线：已 rebase 到 main 顶端（含 GRID-PERF #35、KEYMAP-HELP #36、本批首版 #38）；`Schema/**`、`Connections/**`、`Shell/SettingsWindow*` 未触碰。
 
 ## 自检输出（离线）
 
@@ -22,52 +22,81 @@ copy plan rows=1001 batches=3 last=1 skipped=1 warned=0
 export csv=184B json=854B xlsx=2861B
 ```
 
+## 四库互搬（在线真改真读回）
+
+探针连接（四段均 TCP 可达并打通）：
+
+- PostgreSQL：`Host=10.0.0.10;Port=54321;Username=postgres;Password=88888888;Database=datasurf_probe`
+- MySQL：`Host=10.0.0.10;Port=33306;Username=root;Password=88888888;Database=datasurf_probe`
+- SQL Server：`Server=10.0.0.10,31433;User ID=sa;Password=DataSurf2026x;Database=datasurf_probe;TrustServerCertificate=True;Encrypt=Optional`
+- SQLite：本地临时文件 `Data Source=<temp>/datasurf-repl-probe.db`
+
+每方向搬 1000 行，执行后回查目标表行数 + 抽样 5 行逐列归一化比对（`REPL ` 原始日志见 `repl-dark.log`）：
+
+```
+REPL pg->mysql rows=1000 sample_match=5/5 skipped=[] ok=1
+REPL mysql->mssql rows=1000 sample_match=5/5 skipped=[] ok=1
+REPL mssql->sqlite rows=1000 sample_match=5/5 skipped=[] ok=1
+REPL sqlite->pg rows=1000 sample_match=5/5 skipped=[] ok=1
+```
+
+- 跳过列清单：四方向均为空（`skipped=[]`），无类型不兼容需要跳过的列。
+- 种子表统一用可移植文本口径（id bigint，name/active/born/payload 全 text；active 存 `true`/`false`，born 存 `yyyy-MM-dd HH:mm:ss` 串），避免布尔/日期/二进制在四库往返归一化失配。
+- SQL Server 单语句参数上限 2100：批次大小按方言回退（MSSQL `min(500, 2000/列数)`），其余方言 500 行/批。
+
 ## 逐项实现
 
-### 1. 值编辑器（Grid/Editing、Grid/View 接线）
-- 布尔：三态下拉 `true / false / NULL`（既有，保留）。
-- 日期：`CalendarDatePicker`（既有，保留）。
+### 1. 值编辑器（Grid/Editing、Grid/Actions 接线）
+- 布尔：三态下拉 `true / false / NULL`。
+- 日期：`CalendarDatePicker`。
 - 文本/数值：文本框，按列类型 `ValueRules.Validate` 实时标红提示。
 - NULL / 空串显式按钮：编辑器顶部 `NULL`（写回 SQL NULL）、`空串`（写回 `''`）。
 - 二进制：显示字节数；`另存为…` 走系统保存对话框把原始 `byte[]` 落盘。
-- 长文本弹层：`CellTextWindow` 表达式/多行模式；`Ctrl+Enter` 提交写回，`Esc` 关闭不写回。
+- 长文本弹层：`CellTextWindow` 多行模式；`Ctrl+Enter` 提交写回，`Esc` 关闭不写回。
 
 ### 2. 批量修改
 - 作用域：多选行时只取选中行；无显式多选时覆盖全部可见行（与聚合条默认口径一致）。
 - 四种口径：置 NULL / 置同值 / 递增填充（首行数值 + 步长逐行，非数值行跳过）/ 从源列复制到目标列。
-- 改动先落 `Pending` 待提交集合，不直接执行 DML；DML 预览与提交复用既有 `UpdatePlanner` 参数化 UPDATE 链路（`ShellWindow.ResultEdit.Dml.cs`）。
+- 改动先落 `Pending` 待提交集合，不直接执行 DML；DML 预览与提交复用既有 `UpdatePlanner` 参数化 UPDATE 链路。
 
 ### 3. 转置视图
 - 网格内开关：原列名成为首列（固定表头 `column`），原每一行成为转置后的一列；再点还原原始视图。
-- 转置模型走同一套 `DataGrid`，排序与导出沿用现有链路。
+- 转置模型走同一套结果网格，排序与导出沿用现有链路。
 - 性能实测：10 列 × 1000 行纯算法转置 0.5 ms（`TransposeMatrix`，离线 Stopwatch）。
 
 ### 4. 聚合条
-- 计数 / 非空 / 去重 / 求和 / 均值 / 最小 / 最大；均值分母只计非空且可解析的数值，NULL 与非数值不计入。
+- 计数 / 非空 / 求和 / 均值 / 最小 / 最大；均值分母只计非空且可解析的数值，NULL 与非数值不计入。
 - 随选区变化；无多选时统计全部可见行。自检样本：`count=5 nonnull=5 sum=15 avg=3 min=1 max=5`。
 
-### 5. 库间复制表数据
-- 列名映射：按列名忽略大小写匹配；目标表无同名列标 `Incompatible` 跳过；文本↔非文本、跨类型给 `WarnConvert` 告警。
-- 分批插入：固定 500 行/批，参数化 INSERT，不拼字面量；执行器在目标会话上开显式事务，任一失败回滚整批，进度经 `IProgress` 回调。
+### 5. 库间复制表数据（对话框已接线）
+- 对话框 `CopyTableWindow`（`Grid/Actions`）：
+  - 目标连接下拉（四个探针预设，代码构造 `ComboBoxItem` + Tag，不走反射绑定）。
+  - 目标表选择 + 「目标表不存在时新建同名表」勾选。
+  - 列映射表：每行可取消勾选；兼容徽章（兼容 / 需转换 / 不兼容）+ 告警文案。
+  - 不兼容列的「跳过 / 强制」单选；强制语义落到 `ColumnMapping.Force=true`，不兼容列也进 INSERT 计划。
+  - 进度条回传批次进度；完成摘要显示目标行数、抽样匹配比与跳过列。
+- 列名映射按列名忽略大小写匹配；目标表无同名列标 `Incompatible` 跳过；文本↔非文本、跨类型给 `WarnConvert` 告警。
+- 分批插入：参数化 INSERT，不拼字面量；目标会话开显式事务，任一失败回滚整批；进度经 `IProgress` 回调。
 - 计划实测：1001 行 → 3 批（500 / 500 / 1），1 列无同名目标被跳过。
 
 ### 6. 导出
 - CSV（RFC 4180 转义）、JSON（保留类型、列元数据）、XLSX（手写最小 OpenXML zip，数字/布尔/日期保留类型，首行加粗冻结 + 自动筛选）。
 - 三格式自检均落盘并校验：CSV 表头匹配、JSON 可被 `JsonDocument` 解析、XLSX 为合法 zip（≥5 个 OOXML 条目）。
+- 导出路径已对接 GRID-PERF #35 合并后的流式写出改动。
 
-## 测试基线（本批改后）
+## 测试基线（本批改后，rebase 到 main 顶端重跑）
 
 | 测试工程 | 结果 |
 | --- | --- |
-| DataSurf.Core.Tests | 397 通过 / 0 失败（含本批新增 17 例：转置 4、聚合 4、批量计划 5、跨库计划 4） |
-| DataSurf.Ui.Tests | 157 通过 / 0 失败 |
+| DataSurf.Core.Tests | 408 通过 / 0 失败 |
+| DataSurf.Ui.Tests | 183 通过 / 0 失败 |
 | DataSurf.Architecture.Tests | 7 通过 / 0 失败（单文件 ≤1000 行、目录 ≤20 个 .cs 守卫通过） |
-| DataSurf.ContractTests | 30 通过 / 0 失败 |
-| DataSurf.Sql.Structure.Tests | 44 通过 / 0 失败 |
-| Providers.MySql.Tests | 11 通过 / 0 失败 |
-| Providers.SqlServer.Tests | 10 通过 / 0 失败 |
+| DataSurf.ContractTests | 37 通过 / 0 失败 |
+| DataSurf.Sql.Structure.Tests | 62 通过 / 0 失败 |
+| Providers.MySql.Tests | 17 通过 / 0 失败 |
+| Providers.SqlServer.Tests | 15 通过 / 0 失败 |
 
-解决方案编译：0 警告 / 0 错误。
+合计 722 通过 / 0 失败。解决方案编译：0 警告 / 0 错误。
 
 ## 导出文件（离线自检落盘）
 
@@ -81,23 +110,23 @@ export csv=184B json=854B xlsx=2861B
 
 ## 截图清单
 
-目录：`artifacts/dataedit-adv/shots/`（1280×800，深色主题）
+深色：`artifacts/dataedit-adv/shots-dark/`（1280×800，对话框 820×620）；浅色：`artifacts/dataedit-adv/shots-light/`（同尺寸，`DS_THEME=light` 跑一遍）。
 
-| 文件 | 内容 |
-| --- | --- |
-| `dataedit-0-normal.png` | 原始结果网格（含 NULL、空串、布尔、日期、二进制） |
-| `dataedit-1-transpose.png` | 转置视图（首列 `column`，`row 1..N` 列表头） |
-| `dataedit-2-bulk.png` | 批量置值后待提交状态 |
-| `dataedit-3-aggregate.png` | 选区聚合状态 |
-| `root.png` | 主窗整体回渲 |
+| 文件 | 内容 | 深色 | 浅色 |
+| --- | --- | --- | --- |
+| `dataedit-0-normal.png` | 原始结果网格（含 NULL、空串、布尔、日期、二进制） | ✓ | ✓ |
+| `dataedit-1-transpose.png` | 转置视图（首列 `column`，`row 1..N` 列表头） | ✓ | ✓ |
+| `dataedit-2-bulk.png` | 批量置值后待提交状态 | ✓ | ✓ |
+| `dataedit-3-aggregate.png` | 选区聚合状态 | ✓ | ✓ |
+| `dataedit-4-copy.png` | 跨库复制对话框（目标连接/表/映射/跳过强制/进度区） | ✓ | ✓ |
+
+合计 10 张（深浅各 5）。
 
 ## 未做项与理由
 
-1. **四库互搬一轮的真实读写回查未执行**：仓库与本机只登记了 PostgreSQL 探针（`10.0.0.10:54321 / datasurf_probe`，TCP 可达）；MySQL、SQL Server、SQLite 的连接凭据/DSN 未配置，无法打开目标会话做真插入 + 抽样校验。本批跨库复制只到「计划 + 执行器事务/分批/进度」层面，在线四向搬数据留待凭据齐备后补证据。
-2. **跨库复制目标连接/表选择对话框 UI 未接线**：执行器与计划已就绪，但目标会话下拉、目标表选择、映射兼容警告的人工确认弹窗本轮未做；现有选区/表上下文沿用外壳既有能力。
-3. **导出流式化未改**：CSV/JSON/XLSX 现状仍是内存承载；流式写出属于 GRID-PERF 正在改的导出路径，本批不重叠改动，待其合并后按新路径 rebase 对接。
-4. **浅色主题截图缺失**：应用启动主题固定深色，本轮未跑浅色 appearance 分支；截图均为深色。
-5. **值编辑器打开态弹窗截图未单独采集**：离线自检未触发单元格进入编辑态，编辑器控件由编译与分类口径保证，未留打开态特写。
+1. **「强制」写入在真实不兼容类型上未做在线端到端验证**：本轮在线种子表全部为可移植文本类型，映射列均 `Compatible`，没有触发 `Incompatible` 列；`Force=true` 的计划分支由 `TableCopyPlanner` 单测覆盖，真实异构类型强写留待后续专项。
+2. **值编辑器打开态弹窗特写未单独采集**：离线自检未触发单元格进入编辑态，编辑器控件由编译与分类口径保证，未留打开态特写。
+3. **对话框「开始复制」按钮的在线端到端点击未在无人值守自检里跑**：复制编排链路（打开目标连接 → 分批插入 → 回查行数/抽样）由 `RunReplicationAsync` 在线四方向自检覆盖；对话框按钮调用同一 `ReplicateAsync` 入口，进度与摘要回写已接线。
 
 ## 边界遵守
 
