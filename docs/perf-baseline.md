@@ -111,4 +111,54 @@ dotnet run
 # 打包
 pwsh tools/pack-windows.ps1          # 单文件自包含
 pwsh tools/pack-windows.ps1 -Aot    # 额外尝试 AOT（缺工具链时自动跳过）
+
+# 网格装饰层复核（纯控制台探针，不开窗、不启动 Avalonia）
+dotnet run --project tools/GridPerfProbe
+# 原始 CSV 默认落 artifacts/perf/grid-decor-20261207.csv，可用 DS_PERF_CSV 覆盖路径
 ```
+
+## 8. 2026-12-07 装饰层复核（PR #55 网格装饰）
+
+### 8.1 背景与口径
+
+- 复核对象：PR #55 在 `RebuildRows` 收尾新增的两类装饰调用——顶部 ORDER BY 条文本刷新（`RefreshOrderBar` / `OrderByBarText`）与列级高亮 class 增删（`ApplyColumnHighlight`）；代码本体在 `DataSurf.Desktop`（`Grid/View/ResultGridView.HeaderGesture.cs`、`ResultGridView.ColumnHighlight.cs`）。
+- 本批**不开窗、不启动 DataSurf/Avalonia、不跑 `DS_UI_*`、不截图**；滚动 fps 拿不到，**本轮 fps 未复测，沿用 #35（GRID-PERF）数值**：20000 行滚动 60 步，light 主题 fps P50 366.4 / P95 256.1，dark 主题 P50 406.9 / P95 265.5，物化行容器 9 个（见 `artifacts/grid-perf/grid-perf-report.md`）。
+- 探针：`tools/GridPerfProbe/`，纯控制台，只引用 `DataSurf.Core`（`DataSurf.Abstractions` 经 Core 传递引用），**不引 Avalonia、不引 Desktop**。数据集为 10 万行 × 6 列（id / label / amount / category / created_at / note），固定随机种子。
+- 度量口径：`Stopwatch` 计耗时，`GC.GetAllocatedBytesForCurrentThread()` 计每轮分配；每项 20 轮，首轮预热丢弃；P50 / P95 按排序后位次插值。判定回归阈值：耗时 +20% 或每轮分配 +8 MB；两条线均未达到记「无显著回归」。
+- 说明：装饰代码只存在于 Desktop 程序集，控制台无法直接引用；探针按其纯计算口径**等价复刻**（排序比较器、值集合筛选、聚合求和、ORDER BY 文本拼装、class 增删判定均与 Desktop 现有实现逐句对齐），**非直接引用**。
+
+### 8.2 数据侧三项指标（10 万行 × 6 列）
+
+| 场景 | P50 ms | P95 ms | 分配中位 B/轮 | 分配均值 B/轮 |
+| --- | ---: | ---: | ---: | ---: |
+| 单列排序（amount 降序） | 165.742 | 215.488 | 1,600,056 | 1,600,056 |
+| 多列追加排序（category 升序 + amount 降序） | 355.802 | 427.323 | 1,600,056 | 1,600,056 |
+| 值集合筛选（category 命中三类）+ 计数 | 4.736 | 9.532 | 176 | 176 |
+| 三列聚合摘要（SUM / 单元数 / 行数） | 172.490 | 214.641 | 41,713,624 | 41,713,852 |
+
+聚合摘要文本口径：选中 3 列分别经 `ValueAggregates.Compute` 取 SUM，汇总后按 `GridStatusText.Sum` 生成 `SUM: {和}  {单元} 个单元  {行} 行`；单元数 = 行数 × 3。聚合路径每轮约 41.7 MB 分配来自既有取值 `.ToList()` 装箱口径，**不是 PR #55 新增装饰**，登记为后续优化观察项。
+
+### 8.3 装饰层单项指标
+
+| 场景（每轮 1000 次操作） | P50 ms | P95 ms | 分配中位 B/轮 | 分配均值 B/轮 | 单次均摊 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ORDER BY 条文本刷新 | 0.599 | 2.563 | 368,120 | 368,120 | 约 0.60 ms / 1000 次，约 368 B/次 |
+| 列高亮 class 增删（1000 次切列） | 0.154 | 0.326 | 1,160 | 1,160 | 约 0.15 ms / 1000 次，约 1.16 B/次 |
+
+### 8.4 与 #35 基线对比及结论
+
+- #35 批次只采过桌面滚动 fps、首屏耗时与物化容器数，**未采过本地排序 / 筛选 / 聚合的本地耗时与分配**，本批四项数据侧指标为控制台无头口径首次登记，无同口径历史值可逐指标算增幅。
+- 装饰层两项：1000 次操作合计耗时在亚毫秒至毫秒级，分配为 KB 级 / 近零；相对数据侧排序、聚合的耗时与分配占比可忽略，未触发「耗时 +20%」或「每轮分配 +8 MB」回归线。
+- **结论：无显著回归。** PR #55 新增的 ORDER BY 条刷新与列高亮 class 增删在数据侧未带来可度量的性能退化；遗留项：fps 沿用 #35 数值待桌面环境复测，Release / AOT 口径未采，聚合路径装箱分配留作后续优化。
+- 原始逐轮数据：`artifacts/perf/grid-decor-20261207.csv`（120 行，6 场景 × 20 轮，列：`scenario,round,ms,alloc_bytes`）。
+
+### 8.5 采集环境（本批）
+
+| 项 | 值 |
+| --- | --- |
+| 采集时间 | 2026-12-07 |
+| 机器 | AMD Ryzen 5 6600H（6 核 12 线程），15.2 GB RAM，SSD |
+| 系统 | Windows 11 专业版（NT 10.0.26300） |
+| SDK / 运行时 | .NET SDK 11.0.100；运行时 .NET 11.0.0 |
+| 构建配置 | Debug，控制台无头探针 |
+| 度量脚本 | `tools/GridPerfProbe/Program.cs` |
