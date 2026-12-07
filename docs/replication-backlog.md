@@ -92,3 +92,48 @@
 
 **UI 队列剩余（串行单窗口）**：SMOKE2 MSSQL/SQLite 补跑 → PARITY 9 类 34 阈值（P1 `r5-editor-body`、`r3-nav-tree`）→ THEME 18 行补拍 → CORE-EDGE 16 条 → DGREF 23 场景（主会话接手）。
 
+
+## 8. Arch 测试主机崩溃（2026-12-07 排查并修复）
+
+### 现象
+
+本机 `dotnet test tests/DataSurf.Architecture.Tests` 时，`NamingGuardTests`、`DirectorySizeGuardTests`、`FileSizeGuardTests` 三个守卫通过后，testhost 长时间无响应并被测试运行器中止，`DependencyDirectionTests` 的 4 个用例（并发运行的还有 `SelfCheckIsolationTests.Desktop_生产层_不得引用_自检程序集`）未跑完；`dotnet test` 退出码 1（testhost 被上报为异常退出）。同一套 Arch 测试在 CI（ubuntu-24.04，内存充足）上为绿，仅在本机紧张内存 + 多任务并发争用下复现。
+
+### 复现命令
+
+```
+dotnet test tests/DataSurf.Architecture.Tests/DataSurf.Architecture.Tests.csproj -c Debug --blame-crash --blame-crash-dump-type mini --blame-hang-timeout 5m
+```
+
+### 根因证据（异常码 / 关键帧）
+
+- 崩溃类型判定：**不是** AccessViolation（0xC0000005）、**不是** StackOverflow（0xC00000FD）、**不是**进程内 OOM。
+  - `--blame-crash` 未产出崩溃转储；留存的是 `--blame-hang-timeout` 触发的 hangdump；Application 日志无 1000/1001 应用错误与 .NET Runtime 1026 致命异常记录。
+  - hangdump 托管堆仅约 13.5 MB，堆上无已抛出的业务异常对象（OOM/StackOverflow/ExecutionEngine 各 1 个为运行时缓存的异常单例，非实例化抛出）。
+- 两份独立 hangdump 的托管栈关键帧一致，两个测试线程均停在：
+  - `DataSurf.Architecture.Tests.RepositoryModel.ReadUsings(ProjectInfo)`
+  - `System.Text.RegularExpressions.Regex.Match(System.String)`
+  - `DynamicClass.Regex*_Scan(RegexRunner, ReadOnlySpan<Char>)` / `Regex*_TryMatchAtCurrentPosition(...)`
+- 已排除的方向：Arch 测试程序集不反射加载、不 `Assembly.Load`、不用 `MetadataLoadContext`，testhost 输出目录不含任何产品程序集，不存在 testhost 与 Desktop/Avalonia 静态初始化冲突；源码扫描范围 613 个 .cs、约 10.1 万行。
+- 直接诱因：`ReadUsings` 对**每一行源码**都 `new Regex(..., Compiled)`（逐行编译正则，基准实测单次编译约为共享实例 Match 的 13 倍），且每个守卫用例都重新读一遍全量源码；扫描在本机紧张内存、多进程并发下被拉长为挂起，宿主长时间无响应后被运行器中止，对外表现为「测试主机崩溃 / 意外退出」。
+
+### 修复
+
+仅改动 `tests/DataSurf.Architecture.Tests/`，未动产品代码，未加大超时、未跳过任何用例：
+
+1. 正则提升为静态共享 `Regex` 实例，整仓只编译一次，不再逐行构造。
+2. using 清单在 `LoadProjects` 阶段一次性提取并缓存进 `ProjectInfo.Usings`，各守卫用例复用缓存结果，不再重复读盘、重复跑正则。
+3. 新增程序集级 `[assembly: CollectionBehavior(DisableTestParallelization = true)]`，Arch 守卫串行执行，避免多个用例线程并发扫同一棵源码树、放大本机 CPU/内存争用。
+
+### 验证方式
+
+- 修复后本机 Arch 测试：**11/11 通过，总耗时约 9.6 s，退出码 0**（修复前在 3 个守卫通过后中止）。
+- 全量 `dotnet test DataSurf.slnx -c Debug --no-build`：**867 通过、0 失败、0 跳过**（Arch 11 / Core 489 / Ui 229 / Contract 37 / Sql.Structure 62 / MySql 17 / SqlServer 15 / Ui.Headless 7）。
+- `dotnet build DataSurf.slnx -c Debug`：0 错误；现存 380 条 CS1591 为 Abstractions/Core 既有文档注释告警（基线既有，Core 已降级为非错误），本次改动的 Arch 测试项目 0 告警。
+- `dotnet format DataSurf.slnx --verify-no-changes`：干净，退出码 0。
+
+### 后续预防
+
+- Arch 守卫保持纯静态扫描（读 csproj 与源码文本），不得反射加载或 `Assembly.Load` 被测程序集。
+- 后续新增 Arch 守卫如需解析源码，复用 `RepositoryModel` 已缓存的 `Usings`/`SourceFiles`，不要各自读盘或各自构造正则。
+- CI 在 Linux 充足内存环境串行/并行均可通过；本机保留串行兜底，避免紧张内存下并发扫树再次挂起。
