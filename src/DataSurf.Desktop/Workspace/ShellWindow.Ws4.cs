@@ -2,7 +2,7 @@ using System.Globalization;
 using AvaloniaEdit;
 using DataSurf.Desktop.Localization;
 
-namespace DataSurf.Desktop.Shell;
+namespace DataSurf.Desktop.Shell.Chrome;
 
 /// <summary>
 /// Workspace 四批次（搜索上下文 / 变更集 / 书签类型 / 收藏）对外壳的最小接线：

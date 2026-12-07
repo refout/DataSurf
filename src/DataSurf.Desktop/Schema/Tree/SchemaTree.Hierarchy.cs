@@ -16,7 +16,7 @@ internal sealed partial class SchemaTree
         var group = new MenuItem
         {
             Header = "层次视图",
-            Icon = Shell.Icons.View("link", 14, Palette.Muted),
+            Icon = DataSurf.Desktop.Shell.Chrome.Icons.View("link", 14, Palette.Muted),
         };
 
         var call = new MenuItem { Header = "调用层次…" };

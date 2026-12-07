@@ -11,7 +11,6 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
-using DataSurf.Core.Values;
 
 namespace DataSurf.Desktop.Grid.View;
 /// <summary>追加一批服务器结果的结论：是否成功、失败原因、是否已到末页。</summary>

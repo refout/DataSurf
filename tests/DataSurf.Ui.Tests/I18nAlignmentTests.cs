@@ -12,14 +12,14 @@ public sealed class I18nAlignmentTests
 
     private static readonly string[] WiredDialogFiles =
     [
-        "src/DataSurf.Desktop/Shell/InfoWindow.cs",
-        "src/DataSurf.Desktop/Shell/ConfirmWindow.cs",
-        "src/DataSurf.Desktop/Shell/PromptWindow.cs",
-        "src/DataSurf.Desktop/Shell/ApprovalWindow.cs",
-        "src/DataSurf.Desktop/Shell/ActionsWindow.cs",
-        "src/DataSurf.Desktop/Shell/DiagnosticsWindow.cs",
-        "src/DataSurf.Desktop/Shell/ProblemsListView.cs",
-        "src/DataSurf.Desktop/Shell/StatusWindow.cs",
+        "src/DataSurf.Desktop/Shell/Windows/InfoWindow.cs",
+        "src/DataSurf.Desktop/Shell/Windows/ConfirmWindow.cs",
+        "src/DataSurf.Desktop/Shell/Windows/PromptWindow.cs",
+        "src/DataSurf.Desktop/Shell/Windows/ApprovalWindow.cs",
+        "src/DataSurf.Desktop/Shell/Windows/ActionsWindow.cs",
+        "src/DataSurf.Desktop/Shell/Windows/DiagnosticsWindow.cs",
+        "src/DataSurf.Desktop/Shell/Windows/ProblemsListView.cs",
+        "src/DataSurf.Desktop/Shell/Windows/StatusWindow.cs",
         "src/DataSurf.Desktop/Workspace/AuditPanel.cs",
         "src/DataSurf.Desktop/Workspace/BookmarksListView.cs",
         "src/DataSurf.Desktop/Workspace/BookmarkTypeManagerPanel.cs",
@@ -37,7 +37,7 @@ public sealed class I18nAlignmentTests
         "src/DataSurf.Desktop/Workspace/UsageResultModel.cs",
         "src/DataSurf.Desktop/Workspace/UsageResultsPanel.cs",
         "src/DataSurf.Desktop/Workspace/UsageTree.cs",
-        "src/DataSurf.Desktop/Shell/KeymapHelpWindow.cs",
+        "src/DataSurf.Desktop/Shell/Windows/KeymapHelpWindow.cs",
     ];
 
     private static Dictionary<string, string> LoadResx(string relativePath)

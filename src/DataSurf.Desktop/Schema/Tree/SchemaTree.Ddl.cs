@@ -91,7 +91,7 @@ internal sealed partial class SchemaTree
         }
 
         var fallback = candidates.FirstOrDefault()?.Name ?? string.Empty;
-        var otherName = await Shell.PromptWindow.ShowAsync(
+        var otherName = await DataSurf.Desktop.Shell.Windows.PromptWindow.ShowAsync(
             owner,
             "比较 DDL",
             "另一对象名（同一连接、同类型）",

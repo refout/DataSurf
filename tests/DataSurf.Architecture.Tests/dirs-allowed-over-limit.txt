@@ -6,7 +6,6 @@
 # 现状登记（2026-12-07 基线实测）：
 #   - 5 个 Desktop 目录对应 docs/architecture-review.md §1 超标清单，随 ARC-1..4 拆分移出。
 #   - DataSurf.Core/Schema 为本次实测新增超标（23 个），需在 Core 侧拆分后移出。
-DataSurf.Desktop/Shell
 DataSurf.Desktop/Workspace
 DataSurf.Desktop/Connections
 DataSurf.Core/Schema
