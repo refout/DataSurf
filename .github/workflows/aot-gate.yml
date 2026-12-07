@@ -218,6 +218,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
       - name: 跑扫描器并汇总（非阻断）
         continue-on-error: true
         shell: bash
@@ -240,3 +244,16 @@ jobs:
             summary="${summary}- \`${script}\`：${count} 条\n"
           done
           printf '%b' "$summary" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: CS1591 注释缺口扫描（非阻断）
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          dotnet build DataSurf.slnx -c Debug --nologo -v q -m:1 -nodeReuse:false > cs1591-build.log 2>&1
+          pwsh tools/scan-cs1591.ps1 -BuildLog cs1591-build.log -Json > cs1591.json
+          code=$?
+          cat cs1591.json
+          if [ "$code" -ne 0 ]; then
+            echo "::warning::CS1591 缺口回升，超过扫描器基线（非阻断，不进合并门槛）"
+          fi

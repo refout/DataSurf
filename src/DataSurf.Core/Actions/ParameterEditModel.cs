@@ -17,6 +17,8 @@ public sealed class ParameterEditModel
     private readonly string _sql;
     private readonly Dictionary<string, string> _values = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>扫描 SQL 里的占位符并初始化参数行。</summary>
+    /// <param name="sql">带占位符的原始 SQL。</param>
     public ParameterEditModel(string sql)
     {
         _sql = sql ?? string.Empty;

@@ -2,18 +2,40 @@ using System.Globalization;
 
 namespace DataSurf.Core.Values;
 
+/// <summary>列的输入形状，决定客户端编辑框做哪种格式校验。</summary>
 public enum ValueShape
 {
+    /// <summary>文本类列。</summary>
     Text,
+
+    /// <summary>布尔列。</summary>
     Boolean,
+
+    /// <summary>整数列。</summary>
     Integer,
+
+    /// <summary>定点或浮点数值列。</summary>
     Decimal,
+
+    /// <summary>只带日期的列。</summary>
     Date,
+
+    /// <summary>不带时区的日期时间列。</summary>
     Timestamp,
+
+    /// <summary>带时区的时间戳列。</summary>
     TimestampWithZone,
+
+    /// <summary>通用唯一标识符列。</summary>
     Uuid,
+
+    /// <summary>JSON 文档列。</summary>
     Json,
+
+    /// <summary>二进制大对象列。</summary>
     Binary,
+
+    /// <summary>类型名无法判断形状。</summary>
     Unknown,
 }
 
@@ -23,6 +45,9 @@ public enum ValueShape
 /// </summary>
 public static class ValueRules
 {
+    /// <summary>按列类型名判断输入形状；类型名无法识别时返回 <see cref="ValueShape.Unknown"/>。</summary>
+    /// <param name="typeName">数据库列类型名，大小写不敏感。</param>
+    /// <returns>对应的输入形状。</returns>
     public static ValueShape Classify(string? typeName)
     {
         var type = (typeName ?? string.Empty).ToLowerInvariant();
@@ -93,6 +118,9 @@ public static class ValueRules
         return ValueShape.Unknown;
     }
 
+    /// <summary>给出该形状在编辑框里可填的示例文本。</summary>
+    /// <param name="shape">列的输入形状。</param>
+    /// <returns>面向用户的示例字符串。</returns>
     public static string Example(ValueShape shape) => shape switch
     {
         ValueShape.Boolean => "true / false / NULL",

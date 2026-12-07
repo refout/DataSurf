@@ -8,14 +8,20 @@ namespace DataSurf.Core.Import;
 /// <summary>导入遇到错误后的处理方式。没有默认值，必须由调用方显式选择。</summary>
 public enum ImportPolicy
 {
+    /// <summary>遇到错误立即中止，已写入数据随事务回滚。</summary>
     Abort,
+
+    /// <summary>跳过出错行并记入失败清单，继续导入后续行。</summary>
     SkipAndRecord,
+
+    /// <summary>整批放在单个事务里，出错整体回滚。</summary>
     SingleTransaction,
 }
 
 /// <summary>一列映射：源列序位到目标列；目标列为空表示跳过。</summary>
 public sealed record ImportColumn(int SourceIndex, string? TargetColumn);
 
+/// <summary>导入参数：容器、目标表、列映射、出错策略、编码与批大小。</summary>
 public sealed record ImportOptions(
     string Container,
     string Table,
@@ -25,8 +31,10 @@ public sealed record ImportOptions(
     int BatchSize = 500,
     int TransactionRowLimit = 50_000);
 
+/// <summary>一条导入失败记录：行号、原因与原始文本。</summary>
 public sealed record ImportFailure(long RowNumber, string Message, string Raw);
 
+/// <summary>导入结果统计：成功、跳过、失败条数与失败明细。</summary>
 public sealed record ImportReport(
     long Succeeded,
     long Skipped,
@@ -34,6 +42,8 @@ public sealed record ImportReport(
     IReadOnlyList<ImportFailure> Failures,
     bool Cancelled)
 {
+    /// <summary>把失败明细导出成 CSV 文本，便于留存排查。</summary>
+    /// <returns>含表头与失败行的 CSV 字符串。</returns>
     public string ToCsv()
     {
         var builder = new StringBuilder("行号,原因,原始值\n");
@@ -57,6 +67,10 @@ public sealed record ImportRow(long Number, IReadOnlyList<string?> Values);
 /// </summary>
 public static class DataImporter
 {
+    /// <summary>读取源文件首行的列名；JSON Lines 取首行对象的属性名。</summary>
+    /// <param name="path">源文件路径。</param>
+    /// <param name="encoding">文件编码。</param>
+    /// <returns>列名序列。</returns>
     public static IEnumerable<string> ReadHeaders(string path, Encoding encoding)
     {
         using var reader = OpenReader(path, encoding);
@@ -83,6 +97,10 @@ public static class DataImporter
         }
     }
 
+    /// <summary>流式读取源文件的全部数据行；每行保留原始文本。</summary>
+    /// <param name="path">源文件路径。</param>
+    /// <param name="encoding">文件编码。</param>
+    /// <returns>数据行序列。</returns>
     public static IEnumerable<ImportRow> ReadRows(string path, Encoding encoding)
     {
         using var reader = OpenReader(path, encoding);
@@ -169,6 +187,16 @@ public static class DataImporter
         return result;
     }
 
+    /// <summary>按映射批量导入源文件，按所选策略处理出错行，并回报进度。</summary>
+    /// <param name="session">已打开的数据库会话；只读连接拒绝导入。</param>
+    /// <param name="providerId">目标方言提供者 id。</param>
+    /// <param name="path">源文件路径。</param>
+    /// <param name="encoding">文件编码。</param>
+    /// <param name="options">导入参数与出错策略。</param>
+    /// <param name="targetColumns">目标表的列信息，用于类型校验。</param>
+    /// <param name="progress">导入进度回调，按已提交行数回报。</param>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>导入结果统计。</returns>
     public static async Task<ImportReport> RunAsync(
         IDbSession session,
         string providerId,

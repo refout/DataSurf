@@ -8,7 +8,7 @@
     与 docs/cs1591-plan.md 的基线口径一致。
 
     判定：每个工程的 CS1591 行数不得超过 -Baseline 中登记的上限；任一工程超标即记违规。
-    基线随每期收口下调：第 1 期后 Abstractions=0、Core=650；后续期次收口后同步更新。
+    基线随每期收口下调：第 1 期后 Abstractions=0；第 2 期上半轮后 Core=498；后续期次收口后同步更新。
 
 .PARAMETER RepoPath
     仓库根目录，默认脚本上一级。
@@ -35,10 +35,10 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-# 第 1 期收口后的基线（日志行口径）。后续期次把对应工程上限下调到 0 后再转阻断。
+# 分期收口后的基线（日志行口径）。后续期次把对应工程上限下调到 0 后再转阻断。
 $defaultBaseline = @{
     'DataSurf.Abstractions' = 0
-    'DataSurf.Core'         = 648
+    'DataSurf.Core'         = 498
 }
 if (-not $Baseline) { $Baseline = $defaultBaseline }
 
