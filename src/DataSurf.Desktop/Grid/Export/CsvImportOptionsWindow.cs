@@ -9,7 +9,7 @@ namespace DataSurf.Desktop.Grid.Export;
 /// 网格导入侧 CSV 选项面板：分隔符、引号、编码、表头行；与导出选项面板分离。
 /// 确认后返回 <see cref="CsvImportOptions"/>，取消返回 null。
 /// </summary>
-internal sealed class CsvImportOptionsWindow : Window
+internal sealed partial class CsvImportOptionsWindow : Window
 {
     private record Choice(string Label, char Value);
 
@@ -83,9 +83,7 @@ internal sealed class CsvImportOptionsWindow : Window
     public static Task<CsvImportOptions?> ShowAsync(Window owner, CsvImportOptions current) =>
         new CsvImportOptionsWindow(current).ShowDialog<CsvImportOptions?>(owner);
 
-    internal static CsvImportOptionsWindow ForTest() => new(CsvImportOptions.Default);
 
-    internal CsvImportOptions OptionsForTest => Build();
 
     private CsvImportOptions Build() => new(
         Delimiters[_delimiter.SelectedIndex < 0 ? 0 : _delimiter.SelectedIndex].Value,

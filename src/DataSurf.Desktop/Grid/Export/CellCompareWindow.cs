@@ -6,7 +6,7 @@ using DataSurf.Core.Results;
 
 namespace DataSurf.Desktop.Grid.Export;
 /// <summary>比较当前单元格与另一段文本；只做逐字符统计，不写回结果。</summary>
-internal sealed class CellCompareWindow : Window
+internal sealed partial class CellCompareWindow : Window
 {
     private readonly TextBox _left;
     private readonly TextBox _right;
@@ -71,17 +71,8 @@ internal sealed class CellCompareWindow : Window
     public static void ShowFor(string column, string left, string right, Window owner) =>
         new CellCompareWindow(column, left, right).Show(owner);
 
-    internal static CellCompareWindow ForTest(string column, string left, string right) =>
-        new CellCompareWindow(column, left, right);
 
-    internal string SummaryForTest => _summary.Text ?? string.Empty;
 
-    internal void SetTextForTest(string left, string right)
-    {
-        _left.Text = left;
-        _right.Text = right;
-        Compare();
-    }
 
     private void Compare()
     {

@@ -5,7 +5,7 @@ using Avalonia.Media;
 
 namespace DataSurf.Desktop.Grid.Actions;
 /// <summary>转置视图：原列名变行标签，原行号变列标题；只读，不写回结果。</summary>
-internal sealed class GridTransposeWindow : Window
+internal sealed partial class GridTransposeWindow : Window
 {
     private readonly string _text;
 
@@ -65,7 +65,5 @@ internal sealed class GridTransposeWindow : Window
 
     public static void ShowFor(ResultGridView grid, Window owner) => new GridTransposeWindow(grid).Show(owner);
 
-    internal static GridTransposeWindow ForTest(ResultGridView grid) => new GridTransposeWindow(grid);
 
-    internal string TextForTest => _text;
 }

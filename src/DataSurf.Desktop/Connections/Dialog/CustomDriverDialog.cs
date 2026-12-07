@@ -12,7 +12,7 @@ namespace DataSurf.Desktop.Connections.Dialog;
 /// 新增自定义驱动：名称、驱动类名、默认 URL 模板与对应内置方言；
 /// 保存进 <see cref="CustomDriverStore"/>，可被数据源选用。列表项用显式模板，不用反射绑定。
 /// </summary>
-internal sealed class CustomDriverDialog : Window
+internal sealed partial class CustomDriverDialog : Window
 {
     private readonly IReadOnlyList<ProviderDescriptor> _providers;
     private readonly TextBox _name = new TextBox { PlaceholderText = "例如 Oracle 19c 驱动" };
@@ -21,7 +21,6 @@ internal sealed class CustomDriverDialog : Window
     private readonly ComboBox _providerBox;
     private readonly TextBlock _status = new TextBlock { FontSize = 11, Foreground = Palette.Error, TextWrapping = TextWrapping.Wrap };
 
-    internal CustomDriver? SavedDriverForTest { get; private set; }
 
     private CustomDriverDialog(IReadOnlyList<ProviderDescriptor> providers)
     {
@@ -86,11 +85,7 @@ internal sealed class CustomDriverDialog : Window
         return dialog.ShowDialog(owner);
     }
 
-    /// <summary>自检用构造：不挂保存回调。</summary>
-    internal static CustomDriverDialog ForTest(IReadOnlyList<ProviderDescriptor> providers) => new(providers);
 
-    /// <summary>自检钩子：按文本框内容保存驱动到存储。</summary>
-    internal CustomDriver? SaveForTest() => SaveDriver();
 
     private static StackPanel Row(string label, Control control) => new()
     {

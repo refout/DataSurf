@@ -9,7 +9,7 @@ namespace DataSurf.Desktop.Grid.Editing;
 /// 单元格 SQL 表达式编辑模式：选预置函数（当前时间 / 当前日期）或录入自定义表达式原文，
 /// 确认后把 <see cref="SqlExpressionCellValue"/> 交回网格；不产生绑定参数，函数名提交时按方言解析。
 /// </summary>
-internal sealed class SqlExpressionEditorWindow : Window
+internal sealed partial class SqlExpressionEditorWindow : Window
 {
     private static readonly (string Label, SqlExpressionKind Kind)[] Presets =
     [
@@ -96,9 +96,7 @@ internal sealed class SqlExpressionEditorWindow : Window
     public static Task<SqlExpressionCellValue?> ShowAsync(Window owner, string column, string? existingRaw) =>
         new SqlExpressionEditorWindow(column, existingRaw).ShowDialog<SqlExpressionCellValue?>(owner);
 
-    internal static SqlExpressionEditorWindow ForTest(string column) => new(column, null);
 
-    internal string? PreviewForTest => _preview.Text;
 
     private void SyncCustomEnabled() => _custom.IsEnabled = SelectedKind == SqlExpressionKind.Custom;
 

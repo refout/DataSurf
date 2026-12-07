@@ -148,12 +148,6 @@ internal sealed partial class ResultGridView
     /// <summary>工具条/自检复用：触发与右键菜单同一组事件，外壳只挂一套处理器。</summary>
     public void RequestColumnOptions() => RaiseColumnOptions();
 
-    /// <summary>自检回读：第四批动作事件是否已被外壳订阅（表数据页接线用）。</summary>
-    internal bool Grid4WiredForTest =>
-        DumpRequested is not null
-        && AddColumnRequested is not null
-        && ImportCsvRequested is not null
-        && ColumnOptionsRequested is not null;
 
     /// <summary>第四批菜单项：表达式、文件/URL 载入、列选项、导入、加列、导出 INSERT。</summary>
     private void AddGrid4MenuItems(ContextMenu menu)

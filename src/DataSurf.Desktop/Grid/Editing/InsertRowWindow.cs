@@ -11,7 +11,7 @@ namespace DataSurf.Desktop.Grid.Editing;
 /// 插入一行：按表结构给每个字段一个输入框。留空表示走默认值，勾 NULL 表示显式写空。
 /// 自增/有默认值的主键默认留空，避免和数据库生成值打架。
 /// </summary>
-internal sealed class InsertRowWindow : Window
+internal sealed partial class InsertRowWindow : Window
 {
     private readonly List<Entry> _entries = new();
     private readonly TextBlock _error;
@@ -132,8 +132,6 @@ internal sealed class InsertRowWindow : Window
         IReadOnlyDictionary<string, object?>? initial = null) =>
         new InsertRowWindow(schema, table, columns, initial).ShowDialog<IReadOnlyList<CellChange>?>(owner);
 
-    internal static Window ForTest(string schema, string table, IReadOnlyList<ColumnInfo> columns) =>
-        new InsertRowWindow(schema, table, columns);
 
     private void Submit()
     {
