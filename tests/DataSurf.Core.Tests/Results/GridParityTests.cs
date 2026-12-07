@@ -58,6 +58,35 @@ public sealed class GridParityTests
         Assert.Equal(HeaderGestureIntent.AppendDescending, HeaderGesture.Interpret(true, alt));
     }
 
+    [Fact]
+    public void 配置Ctrl修饰键后Ctrl点击追加Alt点击只选列()
+    {
+        var previous = HeaderGesture.AppendModifier;
+        try
+        {
+            HeaderGesture.AppendModifier = "ctrl";
+            var control = new HeaderModifiers(false, false, true);
+            var alt = new HeaderModifiers(true, false, false);
+
+            Assert.Equal(HeaderGestureIntent.AppendAscending, HeaderGesture.Interpret(false, control));
+            Assert.Equal(HeaderGestureIntent.SelectColumn, HeaderGesture.Interpret(false, alt));
+        }
+        finally
+        {
+            HeaderGesture.AppendModifier = previous;
+        }
+    }
+
+    [Fact]
+    public void 显式修饰键重载按Shift追加()
+    {
+        var shift = new HeaderModifiers(false, true, false);
+        var alt = new HeaderModifiers(true, false, false);
+
+        Assert.Equal(HeaderGestureIntent.AppendAscending, HeaderGesture.Interpret(false, shift, "shift"));
+        Assert.Equal(HeaderGestureIntent.SelectColumn, HeaderGesture.Interpret(false, alt, "shift"));
+    }
+
     [Theory]
     [InlineData("Backspace", true)]
     [InlineData("Delete", false)]

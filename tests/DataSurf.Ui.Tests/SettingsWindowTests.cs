@@ -193,6 +193,61 @@ public sealed class SettingsWindowTests : IDisposable
     }
 
     [Fact]
+    public void DraftRoundTripPreservesDataEditorViewFields()
+    {
+        var settings = new UiSettings(Path.Combine(_folder, "ui.json"))
+        {
+            SortViaOrderBy = false,
+            NumericPrimaryKeySort = "desc",
+            SortAppendModifier = "shift",
+            SubmitChangesImmediately = true,
+            DateTimeFormat = "yyyy/MM/dd",
+            DateTimeWithZoneFormat = "yyyy/MM/dd zzz",
+            TimeFormat = "HH.mm",
+            TimeWithZoneFormat = "HH.mm zzz",
+            DateFormat = "dd-MM-yyyy",
+            TimeZoneFormat = "zzz",
+        };
+
+        var draft = Draft.Capture(settings);
+        var restored = new UiSettings(Path.Combine(_folder, "restored.json"));
+        Draft.ApplyTo(restored, draft);
+
+        Assert.False(restored.SortViaOrderBy);
+        Assert.Equal("desc", restored.NumericPrimaryKeySort);
+        Assert.Equal("shift", restored.SortAppendModifier);
+        Assert.True(restored.SubmitChangesImmediately);
+        Assert.Equal("yyyy/MM/dd", restored.DateTimeFormat);
+        Assert.Equal("yyyy/MM/dd zzz", restored.DateTimeWithZoneFormat);
+        Assert.Equal("HH.mm", restored.TimeFormat);
+        Assert.Equal("HH.mm zzz", restored.TimeWithZoneFormat);
+        Assert.Equal("dd-MM-yyyy", restored.DateFormat);
+        Assert.Equal("zzz", restored.TimeZoneFormat);
+    }
+
+    [Fact]
+    public void ResetGridExportRestoresDataEditorViewDefaults()
+    {
+        var settings = new UiSettings(Path.Combine(_folder, "ui.json"))
+        {
+            SortViaOrderBy = false,
+            NumericPrimaryKeySort = "desc",
+            SortAppendModifier = "ctrl",
+            SubmitChangesImmediately = true,
+            DateTimeFormat = "yyyy/MM/dd",
+        };
+
+        var draft = Draft.Capture(settings);
+        SettingsWindow.RestorePageDefaults(draft, SettingsWindow.GridExportPageKey);
+
+        Assert.True(draft.SortViaOrderBy);
+        Assert.Equal("asc", draft.NumericPrimaryKeySort);
+        Assert.Equal("alt", draft.SortAppendModifier);
+        Assert.False(draft.SubmitChangesImmediately);
+        Assert.Equal("yyyy-MM-dd HH:mm:ss", draft.DateTimeFormat);
+    }
+
+    [Fact]
     public void PolicyReassertsLockedValueAfterDraftApply()
     {
         Directory.CreateDirectory(_folder);

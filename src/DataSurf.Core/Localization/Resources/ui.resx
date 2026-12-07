@@ -1836,6 +1836,60 @@
   <data name="Binary Display">
     <value>Binary display</value>
   </data>
+  <data name="Data Sorting Card">
+    <value>Data sorting</value>
+  </data>
+  <data name="Sort Via Order By">
+    <value>Sort via ORDER BY</value>
+  </data>
+  <data name="Sort By Numeric Primary Key">
+    <value>Sort tables by numeric primary key</value>
+  </data>
+  <data name="Add Columns To Sorting">
+    <value>Add columns to sorting</value>
+  </data>
+  <data name="Data Modification Card">
+    <value>Data modification</value>
+  </data>
+  <data name="Submit Changes Immediately">
+    <value>Submit changes immediately</value>
+  </data>
+  <data name="Custom Date Formats Card">
+    <value>Custom Date/Time Formats</value>
+  </data>
+  <data name="Date Time Format">
+    <value>Date/time / timestamp</value>
+  </data>
+  <data name="Date Time With Zone Format">
+    <value>Date/time / timestamp with time zone</value>
+  </data>
+  <data name="Time Format">
+    <value>Time</value>
+  </data>
+  <data name="Time With Zone Format">
+    <value>Time with time zone</value>
+  </data>
+  <data name="Date Format">
+    <value>Date</value>
+  </data>
+  <data name="Time Zone Format">
+    <value>Time zone</value>
+  </data>
+  <data name="Date Pattern Link">
+    <value>Date pattern…</value>
+  </data>
+  <data name="Modifier Alt Click">
+    <value>Alt+ click</value>
+  </data>
+  <data name="Modifier Ctrl Click">
+    <value>Ctrl+ click</value>
+  </data>
+  <data name="Modifier Shift Click">
+    <value>Shift+ click</value>
+  </data>
+  <data name="Data Editor Non Numeric Primary Key Hint">
+    <value>Primary key columns are non-numeric; numeric primary key sort direction not applied</value>
+  </data>
   <data name="Hexadecimal">
     <value>Hexadecimal</value>
   </data>

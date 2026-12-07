@@ -42,7 +42,7 @@ internal sealed partial class ShellWindow
             return _tableDocs[existing];
         }
 
-        var document = new TableDocument(session, container, table, _settings.DefaultRowLimit);
+        var document = new TableDocument(session, container, table, _settings.DefaultRowLimit, _settings);
         document.StatusSink = message => SetStatus(message);
         document.ForeignKeyJumpRequested += (foreignKey, value) => _ = JumpToForeignKeyAsync(foreignKey, value);
         document.SqlRequested += sql => _ = RunSqlInNewTabAsync(sql);

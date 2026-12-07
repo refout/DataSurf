@@ -462,6 +462,30 @@ internal sealed partial class ShellWindow
         _editSummary.IsVisible = count > 0;
         _commitEditsButton.IsVisible = count > 0;
         _revertEditsButton.IsVisible = count > 0;
+
+        // 「立即提交更改」开启后，改动落进待提交栏即走现有提交路径回库；校验未过的改动留给用户改，不自动提交。
+        if (_settings.SubmitChangesImmediately && _grid.HasEdits && _grid.Issues.Count == 0 && !_committingImmediately)
+        {
+            _ = CommitImmediatelyAsync();
+        }
+    }
+
+    private async Task CommitImmediatelyAsync()
+    {
+        if (_committingImmediately)
+        {
+            return;
+        }
+
+        _committingImmediately = true;
+        try
+        {
+            await CommitEditsAsync();
+        }
+        finally
+        {
+            _committingImmediately = false;
+        }
     }
 
     /// <summary>

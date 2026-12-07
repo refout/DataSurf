@@ -249,6 +249,30 @@ internal sealed partial class TableDocument
         _editSummary.Text = _grid.EditCount + " 处改动 · 提交前不写库";
         _undo.IsEnabled = _grid.CanUndo;
         _redo.IsEnabled = _grid.CanRedo;
+
+        // 「立即提交更改」开启后，改动落进待提交栏即走现有提交路径回库；校验未过的改动留给用户改，不自动提交。
+        if (_settings?.SubmitChangesImmediately == true && _grid.HasEdits && _grid.Issues.Count == 0 && !_committingImmediately)
+        {
+            _ = CommitImmediatelyAsync();
+        }
+    }
+
+    private async Task CommitImmediatelyAsync()
+    {
+        if (_committingImmediately)
+        {
+            return;
+        }
+
+        _committingImmediately = true;
+        try
+        {
+            await CommitAsync();
+        }
+        finally
+        {
+            _committingImmediately = false;
+        }
     }
 
     /// <summary>按当前会话 provider 解析 DML 标识符引用方言。</summary>

@@ -2,12 +2,15 @@ using Avalonia.Controls;
 using DataSurf.Abstractions;
 using DataSurf.Core.Results;
 using DataSurf.Core.Sql;
+using DataSurf.Core.Values;
 using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Schema.Editor.Table;
 
 internal sealed partial class TableDocument
 {
+    private string _pkSortNote = string.Empty;
+
     private async Task LoadAsync(int limit)
     {
         _loadCts?.Cancel();
@@ -25,16 +28,34 @@ internal sealed partial class TableDocument
                 _columns = await LoadColumnsAsync();
             }
 
-            var keyOrder = _columns.Where(static column => column.IsPrimaryKey)
+            var primaryKeys = _columns
+                .Where(static column => column.IsPrimaryKey)
                 .OrderBy(static column => column.Ordinal)
-                .Select(column => Quote(column.Name))
+                .Select(static column => (column.Name, Numeric: IsNumericTypeName(column.TypeName)))
                 .ToArray();
+
+            var pkOrder = string.Empty;
+            _pkSortNote = string.Empty;
+            // 「通过 ORDER BY 排序」关闭后，打开表不再补主键默认排序；显式 ORDER BY 与用户点列头排序仍生效。
+            if (_settings?.SortViaOrderBy ?? true)
+            {
+                var descending = string.Equals(
+                    _settings?.NumericPrimaryKeySort, "desc", StringComparison.OrdinalIgnoreCase);
+                pkOrder = GridQueryBuilder.BuildDefaultKeyOrder(
+                    primaryKeys, descending, ActiveDialect, out var numericEligible);
+                // 有主键但都不是数字类型：数字主键排序方向规则无对象可套，明确提示而不是静默跳过。
+                if (primaryKeys.Length > 0 && !numericEligible)
+                {
+                    _pkSortNote = Ui.T("Data Editor Non Numeric Primary Key Hint");
+                }
+            }
+
             var orderBy = !string.IsNullOrEmpty(_orderByClause)
                 ? _orderByClause
                 : _orders.Count > 0
                     ? GridQueryBuilder.BuildOrderByNulls(_orders, ActiveDialect)
                     // 翻页必须稳定：用户没指定排序时按主键排，避免 offset 跨页重复或漏行。
-                    : string.Join(", ", keyOrder);
+                    : pkOrder;
             if (orderBy.Length == 0 && _session.Dialect.Id.Equals("sqlserver", StringComparison.OrdinalIgnoreCase))
             {
                 // offset/fetch 没有 order by 就是一条错 SQL，宁可在本地拒绝，
@@ -97,7 +118,8 @@ internal sealed partial class TableDocument
             }
 
             UpdateSummary();
-            StatusSink?.Invoke("已打开 " + _schema + "/" + _table + " · " + _baseSummary);
+            var statusNote = string.IsNullOrEmpty(_pkSortNote) ? string.Empty : " · " + _pkSortNote;
+            StatusSink?.Invoke("已打开 " + _schema + "/" + _table + " · " + _baseSummary + statusNote);
         }
         catch (OperationCanceledException)
         {
@@ -129,10 +151,15 @@ internal sealed partial class TableDocument
         var sort = _orders.Count == 0
             ? string.Empty
             : " · 排序 " + string.Join(", ", _orders.Select(order => order.Column + (order.Descending ? " ↓" : " ↑")));
+        var note = string.IsNullOrEmpty(_pkSortNote) ? string.Empty : " · " + _pkSortNote;
         _summary.Text = _grid.HasLocalView
-            ? "本页命中 " + _grid.VisibleRowCount + " / " + _lastResult.Rows.Count + " 行" + server + sort
-            : _baseSummary + server + sort;
+            ? "本页命中 " + _grid.VisibleRowCount + " / " + _lastResult.Rows.Count + " 行" + server + sort + note
+            : _baseSummary + server + sort + note;
     }
+
+    /// <summary>主键列类型名是否为整数 / 定点浮点数值；非数字主键不套用「按数字主键排序表」方向。</summary>
+    private static bool IsNumericTypeName(string? typeName) =>
+        ValueRules.Classify(typeName) is ValueShape.Integer or ValueShape.Decimal;
 
     private void Export(string format)
     {

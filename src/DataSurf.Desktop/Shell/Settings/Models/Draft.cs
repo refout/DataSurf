@@ -76,6 +76,28 @@ internal sealed class Draft
     /// <summary>新开网格默认每页行数；0 表示不分页（All）。</summary>
     public int DefaultPageSize { get; set; } = 500;
 
+    // ---- D25 ----
+
+    public bool SortViaOrderBy { get; set; } = true;
+
+    public string NumericPrimaryKeySort { get; set; } = "asc";
+
+    public string SortAppendModifier { get; set; } = "alt";
+
+    public bool SubmitChangesImmediately { get; set; }
+
+    public string DateTimeFormat { get; set; } = "yyyy-MM-dd HH:mm:ss";
+
+    public string DateTimeWithZoneFormat { get; set; } = "yyyy-MM-dd HH:mm:ss";
+
+    public string TimeFormat { get; set; } = "HH:mm:ss";
+
+    public string TimeWithZoneFormat { get; set; } = "HH:mm:sszzz";
+
+    public string DateFormat { get; set; } = "yyyy-MM-dd";
+
+    public string TimeZoneFormat { get; set; } = "zzz";
+
     public string ExportFormat { get; set; } = "csv";
 
     public string ExportEncoding { get; set; } = "utf-8";
@@ -135,6 +157,16 @@ internal sealed class Draft
         BinaryDisplay = settings.BinaryDisplay,
         PagingControlPosition = settings.PagingControlPosition,
         DefaultPageSize = settings.DefaultPageSize,
+        SortViaOrderBy = settings.SortViaOrderBy,
+        NumericPrimaryKeySort = settings.NumericPrimaryKeySort,
+        SortAppendModifier = settings.SortAppendModifier,
+        SubmitChangesImmediately = settings.SubmitChangesImmediately,
+        DateTimeFormat = settings.DateTimeFormat,
+        DateTimeWithZoneFormat = settings.DateTimeWithZoneFormat,
+        TimeFormat = settings.TimeFormat,
+        TimeWithZoneFormat = settings.TimeWithZoneFormat,
+        DateFormat = settings.DateFormat,
+        TimeZoneFormat = settings.TimeZoneFormat,
         ExportFormat = settings.ExportFormat,
         ExportEncoding = settings.ExportEncoding,
         Keymap = settings.Keymap,
@@ -186,6 +218,16 @@ internal sealed class Draft
         settings.BinaryDisplay = draft.BinaryDisplay;
         settings.PagingControlPosition = draft.PagingControlPosition;
         settings.DefaultPageSize = draft.DefaultPageSize;
+        settings.SortViaOrderBy = draft.SortViaOrderBy;
+        settings.NumericPrimaryKeySort = draft.NumericPrimaryKeySort;
+        settings.SortAppendModifier = draft.SortAppendModifier;
+        settings.SubmitChangesImmediately = draft.SubmitChangesImmediately;
+        settings.DateTimeFormat = draft.DateTimeFormat;
+        settings.DateTimeWithZoneFormat = draft.DateTimeWithZoneFormat;
+        settings.TimeFormat = draft.TimeFormat;
+        settings.TimeWithZoneFormat = draft.TimeWithZoneFormat;
+        settings.DateFormat = draft.DateFormat;
+        settings.TimeZoneFormat = draft.TimeZoneFormat;
         settings.ExportFormat = draft.ExportFormat;
         settings.ExportEncoding = draft.ExportEncoding;
         settings.Keymap = draft.Keymap;

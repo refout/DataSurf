@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using System.Globalization;
 using DataSurf.Abstractions;
+using DataSurf.Core.Settings;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
 namespace DataSurf.Desktop.Schema.Editor.Table;
@@ -20,6 +21,7 @@ internal sealed partial class TableDocument : UserControl
     private readonly IDbSession _session;
     private readonly string _schema;
     private readonly string _table;
+    private readonly UiSettings? _settings;
     private readonly ResultGridView _grid = new();
     private readonly TextBlock _summary = new();
     private readonly Button _refresh = new();
@@ -56,6 +58,9 @@ internal sealed partial class TableDocument : UserControl
     private readonly Border _editBar = new();
     private readonly TextBlock _editSummary = new();
     private int _rowLimit = DefaultLimit;
+
+    /// <summary>即时提交进行中标记：避免改动事件在等待回库期间重复触发提交。</summary>
+    private bool _committingImmediately;
     private QueryResult? _lastResult;
     private string _baseSummary = string.Empty;
     private IReadOnlyList<ForeignKeyInfo> _foreignKeys = Array.Empty<ForeignKeyInfo>();
@@ -67,11 +72,12 @@ internal sealed partial class TableDocument : UserControl
     private readonly List<(string Where, string Order)> _historyEntries = new();
     private readonly List<(string Column, bool Descending)> _orders = new();
 
-    public TableDocument(IDbSession session, string schema, string table, int defaultLimit = DefaultLimit)
+    public TableDocument(IDbSession session, string schema, string table, int defaultLimit = DefaultLimit, UiSettings? settings = null)
     {
         _session = session;
         _schema = schema;
         _table = table;
+        _settings = settings;
         _rowLimit = Math.Max(50, defaultLimit);
         Key = string.IsNullOrEmpty(schema) ? table : schema + "." + table;
 

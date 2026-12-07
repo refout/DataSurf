@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
 using DataSurf.Core.Catalog;
+using DataSurf.Core.Results.GridParity;
 using DataSurf.Editor;
 
 namespace DataSurf.Desktop.Shell.Chrome;
@@ -78,6 +79,7 @@ internal sealed partial class ShellWindow
         ResultGridView.DefaultExportFormat = _settings.ExportFormat;
         ResultGridView.DefaultPageSize = _settings.DefaultPageSize;
         ResultGridView.DefaultPagingDock = ResultGridView.DockFromSetting(_settings.PagingControlPosition);
+        HeaderGesture.AppendModifier = _settings.SortAppendModifier;
         _grid.ApplyDensity();
         _grid.ApplyPagingPosition();
         _editor.FontSize = _settings.EditorFontSize;

@@ -27,20 +27,38 @@ public readonly record struct HeaderModifiers(bool Alt, bool Shift, bool Control
 public static class HeaderGesture
 {
     /// <summary>
-    /// 解释一次列头点击：无修饰键只选列；按住 Alt 时单击追加升序、双击追加降序。
+    /// 追加列到堆叠排序的触发修饰键：alt / ctrl / shift；由设置页「添加列到排序中」写入，
+    /// 默认 Alt，对应 DataGrip 默认 Alt+点击 / Alt+双击。
+    /// </summary>
+    public static string AppendModifier { get; set; } = "alt";
+
+    /// <summary>
+    /// 解释一次列头点击：无追加修饰键只选列；按住配置的追加修饰键时单击追加升序、双击追加降序。
     /// 普通点击绝不触发 ORDER BY。
     /// </summary>
     /// <param name="doubleClick">是否为双击。</param>
     /// <param name="modifiers">修饰键快照。</param>
-    public static HeaderGestureIntent Interpret(bool doubleClick, HeaderModifiers modifiers)
+    public static HeaderGestureIntent Interpret(bool doubleClick, HeaderModifiers modifiers) =>
+        Interpret(doubleClick, modifiers, AppendModifier);
+
+    /// <summary>显式指定追加修饰键的重载；离线单测可直接传值，不读静态配置。</summary>
+    public static HeaderGestureIntent Interpret(bool doubleClick, HeaderModifiers modifiers, string appendModifier)
     {
-        if (modifiers.Alt)
+        if (MatchesAppendModifier(modifiers, appendModifier))
         {
             return doubleClick ? HeaderGestureIntent.AppendDescending : HeaderGestureIntent.AppendAscending;
         }
 
         return HeaderGestureIntent.SelectColumn;
     }
+
+    private static bool MatchesAppendModifier(HeaderModifiers modifiers, string appendModifier) =>
+        appendModifier switch
+        {
+            "ctrl" => modifiers.Control,
+            "shift" => modifiers.Shift,
+            _ => modifiers.Alt,
+        };
 
     /// <summary>
     /// 判定是否为清除排序快捷键：Ctrl+Alt+Shift+Backspace。
