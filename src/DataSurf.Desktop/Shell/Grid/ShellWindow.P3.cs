@@ -21,6 +21,15 @@ internal sealed partial class ShellWindow
         _grid.NavigateRequested += () => _ = ShowResultGridDdlAsync();
     }
 
+    /// <summary>分页工具条「设为默认」：把当前每页行数写入偏好并落盘，新开网格沿用。</summary>
+    private void SetDefaultPageSize(int pageSize)
+    {
+        _settings.DefaultPageSize = pageSize;
+        ResultGridView.DefaultPageSize = pageSize;
+        _settings.Save();
+        SetStatus(Ui.T("Grid Page Size Default Saved", pageSize));
+    }
+
     /// <summary>条件确认：能定位到目标表就下推 WHERE 回库重查；定位不到退回本地包含筛选。</summary>
     private async Task ApplyCriteriaAsync(GridCriteria criteria)
     {

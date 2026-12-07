@@ -22,6 +22,8 @@ internal static class SettingLocks
         ["keymap"] = "Mapping Scheme",
         ["gridRowHeight"] = "Row Height",
         ["gridFontSize"] = "Grid Font Size",
+        ["pagingControlPosition"] = "Grid Paging Position",
+        ["defaultPageSize"] = "Grid Default Page Size",
         ["exportFormat"] = "Default Format",
         ["exportEncoding"] = "Encoding",
     };

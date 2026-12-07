@@ -406,7 +406,10 @@ internal sealed partial class ShellWindow : Window
         ResultGridView.CellFontSize = _settings.GridFontSize;
         ResultGridView.DisplayTimeZone = ResolveTimeZone(_settings.TimeZone);
         ResultGridView.DefaultExportFormat = _settings.ExportFormat;
+        ResultGridView.DefaultPageSize = _settings.DefaultPageSize;
+        ResultGridView.DefaultPagingDock = ResultGridView.DockFromSetting(_settings.PagingControlPosition);
         _providers = host.Providers;
+        _grid.ApplyPagingDefaults();
         _databaseChip = BuildDatabaseChip();
         _tree = new SchemaTree(
             message => SetStatus(message),
@@ -520,6 +523,7 @@ internal sealed partial class ShellWindow : Window
         _grid.RenameColumnRequested += (index, current) => _ = RenameGridColumnAsync(index, current);
         _grid.GoToRowRequested += () => _ = GoToRowAsync();
         _grid.FetchNextRequested += () => _ = FetchNextBatchAsync();
+        _grid.ChangeDefaultPageSizeRequested += SetDefaultPageSize;
         _grid.ColumnConditionRequested += index => _ = PromptColumnConditionAsync(index);
         _grid.DeleteRowsRequested += () => _ = DeleteSelectedResultRowsAsync();
         _grid.ShowDdlRequested += () => _ = ShowResultGridDdlAsync();

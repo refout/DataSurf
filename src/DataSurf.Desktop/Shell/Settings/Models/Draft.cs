@@ -70,6 +70,12 @@ internal sealed class Draft
 
     public string BinaryDisplay { get; set; } = "hex";
 
+    /// <summary>分页控件位置：gridBottom / gridLeft / gridRight / editorToolbar。</summary>
+    public string PagingControlPosition { get; set; } = "gridLeft";
+
+    /// <summary>新开网格默认每页行数；0 表示不分页（All）。</summary>
+    public int DefaultPageSize { get; set; } = 500;
+
     public string ExportFormat { get; set; } = "csv";
 
     public string ExportEncoding { get; set; } = "utf-8";
@@ -127,6 +133,8 @@ internal sealed class Draft
         ValueEditorMaxLines = settings.ValueEditorMaxLines,
         NullDisplay = settings.NullDisplay,
         BinaryDisplay = settings.BinaryDisplay,
+        PagingControlPosition = settings.PagingControlPosition,
+        DefaultPageSize = settings.DefaultPageSize,
         ExportFormat = settings.ExportFormat,
         ExportEncoding = settings.ExportEncoding,
         Keymap = settings.Keymap,
@@ -176,6 +184,8 @@ internal sealed class Draft
         settings.ValueEditorMaxLines = draft.ValueEditorMaxLines;
         settings.NullDisplay = draft.NullDisplay;
         settings.BinaryDisplay = draft.BinaryDisplay;
+        settings.PagingControlPosition = draft.PagingControlPosition;
+        settings.DefaultPageSize = draft.DefaultPageSize;
         settings.ExportFormat = draft.ExportFormat;
         settings.ExportEncoding = draft.ExportEncoding;
         settings.Keymap = draft.Keymap;

@@ -202,6 +202,9 @@ internal sealed partial class ResultGridView : UserControl
         _orderBar = BuildOrderBar();
         DockPanel.SetDock(_orderBar, Dock.Top);
         content.Children.Add(_orderBar);
+        var pagingStrip = BuildPagingToolbarStrip();
+        DockPanel.SetDock(pagingStrip, Dock.Top);
+        content.Children.Add(pagingStrip);
         var hostGrid = new AvaloniaGrid { Children = { _grid, _empty } };
         AttachPagingBar(hostGrid);
         content.Children.Add(hostGrid);

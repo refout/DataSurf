@@ -340,6 +340,8 @@ internal sealed partial class SettingsWindow : Window
         draft.ValueEditorMaxLines = defaults.ValueEditorMaxLines;
         draft.NullDisplay = defaults.NullDisplay;
         draft.BinaryDisplay = defaults.BinaryDisplay;
+        draft.PagingControlPosition = defaults.PagingControlPosition;
+        draft.DefaultPageSize = defaults.DefaultPageSize;
         draft.ExportFormat = defaults.ExportFormat;
         draft.ExportEncoding = defaults.ExportEncoding;
         draft.FilterHistorySize = defaults.FilterHistorySize;

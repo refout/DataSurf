@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Core.Results.GridParity;
+using DataSurf.Desktop.Grid.Paging;
 using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
@@ -27,10 +28,14 @@ internal sealed partial class ResultGridView
 {
     private Border? _pagingBar;
     private TextBlock? _pagingStatus;
-    private FloatingPagingDock _pagingDock = FloatingPagingDock.GridLeft;
+    private FloatingPagingDock _pagingDock = DefaultPagingDock;
     private bool _pagingEnabled = true;
     private Border? _rowCountPill;
     private TextBlock? _rowCountPillText;
+    private Border? _pagingToolbarStrip;
+    private StackPanel? _pagingToolbarHost;
+    private Panel? _pagingOverlayHost;
+    private GridPagingBar? _pagingSizeBar;
 
     /// <summary>当前悬浮分页条停靠位置。</summary>
     public FloatingPagingDock PagingDock => _pagingDock;
@@ -41,6 +46,7 @@ internal sealed partial class ResultGridView
     /// <summary>把悬浮分页条挂到网格覆盖层；构造期调用一次。</summary>
     private void AttachPagingBar(Panel host)
     {
+        _pagingOverlayHost = host;
         var prev = new Button { Content = "‹", MinWidth = 28, MinHeight = 26, FontSize = 12 };
         prev.Click += (_, _) =>
         {
@@ -72,11 +78,19 @@ internal sealed partial class ResultGridView
         var customize = new Button { Content = "⚙", MinWidth = 28, MinHeight = 26, FontSize = 12 };
         customize.Click += (_, _) => OpenPagingCustomizeFlyout(customize);
 
+        _pagingSizeBar = new GridPagingBar
+        {
+            PageSize = PageSize,
+            DefaultPageSize = DefaultPageSize,
+        };
+        _pagingSizeBar.PageSizeChanged += ApplyPageSize;
+        _pagingSizeBar.ChangeDefaultRequested += size => ChangeDefaultPageSizeRequested?.Invoke(size);
+
         var row = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 4,
-            Children = { prev, _pagingStatus, next, customize },
+            Children = { prev, _pagingStatus, _pagingSizeBar, next, customize },
         };
 
         _pagingBar = new Border
@@ -217,11 +231,12 @@ internal sealed partial class ResultGridView
         }
 
         _pagingBar.IsVisible = _pagingEnabled;
+        ReparentPagingBar();
         switch (_pagingDock)
         {
             case FloatingPagingDock.EditorToolbar:
-                _pagingBar.VerticalAlignment = VerticalAlignment.Top;
-                _pagingBar.HorizontalAlignment = HorizontalAlignment.Stretch;
+                _pagingBar.VerticalAlignment = VerticalAlignment.Center;
+                _pagingBar.HorizontalAlignment = HorizontalAlignment.Left;
                 _pagingBar.Margin = new Thickness(0);
                 break;
             case FloatingPagingDock.GridCenter:
@@ -242,6 +257,57 @@ internal sealed partial class ResultGridView
         }
     }
 
+    /// <summary>构建数据编辑器工具条区的分页条承载条；仅落点为编辑器工具栏时显示。</summary>
+    private Border BuildPagingToolbarStrip()
+    {
+        _pagingToolbarHost = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 4,
+            Margin = new Thickness(8, 2),
+        };
+        _pagingToolbarStrip = new Border
+        {
+            Background = Palette.SurfaceAlt,
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 0, 0, 1),
+            Child = _pagingToolbarHost,
+            IsVisible = false,
+        };
+        return _pagingToolbarStrip;
+    }
+
+    /// <summary>按落点把分页条挂到浮层覆盖层或工具条承载条；切换父容器前先摘除旧父级。</summary>
+    private void ReparentPagingBar()
+    {
+        if (_pagingBar is null)
+        {
+            return;
+        }
+
+        var inToolbar = _pagingDock == FloatingPagingDock.EditorToolbar;
+        var target = inToolbar ? (Panel?)_pagingToolbarHost : _pagingOverlayHost;
+        if (target is null)
+        {
+            return;
+        }
+
+        if (_pagingBar.Parent is Panel oldParent && !ReferenceEquals(oldParent, target))
+        {
+            oldParent.Children.Remove(_pagingBar);
+        }
+
+        if (_pagingBar.Parent is null)
+        {
+            target.Children.Add(_pagingBar);
+        }
+
+        if (_pagingToolbarStrip is not null)
+        {
+            _pagingToolbarStrip.IsVisible = inToolbar;
+        }
+    }
+
     private void RefreshPagingStatus()
     {
         if (_pagingStatus is not null)
@@ -258,10 +324,11 @@ internal sealed partial class ResultGridView
         _ => Ui.T("Grid Floating Bar Dock Grid Left"),
     };
 
-    /// <summary>自检：回读停靠位置、显隐与对齐方式。</summary>
+    /// <summary>自检：回读停靠位置、显隐、对齐方式与承载容器（工具栏条 / 浮层覆盖层）。</summary>
     internal string DebugPagingBarState()
     {
         var align = _pagingBar is null ? "none" : _pagingBar.HorizontalAlignment.ToString();
-        return "dock=" + _pagingDock + " enabled=" + (_pagingEnabled ? 1 : 0) + " align=" + align;
+        var mount = ReferenceEquals(_pagingBar?.Parent, _pagingToolbarHost) ? "toolbar" : "overlay";
+        return "dock=" + _pagingDock + " enabled=" + (_pagingEnabled ? 1 : 0) + " align=" + align + " mount=" + mount;
     }
 }
