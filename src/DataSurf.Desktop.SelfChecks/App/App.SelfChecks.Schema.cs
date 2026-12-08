@@ -92,6 +92,9 @@ internal sealed partial class SelfCheckRunner
         if (Environment.GetEnvironmentVariable("DS_UI_TREEP2") == "1")
             await TreeP2SelfCheck.RunAsync(window);
 
+        if (Environment.GetEnvironmentVariable("DS_UI_D21") == "1")
+            await TreeFilterCompletionSelfCheck.RunAsync(window);
+
         if (Environment.GetEnvironmentVariable("DS_UI_P3SMALL") == "1")
             await P3SmallSelfCheck.RunAsync(window);
 

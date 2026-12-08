@@ -3,6 +3,10 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using DataSurf.Abstractions;
 using DataSurf.Core.Connections;
+using DataSurf.Core.Results.GridParity;
+using DataSurf.Desktop.Localization;
+using DataSurf.Desktop.Schema.Tree.Completion;
+using DataSurf.Editor;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 
@@ -12,6 +16,7 @@ namespace DataSurf.Desktop.Shell.Chrome;
 /// </summary>
 internal sealed partial class ShellWindow
 {
+    private TreeFilterBox? _treeFilter;
     private TextBox? _treeFilterBox;
     private TextBlock? _treeFilterCount;
     private SchemaFullTextWindow? _fullTextWindow;
@@ -187,14 +192,19 @@ internal sealed partial class ShellWindow
         _settings.Save();
     }
 
-    /// <summary>结构树顶部过滤框：输入即按名称过滤（支持 * 与大小写不敏感），右侧显示命中数。</summary>
+    /// <summary>结构树顶部过滤框：输入即按名称过滤（支持 * 与大小写不敏感），右侧显示命中数；键入时给对象名 / 历史补全建议。</summary>
     internal Border BuildTreeFilterRow()
     {
-        var row = BuildTreeFilterRowPanel(out _treeFilterBox!, out _treeFilterCount!);
+        var row = BuildTreeFilterRowPanel(out var filter, out _treeFilterBox!, out _treeFilterCount!);
+        _treeFilter = filter;
+        _treeFilter.CompletionSource = BuildTreeFilterCandidates;
+        _treeFilter.History = FilterHistoryStore.TreeFilter;
         _treeFilterBox.TextChanged += (_, _) =>
         {
             var hits = _tree.ApplyFilter(_treeFilterBox.Text);
-            _treeFilterCount!.Text = string.IsNullOrWhiteSpace(_treeFilterBox.Text) ? string.Empty : hits + " 项";
+            _treeFilterCount!.Text = string.IsNullOrWhiteSpace(_treeFilterBox.Text)
+                ? string.Empty
+                : Ui.T("Filter Tree Hit Count", hits);
         };
         return row;
     }
@@ -205,13 +215,14 @@ internal sealed partial class ShellWindow
     /// </summary>
     internal static Border BuildTreeFilterRowPanel(out TextBox filterBox, out TextBlock countBlock)
     {
-        filterBox = new TextBox
-        {
-            PlaceholderText = "过滤结构树（* 通配，大小写不敏感）",
-            FontSize = 12,
-            MinHeight = 28,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
+        var row = BuildTreeFilterRowPanel(out _, out filterBox, out countBlock);
+        return row;
+    }
+
+    private static Border BuildTreeFilterRowPanel(out TreeFilterBox filter, out TextBox filterBox, out TextBlock countBlock)
+    {
+        filter = new TreeFilterBox(Ui.T("Filter Tree Placeholder"));
+        filterBox = filter.Box;
         countBlock = new TextBlock
         {
             FontSize = 11,
@@ -226,11 +237,18 @@ internal sealed partial class ShellWindow
             Orientation = Orientation.Horizontal,
             Spacing = 6,
             Margin = new Thickness(8, 2, 8, 4),
-            Children = { filterBox, countBlock },
+            Children = { filter, countBlock },
         };
 
         return new Border { Child = panel };
     }
+
+    /// <summary>
+    /// 结构树过滤框补全候选：已加载对象名在前，过滤历史紧随其后；
+    /// 只取树上已经加载出来的节点与本框历史，不造死数据。
+    /// </summary>
+    private IReadOnlyList<CompletionItem> BuildTreeFilterCandidates() =>
+        TreeFilterCandidates.Build(_tree.LoadedObjects(), FilterHistoryStore.TreeFilter.Entries);
 
     // ── 自检钩子 ──────────────────────────────────────────────────────────────
 
