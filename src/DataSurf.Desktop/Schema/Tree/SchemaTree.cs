@@ -170,7 +170,9 @@ internal sealed partial class SchemaTree
 
         // 双击挂在树这一层而不是每个节点上：TreeView 自己会吃掉节点上的按下事件，
         // 逐节点订阅时灵时不灵；挂在这里从事件源往上找节点，稳定得多。
-        _view.AddHandler(InputElement.DoubleTappedEvent, OnTreeDoubleTapped, RoutingStrategies.Bubble);
+        // handledEventsToo=true：节点模板先把双击标成已处理时，树上的处理器仍能收到，
+        // 否则双击落在文字等非图标元素上时冒泡到 _view 已经失效，表名双击打不开。
+        _view.AddHandler(InputElement.DoubleTappedEvent, OnTreeDoubleTapped, RoutingStrategies.Bubble, true);
         // TreeViewItem 模板会吃掉右键，只挂 ContextMenu 属性在实机上不弹；这里统一在树上接管。
         _view.AddHandler(Control.ContextRequestedEvent, OnTreeContextRequested, RoutingStrategies.Tunnel);
         _view.AddHandler(InputElement.PointerPressedEvent, OnTreePointerPressed, RoutingStrategies.Tunnel);
