@@ -4,6 +4,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Connections.Dialog;
 /// <summary>
@@ -99,14 +100,6 @@ internal sealed partial class ConnectDialog : Window
     private readonly StackPanel _proxyFields;
     private readonly PageTabStrip _nav;
     private readonly ScrollViewer[] _pages;
-    private IReadOnlyList<string>? _allSchemas;
-    private readonly HashSet<string> _hiddenSchemas;
-    private readonly Dictionary<string, CheckBox> _schemaChecks = new(StringComparer.OrdinalIgnoreCase);
-    private readonly IReadOnlyList<string>? _databases;
-    private readonly string? _currentDatabase;
-    private readonly Func<string, Task<IReadOnlyList<string>>>? _schemaLoader;
-    private readonly TextBlock _schemaStatus = new() { FontSize = 11, Foreground = Palette.Faint, IsVisible = false };
-    private ComboBox? _databaseChoice;
 
     private readonly List<DataSourceDraft> _drafts;
     private DataSourceDraft? _selectedDraft;
@@ -163,7 +156,7 @@ internal sealed partial class ConnectDialog : Window
     {
         _providers = providers;
         _existingNames = existingNames ?? Array.Empty<string>();
-        _allSchemas = schemas;
+        _initialSchemas = schemas;
         _databases = databases;
         _currentDatabase = currentDatabase;
         _schemaLoader = schemaLoader;
@@ -316,9 +309,38 @@ internal sealed partial class ConnectDialog : Window
             pageHost.Children.Add(_pages[i]);
         }
 
+        var templateLink = new Button
+        {
+            Content = Ui.T("Schemas Save as Template"),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Foreground = Palette.Accent,
+            Padding = new Thickness(12, 0),
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        _schemaTemplateHint = new TextBlock
+        {
+            FontSize = 11,
+            Foreground = Palette.Faint,
+            IsVisible = false,
+            Margin = new Thickness(12, 0),
+        };
+        templateLink.Click += (_, _) =>
+        {
+            _schemaTemplateHint!.Text = Ui.T("Schemas Template Unavailable");
+            _schemaTemplateHint!.IsVisible = true;
+        };
+
+        var navPanel = new DockPanel();
+        DockPanel.SetDock(templateLink, Dock.Right);
+        navPanel.Children.Add(_nav);
+        navPanel.Children.Add(templateLink);
+        var navHost = new StackPanel { Children = { navPanel, _schemaTemplateHint } };
+        DockPanel.SetDock(navHost, Dock.Top);
+
         var rightPane = new DockPanel();
-        DockPanel.SetDock(_nav, Dock.Top);
-        rightPane.Children.Add(_nav);
+        rightPane.Children.Add(navHost);
         rightPane.Children.Add(pageHost);
 
         var body = new Avalonia.Controls.Grid
@@ -452,13 +474,6 @@ internal sealed partial class ConnectDialog : Window
         _drafts.Select(draft => draft.Profile).ToArray();
 
     private IReadOnlyList<string> DeletedNames => _deletedNames.ToArray();
-
-    private IReadOnlyList<string>? SelectedHiddenSchemas =>
-        _allSchemas is null
-            ? null
-            : _allSchemas
-                .Where(schema => !_schemaChecks.TryGetValue(schema, out var check) || check.IsChecked != true)
-                .ToArray();
 
     public static Task<ConnectionEditResult?> ShowAsync(
         Window owner,
@@ -611,7 +626,9 @@ internal sealed partial class ConnectDialog : Window
             IdleDisconnectSeconds: IdleDisconnectValue(_idleDisconnect.SelectedIndex),
             TrustStore: ReadTls()?.TrustStore,
             Properties: ReadProperties(),
-            VmOptions: Blank(_vmOptions.Text) ? null : _vmOptions.Text!.Trim());
+            VmOptions: Blank(_vmOptions.Text) ? null : _vmOptions.Text!.Trim(),
+            SchemasPattern: Blank(_schemasPattern.Text) ? null : _schemasPattern.Text!.Trim(),
+            ObjectFilter: Blank(_objectFilter.Text) ? null : _objectFilter.Text!.Trim());
         if (_useTunnel.IsChecked == true)
         {
             if (Blank(_sshHost.Text))
@@ -694,6 +711,8 @@ internal sealed partial class ConnectDialog : Window
         _idleDisconnect.SelectedIndex = IdleDisconnectIndex(profile.IdleDisconnectSeconds);
         FillProperties(profile.Properties);
         _vmOptions.Text = profile.VmOptions ?? string.Empty;
+        _schemasPattern.Text = profile.SchemasPattern ?? "0:0";
+        _objectFilter.Text = profile.ObjectFilter ?? string.Empty;
         RefreshDriverRow();
         if (profile.ProviderId.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
         {
