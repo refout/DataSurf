@@ -68,35 +68,6 @@ internal sealed partial class SelfCheckRunner
             await Task.Delay(300);
         }
 
-        if (Environment.GetEnvironmentVariable("DS_UI_PAGE") is { Length: > 0 } pageTarget)
-        {
-            var pageParts = pageTarget.Split(':', 2);
-            await window.PageForTestAsync("public", pageParts[0], pageParts.Length > 1 ? int.Parse(pageParts[1]) : 1);
-            await Task.Delay(300);
-        }
-
-        if (Environment.GetEnvironmentVariable("DS_UI_GOTOPAGE") is { Length: > 0 } gotoPageTarget)
-        {
-            var gotoParts = gotoPageTarget.Split(':', 2);
-            await window.PageToForTestAsync(
-                "public",
-                gotoParts[0],
-                gotoParts.Length > 1 ? int.Parse(gotoParts[1]) : 1);
-            await Task.Delay(300);
-        }
-
-        if (Environment.GetEnvironmentVariable("DS_UI_COUNT") is { Length: > 0 } countTarget)
-        {
-            await window.CountForTestAsync("public", countTarget);
-            await Task.Delay(200);
-        }
-
-        if (Environment.GetEnvironmentVariable("DS_UI_LASTPAGE") is { Length: > 0 } lastPageTarget)
-        {
-            await window.LastPageForTestAsync("public", lastPageTarget);
-            await Task.Delay(300);
-        }
-
         if (Environment.GetEnvironmentVariable("DS_UI_TABLESQL") is { Length: > 0 } tableSqlTarget)
         {
             await window.TableSqlForTestAsync("public", tableSqlTarget);

@@ -269,7 +269,7 @@ public sealed class SettingsWindowTests : IDisposable
         Assert.False(draft.OpenHttpLinks);
         Assert.False(draft.OpenLocalFileLinks);
         Assert.False(draft.AssumeHttpWhenProtocolMissing);
-        Assert.Equal("gridBottom", draft.PagingControlPosition);
+        Assert.Equal("gridRight", draft.PagingControlPosition);
         Assert.Equal("yyyy-MM-dd HH:mm:ss", draft.DateTimeFormat);
     }
 
@@ -288,11 +288,11 @@ public sealed class SettingsWindowTests : IDisposable
     }
 
     [Fact]
-    public void FreshDraftPagingPositionDefaultsToGridBottom()
+    public void FreshDraftPagingPositionDefaultsToGridRight()
     {
         var draft = new Draft();
 
-        Assert.Equal("gridBottom", draft.PagingControlPosition);
+        Assert.Equal("gridRight", draft.PagingControlPosition);
     }
 
     [Fact]

@@ -15,7 +15,6 @@ internal sealed partial class TableDocument : UserControl
         _where.Text = where;
         _whereClause = where.Trim();
         _offset = 0;
-        _totalRows = null;
         await ReloadAsync();
         Console.WriteLine("WHERE=" + _whereClause + " ROWS=" + (_lastResult?.Rows.Count ?? 0) + " SUMMARY=" + _summary.Text);
     }

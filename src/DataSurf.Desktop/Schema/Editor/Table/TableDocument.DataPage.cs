@@ -101,12 +101,6 @@ internal sealed partial class TableDocument
             }
 
             _baseSummary = text;
-            _more.IsVisible = result.Rows.Count >= limit
-                              && (_totalRows is not { } knownTotal || _offset + result.Rows.Count < knownTotal);
-            _prev.IsEnabled = _offset > 0;
-            _firstPage.IsEnabled = _offset > 0;
-            _lastPage.IsEnabled = _totalRows is not { } lastTotal || _offset + result.Rows.Count < lastTotal;
-            UpdatePageLabel();
             var signature = (_whereClause, _orderByClause);
             if (_historyEntries.Count == 0 || _historyEntries[0] != signature)
             {

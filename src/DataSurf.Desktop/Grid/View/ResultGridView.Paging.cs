@@ -101,8 +101,8 @@ internal sealed partial class ResultGridView
     /// <summary>新开网格的默认每页行数；由外壳从偏好设置写入，0 表示不分页（All）。</summary>
     public static int DefaultPageSize { get; set; } = 500;
 
-    /// <summary>新开网格的分页控件默认落点；由外壳从偏好设置写入。</summary>
-    public static FloatingPagingDock DefaultPagingDock { get; set; } = FloatingPagingDock.GridCenter;
+    /// <summary>新开网格的分页控件默认落点；由外壳从偏好设置写入。默认贴网格右下角。</summary>
+    public static FloatingPagingDock DefaultPagingDock { get; set; } = FloatingPagingDock.GridRight;
 
     /// <summary>单元格链接点击放行口径；由外壳从偏好设置写入，默认四类链接全部关闭。</summary>
     public static LinkOpenPolicy LinkPolicy { get; set; } = LinkOpenPolicy.Default;
@@ -151,7 +151,7 @@ internal sealed partial class ResultGridView
 
     private void ApplyPageSize(int size) => PageSize = size;
 
-    /// <summary>偏好设置位置串 → 落点枚举；非法值回落默认的底部居中浮动。</summary>
+    /// <summary>偏好设置位置串 → 落点枚举；非法值回落默认的右下角浮动。</summary>
     internal static FloatingPagingDock DockFromSetting(string? position) =>
         (position ?? string.Empty).ToLowerInvariant() switch
         {
@@ -159,7 +159,7 @@ internal sealed partial class ResultGridView
             "gridleft" => FloatingPagingDock.GridLeft,
             "gridright" => FloatingPagingDock.GridRight,
             "editortoolbar" => FloatingPagingDock.EditorToolbar,
-            _ => FloatingPagingDock.GridCenter,
+            _ => FloatingPagingDock.GridRight,
         };
 
     /// <summary>落点枚举 → 偏好设置位置串。</summary>

@@ -31,21 +31,10 @@ internal sealed partial class TableDocument : UserControl
     private readonly Button _undo = new();
     private readonly Button _redo = new();
     private CancellationTokenSource? _loadCts;
-    private readonly ComboBox _limit = new();
-    private readonly Button _more = new();
-    private readonly Button _prev = new();
-    private readonly TextBlock _pageLabel = new();
-    private readonly Button _gotoPage = new();
-    private readonly Button _firstPage = new();
-    private readonly Button _lastPage = new();
-    private readonly Button _countRows = new();
-
-    private CancellationTokenSource? _countCancel;
 
     private readonly TextBlock _txLabel = new();
     private readonly Button _txCommit = new();
     private readonly Button _txRollback = new();
-    private long? _totalRows;
     private string _lastSql = string.Empty;
     private int _offset;
     private readonly TextBox _filter = new();
@@ -136,93 +125,6 @@ internal sealed partial class TableDocument : UserControl
         ToolTip.SetTip(_redo, "重做未提交的单元格改动");
         _redo.Click += (_, _) => _grid.Redo();
 
-        _limit.ItemsSource = new[] { "100", "500", "1 000", "5 000", "20 000" };
-        _limit.SelectedIndex = _rowLimit switch
-        {
-            >= 20000 => 4,
-            >= 5000 => 3,
-            >= 1000 => 2,
-            <= 100 => 0,
-            _ => 1,
-        };
-        _limit.VerticalAlignment = VerticalAlignment.Center;
-        _limit.SelectionChanged += async (_, _) =>
-        {
-            var text = (_limit.SelectedItem as string ?? "500").Replace(" ", string.Empty);
-            if (int.TryParse(text, out var limit) && limit > 0 && limit != _rowLimit)
-            {
-                _rowLimit = limit;
-                _offset = 0;
-                _totalRows = null;
-                await ReloadAsync();
-            }
-        };
-
-        _more.Content = "下一页";
-        _more.VerticalAlignment = VerticalAlignment.Center;
-        _more.IsVisible = false;
-        ToolTip.SetTip(_more, "按当前行数上限向后翻一页");
-        _more.Click += async (_, _) => await LoadPageAsync(1);
-
-        _prev.Content = "上一页";
-        _prev.VerticalAlignment = VerticalAlignment.Center;
-        _prev.IsEnabled = false;
-        ToolTip.SetTip(_prev, "回到上一页；已在本页左上角时不可用");
-        _prev.Click += async (_, _) => await LoadPageAsync(-1);
-
-        _pageLabel.VerticalAlignment = VerticalAlignment.Center;
-        _pageLabel.Foreground = Palette.Muted;
-        _pageLabel.FontSize = 11;
-        _pageLabel.Text = "第 1 页";
-
-        _gotoPage.Content = "转到页…";
-        _gotoPage.VerticalAlignment = VerticalAlignment.Center;
-        ToolTip.SetTip(_gotoPage, "输入页码后按当前行数上限跳转");
-        _gotoPage.Click += async (_, _) =>
-        {
-            if (TopLevel.GetTopLevel(this) is not Window owner)
-            {
-                return;
-            }
-
-            var current = _offset / Math.Max(1, _rowLimit) + 1;
-            var input = await PromptWindow.ShowAsync(
-                owner,
-                "转到页",
-                "页码",
-                current.ToString(CultureInfo.InvariantCulture),
-                "跳转",
-                "按当前行数上限计算偏移。");
-            if (int.TryParse(input, NumberStyles.Integer, CultureInfo.InvariantCulture, out var page) && page > 0)
-            {
-                await GoToPageAsync(page);
-            }
-        };
-
-        _firstPage.Content = "首页";
-        _firstPage.VerticalAlignment = VerticalAlignment.Center;
-        ToolTip.SetTip(_firstPage, "回到第 1 页");
-        _firstPage.Click += async (_, _) => await GoToPageAsync(1);
-
-        _lastPage.Content = "末页";
-        _lastPage.VerticalAlignment = VerticalAlignment.Center;
-        ToolTip.SetTip(_lastPage, "按总行数跳到最后一页；未知时先统计");
-        _lastPage.Click += async (_, _) => await GoToLastPageAsync();
-
-        _countRows.Content = "总行数";
-        _countRows.VerticalAlignment = VerticalAlignment.Center;
-        ToolTip.SetTip(_countRows, "执行 count(*) 统计当前筛选下的总行数");
-        _countRows.Click += async (_, _) =>
-        {
-            if (_countCancel is { } running)
-            {
-                running.Cancel();
-                return;
-            }
-
-            await CountRowsAsync(showStatus: true);
-        };
-
         _summary.FontSize = 12;
         _summary.Foreground = Palette.Muted;
         _summary.VerticalAlignment = VerticalAlignment.Center;
@@ -273,7 +175,6 @@ internal sealed partial class TableDocument : UserControl
         {
             _whereClause = _where.Text.Trim();
             _offset = 0;
-            _totalRows = null;
             await ReloadAsync();
         };
 
@@ -283,7 +184,6 @@ internal sealed partial class TableDocument : UserControl
             _orderByClause = _orderBy.Text.Trim();
             _orders.Clear();
             _offset = 0;
-            _totalRows = null;
             await ReloadAsync();
         };
 
@@ -405,29 +305,7 @@ internal sealed partial class TableDocument : UserControl
             },
         };
 
-        // DataGrip 的行数上限和取下一页在底部状态条，不占上方工具条。
-        var pagination = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 6,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, 12, 0),
-            Children = { Caption("行数"), _limit, _firstPage, _prev, _pageLabel, _more, _lastPage, _gotoPage, _countRows },
-        };
-        var bottomRow = new DockPanel { LastChildFill = false };
-        DockPanel.SetDock(_summary, Dock.Left);
-        bottomRow.Children.Add(_summary);
-        DockPanel.SetDock(pagination, Dock.Right);
-        bottomRow.Children.Add(pagination);
-        var bottomBar = new Border
-        {
-            BorderBrush = Palette.Border,
-            BorderThickness = new Thickness(0, 1, 0, 0),
-            Background = Palette.SurfaceAlt,
-            Padding = new Thickness(0, 2, 0, 2),
-            Height = 30,
-            Child = bottomRow,
-        };
+        // 表数据页不设底部分页工具条：行数/列数/耗时摘要走主窗状态栏，翻页入口只保留网格浮层药丸。
 
         // 改动栏平时不占位置，出现改动后才显示，提交前不碰库
         _editSummary.FontSize = 12;
@@ -460,8 +338,6 @@ internal sealed partial class TableDocument : UserControl
         body.Children.Add(bar);
         DockPanel.SetDock(queryBar, Dock.Top);
         body.Children.Add(queryBar);
-        DockPanel.SetDock(bottomBar, Dock.Bottom);
-        body.Children.Add(bottomBar);
         DockPanel.SetDock(_editBar, Dock.Bottom);
         body.Children.Add(_editBar);
         body.Children.Add(_grid);
@@ -692,9 +568,6 @@ internal sealed partial class TableDocument : UserControl
         _loadCts?.Cancel();
         _loadCts?.Dispose();
         _loadCts = null;
-        _countCancel?.Cancel();
-        _countCancel?.Dispose();
-        _countCancel = null;
         _grid.Release();
         _lastResult = null;
         _historyEntries.Clear();

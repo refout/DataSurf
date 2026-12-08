@@ -114,6 +114,7 @@ internal sealed partial class ShellWindow
 
         var doc = _docOrder[index];
         var query = doc is QueryDocument;
+        _showingQuery = query;
 
         if (query && !ReferenceEquals(doc, _activeQuery))
         {

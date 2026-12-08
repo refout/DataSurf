@@ -198,19 +198,6 @@ internal sealed partial class SelfCheckRunner
             }
         }
 
-        if (Environment.GetEnvironmentVariable("DS_UI_MORE") is { Length: > 0 } moreTarget)
-        {
-            var moreParts = moreTarget.Split('/', 2);
-            var moreDocument = await window.OpenTableDocumentForTestAsync(
-                moreParts.Length == 2 ? moreParts[0] : "public",
-                moreParts[^1]);
-            await Task.Delay(600);
-            if (moreDocument is not null)
-            {
-                await moreDocument.DebugTakeMoreAsync();
-            }
-        }
-
         if (Environment.GetEnvironmentVariable("DS_UI_COLUMNS") is { Length: > 0 } columnsTarget)
         {
             var parts = columnsTarget.Split('/', 2);
