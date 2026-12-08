@@ -38,7 +38,7 @@ internal sealed partial class TableDocument : UserControl
     private int _offset;
     private readonly TextBox _filter = new();
     private readonly SqlInlineEditor _where = new("筛选条件");
-    private readonly SqlInlineEditor _orderBy = new("排序列", orderBy: true);
+    private readonly SqlInlineEditor _orderBy = new("排序列");
     private readonly Border _searchHost = new();
     private readonly Button _searchButton = new();
     private readonly Button _filterButton = new();

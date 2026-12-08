@@ -1,3 +1,4 @@
+using DataSurf.Desktop.Editors;
 using DataSurf.Editor;
 
 namespace DataSurf.Ui.Tests;
@@ -113,5 +114,17 @@ public sealed class SqlCompletionTests
         var id = items.FirstOrDefault(static item => item.Text == "id");
         Assert.NotNull(id);
         Assert.Equal("bigint", id!.Detail);
+    }
+
+    [Fact]
+    public void InlineAssistantSuggestsColumnsKeywordsAndFunctions()
+    {
+        var assistant = new SqlInlineAssistant("users", () => new[] { "id", "name" });
+
+        var items = assistant.Complete(string.Empty, 0);
+
+        Assert.Contains(items, static item => item.Kind == "column");
+        Assert.Contains(items, static item => item.Kind == "keyword");
+        Assert.Contains(items, static item => item.Kind == "function");
     }
 }
