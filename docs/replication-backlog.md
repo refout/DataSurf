@@ -80,7 +80,7 @@
 | D23 | 分页位置四选（网格底部 / 左下角 / 右下角浮动 / 数据编辑器工具栏）；每页预设 1 / 4 / 10 / 100 / 500 / 1,000 / All / Custom…；底部 `Change Default: 500`；2026-12-08 实拍显示串为 `网格底部(浮动)`（slug `gridBottom`），右下角常显 `N 行 ▾ ⋮` 药丸；分页动作按官方键补齐（开关 / 首末上下 / Reload / 改页大小） | 分页线 + `UiSettings` + `Grid/Paging/GridPagingBar.cs` | 已合并 #107（默认每页 100→500）、#121 显示串、#123 药丸、#128 分页动作 |
 | D24 | 布尔「文本」模式真值白点区分 `true` / `false`；编辑期 Space 切换与 `f`/`t`/`d`/`n` 作弊键；`g`/`c` 按生成列状态生效 | 网格编辑器线 + `Core/Editing/ColumnEditPolicy` | 已合并 #105；g/c 建模已合并 #115 |
 | D25 | 设置页三组：数据排序（通过 ORDER BY 排序 / 按数字主键排序表 升·降 / 添加列到排序中 Alt+点击）、数据修改（立即提交更改 ☐ / JOIN 编辑 ☑ / DML 预览 ☑）、自定义日期时间格式（7 类 + 日期模式链接，带时区用 Java `Z` 无冒号偏移）；时区输入默认空 | `Shell/Settings/Pages/` + `UiSettings` + `Core/Values/TemporalDisplay.cs` | 已合并 #108；timetz / 时区两类 #114；`Z` 口径 #117；默认值 #121 |
-| D27 | 列头菜单：2026-12-08 实拍 **15 条 + 2 分组标题**，五项（使列适应窗口 / 重置列宽 / 清除排序 / 设置本地筛选器 / 设置高亮显示语言）由推测转实拍确认；Alt+单击=添加升序、Alt+双击=降序；菜单已按实名重建，`PivotValues` 官方资源查无已移除；「管理列…」已接通 | `Core/Results/GridParity/ColumnHeaderMenu.cs` + `ResultGridView.HeaderMenu.cs` | 已合并 #113 / #120 / #125；「更改显示类型 ▸」子菜单与本地筛选器变体→界面批次进行中 |
+| D27 | 列头菜单：2026-12-08 实拍 **15 条 + 2 分组标题**，五项（使列适应窗口 / 重置列宽 / 清除排序 / 设置本地筛选器 / 设置高亮显示语言）由推测转实拍确认；Alt+单击=添加升序、Alt+双击=降序；菜单已按实名重建，`PivotValues` 官方资源查无已移除；「管理列…」已接通 | `Core/Results/GridParity/ColumnHeaderMenu.cs` + `ResultGridView.HeaderMenu.cs` | 已合并 #113 / #120 / #125；「更改显示类型 ▸」子菜单与本地筛选器变体在 D27 分支接通（二进制 十六进制/Base64、UUID 标准/无连字符/大写；筛选变体 等于/包含/自定义） |
 
 D26（自定义数字格式默认值 `.` / 空 / `Infinity` / `NaN`）与实拍一致，不改，仅留档。
 
@@ -104,7 +104,7 @@ D26（自定义数字格式默认值 `.` / 空 / `Infinity` / `NaN`）与实拍�
 - 台账未实现：0 条
 - 台账已实现：501 条 / 不做（边界）2365 条 = 2866 行
 - 数据库核心域：479 / 539 = 88.9%；全量 17.5%
-- 界面批次进行中：**7 条** —— VISUAL-AUDIT（含 27 条交互态取证）、ARC-4、THEME-EDIT、SMOKE2-FIX、CONSOLE-FINISH、D21（WHERE 字段与本地搜索框补全）、D27（更改显示类型子菜单与本地筛选器变体）
+- 界面批次进行中：**6 条** —— VISUAL-AUDIT（含 27 条交互态取证）、ARC-4、THEME-EDIT、SMOKE2-FIX、CONSOLE-FINISH、D21（WHERE 字段与本地搜索框补全）
 - 已合并 PR：#2–#99（#66 并入 #76 后关闭；#51–#62、#63–#99 逐条见 `gh pr list --state merged`）；2026-12-08 追加 #112–#135
 - 测试基线：1101（Arch 12 / Contract 44 / Core 627 / MySql 23 / SqlServer 22 / Sql.Structure 62 / Ui 263 / Headless 48），main `df36c06` 本机实测 0 失败、build 0 错、format exit 0
 

@@ -2778,6 +2778,39 @@
   <data name="Grid Column Change Display Type Disabled Reason">
     <value>Display type switching is not wired yet; the submenu entries are pending.</value>
   </data>
+  <data name="Grid Display Type Auto">
+    <value>Default</value>
+  </data>
+  <data name="Grid Display Type Binary Hex">
+    <value>Hexadecimal</value>
+  </data>
+  <data name="Grid Display Type Binary Base64">
+    <value>Base64</value>
+  </data>
+  <data name="Grid Display Type Uuid Standard">
+    <value>Standard GUID</value>
+  </data>
+  <data name="Grid Display Type Uuid Digits">
+    <value>Digits only</value>
+  </data>
+  <data name="Grid Display Type Uuid Upper">
+    <value>Uppercase</value>
+  </data>
+  <data name="Grid Filter Mode Equals">
+    <value>Equals</value>
+  </data>
+  <data name="Grid Filter Mode Contains">
+    <value>Contains</value>
+  </data>
+  <data name="Grid Filter Mode Custom">
+    <value>Custom…</value>
+  </data>
+  <data name="Grid Filter Mode Custom Hint">
+    <value>Open the criteria dialog to pick another operator. When a target table is known, the condition is pushed as WHERE.</value>
+  </data>
+  <data name="Grid Filter Contains Watermark">
+    <value>Text to include</value>
+  </data>
   <data name="Grid Shortcut Select Column">
     <value>Ctrl+W</value>
   </data>

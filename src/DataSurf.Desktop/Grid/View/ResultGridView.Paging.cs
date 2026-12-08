@@ -72,7 +72,7 @@ internal sealed partial class ResultGridView
             foreach (var values in next.Rows)
             {
                 number++;
-                _rows.Add(new DataRow(values, number, _result.Columns.Count));
+                _rows.Add(new DataRow(this, values, number, _result.Columns.Count));
             }
         }
 

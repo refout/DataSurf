@@ -203,6 +203,25 @@ internal sealed partial class ResultGridView
 
     public bool HasValueFilter(int index) => _valueFilters.ContainsKey(index);
 
+    /// <summary>按列记录的本地筛选器变体；未记录回退 <see cref="ColumnFilterMode.Equals"/>。</summary>
+    private readonly Dictionary<int, ColumnFilterMode> _filterModes = new();
+
+    /// <summary>取某列当前筛选变体；未记录返回 <see cref="ColumnFilterMode.Equals"/>。</summary>
+    public ColumnFilterMode FilterModeAt(int index) =>
+        _filterModes.TryGetValue(index, out var mode) ? mode : ColumnFilterMode.Equals;
+
+    /// <summary>写入某列筛选变体；只切换走哪条既有筛选链，不另起查询拼接。</summary>
+    public void SetFilterMode(int index, ColumnFilterMode mode)
+    {
+        if (index < 0 || index >= ColumnCount)
+        {
+            return;
+        }
+
+        _filterModes[index] = mode;
+        FilterChanged?.Invoke();
+    }
+
     /// <summary>本页是否还有额外筛选/排序，仅影响提示文案。</summary>
     public bool HasLocalView => _filter.Length > 0 || (_filtersEnabled && _valueFilters.Count > 0) || _localSortIndex >= 0;
 
@@ -382,6 +401,64 @@ internal sealed partial class ResultGridView
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
         };
 
+        // 变体选择：等于（取值精确匹配）/ 包含（子串）/ 自定义（条件编辑对话框）。
+        var modes = FilterModeCatalog.Modes;
+        var modeBox = new ComboBox
+        {
+            ItemsSource = modes.Select(mode => Ui.T(FilterModeCatalog.HeaderKey(mode))).ToArray(),
+            SelectedIndex = (int)FilterModeAt(index),
+            Margin = new Thickness(0, 0, 0, 8),
+        };
+
+        var containsBox = new TextBox
+        {
+            Text = _columnConditions.TryGetValue(index, out var condition) ? condition : string.Empty,
+            FontSize = 12,
+            Margin = new Thickness(0, 0, 0, 4),
+            PlaceholderText = Ui.T("Grid Filter Contains Watermark"),
+        };
+        containsBox.TextChanged += (_, _) => SetColumnCondition(index, containsBox.Text);
+
+        var customHint = new TextBlock
+        {
+            Text = Ui.T("Grid Filter Mode Custom Hint"),
+            FontSize = 11,
+            Foreground = Palette.Faint,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 0, 0, 8),
+        };
+        var customButton = new Button
+        {
+            Content = Ui.T("Grid Filter Mode Custom"),
+            MinWidth = 88,
+        };
+        customButton.Click += async (_, _) => await EditFilterCriteriaAsync();
+
+        var equalsBody = new StackPanel
+        {
+            Spacing = 8,
+            Children = { filterHeader, scroller, empty, matchedLabel, hintLabel },
+        };
+        var containsBody = new StackPanel { Children = { containsBox } };
+        var customBody = new StackPanel { Children = { customHint, customButton } };
+
+        void ApplyModeVisibility()
+        {
+            var mode = FilterModeAt(index);
+            equalsBody.IsVisible = mode == ColumnFilterMode.Equals;
+            containsBody.IsVisible = mode == ColumnFilterMode.Contains;
+            customBody.IsVisible = mode == ColumnFilterMode.Custom;
+        }
+
+        modeBox.SelectionChanged += (_, _) =>
+        {
+            var picked = modeBox.SelectedIndex >= 0 ? (ColumnFilterMode)modeBox.SelectedIndex : ColumnFilterMode.Equals;
+            SetFilterMode(index, picked);
+            ApplyModeVisibility();
+        };
+
+        ApplyModeVisibility();
+
         return new Border
         {
             Width = FilterPopupSpec.Width,
@@ -403,11 +480,10 @@ internal sealed partial class ResultGridView
                         FontWeight = FontWeight.SemiBold,
                         VerticalAlignment = VerticalAlignment.Center,
                     },
-                    filterHeader,
-                    scroller,
-                    empty,
-                    matchedLabel,
-                    hintLabel,
+                    modeBox,
+                    equalsBody,
+                    containsBody,
+                    customBody,
                 },
             },
         };

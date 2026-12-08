@@ -2778,6 +2778,39 @@
   <data name="Grid Column Change Display Type Disabled Reason">
     <value>显示类型切换尚未接入，子菜单条目待落位。</value>
   </data>
+  <data name="Grid Display Type Auto">
+    <value>自动（默认）</value>
+  </data>
+  <data name="Grid Display Type Binary Hex">
+    <value>十六进制</value>
+  </data>
+  <data name="Grid Display Type Binary Base64">
+    <value>Base64</value>
+  </data>
+  <data name="Grid Display Type Uuid Standard">
+    <value>标准 GUID</value>
+  </data>
+  <data name="Grid Display Type Uuid Digits">
+    <value>无连字符</value>
+  </data>
+  <data name="Grid Display Type Uuid Upper">
+    <value>大写</value>
+  </data>
+  <data name="Grid Filter Mode Equals">
+    <value>等于</value>
+  </data>
+  <data name="Grid Filter Mode Contains">
+    <value>包含</value>
+  </data>
+  <data name="Grid Filter Mode Custom">
+    <value>自定义…</value>
+  </data>
+  <data name="Grid Filter Mode Custom Hint">
+    <value>打开条件编辑对话框选用其他运算符；定位到目标表后，条件会下推为 WHERE。</value>
+  </data>
+  <data name="Grid Filter Contains Watermark">
+    <value>要包含的文本</value>
+  </data>
   <data name="Grid Shortcut Select Column">
     <value>Ctrl+W</value>
   </data>
