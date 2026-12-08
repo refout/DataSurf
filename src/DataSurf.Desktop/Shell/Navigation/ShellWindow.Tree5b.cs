@@ -190,14 +190,29 @@ internal sealed partial class ShellWindow
     /// <summary>结构树顶部过滤框：输入即按名称过滤（支持 * 与大小写不敏感），右侧显示命中数。</summary>
     internal Border BuildTreeFilterRow()
     {
-        _treeFilterBox = new TextBox
+        var row = BuildTreeFilterRowPanel(out _treeFilterBox!, out _treeFilterCount!);
+        _treeFilterBox.TextChanged += (_, _) =>
+        {
+            var hits = _tree.ApplyFilter(_treeFilterBox.Text);
+            _treeFilterCount!.Text = string.IsNullOrWhiteSpace(_treeFilterBox.Text) ? string.Empty : hits + " 项";
+        };
+        return row;
+    }
+
+    /// <summary>
+    /// 过滤框行面板：抽出静态工厂，无头测试可直接装配同一套间距与控件，
+    /// 核对过滤框与树顶之间保留的垂直间距。
+    /// </summary>
+    internal static Border BuildTreeFilterRowPanel(out TextBox filterBox, out TextBlock countBlock)
+    {
+        filterBox = new TextBox
         {
             PlaceholderText = "过滤结构树（* 通配，大小写不敏感）",
             FontSize = 12,
             MinHeight = 28,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        _treeFilterCount = new TextBlock
+        countBlock = new TextBlock
         {
             FontSize = 11,
             Foreground = Palette.Faint,
@@ -205,18 +220,13 @@ internal sealed partial class ShellWindow
             TextAlignment = Avalonia.Media.TextAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        _treeFilterBox.TextChanged += (_, _) =>
-        {
-            var hits = _tree.ApplyFilter(_treeFilterBox.Text);
-            _treeFilterCount!.Text = string.IsNullOrWhiteSpace(_treeFilterBox.Text) ? string.Empty : hits + " 项";
-        };
 
         var panel = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 6,
             Margin = new Thickness(8, 2, 8, 4),
-            Children = { _treeFilterBox, _treeFilterCount },
+            Children = { filterBox, countBlock },
         };
 
         return new Border { Child = panel };
