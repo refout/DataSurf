@@ -126,6 +126,16 @@ internal sealed partial class ConnectDialog : Window
         _useSsl.IsChecked = false;
     }
 
+    /// <summary>自检用：把指定分页滚动到底部，便于截取全页下半。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ScrollPageToEndForTest(int page)
+    {
+        if (_pages[Math.Clamp(page, 0, _pages.Length - 1)] is ScrollViewer viewer)
+        {
+            viewer.ScrollToEnd();
+        }
+    }
+
     /// <summary>自检用：常规分页宿主（布局对齐断言读 Bounds 用）。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal Control GeneralPageForTest => _pages[0];

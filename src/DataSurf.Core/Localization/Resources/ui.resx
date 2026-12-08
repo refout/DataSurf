@@ -1012,19 +1012,19 @@
     <value>Color</value>
   </data>
   <data name="Host">
-    <value>Host</value>
+    <value>Host:</value>
   </data>
   <data name="Port">
-    <value>Port</value>
+    <value>Port:</value>
   </data>
   <data name="Database">
     <value>Database</value>
   </data>
   <data name="Username">
-    <value>Username</value>
+    <value>Username:</value>
   </data>
   <data name="Password">
-    <value>Password</value>
+    <value>Password:</value>
   </data>
   <data name="Database File">
     <value>Database File</value>
@@ -1075,10 +1075,10 @@
     <value>Jump Host Password</value>
   </data>
   <data name="Private Key File">
-    <value>Private Key File</value>
+    <value>Private Key File:</value>
   </data>
   <data name="Private Key Passphrase (optional)">
-    <value>Private Key Passphrase (optional)</value>
+    <value>Private Key Passphrase (optional):</value>
   </data>
   <data name="Multi-Factor (Keyboard Interactive)">
     <value>Multi-Factor (Keyboard Interactive)</value>
@@ -1090,13 +1090,13 @@
     <value>Root Certificate</value>
   </data>
   <data name="Client Certificate">
-    <value>Client Certificate</value>
+    <value>Client certificate file:</value>
   </data>
   <data name="Client Private Key">
     <value>Client Private Key</value>
   </data>
   <data name="Proxy Type">
-    <value>Proxy Type</value>
+    <value>Proxy Type:</value>
   </data>
   <data name="Proxy Address">
     <value>Proxy Address</value>
@@ -4312,16 +4312,16 @@
     <value>Private Key</value>
   </data>
   <data name="SSH Auth Method">
-    <value>Auth Method</value>
+    <value>Auth Method:</value>
   </data>
   <data name="Proxy Auth Type">
-    <value>Proxy Auth</value>
+    <value>Proxy Auth:</value>
   </data>
   <data name="Proxy Username">
-    <value>Proxy User</value>
+    <value>Proxy User:</value>
   </data>
   <data name="Proxy Password">
-    <value>Proxy Password</value>
+    <value>Proxy Password:</value>
   </data>
   <data name="Proxy Type Direct">
     <value>Direct (No Proxy)</value>
@@ -4340,5 +4340,14 @@
   </data>
   <data name="Url Expand Button">
     <value>Expand editor</value>
+  </data>
+  <data name="Proxy Group Title">
+    <value>Proxy</value>
+  </data>
+  <data name="Proxy Host">
+    <value>Proxy host:</value>
+  </data>
+  <data name="Proxy Port">
+    <value>Proxy port:</value>
   </data>
 </root>

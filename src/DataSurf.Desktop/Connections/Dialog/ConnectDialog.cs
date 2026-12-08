@@ -247,8 +247,8 @@ internal sealed partial class ConnectDialog : Window
             Row(Ui.T("Private Key Passphrase (optional)"), _sshPassphrase));
         _sshAuth.SelectionChanged += (_, _) => UpdateSshAuth();
 
-        _proxyHostRow = Pair(Ui.T("Host"), _proxyHost, Ui.T("Port"), _proxyPort, ConnectDialogParity.SecondFieldWidth);
-        _proxyCredentialsRow = Pair(Ui.T("Username"), _proxyUser, Ui.T("Password"), _proxyPassword, ConnectDialogParity.SecondFieldWidth);
+        _proxyHostRow = Pair(Ui.T("Proxy Host"), _proxyHost, Ui.T("Proxy Port"), _proxyPort, ConnectDialogParity.SecondFieldWidth, SshSslLabelWidth);
+        _proxyCredentialsRow = Pair(Ui.T("Proxy Username"), _proxyUser, Ui.T("Proxy Password"), _proxyPassword, ConnectDialogParity.SecondFieldWidth, SshSslLabelWidth);
         _proxyKind.SelectionChanged += (_, _) => UpdateProxyPanel();
         _proxyAuthType.SelectionChanged += (_, _) => UpdateProxyPanel();
 
