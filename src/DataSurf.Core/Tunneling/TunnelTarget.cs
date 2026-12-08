@@ -8,6 +8,11 @@ namespace DataSurf.Core.Tunneling;
 /// </summary>
 public static class TunnelTarget
 {
+    /// <summary>从连接串解析隧道目标的主机与端口。</summary>
+    /// <param name="providerId">provider 标识，如 postgres、mysql、sqlserver、redis。</param>
+    /// <param name="connectionString">原始连接串。</param>
+    /// <returns>解析出的目标主机与端口。</returns>
+    /// <exception cref="ProviderException">连接串缺少主机，或该 provider 不支持隧道。</exception>
     public static (string Host, int Port) Resolve(string providerId, string connectionString) =>
         providerId.ToLowerInvariant() switch
         {
@@ -22,6 +27,11 @@ public static class TunnelTarget
         };
 
     /// <summary>把连接串里的主机与端口替换为回环地址上的转发端口，其余参数原样保留。</summary>
+    /// <param name="providerId">provider 标识，如 postgres、mysql、sqlserver、redis。</param>
+    /// <param name="connectionString">原始连接串。</param>
+    /// <param name="localPort">本地转发端口。</param>
+    /// <returns>指向 127.0.0.1 本地转发端口的改写后连接串。</returns>
+    /// <exception cref="ProviderException">该 provider 未定义隧道改写规则。</exception>
     public static string Rewrite(string providerId, string connectionString, int localPort) =>
         providerId.ToLowerInvariant() switch
         {
