@@ -152,3 +152,19 @@
 ### 10.1 截图
 
 - 选项页 996×639：`dialog-options-996x639.png`（`DS_UI_DLG2_PAGE=1`，light 主题，PostgreSQL）。选项页无同窗口 DataGrip 参考图并排；PR 内说明参考图来源页签。
+
+## 11. 常规页可编辑库名下拉 + 驱动标签（第二批独立 PR）
+
+| 项 | 口径 / 证据 | 本端落点 | 状态 |
+| --- | --- | --- | --- |
+| 数据库可编辑下拉 | 允许手填，同时列出上游已探测库名；连接类型默认、方言已知时探测 `SELECT datname FROM pg_database` 一类库列表；探测失败只留手填，不报错、不阻塞 | `_database` 由 `TextBox` 改为 `ComboBox`（`IsEditable=true`）；`ItemsSource` 取 `databases`（上游已探测列表），无列表时空 ItemsSource；选中/失焦标脏 | 已落地 |
+| 驱动版本标签 | 底部驱动版本由 `Npgsql` 改为 `PostgreSQL <版本>`；版本号取驱动程序集版本（Npgsql 程序集 `AssemblyName.Version`，主.次）；取不到只显示 `PostgreSQL`，不显示「未知」 | `DriverInfo` 目录 postgres 显示名改 `PostgreSQL`，程序集清单仍为 `Npgsql`；`Describe` 读不到版本只返回驱动名 | 已落地 |
+
+### 11.1 截图
+
+- 常规页 996×639：`dialog-general-editable-db-996x639.png`（`DS_UI_DLG2_PAGE=0`，light 主题，PostgreSQL）。
+
+### 11.2 未证实 / 遗留
+
+- 新建数据源向导场景下，对话框不在打开时主动建会话探测库名；库名列表来自调用方上游已探测结果，列表为空时仅可手填。
+- 方言库列表 SQL 仅 PostgreSQL 口径已在外壳会话查询复用；MySQL / SQL Server 的库列表探测未在对话框侧展开。

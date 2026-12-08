@@ -5,7 +5,7 @@ namespace DataSurf.Ui.Tests;
 public class ConnectDialogDriverTests
 {
     [Theory]
-    [InlineData("postgres", "Npgsql")]
+    [InlineData("postgres", "PostgreSQL")]
     [InlineData("mysql", "MySqlConnector")]
     [InlineData("sqlserver", "Microsoft.Data.SqlClient")]
     [InlineData("sqlite", "Microsoft.Data.Sqlite")]
