@@ -17,3 +17,13 @@ prototype/v*.png
 
 # PARITY-DIFF 全窗临时位图（交付截图在 shots-light/、shots-dark/）
 artifacts/parity-diff/tools/_tmp/
+
+# 跑测与自检的临时产物，不入库
+**/TestResults/
+artifacts/_launch-check*.png
+artifacts/b[0-9]*/
+artifacts/ci-gate-verify/
+artifacts/projview/
+artifacts/treep2/
+artifacts/ws4/
+ds-grid3/
