@@ -1012,19 +1012,19 @@
     <value>颜色</value>
   </data>
   <data name="Host">
-    <value>主机</value>
+    <value>主机：</value>
   </data>
   <data name="Port">
-    <value>端口</value>
+    <value>端口：</value>
   </data>
   <data name="Database">
     <value>数据库</value>
   </data>
   <data name="Username">
-    <value>用户名</value>
+    <value>用户名：</value>
   </data>
   <data name="Password">
-    <value>密码</value>
+    <value>密码：</value>
   </data>
   <data name="Database File">
     <value>数据库文件</value>
@@ -1075,10 +1075,10 @@
     <value>跳板机口令</value>
   </data>
   <data name="Private Key File">
-    <value>私钥文件</value>
+    <value>私钥文件：</value>
   </data>
   <data name="Private Key Passphrase (optional)">
-    <value>私钥口令（可选）</value>
+    <value>私钥口令（可选）：</value>
   </data>
   <data name="Multi-Factor (Keyboard Interactive)">
     <value>多因素（键盘交互）</value>
@@ -1090,13 +1090,13 @@
     <value>根证书</value>
   </data>
   <data name="Client Certificate">
-    <value>客户端证书</value>
+    <value>客户端证书：</value>
   </data>
   <data name="Client Private Key">
     <value>客户端私钥</value>
   </data>
   <data name="Proxy Type">
-    <value>类型</value>
+    <value>类型：</value>
   </data>
   <data name="Proxy Address">
     <value>代理地址</value>
@@ -4312,16 +4312,16 @@
     <value>私钥</value>
   </data>
   <data name="SSH Auth Method">
-    <value>认证方式</value>
+    <value>认证方式：</value>
   </data>
   <data name="Proxy Auth Type">
-    <value>代理认证</value>
+    <value>代理认证：</value>
   </data>
   <data name="Proxy Username">
-    <value>代理用户名</value>
+    <value>代理用户名：</value>
   </data>
   <data name="Proxy Password">
-    <value>代理口令</value>
+    <value>代理口令：</value>
   </data>
   <data name="Proxy Type Direct">
     <value>直连（不代理）</value>
@@ -4340,5 +4340,14 @@
   </data>
   <data name="Url Expand Button">
     <value>展开编辑器</value>
+  </data>
+  <data name="Proxy Group Title">
+    <value>代理</value>
+  </data>
+  <data name="Proxy Host">
+    <value>代理主机：</value>
+  </data>
+  <data name="Proxy Port">
+    <value>代理端口：</value>
   </data>
 </root>

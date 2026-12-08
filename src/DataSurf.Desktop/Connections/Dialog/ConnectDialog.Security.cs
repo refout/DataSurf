@@ -209,6 +209,12 @@ internal sealed partial class ConnectDialog
         var userRow = Pair(Ui.T("Username"), _sshUser, Ui.T("SSH Auth Method"), _sshAuth, ConnectDialogParity.SecondFieldWidth);
         var proxyTypeRow = WideRow(Ui.T("Proxy Type"), _proxyKind);
         var proxyAuthRow = WideRow(Ui.T("Proxy Auth Type"), _proxyAuthType);
+        var proxySection = Section(
+            Ui.T("Proxy Group Title"),
+            proxyTypeRow,
+            _proxyHostRow,
+            proxyAuthRow,
+            _proxyCredentialsRow);
 
         var panel = Group(
             configRow,
@@ -217,10 +223,7 @@ internal sealed partial class ConnectDialog
             userRow,
             _sshPasswordRow,
             _sshKeyRow,
-            proxyTypeRow,
-            _proxyHostRow,
-            proxyAuthRow,
-            _proxyCredentialsRow);
+            proxySection);
         return panel;
     }
 

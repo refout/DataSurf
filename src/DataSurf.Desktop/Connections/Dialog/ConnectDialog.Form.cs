@@ -125,12 +125,15 @@ internal sealed partial class ConnectDialog : Window
     }
 
     private static Control Pair(string leftLabel, Control left, string? rightLabel, Control right, double rightWidth)
+        => Pair(leftLabel, left, rightLabel, right, rightWidth, ConnectDialogParity.LabelColumnWidth);
+
+    private static Control Pair(string leftLabel, Control left, string? rightLabel, Control right, double rightWidth, double labelWidth)
     {
         left.VerticalAlignment = VerticalAlignment.Center;
         right.VerticalAlignment = VerticalAlignment.Center;
         var grid = new Avalonia.Controls.Grid
         {
-            ColumnDefinitions = new ColumnDefinitions(ConnectDialogParity.LabelColumnWidth + ",*,Auto," + rightWidth),
+            ColumnDefinitions = new ColumnDefinitions(labelWidth + ",*,Auto," + rightWidth),
         };
 
         var firstLabel = MakeLabel(leftLabel);

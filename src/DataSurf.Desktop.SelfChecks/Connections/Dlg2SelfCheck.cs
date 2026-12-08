@@ -225,7 +225,7 @@ internal static class Dlg2SelfCheck
         }
 
         await Task.Delay(400);
-        await RenderAsync(dialog, shot, 1.0);
+        await RenderAsync(dialog, shot, 1.0, 0);
         Console.WriteLine("SHOT=" + shot + " 1440x900 dlg2");
     }
 
@@ -244,9 +244,15 @@ internal static class Dlg2SelfCheck
         }
 
         var state = Environment.GetEnvironmentVariable("DS_UI_DLG2_STATE") ?? string.Empty;
+        var scrollToEnd = false;
         if (state.Equals("transport", StringComparison.OrdinalIgnoreCase))
         {
             dialog.EnableTransportGroups();
+        }
+        else if (state.Equals("transport-bottom", StringComparison.OrdinalIgnoreCase))
+        {
+            dialog.EnableTransportGroups();
+            scrollToEnd = true;
         }
         else if (state.Equals("success", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(connectionString))
         {
@@ -269,11 +275,11 @@ internal static class Dlg2SelfCheck
 
         dialog.ShowPageForTest(page);
         await Task.Delay(300);
-        await RenderAsync(dialog, shotPath, scale);
+        await RenderAsync(dialog, shotPath, scale, page, scrollToEnd);
         Console.WriteLine("SHOT=" + shotPath + " dlg2 page=" + page + " scale=" + scale);
     }
 
-    private static async Task RenderAsync(ConnectDialog dialog, string path, double scale)
+    private static async Task RenderAsync(ConnectDialog dialog, string path, double scale, int page, bool scrollToEnd = false)
     {
         var logicalWidth = dialog.Width > 0 ? dialog.Width : 880.0;
         var logicalHeight = dialog.Height > 0 ? dialog.Height : 640.0;
@@ -283,6 +289,16 @@ internal static class Dlg2SelfCheck
 
         dialog.Measure(new Size(logicalWidth, logicalHeight));
         dialog.Arrange(new Rect(0, 0, logicalWidth, logicalHeight));
+        if (scrollToEnd)
+        {
+            dialog.ScrollPageToEndForTest(page);
+            // 滚动偏移需要再走一次布局才能落到内容定位上。
+            dialog.InvalidateArrange();
+            dialog.Measure(new Size(logicalWidth, logicalHeight));
+            dialog.Arrange(new Rect(0, 0, logicalWidth, logicalHeight));
+            await Task.Delay(50);
+        }
+
         using var bitmap = new RenderTargetBitmap(new PixelSize(pixelWidth, pixelHeight), new Vector(96 * scale, 96 * scale));
         bitmap.Render(dialog);
         bitmap.Save(path, PngBitmapEncoderOptions.Default);
