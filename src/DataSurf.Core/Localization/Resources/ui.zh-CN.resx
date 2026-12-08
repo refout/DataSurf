@@ -2869,7 +2869,7 @@
     <value>筛选历史大小</value>
   </data>
   <data name="Grid Row Pill">
-    <value>{0} 行 ⋮</value>
+    <value>{0} 行</value>
   </data>
   <data name="Grid Row Count Text">
     <value>{0} 行</value>

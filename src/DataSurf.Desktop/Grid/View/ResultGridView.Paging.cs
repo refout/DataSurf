@@ -130,11 +130,11 @@ internal sealed partial class ResultGridView
 
     private void SyncPagingSizeBar()
     {
-        if (_pagingSizeBar is not null)
+        if (_rowCountPill is not null)
         {
-            _pagingSizeBar.PageSize = PageSize;
-            _pagingSizeBar.DefaultPageSize = DefaultPageSize;
-            _pagingSizeBar.Refresh();
+            _rowCountPill.PageSize = PageSize;
+            _rowCountPill.DefaultPageSize = DefaultPageSize;
+            _rowCountPill.Refresh();
         }
     }
 

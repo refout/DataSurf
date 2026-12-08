@@ -127,7 +127,7 @@ public sealed class GridParityTests
     [Fact]
     public void 状态栏胶囊与SUM文本格式对齐()
     {
-        Assert.Equal("3 行 ⋮", GridStatusText.Pill(3));
+        Assert.Equal("3 行", GridStatusText.Pill(3));
         Assert.Equal("SUM: 115.25  6 个单元  3 行", GridStatusText.Sum("115.25", 6, 3));
     }
 
