@@ -10,11 +10,11 @@ namespace DataSurf.Ui.Tests;
 /// </summary>
 public sealed class GridHeaderSelectionUiTests
 {
-    private static readonly string[] ExpectedHeaders =
+    private static readonly string[] ExpectedTopLevelHeaders =
     [
-        "复制列名称", "选择列", "固定列", "将列及之前的列固定", "隐藏列", "隐藏其他列",
-        "管理列", "列值透视图", "重置列宽", "使列适应窗口", "ORDER BY 升序", "ORDER BY 降序",
-        "添加到 ORDER BY 升序", "添加到 ORDER BY 降序", "设置本地筛选器…", "清除排序", "设置高亮显示语言",
+        "复制列名称", "选择列", "固定列", "将此列及之前的列固定", "隐藏列", "隐藏其他列",
+        "管理列…", "使列适应窗口", "重置列宽", "ORDER BY", "添加到 ORDER BY",
+        "设置本地筛选器", "清除排序", "设置高亮显示语言…", "更改显示类型",
     ];
 
     [Fact]
@@ -22,27 +22,54 @@ public sealed class GridHeaderSelectionUiTests
     {
         var items = ResultGridView.HeaderMenuSpec;
 
-        Assert.Equal(17, items.Count);
-        Assert.Equal(ExpectedHeaders, items.Select(static item => item.Header).ToArray());
+        Assert.Equal(15, items.Count);
+        Assert.Equal(ExpectedTopLevelHeaders, items.Select(static item => item.Header).ToArray());
     }
 
     [Fact]
-    public void 表头菜单两项未落地功能置灰且原因非空()
+    public void 两个分组标题不可点子项次序与文案一致()
     {
-        var disabled = ResultGridView.HeaderMenuSpec.Where(static item => !item.Enabled).ToArray();
+        var groups = ResultGridView.HeaderMenuSpec.Where(static item => item.IsGroupHeader).ToArray();
+
+        Assert.Equal(new[] { "OrderByGroup", "AddToOrderByGroup" },
+            groups.Select(static item => item.Key).ToArray());
+        Assert.Equal(new[] { "升序", "降序" }, groups[0].Children.Select(static item => item.Header).ToArray());
+        Assert.Equal(new[] { "升序", "降序" }, groups[1].Children.Select(static item => item.Header).ToArray());
+
+        foreach (var group in groups)
+        {
+            Assert.False(group.IsEffectiveEnabled(hasActiveOrder: true));
+        }
+    }
+
+    [Fact]
+    public void 表头菜单未落地功能置灰且原因非空()
+    {
+        var leaves = ColumnHeaderMenuItem.AllLeaves;
+        var disabled = leaves.Where(static item => !item.Enabled).ToArray();
 
         Assert.Equal(
-            new[] { "PivotValues", "HighlightLanguage" },
+            new[] { "HighlightLanguage", "ChangeDisplayType" },
             disabled.Select(static item => item.Key).ToArray());
         foreach (var item in disabled)
         {
             Assert.False(string.IsNullOrWhiteSpace(item.DisableReason));
         }
 
-        foreach (var item in ResultGridView.HeaderMenuSpec.Where(static item => item.Enabled))
+        foreach (var item in leaves.Where(static leaf => !leaf.RequiresActiveOrder && leaf.Enabled))
         {
             Assert.Null(item.DisableReason);
         }
+    }
+
+    [Fact]
+    public void 无排序时清除排序置灰且原因非空有排序时可点()
+    {
+        var clearSort = ColumnHeaderMenuItem.AllLeaves.First(static item => item.Key == "ClearSort");
+
+        Assert.False(clearSort.IsEffectiveEnabled(hasActiveOrder: false));
+        Assert.False(string.IsNullOrWhiteSpace(clearSort.DisableReason));
+        Assert.True(clearSort.IsEffectiveEnabled(hasActiveOrder: true));
     }
 
     [Fact]

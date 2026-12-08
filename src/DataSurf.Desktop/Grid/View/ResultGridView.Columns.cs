@@ -398,6 +398,30 @@ internal sealed partial class ResultGridView
         StatusRequested?.Invoke(Ui.T("Grid Default Widths Restored"));
     }
 
+    /// <summary>只恢复当前列的默认列宽；列头菜单「重置列宽」与 Ctrl+Alt+Shift+左箭头走这一个入口。</summary>
+    private void ResetCurrentColumnWidth()
+    {
+        var index = CurrentColumnIndex;
+        if (index < 0)
+        {
+            StatusRequested?.Invoke(Ui.T("Grid Select Column Before Reset Width"));
+            return;
+        }
+
+        var column = _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index);
+        if (column is null)
+        {
+            return;
+        }
+
+        if (_defaultWidths.TryGetValue(index, out var width))
+        {
+            column.Width = new DataGridLength(width);
+        }
+
+        StatusRequested?.Invoke(Ui.T("Grid Column Width Reset Applied"));
+    }
+
     /// <summary>按本列已载入行内容（含列头显示名）估算最大宽度并固定到该列；宽度上下限 48～480px。</summary>
     private void FitColumnWidthToViewport(int index)
     {

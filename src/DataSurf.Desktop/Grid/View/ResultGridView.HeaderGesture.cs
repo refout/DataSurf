@@ -93,11 +93,64 @@ internal sealed partial class ResultGridView
         return true;
     }
 
-    /// <summary>修饰键快照转 Core 手势判定输入。</summary>
-    private static HeaderModifiers ReadModifiers(KeyModifiers modifiers) => new(
-        modifiers.HasFlag(KeyModifiers.Alt),
-        modifiers.HasFlag(KeyModifiers.Shift),
-        modifiers.HasFlag(KeyModifiers.Control));
+    /// <summary>Ctrl+W 选中当前列；命中按键组合返回已处理。</summary>
+    internal bool TryHandleSelectColumnKey(KeyEventArgs e)
+    {
+        if (e.Key != Key.W || !e.KeyModifiers.HasFlag(KeyModifiers.Control)
+            || e.KeyModifiers.HasFlag(KeyModifiers.Alt) || e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+        {
+            return false;
+        }
+
+        e.Handled = true;
+        SelectCurrentColumn();
+        return true;
+    }
+
+    /// <summary>Alt+Shift+↑ / Alt+Shift+↓ 对当前列整份排序（升 / 降）；命中按键组合返回已处理。</summary>
+    internal bool TryHandleOrderKey(KeyEventArgs e)
+    {
+        if (!e.KeyModifiers.HasFlag(KeyModifiers.Alt) || !e.KeyModifiers.HasFlag(KeyModifiers.Shift)
+            || e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        {
+            return false;
+        }
+
+        switch (e.Key)
+        {
+            case Key.Up:
+                e.Handled = true;
+                SortCurrentColumn(descending: false);
+                return true;
+            case Key.Down:
+                e.Handled = true;
+                SortCurrentColumn(descending: true);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /// <summary>Ctrl+Alt+Shift+左箭头重置当前列宽；命中按键组合返回已处理。</summary>
+    internal bool TryHandleResetWidthKey(KeyEventArgs e)
+    {
+        if (e.Key != Key.Left || !e.KeyModifiers.HasFlag(KeyModifiers.Control)
+            || !e.KeyModifiers.HasFlag(KeyModifiers.Alt) || !e.KeyModifiers.HasFlag(KeyModifiers.Shift))
+        {
+            return false;
+        }
+
+        e.Handled = true;
+        ResetCurrentColumnWidth();
+        return true;
+    }
+
+    /// <summary>列头菜单相关快捷键派发：选中列 / 排序 / 重置列宽 / 清除排序；命中任一返回已处理。</summary>
+    internal bool TryHandleHeaderMenuKeys(KeyEventArgs e) =>
+        TryHandleSelectColumnKey(e)
+        || TryHandleOrderKey(e)
+        || TryHandleResetWidthKey(e)
+        || TryHandleClearSortKey(e);
 
     /// <summary>
     /// 顶部 ORDER BY 条按生效顺序渲染：`amount` / `amount DESC`；多列按追加次序。

@@ -44,6 +44,13 @@ internal static class KeymapCatalog
         new("grid.bool.generated", "Grid Boolean Generated", "Keymap Group Grid", ["G", "G", "G"]),
         new("grid.bool.computed", "Grid Boolean Computed", "Keymap Group Grid", ["C", "C", "C"]),
         new("grid.manage.columns", "Grid Manage Columns", "Keymap Group Grid", ["Ctrl+F12", "Ctrl+F12", "Ctrl+F12"]),
+        new("grid.select.column", "Keymap Grid Select Column", "Keymap Group Grid", ["Ctrl+W", "Ctrl+W", "Ctrl+W"]),
+        new("grid.order.ascending", "Keymap Grid Order Ascending", "Keymap Group Grid", ["Alt+Shift+Up", "Alt+Shift+Up", "Alt+Shift+Up"]),
+        new("grid.order.descending", "Keymap Grid Order Descending", "Keymap Group Grid", ["Alt+Shift+Down", "Alt+Shift+Down", "Alt+Shift+Down"]),
+        new("grid.addtoorderby.ascending", "Keymap Grid Add To Order By Ascending", "Keymap Group Grid", ["Alt+Click", "Alt+Click", "Alt+Click"]),
+        new("grid.addtoorderby.descending", "Keymap Grid Add To Order By Descending", "Keymap Group Grid", ["Alt+Double Click", "Alt+Double Click", "Alt+Double Click"]),
+        new("grid.reset.column.width", "Keymap Grid Reset Column Width", "Keymap Group Grid", ["Ctrl+Alt+Shift+Left", "Ctrl+Alt+Shift+Left", "Ctrl+Alt+Shift+Left"]),
+        new("grid.clear.sort", "Keymap Grid Clear Sort", "Keymap Group Grid", ["Ctrl+Alt+Shift+Backspace", "Ctrl+Alt+Shift+Backspace", "Ctrl+Alt+Shift+Backspace"]),
     ];
 
     /// <summary>分组展示顺序；未出现在此列表的分组按目录顺序追加。</summary>

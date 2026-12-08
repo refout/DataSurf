@@ -221,7 +221,7 @@ internal sealed partial class ResultGridView
             return;
         }
 
-        if (TryHandleClearSortKey(e))
+        if (TryHandleHeaderMenuKeys(e))
         {
             return;
         }

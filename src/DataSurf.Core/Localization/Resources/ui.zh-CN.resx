@@ -2695,7 +2695,7 @@
     <value>固定列</value>
   </data>
   <data name="Grid Column Pin Through">
-    <value>将列及之前的列固定</value>
+    <value>将此列及之前的列固定</value>
   </data>
   <data name="Grid Column Hide">
     <value>隐藏列</value>
@@ -2704,7 +2704,7 @@
     <value>隐藏其他列</value>
   </data>
   <data name="Grid Column Manage">
-    <value>管理列</value>
+    <value>管理列…</value>
   </data>
   <data name="Grid Manage Columns">
     <value>管理列</value>
@@ -2721,41 +2721,95 @@
   <data name="Grid No Columns To Manage">
     <value>当前结果集没有可管理的列</value>
   </data>
-  <data name="Grid Column Pivot Values">
-    <value>列值透视图</value>
-  </data>
   <data name="Grid Column Reset Width">
     <value>重置列宽</value>
   </data>
   <data name="Grid Column Fit To Viewport">
     <value>使列适应窗口</value>
   </data>
-  <data name="Grid Column Order Ascending">
-    <value>ORDER BY 升序</value>
+  <data name="Grid Column Group Order By">
+    <value>ORDER BY</value>
   </data>
-  <data name="Grid Column Order Descending">
-    <value>ORDER BY 降序</value>
+  <data name="Grid Column Group Add To Order By">
+    <value>添加到 ORDER BY</value>
   </data>
-  <data name="Grid Column Add To Order By Ascending">
-    <value>添加到 ORDER BY 升序</value>
+  <data name="Grid Column Ascending">
+    <value>升序</value>
   </data>
-  <data name="Grid Column Add To Order By Descending">
-    <value>添加到 ORDER BY 降序</value>
+  <data name="Grid Column Descending">
+    <value>降序</value>
   </data>
   <data name="Grid Column Local Filter">
-    <value>设置本地筛选器…</value>
+    <value>设置本地筛选器</value>
   </data>
   <data name="Grid Column Clear Sort">
     <value>清除排序</value>
   </data>
-  <data name="Grid Column Highlight Language">
-    <value>设置高亮显示语言</value>
+  <data name="Grid Column Clear Sort Disabled Reason">
+    <value>当前没有生效的排序，无可清除的排序条件。</value>
   </data>
-  <data name="Grid Column Pivot Disabled Reason">
-    <value>透视图视图尚未接入，待桌面 UI 槽位补齐</value>
+  <data name="Grid Column Highlight Language">
+    <value>设置高亮显示语言…</value>
   </data>
   <data name="Grid Column Highlight Language Disabled Reason">
     <value>当前列语言仅作文本着色，尚未提供语言切换入口</value>
+  </data>
+  <data name="Grid Column Change Display Type">
+    <value>更改显示类型</value>
+  </data>
+  <data name="Grid Column Change Display Type Disabled Reason">
+    <value>显示类型切换尚未接入，子菜单条目待落位。</value>
+  </data>
+  <data name="Grid Shortcut Select Column">
+    <value>Ctrl+W</value>
+  </data>
+  <data name="Grid Shortcut Manage Columns">
+    <value>Ctrl+F12</value>
+  </data>
+  <data name="Grid Shortcut Reset Column Width">
+    <value>Ctrl+Alt+Shift+向左箭头</value>
+  </data>
+  <data name="Grid Shortcut Order Ascending">
+    <value>Alt+Shift+向上箭头</value>
+  </data>
+  <data name="Grid Shortcut Order Descending">
+    <value>Alt+Shift+向下箭头</value>
+  </data>
+  <data name="Grid Shortcut Add Ascending">
+    <value>Alt+单击</value>
+  </data>
+  <data name="Grid Shortcut Add Descending">
+    <value>Alt+双击</value>
+  </data>
+  <data name="Grid Shortcut Clear Sort">
+    <value>Ctrl+Alt+Shift+Backspace</value>
+  </data>
+  <data name="Keymap Grid Select Column">
+    <value>选择列</value>
+  </data>
+  <data name="Keymap Grid Order Ascending">
+    <value>ORDER BY 升序</value>
+  </data>
+  <data name="Keymap Grid Order Descending">
+    <value>ORDER BY 降序</value>
+  </data>
+  <data name="Keymap Grid Add To Order By Ascending">
+    <value>添加到 ORDER BY 升序</value>
+  </data>
+  <data name="Keymap Grid Add To Order By Descending">
+    <value>添加到 ORDER BY 降序</value>
+  </data>
+  <data name="Keymap Grid Reset Column Width">
+    <value>重置列宽</value>
+  </data>
+  <data name="Keymap Grid Clear Sort">
+    <value>清除排序</value>
+  </data>
+  <data name="Grid Select Column Before Reset Width">
+    <value>请先选中列，再重置列宽。</value>
+  </data>
+  <data name="Grid Column Width Reset Applied">
+    <value>列宽已恢复为默认值。</value>
   </data>
   <data name="Grid Filter Popup Title">
     <value>{0} 的本地筛选器</value>

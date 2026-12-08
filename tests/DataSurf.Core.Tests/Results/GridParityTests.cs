@@ -6,30 +6,38 @@ namespace DataSurf.Core.Tests.Results;
 /// <summary>DataGrip 2026.3 网格列头 / 筛选浮层 / 状态栏口径的纯规则回归。</summary>
 public sealed class GridParityTests
 {
-    private static readonly string[] ExpectedHeaders =
+    private static readonly string[] ExpectedTopLevelHeaders =
     [
-        "复制列名称", "选择列", "固定列", "将列及之前的列固定", "隐藏列", "隐藏其他列",
-        "管理列", "列值透视图", "重置列宽", "使列适应窗口", "ORDER BY 升序", "ORDER BY 降序",
-        "添加到 ORDER BY 升序", "添加到 ORDER BY 降序", "设置本地筛选器…", "清除排序", "设置高亮显示语言",
+        "复制列名称", "选择列", "固定列", "将此列及之前的列固定", "隐藏列", "隐藏其他列",
+        "管理列…", "使列适应窗口", "重置列宽", "ORDER BY", "添加到 ORDER BY",
+        "设置本地筛选器", "清除排序", "设置高亮显示语言…", "更改显示类型",
     ];
 
     [Fact]
-    public void 列头菜单固定十七项且顺序与实拍一致()
+    public void 列头菜单十五个顶层行且顺序与实拍一致()
     {
         var items = ColumnHeaderMenuItem.Items;
 
-        Assert.Equal(17, items.Count);
-        Assert.Equal(ExpectedHeaders, items.Select(static item => item.Header).ToArray());
+        Assert.Equal(15, items.Count);
+        Assert.Equal(ExpectedTopLevelHeaders, items.Select(static item => item.Header).ToArray());
     }
 
     [Fact]
     public void 菜单项键唯一且禁用项必须带原因()
     {
-        var items = ColumnHeaderMenuItem.Items;
+        var all = ColumnHeaderMenuItem.Items
+            .SelectMany(static item => item.IsGroupHeader ? item.Children.Prepend(item) : new[] { item })
+            .ToArray();
 
-        Assert.Equal(items.Select(static item => item.Key).Distinct().Count(), items.Count);
-        foreach (var item in items)
+        Assert.Equal(all.Select(static item => item.Key).Distinct().Count(), all.Length);
+        foreach (var item in ColumnHeaderMenuItem.AllLeaves)
         {
+            if (item.RequiresActiveOrder)
+            {
+                Assert.False(string.IsNullOrWhiteSpace(item.DisableReason));
+                continue;
+            }
+
             if (item.Enabled)
             {
                 Assert.Null(item.DisableReason);
