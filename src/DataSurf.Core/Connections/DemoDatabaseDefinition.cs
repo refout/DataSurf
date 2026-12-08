@@ -17,6 +17,7 @@ public sealed record DemoTableSeed(
 /// </summary>
 public static class DemoDatabaseDefinition
 {
+    /// <summary>内置示例库在磁盘上的文件名。</summary>
     public const string DemoFileName = "datasurf-demo.db";
 
     /// <summary>示例库文件落在用户数据目录的 demo 子目录下，不污染源库。</summary>
@@ -27,8 +28,12 @@ public static class DemoDatabaseDefinition
         return Path.Combine(directory, DemoFileName);
     }
 
+    /// <summary>内置示例库包含的全部演示表（列定义与样例行）。</summary>
     public static IReadOnlyList<DemoTableSeed> Tables { get; } = BuildTables();
 
+    /// <summary>按 SQLite 方言生成某张演示表的建表语句。</summary>
+    /// <param name="seed">演示表的列定义与样例数据。</param>
+    /// <returns>对应表的 CREATE TABLE 语句。</returns>
     public static string CreateTableSql(DemoTableSeed seed) =>
         TableDdlGenerator.CreateTable("main", seed.Name, seed.Columns, new SqliteSqlDialect());
 

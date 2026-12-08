@@ -13,6 +13,8 @@ public sealed class ConnectionStore
     private readonly string _credentialsPath;
     private readonly string _directory;
 
+    /// <summary>以指定用户数据目录构造连接存储；连接与凭据分别落在该目录下的 JSON 文件。</summary>
+    /// <param name="directory">连接与凭据 JSON 所在的目录。</param>
     public ConnectionStore(string directory)
     {
         _directory = directory;
@@ -20,8 +22,11 @@ public sealed class ConnectionStore
         _credentialsPath = Path.Combine(directory, "credentials.json");
     }
 
+    /// <summary>用户数据目录下的默认连接存储实例。</summary>
     public static ConnectionStore Default { get; } = new(DefaultDirectory());
 
+    /// <summary>解析连接数据所在的默认目录：优先 ApplicationData，取不到时退回用户主目录下的 .config。</summary>
+    /// <returns>DataSurf 配置目录的完整路径。</returns>
     public static string DefaultDirectory()
     {
         var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
@@ -33,6 +38,8 @@ public sealed class ConnectionStore
         return Path.Combine(appData, "DataSurf");
     }
 
+    /// <summary>读取全部已保存连接，并补齐每条是否持有密码的标记。</summary>
+    /// <returns>已保存连接列表；文件缺失或损坏时返回空列表。</returns>
     public IReadOnlyList<SavedConnection> List()
     {
         var entries = ReadConnections();
@@ -45,6 +52,9 @@ public sealed class ConnectionStore
             .ToArray();
     }
 
+    /// <summary>按 id 或名称（不区分大小写）查找一条已保存连接。</summary>
+    /// <param name="nameOrId">连接 id 或显示名称。</param>
+    /// <returns>命中的连接；未找到时为 null。</returns>
     public SavedConnection? Find(string nameOrId)
     {
         var entries = List();
@@ -52,6 +62,13 @@ public sealed class ConnectionStore
             ?? entries.FirstOrDefault(entry => string.Equals(entry.Name, nameOrId, StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>保存一条连接：连接串里剥离密码后落盘，各类密码按是否需要分别写入凭据库；同 id 既有条目被覆盖。</summary>
+    /// <param name="connection">要保存的连接定义。</param>
+    /// <param name="databasePassword">数据库密码；为空时取连接串里内联的密码。</param>
+    /// <param name="sshPassword">SSH 隧道密码，为空则不写入。</param>
+    /// <param name="proxyPassword">代理密码，为空则不写入。</param>
+    /// <param name="saveDatabasePassword">是否保存数据库密码；false 时清掉既有数据库密码。</param>
+    /// <returns>落盘后的连接定义，含最新的密码持有标记。</returns>
     public SavedConnection Save(
         SavedConnection connection,
         string? databasePassword = null,
@@ -107,6 +124,9 @@ public sealed class ConnectionStore
         WriteCredentials(new Dictionary<string, (string Value, bool Protected)>());
     }
 
+    /// <summary>按 id 或名称删除一条连接及其关联的数据库、SSH、代理凭据。</summary>
+    /// <param name="nameOrId">要删除的连接 id 或显示名称。</param>
+    /// <returns>删到条目时为 true；列表里没有该连接时为 false。</returns>
     public bool Remove(string nameOrId)
     {
         var target = Find(nameOrId);
