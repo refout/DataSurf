@@ -286,6 +286,8 @@ internal static class Dlg2SelfCheck
         var pixelHeight = (int)Math.Round(logicalHeight * scale);
         await Task.Delay(50);
 
+        dialog.Measure(new Size(logicalWidth, logicalHeight));
+        dialog.Arrange(new Rect(0, 0, logicalWidth, logicalHeight));
         using var bitmap = new RenderTargetBitmap(new PixelSize(pixelWidth, pixelHeight), new Vector(96 * scale, 96 * scale));
         bitmap.Render(dialog);
         bitmap.Save(path, PngBitmapEncoderOptions.Default);

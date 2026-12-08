@@ -39,7 +39,7 @@ internal sealed partial class ConnectDialog : Window
 
     /// <summary>自检用：取指定分页宿主。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
-    internal ScrollViewer PageHostForTest(int index) => _pages[Math.Clamp(index, 0, _pages.Length - 1)];
+    internal Control PageHostForTest(int index) => _pages[Math.Clamp(index, 0, _pages.Length - 1)];
 
     /// <summary>自检用：General 底部驱动只读行文案。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
@@ -56,6 +56,45 @@ internal sealed partial class ConnectDialog : Window
     /// <summary>自检用：往属性表加一行。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal void AddPropertyRowForTest(string key, string value) => AddPropertyRow(key, value);
+
+    /// <summary>自检用：高级页当前属性行（键、值、是否已设置、是否用户定义）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IReadOnlyList<(string Key, string Value, bool IsSet, bool IsUserDefined)> AdvancedRowsForTest() =>
+        _properties.Select(property =>
+        {
+            var key = property.KeyBox?.Text ?? property.Key;
+            var value = property.ValueBox.Text ?? property.Value;
+            var isSet = property.IsUserDefined || !string.IsNullOrWhiteSpace(value);
+            return (key, value, isSet, property.IsUserDefined);
+        }).ToArray();
+
+    /// <summary>自检用：按当前排序选中高级页指定行。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SelectAdvancedRowForTest(int index)
+    {
+        var sorted = _properties.ToList();
+        sorted.Sort(CompareProperties);
+        if (index >= 0 && index < sorted.Count)
+        {
+            SelectProperty(sorted[index]);
+        }
+    }
+
+    /// <summary>自检用：就地改写高级页指定行的值。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetAdvancedValueForTest(int index, string value)
+    {
+        var sorted = _properties.ToList();
+        sorted.Sort(CompareProperties);
+        if (index >= 0 && index < sorted.Count)
+        {
+            sorted[index].ValueBox.Text = value;
+        }
+    }
+
+    /// <summary>自检用：删除高级页当前选中行。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void RemoveSelectedAdvancedRowForTest() => RemoveSelectedProperty();
 
     /// <summary>自检用：读取 VM options 文本。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
@@ -86,7 +125,7 @@ internal sealed partial class ConnectDialog : Window
 
     /// <summary>自检用：常规分页宿主（布局对齐断言读 Bounds 用）。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
-    internal ScrollViewer GeneralPageForTest => _pages[0];
+    internal Control GeneralPageForTest => _pages[0];
 
     /// <summary>自检用：左栏草稿列表的直接子项（分组标题与条目行）。</summary>
     // 仅供测试/自检使用：产品代码不得调用。

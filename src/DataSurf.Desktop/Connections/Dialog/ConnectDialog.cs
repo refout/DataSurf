@@ -110,7 +110,7 @@ internal sealed partial class ConnectDialog : Window
     private readonly StackPanel _tlsFields;
     private readonly StackPanel _proxyFields;
     private readonly PageTabStrip _nav;
-    private readonly ScrollViewer[] _pages;
+    private readonly Control[] _pages;
     private Control? _connectionTypeSwitch;
     private int _connectionTypeIndex;
     private readonly Button _applyButton;
@@ -493,6 +493,7 @@ internal sealed partial class ConnectDialog : Window
             UpdateFields();
             UpdateTitle();
             RefreshDriverRow();
+            RefreshAdvanced();
             MarkDirty();
         };
         _authMethod.SelectionChanged += (_, _) => MarkDirty();
