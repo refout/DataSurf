@@ -226,7 +226,7 @@ internal sealed class PostgresSession : RelationalSession
                (coalesce(c.is_identity, 'NO') = 'YES' or coalesce(c.column_default, '') like 'nextval%') as is_identity,
                col_description((quote_ident(c.table_schema) || '.' || quote_ident(c.table_name))::regclass, c.ordinal_position) as comment,
                c.column_default,
-               att.attgenerated
+               att.attgenerated::text
         from information_schema.columns c
         join pg_namespace n on n.nspname = c.table_schema
         join pg_class cl on cl.relname = c.table_name and cl.relnamespace = n.oid
@@ -519,7 +519,7 @@ internal sealed class PostgresSession : RelationalSession
     {
         await using var command = Connection.CreateCommand();
         command.CommandText = """
-            select t.typtype,
+            select t.typtype::text,
                    format_type(t.typbasetype, t.typtypmod),
                    t.typnotnull,
                    t.typdefault,
