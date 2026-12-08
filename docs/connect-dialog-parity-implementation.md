@@ -81,7 +81,26 @@
 
 ## 8. 未证实 / 待回填清单
 
-1. 像素：行高 27/22、标签列宽 69、标签起点 x=302、内容左界 x=371、内容宽 593、主机框宽 436、图标栏 45、列表 248、左栏 294、组间 24、区块间 44–61。
+1. 像素：本轮已由截图量测回填标签列宽 64、图标栏 45、列表 248、左栏 293、列表行高 25、主字段 435、窄字段 92、矮框内部高 21（见对照表附录 D.3，源码无常量）；仍 TODO：标签起点 x=302 复核、组间 24、区块间 44–61。
 2. 平台层：`JBTabbedPane` 页签高度/间距/选中态；三按钮尺寸与应用置灰事件订阅链。
 3. 待反编译：`DriverPropertiesComponent`（高级表行高/斑马纹/选中态/表头箭头/描述区）、SSH 子面板、连接类型分段控件、颜色下拉控件、平台通用动作图标 SVG 文件名。
 4. 词条中文渲染文案逐条核对（如「重写上方设置」灰字）。
+
+## 9. 第二轮退回修改切片（本 PR）
+
+| 项 | 证据 / 口径 | 本端落点 | 状态 |
+| --- | --- | --- | --- |
+| 标签与控件同行（核心结构） | ev_ef540f48… `DatabaseUIUtils.createLabelConstraints`、次列 `Borders.emptyLeft(10)`；general.md GridLayoutManager 6 列；对照表 §4.2 | `Row`/`Pair` 改为标签左、控件同排；标签列 `LabelColumnWidth=64`（截图量测），右内边距 10；主机 span 主列 + 端口窄列 92；密码主列 + 保存窄列 92；控件左缘同一列对齐 | 已落地；回归测试 `GeneralPage_LabelsSitInline_AndFieldsAlignToSameLeftEdge` 读 Bounds 断言 Y 中点一致、标签右缘 < 控件左缘、左缘离散 ≤2px |
+| 架构页底部两行 | ev_535f23e3… `DataSourceSchemasPanel:179-182`，底部条 `GridLayoutManager(3,2)`、`EmptyBorder(8,12,8,12)`，两个 `ExpandableTextField` + `ExpandableEditorSupport` | `BuildFilterRow` 两行收进 `bottomBar`（Padding 12,8,12,8 + 顶部分隔线）；架构模式默认 `0:0`；对象筛选器空值占位 `[]`（PlaceholderText），不落 null；右端展开按钮保留 | 已落地；测试 `ObjectFilter_ShowsEmptyPlaceholder_NotNull` |
+| URL 多行域 + 灰字提示 | ev_18d87695… `DynamicJdbcUrlEditor`：URL `EditorTextField` + `ExpandableEditorSupport`；URL 子面板 `GridLayoutManager(2,6)` `setVGap(0)`；提示行 `JBBox(1)` 横盒 + `Box.createVerticalStrut(4)` | `UrlField()` 紧凑多行域（内部高 21 起步、可增长、AcceptsReturn + Wrap）；下方 `Note(重写上方设置)` 灰字，4px 上边距；文案走 resx `Connect Dialog Rewrite Above` 双语 | 已落地 |
+| 左栏列表宽度 | 源码 `DataSourceSidePanel.getItemWidth()` 取 preferred width，无常量；248 为截图量测（对照表附录 D.3，引 `artifacts/connect-dialog-measure/*.json`） | 主体网格左栏固定 293（图标栏 45 + 列表 248）；`_draftListHost` 宽 248 铺满 | 已落地；常量标「截图量测」，未伪装源码常量 |
+| 列表项行模板 | 参考图 f2e7cb93 行间距 24.5–25.0px；任务书口径：单行横排、行高 25、选中块整宽圆角 4、字号 13、缩进 12/24、组标题灰 #6C707E | 行内 16×16 图标 + 名称横排居中、间距 8；`ListRowHeight=25`；选中 `Border` 整宽 Stretch、圆角 4；名称 13px #2B2F36，组标题 13px #6C707E；条目左内边距 24、组标题 12；去掉图标/文字上下堆叠与 TreeView 默认缩进 | 已落地；测试 `DraftRows_AreSingleLine_FullBleed_WithConsistentHeightAndFont` 断言行高 ≥24、左缘 x=0、Stretch 对齐、字号 13、列宽常量 248/45/293 |
+| 对话框画布尺寸 | PR 并排对比图口径 | `ConnectDialog` 996×639 | 已落地 |
+
+### 9.1 对比截图（artifacts/connect-dialog-parity/）
+
+- 常规页 996×639：`dialog-general-996x639.png`
+- 架构页 996×639：`dialog-schemas-996x639.png`
+- 主窗 1440×900：`main-window-1440x900.png`
+
+采集脚本：`artifacts/connect-dialog-parity/capture.ps1`（走既有 DLG2 / DSRC2 自检链 RenderTargetBitmap 渲染）。

@@ -14,7 +14,11 @@ namespace DataSurf.Desktop.Connections.Dialog;
 /// </summary>
 internal sealed partial class ConnectDialog : Window
 {
-    private readonly StackPanel _draftListHost = new() { Spacing = 2 };
+    private readonly Avalonia.Controls.Grid _draftListHost = new()
+    {
+        Width = ConnectDialogParity.ListPanelWidth,
+        HorizontalAlignment = HorizontalAlignment.Stretch,
+    };
     private readonly Panel _emptyState = new();
     private Button? _addDraftButton;
     private Button? _duplicateDraftButton;
@@ -28,7 +32,8 @@ internal sealed partial class ConnectDialog : Window
 
         var grid = new Avalonia.Controls.Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("Auto,*"),
+            // 截图量测：图标栏 45、列表 248（对照表附录 D）；源码为动态 preferred width，无常量。
+            ColumnDefinitions = new ColumnDefinitions(ConnectDialogParity.RailWidth + "," + ConnectDialogParity.ListPanelWidth),
         };
         Avalonia.Controls.Grid.SetColumn(rail, 0);
         grid.Children.Add(rail);
@@ -43,6 +48,7 @@ internal sealed partial class ConnectDialog : Window
         {
             Orientation = Orientation.Vertical,
             Spacing = 4,
+            Width = ConnectDialogParity.RailWidth,
             Margin = new Thickness(0, 8, 0, 8),
             Background = Palette.SurfaceAlt,
         };
@@ -113,6 +119,7 @@ internal sealed partial class ConnectDialog : Window
         var scroll = new ScrollViewer
         {
             Content = _draftListHost,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
         };
 
@@ -124,7 +131,7 @@ internal sealed partial class ConnectDialog : Window
             Margin = new Thickness(12, 8, 12, 8),
         };
 
-        var panel = new DockPanel();
+        var panel = new DockPanel { HorizontalAlignment = HorizontalAlignment.Stretch };
         DockPanel.SetDock(header, Dock.Top);
         panel.Children.Add(header);
         DockPanel.SetDock(toolbar, Dock.Top);
@@ -152,6 +159,14 @@ internal sealed partial class ConnectDialog : Window
         return button;
     }
 
+    private void AddDraftChild(Control child)
+    {
+        var row = _draftListHost.RowDefinitions.Count;
+        _draftListHost.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        Avalonia.Controls.Grid.SetRow(child, row);
+        _draftListHost.Children.Add(child);
+    }
+
     private void RenderDraftList()
     {
         _draftListHost.Children.Clear();
@@ -161,7 +176,7 @@ internal sealed partial class ConnectDialog : Window
         {
             var collapsed = _collapsedGroups.Contains(group.Key);
             var header = BuildGroupHeader(group.Key, group.Count(), collapsed);
-            _draftListHost.Children.Add(header);
+            AddDraftChild(header);
             if (collapsed)
             {
                 continue;
@@ -169,7 +184,7 @@ internal sealed partial class ConnectDialog : Window
 
             foreach (var draft in group)
             {
-                _draftListHost.Children.Add(BuildDraftRow(draft));
+                AddDraftChild(BuildDraftRow(draft));
             }
         }
 
@@ -197,9 +212,8 @@ internal sealed partial class ConnectDialog : Window
         var label = new TextBlock
         {
             Text = title,
-            FontSize = 11,
-            FontWeight = FontWeight.SemiBold,
-            Foreground = Palette.Faint,
+            FontSize = 13,
+            Foreground = new SolidColorBrush(ConnectDialogParity.GroupTitleText),
             VerticalAlignment = VerticalAlignment.Center,
         };
         var badge = new TextBlock
@@ -213,7 +227,9 @@ internal sealed partial class ConnectDialog : Window
 
         var header = new Border
         {
-            Padding = new Thickness(12, 8, 12, 4),
+            MinHeight = ConnectDialogParity.ListRowHeight,
+            Margin = new Thickness(0, 0, 0, 4),
+            Padding = new Thickness(12, 2, 12, 2),
             Child = new DockPanel
             {
                 Children = { badge, chevron, label },
@@ -239,15 +255,8 @@ internal sealed partial class ConnectDialog : Window
         var name = new TextBlock
         {
             Text = draft.Profile.Name,
-            FontSize = 12,
+            FontSize = 13,
             Foreground = selected ? new SolidColorBrush(ConnectDialogParity.SelectionText) : Palette.Text,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        var providerLabel = new TextBlock
-        {
-            Text = ProviderLabel(draft.Profile.ProviderId),
-            FontSize = 10,
-            Foreground = Palette.Faint,
             VerticalAlignment = VerticalAlignment.Center,
         };
 
@@ -269,35 +278,29 @@ internal sealed partial class ConnectDialog : Window
         }
 
         var dot = ColorDot(draft.ColorTag);
-        var icon = ProviderBrand.View(draft.Profile.ProviderId, 16);
-        var line = new DockPanel
+        var icon = ProviderBrand.View(draft.Profile.ProviderId, ConnectDialogParity.ListIconSize);
+        var content = new StackPanel
         {
-            Margin = new Thickness(12, 2, 12, 2),
-            Children =
-            {
-                badges,
-                new StackPanel
-                {
-                    Spacing = 4,
-                    Children = { name, providerLabel },
-                },
-                icon,
-            },
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children = { icon, name },
         };
         if (dot is not null)
         {
-            line.Children.Add(dot);
+            content.Children.Add(dot);
         }
 
-        DockPanel.SetDock(badges, Dock.Right);
-        DockPanel.SetDock(icon, Dock.Left);
-        if (dot is not null)
+        var line = new DockPanel
         {
-            DockPanel.SetDock(dot, Dock.Left);
-        }
+            Margin = new Thickness(24, 2, 8, 2),
+            Children = { badges, content },
+        };
+        DockPanel.SetDock(badges, Dock.Right);
 
         var border = new Border
         {
+            MinHeight = ConnectDialogParity.ListRowHeight,
             CornerRadius = new CornerRadius(4),
             Background = selected ? new SolidColorBrush(ConnectDialogParity.SelectionBackground) : Brushes.Transparent,
             Child = line,

@@ -43,6 +43,7 @@ internal sealed partial class ConnectDialog
 
     private readonly TextBox _objectFilter = new()
     {
+        PlaceholderText = "[]",
         HorizontalAlignment = HorizontalAlignment.Stretch,
     };
 
@@ -60,11 +61,19 @@ internal sealed partial class ConnectDialog
         var filterRow = BuildFilterRow(Ui.T("Schemas Object Filter Label"), _objectFilter);
         var testRow = BuildSchemaTestRow();
 
+        // 底部条：架构模式 / 对象筛选器两行，内边距 8/12/8/12（schemas.md DataSourceSchemasPanel:179-182）。
+        var bottomBar = new Border
+        {
+            Padding = new Thickness(12, 8, 12, 8),
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 1, 0, 0),
+            Child = new StackPanel { Spacing = 8, Children = { patternRow, filterRow } },
+        };
+
         var panel = new StackPanel { Spacing = 12, Margin = new Thickness(16) };
         panel.Children.Add(toolbar);
         panel.Children.Add(_schemaTreeHost);
-        panel.Children.Add(patternRow);
-        panel.Children.Add(filterRow);
+        panel.Children.Add(bottomBar);
         panel.Children.Add(testRow);
 
         return new ScrollViewer
@@ -614,7 +623,10 @@ internal sealed partial class ConnectDialog
 
     private Avalonia.Controls.Grid BuildFilterRow(string label, TextBox field)
     {
-        var grid = new Avalonia.Controls.Grid { ColumnDefinitions = new ColumnDefinitions("110,*,32") };
+        var grid = new Avalonia.Controls.Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions(ConnectDialogParity.LabelColumnWidth + ",*,32"),
+        };
         var labelBlock = new TextBlock
         {
             Text = label,
@@ -622,7 +634,7 @@ internal sealed partial class ConnectDialog
             VerticalAlignment = VerticalAlignment.Center,
             FontSize = 12,
             Foreground = Palette.Muted,
-            Margin = new Thickness(0, 0, 8, 0),
+            Margin = new Thickness(0, 0, ConnectDialogParity.LabelRightInset, 0),
         };
         Avalonia.Controls.Grid.SetColumn(labelBlock, 0);
 

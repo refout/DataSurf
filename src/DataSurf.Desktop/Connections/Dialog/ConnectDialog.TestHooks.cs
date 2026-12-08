@@ -84,4 +84,12 @@ internal sealed partial class ConnectDialog : Window
         _useProxy.IsChecked = false;
     }
 
+    /// <summary>自检用：常规分页宿主（布局对齐断言读 Bounds 用）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal ScrollViewer GeneralPageForTest => _pages[0];
+
+    /// <summary>自检用：左栏草稿列表的直接子项（分组标题与条目行）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IReadOnlyList<Control> DraftRowsForTest() => _draftListHost.Children.ToArray();
+
 }

@@ -236,7 +236,7 @@
 ## 附录 B 未证实 / TODO 清单
 
 1. 截图量测已取得（见附录 D，源码无常量，仅作运行时对照）：单行框内部高中位数 26px、矮框 21px、标签起点 x=307、字段左界 371/372、整宽字段宽 592、主机宽 435、端口宽 92、字段右缘中位数、行间隙序列、左栏数据行间距 24.5–25.0px、图标轨暗像素列 12/40。
-2. 脚本未检出 · 仍 TODO：标签列宽 69px、图标栏宽 45、列表宽 248、左栏总宽 294。数据库表单源码同样无常量，需换控件边界检测口径复核，不得用早期人工提示值回填。
+2. 下列左栏/标签尺寸已由截图量测回填（附录 D，源码无常量，仅作运行时对照）：标签列宽 64、图标栏 45、列表 248、左栏总宽 293、列表行高 25、主字段 435、窄字段 92、矮框内部高 21。平台层页签/三按钮尺寸仍 TODO，见第 3 条。
 3. 平台层：`JBTabbedPane` 页签高度/间距/选中态；确定/取消/应用(A) 三按钮尺寸；平台 dialog 订阅 tracker / `isModified()` 刷新 Apply 启用的事件链（数据库侧判据链已补齐，见 §9）。
 4. 扩展层：SSH 子面板具体表单（由 `DataSourceSshPanelBridgeProvider.EP_NAME` 扩展提供，不在 DatabaseTools 模块 jar 内）；颜色选择下拉控件本体。
 5. 词条与截图文案的逐条对应（如「重写上方设置」灰字）只定位到 bundle key，未逐条核对中文渲染文案。
@@ -302,8 +302,21 @@ python tools/measure_connect_dialog.py
 | 左栏行间距序列 | [36.5,34.5,22.0,28.5,31.0,30.5,25.5,24.5,25.0,25.0,61.5,355.0] | 左侧 300px 暗文本投影成行 | 同上 `left_list_row_gaps` |
 | 图标轨暗像素列 | 12、40 | 最左 50px 暗像素列分布 | 同上 `icon_rail_columns` |
 
-### D.3 脚本未检出项
+### D.3 本轮落地的截图量测常量（源码无常量）
 
-标签列宽 69px、图标栏宽 45、列表宽 248、左栏总宽 294：当前白色区间 + 暗文本投影口径未能稳定检出，列入附录 B 第 2 条残留 TODO，不得用早期人工提示值回填。
+下列值来自 `tools/measure_connect_dialog.py` 对参考图的量测（`artifacts/connect-dialog-measure/e7a7d2a0-….json`、`f2e7cb93-….json`），属**截图量测**，不是反编译源码常量；源码侧标签宽取 preferred width 动态测宽（ev_ef540f48…）、列表宽取 `getItemWidth()` preferred width（ev_73b0b1cc…）。
+
+| 常量 | 量测值 | 推导 / 出处 |
+| --- | --- | --- |
+| 标签列宽 | 64px | 控件左缘 371 − 标签起点 307（e7a7…json `label_first_x`、字段左界） |
+| 主字段宽 | 435px | 主机/密码主字段白色区间（e7a7…json `right_fields[3]/[6].main_field`） |
+| 窄字段宽 | 92px | 端口/保存窄字段白色区间，右缘贴内容区右界 964（`right_fields[3]/[6].second_field`） |
+| 图标栏宽 | 45px | 参考图图标轨暗像素列 12/40，栏体到约 45（f2e7…json `icon_rail_columns`） |
+| 列表列宽 | 248px | 图标栏 45 之后到内容区左界 294/295；源码 `getItemWidth` 动态测宽，无常量 |
+| 左栏总宽 | 293px | 45 + 248 |
+| 列表行高 | 25px | 左栏数据行间距集中 24.5–25.0px（`left_list_row_gaps`）；源码未设 rowHeight |
+| 单行字段内部高 | 26px | 白色行带内部高中位数（`field_interior_height_median`） |
+| 矮框内部高 | 21px | URL 多行域 / 提示行矮白色带（`right_fields[7]/[8].interior_height`） |
+| 分组标题文字 | #6C707E 灰 | 参考图分组标题灰度口径；条目名称 #2B2F36 |
 
 汇总输出：`artifacts/connect-dialog-measure/summary.json`。

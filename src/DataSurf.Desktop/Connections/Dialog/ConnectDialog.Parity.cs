@@ -32,7 +32,39 @@ internal static class ConnectDialogParity
     // TODO(evidence)：图标基准 16×16（DataSourceSidePanel:320，ev_73b0b1cc…）已确证来源，尺寸取 16。
     public const int ListIconSize = 16;
 
-    // TODO(evidence)：下列像素在源码无常量（对照表附录 B），待运行时量测回填：
-    // 图标栏宽 45、列表宽 248、左栏总宽 294、列表行高 27/22、标签列宽 69、标签起点 x=302、
-    // 内容区左界 x=371、内容区宽 593、主机框宽 436、组间 24、区块间 44–61。当前按结构与平台默认实现。
+    // ---- 下列像素均为截图量测值（tools/measure_connect_dialog.py 输出，见对照表附录 D），
+    // 不是反编译源码常量；源码侧标签宽取 preferred width 动态测宽（ev_ef540f48…），
+    // 列表宽取 getItemWidth() preferred width（ev_73b0b1cc…），无常量可回填。
+
+    // 标签列宽 = 控件左缘 371 − 标签起点 307 = 64（e7a7d2a0…json：label_first_x=307，字段左界 371）。
+    public const double LabelColumnWidth = 64;
+
+    // 标签与控件之间的右内边距，对应源码 innerLabelBorder = Borders.emptyLeft(10)（ev_ef540f48…）。
+    public const double LabelRightInset = 10;
+
+    // 单行控件内部高中位数 26px（field_interior_height_median）。
+    public const double FieldInteriorHeight = 26;
+
+    // 矮框（多行域 / 提示行）内部高 21px（right_fields[7]/[8].interior_height）。
+    public const double CompactFieldInteriorHeight = 21;
+
+    // 同行窄字段（端口 / 保存）宽 92、右缘贴内容区右界 964（right_fields[3]/[6].second_field）。
+    public const double SecondFieldWidth = 92;
+
+    // 同行主字段（主机 / 密码）宽 435（right_fields[3]/[6].main_field.width）。
+    public const double MainFieldWidth = 435;
+
+    // 图标栏宽 45（参考图图标轨暗像素列 12/40，栏体到约 45；截图量测）。
+    public const double RailWidth = 45;
+
+    // 列表列宽 248、左栏总宽 293（45 + 248；截图量测，源码为动态 preferred width）。
+    public const double ListPanelWidth = 248;
+
+    public const double LeftPaneWidth = RailWidth + ListPanelWidth;
+
+    // 列表数据行高约 25px（left_list_row_gaps 24.5–25.0；源码未设 rowHeight）。
+    public const double ListRowHeight = 25;
+
+    // 分组标题文字灰 #6C707E（参考图量测口径）；条目名称 #2B2F36 见 SelectionText。
+    public static readonly Color GroupTitleText = Color.FromRgb(0x6C, 0x70, 0x7E);
 }

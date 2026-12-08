@@ -14,7 +14,7 @@ internal sealed partial class ConnectDialog
 
     private static readonly string[] AuthMethods = ["用户名/密码", "Kerberos", "IAM"];
     private readonly ComboBox _authMethod = new() { ItemsSource = AuthMethods, SelectedIndex = 0 };
-    private readonly TextBox _jdbcUrl = Multiline(string.Empty, string.Empty);
+    private readonly TextBox _jdbcUrl = UrlField(string.Empty, string.Empty);
     private readonly TextBlock _driverRow = new() { FontSize = 11, Foreground = Palette.Faint };
 
     private ScrollViewer BuildGeneralPage() => Page(
@@ -25,7 +25,7 @@ internal sealed partial class ConnectDialog
         _redis,
         Row(Ui.T("Connect Dialog Authentication"), _authMethod),
         Row(Ui.T("Username"), _user),
-        Pair(Ui.T("Password"), _password, Ui.T("Save Password"), _savePassword, 150),
+        Pair(Ui.T("Password"), _password, null, _savePassword, ConnectDialogParity.SecondFieldWidth),
         Row(Ui.T("Database"), _database),
         Row(Ui.T("Connect Dialog Jdbc Url"), _jdbcUrl),
         Note(Ui.T("Connect Dialog Rewrite Above")),

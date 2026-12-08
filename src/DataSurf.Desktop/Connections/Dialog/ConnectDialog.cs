@@ -170,10 +170,11 @@ internal sealed partial class ConnectDialog : Window
             ? new Func<ConnectionProfile, Task<IDbSession>>(profile => host.OpenAsync(profile, CancellationToken.None))
             : null);
         Title = _dialogTitle;
-        Width = 980;
-        Height = 600;
-        MinWidth = 980;
-        MinHeight = 600;
+        // 对比画布尺寸 996×639（PR 并排对比图口径）；源码侧窗口尺寸无常量。
+        Width = 996;
+        Height = 639;
+        MinWidth = 996;
+        MinHeight = 639;
         CanResize = true;
         Background = Palette.Surface;
         TransparencyLevelHint = new[] { WindowTransparencyLevel.None };
@@ -228,11 +229,11 @@ internal sealed partial class ConnectDialog : Window
         };
         _connectionType.SelectionChanged += (_, _) => UpdateConnectionTypeVisibility();
 
-        _postgres = Group(Pair(Ui.T("Host"), _host, Ui.T("Port"), _port, 150));
+        _postgres = Group(Pair(Ui.T("Host"), _host, Ui.T("Port"), _port, ConnectDialogParity.SecondFieldWidth));
         _sqlite = Group(Row(Ui.T("Database File"), _file));
         _redis = Group(
-            Pair(Ui.T("Host"), _redisHost, Ui.T("Port"), _redisPort, 150),
-            Pair(Ui.T("Password (optional)"), _redisPassword, Ui.T("Database Number"), _redisDatabase, 150));
+            Pair(Ui.T("Host"), _redisHost, Ui.T("Port"), _redisPort, ConnectDialogParity.SecondFieldWidth),
+            Pair(Ui.T("Password (optional)"), _redisPassword, Ui.T("Database Number"), _redisDatabase, ConnectDialogParity.SecondFieldWidth));
 
         _sshPasswordRow = Row("跳板机口令", _sshPassword);
         var otpRow = Row("跳板机动态码", _sshOtp);
@@ -387,10 +388,10 @@ internal sealed partial class ConnectDialog : Window
         rightPane.Children.Add(navHost);
         rightPane.Children.Add(pageHost);
 
-        // 左栏按 0.3 比例（对照表 §1 OnePixelSplitter 0.3F）；图标窄栏 + 列表同处左栏，不留空白带。
+        // 左栏：图标栏 45 + 列表 248（截图量测，对照表附录 D）；右栏自适应。
         var body = new Avalonia.Controls.Grid
         {
-            ColumnDefinitions = new ColumnDefinitions(ConnectDialogParity.LeftPaneRatio + "*,*"),
+            ColumnDefinitions = new ColumnDefinitions(ConnectDialogParity.LeftPaneWidth + ",*"),
         };
         var leftAssembly = BuildLeftAssembly();
         Avalonia.Controls.Grid.SetColumn(leftAssembly, 0);
