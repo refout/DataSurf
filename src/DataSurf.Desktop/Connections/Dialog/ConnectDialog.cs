@@ -45,7 +45,12 @@ internal sealed partial class ConnectDialog : Window
     private readonly TextBlock _error;
     private readonly TextBox _host = new() { Text = "localhost" };
     private readonly TextBox _port = new() { Text = "5432" };
-    private readonly TextBox _database = new() { Text = "postgres" };
+    private readonly ComboBox _database = new()
+    {
+        IsEditable = true,
+        HorizontalAlignment = HorizontalAlignment.Stretch,
+        Text = "postgres",
+    };
     private readonly TextBox _user = new() { Text = "postgres" };
     private readonly TextBox _password = new() { PasswordChar = '•' };
     private readonly ComboBox _saveStorage = new()
@@ -170,6 +175,7 @@ internal sealed partial class ConnectDialog : Window
         _databases = databases;
         _currentDatabase = currentDatabase;
         _schemaLoader = schemaLoader;
+        _database.ItemsSource = _databases is { Count: > 0 } ? _databases : Array.Empty<string>();
         _saveStorage.SelectedIndex = savePassword ? 0 : 1;
         _hiddenSchemas = new HashSet<string>(hiddenSchemas ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
         _dialogTitle = title ?? "连接到数据源";
@@ -479,7 +485,9 @@ internal sealed partial class ConnectDialog : Window
         RenderDraftList();
         _colorBox.SelectionChanged += (_, _) => ApplyColorTagToDraft();
         SyncColorTag();
-        WireDirty(_name, _host, _port, _database, _user, _password, _redisHost, _redisPort, _redisPassword, _redisDatabase, _file);
+        WireDirty(_name, _host, _port, _user, _password, _redisHost, _redisPort, _redisPassword, _redisDatabase, _file);
+        _database.SelectionChanged += (_, _) => MarkDirty();
+        _database.LostFocus += (_, _) => MarkDirty();
         _providerBox.SelectionChanged += (_, _) =>
         {
             UpdateFields();

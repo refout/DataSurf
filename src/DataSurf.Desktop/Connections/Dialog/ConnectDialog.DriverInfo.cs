@@ -11,8 +11,8 @@ internal static class DriverInfo
     private static readonly Dictionary<string, (string Name, string[] Assemblies)> Catalog =
         new(StringComparer.OrdinalIgnoreCase)
         {
-            ["postgres"] = ("Npgsql", new[] { "Npgsql" }),
-            ["postgresql"] = ("Npgsql", new[] { "Npgsql" }),
+            ["postgres"] = ("PostgreSQL", new[] { "Npgsql" }),
+            ["postgresql"] = ("PostgreSQL", new[] { "Npgsql" }),
             ["mysql"] = ("MySqlConnector", new[] { "MySqlConnector" }),
             ["sqlserver"] = ("Microsoft.Data.SqlClient", new[] { "Microsoft.Data.SqlClient" }),
             ["mssql"] = ("Microsoft.Data.SqlClient", new[] { "Microsoft.Data.SqlClient" }),
@@ -20,7 +20,7 @@ internal static class DriverInfo
             ["redis"] = ("StackExchange.Redis", new[] { "StackExchange.Redis" }),
         };
 
-    /// <summary>生成 General 底部只读行文案，形如 <c>Npgsql 8.0</c>；读不到版本时只返回 <c>Npgsql</c>。</summary>
+    /// <summary>生成 General 底部只读行文案，形如 <c>PostgreSQL 8.0</c>；读不到版本时只返回 <c>PostgreSQL</c>。</summary>
     public static string Describe(string providerId)
     {
         if (!Catalog.TryGetValue(providerId, out var entry))
