@@ -187,4 +187,22 @@ public sealed class ConnectDialogLayoutHeadlessTests
         Assert.True(report.checks >= 5, $"选项页勾选框不足：{report.checks}");
         Assert.True(report.startup);
     }
+
+    [Fact]
+    public async Task GeneralPage_HasUrlExpandButton()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var dialog = CreateDialog();
+                dialog.Show();
+                dialog.Measure(new Size(996, 639));
+                dialog.Arrange(new Rect(0, 0, 996, 639));
+                return new { Button = dialog.UrlExpandButtonForTest != null };
+            },
+            CancellationToken.None);
+
+        Assert.True(report.Button);
+    }
 }

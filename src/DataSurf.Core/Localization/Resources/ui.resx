@@ -4254,4 +4254,7 @@
   <data name="Options Session Template None">
     <value>None</value>
   </data>
+  <data name="Url Expand Button">
+    <value>Expand editor</value>
+  </data>
 </root>

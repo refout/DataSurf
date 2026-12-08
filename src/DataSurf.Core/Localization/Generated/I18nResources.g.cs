@@ -1428,6 +1428,7 @@ internal static partial class I18nResources
             ["Options Code Style Label"] = "Code style:",
             ["Options Startup Script Placeholder"] = "SQL executed after the connection is established, one per line; leave empty to skip.",
             ["Options Session Template None"] = "None",
+            ["Url Expand Button"] = "Expand editor",
         };
 
     /// <summary>ZhCn 静态资源字典；运行时零反射。</summary>
@@ -2850,6 +2851,7 @@ internal static partial class I18nResources
             ["Options Code Style Label"] = "代码风格：",
             ["Options Startup Script Placeholder"] = "连接建立后依次执行的 SQL，一行一条；留空不执行。",
             ["Options Session Template None"] = "无",
+            ["Url Expand Button"] = "展开编辑器",
         };
 }
 

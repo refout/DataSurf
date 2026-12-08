@@ -168,3 +168,22 @@
 
 - 新建数据源向导场景下，对话框不在打开时主动建会话探测库名；库名列表来自调用方上游已探测结果，列表为空时仅可手填。
 - 方言库列表 SQL 仅 PostgreSQL 口径已在外壳会话查询复用；MySQL / SQL Server 的库列表探测未在对话框侧展开。
+
+## 12. JDBC URL 右端展开按钮（第三批独立 PR）
+
+取证链：数据库侧 `DynamicJdbcUrlEditor.java:273-280`（ev_18d87695…）挂 `ExpandableEditorSupport`；平台基类 `com.intellij.ui.components.fields.ExpandableSupport`（`intellij.platform.ide.jar`）经 `createExpandExtension()` 生成右端扩展按钮。
+
+| 项 | DataGrip 证据 | 本端落点 | 状态 |
+| --- | --- | --- | --- |
+| 按钮真实类 | `ExpandableSupport.createExpandExtension()`；扩展挂在 `ExtendableTextComponent.Extension`；动作 id `action.expand` / `action.collapse` | `ConnectDialog.Form.cs` `UrlRow` 内 `_urlExpandButton` | 已落地 |
+| 图标资源 | 展开态 `AllIcons.General.ExpandComponent` + `ExpandComponentHover`；收起态 `CollapseComponent` + `CollapseComponentHover`；SVG `expui/inline/expand.svg`、`collapse.svg`（对照表 §icons 行 172） | `Icons.View("expand-component")` → Fluent `ArrowExpand`；收起态映射 `ArrowMinimize` 备用 | 已落地 |
+| 点击行为 | `expand()` 用 `ComponentPopupBuilder` 弹出展开编辑器，`prepare()` 取内容并聚焦；URL 编辑器 `initPopupEditor` 开启软换行 | `UrlEditorWindow`：多行软换行编辑器，确认回写 URL 文本并标脏，取消丢弃 | 已落地 |
+
+### 12.1 截图
+
+- 常规页 996×639：`dialog-general-url-expand-996x639.png`（`DS_UI_DLG2_PAGE=0`，light 主题，PostgreSQL）。
+
+### 12.2 未证实 / 遗留
+
+- 平台 `ExpandableEditorSupport` 的悬停高亮态、键盘快捷键（动作 id `action.expand`）未在本端复刻；当前按钮为最小可信行为。
+- 展开编辑器弹窗在 DataGrip 内为轻量 popup；本端用模态次级窗口实现，尺寸/定位未按平台 popup 量测。
