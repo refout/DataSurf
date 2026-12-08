@@ -34,6 +34,7 @@ public class MySqlProviderTests
         Assert.Contains("information_schema.columns", MySqlCatalogSql.Columns, StringComparison.Ordinal);
         Assert.Contains("column_key = 'PRI'", MySqlCatalogSql.Columns, StringComparison.Ordinal);
         Assert.Contains("auto_increment", MySqlCatalogSql.Columns, StringComparison.Ordinal);
+        Assert.Contains("c.extra", MySqlCatalogSql.Columns, StringComparison.Ordinal);
         Assert.Contains("information_schema.statistics", MySqlCatalogSql.Indexes, StringComparison.Ordinal);
         Assert.Contains("referenced_table_name is not null", MySqlCatalogSql.ForeignKeys, StringComparison.Ordinal);
         Assert.Contains("ordinal_position", MySqlCatalogSql.ForeignKeys, StringComparison.Ordinal);
@@ -57,7 +58,8 @@ public class MySqlProviderTests
             ("pk", typeof(long), 1L),
             ("identity", typeof(long), 1L),
             ("comment", typeof(string), "主键"),
-            ("default", typeof(string), DBNull.Value)).CreateDataReader();
+            ("default", typeof(string), DBNull.Value),
+            ("extra", typeof(string), "auto_increment")).CreateDataReader();
 
         Assert.True(reader.Read());
         var column = MySqlCatalogMap.Column(reader);
@@ -70,6 +72,29 @@ public class MySqlProviderTests
         Assert.True(column.IsIdentity);
         Assert.Equal("主键", column.Comment);
         Assert.True(column.DefaultValue is null or "");
+        Assert.False(column.IsGenerated);
+    }
+
+    /// <summary>
+    /// <c>information_schema.columns.extra</c>：<c>VIRTUAL GENERATED</c> / <c>STORED GENERATED</c>
+    /// 才是生成列，其余取值不是；extra 缺列回未知，不压成 false。
+    /// </summary>
+    [Theory]
+    [InlineData(null, null, null)]
+    [InlineData("", false, null)]
+    [InlineData("auto_increment", false, null)]
+    [InlineData("on update CURRENT_TIMESTAMP", false, null)]
+    [InlineData("VIRTUAL GENERATED", true, GeneratedColumnKind.Virtual)]
+    [InlineData("STORED GENERATED", true, GeneratedColumnKind.Stored)]
+    public void CatalogMap_ClassifiesGeneratedExtra(
+        string? extra,
+        bool? expectedGenerated,
+        GeneratedColumnKind? expectedKind)
+    {
+        var (isGenerated, generatedKind) = MySqlCatalogMap.MapGenerated(extra);
+
+        Assert.Equal(expectedGenerated, isGenerated);
+        Assert.Equal(expectedKind, generatedKind);
     }
 
     [Fact]

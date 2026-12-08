@@ -3070,7 +3070,19 @@
     <value>false, pending commit</value>
   </data>
   <data name="Grid Boolean Unsupported">
-    <value>Generated / computed booleans cannot be set here</value>
+    <value>G / C apply only to generated / computed columns; this column is not marked as one</value>
+  </data>
+  <data name="Grid Boolean Generated">
+    <value>Generated column indicator (G)</value>
+  </data>
+  <data name="Grid Boolean Computed">
+    <value>Computed column indicator (C)</value>
+  </data>
+  <data name="Grid Generated Column Not Editable">
+    <value>Generated / computed column is maintained by the database expression and cannot be edited in place</value>
+  </data>
+  <data name="Edit Generated Column Rejected">
+    <value>Generated / computed column cannot be written to</value>
   </data>
   <data name="Grid Insert Now Expression">
     <value>Insert NOW() expression</value>

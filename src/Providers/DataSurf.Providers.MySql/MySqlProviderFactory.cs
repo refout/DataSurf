@@ -152,7 +152,7 @@ public static class MySqlCatalogSql
         order by kind, object_name
         """;
 
-    /// <summary>列：类型取 column_type 原文（带长度/无符号），主键与自增各一列布尔。</summary>
+    /// <summary>列：类型取 column_type 原文（带长度/无符号），主键与自增各一列布尔；extra 原文用于识别生成列。</summary>
     public const string Columns = """
         select c.column_name,
                c.column_type,
@@ -161,7 +161,8 @@ public static class MySqlCatalogSql
                (c.column_key = 'PRI'),
                (c.extra like '%auto_increment%'),
                nullif(c.column_comment, ''),
-               c.column_default
+               c.column_default,
+               c.extra
         from information_schema.columns c
         where c.table_schema = @schema and c.table_name = @table
         order by c.ordinal_position
@@ -250,15 +251,45 @@ public static class MySqlCatalogMap
     public static DbObject Object(DbDataReader reader) =>
         new(reader.GetString(0), reader.GetString(1), reader.GetString(2).ToLowerInvariant());
 
-    public static ColumnInfo Column(DbDataReader reader) => new(
-        reader.GetString(0),
-        reader.GetString(1),
-        AsBool(reader, 2),
-        AsInt(reader, 3),
-        AsBool(reader, 4),
-        AsBool(reader, 5),
-        reader.IsDBNull(6) ? null : reader.GetString(6),
-        reader.IsDBNull(7) ? Convert.ToString(reader.GetValue(7), CultureInfo.InvariantCulture) : null);
+    public static ColumnInfo Column(DbDataReader reader)
+    {
+        var (isGenerated, generatedKind) = MapGenerated(reader.IsDBNull(8) ? null : reader.GetString(8));
+        return new ColumnInfo(
+            reader.GetString(0),
+            reader.GetString(1),
+            AsBool(reader, 2),
+            AsInt(reader, 3),
+            AsBool(reader, 4),
+            AsBool(reader, 5),
+            reader.IsDBNull(6) ? null : reader.GetString(6),
+            reader.IsDBNull(7) ? Convert.ToString(reader.GetValue(7), CultureInfo.InvariantCulture) : null,
+            isGenerated,
+            generatedKind);
+    }
+
+    /// <summary>
+    /// <c>information_schema.columns.extra</c>：<c>VIRTUAL GENERATED</c> 为虚拟生成列，
+    /// <c>STORED GENERATED</c> 为存储生成列；其余取值（auto_increment、on update 等）不是生成列。
+    /// extra 为 DBNull 时回未知，不压成 false。
+    /// </summary>
+    /// <param name="extra">目录读取的 extra 原文；缺列为 null。</param>
+    /// <returns>生成列状态与存储口径；无法判定时两者均为 null。</returns>
+    internal static (bool? IsGenerated, GeneratedColumnKind? GeneratedKind) MapGenerated(string? extra)
+    {
+        if (extra is null)
+        {
+            return (null, null);
+        }
+
+        if (extra.Contains("STORED GENERATED", StringComparison.Ordinal))
+        {
+            return (true, GeneratedColumnKind.Stored);
+        }
+
+        return extra.Contains("VIRTUAL GENERATED", StringComparison.Ordinal)
+            ? (true, GeneratedColumnKind.Virtual)
+            : (false, null);
+    }
 
     public static ForeignKeyInfo ForeignKey(DbDataReader reader) => new(
         reader.GetString(0),

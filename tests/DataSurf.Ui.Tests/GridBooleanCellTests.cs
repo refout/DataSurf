@@ -16,6 +16,8 @@ public sealed class GridBooleanCellTests
     [InlineData("grid.bool.false", "F")]
     [InlineData("grid.bool.null", "N")]
     [InlineData("grid.bool.default", "D")]
+    [InlineData("grid.bool.generated", "G")]
+    [InlineData("grid.bool.computed", "C")]
     public void BooleanQuickKeysAreInCatalog(string id, string shortcut)
     {
         var action = KeymapCatalog.Actions.FirstOrDefault(item => item.Id == id);

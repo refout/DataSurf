@@ -15,7 +15,7 @@ public enum BooleanQuickTarget
     /// <summary>置列默认值。</summary>
     Default,
 
-    /// <summary>generated / computed 状态：结果模型未建模，按下不改值。</summary>
+    /// <summary>generated / computed 标识：对应 g / c 两个字母；是否有语义取决于列元数据里的生成列状态，按下不改值。</summary>
     Unsupported,
 }
 
@@ -36,6 +36,7 @@ public enum BooleanCycleState
 /// 布尔单元格的快捷输入规则：首字母置值与 Space 三态轮转。
 /// 字母口径来自 DataGrip 2026.2「Data Editor and Viewer」布尔编辑说明：
 /// f=false、t=true、d=default、n=null、g=generated、c=computed。
+/// g / c 只承载生成/计算列标识语义，是否提示生成列取决于列元数据，本身不写值。
 /// </summary>
 public static class BooleanInputRules
 {

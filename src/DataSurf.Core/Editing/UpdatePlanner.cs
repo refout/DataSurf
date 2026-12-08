@@ -1,5 +1,6 @@
 using System.Text;
 using DataSurf.Abstractions;
+using DataSurf.Core.Localization;
 using DataSurf.Core.Sql;
 
 namespace DataSurf.Core.Editing;
@@ -48,6 +49,14 @@ public static class UpdatePlanner
             if (column.IsIdentity)
             {
                 throw new ProviderException(ProviderErrorKind.Unknown, "数据库生成列不能就地修改：" + change.Column + "（标识/行版本列由服务器维护，删除后重插或直接写 SQL）");
+            }
+
+            // 目录明确标记的生成/计算列同样不进 SET；状态未知（null）不在此拦，避免把未知当已知。
+            if (ColumnEditPolicy.IsReadOnlyGenerated(column))
+            {
+                throw new ProviderException(
+                    ProviderErrorKind.Unknown,
+                    LocalizationService.Instance.Get("Edit Generated Column Rejected") + "：" + change.Column);
             }
         }
 
