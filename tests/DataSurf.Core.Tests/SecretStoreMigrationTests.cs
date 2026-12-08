@@ -31,15 +31,31 @@ public sealed class SecretStoreMigrationTests : IDisposable
 
         var credentialsText = File.ReadAllText(Path.Combine(_directory, "credentials.json"));
         Assert.DoesNotContain("legacy-pass-123", credentialsText, StringComparison.Ordinal);
-        Assert.Contains("\"scheme\": \"dpapi1\"", credentialsText, StringComparison.Ordinal);
-        Assert.Contains("Password=legacy-pass-123", profile.ConnectionString, StringComparison.Ordinal);
+
+        if (SecretStoreFactory.Default.IsAvailable)
+        {
+            // 后端可用：旧明文经当前后端重封，落盘为对应 scheme，且能解回原值。
+            var expectedScheme = OperatingSystem.IsWindows() ? "dpapi1" : "keychain1";
+            Assert.Contains($"\"scheme\": \"{expectedScheme}\"", credentialsText, StringComparison.Ordinal);
+            Assert.Contains("Password=legacy-pass-123", profile.ConnectionString, StringComparison.Ordinal);
+        }
+        else
+        {
+            // 降级路径：后端不可用时不重封，旧条目原样保留，密码留待连接时现场询问。
+            Assert.Contains("\"protected\"", credentialsText, StringComparison.Ordinal);
+            Assert.DoesNotContain("\"scheme\"", credentialsText, StringComparison.Ordinal);
+        }
     }
 
+    /// <summary>
+    /// 旧 DPAPI 密文只能在 Windows 上解出：本用例仅在 Windows 运行，其它平台按平台跳过早退。
+    /// </summary>
     [Fact]
     public void LegacyDpapiBlob_RoundTrips_OnWindows()
     {
         if (!OperatingSystem.IsWindows())
         {
+            // 非 Windows 无 DPAPI，平台跳过早退，不计失败。
             return;
         }
 
