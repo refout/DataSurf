@@ -29,7 +29,8 @@ public static class TemporalDisplay
 {
     /// <summary>
     /// 把日期时间值按对应格式模式格式化；非时间类型原样转文本。
-    /// .NET BCL 没有带时区的纯时间类型，带时区的时间由 <see cref="DateTimeOffset"/> 走 <see cref="TemporalFormats.DateTimeWithZone"/> 口径。
+    /// 带偏移的纯时间走 <see cref="TimeWithOffset"/>，单独偏移标识走 <see cref="ZoneOffset"/>；
+    /// 带偏移的值只按原始偏移展示，不在这里二次换算时区。
     /// </summary>
     public static string Format(object? value, TemporalFormats formats)
     {
@@ -40,6 +41,8 @@ public static class TemporalDisplay
             DateTimeOffset offset => Format(offset, formats.DateTimeWithZone, TemporalFormats.Default.DateTimeWithZone),
             DateOnly date => Format(date, formats.Date, TemporalFormats.Default.Date),
             TimeOnly time => Format(time, formats.Time, TemporalFormats.Default.Time),
+            TimeWithOffset withOffset => Format(withOffset, formats.TimeWithZone, TemporalFormats.Default.TimeWithZone),
+            ZoneOffset zone => Format(zone, formats.TimeZone, TemporalFormats.Default.TimeZone),
             _ => Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty,
         };
     }

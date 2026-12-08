@@ -3513,6 +3513,9 @@
   <data name="Grid Empty String Button">
     <value>Empty string</value>
   </data>
+  <data name="Grid Time With Zone Readonly">
+    <value>Time with offset is not editable inline; rewrite it in SQL</value>
+  </data>
   <data name="Grid Bytes Suffix">
     <value>{0} bytes</value>
   </data>

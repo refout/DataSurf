@@ -26,6 +26,9 @@ public enum ValueShape
     /// <summary>带时区的时间戳列。</summary>
     TimestampWithZone,
 
+    /// <summary>带固定偏移的纯时间列（PG timetz）；偏移与墙钟时间不可分，不内联编辑。</summary>
+    TimeWithZone,
+
     /// <summary>通用唯一标识符列。</summary>
     Uuid,
 
@@ -75,6 +78,13 @@ public static class ValueRules
             || type.Contains("binary", StringComparison.Ordinal))
         {
             return ValueShape.Binary;
+        }
+
+        // timetz 先于 timestamp 判定：两者都含 time/with time zone 字样，纯时间不带日期分量。
+        if (type.Contains("timetz", StringComparison.Ordinal)
+            || type.Contains("time with time zone", StringComparison.Ordinal))
+        {
+            return ValueShape.TimeWithZone;
         }
 
         if (type.Contains("timestamptz", StringComparison.Ordinal) || type.Contains("with time zone", StringComparison.Ordinal))
@@ -129,6 +139,7 @@ public static class ValueRules
         ValueShape.Date => "yyyy-MM-dd，例如 2026-01-31",
         ValueShape.Timestamp => "yyyy-MM-dd HH:mm:ss，例如 2026-01-31 09:30:00",
         ValueShape.TimestampWithZone => "带时区的时间戳，例如 2026-01-31 09:30:00+08:00",
+        ValueShape.TimeWithZone => "带偏移的纯时间，例如 09:30:00+08:00；不支持就地编辑",
         ValueShape.Uuid => "32 位 UUID，例如 0f8fad5b-d9cb-469f-a165-70867728950e",
         ValueShape.Json => "合法 JSON，例如 {\"a\":1}",
         ValueShape.Binary => "二进制列不能内联编辑，只能整体替换",
@@ -153,6 +164,8 @@ public static class ValueRules
             ValueShape.Date => DateOnly.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out _),
             ValueShape.Timestamp => DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out _),
             ValueShape.TimestampWithZone => DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out _),
+            // 纯时间与偏移必须一起往返；文本框拆不出原始偏移，一律不接受内联录入。
+            ValueShape.TimeWithZone => false,
             ValueShape.Uuid => Guid.TryParse(text, out _),
             ValueShape.Json => LooksLikeJson(text),
             ValueShape.Binary => false,

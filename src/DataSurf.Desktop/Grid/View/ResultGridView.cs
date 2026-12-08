@@ -470,7 +470,7 @@ internal sealed partial class ResultGridView : UserControl
 
             for (var i = 0; i < result.Rows.Count; i++)
             {
-                _rows.Add(new DataRow(result.Rows[i], i + 1, result.Columns.Count));
+                _rows.Add(new DataRow(result.Rows[i], i + 1, result.Columns.Count, ColumnTypeNames(result)));
             }
 
             if (HasLocalView)
@@ -560,7 +560,11 @@ internal sealed partial class ResultGridView : UserControl
         return index >= 0 && _result is not null && index < _result.Columns.Count ? index : 0;
     }
 
-    private string CellText(DataRow row, int column) => column < row.Values.Length ? Format(row.Current(column)) : string.Empty;
+    private string CellText(DataRow row, int column) =>
+        column < row.Values.Length ? Format(row.Current(column), row.TypeNameAt(column)) : string.Empty;
+
+    private static string?[] ColumnTypeNames(QueryResult result) =>
+        result.Columns.Select(static column => column.TypeName).ToArray();
 
     private void RevertAllEdits()
     {
@@ -616,6 +620,7 @@ internal sealed partial class ResultGridView : UserControl
             return;
         }
 
+        var result = _result;
         var ordered = new List<(int Number, object?[] Values)>();
         for (var i = 0; i < _result.Rows.Count; i++)
         {
@@ -651,7 +656,7 @@ internal sealed partial class ResultGridView : UserControl
 
         foreach (var (number, values) in ordered)
         {
-            var row = new DataRow(values, number, _result.Columns.Count);
+            var row = new DataRow(values, number, result.Columns.Count, ColumnTypeNames(result));
             if (pending.TryGetValue(number, out var cells))
             {
                 foreach (var pair in cells)
@@ -828,6 +833,9 @@ internal sealed partial class ResultGridView : UserControl
             float => float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var f) ? f : text,
             DateTime => DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt) ? dt : text,
             DateTimeOffset => DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dto) ? dto : text,
+            // 带偏移的纯时间与单独偏移标识不参与文本往返；原样退回，不截断偏移凑编辑。
+            TimeWithOffset => original,
+            ZoneOffset => original,
             Guid => Guid.TryParse(text, out var g) ? g : text,
             _ => text,
         };
@@ -845,10 +853,11 @@ internal sealed partial class ResultGridView : UserControl
     /// <summary>一行结果。原始值不动，改动单独记在 Pending 里，提交时按列名生成 UPDATE。</summary>
     private sealed class DataRow
     {
-        public DataRow(object?[] values, int number, int columns)
+        public DataRow(object?[] values, int number, int columns, IReadOnlyList<string?>? typeNames = null)
         {
             Values = values;
             Number = number;
+            TypeNames = typeNames;
             Cells = new Cell[columns];
             for (var i = 0; i < columns; i++)
             {
@@ -860,6 +869,8 @@ internal sealed partial class ResultGridView : UserControl
 
         public int Number { get; }
 
+        public IReadOnlyList<string?>? TypeNames { get; }
+
         public Cell[] Cells { get; }
 
         public Dictionary<int, object?> Pending { get; } = new();
@@ -868,6 +879,9 @@ internal sealed partial class ResultGridView : UserControl
 
         public object? Current(int index) =>
             Pending.TryGetValue(index, out var value) ? value : index < Values.Length ? Values[index] : null;
+
+        public string? TypeNameAt(int index) =>
+            TypeNames is { } names && index < names.Count ? names[index] : null;
     }
 
     /// <summary>一个单元格的显示状态。只有它变化才刷新，整表不重画。</summary>
@@ -884,7 +898,7 @@ internal sealed partial class ResultGridView : UserControl
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        public string Text => Format(_row.Current(_index));
+        public string Text => Format(_row.Current(_index), _row.TypeNameAt(_index));
 
         public IBrush Brush => _row.Pending.ContainsKey(_index)
             ? EditBrush

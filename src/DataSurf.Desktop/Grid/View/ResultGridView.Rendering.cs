@@ -416,23 +416,41 @@ internal sealed partial class ResultGridView
     }
 
     // 六类格式映射：DateTime→DateTimeFormat；DateTimeOffset→DateTimeWithZoneFormat；DateOnly→DateFormat；TimeOnly→TimeFormat。
-    // BCL 没有纯时区时间类型：带时区的时间只能由 DateTimeOffset 承载；TimeWithZoneFormat / TimeZoneFormat 两类模式
-    // 保留给偏移（DateTimeOffset.Offset）或时区标识（TimeZoneInfo.Id）单独成列时使用，当前出口按单值渲染不拆字段，未匹配类型回退默认。
-    private static string Format(object? value) => value switch
+    // timetz 一类带偏移的纯时间按列类型名投影成 TimeWithOffset 走 TimeWithZoneFormat；
+    // 单独偏移标识走 TimeZoneFormat。带偏移的值按原始偏移展示，显示时区设置不二次换算，也不改写底层值。
+    private static string Format(object? value) => Format(value, null);
+
+    private static string Format(object? value, string? typeName)
     {
-        null => "NULL",
-        bool flag => flag ? "true" : "false",
-        DateTime dateTime => TemporalDisplay.Format(dateTime, TemporalFormats),
-        DateTimeOffset offset => TemporalDisplay.Format(
-            DisplayTimeZone is null ? offset : TimeZoneInfo.ConvertTime(offset, DisplayTimeZone),
-            TemporalFormats),
-        DateOnly date => TemporalDisplay.Format(date, TemporalFormats),
-        TimeOnly time => TemporalDisplay.Format(time, TemporalFormats),
-        byte[] bytes => "0x" + System.Convert.ToHexString(bytes, 0, Math.Min(bytes.Length, 8)) + (bytes.Length > 8 ? "…" : string.Empty),
-        IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
-        _ => value.ToString() ?? string.Empty
-    };
+        // 判定只看列类型名，不在值上猜：Npgsql 把 timetz 投影成日期落在 BCL 纪元的 DateTimeOffset，
+        // 这里只取时间部分与原始偏移，日期伪分量不进展示承载值。
+        if (value is DateTimeOffset offset && ValueRules.Classify(typeName) == ValueShape.TimeWithZone)
+        {
+            value = TimeWithOffset.FromDateTimeOffset(offset);
+        }
+
+        return value switch
+        {
+            null => "NULL",
+            bool flag => flag ? "true" : "false",
+            DateTime dateTime => TemporalDisplay.Format(dateTime, TemporalFormats),
+            DateTimeOffset raw => TemporalDisplay.Format(raw, TemporalFormats),
+            DateOnly date => TemporalDisplay.Format(date, TemporalFormats),
+            TimeOnly time => TemporalDisplay.Format(time, TemporalFormats),
+            TimeWithOffset withOffset => TemporalDisplay.Format(withOffset, TemporalFormats),
+            ZoneOffset zone => TemporalDisplay.Format(zone, TemporalFormats),
+            byte[] bytes => "0x" + System.Convert.ToHexString(bytes, 0, Math.Min(bytes.Length, 8)) + (bytes.Length > 8 ? "…" : string.Empty),
+            IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
+            _ => value.ToString() ?? string.Empty
+        };
+    }
 
     /// <summary>自检 / 测试回读单元格格式化出口；不绕过任何格式回退口径。</summary>
     internal static string DebugFormatValue(object? value) => Format(value);
+
+    /// <summary>自检 / 测试回读出口；可按列类型名识别 timetz 一类带偏移的纯时间列。</summary>
+    /// <param name="value">单元格原始值。</param>
+    /// <param name="typeName">列类型名，取自 <see cref="ColumnInfo.TypeName"/>；为空时按 CLR 类型路由。</param>
+    /// <returns>展示文本。</returns>
+    internal static string DebugFormatValue(object? value, string? typeName) => Format(value, typeName);
 }
