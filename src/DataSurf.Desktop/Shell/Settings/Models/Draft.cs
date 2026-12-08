@@ -88,15 +88,15 @@ internal sealed class Draft
 
     public string DateTimeFormat { get; set; } = "yyyy-MM-dd HH:mm:ss";
 
-    public string DateTimeWithZoneFormat { get; set; } = "yyyy-MM-dd HH:mm:ss";
+    public string DateTimeWithZoneFormat { get; set; } = "yyyy-MM-dd HH:mm:ss Z";
 
     public string TimeFormat { get; set; } = "HH:mm:ss";
 
-    public string TimeWithZoneFormat { get; set; } = "HH:mm:sszzz";
+    public string TimeWithZoneFormat { get; set; } = "HH:mm:ss Z";
 
     public string DateFormat { get; set; } = "yyyy-MM-dd";
 
-    public string TimeZoneFormat { get; set; } = "zzz";
+    public string TimeZoneFormat { get; set; } = "Z";
 
     public string ExportFormat { get; set; } = "csv";
 

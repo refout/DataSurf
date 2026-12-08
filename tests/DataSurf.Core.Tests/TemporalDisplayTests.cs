@@ -1,3 +1,4 @@
+using DataSurf.Core.Settings;
 using DataSurf.Core.Values;
 
 namespace DataSurf.Core.Tests;
@@ -100,7 +101,7 @@ public sealed class TemporalDisplayTests
     {
         var text = TemporalDisplay.Format(new ZoneOffset(TimeSpan.FromHours(8)), TemporalFormats.Default);
 
-        Assert.Equal("+08:00", text);
+        Assert.Equal("+0800", text);
     }
 
     [Fact]
@@ -166,5 +167,83 @@ public sealed class TemporalDisplayTests
         {
             Assert.False(string.IsNullOrEmpty(TemporalDisplay.Format(value, formats)));
         }
+    }
+
+    [Fact]
+    public void DateTimeOffsetDefaultPatternRendersNoColonOffset()
+    {
+        var positive = new DateTimeOffset(2026, 12, 8, 15, 21, 44, TimeSpan.FromHours(8));
+        var negative = new DateTimeOffset(2026, 12, 8, 15, 21, 44, TimeSpan.FromHours(-5));
+
+        Assert.Equal("2026-12-08 15:21:44 +0800", TemporalDisplay.Format(positive, TemporalFormats.Default));
+        Assert.Equal("2026-12-08 15:21:44 -0500", TemporalDisplay.Format(negative, TemporalFormats.Default));
+        Assert.DoesNotContain("-05:00", TemporalDisplay.Format(negative, TemporalFormats.Default));
+    }
+
+    [Fact]
+    public void TimeWithOffsetDefaultPatternRendersNoColonOffsetWithoutDate()
+    {
+        var formats = TemporalFormats.Default;
+        var evening = new TimeWithOffset(new TimeOnly(23, 59, 59), TimeSpan.FromHours(-5));
+
+        var text = TemporalDisplay.Format(evening, formats);
+
+        Assert.Equal("23:59:59 -0500", text);
+        // 纯时间带偏移不允许出现日期分量；跨小时 / 跨天只保留墙钟时间与偏移。
+        Assert.DoesNotContain("2026", text);
+        Assert.DoesNotContain("-12-", text);
+        Assert.Equal("15:21:44 +0800",
+            TemporalDisplay.Format(new TimeWithOffset(new TimeOnly(15, 21, 44), TimeSpan.FromHours(8)), formats));
+    }
+
+    [Fact]
+    public void PlainTemporalPatternsKeepLegacyRendering()
+    {
+        var formats = TemporalFormats.Default;
+
+        Assert.Equal("15:21:44", TemporalDisplay.Format(new TimeOnly(15, 21, 44), formats));
+        Assert.Equal("2026-12-08 15:21:44",
+            TemporalDisplay.Format(new DateTime(2026, 12, 8, 15, 21, 44), formats));
+        Assert.Equal("2026-12-08", TemporalDisplay.Format(new DateOnly(2026, 12, 8), formats));
+    }
+
+    [Fact]
+    public void LegacyNetOffsetTokenDoesNotThrow()
+    {
+        var formats = TemporalFormats.Default with
+        {
+            DateTimeWithZone = "yyyy-MM-dd HH:mm:sszzz",
+            TimeWithZone = "HH:mm:sszzz",
+        };
+        var offset = new DateTimeOffset(2026, 12, 8, 15, 21, 44, TimeSpan.FromHours(8));
+        var carrier = new TimeWithOffset(new TimeOnly(15, 21, 44), TimeSpan.FromHours(8));
+
+        // 遗留 .NET zzz 写法不崩、不抛；保留旧的带冒号偏移形状。
+        Assert.Equal("2026-12-08 15:21:44+08:00", TemporalDisplay.Format(offset, formats));
+        Assert.Equal("15:21:44+08:00", TemporalDisplay.Format(carrier, formats));
+    }
+
+    [Fact]
+    public void SettingsDefaultPatternsFlowToRenderExit()
+    {
+        // 三处一致：设置项默认模式串直接喂给格式化出口，输出形状对齐 DataGrip 实拍样例。
+        var settings = new UiSettings("consistency-test.json");
+        var formats = new TemporalFormats(
+            settings.DateTimeFormat,
+            settings.DateTimeWithZoneFormat,
+            settings.TimeFormat,
+            settings.TimeWithZoneFormat,
+            settings.DateFormat,
+            settings.TimeZoneFormat);
+
+        Assert.Equal("2026-12-08 15:21:44",
+            TemporalDisplay.Format(new DateTime(2026, 12, 8, 15, 21, 44), formats));
+        Assert.Equal("2026-12-08 15:21:44 +0800",
+            TemporalDisplay.Format(new DateTimeOffset(2026, 12, 8, 15, 21, 44, TimeSpan.FromHours(8)), formats));
+        Assert.Equal("15:21:44", TemporalDisplay.Format(new TimeOnly(15, 21, 44), formats));
+        Assert.Equal("15:21:44 +0800",
+            TemporalDisplay.Format(new TimeWithOffset(new TimeOnly(15, 21, 44), TimeSpan.FromHours(8)), formats));
+        Assert.Equal("2026-12-08", TemporalDisplay.Format(new DateOnly(2026, 12, 8), formats));
+        Assert.Equal("+0800", TemporalDisplay.Format(new ZoneOffset(TimeSpan.FromHours(8)), formats));
     }
 }
