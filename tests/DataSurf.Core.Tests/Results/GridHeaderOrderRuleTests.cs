@@ -14,12 +14,15 @@ public sealed class GridHeaderOrderRuleTests
     private static readonly HeaderModifiers AltOnly = new(Alt: true, Shift: false, Control: false);
     private static readonly HeaderModifiers ClearCombo = new(Alt: true, Shift: true, Control: true);
 
-    private static readonly string[] ExpectedHeaders =
+    private static readonly string[] ExpectedTopLevelHeaders =
     [
-        "复制列名称", "选择列", "固定列", "将列及之前的列固定", "隐藏列", "隐藏其他列",
-        "管理列", "列值透视图", "重置列宽", "使列适应窗口", "ORDER BY 升序", "ORDER BY 降序",
-        "添加到 ORDER BY 升序", "添加到 ORDER BY 降序", "设置本地筛选器…", "清除排序", "设置高亮显示语言",
+        "复制列名称", "选择列", "固定列", "将此列及之前的列固定", "隐藏列", "隐藏其他列",
+        "管理列…", "使列适应窗口", "重置列宽", "ORDER BY", "添加到 ORDER BY",
+        "设置本地筛选器", "清除排序", "设置高亮显示语言…", "更改显示类型",
     ];
+
+    private static readonly string[] ExpectedOrderByChildren = ["升序", "降序"];
+    private static readonly string[] ExpectedAddToOrderByChildren = ["升序", "降序"];
 
     [Fact]
     public void 裸单击解释为选列且不改动排序集合()
@@ -70,6 +73,16 @@ public sealed class GridHeaderOrderRuleTests
         orders.Apply(HeaderGestureIntent.AppendDescending, "id");
 
         Assert.Equal(new[] { ("amount", false), ("id", true) }, orders.Orders.ToArray());
+    }
+
+    [Fact]
+    public void 双击与两次单击意图可区分()
+    {
+        // Alt+单击追加升序，Alt+双击追加降序；裸单击 / 裸双击都只选列，不把两次单击识别成双击。
+        Assert.Equal(HeaderGestureIntent.AppendAscending, HeaderGesture.Interpret(false, AltOnly));
+        Assert.Equal(HeaderGestureIntent.AppendDescending, HeaderGesture.Interpret(true, AltOnly));
+        Assert.Equal(HeaderGestureIntent.SelectColumn, HeaderGesture.Interpret(false, None));
+        Assert.Equal(HeaderGestureIntent.SelectColumn, HeaderGesture.Interpret(true, None));
     }
 
     [Fact]
@@ -158,26 +171,60 @@ public sealed class GridHeaderOrderRuleTests
     }
 
     [Fact]
-    public void 列头菜单十七项固定顺序仅两项置灰并写明原因()
+    public void 顶层十五行顺序与实拍一致()
     {
         var items = ColumnHeaderMenuItem.Items;
 
-        Assert.Equal(17, items.Count);
-        Assert.Equal(ExpectedHeaders, items.Select(static item => item.Header).ToArray());
+        Assert.Equal(15, items.Count);
+        Assert.Equal(ExpectedTopLevelHeaders, items.Select(static item => item.Header).ToArray());
+    }
 
-        var disabled = items.Where(static item => !item.Enabled).ToArray();
-        Assert.Equal(
-            new[] { "PivotValues", "HighlightLanguage" },
+    [Fact]
+    public void 两个分组标题不可点子项次序与文案一致()
+    {
+        var groups = ColumnHeaderMenuItem.Items.Where(static item => item.IsGroupHeader).ToArray();
+
+        Assert.Equal(new[] { "OrderByGroup", "AddToOrderByGroup" },
+            groups.Select(static item => item.Key).ToArray());
+        Assert.Equal(ExpectedOrderByChildren, groups[0].Children.Select(static item => item.Header).ToArray());
+        Assert.Equal(ExpectedAddToOrderByChildren, groups[1].Children.Select(static item => item.Header).ToArray());
+
+        foreach (var group in groups)
+        {
+            // 分组标题不是可点项：任何排序状态下都不可点击。
+            Assert.False(group.IsEffectiveEnabled(hasActiveOrder: true));
+            Assert.NotEmpty(group.Children);
+        }
+    }
+
+    [Fact]
+    public void 静态置灰项写明原因其余叶子不挂原因()
+    {
+        var leaves = ColumnHeaderMenuItem.AllLeaves;
+        var disabled = leaves.Where(static item => !item.Enabled).ToArray();
+
+        Assert.Equal(new[] { "HighlightLanguage", "ChangeDisplayType" },
             disabled.Select(static item => item.Key).ToArray());
         foreach (var item in disabled)
         {
             Assert.False(string.IsNullOrWhiteSpace(item.DisableReason));
         }
 
-        foreach (var item in items.Where(static item => item.Enabled))
+        foreach (var item in leaves.Where(static leaf => !leaf.RequiresActiveOrder && leaf.Enabled))
         {
             Assert.Null(item.DisableReason);
         }
+    }
+
+    [Fact]
+    public void 无排序时清除排序置灰且有原因有排序时可点()
+    {
+        var clearSort = ColumnHeaderMenuItem.AllLeaves.First(static item => item.Key == "ClearSort");
+
+        Assert.True(clearSort.RequiresActiveOrder);
+        Assert.False(clearSort.IsEffectiveEnabled(hasActiveOrder: false));
+        Assert.False(string.IsNullOrWhiteSpace(clearSort.DisableReason));
+        Assert.True(clearSort.IsEffectiveEnabled(hasActiveOrder: true));
     }
 
     /// <summary>回放排序序列；形状与产品回库排序列表 (Column, Descending) 一致。</summary>

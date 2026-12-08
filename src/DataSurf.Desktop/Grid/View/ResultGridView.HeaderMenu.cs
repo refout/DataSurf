@@ -25,36 +25,56 @@ internal sealed partial class ResultGridView
         return true;
     }
 
-    /// <summary>表头右键菜单规格（17 项，顺序照 DataGrip 2026.3）；自检与离线断言共用。</summary>
+    /// <summary>表头右键菜单规格（DataGrip 2026.3 实拍：15 个顶层行 + 2 个分组标题）；自检与离线断言共用。</summary>
     internal static IReadOnlyList<ColumnHeaderMenuItem> HeaderMenuSpec => ColumnHeaderMenuItem.Items;
 
-    /// <summary>构建表头专用右键菜单；不复用单元格/行菜单。每项接到真实方法，未落地项置灰并写明原因。</summary>
+    /// <summary>构建表头专用右键菜单；不复用单元格/行菜单。分组标题不可点，动作叶子接到真实方法，未落地项置灰并写明原因。</summary>
     private ContextMenu BuildHeaderContextMenu()
     {
         var menu = new ContextMenu();
         var index = CurrentOutputColumn;
+        var hasActiveOrder = SortOrders.Count > 0 || _localSortIndex >= 0;
 
         foreach (var spec in HeaderMenuSpec)
         {
-            var item = new MenuItem
-            {
-                Header = spec.Header,
-                IsEnabled = spec.Enabled,
-            };
-
-            if (!spec.Enabled)
-            {
-                ToolTip.SetTip(item, spec.DisableReason);
-            }
-            else
-            {
-                item.Click += (_, _) => InvokeHeaderMenuItem(spec.Key, index);
-            }
-
-            menu.Items.Add(item);
+            AddHeaderItem(menu.Items, spec, index, hasActiveOrder);
         }
 
         return menu;
+    }
+
+    /// <summary>递归挂接菜单节点：分组标题只渲染成不可点的标题行，子项紧随其后；动作叶子接点击处理器。</summary>
+    private void AddHeaderItem(ItemCollection items, ColumnHeaderMenuItem spec, int index, bool hasActiveOrder)
+    {
+        if (spec.IsGroupHeader)
+        {
+            // TODO(headermenu): 分组标题字重/配色与子项缩进的像素口径，待 header-menu-top.png 裁图量取后补齐；现状不编数字。
+            var header = new MenuItem { Header = spec.Header, IsEnabled = false };
+            items.Add(header);
+            foreach (var child in spec.Children)
+            {
+                AddHeaderItem(items, child, index, hasActiveOrder);
+            }
+
+            return;
+        }
+
+        var item = new MenuItem
+        {
+            Header = spec.Shortcut is null ? spec.Header : spec.Header + "\t" + spec.Shortcut,
+            IsEnabled = spec.IsEffectiveEnabled(hasActiveOrder),
+        };
+
+        if (!item.IsEnabled)
+        {
+            ToolTip.SetTip(item, spec.DisableReason);
+        }
+        else
+        {
+            item.Click += (_, _) => InvokeHeaderMenuItem(spec.Key, index);
+        }
+
+        items.Add(item);
     }
 
     /// <summary>把表头菜单项键映射到真实动作；下标失效时给确定提示，不做假动作。</summary>
@@ -87,11 +107,11 @@ internal sealed partial class ResultGridView
             case "ManageColumns":
                 RaiseManageColumnsEntry();
                 break;
-            case "ResetColumnWidth":
-                ResetColumnWidths();
-                break;
             case "FitColumnWidthToViewport":
                 FitColumnWidthToViewport(index);
+                break;
+            case "ResetColumnWidth":
+                ResetCurrentColumnWidth();
                 break;
             case "OrderAscending":
                 SortDirectionRequested?.Invoke(index, false, SortTriggerKind.Explicit);

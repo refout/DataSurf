@@ -8,7 +8,6 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
-using DataSurf.Core.Results.GridParity;
 using DataSurf.Core.Values;
 using DataSurf.Desktop.Localization;
 
@@ -151,10 +150,10 @@ internal sealed partial class ResultGridView
         };
         label.DoubleTapped += (_, e) =>
         {
-            if (e.KeyModifiers.HasFlag(KeyModifiers.Alt))
-            {
-                AppendOrder(index, descending: true, SortTriggerKind.Explicit);
-            }
+            // 双击与两次单击在 Core 手势判定里区分：Alt+双击追加降序，判定口径与单击入口一致。
+            HandleHeaderGesture(index, true, e.KeyModifiers.HasFlag(KeyModifiers.Alt),
+                e.KeyModifiers.HasFlag(KeyModifiers.Shift), e.KeyModifiers.HasFlag(KeyModifiers.Control));
+            e.Handled = true;
         };
 
         var header = new DockPanel

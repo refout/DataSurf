@@ -2704,7 +2704,7 @@
     <value>Hide Other Columns</value>
   </data>
   <data name="Grid Column Manage">
-    <value>Manage Columns</value>
+    <value>Manage Columns…</value>
   </data>
   <data name="Grid Manage Columns">
     <value>Manage Columns</value>
@@ -2721,41 +2721,95 @@
   <data name="Grid No Columns To Manage">
     <value>No columns available to manage</value>
   </data>
-  <data name="Grid Column Pivot Values">
-    <value>Pivot Values</value>
-  </data>
   <data name="Grid Column Reset Width">
     <value>Reset Column Width</value>
   </data>
   <data name="Grid Column Fit To Viewport">
     <value>Fit Column to Viewport</value>
   </data>
-  <data name="Grid Column Order Ascending">
-    <value>Order By Ascending</value>
+  <data name="Grid Column Group Order By">
+    <value>ORDER BY</value>
   </data>
-  <data name="Grid Column Order Descending">
-    <value>Order By Descending</value>
+  <data name="Grid Column Group Add To Order By">
+    <value>Add to ORDER BY</value>
   </data>
-  <data name="Grid Column Add To Order By Ascending">
-    <value>Add to ORDER BY Ascending</value>
+  <data name="Grid Column Ascending">
+    <value>Ascending</value>
   </data>
-  <data name="Grid Column Add To Order By Descending">
-    <value>Add to ORDER BY Descending</value>
+  <data name="Grid Column Descending">
+    <value>Descending</value>
   </data>
   <data name="Grid Column Local Filter">
-    <value>Set Local Filter…</value>
+    <value>Set Local Filter</value>
   </data>
   <data name="Grid Column Clear Sort">
     <value>Clear Sorting</value>
   </data>
-  <data name="Grid Column Highlight Language">
-    <value>Set Highlighting Language</value>
+  <data name="Grid Column Clear Sort Disabled Reason">
+    <value>There is no active sorting to clear.</value>
   </data>
-  <data name="Grid Column Pivot Disabled Reason">
-    <value>The pivot view is not wired yet; the desktop UI slot is pending.</value>
+  <data name="Grid Column Highlight Language">
+    <value>Set Highlighting Language…</value>
   </data>
   <data name="Grid Column Highlight Language Disabled Reason">
     <value>This column's language is used only for text coloring; a language switch entry is not provided yet.</value>
+  </data>
+  <data name="Grid Column Change Display Type">
+    <value>Change Display Type</value>
+  </data>
+  <data name="Grid Column Change Display Type Disabled Reason">
+    <value>Display type switching is not wired yet; the submenu entries are pending.</value>
+  </data>
+  <data name="Grid Shortcut Select Column">
+    <value>Ctrl+W</value>
+  </data>
+  <data name="Grid Shortcut Manage Columns">
+    <value>Ctrl+F12</value>
+  </data>
+  <data name="Grid Shortcut Reset Column Width">
+    <value>Ctrl+Alt+Shift+Left</value>
+  </data>
+  <data name="Grid Shortcut Order Ascending">
+    <value>Alt+Shift+Up</value>
+  </data>
+  <data name="Grid Shortcut Order Descending">
+    <value>Alt+Shift+Down</value>
+  </data>
+  <data name="Grid Shortcut Add Ascending">
+    <value>Alt+Click</value>
+  </data>
+  <data name="Grid Shortcut Add Descending">
+    <value>Alt+Double Click</value>
+  </data>
+  <data name="Grid Shortcut Clear Sort">
+    <value>Ctrl+Alt+Shift+Backspace</value>
+  </data>
+  <data name="Keymap Grid Select Column">
+    <value>Select Column</value>
+  </data>
+  <data name="Keymap Grid Order Ascending">
+    <value>Order By Ascending</value>
+  </data>
+  <data name="Keymap Grid Order Descending">
+    <value>Order By Descending</value>
+  </data>
+  <data name="Keymap Grid Add To Order By Ascending">
+    <value>Add to ORDER BY Ascending</value>
+  </data>
+  <data name="Keymap Grid Add To Order By Descending">
+    <value>Add to ORDER BY Descending</value>
+  </data>
+  <data name="Keymap Grid Reset Column Width">
+    <value>Reset Column Width</value>
+  </data>
+  <data name="Keymap Grid Clear Sort">
+    <value>Clear Sorting</value>
+  </data>
+  <data name="Grid Select Column Before Reset Width">
+    <value>Select a column before resetting its width.</value>
+  </data>
+  <data name="Grid Column Width Reset Applied">
+    <value>Column width restored to default.</value>
   </data>
   <data name="Grid Filter Popup Title">
     <value>Local filter for {0}</value>
