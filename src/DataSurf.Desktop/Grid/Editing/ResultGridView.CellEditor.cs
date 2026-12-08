@@ -51,6 +51,23 @@ internal sealed partial class ResultGridView
                 return;
             }
 
+            if (shape == ValueShape.TimeWithZone)
+            {
+                // 偏移与墙钟时间必须一起往返；单格文本框拆不出原始偏移，只读展示并标注原因，
+                // 不用截断偏移的方式凑就地编辑。
+                _box = new TextBox
+                {
+                    FontFamily = MonoFamily,
+                    Text = cell.Text,
+                    IsReadOnly = true,
+                    PlaceholderText = Ui.T("Grid Time With Zone Readonly"),
+                };
+                ToolTip.SetTip(_box, Ui.T("Grid Time With Zone Readonly"));
+                Content = _box;
+                SyncBox(cell);
+                return;
+            }
+
             _box = new TextBox
             {
                 FontFamily = MonoFamily,

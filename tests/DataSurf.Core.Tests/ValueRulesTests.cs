@@ -12,6 +12,9 @@ public sealed class ValueRulesTests
     [InlineData("date", ValueShape.Date)]
     [InlineData("jsonb", ValueShape.Json)]
     [InlineData("bytea", ValueShape.Binary)]
+    [InlineData("timetz", ValueShape.TimeWithZone)]
+    [InlineData("time with time zone", ValueShape.TimeWithZone)]
+    [InlineData("time", ValueShape.Timestamp)]
     public void ClassifyFollowsTypeName(string typeName, ValueShape expected) =>
         Assert.Equal(expected, ValueRules.Classify(typeName));
 
@@ -51,5 +54,15 @@ public sealed class ValueRulesTests
         var problem = ValueRules.Validate("bytea", "0x0f");
         Assert.NotNull(problem);
         Assert.Contains("整体替换", problem);
+    }
+
+    [Fact]
+    public void TimeWithZoneRejectsInlineText()
+    {
+        Assert.Null(ValueRules.Validate("timetz", "NULL"));
+
+        var problem = ValueRules.Validate("timetz", "09:30:00+08:00");
+
+        Assert.NotNull(problem);
     }
 }

@@ -84,7 +84,8 @@ internal sealed partial class ResultGridView
             var position = forward ? (origin + step) % total : ((origin - step) % total + total) % total;
             var candidateRow = position / columns;
             var candidateColumn = position % columns;
-            var text = Format(_rows[candidateRow].Current(candidateColumn));
+            var text = Format(_rows[candidateRow].Current(candidateColumn),
+                _rows[candidateRow].TypeNameAt(candidateColumn));
             if (text.Contains(needle.Trim(), StringComparison.OrdinalIgnoreCase))
             {
                 SelectCell(candidateRow, candidateColumn);
@@ -903,8 +904,8 @@ internal sealed partial class ResultGridView
 
         var row = _rows[0];
         var rowText = string.Join("\t", Enumerable.Range(0, _result.Columns.Count)
-            .Select(column => Format(row.Current(column))));
-        var columnText = string.Join(";", _rows.Select(item => Format(item.Current(0))));
+            .Select(column => Format(row.Current(column), row.TypeNameAt(column))));
+        var columnText = string.Join(";", _rows.Select(item => Format(item.Current(0), item.TypeNameAt(0))));
         return "ROW=" + rowText.ReplaceLineEndings("<br>") +
                " NAMES=" + string.Join("\t", ColumnNames) +
                " COL0=" + columnText.ReplaceLineEndings("<br>") +
@@ -949,6 +950,12 @@ internal sealed partial class ResultGridView
         var columns = _result?.Columns;
         var typeName = columns is not null && column < columns.Count ? columns[column].TypeName : null;
         var shape = ValueRules.Classify(typeName);
+        // 带偏移的纯时间不参与就地往返；提交事件也不写 Pending，避免偏移被截断后落库。
+        if (shape == ValueShape.TimeWithZone)
+        {
+            return;
+        }
+
         var text = string.Empty;
         if (e.EditingElement is CellValueEditor editor)
         {
