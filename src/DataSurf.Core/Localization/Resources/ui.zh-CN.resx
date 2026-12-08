@@ -4041,4 +4041,46 @@
   <data name="Grid Join Commit Preview Cancelled">
     <value>已取消联表更改提交</value>
   </data>
+  <data name="Schemas All Databases">
+    <value>所有数据库</value>
+  </data>
+  <data name="Schemas All Schemas">
+    <value>所有架构</value>
+  </data>
+  <data name="Schemas Default Database">
+    <value>默认数据库</value>
+  </data>
+  <data name="Schemas Default Schema">
+    <value>默认架构</value>
+  </data>
+  <data name="Schemas Other Schemas">
+    <value>其他架构…</value>
+  </data>
+  <data name="Schemas Add Schema">
+    <value>添加模式</value>
+  </data>
+  <data name="Schemas Default Database Suffix">
+    <value>（默认数据库）</value>
+  </data>
+  <data name="Schemas Pattern Label">
+    <value>架构模式(D):</value>
+  </data>
+  <data name="Schemas Object Filter Label">
+    <value>对象筛选器(D):</value>
+  </data>
+  <data name="Schemas Save as Template">
+    <value>另存为模板</value>
+  </data>
+  <data name="Schemas Template Unavailable">
+    <value>当前未提供模板保存后端，暂不能另存为模板。</value>
+  </data>
+  <data name="Schemas Expand Editor">
+    <value>展开多行编辑</value>
+  </data>
+  <data name="Schemas Search Tooltip">
+    <value>按名称过滤架构</value>
+  </data>
+  <data name="Schemas Empty">
+    <value>当前连接没有可读取的模式列表。</value>
+  </data>
 </root>

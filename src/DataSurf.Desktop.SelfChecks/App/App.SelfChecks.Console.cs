@@ -495,9 +495,9 @@ internal sealed partial class SelfCheckRunner
                 }
 
                 if (Environment.GetEnvironmentVariable("DS_UI_CONN_DB") is { Length: > 0 } databaseName
-                    && connectionDialog is ConnectDialog databaseDialog)
+                    && connectionDialog is ConnectDialog dbDialog)
                 {
-                    databaseDialog.SelectDatabaseForDebug(databaseName);
+                    dbDialog.ExpandDatabaseForTest(databaseName);
                     await Task.Delay(1800);
                 }
 

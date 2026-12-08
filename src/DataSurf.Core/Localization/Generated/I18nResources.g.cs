@@ -1357,6 +1357,20 @@ internal static partial class I18nResources
             ["Dml Preview Before Join Commit Headline"] = "Review DML before committing JOIN changes",
             ["Dml Preview Before Join Commit Note"] = "Changes are kept pending if you cancel.",
             ["Grid Join Commit Preview Cancelled"] = "JOIN commit preview cancelled",
+            ["Schemas All Databases"] = "All Databases",
+            ["Schemas All Schemas"] = "All Schemas",
+            ["Schemas Default Database"] = "Default Database",
+            ["Schemas Default Schema"] = "Default Schema",
+            ["Schemas Other Schemas"] = "Other Schemas…",
+            ["Schemas Add Schema"] = "Add Schema",
+            ["Schemas Default Database Suffix"] = "(default database)",
+            ["Schemas Pattern Label"] = "Schema pattern (D):",
+            ["Schemas Object Filter Label"] = "Object filter (D):",
+            ["Schemas Save as Template"] = "Save as Template",
+            ["Schemas Template Unavailable"] = "Template saving is not available without a backend.",
+            ["Schemas Expand Editor"] = "Open multiline editor",
+            ["Schemas Search Tooltip"] = "Filter schemas by name",
+            ["Schemas Empty"] = "No schemas available.",
         };
 
     /// <summary>ZhCn 静态资源字典；运行时零反射。</summary>
@@ -2708,6 +2722,20 @@ internal static partial class I18nResources
             ["Dml Preview Before Join Commit Headline"] = "提交联表更改前请核对 DML",
             ["Dml Preview Before Join Commit Note"] = "取消后改动保留为待提交",
             ["Grid Join Commit Preview Cancelled"] = "已取消联表更改提交",
+            ["Schemas All Databases"] = "所有数据库",
+            ["Schemas All Schemas"] = "所有架构",
+            ["Schemas Default Database"] = "默认数据库",
+            ["Schemas Default Schema"] = "默认架构",
+            ["Schemas Other Schemas"] = "其他架构…",
+            ["Schemas Add Schema"] = "添加模式",
+            ["Schemas Default Database Suffix"] = "（默认数据库）",
+            ["Schemas Pattern Label"] = "架构模式(D):",
+            ["Schemas Object Filter Label"] = "对象筛选器(D):",
+            ["Schemas Save as Template"] = "另存为模板",
+            ["Schemas Template Unavailable"] = "当前未提供模板保存后端，暂不能另存为模板。",
+            ["Schemas Expand Editor"] = "展开多行编辑",
+            ["Schemas Search Tooltip"] = "按名称过滤架构",
+            ["Schemas Empty"] = "当前连接没有可读取的模式列表。",
         };
 }
 

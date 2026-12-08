@@ -10,8 +10,6 @@ internal sealed partial class ConnectDialog : Window
 
     internal void SelectTabForDebug(int index) => _nav.Select(index);
 
-    internal void SelectDatabaseForDebug(string database) => _databaseChoice!.SelectedItem = database;
-
     private ConnectionProfile? Fail(string message)
     {
         _error.Text = message;

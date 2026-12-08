@@ -4041,4 +4041,46 @@
   <data name="Grid Join Commit Preview Cancelled">
     <value>JOIN commit preview cancelled</value>
   </data>
+  <data name="Schemas All Databases">
+    <value>All Databases</value>
+  </data>
+  <data name="Schemas All Schemas">
+    <value>All Schemas</value>
+  </data>
+  <data name="Schemas Default Database">
+    <value>Default Database</value>
+  </data>
+  <data name="Schemas Default Schema">
+    <value>Default Schema</value>
+  </data>
+  <data name="Schemas Other Schemas">
+    <value>Other Schemas…</value>
+  </data>
+  <data name="Schemas Add Schema">
+    <value>Add Schema</value>
+  </data>
+  <data name="Schemas Default Database Suffix">
+    <value>(default database)</value>
+  </data>
+  <data name="Schemas Pattern Label">
+    <value>Schema pattern (D):</value>
+  </data>
+  <data name="Schemas Object Filter Label">
+    <value>Object filter (D):</value>
+  </data>
+  <data name="Schemas Save as Template">
+    <value>Save as Template</value>
+  </data>
+  <data name="Schemas Template Unavailable">
+    <value>Template saving is not available without a backend.</value>
+  </data>
+  <data name="Schemas Expand Editor">
+    <value>Open multiline editor</value>
+  </data>
+  <data name="Schemas Search Tooltip">
+    <value>Filter schemas by name</value>
+  </data>
+  <data name="Schemas Empty">
+    <value>No schemas available.</value>
+  </data>
 </root>

@@ -35,7 +35,14 @@ internal sealed partial class ConnectDialog
         _driverRow);
 
     /// <summary>按当前 provider 刷新底部只读驱动行；版本读不到时显示「未知」。</summary>
-    private void RefreshDriverRow() => _driverRow.Text = "驱动：" + DriverInfo.Describe(ProviderId);
+    private void RefreshDriverRow()
+    {
+        _driverRow.Text = "驱动：" + DriverInfo.Describe(ProviderId);
+        if (_schemaDriverVersion is not null)
+        {
+            _schemaDriverVersion.Text = DriverInfo.Describe(ProviderId);
+        }
+    }
 
     private void SyncColorTag()
     {
