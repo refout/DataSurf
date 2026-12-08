@@ -26,11 +26,16 @@ public sealed class LinkedMappingStore
 {
     private readonly string _path;
 
+    /// <summary>以指定 JSON 文件路径构造链接映射存储。</summary>
+    /// <param name="path">链接映射 JSON 文件路径。</param>
     public LinkedMappingStore(string path) => _path = path;
 
+    /// <summary>用户数据目录下默认的链接映射存储实例。</summary>
     public static LinkedMappingStore Default { get; } = new(
         Path.Combine(ConnectionStore.DefaultDirectory(), "linked-mappings.json"));
 
+    /// <summary>读取全部已保存链接映射；文件缺失或损坏时返回空列表。</summary>
+    /// <returns>链接映射列表。</returns>
     public IReadOnlyList<LinkedTableMapping> List()
     {
         try
@@ -57,8 +62,12 @@ public sealed class LinkedMappingStore
         }
     }
 
+    /// <summary>已保存链接映射的条数。</summary>
     public int Count => List().Count;
 
+    /// <summary>新增或覆盖一条链接映射；同 id 的既有映射被替换，id 为空时分配新 id。</summary>
+    /// <param name="mapping">要保存的链接映射。</param>
+    /// <returns>落盘后的链接映射（含分配到的 id）。</returns>
     public LinkedTableMapping Save(LinkedTableMapping mapping)
     {
         var entries = List()
@@ -70,6 +79,9 @@ public sealed class LinkedMappingStore
         return saved;
     }
 
+    /// <summary>按 id 删除链接映射。</summary>
+    /// <param name="id">要删除的映射 id。</param>
+    /// <returns>删到条目时为 true；列表里没有该 id 时为 false。</returns>
     public bool Remove(string id)
     {
         var entries = List().ToList();
@@ -100,6 +112,8 @@ public sealed class LinkedMappingStore
         return removed;
     }
 
+    /// <summary>生成一个新的映射 id（带 map- 前缀）。</summary>
+    /// <returns>全局唯一的映射 id 字符串。</returns>
     public static string NewId() => "map-" + Guid.NewGuid().ToString("N")[..10];
 
     private static LinkedTableMapping Read(JsonElement item) => new(
