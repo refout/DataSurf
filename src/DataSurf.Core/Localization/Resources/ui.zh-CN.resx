@@ -4308,4 +4308,34 @@
   <data name="Browse">
     <value>浏览…</value>
   </data>
+  <data name="Private Key">
+    <value>私钥</value>
+  </data>
+  <data name="SSH Auth Method">
+    <value>认证方式</value>
+  </data>
+  <data name="Proxy Auth Type">
+    <value>代理认证</value>
+  </data>
+  <data name="Proxy Username">
+    <value>代理用户名</value>
+  </data>
+  <data name="Proxy Password">
+    <value>代理口令</value>
+  </data>
+  <data name="Proxy Type Direct">
+    <value>直连（不代理）</value>
+  </data>
+  <data name="Proxy Type HTTP">
+    <value>HTTP</value>
+  </data>
+  <data name="Proxy Type SOCKS5">
+    <value>SOCKS5</value>
+  </data>
+  <data name="Proxy Auth None">
+    <value>无授权</value>
+  </data>
+  <data name="Proxy Auth User Password">
+    <value>用户名和密码</value>
+  </data>
 </root>

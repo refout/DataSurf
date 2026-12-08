@@ -93,11 +93,27 @@ public sealed class ConnectDialogSshSslHeadlessTests
                 var enabledAfterCheck = dialog.SshPanelEnabledForTest;
                 dialog.SshLocalPortForTest.Text = "2222";
                 dialog.SshConfigBoxForTest.SelectedIndex = -1;
+                dialog.SshHostForTest.Text = "jump.example";
+                dialog.SshPortForTest.Text = "22";
+                dialog.SshUserForTest.Text = "root";
+                dialog.SshPasswordForTest.Text = "pw";
+                dialog.ProxyKindForTest.SelectedIndex = 1;
+                dialog.ProxyHostForTest.Text = "proxy.local";
+                dialog.ProxyPortForTest.Text = "8080";
+                dialog.ProxyUserForTest.Text = "pu";
+                dialog.ProxyPasswordForTest.Text = "pp";
 
                 dialog.UseSshForTest.IsChecked = false;
                 var disabledAfterUncheck = !dialog.SshPanelEnabledForTest;
                 var portCleared = string.IsNullOrEmpty(dialog.SshLocalPortForTest.Text);
                 var configCleared = dialog.SshConfigBoxForTest.SelectedIndex == -1;
+                var tunnelCleared = string.IsNullOrEmpty(dialog.SshHostForTest.Text)
+                    && string.IsNullOrEmpty(dialog.SshUserForTest.Text)
+                    && string.IsNullOrEmpty(dialog.SshPasswordForTest.Text);
+                var proxyCleared = dialog.ProxyKindForTest.SelectedIndex == 0
+                    && string.IsNullOrEmpty(dialog.ProxyHostForTest.Text)
+                    && string.IsNullOrEmpty(dialog.ProxyUserForTest.Text)
+                    && string.IsNullOrEmpty(dialog.ProxyPasswordForTest.Text);
 
                 return new
                 {
@@ -105,6 +121,8 @@ public sealed class ConnectDialogSshSslHeadlessTests
                     disabledAfterUncheck,
                     portCleared,
                     configCleared,
+                    tunnelCleared,
+                    proxyCleared,
                 };
             },
             CancellationToken.None);
@@ -113,6 +131,167 @@ public sealed class ConnectDialogSshSslHeadlessTests
         Assert.True(report.disabledAfterUncheck);
         Assert.True(report.portCleared);
         Assert.True(report.configCleared);
+        Assert.True(report.tunnelCleared);
+        Assert.True(report.proxyCleared);
+    }
+
+    [Fact]
+    public async Task ProxyType_DirectDisablesHostPortAuth_ProxyEnablesCredentials()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var dialog = CreateDialog();
+                dialog.Show();
+                dialog.UseSshForTest.IsChecked = true;
+
+                // 直连：主机/端口/认证类型禁用；凭据行随认证类型一并禁用。
+                var directHostDisabled = !dialog.ProxyHostRowEnabledForTest;
+                var directAuthDisabled = !dialog.ProxyAuthTypeForTest.IsEnabled;
+                var directCredentialsDisabled = !dialog.ProxyCredentialsRowEnabledForTest;
+
+                // 切到 HTTP：主机/端口/认证类型启用；认证默认无授权，凭据行仍禁用。
+                dialog.ProxyKindForTest.SelectedIndex = 1;
+                var httpHostEnabled = dialog.ProxyHostRowEnabledForTest;
+                var httpAuthEnabled = dialog.ProxyAuthTypeForTest.IsEnabled;
+                var httpCredentialsDisabled = !dialog.ProxyCredentialsRowEnabledForTest;
+
+                // 认证切到用户名+密码：凭据行启用。
+                dialog.ProxyAuthTypeForTest.SelectedIndex = 1;
+                var httpCredentialsEnabled = dialog.ProxyCredentialsRowEnabledForTest;
+
+                // 切回直连：主机/端口/凭据行再次禁用。
+                dialog.ProxyKindForTest.SelectedIndex = 0;
+                var backDirectHostDisabled = !dialog.ProxyHostRowEnabledForTest;
+                var backDirectCredentialsDisabled = !dialog.ProxyCredentialsRowEnabledForTest;
+
+                return new
+                {
+                    directHostDisabled,
+                    directAuthDisabled,
+                    directCredentialsDisabled,
+                    httpHostEnabled,
+                    httpAuthEnabled,
+                    httpCredentialsDisabled,
+                    httpCredentialsEnabled,
+                    backDirectHostDisabled,
+                    backDirectCredentialsDisabled,
+                };
+            },
+            CancellationToken.None);
+
+        Assert.True(report.directHostDisabled);
+        Assert.True(report.directAuthDisabled);
+        Assert.True(report.directCredentialsDisabled);
+        Assert.True(report.httpHostEnabled);
+        Assert.True(report.httpAuthEnabled);
+        Assert.True(report.httpCredentialsDisabled);
+        Assert.True(report.httpCredentialsEnabled);
+        Assert.True(report.backDirectHostDisabled);
+        Assert.True(report.backDirectCredentialsDisabled);
+    }
+
+    [Fact]
+    public async Task ProxyAuth_NoAuthorizationDisablesCredentials_UserPasswordEnables()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var dialog = CreateDialog();
+                dialog.Show();
+                dialog.UseSshForTest.IsChecked = true;
+                dialog.ProxyKindForTest.SelectedIndex = 1;
+
+                var noAuthDisabled = !dialog.ProxyCredentialsRowEnabledForTest;
+                dialog.ProxyAuthTypeForTest.SelectedIndex = 1;
+                var userPasswordEnabled = dialog.ProxyCredentialsRowEnabledForTest;
+
+                return new { noAuthDisabled, userPasswordEnabled };
+            },
+            CancellationToken.None);
+
+        Assert.True(report.noAuthDisabled);
+        Assert.True(report.userPasswordEnabled);
+    }
+
+    [Fact]
+    public async Task TunnelAndProxy_FilledValues_ReadBackIntoModel()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var dialog = CreateDialog();
+                dialog.Show();
+                dialog.PrefillProbeForTest("db.example", "5432", "db", "user", "password");
+
+                dialog.UseSshForTest.IsChecked = true;
+                dialog.SshHostForTest.Text = "jump.example";
+                dialog.SshPortForTest.Text = "2222";
+                dialog.SshUserForTest.Text = "root";
+                dialog.SshAuthForTest.SelectedIndex = 0;
+                dialog.SshPasswordForTest.Text = "jump-pw";
+
+                dialog.ProxyKindForTest.SelectedIndex = 1;
+                dialog.ProxyHostForTest.Text = "proxy.local";
+                dialog.ProxyPortForTest.Text = "8080";
+                dialog.ProxyAuthTypeForTest.SelectedIndex = 1;
+                dialog.ProxyUserForTest.Text = "pu";
+                dialog.ProxyPasswordForTest.Text = "pp";
+
+                var profile = dialog.ProfileForTest();
+                return new
+                {
+                    tunnel = profile?.Tunnel,
+                    proxy = profile?.Proxy,
+                };
+            },
+            CancellationToken.None);
+
+        Assert.NotNull(report.tunnel);
+        Assert.Equal("jump.example", report.tunnel!.Host);
+        Assert.Equal(2222, report.tunnel.Port);
+        Assert.Equal("root", report.tunnel.User);
+        Assert.Equal("jump-pw", report.tunnel.Password);
+        Assert.Null(report.tunnel.PrivateKeyPath);
+
+        Assert.NotNull(report.proxy);
+        Assert.Equal(ProxyKind.HttpConnect, report.proxy!.Kind);
+        Assert.Equal("proxy.local", report.proxy.Host);
+        Assert.Equal(8080, report.proxy.Port);
+        Assert.Equal("pu", report.proxy.User);
+        Assert.Equal("pp", report.proxy.Password);
+    }
+
+    [Fact]
+    public async Task Tunnel_KeyAuthRoundtrip_PrivateKeyPathReadBack()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var dialog = CreateDialog();
+                dialog.Show();
+                dialog.PrefillProbeForTest("db.example", "5432", "db", "user", "password");
+
+                dialog.UseSshForTest.IsChecked = true;
+                dialog.SshHostForTest.Text = "jump.example";
+                dialog.SshUserForTest.Text = "root";
+                dialog.SshAuthForTest.SelectedIndex = 1;
+                dialog.SshKeyPathForTest.Text = "C:\\keys\\id_ed25519";
+                dialog.SshPassphraseForTest.Text = "key-pass";
+
+                var profile = dialog.ProfileForTest();
+                return new { tunnel = profile?.Tunnel };
+            },
+            CancellationToken.None);
+
+        Assert.NotNull(report.tunnel);
+        Assert.Equal("C:\\keys\\id_ed25519", report.tunnel!.PrivateKeyPath);
+        Assert.Equal("key-pass", report.tunnel.PrivateKeyPassphrase);
+        Assert.Null(report.tunnel.Password);
     }
 
     [Fact]
@@ -219,8 +398,8 @@ public sealed class ConnectDialogSshSslHeadlessTests
         Assert.True(report.passphrase < report.sslMode);
 
         Assert.Equal(5, report.checkBoxes);
-        Assert.Equal(3, report.comboBoxes);
-        Assert.Equal(5, report.textBoxes);
-        Assert.Equal(5, report.buttons);
+        Assert.Equal(6, report.comboBoxes);
+        Assert.Equal(15, report.textBoxes);
+        Assert.Equal(6, report.buttons);
     }
 }

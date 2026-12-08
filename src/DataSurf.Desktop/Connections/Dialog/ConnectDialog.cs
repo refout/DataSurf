@@ -66,6 +66,40 @@ internal sealed partial class ConnectDialog : Window
     private readonly TextBox _redisPassword = new() { PasswordChar = '•' };
     private readonly TextBox _redisDatabase = new() { Text = "0" };
 
+    // SSH 隧道内联参数。DataGrip 把这几项放在独立的 SSH Configurations 编辑器，本页只给配置下拉；
+    // .NET 侧暂无该编辑器，故在本页内联落地，属过渡实现，位置为我方取舍（见 PR 说明）。
+    private readonly TextBox _sshHost = new();
+    private readonly TextBox _sshPort = new() { Text = "22" };
+    private readonly TextBox _sshUser = new();
+    private readonly ComboBox _sshAuth = new()
+    {
+        ItemsSource = new[] { Ui.T("Password"), Ui.T("Private Key") },
+        SelectedIndex = 0,
+    };
+    private readonly TextBox _sshPassword = new() { PasswordChar = '•' };
+    private readonly TextBox _sshKeyPath = new();
+    private readonly TextBox _sshPassphrase = new() { PasswordChar = '•' };
+    private Control _sshPasswordRow = null!;
+    private Control _sshKeyRow = null!;
+
+    // 代理分组（docs/decompile/copy-and-icons.md §3，SshConnectionConfigPatchForm.kt）。
+    private readonly ComboBox _proxyKind = new()
+    {
+        ItemsSource = new[] { Ui.T("Proxy Type Direct"), Ui.T("Proxy Type HTTP"), Ui.T("Proxy Type SOCKS5") },
+        SelectedIndex = 0,
+    };
+    private readonly TextBox _proxyHost = new();
+    private readonly TextBox _proxyPort = new() { Text = "1080" };
+    private readonly ComboBox _proxyAuthType = new()
+    {
+        ItemsSource = new[] { Ui.T("Proxy Auth None"), Ui.T("Proxy Auth User Password") },
+        SelectedIndex = 0,
+    };
+    private readonly TextBox _proxyUser = new();
+    private readonly TextBox _proxyPassword = new() { PasswordChar = '•' };
+    private Control _proxyHostRow = null!;
+    private Control _proxyCredentialsRow = null!;
+
     private readonly PageTabStrip _nav;
     private readonly Control[] _pages;
     private Control? _connectionTypeSwitch;
@@ -206,6 +240,17 @@ internal sealed partial class ConnectDialog : Window
         _redis = Group(
             Pair(Ui.T("Host"), _redisHost, Ui.T("Port"), _redisPort, ConnectDialogParity.SecondFieldWidth),
             Pair(Ui.T("Password (optional)"), _redisPassword, Ui.T("Database Number"), _redisDatabase, ConnectDialogParity.SecondFieldWidth));
+
+        _sshPasswordRow = Row(Ui.T("Password"), _sshPassword);
+        _sshKeyRow = Group(
+            WidePathRow(Ui.T("Private Key File"), _sshKeyPath),
+            Row(Ui.T("Private Key Passphrase (optional)"), _sshPassphrase));
+        _sshAuth.SelectionChanged += (_, _) => UpdateSshAuth();
+
+        _proxyHostRow = Pair(Ui.T("Host"), _proxyHost, Ui.T("Port"), _proxyPort, ConnectDialogParity.SecondFieldWidth);
+        _proxyCredentialsRow = Pair(Ui.T("Username"), _proxyUser, Ui.T("Password"), _proxyPassword, ConnectDialogParity.SecondFieldWidth);
+        _proxyKind.SelectionChanged += (_, _) => UpdateProxyPanel();
+        _proxyAuthType.SelectionChanged += (_, _) => UpdateProxyPanel();
 
         _error = new TextBlock { FontSize = 11, Foreground = Palette.Error, IsVisible = false };
 
@@ -592,10 +637,44 @@ internal sealed partial class ConnectDialog : Window
         }
 
         var connectionString = string.IsNullOrWhiteSpace(_jdbcUrl.Text) ? connection : _jdbcUrl.Text!.Trim();
+
+        SshTunnelOptions? tunnel = null;
+        if (_useSsh.IsChecked == true)
+        {
+            if (Blank(_sshHost.Text))
+            {
+                return Fail("跳板机主机要填");
+            }
+
+            var keyAuth = _sshAuth.SelectedIndex == 1;
+            if (keyAuth)
+            {
+                if (Blank(_sshKeyPath.Text))
+                {
+                    return Fail("私钥认证要选私钥文件");
+                }
+            }
+            else if (Blank(_sshPassword.Text))
+            {
+                return Fail("口令认证要填跳板机口令");
+            }
+
+            tunnel = new SshTunnelOptions(
+                _sshHost.Text!.Trim(),
+                ParsePort(_sshPort.Text, 22),
+                string.IsNullOrWhiteSpace(_sshUser.Text) ? null : _sshUser.Text.Trim(),
+                keyAuth ? null : _sshPassword.Text,
+                keyAuth ? _sshKeyPath.Text!.Trim() : null,
+                keyAuth && !Blank(_sshPassphrase.Text) ? _sshPassphrase.Text : null,
+                AcceptUnknownHostKey: false);
+        }
+
         var profile = new ConnectionProfile(
             id,
             name,
             connectionString,
+            Tunnel: tunnel,
+            Proxy: ReadProxy(),
             ReadOnly: _readOnly.IsChecked == true,
             Environment: _production.IsChecked == true ? "生产" : null,
             Tls: ReadTls(),

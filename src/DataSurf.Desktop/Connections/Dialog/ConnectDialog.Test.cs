@@ -62,6 +62,51 @@ internal sealed partial class ConnectDialog : Window
     /// <summary>自检用：SSH 本地端口框。</summary>
     internal TextBox SshLocalPortForTest => _sshLocalPort;
 
+    /// <summary>自检用：跳板机主机框。</summary>
+    internal TextBox SshHostForTest => _sshHost;
+
+    /// <summary>自检用：跳板机端口框。</summary>
+    internal TextBox SshPortForTest => _sshPort;
+
+    /// <summary>自检用：跳板机用户框。</summary>
+    internal TextBox SshUserForTest => _sshUser;
+
+    /// <summary>自检用：SSH 认证方式下拉。</summary>
+    internal ComboBox SshAuthForTest => _sshAuth;
+
+    /// <summary>自检用：跳板机口令框。</summary>
+    internal TextBox SshPasswordForTest => _sshPassword;
+
+    /// <summary>自检用：私钥文件框。</summary>
+    internal TextBox SshKeyPathForTest => _sshKeyPath;
+
+    /// <summary>自检用：私钥口令框。</summary>
+    internal TextBox SshPassphraseForTest => _sshPassphrase;
+
+    /// <summary>自检用：代理类型下拉。</summary>
+    internal ComboBox ProxyKindForTest => _proxyKind;
+
+    /// <summary>自检用：代理主机框。</summary>
+    internal TextBox ProxyHostForTest => _proxyHost;
+
+    /// <summary>自检用：代理端口框。</summary>
+    internal TextBox ProxyPortForTest => _proxyPort;
+
+    /// <summary>自检用：代理认证类型下拉。</summary>
+    internal ComboBox ProxyAuthTypeForTest => _proxyAuthType;
+
+    /// <summary>自检用：代理用户名框。</summary>
+    internal TextBox ProxyUserForTest => _proxyUser;
+
+    /// <summary>自检用：代理口令框。</summary>
+    internal TextBox ProxyPasswordForTest => _proxyPassword;
+
+    /// <summary>自检用：代理主机/端口行是否可用。</summary>
+    internal bool ProxyHostRowEnabledForTest => _proxyHostRow.IsEnabled;
+
+    /// <summary>自检用：代理用户名/密码行是否可用。</summary>
+    internal bool ProxyCredentialsRowEnabledForTest => _proxyCredentialsRow.IsEnabled;
+
     /// <summary>自检用：SSL 从其他数据源复制链接。</summary>
     internal Button SslCopyFromForTest => _sslCopyFromLink;
 

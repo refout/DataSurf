@@ -1446,6 +1446,16 @@ internal static partial class I18nResources
             ["SSL Mode Verify CA"] = "Verify CA",
             ["SSL Mode Full Verification"] = "Full Verification",
             ["Browse"] = "Browse",
+            ["Private Key"] = "Private Key",
+            ["SSH Auth Method"] = "Auth Method",
+            ["Proxy Auth Type"] = "Proxy Auth",
+            ["Proxy Username"] = "Proxy User",
+            ["Proxy Password"] = "Proxy Password",
+            ["Proxy Type Direct"] = "Direct (No Proxy)",
+            ["Proxy Type HTTP"] = "HTTP",
+            ["Proxy Type SOCKS5"] = "SOCKS5",
+            ["Proxy Auth None"] = "No Authorization",
+            ["Proxy Auth User Password"] = "User and Password",
         };
 
     /// <summary>ZhCn 静态资源字典；运行时零反射。</summary>
@@ -2886,6 +2896,16 @@ internal static partial class I18nResources
             ["SSL Mode Verify CA"] = "校验 CA 证书",
             ["SSL Mode Full Verification"] = "完整校验",
             ["Browse"] = "浏览…",
+            ["Private Key"] = "私钥",
+            ["SSH Auth Method"] = "认证方式",
+            ["Proxy Auth Type"] = "代理认证",
+            ["Proxy Username"] = "代理用户名",
+            ["Proxy Password"] = "代理口令",
+            ["Proxy Type Direct"] = "直连（不代理）",
+            ["Proxy Type HTTP"] = "HTTP",
+            ["Proxy Type SOCKS5"] = "SOCKS5",
+            ["Proxy Auth None"] = "无授权",
+            ["Proxy Auth User Password"] = "用户名和密码",
         };
 }
 

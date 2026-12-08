@@ -4,8 +4,8 @@ using DataSurf.Abstractions;
 namespace DataSurf.Desktop.Connections.Dialog;
 
 /// <summary>
-/// 传输层配置读取与回填。本页只覆盖 SSL/TLS 部分（取证 docs/decompile/ssh-ssl.md §2、§4）；
-/// SSH 隧道配置编辑器与代理分组在本批反编译范围内未取证，延后到对应扩展层落地。
+/// 传输层配置读取与回填：SSH 隧道、SSL/TLS、代理分组。
+/// 取证口径见 docs/decompile/ssh-ssl.md §2、§4 与 docs/decompile/copy-and-icons.md §3。
 /// </summary>
 internal sealed partial class ConnectDialog : Window
 {
@@ -32,22 +32,69 @@ internal sealed partial class ConnectDialog : Window
             TrustStore: null);
     }
 
-    private void PrefillTransport(ConnectionProfile profile)
+    /// <summary>代理分组读取；类型为直连（NO_PROXY）时不挂代理。</summary>
+    private ProxyOptions? ReadProxy()
     {
-        if (profile.Tls is not { } tls)
+        if (_proxyKind.SelectedIndex == 0)
         {
-            return;
+            return null;
         }
 
-        _useSsl.IsChecked = true;
-        _sslModeBox.SelectedIndex = tls.Mode switch
+        var kind = _proxyKind.SelectedIndex == 2 ? ProxyKind.Socks5 : ProxyKind.HttpConnect;
+        var authUser = _proxyAuthType.SelectedIndex == 1 && !Blank(_proxyUser.Text) ? _proxyUser.Text!.Trim() : null;
+        var authPassword = authUser is not null && !Blank(_proxyPassword.Text) ? _proxyPassword.Text : null;
+        return new ProxyOptions(
+            kind,
+            Blank(_proxyHost.Text) ? string.Empty : _proxyHost.Text!.Trim(),
+            ParsePort(_proxyPort.Text, 1080),
+            authUser,
+            authPassword);
+    }
+
+    private void PrefillTransport(ConnectionProfile profile)
+    {
+        if (profile.Tunnel is { } tunnel)
         {
-            TlsMode.Require => 0,
-            TlsMode.VerifyFull => 2,
-            _ => 1,
-        };
-        _caCertField.Text = tls.RootCertificate ?? string.Empty;
-        _clientCertField.Text = tls.ClientCertificate ?? string.Empty;
-        _clientKeyField.Text = tls.ClientKey ?? string.Empty;
+            _useSsh.IsChecked = true;
+            _sshHost.Text = tunnel.Host;
+            _sshPort.Text = tunnel.Port.ToString();
+            _sshUser.Text = tunnel.User ?? string.Empty;
+            var keyAuth = !string.IsNullOrWhiteSpace(tunnel.PrivateKeyPath);
+            _sshAuth.SelectedIndex = keyAuth ? 1 : 0;
+            _sshPassword.Text = tunnel.Password ?? string.Empty;
+            _sshKeyPath.Text = tunnel.PrivateKeyPath ?? string.Empty;
+            _sshPassphrase.Text = tunnel.PrivateKeyPassphrase ?? string.Empty;
+            UpdateSshAuth();
+        }
+
+        if (profile.Tls is { } tls)
+        {
+            _useSsl.IsChecked = true;
+            _sslModeBox.SelectedIndex = tls.Mode switch
+            {
+                TlsMode.Require => 0,
+                TlsMode.VerifyFull => 2,
+                _ => 1,
+            };
+            _caCertField.Text = tls.RootCertificate ?? string.Empty;
+            _clientCertField.Text = tls.ClientCertificate ?? string.Empty;
+            _clientKeyField.Text = tls.ClientKey ?? string.Empty;
+        }
+
+        if (profile.Proxy is { } proxy)
+        {
+            _proxyKind.SelectedIndex = proxy.Kind switch
+            {
+                ProxyKind.Socks5 => 2,
+                ProxyKind.None => 0,
+                _ => 1,
+            };
+            _proxyHost.Text = proxy.Host;
+            _proxyPort.Text = proxy.Port.ToString();
+            _proxyUser.Text = proxy.User ?? string.Empty;
+            _proxyPassword.Text = proxy.Password ?? string.Empty;
+            _proxyAuthType.SelectedIndex = string.IsNullOrWhiteSpace(proxy.User) ? 0 : 1;
+            UpdateProxyPanel();
+        }
     }
 }

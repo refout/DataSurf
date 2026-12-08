@@ -4308,4 +4308,34 @@
   <data name="Browse">
     <value>Browse</value>
   </data>
+  <data name="Private Key">
+    <value>Private Key</value>
+  </data>
+  <data name="SSH Auth Method">
+    <value>Auth Method</value>
+  </data>
+  <data name="Proxy Auth Type">
+    <value>Proxy Auth</value>
+  </data>
+  <data name="Proxy Username">
+    <value>Proxy User</value>
+  </data>
+  <data name="Proxy Password">
+    <value>Proxy Password</value>
+  </data>
+  <data name="Proxy Type Direct">
+    <value>Direct (No Proxy)</value>
+  </data>
+  <data name="Proxy Type HTTP">
+    <value>HTTP</value>
+  </data>
+  <data name="Proxy Type SOCKS5">
+    <value>SOCKS5</value>
+  </data>
+  <data name="Proxy Auth None">
+    <value>No Authorization</value>
+  </data>
+  <data name="Proxy Auth User Password">
+    <value>User and Password</value>
+  </data>
 </root>

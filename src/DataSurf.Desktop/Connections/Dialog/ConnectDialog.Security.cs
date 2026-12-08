@@ -23,8 +23,10 @@ internal sealed partial class ConnectDialog
         Content = Ui.T("Copy"),
         Height = 32,
         MinHeight = 32,
+        MinWidth = 88,
         Padding = new Thickness(12, 0),
-        VerticalAlignment = VerticalAlignment.Center,
+        HorizontalContentAlignment = HorizontalAlignment.Center,
+        VerticalContentAlignment = VerticalAlignment.Center,
     };
     private readonly TextBox _sshLocalPort = new();
     private readonly TextBlock _sshErrorLabel = new() { FontSize = 11, Foreground = Palette.Error, IsVisible = false };
@@ -106,6 +108,8 @@ internal sealed partial class ConnectDialog
         _useSsh.IsCheckedChanged += (_, _) => UpdateSshPanel();
         _useSsl.IsCheckedChanged += (_, _) => UpdateSslPanel();
         UpdateSshPanel();
+        UpdateSshAuth();
+        UpdateProxyPanel();
         UpdateSslPanel();
 
         return Page(outer);
@@ -118,10 +122,44 @@ internal sealed partial class ConnectDialog
         _sshSettingsPanel.IsEnabled = enabled;
         if (!enabled)
         {
-            // §4（DataSourceSshPanel.java:191-200）：配置下拉清空、本地端口清空。
+            // §4（DataSourceSshPanel.java:191-200）：配置下拉清空；隧道与代理下级字段一并清空。
             _sshConfigBox.SelectedIndex = -1;
             _sshLocalPort.Text = string.Empty;
+            _sshHost.Text = string.Empty;
+            _sshPort.Text = "22";
+            _sshUser.Text = string.Empty;
+            _sshPassword.Text = string.Empty;
+            _sshKeyPath.Text = string.Empty;
+            _sshPassphrase.Text = string.Empty;
+            _proxyKind.SelectedIndex = 0;
+            _proxyHost.Text = string.Empty;
+            _proxyPort.Text = "1080";
+            _proxyAuthType.SelectedIndex = 0;
+            _proxyUser.Text = string.Empty;
+            _proxyPassword.Text = string.Empty;
+            UpdateProxyPanel();
         }
+    }
+
+    /// <summary>SSH 认证方式联动：口令认证显口令行，私钥认证显私钥行。</summary>
+    private void UpdateSshAuth()
+    {
+        var keyAuth = _sshAuth.SelectedIndex == 1;
+        _sshPasswordRow.IsVisible = !keyAuth;
+        _sshKeyRow.IsVisible = keyAuth;
+    }
+
+    /// <summary>
+    /// 代理分组联动（copy-and-icons.md §3，SshConnectionConfigPatchForm.kt:820-863）：
+    /// 类型非直连才启用主机/端口/认证类型；认证非无授权且非直连才启用用户名/密码。
+    /// </summary>
+    private void UpdateProxyPanel()
+    {
+        var direct = _proxyKind.SelectedIndex == 0;
+        var noAuth = _proxyAuthType.SelectedIndex == 0;
+        _proxyHostRow.IsEnabled = !direct;
+        _proxyAuthType.IsEnabled = !direct;
+        _proxyCredentialsRow.IsEnabled = !direct && !noAuth;
     }
 
     /// <summary>SSL 勾选联动（§4，DataSourceSshSslPanel.java:265-266）：面板随勾选启用，复制链接随勾选可见。</summary>
@@ -148,7 +186,11 @@ internal sealed partial class ConnectDialog
         return panel;
     }
 
-    /// <summary>SSH 设置子面板（§3.1，2×3）：SSH 配置下拉 + 复制按钮；本地端口。</summary>
+    /// <summary>
+    /// SSH 设置子面板：配置下拉 + 复制按钮；本地端口；隧道主机/端口/用户名/认证方式；
+    /// 代理分组（类型/主机/端口/认证/用户名/密码）。DataGrip 把隧道参数放在独立 SSH Configurations
+    /// 编辑器，本页仅留配置下拉；.NET 侧暂无该编辑器，故在本页内联落地，属过渡实现。
+    /// </summary>
     private Control BuildSshSettingsPanel()
     {
         var configRow = new Avalonia.Controls.Grid
@@ -163,9 +205,22 @@ internal sealed partial class ConnectDialog
         configRow.Children.Add(_sshConfigBox);
         configRow.Children.Add(_sshCopyButton);
 
-        var portRow = WideRow(Ui.T("Local Port"), _sshLocalPort);
-        ToolTip.SetTip(_sshCopyButton, Ui.T("Copy"));
-        var panel = Group(configRow, portRow);
+        var hostRow = Pair(Ui.T("Host"), _sshHost, Ui.T("Port"), _sshPort, ConnectDialogParity.SecondFieldWidth);
+        var userRow = Pair(Ui.T("Username"), _sshUser, Ui.T("SSH Auth Method"), _sshAuth, ConnectDialogParity.SecondFieldWidth);
+        var proxyTypeRow = WideRow(Ui.T("Proxy Type"), _proxyKind);
+        var proxyAuthRow = WideRow(Ui.T("Proxy Auth Type"), _proxyAuthType);
+
+        var panel = Group(
+            configRow,
+            WideRow(Ui.T("Local Port"), _sshLocalPort),
+            hostRow,
+            userRow,
+            _sshPasswordRow,
+            _sshKeyRow,
+            proxyTypeRow,
+            _proxyHostRow,
+            proxyAuthRow,
+            _proxyCredentialsRow);
         return panel;
     }
 
