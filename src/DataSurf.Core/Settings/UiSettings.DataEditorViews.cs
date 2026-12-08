@@ -25,20 +25,20 @@ public sealed partial class UiSettings
     /// <summary>日期时间 / 时间戳显示格式（.NET 日期时间模式）。</summary>
     public string DateTimeFormat { get; set; } = "yyyy-MM-dd HH:mm:ss";
 
-    /// <summary>带时区的日期时间 / 时间戳显示格式。</summary>
-    public string DateTimeWithZoneFormat { get; set; } = "yyyy-MM-dd HH:mm:ss";
+    /// <summary>带时区的日期时间 / 时间戳显示格式（DataGrip 口径 Z 输出无冒号偏移 +0800）。</summary>
+    public string DateTimeWithZoneFormat { get; set; } = "yyyy-MM-dd HH:mm:ss Z";
 
     /// <summary>时间显示格式。</summary>
     public string TimeFormat { get; set; } = "HH:mm:ss";
 
-    /// <summary>带时区的时间显示格式。</summary>
-    public string TimeWithZoneFormat { get; set; } = "HH:mm:sszzz";
+    /// <summary>带时区的时间显示格式（DataGrip 口径 Z 输出无冒号偏移 +0800）。</summary>
+    public string TimeWithZoneFormat { get; set; } = "HH:mm:ss Z";
 
     /// <summary>日期显示格式。</summary>
     public string DateFormat { get; set; } = "yyyy-MM-dd";
 
-    /// <summary>时区偏移显示格式。</summary>
-    public string TimeZoneFormat { get; set; } = "zzz";
+    /// <summary>时区偏移显示格式（DataGrip 口径 Z 输出无冒号偏移 +0800）。</summary>
+    public string TimeZoneFormat { get; set; } = "Z";
 
     /// <summary>数据编辑器与查看器偏好回读；读不到的字段保留默认值。</summary>
     internal static void LoadDataEditorViews(JsonElement root, UiSettings settings)

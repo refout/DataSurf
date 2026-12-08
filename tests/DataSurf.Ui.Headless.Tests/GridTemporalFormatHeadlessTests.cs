@@ -1,3 +1,4 @@
+using DataSurf.Core.Settings;
 using DataSurf.Core.Values;
 using DataSurf.Desktop.Grid.View;
 
@@ -109,5 +110,55 @@ public sealed class GridTemporalFormatHeadlessTests
         Assert.Equal("NULL", report.nullText);
         Assert.Equal("42", report.number);
         Assert.Equal("2026-01-31 09:30:00", report.text);
+    }
+
+    [Fact]
+    public async Task SettingsDefaultPatternsRenderThroughGridExit()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var restoreFormats = ResultGridView.TemporalFormats;
+                var restoreZone = ResultGridView.DisplayTimeZone;
+                try
+                {
+                    ResultGridView.DisplayTimeZone = null;
+                    // 设置项默认模式串直接挂到网格出口，校验显示串、预览、实际渲染三处一致。
+                    var settings = new UiSettings("headless-consistency.json");
+                    ResultGridView.TemporalFormats = new TemporalFormats(
+                        settings.DateTimeFormat,
+                        settings.DateTimeWithZoneFormat,
+                        settings.TimeFormat,
+                        settings.TimeWithZoneFormat,
+                        settings.DateFormat,
+                        settings.TimeZoneFormat);
+
+                    return new
+                    {
+                        dateTime = ResultGridView.DebugFormatValue(new DateTime(2026, 12, 8, 15, 21, 44)),
+                        withZone = ResultGridView.DebugFormatValue(
+                            new DateTimeOffset(2026, 12, 8, 15, 21, 44, TimeSpan.FromHours(8))),
+                        time = ResultGridView.DebugFormatValue(new TimeOnly(15, 21, 44)),
+                        timeWithZone = ResultGridView.DebugFormatValue(
+                            new TimeWithOffset(new TimeOnly(15, 21, 44), TimeSpan.FromHours(8))),
+                        date = ResultGridView.DebugFormatValue(new DateOnly(2026, 12, 8)),
+                        zone = ResultGridView.DebugFormatValue(new ZoneOffset(TimeSpan.FromHours(8))),
+                    };
+                }
+                finally
+                {
+                    ResultGridView.TemporalFormats = restoreFormats;
+                    ResultGridView.DisplayTimeZone = restoreZone;
+                }
+            },
+            CancellationToken.None);
+
+        Assert.Equal("2026-12-08 15:21:44", report.dateTime);
+        Assert.Equal("2026-12-08 15:21:44 +0800", report.withZone);
+        Assert.Equal("15:21:44", report.time);
+        Assert.Equal("15:21:44 +0800", report.timeWithZone);
+        Assert.Equal("2026-12-08", report.date);
+        Assert.Equal("+0800", report.zone);
     }
 }

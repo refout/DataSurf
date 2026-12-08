@@ -16,15 +16,12 @@ public readonly record struct TimeWithOffset(TimeOnly Time, TimeSpan Offset) : I
     public string ToString(string? format, IFormatProvider? provider)
     {
         var pattern = string.IsNullOrWhiteSpace(format) ? "HH:mm:ss" : format;
-        var markerIndex = pattern.IndexOf("zzz", StringComparison.Ordinal);
-        var timePattern = markerIndex >= 0 ? pattern[..markerIndex] : pattern;
-        if (string.IsNullOrWhiteSpace(timePattern))
-        {
-            timePattern = "HH:mm:ss";
-        }
+        var kind = OffsetPattern.Detect(pattern);
+        var prefix = OffsetPattern.PrefixBeforeToken(pattern, kind);
+        var timePattern = string.IsNullOrWhiteSpace(prefix) ? "HH:mm:ss" : prefix;
 
         var timeText = Time.ToString(timePattern, provider ?? CultureInfo.InvariantCulture);
-        return markerIndex < 0 ? timeText : timeText + ZoneOffsetText(Offset);
+        return kind == OffsetTokenKind.None ? timeText : timeText + FormatOffset(Offset, kind);
     }
 
     /// <summary>
@@ -35,16 +32,21 @@ public readonly record struct TimeWithOffset(TimeOnly Time, TimeSpan Offset) : I
     public static TimeWithOffset FromDateTimeOffset(DateTimeOffset offset) =>
         new(TimeOnly.FromTimeSpan(offset.TimeOfDay), offset.Offset);
 
-    /// <summary>把偏移格式化成 <c>+hh:mm</c> 或 <c>-hh:mm</c>；SQL 偏移只到分钟，秒分量不出现。</summary>
+    /// <summary>
+    /// 把偏移按指定占位口径格式化：Java/DataGrip Z 输出 <c>+hhmm</c> 无冒号；遗留 .NET z 系列输出 <c>+hh:mm</c> 带冒号。
+    /// SQL 偏移只到分钟，秒分量不出现。
+    /// </summary>
     /// <param name="offset">相对 UTC 的偏移。</param>
+    /// <param name="kind">模式串里识别出的偏移占位口径。</param>
     /// <returns>带符号的偏移文本。</returns>
-    internal static string ZoneOffsetText(TimeSpan offset)
+    internal static string FormatOffset(TimeSpan offset, OffsetTokenKind kind)
     {
+        var colon = kind == OffsetTokenKind.NetColon;
         var sign = offset < TimeSpan.Zero ? "-" : "+";
         var abs = offset.Duration();
         return string.Format(
             CultureInfo.InvariantCulture,
-            "{0}{1:00}:{2:00}",
+            colon ? "{0}{1:00}:{2:00}" : "{0}{1:00}{2:00}",
             sign,
             abs.Hours,
             abs.Minutes);
