@@ -51,6 +51,70 @@
 - 顶栏 41、页签 28、状态栏 24、树行 28 是像素量出来的；结果行 24 与表头 26 同样是量出来的。
 - 字号与高度是一套比例：13 号字配 26 高控件、24 高表格行，看着不挤也不散。单独改一个会立刻显得失衡。
 
+## 设计值（2026-12-08，来自主题/图标资源）
+
+本节数值来自本机 DataGrip 安装目录 `C:\Users\xizxi\AppData\Local\Programs\DataGrip`，用 python `zipfile` 扫描 jar 内 `*.theme.json`、`*.svg` 与 `misc/registry.properties`，未安装新工具。
+
+**等级口径**：
+
+- `设计值`：主题/资源文件里声明的默认口径，不等于本项目渲染实测值；实际渲染还受字体度量、DPI、布局取整影响。
+- `实拍`：已归档截图做程序化像素量测得到的值。两类分列并存，设计值**不覆盖**上面「尺度」「为什么是这些数」里的现有实测行。
+- 设计值落地前须以实拍复核；与代码基值冲突时先进下方「待裁决清单」，本轮不改 `UiScale` / `RowHeight` / `ColumnHeaderHeight` 等基值。
+
+### 主题 JSON / 注册项设计值
+
+| 口径 | 设计值 | 来源 jar | 资源路径 | 键名 | 等级 |
+| --- | --- | --- | --- | --- | --- |
+| 结构树 / 列表行高（expUI 深色/浅色） | 24 px | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.Tree.rowHeight`、`ui.List.rowHeight` | 设计值 |
+| 结构树 / 列表行高（Darcula 旧主题） | 20 px（compact 22） | `intellij.platform.resources.jar` | `themes/darcula.theme.json` | `ui.List.rowHeight`、`ui.List.rowHeight.compact` | 设计值 |
+| 按钮 / 输入框 / 下拉 / Spinner 最小高度 | 28 px（最小宽 72 / 49） | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.Button.minimumSize`、`ui.TextField.minimumSize`、`ui.ComboBox.minimumSize`、`ui.Spinner.minimumSize` | 设计值 |
+| 复选框 / 单选框图标尺寸 | 24 px | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.CheckBox.iconSize`、`ui.RadioButton.iconSize` | 设计值 |
+| 选项卡高度 | 40 px | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.TabbedPane.tabHeight` | 设计值 |
+| 工具窗标题按钮首选尺寸 | 40×40（compact 40×30） | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.TitlePane.Button.preferredSize` | 设计值 |
+| 主工具条图标内边距 | 5,5,5,5 | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.MainToolbar.Icon.insets` | 设计值 |
+| 编辑器页签下划线高度 | 4 px | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.EditorTabs.underlineHeight` | 设计值 |
+| 项目图标尺寸 | 20 px | `util-8.jar` | `misc/registry.properties` | `ide.project.icon.size` | 设计值 |
+| 编辑器规范化行距 | 18.0 | `util-8.jar` | `misc/registry.properties` | `ide.new.ui.editor.normalized.line.height` | 设计值 |
+| 低于 100% 缩放是否只缩字号 | 否，图标一起缩 | `util-8.jar` | `misc/registry.properties` | `ide.scale.below.100.only.fonts=false` | 设计值（行为口径） |
+
+### 图标 SVG 画布设计值
+
+扫描 1464 个 jar 内 5602 个 SVG；`viewBox` 与 `width`/`height` 属性一致，矢量图标可等比缩放。
+
+| 用途目录 | 主流画布 | 来源 | 等级 |
+| --- | --- | --- | --- |
+| 节点 / 文件类型 / 操作 / 通用（`expui/nodes`、`nodes`、`expui/fileTypes`、`fileTypes`、`expui/actions`、`actions`、`expui/general`、`general`） | 16×16 | `intellij.platform.resources.jar` 等 jar 内 SVG | 设计值 |
+| 工具窗图标（`expui/toolwindows`、`toolwindows`） | 20×20 与 16×16 并存 | 同上 | 设计值 |
+| 少见画布 | 12 / 13 / 14 / 19 / 24 / 28 / 32 / 40 等对应边长，见扫描直方图 | 同上 | 设计值 |
+
+### 已量测实拍结论（仅导航/结构树行距口径，勿当网格行高）
+
+| 缩放档位 | 设置导航树文本行距 | 相对 100% 倍数 | 来源 | 等级 |
+| --- | --- | --- | --- | --- |
+| 100% | 24.5 px | 1.00 | `artifacts/datagrip-ref/measurements-20261208.md` §1 | 实拍 |
+| 150% | 约 39.0 px | 约 1.59 | 同上 | 实拍 |
+| 200% | 49.0 px | 2.00 | 同上 | 实拍 |
+
+> 这条行距结论只用于结构树 / 导航树行距口径。数据网格的表头行高、数据行行高、列宽在三档下的绝对像素**未量测**（归档的 `zoom-*.png` 拍到的是缩放设置页，不含数据网格），不得用这三档行距反推网格行高。
+
+### 设计值与当前代码基值差异（待裁决，本轮不改基值）
+
+| 项 | 当前代码基值 | 主题设计值 / 既有实测 | 状态 |
+| --- | --- | --- | --- |
+| 结构树节点行高 | `SchemaTree.BaseRowHeight = 28` | 设计值 `Tree.rowHeight = 24`（expUI）；Darcula 20 | 待裁决：差异 4 px，复拍树行高后定，本轮不改 |
+| 树标签 / 计数字号 | 13 / 11 | 主题 JSON 无 base fontSize（平台默认口径） | 挂待实拍 |
+| 树节点图标 | 15 | SVG 主流画布 16×16；项目图标 20 | 待裁决 |
+| 结果网格数据行高 | `ResultGridView.RowHeight = 28` | 资源未声明；本页既有实测行记 24 | 挂待实拍，禁止按设计值反推；代码 28 与实测 24 的差异一并待复拍裁决 |
+| 结果网格表头行高 | `BaseHeaderHeight = 26` | 资源未声明；实拍未量测 | 挂待实拍 |
+| 类型字形 / 排序标记字号 | 9 | 资源未声明；实拍未量测 | 挂待实拍 |
+| 结果网格列宽估算 | 7.8 px/字符 + 92 余量 | 资源未声明；实拍未量测 | 挂待实拍 |
+
+### 渲染实测待复拍挂账
+
+- 数据网格表头 / 数据行高、列宽三档绝对像素：待重拍含网格的 `zoom-100/150/200` 同框图。
+- 图标边长、排序槽字形尺寸三档值：待复拍。
+- 上表「待裁决」项须实拍复核后再改代码基值；在此之前设计值只作参考口径，不进 `Tokens.cs` 与控件。
+
 ## 不做什么
 
 - 不追求和 DataGrip 1:1：它有右侧文件面板、多页签编辑器，我们不需要。
