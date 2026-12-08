@@ -56,6 +56,17 @@ public sealed class UiSettingsPagingTests : IDisposable
         Assert.Equal("gridRight", loaded.PagingControlPosition);
     }
 
+    /// <summary>旧版贴底居中落点写的是 gridBottom，读回时归到右下角；显式居中走 gridCenter 保留。</summary>
+    [Fact]
+    public void LegacyGridBottomNormalizesToGridRightAndCenterSurvives()
+    {
+        File.WriteAllText(FilePath, JsonSerializer.Serialize(new { pagingControlPosition = "gridBottom" }));
+        Assert.Equal("gridRight", UiSettings.Load(FilePath).PagingControlPosition);
+
+        File.WriteAllText(FilePath, JsonSerializer.Serialize(new { pagingControlPosition = "gridCenter" }));
+        Assert.Equal("gridCenter", UiSettings.Load(FilePath).PagingControlPosition);
+    }
+
     [Fact]
     public void NegativePageSizeFallsBackToDefault()
     {

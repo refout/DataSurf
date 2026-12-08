@@ -151,11 +151,16 @@ internal sealed partial class ResultGridView
 
     private void ApplyPageSize(int size) => PageSize = size;
 
-    /// <summary>偏好设置位置串 → 落点枚举；非法值回落默认的右下角浮动。</summary>
+    /// <summary>
+    /// 偏好设置位置串 → 落点枚举；非法值回落默认的右下角浮动。
+    /// 旧版的贴底居中落点曾写成 <c>gridBottom</c>，现按 DataGrip 的浮层口径归到右下角；
+    /// 显式选择的居中另用 <c>gridCenter</c> 表达，不再与旧值混用。
+    /// </summary>
     internal static FloatingPagingDock DockFromSetting(string? position) =>
         (position ?? string.Empty).ToLowerInvariant() switch
         {
-            "gridbottom" => FloatingPagingDock.GridCenter,
+            "gridbottom" => FloatingPagingDock.GridRight,
+            "gridcenter" => FloatingPagingDock.GridCenter,
             "gridleft" => FloatingPagingDock.GridLeft,
             "gridright" => FloatingPagingDock.GridRight,
             "editortoolbar" => FloatingPagingDock.EditorToolbar,
@@ -165,7 +170,7 @@ internal sealed partial class ResultGridView
     /// <summary>落点枚举 → 偏好设置位置串。</summary>
     internal static string SettingFromDock(FloatingPagingDock dock) => dock switch
     {
-        FloatingPagingDock.GridCenter => "gridBottom",
+        FloatingPagingDock.GridCenter => "gridCenter",
         FloatingPagingDock.GridRight => "gridRight",
         FloatingPagingDock.EditorToolbar => "editorToolbar",
         _ => "gridLeft",
