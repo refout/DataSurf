@@ -30,24 +30,25 @@ public sealed class DsrcSecSecurityTests : IDisposable
     }
 
     [Theory]
-    [InlineData("postgres", "Host=db.local;Username=u;Password=inline-pg;Database=app")]
-    [InlineData("mysql", "Server=db.local;User ID=u;Password=inline-my;Database=app")]
-    [InlineData("sqlserver", "Server=db.local;User ID=sa;Password=inline-sql;Database=app")]
+    [InlineData("postgres", "Host=db.local;Username=u;Password=s3cret-pg;Database=app")]
+    [InlineData("mysql", "Server=db.local;User ID=u;Password=s3cret-my;Database=app")]
+    [InlineData("sqlserver", "Server=db.local;User ID=sa;Password=s3cret-sql;Database=app")]
     public void SavedConnection_PlaintextPassword_IsNotInConnectionsFile(string provider, string connectionString)
     {
-        var store = new ConnectionStore(_directory);
+        var (_, secret) = ConnectionSecretSplitter.Split(provider, connectionString);
+        var store = new ConnectionStore(_directory, new FakeSecretStore());
         store.Save(new SavedConnection("c-" + provider, "安全库-" + provider, provider, connectionString));
 
         var connectionsText = File.ReadAllText(Path.Combine(_directory, "connections.json"));
-        Assert.DoesNotContain("inline-", connectionsText, StringComparison.Ordinal);
         Assert.DoesNotContain("Password=", connectionsText, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain(secret!, connectionsText, StringComparison.Ordinal);
 
         var credentialsPath = Path.Combine(_directory, "credentials.json");
         Assert.True(File.Exists(credentialsPath));
         var credentialsText = File.ReadAllText(credentialsPath);
         Assert.Contains("\"scheme\"", credentialsText, StringComparison.Ordinal);
         Assert.Contains("\"blob\"", credentialsText, StringComparison.Ordinal);
-        Assert.DoesNotContain("inline-", credentialsText, StringComparison.Ordinal);
+        Assert.DoesNotContain(secret!, credentialsText, StringComparison.Ordinal);
     }
 
     [Fact]
