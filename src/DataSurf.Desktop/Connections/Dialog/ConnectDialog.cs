@@ -48,7 +48,7 @@ internal sealed partial class ConnectDialog : Window
     private readonly TextBox _database = new() { Text = "postgres" };
     private readonly TextBox _user = new() { Text = "postgres" };
     private readonly TextBox _password = new() { PasswordChar = '•' };
-    private readonly CheckBox _savePassword = new() { Content = "保存密码", FontSize = 12, IsChecked = true, HorizontalAlignment = HorizontalAlignment.Left, HorizontalContentAlignment = HorizontalAlignment.Left };
+    private readonly CheckBox _savePassword = new() { Content = Ui.T("Save Password"), FontSize = 12, IsChecked = true, HorizontalAlignment = HorizontalAlignment.Left, HorizontalContentAlignment = HorizontalAlignment.Left };
     private readonly TextBox _file = new() { PlaceholderText = "例如 D:\\data\\app.db" };
     private readonly TextBox _redisHost = new() { Text = "localhost" };
     private readonly TextBox _redisPort = new() { Text = "6379" };
@@ -100,6 +100,9 @@ internal sealed partial class ConnectDialog : Window
     private readonly StackPanel _proxyFields;
     private readonly PageTabStrip _nav;
     private readonly ScrollViewer[] _pages;
+    private readonly ComboBox _connectionType;
+    private readonly Button _applyButton;
+    private bool _dirty;
 
     private readonly List<DataSourceDraft> _drafts;
     private DataSourceDraft? _selectedDraft;
@@ -167,10 +170,10 @@ internal sealed partial class ConnectDialog : Window
             ? new Func<ConnectionProfile, Task<IDbSession>>(profile => host.OpenAsync(profile, CancellationToken.None))
             : null);
         Title = _dialogTitle;
-        Width = 880;
-        Height = 640;
-        MinWidth = 760;
-        MinHeight = 520;
+        Width = 980;
+        Height = 600;
+        MinWidth = 980;
+        MinHeight = 600;
         CanResize = true;
         Background = Palette.Surface;
         TransparencyLevelHint = new[] { WindowTransparencyLevel.None };
@@ -216,21 +219,20 @@ internal sealed partial class ConnectDialog : Window
         }
 
         _name = new TextBox { Text = "本地", PlaceholderText = "连接名", HorizontalAlignment = HorizontalAlignment.Stretch };
+        _connectionType = new ComboBox
+        {
+            ItemsSource = new[] { Ui.T("Connect Connection Type Default"), Ui.T("Connect Connection Type Url Only") },
+            SelectedIndex = 0,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            MinWidth = 120,
+        };
+        _connectionType.SelectionChanged += (_, _) => UpdateConnectionTypeVisibility();
 
-        _postgres = Group(
-            Pair("主机", _host, "端口", _port, 150),
-            Row("数据库", _database),
-            Pair("用户名", _user, "密码", _password, 150),
-            new Avalonia.Controls.Grid
-            {
-                ColumnDefinitions = new ColumnDefinitions("150,*"),
-                Children = { _savePassword },
-            });
-        Avalonia.Controls.Grid.SetColumn(_savePassword, 1);
-        _sqlite = Group(Row("数据库文件", _file));
+        _postgres = Group(Pair(Ui.T("Host"), _host, Ui.T("Port"), _port, 150));
+        _sqlite = Group(Row(Ui.T("Database File"), _file));
         _redis = Group(
-            Pair("主机", _redisHost, "端口", _redisPort, 150),
-            Pair("密码（可选）", _redisPassword, "库号", _redisDatabase, 150));
+            Pair(Ui.T("Host"), _redisHost, Ui.T("Port"), _redisPort, 150),
+            Pair(Ui.T("Password (optional)"), _redisPassword, Ui.T("Database Number"), _redisDatabase, 150));
 
         _sshPasswordRow = Row("跳板机口令", _sshPassword);
         var otpRow = Row("跳板机动态码", _sshOtp);
@@ -297,7 +299,14 @@ internal sealed partial class ConnectDialog : Window
 
         _pages = new[] { generalPage, optionsPage, securityPage, schemasPage, advancedPage };
         _nav = new PageTabStrip(
-            new[] { "General", "Options", "SSH/SSL", "Schemas", "Advanced" },
+            new[]
+            {
+                Ui.T("General"),
+                Ui.T("Options"),
+                Ui.T("SSH/SSL"),
+                Ui.T("Schemas"),
+                Ui.T("Advanced"),
+            },
             new[] { "database", "settings", "lock", "folder", "terminal" });
         _nav.SelectionChanged += (_, _) => ShowPage();
         _nav.Select(0);
@@ -332,6 +341,38 @@ internal sealed partial class ConnectDialog : Window
             _schemaTemplateHint!.IsVisible = true;
         };
 
+        // 顶部行：名称输入框 + 颜色下拉 + 添加注释链接，同一行（对标参考图顶部）。
+        var nameLabel = new TextBlock
+        {
+            Text = Ui.T("Name"),
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            Foreground = Palette.Muted,
+            Margin = new Thickness(0, 0, 8, 0),
+        };
+        var nameHost = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(nameLabel, Dock.Left);
+        nameHost.Children.Add(nameLabel);
+        nameHost.Children.Add(_name);
+
+        // TODO(evidence)：注释落盘字段后端尚未提供，链接先占位，待对照表与后端确认后接入。
+        var commentLink = new Button
+        {
+            Content = Ui.T("Connect Dialog Add Comment"),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            Foreground = Palette.Accent,
+            Padding = new Thickness(12, 0),
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
+        };
+
+        var topRow = new DockPanel { Margin = new Thickness(16, 12, 16, 8) };
+        DockPanel.SetDock(commentLink, Dock.Right);
+        DockPanel.SetDock(_colorBox, Dock.Right);
+        topRow.Children.Add(commentLink);
+        topRow.Children.Add(_colorBox);
+        topRow.Children.Add(nameHost);
+
         var navPanel = new DockPanel();
         DockPanel.SetDock(templateLink, Dock.Right);
         navPanel.Children.Add(_nav);
@@ -340,48 +381,27 @@ internal sealed partial class ConnectDialog : Window
         DockPanel.SetDock(navHost, Dock.Top);
 
         var rightPane = new DockPanel();
+        DockPanel.SetDock(topRow, Dock.Top);
+        rightPane.Children.Add(topRow);
+        DockPanel.SetDock(navHost, Dock.Top);
         rightPane.Children.Add(navHost);
         rightPane.Children.Add(pageHost);
 
+        // 左栏按 0.3 比例（对照表 §1 OnePixelSplitter 0.3F）；图标窄栏 + 列表同处左栏，不留空白带。
         var body = new Avalonia.Controls.Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("264,*"),
+            ColumnDefinitions = new ColumnDefinitions(ConnectDialogParity.LeftPaneRatio + "*,*"),
         };
-        var listPanel = BuildDataSourceList();
-        Avalonia.Controls.Grid.SetColumn(listPanel, 0);
-        body.Children.Add(listPanel);
+        var leftAssembly = BuildLeftAssembly();
+        Avalonia.Controls.Grid.SetColumn(leftAssembly, 0);
+        body.Children.Add(leftAssembly);
         Avalonia.Controls.Grid.SetColumn(rightPane, 1);
         body.Children.Add(rightPane);
 
-        var header = new Border
-        {
-            Padding = new Thickness(16, 12),
-            BorderBrush = Palette.Border,
-            BorderThickness = new Thickness(0, 0, 0, 1),
-            Child = new StackPanel
-            {
-                Spacing = 4,
-                Children =
-                {
-                    new TextBlock
-                    {
-                        Text = "数据源属性",
-                        FontSize = 15,
-                        FontWeight = FontWeight.SemiBold,
-                    },
-                    new TextBlock
-                    {
-                        Text = "连接、凭据和网络设置",
-                        FontSize = 11,
-                        Foreground = Palette.Muted,
-                    },
-                },
-            },
-        };
-
-        var connect = new Button { Content = submitText ?? "连接", IsDefault = true, MinWidth = 88, Height = 32, MinHeight = 32, Padding = new Thickness(12, 0) };
-        var cancel = new Button { Content = "取消", IsCancel = true, MinWidth = 88, Height = 32, MinHeight = 32, Padding = new Thickness(12, 0) };
-        connect.Click += (_, _) =>
+        var ok = new Button { Content = Ui.T("OK"), IsDefault = true, MinWidth = 88, Height = 32, MinHeight = 32, Padding = new Thickness(12, 0) };
+        var cancel = new Button { Content = Ui.T("Cancel"), IsCancel = true, MinWidth = 88, Height = 32, MinHeight = 32, Padding = new Thickness(12, 0) };
+        _applyButton = new Button { Content = Ui.T("Apply"), MinWidth = 88, Height = 32, MinHeight = 32, Padding = new Thickness(12, 0), IsEnabled = false };
+        ok.Click += (_, _) =>
         {
             var profile = BuildProfile();
             if (profile is null)
@@ -402,15 +422,21 @@ internal sealed partial class ConnectDialog : Window
                 DeletedNames));
         };
         cancel.Click += (_, _) => Close(null);
+        _applyButton.Click += (_, _) =>
+        {
+            CaptureCurrent();
+            _dirty = false;
+            RefreshApplyState();
+        };
 
         var footerPanel = new StackPanel { Spacing = 8 };
         footerPanel.Children.Add(_error);
         footerPanel.Children.Add(new StackPanel
         {
-            Orientation = Orientation.Horizontal,
+            Orientation = Avalonia.Layout.Orientation.Horizontal,
             Spacing = 8,
-            HorizontalAlignment = HorizontalAlignment.Right,
-            Children = { cancel, connect },
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
+            Children = { ok, cancel, _applyButton },
         });
 
         var footer = new Border
@@ -425,8 +451,6 @@ internal sealed partial class ConnectDialog : Window
         DockPanel.SetDock(testPanel, Dock.Bottom);
 
         var root = new DockPanel();
-        DockPanel.SetDock(header, Dock.Top);
-        root.Children.Add(header);
         DockPanel.SetDock(footer, Dock.Bottom);
         root.Children.Add(footer);
         root.Children.Add(testPanel);
@@ -445,14 +469,19 @@ internal sealed partial class ConnectDialog : Window
         RenderDraftList();
         _colorBox.SelectionChanged += (_, _) => ApplyColorTagToDraft();
         SyncColorTag();
+        WireDirty(_name, _host, _port, _database, _user, _password, _redisHost, _redisPort, _redisPassword, _redisDatabase, _file);
         _providerBox.SelectionChanged += (_, _) =>
         {
             UpdateFields();
             UpdateTitle();
             RefreshDriverRow();
+            MarkDirty();
         };
+        _authMethod.SelectionChanged += (_, _) => MarkDirty();
         _nav.Select(0);
         RefreshDriverRow();
+        _dirty = false;
+        RefreshApplyState();
     }
 
     private void CaptureCurrent()
@@ -468,6 +497,31 @@ internal sealed partial class ConnectDialog : Window
             _selectedDraft.Profile = profile;
             _selectedDraft.IsNew = false;
         }
+    }
+
+    private void MarkDirty()
+    {
+        _dirty = true;
+        RefreshApplyState();
+    }
+
+    private void RefreshApplyState() => _applyButton.IsEnabled = _dirty;
+
+    private void WireDirty(params TextBox[] fields)
+    {
+        foreach (var field in fields)
+        {
+            field.TextChanged += (_, _) => MarkDirty();
+        }
+    }
+
+    /// <summary>连接类型为「仅 URL」时隐藏服务器分组，只保留多行 URL；默认类型按 provider 显示。</summary>
+    private void UpdateConnectionTypeVisibility()
+    {
+        var urlOnly = _connectionType.SelectedIndex == 1;
+        _postgres.IsVisible = !urlOnly && IsServerBacked(ProviderId);
+        _sqlite.IsVisible = !urlOnly && ProviderId.Equals("sqlite", StringComparison.OrdinalIgnoreCase);
+        _redis.IsVisible = !urlOnly && ProviderId.Equals("redis", StringComparison.OrdinalIgnoreCase);
     }
 
     private IReadOnlyList<ConnectionProfile> DraftSnapshots() =>
@@ -498,12 +552,9 @@ internal sealed partial class ConnectDialog : Window
     private void UpdateFields()
     {
         var id = ProviderId;
-        var sql = IsServerBacked(id);
-        _postgres.IsVisible = sql;
-        _sqlite.IsVisible = id.Equals("sqlite", StringComparison.OrdinalIgnoreCase);
-        _redis.IsVisible = id.Equals("redis", StringComparison.OrdinalIgnoreCase);
+        UpdateConnectionTypeVisibility();
         _error.IsVisible = false;
-        if (sql)
+        if (IsServerBacked(id))
         {
             ApplyServerDefaults(id);
         }

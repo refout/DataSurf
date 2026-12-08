@@ -4,65 +4,152 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Connections.Dialog;
 
 /// <summary>
-/// 左侧数据源列表：草稿按数据库类型分组（可折叠），行内带颜色点与徽标；
-/// 拖拽调整顺序，新增/复制/删除按钮作用于当前选中草稿。
+/// 左侧数据源栏：45px 图标窄栏 + 248px 数据源列表（对标 DataGrip 2026.3）。
+/// 草稿按数据库类型分组，行内带颜色点与徽标；新增/复制/删除作用于当前选中草稿。
 /// </summary>
 internal sealed partial class ConnectDialog : Window
 {
-    private readonly StackPanel _draftListHost = new() { Spacing = 4 };
+    private readonly StackPanel _draftListHost = new() { Spacing = 2 };
     private readonly Panel _emptyState = new();
     private Button? _addDraftButton;
     private Button? _duplicateDraftButton;
     private Button? _deleteDraftButton;
     private readonly HashSet<string> _collapsedGroups = new(StringComparer.OrdinalIgnoreCase);
 
-    private Control BuildDataSourceList()
+    private Control BuildLeftAssembly()
     {
-        var add = new Button { Content = "新增", Height = 32, MinHeight = 32, Padding = new Thickness(12, 0), FontSize = 12 };
-        add.Click += (_, _) => AddDraft();
-        _addDraftButton = add;
+        var rail = BuildRail();
+        var list = BuildListPanel();
 
-        var duplicate = new Button { Content = "复制", Height = 32, MinHeight = 32, Padding = new Thickness(12, 0), FontSize = 12 };
-        duplicate.Click += (_, _) => DuplicateDraft();
-        _duplicateDraftButton = duplicate;
+        var grid = new Avalonia.Controls.Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("Auto,*"),
+        };
+        Avalonia.Controls.Grid.SetColumn(rail, 0);
+        grid.Children.Add(rail);
+        Avalonia.Controls.Grid.SetColumn(list, 1);
+        grid.Children.Add(list);
+        return grid;
+    }
 
-        var delete = new Button { Content = "删除", Height = 32, MinHeight = 32, Padding = new Thickness(12, 0), FontSize = 12 };
-        delete.Click += (_, _) => DeleteDraft();
-        _deleteDraftButton = delete;
+    private static StackPanel BuildRail()
+    {
+        var rail = new StackPanel
+        {
+            Orientation = Orientation.Vertical,
+            Spacing = 4,
+            Margin = new Thickness(0, 8, 0, 8),
+            Background = Palette.SurfaceAlt,
+        };
+        // 对标参考图窄栏：数据源 / 用户 / 目录 / 表 / 运行时五类入口；当前版本仅数据源入口可用。
+        foreach (var icon in new[] { "database", "users", "folder", "table", "terminal" })
+        {
+            rail.Children.Add(new Button
+            {
+                Content = Icons.View(icon, 16, Palette.Muted),
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                MinWidth = 32,
+                Height = 32,
+                Padding = new Thickness(0),
+                HorizontalAlignment = HorizontalAlignment.Center,
+            });
+        }
 
-        var actions = new StackPanel
+        return rail;
+    }
+
+    private Control BuildListPanel()
+    {
+        _addDraftButton = BuildRailToolButton("plus", Ui.T("New"), AddDraft);
+        _duplicateDraftButton = BuildRailToolButton("copy", Ui.T("Copy"), DuplicateDraft);
+        _deleteDraftButton = BuildRailToolButton("trash", Ui.T("Delete"), DeleteDraft);
+        var settings = BuildRailToolButton("settings", Ui.T("Settings"), () => { });
+        var external = BuildRailToolButton("link", Ui.T("Open"), () => { });
+
+        var toolbar = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 8,
-            Margin = new Thickness(12, 8, 12, 8),
-            Children = { add, duplicate, delete },
+            Spacing = 4,
+            Margin = new Thickness(8, 6, 8, 6),
+            Children = { _addDraftButton, _duplicateDraftButton, _deleteDraftButton, settings, external },
         };
+
+        var headerLabel = new TextBlock
+        {
+            Text = Ui.T("Connect Dialog Data Source"),
+            FontSize = 12,
+            FontWeight = FontWeight.SemiBold,
+            Foreground = Palette.Text,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        var back = BuildRailToolButton("chevron-right", Ui.T("Back"), () => { });
+        var forward = BuildRailToolButton("chevron-right", Ui.T("Forward"), () => { });
+        var header = new DockPanel { Margin = new Thickness(8, 8, 8, 4) };
+        DockPanel.SetDock(forward, Dock.Right);
+        DockPanel.SetDock(back, Dock.Right);
+        header.Children.Add(forward);
+        header.Children.Add(back);
+        header.Children.Add(headerLabel);
 
         var emptyHint = new TextBlock
         {
-            Text = "还没有数据源。新建一个连接，或从团队配置包导入。",
+            Text = Ui.T("Schemas Empty"),
             FontSize = 12,
             Foreground = Palette.Muted,
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(12, 16, 12, 8),
         };
-        var emptyAdd = new Button { Content = "新建连接", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(12, 0, 12, 0) };
+        var emptyAdd = new Button { Content = Ui.T("New"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(12, 0, 12, 0) };
         emptyAdd.Click += (_, _) => AddDraft();
         _emptyState.Children.Add(emptyHint);
         _emptyState.Children.Add(emptyAdd);
 
-        var scroll = new ScrollViewer { Content = _draftListHost, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+        var scroll = new ScrollViewer
+        {
+            Content = _draftListHost,
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+        };
+
+        var problems = new TextBlock
+        {
+            Text = Ui.T("Problems"),
+            FontSize = 12,
+            Foreground = Palette.Faint,
+            Margin = new Thickness(12, 8, 12, 8),
+        };
 
         var panel = new DockPanel();
-        DockPanel.SetDock(actions, Dock.Top);
-        panel.Children.Add(actions);
+        DockPanel.SetDock(header, Dock.Top);
+        panel.Children.Add(header);
+        DockPanel.SetDock(toolbar, Dock.Top);
+        panel.Children.Add(toolbar);
+        DockPanel.SetDock(problems, Dock.Bottom);
+        panel.Children.Add(problems);
         panel.Children.Add(scroll);
         panel.Children.Add(_emptyState);
         return panel;
+    }
+
+    private static Button BuildRailToolButton(string icon, string tooltip, Action onClick)
+    {
+        var button = new Button
+        {
+            Content = Icons.View(icon, 16, Palette.Muted),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+            MinWidth = 32,
+            Height = 28,
+            Padding = new Thickness(0),
+        };
+        ToolTip.SetTip(button, tooltip);
+        button.Click += (_, _) => onClick();
+        return button;
     }
 
     private void RenderDraftList()
@@ -148,11 +235,12 @@ internal sealed partial class ConnectDialog : Window
 
     private Control BuildDraftRow(DataSourceDraft draft)
     {
+        var selected = ReferenceEquals(draft, _selectedDraft);
         var name = new TextBlock
         {
             Text = draft.Profile.Name,
             FontSize = 12,
-            Foreground = Palette.Text,
+            Foreground = selected ? new SolidColorBrush(ConnectDialogParity.SelectionText) : Palette.Text,
             VerticalAlignment = VerticalAlignment.Center,
         };
         var providerLabel = new TextBlock
@@ -184,7 +272,7 @@ internal sealed partial class ConnectDialog : Window
         var icon = ProviderBrand.View(draft.Profile.ProviderId, 16);
         var line = new DockPanel
         {
-            Margin = new Thickness(12, 4, 12, 4),
+            Margin = new Thickness(12, 2, 12, 2),
             Children =
             {
                 badges,
@@ -208,11 +296,10 @@ internal sealed partial class ConnectDialog : Window
             DockPanel.SetDock(dot, Dock.Left);
         }
 
-        var selected = ReferenceEquals(draft, _selectedDraft);
         var border = new Border
         {
             CornerRadius = new CornerRadius(4),
-            Background = selected ? Palette.SurfaceAlt : Brushes.Transparent,
+            Background = selected ? new SolidColorBrush(ConnectDialogParity.SelectionBackground) : Brushes.Transparent,
             Child = line,
             Tag = draft,
         };

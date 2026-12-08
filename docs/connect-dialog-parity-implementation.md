@@ -1,0 +1,87 @@
+# 数据源对话框复刻：证据 → 实现对照表（本 PR 切片）
+
+配套取证总表：[`connect-dialog-parity-table.md`](connect-dialog-parity-table.md)。
+口径：只把反编译源码或参考图像素量测能证实的项落到代码；未证实像素标 `TODO(evidence)`，不用目测值填死；JVM 专属项记「Java 专属，不做」。
+
+## 1. 外壳与左侧列表
+
+| 证据 id / 源码位置 | DataGrip 值 | 本端落点 | 状态 |
+| --- | --- | --- | --- |
+| ev_b6989cb5… · DatabaseConfigEditorImpl:217-218 | 窗首选下限宽 ≥980、高 ≥600 | `ConnectDialog.cs` Width/Height/MinWidth/MinHeight = 980×600 | 已落地 |
+| ev_b6989cb5… · DatabaseConfigEditorImpl:200 | 右栏 `BorderLayout(0,5)`，垂直 gap 5 | `ConnectDialogParity.RightPaneGap = 5` | 已落地（右栏间距待主题层复核） |
+| ev_b6989cb5… · DatabaseConfigEditorImpl:211 | `OnePixelSplitter(false, 0.3F)`，左栏占比 0.3 | 主体网格列 `0.3*,*`（`ConnectDialog.cs` body） | 已落地 |
+| ev_73b0b1cc… · DataSourceSidePanel:320 | 空图标基准 `EmptyIcon.create(16,16)` | `ConnectDialogParity.ListIconSize = 16` | 已落地 |
+| ev_73b0b1cc… · DataSourceSidePanel:326,328,335 | 图标边距 `empty(0,15,0,3)`；选中区 `insets(0,8)`；文本边框 `empty(2)` | 未补具体内边距 | TODO(evidence) |
+| 附录 B · 图标栏宽 45 / 列表宽 248 / 左栏总宽 294 | 源码无常量 | 未写死像素，按 0.3 比例自适应 | TODO(evidence)，待运行时量取 |
+| 附录 B · 列表行高 27/22 | 源码无固定 rowHeight | 行高由渲染组件偏好尺寸决定 | TODO(evidence) |
+
+## 2. 顶部行（名称 / 颜色 / 注释）
+
+| 证据 id / 源码位置 | DataGrip 值 | 本端落点 | 状态 |
+| --- | --- | --- | --- |
+| ev_c25abaa2… · DatabaseNameComponent:75 | 名称组件 `GridLayoutManager(行数,6)` 6 列网格 | 顶部行：名称框 + 颜色下拉 + 注释链接同行 | 结构落地；6 列跨度待对齐 |
+| ev_c25abaa2… · DatabaseNameComponent:132-133 | 注释链接边框 `empty(0,16,0,3)` | `commentLink` 已加；边距未按 16/3 | TODO(evidence) |
+| ev_c25abaa2… · DatabaseNameComponent:121-123 | 颜色下拉在其它类，本组件未构建 | `_colorBox` 置于顶部行 | 控件归属 TODO(evidence) |
+
+## 3. 页签行
+
+| 证据 id / 源码位置 | DataGrip 值 | 本端落点 | 状态 |
+| --- | --- | --- | --- |
+| ev_407d8630… · DataSourceConfigurable:185,230-234 | `JBTabbedPane` 五页签 General/Options/SSH·SSL/Schemas/Advanced | 中文页签 常规 / 选项 / SSH/SSL / 架构 / 高级（resx） | 已落地 |
+| ev_407d8630… · DataSourceConfigurable:188-194 | 「另存为模板」`ActionLink`，PALETTE_LAYER | 页签右侧模板链接保留 | 已落地 |
+
+## 4. 常规页
+
+| 证据 id / 源码位置 | DataGrip 值 | 本端落点 | 状态 |
+| --- | --- | --- | --- |
+| ev_18d87695… · DynamicJdbcUrlEditor:494-496 | 区块垂直间距 `getVSpacing()=12` | `ConnectDialogParity.SectionVSpacing = 12` | 已落地 |
+| ev_7667089c… · AbstractLayout:10-11,43-46 | 平台默认 hgap 10 / vgap 5 | `ConnectDialogParity.DefaultHGap/VGap` | 已落地 |
+| ev_e0811df9… · ParametersLayoutUtils:155-163 | 主机与端口强制同排 | `Pair(Host, _host, Port, _port, 150)` 同行 | 已落地 |
+| ev_e0811df9… · ParametersLayoutUtils:133-141 | 同排首字段 span 3、次字段窄列 | 列跨度未细分 | TODO(evidence) |
+| ev_4e4a9ef8… · DatabaseAuthPanel:84,127-128 | 认证面板 2×6 网格，下拉跨 5 列 | 认证下拉整行；网格跨度待对齐 | TODO(evidence) |
+| ev_9f48590b… · AuthWidgetHelperKt:96-100,125,128 | 密码与保存控件同排；主列 0 跨 4、保存列 4 跨 2 | `Pair(Password, _password, Save Password, _savePassword, 150)` 同行 | 已落地；4/2 列划分 TODO |
+| ev_18d87695… · DynamicJdbcUrlEditor:273-274,317-318 | URL `EditorTextField` + `ExpandableEditorSupport` 多行 | `_jdbcUrl` 多行框 | 已落地 |
+| ev_18d87695… · DynamicJdbcUrlEditor:324-336 | 提示行 `JBBox(1)` + 4px 竖撑杆 | `Note(重写上方设置)` 灰字；4px 撑杆未补 | TODO(evidence) |
+
+## 5. 架构页
+
+| 证据 id / 源码位置 | DataGrip 值 | 本端落点 | 状态 |
+| --- | --- | --- | --- |
+| ev_535f23e3… · DataSourceSchemasPanel:171 | 根网格 `GridLayoutManager(2,1)` | 树区 + 底部字段两段 | 结构落地 |
+| ev_535f23e3… · DataSourceSchemasPanel:173-174,190-191 | 树形区 1px 底部分隔线 | 分隔线未补 | TODO(evidence) |
+| ev_535f23e3… · DataSourceSchemasPanel:176-177 | 底部字段 `GridLayoutManager(3,2)` | 架构模式 / 对象筛选器两行 | 部分落地；网格列待对齐 |
+| ev_535f23e3… · :96,116-120,183-186 | 架构模式 `TextFieldWithAutoCompletion` | `_schemasPattern`（默认 `0:0`） | 已落地 |
+| ev_535f23e3… · :95,116,145,179-182 | 对象筛选器 `ExpandableTextField` | `_objectFilter` + 展开按钮 | 已落地 |
+| 任务书层级口径（参考图 f2e7cb93） | 顶层：所有数据库 / 所有架构 / 默认架构；默认库展开含所有架构 + 默认架构；其余库收起、半选；禁止每库重复「所有架构」、禁止全展开 | `BuildSchemaTree` / `BuildDatabaseNode`：顶层三节点；默认库 `IsExpanded=true`，其余 `false`；懒加载只挂其他架构组 | 已落地 |
+| 量测 `reference-measurements.txt` | 选中底 RGB(208,223,254)；选中文字约 #2B2F36，图标保持彩色 | `ConnectDialogParity.SelectionBackground/SelectionText`；列表与树共用 | 已落地（文字分位值 TODO） |
+
+## 6. 底部条与按钮
+
+| 证据 id / 源码位置 | DataGrip 值 | 本端落点 | 状态 |
+| --- | --- | --- | --- |
+| ev_399987e6… · TestConnectionComponent:50-61 | 单 row 底部公共条 | `BuildSchemaTestRow` | 已落地 |
+| ev_399987e6… · :138,142 | 测试链接 `RightGap.SMALL`；状态图标同间距 | 行内 spacing 8 | 部分落地；SMALL 间距值 TODO |
+| ev_399987e6… · :143-148 | 驱动版本灰字 cell | `_schemaDriverVersion` Faint 灰字 | 已落地 |
+| ev_b6989cb5… · DatabaseConfigEditorImpl:1047,1069；ev_da59851e… · AbstractDatabaseConfigurable | 有改动才启用回滚/应用（`isModified()`） | `_dirty` 跟踪；`_applyButton` 无改动置灰，应用后清零 | 已落地；平台事件订阅链 TODO |
+| 附录 B · 确定/取消/应用(A) 尺寸与订阅链 | 平台 dialog 封装，未在插件代码内 | 三按钮 确定 / 取消 / 应用(A) | 结构落地；尺寸 TODO(evidence) |
+
+## 7. 高级页（四块结构）
+
+| 证据 id / 源码位置 | DataGrip 值 | 本端落点 | 状态 |
+| --- | --- | --- | --- |
+| ev_2aeccc34… · AdvancedPropertiesPanel:111-112 | 顶部 `+`/`−` 图标按钮 + 展开/设置/跳转图标 | `BuildAdvancedToolbar` | 已落地 |
+| ev_2aeccc34… · :149 | 名称/值两列表格：可排序、就地编辑、未设置为空串、已设置项加粗、表头固定 + 竖向滚动 | `BuildPropertiesTable` / `AddPropertyRow`：名称加粗按值是否为空；值就地编辑；空串；表头固定 + 滚动 | 已落地；行高/斑马纹/选中态 token 待反编译 `DriverPropertiesComponent` 后对齐 |
+| ev_2aeccc34… · 描述区（`DriverPropertiesComponent` 内，未反编译） | 跟随选中行显示说明；无选中占位 | `BuildDescriptionArea`，占位 `属性描述。` | 已落地；描述目录 TODO(evidence) |
+| ev_2aeccc34… · :113,126-129 | VM options（`RawCommandLineEditor`） | — | Java 专属，不做 |
+| ev_2aeccc34… · :114,123-125 | 虚拟机环境 / 环境变量 | — | Java 专属，不做 |
+| ev_2aeccc34… · :141-145,152 | 工作目录(W) | — | Java 专属，不做 |
+| ev_2aeccc34… · :146-148,161-169 | 专家选项折叠区（JVM 专家参数） | — | Java 专属，不做 |
+| ev_2aeccc34… · :115,133-137,151 | JBR 运行时选择 | — | Java 专属，不做 |
+| 通用规则 | 堆/GC、Java 类路径、驱动 jar 类名 | — | Java 专属，不做 |
+
+## 8. 未证实 / 待回填清单
+
+1. 像素：行高 27/22、标签列宽 69、标签起点 x=302、内容左界 x=371、内容宽 593、主机框宽 436、图标栏 45、列表 248、左栏 294、组间 24、区块间 44–61。
+2. 平台层：`JBTabbedPane` 页签高度/间距/选中态；三按钮尺寸与应用置灰事件订阅链。
+3. 待反编译：`DriverPropertiesComponent`（高级表行高/斑马纹/选中态/表头箭头/描述区）、SSH 子面板、连接类型分段控件、颜色下拉控件、平台通用动作图标 SVG 文件名。
+4. 词条中文渲染文案逐条核对（如「重写上方设置」灰字）。

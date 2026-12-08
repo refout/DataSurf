@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using DataSurf.Abstractions;
+using DataSurf.Core.Localization;
 using DataSurf.Desktop.Connections.Dialog;
 
 namespace DataSurf.Ui.Headless.Tests;
@@ -191,7 +192,7 @@ public sealed class ConnectDialogSchemasHeadlessTests
                 var page = dialog.SchemasPageForTest;
                 var expandButtons = WalkControls(page)
                     .OfType<Button>()
-                    .Where(button => button.Content is string text && text == "⤢")
+                    .Where(button => ToolTip.GetTip(button) as string == LocalizationService.Instance.Get("Schemas Expand Editor"))
                     .ToArray();
                 return new
                 {

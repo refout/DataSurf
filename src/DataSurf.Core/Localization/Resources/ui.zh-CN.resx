@@ -988,19 +988,19 @@
     <value>锁定来源</value>
   </data>
   <data name="General">
-    <value>General</value>
+    <value>常规</value>
   </data>
   <data name="Options">
-    <value>Options</value>
+    <value>选项</value>
   </data>
   <data name="SSH/SSL">
     <value>SSH/SSL</value>
   </data>
   <data name="Schemas">
-    <value>Schemas</value>
+    <value>架构</value>
   </data>
   <data name="Advanced">
-    <value>Advanced</value>
+    <value>高级</value>
   </data>
   <data name="Type">
     <value>类型</value>
@@ -1150,13 +1150,13 @@
     <value>未提供</value>
   </data>
   <data name="OK">
-    <value>OK</value>
+    <value>确定</value>
   </data>
   <data name="Apply">
-    <value>Apply</value>
+    <value>应用(A)</value>
   </data>
   <data name="Cancel">
-    <value>Cancel</value>
+    <value>取消</value>
   </data>
   <data name="Reset to Default">
     <value>Reset to Default</value>
@@ -4082,5 +4082,56 @@
   </data>
   <data name="Schemas Empty">
     <value>当前连接没有可读取的模式列表。</value>
+  </data>
+  <data name="Connect Dialog Data Source">
+    <value>数据源</value>
+  </data>
+  <data name="Connect Dialog Project Group">
+    <value>项目数据源</value>
+  </data>
+  <data name="Connect Dialog Add Comment">
+    <value>添加注释</value>
+  </data>
+  <data name="Connect Dialog Connection Type">
+    <value>连接类型</value>
+  </data>
+  <data name="Connect Connection Type Default">
+    <value>默认</value>
+  </data>
+  <data name="Connect Connection Type Url Only">
+    <value>仅 URL</value>
+  </data>
+  <data name="Connect Dialog Rewrite Above">
+    <value>重写上方设置</value>
+  </data>
+  <data name="Connect Dialog Driver">
+    <value>驱动</value>
+  </data>
+  <data name="Connect Dialog New Property">
+    <value>添加属性</value>
+  </data>
+  <data name="Connect Dialog Delete Property">
+    <value>删除属性</value>
+  </data>
+  <data name="Connect Dialog Property Name">
+    <value>名称</value>
+  </data>
+  <data name="Connect Dialog Property Value">
+    <value>值</value>
+  </data>
+  <data name="Connect Dialog Property Description Empty">
+    <value>属性描述。</value>
+  </data>
+  <data name="Save Password">
+    <value>保存密码</value>
+  </data>
+  <data name="Connect Dialog Authentication">
+    <value>身份验证</value>
+  </data>
+  <data name="Connect Dialog Jdbc Url">
+    <value>JDBC URL</value>
+  </data>
+  <data name="Connect Dialog Driver Prefix">
+    <value>驱动：</value>
   </data>
 </root>
