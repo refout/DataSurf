@@ -8,6 +8,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
+using DataSurf.Core.Settings;
 using DataSurf.Core.Values;
 using DataSurf.Desktop.Localization;
 
@@ -65,9 +66,15 @@ internal sealed partial class ResultGridView
         return EstimateColumnWidth(widest, 110, 360);
     }
 
-    /// <summary>按字符数折算列宽：7.8px/字符 + 92px 余量，落到给定上下限之间。</summary>
+    /// <summary>类型字形字号基数（DIP）。</summary>
+    internal const double BaseTypeGlyphFontSize = 9;
+
+    /// <summary>类型字形字号 = 基数 × 缩放系数。</summary>
+    internal static double TypeGlyphFontSize => UiScale.Apply(BaseTypeGlyphFontSize, ZoomPercent);
+
+    /// <summary>按字符数折算列宽：7.8px/字符 + 92px 余量，落到给定上下限之间，再乘缩放系数。</summary>
     private static double EstimateColumnWidth(int chars, double min, double max) =>
-        Math.Clamp(chars * 7.8 + 92, min, max);
+        UiScale.Apply(Math.Clamp(chars * 7.8 + 92, min, max), ZoomPercent);
 
     /// <summary>
     /// 列头：名称点一下回库排序（Shift 追加多列），右侧漏斗打开本页取值筛选，
@@ -78,8 +85,9 @@ internal sealed partial class ResultGridView
         var order = SortOrderFor(name);
         var typeGlyph = new TextBlock
         {
+            Tag = "type-glyph",
             Text = TypeGlyph(typeName),
-            FontSize = 9,
+            FontSize = TypeGlyphFontSize,
             Foreground = Palette.Faint,
             Width = 12,
             Margin = new Thickness(0, 0, 4, 0),
@@ -87,6 +95,7 @@ internal sealed partial class ResultGridView
             TextAlignment = TextAlignment.Center,
         };
         ToolTip.SetTip(typeGlyph, typeName);
+        _headerGlyphs.Add(typeGlyph);
         var label = new TextBlock
         {
             Text = name + MarkerSuffix(index),
@@ -236,8 +245,11 @@ internal sealed partial class ResultGridView
         Height = 16,
     };
 
-    /// <summary>排序指示槽箭头与级别号共用的字形字号（DIP）；级别号字号跟随箭头刻度，不单独放大。</summary>
-    internal const double SortMarkerFontSize = 9;
+    /// <summary>排序箭头与级别号字号基数（DIP）。</summary>
+    internal const double BaseSortMarkerFontSize = 9;
+
+    /// <summary>排序指示槽箭头与级别号共用的字形字号（DIP），随缩放系数重算；级别号跟随箭头刻度，不单独放大。</summary>
+    internal static double SortMarkerFontSize => UiScale.Apply(BaseSortMarkerFontSize, ZoomPercent);
 
     /// <summary>
     /// 排序指示：升序画向上实心三角，降序画向下实心三角。级别号仅在多键排序时挂在箭头右侧：

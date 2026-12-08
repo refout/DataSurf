@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using DataSurf.Abstractions;
+using DataSurf.Core.Settings;
 
 namespace DataSurf.Desktop.Schema.Tree;
 /// <summary>
@@ -695,20 +696,30 @@ internal sealed partial class SchemaTree
         }
         else if (icon is not null)
         {
-            header.Children.Add(Icons.View(icon, 15, brush));
+            header.Children.Add(Icons.View(icon, UiScale.Apply(15, ZoomPercent), brush));
         }
 
-        header.Children.Add(new TextBlock
+        var label = new TextBlock
         {
+            Tag = "tree-label",
             Text = text,
-            FontSize = 13,
+            FontSize = UiScale.Apply(13, ZoomPercent),
             Foreground = brush,
             FontWeight = bold ? FontWeight.SemiBold : FontWeight.Normal,
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-        });
+        };
+        header.Children.Add(label);
 
         if (count is not null)
         {
+            var countBlock = new TextBlock
+            {
+                Tag = "tree-count",
+                Text = count,
+                FontSize = UiScale.Apply(11, ZoomPercent),
+                Foreground = Palette.Faint,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            };
             header.Children.Add(new Border
             {
                 BorderBrush = Palette.Border,
@@ -717,17 +728,15 @@ internal sealed partial class SchemaTree
                 Padding = new Avalonia.Thickness(4, 1),
                 Margin = new Avalonia.Thickness(2, 0, 0, 0),
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-                Child = new TextBlock
-                {
-                    Text = count,
-                    FontSize = 11,
-                    Foreground = Palette.Faint,
-                    VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-                },
+                Child = countBlock,
             });
         }
 
-        var item = new TreeViewItem { Header = header };
+        var item = new TreeViewItem
+        {
+            Header = header,
+            MinHeight = UiScale.Apply(BaseRowHeight, ZoomPercent),
+        };
         Labels.AddOrUpdate(item, text);
         // 每个节点都挂自己的说明，否则 Avalonia 会把连接节点的“已连接”提示继承给整棵子树。
         ToolTip.SetTip(item, tip ?? text);
