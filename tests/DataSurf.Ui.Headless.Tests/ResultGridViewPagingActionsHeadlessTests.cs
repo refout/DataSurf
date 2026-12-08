@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using DataSurf.Abstractions;
@@ -236,5 +238,55 @@ public sealed class ResultGridViewPagingActionsHeadlessTests
         Assert.False(report.HeaderEnabled);
         Assert.Equal(10, report.PageSize);
         Assert.Equal(2, report.PageCount);
+    }
+
+    [Fact]
+    public async Task ClusterIsRightAlignedBottomRightAndHoldsBarAndPillTogether()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var window = new Window();
+                var grid = HostInWindow(window);
+                grid.SetResult(SampleResult(24));
+
+                var cluster = grid.PagingClusterForTest;
+                Assert.NotNull(cluster);
+                var pill = grid.RowCountPillForTest;
+                var bar = grid.PagingBarForTest;
+                var status = grid.PagingStatusForTest;
+
+                // 窄窗复核：整簇仍贴右，不回退居中、不换行。
+                window.Measure(new Size(600, 400));
+                window.Arrange(new Rect(0, 0, 600, 400));
+                Dispatcher.UIThread.RunJobs();
+
+                return new
+                {
+                    ClusterAlign = cluster!.HorizontalAlignment,
+                    ClusterVertical = cluster.VerticalAlignment,
+                    ClusterMargin = cluster.Margin,
+                    PillParent = pill!.Parent,
+                    BarParent = bar!.Parent,
+                    BarParentInCluster = ReferenceEquals(bar!.Parent, cluster),
+                    PillParentInCluster = ReferenceEquals(pill.Parent, cluster),
+                    StatusInsideBar = ReferenceEquals(status!.Parent?.Parent, bar),
+                    StatusWrap = status.TextWrapping,
+                    ClusterChildCount = cluster.Children.Count,
+                };
+            },
+            CancellationToken.None);
+
+        Assert.Equal(HorizontalAlignment.Right, report.ClusterAlign);
+        Assert.Equal(VerticalAlignment.Bottom, report.ClusterVertical);
+        Assert.Equal(16, report.ClusterMargin.Right);
+        Assert.Equal(16, report.ClusterMargin.Bottom);
+        Assert.True(report.BarParentInCluster);
+        Assert.True(report.PillParentInCluster);
+        Assert.Same(report.BarParent, report.PillParent);
+        Assert.True(report.StatusInsideBar);
+        Assert.Equal(TextWrapping.NoWrap, report.StatusWrap);
+        Assert.Equal(2, report.ClusterChildCount);
     }
 }

@@ -27,6 +27,7 @@ public enum FloatingPagingDock
 internal sealed partial class ResultGridView
 {
     private Border? _pagingBar;
+    private StackPanel? _pagingCluster;
     private TextBlock? _pagingStatus;
     private FloatingPagingDock _pagingDock = DefaultPagingDock;
     private bool _pagingEnabled = true;
@@ -64,6 +65,7 @@ internal sealed partial class ResultGridView
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(8, 0),
             TextTrimming = TextTrimming.CharacterEllipsis,
+            TextWrapping = TextWrapping.NoWrap,
         };
 
         var customize = new Button { Content = "⚙", MinWidth = 28, MinHeight = 26, FontSize = 12 };
@@ -96,8 +98,6 @@ internal sealed partial class ResultGridView
             Child = row,
         };
 
-        host.Children.Add(_pagingBar);
-
         // 右下角三段药丸：「数字+行」「▾」「⋮」。每页条数与位置选项复用既有事件，不另起第二套状态。
         _rowCountPill = new GridPagingBar
         {
@@ -108,10 +108,21 @@ internal sealed partial class ResultGridView
         _rowCountPill.ChangeDefaultRequested += size => ChangeDefaultPageSizeRequested?.Invoke(size);
         _rowCountPill.PositionOptionsRequested += AppendPagingOptions;
         _rowCountPill.OverflowOptionsRequested += AppendRowCountActions;
-        _rowCountPill.HorizontalAlignment = HorizontalAlignment.Right;
-        _rowCountPill.VerticalAlignment = VerticalAlignment.Bottom;
-        _rowCountPill.Margin = new Thickness(0, 0, 8, 8);
-        host.Children.Add(_rowCountPill);
+        _rowCountPill.HorizontalAlignment = HorizontalAlignment.Left;
+        _rowCountPill.VerticalAlignment = VerticalAlignment.Center;
+        _rowCountPill.Margin = new Thickness(0);
+
+        // 导航条与行数药丸是同一整簇：同一水平行、右端对齐，避免一拨居中一拨靠右。
+        _pagingCluster = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 4,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Bottom,
+            Margin = new Thickness(0, 0, 16, 16),
+            Children = { _pagingBar, _rowCountPill },
+        };
+        host.Children.Add(_pagingCluster);
 
         ApplyPagingBarLayout();
         RefreshPagingStatus();
@@ -248,11 +259,20 @@ internal sealed partial class ResultGridView
     /// <summary>自检：分页条当前是否可见（药丸不在其内，单独保留）。</summary>
     internal bool PagingBarVisibleForTest => _pagingBar?.IsVisible == true;
 
+    /// <summary>自检：回读导航条容器，供无头测试核对其与药丸同属整簇。</summary>
+    internal Border? PagingBarForTest => _pagingBar;
+
     /// <summary>自检：回读右下药丸行数文本。</summary>
     internal string RowCountPillText => _rowCountPill?.RowCountText.Text ?? string.Empty;
 
     /// <summary>自检：回读右下药丸控件，供无头测试核对三段结构与浮层装配。</summary>
     internal GridPagingBar? RowCountPillForTest => _rowCountPill;
+
+    /// <summary>自检：回读导航条与药丸所在的整簇容器，供无头测试核对对齐、边距与同父装配。</summary>
+    internal StackPanel? PagingClusterForTest => _pagingCluster;
+
+    /// <summary>自检：回读分页页码状态文本块，供无头测试核对其归属整簇。</summary>
+    internal TextBlock? PagingStatusForTest => _pagingStatus;
 
     /// <summary>Console.TableResult.MoveGridFloatingPaging.*：把悬浮分页条移到指定落点并恢复显示。</summary>
     public void MoveFloatingPaging(FloatingPagingDock dock)
@@ -294,7 +314,7 @@ internal sealed partial class ResultGridView
 
     private void ApplyPagingBarLayout()
     {
-        if (_pagingBar is null)
+        if (_pagingBar is null || _pagingCluster is null)
         {
             return;
         }
@@ -304,24 +324,25 @@ internal sealed partial class ResultGridView
         switch (_pagingDock)
         {
             case FloatingPagingDock.EditorToolbar:
-                _pagingBar.VerticalAlignment = VerticalAlignment.Center;
-                _pagingBar.HorizontalAlignment = HorizontalAlignment.Left;
-                _pagingBar.Margin = new Thickness(0);
+                // 工具条落点：导航条进顶部工具条承载条，整簇只保留行数药丸贴右下。
+                _pagingCluster.HorizontalAlignment = HorizontalAlignment.Right;
+                _pagingCluster.VerticalAlignment = VerticalAlignment.Bottom;
+                _pagingCluster.Margin = new Thickness(0, 0, 16, 16);
                 break;
             case FloatingPagingDock.GridCenter:
-                _pagingBar.VerticalAlignment = VerticalAlignment.Bottom;
-                _pagingBar.HorizontalAlignment = HorizontalAlignment.Center;
-                _pagingBar.Margin = new Thickness(0, 0, 0, 8);
+                _pagingCluster.HorizontalAlignment = HorizontalAlignment.Center;
+                _pagingCluster.VerticalAlignment = VerticalAlignment.Bottom;
+                _pagingCluster.Margin = new Thickness(0, 0, 0, 16);
                 break;
             case FloatingPagingDock.GridRight:
-                _pagingBar.VerticalAlignment = VerticalAlignment.Bottom;
-                _pagingBar.HorizontalAlignment = HorizontalAlignment.Right;
-                _pagingBar.Margin = new Thickness(0, 0, 8, 8);
+                _pagingCluster.HorizontalAlignment = HorizontalAlignment.Right;
+                _pagingCluster.VerticalAlignment = VerticalAlignment.Bottom;
+                _pagingCluster.Margin = new Thickness(0, 0, 16, 16);
                 break;
             default:
-                _pagingBar.VerticalAlignment = VerticalAlignment.Bottom;
-                _pagingBar.HorizontalAlignment = HorizontalAlignment.Left;
-                _pagingBar.Margin = new Thickness(8, 0, 0, 8);
+                _pagingCluster.HorizontalAlignment = HorizontalAlignment.Left;
+                _pagingCluster.VerticalAlignment = VerticalAlignment.Bottom;
+                _pagingCluster.Margin = new Thickness(16, 0, 0, 16);
                 break;
         }
     }
@@ -355,7 +376,7 @@ internal sealed partial class ResultGridView
         }
 
         var inToolbar = _pagingDock == FloatingPagingDock.EditorToolbar;
-        var target = inToolbar ? (Panel?)_pagingToolbarHost : _pagingOverlayHost;
+        var target = inToolbar ? (Panel?)_pagingToolbarHost : _pagingCluster;
         if (target is null)
         {
             return;
@@ -398,7 +419,7 @@ internal sealed partial class ResultGridView
     /// <summary>自检：回读停靠位置、显隐、对齐方式与承载容器（工具栏条 / 浮层覆盖层）。</summary>
     internal string DebugPagingBarState()
     {
-        var align = _pagingBar is null ? "none" : _pagingBar.HorizontalAlignment.ToString();
+        var align = _pagingCluster is null ? "none" : _pagingCluster.HorizontalAlignment.ToString();
         var mount = ReferenceEquals(_pagingBar?.Parent, _pagingToolbarHost) ? "toolbar" : "overlay";
         return "dock=" + _pagingDock + " enabled=" + (_pagingEnabled ? 1 : 0) + " align=" + align + " mount=" + mount;
     }
