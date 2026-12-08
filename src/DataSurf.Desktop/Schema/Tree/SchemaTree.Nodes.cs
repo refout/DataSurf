@@ -16,6 +16,22 @@ internal sealed partial class SchemaTree
         kind.Equals("table", StringComparison.OrdinalIgnoreCase)
         || kind.Equals("view", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// 整行铺满：FluentAvalonia 模板给背景 Border（PART_LayoutRoot）写死了 2px 内边距，
+    /// 该值处于模板优先级，外部样式设置器压不住；模板应用后把背景内边距清零，背景铺满父容器，
+    /// 层级缩进仍只作用于内层标题列，二者分离。行高与字号仍走 <see cref="UiScale.Apply"/> 口径。
+    /// </summary>
+    private static void AttachFullBleed(TreeViewItem item)
+    {
+        item.TemplateApplied += (_, args) =>
+        {
+            if (args.NameScope.Find<Border>("PART_LayoutRoot") is { } rootBorder)
+            {
+                rootBorder.Margin = new Avalonia.Thickness(0);
+            }
+        };
+    }
+
     /// <summary>载入数据源并重建结构树节点。</summary>
     /// <param name="session">当前会话。</param>
     /// <param name="title">数据源标题。</param>
@@ -737,6 +753,7 @@ internal sealed partial class SchemaTree
             Header = header,
             MinHeight = UiScale.Apply(BaseRowHeight, ZoomPercent),
         };
+        AttachFullBleed(item);
         Labels.AddOrUpdate(item, text);
         // 每个节点都挂自己的说明，否则 Avalonia 会把连接节点的“已连接”提示继承给整棵子树。
         ToolTip.SetTip(item, tip ?? text);
