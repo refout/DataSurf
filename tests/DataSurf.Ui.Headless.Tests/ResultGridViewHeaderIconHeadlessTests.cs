@@ -168,6 +168,38 @@ public sealed class ResultGridViewHeaderIconHeadlessTests
     }
 
     [Fact]
+    public async Task 漏斗为填充剪影无描边且收在十二方框内()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                ResultGridView.ZoomPercent = 100;
+                var window = new Window();
+                var grid = HostInWindow(window);
+                LoadSample(grid);
+
+                var funnel = grid.HeaderFunnelPathForTest(0);
+                return new
+                {
+                    FunnelIsPath = funnel is not null,
+                    FillIsSet = funnel?.Fill is not null,
+                    StrokeIsSet = funnel?.Stroke is not null,
+                    FunnelWidth = funnel?.Width,
+                    FunnelHeight = funnel?.Height,
+                    BoxSize = ResultGridView.HeaderIconBoxSize,
+                };
+            },
+            CancellationToken.None);
+
+        Assert.True(report.FunnelIsPath);
+        Assert.True(report.FillIsSet);
+        Assert.False(report.StrokeIsSet);
+        Assert.Equal(report.BoxSize, report.FunnelWidth!.Value, 6);
+        Assert.Equal(report.BoxSize, report.FunnelHeight!.Value, 6);
+    }
+
+    [Fact]
     public async Task 源码不含三角字符充当图标()
     {
         var session = HeadlessFixture.Session;

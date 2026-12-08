@@ -40,12 +40,12 @@ public sealed class HeaderIconMetricsTests
     }
 
     [Fact]
-    public void 漏斗描边竖柄间距与透明度口径固定()
+    public void 漏斗源视框间距与填充透明度口径固定()
     {
-        Assert.Equal(1d, HeaderIconMetrics.FunnelStrokeWidth, 6);
-        Assert.Equal(2d, HeaderIconMetrics.FunnelStemWidth, 6);
+        Assert.Equal(16d, HeaderIconMetrics.FunnelSourceViewBoxSize, 6);
         Assert.Equal(6d, HeaderIconMetrics.FunnelLabelGap, 6);
-        Assert.Equal(0.40d, HeaderIconMetrics.FunnelIdleOpacity, 6);
+        Assert.Equal(0.5d, HeaderIconMetrics.FunnelIdleOpacity, 6);
+        Assert.Equal(0.9d, HeaderIconMetrics.FunnelHoverOpacity, 6);
         Assert.Equal(1.0d, HeaderIconMetrics.FunnelActiveOpacity, 6);
         Assert.Equal(2d, HeaderIconMetrics.FunnelHoverCornerRadius, 6);
         Assert.InRange(HeaderIconMetrics.IdleOpacity, 0d, 1d);

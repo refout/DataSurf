@@ -263,31 +263,32 @@ internal sealed partial class ResultGridView
                $"M{downLeft.X},{downLeft.Y} L{downRight.X},{downRight.Y} L{downApex.X},{downApex.Y} Z";
     }
 
-    /// <summary>漏斗在 12×12 基准方框内的描边路径：顶边宽、腰内收、底部 2px 竖柄。</summary>
+    /// <summary>
+    /// 漏斗矢量路径（原样取自 `intellij.database.jar` 内 `icons/funnel-gray.svg` /
+    /// `funnel-hover.svg` / `funnel-selected.svg` 的 Union 轮廓，16×16 视框）：
+    /// 顶边宽、腰内收、底部竖柄；渲染时由 12×12 方框等比拉伸。真实 SVG 为填充剪影、未使用 stroke，
+    /// 描边线宽未取到，不在代码里臆造（见 PR 未证实清单）。
+    /// </summary>
     private const string FunnelPathData =
-        "M1,2 L11,2 L7.5,7 L7,7 L7,10.5 L5,10.5 L5,7 L4.5,7 Z";
+        "M14 2H2V2.85714L6.5 8V14H9.5V8L14 2.85714V2Z";
 
     /// <summary>
-    /// 按生效 / 悬停态刷新漏斗图标与浅底：默认 40% 前景透明度，悬停或筛选生效时 100%；
-    /// 描边 1px、上宽下窄、底部竖柄 2px，几何口径见 <see cref="HeaderIconMetrics"/>。
+    /// 按生效 / 悬停态刷新漏斗图标与浅底：未激活取灰色 50% 填充，悬停提到 90%，筛选生效取主题强调色 100%；
+    /// 填充不透明度口径见 <see cref="HeaderIconMetrics"/>，路径为 SVG 原轮廓等比缩放。
     /// </summary>
     private static void ApplyFunnelVisual(Button filter, bool active, bool hover)
     {
-        var baseBrush = active ? Palette.Accent : Palette.Text;
-        var opaque = active || hover;
-        var stroke = new SolidColorBrush(baseBrush.Color)
-        {
-            Opacity = opaque ? HeaderIconMetrics.FunnelActiveOpacity : HeaderIconMetrics.FunnelIdleOpacity,
-        };
+        var baseBrush = active ? Palette.Accent : Palette.Muted;
+        var opacity = active
+            ? HeaderIconMetrics.FunnelActiveOpacity
+            : hover
+                ? HeaderIconMetrics.FunnelHoverOpacity
+                : HeaderIconMetrics.FunnelIdleOpacity;
         var funnel = new Avalonia.Controls.Shapes.Path
         {
             Tag = "filter-funnel",
             Data = Geometry.Parse(FunnelPathData),
-            Stroke = stroke,
-            StrokeThickness = UiScale.Apply(HeaderIconMetrics.FunnelStrokeWidth, ZoomPercent),
-            Fill = active
-                ? new SolidColorBrush(baseBrush.Color) { Opacity = HeaderIconMetrics.FunnelActiveOpacity }
-                : null,
+            Fill = new SolidColorBrush(baseBrush.Color) { Opacity = opacity },
             Width = HeaderIconBoxSize,
             Height = HeaderIconBoxSize,
             Stretch = Stretch.Fill,
@@ -325,9 +326,9 @@ internal sealed partial class ResultGridView
             VerticalAlignment = VerticalAlignment.Center,
         };
 
-        // TODO(headericons): 箭头三角的底宽 / 矢高待拿到干净的 100% 缩放实拍裁图后逐像素复核；
-        // 依据：capture-20261208.md §1（sort-single-key.png / sort-two-keys-levels.png）当前仅确认方向、方框口径与级别号刻度，
-        // 三角内部分值未取证，先按 12×12 方框居中放置，不另编已实测的像素值。
+        // 未证实：升 / 降序箭头的 SVG 路径与三角底宽 / 矢高未取到。反编译 `icons/DatabaseIcons.class`
+        // 字段仅有 SortedSet / SortedSetKey，无升 / 降序箭头常量；平台 `general/arrowUp.svg` / `arrowDown.svg`
+        // 的挂接点未定位到结果表头。当前仅按 12×12 方框居中放置方向三角，不另编已实测的像素值。
         if (level is null)
         {
             return arrow;
