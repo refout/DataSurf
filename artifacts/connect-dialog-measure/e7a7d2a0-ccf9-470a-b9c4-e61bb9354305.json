@@ -1,0 +1,175 @@
+{
+  "file": "e7a7d2a0-ccf9-470a-b9c4-e61bb9354305.png",
+  "width": 980,
+  "height": 749,
+  "right_fields": [
+    {
+      "y_top": 54,
+      "y_bottom": 79,
+      "interior_height": 26,
+      "main_field": {
+        "x": 348,
+        "width": 547
+      },
+      "second_field": null
+    },
+    {
+      "y_top": 141,
+      "y_bottom": 166,
+      "interior_height": 26,
+      "main_field": {
+        "x": 390,
+        "width": 574
+      },
+      "second_field": {
+        "x": 372,
+        "width": 15
+      }
+    },
+    {
+      "y_top": 179,
+      "y_bottom": 204,
+      "interior_height": 26,
+      "main_field": {
+        "x": 371,
+        "width": 72
+      },
+      "second_field": null
+    },
+    {
+      "y_top": 229,
+      "y_bottom": 254,
+      "interior_height": 26,
+      "main_field": {
+        "x": 372,
+        "width": 435
+      },
+      "second_field": {
+        "x": 872,
+        "width": 92
+      }
+    },
+    {
+      "y_top": 280,
+      "y_bottom": 305,
+      "interior_height": 26,
+      "main_field": {
+        "x": 372,
+        "width": 592
+      },
+      "second_field": null
+    },
+    {
+      "y_top": 319,
+      "y_bottom": 344,
+      "interior_height": 26,
+      "main_field": {
+        "x": 372,
+        "width": 435
+      },
+      "second_field": null
+    },
+    {
+      "y_top": 358,
+      "y_bottom": 383,
+      "interior_height": 26,
+      "main_field": {
+        "x": 372,
+        "width": 435
+      },
+      "second_field": {
+        "x": 872,
+        "width": 92
+      }
+    },
+    {
+      "y_top": 409,
+      "y_bottom": 429,
+      "interior_height": 21,
+      "main_field": {
+        "x": 372,
+        "width": 592
+      },
+      "second_field": null
+    },
+    {
+      "y_top": 475,
+      "y_bottom": 495,
+      "interior_height": 21,
+      "main_field": {
+        "x": 378,
+        "width": 586
+      },
+      "second_field": null
+    },
+    {
+      "y_top": 711,
+      "y_bottom": 736,
+      "interior_height": 26,
+      "main_field": {
+        "x": 810,
+        "width": 70
+      },
+      "second_field": null
+    }
+  ],
+  "field_interior_height_median": 26.0,
+  "field_row_gaps": [
+    61,
+    12,
+    24,
+    25,
+    13,
+    13,
+    25,
+    45,
+    215
+  ],
+  "label_first_x": 307,
+  "label_first_x_samples": [
+    307,
+    307,
+    307,
+    307,
+    307,
+    307,
+    307,
+    307,
+    308,
+    725
+  ],
+  "field_right_edge_median": 887.5,
+  "left_list_row_centers": [
+    19.5,
+    56.0,
+    90.5,
+    112.5,
+    141.0,
+    172.0,
+    203.0,
+    228.0,
+    252.5,
+    277.5,
+    302.5,
+    364.0,
+    719.0
+  ],
+  "left_list_row_gaps": [
+    36.5,
+    34.5,
+    22.0,
+    28.5,
+    31.0,
+    31.0,
+    25.0,
+    24.5,
+    25.0,
+    25.0,
+    61.5,
+    355.0
+  ],
+  "icon_rail_columns": [
+    12,
+    40
+  ]
+}
