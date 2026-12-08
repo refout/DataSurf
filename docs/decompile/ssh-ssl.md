@@ -68,9 +68,9 @@
 
 ## 5. TODO / 未证实清单（第二轮复核后）
 
-1. **代理（Proxy）归属**：已证实本数据源对话框（`DataSourceSshSslPanel` / `DataSourceSshPanel`）不渲染代理分组；代理参数挂在独立 SSH 配置实体的 `patch.proxyParams`，由 SSH 配置编辑器对话框编辑（见 §6.3）。本页出现代理分组属我方自创，待决策点①拍板。
+1. **代理（Proxy）归属**：已证实本数据源对话框（`DataSourceSshSslPanel` / `DataSourceSshPanel`）不渲染代理分组；代理参数挂在独立 SSH 配置实体的 `patch.proxyParams`，由 SSH 配置编辑器对话框编辑（见 §6.3、§9）。**本轮已落地**：主页代理组已撤下，代理随配置条目在编辑器对话框内编辑（§9.1）。
 2. ~~`messages/SshBundle` 词条文本~~：已从 `localization-zh.jar` 取得中文原文（§6.5）。
-3. **复制按钮编辑对话框内部**：`duplicateSshConfig()` → `SshConfigComboBox.edit(true)` → 打开 `SshConfigConfigurable$ComboBoxConfigurable` 设置对话框；对话框内部字段本批未展开，未证实。
+3. **复制按钮编辑对话框内部**：`duplicateSshConfig()` → `SshConfigComboBox.edit(true)` → 打开 `SshConfigConfigurable$ComboBoxConfigurable` 设置对话框；**本轮已落地独立编辑器** `SshConfigDialog`，但对话框内部控件树/按钮排布/字段顺序仍未反编译展开，按 §9.2 未证实处理。
 4. ~~`SslPassphraseComponent` 存储下拉选项与默认值~~：已证实（§6.2）。
 5. **密码框「已隐藏」占位文案**：候选 key `property.Hidden.title=已隐藏`；`DatabasePasswordField` 伪码未直接引用该 key，占位来源链路未完全证实（§6.4）。
 
@@ -187,14 +187,46 @@
 
 ### 8.1 待决策点（只上报，不自行决定）
 
-**决策点①：代理分组去留**
+**决策点①：代理分组去留（已落地）**
 - 现状：本页内联了完整代理组（`Proxy Kind/Host/Port/AuthType/Username/Password`），对应模型 `Proxy` 字段。
-- 参考/证据：DataGrip 本数据源对话框不渲染代理；代理归属独立 SSH 配置实体的 `patch.proxyParams`（§6.3）。
-- 代价：保留 = 与 1:1 对标不符，但隧道可走代理；撤掉 = 贴合 DataGrip，代理配置需等配置实体/编辑器落地后再补。
-- 建议：本轮先保留（功能性过渡），在配置实体落地后按证据撤下本页代理组；等用户拍板。
+- 参考/证据：DataGrip 本数据源对话框不渲染代理；代理归属独立 SSH 配置实体的 `patch.proxyParams`（§6.3、§9）。
+- 落地：主页代理组已撤下，代理随配置条目在 `SshConfigDialog` 编辑器内编辑（§9.1）。
 
-**决策点②：内联隧道字段 vs 配置实体 + 下拉结构**
+**决策点②：内联隧道字段 vs 配置实体 + 下拉结构（已落地）**
 - 现状：主机/端口/用户名/认证方式/口令/私钥/私钥口令在本页内联落地。
-- 参考/证据：DataGrip 本页只有「配置下拉 + `...` + 复制 + 本地端口」，隧道参数存于被引用的 `SshConfig` 实体（§6.3）。
-- 代价：继续内联 = 实现简单、与模型 `SshTunnelOptions` 直连；改成实体 + 下拉 = 贴合 DataGrip，但需先落地已保存配置列表/持久化与 SSH 配置编辑器。
-- 建议：本轮保留内联字段，下拉先以摘要占位过渡；待配置实体与编辑器落地后再切换为实体结构；等用户拍板。
+- 参考/证据：DataGrip 本页只有「配置下拉 + `...` + 复制 + 本地端口」，隧道参数存于被引用的 `SshConfig` 实体（§6.3、§9）。
+- 落地：主页仅保留「使用 SSH 隧道 / 配置下拉 + `...` + 复制 / 本地端口」三行；隧道与代理参数迁入 `SshConfigEntry` 实体与独立编辑器对话框（§9.1）。已保存配置持久化等边界项见 §9.2。
+
+## 9. 配置实体与编辑器（2026-12-09 第三轮）
+
+> 本轮按拍板决策把主页从「内联隧道字段 + 代理组」改为「配置条目实体 + 独立编辑器对话框」。下列条目给出实体归属、编辑器入口与字段映射；反编译取不到的编辑器按钮排布、表单项顺序标注为未证实，未在代码中编造对应结构。
+
+取证 jar（sha256 前 8 位）：
+- `intellij.platform.ssh.ui.jar` · sha `aca012d3`（platform-ssh-plugin/lib/modules）
+- `intellij.platform.ssh.core.jar` · sha `d0d01a69`（platform-ssh-plugin/lib/modules）
+- `intellij.platform.remote.core.jar` · sha `1cd96d95`（DataGrip/lib）
+
+| 目标 | 结论 | jar + sha256 前 8 位 | 类名.方法 | 行号/字段 | evidence id | 状态 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 编辑器入口 | `SshConfigComboBox extends ComboboxWithBrowseButton`；`edit(boolean)` 取出当前包装数据后打开 `SshConfigConfigurable$ComboBoxConfigurable` 设置窗，确定后按 `getLastSelectedData()` 的配置 id 与可见性 `reload(...)` | ssh.ui.jar `aca012d3` | `SshConfigComboBox.edit` | 伪码 `edit`；内部类 `SshConfigConfigurable$ComboBoxConfigurable` | `ev_119bd7a860e8d9821fb25532256dd938e630f8f8f34d89fb16329bc5409a1dec` | 已证实（入口）；编辑器内部控件未展开 |
+| 当前配置取副本 | `getSelectedSshConfig()` 返回选中配置的 `clone()`；复制按钮 `duplicateSshConfig()` 走 `edit(true)`，以副本形式新增一份配置 | ssh.ui.jar `aca012d3` | `SshConfigComboBox.getSelectedSshConfig`；`DataSourceSshPanel.duplicateSshConfig` | 伪码 `getSelectedSshConfig`；既有 §6.3 | `ev_119bd7a860e8d98…`；`ev_eb138b9c9650…` | 已证实 |
+| 配置实体字段 | 字段：`myId / isProjectLevel / myHost / myLiteralPort / myPort / myLiteralLocalPort / myLocalPort / myUsername / myAuthType / myKeyPath / myNameFormat / myCustomName / mySshCommandTemplate / mySshTemplate / myConnectionConfigPatch / mySerializedUseOpenSSHConfig`；**实体本身无独立代理字段** | ssh.core.jar `d0d01a69` | `SshConfig`（字段表） | 字段表 | `ev_a41bd346f1fed6cf6931f26ba85672bcbdfe804cf3efbeb7b1d49a4d32c4bda0` | 已证实 |
+| 代理参数归属 | 代理挂在配置实体的连接补丁 `SshConnectionConfigPatch.proxyParams`；`ProxyParams` 字段：`proxyHost / proxyPort / proxyType / authData`；代理不在数据源主页渲染 | remote.core.jar `1cd96d95` | `SshConnectionConfigPatch`；`SshConnectionConfigPatch$ProxyParams` | 字段表 | `ev_12b7fa23090cfe10102e3061b01776c6a8168e8033a34341d7a122df0fe4c698`；`ev_54323f28c496c292a6aafa7235c6d0803c0999009f8ca998c97cbfafabb9f391` | 已证实 |
+| 数据源侧落库粒度 | 数据源侧只存「是否启用 + 配置 id + 本地端口」；主机/端口/用户名/认证/私钥/口令都在被引用的 `SshConfig` 实体里（既有 §6.3） | ssh.ui.jar `aca012d3` | `DataSourceSshPanel.createSshConfig` | 伪码 244-255 | `ev_eb138b9c9650…` | 已证实 |
+
+### 9.1 我方落地映射（与证据的对应与边界）
+
+| 证据项 | 我方实现 | 边界 / TODO(evidence) |
+| --- | --- | --- |
+| `SshConfig` 实体 | `DataSurf.Abstractions.SshConfigEntry`（Id/Host/Port/User/UseKeyAuth/Password/PrivateKeyPath/PrivateKeyPassphrase/Proxy），构建 profile 时拆成既有 `SshTunnelOptions` 与 `ProxyOptions` | 已保存配置的持久化库、项目级/应用级可见性（`isProjectLevel`）、自定义名（`myNameFormat/myCustomName`）、命令模板（`mySshCommandTemplate/mySshTemplate`）、OpenSSH 配置（`mySerializedUseOpenSSHConfig`）均未接入，标 TODO(evidence)，不自造字段语义 |
+| 编辑器对话框 | `Connections/Dialog/SshConfig/SshConfigDialog.cs`：主机/端口/用户名/认证方式/私钥文件/私钥口令 + 代理组（类型/主机/端口/认证/用户名/口令） | 编辑器内 OK/Cancel 按钮排布、表单项顺序与分组细节在反编译中未取到，按常规表单顺序落地，标未证实 |
+| 下拉摘要 | `用户@主机:端口 认证方式`；无配置显示 `(无已保存配置)` | 摘要文案口径来自实拍图（`ubuntu@134.175.191.223:22 密码`），`SshUiData` 的命名/格式化规则未展开 |
+| 复制条目 | 复制当前条目为新 id 条目并选中，对标 `getSelectedSshConfig()` 返回 clone + `duplicateSshConfig()` | 暂无持久化，复制仅在当前对话框内存内生效 |
+| 代理组 | 随条目携带，编辑器内编辑；主页不再内联代理 | 代理经 `ProxyOptions` 既有链路（`ProxyTunnel`），与 SSH 隧道的串联顺序沿用既有模型，未按 `proxyParams.authData` 做额外凭据结构 |
+
+### 9.2 仍未证实 / 未落地清单
+
+1. **编辑器窗体内部**：`SshConfigConfigurable$ComboBoxConfigurable` 的控件树、按钮排布、字段顺序、分组标题与图标，本轮未反编译展开；代码内对应结构不标注为证据结论。
+2. **条目命名与可见性**：`myNameFormat / myCustomName / isProjectLevel` 的渲染与选择规则未取证。
+3. **高级认证字段**：`mySshCommandTemplate / mySshTemplate / mySerializedUseOpenSSHConfig` 的用途与界面入口未取证。
+4. **代理凭据结构**：`ProxyParams.authData` 的具体类型（口令/键盘交互/私钥）未展开，我方暂只映射用户名 + 口令。

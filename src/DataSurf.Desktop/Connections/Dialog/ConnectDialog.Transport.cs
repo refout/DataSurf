@@ -32,39 +32,16 @@ internal sealed partial class ConnectDialog : Window
             TrustStore: null);
     }
 
-    /// <summary>代理分组读取；类型为直连（NO_PROXY）时不挂代理。</summary>
-    private ProxyOptions? ReadProxy()
-    {
-        if (_proxyKind.SelectedIndex == 0)
-        {
-            return null;
-        }
-
-        var kind = _proxyKind.SelectedIndex == 2 ? ProxyKind.Socks5 : ProxyKind.HttpConnect;
-        var authUser = _proxyAuthType.SelectedIndex == 1 && !Blank(_proxyUser.Text) ? _proxyUser.Text!.Trim() : null;
-        var authPassword = authUser is not null && !Blank(_proxyPassword.Text) ? _proxyPassword.Text : null;
-        return new ProxyOptions(
-            kind,
-            Blank(_proxyHost.Text) ? string.Empty : _proxyHost.Text!.Trim(),
-            ParsePort(_proxyPort.Text, 1080),
-            authUser,
-            authPassword);
-    }
+    /// <summary>代理分组读取已并入配置条目；保留过渡说明：代理参数随 <see cref="SshConfigEntry.Proxy"/> 携带。</summary>
 
     private void PrefillTransport(ConnectionProfile profile)
     {
         if (profile.Tunnel is { } tunnel)
         {
             _useSsh.IsChecked = true;
-            _sshHost.Text = tunnel.Host;
-            _sshPort.Text = tunnel.Port.ToString();
-            _sshUser.Text = tunnel.User ?? string.Empty;
-            var keyAuth = !string.IsNullOrWhiteSpace(tunnel.PrivateKeyPath);
-            _sshAuth.SelectedIndex = keyAuth ? 1 : 0;
-            _sshPassword.Text = tunnel.Password ?? string.Empty;
-            _sshKeyPath.Text = tunnel.PrivateKeyPath ?? string.Empty;
-            _sshPassphrase.Text = tunnel.PrivateKeyPassphrase ?? string.Empty;
-            UpdateSshAuth();
+            var entry = SshConfigEntry.FromProfile(profile);
+            _sshConfigs.Add(entry);
+            RefreshSshConfigBox(entry);
         }
 
         if (profile.Tls is { } tls)
@@ -79,22 +56,6 @@ internal sealed partial class ConnectDialog : Window
             _caCertField.Text = tls.RootCertificate ?? string.Empty;
             _clientCertField.Text = tls.ClientCertificate ?? string.Empty;
             _clientKeyField.Text = tls.ClientKey ?? string.Empty;
-        }
-
-        if (profile.Proxy is { } proxy)
-        {
-            _proxyKind.SelectedIndex = proxy.Kind switch
-            {
-                ProxyKind.Socks5 => 2,
-                ProxyKind.None => 0,
-                _ => 1,
-            };
-            _proxyHost.Text = proxy.Host;
-            _proxyPort.Text = proxy.Port.ToString();
-            _proxyUser.Text = proxy.User ?? string.Empty;
-            _proxyPassword.Text = proxy.Password ?? string.Empty;
-            _proxyAuthType.SelectedIndex = string.IsNullOrWhiteSpace(proxy.User) ? 0 : 1;
-            UpdateProxyPanel();
         }
     }
 }

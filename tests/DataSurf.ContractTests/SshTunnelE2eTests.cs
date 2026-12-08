@@ -64,12 +64,14 @@ public sealed class SshTunnelE2eTests
         // 经既有读写 API 预置指纹：既不关闭主机校验，也不置 acceptUnknown 自动信任。
         knownHosts.Remember(SshHost!, SshPort, ExpectedJumpHostFingerprint);
 
-        var options = new SshTunnelOptions(
+        // 走新配置实体链路：先在配置条目里填跳板机参数，再由条目映射成隧道参数连库。
+        var entry = new SshConfigEntry(
+            SshConfigEntry.NewId(),
             SshHost!,
             SshPort,
             SshUser,
-            Password: SshPassword,
-            AcceptUnknownHostKey: false);
+            Password: SshPassword);
+        var options = entry.ToTunnel(AcceptUnknownHostKey: false);
 
         using var tunnel = await SshTunnel.OpenAsync(
             options,
@@ -124,12 +126,13 @@ public sealed class SshTunnelE2eTests
         var knownHosts = NewKnownHostsStore();
         knownHosts.Remember(SshHost!, SshPort, "SHA256:0000000000000000000000000000000000000000000000000000000000000000");
 
-        var options = new SshTunnelOptions(
+        var entry = new SshConfigEntry(
+            SshConfigEntry.NewId(),
             SshHost!,
             SshPort,
             SshUser,
-            Password: SshPassword,
-            AcceptUnknownHostKey: false);
+            Password: SshPassword);
+        var options = entry.ToTunnel(AcceptUnknownHostKey: false);
 
         var error = await Assert.ThrowsAsync<ProviderException>(() =>
             SshTunnel.OpenAsync(

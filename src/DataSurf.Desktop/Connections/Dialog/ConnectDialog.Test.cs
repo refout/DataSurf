@@ -62,50 +62,21 @@ internal sealed partial class ConnectDialog : Window
     /// <summary>自检用：SSH 本地端口框。</summary>
     internal TextBox SshLocalPortForTest => _sshLocalPort;
 
-    /// <summary>自检用：跳板机主机框。</summary>
-    internal TextBox SshHostForTest => _sshHost;
+    /// <summary>自检用：当前内存中的 SSH 配置条目。</summary>
+    internal IReadOnlyList<SshConfigEntry> SshConfigsForTest => _sshConfigs;
 
-    /// <summary>自检用：跳板机端口框。</summary>
-    internal TextBox SshPortForTest => _sshPort;
+    /// <summary>自检用：当前下拉选中的配置条目。</summary>
+    internal SshConfigEntry? SelectedSshConfigForTest => SelectedSshConfig;
 
-    /// <summary>自检用：跳板机用户框。</summary>
-    internal TextBox SshUserForTest => _sshUser;
+    /// <summary>自检用：直接加入一份配置条目并选中（等价于在编辑器里保存）。</summary>
+    internal void AddSshConfigForTest(SshConfigEntry entry)
+    {
+        _sshConfigs.Add(entry);
+        RefreshSshConfigBox(entry);
+    }
 
-    /// <summary>自检用：SSH 认证方式下拉。</summary>
-    internal ComboBox SshAuthForTest => _sshAuth;
-
-    /// <summary>自检用：跳板机口令框。</summary>
-    internal TextBox SshPasswordForTest => _sshPassword;
-
-    /// <summary>自检用：私钥文件框。</summary>
-    internal TextBox SshKeyPathForTest => _sshKeyPath;
-
-    /// <summary>自检用：私钥口令框。</summary>
-    internal TextBox SshPassphraseForTest => _sshPassphrase;
-
-    /// <summary>自检用：代理类型下拉。</summary>
-    internal ComboBox ProxyKindForTest => _proxyKind;
-
-    /// <summary>自检用：代理主机框。</summary>
-    internal TextBox ProxyHostForTest => _proxyHost;
-
-    /// <summary>自检用：代理端口框。</summary>
-    internal TextBox ProxyPortForTest => _proxyPort;
-
-    /// <summary>自检用：代理认证类型下拉。</summary>
-    internal ComboBox ProxyAuthTypeForTest => _proxyAuthType;
-
-    /// <summary>自检用：代理用户名框。</summary>
-    internal TextBox ProxyUserForTest => _proxyUser;
-
-    /// <summary>自检用：代理口令框。</summary>
-    internal TextBox ProxyPasswordForTest => _proxyPassword;
-
-    /// <summary>自检用：代理主机/端口行是否可用。</summary>
-    internal bool ProxyHostRowEnabledForTest => _proxyHostRow.IsEnabled;
-
-    /// <summary>自检用：代理用户名/密码行是否可用。</summary>
-    internal bool ProxyCredentialsRowEnabledForTest => _proxyCredentialsRow.IsEnabled;
+    /// <summary>自检用：打开「SSH 配置」编辑器对话框。</summary>
+    internal void OpenSshConfigEditorForTest() => _ = OpenSshConfigEditorAsync();
 
     /// <summary>自检用：SSL 从其他数据源复制链接。</summary>
     internal Button SslCopyFromForTest => _sslCopyFromLink;

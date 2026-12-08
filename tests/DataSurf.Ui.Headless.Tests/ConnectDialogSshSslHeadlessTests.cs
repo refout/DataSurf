@@ -1,12 +1,13 @@
 using Avalonia.Controls;
 using DataSurf.Abstractions;
 using DataSurf.Desktop.Connections.Dialog;
+using DataSurf.Desktop.Connections.Dialog.SshConfig;
 
 namespace DataSurf.Ui.Headless.Tests;
 
 /// <summary>
-/// SSH/SSL 分页无头回归：勾选启用态联动、SSH 关闭清空、SSL 模式兜底 VERIFY_CA、
-/// 页内已证实控件的数量与顺序。取证口径见 docs/decompile/ssh-ssl.md。
+/// SSH/SSL 分页无头回归：勾选启用态联动、SSH 关闭清空、配置条目往返、代理分组联动（编辑器对话框内）、
+/// SSL 模式兜底 VERIFY_CA、页内已证实控件的数量与顺序。取证口径见 docs/decompile/ssh-ssl.md。
 /// </summary>
 public sealed class ConnectDialogSshSslHeadlessTests
 {
@@ -92,37 +93,23 @@ public sealed class ConnectDialogSshSslHeadlessTests
                 dialog.UseSshForTest.IsChecked = true;
                 var enabledAfterCheck = dialog.SshPanelEnabledForTest;
                 dialog.SshLocalPortForTest.Text = "2222";
-                dialog.SshConfigBoxForTest.SelectedIndex = -1;
-                dialog.SshHostForTest.Text = "jump.example";
-                dialog.SshPortForTest.Text = "22";
-                dialog.SshUserForTest.Text = "root";
-                dialog.SshPasswordForTest.Text = "pw";
-                dialog.ProxyKindForTest.SelectedIndex = 1;
-                dialog.ProxyHostForTest.Text = "proxy.local";
-                dialog.ProxyPortForTest.Text = "8080";
-                dialog.ProxyUserForTest.Text = "pu";
-                dialog.ProxyPasswordForTest.Text = "pp";
+                dialog.AddSshConfigForTest(new SshConfigEntry(
+                    SshConfigEntry.NewId(), "jump.example", 22, "root", Password: "pw"));
 
                 dialog.UseSshForTest.IsChecked = false;
                 var disabledAfterUncheck = !dialog.SshPanelEnabledForTest;
                 var portCleared = string.IsNullOrEmpty(dialog.SshLocalPortForTest.Text);
-                var configCleared = dialog.SshConfigBoxForTest.SelectedIndex == -1;
-                var tunnelCleared = string.IsNullOrEmpty(dialog.SshHostForTest.Text)
-                    && string.IsNullOrEmpty(dialog.SshUserForTest.Text)
-                    && string.IsNullOrEmpty(dialog.SshPasswordForTest.Text);
-                var proxyCleared = dialog.ProxyKindForTest.SelectedIndex == 0
-                    && string.IsNullOrEmpty(dialog.ProxyHostForTest.Text)
-                    && string.IsNullOrEmpty(dialog.ProxyUserForTest.Text)
-                    && string.IsNullOrEmpty(dialog.ProxyPasswordForTest.Text);
+                var selectionCleared = dialog.SelectedSshConfigForTest is null;
+                // 条目保留在内存，仅取消选中（对标 disableAndClear 的 select(null)）。
+                var entryKept = dialog.SshConfigsForTest.Count == 1;
 
                 return new
                 {
                     enabledAfterCheck,
                     disabledAfterUncheck,
                     portCleared,
-                    configCleared,
-                    tunnelCleared,
-                    proxyCleared,
+                    selectionCleared,
+                    entryKept,
                 };
             },
             CancellationToken.None);
@@ -130,9 +117,8 @@ public sealed class ConnectDialogSshSslHeadlessTests
         Assert.True(report.enabledAfterCheck);
         Assert.True(report.disabledAfterUncheck);
         Assert.True(report.portCleared);
-        Assert.True(report.configCleared);
-        Assert.True(report.tunnelCleared);
-        Assert.True(report.proxyCleared);
+        Assert.True(report.selectionCleared);
+        Assert.True(report.entryKept);
     }
 
     [Fact]
@@ -142,29 +128,27 @@ public sealed class ConnectDialogSshSslHeadlessTests
         var report = await session.Dispatch(
             () =>
             {
-                var dialog = CreateDialog();
-                dialog.Show();
-                dialog.UseSshForTest.IsChecked = true;
+                var dialog = new SshConfigDialog(null);
 
                 // 直连：主机/端口/认证类型禁用；凭据行随认证类型一并禁用。
-                var directHostDisabled = !dialog.ProxyHostRowEnabledForTest;
+                var directHostDisabled = !dialog.ProxyHostRowForTest.IsEnabled;
                 var directAuthDisabled = !dialog.ProxyAuthTypeForTest.IsEnabled;
-                var directCredentialsDisabled = !dialog.ProxyCredentialsRowEnabledForTest;
+                var directCredentialsDisabled = !dialog.ProxyCredentialsRowForTest.IsEnabled;
 
                 // 切到 HTTP：主机/端口/认证类型启用；认证默认无授权，凭据行仍禁用。
                 dialog.ProxyKindForTest.SelectedIndex = 1;
-                var httpHostEnabled = dialog.ProxyHostRowEnabledForTest;
+                var httpHostEnabled = dialog.ProxyHostRowForTest.IsEnabled;
                 var httpAuthEnabled = dialog.ProxyAuthTypeForTest.IsEnabled;
-                var httpCredentialsDisabled = !dialog.ProxyCredentialsRowEnabledForTest;
+                var httpCredentialsDisabled = !dialog.ProxyCredentialsRowForTest.IsEnabled;
 
                 // 认证切到用户名+密码：凭据行启用。
                 dialog.ProxyAuthTypeForTest.SelectedIndex = 1;
-                var httpCredentialsEnabled = dialog.ProxyCredentialsRowEnabledForTest;
+                var httpCredentialsEnabled = dialog.ProxyCredentialsRowForTest.IsEnabled;
 
                 // 切回直连：主机/端口/凭据行再次禁用。
                 dialog.ProxyKindForTest.SelectedIndex = 0;
-                var backDirectHostDisabled = !dialog.ProxyHostRowEnabledForTest;
-                var backDirectCredentialsDisabled = !dialog.ProxyCredentialsRowEnabledForTest;
+                var backDirectHostDisabled = !dialog.ProxyHostRowForTest.IsEnabled;
+                var backDirectCredentialsDisabled = !dialog.ProxyCredentialsRowForTest.IsEnabled;
 
                 return new
                 {
@@ -199,14 +183,12 @@ public sealed class ConnectDialogSshSslHeadlessTests
         var report = await session.Dispatch(
             () =>
             {
-                var dialog = CreateDialog();
-                dialog.Show();
-                dialog.UseSshForTest.IsChecked = true;
+                var dialog = new SshConfigDialog(null);
                 dialog.ProxyKindForTest.SelectedIndex = 1;
 
-                var noAuthDisabled = !dialog.ProxyCredentialsRowEnabledForTest;
+                var noAuthDisabled = !dialog.ProxyCredentialsRowForTest.IsEnabled;
                 dialog.ProxyAuthTypeForTest.SelectedIndex = 1;
-                var userPasswordEnabled = dialog.ProxyCredentialsRowEnabledForTest;
+                var userPasswordEnabled = dialog.ProxyCredentialsRowForTest.IsEnabled;
 
                 return new { noAuthDisabled, userPasswordEnabled };
             },
@@ -228,18 +210,13 @@ public sealed class ConnectDialogSshSslHeadlessTests
                 dialog.PrefillProbeForTest("db.example", "5432", "db", "user", "password");
 
                 dialog.UseSshForTest.IsChecked = true;
-                dialog.SshHostForTest.Text = "jump.example";
-                dialog.SshPortForTest.Text = "2222";
-                dialog.SshUserForTest.Text = "root";
-                dialog.SshAuthForTest.SelectedIndex = 0;
-                dialog.SshPasswordForTest.Text = "jump-pw";
-
-                dialog.ProxyKindForTest.SelectedIndex = 1;
-                dialog.ProxyHostForTest.Text = "proxy.local";
-                dialog.ProxyPortForTest.Text = "8080";
-                dialog.ProxyAuthTypeForTest.SelectedIndex = 1;
-                dialog.ProxyUserForTest.Text = "pu";
-                dialog.ProxyPasswordForTest.Text = "pp";
+                dialog.AddSshConfigForTest(new SshConfigEntry(
+                    SshConfigEntry.NewId(),
+                    "jump.example",
+                    2222,
+                    "root",
+                    Password: "jump-pw",
+                    Proxy: new ProxyOptions(ProxyKind.HttpConnect, "proxy.local", 8080, "pu", "pp")));
 
                 var profile = dialog.ProfileForTest();
                 return new
@@ -277,11 +254,14 @@ public sealed class ConnectDialogSshSslHeadlessTests
                 dialog.PrefillProbeForTest("db.example", "5432", "db", "user", "password");
 
                 dialog.UseSshForTest.IsChecked = true;
-                dialog.SshHostForTest.Text = "jump.example";
-                dialog.SshUserForTest.Text = "root";
-                dialog.SshAuthForTest.SelectedIndex = 1;
-                dialog.SshKeyPathForTest.Text = "C:\\keys\\id_ed25519";
-                dialog.SshPassphraseForTest.Text = "key-pass";
+                dialog.AddSshConfigForTest(new SshConfigEntry(
+                    SshConfigEntry.NewId(),
+                    "jump.example",
+                    22,
+                    "root",
+                    UseKeyAuth: true,
+                    PrivateKeyPath: "C:\\keys\\id_ed25519",
+                    PrivateKeyPassphrase: "key-pass"));
 
                 var profile = dialog.ProfileForTest();
                 return new { tunnel = profile?.Tunnel };
@@ -398,8 +378,7 @@ public sealed class ConnectDialogSshSslHeadlessTests
         Assert.True(report.passphrase < report.sslMode);
 
         Assert.Equal(5, report.checkBoxes);
-        Assert.Equal(6, report.comboBoxes);
-        Assert.Equal(15, report.textBoxes);
-        Assert.Equal(7, report.buttons);
+        Assert.Equal(3, report.comboBoxes);
+        Assert.Equal(5, report.textBoxes);
     }
 }

@@ -1391,7 +1391,6 @@ internal static partial class I18nResources
             ["Connect Dialog Storage Memory"] = "Until restart",
             ["Connect Dialog Storage Permanent"] = "Permanent",
             ["Connect Dialog Storage Session"] = "For session",
-            ["SSH Config Placeholder"] = "(No SSH configuration selected)",
             ["Password Hidden"] = "Hidden",
             ["Connect Dialog Storage Unavailable Notice"] = "The platform credential store is unavailable, so the password will not be saved; it will be requested each time you connect.",
             ["Connect Dialog Storage Unavailable Reason NoDbus"] = "No D-Bus session bus was found.",
@@ -1468,6 +1467,11 @@ internal static partial class I18nResources
             ["Proxy Group Title"] = "Proxy",
             ["Proxy Host"] = "Proxy host:",
             ["Proxy Port"] = "Proxy port:",
+            ["SSH Config Editor Title"] = "SSH Configuration",
+            ["SSH Config Empty Summary"] = "(No saved configuration)",
+            ["SSH Config Error Host"] = "Host is required",
+            ["SSH Config Error Key"] = "Private key file is required for key authentication",
+            ["SSH Config Error Password"] = "Password is required for password authentication",
         };
 
     /// <summary>ZhCn 静态资源字典；运行时零反射。</summary>
@@ -2853,7 +2857,6 @@ internal static partial class I18nResources
             ["Connect Dialog Storage Memory"] = "直到重启",
             ["Connect Dialog Storage Permanent"] = "永久",
             ["Connect Dialog Storage Session"] = "对于会话",
-            ["SSH Config Placeholder"] = "（无已保存配置）",
             ["Password Hidden"] = "已隐藏",
             ["Connect Dialog Storage Unavailable Notice"] = "当前平台凭据存储不可用，密码不会被保存，每次连接时都会重新询问。",
             ["Connect Dialog Storage Unavailable Reason NoDbus"] = "未找到 D-Bus 会话总线。",
@@ -2930,6 +2933,11 @@ internal static partial class I18nResources
             ["Proxy Group Title"] = "代理",
             ["Proxy Host"] = "代理主机：",
             ["Proxy Port"] = "代理端口：",
+            ["SSH Config Editor Title"] = "SSH 配置",
+            ["SSH Config Empty Summary"] = "(无已保存配置)",
+            ["SSH Config Error Host"] = "跳板机主机要填",
+            ["SSH Config Error Key"] = "私钥认证要选私钥文件",
+            ["SSH Config Error Password"] = "口令认证要填跳板机口令",
         };
 }
 
