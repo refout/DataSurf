@@ -59,6 +59,22 @@ internal sealed partial class SchemaTree
             node => node.Tag is SavedConnection saved
                     && saved.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>自检用：回读数据源行的 N/M 筛选徽标文本。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string? FilterBadgeTextForTest(string name)
+    {
+        var node = SavedNodeForTest(name);
+        return node is not null && _filterBadges.TryGetValue(node, out var badge) ? badge.Badge.Text : null;
+    }
+
+    /// <summary>自检用：回读数据源行徽标按钮，供浮层定位锚点。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Button? FilterBadgeAnchorForTest(string name)
+    {
+        var node = SavedNodeForTest(name);
+        return node is not null && _filterBadges.TryGetValue(node, out var badge) ? badge.Anchor : null;
+    }
+
     /// <summary>自检用：走一遍菜单同款装配与派发逻辑，回读送出的 DDL 正文。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal async Task OpenDdlInConsoleForTestAsync(ObjectRef reference, IDbSession session) =>

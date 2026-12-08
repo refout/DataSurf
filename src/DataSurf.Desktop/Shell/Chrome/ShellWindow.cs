@@ -376,6 +376,9 @@ internal sealed partial class ShellWindow : Window
 
     private readonly Dictionary<string, ConnectionProfile> _openProfiles = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>数据源行 N/M 徽标汇总：库名 →（已勾选数 / 总数），浮层打开后缓存供徽标回读。</summary>
+    private readonly Dictionary<string, (int Shown, int Total)> _filterSummaryCache = new(StringComparer.OrdinalIgnoreCase);
+
     private DataSurf.Core.Tunneling.TunneledSession? _tunneled;
 
     private readonly Button _reconnect = new();
@@ -450,6 +453,7 @@ internal sealed partial class ShellWindow : Window
             InsertTextAtCaret,
             EditConnectionAsync,
             ChooseSchemasAsync,
+            ChooseDatabasesAsync,
             RenameContainerAsync,
             DropContainerAsync,
             RenameObjectAsync,
@@ -474,7 +478,8 @@ internal sealed partial class ShellWindow : Window
             ShowRoleManagerAsync,
             openDdlInConsole: OpenDdlInTab,
             deactivateConnection: DeactivateConnectionAsync,
-            reactivateConnection: ReactivateConnectionAsync);
+            reactivateConnection: ReactivateConnectionAsync,
+            databaseFilterSummary: FilterDatabaseSummary);
         TagSettingsBridge.Current = _settings;
         _tree.View.SelectionChanged += (_, _) => _ = OnTreeSelectionChangedAsync();
         _objectPanel.Closed += () => _showObjectDetail.IsChecked = false;

@@ -51,5 +51,7 @@ internal static class DataSourceWizardPersistence
             profile.IdleDisconnectSeconds,
             profile.TrustStore,
             profile.Properties,
-            profile.VmOptions);
+            profile.VmOptions,
+            SchemasPattern: profile.SchemasPattern,
+            ObjectFilter: profile.ObjectFilter);
 }

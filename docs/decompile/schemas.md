@@ -68,3 +68,51 @@
 - `com.intellij.ui.CheckedTreeNode` / `CheckboxTree` 的三态聚合公式（父半选判据）待反编译确认。
 - 树行高、缩进像素、勾选框尺寸：数据库层无常量，属平台外观（`DbCheckBoxTree` 未设行高），需主题 token 层或运行时量测。
 - 树节点层级文案（「所有数据库」「所有架构」「默认架构」「默认数据库」）的词条 key 尚未逐条定位。
+
+## 7. 树侧数据库筛选浮层（数据源节点徽标弹出）
+
+> 目标：核对树数据源节点右侧徽标点击后弹出的数据库勾选浮层——宿主类、勾选写回模型、「添加模式」动作、总开关与单库关系，以及截图顶部标题的真实含义。
+>
+> 取证对象：`intellij.database.impl.jar`（`C:\Users\xizxi\AppData\Local\Programs\DataGrip\plugins\DatabaseTools\lib\modules\intellij.database.impl.jar`，sha256 前 8 位 `79CA7668`）。
+
+### 7.1 浮层宿主与标题
+
+| 项 | 结论 | 位置 | 状态 |
+| --- | --- | --- | --- |
+| 宿主类 | 浮层由 `DataSourceUiUtil.buildHiddenNamespacesPopup(project, dataSource, selection)` 构建，内嵌 `DataSourceScopeEditor`，经 `JBPopupFactory.createComponentPopupBuilder(editor.getComponent(), editor.getTree())` 装配为可移动、可调整大小的弹窗 | `DataSourceUiUtil.java:163-199`（builder 链 `192-199`） | 已证实 |
+| 标题设置 | builder 链上**未调用 `setTitle`**；仅 `setAdText(DatabaseBundle.message("manage.data.sources.ad"))`，即底部提示条，不是标题 | `DataSourceUiUtil.java:199` | 已证实 |
+| 词条 | `manage.data.sources.ad` = 「按 Enter 或点击列表外部以应用」；`label.add.pattern` = 「添加模式」；`data.source.scope.editor.tree.all.node.pattern` = 「所有 {0}」；`data.source.scope.editor.tree.current.node.pattern` = 「默认{0}」 | `DatabaseBundle.properties` | 已证实 |
+| 证据 id | `ev_d2ec7c8bccb82e3ea527281ed0a33801d6e4a34d0c3ca245d0877b44ab3a2237` | — | — |
+
+### 7.2 勾选写回的模型
+
+| 项 | 结论 | 位置 | 状态 |
+| --- | --- | --- | --- |
+| 初始值来源 | 打开浮层时，编辑器状态取自 `dataSource.getIntrospectionScope()`、`dataSource.getSchemaMapping()`、`dataSource.getFakeCurrentSchema()` | `DataSourceUiUtil.java:185-188` | 已证实 |
+| 回写动作 | 弹窗 final runnable 内取 `editor.getFakeCurrentSchema()` 与 `editor.getSchemaMapping()`；与现值比较，有变化才 `dataSource.setFakeCurrentSchema(...)` / `dataSource.setSchemaMapping(...)`，再 `DataSourceStorage.updateDataSource` 落盘、`applyMappings` 重放映射，并排队 scope 内省任务 | `DataSourceUiUtil.java:227-245` | 已证实 |
+| 对应我方状态 |  introspection scope / schema mapping 对应我方 `ConnectionProfile.SchemasPattern`（架构模式表达式）与 `ConnectionProfile.ObjectFilter`（对象筛选器表达式）；浮层与数据源对话框「架构页」读写同一份 `ConnectionProfile`，不落第二套 | `ConnectionProfile.cs` | 已证实（口径映射） |
+| 证据 id | `ev_b8de0612c5875038e6c8b6c8dfdfdc5629073bd6cf98cb9209198d5579d7ab40` | — | — |
+
+### 7.3 「添加模式」动作
+
+| 项 | 结论 | 位置 | 状态 |
+| --- | --- | --- | --- |
+| 动作性质 | **不是独立对话框**。行内 `add_pattern` hover 标签点击后调用 `DataSourceScopeEditor.addPattern(editor, parent, meta)` | `DataSourceScopeEditor.java:586-604`（挂载）、`448-462`（实现） | 已证实 |
+| 具体行为 | 插入 `PatternWrapper` 通配符节点（初始通配符 `abc.*`），挂到父节点过滤子级，置勾选，随后 `startEditingAtPath(...)` 进入行内单元格编辑，直接改通配符文本 | `DataSourceScopeEditor.java:448-462` | 已证实 |
+| 我方移植 | 本 PR 浮层为扁平勾选列表，未移植行内通配符编辑；「添加模式」先做只读入口（`TODO(evidence)`），不自造对话框 | — | 已证实（原端行为） |
+| 证据 id | `ev_519387b03252efe5d285d95cc34a849e13eec8e8c606bac8213ed0797c746297` | — | — |
+
+### 7.4 总开关与单库勾选的关系
+
+| 项 | 结论 | 位置 | 状态 |
+| --- | --- | --- | --- |
+| 关系 | **聚合，非互斥**。「所有数据库」为根节点；单库勾选向上回传父节点三态，总开关向下批量勾选全部子节点 | `DataSourceScopeEditor.java:580-608`（内部类 `MyTree`） | 已证实 |
+| 三态实现 | 父/子三态聚合由平台 `CheckedTreeNode` / `FilteringTree` 维护，数据库层不自写三态算法；半选（⊟）判据公式未在本次反编译范围 | `CheckedTreeNode`（平台类，未展开） | 聚合关系已证实；三态公式未证实，沿用 §6 TODO |
+| 证据 id | `ev_28cba47da388a997cd913f243971dc4f44797f1d5ac38c439bbc7d64a833d6aa` | — | — |
+
+### 7.5 截图顶部「0 个连接」标题（待核）
+
+| 项 | 结论 | 位置 | 状态 |
+| --- | --- | --- | --- |
+| 标题来源 | `buildHiddenNamespacesPopup` 路径未设置任何标题；`DatabaseBundle.properties` 未检索到「{0} 个连接」形态的词条。截图顶部该标题在本路径未定位到对应实现，**含义未证实**，不作为我方文案依据 | `DataSourceUiUtil.java:163-252`；`DatabaseBundle.properties` | 未证实 · TODO(evidence) |
+| 证据 id | `ev_38ee0e9bf8c4e333c6c982fc6fed8b3783d8e2aa5d87a8a0cc4b61addbda1c77` | — | — |

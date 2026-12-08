@@ -233,7 +233,9 @@ public sealed class ConnectionStore
             TrackNamespaces: saved.TrackNamespaces,
             UseMiniCat: saved.UseMiniCat,
             ExternalModelData: saved.ExternalModelData,
-            CodeStyle: saved.CodeStyle);
+            CodeStyle: saved.CodeStyle,
+            SchemasPattern: saved.SchemasPattern,
+            ObjectFilter: saved.ObjectFilter);
     }
 
     private static string NewId() => "conn-" + Guid.NewGuid().ToString("N")[..12];
@@ -320,7 +322,9 @@ public sealed class ConnectionStore
                     ReadNullableBool(item, "trackNamespaces"),
                     ReadNullableBool(item, "useMiniCat"),
                     ReadString(item, "externalModelData"),
-                    ReadString(item, "codeStyle")));
+                    ReadString(item, "codeStyle"),
+                    ReadString(item, "schemasPattern"),
+                    ReadString(item, "objectFilter")));
             }
 
             return result;
@@ -555,6 +559,16 @@ public sealed class ConnectionStore
             if (entry.CodeStyle is { Length: > 0 })
             {
                 writer.WriteString("codeStyle", entry.CodeStyle);
+            }
+
+            if (entry.SchemasPattern is { Length: > 0 })
+            {
+                writer.WriteString("schemasPattern", entry.SchemasPattern);
+            }
+
+            if (entry.ObjectFilter is { Length: > 0 })
+            {
+                writer.WriteString("objectFilter", entry.ObjectFilter);
             }
 
             if (entry.Tunnel is { } tunnel)
