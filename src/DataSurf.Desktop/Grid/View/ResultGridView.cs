@@ -278,18 +278,21 @@ internal sealed partial class ResultGridView : UserControl
     /// <summary>清除全部回库排序；外壳据此重跑不带 ORDER BY 的原语句。</summary>
     public event Action? ClearSortRequested;
 
-    /// <summary>当前回库排序，列头据此显示箭头与 1/2/3 序号。</summary>
+    /// <summary>当前回库排序，列头据此显示方向箭头；多键排序时在箭头右侧挂 1/2 级别号。</summary>
     public IReadOnlyList<(string Column, bool Descending)> SortOrders { get; set; } =
         Array.Empty<(string Column, bool Descending)>();
 
-    /// <summary>按列名查当前排序：返回方向与从 1 开始的优先级；未排序返回 null。</summary>
-    internal (bool Descending, int Priority)? SortOrderFor(string columnName)
+    /// <summary>
+    /// 按列名查当前排序：返回方向与级别号；单键排序时级别号为 null（只画箭头），未排序返回 null。
+    /// 级别号口径由 <see cref="SortOrderList.LevelNumber"/> 统一给出，界面层不再自行判断是否画数字。
+    /// </summary>
+    internal (bool Descending, int? Level)? SortOrderFor(string columnName)
     {
         for (var i = 0; i < SortOrders.Count; i++)
         {
             if (SortOrders[i].Column.Equals(columnName, StringComparison.OrdinalIgnoreCase))
             {
-                return (SortOrders[i].Descending, i + 1);
+                return (SortOrders[i].Descending, SortOrderList.LevelNumber(SortOrders, i));
             }
         }
 
@@ -308,6 +311,7 @@ internal sealed partial class ResultGridView : UserControl
     private readonly Dictionary<int, HashSet<string>> _valueFilters = new();
     private readonly List<Action> _filterHooks = new();
     private readonly List<Button> _headerFilters = new();
+    private readonly List<Button> _headerSortSlots = new();
     private int _localSortIndex = -1;
     private bool _localSortDesc;
     private readonly List<(int Index, bool Desc)> _localSortMore = new();
@@ -401,6 +405,7 @@ internal sealed partial class ResultGridView : UserControl
 
             _filterHooks.Clear();
             _headerFilters.Clear();
+            _headerSortSlots.Clear();
             _defaultWidths.Clear();
             _aliases.Clear();
             _markers.Clear();

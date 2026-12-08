@@ -183,10 +183,11 @@ internal sealed partial class ResultGridView
     }
 
     /// <summary>
-    /// 列名右侧的排序指示槽：未排序时画 DataGrip 那种上下双箭头占位，排序后画方向箭头加级别号。
+    /// 列名右侧的排序指示槽：未排序时画 DataGrip 那种上下双箭头占位；排序后画方向箭头，
+    /// 仅多键排序时在箭头右侧挂级别号（单键只画箭头，口径见 <see cref="SortOrderList.LevelNumber"/>）。
     /// 槽本身就是排序热区——裸点按不叠加排序，Alt+点叠加。
     /// </summary>
-    private Control SortIndicatorSlot((bool Descending, int Priority)? order, int index)
+    private Control SortIndicatorSlot((bool Descending, int? Level)? order, int index)
     {
         var slot = new Button
         {
@@ -199,7 +200,7 @@ internal sealed partial class ResultGridView
             BorderThickness = new Thickness(0),
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Center,
-            Content = order is null ? SortMarkerIdle() : SortIndicator(order.Value.Descending, order.Value.Priority),
+            Content = order is null ? SortMarkerIdle() : SortIndicator(order.Value.Descending, order.Value.Level),
         };
         ToolTip.SetTip(slot, Ui.T("Grid Header Gesture Tooltip"));
         slot.PointerPressed += (_, e) =>
@@ -207,12 +208,14 @@ internal sealed partial class ResultGridView
             SortFromIndicator(index, e.KeyModifiers.HasFlag(KeyModifiers.Alt));
             e.Handled = true;
         };
+        _headerSortSlots.Add(slot);
         return slot;
     }
 
     /// <summary>未排序态的排序标记：上下两个小实心三角，低对比，和 DataGrip 的初始标记同形。</summary>
     private static Control SortMarkerIdle() => new Avalonia.Controls.Shapes.Path
     {
+        Tag = "sort-idle",
         Data = Geometry.Parse("M0,4 L4,1 L8,4 Z M0,8 L4,11 L8,8 Z"),
         Fill = Palette.Faint,
         Width = 8,
@@ -234,14 +237,21 @@ internal sealed partial class ResultGridView
         Height = 16,
     };
 
+    /// <summary>排序指示槽箭头与级别号共用的字形字号（DIP）；级别号字号跟随箭头刻度，不单独放大。</summary>
+    internal const double SortMarkerFontSize = 9;
+
     /// <summary>
-    /// 排序指示：升序画向上实心三角，降序画向下实心三角；排序级别号固定在箭头右侧。
-    /// DataGrip 对首列也显示级别 1，所以这里不再按优先级跳过数字。
+    /// 排序指示：升序画向上实心三角，降序画向下实心三角。级别号仅在多键排序时挂在箭头右侧：
+    /// 单键排序（<paramref name="level"/> 为 null）只返回箭头，不画数字；多键按 ORDER BY 位置标 1、2……
+    /// 实拍依据：capture-20261208.md §1，单键裁图 sort-single-key.png，双键裁图 sort-two-keys-levels.png。
     /// </summary>
-    private static Control SortIndicator(bool descending, int priority)
+    /// <param name="descending">是否降序。</param>
+    /// <param name="level">级别号；null 表示单键排序，不画级别号。</param>
+    private static Control SortIndicator(bool descending, int? level)
     {
         var arrow = new Avalonia.Controls.Shapes.Path
         {
+            Tag = "sort-arrow",
             Data = descending
                 ? Geometry.Parse("M0,2 L5,8 L10,2 Z")
                 : Geometry.Parse("M0,8 L5,2 L10,8 Z"),
@@ -252,6 +262,14 @@ internal sealed partial class ResultGridView
             VerticalAlignment = VerticalAlignment.Center,
         };
 
+        if (level is null)
+        {
+            return arrow;
+        }
+
+        // 级别号与箭头共用同一字形刻度，紧贴箭头右侧排列。
+        // TODO(sortlevel): 箭头与数字的精确间距、数字字号相对箭头的像素级匹配，待拿到干净的 100% 缩放实拍裁图后逐像素复核；
+        // 依据：capture-report-20261208.md §6 记录 150%/200% 缩放对照与级别号字号尚未取证，当前沿用仓库既有刻度，不另编像素值。
         var panel = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -263,8 +281,8 @@ internal sealed partial class ResultGridView
                 arrow,
                 new TextBlock
                 {
-                    Text = priority.ToString(CultureInfo.InvariantCulture),
-                    FontSize = 9,
+                    Text = level.Value.ToString(CultureInfo.InvariantCulture),
+                    FontSize = SortMarkerFontSize,
                     Foreground = Palette.Accent,
                     VerticalAlignment = VerticalAlignment.Center,
                 },

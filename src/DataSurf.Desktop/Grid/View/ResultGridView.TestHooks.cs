@@ -1,3 +1,5 @@
+using Avalonia.Controls;
+
 namespace DataSurf.Desktop.Grid.View;
 
 internal sealed partial class ResultGridView
@@ -38,5 +40,13 @@ internal sealed partial class ResultGridView
     /// <summary>PARITY 取证回读：空态文案是否可见。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool ParityEmptyVisibleForTest => _empty.IsVisible;
+
+    /// <summary>
+    /// 自检回读：指定列头排序指示槽的内容控件（未排序占位 / 方向箭头 / 箭头加级别号面板）；
+    /// 列越界或表头未建返回 null。
+    /// </summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Control? SortSlotContentForTest(int index) =>
+        index >= 0 && index < _headerSortSlots.Count ? _headerSortSlots[index].Content as Control : null;
 
 }
