@@ -1,0 +1,138 @@
+{
+  "schemaVersion": 1,
+  "note": "Hand-written supplement. The Microsoft.Data.Sqlite builder exposes no descriptions, and StackExchange.Redis has no connection-string builder; entries below are transcribed from the cited official documentation. This file never overwrites entries produced by tools/ConnectionMetadataGenerator.",
+  "providers": {
+    "sqlite": [
+      {
+        "keyword": "Data Source",
+        "description": "The path to the database file. DataSource (without a space) and Filename are aliases of this keyword. If empty, SQLite creates a temporary on-disk database that is deleted when the connection closes; if :memory:, an in-memory database is used.",
+        "category": "Data",
+        "default": "",
+        "isReadOnly": false,
+        "source": "Microsoft Learn, Connection strings - Microsoft.Data.Sqlite, https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/connection-strings"
+      },
+      {
+        "keyword": "Mode",
+        "description": "The connection mode: ReadWriteCreate opens the database for reading and writing and creates it if it does not exist (default); ReadWrite opens it for reading and writing; ReadOnly opens it in read-only mode; Memory opens an in-memory database.",
+        "category": "General",
+        "default": "ReadWriteCreate",
+        "isReadOnly": false,
+        "source": "Microsoft Learn, Connection strings - Microsoft.Data.Sqlite, https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/connection-strings"
+      },
+      {
+        "keyword": "Cache",
+        "description": "The caching mode used by the connection: Default uses the default mode of the underlying SQLite library; Private gives each connection a private cache; Shared lets connections share a cache, and this mode can change the behavior of transaction and table locking.",
+        "category": "General",
+        "default": "Default",
+        "isReadOnly": false,
+        "source": "Microsoft Learn, Connection strings - Microsoft.Data.Sqlite, https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/connection-strings"
+      },
+      {
+        "keyword": "Password",
+        "description": "The encryption key. When specified, PRAGMA key is sent immediately after opening the connection. Password has no effect when encryption is not supported by the native SQLite library.",
+        "category": "Security",
+        "default": "",
+        "isReadOnly": false,
+        "source": "Microsoft Learn, Connection strings - Microsoft.Data.Sqlite, https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/connection-strings"
+      },
+      {
+        "keyword": "Foreign Keys",
+        "description": "A value indicating whether to enable foreign key constraints: True sends PRAGMA foreign_keys = 1 immediately after opening the connection; False sends PRAGMA foreign_keys = 0; an empty value sends no PRAGMA foreign_keys (default).",
+        "category": "General",
+        "default": "",
+        "isReadOnly": false,
+        "source": "Microsoft Learn, Connection strings - Microsoft.Data.Sqlite, https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/connection-strings"
+      },
+      {
+        "keyword": "Recursive Triggers",
+        "description": "A value indicating whether to enable recursive triggers: True sends PRAGMA recursive_triggers immediately after opening the connection; False does not send PRAGMA recursive_triggers (default).",
+        "category": "General",
+        "default": "False",
+        "isReadOnly": false,
+        "source": "Microsoft Learn, Connection strings - Microsoft.Data.Sqlite, https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/connection-strings"
+      },
+      {
+        "keyword": "Default Timeout",
+        "description": "The default timeout (in seconds) for executing commands. The default value is 30. Command Timeout is an alias of this keyword.",
+        "category": "General",
+        "default": "30",
+        "isReadOnly": false,
+        "source": "Microsoft Learn, Connection strings - Microsoft.Data.Sqlite, https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/connection-strings"
+      },
+      {
+        "keyword": "Pooling",
+        "description": "A value indicating whether the connection will be pooled: True returns the connection to the internal pool when it closes (default); False releases the underlying file handle immediately.",
+        "category": "General",
+        "default": "True",
+        "isReadOnly": false,
+        "source": "Microsoft Learn, Connection strings - Microsoft.Data.Sqlite, https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/connection-strings"
+      },
+      {
+        "keyword": "Vfs",
+        "description": "Which virtual file system (VFS) implementation to use. When empty or not specified, the default VFS for the platform is used.",
+        "category": "General",
+        "default": "",
+        "isReadOnly": false,
+        "source": "Microsoft Learn, Connection strings - Microsoft.Data.Sqlite, https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/connection-strings"
+      },
+      {
+        "keyword": "DataSource",
+        "description": "Alias of the Data Source keyword; see Data Source for the path semantics.",
+        "category": "Data",
+        "default": "",
+        "isReadOnly": false,
+        "source": "Microsoft Learn, Connection strings - Microsoft.Data.Sqlite, https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/connection-strings"
+      },
+      {
+        "keyword": "ForeignKeys",
+        "description": "Alias of the Foreign Keys keyword; see Foreign Keys for the constraint semantics.",
+        "category": "General",
+        "default": "",
+        "isReadOnly": false,
+        "source": "Microsoft Learn, Connection strings - Microsoft.Data.Sqlite, https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/connection-strings"
+      },
+      {
+        "keyword": "RecursiveTriggers",
+        "description": "Alias of the Recursive Triggers keyword; see Recursive Triggers for the trigger semantics.",
+        "category": "General",
+        "default": "",
+        "isReadOnly": false,
+        "source": "Microsoft Learn, Connection strings - Microsoft.Data.Sqlite, https://learn.microsoft.com/en-us/dotnet/standard/data/sqlite/connection-strings"
+      }
+    ],
+    "redis": [
+      {
+        "keyword": "connectTimeout",
+        "description": "Timeout in milliseconds for connect operations. Default: 5000.",
+        "category": "General",
+        "default": "5000",
+        "isReadOnly": false,
+        "source": "StackExchange.Redis Documentation, Configuration, https://stackexchange.github.io/StackExchange.Redis/Configuration.html"
+      },
+      {
+        "keyword": "syncTimeout",
+        "description": "Time in milliseconds to allow for synchronous operations. Default: 5000.",
+        "category": "General",
+        "default": "5000",
+        "isReadOnly": false,
+        "source": "StackExchange.Redis Documentation, Configuration, https://stackexchange.github.io/StackExchange.Redis/Configuration.html"
+      },
+      {
+        "keyword": "keepAlive",
+        "description": "Time in seconds at which to send a message to help keep sockets alive (60 seconds default). Default: -1.",
+        "category": "General",
+        "default": "-1",
+        "isReadOnly": false,
+        "source": "StackExchange.Redis Documentation, Configuration, https://stackexchange.github.io/StackExchange.Redis/Configuration.html"
+      },
+      {
+        "keyword": "allowAdmin",
+        "description": "Enables a range of commands that are considered risky. Default: false.",
+        "category": "General",
+        "default": "false",
+        "isReadOnly": false,
+        "source": "StackExchange.Redis Documentation, Configuration, https://stackexchange.github.io/StackExchange.Redis/Configuration.html"
+      }
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using DataSurf.Abstractions;
+using DataSurf.Core.Connections.Metadata;
 
 namespace DataSurf.Desktop.Connections.Dialog;
 
@@ -84,6 +85,18 @@ internal sealed partial class ConnectDialog : Window
         }
     }
 
+    /// <summary>自检用：按关键字选中高级页指定行（不依赖排序后的下标）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SelectAdvancedRowForTest(string key)
+    {
+        var property = _properties.FirstOrDefault(item =>
+            CurrentKey(item).Trim().Equals(key, StringComparison.OrdinalIgnoreCase));
+        if (property is not null)
+        {
+            SelectProperty(property);
+        }
+    }
+
     /// <summary>自检用：就地改写高级页指定行的值。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal void SetAdvancedValueForTest(int index, string value)
@@ -99,6 +112,26 @@ internal sealed partial class ConnectDialog : Window
     /// <summary>自检用：删除高级页当前选中行。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal void RemoveSelectedAdvancedRowForTest() => RemoveSelectedProperty();
+
+    /// <summary>自检用：高级页底部属性描述区当前文本。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string? AdvancedDescriptionForTest => _propertyDescription?.Text;
+
+    /// <summary>自检用：选中第一条能取到驱动说明的属性行，便于截图渲染描述区。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SelectFirstDocumentedPropertyForTest()
+    {
+        foreach (var property in _properties)
+        {
+            var key = CurrentKey(property).Trim();
+            if (ConnectionMetadataCatalog.Default.TryGetDescription(ProviderId, key, out _))
+            {
+                SelectProperty(property);
+                UpdateLayout();
+                return;
+            }
+        }
+    }
 
     /// <summary>自检用：读取 VM options 文本。</summary>
     // 仅供测试/自检使用：产品代码不得调用。

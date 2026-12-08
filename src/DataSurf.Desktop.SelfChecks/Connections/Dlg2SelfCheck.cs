@@ -274,6 +274,11 @@ internal static class Dlg2SelfCheck
         }
 
         dialog.ShowPageForTest(page);
+        if (page == 4)
+        {
+            dialog.SelectFirstDocumentedPropertyForTest();
+        }
+
         await Task.Delay(300);
         await RenderAsync(dialog, shotPath, scale, page, scrollToEnd);
         Console.WriteLine("SHOT=" + shotPath + " dlg2 page=" + page + " scale=" + scale);
