@@ -168,6 +168,7 @@ internal sealed partial class ConnectDialog : Window
         _schemaLoader = schemaLoader;
         _database.ItemsSource = _databases is { Count: > 0 } ? _databases : Array.Empty<string>();
         _saveStorage.SelectedIndex = savePassword ? 0 : 1;
+        ApplySecretStoreAvailability();
         _hiddenSchemas = new HashSet<string>(hiddenSchemas ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
         _dialogTitle = title ?? "连接到数据源";
         _openSession = openSession ?? (App.Host is { } host

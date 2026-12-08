@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace DataSurf.Core.Diagnostics;
 
@@ -96,6 +97,10 @@ public static class Log
         }
     }
 
+    private static readonly Regex SecretAssignment = new(
+        @"(?i)(password|pwd|secret|token)\s*=\s*[^;\s,]+",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+
     private static void Write(LogLevel level, string module, string @event, double elapsedMs, string? detail)
     {
         if (level < MinLevel)
@@ -118,7 +123,7 @@ public static class Log
 
             if (detail is { Length: > 0 })
             {
-                line.Append(" detail=").Append(detail.ReplaceLineEndings(" "));
+                line.Append(" detail=").Append(Redact(detail).ReplaceLineEndings(" "));
             }
 
             lock (Gate)
@@ -134,6 +139,9 @@ public static class Log
         {
         }
     }
+
+    /// <summary>把日志细节里的密码类赋值片段换成掩码；异常消息可能顺带带出连接串，统一在落盘前脱敏。</summary>
+    private static string Redact(string detail) => SecretAssignment.Replace(detail, "$1=***");
 
     private static string CurrentFile() =>
         Path.Combine(Folder, "datasurf-" + DateTime.Now.ToString("yyyyMMdd") + ".log");

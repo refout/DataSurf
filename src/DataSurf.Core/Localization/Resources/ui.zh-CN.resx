@@ -4137,6 +4137,18 @@
   <data name="Connect Dialog Storage Session">
     <value>本次会话</value>
   </data>
+  <data name="Connect Dialog Storage Unavailable Notice">
+    <value>当前平台凭据存储不可用，密码不会被保存，每次连接时都会重新询问。</value>
+  </data>
+  <data name="Connect Dialog Storage Unavailable Reason NoDbus">
+    <value>未找到 D-Bus 会话总线。</value>
+  </data>
+  <data name="Connect Dialog Storage Unavailable Reason SecretService">
+    <value>无法连接到 Secret Service 或 KWallet 凭据服务。</value>
+  </data>
+  <data name="Connect Dialog Storage Unavailable Reason Platform">
+    <value>当前平台没有可用的凭据存储。</value>
+  </data>
   <data name="Connect Dialog Jdbc Url">
     <value>JDBC URL</value>
   </data>

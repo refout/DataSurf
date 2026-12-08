@@ -45,7 +45,9 @@ public sealed class DsrcSecSecurityTests : IDisposable
         var credentialsPath = Path.Combine(_directory, "credentials.json");
         Assert.True(File.Exists(credentialsPath));
         var credentialsText = File.ReadAllText(credentialsPath);
-        Assert.Contains("\"protected\"", credentialsText, StringComparison.Ordinal);
+        Assert.Contains("\"scheme\"", credentialsText, StringComparison.Ordinal);
+        Assert.Contains("\"blob\"", credentialsText, StringComparison.Ordinal);
+        Assert.DoesNotContain("inline-", credentialsText, StringComparison.Ordinal);
     }
 
     [Fact]

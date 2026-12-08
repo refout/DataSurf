@@ -8,9 +8,12 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="SSH.NET" />
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
     <ProjectReference Include="..\DataSurf.Abstractions\DataSurf.Abstractions.csproj" />
     <ProjectReference Include="..\DataSurf.Sql.Structure\DataSurf.Sql.Structure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DataSurf.Core.Tests" />
   </ItemGroup>
 
 </Project>
