@@ -296,7 +296,7 @@
 
 ### 5.4 DataGrip 2026.3 实拍结论（网格与设置页）
 
-采集口径：2026-12-07 主桌面实拍，截图存 `artifacts/datagrip-ref/`；每条按「DataGrip 实测 / DataSurf 现状（file:line）/ 结论」三段式。结论分 `已修` / `待修`；本轮帧内未复核的项单列 §5.5 缺口，不计入通过。
+采集口径：2026-12-07 主桌面实拍，截图存 `artifacts/datagrip-ref/`；2026-12-08 主桌面补拍（`artifacts/datagrip-ref/capture-report-20261208.md` + `capture-20261208/`）。每条按「DataGrip 实测 / DataSurf 现状（file:line）/ 结论」三段式。结论分 `已修` / `待修`；本轮帧内未复核的项单列 §5.5 缺口，不计入通过。
 
 **1. 列头手势与排序入口**
 
@@ -304,16 +304,16 @@
 | --- | --- |
 | DataGrip 实测 | 裸单击**列名**只选中整列，不改 ORDER BY；点列名右侧的**箭头图标**才排序（文档口径「点击列标题中的箭头图标」）；`Alt+点击图标` 为叠加排序；右键菜单 `ORDER BY 升序` / `ORDER BY 降序` 另两条入口；`Ctrl+Alt+Shift+Backspace` 清空排序。 |
 | DataSurf 现状 | 裸单击列名选列：`ResultGridView.Interaction.cs:778-793`；手势判定 `ResultGridView.HeaderGesture.cs:16-31`、Core 规则 `HeaderGesture.cs:35-43`。图标热区（#102）：`SortFromIndicator` `ResultGridView.HeaderGesture.cs:53-69`，裸点走 `SortTriggerKind.ReplaceClick`（整份 ORDER BY 换成该列、同列再点翻方向），`Alt+点` 仍走叠加；槽位与四态标记 `ResultGridView.Rendering.cs:132,170,187-265`；列序计算 `Core/Results/GridParity/SortOrderList.cs`。右键 ORDER BY 升 / 降：`ResultGridView.HeaderMenu.cs:89-94`。同列翻转规则回放：`GridHeaderOrderRuleTests.cs:53,76,212-219`、`SortOrderListTests.cs`。清空快捷键：`ResultGridView.HeaderGesture.cs:55-66`、`HeaderGesture.cs:50-51`。 |
-| 结论 | 已修（列头双热区与四态标记收口于 #102）。列名选列、图标排序、Alt 叠加、右键两条、清空路径齐；同列翻转由 `SortToggle` 规则回归覆盖。 |
+| 结论 | 已修（列头双热区与四态标记收口于 #102；2026-12-08 复核按 `capture-report §1` 把级别号改成「键数 ≥ 2 才编号」，#119）。列名选列、图标排序、Alt 叠加、右键两条、清空路径齐；同列翻转由 `SortToggle` 规则回归覆盖。单键无级别数字、双键 `∧ 1`/`∧ 2` 均有断言；箭头与数字的精确间距、三档字号仍挂 `TODO(sortlevel)`。 |
 
 **2. 列头右键菜单**
 
 | 项 | 内容 |
 | --- | --- |
-| DataGrip 实测 | **2026-12-07 右键列头实拍 7 项**：复制列名称 / 选择列 `Ctrl+W` / 固定列 / 将此列及之前的列固定 / 隐藏列 / 隐藏其他列 / 管理列… `Ctrl+F12`。此前按截图清点的 16 条与任务下发口径 14 项均高于本次实拍，计数口径见 §5.5。 |
-| DataSurf 现状 | `ColumnHeaderMenu.cs:20-36` 共 17 项；置灰 3 项：`ManageColumns:26`、`PivotValues:27`、`HighlightLanguage:36`；「使列适应窗口」`FitColumnWidthToViewport:29`；「添加到 ORDER BY」拆 `AddToOrderByAscending:32` / `AddToOrderByDescending:33`；桌面接线 `ResultGridView.HeaderMenu.cs:31-105`。 |
-| 条目级差异 | ① 「使列适应窗口」`FitColumnWidthToViewport` 在实拍 7 项中不出现、官方文档也未列，来源记**推测**；实现沿用按列头与已载入单元格文本估算宽度并 `Clamp(48, 480)`，保留待复核。② 「添加到 ORDER BY」拆升 / 降两条：实拍菜单无 `ORDER BY` 分组，来源记**推测**。③ 「列值透视图」`PivotValues` 置灰，文档与实拍均无对应项，来源记**推测**，可删待裁。④ 「管理列…」实拍可点（`Ctrl+F12`），repo 该项置灰（`ColumnHeaderMenu.cs:32`），差异在启用条件，不在条目缺失。⑤ 固定列两条**不属缺项**：`ColumnHeaderMenu.cs:28-29` 已登记，`ResultGridView.HeaderMenu.cs:75-80` 接到 `PinCurrentColumn` / `FreezeThroughCurrent`，落 `ResultGridView.Columns.cs:200-245` 的 `FrozenColumnCount`。⑥ 余下 `ResetColumnWidth` / `OrderAscending` / `OrderDescending` / `LocalFilter` / `ClearSort` / `HighlightLanguage` 六项实拍菜单与文档均未出现，同样记**推测**。 |
-| 结论 | 未对齐。17 项中只有 7 项有实拍支撑（复制列名称、选择列、固定列、将此列及之前的列固定、隐藏列、隐藏其他列、管理列）；多出 10 项来源为推测，不按已证实处理；「管理列」启用需先做列管理面板。多出项删减待完整实拍（含子菜单与分组标题）后裁定，本轮不动代码。 |
+| DataGrip 实测 | **2026-12-08 完整实拍 15 条 + 2 个分组标题**（`capture-report §2`）：复制列名称 / 选择列 `Ctrl+W` / 固定列 / 将此列及之前的列固定 / 隐藏列 / 隐藏其他列 / 管理列… `Ctrl+F12` / 使列适应窗口 / 重置列宽 `Ctrl+Alt+Shift+向左箭头` / 分组头 `ORDER BY`（升序 `Alt+Shift+↑`、降序 `Alt+Shift+↓`）/ 分组头 `添加到 ORDER BY`（升序 `Alt+单击`、降序 `Alt+双击`）/ 设置本地筛选器 / 清除排序 `Ctrl+Alt+Shift+Backspace` / 设置高亮显示语言… / 更改显示类型 ▸。2026-12-07 的 7 项是窗口受限时的截断读数，不再作为计数口径。 |
+| DataSurf 现状 | 菜单规格 `Core/Results/GridParity/ColumnHeaderMenu.cs`（15 条 + 2 分组头，分组头不可点）；派发 `ResultGridView.HeaderMenu.cs`；动作实名按 `docs/datagrip-grid-actions-20261208.md` 收口；`PivotValues` 已移除（官方资源无此键）。 |
+| 条目级差异 | ① 「使列适应窗口」「重置列宽」「清除排序」「设置本地筛选器」「设置高亮显示语言」五项**实拍确认存在**，此前记「推测」的判定作废。② 菜单条目由 17 条改成 15 条 + 2 分组头（#120），`PivotValues` 删除、不置灰占位。③ 「清除排序」在无排序时整条置灰并给禁用原因。④ 「更改显示类型 ▸」子菜单内容与本地筛选器 Toggle/WithCell/ClearAll 变体未实拍，挂待实拍。 |
+| 结论 | 已修（#120 结构、#125 实名）。剩余未落地是子菜单内容与筛选器变体，属新增取证项，不再作为「17 项 vs 7 项」的条目集争议。 |
 
 **3. 选中色**
 
@@ -357,11 +357,11 @@
 
 ### 5.5 未验证 / 缺口
 
-- **菜单计数口径**：以 2026-12-07 右键列头实拍为准 —— **7 项**；repo 现有 17 项，其中 10 项文档与实拍都不出现，来源记**推测**，不按已证实项统计。此前「任务口径 14 项 / 截图清点 16 项」均不再作为判据。
-- **缩放档位**：150% / 200% 缩放未拍；本轮仅 100% 帧，§4.1 四档缩放要求未覆盖。
-- **DGREF 未拍场景**：Test Connection 成功 / 失败、设置页 Grid、设置页 Diagnostics、改动标记 + Reset to Default、多列排序序号、筛选清空态、Editor General 深色；明细见 `artifacts/datagrip-ref/scenario-map.md` §2。
+- **菜单计数口径**（2026-12-08 更新）：以 `capture-report-20261208.md` §2 为准 —— **15 条 + 2 个分组标题**，其中「使列适应窗口」「重置列宽」「清除排序」「设置本地筛选器」「设置高亮显示语言」五项已由实拍证实，原先记「推测」的判定作废；`PivotValues` 官方资源查无，已从菜单移除。2026-12-07 的「7 项」是窗口受限截断读数，「14 / 16 项」不再作为判据。计数落地见 §5.4 第 2 条与 `docs/datagrip-doc-deltas.md` D27。
+- **缩放档位**（2026-12-08 更新）：150% / 200% 已拍，但拍的是**设置页 + 网格混拍**——`zoom-100.png` 实际落在缩放设置页，不含数据网格，所以网格在 100% 的绝对像素仍无基线；150 / 200 两档已出裁图像素值（`artifacts/parity-diff/zoom-measure-20261208.md`），设置导航树行距三档 24.5 / 39 / 49 px 已量（`measurements-20261208.md`）。缺口收窄为「网格 100% 同框基线 + 网格表头/行高/图标三档」。
+- **DGREF 未拍场景**：Test Connection 成功 / 失败、设置页 Grid、设置页 Diagnostics、改动标记 + Reset to Default、Editor General 深色；明细见 `artifacts/datagrip-ref/scenario-map.md` §2（注意：多列排序序号与筛选历史空态已由 2026-12-08 实拍补齐，从本节移出）。
 - **SUM 摘要串**：`SUM: 115.25  6 个单元  3 行` 未在留存帧内直接读到；帧内可见同格式其他取值，具体数值待主桌面复核。
-- **多列排序与 NULL 位置**：列头 1/2 序号位置、各方言 NULL 首尾位置本轮未实测（旧 §4.1 遗留项）。
+- **多列排序与 NULL 位置**（2026-12-08 更新）：列头 1/2 序号位置已实测（`∧ 1` / `∧ 2`，数字紧贴箭头、同字号，`capture-report §1`），本项只剩各方言 NULL 首尾位置未测。
 - **匹配数渲染**：浮层有勾选值时 `匹配数 N` 的实际呈现未逐帧核对。
 
 ### 5.6 PARITY-INTERACTION 批次取证结论（2026-12-07 自检钩子矩阵）
@@ -758,7 +758,7 @@
 > 2026.3 实拍复核注记（2026-12-07）：
 > - 列头排序口径以 §5.4 第 1 条为准：裸单击选列、不改 ORDER BY；旧「三态循环 / Shift 追加多列」表述为改前基线，不代表 2026.3 实测手势。
 > - 选中底配色经实拍复核更新为 `#A6D2FF`（浅色）/ `#214283`（深色），见 §5.4 第 3 条；本表旧行三态画刷色值为改前基线，保留备查。
-> - 本节三项缺陷修复状态维持「已验收」；新发现的待修项（菜单条目集、Diagnostics 分类、主题族命名）见 §5.4 第 2 / 6 / 7 条与 §5.5。
+> - 本节三项缺陷修复状态维持「已验收」；新发现的待修项（菜单子菜单内容、Diagnostics 分类、主题族命名）见 §5.4 第 2 / 6 / 7 条与 §5.5。菜单条目集与多列序号已在 2026-12-08 实拍后收口（#119 / #120 / #125）。
 
 ### 9.2 对比度（WCAG 2.1，正文 ≥4.5:1）
 
