@@ -66,49 +66,40 @@ internal sealed partial class ConnectDialog : Window
     private readonly TextBox _redisPassword = new() { PasswordChar = '•' };
     private readonly TextBox _redisDatabase = new() { Text = "0" };
 
-    // 隧道
-    private readonly CheckBox _useTunnel = new() { Content = "经 SSH 跳板机", FontSize = 12 };
-    private readonly TextBox _sshHost = new() { PlaceholderText = "跳板机地址" };
+    // SSH 隧道内联参数。DataGrip 把这几项放在独立的 SSH Configurations 编辑器，本页只给配置下拉；
+    // .NET 侧暂无该编辑器，故在本页内联落地，属过渡实现，位置为我方取舍（见 PR 说明）。
+    private readonly TextBox _sshHost = new();
     private readonly TextBox _sshPort = new() { Text = "22" };
     private readonly TextBox _sshUser = new();
     private readonly ComboBox _sshAuth = new()
     {
-        ItemsSource = new[] { "口令", "私钥文件" },
+        ItemsSource = new[] { Ui.T("Password"), Ui.T("Private Key") },
         SelectedIndex = 0,
     };
     private readonly TextBox _sshPassword = new() { PasswordChar = '•' };
-    private readonly TextBox _sshKeyPath = new() { PlaceholderText = "例如 C:\\Users\\me\\.ssh\\id_ed25519" };
+    private readonly TextBox _sshKeyPath = new();
     private readonly TextBox _sshPassphrase = new() { PasswordChar = '•' };
-    private readonly CheckBox _sshMfa = new() { Content = "多因素（键盘交互）", FontSize = 12 };
-    private readonly TextBox _sshOtp = new() { PasswordChar = '•', PlaceholderText = "动态验证码（如 6 位数字）" };
-    private readonly Control _sshPasswordRow;
-    private readonly Control _sshKeyRow;
+    private Control _sshPasswordRow = null!;
+    private Control _sshKeyRow = null!;
 
-    // TLS
-    private readonly CheckBox _useTls = new() { Content = "启用 TLS", FontSize = 12 };
-    private readonly ComboBox _tlsMode = new()
-    {
-        ItemsSource = new[] { "优先（可回退明文）", "要求加密", "完全校验" },
-        SelectedIndex = 2,
-    };
-    private readonly TextBox _rootCert = new() { PlaceholderText = "根证书文件（完全校验时用于自签证书）" };
-    private readonly TextBox _clientCert = new() { PlaceholderText = "客户端证书（可选）" };
-    private readonly TextBox _clientKey = new() { PlaceholderText = "客户端私钥（可选）" };
-
-    // 代理
-    private readonly CheckBox _useProxy = new() { Content = "经代理", FontSize = 12 };
+    // 代理分组（docs/decompile/copy-and-icons.md §3，SshConnectionConfigPatchForm.kt）。
     private readonly ComboBox _proxyKind = new()
     {
-        ItemsSource = new[] { "SOCKS5", "HTTP CONNECT" },
+        ItemsSource = new[] { Ui.T("Proxy Type Direct"), Ui.T("Proxy Type HTTP"), Ui.T("Proxy Type SOCKS5") },
         SelectedIndex = 0,
     };
-    private readonly TextBox _proxyHost = new() { PlaceholderText = "代理地址" };
+    private readonly TextBox _proxyHost = new();
     private readonly TextBox _proxyPort = new() { Text = "1080" };
+    private readonly ComboBox _proxyAuthType = new()
+    {
+        ItemsSource = new[] { Ui.T("Proxy Auth None"), Ui.T("Proxy Auth User Password") },
+        SelectedIndex = 0,
+    };
     private readonly TextBox _proxyUser = new();
     private readonly TextBox _proxyPassword = new() { PasswordChar = '•' };
-    private readonly StackPanel _sshFields;
-    private readonly StackPanel _tlsFields;
-    private readonly StackPanel _proxyFields;
+    private Control _proxyHostRow = null!;
+    private Control _proxyCredentialsRow = null!;
+
     private readonly PageTabStrip _nav;
     private readonly Control[] _pages;
     private Control? _connectionTypeSwitch;
@@ -250,46 +241,16 @@ internal sealed partial class ConnectDialog : Window
             Pair(Ui.T("Host"), _redisHost, Ui.T("Port"), _redisPort, ConnectDialogParity.SecondFieldWidth),
             Pair(Ui.T("Password (optional)"), _redisPassword, Ui.T("Database Number"), _redisDatabase, ConnectDialogParity.SecondFieldWidth));
 
-        _sshPasswordRow = Row("跳板机口令", _sshPassword);
-        var otpRow = Row("跳板机动态码", _sshOtp);
-        otpRow.IsVisible = false;
-        _sshMfa.IsCheckedChanged += (_, _) => otpRow.IsVisible = _sshMfa.IsChecked == true;
+        _sshPasswordRow = Row(Ui.T("Password"), _sshPassword);
         _sshKeyRow = Group(
-            PathRow("私钥文件", _sshKeyPath),
-            Row("私钥口令（可选）", _sshPassphrase));
+            WidePathRow(Ui.T("Private Key File"), _sshKeyPath),
+            Row(Ui.T("Private Key Passphrase (optional)"), _sshPassphrase));
         _sshAuth.SelectionChanged += (_, _) => UpdateSshAuth();
-        _sshFields = Group(
-            Pair("跳板机", _sshHost, "端口", _sshPort, 110),
-            Pair("用户名", _sshUser, "认证", _sshAuth, 130),
-            _sshPasswordRow,
-            _sshKeyRow,
-            _sshMfa,
-            otpRow);
-        _sshFields.IsVisible = false;
-        _useTunnel.IsCheckedChanged += (_, _) => _sshFields.IsVisible = _useTunnel.IsChecked == true;
 
-        _tlsFields = Group(
-            Row("模式", _tlsMode),
-            PathRow("根证书", _rootCert),
-            PathRow("信任库", _trustStore),
-            PathRow("客户端证书", _clientCert),
-            PathRow("客户端私钥", _clientKey));
-        _tlsFields.IsVisible = false;
-        _useTls.IsCheckedChanged += (_, _) => _tlsFields.IsVisible = _useTls.IsChecked == true;
-
-        _proxyFields = Group(
-            Pair("类型", _proxyKind, "端口", _proxyPort, 110),
-            Row("代理地址", _proxyHost),
-            Pair("用户名（可选）", _proxyUser, "口令（可选）", _proxyPassword, 170));
-        _proxyFields.IsVisible = false;
-        _useProxy.IsCheckedChanged += (_, _) => _proxyFields.IsVisible = _useProxy.IsChecked == true;
-        _proxyKind.SelectionChanged += (_, _) =>
-        {
-            if (string.IsNullOrWhiteSpace(_proxyPort.Text) || _proxyPort.Text is "1080" or "8080")
-            {
-                _proxyPort.Text = _proxyKind.SelectedIndex == 0 ? "1080" : "8080";
-            }
-        };
+        _proxyHostRow = Pair(Ui.T("Host"), _proxyHost, Ui.T("Port"), _proxyPort, ConnectDialogParity.SecondFieldWidth);
+        _proxyCredentialsRow = Pair(Ui.T("Username"), _proxyUser, Ui.T("Password"), _proxyPassword, ConnectDialogParity.SecondFieldWidth);
+        _proxyKind.SelectionChanged += (_, _) => UpdateProxyPanel();
+        _proxyAuthType.SelectionChanged += (_, _) => UpdateProxyPanel();
 
         _error = new TextBlock { FontSize = 11, Foreground = Palette.Error, IsVisible = false };
 
@@ -676,14 +637,47 @@ internal sealed partial class ConnectDialog : Window
         }
 
         var connectionString = string.IsNullOrWhiteSpace(_jdbcUrl.Text) ? connection : _jdbcUrl.Text!.Trim();
+
+        SshTunnelOptions? tunnel = null;
+        if (_useSsh.IsChecked == true)
+        {
+            if (Blank(_sshHost.Text))
+            {
+                return Fail("跳板机主机要填");
+            }
+
+            var keyAuth = _sshAuth.SelectedIndex == 1;
+            if (keyAuth)
+            {
+                if (Blank(_sshKeyPath.Text))
+                {
+                    return Fail("私钥认证要选私钥文件");
+                }
+            }
+            else if (Blank(_sshPassword.Text))
+            {
+                return Fail("口令认证要填跳板机口令");
+            }
+
+            tunnel = new SshTunnelOptions(
+                _sshHost.Text!.Trim(),
+                ParsePort(_sshPort.Text, 22),
+                string.IsNullOrWhiteSpace(_sshUser.Text) ? null : _sshUser.Text.Trim(),
+                keyAuth ? null : _sshPassword.Text,
+                keyAuth ? _sshKeyPath.Text!.Trim() : null,
+                keyAuth && !Blank(_sshPassphrase.Text) ? _sshPassphrase.Text : null,
+                AcceptUnknownHostKey: false);
+        }
+
         var profile = new ConnectionProfile(
             id,
             name,
             connectionString,
+            Tunnel: tunnel,
+            Proxy: ReadProxy(),
             ReadOnly: _readOnly.IsChecked == true,
             Environment: _production.IsChecked == true ? "生产" : null,
             Tls: ReadTls(),
-            Proxy: ReadProxy(),
             AllowAgent: _allowAgent.IsChecked != false,
             ConnectTimeoutSeconds: TimeoutValue(_connectTimeout),
             CommandTimeoutSeconds: CommandTimeoutValue(),
@@ -694,48 +688,10 @@ internal sealed partial class ConnectDialog : Window
             StartupScript: Blank(_startupScript.Text) ? null : _startupScript.Text!.Trim(),
             IntrospectionScope: IntrospectionValue(_introspection.SelectedIndex),
             IdleDisconnectSeconds: IdleDisconnectValue(_idleDisconnect.SelectedIndex),
-            TrustStore: ReadTls()?.TrustStore,
             Properties: ReadProperties(),
             VmOptions: Blank(_vmOptions.Text) ? null : _vmOptions.Text!.Trim(),
             SchemasPattern: Blank(_schemasPattern.Text) ? null : _schemasPattern.Text!.Trim(),
             ObjectFilter: Blank(_objectFilter.Text) ? null : _objectFilter.Text!.Trim());
-        if (_useTunnel.IsChecked == true)
-        {
-            if (Blank(_sshHost.Text))
-            {
-                return Fail("隧道缺少跳板机地址");
-            }
-
-            var keyAuth = _sshAuth.SelectedIndex == 1;
-            if (keyAuth && Blank(_sshKeyPath.Text))
-            {
-                return Fail("私钥认证要选私钥文件");
-            }
-
-            if (!keyAuth && Blank(_sshPassword.Text))
-            {
-                return Fail("口令认证要填跳板机口令");
-            }
-
-            var mfa = _sshMfa.IsChecked == true;
-            if (mfa && Blank(_sshOtp.Text))
-            {
-                return Fail("多因素认证要填动态验证码");
-            }
-
-            profile = profile with
-            {
-                Tunnel = new SshTunnelOptions(
-                    _sshHost.Text!.Trim(),
-                    ParsePort(_sshPort.Text, 22),
-                    string.IsNullOrWhiteSpace(_sshUser.Text) ? null : _sshUser.Text.Trim(),
-                    keyAuth ? null : _sshPassword.Text,
-                    keyAuth ? _sshKeyPath.Text!.Trim() : null,
-                    keyAuth && !Blank(_sshPassphrase.Text) ? _sshPassphrase.Text : null,
-                    AcceptUnknownHostKey: false,
-                    OneTimeCode: mfa ? _sshOtp.Text : null),
-            };
-        }
 
         return profile;
     }

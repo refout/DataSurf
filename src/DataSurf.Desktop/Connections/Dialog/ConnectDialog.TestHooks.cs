@@ -118,13 +118,12 @@ internal sealed partial class ConnectDialog : Window
         }
     }
 
-    /// <summary>自检用：收起 SSH/TLS/代理分组，避免测试连接被隧道校验拦截。</summary>
+    /// <summary>自检用：收起 SSH/SSL 分组，避免测试连接被隧道校验拦截。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal void CollapseTransportForTest()
     {
-        _useTunnel.IsChecked = false;
-        _useTls.IsChecked = false;
-        _useProxy.IsChecked = false;
+        _useSsh.IsChecked = false;
+        _useSsl.IsChecked = false;
     }
 
     /// <summary>自检用：常规分页宿主（布局对齐断言读 Bounds 用）。</summary>

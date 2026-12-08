@@ -54,12 +54,14 @@ internal static class Dlg2SelfCheck
                                      && dialog.IdleDisconnectField != null,
                 "options fields"));
 
-            // 4. SSH/SSL：信任库行存在；三组开关可打开。
+            // 4. SSH/SSL：SSH/SSL 勾选框在位；勾选后对应面板可用。
             var security = dialog.PageHostForTest(2);
-            steps.Add(Step("security", security is not null && dialog.TrustStoreField != null, "trust store"));
+            steps.Add(Step("security",
+                security is not null && dialog.UseSshForTest != null && dialog.UseSslForTest != null,
+                "security controls"));
             dialog.EnableTransportGroups();
-            steps.Add(Step("transport", IsGroupVisible(dialog, "ssh") && IsGroupVisible(dialog, "tls") && IsGroupVisible(dialog, "proxy"),
-                "groups visible"));
+            steps.Add(Step("transport", dialog.SshPanelEnabledForTest && dialog.SslPanelEnabledForTest,
+                "panels enabled"));
             dialog.CollapseTransportForTest();
 
             // 5. Schemas：树状宿主在位。
@@ -160,13 +162,6 @@ internal static class Dlg2SelfCheck
 
         return false;
     }
-
-    private static bool IsGroupVisible(ConnectDialog dialog, string kind) => kind switch
-    {
-        "ssh" => dialog.SshFieldsVisible,
-        "tls" => dialog.TlsFieldsVisible,
-        _ => dialog.ProxyFieldsVisible,
-    };
 
     private static async Task FillProbeAsync(ConnectDialog dialog, string provider, string connectionString)
     {
