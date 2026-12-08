@@ -4137,6 +4137,18 @@
   <data name="Connect Dialog Storage Session">
     <value>Session</value>
   </data>
+  <data name="Connect Dialog Storage Unavailable Notice">
+    <value>The platform credential store is unavailable, so the password will not be saved; it will be requested each time you connect.</value>
+  </data>
+  <data name="Connect Dialog Storage Unavailable Reason NoDbus">
+    <value>No D-Bus session bus was found.</value>
+  </data>
+  <data name="Connect Dialog Storage Unavailable Reason SecretService">
+    <value>No Secret Service or KWallet credential service is reachable.</value>
+  </data>
+  <data name="Connect Dialog Storage Unavailable Reason Platform">
+    <value>This platform has no supported credential store.</value>
+  </data>
   <data name="Connect Dialog Jdbc Url">
     <value>JDBC URL</value>
   </data>

@@ -1,29 +1,46 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using DataSurf.Abstractions;
+using DataSurf.Core.Connections.Secrets;
 
 namespace DataSurf.Core.Connections;
 
 /// <summary>
-/// 连接与凭据的落盘。连接串里不留密码，密码单独进 credentials.json：
-/// Windows 上是 DPAPI 密文，其它平台是 0600 明文（解不开就如实报错，不假装安全）。
+/// 连接与凭据的落盘。连接串里不留密码；密码经单一 <see cref="ISecretStore"/> 入口密封，
+/// credentials.json 只存带 scheme 前缀的密文 blob 或原生凭据库引用，绝不落明文。
+/// 平台安全存储不可用时不保存密码，连接时现场询问，不回落明文。
 /// </summary>
 public sealed class ConnectionStore
 {
     private readonly string _connectionsPath;
     private readonly string _credentialsPath;
     private readonly string _directory;
+    private readonly ISecretStore _secretStore;
 
     /// <summary>以指定用户数据目录构造连接存储；连接与凭据分别落在该目录下的 JSON 文件。</summary>
     /// <param name="directory">连接与凭据 JSON 所在的目录。</param>
     public ConnectionStore(string directory)
+        : this(directory, SecretStoreFactory.Default)
+    {
+    }
+
+    /// <summary>测试注入用构造：允许替换凭据存储后端。</summary>
+    /// <param name="directory">连接与凭据 JSON 所在的目录。</param>
+    /// <param name="secretStore">凭据存储后端。</param>
+    internal ConnectionStore(string directory, ISecretStore secretStore)
     {
         _directory = directory;
         _connectionsPath = Path.Combine(directory, "connections.json");
         _credentialsPath = Path.Combine(directory, "credentials.json");
+        _secretStore = secretStore;
     }
 
     /// <summary>用户数据目录下的默认连接存储实例。</summary>
     public static ConnectionStore Default { get; } = new(DefaultDirectory());
+
+    /// <summary>当前平台凭据存储后端；供界面与命令行如实提示加密能力。</summary>
+    public ISecretStore SecretStore => _secretStore;
 
     /// <summary>解析连接数据所在的默认目录：优先 ApplicationData，取不到时退回用户主目录下的 .config。</summary>
     /// <returns>DataSurf 配置目录的完整路径。</returns>
@@ -42,12 +59,15 @@ public sealed class ConnectionStore
     /// <returns>已保存连接列表；文件缺失或损坏时返回空列表。</returns>
     public IReadOnlyList<SavedConnection> List()
     {
+        MigrateLegacyIfNeeded();
         var entries = ReadConnections();
-        var secrets = ReadCredentials();
+        var secrets = ReadRecords();
         return entries
             .Select(entry => entry with
             {
-                HasSecret = secrets.ContainsKey(Key(entry.Id, "db")) || secrets.ContainsKey(Key(entry.Id, "ssh")),
+                HasSecret = secrets.ContainsKey(Key(entry.Id, "db"))
+                            || secrets.ContainsKey(Key(entry.Id, "ssh"))
+                            || secrets.ContainsKey(Key(entry.Id, "proxy")),
             })
             .ToArray();
     }
@@ -92,7 +112,7 @@ public sealed class ConnectionStore
 
         if (saveDatabasePassword && effectiveDatabasePassword is { Length: > 0 })
         {
-            SetSecret(Key(stored.Id, "db"), effectiveDatabasePassword);
+            PersistSecret(Key(stored.Id, "db"), effectiveDatabasePassword);
         }
         else if (!saveDatabasePassword)
         {
@@ -101,12 +121,12 @@ public sealed class ConnectionStore
 
         if (sshPassword is { Length: > 0 })
         {
-            SetSecret(Key(stored.Id, "ssh"), sshPassword);
+            PersistSecret(Key(stored.Id, "ssh"), sshPassword);
         }
 
         if (proxyPassword is { Length: > 0 })
         {
-            SetSecret(Key(stored.Id, "proxy"), proxyPassword);
+            PersistSecret(Key(stored.Id, "proxy"), proxyPassword);
         }
 
         return stored with
@@ -121,7 +141,7 @@ public sealed class ConnectionStore
     public void Clear()
     {
         WriteConnections(new List<SavedConnection>());
-        WriteCredentials(new Dictionary<string, (string Value, bool Protected)>());
+        WriteRecords(new Dictionary<string, SecretRecord>());
     }
 
     /// <summary>按 id 或名称删除一条连接及其关联的数据库、SSH、代理凭据。</summary>
@@ -151,6 +171,7 @@ public sealed class ConnectionStore
     /// </summary>
     public ConnectionProfile ToProfile(string nameOrId, string? databasePassword = null, bool? readOnlyOverride = null)
     {
+        MigrateLegacyIfNeeded();
         var saved = Find(nameOrId) ?? throw new ProviderException(ProviderErrorKind.Unknown, "没有这条保存的连接：" + nameOrId);
         var storedPassword = databasePassword ?? GetSecret(Key(saved.Id, "db"));
         var connectionString = ConnectionSecretSplitter.Merge(saved.ProviderId, saved.ConnectionString, storedPassword);
@@ -198,9 +219,6 @@ public sealed class ConnectionStore
             saved.Properties,
             saved.VmOptions);
     }
-
-    /// <summary>当前平台的密码是否真的加密了，用于如实提示。</summary>
-    public static bool UsesEncryption => OperatingSystem.IsWindows();
 
     private static string NewId() => "conn-" + Guid.NewGuid().ToString("N")[..12];
 
@@ -497,9 +515,9 @@ public sealed class ConnectionStore
         writer.Flush();
     }
 
-    private Dictionary<string, (string Value, bool Protected)> ReadCredentials()
+    private Dictionary<string, SecretRecord> ReadRecords()
     {
-        var result = new Dictionary<string, (string, bool)>(StringComparer.OrdinalIgnoreCase);
+        var result = new Dictionary<string, SecretRecord>(StringComparer.OrdinalIgnoreCase);
         try
         {
             if (!File.Exists(_credentialsPath))
@@ -520,14 +538,12 @@ public sealed class ConnectionStore
                     continue;
                 }
 
-                var value = ReadString(property.Value, "value");
-                if (value is null)
+                var scheme = ReadString(property.Value, "scheme");
+                var blob = ReadString(property.Value, "blob");
+                if (scheme is not null && blob is not null)
                 {
-                    continue;
+                    result[property.Name] = new SecretRecord(ParseKind(scheme), blob);
                 }
-
-                var isProtected = property.Value.TryGetProperty("protected", out var flag) && flag.ValueKind == JsonValueKind.True;
-                result[property.Name] = (value, isProtected);
             }
 
             return result;
@@ -538,17 +554,108 @@ public sealed class ConnectionStore
         }
     }
 
-    private void WriteCredentials(Dictionary<string, (string Value, bool Protected)> secrets)
+    private Dictionary<string, string> ReadLegacySecrets()
+    {
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            if (!File.Exists(_credentialsPath))
+            {
+                return result;
+            }
+
+            using var document = JsonDocument.Parse(File.ReadAllText(_credentialsPath));
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                return result;
+            }
+
+            foreach (var property in document.RootElement.EnumerateObject())
+            {
+                if (property.Value.ValueKind != JsonValueKind.Object)
+                {
+                    continue;
+                }
+
+                // 新格式条目不是迁移源。
+                if (property.Value.TryGetProperty("scheme", out _))
+                {
+                    continue;
+                }
+
+                var legacyValue = ReadString(property.Value, "value");
+                if (legacyValue is null)
+                {
+                    continue;
+                }
+
+                var legacyProtected = property.Value.TryGetProperty("protected", out var flag) && flag.ValueKind == JsonValueKind.True;
+                string? plaintext;
+                if (legacyProtected)
+                {
+                    if (!OperatingSystem.IsWindows())
+                    {
+                        continue;
+                    }
+
+                    plaintext = WindowsDpapiSecretStore.UnprotectLegacy(Convert.FromBase64String(legacyValue));
+                }
+                else
+                {
+                    plaintext = Encoding.UTF8.GetString(Convert.FromBase64String(legacyValue));
+                }
+
+                if (plaintext is { Length: > 0 })
+                {
+                    result[property.Name] = plaintext;
+                }
+            }
+
+            return result;
+        }
+        catch (Exception ex) when (ex is IOException or JsonException or FormatException or CryptographicException)
+        {
+            return result;
+        }
+    }
+
+    /// <summary>
+    /// 一次性迁移：读到旧格式明文/旧 DPAPI 条目时立即经当前后端重封并落盘，
+    /// 迁移后旧明文字段不再出现在 credentials.json。后端不可用时不重写明文，保留原条目并走降级提示。
+    /// </summary>
+    private void MigrateLegacyIfNeeded()
+    {
+        var legacy = ReadLegacySecrets();
+        if (legacy.Count == 0)
+        {
+            return;
+        }
+
+        if (!_secretStore.IsAvailable)
+        {
+            return;
+        }
+
+        var records = ReadRecords();
+        foreach (var (key, plaintext) in legacy)
+        {
+            records[key] = _secretStore.Save(key, plaintext);
+        }
+
+        WriteRecords(records);
+    }
+
+    private void WriteRecords(Dictionary<string, SecretRecord> secrets)
     {
         EnsureDirectory();
         using var stream = File.Create(_credentialsPath);
         using var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true });
         writer.WriteStartObject();
-        foreach (var (key, secret) in secrets)
+        foreach (var (key, record) in secrets)
         {
             writer.WriteStartObject(key);
-            writer.WriteBoolean("protected", secret.Protected);
-            writer.WriteString("value", secret.Value);
+            writer.WriteString("scheme", Scheme(record.Kind));
+            writer.WriteString("blob", record.Blob);
             writer.WriteEndObject();
         }
 
@@ -557,39 +664,55 @@ public sealed class ConnectionStore
         TryRestrictPermissions(_credentialsPath);
     }
 
-    private void SetSecret(string key, string secret)
+    private void PersistSecret(string key, string secret)
     {
-        var secrets = ReadCredentials();
-        var (value, isProtected) = SecretBox.Protect(secret);
-        secrets[key] = (value, isProtected);
-        WriteCredentials(secrets);
+        var record = _secretStore.Save(key, secret);
+        var records = ReadRecords();
+        records[key] = record;
+        WriteRecords(records);
     }
 
     private void RemoveSecret(string key)
     {
-        var secrets = ReadCredentials();
-        if (secrets.Remove(key))
+        var records = ReadRecords();
+        if (records.Remove(key))
         {
-            WriteCredentials(secrets);
+            WriteRecords(records);
         }
     }
 
     private string? GetSecret(string key)
     {
-        if (!ReadCredentials().TryGetValue(key, out var secret))
+        if (!ReadRecords().TryGetValue(key, out var record))
         {
             return null;
         }
 
         try
         {
-            return SecretBox.Unprotect(secret.Value, secret.Protected);
+            return _secretStore.Load(record);
         }
-        catch (Exception ex) when (ex is InvalidOperationException or FormatException or System.Security.Cryptography.CryptographicException)
+        catch (Exception ex) when (ex is InvalidOperationException or FormatException or CryptographicException)
         {
             throw new ProviderException(ProviderErrorKind.Authentication, "凭据解不开：" + ex.Message, ex);
         }
     }
+
+    private static SecretStoreKind ParseKind(string scheme) => scheme switch
+    {
+        "dpapi1" => SecretStoreKind.Dpapi,
+        "keychain1" => SecretStoreKind.Keychain,
+        "ss1" => SecretStoreKind.SecretService,
+        _ => SecretStoreKind.Unavailable,
+    };
+
+    private static string Scheme(SecretStoreKind kind) => kind switch
+    {
+        SecretStoreKind.Dpapi => "dpapi1",
+        SecretStoreKind.Keychain => "keychain1",
+        SecretStoreKind.SecretService => "ss1",
+        _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+    };
 
     private static string? ReadString(JsonElement item, string name) =>
         item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;

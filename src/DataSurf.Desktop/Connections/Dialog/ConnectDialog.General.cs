@@ -1,4 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
+using DataSurf.Core.Connections;
 using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Connections.Dialog;
@@ -11,6 +14,14 @@ internal sealed partial class ConnectDialog
 {
     private static readonly string[] ColorTags = ["无", "蓝", "绿", "黄", "红", "紫"];
     private readonly ComboBox _colorBox = new() { ItemsSource = ColorTags, SelectedIndex = 0 };
+    private readonly TextBlock _storageNotice = new()
+    {
+        IsVisible = false,
+        FontSize = 11,
+        Foreground = Palette.Warning,
+        TextWrapping = TextWrapping.Wrap,
+        Margin = new Thickness(0, 4, 0, 0),
+    };
 
     private static string[] AuthMethods => [Ui.T("Connect Dialog Auth Password"), "Kerberos", "IAM"];
     private readonly ComboBox _authMethod = new() { ItemsSource = AuthMethods, SelectedIndex = 0 };
@@ -26,6 +37,7 @@ internal sealed partial class ConnectDialog
         Row(Ui.T("Connect Dialog Authentication"), _authMethod),
         Row(Ui.T("Username"), _user),
         Pair(Ui.T("Password"), _password, null, _saveStorage, ConnectDialogParity.SecondFieldWidth),
+        _storageNotice,
         Row(Ui.T("Database"), _database),
         UrlRow(_jdbcUrl),
         Note(Ui.T("Connect Dialog Rewrite Above")),
@@ -78,5 +90,27 @@ internal sealed partial class ConnectDialog
         "kerberos" => 1,
         "iam" => 2,
         _ => 0,
+    };
+
+    /// <summary>平台凭据存储不可用时，强制本次会话保存并在密码行下方明示原因；不回落明文保存。</summary>
+    private void ApplySecretStoreAvailability()
+    {
+        var store = ConnectionStore.Default.SecretStore;
+        if (store.IsAvailable)
+        {
+            return;
+        }
+
+        _saveStorage.SelectedIndex = 1;
+        _saveStorage.IsEnabled = false;
+        _storageNotice.Text = Ui.T("Connect Dialog Storage Unavailable Notice") + " " + ReasonText(store.UnavailableReason);
+        _storageNotice.IsVisible = true;
+    }
+
+    private static string ReasonText(string? reason) => reason switch
+    {
+        "no-dbus-session" => Ui.T("Connect Dialog Storage Unavailable Reason NoDbus"),
+        "secret-service-unavailable" => Ui.T("Connect Dialog Storage Unavailable Reason SecretService"),
+        _ => Ui.T("Connect Dialog Storage Unavailable Reason Platform"),
     };
 }

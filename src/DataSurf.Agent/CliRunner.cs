@@ -523,7 +523,15 @@ public static partial class CliRunner
                                         + "\t" + item.ConnectionString);
                                 }
 
-                                Console.WriteLine("encrypted=" + (DataSurf.Core.Connections.ConnectionStore.UsesEncryption ? "dpapi" : "none(0600)"));
+                                var secretStore = DataSurf.Core.Connections.ConnectionStore.Default.SecretStore;
+                                var secretBackend = secretStore.Kind switch
+                                {
+                                    DataSurf.Core.Connections.Secrets.SecretStoreKind.Dpapi => "dpapi",
+                                    DataSurf.Core.Connections.Secrets.SecretStoreKind.Keychain => "keychain",
+                                    DataSurf.Core.Connections.Secrets.SecretStoreKind.SecretService => "secret-service",
+                                    _ => "unavailable",
+                                };
+                                Console.WriteLine("encrypted=" + secretBackend);
                                 return 0;
                         }
                     }
