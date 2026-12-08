@@ -174,31 +174,34 @@ public sealed class ResultGridViewResultBandHeadlessTests
                 Relayout(window);
 
                 var host = grid.ResultOverlayHostForTest!;
+                var cluster = grid.PagingClusterForTest!;
                 var pill = grid.RowCountPillForTest!;
                 Assert.NotNull(pill);
 
                 return new
                 {
-                    PillParentIsOverlay = ReferenceEquals(pill!.Parent, host),
-                    pill.HorizontalAlignment,
-                    pill.VerticalAlignment,
+                    PillParentIsCluster = ReferenceEquals(pill!.Parent, cluster),
+                    ClusterParentIsOverlay = ReferenceEquals(cluster.Parent, host),
+                    cluster.HorizontalAlignment,
+                    cluster.VerticalAlignment,
                     HostWidth = host.Bounds.Width,
                     HostHeight = host.Bounds.Height,
-                    PillRight = pill.Bounds.Right,
-                    PillBottom = pill.Bounds.Bottom,
-                    MarginRight = pill.Margin.Right,
-                    MarginBottom = pill.Margin.Bottom,
+                    ClusterRight = cluster.Bounds.Right,
+                    ClusterBottom = cluster.Bounds.Bottom,
+                    MarginRight = cluster.Margin.Right,
+                    MarginBottom = cluster.Margin.Bottom,
                 };
             },
             CancellationToken.None);
 
-        Assert.True(report.PillParentIsOverlay);
+        Assert.True(report.PillParentIsCluster);
+        Assert.True(report.ClusterParentIsOverlay);
         Assert.Equal(HorizontalAlignment.Right, report.HorizontalAlignment);
         Assert.Equal(VerticalAlignment.Bottom, report.VerticalAlignment);
 
-        // 药丸命中矩形贴覆盖层右下角（右 / 下各留既有边距），浮在网格之上，不挤压网格高度。
-        Assert.Equal(report.HostWidth - report.MarginRight, report.PillRight, Tolerance);
-        Assert.Equal(report.HostHeight - report.MarginBottom, report.PillBottom, Tolerance);
+        // 整簇命中矩形贴覆盖层右下角（右 / 下各留 16px 边距），浮在网格之上，不挤压网格高度。
+        Assert.Equal(report.HostWidth - report.MarginRight, report.ClusterRight, Tolerance);
+        Assert.Equal(report.HostHeight - report.MarginBottom, report.ClusterBottom, Tolerance);
     }
 
     [Theory]
