@@ -19,7 +19,7 @@ internal sealed partial class ConnectDialog
         int ChildCount);
 
     /// <summary>自检用：架构分页宿主。</summary>
-    internal ScrollViewer SchemasPageForTest => _pages[3];
+    internal Control SchemasPageForTest => _pages[3];
 
     /// <summary>自检用：当前隐藏架构集合（未勾选的叶子）。</summary>
     internal IReadOnlyList<string>? HiddenSchemasForTest => SelectedHiddenSchemas;

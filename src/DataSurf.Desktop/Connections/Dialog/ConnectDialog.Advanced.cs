@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DataSurf.Core.Connections;
 using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Connections.Dialog;
@@ -19,30 +20,34 @@ internal sealed partial class ConnectDialog
     private readonly StackPanel _propertyRows = new();
     private AdvancedProperty? _selectedProperty;
     private TextBlock? _propertyDescription;
+    private int _sortColumn;
+    private bool _sortDescending;
 
-    private ScrollViewer BuildAdvancedPage() => Page(
-        BuildAdvancedToolbar(),
-        BuildPropertiesTable(),
-        BuildDescriptionArea());
+    private Control BuildAdvancedPage()
+    {
+        var panel = new DockPanel { Margin = new Thickness(16) };
+        var toolbar = BuildAdvancedToolbar();
+        DockPanel.SetDock(toolbar, Dock.Top);
+        panel.Children.Add(toolbar);
+        panel.Children.Add(BuildPropertiesTable());
+        return panel;
+    }
 
     // ---------------- 工具条 ----------------
 
     private DockPanel BuildAdvancedToolbar()
     {
         var add = BuildToolbarIconButton("plus", Ui.T("New"), () => AddPropertyRow());
-        var remove = BuildToolbarIconButton("trash", Ui.T("Delete"), RemoveSelectedProperty);
-        var expand = BuildToolbarIconButton("expand-all", Ui.T("Expand All"), () => { });
-        var settings = BuildToolbarIconButton("settings", Ui.T("Settings"), () => { });
-        var jump = BuildToolbarIconButton("link", Ui.T("Open"), () => { });
+        var remove = BuildToolbarIconButton("minus", Ui.T("Delete"), RemoveSelectedProperty);
 
         var left = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 4,
-            Children = { add, remove, new Border { Width = 1, Height = 16, Background = Palette.Border, Margin = new Thickness(8, 0) }, expand, settings, jump },
+            Children = { add, remove },
         };
 
-        var toolbar = new DockPanel();
+        var toolbar = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
         DockPanel.SetDock(left, Dock.Left);
         toolbar.Children.Add(left);
         return toolbar;
@@ -68,120 +73,156 @@ internal sealed partial class ConnectDialog
 
     private Control BuildPropertiesTable()
     {
-        var nameHeader = new DockPanel { LastChildFill = true };
-        var nameLabel = new TextBlock
-        {
-            Text = Ui.T("Connect Dialog Property Name"),
-            FontSize = 11,
-            Foreground = Palette.Faint,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        var nameArrow = Icons.View("sort-up", 12, Palette.Faint);
-        DockPanel.SetDock(nameArrow, Dock.Right);
-        nameHeader.Children.Add(nameArrow);
-        nameHeader.Children.Add(nameLabel);
-
-        var valueHeader = new DockPanel { LastChildFill = true };
-        var valueLabel = new TextBlock
-        {
-            Text = Ui.T("Connect Dialog Property Value"),
-            FontSize = 11,
-            Foreground = Palette.Faint,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        var valueArrow = Icons.View("sort-up", 12, Palette.Faint);
-        DockPanel.SetDock(valueArrow, Dock.Right);
-        valueHeader.Children.Add(valueArrow);
-        valueHeader.Children.Add(valueLabel);
+        var nameHeader = BuildHeader(Ui.T("Connect Dialog Property Name"), 0);
+        var valueHeader = BuildHeader(Ui.T("Connect Dialog Property Value"), 1);
 
         var header = new Avalonia.Controls.Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("*,12,*"),
-            Children = { nameHeader, valueHeader },
+            ColumnDefinitions = new ColumnDefinitions("*,*"),
+            ColumnSpacing = 12,
             Margin = new Thickness(8, 6, 8, 0),
+            Children = { nameHeader, valueHeader },
         };
         Avalonia.Controls.Grid.SetColumn(nameHeader, 0);
-        Avalonia.Controls.Grid.SetColumn(valueHeader, 2);
+        Avalonia.Controls.Grid.SetColumn(valueHeader, 1);
 
-        var scroll = new ScrollViewer
-        {
-            Content = _propertyRows,
-            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
-        };
-
-        var panel = new DockPanel();
-        DockPanel.SetDock(header, Dock.Top);
-        panel.Children.Add(header);
-        panel.Children.Add(scroll);
-        return panel;
-    }
-
-    private Control BuildDescriptionArea()
-    {
         _propertyDescription = new TextBlock
         {
             Text = Ui.T("Connect Dialog Property Description Empty"),
             FontSize = 11,
             Foreground = Palette.Muted,
             TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(0, 8, 0, 0),
+            MinHeight = 48,
+            Margin = new Thickness(8, 8, 8, 0),
         };
-        return _propertyDescription;
+
+        var scroll = new ScrollViewer
+        {
+            Content = _propertyRows,
+            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+        };
+
+        var panel = new DockPanel();
+        DockPanel.SetDock(header, Dock.Top);
+        DockPanel.SetDock(_propertyDescription, Dock.Bottom);
+        panel.Children.Add(header);
+        panel.Children.Add(_propertyDescription);
+        panel.Children.Add(scroll);
+        return panel;
+    }
+
+    private Control BuildHeader(string label, int column)
+    {
+        var active = _sortColumn == column;
+        var arrow = Icons.View(
+            active && _sortDescending ? "sort-down" : "sort-up",
+            12,
+            active ? Palette.Text : Palette.Faint);
+        var block = new TextBlock
+        {
+            Text = label,
+            FontSize = 11,
+            Foreground = Palette.Faint,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+
+        var dock = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(arrow, Dock.Right);
+        dock.Children.Add(arrow);
+        dock.Children.Add(block);
+        dock.PointerPressed += (_, _) => SortBy(column);
+        return dock;
     }
 
     private sealed class AdvancedProperty
     {
-        public required string Key { get; set; }
+        public string Key { get; set; } = string.Empty;
 
-        public required string Value { get; set; }
+        public string Value { get; set; } = string.Empty;
 
         public string Description { get; set; } = string.Empty;
 
+        public bool IsUserDefined { get; init; }
+
         public required Border Row { get; init; }
 
-        public required TextBlock KeyLabel { get; init; }
+        public TextBlock? KeyLabel { get; init; }
+
+        public TextBox? KeyBox { get; init; }
 
         public required TextBox ValueBox { get; init; }
     }
 
-    private void AddPropertyRow(string? key = null, string? value = null)
+    private AdvancedProperty CreateProperty(string key, string value, bool isUserDefined, string description)
     {
-        var valueBox = new TextBox { Text = value ?? string.Empty, HorizontalAlignment = HorizontalAlignment.Stretch };
-        var keyLabel = new TextBlock
+        var valueBox = new TextBox
         {
-            Text = key ?? string.Empty,
+            Text = value,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
             VerticalAlignment = VerticalAlignment.Center,
-            FontWeight = string.IsNullOrWhiteSpace(value) ? FontWeight.Normal : FontWeight.SemiBold,
         };
 
-        var inner = new Avalonia.Controls.Grid
+        TextBlock? keyLabel = null;
+        TextBox? keyBox = null;
+        Control keyHost;
+        if (isUserDefined)
         {
-            ColumnDefinitions = new ColumnDefinitions("*,12,*"),
-            Children = { keyLabel, valueBox },
+            keyBox = new TextBox { Text = key, VerticalAlignment = VerticalAlignment.Center };
+            keyHost = keyBox;
+        }
+        else
+        {
+            keyLabel = new TextBlock { Text = key, VerticalAlignment = VerticalAlignment.Center };
+            keyHost = keyLabel;
+        }
+
+        var grid = new Avalonia.Controls.Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("*,*"),
+            ColumnSpacing = 12,
+            Children = { keyHost, valueBox },
         };
-        Avalonia.Controls.Grid.SetColumn(keyLabel, 0);
-        Avalonia.Controls.Grid.SetColumn(valueBox, 2);
-        var row = new Border { Child = inner, Background = Brushes.Transparent };
+        Avalonia.Controls.Grid.SetColumn(keyHost, 0);
+        Avalonia.Controls.Grid.SetColumn(valueBox, 1);
+        var row = new Border { Child = grid, Padding = new Thickness(8, 4) };
 
         var property = new AdvancedProperty
         {
-            Key = key ?? string.Empty,
-            Value = value ?? string.Empty,
+            Key = key,
+            Value = value,
+            Description = description,
+            IsUserDefined = isUserDefined,
             Row = row,
             KeyLabel = keyLabel,
+            KeyBox = keyBox,
             ValueBox = valueBox,
         };
 
         valueBox.TextChanged += (_, _) =>
         {
             property.Value = valueBox.Text ?? string.Empty;
-            keyLabel.FontWeight = string.IsNullOrWhiteSpace(property.Value) ? FontWeight.Normal : FontWeight.SemiBold;
+            ApplyTypography(property);
             RefreshDescription(property);
+            MarkDirty();
         };
+        if (keyBox is not null)
+        {
+            keyBox.TextChanged += (_, _) =>
+            {
+                property.Key = keyBox.Text ?? string.Empty;
+                MarkDirty();
+            };
+        }
         row.PointerPressed += (_, _) => SelectProperty(property);
+        return property;
+    }
 
+    private void AddPropertyRow(string? key = null, string? value = null)
+    {
+        var property = CreateProperty(key ?? string.Empty, value ?? string.Empty, isUserDefined: true, description: string.Empty);
         _properties.Add(property);
-        _propertyRows.Children.Add(row);
+        RenderRows();
         SelectProperty(property);
     }
 
@@ -193,23 +234,116 @@ internal sealed partial class ConnectDialog
         }
 
         _properties.Remove(_selectedProperty);
-        _propertyRows.Children.Remove(_selectedProperty.Row);
         _selectedProperty = null;
+        RenderRows();
         RefreshDescription(null);
     }
 
     private void SelectProperty(AdvancedProperty property)
     {
         _selectedProperty = property;
-        foreach (var item in _properties)
-        {
-            item.Row.Background = ReferenceEquals(item, property)
-                ? new SolidColorBrush(ConnectDialogParity.SelectionBackground)
-                : Brushes.Transparent;
-        }
-
+        RenderRows();
         RefreshDescription(property);
     }
+
+    private void SortBy(int column)
+    {
+        if (_sortColumn == column)
+        {
+            _sortDescending = !_sortDescending;
+        }
+        else
+        {
+            _sortColumn = column;
+            _sortDescending = false;
+        }
+
+        RenderRows();
+    }
+
+    private void RenderRows()
+    {
+        _propertyRows.Children.Clear();
+        var sorted = _properties.ToList();
+        sorted.Sort(CompareProperties);
+        for (var i = 0; i < sorted.Count; i++)
+        {
+            ApplyRowVisual(sorted[i], i);
+            _propertyRows.Children.Add(sorted[i].Row);
+        }
+    }
+
+    private void ApplyRowVisual(AdvancedProperty property, int index)
+    {
+        var selected = ReferenceEquals(property, _selectedProperty);
+        property.Row.Background = selected
+            ? new SolidColorBrush(ConnectDialogParity.SelectionBackground)
+            : index % 2 == 1 ? Palette.SurfaceAlt : Brushes.Transparent;
+        ApplyTypography(property);
+    }
+
+    private static bool IsSet(AdvancedProperty property) =>
+        property.IsUserDefined || !string.IsNullOrWhiteSpace(CurrentValue(property));
+
+    private void ApplyTypography(AdvancedProperty property)
+    {
+        var weight = IsSet(property) ? FontWeight.SemiBold : FontWeight.Normal;
+        if (property.KeyLabel is not null)
+        {
+            property.KeyLabel.FontWeight = weight;
+        }
+
+        if (property.KeyBox is not null)
+        {
+            property.KeyBox.FontWeight = weight;
+        }
+    }
+
+    private int CompareProperties(AdvancedProperty? x, AdvancedProperty? y)
+    {
+        if (x is null && y is null)
+        {
+            return 0;
+        }
+
+        if (x is null)
+        {
+            return -1;
+        }
+
+        if (y is null)
+        {
+            return 1;
+        }
+
+        int result;
+        if (_sortColumn == 1)
+        {
+            result = StatusOrder(x).CompareTo(StatusOrder(y));
+            if (result == 0)
+            {
+                result = string.Compare(CurrentValue(x), CurrentValue(y), StringComparison.OrdinalIgnoreCase);
+            }
+        }
+        else
+        {
+            result = (x.IsUserDefined ? 1 : 0).CompareTo(y.IsUserDefined ? 1 : 0);
+            if (result == 0)
+            {
+                result = (string.IsNullOrWhiteSpace(CurrentKey(x)) ? 1 : 0)
+                    .CompareTo(string.IsNullOrWhiteSpace(CurrentKey(y)) ? 1 : 0);
+                if (result == 0)
+                {
+                    result = string.Compare(CurrentKey(x), CurrentKey(y), StringComparison.OrdinalIgnoreCase);
+                }
+            }
+        }
+
+        return _sortDescending ? -result : result;
+    }
+
+    private static int StatusOrder(AdvancedProperty property) =>
+        property.IsUserDefined ? 0 : !string.IsNullOrWhiteSpace(CurrentValue(property)) ? 1 : 2;
 
     private void RefreshDescription(AdvancedProperty? property)
     {
@@ -218,7 +352,6 @@ internal sealed partial class ConnectDialog
             return;
         }
 
-        // TODO(evidence)：属性说明取自驱动属性描述符；描述目录待反编译 DriverPropertiesComponent 后回填。
         _propertyDescription.Text = property?.Description is { Length: > 0 } description
             ? description
             : Ui.T("Connect Dialog Property Description Empty");
@@ -229,17 +362,23 @@ internal sealed partial class ConnectDialog
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var property in _properties)
         {
-            var key = property.Key.Trim();
+            var key = CurrentKey(property).Trim();
             if (key.Length == 0)
             {
                 continue;
             }
 
-            result[key] = property.Value.Trim();
+            result[key] = CurrentValue(property).Trim();
         }
 
         return result.Count == 0 ? new Dictionary<string, string>() : result;
     }
+
+    private static string CurrentKey(AdvancedProperty property) =>
+        property.KeyBox?.Text ?? property.Key;
+
+    private static string CurrentValue(AdvancedProperty property) =>
+        property.ValueBox.Text ?? property.Value;
 
     private void FillProperties(IReadOnlyDictionary<string, string>? properties)
     {
@@ -253,12 +392,38 @@ internal sealed partial class ConnectDialog
 
         foreach (var (key, value) in properties)
         {
-            AddPropertyRow(key, value);
+            _properties.Add(CreateProperty(key, value, isUserDefined: true, description: string.Empty));
         }
+
+        RenderRows();
     }
 
+    /// <summary>按当前 provider 重建属性表：目录项打底，草稿里的额外键保留为用户定义行。</summary>
     private void RefreshAdvanced()
     {
-        // 连接串/驱动预览不进入界面（对标 DataGrip 高级页四块结构）；保留方法以兼容页签装配调用。
+        var existing = ReadProperties();
+        var catalog = AdvancedPropertyCatalog.ForProvider(ProviderId);
+        var rows = new List<AdvancedProperty>();
+        var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var entry in catalog)
+        {
+            existing.TryGetValue(entry.Key, out var value);
+            rows.Add(CreateProperty(entry.Key, value ?? string.Empty, isUserDefined: false, entry.Description));
+            known.Add(entry.Key);
+        }
+
+        foreach (var (key, value) in existing)
+        {
+            if (!known.Contains(key))
+            {
+                rows.Add(CreateProperty(key, value, isUserDefined: true, description: string.Empty));
+            }
+        }
+
+        _properties.Clear();
+        _properties.AddRange(rows);
+        _selectedProperty = null;
+        RenderRows();
+        RefreshDescription(null);
     }
 }
