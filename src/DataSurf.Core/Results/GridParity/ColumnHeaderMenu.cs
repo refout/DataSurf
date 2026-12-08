@@ -54,8 +54,8 @@ public sealed record ColumnHeaderMenuItem(
         new("HideColumn", "Grid Column Hide", true, null),
         new("HideOtherColumns", "Grid Column Hide Others", true, null),
         new("ManageColumns", "Grid Column Manage", true, null, ShortcutKey: "Grid Shortcut Manage Columns"),
-        new("FitColumnWidthToViewport", "Grid Column Fit To Viewport", true, null),
-        new("ResetColumnWidth", "Grid Column Reset Width", true, null, ShortcutKey: "Grid Shortcut Reset Column Width"),
+        new("action.FitColumnWidthToViewport", "Grid Column Fit To Viewport", true, null),
+        new("action.ResetColumnsWidth", "Grid Column Reset Width", true, null, ShortcutKey: "Grid Shortcut Reset Column Width"),
         new("OrderByGroup", "Grid Column Group Order By", true, null, IsGroupHeader: true, children:
         [
             new("OrderAscending", "Grid Column Ascending", true, null, ShortcutKey: "Grid Shortcut Order Ascending"),
@@ -63,13 +63,13 @@ public sealed record ColumnHeaderMenuItem(
         ]),
         new("AddToOrderByGroup", "Grid Column Group Add To Order By", true, null, IsGroupHeader: true, children:
         [
-            new("AddToOrderByAscending", "Grid Column Ascending", true, null, ShortcutKey: "Grid Shortcut Add Ascending"),
-            new("AddToOrderByDescending", "Grid Column Descending", true, null, ShortcutKey: "Grid Shortcut Add Descending"),
+            new("action.Console.TableResult.ColumnSortAddAsc", "Grid Column Ascending", true, null, ShortcutKey: "Grid Shortcut Add Ascending"),
+            new("action.Console.TableResult.ColumnSortAddDesc", "Grid Column Descending", true, null, ShortcutKey: "Grid Shortcut Add Descending"),
         ]),
-        new("LocalFilter", "Grid Column Local Filter", true, null),
-        new("ClearSort", "Grid Column Clear Sort", true, "Grid Column Clear Sort Disabled Reason",
+        new("action.Console.TableResult.ColumnLocalFilter", "Grid Column Local Filter", true, null),
+        new("action.Console.TableResult.ColumnSortReset", "Grid Column Clear Sort", true, "Grid Column Clear Sort Disabled Reason",
             ShortcutKey: "Grid Shortcut Clear Sort", RequiresActiveOrder: true),
-        new("HighlightLanguage", "Grid Column Highlight Language", false, "Grid Column Highlight Language Disabled Reason"),
+        new("action.Console.TableResult.ChangeColumnLanguage", "Grid Column Highlight Language", false, "Grid Column Highlight Language Disabled Reason"),
         new("ChangeDisplayType", "Grid Column Change Display Type", false,
             "Grid Column Change Display Type Disabled Reason", HasSubmenu: true),
     ];

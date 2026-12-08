@@ -49,6 +49,51 @@ public sealed class GridParityTests
         }
     }
 
+    private static readonly string[] DeprecatedActionKeys =
+    [
+        "ResetColumnWidth",
+        "ClearSort",
+        "AddToSort",
+        "AddToOrderByAscending",
+        "AddToOrderByDescending",
+        "FitColumnWidth",
+        "FitColumnWidthToViewport",
+        "HighlightLanguage",
+        "LocalFilter",
+    ];
+
+    private static readonly string[] RealActionKeys =
+    [
+        "action.ResetColumnsWidth",
+        "action.Console.TableResult.ColumnSortReset",
+        "action.Console.TableResult.ColumnSortAddAsc",
+        "action.Console.TableResult.ColumnSortAddDesc",
+        "action.FitColumnWidthToViewport",
+        "action.Console.TableResult.ChangeColumnLanguage",
+        "action.Console.TableResult.ColumnLocalFilter",
+    ];
+
+    [Fact]
+    public void 菜单项键使用官方实名旧推测键与未证实透视项不再出现()
+    {
+        var allKeys = ColumnHeaderMenuItem.Items
+            .SelectMany(static item => item.IsGroupHeader ? item.Children.Prepend(item) : new[] { item })
+            .Select(static item => item.Key)
+            .ToArray();
+
+        foreach (var deprecated in DeprecatedActionKeys)
+        {
+            Assert.DoesNotContain(deprecated, allKeys);
+        }
+
+        foreach (var real in RealActionKeys)
+        {
+            Assert.Contains(real, allKeys);
+        }
+
+        Assert.DoesNotContain("PivotValues", allKeys);
+    }
+
     [Fact]
     public void 单击列头只选列不触发排序()
     {

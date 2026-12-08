@@ -203,7 +203,7 @@ public sealed class GridHeaderOrderRuleTests
         var leaves = ColumnHeaderMenuItem.AllLeaves;
         var disabled = leaves.Where(static item => !item.Enabled).ToArray();
 
-        Assert.Equal(new[] { "HighlightLanguage", "ChangeDisplayType" },
+        Assert.Equal(new[] { "action.Console.TableResult.ChangeColumnLanguage", "ChangeDisplayType" },
             disabled.Select(static item => item.Key).ToArray());
         foreach (var item in disabled)
         {
@@ -219,7 +219,7 @@ public sealed class GridHeaderOrderRuleTests
     [Fact]
     public void 无排序时清除排序置灰且有原因有排序时可点()
     {
-        var clearSort = ColumnHeaderMenuItem.AllLeaves.First(static item => item.Key == "ClearSort");
+        var clearSort = ColumnHeaderMenuItem.AllLeaves.First(static item => item.Key == "action.Console.TableResult.ColumnSortReset");
 
         Assert.True(clearSort.RequiresActiveOrder);
         Assert.False(clearSort.IsEffectiveEnabled(hasActiveOrder: false));

@@ -1,0 +1,404 @@
+action.ColumnAction.Visibility.column.text
+    zh: 列
+    en: Column
+action.ColumnAction.Visibility.columns.text
+    zh: 列
+    en: Columns
+action.ColumnAction.Visibility.hide.text
+    zh: 隐藏
+    en: Hide
+action.ColumnAction.Visibility.show.text
+    zh: 显示
+    en: Show
+action.Console.TableResult.AddColumn.text
+    zh: 添加列
+    en: Add Column
+action.Console.TableResult.AddRow.text
+    zh: 添加行
+    en: Add Row
+action.Console.TableResult.AggregateView.Widget.text
+    zh: 显示所有聚合器
+    en: Show All Aggregators
+action.Console.TableResult.AggregateView.text
+    zh: 显示聚合视图
+    en: Show Aggregate View
+action.Console.TableResult.ChangeCellEditorFileEncoding.text
+    zh: 更改编码…
+    en: Change Encoding\u2026
+action.Console.TableResult.ChangeColumnLanguage.text
+    zh: 设置高亮显示语言…
+    en: Set Highlighting Language\u2026
+action.Console.TableResult.ClearCell.text
+    zh: 清除字段
+    en: Clear Field
+action.Console.TableResult.CloneColumn.text
+    zh: 克隆列
+    en: Clone Column
+action.Console.TableResult.CloneRow.text
+    zh: 克隆行
+    en: Clone Row
+action.Console.TableResult.ColumnLocalFilter.text
+    zh: 设置本地筛选器
+    en: Set Local Filter
+action.Console.TableResult.ColumnLocalFilterClearAll.text
+    zh: 清除所有列的本地筛选器
+    en: Clear Local Filter For All Columns
+action.Console.TableResult.ColumnLocalFilterToggle.text
+    zh: 启用本地筛选器
+    en: Enable Local Filter
+action.Console.TableResult.ColumnLocalFilterWithCell.text
+    zh: 按单元值进行本地筛选
+    en: Local Filter By Cell Value
+action.Console.TableResult.ColumnSortAddAsc.text
+    zh: 添加升序
+    en: Add Ascending
+action.Console.TableResult.ColumnSortAddDesc.text
+    zh: 添加降序
+    en: Add Descending
+action.Console.TableResult.ColumnSortAsc.text
+    zh: 升序
+    en: Ascending
+action.Console.TableResult.ColumnSortDesc.text
+    zh: 降序
+    en: Descending
+action.Console.TableResult.ColumnSortReset.text
+    zh: 清除排序
+    en: Clear Sorting
+action.Console.TableResult.ColumnVisibility.text
+    zh: 显示/隐藏列
+    en: Show/Hide Columns
+action.Console.TableResult.ColumnsList.CopyNames.multiple.text
+    zh: 复制{0,choice,0\#名称|1\#名称|2\#名称}
+    en: Copy {0,choice,0#Names|1#Name|2#Names}
+action.Console.TableResult.ColumnsList.CopyNames.text
+    zh: 复制名称
+    en: Copy Names
+action.Console.TableResult.ColumnsList.CopyNamesAndTypes.multiple.text
+    zh: 复制{0,choice,0\#名称和类型|1\#名称和类型|2\#名称和类型}
+    en: Copy {0,choice,0#Names and Types|1#Name and Type|2#Names and Types}
+action.Console.TableResult.ColumnsList.CopyNamesAndTypes.text
+    zh: 复制名称和类型
+    en: Copy Names and Types
+action.Console.TableResult.ColumnsList.PinSelected.text
+    zh: 固定列
+    en: Pin Columns
+action.Console.TableResult.ColumnsList.PinUpToHere.text
+    zh: 将此列及之前的列固定
+    en: Pin Columns Up to Here
+action.Console.TableResult.ColumnsList.RestoreOriginalOrder.text
+    zh: 恢复原始顺序
+    en: Restore Original Order
+action.Console.TableResult.ColumnsList.UnpinAll.text
+    zh: 取消固定所有列
+    en: Unpin All Columns
+action.Console.TableResult.ColumnsList.UnpinSelected.text
+    zh: 取消固定列
+    en: Unpin Columns
+action.Console.TableResult.ColumnsList.text
+    zh: 管理列…
+    en: Manage Columns\u2026
+action.Console.TableResult.CompareCells.text
+    zh: 比较单元…
+    en: Compare Cells\u2026
+action.Console.TableResult.Copy.Csv.Settings.text
+    zh: 配置 CSV 格式…
+    en: Configure CSV Formats\u2026
+action.Console.TableResult.Copy.text
+    zh: 复制
+    en: Copy
+action.Console.TableResult.Copy.with.extractor.text
+    zh: 使用数据提取器复制({0})
+    en: Copy Using Data Extractor ({0})
+action.Console.TableResult.CopyAggregatorResult.text
+    zh: 复制聚合结果
+    en: Copy Aggregation Result
+action.Console.TableResult.CopyColumnName.text
+    zh: 复制列名称
+    en: Copy Column Name
+action.Console.TableResult.CountRows.text
+    zh: 行计数
+    en: Count Rows
+action.Console.TableResult.Csv.SetFirstRowIsHeader.text
+    zh: 第一行为标头
+    en: First Row Is Header
+action.Console.TableResult.CustomizeGridFloatingToolbar.text
+    zh: 自定义此工具栏
+    en: Customize This Toolbar
+action.Console.TableResult.DeleteColumns.text
+    zh: 删除所选列
+    en: Delete Selected Columns
+action.Console.TableResult.DeleteRows.text
+    zh: 删除所选行
+    en: Delete Selected Rows
+action.Console.TableResult.DisableAllAggregators.text
+    zh: 禁用所有聚合器
+    en: Disable All Aggregators
+action.Console.TableResult.DisableGridFloatingToolbar.text
+    zh: 禁用此工具栏
+    en: Disable This Toolbar
+action.Console.TableResult.DisplayType.Detect.text
+    zh: 检测
+    en: Detect
+action.Console.TableResult.DisplayType.Hex.ASCII.text
+    zh: 十六进制和 ASCII
+    en: Hex and ASCII
+action.Console.TableResult.DisplayType.Hex.text
+    zh: 十六进制
+    en: Hex
+action.Console.TableResult.DisplayType.Number.text
+    zh: 数字
+    en: Number
+action.Console.TableResult.DisplayType.SwappedUUID.text
+    zh: time-low 和 time-high 互换的 UUID
+    en: UUID with time-low and time-high swapped
+action.Console.TableResult.DisplayType.Text.text
+    zh: 文本
+    en: Text
+action.Console.TableResult.DisplayType.Timestamp.Microseconds.text
+    zh: 时间戳(微秒)
+    en: Timestamp (Microseconds)
+action.Console.TableResult.DisplayType.Timestamp.Milliseconds.text
+    zh: 时间戳(毫秒)
+    en: Timestamp (Milliseconds)
+action.Console.TableResult.DisplayType.Timestamp.Seconds.text
+    zh: 时间戳(秒)
+    en: Timestamp (Seconds)
+action.Console.TableResult.DisplayType.UUID.text
+    zh: UUID
+    en: UUID
+action.Console.TableResult.EditMaximized.ArrayGrid.ToggleHideDeleted.text
+    zh: 隐藏已删除的元素
+    en: Hide Deleted Elements
+action.Console.TableResult.EditMaximized.MoveToBottom.text
+    zh: 移至底部
+    en: Move to Bottom
+action.Console.TableResult.EditMaximized.MoveToRight.text
+    zh: 移至右侧
+    en: Move to Right
+action.Console.TableResult.EditMaximized.Record.ToggleLayout.text
+    zh: 更改布局
+    en: Change Layout
+action.Console.TableResult.EditMaximized.ToggleFormattedMode.text
+    zh: 切换格式
+    en: Toggle Formatting
+action.Console.TableResult.EditMaximized.ToggleSoftWrap.text
+    zh: 切换自动换行
+    en: Toggle Soft-Wrap
+action.Console.TableResult.EditValue.adjusted.text
+    zh: {0, choice, 0\#查看|1\#编辑}
+    en: {0,choice, 0#View|1#Edit}
+action.Console.TableResult.EditValue.text
+    zh: 编辑
+    en: Edit
+action.Console.TableResult.EditValueMaximized.text
+    zh: 显示值编辑器
+    en: Show Value Editor
+action.Console.TableResult.EnableAllAggregators.text
+    zh: 启用所有聚合器
+    en: Enable All Aggregators
+action.Console.TableResult.FindInGrid.text
+    zh: 在当前页面上查找
+    en: Find on Current Page
+action.Console.TableResult.FirstPage.text
+    zh: 第一页
+    en: First Page
+action.Console.TableResult.GoToAggregatorsScriptsDirectory.text
+    zh: 转到脚本目录
+    en: Go to Scripts Directory
+action.Console.TableResult.GoToExtractorsScriptsDirectory.text
+    zh: 转到脚本目录
+    en: Go to Scripts Directory
+action.Console.TableResult.GotoReferencedResult.text
+    zh: 转到引用的结果
+    en: Go to Referenced Result
+action.Console.TableResult.GotoReferencingResult.text
+    zh: 基准结果
+    en: Referencing Result
+action.Console.TableResult.Header.ChangeColumnLanguage.text
+    zh: 设置高亮显示语言…
+    en: Set Highlighting Language\u2026
+action.Console.TableResult.HideColumn.text
+    zh: 隐藏列
+    en: Hide Column
+action.Console.TableResult.HideColumns.text
+    zh: 隐藏列
+    en: Hide Columns
+action.Console.TableResult.HideEditMaximized.short.text
+    zh: 隐藏
+    en: Hide
+action.Console.TableResult.HideEditMaximized.text
+    zh: 隐藏值编辑器
+    en: Hide Value Editor
+action.Console.TableResult.HideOtherColumns.text
+    zh: 隐藏其他列
+    en: Hide Other Columns
+action.Console.TableResult.LastPage.text
+    zh: 最后一页
+    en: Last Page
+action.Console.TableResult.LoadFile.text
+    zh: 加载文件…
+    en: Load File\u2026
+action.Console.TableResult.LoadFullCellAction.Confirmation.text
+    zh: 已加载的某个单元包含大量数据，这可能会影响性能。是否继续?
+    en: One of the loaded cells contains a large amount of data, which may affect performance. Do you want to continue?
+action.Console.TableResult.LoadFullCellAction.ErrorCellLoading.text
+    zh: 无法加载单元值
+    en: Cannot load cell value
+action.Console.TableResult.MoveGridFloatingPaging.EditorToolbar.text
+    zh: 将此分页移至编辑器工具栏
+    en: Move This Paging To Editor Toolbar
+action.Console.TableResult.MoveGridFloatingPaging.GridCenter.text
+    zh: 将此分页移至中央
+    en: Move This Paging To Center
+action.Console.TableResult.MoveGridFloatingPaging.GridLeft.text
+    zh: 将此分页移至左侧
+    en: Move This Paging To Left
+action.Console.TableResult.MoveGridFloatingPaging.GridRight.text
+    zh: 将此分页移至右侧
+    en: Move This Paging To Right
+action.Console.TableResult.NextPage.text
+    zh: 下一页
+    en: Next Page
+action.Console.TableResult.PinColumn.text
+    zh: 固定列
+    en: Pin Column
+action.Console.TableResult.PinColumns.text
+    zh: 固定列
+    en: Pin Columns
+action.Console.TableResult.PinColumnsUpToHere.text
+    zh: 将此列及之前的列固定
+    en: Pin Columns Up to Here
+action.Console.TableResult.PreviousPage.text
+    zh: 上一页
+    en: Previous Page
+action.Console.TableResult.Reload.text
+    zh: 重新加载页面
+    en: Reload Page
+action.Console.TableResult.RenameColumn.text
+    zh: 重命名…
+    en: Rename\u2026
+action.Console.TableResult.ResetView.text
+    zh: 重置视图
+    en: Reset View
+action.Console.TableResult.RevertSelected.text
+    zh: 还原所选条目
+    en: Revert Selected
+action.Console.TableResult.SaveLobAsAction.AmbiguousQueryResult.text
+    zh: 查询结果不明确(收到 {0} 行)
+    en: ambiguous query result ({0} rows received)
+action.Console.TableResult.SaveLobAsAction.TableChanged.text
+    zh: 表已被更改
+    en: table has been changed
+action.Console.TableResult.ShowAllColumns.text
+    zh: 显示所有列
+    en: Show All Columns
+action.Console.TableResult.ShowDumpDialogGrid.text
+    zh: 导出数据…
+    en: Export Data\u2026
+action.Console.TableResult.ShowPaginationAction.text
+    zh: 分页
+    en: Pagination
+action.Console.TableResult.ShowRecordView.text
+    zh: 显示记录视图
+    en: Show Record View
+action.Console.TableResult.SwitchTo.TableView.text
+    zh: 切换到表
+    en: Switch to Table
+action.Console.TableResult.ToggleFilters.text
+    zh: 显示筛选器
+    en: Show Filter
+action.Console.TableResult.ToggleRecordView.text
+    zh: 记录视图
+    en: Record View
+action.Console.TableResult.Transpose.text
+    zh: 转置
+    en: Transpose
+action.Console.TableResult.UnpinAllColumns.text
+    zh: 取消固定所有列
+    en: Unpin All Columns
+action.Console.TableResult.UnpinColumn.text
+    zh: 取消固定列
+    en: Unpin Column
+action.Console.TableResult.UnpinColumns.text
+    zh: 取消固定列
+    en: Unpin Columns
+action.Console.TableResult.ViewAsExtractor.text
+    zh: 文本
+    en: Text
+action.Console.TableResult.ViewAsTable.text
+    zh: 表
+    en: Table
+action.Console.TableResult.ViewAsTreeTable.text
+    zh: 树
+    en: Tree
+action.DecreaseColumnWidth.text
+    zh: 缩小所选列的范围
+    en: Narrow Down Selected Columns
+action.FitColumnWidthToViewport.text
+    zh: 使列适应窗口
+    en: Fit Columns to Window
+action.IncreaseColumnWidth.text
+    zh: 展开所选列
+    en: Expand Selected Columns
+action.ResetColumnsWidth.text
+    zh: 重置列宽
+    en: Reset Columns Width
+action.TableResult.SelectColumn.text
+    zh: 选择列
+    en: Select Column
+action.ToggleTableViewColorBooleanColumnsAction.text
+    zh: 颜色布尔列
+    en: Color Boolean Columns
+action.ToggleTableViewColorPerColumnAction.text
+    zh: 每列独立
+    en: Each Column Independently
+group.Console.TableResult.AutoRefresh.text
+    zh: 自动刷新
+    en: Auto-Refresh
+group.Console.TableResult.ChangePageSize.text
+    zh: 更改页面大小
+    en: Change Page Size
+group.Console.TableResult.ChooseExtractor.Group.text
+    zh: 提取程序
+    en: Extractors
+group.Console.TableResult.ChooseExtractor.text
+    zh: 更改数据提取程序
+    en: Change Data Extractor
+group.Console.TableResult.ColumnDisplayTypeChange.text
+    zh: 更改显示类型
+    en: Change Display Type
+group.Console.TableResult.ColumnHeaderPopup.text
+    zh: 结果标题
+    en: Results Header
+group.Console.TableResult.ColumnLocalFilterGroup.text
+    zh: 表结果本地筛选器
+    en: Table Result Local Filter
+group.Console.TableResult.ColumnSortingActions.text
+    zh: 排序
+    en: Sort
+group.Console.TableResult.ColumnsList.PinActions.text
+    zh: 列固定
+    en: Column Pinning
+group.Console.TableResult.ColumnsList.Popup.text
+    zh: 管理列弹出窗口
+    en: Manage Columns Popup
+group.Console.TableResult.GoTo.text
+    zh: 转到
+    en: Go To
+group.Console.TableResult.Options.text
+    zh: 显示选项菜单
+    en: Show Options Menu
+group.Console.TableResult.PasteError.multiple.text
+    zh: 粘贴数据时发生了 {0} 个错误
+    en: {0} errors occurred while pasting data
+group.Console.TableResult.PasteFormat.text
+    zh: 粘贴格式
+    en: Paste Format
+group.Console.TableResult.PopupGroup.text
+    zh: 结果
+    en: Results
+group.Console.TableResult.ViewAs.text
+    zh: 查看形式
+    en: View as
+
+共 134 条

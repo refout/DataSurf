@@ -49,7 +49,7 @@ public sealed class GridHeaderSelectionUiTests
         var disabled = leaves.Where(static item => !item.Enabled).ToArray();
 
         Assert.Equal(
-            new[] { "HighlightLanguage", "ChangeDisplayType" },
+            new[] { "action.Console.TableResult.ChangeColumnLanguage", "ChangeDisplayType" },
             disabled.Select(static item => item.Key).ToArray());
         foreach (var item in disabled)
         {
@@ -65,7 +65,7 @@ public sealed class GridHeaderSelectionUiTests
     [Fact]
     public void 无排序时清除排序置灰且原因非空有排序时可点()
     {
-        var clearSort = ColumnHeaderMenuItem.AllLeaves.First(static item => item.Key == "ClearSort");
+        var clearSort = ColumnHeaderMenuItem.AllLeaves.First(static item => item.Key == "action.Console.TableResult.ColumnSortReset");
 
         Assert.False(clearSort.IsEffectiveEnabled(hasActiveOrder: false));
         Assert.False(string.IsNullOrWhiteSpace(clearSort.DisableReason));

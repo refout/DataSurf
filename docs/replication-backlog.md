@@ -74,7 +74,7 @@
 | D23 | 分页位置四选（网格底部 / 左下角 / 右下角浮动 / 数据编辑器工具栏）；每页预设 1 / 4 / 10 / 100 / 500 / 1,000 / All / Custom…；底部 `Change Default: 500` | 分页线 + `UiSettings` | 已合并 #107（默认每页 100→500） |
 | D24 | 布尔「文本」模式真值白点区分 `true` / `false`；编辑期 Space 切换与 `f`/`t`/`d`/`n` 作弊键；`g`/`c` 按生成列状态生效 | 网格编辑器线 + `Core/Editing/ColumnEditPolicy` | 已合并 #105；g/c 建模已合并 #115 |
 | D25 | 设置页三组：数据排序（通过 ORDER BY 排序 / 按数字主键排序表 升·降 / 添加列到排序中 Alt+点击）、数据修改（立即提交更改）、自定义日期时间格式（7 类 + 日期模式链接） | `Shell/Settings/Pages/` + `UiSettings` + `Core/Values/TemporalDisplay.cs` | 已合并 #108；带时区的时间 / 时区两类已合并 #114 |
-| D27 | 列头菜单条目集：实拍 7 项已齐（含固定列两条，`ColumnHeaderMenu.cs:28-29` 已接线）；多出 10 项来源为推测待裁；「管理列…」已接通 | `Core/Results/GridParity/ColumnHeaderMenu.cs` | 部分：条目集待裁；管理列面板已合并 #113 |
+| D27 | 列头菜单条目集：实拍 7 项已齐（含固定列两条，`ColumnHeaderMenu.cs` 已接线）；原记推测的列头动作已按官方资源键实名收口（实名来源：`docs/datagrip-grid-actions-20261208.md`，对照见 `datagrip-doc-deltas.md` D27）；`PivotValues` 未证实，已从菜单移除；「管理列…」已接通 | `Core/Results/GridParity/ColumnHeaderMenu.cs` | 部分：置灰未落地项待实拍；管理列面板已合并 #113 |
 
 D26（自定义数字格式默认值 `.` / 空 / `Infinity` / `NaN`）与实拍一致，不改，仅留档。
 

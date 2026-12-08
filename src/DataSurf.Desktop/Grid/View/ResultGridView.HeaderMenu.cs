@@ -77,6 +77,29 @@ internal sealed partial class ResultGridView
         items.Add(item);
     }
 
+    /// <summary>
+    /// 已接线的表头动作键集合，与下方 <see cref="InvokeHeaderMenuItem"/> 的 switch 分支一一对应；
+    /// 无头测试据此校验可点菜单项逐个可达、派发里没有悬空分支。新增 / 改名分支时必须同步维护本集合。
+    /// </summary>
+    internal static IReadOnlyCollection<string> WiredHeaderMenuKeys { get; } =
+    [
+        "CopyColumnName",
+        "SelectColumn",
+        "FreezeColumn",
+        "FreezeThroughColumn",
+        "HideColumn",
+        "HideOtherColumns",
+        "ManageColumns",
+        "action.FitColumnWidthToViewport",
+        "action.ResetColumnsWidth",
+        "OrderAscending",
+        "OrderDescending",
+        "action.Console.TableResult.ColumnSortAddAsc",
+        "action.Console.TableResult.ColumnSortAddDesc",
+        "action.Console.TableResult.ColumnLocalFilter",
+        "action.Console.TableResult.ColumnSortReset",
+    ];
+
     /// <summary>把表头菜单项键映射到真实动作；下标失效时给确定提示，不做假动作。</summary>
     private void InvokeHeaderMenuItem(string key, int index)
     {
@@ -107,10 +130,10 @@ internal sealed partial class ResultGridView
             case "ManageColumns":
                 RaiseManageColumnsEntry();
                 break;
-            case "FitColumnWidthToViewport":
+            case "action.FitColumnWidthToViewport":
                 FitColumnWidthToViewport(index);
                 break;
-            case "ResetColumnWidth":
+            case "action.ResetColumnsWidth":
                 ResetCurrentColumnWidth();
                 break;
             case "OrderAscending":
@@ -119,16 +142,16 @@ internal sealed partial class ResultGridView
             case "OrderDescending":
                 SortDirectionRequested?.Invoke(index, true, SortTriggerKind.Explicit);
                 break;
-            case "AddToOrderByAscending":
+            case "action.Console.TableResult.ColumnSortAddAsc":
                 AddLocalSort(index, descending: false);
                 break;
-            case "AddToOrderByDescending":
+            case "action.Console.TableResult.ColumnSortAddDesc":
                 AddLocalSort(index, descending: true);
                 break;
-            case "LocalFilter":
+            case "action.Console.TableResult.ColumnLocalFilter":
                 OpenHeaderFilter(index);
                 break;
-            case "ClearSort":
+            case "action.Console.TableResult.ColumnSortReset":
                 HandleClearSort();
                 break;
             default:
