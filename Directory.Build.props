@@ -21,14 +21,4 @@
     <EnableAotAnalyzer>true</EnableAotAnalyzer>
   </PropertyGroup>
 
-  <!--
-    IDE0130（命名空间与目录结构一致，dotnet_style_namespace_match_folder）依赖 RootNamespace
-    与 ProjectDir 两个属性；这两个值默认只有 IDE 提供，命令行构建（dotnet build / format）
-    拿不到，规则会静默失效。显式声明后 CI 才真正校验。
-  -->
-  <ItemGroup>
-    <CompilerVisibleProperty Include="RootNamespace" />
-    <CompilerVisibleProperty Include="ProjectDir" />
-  </ItemGroup>
-
 </Project>
