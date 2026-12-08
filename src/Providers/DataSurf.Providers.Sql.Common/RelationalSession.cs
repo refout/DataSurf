@@ -21,6 +21,12 @@ public abstract class RelationalSession : IDbSession
     /// <summary>显式事务；为 null 表示在自动提交模式。所有执行都走同一个事务对象。</summary>
     private DbTransaction? _transaction;
 
+    /// <summary>
+    /// 会话是否已关闭。关闭后排队的操作按取消处理、在飞的操作不再归还信号量，
+    /// 避免「连接后立刻断开」时快照任务碰到已释放的门闩把进程带走。
+    /// </summary>
+    private volatile bool _disposed;
+
     protected RelationalSession(DbConnection connection, ProviderDescriptor descriptor, bool readOnly)
     {
         _connection = connection;
@@ -336,6 +342,8 @@ public abstract class RelationalSession : IDbSession
 
     public async ValueTask DisposeAsync()
     {
+        _disposed = true;
+
         if (_transaction is not null)
         {
             try
@@ -352,13 +360,29 @@ public abstract class RelationalSession : IDbSession
         }
 
         await _connection.DisposeAsync();
-        _gate.Dispose();
+
+        // 门闩不参与 Dispose：SemaphoreSlim 只要不碰 AvailableWaitHandle 就没有非托管资源，
+        // 关掉它反而会让在飞的操作归还计数时抛 ObjectDisposedException。
         GC.SuppressFinalize(this);
     }
 
     private async Task<T> GuardAsync<T>(Func<Task<T>> action, CancellationToken cancellationToken)
     {
-        await _gate.WaitAsync(cancellationToken);
+        if (_disposed)
+        {
+            throw new ProviderException(ProviderErrorKind.Cancelled, "会话已关闭");
+        }
+
+        try
+        {
+            await _gate.WaitAsync(cancellationToken);
+        }
+        catch (ObjectDisposedException)
+        {
+            // 排队期间会话被关闭：按取消处理，不让裸异常落到未观察的任务上
+            throw new ProviderException(ProviderErrorKind.Cancelled, "会话已关闭");
+        }
+
         try
         {
             return await action();
@@ -368,9 +392,36 @@ public abstract class RelationalSession : IDbSession
             // 元数据读取和连接中断也走同一条翻译路径，界面才能显示行内原因而不是整个进程退出
             throw Translate(ex);
         }
+        catch (ObjectDisposedException)
+        {
+            // 连接在操作中途被关闭：同样按取消处理
+            throw new ProviderException(ProviderErrorKind.Cancelled, "会话已关闭");
+        }
         finally
         {
+            ReleaseGate();
+        }
+    }
+
+    /// <summary>归还门闩计数；会话已关闭时直接跳过，重复归还不抛。</summary>
+    private void ReleaseGate()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        try
+        {
             _gate.Release();
+        }
+        catch (ObjectDisposedException)
+        {
+            // 与关闭并发时可能撞上，语义上等同于「已归还」
+        }
+        catch (SemaphoreFullException)
+        {
+            // 双归还保护：计数已经回到初值，说明另有释放路径，直接放过
         }
     }
 
