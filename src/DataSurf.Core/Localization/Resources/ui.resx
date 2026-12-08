@@ -4143,4 +4143,115 @@
   <data name="Connect Dialog Driver Prefix">
     <value>Driver:</value>
   </data>
+  <data name="Introspection Scope">
+    <value>Introspection Scope</value>
+  </data>
+  <data name="Idle Disconnect">
+    <value>Idle Disconnect</value>
+  </data>
+  <data name="Options Group Connection">
+    <value>Connection</value>
+  </data>
+  <data name="Options Group Introspection">
+    <value>Introspection</value>
+  </data>
+  <data name="Options Group Other">
+    <value>Other</value>
+  </data>
+  <data name="Options Switch Schema Label">
+    <value>Switch schema:</value>
+  </data>
+  <data name="Options Schema Control Auto">
+    <value>Automatic</value>
+  </data>
+  <data name="Options Schema Control Manual">
+    <value>Manual</value>
+  </data>
+  <data name="Options Schema Control Disabled">
+    <value>Disabled</value>
+  </data>
+  <data name="Options Keep Alive Label">
+    <value>Run keep-alive query each</value>
+  </data>
+  <data name="Options Seconds Suffix">
+    <value>sec.</value>
+  </data>
+  <data name="Options Auto Disconnect Label">
+    <value>Auto-disconnect after</value>
+  </data>
+  <data name="Options Single Database Mode">
+    <value>Single database mode</value>
+  </data>
+  <data name="Options Connection Mode Label">
+    <value>Session control:</value>
+  </data>
+  <data name="Options Connection Mode Single">
+    <value>Single shared session</value>
+  </data>
+  <data name="Options Connection Mode Multiple">
+    <value>Dedicated sessions</value>
+  </data>
+  <data name="Options Connection Mode Separate">
+    <value>Two sessions: shared and introspection</value>
+  </data>
+  <data name="Options Startup Script Label">
+    <value>Startup script:</value>
+  </data>
+  <data name="Options Auto Sync">
+    <value>Auto sync</value>
+  </data>
+  <data name="Options Introspection Level Label">
+    <value>Default level:</value>
+  </data>
+  <data name="Options Level Auto">
+    <value>Auto select</value>
+  </data>
+  <data name="Options Level 1">
+    <value>Level 1: Names only</value>
+  </data>
+  <data name="Options Level 2">
+    <value>Level 2: Skip sources</value>
+  </data>
+  <data name="Options Level 3">
+    <value>Level 3: Everything</value>
+  </data>
+  <data name="Options Source Loading Label">
+    <value>Load sources for:</value>
+  </data>
+  <data name="Options Source All">
+    <value>All schemas</value>
+  </data>
+  <data name="Options Source All Excl System">
+    <value>All excl. system schemas</value>
+  </data>
+  <data name="Options Source None">
+    <value>None</value>
+  </data>
+  <data name="Options Session Template Label">
+    <value>Use session template:</value>
+  </data>
+  <data name="Options Warn Outdated">
+    <value>Warn when editing outdated DDL</value>
+  </data>
+  <data name="Options Track Namespaces">
+    <value>Track databases/schemas creation and deletion</value>
+  </data>
+  <data name="Options Pre Introspected">
+    <value>Use pre-introspected objects for system catalogs that are not introspected</value>
+  </data>
+  <data name="Options External Data Label">
+    <value>Virtual objects and attributes:</value>
+  </data>
+  <data name="Options Browse">
+    <value>Browse…</value>
+  </data>
+  <data name="Options Code Style Label">
+    <value>Code style:</value>
+  </data>
+  <data name="Options Startup Script Placeholder">
+    <value>SQL executed after the connection is established, one per line; leave empty to skip.</value>
+  </data>
+  <data name="Options Session Template None">
+    <value>None</value>
+  </data>
 </root>

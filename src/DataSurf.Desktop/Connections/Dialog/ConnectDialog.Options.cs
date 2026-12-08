@@ -1,11 +1,19 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Layout;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Connections.Dialog;
 
-/// <summary>Options 分页：超时、时区、默认 schema、只读会话、自动提交、智能体访问、启动脚本、内省范围与空闲断开。</summary>
+/// <summary>
+/// Options 分页：按 DataSourceOptionsPanel 五组结构复刻（ev_b3f586e3…）。
+/// 连接组：只读、模式切换、时区、保活/自动断开超时、单库模式、连接模式、初始化脚本；
+/// 内省组：自动同步、内省级别、源加载、会话模板、过时告警、跟踪命名空间、预内省、外部模型数据；
+/// 其他组：代码风格。文档未展开的 DbOptionProvider 扩展项与平台面板（连接前步骤、会话模板面板）本轮不置占位。
+/// </summary>
 internal sealed partial class ConnectDialog
 {
-    private readonly TextBox _startupScript = Multiline(string.Empty, "连接建立后依次执行的 SQL，一行一条；留空不执行。");
+    private readonly TextBox _startupScript = Multiline(string.Empty, Ui.T("Options Startup Script Placeholder"));
     private readonly ComboBox _introspection = new()
     {
         ItemsSource = new[] { "默认", "当前 Schema", "全部" },
@@ -17,21 +25,119 @@ internal sealed partial class ConnectDialog
         SelectedIndex = 0,
     };
 
+    // 连接组（DataSourceOptionsPanel.kt:199-206）
+    private readonly ComboBox _schemaControl = new()
+    {
+        ItemsSource = new[]
+        {
+            Ui.T("Options Schema Control Auto"),
+            Ui.T("Options Schema Control Manual"),
+            Ui.T("Options Schema Control Disabled"),
+        },
+        SelectedIndex = 0,
+    };
+    private readonly CheckBox _keepAliveEnable = new() { Content = Ui.T("Options Keep Alive Label"), FontSize = 12 };
+    private readonly TextBox _keepAliveTimeout = new() { Width = 120, HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly CheckBox _autoCloseEnable = new() { Content = Ui.T("Options Auto Disconnect Label"), FontSize = 12 };
+    private readonly TextBox _autoCloseTimeout = new() { Width = 120, HorizontalAlignment = HorizontalAlignment.Left };
+    private readonly CheckBox _singleDatabaseMode = new() { Content = Ui.T("Options Single Database Mode"), FontSize = 12 };
+    private readonly ComboBox _connectionMode = new()
+    {
+        ItemsSource = new[]
+        {
+            Ui.T("Options Connection Mode Single"),
+            Ui.T("Options Connection Mode Multiple"),
+            Ui.T("Options Connection Mode Separate"),
+        },
+        SelectedIndex = 0,
+    };
+
+    // 内省组（DataSourceOptionsPanel.kt:209-215）
+    private readonly CheckBox _autoSync = new() { Content = Ui.T("Options Auto Sync"), FontSize = 12 };
+    private readonly ComboBox _introspectionLevel = new()
+    {
+        ItemsSource = new[]
+        {
+            Ui.T("Options Level Auto"),
+            Ui.T("Options Level 1"),
+            Ui.T("Options Level 2"),
+            Ui.T("Options Level 3"),
+        },
+        SelectedIndex = 0,
+    };
+    private readonly ComboBox _sourceLoading = new()
+    {
+        ItemsSource = new[]
+        {
+            Ui.T("Options Source All"),
+            Ui.T("Options Source All Excl System"),
+            Ui.T("Options Source None"),
+        },
+        SelectedIndex = 2, // 兜底 SourceLoading.NO_SOURCES
+    };
+    private readonly ComboBox _sessionTemplate = new()
+    {
+        ItemsSource = new[] { Ui.T("Options Session Template None") },
+        SelectedIndex = 0,
+    };
+    private readonly CheckBox _warnOutdated = new() { Content = Ui.T("Options Warn Outdated"), FontSize = 12 };
+    private readonly CheckBox _trackNamespaces = new() { Content = Ui.T("Options Track Namespaces"), FontSize = 12 };
+    private readonly CheckBox _useMiniCat = new() { Content = Ui.T("Options Pre Introspected"), FontSize = 12 };
+    private readonly TextBox _externalModelData = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
+
+    // 其他组（DataSourceOptionsPanel.kt:217-223）
+    private readonly ComboBox _codeStyle = new()
+    {
+        ItemsSource = Array.Empty<string>(),
+        SelectedIndex = -1,
+    };
+
     private ScrollViewer BuildOptionsPage() => Page(
-            Section("超时"),
-            Pair("连接超时", _connectTimeout, "命令超时", _commandTimeout, 150),
-            Row("时区", _timeZone),
-            Divider(),
-            Section("会话"),
-            Row("默认 schema", _defaultSchema),
-            Note("默认 schema 仅记录在本机草稿，连接后在结构树里切换。"),
-            _optionsReadOnly,
-            _autocommit,
-            _allowAgent,
-            Divider(),
-            Section("启动与内省"),
-            Row("启动脚本", _startupScript),
-            Pair("内省范围", _introspection, "空闲断开", _idleDisconnect, 150));
+        Section(Ui.T("Options Group Connection")),
+        _readOnly,
+        Row(Ui.T("Options Switch Schema Label"), _schemaControl),
+        Row(Ui.T("Time Zone"), _timeZone),
+        TimedToggle(_keepAliveEnable, _keepAliveTimeout),
+        TimedToggle(_autoCloseEnable, _autoCloseTimeout),
+        _singleDatabaseMode,
+        Row(Ui.T("Options Connection Mode Label"), _connectionMode),
+        Pair(Ui.T("Connect Timeout"), _connectTimeout, Ui.T("Command Timeout"), _commandTimeout, 150),
+        Row(Ui.T("Options Startup Script Label"), _startupScript),
+        Section(Ui.T("Options Group Introspection")),
+        _autoSync,
+        Row(Ui.T("Options Introspection Level Label"), _introspectionLevel),
+        Row(Ui.T("Options Source Loading Label"), _sourceLoading),
+        Row(Ui.T("Options Session Template Label"), _sessionTemplate),
+        _warnOutdated,
+        _trackNamespaces,
+        _useMiniCat,
+        PathRow(Ui.T("Options External Data Label"), _externalModelData),
+        Row(Ui.T("Default Schema"), _defaultSchema),
+        Pair(Ui.T("Introspection Scope"), _introspection, Ui.T("Idle Disconnect"), _idleDisconnect, 150),
+        Section(Ui.T("Options Group Other")),
+        Row(Ui.T("Options Code Style Label"), _codeStyle),
+        _optionsReadOnly,
+        _autocommit,
+        _allowAgent);
+
+    /// <summary>保活/自动断开：勾选框 + 时长输入框 + 秒后缀；时长框 18 列宽口径（columns(18)）。</summary>
+    private static Control TimedToggle(CheckBox enable, TextBox timeout)
+    {
+        var suffix = new TextBlock
+        {
+            Text = Ui.T("Options Seconds Suffix"),
+            VerticalAlignment = VerticalAlignment.Center,
+            Foreground = Palette.Muted,
+            Margin = new Thickness(4, 0, 0, 0),
+        };
+        return new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            VerticalAlignment = VerticalAlignment.Center,
+            Children = { enable, timeout, suffix },
+        };
+    }
 
     private static string IntrospectionValue(int index) => index switch
     {

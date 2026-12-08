@@ -162,4 +162,29 @@ public sealed class ConnectDialogLayoutHeadlessTests
 
         Assert.Equal("[]", report.Placeholder);
     }
+
+    [Fact]
+    public async Task OptionsPage_HasConnectionAndIntrospectionControls()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var dialog = CreateDialog();
+                dialog.Show();
+                dialog.Measure(new Size(996, 639));
+                dialog.Arrange(new Rect(0, 0, 996, 639));
+
+                var page = dialog.PageHostForTest(1);
+                var combos = WalkControls(page).OfType<ComboBox>().Count();
+                var checks = WalkControls(page).OfType<CheckBox>().Count();
+
+                return new { combos, checks, startup = dialog.StartupScriptField != null };
+            },
+            CancellationToken.None);
+
+        Assert.True(report.combos >= 7, $"选项页下拉不足：{report.combos}");
+        Assert.True(report.checks >= 5, $"选项页勾选框不足：{report.checks}");
+        Assert.True(report.startup);
+    }
 }
