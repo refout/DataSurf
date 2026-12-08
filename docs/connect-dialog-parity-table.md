@@ -70,15 +70,15 @@
 | 控件 | DataGrip 值（evidence id / 源码:行号） | 我们的实现（文件/常量） | 差异 |
 | --- | --- | --- | --- |
 | 驱动程序下拉 | 驱动图标 `driver.getIcon(0)`；`DataSourcesSideTab.java:490`（ev_c0257cd2…）；下拉内锁标记见 §8 图标清单 | `ConnectDialog.General.cs` 驱动下拉 | TODO：驱动图标 + 右侧锁标记 |
-| 连接类型分段（default / URL only） | 切换面板 `GridLayoutManager(1, 6)`；`DynamicJdbcUrlEditor.java:207`（ev_18d87695…）。分段构建在 `com.intellij.database.dataSource.url.ui.UtilsKt · createModelSwitcher`：分组 ≤3 用平台 `SegmentedButton`（`resizableColumn`，选中项 = activeGroupId，选中后 `selectGroup` + `commit(true)`）；分组 >3 降级 `ComboBox`；标签词条 `data.source.editor.connection.type.label`；布局 `RowLayout.PARENT_GRID`；`_vf_out2/.../url/ui/UtilsKt.kt:19-104`（ev_c65ff9f6…） | 未记录 | 源码确证：分段按钮；本端分段控件类型待对应 |
+| 连接类型分段（default / URL only） | 切换面板 `GridLayoutManager(1, 6)`；`DynamicJdbcUrlEditor.java:207`（ev_18d87695…）。分段构建在 `com.intellij.database.dataSource.url.ui.UtilsKt · createModelSwitcher`：分组 ≤3 用平台 `SegmentedButton`（`resizableColumn`，选中项 = activeGroupId，选中后 `selectGroup` + `commit(true)`）；分组 >3 降级 `ComboBox`；标签词条 `data.source.editor.connection.type.label`；布局 `RowLayout.PARENT_GRID`；`_vf_out2/.../url/ui/UtilsKt.kt:19-104`（ev_c65ff9f6…） | `BuildSegmented`（`ConnectDialog.Form.cs`）：默认 / 仅 URL 两段并排分段按钮，选中段浅底 + 边框；切换下标驱动服务器分组显隐 | 已落地；两项 ≤3 走分段控件，未用下拉 |
 | 主机 + 端口同排 | 强制配对：`isPair` 中 `host` 与 `port` 必配成一行；`...url.ui.ParametersLayoutUtils · isPair · _vf_out2/.../ParametersLayoutUtils.java:155-163`（ev_e0811df9…） | 未记录同排规则 | 源码确证：主机/端口同排 |
 | 同排列跨度 | 单行非 SMALL 字段 span 5；同排首字段 span 3；次字段有标签 span 1、无标签 span 2；`layoutComponent()`，`ParametersLayoutUtils.java:133-141`（ev_e0811df9…） | 未记录跨度 | TODO：主机 span 3、端口窄列 |
 | 字段分组 | `user`/`password` 移出参数面板；`host/port/project/...` 为 head，`role/database/schema` 为 tail；`:35-39`（ev_e0811df9…） | 未记录 | TODO：字段分组顺序 |
 | 身份验证行 | `myAuthPanel = JPanel(GridLayoutManager(2, 6, JBUI.emptyInsets(), -1, -1))`；`...url.ui.DatabaseAuthPanel · createAuthBox · _vf_out2/.../DatabaseAuthPanel.java:84`（ev_4e4a9ef8…） | 未记录 | TODO：认证面板 2×6 网格 |
 | 认证类型下拉 | 标签 `createLabelConstraints(0, 0, 标签宽)`；下拉 `createAlignedConstraints(0, 1, 5, 10)` 跨 5 列；`validateAuthPanel()`，`DatabaseAuthPanel.java:127-128`（ev_4e4a9ef8…） | 未记录 | TODO |
 | 用户 / 密码控件行 | 认证 widget 占整行 6 列：`createSimpleConstraints(1, 0, 6)`；`DatabaseAuthPanel.java:141`（ev_4e4a9ef8…） | `ConnectDialog.General.cs` 用户/密码 | 对应待核对 |
-| 密码 + 保存下拉同排 | `PasswordControl` 与 `StorageControl` 同排放置；`...url.ui.DatasourceAuthWidgetHelperKt · fillControlsAndReturnFocused · _vf_out2/.../DatasourceAuthWidgetHelperKt.kt:96-100`（ev_4f8cba52…） | `_savePassword`（`ConnectDialog.cs:51`） | 源码确证：密码与保存控件同排 |
-| 同排列划分 | 主控件列 0 跨 4；保存控件列 4 跨 2；`place()`，`DatasourceAuthWidgetHelperKt.kt:125,128`（ev_4f8cba52…） | 未记录列划分 | TODO：密码 4 列、保存 2 列 |
+| 密码 + 保存下拉同排 | `PasswordControl` 与 `StorageControl` 同排放置；`...url.ui.DatasourceAuthWidgetHelperKt · fillControlsAndReturnFocused · _vf_out2/.../DatasourceAuthWidgetHelperKt.kt:96-100`（ev_4f8cba52…） | `_saveStorage` 下拉（`ConnectDialog.cs`）：永久 / 本次会话，默认永久；`SavePassword` 布尔映射永久=true、会话=false | 已落地；保存为下拉，非勾选框 |
+| 同排列划分 | 主控件列 0 跨 4；保存控件列 4 跨 2；`place()`，`DatasourceAuthWidgetHelperKt.kt:125,128`（ev_4f8cba52…） | 密码主列 + 保存窄列 92（`SecondFieldWidth`，截图量测） | 已落地：主字段 / 保存窄列同排 |
 | 数据库字段 | 走参数面板 `UrlPropertiesPanel` → `ParametersLayoutUtils` 布局；`...url.ui.UrlPropertiesPanel · buildComponent · _vf_out2/.../UrlPropertiesPanel.java:81,97,101,172-175`（ev_ac837b4b…） | 未记录 | TODO |
 | URL 多行框 | `EditorTextField` + `ExpandableEditorSupport`；`DynamicJdbcUrlEditor.java:273-274`；URL 子面板 `GridLayoutManager(2, 6)`、`setVGap(0)`；`:317-318`（ev_18d87695…） | 未记录多行框 | TODO：URL 多行编辑 |
 | URL 下方灰字提示 | `JBBox(1)` 横向盒：小字号标签 + `Box.createVerticalStrut(4)`；词条 `data.source.editor.url.ad`（带认证）/ 避免凭据警告词条；`:324-336`（ev_18d87695…） | 未记录提示行 | TODO：提示行上方 4px 撑杆 |
@@ -173,8 +173,8 @@
 | --- | --- | --- | --- |
 | 底部公共条结构 | Kotlin UI DSL `panel { row { ... } }` 单 row；`intellij.database.impl.jar · ...dataSource.ui.DataSourceTestConnectionComponent · 构造器 · _vf_out2/.../DataSourceTestConnectionComponent.kt:50-61`（ev_399987e6…） | `ConnectDialog.TestConnection.cs` / `Test.cs` | TODO：单 row 底部条 |
 | 底部条边框 | `DriverInstantiateComponent.topPanelBorder`；`:66`（ev_399987e6…） | 未记录 | TODO |
-| 测试连接链接 | 链接 `gap(RightGap.SMALL)`；`:138`；状态图标同 SMALL 间距；`:142`（ev_399987e6…） | 测试连接入口 | TODO：链接右小间距 |
-| 驱动版本灰字 | 状态文字 cell；`:143-148`（ev_399987e6…） | 未记录版本灰字 | TODO |
+| 测试连接链接 | 链接 `gap(RightGap.SMALL)`；`:138`；状态图标同 SMALL 间距；`:142`（ev_399987e6…） | `ConnectDialog.TestConnection.cs` 底部条测试按钮；架构页正文内联重复测试连接行已删除，全对话框仅底部条一处 | 已落地：只留底部条左下入口 |
+| 驱动版本灰字 | 状态文字 cell；`:143-148`（ev_399987e6…） | `_testDriverVersion` 灰字挂在测试按钮旁；`DriverInfo.Describe` 读不到版本号时只显示驱动名，不显示「未知」 | 已落地 |
 | 右侧动作工具栏 | 右对齐 `align(RIGHT)`，mini 模式横向 toolbar；`:155-159`（ev_399987e6…） | 未记录 | TODO |
 | 回滚动作启用判据 | `setEnabledAndVisible(item.isModified())`；`DatabaseConfigEditorImpl · createResetAction · _vf_out/.../DatabaseConfigEditorImpl.java:1047,1069`（ev_b6989cb5…） | 未记录改动判据 | 源码确证：有改动才启用回滚 |
 | 确定 / 取消 / 应用(A) 三按钮 | 属平台对话框封装（`DatabaseConfigEditorImpl extends SettingsEditor<...>`，`DatabaseConfigEditorImpl.java:161`，ev_b6989cb5…），按钮本体与尺寸在平台 dialog wrapper，不在 database 插件代码内；本轮反编译范围未含平台 dialog 按钮类 | 未记录 | 未证实 · TODO：三按钮尺寸需查平台 dialog wrapper |
@@ -236,7 +236,7 @@
 ## 附录 B 未证实 / TODO 清单
 
 1. 截图量测已取得（见附录 D，源码无常量，仅作运行时对照）：单行框内部高中位数 26px、矮框 21px、标签起点 x=307、字段左界 371/372、整宽字段宽 592、主机宽 435、端口宽 92、字段右缘中位数、行间隙序列、左栏数据行间距 24.5–25.0px、图标轨暗像素列 12/40。
-2. 脚本未检出 · 仍 TODO：标签列宽 69px、图标栏宽 45、列表宽 248、左栏总宽 294。数据库表单源码同样无常量，需换控件边界检测口径复核，不得用早期人工提示值回填。
+2. 下列左栏/标签尺寸已由截图量测回填（附录 D，源码无常量，仅作运行时对照）：标签列宽 64、图标栏 45、列表 248、左栏总宽 293、列表行高 25、主字段 435、窄字段 92、矮框内部高 21。平台层页签/三按钮尺寸仍 TODO，见第 3 条。
 3. 平台层：`JBTabbedPane` 页签高度/间距/选中态；确定/取消/应用(A) 三按钮尺寸；平台 dialog 订阅 tracker / `isModified()` 刷新 Apply 启用的事件链（数据库侧判据链已补齐，见 §9）。
 4. 扩展层：SSH 子面板具体表单（由 `DataSourceSshPanelBridgeProvider.EP_NAME` 扩展提供，不在 DatabaseTools 模块 jar 内）；颜色选择下拉控件本体。
 5. 词条与截图文案的逐条对应（如「重写上方设置」灰字）只定位到 bundle key，未逐条核对中文渲染文案。
@@ -302,8 +302,21 @@ python tools/measure_connect_dialog.py
 | 左栏行间距序列 | [36.5,34.5,22.0,28.5,31.0,30.5,25.5,24.5,25.0,25.0,61.5,355.0] | 左侧 300px 暗文本投影成行 | 同上 `left_list_row_gaps` |
 | 图标轨暗像素列 | 12、40 | 最左 50px 暗像素列分布 | 同上 `icon_rail_columns` |
 
-### D.3 脚本未检出项
+### D.3 本轮落地的截图量测常量（源码无常量）
 
-标签列宽 69px、图标栏宽 45、列表宽 248、左栏总宽 294：当前白色区间 + 暗文本投影口径未能稳定检出，列入附录 B 第 2 条残留 TODO，不得用早期人工提示值回填。
+下列值来自 `tools/measure_connect_dialog.py` 对参考图的量测（`artifacts/connect-dialog-measure/e7a7d2a0-….json`、`f2e7cb93-….json`），属**截图量测**，不是反编译源码常量；源码侧标签宽取 preferred width 动态测宽（ev_ef540f48…）、列表宽取 `getItemWidth()` preferred width（ev_73b0b1cc…）。
+
+| 常量 | 量测值 | 推导 / 出处 |
+| --- | --- | --- |
+| 标签列宽 | 64px | 控件左缘 371 − 标签起点 307（e7a7…json `label_first_x`、字段左界） |
+| 主字段宽 | 435px | 主机/密码主字段白色区间（e7a7…json `right_fields[3]/[6].main_field`） |
+| 窄字段宽 | 92px | 端口/保存窄字段白色区间，右缘贴内容区右界 964（`right_fields[3]/[6].second_field`） |
+| 图标栏宽 | 45px | 参考图图标轨暗像素列 12/40，栏体到约 45（f2e7…json `icon_rail_columns`） |
+| 列表列宽 | 248px | 图标栏 45 之后到内容区左界 294/295；源码 `getItemWidth` 动态测宽，无常量 |
+| 左栏总宽 | 293px | 45 + 248 |
+| 列表行高 | 25px | 左栏数据行间距集中 24.5–25.0px（`left_list_row_gaps`）；源码未设 rowHeight |
+| 单行字段内部高 | 26px | 白色行带内部高中位数（`field_interior_height_median`） |
+| 矮框内部高 | 21px | URL 多行域 / 提示行矮白色带（`right_fields[7]/[8].interior_height`） |
+| 分组标题文字 | #6C707E 灰 | 参考图分组标题灰度口径；条目名称 #2B2F36 |
 
 汇总输出：`artifacts/connect-dialog-measure/summary.json`。

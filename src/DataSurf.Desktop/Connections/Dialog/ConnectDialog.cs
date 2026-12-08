@@ -48,7 +48,13 @@ internal sealed partial class ConnectDialog : Window
     private readonly TextBox _database = new() { Text = "postgres" };
     private readonly TextBox _user = new() { Text = "postgres" };
     private readonly TextBox _password = new() { PasswordChar = '•' };
-    private readonly CheckBox _savePassword = new() { Content = Ui.T("Save Password"), FontSize = 12, IsChecked = true, HorizontalAlignment = HorizontalAlignment.Left, HorizontalContentAlignment = HorizontalAlignment.Left };
+    private readonly ComboBox _saveStorage = new()
+    {
+        ItemsSource = new[] { Ui.T("Connect Dialog Storage Permanent"), Ui.T("Connect Dialog Storage Session") },
+        SelectedIndex = 0,
+        HorizontalAlignment = HorizontalAlignment.Left,
+        Width = ConnectDialogParity.SecondFieldWidth,
+    };
     private readonly TextBox _file = new() { PlaceholderText = "例如 D:\\data\\app.db" };
     private readonly TextBox _redisHost = new() { Text = "localhost" };
     private readonly TextBox _redisPort = new() { Text = "6379" };
@@ -100,7 +106,8 @@ internal sealed partial class ConnectDialog : Window
     private readonly StackPanel _proxyFields;
     private readonly PageTabStrip _nav;
     private readonly ScrollViewer[] _pages;
-    private readonly ComboBox _connectionType;
+    private Control? _connectionTypeSwitch;
+    private int _connectionTypeIndex;
     private readonly Button _applyButton;
     private bool _dirty;
 
@@ -163,17 +170,18 @@ internal sealed partial class ConnectDialog : Window
         _databases = databases;
         _currentDatabase = currentDatabase;
         _schemaLoader = schemaLoader;
-        _savePassword.IsChecked = savePassword;
+        _saveStorage.SelectedIndex = savePassword ? 0 : 1;
         _hiddenSchemas = new HashSet<string>(hiddenSchemas ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
         _dialogTitle = title ?? "连接到数据源";
         _openSession = openSession ?? (App.Host is { } host
             ? new Func<ConnectionProfile, Task<IDbSession>>(profile => host.OpenAsync(profile, CancellationToken.None))
             : null);
         Title = _dialogTitle;
-        Width = 980;
-        Height = 600;
-        MinWidth = 980;
-        MinHeight = 600;
+        // 对比画布尺寸 996×639（PR 并排对比图口径）；源码侧窗口尺寸无常量。
+        Width = 996;
+        Height = 639;
+        MinWidth = 996;
+        MinHeight = 639;
         CanResize = true;
         Background = Palette.Surface;
         TransparencyLevelHint = new[] { WindowTransparencyLevel.None };
@@ -219,20 +227,22 @@ internal sealed partial class ConnectDialog : Window
         }
 
         _name = new TextBox { Text = "本地", PlaceholderText = "连接名", HorizontalAlignment = HorizontalAlignment.Stretch };
-        _connectionType = new ComboBox
-        {
-            ItemsSource = new[] { Ui.T("Connect Connection Type Default"), Ui.T("Connect Connection Type Url Only") },
-            SelectedIndex = 0,
-            HorizontalAlignment = HorizontalAlignment.Left,
-            MinWidth = 120,
-        };
-        _connectionType.SelectionChanged += (_, _) => UpdateConnectionTypeVisibility();
+        _connectionTypeSwitch = BuildSegmented(
+            [Ui.T("Connect Connection Type Default"), Ui.T("Connect Connection Type Url Only")],
+            0,
+            index =>
+            {
+                _connectionTypeIndex = index;
+                UpdateConnectionTypeVisibility();
+                MarkDirty();
+            });
+        _saveStorage.SelectionChanged += (_, _) => MarkDirty();
 
-        _postgres = Group(Pair(Ui.T("Host"), _host, Ui.T("Port"), _port, 150));
+        _postgres = Group(Pair(Ui.T("Host"), _host, Ui.T("Port"), _port, ConnectDialogParity.SecondFieldWidth));
         _sqlite = Group(Row(Ui.T("Database File"), _file));
         _redis = Group(
-            Pair(Ui.T("Host"), _redisHost, Ui.T("Port"), _redisPort, 150),
-            Pair(Ui.T("Password (optional)"), _redisPassword, Ui.T("Database Number"), _redisDatabase, 150));
+            Pair(Ui.T("Host"), _redisHost, Ui.T("Port"), _redisPort, ConnectDialogParity.SecondFieldWidth),
+            Pair(Ui.T("Password (optional)"), _redisPassword, Ui.T("Database Number"), _redisDatabase, ConnectDialogParity.SecondFieldWidth));
 
         _sshPasswordRow = Row("跳板机口令", _sshPassword);
         var otpRow = Row("跳板机动态码", _sshOtp);
@@ -387,10 +397,10 @@ internal sealed partial class ConnectDialog : Window
         rightPane.Children.Add(navHost);
         rightPane.Children.Add(pageHost);
 
-        // 左栏按 0.3 比例（对照表 §1 OnePixelSplitter 0.3F）；图标窄栏 + 列表同处左栏，不留空白带。
+        // 左栏：图标栏 45 + 列表 248（截图量测，对照表附录 D）；右栏自适应。
         var body = new Avalonia.Controls.Grid
         {
-            ColumnDefinitions = new ColumnDefinitions(ConnectDialogParity.LeftPaneRatio + "*,*"),
+            ColumnDefinitions = new ColumnDefinitions(ConnectDialogParity.LeftPaneWidth + ",*"),
         };
         var leftAssembly = BuildLeftAssembly();
         Avalonia.Controls.Grid.SetColumn(leftAssembly, 0);
@@ -417,7 +427,7 @@ internal sealed partial class ConnectDialog : Window
             Close(new ConnectionEditResult(
                 profile,
                 SelectedHiddenSchemas,
-                _savePassword.IsChecked == true,
+                _saveStorage.SelectedIndex == 0,
                 DraftSnapshots(),
                 DeletedNames));
         };
@@ -518,7 +528,7 @@ internal sealed partial class ConnectDialog : Window
     /// <summary>连接类型为「仅 URL」时隐藏服务器分组，只保留多行 URL；默认类型按 provider 显示。</summary>
     private void UpdateConnectionTypeVisibility()
     {
-        var urlOnly = _connectionType.SelectedIndex == 1;
+        var urlOnly = _connectionTypeIndex == 1;
         _postgres.IsVisible = !urlOnly && IsServerBacked(ProviderId);
         _sqlite.IsVisible = !urlOnly && ProviderId.Equals("sqlite", StringComparison.OrdinalIgnoreCase);
         _redis.IsVisible = !urlOnly && ProviderId.Equals("redis", StringComparison.OrdinalIgnoreCase);
@@ -669,7 +679,7 @@ internal sealed partial class ConnectDialog : Window
             ConnectTimeoutSeconds: TimeoutValue(_connectTimeout),
             CommandTimeoutSeconds: CommandTimeoutValue(),
             TimeZone: ConnectionTimeZone(),
-            SavePassword: _savePassword.IsChecked == true,
+            SavePassword: _saveStorage.SelectedIndex == 0,
             AuthMethod: AuthMethodValue(_authMethod.SelectedIndex),
             JdbcUrl: Blank(_jdbcUrl.Text) ? null : _jdbcUrl.Text!.Trim(),
             StartupScript: Blank(_startupScript.Text) ? null : _startupScript.Text!.Trim(),

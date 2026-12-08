@@ -4,7 +4,7 @@ namespace DataSurf.Desktop.Connections.Dialog;
 
 /// <summary>
 /// 驱动只读信息：名称 + 版本。版本从已加载程序集的 <see cref="AssemblyName.Version"/> 读取，
-/// 不手写常量；程序集尚未加载（例如 AOT 裁剪掉某 provider）时显示「未知」，不伪造版本号。
+/// 不手写常量；程序集尚未加载（例如 AOT 裁剪掉某 provider）时只显示驱动名，不伪造版本号、不显示「未知」。
 /// </summary>
 internal static class DriverInfo
 {
@@ -20,16 +20,16 @@ internal static class DriverInfo
             ["redis"] = ("StackExchange.Redis", new[] { "StackExchange.Redis" }),
         };
 
-    /// <summary>生成 General 底部只读行文案，形如 <c>Npgsql 8.0</c>；读不到版本时为 <c>名称 未知</c>。</summary>
+    /// <summary>生成 General 底部只读行文案，形如 <c>Npgsql 8.0</c>；读不到版本时只返回 <c>Npgsql</c>。</summary>
     public static string Describe(string providerId)
     {
         if (!Catalog.TryGetValue(providerId, out var entry))
         {
-            return ProviderLabel(providerId) + " 未知";
+            return ProviderLabel(providerId);
         }
 
         var version = ResolveVersion(entry.Assemblies);
-        return version is null ? entry.Name + " 未知" : entry.Name + " " + version;
+        return version is null ? entry.Name : entry.Name + " " + version;
     }
 
     /// <summary>自检用：返回驱动显示名；未登记的 provider 返回原样 id。</summary>

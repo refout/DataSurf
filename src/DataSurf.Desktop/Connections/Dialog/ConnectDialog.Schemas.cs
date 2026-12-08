@@ -32,8 +32,6 @@ internal sealed partial class ConnectDialog
     private StackPanel? _schemaTreeHost;
     private TextBox? _schemaSearch;
     private TextBlock? _schemaTemplateHint;
-    private TextBlock? _schemaTestResult;
-    private TextBlock? _schemaDriverVersion;
 
     private readonly TextBox _schemasPattern = new()
     {
@@ -43,6 +41,7 @@ internal sealed partial class ConnectDialog
 
     private readonly TextBox _objectFilter = new()
     {
+        PlaceholderText = "[]",
         HorizontalAlignment = HorizontalAlignment.Stretch,
     };
 
@@ -58,14 +57,20 @@ internal sealed partial class ConnectDialog
 
         var patternRow = BuildFilterRow(Ui.T("Schemas Pattern Label"), _schemasPattern);
         var filterRow = BuildFilterRow(Ui.T("Schemas Object Filter Label"), _objectFilter);
-        var testRow = BuildSchemaTestRow();
+
+        // 底部条：架构模式 / 对象筛选器两行，内边距 8/12/8/12（schemas.md DataSourceSchemasPanel:179-182）。
+        var bottomBar = new Border
+        {
+            Padding = new Thickness(12, 8, 12, 8),
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(0, 1, 0, 0),
+            Child = new StackPanel { Spacing = 8, Children = { patternRow, filterRow } },
+        };
 
         var panel = new StackPanel { Spacing = 12, Margin = new Thickness(16) };
         panel.Children.Add(toolbar);
         panel.Children.Add(_schemaTreeHost);
-        panel.Children.Add(patternRow);
-        panel.Children.Add(filterRow);
-        panel.Children.Add(testRow);
+        panel.Children.Add(bottomBar);
 
         return new ScrollViewer
         {
@@ -614,7 +619,11 @@ internal sealed partial class ConnectDialog
 
     private Avalonia.Controls.Grid BuildFilterRow(string label, TextBox field)
     {
-        var grid = new Avalonia.Controls.Grid { ColumnDefinitions = new ColumnDefinitions("110,*,32") };
+        // 标签列按最宽标签自适应，避免「架构模式(D):」「对象筛选器(D):」的快捷键字母被列宽截断。
+        var grid = new Avalonia.Controls.Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("Auto,*,32"),
+        };
         var labelBlock = new TextBlock
         {
             Text = label,
@@ -622,7 +631,7 @@ internal sealed partial class ConnectDialog
             VerticalAlignment = VerticalAlignment.Center,
             FontSize = 12,
             Foreground = Palette.Muted,
-            Margin = new Thickness(0, 0, 8, 0),
+            Margin = new Thickness(0, 0, ConnectDialogParity.LabelRightInset, 0),
         };
         Avalonia.Controls.Grid.SetColumn(labelBlock, 0);
 
@@ -681,55 +690,6 @@ internal sealed partial class ConnectDialog
 
         flyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedLeft, Content = panel };
         flyout.ShowAt(anchor);
-    }
-
-    // ---------------- 测试连接行 ----------------
-
-    private StackPanel BuildSchemaTestRow()
-    {
-        var link = new Button
-        {
-            Content = Ui.T("Test Connection"),
-            Background = Brushes.Transparent,
-            BorderThickness = new Thickness(0),
-            Foreground = Palette.Accent,
-            Padding = new Thickness(0),
-            HorizontalAlignment = HorizontalAlignment.Left,
-        };
-        link.Click += async (_, _) => await RunSchemaTestAsync();
-
-        _schemaDriverVersion = new TextBlock
-        {
-            FontSize = 11,
-            Foreground = Palette.Faint,
-            VerticalAlignment = VerticalAlignment.Center,
-            Text = DriverInfo.Describe(ProviderId),
-        };
-        _schemaTestResult = new TextBlock { FontSize = 11, Foreground = Palette.Muted, IsVisible = false };
-
-        var line = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 8,
-            Children = { link, _schemaDriverVersion },
-        };
-        return new StackPanel { Spacing = 4, Children = { line, _schemaTestResult } };
-    }
-
-    private async Task RunSchemaTestAsync()
-    {
-        if (_schemaTestResult is null)
-        {
-            return;
-        }
-
-        _schemaTestResult.IsVisible = true;
-        _schemaTestResult.Text = string.Empty;
-        var result = await TestConnectionAsync();
-        _schemaTestResult.Text = result.Ok
-            ? result.Version ?? string.Empty
-            : result.Error ?? string.Empty;
-        _schemaTestResult.Foreground = result.Ok ? Palette.Success : Palette.Error;
     }
 
     // ---------------- 隐藏集合 ----------------

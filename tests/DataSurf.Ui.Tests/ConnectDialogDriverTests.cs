@@ -18,12 +18,13 @@ public class ConnectDialogDriverTests
     }
 
     [Fact]
-    public void Describe_UnknownProvider_FallsBackToLabelAndUnknown()
+    public void Describe_UnknownProvider_FallsBackToLabel_WithoutUnknownMarker()
     {
         var description = DriverInfo.Describe("oracle");
 
         Assert.Contains("oracle", description, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("未知", description, StringComparison.Ordinal);
+        Assert.DoesNotContain("未知", description, StringComparison.Ordinal);
+        Assert.DoesNotContain("未提供", description, StringComparison.Ordinal);
     }
 
     [Fact]

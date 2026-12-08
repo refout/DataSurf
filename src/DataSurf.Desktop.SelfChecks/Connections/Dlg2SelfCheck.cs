@@ -74,11 +74,12 @@ internal static class Dlg2SelfCheck
                 dialog.VmOptionsForTest != null && properties.TryGetValue("dialect", out var dialect) && dialect == "probe",
                 "properties=" + properties.Count));
 
-            // 7. 驱动只读行：格式「名称 版本」或「名称 未知」，不出现硬编码“未提供”。
+            // 7. 驱动只读行：格式「名称 版本」或只显示驱动名；不出现硬编码“未提供/未知”。
             var driver = dialog.DriverRowTextForTest ?? string.Empty;
             var driverOk = driver.StartsWith("驱动：", StringComparison.Ordinal)
                            && !driver.Contains("未提供", StringComparison.Ordinal)
-                           && (driver.Contains("未知", StringComparison.Ordinal) || driver.Contains(" ", StringComparison.Ordinal));
+                           && !driver.Contains("未知", StringComparison.Ordinal)
+                           && driver.Length > 6;
             steps.Add(Step("driver", driverOk, driver));
 
             // 8. 草稿往返：默认认证方式落进 profile；属性表随 profile 带出。

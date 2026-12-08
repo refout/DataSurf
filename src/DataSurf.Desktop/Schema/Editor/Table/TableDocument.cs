@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using System.Globalization;
 using DataSurf.Abstractions;
 using DataSurf.Core.Results.GridParity;
 using DataSurf.Core.Settings;

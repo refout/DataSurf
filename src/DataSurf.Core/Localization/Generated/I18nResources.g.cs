@@ -1386,6 +1386,9 @@ internal static partial class I18nResources
             ["Connect Dialog Property Description Empty"] = "No description available.",
             ["Save Password"] = "Save password",
             ["Connect Dialog Authentication"] = "Authentication",
+            ["Connect Dialog Auth Password"] = "Username & password",
+            ["Connect Dialog Storage Permanent"] = "Permanent",
+            ["Connect Dialog Storage Session"] = "Session",
             ["Connect Dialog Jdbc Url"] = "JDBC URL",
             ["Connect Dialog Driver Prefix"] = "Driver:",
         };
@@ -2768,6 +2771,9 @@ internal static partial class I18nResources
             ["Connect Dialog Property Description Empty"] = "属性描述。",
             ["Save Password"] = "保存密码",
             ["Connect Dialog Authentication"] = "身份验证",
+            ["Connect Dialog Auth Password"] = "用户与密码",
+            ["Connect Dialog Storage Permanent"] = "永久",
+            ["Connect Dialog Storage Session"] = "本次会话",
             ["Connect Dialog Jdbc Url"] = "JDBC URL",
             ["Connect Dialog Driver Prefix"] = "驱动：",
         };

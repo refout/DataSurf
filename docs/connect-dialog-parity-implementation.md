@@ -81,7 +81,38 @@
 
 ## 8. 未证实 / 待回填清单
 
-1. 像素：行高 27/22、标签列宽 69、标签起点 x=302、内容左界 x=371、内容宽 593、主机框宽 436、图标栏 45、列表 248、左栏 294、组间 24、区块间 44–61。
+1. 像素：本轮已由截图量测回填标签列宽 64、图标栏 45、列表 248、左栏 293、列表行高 25、主字段 435、窄字段 92、矮框内部高 21（见对照表附录 D.3，源码无常量）；仍 TODO：标签起点 x=302 复核、组间 24、区块间 44–61。
 2. 平台层：`JBTabbedPane` 页签高度/间距/选中态；三按钮尺寸与应用置灰事件订阅链。
 3. 待反编译：`DriverPropertiesComponent`（高级表行高/斑马纹/选中态/表头箭头/描述区）、SSH 子面板、连接类型分段控件、颜色下拉控件、平台通用动作图标 SVG 文件名。
 4. 词条中文渲染文案逐条核对（如「重写上方设置」灰字）。
+
+## 9. 第二轮退回修改切片（本 PR）
+
+| 项 | 证据 / 口径 | 本端落点 | 状态 |
+| --- | --- | --- | --- |
+| 标签与控件同行（核心结构） | ev_ef540f48… `DatabaseUIUtils.createLabelConstraints`、次列 `Borders.emptyLeft(10)`；general.md GridLayoutManager 6 列；对照表 §4.2 | `Row`/`Pair` 改为标签左、控件同排；标签列 `LabelColumnWidth=64`（截图量测），右内边距 10；主机 span 主列 + 端口窄列 92；密码主列 + 保存窄列 92；控件左缘同一列对齐 | 已落地；回归测试 `GeneralPage_LabelsSitInline_AndFieldsAlignToSameLeftEdge` 读 Bounds 断言 Y 中点一致、标签右缘 < 控件左缘、左缘离散 ≤2px |
+| 架构页底部两行 | ev_535f23e3… `DataSourceSchemasPanel:179-182`，底部条 `GridLayoutManager(3,2)`、`EmptyBorder(8,12,8,12)`，两个 `ExpandableTextField` + `ExpandableEditorSupport` | `BuildFilterRow` 两行收进 `bottomBar`（Padding 12,8,12,8 + 顶部分隔线）；架构模式默认 `0:0`；对象筛选器空值占位 `[]`（PlaceholderText），不落 null；右端展开按钮保留 | 已落地；测试 `ObjectFilter_ShowsEmptyPlaceholder_NotNull` |
+| URL 多行域 + 灰字提示 | ev_18d87695… `DynamicJdbcUrlEditor`：URL `EditorTextField` + `ExpandableEditorSupport`；URL 子面板 `GridLayoutManager(2,6)` `setVGap(0)`；提示行 `JBBox(1)` 横盒 + `Box.createVerticalStrut(4)` | `UrlField()` 紧凑多行域（内部高 21 起步、可增长、AcceptsReturn + Wrap）；下方 `Note(重写上方设置)` 灰字，4px 上边距；文案走 resx `Connect Dialog Rewrite Above` 双语 | 已落地 |
+| 左栏列表宽度 | 源码 `DataSourceSidePanel.getItemWidth()` 取 preferred width，无常量；248 为截图量测（对照表附录 D.3，引 `artifacts/connect-dialog-measure/*.json`） | 主体网格左栏固定 293（图标栏 45 + 列表 248）；`_draftListHost` 宽 248 铺满 | 已落地；常量标「截图量测」，未伪装源码常量 |
+| 列表项行模板 | 参考图 f2e7cb93 行间距 24.5–25.0px；任务书口径：单行横排、行高 25、选中块整宽圆角 4、字号 13、缩进 12/24、组标题灰 #6C707E | 行内 16×16 图标 + 名称横排居中、间距 8；`ListRowHeight=25`；选中 `Border` 整宽 Stretch、圆角 4；名称 13px #2B2F36，组标题 13px #6C707E；条目左内边距 24、组标题 12；去掉图标/文字上下堆叠与 TreeView 默认缩进 | 已落地；测试 `DraftRows_AreSingleLine_FullBleed_WithConsistentHeightAndFont` 断言行高 ≥24、左缘 x=0、Stretch 对齐、字号 13、列宽常量 248/45/293 |
+| 对话框画布尺寸 | PR 并排对比图口径 | `ConnectDialog` 996×639 | 已落地 |
+
+### 9.2 第三轮退回修改切片（本 PR 复核 6 处）
+
+| 项 | 证据 / 口径 | 本端落点 | 状态 |
+| --- | --- | --- | --- |
+| 左栏条目名称回退与行内排版 | 空名草稿（`BlankDraft` Name 空串）行内 TextBlock 不可见，选中行只剩图标 | 名称为空时回退 `ProviderLabel(providerId)`；行内 DockPanel：图标 Dock.Left 16×16 + 间距 8，名称 LastChildFill 左对齐、`CharacterEllipsis` 裁剪；无头测试断言名称非空 | 已落地；测试 `DraftRows_AreSingleLine_FullBleed_WithConsistentHeightAndFont` |
+| 连接类型分段控件 | ev_c65ff9f6… `UtilsKt.createModelSwitcher`：分组 ≤3 用平台 `SegmentedButton`，>3 降级 ComboBox；ev_42560364… `UrlEditorModel` 末尾追加 "URL only" 组 | `BuildSegmented`（`ConnectDialog.Form.cs`）两段并排分段按钮（默认 / 仅 URL），选中段 `SelectionBackground` 浅底 + 边框；`_connectionTypeIndex` 驱动服务器分组显隐并 MarkDirty | 已落地；两项 ≤3 走分段控件，不再用 ComboBox |
+| 保存策略下拉 | ev_4f8cba52… `DatasourceAuthWidgetHelperKt`：`PasswordControl` 与 `StorageControl` 同排，密码列 0 跨 4、保存列 4 跨 2；`StorageControl` 为下拉 | 密码右侧 92 宽下拉：永久 / 本次会话，默认永久；`SavePassword` 布尔映射：永久=true、会话=false；构造回填、`BuildProfile`、关闭结果三处读写适配 | 已落地；替换原 CheckBox |
+| 架构页标签不截断 | 参考图 f2e7cb93；固定 64 标签列把 `(D)` 快捷键字母切掉 | 底部两行标签列改 `Auto`，按最宽标签自适应；标签右对齐，不出现省略截断 | 已落地 |
+| 测试连接去重 | DataGrip 仅底部条一处（左下，旁驱动版本灰字）；架构页正文不再重复 | 删除架构页内联测试连接行（链接 + 版本 + 结果文本块）；底部条头部测试按钮旁挂驱动名灰字；`DriverInfo.Describe` 读不到版本时只显驱动名，不显示「未知」 | 已落地 |
+| 认证词条对齐 DataGrip | DataGrip 中文词条「用户与密码」 | resx 新增 `Connect Dialog Auth Password`（en `Username & password` / zh `用户与密码`）；下拉首项走 resx，不自创「用户名/密码」 | 已落地 |
+| 架构页归属确认 | e7a7d2a0（常规页）底部无此两行；f2e7cb93（架构页）y=587..607、621..646 | 架构模式 / 对象筛选器置于「架构」页，归属与 DataGrip 一致；不在常规页 | 已确认（不改代码，写入 PR 说明） |
+
+### 9.1 对比截图（artifacts/connect-dialog-parity/）
+
+- 常规页 996×639：`dialog-general-996x639.png`
+- 架构页 996×639：`dialog-schemas-996x639.png`
+- 主窗 1440×900：`main-window-1440x900.png`
+
+采集脚本：`artifacts/connect-dialog-parity/capture.ps1`（走既有 DLG2 / DSRC2 自检链 RenderTargetBitmap 渲染）。

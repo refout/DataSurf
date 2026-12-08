@@ -121,38 +121,123 @@ internal sealed partial class ConnectDialog : Window
         return panel;
     }
 
-    private static Control Pair(string leftLabel, Control left, string rightLabel, Control right, double rightWidth)
+    private static Control Pair(string leftLabel, Control left, string? rightLabel, Control right, double rightWidth)
     {
-        var row = new Avalonia.Controls.Grid
+        left.VerticalAlignment = VerticalAlignment.Center;
+        right.VerticalAlignment = VerticalAlignment.Center;
+        var grid = new Avalonia.Controls.Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("*,12," + rightWidth),
+            ColumnDefinitions = new ColumnDefinitions(ConnectDialogParity.LabelColumnWidth + ",*,Auto," + rightWidth),
         };
 
-        var first = Row(leftLabel, left);
-        Avalonia.Controls.Grid.SetColumn(first, 0);
-        row.Children.Add(first);
+        var firstLabel = MakeLabel(leftLabel);
+        Avalonia.Controls.Grid.SetColumn(firstLabel, 0);
+        Avalonia.Controls.Grid.SetColumn(left, 1);
+        grid.Children.Add(firstLabel);
+        grid.Children.Add(left);
 
-        var second = Row(rightLabel, right);
-        Avalonia.Controls.Grid.SetColumn(second, 2);
-        row.Children.Add(second);
-        return row;
+        if (!string.IsNullOrEmpty(rightLabel))
+        {
+            var secondLabel = MakeLabel(rightLabel);
+            secondLabel.Margin = new Thickness(ConnectDialogParity.LabelRightInset, 0, ConnectDialogParity.LabelRightInset, 0);
+            Avalonia.Controls.Grid.SetColumn(secondLabel, 2);
+            grid.Children.Add(secondLabel);
+        }
+
+        Avalonia.Controls.Grid.SetColumn(right, 3);
+        grid.Children.Add(right);
+        return grid;
     }
+
+    private static TextBlock MakeLabel(string text) => new()
+    {
+        Text = text,
+        FontSize = 12,
+        Foreground = Palette.Muted,
+        VerticalAlignment = VerticalAlignment.Center,
+        HorizontalAlignment = HorizontalAlignment.Right,
+        Margin = new Thickness(0, 0, ConnectDialogParity.LabelRightInset, 0),
+    };
 
     private static Control Row(string label, Control field)
     {
-        field.HorizontalAlignment = HorizontalAlignment.Stretch;
-        return new StackPanel
+        field.VerticalAlignment = VerticalAlignment.Center;
+        var grid = new Avalonia.Controls.Grid
         {
-            Spacing = 4,
-            Children =
+            ColumnDefinitions = new ColumnDefinitions(ConnectDialogParity.LabelColumnWidth + ",*"),
+        };
+        var labelBlock = MakeLabel(label);
+        Avalonia.Controls.Grid.SetColumn(labelBlock, 0);
+        Avalonia.Controls.Grid.SetColumn(field, 1);
+        grid.Children.Add(labelBlock);
+        grid.Children.Add(field);
+        return grid;
+    }
+
+    /// <summary>
+    /// 分段按钮组：≤3 个选项时用并排分段控件（对标 DataGrip createModelSwitcher 的 SegmentedButton 分支）；
+    /// 选中段浅底 + 边框，未选段透明。切换回调回传选中下标。
+    /// </summary>
+    private static Control BuildSegmented(IReadOnlyList<string> options, int selectedIndex, Action<int> onChanged)
+    {
+        var row = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 2,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        var buttons = new List<Button>();
+        Button? selected = null;
+
+        void ApplyVisual()
+        {
+            foreach (var button in buttons)
             {
-                new TextBlock { Text = label, FontSize = 12, Foreground = Palette.Muted },
-                field,
-            },
+                var on = ReferenceEquals(button, selected);
+                button.Background = on ? new SolidColorBrush(ConnectDialogParity.SelectionBackground) : Brushes.Transparent;
+                button.BorderBrush = on ? Palette.Border : Brushes.Transparent;
+                button.Foreground = on ? new SolidColorBrush(ConnectDialogParity.SelectionText) : Palette.Text;
+            }
+        }
+
+        for (var i = 0; i < options.Count; i++)
+        {
+            var index = i;
+            var button = new Button
+            {
+                Content = options[i],
+                Padding = new Thickness(10, 4),
+                MinHeight = 24,
+                VerticalAlignment = VerticalAlignment.Center,
+                CornerRadius = new CornerRadius(3),
+                BorderThickness = new Thickness(1),
+            };
+            button.Click += (_, _) =>
+            {
+                selected = button;
+                ApplyVisual();
+                onChanged(index);
+            };
+            buttons.Add(button);
+            row.Children.Add(button);
+        }
+
+        selected = buttons.Count > selectedIndex ? buttons[selectedIndex] : buttons.FirstOrDefault();
+        ApplyVisual();
+
+        return new Border
+        {
+            Child = row,
+            Background = Brushes.Transparent,
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(5),
+            Padding = new Thickness(2),
+            HorizontalAlignment = HorizontalAlignment.Left,
         };
     }
 
-    /// <summary>多行输入：启动脚本、VM options 这类长文本用。</summary>
+    /// <summary>多行输入：启动脚本这类长文本用。</summary>
     private static TextBox Multiline(string? text, string placeholder) => new()
     {
         Text = text ?? string.Empty,
@@ -160,6 +245,17 @@ internal sealed partial class ConnectDialog : Window
         AcceptsReturn = true,
         TextWrapping = TextWrapping.Wrap,
         MinHeight = 64,
+        HorizontalAlignment = HorizontalAlignment.Stretch,
+    };
+
+    /// <summary>JDBC URL 紧凑多行域：内部高 21px 起步、可增长（对照表附录 D 矮框口径）。</summary>
+    private static TextBox UrlField(string? text, string placeholder) => new()
+    {
+        Text = text ?? string.Empty,
+        PlaceholderText = placeholder,
+        AcceptsReturn = true,
+        TextWrapping = TextWrapping.Wrap,
+        MinHeight = ConnectDialogParity.CompactFieldInteriorHeight + 4,
         HorizontalAlignment = HorizontalAlignment.Stretch,
     };
 
