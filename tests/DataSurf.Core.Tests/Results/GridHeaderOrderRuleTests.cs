@@ -158,7 +158,7 @@ public sealed class GridHeaderOrderRuleTests
     }
 
     [Fact]
-    public void 列头菜单十七项固定顺序仅三项置灰并写明原因()
+    public void 列头菜单十七项固定顺序仅两项置灰并写明原因()
     {
         var items = ColumnHeaderMenuItem.Items;
 
@@ -167,7 +167,7 @@ public sealed class GridHeaderOrderRuleTests
 
         var disabled = items.Where(static item => !item.Enabled).ToArray();
         Assert.Equal(
-            new[] { "ManageColumns", "PivotValues", "HighlightLanguage" },
+            new[] { "PivotValues", "HighlightLanguage" },
             disabled.Select(static item => item.Key).ToArray());
         foreach (var item in disabled)
         {

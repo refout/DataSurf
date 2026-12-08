@@ -27,12 +27,12 @@ public sealed class GridHeaderSelectionUiTests
     }
 
     [Fact]
-    public void 表头菜单三项未落地功能置灰且原因非空()
+    public void 表头菜单两项未落地功能置灰且原因非空()
     {
         var disabled = ResultGridView.HeaderMenuSpec.Where(static item => !item.Enabled).ToArray();
 
         Assert.Equal(
-            new[] { "ManageColumns", "PivotValues", "HighlightLanguage" },
+            new[] { "PivotValues", "HighlightLanguage" },
             disabled.Select(static item => item.Key).ToArray());
         foreach (var item in disabled)
         {

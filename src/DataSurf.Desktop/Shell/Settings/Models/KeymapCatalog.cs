@@ -41,6 +41,7 @@ internal static class KeymapCatalog
         new("grid.bool.false", "Grid Boolean Set False", "Keymap Group Grid", ["F", "F", "F"]),
         new("grid.bool.null", "Grid Boolean Set Null", "Keymap Group Grid", ["N", "N", "N"]),
         new("grid.bool.default", "Grid Boolean Set Default", "Keymap Group Grid", ["D", "D", "D"]),
+        new("grid.manage.columns", "Grid Manage Columns", "Keymap Group Grid", ["Ctrl+F12", "Ctrl+F12", "Ctrl+F12"]),
     ];
 
     /// <summary>分组展示顺序；未出现在此列表的分组按目录顺序追加。</summary>

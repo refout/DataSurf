@@ -1,5 +1,7 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Layout;
+using DataSurf.Desktop.Grid.Manage;
 using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
@@ -130,11 +132,111 @@ internal sealed partial class ResultGridView
         if (column is not null)
         {
             column.IsVisible = visible;
+            ClampFrozenToVisible();
         }
     }
 
     public bool IsColumnVisible(int index) =>
         _grid.Columns.FirstOrDefault(item => item.Tag is int tag && tag == index)?.IsVisible ?? true;
+
+    /// <summary>列管理面板条目：全部结果列（含已隐藏列），类型小标记复用表头同一套 <see cref="TypeGlyph"/> 口径。</summary>
+    public IReadOnlyList<ColumnManageEntry> ColumnManageEntries()
+    {
+        if (_result is null)
+        {
+            return [];
+        }
+
+        var entries = new List<ColumnManageEntry>(_result.Columns.Count);
+        for (var i = 0; i < _result.Columns.Count; i++)
+        {
+            var column = _result.Columns[i];
+            entries.Add(new ColumnManageEntry(i, column.Name, column.TypeName, TypeGlyph(column.TypeName), IsColumnVisible(i)));
+        }
+
+        return entries;
+    }
+
+    // TODO(colmanage): 列可见性目前按会话记在视图实例上；是否落盘待实拍确认 DataGrip 持久化行为后再定。
+
+    /// <summary>按勾选表批量设置列可见性；固定列数大于剩余可见列数时夹到可见列数，不抛异常。</summary>
+    public void ApplyColumnVisibility(IReadOnlyDictionary<int, bool> visibility)
+    {
+        foreach (var (index, visible) in visibility)
+        {
+            if (index >= 0 && index < ColumnCount)
+            {
+                SetColumnVisible(index, visible);
+            }
+        }
+
+        ClampFrozenToVisible();
+    }
+
+    private void ClampFrozenToVisible()
+    {
+        var visible = _grid.Columns.Count(static column => column.IsVisible);
+        if (_grid.FrozenColumnCount > visible)
+        {
+            _grid.FrozenColumnCount = visible;
+        }
+    }
+
+    /// <summary>
+    /// 列管理面板统一入口：列头右键菜单项与 Ctrl+F12 都走这一个方法，避免两条接线口径漂移。
+    /// </summary>
+    internal void RaiseManageColumnsEntry()
+    {
+        ManageColumnsEntryCountForTest++;
+        _ = OpenManageColumnsAsync();
+    }
+
+    /// <summary>打开列管理面板；无结果集时给状态提示，不假装有面板可管理。</summary>
+    internal async Task OpenManageColumnsAsync()
+    {
+        if (_result is null || ColumnCount == 0)
+        {
+            StatusRequested?.Invoke(Ui.T("Grid No Columns To Manage"));
+            return;
+        }
+
+        var owner = TopLevel.GetTopLevel(this) as Window;
+        if (owner is null)
+        {
+            return;
+        }
+
+        var model = new ColumnManageModel(ColumnManageEntries());
+        var opener = ManageDialogOpenerForTest ?? GridManageColumnsDialog.ShowAsync;
+        await opener(owner, this, model);
+    }
+
+    /// <summary>仅供测试/自检替换面板打开动作；产品代码走 <see cref="GridManageColumnsDialog.ShowAsync"/>。</summary>
+    internal Func<Window, ResultGridView, ColumnManageModel, Task<bool?>>? ManageDialogOpenerForTest { get; set; }
+
+    /// <summary>仅供无头测试回读统一入口被唤起的次数。</summary>
+    internal int ManageColumnsEntryCountForTest { get; private set; }
+
+    private void OnManageColumnsKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.F12 && e.KeyModifiers.HasFlag(KeyModifiers.Control))
+        {
+            e.Handled = true;
+            RaiseManageColumnsEntry();
+        }
+    }
+
+    /// <summary>仅供无头测试：向网格投递一次 Ctrl+F12 键事件，复用产品同一套键位判断。</summary>
+    internal void RaiseManageColumnsKeyForTest(Key key, KeyModifiers modifiers)
+    {
+        _grid.RaiseEvent(new KeyEventArgs
+        {
+            RoutedEvent = InputElement.KeyDownEvent,
+            Key = key,
+            KeyModifiers = modifiers,
+            Source = _grid,
+        });
+    }
 
     /// <summary>当前列的原始下标；没有选中列返回 -1。</summary>
     private int CurrentColumnIndex => _grid.CurrentColumn?.Tag is int index ? index : -1;

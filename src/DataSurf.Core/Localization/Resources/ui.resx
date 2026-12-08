@@ -2706,6 +2706,21 @@
   <data name="Grid Column Manage">
     <value>Manage Columns</value>
   </data>
+  <data name="Grid Manage Columns">
+    <value>Manage Columns</value>
+  </data>
+  <data name="Grid Manage Columns Hide All">
+    <value>Hide All</value>
+  </data>
+  <data name="Grid Manage Columns Restore">
+    <value>Restore</value>
+  </data>
+  <data name="Grid Manage Columns Search Placeholder">
+    <value>Filter columns by name</value>
+  </data>
+  <data name="Grid No Columns To Manage">
+    <value>No columns available to manage</value>
+  </data>
   <data name="Grid Column Pivot Values">
     <value>Pivot Values</value>
   </data>
@@ -2735,9 +2750,6 @@
   </data>
   <data name="Grid Column Highlight Language">
     <value>Set Highlighting Language</value>
-  </data>
-  <data name="Grid Column Manage Disabled Reason">
-    <value>The column management panel is not wired yet; the desktop UI slot is pending.</value>
   </data>
   <data name="Grid Column Pivot Disabled Reason">
     <value>The pivot view is not wired yet; the desktop UI slot is pending.</value>

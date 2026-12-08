@@ -2706,6 +2706,21 @@
   <data name="Grid Column Manage">
     <value>管理列</value>
   </data>
+  <data name="Grid Manage Columns">
+    <value>管理列</value>
+  </data>
+  <data name="Grid Manage Columns Hide All">
+    <value>全不选</value>
+  </data>
+  <data name="Grid Manage Columns Restore">
+    <value>恢复默认</value>
+  </data>
+  <data name="Grid Manage Columns Search Placeholder">
+    <value>按列名筛选</value>
+  </data>
+  <data name="Grid No Columns To Manage">
+    <value>当前结果集没有可管理的列</value>
+  </data>
   <data name="Grid Column Pivot Values">
     <value>列值透视图</value>
   </data>
@@ -2735,9 +2750,6 @@
   </data>
   <data name="Grid Column Highlight Language">
     <value>设置高亮显示语言</value>
-  </data>
-  <data name="Grid Column Manage Disabled Reason">
-    <value>列管理面板尚未接入，待桌面 UI 槽位补齐</value>
   </data>
   <data name="Grid Column Pivot Disabled Reason">
     <value>透视图视图尚未接入，待桌面 UI 槽位补齐</value>
