@@ -55,6 +55,12 @@ internal sealed partial class ResultGridView : UserControl
     /// <summary>表头行高基数（DIP）；缩放时乘系数，不在样式里另写一份。</summary>
     internal const double BaseHeaderHeight = 26;
 
+    /// <summary>聚合浮层收起时的固定高度（DIP）：必须为 0，不能留占位横带。</summary>
+    internal const double AggregateBarHiddenHeight = 0;
+
+    /// <summary>聚合浮层展开后的最小高度（DIP）；仅启用时生效。</summary>
+    internal const double AggregateBarShownMinHeight = 26;
+
     /// <summary>当前 IDE 缩放百分比；外壳启动与改设置时落这个静态口径，新建网格与重排都按它换算。</summary>
     public static int ZoomPercent { get; set; } = UiScale.DefaultPercent;
 
@@ -98,7 +104,7 @@ internal sealed partial class ResultGridView : UserControl
 
     private readonly TextBlock _aggregateLabel = new()
     {
-        Text = "聚合",
+        Text = Ui.T("Grid Aggregate Bar Label"),
         FontSize = 11,
         Foreground = Palette.Muted,
         VerticalAlignment = VerticalAlignment.Center,
@@ -195,13 +201,18 @@ internal sealed partial class ResultGridView : UserControl
             ApplyColumnHighlight();
         };
 
+        // 聚合视图是可选浮层：未启用时高度为 0、不占底部 Dock 槽位，网格占满结果区；
+        // 启用后才贴网格底部浮出，关闭后高度立即归零，不留占位横带。
         _aggregateBar = new Border
         {
             Background = Palette.SurfaceAlt,
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(0, 1, 0, 0),
-            MinHeight = 26,
             IsVisible = false,
+            Height = AggregateBarHiddenHeight,
+            MinHeight = 0,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            VerticalAlignment = VerticalAlignment.Bottom,
             Child = new DockPanel
             {
                 LastChildFill = true,
@@ -215,15 +226,13 @@ internal sealed partial class ResultGridView : UserControl
         DockPanel.SetDock(((DockPanel)_aggregateBar.Child!).Children[0], Dock.Left);
 
         var content = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(_aggregateBar, Dock.Bottom);
-        content.Children.Add(_aggregateBar);
         _orderBar = BuildOrderBar();
         DockPanel.SetDock(_orderBar, Dock.Top);
         content.Children.Add(_orderBar);
         var pagingStrip = BuildPagingToolbarStrip();
         DockPanel.SetDock(pagingStrip, Dock.Top);
         content.Children.Add(pagingStrip);
-        var hostGrid = new AvaloniaGrid { Children = { _grid, _empty } };
+        var hostGrid = new AvaloniaGrid { Children = { _grid, _empty, _aggregateBar } };
         AttachPagingBar(hostGrid);
         content.Children.Add(hostGrid);
         Content = content;

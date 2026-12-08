@@ -13,15 +13,23 @@ namespace DataSurf.Desktop.Grid.View;
 
 internal sealed partial class ResultGridView
 {
-    /// <summary>DataGrip 结果区底部的聚合条：按当前列统计行数、去重值、求和与极值。</summary>
+    /// <summary>DataGrip 结果区底部的聚合浮层：按当前列统计行数、去重值、求和与极值。</summary>
     public bool AggregationVisible
     {
         get => _aggregateBar.IsVisible;
         set
         {
-            _aggregateBar.IsVisible = value;
+            ApplyAggregateBarVisible(value);
             UpdateAggregation();
         }
+    }
+
+    /// <summary>按启用态切换聚合浮层显隐与高度：收起时高度归零不留占位，展开时恢复自动高度。</summary>
+    private void ApplyAggregateBarVisible(bool visible)
+    {
+        _aggregateBar.IsVisible = visible;
+        _aggregateBar.Height = visible ? double.NaN : AggregateBarHiddenHeight;
+        _aggregateBar.MinHeight = visible ? AggregateBarShownMinHeight : 0;
     }
 
     /// <summary>聚合条是否已经切到“全部列”模式；自检与菜单状态都读它。</summary>
@@ -34,7 +42,7 @@ internal sealed partial class ResultGridView
     public void EnableAllAggregators()
     {
         _aggregateAllColumns = true;
-        _aggregateBar.IsVisible = true;
+        ApplyAggregateBarVisible(true);
         _aggregateText.VerticalAlignment = VerticalAlignment.Top;
         _aggregateText.Margin = new Thickness(10, 4, 10, 4);
         _aggregateLabel.VerticalAlignment = VerticalAlignment.Top;

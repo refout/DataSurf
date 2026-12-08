@@ -3240,6 +3240,9 @@
   <data name="Grid Aggregate Show Bar">
     <value>显示聚合条</value>
   </data>
+  <data name="Grid Aggregate Bar Label">
+    <value>聚合</value>
+  </data>
   <data name="Grid Copy Aggregate Result">
     <value>复制聚合结果</value>
   </data>
