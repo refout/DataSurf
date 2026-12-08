@@ -42,4 +42,22 @@ public static class SortOrderList
 
         return list;
     }
+
+    /// <summary>
+    /// 计算某条排序在列头指示槽上应显示的级别号。口径对齐 DataGrip 2026.3 实拍
+    /// （capture-report-20261208.md §1）：排序键数为 1 时只画方向箭头、不画级别号；
+    /// 键数 ≥ 2 时按 ORDER BY 位置从 1 开始编号（首列 1、次列 2……）。
+    /// </summary>
+    /// <param name="orders">当前 ORDER BY 列序，按生效先后排列。</param>
+    /// <param name="index">该列在 <paramref name="orders"/> 中的位置（从 0 起）。</param>
+    /// <returns>应画的级别号；单键排序或位置越界时返回 null，表示不画级别号。</returns>
+    public static int? LevelNumber(IReadOnlyList<(string Column, bool Descending)> orders, int index)
+    {
+        if (orders.Count < 2 || index < 0 || index >= orders.Count)
+        {
+            return null;
+        }
+
+        return index + 1;
+    }
 }

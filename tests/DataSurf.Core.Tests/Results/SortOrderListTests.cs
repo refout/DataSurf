@@ -47,4 +47,40 @@ public sealed class SortOrderListTests
 
         Assert.Equal(new[] { ("amount", Descending) }, next);
     }
+
+    [Fact]
+    public void 单键升序不画级别号()
+    {
+        var orders = new List<(string Column, bool Descending)> { ("amount", Ascending) };
+
+        Assert.Null(SortOrderList.LevelNumber(orders, 0));
+    }
+
+    [Fact]
+    public void 单键降序不画级别号()
+    {
+        var orders = new List<(string Column, bool Descending)> { ("amount", Descending) };
+
+        Assert.Null(SortOrderList.LevelNumber(orders, 0));
+    }
+
+    [Fact]
+    public void 双键按ORDERBY位置从1编号()
+    {
+        var orders = new List<(string Column, bool Descending)> { ("amount", Descending), ("id", Ascending) };
+
+        Assert.Equal(1, SortOrderList.LevelNumber(orders, 0));
+        Assert.Equal(2, SortOrderList.LevelNumber(orders, 1));
+    }
+
+    [Fact]
+    public void 空集合与越界位置不画级别号()
+    {
+        var empty = new List<(string Column, bool Descending)>();
+        Assert.Null(SortOrderList.LevelNumber(empty, 0));
+
+        var two = new List<(string Column, bool Descending)> { ("amount", Descending), ("id", Ascending) };
+        Assert.Null(SortOrderList.LevelNumber(two, -1));
+        Assert.Null(SortOrderList.LevelNumber(two, two.Count));
+    }
 }
