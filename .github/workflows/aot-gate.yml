@@ -27,6 +27,11 @@ on:
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
+  # 代码风格即闸门：.editorconfig 里 severity=warning 的规则在构建期生效。
+  # 环境变量会被 MSBuild 当作全局属性，本工作流的 build 与 publish 一并覆盖。
+  # 注意 IDE0005 必须保持 suggestion：它要求 GenerateDocumentationFile=true，
+  # 否则编译直接报 error EnableGenerateDocumentationFile（本仓库为 false）。
+  EnforceCodeStyleInBuild: true
 
 jobs:
   build-and-test:

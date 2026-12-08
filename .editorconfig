@@ -237,7 +237,10 @@ dotnet_naming_style.pascal_async.required_suffix = Async
 # ============================================================================
 # 诊断严重级别
 # ============================================================================
-dotnet_diagnostic.IDE0005.severity = warning   # 多余的 using
+# IDE0005 在构建期要求 GenerateDocumentationFile=true，本仓库是 false（CS1591 走独立扫描基线）。
+# 若设为 warning，编译会直接报 error EnableGenerateDocumentationFile。故保持 suggestion：
+# IDE 里仍会灰点提示，清理靠 dotnet format style，不占构建闸门。
+dotnet_diagnostic.IDE0005.severity = suggestion
 dotnet_diagnostic.IDE0011.severity = suggestion # 建议加花括号
 dotnet_diagnostic.IDE0161.severity = warning   # 用文件作用域命名空间
 dotnet_diagnostic.IDE0065.severity = warning   # using 位置
