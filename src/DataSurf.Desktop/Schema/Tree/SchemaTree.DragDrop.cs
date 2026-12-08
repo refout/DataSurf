@@ -1,5 +1,7 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DataSurf.Abstractions;
@@ -180,15 +182,18 @@ internal sealed partial class SchemaTree
 
     private void OnTreeDoubleTapped(object? sender, TappedEventArgs e)
     {
-        if (e.Source is not Control source)
-        {
-            return;
-        }
+        OpenFromDoubleTap(FindAncestorItem(e.Source), e);
+    }
 
-        var item = source.FindAncestorOfType<TreeViewItem>(includeSelf: true);
+    /// <summary>
+    /// 双击命中后的分发：连接节点走连接、角色节点走角色管理、可查询对象打开数据页签，
+    /// 其余不可查询对象不动作。拆出这一层便于无头回归按行为矩阵逐项核对。
+    /// </summary>
+    internal void OpenFromDoubleTap(TreeViewItem? item, RoutedEventArgs? e = null)
+    {
         if (item?.Tag is SavedConnection saved)
         {
-            e.Handled = true;
+            e?.Handled = true;
             if (_connectSaved is not null)
             {
                 _ = _connectSaved(saved, item);
@@ -206,14 +211,27 @@ internal sealed partial class SchemaTree
         {
             if (reference.Kind.Equals("role", StringComparison.OrdinalIgnoreCase) && _manageRoles is not null)
             {
-                e.Handled = true;
+                e?.Handled = true;
                 _ = _manageRoles(_session!);
             }
 
             return;
         }
 
-        e.Handled = true;
+        e?.Handled = true;
         _openTable(reference.Container, reference.Name);
+    }
+
+    /// <summary>
+    /// 从事件源沿可视树向上找所属树节点。事件源可能落在文字、图标或行内任意元素上，
+    /// 这里只按可视树回溯，不再限定为 <see cref="Control"/>，文本等元素双击也能定位到所在行。
+    /// </summary>
+    internal static TreeViewItem? FindAncestorItem(object? source)
+    {
+        return source switch
+        {
+            Visual visual => visual.FindAncestorOfType<TreeViewItem>(includeSelf: true),
+            _ => null,
+        };
     }
 }
