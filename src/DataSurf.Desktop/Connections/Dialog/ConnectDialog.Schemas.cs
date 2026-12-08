@@ -15,6 +15,7 @@ internal sealed partial class ConnectDialog
 {
     private const string RootAllKey = "__all_databases__";
     private const string RootAllSchemasKey = "__all_schemas__";
+    private const string DefaultSchemaKey = "__default_schema__";
 
     private readonly HashSet<string> _hiddenSchemas;
     private readonly IReadOnlyList<string>? _databases;
@@ -23,6 +24,7 @@ internal sealed partial class ConnectDialog
     private IReadOnlyList<string>? _initialSchemas;
 
     private SchemaNode? _schemaTreeRoot;
+    private SchemaNode? _schemaActiveNode;
     private readonly Dictionary<string, SchemaRow> _schemaRows = new(StringComparer.OrdinalIgnoreCase);
     private string _schemaFilter = string.Empty;
     private bool _suppressSchemaEvents;
@@ -187,7 +189,7 @@ internal sealed partial class ConnectDialog
 
     private sealed class SchemaRow
     {
-        public required Panel Row { get; init; }
+        public required Control Row { get; init; }
 
         public required ToggleButton Arrow { get; init; }
 
@@ -201,6 +203,8 @@ internal sealed partial class ConnectDialog
         _schemaTreeRoot = new SchemaNode(RootAllKey, Ui.T("Schemas All Databases"), SchemaNodeKind.AllDatabases, null);
         _schemaTreeRoot.Children.Add(
             new SchemaNode(RootAllSchemasKey, Ui.T("Schemas All Schemas"), SchemaNodeKind.AllSchemas, _schemaTreeRoot));
+        _schemaTreeRoot.Children.Add(
+            new SchemaNode(DefaultSchemaKey, Ui.T("Schemas Default Schema"), SchemaNodeKind.DefaultSchema, _schemaTreeRoot));
 
         foreach (var dbName in ResolveDatabaseNames())
         {
@@ -228,55 +232,60 @@ internal sealed partial class ConnectDialog
         {
             IsDefaultDatabase = isDefault,
             DatabaseName = dbName,
+            IsExpanded = isDefault,
         };
 
-        node.Children.Add(new SchemaNode(
-            "db:" + dbName + ":all",
-            Ui.T("Schemas All Schemas"),
-            SchemaNodeKind.AllSchemas,
-            node));
-
+        // 仅默认数据库初始展开并带出「所有架构 / 默认架构 / 其他架构」；其余数据库收起，展开时按需懒加载。
         var schemas = isDefault ? _initialSchemas : null;
-        var defaultSchema = schemas?.FirstOrDefault(s => s.Equals("public", StringComparison.OrdinalIgnoreCase))
-            ?? schemas?.FirstOrDefault();
-
-        if (defaultSchema is not null)
+        if (isDefault)
         {
-            var defaultNode = new SchemaNode(
-                "db:" + dbName + ":default",
-                Ui.T("Schemas Default Schema"),
-                SchemaNodeKind.DefaultSchema,
-                node);
-            var defaultLeaf = new SchemaNode(defaultSchema, defaultSchema, SchemaNodeKind.Leaf, defaultNode)
-            {
-                CheckState = !_hiddenSchemas.Contains(defaultSchema),
-            };
-            defaultNode.Children.Add(defaultLeaf);
-            node.Children.Add(defaultNode);
-        }
+            node.Children.Add(new SchemaNode(
+                "db:" + dbName + ":all",
+                Ui.T("Schemas All Schemas"),
+                SchemaNodeKind.AllSchemas,
+                node));
 
-        var others = schemas?
-            .Where(s => !s.Equals(defaultSchema, StringComparison.OrdinalIgnoreCase))
-            .ToArray() ?? Array.Empty<string>();
-        if (others.Length > 0)
-        {
-            var otherNode = new SchemaNode(
-                "db:" + dbName + ":other",
-                Ui.T("Schemas Other Schemas"),
-                SchemaNodeKind.OtherSchemas,
-                node)
+            var defaultSchema = schemas?.FirstOrDefault(s => s.Equals("public", StringComparison.OrdinalIgnoreCase))
+                ?? schemas?.FirstOrDefault();
+
+            if (defaultSchema is not null)
             {
-                IsExpanded = false,
-            };
-            foreach (var schema in others)
-            {
-                otherNode.Children.Add(new SchemaNode(schema, schema, SchemaNodeKind.Leaf, otherNode)
+                var defaultNode = new SchemaNode(
+                    "db:" + dbName + ":default",
+                    Ui.T("Schemas Default Schema"),
+                    SchemaNodeKind.DefaultSchema,
+                    node);
+                var defaultLeaf = new SchemaNode(defaultSchema, defaultSchema, SchemaNodeKind.Leaf, defaultNode)
                 {
-                    CheckState = !_hiddenSchemas.Contains(schema),
-                });
+                    CheckState = !_hiddenSchemas.Contains(defaultSchema),
+                };
+                defaultNode.Children.Add(defaultLeaf);
+                node.Children.Add(defaultNode);
             }
 
-            node.Children.Add(otherNode);
+            var others = schemas?
+                .Where(s => !s.Equals(defaultSchema, StringComparison.OrdinalIgnoreCase))
+                .ToArray() ?? Array.Empty<string>();
+            if (others.Length > 0)
+            {
+                var otherNode = new SchemaNode(
+                    "db:" + dbName + ":other",
+                    Ui.T("Schemas Other Schemas"),
+                    SchemaNodeKind.OtherSchemas,
+                    node)
+                {
+                    IsExpanded = false,
+                };
+                foreach (var schema in others)
+                {
+                    otherNode.Children.Add(new SchemaNode(schema, schema, SchemaNodeKind.Leaf, otherNode)
+                    {
+                        CheckState = !_hiddenSchemas.Contains(schema),
+                    });
+                }
+
+                node.Children.Add(otherNode);
+            }
         }
 
         return node;
@@ -377,7 +386,7 @@ internal sealed partial class ConnectDialog
 
     private SchemaRow BuildRow(SchemaNode node, int level)
     {
-        var row = new Panel { Margin = new Thickness(level * 16, 2, 0, 2) };
+        var isActive = ReferenceEquals(node, _schemaActiveNode);
         var panel = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -393,7 +402,7 @@ internal sealed partial class ConnectDialog
             BorderThickness = new Thickness(0),
             Padding = new Thickness(0),
             Content = Icons.View(node.IsExpanded ? "chevron-down" : "chevron-right", 14, Palette.Faint),
-            IsVisible = node.HasChildren,
+            IsVisible = node.HasChildren || node.Kind == SchemaNodeKind.Database,
             IsChecked = node.IsExpanded,
         };
         arrow.Click += async (_, _) =>
@@ -427,7 +436,9 @@ internal sealed partial class ConnectDialog
         {
             Text = node.Label,
             FontWeight = node.IsDefaultDatabase ? FontWeight.Bold : FontWeight.Normal,
-            Foreground = Palette.Text,
+            Foreground = isActive
+                ? new SolidColorBrush(ConnectDialogParity.SelectionText)
+                : Palette.Text,
             VerticalAlignment = VerticalAlignment.Center,
         };
 
@@ -441,11 +452,6 @@ internal sealed partial class ConnectDialog
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(8, 0, 0, 0),
         };
-        if (showAddLink)
-        {
-            row.PointerEntered += (_, _) => addLink.IsVisible = true;
-            row.PointerExited += (_, _) => addLink.IsVisible = false;
-        }
 
         panel.Children.Add(arrow);
         panel.Children.Add(check);
@@ -455,7 +461,26 @@ internal sealed partial class ConnectDialog
             panel.Children.Add(addLink);
         }
 
-        row.Children.Add(panel);
+        var row = new Border
+        {
+            Margin = new Thickness(level * 16, 2, 0, 2),
+            Background = isActive
+                ? new SolidColorBrush(ConnectDialogParity.SelectionBackground)
+                : Brushes.Transparent,
+            Child = panel,
+        };
+        if (showAddLink)
+        {
+            row.PointerEntered += (_, _) => addLink.IsVisible = true;
+            row.PointerExited += (_, _) => addLink.IsVisible = false;
+        }
+
+        row.PointerPressed += (_, _) =>
+        {
+            _schemaActiveNode = node;
+            RenderSchemaTree();
+        };
+
         return new SchemaRow { Row = row, Arrow = arrow, Check = check, Node = node };
     }
 
@@ -606,7 +631,7 @@ internal sealed partial class ConnectDialog
 
         var expand = new Button
         {
-            Content = "⤢",
+            Content = Icons.View("expand-all", 14, Palette.Muted),
             Width = 32,
             Height = 32,
             VerticalAlignment = VerticalAlignment.Center,

@@ -1,8 +1,12 @@
 using Avalonia.Controls;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Connections.Dialog;
 
-/// <summary>General 分页：数据源类型、名称、服务器/文件/ Redis 连接信息、认证方式、JDBC URL、颜色与只读/生产标记。</summary>
+/// <summary>
+/// 常规分页：驱动下拉（图标 + 锁标记）、连接类型、服务器连接信息、身份验证、用户、
+/// 密码 + 保存同排、数据库、多行 JDBC URL；颜色选择在顶部行。
+/// </summary>
 internal sealed partial class ConnectDialog
 {
     private static readonly string[] ColorTags = ["无", "蓝", "绿", "黄", "红", "紫"];
@@ -10,34 +14,38 @@ internal sealed partial class ConnectDialog
 
     private static readonly string[] AuthMethods = ["用户名/密码", "Kerberos", "IAM"];
     private readonly ComboBox _authMethod = new() { ItemsSource = AuthMethods, SelectedIndex = 0 };
-    private readonly TextBox _jdbcUrl = new() { PlaceholderText = "留空按主机/端口/库名拼装；填写后作为独立 JDBC URL 使用" };
+    private readonly TextBox _jdbcUrl = Multiline(string.Empty, string.Empty);
     private readonly TextBlock _driverRow = new() { FontSize = 11, Foreground = Palette.Faint };
 
     private ScrollViewer BuildGeneralPage() => Page(
-        Section("数据源"),
-        Row("类型", _providerBox),
-        Row("名称", _name),
-        Divider(),
+        Row(Ui.T("Type"), ProviderRowWithLock()),
+        Row(Ui.T("Connect Dialog Connection Type"), _connectionType),
         _postgres,
         _sqlite,
         _redis,
-        Section("认证"),
-        Row("认证方式", _authMethod),
-        Row("JDBC URL（可选）", _jdbcUrl),
-        Divider(),
-        Row("颜色", _colorBox),
-        new StackPanel
-        {
-            Spacing = 8,
-            Margin = new Avalonia.Thickness(0, 4, 0, 0),
-            Children = { _readOnly, _production },
-        },
+        Row(Ui.T("Connect Dialog Authentication"), _authMethod),
+        Row(Ui.T("Username"), _user),
+        Pair(Ui.T("Password"), _password, Ui.T("Save Password"), _savePassword, 150),
+        Row(Ui.T("Database"), _database),
+        Row(Ui.T("Connect Dialog Jdbc Url"), _jdbcUrl),
+        Note(Ui.T("Connect Dialog Rewrite Above")),
         _driverRow);
+
+    /// <summary>驱动下拉：左侧品牌图标（下拉模板内），右侧锁标记（对照表 §8 locked.svg）。</summary>
+    private Control ProviderRowWithLock()
+    {
+        var lockIcon = Icons.View("lock", 16, Palette.Muted);
+        var host = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(lockIcon, Dock.Right);
+        host.Children.Add(lockIcon);
+        host.Children.Add(_providerBox);
+        return host;
+    }
 
     /// <summary>按当前 provider 刷新底部只读驱动行；版本读不到时显示「未知」。</summary>
     private void RefreshDriverRow()
     {
-        _driverRow.Text = "驱动：" + DriverInfo.Describe(ProviderId);
+        _driverRow.Text = Ui.T("Connect Dialog Driver Prefix") + DriverInfo.Describe(ProviderId);
         if (_schemaDriverVersion is not null)
         {
             _schemaDriverVersion.Text = DriverInfo.Describe(ProviderId);

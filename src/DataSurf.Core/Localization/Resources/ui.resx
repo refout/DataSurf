@@ -4083,4 +4083,55 @@
   <data name="Schemas Empty">
     <value>No schemas available.</value>
   </data>
+  <data name="Connect Dialog Data Source">
+    <value>Data Source</value>
+  </data>
+  <data name="Connect Dialog Project Group">
+    <value>Project Data Sources</value>
+  </data>
+  <data name="Connect Dialog Add Comment">
+    <value>Add comment</value>
+  </data>
+  <data name="Connect Dialog Connection Type">
+    <value>Connection type</value>
+  </data>
+  <data name="Connect Connection Type Default">
+    <value>Default</value>
+  </data>
+  <data name="Connect Connection Type Url Only">
+    <value>URL only</value>
+  </data>
+  <data name="Connect Dialog Rewrite Above">
+    <value>Rewrite above settings</value>
+  </data>
+  <data name="Connect Dialog Driver">
+    <value>Driver</value>
+  </data>
+  <data name="Connect Dialog New Property">
+    <value>Add property</value>
+  </data>
+  <data name="Connect Dialog Delete Property">
+    <value>Remove property</value>
+  </data>
+  <data name="Connect Dialog Property Name">
+    <value>Name</value>
+  </data>
+  <data name="Connect Dialog Property Value">
+    <value>Value</value>
+  </data>
+  <data name="Connect Dialog Property Description Empty">
+    <value>No description available.</value>
+  </data>
+  <data name="Save Password">
+    <value>Save password</value>
+  </data>
+  <data name="Connect Dialog Authentication">
+    <value>Authentication</value>
+  </data>
+  <data name="Connect Dialog Jdbc Url">
+    <value>JDBC URL</value>
+  </data>
+  <data name="Connect Dialog Driver Prefix">
+    <value>Driver:</value>
+  </data>
 </root>
