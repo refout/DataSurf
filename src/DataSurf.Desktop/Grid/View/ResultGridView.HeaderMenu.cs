@@ -84,6 +84,9 @@ internal sealed partial class ResultGridView
             case "HideOtherColumns":
                 HideOtherColumns();
                 break;
+            case "ManageColumns":
+                RaiseManageColumnsEntry();
+                break;
             case "ResetColumnWidth":
                 ResetColumnWidths();
                 break;
@@ -129,4 +132,7 @@ internal sealed partial class ResultGridView
             flyout.ShowAt(button);
         }
     }
+
+    /// <summary>仅供无头测试：按菜单项键走同一套派发，校验菜单与快捷键命中同一入口。</summary>
+    internal void DebugInvokeHeaderMenuItem(string key) => InvokeHeaderMenuItem(key, -1);
 }

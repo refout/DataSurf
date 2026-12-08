@@ -29,7 +29,7 @@ public sealed record ColumnHeaderMenuItem(string Key, string HeaderKey, bool Ena
         new("FreezeThroughColumn", "Grid Column Pin Through", true, null),
         new("HideColumn", "Grid Column Hide", true, null),
         new("HideOtherColumns", "Grid Column Hide Others", true, null),
-        new("ManageColumns", "Grid Column Manage", false, "Grid Column Manage Disabled Reason"),
+        new("ManageColumns", "Grid Column Manage", true, null),
         new("PivotValues", "Grid Column Pivot Values", false, "Grid Column Pivot Disabled Reason"),
         new("ResetColumnWidth", "Grid Column Reset Width", true, null),
         new("FitColumnWidthToViewport", "Grid Column Fit To Viewport", true, null),

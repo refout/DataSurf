@@ -154,6 +154,7 @@ internal sealed partial class ResultGridView : UserControl
         _grid.AddHandler(InputElement.DoubleTappedEvent, OnGridDoubleTapped, RoutingStrategies.Bubble);
         _grid.AddHandler(InputElement.PointerPressedEvent, OnGridPointerPressed, RoutingStrategies.Tunnel);
         _grid.AddHandler(InputElement.KeyDownEvent, OnGridKeyDown, RoutingStrategies.Tunnel);
+        _grid.AddHandler(InputElement.KeyDownEvent, OnManageColumnsKeyDown, RoutingStrategies.Tunnel);
         // 表头模板默认把内容靠左量，DockPanel 拿不到整列宽度，漏斗就贴不到右边。
         _grid.Styles.Add(new Style(x => x.OfType<DataGridColumnHeader>())
         {
