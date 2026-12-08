@@ -294,3 +294,57 @@
 | 19 | 自定义数字格式 | 小数点分隔符 `.`；无限 `Infinity`；NaN `NaN` | 无字段（见 D26） | 缺设置项 | backlog：`UiSettings` 增数字格式三元组（DecimalSeparator="."、Infinity="Infinity"、NaN="NaN"） |
 
 **本批对照汇总**：一致 3（#3 筛选器历史 10、#7 底部浮动位置、#15 本地筛选默认开启）；部分一致 1（#1 数值 500 一致，启用勾选缺设置项）；不一致 0；缺设置项 15（#2、#4、#5、#6、#8、#9、#10、#11、#12、#13、#14、#16、#17、#18、#19）。
+
+## 七、网格动作默认键位：资源核对（2026-12-08）
+
+> **来源等级**：本节结论来自 DataGrip 安装目录 jar 内的动作声明 xml 与 keymap xml，记「资源核对」；与此前菜单文字、截图得到的「实拍」结论分开记录，二者并列、互不覆盖。既有实拍结论见 §一 D1、§四 D27，原文保留未改。
+>
+> **扫描范围**：安装目录 `C:\Users\xizxi\AppData\Local\Programs\DataGrip`，Python `zipfile` 全量扫描 1464 个 jar（`lib/`、`plugins/`、`modules/`）。keymap xml 共 11 个，全部位于 `intellij.platform.resources.jar`：`keymaps/$default.xml` 为默认基线，`idea/DefaultKeymap.xml` 为 136 字节骨架、无目标动作条目；另有 GNOME / KDE / XWin / Mac / Sublime / Emacs 等平台 keymap。本次以 `$default` 基线为准，已核对 `Default for XWin.xml` 未覆盖下表继承引用；其它平台的差异化覆盖未纳入本次对照。
+>
+> **解析口径**：`<keyboard-shortcut>` 为动作内联键盘条目；`use-shortcut-of="X"` 表示继承动作 X 在默认 keymap 中的快捷键，已回到 `$default.xml` 解析到具体键位；`<mouse-shortcut>` 为鼠标手势条目。xml 中无对应条目的记「资源内未检出」，不按实拍或文档反填。动作声明来源：`plugins/grid-plugin.jar` `META-INF/plugin.xml`、`modules/intellij.grid.impl.jar` `intellij.grid.impl.xml`；引用条目另见 `plugins/database-plugin.jar`、`modules/intellij.database.grid.impl.jar`、`modules/intellij.database.impl.jar`。
+
+### 7.1 对照表
+
+判定口径：`一致` = 资源默认键与目录现值相同；`不一致` = 资源有默认键且与目录现值不同；`目录未登记` = 资源有默认键，目录无对应条目；`资源未检出 · 沿用实拍` = 资源无条目，目录现值来自实拍手势；`资源未检出 · 目录无条目` = 资源无条目，目录也无条目。
+
+| 动作实名（资源键） | xml 注册 id | 资源内默认键（资源核对） | 目录现值（`KeymapCatalog`） | 是否一致 | 来源等级 / 备注 |
+| --- | --- | --- | --- | --- | --- |
+| `action.ResetColumnsWidth` | `ResetColumnsWidth` | `Ctrl+Alt+Shift+Up`（继承 `ResizeToolWindowUp`，`$default.xml`） | `grid.reset.column.width`：`Ctrl+Alt+Shift+Left` | **不一致** | 资源核对；实拍菜单文字记 `Ctrl+Alt+Shift+向左箭头`（见 `docs/datagrip-grid-actions-20261208.md` §4），与资源基线向上箭头方向不同，待代码线 / 开窗复核裁决 |
+| `action.Console.TableResult.ColumnSortReset` | `Console.TableResult.ColumnSortReset` | `Ctrl+Alt+Shift+Backspace`（内联） | `grid.clear.sort`：`Ctrl+Alt+Shift+Backspace` | 一致 | 资源核对 |
+| `action.Console.TableResult.ColumnSortAddAsc` | `Console.TableResult.ColumnSortAddAsc` | 资源内未检出（无键盘 / 鼠标条目，无继承） | `grid.addtoorderby.ascending`：`Alt+Click`（实拍手势） | 资源未检出 · 沿用实拍 | 资源核对（未检出）；现值来源为实拍 |
+| `action.Console.TableResult.ColumnSortAddDesc` | `Console.TableResult.ColumnSortAddDesc` | 资源内未检出；xml 无鼠标手势条目 | `grid.addtoorderby.descending`：`Alt+Double Click`（实拍 `Alt+双击`） | 资源未检出 · 沿用实拍 | 资源核对（未检出）；鼠标手势在 xml 无 `<mouse-shortcut>` 条目，沿用实拍，不反填资源值 |
+| `action.Console.TableResult.ColumnSortAsc` | `Console.TableResult.ColumnSortAsc` | `Alt+Shift+Up`（继承 `MoveLineUp`） | `grid.order.ascending`：`Alt+Shift+Up` | 一致 | 资源核对 |
+| `action.Console.TableResult.ColumnSortDesc` | `Console.TableResult.ColumnSortDesc` | `Alt+Shift+Down`（继承 `MoveLineDown`） | `grid.order.descending`：`Alt+Shift+Down` | 一致 | 资源核对 |
+| `action.FitColumnWidthToViewport` | `FitColumnWidthToViewport` | 资源内未检出 | 目录无条目 | 资源未检出 · 目录无条目 | 资源核对（未检出） |
+| `action.Console.TableResult.ColumnLocalFilter` | `Console.TableResult.ColumnLocalFilter` | 资源内未检出 | 目录无条目 | 资源未检出 · 目录无条目 | 资源核对（未检出） |
+| `action.Console.TableResult.ChangeColumnLanguage` | `Console.TableResult.ChangeColumnLanguage` | 资源内未检出 | 目录无条目 | 资源未检出 · 目录无条目 | 资源核对（未检出） |
+| `action.Console.TableResult.CopyColumnName` | `Console.TableResult.CopyColumnName` | 资源内未检出 | 目录无条目 | 资源未检出 · 目录无条目 | 资源核对（未检出） |
+| `action.TableResult.SelectColumn` | `TableResult.SelectColumn` | `Ctrl+W`（继承 `EditorSelectWord`） | `grid.select.column`：`Ctrl+W` | 一致 | 资源核对；另有重复注册 id `Console.TableResult.SelectColumn`（`database-plugin.jar`），内联 `Ctrl+Space`，与本表动作不是同一注册 id，未计入对照 |
+| `action.Console.TableResult.ColumnsList` | `Console.TableResult.ColumnsList` | `Ctrl+F12`（继承 `FileStructurePopup`） | `grid.manage.columns`：`Ctrl+F12` | 一致 | 资源核对 |
+| `action.Console.TableResult.ShowPaginationAction` | `Console.TableResult.ShowPaginationAction` | 资源内未检出 | 目录无条目 | 资源未检出 · 目录无条目 | 资源核对（未检出） |
+| `action.Console.TableResult.FirstPage` | `Console.TableResult.FirstPage` | 资源内未检出 | 目录无条目 | 资源未检出 · 目录无条目 | 资源核对（未检出） |
+| `action.Console.TableResult.PreviousPage` | `Console.TableResult.PreviousPage` | `Ctrl+Alt+Up`（内联） | 目录无条目 | 目录未登记 | 资源核对；供 backlog 补登记 |
+| `action.Console.TableResult.NextPage` | `Console.TableResult.NextPage` | `Ctrl+Alt+Down`（内联） | 目录无条目 | 目录未登记 | 资源核对；供 backlog 补登记 |
+| `action.Console.TableResult.LastPage` | `Console.TableResult.LastPage` | 资源内未检出 | 目录无条目 | 资源未检出 · 目录无条目 | 资源核对（未检出） |
+| `action.Console.TableResult.Reload` | `Console.TableResult.Reload` | `Ctrl+F5`（继承 `Refresh`） | 目录无条目 | 目录未登记 | 资源核对；供 backlog 补登记 |
+
+### 7.2 待代码线修正（本次不改产品代码）
+
+仅列「资源有默认键、与目录现值不一致」的条目；资源未检出的实拍手势不判不一致，保留现状。本 PR 只提交文档改动，下列条目转代码线处理。
+
+| 动作实名 | 资源值（资源核对） | 目录现值（`KeymapCatalog`） | 目录条目 |
+| --- | --- | --- | --- |
+| `action.ResetColumnsWidth` | `Ctrl+Alt+Shift+Up`（继承 `ResizeToolWindowUp`） | `Ctrl+Alt+Shift+Left` | `grid.reset.column.width` |
+
+资源有默认键、目录尚未登记的动作（属于 backlog 补登记，不属于现值冲突）：`Console.TableResult.PreviousPage` `Ctrl+Alt+Up`、`Console.TableResult.NextPage` `Ctrl+Alt+Down`、`Console.TableResult.Reload` `Ctrl+F5`。
+
+### 7.3 与既有实拍结论的并列说明
+
+- §四 D27 实拍「选择列 `Ctrl+W`」「管理列… `Ctrl+F12`」与本次资源核对一致；实拍原文保留，未改写。
+- §一 D1、§四 D27 记录的 Alt+单击（追加升序）、Alt+双击（追加降序）为实拍手势；资源 xml 对 `ColumnSortAddAsc` / `ColumnSortAddDesc` 无键盘与鼠标条目，本次核对既不能证实也不能证伪该手势，仍沿用实拍记录。
+- `docs/datagrip-grid-actions-20261208.md` §4 标注「重置列宽 `Ctrl+Alt+Shift+向左箭头` 尚未从键位表核对，仅来自实拍菜单文字」；本次资源核对结果为 `Ctrl+Alt+Shift+Up`（向上箭头），与实拍向左箭头方向不同。该差异留待代码线 / 开窗复核裁决，本节不覆盖实拍原文。
+
+### 7.4 复现口径
+
+- 扫描方式：`zipfile` 遍历安装目录全部 jar；读取 `intellij.platform.resources.jar` 的 `keymaps/$default.xml`、`idea/DefaultKeymap.xml`；在动作声明 xml 中提取 `<keyboard-shortcut>`、`<mouse-shortcut>` 与 `use-shortcut-of` 属性，继承引用回到 `$default.xml` 解析。
+- 基线范围：本次结论基于 `$default` 基线。其它平台 keymap 对同一继承动作存在差异化覆盖（例如 Mac 下 `EditorSelectWord` 为 `Alt+Up`、`Refresh` 为 `Meta+R`），未纳入本次对照；如需其它平台口径需另行扫描对应 keymap 文件。
