@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using System.Globalization;
 using DataSurf.Abstractions;
+using DataSurf.Core.Results.GridParity;
 using DataSurf.Core.Settings;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
@@ -97,6 +98,8 @@ internal sealed partial class TableDocument : UserControl
         IReadOnlyList<string> ColumnNames() => _columns.Select(static column => column.Name).ToArray();
         _where.Assistant = new SqlInlineAssistant(_table, ColumnNames);
         _orderBy.Assistant = new SqlInlineAssistant(_table, ColumnNames);
+        // WHERE 条件串进会话历史分桶，Alt+↓ 在输入框上拉起历史浮层；ORDER BY 走网格自己的条历史。
+        _where.History = FilterHistoryStore.Where;
 
         _refresh.Content = Icons.View("refresh", Tokens.Icon, Palette.Text);
         _refresh.Classes.Add("icon");

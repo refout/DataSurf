@@ -9,6 +9,8 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using DataSurf.Core.Editor;
+using DataSurf.Core.Results.GridParity;
+using DataSurf.Desktop.Localization;
 using DataSurf.Editor;
 using DataSurf.Sql.Structure;
 
@@ -37,6 +39,10 @@ internal sealed class SqlInlineEditor : UserControl
     private SqlInlineAssistant? _assistant;
     private bool _suppressCompletion;
     private int _prefixStart;
+
+    private FilterHistory? _history;
+    private Flyout? _historyFlyout;
+    private Control? _historyPanel;
 
     public SqlInlineEditor(string placeholder, bool orderBy = false)
     {
@@ -212,6 +218,29 @@ internal sealed class SqlInlineEditor : UserControl
     /// <summary>仅供无头测试：当前补全浮层是否打开。</summary>
     internal bool CompletionIsOpenForTest => _completion.IsOpen;
 
+    /// <summary>
+    /// 挂载的会话条件历史；未挂载时 Alt+↓ 不弹历史浮层。
+    /// 依据：DataGrip 的 WHERE / ORDER BY 字段 Alt+↓ 各看自己一份历史，由外壳按分桶接入。
+    /// </summary>
+    internal FilterHistory? History
+    {
+        get => _history;
+        set => _history = value;
+    }
+
+    /// <summary>仅供无头测试：历史浮层当前是否打开。</summary>
+    internal bool HistoryIsOpenForTest => _historyFlyout?.IsOpen ?? false;
+
+    /// <summary>仅供无头测试：最近一次构建的历史浮层面板，供结构断言。</summary>
+    internal Control? HistoryPanelForTest => _historyPanel;
+
+    /// <summary>仅供无头测试：当前历史条目（最新在前）。</summary>
+    internal IReadOnlyList<string> HistoryEntriesForTest =>
+        _history?.Entries ?? Array.Empty<string>();
+
+    /// <summary>仅供无头测试：清空挂载的历史，隔离用例间共享的静态缓冲。</summary>
+    internal void ClearHistoryForTest() => _history?.Clear();
+
     /// <summary>仅供无头测试：向内部输入框投递一次按键。</summary>
     internal void RaiseKeyForTest(Key key, KeyModifiers modifiers = KeyModifiers.None)
         => _box.RaiseEvent(new KeyEventArgs
@@ -297,10 +326,24 @@ internal sealed class SqlInlineEditor : UserControl
             }
         }
 
+        if (e.Key == Key.Down && e.KeyModifiers.HasFlag(KeyModifiers.Alt))
+        {
+            if (_history is null)
+            {
+                return;
+            }
+
+            CloseCompletion();
+            e.Handled = true;
+            OpenHistory();
+            return;
+        }
+
         if (e.Key == Key.Enter)
         {
             CloseCompletion();
             e.Handled = true;
+            RecordHistory();
             Submitted?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -391,6 +434,81 @@ internal sealed class SqlInlineEditor : UserControl
             _completion.Close();
         }
     }
+
+    /// <summary>把本次提交的完整条件串记入挂载的会话历史；容量取设置项「筛选历史大小」。</summary>
+    private void RecordHistory()
+    {
+        _history?.Add(_box.Text ?? string.Empty, ResolveHistorySize());
+    }
+
+    /// <summary>Alt+↓ 拉起历史浮层；条目是完整条件串，选中只回填输入框，不直接提交。</summary>
+    private void OpenHistory()
+    {
+        _historyFlyout ??= new Flyout { Placement = PlacementMode.BottomEdgeAlignedLeft };
+        _historyPanel = BuildHistoryPanel();
+        _historyFlyout.Content = _historyPanel;
+        _historyFlyout.ShowAt(_box);
+    }
+
+    /// <summary>
+    /// 构建历史浮层：无表头、无图标、无单条删除控件；每条只暴露一个完整条件串文本。
+    /// 空历史时显示单行空态文案。
+    /// </summary>
+    private Control BuildHistoryPanel()
+    {
+        var entries = (_history?.Entries ?? Array.Empty<string>()).ToArray();
+        var list = new StackPanel { Spacing = 0 };
+
+        if (entries.Length == 0)
+        {
+            list.Children.Add(new TextBlock
+            {
+                Text = Ui.T("Grid Filter History Empty"),
+                Foreground = Palette.Muted,
+                // TODO(filterhistory): 空态行字号/内边距/行高待按 DataGrip 实拍量取；
+                // 依据：capture-20261208/filter-history-popup.png 仅取到单条浮层，空态形态未取证。
+            });
+        }
+
+        foreach (var entry in entries)
+        {
+            var captured = entry;
+            var item = new Button
+            {
+                Content = new TextBlock
+                {
+                    Text = captured,
+                    FontFamily = FontFamily.Parse(Palette.MonoFont),
+                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    // TODO(filterhistory): 条目字号/内边距/行高待按实拍量取；依据同上。
+                },
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+            };
+            item.Click += (_, _) =>
+            {
+                _box.Text = captured;
+                _historyFlyout!.Hide();
+                _box.Focus();
+            };
+            list.Children.Add(item);
+        }
+
+        return new Border
+        {
+            Background = Palette.Surface,
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(1),
+            Child = list,
+            // TODO(filterhistory): 浮层圆角/内边距/宽度待按实拍量取；
+            // 依据：capture-20261208/filter-history-popup.png 的小圆角浮层，像素尺寸本次未取证。
+        };
+    }
+
+    private static int ResolveHistorySize() =>
+        Core.Settings.UiSettings.CreateDefault().FilterHistorySize;
 
     private void ScheduleDiagnostics()
     {
