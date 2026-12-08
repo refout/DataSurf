@@ -412,7 +412,23 @@ internal sealed partial class ShellWindow
             profile.IdleDisconnectSeconds,
             profile.TrustStore,
             profile.Properties,
-            profile.VmOptions);
+            profile.VmOptions,
+            SchemaControl: profile.SchemaControl,
+            KeepAliveEnabled: profile.KeepAliveEnabled,
+            KeepAliveTimeoutSeconds: profile.KeepAliveTimeoutSeconds,
+            AutoCloseEnabled: profile.AutoCloseEnabled,
+            AutoCloseTimeoutSeconds: profile.AutoCloseTimeoutSeconds,
+            SingleDatabaseMode: profile.SingleDatabaseMode,
+            ConnectionMode: profile.ConnectionMode,
+            AutoSync: profile.AutoSync,
+            IntrospectionLevel: profile.IntrospectionLevel,
+            SourceLoading: profile.SourceLoading,
+            SessionTemplate: profile.SessionTemplate,
+            WarnOutdated: profile.WarnOutdated,
+            TrackNamespaces: profile.TrackNamespaces,
+            UseMiniCat: profile.UseMiniCat,
+            ExternalModelData: profile.ExternalModelData,
+            CodeStyle: profile.CodeStyle);
 
     private SavedConnection? CurrentSavedConnection() =>
         SavedConnections().FirstOrDefault(

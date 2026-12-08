@@ -691,7 +691,23 @@ internal sealed partial class ConnectDialog : Window
             Properties: ReadProperties(),
             VmOptions: Blank(_vmOptions.Text) ? null : _vmOptions.Text!.Trim(),
             SchemasPattern: Blank(_schemasPattern.Text) ? null : _schemasPattern.Text!.Trim(),
-            ObjectFilter: Blank(_objectFilter.Text) ? null : _objectFilter.Text!.Trim());
+            ObjectFilter: Blank(_objectFilter.Text) ? null : _objectFilter.Text!.Trim(),
+            SchemaControl: SchemaControlValue(_schemaControl.SelectedIndex),
+            KeepAliveEnabled: _keepAliveEnable.IsChecked,
+            KeepAliveTimeoutSeconds: TimeoutSeconds(_keepAliveTimeout),
+            AutoCloseEnabled: _autoCloseEnable.IsChecked,
+            AutoCloseTimeoutSeconds: TimeoutSeconds(_autoCloseTimeout),
+            SingleDatabaseMode: _singleDatabaseMode.IsChecked,
+            ConnectionMode: ConnectionModeValue(_connectionMode.SelectedIndex),
+            AutoSync: _autoSync.IsChecked,
+            IntrospectionLevel: IntrospectionLevelValue(_introspectionLevel.SelectedIndex),
+            SourceLoading: SourceLoadingValue(_sourceLoading.SelectedIndex),
+            SessionTemplate: "none",
+            WarnOutdated: _warnOutdated.IsChecked,
+            TrackNamespaces: _trackNamespaces.IsChecked,
+            UseMiniCat: _useMiniCat.IsChecked,
+            ExternalModelData: Blank(_externalModelData.Text) ? null : _externalModelData.Text!.Trim(),
+            CodeStyle: _codeStyle.SelectedItem?.ToString());
 
         return profile;
     }
@@ -739,6 +755,22 @@ internal sealed partial class ConnectDialog : Window
         _vmOptions.Text = profile.VmOptions ?? string.Empty;
         _schemasPattern.Text = profile.SchemasPattern ?? "0:0";
         _objectFilter.Text = profile.ObjectFilter ?? string.Empty;
+        _schemaControl.SelectedIndex = SchemaControlIndex(profile.SchemaControl);
+        _keepAliveEnable.IsChecked = profile.KeepAliveEnabled;
+        _keepAliveTimeout.Text = profile.KeepAliveTimeoutSeconds?.ToString() ?? string.Empty;
+        _autoCloseEnable.IsChecked = profile.AutoCloseEnabled;
+        _autoCloseTimeout.Text = profile.AutoCloseTimeoutSeconds?.ToString() ?? string.Empty;
+        _singleDatabaseMode.IsChecked = profile.SingleDatabaseMode;
+        _connectionMode.SelectedIndex = ConnectionModeIndex(profile.ConnectionMode);
+        _autoSync.IsChecked = profile.AutoSync;
+        _introspectionLevel.SelectedIndex = IntrospectionLevelIndex(profile.IntrospectionLevel);
+        _sourceLoading.SelectedIndex = SourceLoadingIndex(profile.SourceLoading);
+        _sessionTemplate.SelectedIndex = 0;
+        _warnOutdated.IsChecked = profile.WarnOutdated;
+        _trackNamespaces.IsChecked = profile.TrackNamespaces;
+        _useMiniCat.IsChecked = profile.UseMiniCat;
+        _externalModelData.Text = profile.ExternalModelData ?? string.Empty;
+        _codeStyle.SelectedIndex = -1;
         RefreshDriverRow();
         if (profile.ProviderId.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
         {

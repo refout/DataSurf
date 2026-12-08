@@ -96,24 +96,24 @@
 | 布局体系 | Kotlin UI DSL：`Panel.group` / `row` / `label` / `cell`（非 GridLayoutManager）；5 组、每组 2 列；`DataSourceOptionsPanel.kt:199-239`（ev_b3f586e3…） | `ConnectDialog.Options.cs`：连接 / 内省 / 其他三组 `Section` + `Row` 排布 | 已复刻三组可见面板；Before connection、Session Templates 两平台面板本轮不置占位（TODO） |
 | 只读连接 | `JBCheckBox`，词条 `data.source.read.only.label`；`:121`（ev_b3f586e3…） | `_readOnly`（`ConnectDialog.cs`） | 对应（既有持久化字段，映射不动） |
 | 事务控件 | 复合 `TxModeSelectorImpl` + `TxIsolationSelectorImpl`；`.visible($txVisible)`；`:88-89,118-119`（ev_b3f586e3…） | — | TODO：内部子项未反编译，本轮不落 |
-| 模式切换下拉 | `ComboBox<SchemaControl>`（EnumComboBoxModel）；词条 auto/manual/disabled；`:107,133,459-461`（ev_b3f586e3…） | `_schemaControl`（3 项，默认 idx 0 自动） | 对应；持久化槽位本轮未扩展 |
+| 模式切换下拉 | `ComboBox<SchemaControl>`（EnumComboBoxModel）；词条 auto/manual/disabled；`:107,133,459-461`（ev_b3f586e3…） | `_schemaControl`（3 项，默认 idx 0 自动） | 已落盘 `SchemaControl`；缺键回退 UI 默认 auto（枚举兜底值未取证） |
 | 时区 | `TextFieldWithAutoCompletion<String>`；`.visible($tzVisible)`；`:113,465-466`（ev_b3f586e3…） | `_timeZone`（既有下拉） | 对应；`$tzVisible` 判定条件未取证（TODO） |
-| 保活开关 | `JBCheckBox`，词条 `data.source.keep.alive.label`；超时框 `keepAliveTimeout` 18 列宽 + `sec.` 后缀；`:96,103,122,129,471-475`（ev_b3f586e3…） | `_keepAliveEnable` + `_keepAliveTimeout`（`TimedToggle`，宽 120 + 秒后缀） | 对应；超时解析兜底 0；持久化槽位未扩展 |
-| 自动断开开关 | `JBCheckBox`，词条 `data.source.auto.disconnect.label`；超时 `autoCloseTimeout` 18 列宽；`:97,104,123,130,480-484`（ev_b3f586e3…） | `_autoCloseEnable` + `_autoCloseTimeout`（`TimedToggle`） | 对应；持久化槽位未扩展 |
-| 单库模式 | `JBCheckBox`，词条 `data.source.single.database.mode.label`；`.visible(isDatabaseBounded(...))`；`:102,128,489-490`（ev_b3f586e3…） | `_singleDatabaseMode`（常显勾选） | 对应；`isDatabaseBounded` 条件可见性未接（TODO） |
-| 连接模式下拉 | `ComboBox<ConnectionMode>`；词条 single/multiple/separate.introspection；兜底 `DEFAULT_CONNECTION_MODE`；`:108,134,495-496`（ev_b3f586e3…） | `_connectionMode`（3 项，默认 idx 0 共享单会话） | 对应；持久化槽位未扩展 |
+| 保活开关 | `JBCheckBox`，词条 `data.source.keep.alive.label`；超时框 `keepAliveTimeout` 18 列宽 + `sec.` 后缀；`:96,103,122,129,471-475`（ev_b3f586e3…） | `_keepAliveEnable` + `_keepAliveTimeout`（`TimedToggle`，宽 120 + 秒后缀） | 已落盘 `KeepAliveEnabled` / `KeepAliveTimeoutSeconds`；超时解析兜底 0 已取证；启用勾选默认态未取证，缺键按未勾选处理 |
+| 自动断开开关 | `JBCheckBox`，词条 `data.source.auto.disconnect.label`；超时 `autoCloseTimeout` 18 列宽；`:97,104,123,130,480-484`（ev_b3f586e3…） | `_autoCloseEnable` + `_autoCloseTimeout`（`TimedToggle`） | 已落盘 `AutoCloseEnabled` / `AutoCloseTimeoutSeconds`；超时兜底 0 已取证；启用勾选默认态未取证，缺键按未勾选处理 |
+| 单库模式 | `JBCheckBox`，词条 `data.source.single.database.mode.label`；`.visible(isDatabaseBounded(...))`；`:102,128,489-490`（ev_b3f586e3…） | `_singleDatabaseMode`（常显勾选） | 已落盘 `SingleDatabaseMode`；勾选默认态未取证，缺键按未勾选处理；`isDatabaseBounded` 条件可见性未接（TODO） |
+| 连接模式下拉 | `ComboBox<ConnectionMode>`；词条 single/multiple/separate.introspection；兜底 `DEFAULT_CONNECTION_MODE`；`:108,134,495-496`（ev_b3f586e3…） | `_connectionMode`（3 项，默认 idx 0 共享单会话） | 已落盘 `ConnectionMode`；兜底 single 已取证（`DEFAULT_CONNECTION_MODE`） |
 | 连接组扩展编辑器 | `DbOptionsEditor`（`UiLocation.CONNECTION`，rowLength=2）；`:91,143-145`（ev_b3f586e3… / ev_18546de9…） | — | TODO：`DbOptionProvider` 扩展项清单未展开 |
 | 初始化脚本 | `EditorTextField`（SqlFileType，空串初始）；词条 `data.source.startup.script.label`；`:112,153,508-509`（ev_b3f586e3…） | `_startupScript`（`Multiline`，占位走 resx） | 对应（既有持久化字段，映射不动） |
-| 自动同步 | `JBCheckBox`，词条 `data.source.auto.sync.label`；`:98,124`（ev_b3f586e3…） | `_autoSync` | 对应；持久化槽位未扩展 |
-| 内省级别下拉 | `ComboBox<LevelItem>`；词条 auto/1/2/3；`.visibleIf(useLevelsProperty)`；`:105,131,550-551`（ev_b3f586e3…） | `_introspectionLevel`（4 项，默认 idx 0 自动选择） | 对应；与源加载互斥可见性未接（TODO） |
-| 源加载方式下拉 | `ComboBox<SourceLoading>`；词条 all/all.excl.system/none；兜底 `NO_SOURCES`；`.visibleIf(not(useLevelsProperty))`；`:106,132,556-557`（ev_b3f586e3…） | `_sourceLoading`（3 项，默认 idx 2 不加载） | 对应；与内省级别互斥可见性未接（TODO） |
-| 会话模板下拉 | `ComboBox<String>`；空选项词条 `action.DatabaseConfigEditor.none.text` = None；`:110,136,180-181`（ev_b3f586e3…） | `_sessionTemplate`（仅「无」一项，idx 0） | 对应；已探测模板清单未取证（TODO） |
-| 警告过时对象 | `JBCheckBox`，词条 `data.source.warn.outdated.label`；不支持时禁用并提示；`:99,125,390-397`（ev_b3f586e3…） | `_warnOutdated` | 对应；按 DBMS 能力禁用态未接（TODO） |
-| 跟踪库/架构增删 | `JBCheckBox`，词条 `settings.track.databases.schemas.creation.and.deletion`；`:100,126,398`（ev_b3f586e3…） | `_trackNamespaces` | 对应；持久化槽位未扩展 |
-| 使用预内省模型 | `JBCheckBox`，词条 `data.source.pre.introspected.label`；`:101,127,388`（ev_b3f586e3…） | `_useMiniCat` | 对应；持久化槽位未扩展 |
+| 自动同步 | `JBCheckBox`，词条 `data.source.auto.sync.label`；`:98,124`（ev_b3f586e3…） | `_autoSync` | 已落盘 `AutoSync`；勾选默认态未取证，缺键按未勾选处理 |
+| 内省级别下拉 | `ComboBox<LevelItem>`；词条 auto/1/2/3；`.visibleIf(useLevelsProperty)`；`:105,131,550-551`（ev_b3f586e3…） | `_introspectionLevel`（4 项，默认 idx 0 自动选择） | 已落盘 `IntrospectionLevel`；兜底 auto 已取证；与源加载互斥可见性未接（TODO） |
+| 源加载方式下拉 | `ComboBox<SourceLoading>`；词条 all/all.excl.system/none；兜底 `NO_SOURCES`；`.visibleIf(not(useLevelsProperty))`；`:106,132,556-557`（ev_b3f586e3…） | `_sourceLoading`（3 项，默认 idx 2 不加载） | 已落盘 `SourceLoading`；兜底 none 已取证；与内省级别互斥可见性未接（TODO） |
+| 会话模板下拉 | `ComboBox<String>`；空选项词条 `action.DatabaseConfigEditor.none.text` = None；`:110,136,180-181`（ev_b3f586e3…） | `_sessionTemplate`（仅「无」一项，idx 0） | 已落盘 `SessionTemplate`（固定 `none`）；已探测模板清单未取证（TODO） |
+| 警告过时对象 | `JBCheckBox`，词条 `data.source.warn.outdated.label`；不支持时禁用并提示；`:99,125,390-397`（ev_b3f586e3…） | `_warnOutdated` | 已落盘 `WarnOutdated`；勾选默认态未取证，缺键按未勾选处理；按 DBMS 能力禁用态未接（TODO） |
+| 跟踪库/架构增删 | `JBCheckBox`，词条 `settings.track.databases.schemas.creation.and.deletion`；`:100,126,398`（ev_b3f586e3…） | `_trackNamespaces` | 已落盘 `TrackNamespaces`；勾选默认态未取证，缺键按未勾选处理 |
+| 使用预内省模型 | `JBCheckBox`，词条 `data.source.pre.introspected.label`；`:101,127,388`（ev_b3f586e3…） | `_useMiniCat` | 已落盘 `UseMiniCat`；勾选默认态未取证，缺键按未勾选处理 |
 | 内省组扩展编辑器 | `DbOptionsEditor`（`UiLocation.INTROSPECTION`，rowLength=2）；`:92,146-148`（ev_b3f586e3… / ev_18546de9…） | — | TODO：`DbOptionProvider` 扩展项清单未展开 |
-| 外部模型数据 | `TextFieldWithBrowseButton`；词条 `data.source.external.data.label`；浏览对话框标题 `DataSourceConfigurable.choose.external.model.data`；`:111,137,165,593-602`（ev_b3f586e3…） | `_externalModelData` + `PathRow` 浏览按钮 | 对应；持久化槽位未扩展 |
-| 代码风格下拉 | `ComboBox<String>`（`SortedComboBoxModel`，大小写不敏感序）；`:109,135,192,633-634`（ev_b3f586e3…） | `_codeStyle`（空 ItemsSource，`SelectedIndex=-1`） | TODO：注册表名称清单未取证，不自行发明选项 |
+| 外部模型数据 | `TextFieldWithBrowseButton`；词条 `data.source.external.data.label`；浏览对话框标题 `DataSourceConfigurable.choose.external.model.data`；`:111,137,165,593-602`（ev_b3f586e3…） | `_externalModelData` + `PathRow` 浏览按钮 | 已落盘 `ExternalModelData`；空串兜底已取证 |
+| 代码风格下拉 | `ComboBox<String>`（`SortedComboBoxModel`，大小写不敏感序）；`:109,135,192,633-634`（ev_b3f586e3…） | `_codeStyle`（空 ItemsSource，`SelectedIndex=-1`） | 已落盘 `CodeStyle`（名称串）；注册表名称清单未取证，不自行发明选项（TODO） |
 | 连接前步骤面板 | `BeforeConnectionStepsPanel`；`:94,152,639-640`（ev_b3f586e3…） | — | TODO：平台面板，本轮不置占位 |
 | 会话模板面板 | `DataSourceSessionTemplatesPanel`；`:93,149-151,651-653`（ev_b3f586e3…） | — | TODO：平台面板，本轮不置占位 |
 | 初始化脚本 | `EditorTextField`（SQL 方言）；`:112,193,399`（ev_b3f586e3…） | 未记录 | TODO |
