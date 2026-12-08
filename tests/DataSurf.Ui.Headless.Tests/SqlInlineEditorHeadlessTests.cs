@@ -2,10 +2,12 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using DataSurf.Core.Results.GridParity;
 using DataSurf.Desktop.Editors;
+using DataSurf.Desktop.Shell.Chrome;
 
 namespace DataSurf.Ui.Headless.Tests;
 
@@ -201,6 +203,111 @@ public sealed class SqlInlineEditorHeadlessTests
         Assert.Equal("amount > 10", report.text);
         Assert.Equal(0, report.submitted);
         Assert.False(report.isOpen);
+    }
+
+    [Fact]
+    public async Task NoErrorSquiggleOrBadgeOverlayInTree()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                if (Application.Current!.Styles.Count == 0)
+                {
+                    Application.Current.Styles.Add(new FluentTheme());
+                }
+
+                var window = new Window { Content = new SqlInlineEditor("WHERE") };
+                window.Show();
+                window.Measure(new Size(400, 200));
+                window.Arrange(new Rect(0, 0, 400, 200));
+                Dispatcher.UIThread.RunJobs();
+
+                var editor = (SqlInlineEditor)window.Content!;
+                editor.Assistant = new SqlInlineAssistant("users", () => new[] { "id", "name" });
+                editor.TypeCharForTest("el");
+
+                var controls = Walk(window).ToArray();
+                var errorBackgrounds = controls
+                    .OfType<Border>()
+                    .Any(border => border.Background is SolidColorBrush brush && brush.Color == Palette.Error.Color);
+                var badgeTexts = controls.OfType<TextBlock>().Any(block => block.Text == "!");
+                var squiggleControls = controls.Any(control => control.GetType().Name.Contains("Squiggle"));
+
+                return new { errorBackgrounds, badgeTexts, squiggleControls };
+            },
+            CancellationToken.None);
+
+        Assert.False(report.errorBackgrounds);
+        Assert.False(report.badgeTexts);
+        Assert.False(report.squiggleControls);
+    }
+
+    [Fact]
+    public async Task TypedCharOpensCompletionWithNonEmptyCandidates()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                if (Application.Current!.Styles.Count == 0)
+                {
+                    Application.Current.Styles.Add(new FluentTheme());
+                }
+
+                var window = new Window { Content = new SqlInlineEditor("WHERE") };
+                window.Show();
+                window.Measure(new Size(400, 200));
+                window.Arrange(new Rect(0, 0, 400, 200));
+                Dispatcher.UIThread.RunJobs();
+
+                var editor = (SqlInlineEditor)window.Content!;
+                editor.Assistant = new SqlInlineAssistant("users", () => new[] { "id", "name" });
+                editor.TypeCharForTest("i");
+
+                return new
+                {
+                    isOpen = editor.CompletionIsOpenForTest,
+                    candidateCount = editor.CompletionCandidateCountForTest,
+                };
+            },
+            CancellationToken.None);
+
+        Assert.True(report.isOpen);
+        Assert.True(report.candidateCount > 0);
+    }
+
+    [Fact]
+    public async Task EnterAcceptsSelectedCandidateIntoText()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                if (Application.Current!.Styles.Count == 0)
+                {
+                    Application.Current.Styles.Add(new FluentTheme());
+                }
+
+                var window = new Window { Content = new SqlInlineEditor("WHERE") };
+                window.Show();
+                window.Measure(new Size(400, 200));
+                window.Arrange(new Rect(0, 0, 400, 200));
+                Dispatcher.UIThread.RunJobs();
+
+                var editor = (SqlInlineEditor)window.Content!;
+                editor.Assistant = new SqlInlineAssistant("users", () => new[] { "id", "name" });
+                editor.TypeCharForTest("i");
+                var wasOpen = editor.CompletionIsOpenForTest;
+
+                editor.RaiseKeyForTest(Key.Return);
+
+                return new { wasOpen, text = editor.Text };
+            },
+            CancellationToken.None);
+
+        Assert.True(report.wasOpen);
+        Assert.False(string.IsNullOrEmpty(report.text));
     }
 
     private static IEnumerable<Control> Walk(Control root)

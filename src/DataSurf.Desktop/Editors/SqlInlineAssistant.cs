@@ -3,9 +3,9 @@ using DataSurf.Sql.Structure;
 
 namespace DataSurf.Desktop.Editors;
 /// <summary>
-/// WHERE / ORDER BY 这类“表内片段”的补全与结构检查。
-/// 片段本身没有 FROM，所以先把当前表补成一条完整 SELECT，再复用 SQL 结构层的诊断；
-/// 补全只给当前表的列、表名和关键字，避免把整个库的候选塞进一个单行输入框。
+/// WHERE / ORDER BY 这类“表内片段”的补全。
+/// 片段本身没有 FROM，所以候选固定围绕当前表展开：列名、表名、SQL 关键字与函数；
+/// 候选排序与主 SQL 编辑器复用同一套 <see cref="CompletionItem"/> 排名口径，不另起一套引擎。
 /// </summary>
 internal sealed class SqlInlineAssistant
 {
@@ -55,6 +55,9 @@ internal sealed class SqlInlineAssistant
                     items.Add(new CompletionItem(keyword, "keyword", null, Rank: 2));
                 }
             }
+
+            AddFunctions(items, seen, SqlFunctionCatalog.All, prefix);
+            AddFunctions(items, seen, SqlFunctionCatalogMore.All, prefix);
         }
 
         return items.OrderBy(static item => item.Rank)
@@ -63,51 +66,19 @@ internal sealed class SqlInlineAssistant
             .ToArray();
     }
 
-    /// <summary>
-    /// 把 WHERE / ORDER BY 片段套进完整 SELECT 后检查，再把诊断偏移移回片段坐标。
-    /// 空片段、刚敲到运算符的片段不报，避免打字过程中整行变红。
-    /// </summary>
-    public IReadOnlyList<SqlDiagnostic> Diagnose(string text, bool orderBy)
+    private static void AddFunctions(
+        List<CompletionItem> items,
+        HashSet<string> seen,
+        IReadOnlyList<SqlFunction> functions,
+        string prefix)
     {
-        text ??= string.Empty;
-        if (text.Length == 0 || EndsWithOpenOperator(text))
+        foreach (var function in functions)
         {
-            return Array.Empty<SqlDiagnostic>();
-        }
-
-        var prefix = "select * from " + _table + (orderBy ? " order by " : " where ");
-        var schema = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase)
-        {
-            [_table] = _columns(),
-        };
-
-        IReadOnlyList<SqlDiagnostic> found;
-        try
-        {
-            found = SqlDiagnostics.Run(prefix + text, schema);
-        }
-        catch
-        {
-            // 半截 SQL 不该把输入框打断；诊断失败就当作没有诊断。
-            return Array.Empty<SqlDiagnostic>();
-        }
-
-        var offset = prefix.Length;
-        return found
-            .Where(diagnostic => diagnostic.Start >= offset)
-            .Select(diagnostic => diagnostic with
+            if (Accept(function.Name, prefix) && seen.Add("f:" + function.Name))
             {
-                Start = diagnostic.Start - offset,
-                Length = Math.Min(diagnostic.Length, Math.Max(0, text.Length - (diagnostic.Start - offset))),
-            })
-            .Where(diagnostic => diagnostic.Length > 0)
-            .ToArray();
-    }
-
-    private static bool EndsWithOpenOperator(string text)
-    {
-        var trimmed = text.TrimEnd();
-        return trimmed.Length > 0 && trimmed[^1] is '=' or '<' or '>' or '!' or '+' or '-' or '*' or '/' or ',' or '(';
+                items.Add(new CompletionItem(function.Name, "function", function.Category + "()", Rank: 3));
+            }
+        }
     }
 
     private static (int Start, string Prefix) ReadPrefix(string text, int caret)

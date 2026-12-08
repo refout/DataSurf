@@ -1,4 +1,3 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -7,7 +6,6 @@ using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Threading;
 using DataSurf.Core.Editor;
 using DataSurf.Core.Results.GridParity;
 using DataSurf.Desktop.Localization;
@@ -19,23 +17,16 @@ namespace DataSurf.Desktop.Editors;
 /// 工具条里的单行 SQL 输入框。DataGrip 的 WHERE / ORDER BY 是一行文本，
 /// 但关键字仍然要有颜色；这里把着色后的 TextBlock 垫在透明文字的 TextBox 下面，
 /// 既不把 AvaloniaEdit 塞进 24 像素高的盒子，也保留输入、光标和选中行为。
-/// 补全与结构检查也挂在这个输入框上，候选只来自当前表。
+/// 补全挂在这个输入框上，候选只来自当前表。
 /// </summary>
 internal sealed class SqlInlineEditor : UserControl
 {
     private readonly TextBox _box;
     private readonly TextBlock _highlight;
-    private readonly DiagnosticSquiggle _squiggle = new();
     private readonly Border _shell;
-    private readonly Border _errorBadge;
     private readonly ListBox _completionList = new();
     private readonly Popup _completion;
-    private readonly DispatcherTimer _diagnosticTimer = new()
-    {
-        Interval = TimeSpan.FromMilliseconds(450),
-    };
 
-    private readonly bool _orderBy;
     private SqlInlineAssistant? _assistant;
     private bool _suppressCompletion;
     private int _prefixStart;
@@ -44,9 +35,8 @@ internal sealed class SqlInlineEditor : UserControl
     private Flyout? _historyFlyout;
     private Control? _historyPanel;
 
-    public SqlInlineEditor(string placeholder, bool orderBy = false)
+    public SqlInlineEditor(string placeholder)
     {
-        _orderBy = orderBy;
         Height = 24;
         MinHeight = 24;
         VerticalAlignment = VerticalAlignment.Center;
@@ -80,7 +70,6 @@ internal sealed class SqlInlineEditor : UserControl
         _box.TextChanged += (_, _) =>
         {
             RenderHighlight(_box.Text);
-            ScheduleDiagnostics();
             if (!_suppressCompletion)
             {
                 ShowCompletion(force: false);
@@ -88,28 +77,6 @@ internal sealed class SqlInlineEditor : UserControl
         };
         _box.KeyDown += OnKeyDown;
         _box.LostFocus += (_, _) => CloseCompletion();
-        _squiggle.IsHitTestVisible = false;
-
-        _errorBadge = new Border
-        {
-            Width = 14,
-            Height = 14,
-            CornerRadius = new CornerRadius(7),
-            Background = Palette.Error,
-            VerticalAlignment = VerticalAlignment.Center,
-            HorizontalAlignment = HorizontalAlignment.Right,
-            Margin = new Thickness(0, 0, 3, 0),
-            IsVisible = false,
-            Child = new TextBlock
-            {
-                Text = "!",
-                FontSize = 10,
-                FontWeight = FontWeight.Bold,
-                Foreground = Brushes.White,
-                HorizontalAlignment = HorizontalAlignment.Center,
-                VerticalAlignment = VerticalAlignment.Center,
-            },
-        };
 
         _completionList.Focusable = false;
         _completionList.MaxHeight = 190;
@@ -172,17 +139,10 @@ internal sealed class SqlInlineEditor : UserControl
             Child = new Avalonia.Controls.Grid
             {
                 ColumnDefinitions = new ColumnDefinitions("*,Auto"),
-                Children = { _box, _highlight, _squiggle, _errorBadge },
+                Children = { _box, _highlight },
             },
         };
-        Avalonia.Controls.Grid.SetColumn(_errorBadge, 1);
         Content = _shell;
-
-        _diagnosticTimer.Tick += (_, _) =>
-        {
-            _diagnosticTimer.Stop();
-            RunDiagnostics();
-        };
     }
 
     public event EventHandler? Submitted;
@@ -190,11 +150,7 @@ internal sealed class SqlInlineEditor : UserControl
     public SqlInlineAssistant? Assistant
     {
         get => _assistant;
-        set
-        {
-            _assistant = value;
-            ScheduleDiagnostics();
-        }
+        set => _assistant = value;
     }
 
     /// <summary>编辑器当前正文。</summary>
@@ -209,8 +165,6 @@ internal sealed class SqlInlineEditor : UserControl
             CloseCompletion();
         }
     }
-
-    public IReadOnlyList<SqlDiagnostic> Diagnostics { get; private set; } = Array.Empty<SqlDiagnostic>();
 
     /// <summary>把焦点交给编辑器输入框。</summary>
     public void FocusEditor() => _box.Focus();
@@ -250,6 +204,17 @@ internal sealed class SqlInlineEditor : UserControl
             KeyModifiers = modifiers,
             Source = _box,
         });
+
+    /// <summary>仅供无头测试：模拟键入字符，走与真实输入一致的文本变更与补全链路。</summary>
+    internal void TypeCharForTest(string text)
+    {
+        _box.Text = (_box.Text ?? string.Empty) + text;
+        _box.CaretIndex = _box.Text.Length;
+        ShowCompletion(force: false);
+    }
+
+    /// <summary>仅供无头测试：当前补全浮层候选条数。</summary>
+    internal int CompletionCandidateCountForTest => _completionList.ItemCount;
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
@@ -510,53 +475,10 @@ internal sealed class SqlInlineEditor : UserControl
     private static int ResolveHistorySize() =>
         Core.Settings.UiSettings.CreateDefault().FilterHistorySize;
 
-    private void ScheduleDiagnostics()
-    {
-        if (_assistant is null)
-        {
-            SetDiagnostics(Array.Empty<SqlDiagnostic>());
-            return;
-        }
-
-        _diagnosticTimer.Stop();
-        _diagnosticTimer.Start();
-    }
-
-    private void RunDiagnostics()
-    {
-        if (_assistant is null)
-        {
-            SetDiagnostics(Array.Empty<SqlDiagnostic>());
-            return;
-        }
-
-        SetDiagnostics(_assistant.Diagnose(_box.Text ?? string.Empty, _orderBy));
-    }
-
-    private void SetDiagnostics(IReadOnlyList<SqlDiagnostic> diagnostics)
-    {
-        Diagnostics = diagnostics;
-        _squiggle.Items = diagnostics;
-        _squiggle.InvalidateVisual();
-        var hasError = diagnostics.Any(static diagnostic => diagnostic.Severity == SqlDiagnosticSeverity.Error);
-        _shell.BorderBrush = hasError ? Palette.Error : Palette.Border;
-        _errorBadge.IsVisible = hasError;
-        if (hasError)
-        {
-            ToolTip.SetTip(_errorBadge, string.Join(Environment.NewLine, diagnostics.Select(static diagnostic => diagnostic.Message)));
-        }
-        else
-        {
-            ToolTip.SetTip(_errorBadge, null);
-        }
-    }
-
     private void RenderHighlight(string? text)
     {
         text ??= string.Empty;
         _highlight.IsVisible = false;
-        _squiggle.Text = text;
-        _squiggle.InvalidateVisual();
         var inlines = _highlight.Inlines;
         if (inlines is null)
         {
@@ -603,75 +525,4 @@ internal sealed class SqlInlineEditor : UserControl
         SqlTokenKind.Word => Spelling.IsKeyword(text) ? Palette.Keyword : Palette.Code,
         _ => Palette.Code,
     };
-
-    /// <summary>把诊断范围画成下沿的红色锯齿线；等宽字体，按字符宽度直接定位。</summary>
-    private sealed class DiagnosticSquiggle : Control
-    {
-        private static readonly Typeface Face = new(Palette.MonoFont);
-
-        public string Text { get; set; } = string.Empty;
-
-        public IReadOnlyList<SqlDiagnostic> Items { get; set; } = Array.Empty<SqlDiagnostic>();
-
-        public override void Render(DrawingContext context)
-        {
-            if (Items.Count == 0 || Text.Length == 0 || Bounds.Width <= 12)
-            {
-                return;
-            }
-
-            var sample = new FormattedText(
-                "MMMMMMMMMM",
-                CultureInfo.InvariantCulture,
-                FlowDirection.LeftToRight,
-                Face,
-                11,
-                Palette.Text);
-            var advance = sample.Width / 10;
-            if (advance <= 0)
-            {
-                return;
-            }
-
-            foreach (var diagnostic in Items)
-            {
-                var start = Math.Clamp(diagnostic.Start, 0, Text.Length - 1);
-                var length = Math.Clamp(diagnostic.Length, 1, Text.Length - start);
-                var left = 6 + start * advance;
-                var right = Math.Min(Bounds.Width - 3, 6 + (start + length) * advance);
-                if (right <= left)
-                {
-                    continue;
-                }
-
-                var warning = diagnostic.Severity == SqlDiagnosticSeverity.Warning;
-                var pen = warning
-                    ? new Pen(Palette.Muted, 1, new DashStyle(new double[] { 2, 2 }, 0))
-                    : new Pen(Palette.Error, 1.3);
-                var y = Bounds.Height - 2.4;
-                var geometry = new StreamGeometry();
-                using (var path = geometry.Open())
-                {
-                    path.BeginFigure(new Point(left, y), isFilled: false);
-                    if (warning)
-                    {
-                        path.LineTo(new Point(right, y));
-                    }
-                    else
-                    {
-                        var up = true;
-                        for (var x = left; x < right; x += 2)
-                        {
-                            path.LineTo(new Point(Math.Min(x + 2, right), up ? y - 1.8 : y));
-                            up = !up;
-                        }
-                    }
-
-                    path.EndFigure(isClosed: false);
-                }
-
-                context.DrawGeometry(null, pen, geometry);
-            }
-        }
-    }
 }
