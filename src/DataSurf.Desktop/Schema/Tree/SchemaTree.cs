@@ -3,6 +3,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using DataSurf.Abstractions;
+using DataSurf.Core.Settings;
 
 namespace DataSurf.Desktop.Schema.Tree;
 /// <summary>树节点上挂的对象身份，右侧详情面板和“给这张表生成查询”都靠它。</summary>
@@ -31,6 +32,12 @@ internal sealed partial class SchemaTree
     {
         Background = Palette.Surface
     };
+
+    /// <summary>当前 IDE 缩放百分比；外壳启动与改设置时落这个静态口径，节点新建与重排都按它换算。</summary>
+    public static int ZoomPercent { get; set; } = UiScale.DefaultPercent;
+
+    /// <summary>树节点行高基数（DIP），与 App.axaml 里 TreeViewItem 的 MinHeight 口径一致。</summary>
+    internal const double BaseRowHeight = 28;
 
     private readonly Action<string> _report;
     private readonly Action<string, string> _openTable;
@@ -197,7 +204,42 @@ internal sealed partial class SchemaTree
         }
     }
 
+    /// <summary>IDE 缩放变化后，把现存节点的行高与字号按新系数重排；不重建数据。</summary>
+    internal void ApplyZoom()
+    {
+        foreach (var root in _view.Items)
+        {
+            ApplyItemZoom(root as TreeViewItem);
+        }
+    }
 
+    private static void ApplyItemZoom(TreeViewItem? item)
+    {
+        if (item is null)
+        {
+            return;
+        }
+
+        // TODO(idezoom): 现存节点的 FluentIcon 宽高在构造时按系数烤定，这里只回排行高与字号；
+        // 若实测要求缩放后旧节点图标同步变大，需先补 100% 基线图标尺寸依据，再按系数回改图标宽高。
+        item.MinHeight = UiScale.Apply(BaseRowHeight, ZoomPercent);
+        if (item.Header is Panel header)
+        {
+            foreach (var child in header.Children)
+            {
+                if (child is TextBlock block)
+                {
+                    var baseSize = block.Tag as string == "tree-count" ? 11.0 : 13.0;
+                    block.FontSize = UiScale.Apply(baseSize, ZoomPercent);
+                }
+            }
+        }
+
+        foreach (var nested in item.Items)
+        {
+            ApplyItemZoom(nested as TreeViewItem);
+        }
+    }
 
     /// <summary>已经加载出来的对象节点，全局搜索按这批建索引（未展开的层不在内）。</summary>
     public IEnumerable<ObjectRef> LoadedObjects()

@@ -76,6 +76,8 @@ internal sealed partial class ShellWindow
     {
         ResultGridView.RowHeight = _settings.GridRowHeight;
         ResultGridView.CellFontSize = _settings.GridFontSize;
+        ResultGridView.ZoomPercent = _settings.ZoomPercent;
+        SchemaTree.ZoomPercent = _settings.ZoomPercent;
         ResultGridView.DisplayTimeZone = ResolveTimeZone(_profile?.TimeZone ?? _settings.TimeZone);
         ResultGridView.TemporalFormats = new TemporalFormats(
             _settings.DateTimeFormat,
@@ -94,6 +96,7 @@ internal sealed partial class ShellWindow
             _settings.AssumeHttpWhenProtocolMissing);
         HeaderGesture.AppendModifier = _settings.SortAppendModifier;
         _grid.ApplyDensity();
+        _tree.ApplyZoom();
         _grid.ApplyPagingPosition();
         _editor.FontSize = _settings.EditorFontSize;
         _editor.ShowLineNumbers = _settings.ShowLineNumbers;

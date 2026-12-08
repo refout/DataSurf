@@ -552,6 +552,15 @@
   <data name="Reset Editor Zoom">
     <value>Reset Editor Zoom</value>
   </data>
+  <data name="Zoom IDE In">
+    <value>Zoom IDE In</value>
+  </data>
+  <data name="Zoom IDE Out">
+    <value>Zoom IDE Out</value>
+  </data>
+  <data name="Reset IDE Zoom">
+    <value>Reset IDE Zoom</value>
+  </data>
   <data name="Value Distribution…">
     <value>Value Distribution…</value>
   </data>
@@ -2672,6 +2681,9 @@
   </data>
   <data name="Keymap Group Execution">
     <value>Execution</value>
+  </data>
+  <data name="Keymap Group General">
+    <value>General</value>
   </data>
   <data name="Keymap Group Grid">
     <value>Grid</value>

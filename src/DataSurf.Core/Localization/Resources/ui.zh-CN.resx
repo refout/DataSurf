@@ -552,6 +552,15 @@
   <data name="Reset Editor Zoom">
     <value>重置编辑器字号</value>
   </data>
+  <data name="Zoom IDE In">
+    <value>放大 IDE</value>
+  </data>
+  <data name="Zoom IDE Out">
+    <value>缩小 IDE</value>
+  </data>
+  <data name="Reset IDE Zoom">
+    <value>重置 IDE 缩放</value>
+  </data>
   <data name="Value Distribution…">
     <value>当前列值分布…</value>
   </data>
@@ -2672,6 +2681,9 @@
   </data>
   <data name="Keymap Group Execution">
     <value>执行</value>
+  </data>
+  <data name="Keymap Group General">
+    <value>通用</value>
   </data>
   <data name="Keymap Group Grid">
     <value>网格</value>

@@ -59,6 +59,9 @@ public sealed partial class UiSettings
     /// <summary>网格字号（px），10–20。</summary>
     public double GridFontSize { get; set; } = 12;
 
+    /// <summary>IDE 缩放百分比，三档 100/150/200；按系数重排版网格与结构树，不做整树位图缩放。</summary>
+    public int ZoomPercent { get; set; } = UiScale.DefaultPercent;
+
     /// <summary>导出默认格式：csv / json / insert。</summary>
     public string ExportFormat { get; set; } = "csv";
 
@@ -592,6 +595,11 @@ public sealed partial class UiSettings
             settings.UiFontSize = Math.Clamp(fontSize, 9, 20);
         }
 
+        if (root.TryGetProperty("zoomPercent", out var zoom) && zoom.TryGetInt32(out var zoomPercent))
+        {
+            settings.ZoomPercent = UiScale.Clamp(zoomPercent);
+        }
+
         if (root.TryGetProperty("toolWindowFont", out var toolFont) && toolFont.ValueKind == JsonValueKind.String)
         {
             settings.ToolWindowFont = toolFont.GetString() ?? string.Empty;
@@ -805,6 +813,7 @@ public sealed partial class UiSettings
             writer.WriteString("keymap", Keymap);
             writer.WriteNumber("gridRowHeight", GridRowHeight);
             writer.WriteNumber("gridFontSize", GridFontSize);
+            writer.WriteNumber("zoomPercent", ZoomPercent);
             writer.WriteString("exportFormat", ExportFormat);
             writer.WriteString("exportEncoding", ExportEncoding);
             writer.WriteString("csvDelimiter", CsvDelimiter);

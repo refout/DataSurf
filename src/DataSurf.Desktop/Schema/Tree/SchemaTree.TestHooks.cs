@@ -8,6 +8,10 @@ namespace DataSurf.Desktop.Schema.Tree;
 
 internal sealed partial class SchemaTree
 {
+    /// <summary>自检用：按当前缩放口径造一个叶子节点，回读行高与标签字号；不挂进树。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal TreeViewItem DebugNodeForTest(string text) => Node(text, Palette.Text, "table");
+
     /// <summary>自检：先激活顶层窗口再聚焦树，回读焦点是否落在树本体或其子元素上。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool FocusTreeAndReportForTest()

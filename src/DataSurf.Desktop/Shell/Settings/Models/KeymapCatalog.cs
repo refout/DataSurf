@@ -51,6 +51,9 @@ internal static class KeymapCatalog
         new("grid.addtoorderby.descending", "Keymap Grid Add To Order By Descending", "Keymap Group Grid", ["Alt+Double Click", "Alt+Double Click", "Alt+Double Click"]),
         new("grid.reset.column.width", "Keymap Grid Reset Column Width", "Keymap Group Grid", ["Ctrl+Alt+Shift+Left", "Ctrl+Alt+Shift+Left", "Ctrl+Alt+Shift+Left"]),
         new("grid.clear.sort", "Keymap Grid Clear Sort", "Keymap Group Grid", ["Ctrl+Alt+Shift+Backspace", "Ctrl+Alt+Shift+Backspace", "Ctrl+Alt+Shift+Backspace"]),
+        new("view.zoom.in", "Zoom IDE In", "Keymap Group General", ["Alt+Shift+=", "Alt+Shift+=", "Alt+Shift+="]),
+        new("view.zoom.out", "Zoom IDE Out", "Keymap Group General", ["Alt+Shift+-", "Alt+Shift+-", "Alt+Shift+-"]),
+        new("view.zoom.reset", "Reset IDE Zoom", "Keymap Group General", ["Alt+Shift+0", "Alt+Shift+0", "Alt+Shift+0"]),
     ];
 
     /// <summary>分组展示顺序；未出现在此列表的分组按目录顺序追加。</summary>
@@ -60,6 +63,7 @@ internal static class KeymapCatalog
         "Keymap Group Editor",
         "Keymap Group Navigation",
         "Keymap Group Execution",
+        "Keymap Group General",
         "Keymap Group Grid",
         "Keymap Group Tool Windows",
         "Keymap Group Debug",

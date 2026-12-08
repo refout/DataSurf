@@ -409,6 +409,8 @@ internal sealed partial class ShellWindow : Window
         // 网格密度与时区在网格创建前落到静态口径，改完设置新开的结果页立即生效
         ResultGridView.RowHeight = _settings.GridRowHeight;
         ResultGridView.CellFontSize = _settings.GridFontSize;
+        ResultGridView.ZoomPercent = _settings.ZoomPercent;
+        SchemaTree.ZoomPercent = _settings.ZoomPercent;
         ResultGridView.DisplayTimeZone = ResolveTimeZone(_settings.TimeZone);
         ResultGridView.TemporalFormats = new TemporalFormats(
             _settings.DateTimeFormat,

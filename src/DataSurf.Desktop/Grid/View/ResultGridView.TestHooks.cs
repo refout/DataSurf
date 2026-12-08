@@ -20,6 +20,10 @@ internal sealed partial class ResultGridView
     // 仅供测试/自检使用：产品代码不得调用。
     internal double ParityRowHeightForTest => _grid.RowHeight;
 
+    /// <summary>PARITY 取证回读：单元格字号（DIP，已乘缩放系数）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal double ParityCellFontSizeForTest => _grid.FontSize;
+
     /// <summary>PARITY 取证回读：行号栏物理宽度（DIP）。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal double ParityRowHeaderWidthForTest => _grid.RowHeaderWidth;
@@ -48,5 +52,14 @@ internal sealed partial class ResultGridView
     // 仅供测试/自检使用：产品代码不得调用。
     internal Control? SortSlotContentForTest(int index) =>
         index >= 0 && index < _headerSortSlots.Count ? _headerSortSlots[index].Content as Control : null;
+
+    /// <summary>自检回读：指定列头类型字形字号（DIP）；列越界或表头未建返回 null。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal double? TypeGlyphFontSizeForTest(int index) =>
+        index >= 0 && index < _headerGlyphs.Count ? _headerGlyphs[index].FontSize : null;
+
+    /// <summary>自检回读：当前缩放下按字符数估算的列宽（DIP）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal static double DebugEstimateColumnWidthForTest(int chars) => EstimateColumnWidth(chars, 110, 360);
 
 }

@@ -12,6 +12,7 @@ using Avalonia.Styling;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
 using DataSurf.Core.Results.GridParity;
+using DataSurf.Core.Settings;
 using DataSurf.Core.Values;
 using DataSurf.Desktop.Localization;
 
@@ -50,6 +51,18 @@ internal sealed partial class ResultGridView : UserControl
     public static double RowHeight { get; set; } = 28;
 
     public static double CellFontSize { get; set; } = 12;
+
+    /// <summary>表头行高基数（DIP）；缩放时乘系数，不在样式里另写一份。</summary>
+    internal const double BaseHeaderHeight = 26;
+
+    /// <summary>当前 IDE 缩放百分比；外壳启动与改设置时落这个静态口径，新建网格与重排都按它换算。</summary>
+    public static int ZoomPercent { get; set; } = UiScale.DefaultPercent;
+
+    /// <summary>数据行高 = 密度行高 × 缩放系数。</summary>
+    internal static double EffectiveRowHeight => UiScale.Apply(RowHeight, ZoomPercent);
+
+    /// <summary>表头行高 = 表头基数 × 缩放系数。</summary>
+    internal static double EffectiveHeaderHeight => UiScale.Apply(BaseHeaderHeight, ZoomPercent);
 
     /// <summary>时间列的显示时区；为空按系统时区。</summary>
     public static TimeZoneInfo? DisplayTimeZone { get; set; }
@@ -132,13 +145,13 @@ internal sealed partial class ResultGridView : UserControl
         _grid.HeadersVisibility = DataGridHeadersVisibility.All;
         _grid.SelectionMode = DataGridSelectionMode.Extended;
         _grid.IsReadOnly = true;
-        _grid.RowHeight = RowHeight;
-        _grid.ColumnHeaderHeight = 26;
+        _grid.RowHeight = EffectiveRowHeight;
+        _grid.ColumnHeaderHeight = EffectiveHeaderHeight;
         _grid.RowHeaderWidth = 44;
         _grid.GridLinesVisibility = DataGridGridLinesVisibility.All;
         _grid.HorizontalGridLinesBrush = Palette.Border;
         _grid.VerticalGridLinesBrush = Palette.Border;
-        _grid.FontSize = CellFontSize;
+        _grid.FontSize = UiScale.Apply(CellFontSize, ZoomPercent);
         _grid.ItemsSource = _rows;
         _grid.CellEditEnding += OnCellEditEnding;
         _grid.LoadingRow += OnLoadingRow;
@@ -217,11 +230,12 @@ internal sealed partial class ResultGridView : UserControl
     }
 
     /// <summary>右键「复制为 INSERT」。</summary>
-    /// <summary>设置页改完行高/字号后，把当前网格按新口径重排一次。</summary>
+    /// <summary>设置页改完行高/字号或 IDE 缩放后，把当前网格按新口径重排一次；不重建数据。</summary>
     public void ApplyDensity()
     {
-        _grid.RowHeight = RowHeight;
-        _grid.FontSize = CellFontSize;
+        _grid.RowHeight = EffectiveRowHeight;
+        _grid.ColumnHeaderHeight = EffectiveHeaderHeight;
+        _grid.FontSize = UiScale.Apply(CellFontSize, ZoomPercent);
     }
 
     /// <summary>工具窗激活：把焦点交给底层结果网格。</summary>
@@ -312,6 +326,7 @@ internal sealed partial class ResultGridView : UserControl
     private readonly List<Action> _filterHooks = new();
     private readonly List<Button> _headerFilters = new();
     private readonly List<Button> _headerSortSlots = new();
+    private readonly List<TextBlock> _headerGlyphs = new();
     private int _localSortIndex = -1;
     private bool _localSortDesc;
     private readonly List<(int Index, bool Desc)> _localSortMore = new();
@@ -406,6 +421,7 @@ internal sealed partial class ResultGridView : UserControl
             _filterHooks.Clear();
             _headerFilters.Clear();
             _headerSortSlots.Clear();
+            _headerGlyphs.Clear();
             _defaultWidths.Clear();
             _aliases.Clear();
             _markers.Clear();
