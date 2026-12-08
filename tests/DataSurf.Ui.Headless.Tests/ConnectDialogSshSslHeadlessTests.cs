@@ -91,8 +91,9 @@ public sealed class ConnectDialogSshSslHeadlessTests
 
                 dialog.UseSshForTest.IsChecked = true;
                 var enabledAfterCheck = dialog.SshPanelEnabledForTest;
+                var configNoteDisabled = !dialog.SshConfigNoteForTest.IsEnabled;
+                var configNoteText = dialog.SshConfigNoteForTest.Text;
                 dialog.SshLocalPortForTest.Text = "2222";
-                dialog.SshConfigBoxForTest.SelectedIndex = -1;
                 dialog.SshHostForTest.Text = "jump.example";
                 dialog.SshPortForTest.Text = "22";
                 dialog.SshUserForTest.Text = "root";
@@ -106,7 +107,8 @@ public sealed class ConnectDialogSshSslHeadlessTests
                 dialog.UseSshForTest.IsChecked = false;
                 var disabledAfterUncheck = !dialog.SshPanelEnabledForTest;
                 var portCleared = string.IsNullOrEmpty(dialog.SshLocalPortForTest.Text);
-                var configCleared = dialog.SshConfigBoxForTest.SelectedIndex == -1;
+                var configNoteStillDisabled = !dialog.SshConfigNoteForTest.IsEnabled;
+                var configNoteStillNonEmpty = !string.IsNullOrEmpty(dialog.SshConfigNoteForTest.Text);
                 var tunnelCleared = string.IsNullOrEmpty(dialog.SshHostForTest.Text)
                     && string.IsNullOrEmpty(dialog.SshUserForTest.Text)
                     && string.IsNullOrEmpty(dialog.SshPasswordForTest.Text);
@@ -120,7 +122,10 @@ public sealed class ConnectDialogSshSslHeadlessTests
                     enabledAfterCheck,
                     disabledAfterUncheck,
                     portCleared,
-                    configCleared,
+                    configNoteDisabled,
+                    configNoteText,
+                    configNoteStillDisabled,
+                    configNoteStillNonEmpty,
                     tunnelCleared,
                     proxyCleared,
                 };
@@ -130,7 +135,10 @@ public sealed class ConnectDialogSshSslHeadlessTests
         Assert.True(report.enabledAfterCheck);
         Assert.True(report.disabledAfterUncheck);
         Assert.True(report.portCleared);
-        Assert.True(report.configCleared);
+        Assert.True(report.configNoteDisabled);
+        Assert.False(string.IsNullOrEmpty(report.configNoteText));
+        Assert.True(report.configNoteStillDisabled);
+        Assert.True(report.configNoteStillNonEmpty);
         Assert.True(report.tunnelCleared);
         Assert.True(report.proxyCleared);
     }
@@ -332,7 +340,7 @@ public sealed class ConnectDialogSshSslHeadlessTests
                 int IndexOf(Control control) => Array.FindIndex(controls, item => ReferenceEquals(item, control));
 
                 var useSsh = IndexOf(dialog.UseSshForTest);
-                var sshConfig = IndexOf(dialog.SshConfigBoxForTest);
+                var sshConfig = IndexOf(dialog.SshConfigNoteForTest);
                 var sshPort = IndexOf(dialog.SshLocalPortForTest);
                 var useSsl = IndexOf(dialog.UseSslForTest);
                 var sslCopy = IndexOf(dialog.SslCopyFromForTest);
@@ -398,8 +406,8 @@ public sealed class ConnectDialogSshSslHeadlessTests
         Assert.True(report.passphrase < report.sslMode);
 
         Assert.Equal(5, report.checkBoxes);
-        Assert.Equal(6, report.comboBoxes);
-        Assert.Equal(15, report.textBoxes);
+        Assert.Equal(5, report.comboBoxes);
+        Assert.Equal(16, report.textBoxes);
         Assert.Equal(6, report.buttons);
     }
 }

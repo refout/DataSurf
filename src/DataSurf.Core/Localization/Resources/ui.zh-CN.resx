@@ -4350,4 +4350,7 @@
   <data name="Proxy Port">
     <value>代理端口：</value>
   </data>
+  <data name="SSH Config Unavailable Note">
+    <value>暂未支持多份 SSH 配置</value>
+  </data>
 </root>

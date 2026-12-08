@@ -4350,4 +4350,7 @@
   <data name="Proxy Port">
     <value>Proxy port:</value>
   </data>
+  <data name="SSH Config Unavailable Note">
+    <value>Saved SSH configurations are not supported yet</value>
+  </data>
 </root>

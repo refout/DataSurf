@@ -1460,6 +1460,7 @@ internal static partial class I18nResources
             ["Proxy Group Title"] = "Proxy",
             ["Proxy Host"] = "Proxy host:",
             ["Proxy Port"] = "Proxy port:",
+            ["SSH Config Unavailable Note"] = "Saved SSH configurations are not supported yet",
         };
 
     /// <summary>ZhCn 静态资源字典；运行时零反射。</summary>
@@ -2914,6 +2915,7 @@ internal static partial class I18nResources
             ["Proxy Group Title"] = "代理",
             ["Proxy Host"] = "代理主机：",
             ["Proxy Port"] = "代理端口：",
+            ["SSH Config Unavailable Note"] = "暂未支持多份 SSH 配置",
         };
 }
 

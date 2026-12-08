@@ -17,7 +17,14 @@ internal sealed partial class ConnectDialog
 {
     // ---- SSH 面板（§3，DataSourceSshPanel）----
     private readonly CheckBox _useSsh = new() { Content = Ui.T("Use SSH Tunnel"), FontSize = 12 };
-    private readonly ComboBox _sshConfigBox = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
+    // .NET 侧暂无已保存 SSH 配置列表，配置选择器以禁用只读备注占位，属过渡态：刻意未支持，非加载失败。
+    private readonly TextBox _sshConfigNote = new()
+    {
+        IsReadOnly = true,
+        IsEnabled = false,
+        Text = Ui.T("SSH Config Unavailable Note"),
+        HorizontalAlignment = HorizontalAlignment.Stretch,
+    };
     private readonly Button _sshCopyButton = new()
     {
         Content = Ui.T("Copy"),
@@ -25,6 +32,7 @@ internal sealed partial class ConnectDialog
         MinHeight = 32,
         MinWidth = 88,
         Padding = new Thickness(12, 0),
+        IsEnabled = false,
         HorizontalContentAlignment = HorizontalAlignment.Center,
         VerticalContentAlignment = VerticalAlignment.Center,
     };
@@ -122,8 +130,7 @@ internal sealed partial class ConnectDialog
         _sshSettingsPanel.IsEnabled = enabled;
         if (!enabled)
         {
-            // §4（DataSourceSshPanel.java:191-200）：配置下拉清空；隧道与代理下级字段一并清空。
-            _sshConfigBox.SelectedIndex = -1;
+            // §4（DataSourceSshPanel.java:191-200）：隧道与代理下级字段一并清空。
             _sshLocalPort.Text = string.Empty;
             _sshHost.Text = string.Empty;
             _sshPort.Text = "22";
@@ -187,9 +194,9 @@ internal sealed partial class ConnectDialog
     }
 
     /// <summary>
-    /// SSH 设置子面板：配置下拉 + 复制按钮；本地端口；隧道主机/端口/用户名/认证方式；
+    /// SSH 设置子面板：配置选择器过渡态（禁用只读备注）+ 复制按钮；本地端口；隧道主机/端口/用户名/认证方式；
     /// 代理分组（类型/主机/端口/认证/用户名/密码）。DataGrip 把隧道参数放在独立 SSH Configurations
-    /// 编辑器，本页仅留配置下拉；.NET 侧暂无该编辑器，故在本页内联落地，属过渡实现。
+    /// 编辑器，.NET 侧暂无该编辑器与已保存配置列表，故隧道参数在本页内联落地，属过渡实现。
     /// </summary>
     private Control BuildSshSettingsPanel()
     {
@@ -199,10 +206,10 @@ internal sealed partial class ConnectDialog
         };
         var configLabel = MakeLabel(Ui.T("SSH Configuration"));
         Avalonia.Controls.Grid.SetColumn(configLabel, 0);
-        Avalonia.Controls.Grid.SetColumn(_sshConfigBox, 1);
+        Avalonia.Controls.Grid.SetColumn(_sshConfigNote, 1);
         Avalonia.Controls.Grid.SetColumn(_sshCopyButton, 2);
         configRow.Children.Add(configLabel);
-        configRow.Children.Add(_sshConfigBox);
+        configRow.Children.Add(_sshConfigNote);
         configRow.Children.Add(_sshCopyButton);
 
         var hostRow = Pair(Ui.T("Host"), _sshHost, Ui.T("Port"), _sshPort, ConnectDialogParity.SecondFieldWidth);

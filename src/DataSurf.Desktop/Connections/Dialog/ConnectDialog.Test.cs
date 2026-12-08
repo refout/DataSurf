@@ -56,8 +56,8 @@ internal sealed partial class ConnectDialog : Window
     /// <summary>自检用：SSL 勾选框。</summary>
     internal CheckBox UseSslForTest => _useSsl;
 
-    /// <summary>自检用：SSH 配置下拉。</summary>
-    internal ComboBox SshConfigBoxForTest => _sshConfigBox;
+    /// <summary>自检用：SSH 配置选择器过渡态备注框。</summary>
+    internal TextBox SshConfigNoteForTest => _sshConfigNote;
 
     /// <summary>自检用：SSH 本地端口框。</summary>
     internal TextBox SshLocalPortForTest => _sshLocalPort;
