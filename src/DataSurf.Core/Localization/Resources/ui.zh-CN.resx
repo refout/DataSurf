@@ -2796,6 +2796,9 @@
   <data name="Grid Order History Empty">
     <value>还没有排序历史。</value>
   </data>
+  <data name="Grid Filter History Empty">
+    <value>没有数据</value>
+  </data>
   <data name="Filter History Size">
     <value>筛选历史大小</value>
   </data>
