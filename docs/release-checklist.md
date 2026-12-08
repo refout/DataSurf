@@ -13,6 +13,13 @@
 - **OV 的信誉仍要积累**。签名只保证来源可验证，不保证首次下载就不报警。按官方口径需要数周下载量积累，期间会有警告，对外说明时不能承诺“签了就无提示”。
 - 来源：<https://learn.microsoft.com/en-us/Windows/apps/package-and-deploy/code-signing-options>、<https://learn.microsoft.com/en-us/windows/msix/package/signing-package-overview>
 
+### 零成本路径（2026-12 复核，优先于采购）
+
+- **Microsoft Store 首发**：2026 年起个人与公司开发者注册费均已免除（原 $19 / $99），商店对提交的 MSIX / MSI 包**重新签名**，安装不触发 SmartScreen 提示，也不需要自购证书。代价是必须打成 MSIX/MSI 并过商店审核。这是目前唯一「零证书成本 + 对外无警告」的路。
+- **公司内部分发**：自签名证书 + 组策略下发根证书，零成本，但只对受管设备有效，公众下载仍是拦截状态。
+- **开源项目**：SignPath Foundation 一类服务对符合条件的开源项目提供免费签名；本仓库为私有，暂不符合。
+- 因此顺序调整为：**Store 优先 → 需要独立 exe 直链下载时再买 OV → 内测用自签名**。
+
 | 项 | 要求 | 现状 |
 | --- | --- | --- |
 | 证书类型 | **OV（组织验证）代码签名证书**，CA 在 DigiCert / Sectigo / SSL.com 中选。CA/Browser Forum 自 2023-06 起要求代码签名私钥存放在硬件令牌或云 HSM 中，纯 PFX 文件不再被接受；本项目选**云 HSM**，以便 CI 无人值守签名，避免插拔令牌 | 未采购 |
