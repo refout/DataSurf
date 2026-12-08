@@ -4182,9 +4182,6 @@
   <data name="Connect Dialog Storage Session">
     <value>对于会话</value>
   </data>
-  <data name="SSH Config Placeholder">
-    <value>（无已保存配置）</value>
-  </data>
   <data name="Password Hidden">
     <value>已隐藏</value>
   </data>
@@ -4412,6 +4409,21 @@
   </data>
   <data name="Proxy Port">
     <value>代理端口：</value>
+  </data>
+  <data name="SSH Config Editor Title">
+    <value>SSH 配置</value>
+  </data>
+  <data name="SSH Config Empty Summary">
+    <value>(无已保存配置)</value>
+  </data>
+  <data name="SSH Config Error Host">
+    <value>跳板机主机要填</value>
+  </data>
+  <data name="SSH Config Error Key">
+    <value>私钥认证要选私钥文件</value>
+  </data>
+  <data name="SSH Config Error Password">
+    <value>口令认证要填跳板机口令</value>
   </data>
   <data name="Database Filter Apply Hint">
     <value>按 Enter 或点击列表外部以应用</value>

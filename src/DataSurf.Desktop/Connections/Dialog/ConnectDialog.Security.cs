@@ -1,9 +1,12 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using DataSurf.Abstractions;
 using DataSurf.Desktop.Localization;
+using DataSurf.Desktop.Connections.Dialog.SshConfig;
 
 namespace DataSurf.Desktop.Connections.Dialog;
 
@@ -17,10 +20,10 @@ internal sealed partial class ConnectDialog
 {
     // ---- SSH 面板（§3，DataSourceSshPanel）----
     private readonly CheckBox _useSsh = new() { Content = Ui.T("Use SSH Tunnel"), FontSize = 12 };
-    // 配置选择器：.NET 侧暂无已保存 SSH 配置实体，下拉以摘要占位过渡；`...` 浏览与复制按钮到位，待配置编辑器落地后接线。
+    // 配置选择器：条目列表收在 _sshConfigs；摘要 `用户@主机:端口 认证方式`，无配置显示空占位。
     private readonly ComboBox _sshConfigBox = new()
     {
-        PlaceholderText = Ui.T("SSH Config Placeholder"),
+        PlaceholderText = Ui.T("SSH Config Empty Summary"),
         HorizontalAlignment = HorizontalAlignment.Stretch,
     };
     private readonly Button _sshBrowseButton = new()
@@ -134,8 +137,6 @@ internal sealed partial class ConnectDialog
         _useSsh.IsCheckedChanged += (_, _) => UpdateSshPanel();
         _useSsl.IsCheckedChanged += (_, _) => UpdateSslPanel();
         UpdateSshPanel();
-        UpdateSshAuth();
-        UpdateProxyPanel();
         UpdateSslPanel();
 
         return Page(outer);
@@ -148,44 +149,79 @@ internal sealed partial class ConnectDialog
         _sshSettingsPanel.IsEnabled = enabled;
         if (!enabled)
         {
-            // §4（DataSourceSshPanel.java:191-200）：配置下拉清空；隧道与代理下级字段一并清空。
-            _sshConfigBox.SelectedIndex = -1;
+            // §4（DataSourceSshPanel.java:191-200）：配置下拉清空选中，本地端口清空；条目列表保留在内存。
+            _sshConfigBox.SelectedItem = null;
             _sshLocalPort.Text = string.Empty;
-            _sshHost.Text = string.Empty;
-            _sshPort.Text = "22";
-            _sshUser.Text = string.Empty;
-            _sshPassword.Text = string.Empty;
-            _sshKeyPath.Text = string.Empty;
-            _sshPassphrase.Text = string.Empty;
-            _proxyKind.SelectedIndex = 0;
-            _proxyHost.Text = string.Empty;
-            _proxyPort.Text = "1080";
-            _proxyAuthType.SelectedIndex = 0;
-            _proxyUser.Text = string.Empty;
-            _proxyPassword.Text = string.Empty;
-            UpdateProxyPanel();
         }
+
+        _sshCopyButton.IsEnabled = SelectedSshConfig is not null;
     }
 
-    /// <summary>SSH 认证方式联动：口令认证显口令行，私钥认证显私钥行。</summary>
-    private void UpdateSshAuth()
+    /// <summary>当前下拉选中的配置条目。</summary>
+    private SshConfigEntry? SelectedSshConfig => _sshConfigBox.SelectedItem as SshConfigEntry;
+
+    private void RefreshSshConfigBox(SshConfigEntry? selected)
     {
-        var keyAuth = _sshAuth.SelectedIndex == 1;
-        _sshPasswordRow.IsVisible = !keyAuth;
-        _sshKeyRow.IsVisible = keyAuth;
+        _sshConfigBox.ItemsSource = _sshConfigs;
+        _sshConfigBox.SelectedItem = selected;
+        _sshCopyButton.IsEnabled = selected is not null;
     }
 
-    /// <summary>
-    /// 代理分组联动（copy-and-icons.md §3，SshConnectionConfigPatchForm.kt:820-863）：
-    /// 类型非直连才启用主机/端口/认证类型；认证非无授权且非直连才启用用户名/密码。
-    /// </summary>
-    private void UpdateProxyPanel()
+    /// <summary>下拉摘要：用户@主机:端口 认证方式。</summary>
+    private static string BuildSshSummary(SshConfigEntry entry)
     {
-        var direct = _proxyKind.SelectedIndex == 0;
-        var noAuth = _proxyAuthType.SelectedIndex == 0;
-        _proxyHostRow.IsEnabled = !direct;
-        _proxyAuthType.IsEnabled = !direct;
-        _proxyCredentialsRow.IsEnabled = !direct && !noAuth;
+        var auth = (entry.UseKeyAuth ? Ui.T("Private Key") : Ui.T("Password")).TrimEnd(':', '：');
+        var user = string.IsNullOrWhiteSpace(entry.User) ? string.Empty : entry.User + "@";
+        return $"{user}{entry.Host}:{entry.Port} {auth}";
+    }
+
+    /// <summary>打开「SSH 配置」编辑器：编辑选中条目，或新增一份配置。</summary>
+    private async Task OpenSshConfigEditorAsync()
+    {
+        var selected = SelectedSshConfig;
+        var edited = await SshConfigDialog.ShowAsync(this, selected);
+        if (edited is null)
+        {
+            return;
+        }
+
+        if (selected is not null)
+        {
+            var index = _sshConfigs.IndexOf(selected);
+            if (index >= 0)
+            {
+                _sshConfigs[index] = edited;
+            }
+        }
+        else
+        {
+            _sshConfigs.Add(edited);
+        }
+
+        RefreshSshConfigBox(edited);
+    }
+
+    /// <summary>复制当前配置为新条目（对标 duplicateSshConfig()，证据 §6.3）。</summary>
+    private void DuplicateSelectedSshConfig()
+    {
+        var selected = SelectedSshConfig;
+        if (selected is null)
+        {
+            return;
+        }
+
+        var clone = new SshConfigEntry(
+            SshConfigEntry.NewId(),
+            selected.Host,
+            selected.Port,
+            selected.User,
+            selected.UseKeyAuth,
+            selected.Password,
+            selected.PrivateKeyPath,
+            selected.PrivateKeyPassphrase,
+            selected.Proxy);
+        _sshConfigs.Add(clone);
+        RefreshSshConfigBox(clone);
     }
 
     /// <summary>SSL 勾选联动（§4，DataSourceSshSslPanel.java:265-266）：面板随勾选启用，复制链接随勾选可见。</summary>
@@ -213,12 +249,20 @@ internal sealed partial class ConnectDialog
     }
 
     /// <summary>
-    /// SSH 设置子面板：配置下拉 + 复制按钮；本地端口；隧道主机/端口/用户名/认证方式；
-    /// 代理分组（类型/主机/端口/认证/用户名/密码）。DataGrip 把隧道参数放在独立 SSH Configurations
-    /// 编辑器，本页仅留配置下拉；.NET 侧暂无该编辑器，故在本页内联落地，属过渡实现。
+    /// SSH 设置子面板（§3.1）：仅「配置下拉 + `...` 浏览 + 复制按钮」与「本地端口」两行；
+    /// 隧道主机/端口/用户名/认证/私钥与代理参数收在独立编辑器对话框（SshConfigDialog），不在本页内联。
     /// </summary>
     private Control BuildSshSettingsPanel()
     {
+        _sshConfigBox.ItemTemplate = new FuncDataTemplate<SshConfigEntry>((entry, _) =>
+            new TextBlock { Text = BuildSshSummary(entry), VerticalAlignment = VerticalAlignment.Center },
+            supportsRecycling: true);
+
+        _sshBrowseButton.Content = Icons.View("more", 16, Palette.Muted);
+        _sshCopyButton.Content = Icons.View("copy", 16, Palette.Muted);
+        _sshBrowseButton.Click += (_, _) => _ = OpenSshConfigEditorAsync();
+        _sshCopyButton.Click += (_, _) => DuplicateSelectedSshConfig();
+
         var configRow = new Avalonia.Controls.Grid
         {
             ColumnDefinitions = new ColumnDefinitions(SshSslLabelWidth + ",*,Auto,Auto"),
@@ -233,25 +277,9 @@ internal sealed partial class ConnectDialog
         configRow.Children.Add(_sshBrowseButton);
         configRow.Children.Add(_sshCopyButton);
 
-        var hostRow = Pair(Ui.T("Host"), _sshHost, Ui.T("Port"), _sshPort, ConnectDialogParity.SecondFieldWidth);
-        var userRow = Pair(Ui.T("Username"), _sshUser, Ui.T("SSH Auth Method"), _sshAuth, ConnectDialogParity.SecondFieldWidth);
-        var proxyTypeRow = WideRow(Ui.T("Proxy Type"), _proxyKind);
-        var proxyAuthRow = WideRow(Ui.T("Proxy Auth Type"), _proxyAuthType);
-        var proxySection = Section(
-            Ui.T("Proxy Group Title"),
-            proxyTypeRow,
-            _proxyHostRow,
-            proxyAuthRow,
-            _proxyCredentialsRow);
-
         var panel = Group(
             configRow,
-            WideRow(Ui.T("Local Port"), _sshLocalPort),
-            hostRow,
-            userRow,
-            _sshPasswordRow,
-            _sshKeyRow,
-            proxySection);
+            WideRow(Ui.T("Local Port"), _sshLocalPort));
         return panel;
     }
 

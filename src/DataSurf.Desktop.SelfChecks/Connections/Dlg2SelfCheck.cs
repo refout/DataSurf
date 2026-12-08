@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.VisualTree;
 using DataSurf.Abstractions;
+using DataSurf.Desktop.Connections.Dialog.SshConfig;
 
 namespace DataSurf.Desktop.SelfChecks.Connections;
 
@@ -29,6 +30,25 @@ internal static class Dlg2SelfCheck
         ConnectDialog? dialog = null;
         try
         {
+            var shotPath = Environment.GetEnvironmentVariable("DS_UI_DLG2_SHOT");
+            var state = Environment.GetEnvironmentVariable("DS_UI_DLG2_STATE") ?? string.Empty;
+
+            // 独立分支：渲染「SSH 配置」编辑器对话框（不进主对话框流程）。
+            if (state.Equals("ssh-editor", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(shotPath))
+            {
+                var sample = new SshConfigEntry(
+                    SshConfigEntry.NewId(),
+                    "134.175.191.223",
+                    22,
+                    "ubuntu",
+                    Password: "jump-pw",
+                    Proxy: new ProxyOptions(ProxyKind.HttpConnect, "proxy.local", 8080, "pu", "pp"));
+                var editor = new SshConfigDialog(sample);
+                await CaptureEditorAsync(editor, shotPath);
+                Console.WriteLine("SHOT=" + shotPath + " ssh-editor");
+                return;
+            }
+
             var schemaNames = (Environment.GetEnvironmentVariable("DS_SCHEMAS") ?? string.Empty)
                 .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             dialog = new ConnectDialog(providers, "postgres", null, null, null, null,
@@ -95,7 +115,6 @@ internal static class Dlg2SelfCheck
             // 9. Test Connection 成功（仅当 DS_CONN 提供探针连接）。
             var connectionString = Environment.GetEnvironmentVariable("DS_CONN") ?? string.Empty;
             var provider = Environment.GetEnvironmentVariable("DS_PROVIDER") ?? "postgres";
-            var shotPath = Environment.GetEnvironmentVariable("DS_UI_DLG2_SHOT");
             if (!string.IsNullOrWhiteSpace(shotPath))
             {
                 await CaptureMatrixAsync(dialog, shotPath, provider, connectionString);
@@ -253,6 +272,16 @@ internal static class Dlg2SelfCheck
         {
             dialog.EnableTransportGroups();
         }
+        else if (state.Equals("transport-sample", StringComparison.OrdinalIgnoreCase))
+        {
+            dialog.EnableTransportGroups();
+            dialog.AddSshConfigForTest(new SshConfigEntry(
+                SshConfigEntry.NewId(),
+                "134.175.191.223",
+                22,
+                "ubuntu",
+                Password: "jump-pw"));
+        }
         else if (state.Equals("transport-bottom", StringComparison.OrdinalIgnoreCase))
         {
             dialog.EnableTransportGroups();
@@ -315,6 +344,23 @@ internal static class Dlg2SelfCheck
         await Task.Delay(300);
         await RenderAsync(dialog, shotPath, scale, page, scrollToEnd);
         Console.WriteLine("SHOT=" + shotPath + " dlg2 page=" + page + " scale=" + scale);
+    }
+
+    private static async Task CaptureEditorAsync(SshConfigDialog editor, string path)
+    {
+        var logicalWidth = editor.Width > 0 ? editor.Width : 480.0;
+        var logicalHeight = editor.Height > 0 ? editor.Height : 560.0;
+        var pixelWidth = (int)Math.Round(logicalWidth);
+        var pixelHeight = (int)Math.Round(logicalHeight);
+        editor.Show();
+        await Task.Delay(200);
+
+        editor.Measure(new Size(logicalWidth, logicalHeight));
+        editor.Arrange(new Rect(0, 0, logicalWidth, logicalHeight));
+        await Task.Delay(50);
+        using var bitmap = new RenderTargetBitmap(new PixelSize(pixelWidth, pixelHeight), new Vector(96, 96));
+        bitmap.Render(editor);
+        bitmap.Save(path, PngBitmapEncoderOptions.Default);
     }
 
     /// <summary>自检用：按采集令牌把焦点落到目标控件（焦点环取证）。</summary>

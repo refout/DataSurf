@@ -4182,9 +4182,6 @@
   <data name="Connect Dialog Storage Session">
     <value>For session</value>
   </data>
-  <data name="SSH Config Placeholder">
-    <value>(No SSH configuration selected)</value>
-  </data>
   <data name="Password Hidden">
     <value>Hidden</value>
   </data>
@@ -4412,6 +4409,21 @@
   </data>
   <data name="Proxy Port">
     <value>Proxy port:</value>
+  </data>
+  <data name="SSH Config Editor Title">
+    <value>SSH Configuration</value>
+  </data>
+  <data name="SSH Config Empty Summary">
+    <value>(No saved configuration)</value>
+  </data>
+  <data name="SSH Config Error Host">
+    <value>Host is required</value>
+  </data>
+  <data name="SSH Config Error Key">
+    <value>Private key file is required for key authentication</value>
+  </data>
+  <data name="SSH Config Error Password">
+    <value>Password is required for password authentication</value>
   </data>
   <data name="Database Filter Apply Hint">
     <value>Press Enter or click outside the list to apply</value>

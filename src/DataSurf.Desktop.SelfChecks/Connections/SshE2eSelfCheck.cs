@@ -49,8 +49,14 @@ internal static class SshE2eSelfCheck
         // 经既有读写 API 预置指纹：既不关闭主机校验，也不置 acceptUnknown 自动信任。
         KnownHosts.Default.Remember(host!, port, ExpectedJumpHostFingerprint);
 
-        var tunnel = new SshTunnelOptions(host!, port, user, Password: password, AcceptUnknownHostKey: false);
-        var profile = new ConnectionProfile("postgres", "ssh-e2e", connectionString, Tunnel: tunnel);
+        // 走新配置实体链路：配置条目填跳板机参数，再映射成隧道参数挂到 profile。
+        var entry = new SshConfigEntry(
+            SshConfigEntry.NewId(),
+            host!,
+            port,
+            user,
+            Password: password);
+        var profile = new ConnectionProfile("postgres", "ssh-e2e", connectionString, Tunnel: entry.ToTunnel());
 
         await window.DebugConnectProfileForTestAsync(profile);
 
