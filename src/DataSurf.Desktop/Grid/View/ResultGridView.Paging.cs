@@ -110,8 +110,19 @@ internal sealed partial class ResultGridView
     /// <summary>把当前每页行数写成新的全局默认；外壳负责落盘并回写静态口径。</summary>
     public event Action<int>? ChangeDefaultPageSizeRequested;
 
+    private int _pageSize = DefaultPageSize;
+
     /// <summary>视图分页大小；0 表示不分页。分页只换选中与滚动位置，不改结果集。</summary>
-    public int PageSize { get; set; } = DefaultPageSize;
+    public int PageSize
+    {
+        get => _pageSize;
+        set
+        {
+            _pageSize = value;
+            RefreshPagingStatus();
+            SyncPagingSizeBar();
+        }
+    }
 
     /// <summary>构造期套入静态默认口径：每页行数与落点一并落到当前网格。</summary>
     internal void ApplyPagingDefaults()
@@ -138,12 +149,7 @@ internal sealed partial class ResultGridView
         }
     }
 
-    private void ApplyPageSize(int size)
-    {
-        PageSize = size;
-        RefreshPagingStatus();
-        SyncPagingSizeBar();
-    }
+    private void ApplyPageSize(int size) => PageSize = size;
 
     /// <summary>偏好设置位置串 → 落点枚举；非法值回落默认的底部居中浮动。</summary>
     internal static FloatingPagingDock DockFromSetting(string? position) =>

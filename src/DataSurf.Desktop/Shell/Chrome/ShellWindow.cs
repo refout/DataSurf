@@ -544,6 +544,7 @@ internal sealed partial class ShellWindow : Window
         _grid.RenameColumnRequested += (index, current) => _ = RenameGridColumnAsync(index, current);
         _grid.GoToRowRequested += () => _ = GoToRowAsync();
         _grid.FetchNextRequested += () => _ = FetchNextBatchAsync();
+        _grid.ReloadRequested += () => _ = ReloadCurrentResultAsync();
         _grid.ChangeDefaultPageSizeRequested += SetDefaultPageSize;
         _grid.ColumnConditionRequested += index => _ = PromptColumnConditionAsync(index);
         _grid.DeleteRowsRequested += () => _ = DeleteSelectedResultRowsAsync();
