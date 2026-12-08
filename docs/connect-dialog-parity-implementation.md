@@ -125,29 +125,29 @@
 | --- | --- | --- | --- |
 | 连接组标题 | `data.source.connection.title`；`OptionsPanel.kt:199-206` | `Section(Options Group Connection)` | 已落地 |
 | 只读连接 | `readOnlyCheckBox`；`:95,121,522` | `_readOnly`（既有持久化字段） | 对应 |
-| 模式切换下拉 | `switchControlBox` 三枚举 auto/manual/disabled；`:107,133,459-461` | `_schemaControl`（3 项，默认 idx 0） | 已落地；未接持久化 |
+| 模式切换下拉 | `switchControlBox` 三枚举 auto/manual/disabled；`:107,133,459-461` | `_schemaControl`（3 项，默认 idx 0） | 已落地；已落盘 `SchemaControl` |
 | 时区 | `timeZoneField`；`:113,465-466` | `_timeZone`（既有下拉） | 对应 |
-| 保活开关 + 超时 | `keepAliveEnable`/`keepAliveTimeout`，18 列宽 + `sec.`；`:96,103,122,129,471-475` | `_keepAliveEnable`/`_keepAliveTimeout`，`TimedToggle` 宽 120 + 秒后缀 | 已落地；未接持久化 |
-| 自动断开开关 + 超时 | `autoCloseEnable`/`autoCloseTimeout`；`:97,104,123,130,480-484` | `_autoCloseEnable`/`_autoCloseTimeout`，`TimedToggle` | 已落地；未接持久化 |
-| 单库模式 | `singleDatabaseMode`；`:102,128,489-490` | `_singleDatabaseMode` | 已落地；`isDatabaseBounded` 条件可见性 TODO |
-| 连接模式下拉 | `connectionModeCombo` 三枚举 single/multiple/separate；兜底 `DEFAULT_CONNECTION_MODE`；`:108,134,495-496` | `_connectionMode`（3 项，默认 idx 0） | 已落地；未接持久化 |
+| 保活开关 + 超时 | `keepAliveEnable`/`keepAliveTimeout`，18 列宽 + `sec.`；`:96,103,122,129,471-475` | `_keepAliveEnable`/`_keepAliveTimeout`，`TimedToggle` 宽 120 + 秒后缀 | 已落地；已落盘 `KeepAliveEnabled`/`KeepAliveTimeoutSeconds`，启用默认态未取证 |
+| 自动断开开关 + 超时 | `autoCloseEnable`/`autoCloseTimeout`；`:97,104,123,130,480-484` | `_autoCloseEnable`/`_autoCloseTimeout`，`TimedToggle` | 已落地；已落盘 `AutoCloseEnabled`/`AutoCloseTimeoutSeconds`，启用默认态未取证 |
+| 单库模式 | `singleDatabaseMode`；`:102,128,489-490` | `_singleDatabaseMode` | 已落地；已落盘 `SingleDatabaseMode`（默认态未取证）；`isDatabaseBounded` 条件可见性 TODO |
+| 连接模式下拉 | `connectionModeCombo` 三枚举 single/multiple/separate；兜底 `DEFAULT_CONNECTION_MODE`；`:108,134,495-496` | `_connectionMode`（3 项，默认 idx 0） | 已落地；已落盘 `ConnectionMode`，兜底 single 已取证 |
 | 初始化脚本 | `initScript`，SqlFileType 空串；`:112,153,508-509` | `_startupScript`（`Multiline`，占位走 resx） | 对应 |
 | 内省组标题 | `data.source.editor.url.label.Introspection.title`；`:209-215` | `Section(Options Group Introspection)` | 已落地 |
-| 自动同步 | `autoSyncCheckBox`；`:98,124` | `_autoSync` | 已落地；未接持久化 |
-| 内省级别下拉 | `introspectionLevelSelector` 四枚举 auto/1/2/3；`:105,131,550-551` | `_introspectionLevel`（4 项，默认 idx 0） | 已落地；与源加载互斥可见性 TODO |
-| 源加载方式下拉 | `sourceLoadingCombo` 三枚举 all/all.excl.system/none；兜底 `NO_SOURCES`；`:106,132,556-557` | `_sourceLoading`（3 项，默认 idx 2） | 已落地；与内省级别互斥可见性 TODO |
-| 会话模板下拉 | `introspectionSessionTemplate`，空选项 None；`:110,136,180-181` | `_sessionTemplate`（仅「无」一项，idx 0） | 已落地；模板清单 TODO |
-| 警告过时 DDL | `checkOutdatedCheckBox`；`:99,125,390-397` | `_warnOutdated` | 已落地；能力禁用态 TODO |
-| 跟踪库/架构增删 | `trackNamespaces`；`:100,126,398` | `_trackNamespaces` | 已落地；未接持久化 |
-| 预内省对象 | `useMiniCat`；`:101,127,388` | `_useMiniCat` | 已落地；未接持久化 |
-| 外部模型数据 | `externalModelData` 浏览按钮；`:111,137,165,593-602` | `_externalModelData` + `PathRow` | 已落地；未接持久化 |
+| 自动同步 | `autoSyncCheckBox`；`:98,124` | `_autoSync` | 已落地；已落盘 `AutoSync`（默认态未取证） |
+| 内省级别下拉 | `introspectionLevelSelector` 四枚举 auto/1/2/3；`:105,131,550-551` | `_introspectionLevel`（4 项，默认 idx 0） | 已落地；已落盘 `IntrospectionLevel`，兜底 auto 已取证；与源加载互斥可见性 TODO |
+| 源加载方式下拉 | `sourceLoadingCombo` 三枚举 all/all.excl.system/none；兜底 `NO_SOURCES`；`:106,132,556-557` | `_sourceLoading`（3 项，默认 idx 2） | 已落地；已落盘 `SourceLoading`，兜底 none 已取证；与内省级别互斥可见性 TODO |
+| 会话模板下拉 | `introspectionSessionTemplate`，空选项 None；`:110,136,180-181` | `_sessionTemplate`（仅「无」一项，idx 0） | 已落地；已落盘 `SessionTemplate`（固定 `none`）；模板清单 TODO |
+| 警告过时 DDL | `checkOutdatedCheckBox`；`:99,125,390-397` | `_warnOutdated` | 已落地；已落盘 `WarnOutdated`（默认态未取证）；能力禁用态 TODO |
+| 跟踪库/架构增删 | `trackNamespaces`；`:100,126,398` | `_trackNamespaces` | 已落地；已落盘 `TrackNamespaces`（默认态未取证） |
+| 预内省对象 | `useMiniCat`；`:101,127,388` | `_useMiniCat` | 已落地；已落盘 `UseMiniCat`（默认态未取证） |
+| 外部模型数据 | `externalModelData` 浏览按钮；`:111,137,165,593-602` | `_externalModelData` + `PathRow` | 已落地；已落盘 `ExternalModelData`，空串兜底已取证 |
 | 其他组标题 | `data.source.other.title`；`:217-223` | `Section(Options Group Other)` | 已落地 |
-| 代码风格下拉 | `codeStyleComboBox`（`SortedComboBoxModel`）；`:109,135,192,633-634` | `_codeStyle`（空 ItemsSource，`SelectedIndex=-1`） | TODO：注册表名称清单未取证，不自行发明选项 |
+| 代码风格下拉 | `codeStyleComboBox`（`SortedComboBoxModel`）；`:109,135,192,633-634` | `_codeStyle`（空 ItemsSource，`SelectedIndex=-1`） | 已落盘 `CodeStyle`（名称串）；注册表名称清单 TODO，不自行发明选项 |
 | 连接前步骤面板 | `beforeRunStepsPanel`；`:94,152,639-640` | — | TODO：平台面板，本轮不置占位 |
 | 会话模板面板 | `sessionTemplates`；`:93,149-151,651-653` | — | TODO：平台面板，本轮不置占位 |
 | 事务复合控件 | `txComponent`（`TxModeSelectorImpl` + `TxIsolationSelectorImpl`）；`:88-89,118-119` | — | TODO：内部子项未反编译 |
 
-持久化取舍：本批新增选项控件先落 UI 默认值，**未**扩展 `ConnectionProfile` / `SavedConnection` 序列化槽位，避免牵动 store 往返、WizardPersistence、Sessions 映射与既有 Core 测试；既有已落库字段（ReadOnly、TimeZone、StartupScript、IntrospectionScope、IdleDisconnectSeconds、Connect/CommandTimeout）映射保持不动。
+持久化取舍：选项控件已纳入 `ConnectionProfile` / `SavedConnection` 序列化往返——`SchemaControl`、`KeepAliveEnabled`、`KeepAliveTimeoutSeconds`、`AutoCloseEnabled`、`AutoCloseTimeoutSeconds`、`SingleDatabaseMode`、`ConnectionMode`、`AutoSync`、`IntrospectionLevel`、`SourceLoading`、`SessionTemplate`、`WarnOutdated`、`TrackNamespaces`、`UseMiniCat`、`ExternalModelData`、`CodeStyle`；缺键按 null 读入、不抛异常，UI 侧回退默认值。既有已落库字段（ReadOnly、TimeZone、StartupScript、IntrospectionScope、IdleDisconnectSeconds、Connect/CommandTimeout）映射保持不动。勾选类控件的 DataGrip 默认勾选态未在反编译稿取证，缺键按未勾选处理。
 
 ### 10.1 截图
 

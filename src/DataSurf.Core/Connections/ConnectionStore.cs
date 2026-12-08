@@ -196,7 +196,23 @@ public sealed class ConnectionStore
             saved.IdleDisconnectSeconds,
             saved.TrustStore,
             saved.Properties,
-            saved.VmOptions);
+            saved.VmOptions,
+            SchemaControl: saved.SchemaControl,
+            KeepAliveEnabled: saved.KeepAliveEnabled,
+            KeepAliveTimeoutSeconds: saved.KeepAliveTimeoutSeconds,
+            AutoCloseEnabled: saved.AutoCloseEnabled,
+            AutoCloseTimeoutSeconds: saved.AutoCloseTimeoutSeconds,
+            SingleDatabaseMode: saved.SingleDatabaseMode,
+            ConnectionMode: saved.ConnectionMode,
+            AutoSync: saved.AutoSync,
+            IntrospectionLevel: saved.IntrospectionLevel,
+            SourceLoading: saved.SourceLoading,
+            SessionTemplate: saved.SessionTemplate,
+            WarnOutdated: saved.WarnOutdated,
+            TrackNamespaces: saved.TrackNamespaces,
+            UseMiniCat: saved.UseMiniCat,
+            ExternalModelData: saved.ExternalModelData,
+            CodeStyle: saved.CodeStyle);
     }
 
     /// <summary>当前平台的密码是否真的加密了，用于如实提示。</summary>
@@ -270,7 +286,23 @@ public sealed class ConnectionStore
                     (int?)ReadNumber(item, "idleDisconnectSeconds"),
                     ReadString(item, "trustStore"),
                     ReadProperties(item),
-                    ReadString(item, "vmOptions")));
+                    ReadString(item, "vmOptions"),
+                    ReadString(item, "schemaControl"),
+                    ReadNullableBool(item, "keepAliveEnabled"),
+                    (int?)ReadNumber(item, "keepAliveTimeoutSeconds"),
+                    ReadNullableBool(item, "autoCloseEnabled"),
+                    (int?)ReadNumber(item, "autoCloseTimeoutSeconds"),
+                    ReadNullableBool(item, "singleDatabaseMode"),
+                    ReadString(item, "connectionMode"),
+                    ReadNullableBool(item, "autoSync"),
+                    ReadString(item, "introspectionLevel"),
+                    ReadString(item, "sourceLoading"),
+                    ReadString(item, "sessionTemplate"),
+                    ReadNullableBool(item, "warnOutdated"),
+                    ReadNullableBool(item, "trackNamespaces"),
+                    ReadNullableBool(item, "useMiniCat"),
+                    ReadString(item, "externalModelData"),
+                    ReadString(item, "codeStyle")));
             }
 
             return result;
@@ -425,6 +457,86 @@ public sealed class ConnectionStore
             if (entry.VmOptions is { Length: > 0 })
             {
                 writer.WriteString("vmOptions", entry.VmOptions);
+            }
+
+            if (entry.SchemaControl is { Length: > 0 })
+            {
+                writer.WriteString("schemaControl", entry.SchemaControl);
+            }
+
+            if (entry.KeepAliveEnabled is { } keepAliveEnabled)
+            {
+                writer.WriteBoolean("keepAliveEnabled", keepAliveEnabled);
+            }
+
+            if (entry.KeepAliveTimeoutSeconds is { } keepAliveTimeout)
+            {
+                writer.WriteNumber("keepAliveTimeoutSeconds", keepAliveTimeout);
+            }
+
+            if (entry.AutoCloseEnabled is { } autoCloseEnabled)
+            {
+                writer.WriteBoolean("autoCloseEnabled", autoCloseEnabled);
+            }
+
+            if (entry.AutoCloseTimeoutSeconds is { } autoCloseTimeout)
+            {
+                writer.WriteNumber("autoCloseTimeoutSeconds", autoCloseTimeout);
+            }
+
+            if (entry.SingleDatabaseMode is { } singleDatabaseMode)
+            {
+                writer.WriteBoolean("singleDatabaseMode", singleDatabaseMode);
+            }
+
+            if (entry.ConnectionMode is { Length: > 0 })
+            {
+                writer.WriteString("connectionMode", entry.ConnectionMode);
+            }
+
+            if (entry.AutoSync is { } autoSync)
+            {
+                writer.WriteBoolean("autoSync", autoSync);
+            }
+
+            if (entry.IntrospectionLevel is { Length: > 0 })
+            {
+                writer.WriteString("introspectionLevel", entry.IntrospectionLevel);
+            }
+
+            if (entry.SourceLoading is { Length: > 0 })
+            {
+                writer.WriteString("sourceLoading", entry.SourceLoading);
+            }
+
+            if (entry.SessionTemplate is { Length: > 0 })
+            {
+                writer.WriteString("sessionTemplate", entry.SessionTemplate);
+            }
+
+            if (entry.WarnOutdated is { } warnOutdated)
+            {
+                writer.WriteBoolean("warnOutdated", warnOutdated);
+            }
+
+            if (entry.TrackNamespaces is { } trackNamespaces)
+            {
+                writer.WriteBoolean("trackNamespaces", trackNamespaces);
+            }
+
+            if (entry.UseMiniCat is { } useMiniCat)
+            {
+                writer.WriteBoolean("useMiniCat", useMiniCat);
+            }
+
+            if (entry.ExternalModelData is { Length: > 0 })
+            {
+                writer.WriteString("externalModelData", entry.ExternalModelData);
+            }
+
+            if (entry.CodeStyle is { Length: > 0 })
+            {
+                writer.WriteString("codeStyle", entry.CodeStyle);
             }
 
             if (entry.Tunnel is { } tunnel)
@@ -596,6 +708,11 @@ public sealed class ConnectionStore
 
     private static long? ReadNumber(JsonElement item, string name) =>
         item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Number ? value.GetInt64() : null;
+
+    private static bool? ReadNullableBool(JsonElement item, string name) =>
+        item.TryGetProperty(name, out var value) && value.ValueKind is JsonValueKind.True or JsonValueKind.False
+            ? value.GetBoolean()
+            : null;
 
     private static IReadOnlyDictionary<string, string>? ReadProperties(JsonElement item)
     {

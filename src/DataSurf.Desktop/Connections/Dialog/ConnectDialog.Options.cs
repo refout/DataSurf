@@ -170,4 +170,65 @@ internal sealed partial class ConnectDialog
         3600 => 4,
         _ => 0,
     };
+
+    private static string SchemaControlValue(int index) => index switch
+    {
+        1 => "manual",
+        2 => "disabled",
+        _ => "auto",
+    };
+
+    private static int SchemaControlIndex(string? value) => value?.ToLowerInvariant() switch
+    {
+        "manual" => 1,
+        "disabled" => 2,
+        _ => 0,
+    };
+
+    private static string ConnectionModeValue(int index) => index switch
+    {
+        1 => "multiple",
+        2 => "separate",
+        _ => "single",
+    };
+
+    private static int ConnectionModeIndex(string? value) => value?.ToLowerInvariant() switch
+    {
+        "multiple" => 1,
+        "separate" => 2,
+        _ => 0,
+    };
+
+    private static string IntrospectionLevelValue(int index) => index switch
+    {
+        1 => "1",
+        2 => "2",
+        3 => "3",
+        _ => "auto",
+    };
+
+    private static int IntrospectionLevelIndex(string? value) => value switch
+    {
+        "1" => 1,
+        "2" => 2,
+        "3" => 3,
+        _ => 0,
+    };
+
+    private static string SourceLoadingValue(int index) => index switch
+    {
+        0 => "all",
+        1 => "allExclSystem",
+        _ => "none",
+    };
+
+    private static int SourceLoadingIndex(string? value) => value?.ToLowerInvariant() switch
+    {
+        "all" => 0,
+        "allexclsystem" => 1,
+        _ => 2,
+    };
+
+    private static int? TimeoutSeconds(TextBox box) =>
+        int.TryParse(box.Text, out var seconds) && seconds > 0 ? seconds : null;
 }
