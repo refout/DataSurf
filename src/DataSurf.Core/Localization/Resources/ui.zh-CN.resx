@@ -4254,4 +4254,7 @@
   <data name="Options Session Template None">
     <value>无</value>
   </data>
+  <data name="Url Expand Button">
+    <value>展开编辑器</value>
+  </data>
 </root>

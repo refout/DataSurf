@@ -58,6 +58,8 @@ internal static partial class Icons
         ["sort-up"] = Icon.ArrowSortUp,
         ["sort-down"] = Icon.ArrowSortDown,
         ["more"] = Icon.MoreHorizontal,
+        ["expand-component"] = Icon.ArrowExpand,
+        ["collapse-component"] = Icon.ArrowMinimize,
         ["menu"] = Icon.Navigation,
         ["flash"] = Icon.Flash,
         ["trigger"] = Icon.Pulse,
