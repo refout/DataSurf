@@ -813,6 +813,11 @@ internal sealed partial class SelfCheckRunner
             await DataSurf.Desktop.SelfChecks.Connections.DsrcSecSelfCheck.RunAsync(window);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_SSH_E2E") == "1")
+        {
+            await DataSurf.Desktop.SelfChecks.Connections.SshE2eSelfCheck.RunAsync(window);
+        }
+
         if (Environment.GetEnvironmentVariable("DS_UI_WS4") == "1")
         {
             await WorkspaceWs4SelfCheck.RunAsync(window);

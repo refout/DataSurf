@@ -14,6 +14,11 @@ internal sealed partial class ShellWindow
         return ConnectAsync(profile, remember: false);
     }
 
+    /// <summary>自检用：按给定连接配置（可带 SSH 隧道）连接，不落已保存连接。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Task DebugConnectProfileForTestAsync(ConnectionProfile profile) =>
+        ConnectAsync(profile, remember: false);
+
     /// <summary>自检用：切到结果区的某一页，截图核对页签选中态。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal void ShowResultTabForTest(string tab) =>

@@ -162,7 +162,7 @@ internal static class DsrcSecSelfCheck
             sshHost,
             int.Parse(Environment.GetEnvironmentVariable("DS_SSH_PORT") ?? "22"),
             Environment.GetEnvironmentVariable("DS_SSH_USER"),
-            Password: Environment.GetEnvironmentVariable("DS_SSH_PASSWORD"));
+            Password: Environment.GetEnvironmentVariable("DS_SSH_PWD") ?? Environment.GetEnvironmentVariable("DS_SSH_PASSWORD"));
         var profile = new ConnectionProfile(
             Environment.GetEnvironmentVariable("DS_PROVIDER") ?? "postgres",
             "dsrcsec-ssh",
