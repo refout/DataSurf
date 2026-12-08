@@ -70,8 +70,7 @@ public sealed record ColumnHeaderMenuItem(
         new("action.Console.TableResult.ColumnSortReset", "Grid Column Clear Sort", true, "Grid Column Clear Sort Disabled Reason",
             ShortcutKey: "Grid Shortcut Clear Sort", RequiresActiveOrder: true),
         new("action.Console.TableResult.ChangeColumnLanguage", "Grid Column Highlight Language", false, "Grid Column Highlight Language Disabled Reason"),
-        new("ChangeDisplayType", "Grid Column Change Display Type", false,
-            "Grid Column Change Display Type Disabled Reason", HasSubmenu: true),
+        new("ChangeDisplayType", "Grid Column Change Display Type", true, null, HasSubmenu: true),
     ];
 
     /// <summary>递归展开全部动作叶子（不含分组标题），顺序按菜单深度优先遍历。</summary>

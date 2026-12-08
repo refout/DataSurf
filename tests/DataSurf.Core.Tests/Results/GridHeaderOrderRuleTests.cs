@@ -203,7 +203,7 @@ public sealed class GridHeaderOrderRuleTests
         var leaves = ColumnHeaderMenuItem.AllLeaves;
         var disabled = leaves.Where(static item => !item.Enabled).ToArray();
 
-        Assert.Equal(new[] { "action.Console.TableResult.ChangeColumnLanguage", "ChangeDisplayType" },
+        Assert.Equal(new[] { "action.Console.TableResult.ChangeColumnLanguage" },
             disabled.Select(static item => item.Key).ToArray());
         foreach (var item in disabled)
         {

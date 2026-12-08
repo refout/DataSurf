@@ -24,6 +24,11 @@ internal sealed partial class SelfCheckRunner
             await Grid4SelfCheck.RunAsync(window);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_D27") == "1")
+        {
+            await DataSurf.Desktop.SelfChecks.Grid.D27SelfCheck.RunAsync(window);
+        }
+
         if (Environment.GetEnvironmentVariable("DS_UI_GRID5") == "1")
         {
             await Grid5SelfCheck.RunAsync(window);
