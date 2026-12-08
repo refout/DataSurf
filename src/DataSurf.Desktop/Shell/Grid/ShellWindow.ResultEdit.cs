@@ -511,6 +511,31 @@ internal sealed partial class ShellWindow
             return;
         }
 
+        // 「提交带有 JOIN 子句的查询更改之前显示 DML 预览」开启时，联表改动先弹预览确认；
+        // 用户取消则一条 UPDATE 都不发，改动保留在待提交栏。
+        if (QueryJoinDetector.IsJoinQuery(_lastSql) && _settings.ShowDmlPreviewBeforeJoinCommit)
+        {
+            var previewText = BuildEditDmlPreview().Text;
+            if (IsPreviewError(previewText))
+            {
+                SetStatus(TrimPreviewError(previewText), error: true);
+                return;
+            }
+
+            var confirmed = await ConfirmWindow.ShowAsync(
+                this,
+                Ui.T("Preview DML…"),
+                Ui.T("Dml Preview Before Join Commit Headline"),
+                previewText,
+                Ui.T("Dml Preview Before Join Commit Note"),
+                Ui.T("Commit"));
+            if (!confirmed)
+            {
+                SetStatus(Ui.T("Grid Join Commit Preview Cancelled"));
+                return;
+            }
+        }
+
         var names = result.Columns.Select(static column => column.Name).ToArray();
         var affected = 0;
         try
@@ -642,6 +667,12 @@ internal sealed partial class ShellWindow
 
         var session = _session;
         if (session is null)
+        {
+            return;
+        }
+
+        // 「为带有 JOIN 子句的查询启用编辑」关闭后，联表结果保持只读，不进入就地改链路。
+        if (QueryJoinDetector.IsJoinQuery(sql) && !_settings.AllowEditJoinQueries)
         {
             return;
         }

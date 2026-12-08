@@ -30,7 +30,14 @@ internal sealed partial class ResultGridView
             return;
         }
 
-        await LaunchAsync(url, Ui.T("Grid Link Opened In Browser", url), "Grid Link Open Failed Prefix");
+        // URL 点击设置：对应协议开关未勾选时不交给系统浏览器；未带协议按开关补全后再判定。
+        if (!ResultGridView.LinkPolicy.CanOpenUrl(url, out var resolvedUrl))
+        {
+            StatusRequested?.Invoke(Ui.T("Grid Link Blocked By Settings"));
+            return;
+        }
+
+        await LaunchAsync(resolvedUrl, Ui.T("Grid Link Opened In Browser", resolvedUrl), "Grid Link Open Failed Prefix");
     }
 
     /// <summary>右键“打开本地文件…”：把当前单元格里的本地路径交给系统默认程序。</summary>
@@ -45,6 +52,13 @@ internal sealed partial class ResultGridView
         if (!GridLinkMatcher.TryExtractLocalPath(text, out var path))
         {
             StatusRequested?.Invoke(Ui.T("Grid No Openable Local File"));
+            return;
+        }
+
+        // URL 点击设置：本地文件链接开关未勾选时不交给系统默认程序。
+        if (!ResultGridView.LinkPolicy.CanOpenLocalFile(path))
+        {
+            StatusRequested?.Invoke(Ui.T("Grid Link Blocked By Settings"));
             return;
         }
 

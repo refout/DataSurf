@@ -346,6 +346,12 @@ internal sealed partial class SettingsWindow : Window
         draft.NumericPrimaryKeySort = defaults.NumericPrimaryKeySort;
         draft.SortAppendModifier = defaults.SortAppendModifier;
         draft.SubmitChangesImmediately = defaults.SubmitChangesImmediately;
+        draft.AllowEditJoinQueries = defaults.AllowEditJoinQueries;
+        draft.ShowDmlPreviewBeforeJoinCommit = defaults.ShowDmlPreviewBeforeJoinCommit;
+        draft.OpenSecureLinks = defaults.OpenSecureLinks;
+        draft.OpenHttpLinks = defaults.OpenHttpLinks;
+        draft.OpenLocalFileLinks = defaults.OpenLocalFileLinks;
+        draft.AssumeHttpWhenProtocolMissing = defaults.AssumeHttpWhenProtocolMissing;
         draft.DateTimeFormat = defaults.DateTimeFormat;
         draft.DateTimeWithZoneFormat = defaults.DateTimeWithZoneFormat;
         draft.TimeFormat = defaults.TimeFormat;

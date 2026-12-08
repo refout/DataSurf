@@ -22,6 +22,26 @@ public sealed partial class UiSettings
     /// <summary>单元格改动是否即时提交回库；关闭时改动先进待提交栏，由用户手动提交。</summary>
     public bool SubmitChangesImmediately { get; set; }
 
+    /// <summary>为带有 JOIN 子句的查询启用编辑；关闭后含 JOIN 的结果保持只读，不进入就地改链路。</summary>
+    public bool AllowEditJoinQueries { get; set; } = true;
+
+    /// <summary>提交带有 JOIN 子句的查询更改之前显示 DML 预览；关闭后 JOIN 改动确认后直接走提交链路。</summary>
+    public bool ShowDmlPreviewBeforeJoinCommit { get; set; } = true;
+
+    // ---- URL 点击设置：四类链接默认全部不允许打开，逐项勾选后才放行对应协议。 ----
+
+    /// <summary>URL 点击：允许打开安全链接（HTTPS）。</summary>
+    public bool OpenSecureLinks { get; set; }
+
+    /// <summary>URL 点击：允许打开标准链接（HTTP）。</summary>
+    public bool OpenHttpLinks { get; set; }
+
+    /// <summary>URL 点击：允许打开本地文件链接。</summary>
+    public bool OpenLocalFileLinks { get; set; }
+
+    /// <summary>URL 点击：未指定协议时假定 URL 使用 HTTP 协议后再判定。</summary>
+    public bool AssumeHttpWhenProtocolMissing { get; set; }
+
     /// <summary>日期时间 / 时间戳显示格式（.NET 日期时间模式）。</summary>
     public string DateTimeFormat { get; set; } = "yyyy-MM-dd HH:mm:ss";
 
@@ -68,6 +88,36 @@ public sealed partial class UiSettings
             settings.SubmitChangesImmediately = immediate.GetBoolean();
         }
 
+        if (root.TryGetProperty("allowEditJoinQueries", out var editJoin))
+        {
+            settings.AllowEditJoinQueries = editJoin.GetBoolean();
+        }
+
+        if (root.TryGetProperty("showDmlPreviewBeforeJoinCommit", out var previewJoin))
+        {
+            settings.ShowDmlPreviewBeforeJoinCommit = previewJoin.GetBoolean();
+        }
+
+        if (root.TryGetProperty("openSecureLinks", out var secureLinks))
+        {
+            settings.OpenSecureLinks = secureLinks.GetBoolean();
+        }
+
+        if (root.TryGetProperty("openHttpLinks", out var httpLinks))
+        {
+            settings.OpenHttpLinks = httpLinks.GetBoolean();
+        }
+
+        if (root.TryGetProperty("openLocalFileLinks", out var localLinks))
+        {
+            settings.OpenLocalFileLinks = localLinks.GetBoolean();
+        }
+
+        if (root.TryGetProperty("assumeHttpWhenProtocolMissing", out var assumeHttp))
+        {
+            settings.AssumeHttpWhenProtocolMissing = assumeHttp.GetBoolean();
+        }
+
         if (root.TryGetProperty("dateTimeFormat", out var dateTime) && dateTime.ValueKind == JsonValueKind.String)
         {
             settings.DateTimeFormat = NormalizePattern(dateTime.GetString(), settings.DateTimeFormat);
@@ -106,6 +156,12 @@ public sealed partial class UiSettings
         writer.WriteString("numericPrimaryKeySort", NumericPrimaryKeySort);
         writer.WriteString("sortAppendModifier", SortAppendModifier);
         writer.WriteBoolean("submitChangesImmediately", SubmitChangesImmediately);
+        writer.WriteBoolean("allowEditJoinQueries", AllowEditJoinQueries);
+        writer.WriteBoolean("showDmlPreviewBeforeJoinCommit", ShowDmlPreviewBeforeJoinCommit);
+        writer.WriteBoolean("openSecureLinks", OpenSecureLinks);
+        writer.WriteBoolean("openHttpLinks", OpenHttpLinks);
+        writer.WriteBoolean("openLocalFileLinks", OpenLocalFileLinks);
+        writer.WriteBoolean("assumeHttpWhenProtocolMissing", AssumeHttpWhenProtocolMissing);
         writer.WriteString("dateTimeFormat", DateTimeFormat);
         writer.WriteString("dateTimeWithZoneFormat", DateTimeWithZoneFormat);
         writer.WriteString("timeFormat", TimeFormat);

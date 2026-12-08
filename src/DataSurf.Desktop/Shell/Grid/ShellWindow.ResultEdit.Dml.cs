@@ -11,12 +11,20 @@ namespace DataSurf.Desktop.Shell.Chrome;
 /// </summary>
 internal sealed partial class ShellWindow
 {
+    /// <summary>预览文本里错误条目的固定前缀；与 <see cref="BuildEditDmlPreview"/> 的错误返回口径一致。</summary>
+    private const string PreviewErrorPrefix = "错误：";
+
+    private static bool IsPreviewError(string text) =>
+        text.StartsWith(PreviewErrorPrefix, StringComparison.Ordinal);
+
+    private static string TrimPreviewError(string text) => text[PreviewErrorPrefix.Length..];
+
     private void ShowEditDmlPreview()
     {
         var (count, text) = BuildEditDmlPreview();
-        if (text.StartsWith("错误：", StringComparison.Ordinal))
+        if (IsPreviewError(text))
         {
-            SetStatus(text[3..], error: true);
+            SetStatus(TrimPreviewError(text), error: true);
             return;
         }
 

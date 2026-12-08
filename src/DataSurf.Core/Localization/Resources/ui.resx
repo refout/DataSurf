@@ -970,7 +970,7 @@
     <value>Restore Last Session on Startup</value>
   </data>
   <data name="Default Time Zone">
-    <value>Default Time Zone</value>
+    <value>Time zone for displaying time</value>
   </data>
   <data name="Configuration File">
     <value>Configuration File</value>
@@ -2890,13 +2890,13 @@
     <value>Editor toolbar</value>
   </data>
   <data name="Grid Floating Bar Dock Grid Left">
-    <value>Grid left</value>
+    <value>Bottom-left of grid (floating)</value>
   </data>
   <data name="Grid Floating Bar Dock Grid Center">
-    <value>Grid center</value>
+    <value>Bottom of grid (floating)</value>
   </data>
   <data name="Grid Floating Bar Dock Grid Right">
-    <value>Grid right</value>
+    <value>Bottom-right of grid (floating)</value>
   </data>
   <data name="Grid Floating Bar Hide">
     <value>Hide floating paging bar</value>
@@ -3983,5 +3983,38 @@
   </data>
   <data name="Grid No Result Query">
     <value>No result query available</value>
+  </data>
+  <data name="Allow Edit Join Queries">
+    <value>Allow editing queries with JOIN clauses</value>
+  </data>
+  <data name="Show Dml Preview Before Join Commit">
+    <value>Show DML preview before committing changes for JOIN queries</value>
+  </data>
+  <data name="Url Click Card">
+    <value>URL click settings</value>
+  </data>
+  <data name="Open Secure Links">
+    <value>Secure links (HTTPS)</value>
+  </data>
+  <data name="Open Http Links">
+    <value>Standard links (HTTP)</value>
+  </data>
+  <data name="Open Local File Links">
+    <value>Local file links</value>
+  </data>
+  <data name="Assume Http When Protocol Missing">
+    <value>Assume URLs use HTTP if the protocol is not specified</value>
+  </data>
+  <data name="Grid Link Blocked By Settings">
+    <value>Opening this link is disabled by settings</value>
+  </data>
+  <data name="Dml Preview Before Join Commit Headline">
+    <value>Review DML before committing JOIN changes</value>
+  </data>
+  <data name="Dml Preview Before Join Commit Note">
+    <value>Changes are kept pending if you cancel.</value>
+  </data>
+  <data name="Grid Join Commit Preview Cancelled">
+    <value>JOIN commit preview cancelled</value>
   </data>
 </root>
