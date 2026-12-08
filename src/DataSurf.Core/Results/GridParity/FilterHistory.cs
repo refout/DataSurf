@@ -41,15 +41,19 @@ public sealed class FilterHistory
     public void Clear() => _entries.Clear();
 }
 
-/// <summary>会话内历史分桶：ORDER BY 与 WHERE 各自一份；进程生命周期内共享，不落盘。</summary>
+/// <summary>会话内历史分桶：ORDER BY、WHERE 与结构树本地过滤框各自一份；进程生命周期内共享，不落盘。</summary>
 public static class FilterHistoryStore
 {
     private static readonly FilterHistory OrderByBucket = new();
     private static readonly FilterHistory WhereBucket = new();
+    private static readonly FilterHistory TreeFilterBucket = new();
 
     /// <summary>ORDER BY 字段历史。</summary>
     public static FilterHistory OrderBy => OrderByBucket;
 
     /// <summary>WHERE / 筛选字段历史。</summary>
     public static FilterHistory Where => WhereBucket;
+
+    /// <summary>结构树本地过滤框历史。</summary>
+    public static FilterHistory TreeFilter => TreeFilterBucket;
 }

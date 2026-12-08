@@ -1551,6 +1551,12 @@
   <data name="Filter Tree By Object Name">
     <value>按对象名过滤结构树；取消不会改动。</value>
   </data>
+  <data name="Filter Tree Placeholder">
+    <value>过滤结构树（* 通配，大小写不敏感）</value>
+  </data>
+  <data name="Filter Tree Hit Count">
+    <value>{0} 项</value>
+  </data>
   <data name="Clear Filter">
     <value>清除筛选</value>
   </data>

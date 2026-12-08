@@ -3,6 +3,7 @@ using DataSurf.Core.Connections;
 using Avalonia.Controls;
 using DataSurf.Core;
 using DataSurf.Desktop.Diagnostics;
+using DataSurf.Desktop.Schema.Tree.Completion;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 
@@ -511,15 +512,18 @@ internal sealed partial class ShellWindow
     // 仅供测试/自检使用：产品代码不得调用。
     internal string Tree5bFilterForTest(string text)
     {
-        if (_treeFilterBox is null)
+        if (_treeFilter is null)
         {
             return "filter missing";
         }
 
-        _treeFilterBox.Text = text;
+        _treeFilter.Text = text;
         var hits = _tree.ApplyFilter(text);
         return "filter hits=" + hits;
     }
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal TreeFilterBox? TreeFilterBoxForTest => _treeFilter;
 
     // 仅供测试/自检使用：产品代码不得调用。
     internal async Task<string> Tree5bFullTextForTestAsync(string keyword)
