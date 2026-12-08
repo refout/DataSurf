@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using DataSurf.Abstractions;
@@ -64,7 +65,8 @@ public sealed class SshTunnelE2eTests
         // 经既有读写 API 预置指纹：既不关闭主机校验，也不置 acceptUnknown 自动信任。
         knownHosts.Remember(SshHost!, SshPort, ExpectedJumpHostFingerprint);
 
-        // 走新配置实体链路：先在配置条目里填跳板机参数，再由条目映射成隧道参数连库。
+        // 走新配置实体链路：先在配置条目里填跳板机参数（等价「SSH 配置」对话框产出的实体），
+        // 再由条目映射成隧道参数连库；下拉选中一跳由无头测试覆盖（见 ConnectDialogSshSslHeadlessTests）。
         var entry = new SshConfigEntry(
             SshConfigEntry.NewId(),
             SshHost!,
@@ -73,6 +75,7 @@ public sealed class SshTunnelE2eTests
             Password: SshPassword);
         var options = entry.ToTunnel(AcceptUnknownHostKey: false);
 
+        var sw = Stopwatch.StartNew();
         using var tunnel = await SshTunnel.OpenAsync(
             options,
             target.Host,
@@ -98,8 +101,11 @@ public sealed class SshTunnelE2eTests
             CancellationToken.None);
         Assert.Single(countResult.Rows);
         var rowCount = Convert.ToInt32(countResult.Rows[0][0]);
-        Assert.True(rowCount > 0);
-        Console.WriteLine($"SSH tunnel e2e: {ProbeTableName} rows={rowCount}, localPort={tunnel.LocalPort}");
+        Assert.Equal(24, rowCount);
+        sw.Stop();
+        Console.WriteLine(
+            $"SSH tunnel e2e: jump={SshHost}:{SshPort} target={target.Host}:{target.Port} "
+            + $"table={ProbeTableName} rows={rowCount} elapsed={sw.ElapsedMilliseconds}ms localPort={tunnel.LocalPort}");
 
         await session.DisposeAsync();
         tunnel.Dispose();

@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using DataSurf.Abstractions;
 using DataSurf.Desktop.Connections.Dialog;
@@ -210,17 +211,30 @@ public sealed class ConnectDialogSshSslHeadlessTests
                 dialog.PrefillProbeForTest("db.example", "5432", "db", "user", "password");
 
                 dialog.UseSshForTest.IsChecked = true;
-                dialog.AddSshConfigForTest(new SshConfigEntry(
+                var first = new SshConfigEntry(
                     SshConfigEntry.NewId(),
                     "jump.example",
                     2222,
                     "root",
                     Password: "jump-pw",
-                    Proxy: new ProxyOptions(ProxyKind.HttpConnect, "proxy.local", 8080, "pu", "pp")));
+                    Proxy: new ProxyOptions(ProxyKind.HttpConnect, "proxy.local", 8080, "pu", "pp"));
+                var second = new SshConfigEntry(
+                    SshConfigEntry.NewId(),
+                    "second.example",
+                    22,
+                    "ops",
+                    Password: "second-pw");
+                dialog.AddSshConfigForTest(first);
+                dialog.AddSshConfigForTest(second);
 
+                // 下拉切到第二份：选中条目必须驱动 profile 里的隧道参数（覆盖「选中→构建 profile」一跳）。
+                dialog.SshConfigBoxForTest.SelectedItem = second;
+                var selected = dialog.SelectedSshConfigForTest;
                 var profile = dialog.ProfileForTest();
                 return new
                 {
+                    secondId = second.Id,
+                    selectedId = selected?.Id,
                     tunnel = profile?.Tunnel,
                     proxy = profile?.Proxy,
                 };
@@ -228,18 +242,14 @@ public sealed class ConnectDialogSshSslHeadlessTests
             CancellationToken.None);
 
         Assert.NotNull(report.tunnel);
-        Assert.Equal("jump.example", report.tunnel!.Host);
-        Assert.Equal(2222, report.tunnel.Port);
-        Assert.Equal("root", report.tunnel.User);
-        Assert.Equal("jump-pw", report.tunnel.Password);
+        Assert.Equal("second.example", report.tunnel!.Host);
+        Assert.Equal(22, report.tunnel.Port);
+        Assert.Equal("ops", report.tunnel.User);
+        Assert.Equal("second-pw", report.tunnel.Password);
         Assert.Null(report.tunnel.PrivateKeyPath);
+        Assert.Equal(report.secondId, report.selectedId);
 
-        Assert.NotNull(report.proxy);
-        Assert.Equal(ProxyKind.HttpConnect, report.proxy!.Kind);
-        Assert.Equal("proxy.local", report.proxy.Host);
-        Assert.Equal(8080, report.proxy.Port);
-        Assert.Equal("pu", report.proxy.User);
-        Assert.Equal("pp", report.proxy.Password);
+        Assert.Null(report.proxy);
     }
 
     [Fact]
@@ -380,5 +390,36 @@ public sealed class ConnectDialogSshSslHeadlessTests
         Assert.Equal(5, report.checkBoxes);
         Assert.Equal(3, report.comboBoxes);
         Assert.Equal(5, report.textBoxes);
+    }
+
+    [Fact]
+    public async Task SshConfigDialog_480x560_BothAuthVariantsFitWithoutClip()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                double Measure(bool keyAuth)
+                {
+                    var dialog = new SshConfigDialog(null);
+                    dialog.Width = 480;
+                    dialog.Height = 560;
+                    if (keyAuth)
+                    {
+                        dialog.AuthForTest.SelectedIndex = 1;
+                    }
+
+                    dialog.Measure(new Size(480, 560));
+                    dialog.Arrange(new Rect(0, 0, 480, 560));
+                    var panel = (StackPanel)dialog.Content!;
+                    return panel.Children[^1].Bounds.Bottom;
+                }
+
+                return new { passwordBottom = Measure(false), keyBottom = Measure(true) };
+            },
+            CancellationToken.None);
+
+        Assert.True(report.passwordBottom < 520, $"password bottom={report.passwordBottom}");
+        Assert.True(report.keyBottom < 520, $"key bottom={report.keyBottom}");
     }
 }
