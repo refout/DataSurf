@@ -55,16 +55,16 @@ internal sealed partial class ConnectDialog : Window
         // 对标参考图窄栏：数据源 / 用户 / 目录 / 表 / 运行时五类入口；当前版本仅数据源入口可用。
         foreach (var icon in new[] { "database", "users", "folder", "table", "terminal" })
         {
-            rail.Children.Add(new Button
+            var entry = new Button
             {
                 Content = Icons.View(icon, 16, Palette.Muted),
-                Background = Brushes.Transparent,
-                BorderThickness = new Thickness(0),
                 MinWidth = 32,
                 Height = 32,
                 Padding = new Thickness(0),
                 HorizontalAlignment = HorizontalAlignment.Center,
-            });
+            };
+            entry.Classes.Add("dlg-icon");
+            rail.Children.Add(entry);
         }
 
         return rail;
@@ -148,12 +148,11 @@ internal sealed partial class ConnectDialog : Window
         var button = new Button
         {
             Content = Icons.View(icon, 16, Palette.Muted),
-            Background = Brushes.Transparent,
-            BorderThickness = new Thickness(0),
             MinWidth = 32,
             Height = 28,
             Padding = new Thickness(0),
         };
+        button.Classes.Add("dlg-icon");
         ToolTip.SetTip(button, tooltip);
         button.Click += (_, _) => onClick();
         return button;
@@ -312,10 +311,15 @@ internal sealed partial class ConnectDialog : Window
         {
             MinHeight = ConnectDialogParity.ListRowHeight,
             CornerRadius = new CornerRadius(4),
-            Background = selected ? new SolidColorBrush(ConnectDialogParity.SelectionBackground) : Brushes.Transparent,
             Child = line,
             Tag = draft,
         };
+        border.Classes.Add("dlg-row");
+        if (selected)
+        {
+            border.Background = new SolidColorBrush(ConnectDialogParity.SelectionBackground);
+        }
+
         border.PointerPressed += (_, _) => SelectDraft(draft);
         AttachDragDrop(border, draft);
         return border;

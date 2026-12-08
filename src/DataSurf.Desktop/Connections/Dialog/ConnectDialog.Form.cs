@@ -1,8 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Connections.Dialog;
@@ -181,6 +183,27 @@ internal sealed partial class ConnectDialog : Window
     }
 
     /// <summary>
+    /// 长标签行：标签列按标签自身 preferred width 放开（含右内边距），避免长标签被固定标签列裁切；
+    /// 字段仍占剩余宽度。用于「初始化脚本：」这类标签偏长的选项行。
+    /// </summary>
+    private static Control WideLabelRow(string label, Control field)
+    {
+        field.VerticalAlignment = VerticalAlignment.Center;
+        var labelBlock = MakeLabel(label);
+        labelBlock.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        var labelWidth = labelBlock.DesiredSize.Width + ConnectDialogParity.LabelRightInset;
+        var grid = new Avalonia.Controls.Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions(labelWidth + ",*"),
+        };
+        Avalonia.Controls.Grid.SetColumn(labelBlock, 0);
+        Avalonia.Controls.Grid.SetColumn(field, 1);
+        grid.Children.Add(labelBlock);
+        grid.Children.Add(field);
+        return grid;
+    }
+
+    /// <summary>
     /// 分段按钮组：≤3 个选项时用并排分段控件（对标 DataGrip createModelSwitcher 的 SegmentedButton 分支）；
     /// 选中段浅底 + 边框，未选段透明。切换回调回传选中下标。
     /// </summary>
@@ -200,9 +223,18 @@ internal sealed partial class ConnectDialog : Window
             foreach (var button in buttons)
             {
                 var on = ReferenceEquals(button, selected);
-                button.Background = on ? new SolidColorBrush(ConnectDialogParity.SelectionBackground) : Brushes.Transparent;
-                button.BorderBrush = on ? Palette.Border : Brushes.Transparent;
-                button.Foreground = on ? new SolidColorBrush(ConnectDialogParity.SelectionText) : Palette.Text;
+                if (on)
+                {
+                    button.Background = new SolidColorBrush(ConnectDialogParity.SelectionBackground);
+                    button.BorderBrush = Palette.Border;
+                    button.Foreground = new SolidColorBrush(ConnectDialogParity.SelectionText);
+                }
+                else
+                {
+                    button.ClearValue(Button.BackgroundProperty);
+                    button.BorderBrush = Brushes.Transparent;
+                    button.Foreground = Palette.Text;
+                }
             }
         }
 
@@ -218,6 +250,7 @@ internal sealed partial class ConnectDialog : Window
                 CornerRadius = new CornerRadius(3),
                 BorderThickness = new Thickness(1),
             };
+            button.Classes.Add("dlg-segment");
             button.Click += (_, _) =>
             {
                 selected = button;
@@ -274,9 +307,8 @@ internal sealed partial class ConnectDialog : Window
             Height = 32,
             MinHeight = 32,
             Padding = new Thickness(8, 0),
-            Background = Brushes.Transparent,
-            BorderThickness = new Thickness(0),
         };
+        expand.Classes.Add("dlg-icon");
         ToolTip.SetTip(expand, Ui.T("Url Expand Button"));
         expand.Click += async (_, _) =>
         {
@@ -326,5 +358,95 @@ internal sealed partial class ConnectDialog : Window
         field.Margin = new Thickness(0, 0, 8, 0);
         line.Children.Add(field);
         return Row(label, line);
+    }
+
+    /// <summary>注册对话框作用域内的悬停样式规则；在构造函数把控件建好后调用一次。</summary>
+    private void RegisterInteractionStyles()
+    {
+        // 图标工具按钮（左栏工具条、侧栏图标轨、URL 展开）：常态透明无边框，悬停浅底。
+        // 悬停底色直接刷模板内 PART_ContentPresenter——主题模板在悬停态会用自己的资源覆盖
+        // presenter 底色，只设 Button.Background 透不下去。
+        Styles.Add(new Style(x => x.OfType<Button>().Class("dlg-icon"))
+        {
+            Setters =
+            {
+                new Setter(Button.BackgroundProperty, Brushes.Transparent),
+                new Setter(Button.BorderThicknessProperty, new Thickness(0)),
+                new Setter(Button.CornerRadiusProperty, new CornerRadius(4)),
+                new Setter(Button.HorizontalContentAlignmentProperty, HorizontalAlignment.Center),
+                new Setter(Button.VerticalContentAlignmentProperty, VerticalAlignment.Center),
+            },
+        });
+        Styles.Add(new Style(
+            x => x.OfType<Button>().Class("dlg-icon").Class(":pointerover")
+                .Template().OfType<ContentPresenter>().Name("PART_ContentPresenter"))
+        {
+            Setters = { new Setter(ContentPresenter.BackgroundProperty, Palette.RowHover) },
+        });
+
+        // 列表条目行：常态透明，悬停浅底；选中行由实例本地值覆盖，悬停不改选中底色。
+        Styles.Add(new Style(x => x.OfType<Border>().Class("dlg-row"))
+        {
+            Setters = { new Setter(Border.BackgroundProperty, Brushes.Transparent) },
+        });
+        Styles.Add(new Style(x => x.OfType<Border>().Class("dlg-row").Class(":pointerover"))
+        {
+            Setters = { new Setter(Border.BackgroundProperty, Palette.RowHover) },
+        });
+
+        // 分段按钮：未选段透明，悬停浅底；选中段同样由实例本地值覆盖。
+        Styles.Add(new Style(x => x.OfType<Button>().Class("dlg-segment"))
+        {
+            Setters = { new Setter(Button.BackgroundProperty, Brushes.Transparent) },
+        });
+        Styles.Add(new Style(
+            x => x.OfType<Button>().Class("dlg-segment").Class(":pointerover")
+                .Template().OfType<ContentPresenter>().Name("PART_ContentPresenter"))
+        {
+            Setters = { new Setter(ContentPresenter.BackgroundProperty, Palette.RowHover) },
+        });
+
+        // 链接按钮：常态强调色前景，悬停换强前景并给内容文字加下划线。
+        Styles.Add(new Style(x => x.OfType<Button>().Class("dlg-link"))
+        {
+            Setters =
+            {
+                new Setter(Button.BackgroundProperty, Brushes.Transparent),
+                new Setter(Button.BorderThicknessProperty, new Thickness(0)),
+                new Setter(Button.ForegroundProperty, Palette.Accent),
+            },
+        });
+        Styles.Add(new Style(x => x.OfType<Button>().Class("dlg-link").Class(":pointerover"))
+        {
+            Setters = { new Setter(Button.ForegroundProperty, Palette.TextStrong) },
+        });
+        Styles.Add(new Style(
+            x => x.OfType<Button>().Class("dlg-link").Class(":pointerover")
+                .Template().OfType<ContentPresenter>().Name("PART_ContentPresenter"))
+        {
+            Setters = { new Setter(ContentPresenter.ForegroundProperty, Palette.TextStrong) },
+        });
+        Styles.Add(new Style(x => x.OfType<Button>().Class("dlg-link").Class(":pointerover").Descendant().OfType<TextBlock>())
+        {
+            Setters =
+            {
+                new Setter(TextBlock.ForegroundProperty, Palette.TextStrong),
+                new Setter(TextBlock.TextDecorationsProperty, TextDecorations.Underline),
+            },
+        });
+    }
+
+    /// <summary>构造一个对话框链接按钮：内容为 TextBlock，前景/下划线由 <c>dlg-link</c> 悬停样式接管。</summary>
+    private static Button CreateLinkButton(string text, HorizontalAlignment horizontalAlignment)
+    {
+        var button = new Button
+        {
+            Content = new TextBlock { Text = text },
+            Padding = new Thickness(12, 0),
+            HorizontalAlignment = horizontalAlignment,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        button.Classes.Add("dlg-link");
+        return button;
     }
 }

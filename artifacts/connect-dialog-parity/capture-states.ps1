@@ -25,7 +25,18 @@ $manifest = @(
   @{ State = "disabled-transport";Page = 2; File = "transport-disabled.png" },
   @{ State = "selected-advanced";Page = 4; File = "advanced-row-selected.png" },
   @{ State = "";                 Page = 2; File = "sshssl-default.png" },
-  @{ State = "";                 Page = 4; File = "advanced-default.png" }
+  @{ State = "";                 Page = 4; File = "advanced-default.png" },
+
+  # 本轮修复取证（编号对应 docs/connect-dialog-interaction-states.md 与 parity-table §11）。
+  @{ State = "hover:row";        Page = 0; File = "fixed-02-list-row-hover.png" },
+  @{ State = "hover:rail-tool";  Page = 0; File = "fixed-04-toolbar-icon-hover.png" },
+  @{ State = "hover:rail-entry"; Page = 0; File = "fixed-06-rail-icon-hover.png" },
+  @{ State = "hover:link";       Page = 0; File = "fixed-13-link-hover.png" },
+  @{ State = "hover:segmented";  Page = 0; File = "fixed-18-segmented-hover.png" },
+  @{ State = "hover:url";        Page = 0; File = "fixed-19-url-expand-hover.png" },
+  @{ State = "";                 Page = 1; File = "fixed-23-timeout-disabled.png" },
+  @{ State = "options-editor";   Page = 1; File = "fixed-options-label-no-trim.png" },
+  @{ State = "options-bottom";   Page = 1; File = "fixed-options-editor-scroll-bottom.png" }
 )
 
 function Invoke-Capture([string]$state, [string]$page, [string]$file)

@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Layout;
-using Avalonia.Media;
 using DataSurf.Abstractions;
 using DataSurf.Desktop.Localization;
 
@@ -257,16 +256,7 @@ internal sealed partial class ConnectDialog : Window
             pageHost.Children.Add(_pages[i]);
         }
 
-        var templateLink = new Button
-        {
-            Content = Ui.T("Schemas Save as Template"),
-            Background = Brushes.Transparent,
-            BorderThickness = new Thickness(0),
-            Foreground = Palette.Accent,
-            Padding = new Thickness(12, 0),
-            HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
+        var templateLink = CreateLinkButton(Ui.T("Schemas Save as Template"), HorizontalAlignment.Right);
         _schemaTemplateHint = new TextBlock
         {
             FontSize = 11,
@@ -294,16 +284,7 @@ internal sealed partial class ConnectDialog : Window
         nameHost.Children.Add(_name);
 
         // TODO(evidence)：注释落盘字段后端尚未提供，链接先占位，待对照表与后端确认后接入。
-        var commentLink = new Button
-        {
-            Content = Ui.T("Connect Dialog Add Comment"),
-            Background = Brushes.Transparent,
-            BorderThickness = new Thickness(0),
-            Foreground = Palette.Accent,
-            Padding = new Thickness(12, 0),
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
-        };
+        var commentLink = CreateLinkButton(Ui.T("Connect Dialog Add Comment"), Avalonia.Layout.HorizontalAlignment.Right);
 
         var topRow = new DockPanel { Margin = new Thickness(16, 12, 16, 8) };
         DockPanel.SetDock(commentLink, Dock.Right);
@@ -422,6 +403,7 @@ internal sealed partial class ConnectDialog : Window
         _authMethod.SelectionChanged += (_, _) => MarkDirty();
         _nav.Select(0);
         RefreshDriverRow();
+        RegisterInteractionStyles();
         _dirty = false;
         RefreshApplyState();
     }

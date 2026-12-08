@@ -38,28 +38,28 @@
 | # | 表面 | 控件 × 状态 | 源码位置 | 现状判定 | 证据截图 | 结论档 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 左栏 | 列表条目行 · 选中 | `ConnectDialog.List.cs:311-319,262` | 符合：选中行 `SelectionBackground` + `SelectionText` 接线在位 | `states/general-default.png` | 可接受 |
-| 2 | 左栏 | 列表条目行 · 悬停 | `ConnectDialog.List.cs:304-320` | 不符：行 Border 只接 `PointerPressed` 选中，无 `PointerEntered` 悬停背景切换 | `states/general-default.png` | 必须修 |
+| 2 | 左栏 | 列表条目行 · 悬停 | `ConnectDialog.List.cs:304-320` | 已修：行 Border 挂 `dlg-row` 类，走 `:pointerover` 伪类样式刷 `RowHover` 浅底；选中行保留本地选中底，悬停不覆盖选中 | `states/fixed-02-list-row-hover.png` | 已修 |
 | 3 | 左栏 | 分组标题行 · 展开/选中 | `ConnectDialog.List.cs:202-250` | 部分：chevron 折叠切换接线在位；标题行无悬停/选中底色 | `states/general-default.png` | 可接受 |
-| 4 | 左栏 | 工具条图标按钮（新增/复制/删除/设置/外链）· 悬停 | `ConnectDialog.List.cs:146-160` | 不符：实例写死透明底、零边框，无悬停背景接线 | `states/toolbar-icon-hover.png` | 必须修 |
+| 4 | 左栏 | 工具条图标按钮（新增/复制/删除/设置/外链）· 悬停 | `ConnectDialog.List.cs:146-160` | 已修：按钮挂 `dlg-icon` 类，`:pointerover` 时由模板内 `PART_ContentPresenter` 刷 `RowHover` 浅底 | `states/fixed-04-toolbar-icon-hover.png` | 已修 |
 | 5 | 左栏 | 工具条图标按钮（复制/删除）· 禁用 | `ConnectDialog.List.cs:191-199` | 符合：无选中草稿时按 `_selectedDraft` 置 `IsEnabled=false` | `states/general-default.png` | 可接受 |
-| 6 | 左栏 | 侧栏图标轨入口按钮（5 类）· 悬停 | `ConnectDialog.List.cs:45-71` | 不符：同 #4，透明底无边框，无悬停接线 | `states/toolbar-icon-hover.png` | 必须修 |
+| 6 | 左栏 | 侧栏图标轨入口按钮（5 类）· 悬停 | `ConnectDialog.List.cs:45-71` | 已修：入口按钮挂 `dlg-icon` 类，`:pointerover` 时 presenter 刷 `RowHover` 浅底，与 #4 同一套悬停样式 | `states/fixed-06-rail-icon-hover.png` | 已修 |
 | 7 | 页签 | 页签 ToggleButton · 选中 | `Profiles/PageTabStrip.cs:26-65` | 符合：`IsChecked` 驱动选中态 | `states/options-default.png` | 可接受 |
 | 8 | 页签 | 页签 ToggleButton · 悬停 | `App.axaml:79-85` | 可接受：有意将 `:pointerover`/`:pressed` 强制透明，底色只由选中态决定，避免切换跳色 | `states/general-default.png` | 可接受 |
 | 9 | 常规 | 主按钮（确定/取消/应用）· 悬停 | `ConnectDialog.cs:381-383` | 符合：继承 Fluent 默认悬停浅填充 | `states/button-hover-ok.png` | 可接受 |
 | 10 | 常规 | 主按钮 · 按下 | `ConnectDialog.cs:381-383` | 符合：继承 `:pressed` 态 | `states/button-pressed-ok.png` | 可接受 |
 | 11 | 常规 | 主按钮（应用）· 禁用 | `ConnectDialog.cs:383,466-467,491` | 符合：初始 `IsEnabled=false`，`RefreshApplyState` 按 dirty 刷新；离屏探针经预填后呈启用态，禁用灰态未在截图复现 | `states/button-disabled-apply.png` | 可接受 |
 | 12 | 常规 | 主按钮 · 焦点环 | `ConnectDialog.cs:381-383` | 未证实：离屏 `Focus()` 未触发 `:focus-visible` 焦点环，需真实键盘复核 | — | 未证实 |
-| 13 | 常规 | 链接按钮（注释/模板/复制 From）· 悬停 | `ConnectDialog.cs:299-345`；`ConnectDialog.Security.cs:51-60` | 不符：仅设 Accent 前景，无悬停下划线/变色接线 | `states/link-hover-comment.png` | 必须修 |
+| 13 | 常规 | 链接按钮（注释/模板/复制 From）· 悬停 | `ConnectDialog.cs:299-345`；`ConnectDialog.Security.cs:51-60` | 已修：链接按钮挂 `dlg-link` 类，`:pointerover` 时前景由 `Accent` 换 `TextStrong`，内容文字加 `Underline` 下划线 | `states/fixed-13-link-hover.png` | 已修 |
 | 14 | 常规 | 文本输入框 · 焦点环 | `ConnectDialog.General.cs:31-44` | 符合：名称框渲染蓝色聚焦边框 | `states/input-focus-name.png` | 可接受 |
 | 15 | 常规 | 下拉框 · 悬停 | `ConnectDialog.General.cs:32-39` | 符合：继承 Fluent 默认悬停 | `states/combobox-focus-provider.png` | 可接受 |
 | 16 | 常规 | 下拉框 · 焦点环 | `ConnectDialog.General.cs:32-39` | 未证实：`focus:provider` 截图未见焦点边框强化 | `states/combobox-focus-provider.png` | 未证实 |
 | 17 | 常规 | 分段按钮 · 选中 | `ConnectDialog.Form.cs:198-207` | 符合：选中项浅底 + 边框 + 文字色接线在位 | `states/general-default.png` | 可接受 |
-| 18 | 常规 | 分段按钮 · 悬停 | `ConnectDialog.Form.cs:212-229` | 不符：未接悬停背景切换 | `states/segmented-hover.png` | 必须修 |
-| 19 | 常规 | URL 展开图标按钮 · 悬停 | `ConnectDialog.Form.cs:269-298` | 不符：透明图标按钮，无悬停接线 | `states/general-default.png` | 必须修 |
+| 18 | 常规 | 分段按钮 · 悬停 | `ConnectDialog.Form.cs:212-229` | 已修：分段按钮挂 `dlg-segment` 类，未选段 `:pointerover` 时 presenter 刷 `RowHover` 浅底；选中段保留本地选中底 | `states/fixed-18-segmented-hover.png` | 已修 |
+| 19 | 常规 | URL 展开图标按钮 · 悬停 | `ConnectDialog.Form.cs:269-298` | 已修：展开图标按钮挂 `dlg-icon` 类，`:pointerover` 时 presenter 刷 `RowHover` 浅底 | `states/fixed-19-url-expand-hover.png` | 已修 |
 | 20 | 常规 | 浏览按钮 · 悬停 | `ConnectDialog.Form.cs:301-329` | 符合：普通 Button，继承 Fluent 默认悬停 | `states/general-default.png` | 可接受 |
 | 21 | 选项 | 勾选框 · 选中 | `ConnectDialog.Options.cs:83-85` | 符合：勾选渲染继承 FA CheckBox | `states/options-default.png` | 可接受 |
 | 22 | 选项 | 勾选框（自动提交）· 禁用 | `ConnectDialog.cs:191-192` | 符合：`IsEnabled=false` + 说明 tooltip | `states/options-default.png` | 可接受 |
-| 23 | 选项 | 保活/断开超时框 · 联动禁用 | `ConnectDialog.Options.cs:124-140` | 不符：`TimedToggle` 未把时长框 `IsEnabled` 接到勾选框；未勾选时时长框仍可编辑 | `states/options-default.png` | 必须修 |
+| 23 | 选项 | 保活/断开超时框 · 联动禁用 | `ConnectDialog.Options.cs:124-140` | 已修：`TimedToggle` 订阅勾选框 `IsCheckedChanged`，时长框 `IsEnabled` 随勾选同步；未勾选默认禁用，勾选后启用，取消勾选再禁用 | `states/fixed-23-timeout-disabled.png` | 已修 |
 | 24 | 选项 | 下拉框（代码风格/会话模板）· 空选项/受限 | `ConnectDialog.Options.cs:78-82,89-93` | 部分：`codeStyle` 空 `ItemsSource`、`SelectedIndex=-1`；`sessionTemplate` 单项；属占位过渡，已在主对照表登记 | `states/options-default.png` | 可接受 |
 | 25 | SSH/SSL | 分组开关勾选（SSH/SSL）· 选中联动启用 | `ConnectDialog.Security.cs:145-168,192-197` | 符合：勾选后子面板 `IsEnabled=true` | `states/transport-disabled.png` | 可接受 |
 | 26 | SSH/SSL | SSH/SSL 子面板 · 禁用 | `ConnectDialog.Security.cs:148,195` | 符合：未勾选时子面板 `IsEnabled=false` 联动 | `states/transport-disabled.png` | 可接受 |
