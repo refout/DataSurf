@@ -107,10 +107,11 @@ internal sealed class GridPagingBar : UserControl
         _rowCountText.Text = Ui.T("Grid Row Pill", RowCount.ToString(CultureInfo.InvariantCulture));
     }
 
-    /// <summary>构建 ▾ 浮层：每页条数预设 / All / 自定义 / 设为默认，再追加网格装配的位置项。</summary>
+    /// <summary>构建 ▾ 浮层：更改页面大小分组标题 + 每页条数预设 / All / 自定义 / 设为默认，再追加网格装配的位置项。</summary>
     internal MenuFlyout BuildDropdownFlyout()
     {
         var flyout = new MenuFlyout();
+        flyout.Items.Add(new MenuItem { Header = Ui.T("Grid Change Page Size"), IsEnabled = false });
         foreach (var preset in GridPageSize.Presets)
         {
             var captured = preset;

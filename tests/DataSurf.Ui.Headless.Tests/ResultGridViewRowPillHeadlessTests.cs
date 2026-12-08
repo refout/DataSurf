@@ -143,10 +143,12 @@ public sealed class ResultGridViewRowPillHeadlessTests
             },
             CancellationToken.None);
 
-        // 每页条数：6 个预设 + All + 自定义 + 设为默认；位置：4 个落点 + 隐藏。
-        Assert.Equal(14, report.DropdownMenuCount);
-        Assert.Equal(2, report.DropdownSeparatorCount);
+        // 更改页面大小分组标题 + 6 个预设 + All + 自定义 + 设为默认；分页开关 + 4 个落点 + 隐藏。
+        Assert.Equal(16, report.DropdownMenuCount);
+        Assert.Equal(3, report.DropdownSeparatorCount);
         Assert.Contains(report.DropdownHeaders, static header => header.Contains("500"));
+        Assert.Equal("更改页面大小", report.DropdownHeaders[0]);
+        Assert.Contains(report.DropdownHeaders, static header => header.Contains("分页"));
 
         // ⋮ 挂既有行计数动作：复制行计数、首行、末行，三项非空。
         Assert.Equal(3, report.OverflowMenuCount);

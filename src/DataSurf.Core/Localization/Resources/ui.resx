@@ -2946,6 +2946,15 @@
   <data name="Grid Paging Position">
     <value>Pagination control position</value>
   </data>
+  <data name="Grid Paging Reload">
+    <value>Reload Page</value>
+  </data>
+  <data name="Grid Change Page Size">
+    <value>Change Page Size</value>
+  </data>
+  <data name="Grid Show Pagination">
+    <value>Pagination</value>
+  </data>
   <data name="Grid Default Page Size">
     <value>Default page size</value>
   </data>

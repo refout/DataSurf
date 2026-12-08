@@ -346,6 +346,9 @@ internal sealed partial class ResultGridView : UserControl
     /// <summary>请求外壳向服务器取下一批；重新查库，不做本地切片。</summary>
     public event Action? FetchNextRequested;
 
+    /// <summary>请求外壳重新执行产生当前结果的查询（Reload 动作）。</summary>
+    public event Action? ReloadRequested;
+
     /// <summary>当前是否还能继续取下一批。</summary>
     public bool CanFetchNext => _pagingCanPage && !_pagingEnded;
 
@@ -501,6 +504,7 @@ internal sealed partial class ResultGridView : UserControl
 
             UpdateAggregation();
             RefreshRowCountPill();
+            RefreshPagingStatus();
             EmitSummary();
             RefreshOrderBar();
             ApplyColumnHighlight();

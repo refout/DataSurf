@@ -2946,6 +2946,15 @@
   <data name="Grid Paging Position">
     <value>分页控件位置</value>
   </data>
+  <data name="Grid Paging Reload">
+    <value>重新加载页面</value>
+  </data>
+  <data name="Grid Change Page Size">
+    <value>更改页面大小</value>
+  </data>
+  <data name="Grid Show Pagination">
+    <value>分页</value>
+  </data>
   <data name="Grid Default Page Size">
     <value>默认每页行数</value>
   </data>

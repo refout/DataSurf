@@ -1,4 +1,5 @@
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -30,6 +31,11 @@ internal sealed partial class ResultGridView
     private FloatingPagingDock _pagingDock = DefaultPagingDock;
     private bool _pagingEnabled = true;
     private GridPagingBar? _rowCountPill;
+    private Button? _firstPageButton;
+    private Button? _previousPageButton;
+    private Button? _nextPageButton;
+    private Button? _lastPageButton;
+    private Button? _reloadPageButton;
     private Border? _pagingToolbarStrip;
     private StackPanel? _pagingToolbarHost;
     private Panel? _pagingOverlayHost;
@@ -44,23 +50,11 @@ internal sealed partial class ResultGridView
     private void AttachPagingBar(Panel host)
     {
         _pagingOverlayHost = host;
-        var prev = new Button { Content = "‹", MinWidth = 28, MinHeight = 26, FontSize = 12 };
-        prev.Click += (_, _) =>
-        {
-            if (GoToPage(CurrentPage - 1))
-            {
-                RefreshPagingStatus();
-            }
-        };
-
-        var next = new Button { Content = "›", MinWidth = 28, MinHeight = 26, FontSize = 12 };
-        next.Click += (_, _) =>
-        {
-            if (GoToPage(CurrentPage + 1))
-            {
-                RefreshPagingStatus();
-            }
-        };
+        _firstPageButton = MakeNavButton("«", Ui.T("First Page"), () => GoToPageAction(1));
+        _previousPageButton = MakeNavButton("‹", Ui.T("Previous Page"), () => GoToPageAction(CurrentPage - 1));
+        _nextPageButton = MakeNavButton("›", Ui.T("Next Page"), () => GoToPageAction(CurrentPage + 1));
+        _lastPageButton = MakeNavButton("»", Ui.T("Last Page"), () => GoToPageAction(PageCount));
+        _reloadPageButton = MakeNavButton("⟳", Ui.T("Grid Paging Reload"), () => ReloadRequested?.Invoke());
 
         _pagingStatus = new TextBlock
         {
@@ -75,12 +69,21 @@ internal sealed partial class ResultGridView
         var customize = new Button { Content = "⚙", MinWidth = 28, MinHeight = 26, FontSize = 12 };
         customize.Click += (_, _) => OpenPagingCustomizeFlyout(customize);
 
-        // 整页悬浮分页条（prev / 状态 / next / 自定义）属待实拍范围，本线不改其构成。
+        // 整页悬浮分页条：首 / 上 / 状态 / 下 / 末 / 重载 / 自定义。
         var row = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 4,
-            Children = { prev, _pagingStatus, next, customize },
+            Children =
+            {
+                _firstPageButton,
+                _previousPageButton,
+                _pagingStatus,
+                _nextPageButton,
+                _lastPageButton,
+                _reloadPageButton,
+                customize,
+            },
         };
 
         _pagingBar = new Border
@@ -103,7 +106,7 @@ internal sealed partial class ResultGridView
         };
         _rowCountPill.PageSizeChanged += ApplyPageSize;
         _rowCountPill.ChangeDefaultRequested += size => ChangeDefaultPageSizeRequested?.Invoke(size);
-        _rowCountPill.PositionOptionsRequested += AppendPagingPositionItems;
+        _rowCountPill.PositionOptionsRequested += AppendPagingOptions;
         _rowCountPill.OverflowOptionsRequested += AppendRowCountActions;
         _rowCountPill.HorizontalAlignment = HorizontalAlignment.Right;
         _rowCountPill.VerticalAlignment = VerticalAlignment.Bottom;
@@ -113,6 +116,19 @@ internal sealed partial class ResultGridView
         ApplyPagingBarLayout();
         RefreshPagingStatus();
         RefreshRowCountPill();
+    }
+
+    /// <summary>药丸 ▾ 浮层的分页选项：分页开关 + 落点/隐藏项。</summary>
+    private void AppendPagingOptions(MenuFlyout flyout)
+    {
+        var toggle = new MenuItem
+        {
+            Header = (_pagingEnabled ? "✓ " : string.Empty) + Ui.T("Grid Show Pagination"),
+        };
+        toggle.Click += (_, _) => TogglePagingBar();
+        flyout.Items.Add(toggle);
+        flyout.Items.Add(new Separator());
+        AppendPagingPositionItems(flyout);
     }
 
     /// <summary>向药丸 ▾ 浮层追加分页位置项：四个落点 + 隐藏悬浮条，状态走既有 <see cref="MoveFloatingPaging"/> / <see cref="DisableFloatingToolbar"/>。</summary>
@@ -164,6 +180,73 @@ internal sealed partial class ResultGridView
             _rowCountPill.Refresh();
         }
     }
+
+    /// <summary>构造分页导航按钮；字形作 Content，标题同时进 ToolTip 与无障碍名。尺寸常量待实拍基线，见 TODO。</summary>
+    private Button MakeNavButton(string glyph, string title, Action onClick)
+    {
+        var button = new Button
+        {
+            Content = glyph,
+            VerticalAlignment = VerticalAlignment.Center,
+            // TODO(paging): 导航按钮宽高、字号与段间距待 100% 网格基线实拍后定值；
+            // 依据：现有 150%/200% 缩放比值不得反推，等比换算留给 IDE 缩放线。
+        };
+        ToolTip.SetTip(button, title);
+        AutomationProperties.SetName(button, title);
+        button.Click += (_, _) => onClick();
+        return button;
+    }
+
+    /// <summary>导航动作：1-based 页码跳转，成功后刷新状态文本与按钮置灰。</summary>
+    private void GoToPageAction(int page)
+    {
+        if (GoToPage(page))
+        {
+            RefreshPagingStatus();
+            RefreshPagingNavigation();
+        }
+    }
+
+    /// <summary>按当前页 / 总页数刷新首末上下按钮启用态；不可用走 IsEnabled 置灰，不放假控件。</summary>
+    private void RefreshPagingNavigation()
+    {
+        var canMoveBack = CurrentPage > 1;
+        var canMoveForward = CurrentPage < PageCount;
+        if (_firstPageButton is not null)
+        {
+            _firstPageButton.IsEnabled = canMoveBack;
+        }
+
+        if (_previousPageButton is not null)
+        {
+            _previousPageButton.IsEnabled = canMoveBack;
+        }
+
+        if (_nextPageButton is not null)
+        {
+            _nextPageButton.IsEnabled = canMoveForward;
+        }
+
+        if (_lastPageButton is not null)
+        {
+            _lastPageButton.IsEnabled = canMoveForward;
+        }
+    }
+
+    /// <summary>Console.TableResult.ShowPaginationAction：显示/隐藏整条分页条；右下角药丸按现有口径保留可见。</summary>
+    public void TogglePagingBar()
+    {
+        _pagingEnabled = !_pagingEnabled;
+        ApplyPagingBarLayout();
+        RefreshPagingStatus();
+    }
+
+    /// <summary>自检：回读首 / 上 / 下 / 末 / 重载导航按钮，供无头测试核对置灰态与事件。</summary>
+    internal (Button? First, Button? Previous, Button? Next, Button? Last, Button? Reload) PagingNavigationButtonsForTest =>
+        (_firstPageButton, _previousPageButton, _nextPageButton, _lastPageButton, _reloadPageButton);
+
+    /// <summary>自检：分页条当前是否可见（药丸不在其内，单独保留）。</summary>
+    internal bool PagingBarVisibleForTest => _pagingBar?.IsVisible == true;
 
     /// <summary>自检：回读右下药丸行数文本。</summary>
     internal string RowCountPillText => _rowCountPill?.RowCountText.Text ?? string.Empty;
@@ -300,6 +383,8 @@ internal sealed partial class ResultGridView
         {
             _pagingStatus.Text = PageStatus();
         }
+
+        RefreshPagingNavigation();
     }
 
     private static string PagingDockText(FloatingPagingDock dock) => dock switch
