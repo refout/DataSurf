@@ -21,13 +21,12 @@ internal sealed partial class ConnectDialog : Window
     /// <summary>自检用：切到隧道与 TLS 页。</summary>
     internal void ExpandTransport() => _nav.Select(2);
 
-    /// <summary>自检用：把三组开关都打开，检查字段排版。</summary>
+    /// <summary>自检用：把 SSH/SSL 开关都打开，检查字段排版。</summary>
     internal void EnableTransportGroups()
     {
         _nav.Select(2);
-        _useTunnel.IsChecked = true;
-        _useTls.IsChecked = true;
-        _useProxy.IsChecked = true;
+        _useSsh.IsChecked = true;
+        _useSsl.IsChecked = true;
     }
 
 
@@ -48,21 +47,52 @@ internal sealed partial class ConnectDialog : Window
     /// <summary>自检用：Options 空闲断开下拉。</summary>
     internal ComboBox IdleDisconnectField => _idleDisconnect;
 
-    /// <summary>自检用：SSH/SSL 信任库输入框。</summary>
-    internal TextBox TrustStoreField => _trustStore;
-
     /// <summary>自检用：SQLite 数据库文件输入框。</summary>
     internal TextBox FileField => _file;
 
+    /// <summary>自检用：SSH 勾选框。</summary>
+    internal CheckBox UseSshForTest => _useSsh;
 
+    /// <summary>自检用：SSL 勾选框。</summary>
+    internal CheckBox UseSslForTest => _useSsl;
 
-    /// <summary>自检用：SSH 分组是否展开。</summary>
-    internal bool SshFieldsVisible => _sshFields.IsVisible;
+    /// <summary>自检用：SSH 配置下拉。</summary>
+    internal ComboBox SshConfigBoxForTest => _sshConfigBox;
 
-    /// <summary>自检用：TLS 分组是否展开。</summary>
-    internal bool TlsFieldsVisible => _tlsFields.IsVisible;
+    /// <summary>自检用：SSH 本地端口框。</summary>
+    internal TextBox SshLocalPortForTest => _sshLocalPort;
 
-    /// <summary>自检用：代理分组是否展开。</summary>
-    internal bool ProxyFieldsVisible => _proxyFields.IsVisible;
+    /// <summary>自检用：SSL 从其他数据源复制链接。</summary>
+    internal Button SslCopyFromForTest => _sslCopyFromLink;
+
+    /// <summary>自检用：SSL 模式下拉。</summary>
+    internal ComboBox SslModeBoxForTest => _sslModeBox;
+
+    /// <summary>自检用：CA 证书文件框。</summary>
+    internal TextBox CaCertFieldForTest => _caCertField;
+
+    /// <summary>自检用：IDE 信任库勾选。</summary>
+    internal CheckBox IdeStoreForTest => _ideStoreBox;
+
+    /// <summary>自检用：Java 信任库勾选。</summary>
+    internal CheckBox JavaStoreForTest => _javaStoreBox;
+
+    /// <summary>自检用：System 信任库勾选。</summary>
+    internal CheckBox SystemStoreForTest => _systemStoreBox;
+
+    /// <summary>自检用：客户端证书文件框。</summary>
+    internal TextBox ClientCertFieldForTest => _clientCertField;
+
+    /// <summary>自检用：客户端密钥文件框。</summary>
+    internal TextBox ClientKeyFieldForTest => _clientKeyField;
+
+    /// <summary>自检用：客户端密钥口令框。</summary>
+    internal TextBox PassphraseFieldForTest => _clientKeyPassphrase;
+
+    /// <summary>自检用：SSH 设置面板是否可用。</summary>
+    internal bool SshPanelEnabledForTest => _sshSettingsPanel.IsEnabled;
+
+    /// <summary>自检用：SSL 面板是否可用。</summary>
+    internal bool SslPanelEnabledForTest => _sslPanel.IsEnabled;
 
 }

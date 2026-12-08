@@ -4254,4 +4254,58 @@
   <data name="Options Session Template None">
     <value>None</value>
   </data>
+  <data name="Use SSH Tunnel">
+    <value>Use SSH Tunnel</value>
+  </data>
+  <data name="SSH Configuration">
+    <value>SSH configuration:</value>
+  </data>
+  <data name="Local Port">
+    <value>Local port:</value>
+  </data>
+  <data name="Use SSL">
+    <value>Use SSL</value>
+  </data>
+  <data name="Copy From">
+    <value>Copy from…</value>
+  </data>
+  <data name="CA File">
+    <value>CA file:</value>
+  </data>
+  <data name="Use Truststore">
+    <value>Use truststore:</value>
+  </data>
+  <data name="IDE">
+    <value>IDE</value>
+  </data>
+  <data name="Java">
+    <value>Java</value>
+  </data>
+  <data name="System">
+    <value>System</value>
+  </data>
+  <data name="Client Key">
+    <value>Client key file:</value>
+  </data>
+  <data name="Client Key Password">
+    <value>Client key password:</value>
+  </data>
+  <data name="Save Label">
+    <value>Save:</value>
+  </data>
+  <data name="Mode">
+    <value>Mode:</value>
+  </data>
+  <data name="SSL Mode Require">
+    <value>Require</value>
+  </data>
+  <data name="SSL Mode Verify CA">
+    <value>Verify CA</value>
+  </data>
+  <data name="SSL Mode Full Verification">
+    <value>Full Verification</value>
+  </data>
+  <data name="Browse">
+    <value>Browse</value>
+  </data>
 </root>

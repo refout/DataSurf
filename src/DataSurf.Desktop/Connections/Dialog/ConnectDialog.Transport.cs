@@ -2,100 +2,52 @@ using Avalonia.Controls;
 using DataSurf.Abstractions;
 
 namespace DataSurf.Desktop.Connections.Dialog;
+
 /// <summary>
-/// 传输层配置：SSH 跳板机、TLS 证书与代理的读取及回填。
+/// 传输层配置读取与回填。本页只覆盖 SSL/TLS 部分（取证 docs/decompile/ssh-ssl.md §2、§4）；
+/// SSH 隧道配置编辑器与代理分组在本批反编译范围内未取证，延后到对应扩展层落地。
 /// </summary>
 internal sealed partial class ConnectDialog : Window
 {
-
-    /// <summary>代理只保留类型、地址与账号，口令走凭据库。</summary>
-    private ProxyOptions? ReadProxy()
-    {
-        if (_useProxy.IsChecked != true)
-        {
-            return null;
-        }
-
-        if (Blank(_proxyHost.Text))
-        {
-            return null;
-        }
-
-        return new ProxyOptions(
-            _proxyKind.SelectedIndex == 1 ? ProxyKind.HttpConnect : ProxyKind.Socks5,
-            _proxyHost.Text!.Trim(),
-            ParsePort(_proxyPort.Text, _proxyKind.SelectedIndex == 1 ? 8080 : 1080),
-            Blank(_proxyUser.Text) ? null : _proxyUser.Text!.Trim(),
-            Blank(_proxyPassword.Text) ? null : _proxyPassword.Text);
-    }
-
     private TlsOptions? ReadTls()
     {
-        if (_useTls.IsChecked != true)
+        if (_useSsl.IsChecked != true)
         {
             return null;
         }
 
-        return new TlsOptions(
-            _tlsMode.SelectedIndex switch
-            {
-                0 => TlsMode.Prefer,
-                1 => TlsMode.Require,
-                _ => TlsMode.VerifyFull,
-            },
-            Blank(_rootCert.Text) ? null : _rootCert.Text!.Trim(),
-            Blank(_clientCert.Text) ? null : _clientCert.Text!.Trim(),
-            Blank(_clientKey.Text) ? null : _clientKey.Text!.Trim(),
-            Blank(_trustStore.Text) ? null : _trustStore.Text!.Trim());
-    }
+        // §4（DataSourceSshSslPanel.java:357）：未选模式时回退 SslMode.VERIFY_CA。
+        var mode = _sslModeBox.SelectedIndex switch
+        {
+            0 => TlsMode.Require,
+            2 => TlsMode.VerifyFull,
+            _ => TlsMode.VerifyCA,
+        };
 
-    private void UpdateSshAuth()
-    {
-        var keyAuth = _sshAuth.SelectedIndex == 1;
-        _sshPasswordRow.IsVisible = !keyAuth;
-        _sshKeyRow.IsVisible = keyAuth;
+        return new TlsOptions(
+            mode,
+            Blank(_caCertField.Text) ? null : _caCertField.Text!.Trim(),
+            Blank(_clientCertField.Text) ? null : _clientCertField.Text!.Trim(),
+            Blank(_clientKeyField.Text) ? null : _clientKeyField.Text!.Trim(),
+            TrustStore: null);
     }
 
     private void PrefillTransport(ConnectionProfile profile)
     {
-        if (profile.Tunnel is { } tunnel)
+        if (profile.Tls is not { } tls)
         {
-            _useTunnel.IsChecked = true;
-            _sshHost.Text = tunnel.Host;
-            _sshPort.Text = tunnel.Port.ToString();
-            _sshUser.Text = tunnel.User ?? string.Empty;
-            var keyAuth = !string.IsNullOrWhiteSpace(tunnel.PrivateKeyPath);
-            _sshAuth.SelectedIndex = keyAuth ? 1 : 0;
-            _sshPassword.Text = tunnel.Password ?? string.Empty;
-            _sshKeyPath.Text = tunnel.PrivateKeyPath ?? string.Empty;
-            _sshPassphrase.Text = tunnel.PrivateKeyPassphrase ?? string.Empty;
-            _sshMfa.IsChecked = tunnel.OneTimeCode is { Length: > 0 };
-            _sshOtp.Text = tunnel.OneTimeCode ?? string.Empty;
+            return;
         }
 
-        if (profile.Tls is { } tls)
+        _useSsl.IsChecked = true;
+        _sslModeBox.SelectedIndex = tls.Mode switch
         {
-            _useTls.IsChecked = true;
-            _tlsMode.SelectedIndex = tls.Mode switch
-            {
-                TlsMode.Prefer => 0,
-                TlsMode.Require => 1,
-                _ => 2,
-            };
-            _rootCert.Text = tls.RootCertificate ?? string.Empty;
-            _clientCert.Text = tls.ClientCertificate ?? string.Empty;
-            _clientKey.Text = tls.ClientKey ?? string.Empty;
-            _trustStore.Text = tls.TrustStore ?? string.Empty;
-        }
-
-        if (profile.Proxy is { Kind: not ProxyKind.None } proxy)
-        {
-            _useProxy.IsChecked = true;
-            _proxyKind.SelectedIndex = proxy.Kind == ProxyKind.Socks5 ? 0 : 1;
-            _proxyHost.Text = proxy.Host;
-            _proxyPort.Text = proxy.Port.ToString();
-            _proxyUser.Text = proxy.User ?? string.Empty;
-            _proxyPassword.Text = proxy.Password ?? string.Empty;
-        }
+            TlsMode.Require => 0,
+            TlsMode.VerifyFull => 2,
+            _ => 1,
+        };
+        _caCertField.Text = tls.RootCertificate ?? string.Empty;
+        _clientCertField.Text = tls.ClientCertificate ?? string.Empty;
+        _clientKeyField.Text = tls.ClientKey ?? string.Empty;
     }
 }

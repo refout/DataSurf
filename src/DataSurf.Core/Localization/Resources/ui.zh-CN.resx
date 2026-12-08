@@ -4254,4 +4254,58 @@
   <data name="Options Session Template None">
     <value>无</value>
   </data>
+  <data name="Use SSH Tunnel">
+    <value>使用 SSH 隧道</value>
+  </data>
+  <data name="SSH Configuration">
+    <value>SSH 配置：</value>
+  </data>
+  <data name="Local Port">
+    <value>本地端口：</value>
+  </data>
+  <data name="Use SSL">
+    <value>启用 SSL</value>
+  </data>
+  <data name="Copy From">
+    <value>从其他数据源复制…</value>
+  </data>
+  <data name="CA File">
+    <value>CA 证书文件：</value>
+  </data>
+  <data name="Use Truststore">
+    <value>使用信任库：</value>
+  </data>
+  <data name="IDE">
+    <value>IDE</value>
+  </data>
+  <data name="Java">
+    <value>Java</value>
+  </data>
+  <data name="System">
+    <value>System</value>
+  </data>
+  <data name="Client Key">
+    <value>客户端密钥文件：</value>
+  </data>
+  <data name="Client Key Password">
+    <value>客户端密钥口令：</value>
+  </data>
+  <data name="Save Label">
+    <value>保存：</value>
+  </data>
+  <data name="Mode">
+    <value>模式：</value>
+  </data>
+  <data name="SSL Mode Require">
+    <value>要求加密</value>
+  </data>
+  <data name="SSL Mode Verify CA">
+    <value>校验 CA 证书</value>
+  </data>
+  <data name="SSL Mode Full Verification">
+    <value>完整校验</value>
+  </data>
+  <data name="Browse">
+    <value>浏览…</value>
+  </data>
 </root>
