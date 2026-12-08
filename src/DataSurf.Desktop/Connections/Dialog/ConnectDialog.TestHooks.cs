@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using DataSurf.Abstractions;
 using DataSurf.Core.Connections.Metadata;
 
@@ -61,6 +62,31 @@ internal sealed partial class ConnectDialog : Window
     /// <summary>自检用：往属性表加一行。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal void AddPropertyRowForTest(string key, string value) => AddPropertyRow(key, value);
+
+    /// <summary>自检用：底部确定按钮。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Button OkButtonForTest => _okButton;
+
+    /// <summary>自检用：底部取消按钮。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Button CancelButtonForTest => _cancelButton;
+
+    /// <summary>自检用：底部应用按钮。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Button ApplyButtonForTest => _applyButton;
+
+    /// <summary>自检用：顶部名称输入框。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal TextBox NameBoxForTest => _name;
+
+    /// <summary>自检用：驱动程序下拉框。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal ComboBox ProviderBoxForTest => _providerBox;
+
+    /// <summary>自检用：连接类型分段按钮组内的全部按钮。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IReadOnlyList<Button> SegmentedButtonsForTest =>
+        _connectionTypeSwitch?.GetVisualDescendants().OfType<Button>().ToArray() ?? Array.Empty<Button>();
 
     /// <summary>自检用：高级页当前属性行（键、值、是否已设置、是否用户定义）。</summary>
     // 仅供测试/自检使用：产品代码不得调用。

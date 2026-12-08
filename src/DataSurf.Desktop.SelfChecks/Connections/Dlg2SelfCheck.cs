@@ -1,3 +1,4 @@
+using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
@@ -243,6 +244,9 @@ internal static class Dlg2SelfCheck
             scale = parsedScale;
         }
 
+        // 先切到目标页：高级页 ShowPage 会 RefreshAdvanced 重建属性表，须在状态落位之前完成。
+        dialog.ShowPageForTest(page);
+
         var state = Environment.GetEnvironmentVariable("DS_UI_DLG2_STATE") ?? string.Empty;
         var scrollToEnd = false;
         if (state.Equals("transport", StringComparison.OrdinalIgnoreCase))
@@ -272,9 +276,38 @@ internal static class Dlg2SelfCheck
 
             await dialog.RunTestConnectionForTestAsync();
         }
+        else if (state.StartsWith("focus:", StringComparison.OrdinalIgnoreCase))
+        {
+            FocusCaptureTarget(dialog, state.Substring("focus:".Length));
+        }
+        else if (state.StartsWith("hover:", StringComparison.OrdinalIgnoreCase))
+        {
+            var target = ResolveCaptureTarget(dialog, state.Substring("hover:".Length));
+            if (target is not null)
+            {
+                ForcePseudoClass(target, ":pointerover");
+            }
+        }
+        else if (state.StartsWith("pressed:", StringComparison.OrdinalIgnoreCase))
+        {
+            var target = ResolveCaptureTarget(dialog, state.Substring("pressed:".Length));
+            if (target is not null)
+            {
+                ForcePseudoClass(target, ":pressed");
+            }
+        }
+        else if (state.Equals("disabled-transport", StringComparison.OrdinalIgnoreCase))
+        {
+            dialog.CollapseTransportForTest();
+        }
+        else if (state.Equals("selected-advanced", StringComparison.OrdinalIgnoreCase))
+        {
+            dialog.SelectAdvancedRowForTest(0);
+        }
 
-        dialog.ShowPageForTest(page);
-        if (page == 4)
+        // 高级页默认选第一条有驱动说明的属性行，便于截图渲染描述区；
+        // selected-advanced 由状态链自行落位，不在此覆盖。
+        if (page == 4 && !state.Equals("selected-advanced", StringComparison.OrdinalIgnoreCase))
         {
             dialog.SelectFirstDocumentedPropertyForTest();
         }
@@ -282,6 +315,67 @@ internal static class Dlg2SelfCheck
         await Task.Delay(300);
         await RenderAsync(dialog, shotPath, scale, page, scrollToEnd);
         Console.WriteLine("SHOT=" + shotPath + " dlg2 page=" + page + " scale=" + scale);
+    }
+
+    /// <summary>自检用：按采集令牌把焦点落到目标控件（焦点环取证）。</summary>
+    private static void FocusCaptureTarget(ConnectDialog dialog, string target)
+    {
+        var control = ResolveCaptureTarget(dialog, target);
+        control?.Focus();
+        Console.WriteLine("FOCUS target=" + target + " control=" + (control?.GetType().Name ?? "null"));
+    }
+
+    /// <summary>自检用：按名称解析对话框内的取证目标控件。</summary>
+    private static Control? ResolveCaptureTarget(ConnectDialog dialog, string target) => target switch
+    {
+        "ok" => dialog.OkButtonForTest,
+        "cancel" => dialog.CancelButtonForTest,
+        "apply" => dialog.ApplyButtonForTest,
+        "name" => dialog.NameBoxForTest,
+        "provider" => dialog.ProviderBoxForTest,
+        "segmented" => dialog.SegmentedButtonsForTest.Count > 0 ? dialog.SegmentedButtonsForTest[0] : null,
+        "icon" => dialog.GetVisualDescendants().OfType<Button>().FirstOrDefault(button => button.Content is not string),
+        "link" => dialog.GetVisualDescendants().OfType<Button>()
+            .FirstOrDefault(button => button.Foreground == Palette.Accent),
+        _ => null,
+    };
+
+    /// <summary>
+    /// 自检用：经反射把伪类加到目标控件上，强制渲染悬停/按下视觉态。
+    /// 仅在 DS_UI_DLG2 采集分支调用；正常启动路径不读取、不调用本方法。
+    /// </summary>
+    private static void ForcePseudoClass(Control control, string pseudoClass)
+    {
+        try
+        {
+            var property = control.GetType().GetProperty(
+                "PseudoClasses",
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            if (property is null)
+            {
+                Console.WriteLine("PSEUDO no-property on " + control.GetType().Name);
+                return;
+            }
+
+            var pseudoClasses = property.GetValue(control);
+            if (pseudoClasses is null)
+            {
+                Console.WriteLine("PSEUDO null-collection on " + control.GetType().Name);
+                return;
+            }
+
+            // 公开 Add/Remove 对 ':' 伪类抛归属保护；显式接口实现不校验，走接口方法信息。
+            var add = typeof(IPseudoClasses).GetMethod("Add");
+            var remove = typeof(IPseudoClasses).GetMethod("Remove");
+            remove?.Invoke(pseudoClasses, new object[] { pseudoClass });
+            add?.Invoke(pseudoClasses, new object[] { pseudoClass });
+            Console.WriteLine("PSEUDO set=" + pseudoClass + " on " + control.GetType().Name +
+                " collection=" + pseudoClasses.GetType().Name);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("PSEUDO fail=" + ex.GetType().Name + " inner=" + ex.InnerException?.Message);
+        }
     }
 
     private static async Task RenderAsync(ConnectDialog dialog, string path, double scale, int page, bool scrollToEnd = false)
