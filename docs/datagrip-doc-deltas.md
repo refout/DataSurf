@@ -222,8 +222,9 @@
 - **我们现状**：布尔三态下拉有，白点与首字母作弊键无。
 - **处置**：`缺功能（进 backlog）`（视觉细节 + 输入快捷键）。
 - **落地**：已实现（PR #105）。`true` 前画 `Ellipse`（`Palette.TextStrong`，深浅主题自适应、垂直居中），`false` / NULL 不画；直径与文字间距文档无数字，写 `TODO(d24)` 挂待实拍，只落「有/无 + 相对位置」语义。`Space` 轮转 true→false→null→true；`f` / `t` / `d` / `n` 置 false / true / 默认值 / NULL；`g`（generated）与 `c`（computed）模型未建，只提示不改值。五个键位进 `KeymapCatalog`（分组 Grid），键位帮助可查。NULL 与 DEFAULT 待提交值仍走原 `SetCellValue`，`UpdatePlanner` 拒绝规则与四库 NULL 语义未动。
-- **依据补注**：字母语义取自 JetBrains 2026.2 英文文档 `settings-tools-database-data-views.html`；归档的 2026.3 页面没有字母表，`d`=default 也来自该文档，与本节初版「f/t/n/g/c」不完全一致，以官方文档为准。`g` / `c` 的语义要靠生成列 / 计算列状态建模才落地，本轮不动。
-- **分类**：缺功能（已实现 #105；白点像素与 g/c 待实拍/待建模）。
+- **依据补注**：字母语义取自 JetBrains 2026.2 英文文档 `settings-tools-database-data-views.html`；归档的 2026.3 页面没有字母表，`d`=default 也来自该文档，与本节初版「f/t/n/g/c」不完全一致，以官方文档为准。
+- **g/c 落地**（PR #115）：生成列状态进模型，不再靠提示猜。`ColumnInfo` 增 `bool? IsGenerated`（true 是 / false 不是 / **null 未知**，不拿 false 顶未知）与 `GeneratedColumnKind?`（Stored / Virtual）。取数：SQL Server 读 `sys.columns.is_computed`；PostgreSQL 读 `pg_attribute.attgenerated`（`'s'` → Stored，PG 12 缺列报 42703 时降级、状态回 null）；MySQL 读 `information_schema.columns.extra`（`VIRTUAL GENERATED` / `STORED GENERATED` 细分，其它取值不是生成列）；SQLite 改走 `pragma table_xinfo`（hidden 0 普通、1 内部隐藏虚拟列不误判、2 virtual、3 stored）。编辑侧由 `Core/Editing/ColumnEditPolicy` 统一口径，`UpdatePlanner` 与 `IsIdentity` 同级拒绝生成列进 SET，直连提交绕不过，拒绝原因走双 resx；`g` / `c` 只在列确为生成列时生效，false / null 给「键不适用」提示，两种都不改值，`f` / `t` / `d` / `n` 行为不变。
+- **分类**：缺功能（已实现 #105；白点像素待实拍；g/c 已建模 #115，编辑器置灰的视觉表现待实拍）。
 
 ### D25 设置页三组缺失：数据排序 / 数据修改 / 自定义日期时间格式
 
@@ -235,8 +236,9 @@
 - **处置**：`缺功能（进 backlog）`——按文档文案逐项补控件与持久化；「按数字主键排序表」需接打开表时的默认 ORDER BY。
 - **落地**：已实现（PR #108）。持久化拆到 `Core/Settings/UiSettings.DataEditorViews.cs`（10 个字段，主文件保持 917 行），`Draft` 的 Capture / ApplyTo 与「恢复默认」同步接；18 条文案键进双 resx，`I18nResources.g.cs` 重生成后 en / zh-CN 各 1298 键对等。消费点：「通过 ORDER BY 排序」关掉后打开表不再补主键默认排序，显式 ORDER BY 与点列头排序仍生效（`TableDocument.DataPage.cs:40,53-58`）；「按数字主键排序表」升 / 降只套数字类型主键，无数字主键时摘要栏与状态栏给确定提示（`GridQueryBuilder.cs:136-153`、`DataPage.cs:42-50,121-122`）；「添加列到排序中」写 `HeaderGesture.AppendModifier`，复用既有手势链，启动期 `ShellWindow.cs:413-419` 与 Apply 时 `ShellWindow.Tree.cs:80-86` 两处灌入；「立即提交更改」接表数据页 `CommitAsync` 与结果网格 `CommitEditsAsync`，Issues 非空不自动提交，并有 `_committingImmediately` 防重入。
 - **日期时间格式出口**：`ResultGridView.Rendering.cs:421` 私有 `Format` 按 CLR 类型路由到 `Core/Values/TemporalDisplay.cs`——`DateTime`→日期时间格式、`DateTimeOffset`→带时区日期时间格式（先按 `DisplayTimeZone` 换算）、`DateOnly`→日期格式、`TimeOnly`→时间格式；null / bool / byte[] / 其它 `IFormattable` 保持原口径，空串或非法模式回退默认且不抛不变空。跨库覆盖：PG `timestamptz`、SQL Server `datetimeoffset` 走 DateTimeOffset 分支，MySQL `datetime` 走 DateTime 分支，SQLite 文本原样透传。
-- **BCL 限制**：`TimeWithZone` / `TimeZone` 两类在 BCL 没有「纯时区时间」类型，当前单值渲染不拆字段，等偏移 / 时区标识单独成列时再对接（`Rendering.cs:418-420` 有注释）。
-- **分类**：缺功能（已实现 #108）；两类时区格式待列拆分后对接。
+- **带时区的时间 / 时区两类落地**（PR #114）：值模型最小侵入加两种只读 kind——`Core/Values/TimeWithOffset.cs`（`readonly record struct TimeWithOffset(TimeOnly Time, TimeSpan Offset)`）与 `Core/Values/ZoneOffset.cs`（`readonly record struct ZoneOffset(TimeSpan Offset)`），行结构与 `object?[]` 约定没动。PG `timetz` 按 `ColumnInfo.TypeName`（`timetz` / `time with time zone`）映射，只取时间与偏移，不带 BCL 的纪元日期；MySQL `time`、SQL Server `time`、SQLite 文本仍走原 CLR 分支。格式化走「带时区的时间」模式（`Default.TimeWithZone = "HH:mm:sszzz"`），空模式回退默认不抛异常；「时区」设置只作用于无偏移的 `DateTime`，出口对 `DateTimeOffset` 不再做 `ConvertTime`，`DisplayTimeZone` 不二次换算带偏移值，headless 断言切换时区后展示文本与 `UtcDateTime` / `Offset` 均不变。编辑侧形状渲染为只读并给原因（双 resx `Grid Time With Zone Readonly`），提交链路不写 Pending。
+- **仍受限**：暂无 provider 产出 `ZoneOffset`，该分支就位等纯时区列单独成列；排序、复制/导出等拿不到列类型名的出口仍按原始 CLR 类型渲染。
+- **分类**：缺功能（已实现 #108 + #114）；只读编辑器样式与浮层文案待实拍。
 
 ### D26 自定义数字格式默认值
 
@@ -250,7 +252,8 @@
 - **实拍**（DataGrip 2026.3，中文界面，右键列头）：复制列名称 / 选择列 `Ctrl+W` / 固定列 / 将此列及之前的列固定 / 隐藏列 / 隐藏其他列 / 管理列… `Ctrl+F12`。
 - **我们现状**：#62 落地 17 项菜单，含适应窗口、排序升/降、ORDER BY 拆分等。**复核更正（2026-12-07 夜间）**：固定列两条并不缺失——`ColumnHeaderMenu.cs:28-29` 已登记 `FreezeColumn` / `FreezeThroughColumn`，`ResultGridView.HeaderMenu.cs:75-80` 接到 `PinCurrentColumn` / `FreezeThroughCurrent`，落 `ResultGridView.Columns.cs:216-245` 的 `FrozenColumnCount`，点下去真的改冻结区并回写状态栏。
 - **处置**：`部分`——条目集待裁：实拍 7 项（复制列名称 / 选择列 `Ctrl+W` / 固定列 / 将此列及之前的列固定 / 隐藏列 / 隐藏其他列 / 管理列 `Ctrl+F12`）我方已齐；多出 10 项（`PivotValues`、`ResetColumnWidth`、`FitColumnWidthToViewport`、`OrderAscending`、`OrderDescending`、`AddToOrderByAscending`、`AddToOrderByDescending`、`LocalFilter`、`ClearSort`、`HighlightLanguage`）文档与实拍都不出现，来源一律记**推测**，删减待完整实拍（含子菜单与分组标题）后裁定；「管理列…」需先做列管理面板才能从置灰改为可用。
-- **分类**：部分（条目集待裁，进 backlog）。
+- **「管理列…」已接通**（PR #113）：右键「管理列…」与 `Ctrl+F12` 走同一入口 `RaiseManageColumnsEntry`，面板列出全部列、逐列可见性勾选、按列名过滤、全选 / 全不选 / 恢复默认（回到面板打开时的快照），确定实时预览、取消与 Esc 连已预览的可见性一并回滚；会话级生效，落盘与否写 `TODO(colmanage)` 挂待实拍。面板宽高、行高、勾选框尺寸走控件默认密度，未编数值。
+- **分类**：部分（条目集待裁，进 backlog；「管理列…」已完成 #113）。
 
 ## 五、本轮取证受阻记录（2026-12-07 23:5x）
 
