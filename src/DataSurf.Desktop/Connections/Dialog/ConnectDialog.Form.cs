@@ -174,6 +174,69 @@ internal sealed partial class ConnectDialog : Window
         return grid;
     }
 
+    /// <summary>
+    /// 分段按钮组：≤3 个选项时用并排分段控件（对标 DataGrip createModelSwitcher 的 SegmentedButton 分支）；
+    /// 选中段浅底 + 边框，未选段透明。切换回调回传选中下标。
+    /// </summary>
+    private static Control BuildSegmented(IReadOnlyList<string> options, int selectedIndex, Action<int> onChanged)
+    {
+        var row = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 2,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        var buttons = new List<Button>();
+        Button? selected = null;
+
+        void ApplyVisual()
+        {
+            foreach (var button in buttons)
+            {
+                var on = ReferenceEquals(button, selected);
+                button.Background = on ? new SolidColorBrush(ConnectDialogParity.SelectionBackground) : Brushes.Transparent;
+                button.BorderBrush = on ? Palette.Border : Brushes.Transparent;
+                button.Foreground = on ? new SolidColorBrush(ConnectDialogParity.SelectionText) : Palette.Text;
+            }
+        }
+
+        for (var i = 0; i < options.Count; i++)
+        {
+            var index = i;
+            var button = new Button
+            {
+                Content = options[i],
+                Padding = new Thickness(10, 4),
+                MinHeight = 24,
+                VerticalAlignment = VerticalAlignment.Center,
+                CornerRadius = new CornerRadius(3),
+                BorderThickness = new Thickness(1),
+            };
+            button.Click += (_, _) =>
+            {
+                selected = button;
+                ApplyVisual();
+                onChanged(index);
+            };
+            buttons.Add(button);
+            row.Children.Add(button);
+        }
+
+        selected = buttons.Count > selectedIndex ? buttons[selectedIndex] : buttons.FirstOrDefault();
+        ApplyVisual();
+
+        return new Border
+        {
+            Child = row,
+            Background = Brushes.Transparent,
+            BorderBrush = Palette.Border,
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(5),
+            Padding = new Thickness(2),
+            HorizontalAlignment = HorizontalAlignment.Left,
+        };
+    }
+
     /// <summary>多行输入：启动脚本这类长文本用。</summary>
     private static TextBox Multiline(string? text, string placeholder) => new()
     {

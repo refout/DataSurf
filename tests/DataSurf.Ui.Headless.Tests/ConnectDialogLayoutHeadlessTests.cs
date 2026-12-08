@@ -112,9 +112,9 @@ public sealed class ConnectDialogLayoutHeadlessTests
                     .Where(row => row.Tag is DataSourceDraft)
                     .ToArray();
 
-                var horizontalContent = rows
-                    .Select(row => WalkControls(row).OfType<StackPanel>()
-                        .FirstOrDefault(p => p.Orientation == Orientation.Horizontal))
+                var contentPanels = rows
+                    .Select(row => WalkControls(row).OfType<DockPanel>()
+                        .FirstOrDefault(p => p.LastChildFill))
                     .ToArray();
                 var nameBlocks = rows
                     .Select(row => WalkControls(row).OfType<TextBlock>().FirstOrDefault())
@@ -126,7 +126,8 @@ public sealed class ConnectDialogLayoutHeadlessTests
                     MinHeight = rows.Select(row => row.Bounds.Height).DefaultIfEmpty(0).Min(),
                     LeftEdges = rows.Select(row => row.Bounds.X).ToArray(),
                     Alignments = rows.Select(row => row.HorizontalAlignment).ToArray(),
-                    HasHorizontalContent = horizontalContent.Select(p => p is not null).ToArray(),
+                    HasContentPanel = contentPanels.Select(p => p is not null).ToArray(),
+                    Names = nameBlocks.Select(block => block?.Text ?? string.Empty).ToArray(),
                     FontSizes = nameBlocks.Select(block => block?.FontSize ?? 0).ToArray(),
                     ListPanelWidth = ConnectDialogParity.ListPanelWidth,
                     RailWidth = ConnectDialogParity.RailWidth,
@@ -139,7 +140,8 @@ public sealed class ConnectDialogLayoutHeadlessTests
         Assert.True(report.MinHeight >= 24, $"行高不足：{report.MinHeight:F1}px");
         Assert.All(report.LeftEdges, x => Assert.Equal(0, x, 0.5));
         Assert.All(report.Alignments, a => Assert.Equal(HorizontalAlignment.Stretch, a));
-        Assert.All(report.HasHorizontalContent, singleLine => Assert.True(singleLine));
+        Assert.All(report.HasContentPanel, singleLine => Assert.True(singleLine));
+        Assert.All(report.Names, name => Assert.False(string.IsNullOrWhiteSpace(name), "列表条目名称为空，空名应回退驱动名"));
         Assert.All(report.FontSizes, size => Assert.Equal(13, size));
         Assert.Equal(248, report.ListPanelWidth);
         Assert.Equal(45, report.RailWidth);

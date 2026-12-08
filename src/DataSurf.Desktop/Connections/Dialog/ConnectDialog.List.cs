@@ -252,12 +252,18 @@ internal sealed partial class ConnectDialog : Window
     private Control BuildDraftRow(DataSourceDraft draft)
     {
         var selected = ReferenceEquals(draft, _selectedDraft);
+        var displayName = string.IsNullOrWhiteSpace(draft.Profile.Name)
+            ? ProviderLabel(draft.Profile.ProviderId)
+            : draft.Profile.Name;
         var name = new TextBlock
         {
-            Text = draft.Profile.Name,
+            Text = displayName,
             FontSize = 13,
             Foreground = selected ? new SolidColorBrush(ConnectDialogParity.SelectionText) : Palette.Text,
             VerticalAlignment = VerticalAlignment.Center,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            MinWidth = 0,
         };
 
         var badges = new StackPanel
@@ -279,17 +285,21 @@ internal sealed partial class ConnectDialog : Window
 
         var dot = ColorDot(draft.ColorTag);
         var icon = ProviderBrand.View(draft.Profile.ProviderId, ConnectDialogParity.ListIconSize);
-        var content = new StackPanel
+        icon.Margin = new Thickness(0, 0, 8, 0);
+        var content = new DockPanel
         {
-            Orientation = Orientation.Horizontal,
-            Spacing = 8,
+            LastChildFill = true,
             VerticalAlignment = VerticalAlignment.Center,
-            Children = { icon, name },
         };
+        DockPanel.SetDock(icon, Dock.Left);
+        content.Children.Add(icon);
         if (dot is not null)
         {
+            DockPanel.SetDock(dot, Dock.Right);
             content.Children.Add(dot);
         }
+
+        content.Children.Add(name);
 
         var line = new DockPanel
         {

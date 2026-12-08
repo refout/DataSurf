@@ -97,6 +97,18 @@
 | 列表项行模板 | 参考图 f2e7cb93 行间距 24.5–25.0px；任务书口径：单行横排、行高 25、选中块整宽圆角 4、字号 13、缩进 12/24、组标题灰 #6C707E | 行内 16×16 图标 + 名称横排居中、间距 8；`ListRowHeight=25`；选中 `Border` 整宽 Stretch、圆角 4；名称 13px #2B2F36，组标题 13px #6C707E；条目左内边距 24、组标题 12；去掉图标/文字上下堆叠与 TreeView 默认缩进 | 已落地；测试 `DraftRows_AreSingleLine_FullBleed_WithConsistentHeightAndFont` 断言行高 ≥24、左缘 x=0、Stretch 对齐、字号 13、列宽常量 248/45/293 |
 | 对话框画布尺寸 | PR 并排对比图口径 | `ConnectDialog` 996×639 | 已落地 |
 
+### 9.2 第三轮退回修改切片（本 PR 复核 6 处）
+
+| 项 | 证据 / 口径 | 本端落点 | 状态 |
+| --- | --- | --- | --- |
+| 左栏条目名称回退与行内排版 | 空名草稿（`BlankDraft` Name 空串）行内 TextBlock 不可见，选中行只剩图标 | 名称为空时回退 `ProviderLabel(providerId)`；行内 DockPanel：图标 Dock.Left 16×16 + 间距 8，名称 LastChildFill 左对齐、`CharacterEllipsis` 裁剪；无头测试断言名称非空 | 已落地；测试 `DraftRows_AreSingleLine_FullBleed_WithConsistentHeightAndFont` |
+| 连接类型分段控件 | ev_c65ff9f6… `UtilsKt.createModelSwitcher`：分组 ≤3 用平台 `SegmentedButton`，>3 降级 ComboBox；ev_42560364… `UrlEditorModel` 末尾追加 "URL only" 组 | `BuildSegmented`（`ConnectDialog.Form.cs`）两段并排分段按钮（默认 / 仅 URL），选中段 `SelectionBackground` 浅底 + 边框；`_connectionTypeIndex` 驱动服务器分组显隐并 MarkDirty | 已落地；两项 ≤3 走分段控件，不再用 ComboBox |
+| 保存策略下拉 | ev_4f8cba52… `DatasourceAuthWidgetHelperKt`：`PasswordControl` 与 `StorageControl` 同排，密码列 0 跨 4、保存列 4 跨 2；`StorageControl` 为下拉 | 密码右侧 92 宽下拉：永久 / 本次会话，默认永久；`SavePassword` 布尔映射：永久=true、会话=false；构造回填、`BuildProfile`、关闭结果三处读写适配 | 已落地；替换原 CheckBox |
+| 架构页标签不截断 | 参考图 f2e7cb93；固定 64 标签列把 `(D)` 快捷键字母切掉 | 底部两行标签列改 `Auto`，按最宽标签自适应；标签右对齐，不出现省略截断 | 已落地 |
+| 测试连接去重 | DataGrip 仅底部条一处（左下，旁驱动版本灰字）；架构页正文不再重复 | 删除架构页内联测试连接行（链接 + 版本 + 结果文本块）；底部条头部测试按钮旁挂驱动名灰字；`DriverInfo.Describe` 读不到版本时只显驱动名，不显示「未知」 | 已落地 |
+| 认证词条对齐 DataGrip | DataGrip 中文词条「用户与密码」 | resx 新增 `Connect Dialog Auth Password`（en `Username & password` / zh `用户与密码`）；下拉首项走 resx，不自创「用户名/密码」 | 已落地 |
+| 架构页归属确认 | e7a7d2a0（常规页）底部无此两行；f2e7cb93（架构页）y=587..607、621..646 | 架构模式 / 对象筛选器置于「架构」页，归属与 DataGrip 一致；不在常规页 | 已确认（不改代码，写入 PR 说明） |
+
 ### 9.1 对比截图（artifacts/connect-dialog-parity/）
 
 - 常规页 996×639：`dialog-general-996x639.png`

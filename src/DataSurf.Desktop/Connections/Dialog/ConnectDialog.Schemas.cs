@@ -32,8 +32,6 @@ internal sealed partial class ConnectDialog
     private StackPanel? _schemaTreeHost;
     private TextBox? _schemaSearch;
     private TextBlock? _schemaTemplateHint;
-    private TextBlock? _schemaTestResult;
-    private TextBlock? _schemaDriverVersion;
 
     private readonly TextBox _schemasPattern = new()
     {
@@ -59,7 +57,6 @@ internal sealed partial class ConnectDialog
 
         var patternRow = BuildFilterRow(Ui.T("Schemas Pattern Label"), _schemasPattern);
         var filterRow = BuildFilterRow(Ui.T("Schemas Object Filter Label"), _objectFilter);
-        var testRow = BuildSchemaTestRow();
 
         // 底部条：架构模式 / 对象筛选器两行，内边距 8/12/8/12（schemas.md DataSourceSchemasPanel:179-182）。
         var bottomBar = new Border
@@ -74,7 +71,6 @@ internal sealed partial class ConnectDialog
         panel.Children.Add(toolbar);
         panel.Children.Add(_schemaTreeHost);
         panel.Children.Add(bottomBar);
-        panel.Children.Add(testRow);
 
         return new ScrollViewer
         {
@@ -623,9 +619,10 @@ internal sealed partial class ConnectDialog
 
     private Avalonia.Controls.Grid BuildFilterRow(string label, TextBox field)
     {
+        // 标签列按最宽标签自适应，避免「架构模式(D):」「对象筛选器(D):」的快捷键字母被列宽截断。
         var grid = new Avalonia.Controls.Grid
         {
-            ColumnDefinitions = new ColumnDefinitions(ConnectDialogParity.LabelColumnWidth + ",*,32"),
+            ColumnDefinitions = new ColumnDefinitions("Auto,*,32"),
         };
         var labelBlock = new TextBlock
         {
@@ -693,55 +690,6 @@ internal sealed partial class ConnectDialog
 
         flyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedLeft, Content = panel };
         flyout.ShowAt(anchor);
-    }
-
-    // ---------------- 测试连接行 ----------------
-
-    private StackPanel BuildSchemaTestRow()
-    {
-        var link = new Button
-        {
-            Content = Ui.T("Test Connection"),
-            Background = Brushes.Transparent,
-            BorderThickness = new Thickness(0),
-            Foreground = Palette.Accent,
-            Padding = new Thickness(0),
-            HorizontalAlignment = HorizontalAlignment.Left,
-        };
-        link.Click += async (_, _) => await RunSchemaTestAsync();
-
-        _schemaDriverVersion = new TextBlock
-        {
-            FontSize = 11,
-            Foreground = Palette.Faint,
-            VerticalAlignment = VerticalAlignment.Center,
-            Text = DriverInfo.Describe(ProviderId),
-        };
-        _schemaTestResult = new TextBlock { FontSize = 11, Foreground = Palette.Muted, IsVisible = false };
-
-        var line = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 8,
-            Children = { link, _schemaDriverVersion },
-        };
-        return new StackPanel { Spacing = 4, Children = { line, _schemaTestResult } };
-    }
-
-    private async Task RunSchemaTestAsync()
-    {
-        if (_schemaTestResult is null)
-        {
-            return;
-        }
-
-        _schemaTestResult.IsVisible = true;
-        _schemaTestResult.Text = string.Empty;
-        var result = await TestConnectionAsync();
-        _schemaTestResult.Text = result.Ok
-            ? result.Version ?? string.Empty
-            : result.Error ?? string.Empty;
-        _schemaTestResult.Foreground = result.Ok ? Palette.Success : Palette.Error;
     }
 
     // ---------------- 隐藏集合 ----------------

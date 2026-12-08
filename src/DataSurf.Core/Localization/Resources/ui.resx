@@ -4128,6 +4128,15 @@
   <data name="Connect Dialog Authentication">
     <value>Authentication</value>
   </data>
+  <data name="Connect Dialog Auth Password">
+    <value>Username &amp; password</value>
+  </data>
+  <data name="Connect Dialog Storage Permanent">
+    <value>Permanent</value>
+  </data>
+  <data name="Connect Dialog Storage Session">
+    <value>Session</value>
+  </data>
   <data name="Connect Dialog Jdbc Url">
     <value>JDBC URL</value>
   </data>

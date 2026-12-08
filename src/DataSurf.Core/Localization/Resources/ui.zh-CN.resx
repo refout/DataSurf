@@ -4128,6 +4128,15 @@
   <data name="Connect Dialog Authentication">
     <value>身份验证</value>
   </data>
+  <data name="Connect Dialog Auth Password">
+    <value>用户与密码</value>
+  </data>
+  <data name="Connect Dialog Storage Permanent">
+    <value>永久</value>
+  </data>
+  <data name="Connect Dialog Storage Session">
+    <value>本次会话</value>
+  </data>
   <data name="Connect Dialog Jdbc Url">
     <value>JDBC URL</value>
   </data>

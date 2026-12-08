@@ -14,6 +14,7 @@ internal sealed partial class ConnectDialog
 {
     private Button? _testButton;
     private readonly TextBlock _testSummary = new() { FontSize = 12, Foreground = Palette.Muted };
+    private readonly TextBlock _testDriverVersion = new() { FontSize = 11, Foreground = Palette.Faint, VerticalAlignment = VerticalAlignment.Center };
     private readonly StackPanel _testRows = new() { Spacing = 4 };
 
     private Control BuildTestConnectionPanel()
@@ -26,7 +27,7 @@ internal sealed partial class ConnectDialog
             Orientation = Orientation.Horizontal,
             Spacing = 8,
             VerticalAlignment = VerticalAlignment.Center,
-            Children = { _testButton, _testSummary },
+            Children = { _testButton, _testDriverVersion, _testSummary },
         };
 
         return new Border
