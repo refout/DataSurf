@@ -4143,4 +4143,115 @@
   <data name="Connect Dialog Driver Prefix">
     <value>驱动：</value>
   </data>
+  <data name="Introspection Scope">
+    <value>内省范围</value>
+  </data>
+  <data name="Idle Disconnect">
+    <value>空闲断开</value>
+  </data>
+  <data name="Options Group Connection">
+    <value>连接</value>
+  </data>
+  <data name="Options Group Introspection">
+    <value>内省</value>
+  </data>
+  <data name="Options Group Other">
+    <value>其他</value>
+  </data>
+  <data name="Options Switch Schema Label">
+    <value>模式切换：</value>
+  </data>
+  <data name="Options Schema Control Auto">
+    <value>自动</value>
+  </data>
+  <data name="Options Schema Control Manual">
+    <value>手动</value>
+  </data>
+  <data name="Options Schema Control Disabled">
+    <value>禁用</value>
+  </data>
+  <data name="Options Keep Alive Label">
+    <value>保活查询间隔</value>
+  </data>
+  <data name="Options Seconds Suffix">
+    <value>秒</value>
+  </data>
+  <data name="Options Auto Disconnect Label">
+    <value>自动断开，间隔</value>
+  </data>
+  <data name="Options Single Database Mode">
+    <value>单库模式</value>
+  </data>
+  <data name="Options Connection Mode Label">
+    <value>连接模式：</value>
+  </data>
+  <data name="Options Connection Mode Single">
+    <value>共享单会话</value>
+  </data>
+  <data name="Options Connection Mode Multiple">
+    <value>专用会话</value>
+  </data>
+  <data name="Options Connection Mode Separate">
+    <value>双会话：共享 + 内省</value>
+  </data>
+  <data name="Options Startup Script Label">
+    <value>初始化脚本：</value>
+  </data>
+  <data name="Options Auto Sync">
+    <value>自动同步</value>
+  </data>
+  <data name="Options Introspection Level Label">
+    <value>内省级别：</value>
+  </data>
+  <data name="Options Level Auto">
+    <value>自动选择</value>
+  </data>
+  <data name="Options Level 1">
+    <value>级别 1：仅名称</value>
+  </data>
+  <data name="Options Level 2">
+    <value>级别 2：跳过数据源</value>
+  </data>
+  <data name="Options Level 3">
+    <value>级别 3：全部</value>
+  </data>
+  <data name="Options Source Loading Label">
+    <value>源加载方式：</value>
+  </data>
+  <data name="Options Source All">
+    <value>全部架构</value>
+  </data>
+  <data name="Options Source All Excl System">
+    <value>全部（不含系统架构）</value>
+  </data>
+  <data name="Options Source None">
+    <value>不加载</value>
+  </data>
+  <data name="Options Session Template Label">
+    <value>会话模板：</value>
+  </data>
+  <data name="Options Warn Outdated">
+    <value>编辑过时 DDL 时警告</value>
+  </data>
+  <data name="Options Track Namespaces">
+    <value>跟踪库/架构的创建与删除</value>
+  </data>
+  <data name="Options Pre Introspected">
+    <value>对未内省的系统目录使用预内省对象</value>
+  </data>
+  <data name="Options External Data Label">
+    <value>外部模型数据：</value>
+  </data>
+  <data name="Options Browse">
+    <value>浏览…</value>
+  </data>
+  <data name="Options Code Style Label">
+    <value>代码风格：</value>
+  </data>
+  <data name="Options Startup Script Placeholder">
+    <value>连接建立后依次执行的 SQL，一行一条；留空不执行。</value>
+  </data>
+  <data name="Options Session Template None">
+    <value>无</value>
+  </data>
 </root>
