@@ -38,6 +38,23 @@ public sealed class SqliteProviderFactory : RelationalProviderFactory
             : new ProviderException(ProviderErrorKind.Unreachable, exception.Message, exception);
 }
 
+/// <summary>table_xinfo 目录行到列元数据的映射；静态纯函数，契约测试不连库即可喂行核对。</summary>
+public static class SqliteCatalogMap
+{
+    /// <summary>
+    /// <c>pragma table_xinfo</c> 的 hidden 取值：0 普通列，1 内部隐藏虚拟列（不是生成列），
+    /// 2 虚拟生成列（VIRTUAL），3 存储生成列（STORED）。1 不能误判成生成列。
+    /// </summary>
+    /// <param name="hidden">目录读取的 hidden 整数。</param>
+    /// <returns>生成列状态与存储口径；普通列与隐藏内部列均确定不是生成列。</returns>
+    public static (bool? IsGenerated, GeneratedColumnKind? GeneratedKind) MapHidden(int hidden) => hidden switch
+    {
+        2 => (true, GeneratedColumnKind.Virtual),
+        3 => (true, GeneratedColumnKind.Stored),
+        _ => (false, null),
+    };
+}
+
 internal sealed class SqliteSession : RelationalSession
 {
     private const string ObjectsSql = """
@@ -100,17 +117,23 @@ internal sealed class SqliteSession : RelationalSession
     {
         var result = new List<ColumnInfo>();
         await using var command = Connection.CreateCommand();
-        command.CommandText = "pragma table_info(" + Quote(objectName) + ")";
+        // table_xinfo 比 table_info 多一列 hidden：生成列与内部隐藏虚拟列都靠它区分。
+        command.CommandText = "pragma table_xinfo(" + Quote(objectName) + ")";
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
+            var (isGenerated, generatedKind) = SqliteCatalogMap.MapHidden(reader.GetInt32(6));
             result.Add(new ColumnInfo(
                 reader.GetString(1),
                 reader.GetString(2),
                 reader.GetInt32(3) == 0,
                 reader.GetInt32(0),
                 reader.GetInt32(5) > 0,
-                false));
+                false,
+                null,
+                null,
+                isGenerated,
+                generatedKind));
         }
 
         return result;

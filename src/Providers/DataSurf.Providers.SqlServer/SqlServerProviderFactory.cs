@@ -155,6 +155,7 @@ public static class SqlServerCatalogSql
                      and ic.column_id = c.column_id
                ) then 1 else 0 end as bit) as is_primary_key,
                c.is_identity,
+               c.is_computed,
                (
                    select cast(ep.value as nvarchar(4000))
                    from sys.extended_properties ep
@@ -255,6 +256,7 @@ public static class SqlServerCatalogMap
     public static ColumnInfo Column(DbDataReader reader)
     {
         var typeName = reader.GetString(1);
+        var (isGenerated, generatedKind) = MapComputed(reader.GetBoolean(8));
         return new ColumnInfo(
             reader.GetString(0),
             typeName,
@@ -263,8 +265,19 @@ public static class SqlServerCatalogMap
             reader.GetBoolean(4),
             reader.GetBoolean(5) || IsRowVersionType(typeName),
             reader.IsDBNull(6) ? null : reader.GetString(6),
-            reader.IsDBNull(7) ? null : reader.GetString(7));
+            reader.IsDBNull(7) ? null : reader.GetString(7),
+            isGenerated,
+            generatedKind);
     }
+
+    /// <summary>
+    /// <c>sys.columns.is_computed</c> 为 1 即计算列。该目录位不区分 PERSISTED 与非持久化，
+    /// 因此存储口径留空，不在此伪造 stored/virtual。
+    /// </summary>
+    /// <param name="isComputed">目录读取的 <c>is_computed</c> 位。</param>
+    /// <returns>生成列状态与存储口径；口径未知时为 null。</returns>
+    internal static (bool? IsGenerated, GeneratedColumnKind? GeneratedKind) MapComputed(bool isComputed) =>
+        (isComputed, null);
 
     /// <summary>
     /// <c>rowversion</c> 与 <c>timestamp</c> 是同义的行版本类型，由服务器维护、不能显式写入。

@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using DataSurf.Core.Editing;
 using DataSurf.Core.Values;
 using DataSurf.Desktop.Localization;
 
@@ -9,8 +10,8 @@ internal sealed partial class ResultGridView
 {
     /// <summary>
     /// 布尔单元格快捷输入：Space 三态轮转；f/t/d/n 首字母置值。
-    /// g/c 对应 generated / computed，结果模型未建模，按下只提示不改值。
-    /// 按键只在选中单元格、未进入编辑器时生效；编辑器打开后由下拉或文本框接管。
+    /// g/c 对应 generated / computed：列被目录标记为生成列时给只读原因，其余状态提示该键不适用；
+    /// 两种情况都不改值。按键只在选中单元格、未进入编辑器时生效；编辑器打开后由下拉或文本框接管。
     /// </summary>
     private bool TryHandleBooleanQuickKey(KeyEventArgs e)
     {
@@ -73,7 +74,11 @@ internal sealed partial class ResultGridView
 
         if (target.Value == BooleanQuickTarget.Unsupported)
         {
-            StatusRequested?.Invoke(Ui.T("Grid Boolean Unsupported"));
+            var isGenerated = _result is not null
+                && column >= 0 && column < _result.Columns.Count
+                && ColumnEditPolicy.IsReadOnlyGenerated(_result.Columns[column]);
+            var reasonKey = isGenerated ? "Grid Generated Column Not Editable" : "Grid Boolean Unsupported";
+            StatusRequested?.Invoke(Ui.T(reasonKey));
             e.Handled = true;
             return true;
         }

@@ -99,6 +99,48 @@ public sealed class PostgresProviderFactory : RelationalProviderFactory
             : TranslateOpen(exception);
 }
 
+/// <summary>目录行到列元数据的映射；静态纯函数，契约测试不连库即可喂行核对。</summary>
+internal static class PostgresCatalogMap
+{
+    public static ColumnInfo Column(DbDataReader reader, bool includeGenerated)
+    {
+        bool? isGenerated = null;
+        GeneratedColumnKind? generatedKind = null;
+        if (includeGenerated)
+        {
+            (isGenerated, generatedKind) = MapGenerated(reader.IsDBNull(8) ? null : reader.GetString(8));
+        }
+
+        return new ColumnInfo(
+            reader.GetString(0),
+            reader.GetString(1),
+            reader.GetBoolean(2),
+            reader.GetInt32(3),
+            reader.GetBoolean(4),
+            reader.GetBoolean(5),
+            reader.IsDBNull(6) ? null : reader.GetString(6),
+            reader.IsDBNull(7) ? null : reader.GetString(7),
+            isGenerated,
+            generatedKind);
+    }
+
+    /// <summary>
+    /// <c>pg_attribute.attgenerated</c>：<c>'s'</c> 为 stored generated column，空串为普通列。
+    /// PostgreSQL 的生成列只有 stored 一种口径，没有 virtual；目录缺值时回未知，不压成 false。
+    /// </summary>
+    /// <param name="attgenerated">目录读取的生成标记；缺列或为 DBNull 时传 null。</param>
+    /// <returns>生成列状态与存储口径；无法判定时两者均为 null。</returns>
+    internal static (bool? IsGenerated, GeneratedColumnKind? GeneratedKind) MapGenerated(string? attgenerated)
+    {
+        if (attgenerated is null)
+        {
+            return (null, null);
+        }
+
+        return attgenerated == "s" ? (true, GeneratedColumnKind.Stored) : (false, null);
+    }
+}
+
 internal sealed class PostgresSession : RelationalSession
 {
     private const string ContainersSql = """
@@ -158,7 +200,43 @@ internal sealed class PostgresSession : RelationalSession
         order by kind, object_name
         """;
 
+    // attgenerated 自 PostgreSQL 12 起存在；老版本缺该列会报 42703，会话层降级到 ColumnsSqlLegacy。
     private const string ColumnsSql = """
+        select c.column_name,
+               case
+                   when c.character_maximum_length is not null
+                       then c.data_type || '(' || c.character_maximum_length || ')'
+                   when c.data_type = 'numeric' and c.numeric_precision is not null
+                       then c.data_type || '(' || c.numeric_precision || ',' || coalesce(c.numeric_scale, 0) || ')'
+                   else c.data_type
+               end as data_type,
+               (coalesce(c.is_nullable, 'YES') = 'YES'),
+               c.ordinal_position,
+               exists (
+                   select 1
+                   from information_schema.table_constraints tc
+                   join information_schema.key_column_usage k
+                     on k.constraint_name = tc.constraint_name
+                    and k.constraint_schema = tc.constraint_schema
+                   where tc.constraint_type = 'PRIMARY KEY'
+                     and tc.table_schema = c.table_schema
+                     and tc.table_name = c.table_name
+                     and k.column_name = c.column_name
+               ) as is_primary_key,
+               (coalesce(c.is_identity, 'NO') = 'YES' or coalesce(c.column_default, '') like 'nextval%') as is_identity,
+               col_description((quote_ident(c.table_schema) || '.' || quote_ident(c.table_name))::regclass, c.ordinal_position) as comment,
+               c.column_default,
+               att.attgenerated
+        from information_schema.columns c
+        join pg_namespace n on n.nspname = c.table_schema
+        join pg_class cl on cl.relname = c.table_name and cl.relnamespace = n.oid
+        join pg_attribute att on att.attrelid = cl.oid and att.attnum = c.ordinal_position
+        where c.table_schema = @schema and c.table_name = @table
+        order by c.ordinal_position
+        """;
+
+    /// <summary>PostgreSQL 12 之前没有 <c>pg_attribute.attgenerated</c>；降级查询不读该列，生成状态回未知。</summary>
+    private const string ColumnsSqlLegacy = """
         select c.column_name,
                case
                    when c.character_maximum_length is not null
@@ -235,23 +313,34 @@ internal sealed class PostgresSession : RelationalSession
         string objectName,
         CancellationToken cancellationToken)
     {
+        try
+        {
+            return await ReadColumnsAsync(ColumnsSql, includeGenerated: true, container, objectName, cancellationToken);
+        }
+        catch (PostgresException ex) when (ex.SqlState == "42703")
+        {
+            // attgenerated 是 PostgreSQL 12 才加入的目录列；老版本报 undefined_column，
+            // 降级走旧查询：生成状态一律未知（null），不按普通列冒充 false。
+            return await ReadColumnsAsync(ColumnsSqlLegacy, includeGenerated: false, container, objectName, cancellationToken);
+        }
+    }
+
+    private async Task<IReadOnlyList<ColumnInfo>> ReadColumnsAsync(
+        string sql,
+        bool includeGenerated,
+        string container,
+        string objectName,
+        CancellationToken cancellationToken)
+    {
         var result = new List<ColumnInfo>();
         await using var command = Connection.CreateCommand();
-        command.CommandText = ColumnsSql;
+        command.CommandText = sql;
         AddParameter(command, "schema", container);
         AddParameter(command, "table", objectName);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
-            result.Add(new ColumnInfo(
-                reader.GetString(0),
-                reader.GetString(1),
-                reader.GetBoolean(2),
-                reader.GetInt32(3),
-                reader.GetBoolean(4),
-                reader.GetBoolean(5),
-                reader.IsDBNull(6) ? null : reader.GetString(6),
-                reader.IsDBNull(7) ? null : reader.GetString(7)));
+            result.Add(PostgresCatalogMap.Column(reader, includeGenerated));
         }
 
         return result;

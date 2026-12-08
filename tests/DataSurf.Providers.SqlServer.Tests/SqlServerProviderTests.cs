@@ -69,6 +69,7 @@ public class SqlServerProviderTests
         Assert.Contains("sys.objects", SqlServerCatalogSql.Objects, StringComparison.Ordinal);
         Assert.Contains("sys.columns", SqlServerCatalogSql.Columns, StringComparison.Ordinal);
         Assert.Contains("sys.types", SqlServerCatalogSql.Columns, StringComparison.Ordinal);
+        Assert.Contains("is_computed", SqlServerCatalogSql.Columns, StringComparison.Ordinal);
         Assert.Contains("is_primary_key", SqlServerCatalogSql.Columns, StringComparison.Ordinal);
         Assert.Contains("MS_Description", SqlServerCatalogSql.Columns, StringComparison.Ordinal);
         Assert.Contains("sys.indexes", SqlServerCatalogSql.Indexes, StringComparison.Ordinal);
@@ -97,7 +98,8 @@ public class SqlServerProviderTests
             ("pk", typeof(bool), true),
             ("identity", typeof(bool), true),
             ("comment", typeof(string), DBNull.Value),
-            ("default", typeof(string), "((0))")).CreateDataReader();
+            ("default", typeof(string), "((0))"),
+            ("computed", typeof(bool), false)).CreateDataReader();
 
         Assert.True(reader.Read());
         var column = SqlServerCatalogMap.Column(reader);
@@ -130,7 +132,8 @@ public class SqlServerProviderTests
             ("pk", typeof(bool), false),
             ("identity", typeof(bool), false),
             ("comment", typeof(string), DBNull.Value),
-            ("default", typeof(string), DBNull.Value)).CreateDataReader();
+            ("default", typeof(string), DBNull.Value),
+            ("computed", typeof(bool), false)).CreateDataReader();
 
         Assert.True(reader.Read());
         var column = SqlServerCatalogMap.Column(reader);
@@ -153,13 +156,29 @@ public class SqlServerProviderTests
             ("pk", typeof(bool), false),
             ("identity", typeof(bool), false),
             ("comment", typeof(string), DBNull.Value),
-            ("default", typeof(string), DBNull.Value)).CreateDataReader();
+            ("default", typeof(string), DBNull.Value),
+            ("computed", typeof(bool), false)).CreateDataReader();
 
         Assert.True(reader.Read());
         var column = SqlServerCatalogMap.Column(reader);
 
         Assert.False(column.IsPrimaryKey);
         Assert.False(column.IsIdentity);
+    }
+
+    /// <summary>
+    /// <c>sys.columns.is_computed</c> 直接映射为生成列状态；该目录位不区分持久化，
+    /// 所以存储口径留空，不伪造 stored/virtual。
+    /// </summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void CatalogMap_MapsComputedFlag(bool isComputed, bool expectedGenerated)
+    {
+        var (isGenerated, generatedKind) = SqlServerCatalogMap.MapComputed(isComputed);
+
+        Assert.Equal((bool?)expectedGenerated, isGenerated);
+        Assert.Null(generatedKind);
     }
 
     [Fact]

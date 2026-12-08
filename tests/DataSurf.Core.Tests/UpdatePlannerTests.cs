@@ -114,6 +114,63 @@ public sealed class UpdatePlannerTests
         Assert.Contains("rv", error.Message, StringComparison.Ordinal);
     }
 
+    /// <summary>目录明确标记的生成/计算列不能进 UPDATE 的 SET，原因文案可读并带列名。</summary>
+    [Fact]
+    public void RejectsGeneratedColumnFromSet()
+    {
+        ColumnInfo[] columns =
+        [
+            new("id", "bigint", false, 0, IsPrimaryKey: true, IsIdentity: true),
+            new("total", "numeric", false, 1, IsGenerated: true, GeneratedKind: GeneratedColumnKind.Stored),
+            new("note", "text", true, 2),
+        ];
+
+        var error = Assert.Throws<ProviderException>(() => UpdatePlanner.Plan(
+            "public",
+            "orders",
+            columns,
+            new Dictionary<string, object?> { ["id"] = 1L },
+            [new CellChange("total", "99")]));
+
+        // 文案走双 resx，断言与当前语言解耦；只校验拒绝原因里带回了列名。
+        Assert.False(string.IsNullOrWhiteSpace(error.Message));
+        Assert.Contains("total", error.Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>生成状态未知（null）或确定不是生成列（false）不按生成列拦，避免把未知当已知。</summary>
+    [Fact]
+    public void DoesNotRejectColumnWithUnknownOrNonGeneratedStatus()
+    {
+        ColumnInfo[] columns =
+        [
+            new("id", "bigint", false, 0, IsPrimaryKey: true),
+            new("unknown", "text", true, 1, IsGenerated: null),
+            new("plain", "text", true, 2, IsGenerated: false),
+        ];
+
+        var planned = UpdatePlanner.Plan(
+            "public",
+            "items",
+            columns,
+            new Dictionary<string, object?> { ["id"] = 1L },
+            [new CellChange("unknown", "a"), new CellChange("plain", "b")]);
+
+        Assert.Contains("\"unknown\"", planned.Sql, StringComparison.Ordinal);
+        Assert.Contains("\"plain\"", planned.Sql, StringComparison.Ordinal);
+    }
+
+    /// <summary>编辑策略只在目录明确为生成列时判只读，未知状态不拦。</summary>
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(null, false)]
+    public void PolicyFlagsOnlyKnownGenerated(bool? status, bool expectedBlocked)
+    {
+        var column = new ColumnInfo("x", "int", true, 0, IsGenerated: status);
+
+        Assert.Equal(expectedBlocked, ColumnEditPolicy.IsReadOnlyGenerated(column));
+    }
+
     [Fact]
     public void RejectsMissingKeyValueAndUnknownColumn()
     {

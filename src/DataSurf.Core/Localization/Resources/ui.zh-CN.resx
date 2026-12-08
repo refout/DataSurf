@@ -3070,7 +3070,19 @@
     <value>已设为 false，待提交</value>
   </data>
   <data name="Grid Boolean Unsupported">
-    <value>generated / computed 布尔值暂不支持直接置值</value>
+    <value>G / C 仅对生成/计算列生效，当前列未被标记为生成列</value>
+  </data>
+  <data name="Grid Boolean Generated">
+    <value>生成列标识（G）</value>
+  </data>
+  <data name="Grid Boolean Computed">
+    <value>计算列标识（C）</value>
+  </data>
+  <data name="Grid Generated Column Not Editable">
+    <value>生成/计算列由数据库表达式维护，不能就地编辑</value>
+  </data>
+  <data name="Edit Generated Column Rejected">
+    <value>生成/计算列不能写入，由数据库表达式维护</value>
   </data>
   <data name="Grid Insert Now Expression">
     <value>插入 NOW() 表达式</value>
