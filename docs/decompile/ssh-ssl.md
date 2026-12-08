@@ -66,10 +66,135 @@
 | 保存（saveData） | SSL：CA / 客户端证书 / 客户端密钥路径、IDE/Java/System store 勾选、密码短语写入 `newSsl`；SSH：未勾选则空配置；勾选态 + 配置 id + 本地端口（解析兜底 `-1`）落库 | `DataSourceSshSslPanel.java:322-332`；`DataSourceSshPanel.java:249-253,259,263` | `ev_6d2d5485070c…` / `ev_eb138b9c9650…` | 已证实 |
 | SSL 模式兜底 | 未选模式时回退 `SslMode.VERIFY_CA` | `DataSourceSshSslPanel.java:357` | `ev_6d2d5485070c…` | 已证实 |
 
-## 5. TODO / 未证实清单
+## 5. TODO / 未证实清单（第二轮复核后）
 
-1. **代理（Proxy）分组字段**：本批反编译源码（`DataSourceSshSslPanel`、`DataSourceSshPanel`、桥接 provider）中未见代理分组及其控件；未证实 · TODO(evidence)，需在 SSH 配置编辑器（`SshConfig` / `unified` 包）继续定位。
-2. `messages/SshBundle` 词条文本：`ssh.editor.local.port.label`、`ssh.editor.local.port.placeholder.dynamic` 的默认值未随本包取得；本次只记录 key，不复述猜测文案。
-3. 复制按钮动作 `duplicateSshConfig()` → `edit(true)` 的具体编辑对话框行为：仅追到入口，对话框内部未反编译。
-4. `SslPassphraseComponent` 存储下拉的可选项与默认存储类型：组件内部模型未在本类展开。
-5. 中文显示文本：本包仅含默认英文词条，中文语言包未随附。
+1. **代理（Proxy）归属**：已证实本数据源对话框（`DataSourceSshSslPanel` / `DataSourceSshPanel`）不渲染代理分组；代理参数挂在独立 SSH 配置实体的 `patch.proxyParams`，由 SSH 配置编辑器对话框编辑（见 §6.3）。本页出现代理分组属我方自创，待决策点①拍板。
+2. ~~`messages/SshBundle` 词条文本~~：已从 `localization-zh.jar` 取得中文原文（§6.5）。
+3. **复制按钮编辑对话框内部**：`duplicateSshConfig()` → `SshConfigComboBox.edit(true)` → 打开 `SshConfigConfigurable$ComboBoxConfigurable` 设置对话框；对话框内部字段本批未展开，未证实。
+4. ~~`SslPassphraseComponent` 存储下拉选项与默认值~~：已证实（§6.2）。
+5. **密码框「已隐藏」占位文案**：候选 key `property.Hidden.title=已隐藏`；`DatabasePasswordField` 伪码未直接引用该 key，占位来源链路未完全证实（§6.4）。
+
+## 6. 深取证补证（2026-12-08 第二轮，craft-anything `--deep`）
+
+取证 jar（sha256 前 8 位）：
+- `intellij.database.impl.jar` · sha `79ca7668`（DatabaseTools/lib/modules）
+- `intellij.platform.ssh.ui.jar` · sha `aca012d3`（platform-ssh-plugin/lib/modules）
+- `intellij.platform.ssh.core.jar` · sha `d0d01a69`（platform-ssh-plugin/lib/modules）
+- `intellij.database.jdbcConsole.jar` · sha `cd9360fb`（DatabaseTools/lib/modules）
+- `intellij.platform.remote.core.jar` · sha `1cd96d95`（DataGrip/lib）
+- `localization-zh.jar` · sha `baa8bf2c`（localization-zh/lib）
+
+### 6.1 `SslPassphraseComponent`（密码短语复合行）
+
+| 目标 | 结论 | jar + sha256 前 8 位 | 类名.方法 | 行号 | evidence id | 状态 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 行内三列布局 | 标签 `data.source.key.phr.label` → 密码字段 `myPasswordField` → 存储标签 `database.auth.password.storage.label` → 存储下拉 `myPasswordStorage` | impl.jar `79ca7668` | `DataSourceSshSslPanel$SslPassphraseComponent.<init>` | 伪码 13-22 | `ev_b665862aa535e63…` | 已证实 |
+| 保存回写 | 存储类型 `myPasswordStorage.getStorage()` 写入 `sslCfg.myPasswordStorage`；凭据按 `enforceCredentials` 落盘 | impl.jar `79ca7668` | `SslPassphraseComponent.save` | 伪码 27-39 | `ev_b665862aa535e63…` | 已证实 |
+| 复位 | 从 `sslCfg.myPasswordStorage` 还原存储选择；`enforceCredentials=true` 时清空密码框 | impl.jar `79ca7668` | `SslPassphraseComponent.reset` | 伪码 42-51 | `ev_b665862aa535e63…` | 已证实 |
+
+### 6.2 `PasswordStorageComponent`（保存下拉）
+
+| 目标 | 结论 | jar + sha256 前 8 位 | 类名.方法 | 行号 | evidence id | 状态 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 下拉可选项 | 顺序：`Storage.NO`（从不）、`Storage.MEMORY`（直到重启）、`Storage.SESSION`（对于会话）、`Storage.PERSIST`（永久）、外加 IDE 设置项 `ide.passwords.settings`（IDE 密码设置…） | impl.jar `79ca7668` | `PasswordStorageComponent.<init>` | 伪码 8-13 | `ev_a06f04096d2938a…` | 已证实 |
+| 兜底默认值 | `getStorage()` 选中项无法转换时回退 `Storage.NO` | impl.jar `79ca7668` | `PasswordStorageComponent.getStorage` | 伪码 119-121 | `ev_a06f04096d2938a…` | 已证实 |
+| 各选项文案 key | 永不 `data.source.setting.password.storage.never`；内存 `….memory`；会话 `….session`；永久 `….forever` | impl.jar `79ca7668` | `PasswordStorageComponent.getText(Storage)` | 伪码 94-108 | `ev_a06f04096d2938a…` | 已证实 |
+
+### 6.3 SSH 配置实体归属与复制按钮
+
+| 目标 | 结论 | jar + sha256 前 8 位 | 类名.方法 | 行号 | evidence id | 状态 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 复制按钮动作 | `duplicateSshConfig()` → `mySshConfigComboBox.edit(true)`；`edit(boolean)` 打开 `SshConfigConfigurable$ComboBoxConfigurable` 设置对话框，确定后按回选配置 reload | ssh.ui.jar `aca012d3` | `DataSourceSshPanel.duplicateSshConfig`；`SshConfigComboBox.edit` | 伪码 203-207；43-64 | `ev_119bd7a860e8d98…` | 已证实（入口）；对话框内部未证实 |
+| `...` 浏览按钮归属 | `SshConfigComboBox` 继承 `ComboboxWithBrowseButton`，`...` 为基类内置浏览按钮，动作同样走 `edit(...)` | ssh.ui.jar `aca012d3` | `SshConfigComboBox.<init>` | 伪码 2、28-38 | `ev_119bd7a860e8d98…` | 已证实 |
+| `SshConfig` 字段归属 | 字段：`myId / isProjectLevel / myHost / myLiteralPort / myPort / myLiteralLocalPort / myLocalPort / myUsername / myAuthType / myKeyPath / myNameFormat / myCustomName / mySshCommandTemplate / mySshTemplate / myConnectionConfigPatch / mySerializedUseOpenSSHConfig`；**实体内无独立代理字段** | ssh.core.jar `d0d01a69` | `SshConfig`（字段表） | 字段表 | `ev_a41bd346f1fed6c…` | 已证实 |
+| 代理参数归属 | `SshConnectionConfigPatch.proxyParams`（`ProxyParams`：`proxyHost / proxyPort / proxyType / authData`）；代理随配置实体的 patch 持久化，不在本数据源对话框 | remote.core.jar `1cd96d95` | `SshConnectionConfigPatch`；`SshConnectionConfigPatch$ProxyParams` | 字段表 | `ev_12b7fa23090cfe…`；`ev_54323f28c496c29…` | 已证实 |
+| 隧道配置落库粒度 | 数据源侧仅存「是否启用 + 配置 id + 本地端口」；主机/端口/用户名/认证/私钥/口令都在被引用的 `SshConfig` 实体里 | ssh.ui.jar `aca012d3` | `DataSourceSshPanel.createSshConfig` | 伪码 244-255 | `ev_eb138b9c9650…`（既有） | 已证实 |
+
+### 6.4 密码框掩码与「已隐藏」
+
+| 目标 | 结论 | jar + sha256 前 8 位 | 类名.方法 | 行号 | evidence id | 状态 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 密码字段基类 | `DatabasePasswordField` 内部持有 `JBPasswordField`；右键菜单「设为空」`action.DatabasePasswordField.set.empty.text` | impl.jar `79ca7668` | `DatabasePasswordField.<init>` | 伪码 15-24 | `ev_3a8bd8ba95a226a…` | 已证实 |
+| 「已隐藏」占位文案 | 候选 key `property.Hidden.title=已隐藏`（localization-zh.jar）；伪码未直接引用该 key，占位渲染链路未完全证实 | localization-zh.jar `baa8bf2c` | `DatabasePasswordField`（候选引用点未定位） | 2715 | — | **未完全证实** |
+
+### 6.5 中文词条对照（`localization-zh.jar`，原文照录，不自译）
+
+| bundle | key | 中文原文 | 行号 |
+| --- | --- | --- | --- |
+| DatabaseBundle | `ssh.panel.use.ssh.tunnel` | 使用 SSH 隧道(&H) | 3273 |
+| DatabaseBundle | `ssh.config` | SSH 配置: | 3272 |
+| SshBundle | `ssh.editor.local.port.label` | 本地端口(&L): | 155 |
+| SshBundle | `ssh.editor.local.port.placeholder.dynamic` | <动态> | 156 |
+| DatabaseBundle | `data.source.use.ssl.label` | 使用 SSL(&L) | 1252 |
+| DatabaseBundle | `data.source.ca.label` | CA 文件(&A): | 1168 |
+| DatabaseBundle | `data.source.cert.label` | 客户端证书文件: | 1169 |
+| DatabaseBundle | `data.source.key.label` | 客户端密钥文件(&K): | 1206 |
+| DatabaseBundle | `data.source.key.phr.label` | 客户端密钥和密码(&P): | 1207 |
+| DatabaseBundle | `data.source.ssl.mode.label` | 模式: | 1246 |
+| DatabaseBundle | `DataSourceSshPanel.use.truststore.label` | 使用信任库: | 88 |
+| DatabaseBundle | `DataSourceSshPanel.ide.label` | IDE | 83 |
+| DatabaseBundle | `DataSourceSshPanel.java.label` | Java | 84 |
+| DatabaseBundle | `DataSourceSshPanel.system.label` | 系统 | 86 |
+| DatabaseBundle | `database.auth.password.storage.label` | 保存: | 1281 |
+| DatabaseBundle | `data.source.setting.password.storage.never` | 从不 | 1223 |
+| DatabaseBundle | `data.source.setting.password.storage.memory` | 直到重启 | 1222 |
+| DatabaseBundle | `data.source.setting.password.storage.session` | 对于会话 | 1224 |
+| DatabaseBundle | `data.source.setting.password.storage.forever` | 永久 | 1221 |
+| DatabaseBundle | `ide.passwords.settings` | IDE 密码设置… | 1917 |
+| DatabaseBundle | `ssl.mode.require` | 需要 | 3282 |
+| DatabaseBundle | `ssl.mode.verify.ca` | 验证 CA | 3283 |
+| DatabaseBundle | `ssl.mode.full` | 全面验证 | 3281 |
+| DatabaseBundle | `button.copy.tooltip` | 复制 | 980 |
+| DatabaseBundle | `DataSourceSshSslPanel.link.copy.from` | 复制自… | 89 |
+| DatabaseBundle | `DataSourceSshSslPanel.no.data.sources.with.ssl` | 没有 SSL 数据源 | 90 |
+| DatabaseBundle | `property.Hidden.title` | 已隐藏 | 2715 |
+
+### 6.6 SSL 模式枚举
+
+| 目标 | 结论 | jar + sha256 前 8 位 | 类名 | evidence id | 状态 |
+| --- | --- | --- | --- | --- | --- |
+| 枚举常量顺序 | `REQUIRE` → `VERIFY_CA` → `VERIFY_FULL`；下拉模型 `CollectionComboBoxModel(SslMode.values())`；未选兜底 `VERIFY_CA` | jdbcConsole.jar `cd9360fb` | `JdbcSettings$SslMode` | `ev_563d553be8b8f2c…` | 已证实 |
+
+## 7. 实拍对照（量测口径）
+
+- 参考图：`artifacts/connect-dialog-parity/dialog-ssh-ssl-datagrip.png`，980×749（DataGrip 实拍）。
+- 我方目标截图：996×639。
+- 对齐口径：按内容区左缘与行距对齐，**不整窗缩放**；下列为参考图像素近似值（图像经截图压缩，边界取 ±2px）。
+
+| 量测项 | 参考图近似值 | 说明 |
+| --- | --- | --- |
+| 内容区左缘（字段列起点 x） | ≈380 | SSH 配置下拉、本地端口与 CA/证书/密钥/口令/模式字段左缘对齐 |
+| 标签列宽 | ≈372（标签右缘到字段左缘间距） | 标签右对齐于字段列之前 |
+| 字段高度 | ≈27–29 px | 下拉/文本框上下边框间距 |
+| 行距（行中心间距） | ≈36–40 px | 勾选行与字段行交替 |
+| SSH 配置下拉右缘 | ≈889 | 其右侧依次为 `...` 浏览按钮、复制图标按钮 |
+| 信任库三勾选起点 | ≈437 | IDE / Java / 系统 横向排列 |
+
+## 8. 现有实现 vs 参考图差异清单（逐条核对）
+
+> 现状基于 worktree `C:\ds-wt-sshssl`（#160 态）实读 `ConnectDialog.Security.cs`、`ConnectDialog.cs`、`ui.resx` / `ui.zh-CN.resx` 与现有截图。
+
+| # | 参考图事实 | 我方现状 | 偏差性质 | 处置 |
+| --- | --- | --- | --- | --- |
+| 1 | 顶部仅「使用 SSH 隧道(H)」勾选，**无代理分组** | 我方存在「代理」组（类型/主机/端口/认证/用户名/口令），截图可见 | 自创偏差 | 只上报，不自删；见决策点① |
+| 2 | 「SSH 配置:」下拉显示摘要 `ubuntu@134.175.191.223:22 密码`，右侧 `...` + 复制按钮 | 我方为禁用只读备注 TextBox（「暂未支持多份 SSH 配置」）+ 禁用文字「复制」按钮；无 `...` 按钮 | 结构/控件偏差 | 按图改为下拉摘要占位 + `...` + 复制按钮；实体结构见决策点② |
+| 3 | 「本地端口(L):」= 5433 | 我方本地端口框为空，标签缺助记符 L | 文案/助记符偏差 | 对齐标签助记符；值留空由连接回填 |
+| 4 | 一条无标题分隔线（SSH 与 SSL 之间） | 我方已有 1px `Border` 分隔线 | 一致 | 保留 |
+| 5 | 「使用 SSL(L)」勾选；复制链接仅在存在其它 SSL 数据源时显示 | 我方标签为「启用 SSL」、缺助记符 L；「从其他数据源复制…」链接常显 | 文案/显隐偏差 | 对齐文案与助记符；链接随勾选/数据源条件显隐 |
+| 6 | 五行 SSL 字段：CA 文件(A) → 使用信任库(IDE/Java/系统) → 客户端证书文件 → 客户端密钥文件(K) → 客户端密钥和密码(P)（值 `<已隐藏>`，同行「保存: 永久」下拉） | 顺序一致；标签文案/助记符多处不符：CA 证书文件、客户端证书、客户端密钥文件、客户端密钥口令；System 未中文化；保存下拉仅 永久/会话，缺 从不/直到重启/对于会话；密码框掩码 `•`，未显示 `<已隐藏>` | 文案/选项偏差 | 对齐标签、助记符、存储四选项与「已隐藏」占位 |
+| 7 | 「模式:」下拉当前值「需要」 | 我方默认选中「验证 CA」（SelectedIndex=1）；选项文案为 要求加密/校验 CA 证书/完整校验 | 选项文案/默认值偏差 | 对齐三选项文案；默认兜底仍按证据 VERIFY_CA |
+| 8 | 底部：测试连接 / PostgreSQL 18.6 / 确定 / 取消 / 应用(A) | 我方底部栏结构一致 | 一致 | 保留 |
+
+### 8.1 待决策点（只上报，不自行决定）
+
+**决策点①：代理分组去留**
+- 现状：本页内联了完整代理组（`Proxy Kind/Host/Port/AuthType/Username/Password`），对应模型 `Proxy` 字段。
+- 参考/证据：DataGrip 本数据源对话框不渲染代理；代理归属独立 SSH 配置实体的 `patch.proxyParams`（§6.3）。
+- 代价：保留 = 与 1:1 对标不符，但隧道可走代理；撤掉 = 贴合 DataGrip，代理配置需等配置实体/编辑器落地后再补。
+- 建议：本轮先保留（功能性过渡），在配置实体落地后按证据撤下本页代理组；等用户拍板。
+
+**决策点②：内联隧道字段 vs 配置实体 + 下拉结构**
+- 现状：主机/端口/用户名/认证方式/口令/私钥/私钥口令在本页内联落地。
+- 参考/证据：DataGrip 本页只有「配置下拉 + `...` + 复制 + 本地端口」，隧道参数存于被引用的 `SshConfig` 实体（§6.3）。
+- 代价：继续内联 = 实现简单、与模型 `SshTunnelOptions` 直连；改成实体 + 下拉 = 贴合 DataGrip，但需先落地已保存配置列表/持久化与 SSH 配置编辑器。
+- 建议：本轮保留内联字段，下拉先以摘要占位过渡；待配置实体与编辑器落地后再切换为实体结构；等用户拍板。

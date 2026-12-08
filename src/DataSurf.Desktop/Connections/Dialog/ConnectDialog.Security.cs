@@ -17,14 +17,28 @@ internal sealed partial class ConnectDialog
 {
     // ---- SSH 面板（§3，DataSourceSshPanel）----
     private readonly CheckBox _useSsh = new() { Content = Ui.T("Use SSH Tunnel"), FontSize = 12 };
-    private readonly ComboBox _sshConfigBox = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
-    private readonly Button _sshCopyButton = new()
+    // 配置选择器：.NET 侧暂无已保存 SSH 配置实体，下拉以摘要占位过渡；`...` 浏览与复制按钮到位，待配置编辑器落地后接线。
+    private readonly ComboBox _sshConfigBox = new()
     {
-        Content = Ui.T("Copy"),
+        PlaceholderText = Ui.T("SSH Config Placeholder"),
+        HorizontalAlignment = HorizontalAlignment.Stretch,
+    };
+    private readonly Button _sshBrowseButton = new()
+    {
         Height = 32,
         MinHeight = 32,
-        MinWidth = 88,
-        Padding = new Thickness(12, 0),
+        MinWidth = 32,
+        Padding = new Thickness(8, 0),
+        HorizontalContentAlignment = HorizontalAlignment.Center,
+        VerticalContentAlignment = VerticalAlignment.Center,
+    };
+    private readonly Button _sshCopyButton = new()
+    {
+        Height = 32,
+        MinHeight = 32,
+        MinWidth = 32,
+        Padding = new Thickness(8, 0),
+        IsEnabled = false,
         HorizontalContentAlignment = HorizontalAlignment.Center,
         VerticalContentAlignment = VerticalAlignment.Center,
     };
@@ -50,11 +64,21 @@ internal sealed partial class ConnectDialog
     private readonly CheckBox _systemStoreBox = new() { Content = Ui.T("System") };
     private readonly TextBox _clientCertField = new();
     private readonly TextBox _clientKeyField = new();
-    private readonly TextBox _clientKeyPassphrase = new() { PasswordChar = '•' };
+    private readonly TextBox _clientKeyPassphrase = new()
+    {
+        PasswordChar = '•',
+        PlaceholderText = Ui.T("Password Hidden"),
+    };
     private readonly ComboBox _passphraseStorage = new()
     {
-        ItemsSource = new[] { Ui.T("Connect Dialog Storage Permanent"), Ui.T("Connect Dialog Storage Session") },
-        SelectedIndex = 0,
+        ItemsSource = new[]
+        {
+            Ui.T("Connect Dialog Storage Never"),
+            Ui.T("Connect Dialog Storage Memory"),
+            Ui.T("Connect Dialog Storage Session"),
+            Ui.T("Connect Dialog Storage Permanent"),
+        },
+        SelectedIndex = 3,
         Width = ConnectDialogParity.SecondFieldWidth,
         HorizontalAlignment = HorizontalAlignment.Left,
     };
@@ -72,6 +96,8 @@ internal sealed partial class ConnectDialog
 
     private ScrollViewer BuildSecurityPage()
     {
+        ToolTip.SetTip(_sshBrowseButton, Ui.T("Browse"));
+        ToolTip.SetTip(_sshCopyButton, Ui.T("Copy"));
         _sshSettingsPanel = BuildSshSettingsPanel();
         _sslPanel = BuildSslPanel();
 
@@ -89,7 +115,7 @@ internal sealed partial class ConnectDialog
         };
         var sslHeader = new Avalonia.Controls.Grid
         {
-            ColumnDefinitions = new ColumnDefinitions(ConnectDialogParity.LabelColumnWidth + ",*"),
+            ColumnDefinitions = new ColumnDefinitions("Auto,*"),
         };
         Avalonia.Controls.Grid.SetColumn(_useSsl, 0);
         Avalonia.Controls.Grid.SetColumn(_sslCopyFromLink, 1);
@@ -195,14 +221,16 @@ internal sealed partial class ConnectDialog
     {
         var configRow = new Avalonia.Controls.Grid
         {
-            ColumnDefinitions = new ColumnDefinitions(ConnectDialogParity.LabelColumnWidth + ",*,Auto"),
+            ColumnDefinitions = new ColumnDefinitions(SshSslLabelWidth + ",*,Auto,Auto"),
         };
         var configLabel = MakeLabel(Ui.T("SSH Configuration"));
         Avalonia.Controls.Grid.SetColumn(configLabel, 0);
         Avalonia.Controls.Grid.SetColumn(_sshConfigBox, 1);
-        Avalonia.Controls.Grid.SetColumn(_sshCopyButton, 2);
+        Avalonia.Controls.Grid.SetColumn(_sshBrowseButton, 2);
+        Avalonia.Controls.Grid.SetColumn(_sshCopyButton, 3);
         configRow.Children.Add(configLabel);
         configRow.Children.Add(_sshConfigBox);
+        configRow.Children.Add(_sshBrowseButton);
         configRow.Children.Add(_sshCopyButton);
 
         var hostRow = Pair(Ui.T("Host"), _sshHost, Ui.T("Port"), _sshPort, ConnectDialogParity.SecondFieldWidth);
@@ -279,9 +307,9 @@ internal sealed partial class ConnectDialog
         return grid;
     }
 
-    private const double SshSslLabelWidth = 96;
+    private const double SshSslLabelWidth = 140;
 
-    /// <summary>本页标签列加宽（64→96），避免中文标签截断；其余页面仍用共享 64px 列。</summary>
+    /// <summary>本页标签列加宽（64→140），避免中文标签截断；其余页面仍用共享 64px 列。</summary>
     private static Control WideRow(string label, Control field)
     {
         field.VerticalAlignment = VerticalAlignment.Center;

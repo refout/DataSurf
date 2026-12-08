@@ -4131,11 +4131,23 @@
   <data name="Connect Dialog Auth Password">
     <value>Username &amp; password</value>
   </data>
+  <data name="Connect Dialog Storage Never">
+    <value>Never</value>
+  </data>
+  <data name="Connect Dialog Storage Memory">
+    <value>Until restart</value>
+  </data>
   <data name="Connect Dialog Storage Permanent">
     <value>Permanent</value>
   </data>
   <data name="Connect Dialog Storage Session">
-    <value>Session</value>
+    <value>For session</value>
+  </data>
+  <data name="SSH Config Placeholder">
+    <value>(No SSH configuration selected)</value>
+  </data>
+  <data name="Password Hidden">
+    <value>Hidden</value>
   </data>
   <data name="Connect Dialog Storage Unavailable Notice">
     <value>The platform credential store is unavailable, so the password will not be saved; it will be requested each time you connect.</value>
@@ -4267,22 +4279,22 @@
     <value>None</value>
   </data>
   <data name="Use SSH Tunnel">
-    <value>Use SSH Tunnel</value>
+    <value>Use SS&amp;H tunnel</value>
   </data>
   <data name="SSH Configuration">
     <value>SSH configuration:</value>
   </data>
   <data name="Local Port">
-    <value>Local port:</value>
+    <value>Local &amp;port:</value>
   </data>
   <data name="Use SSL">
-    <value>Use SSL</value>
+    <value>Use SS&amp;L</value>
   </data>
   <data name="Copy From">
     <value>Copy from…</value>
   </data>
   <data name="CA File">
-    <value>CA file:</value>
+    <value>C&amp;A file:</value>
   </data>
   <data name="Use Truststore">
     <value>Use truststore:</value>
@@ -4297,10 +4309,10 @@
     <value>System</value>
   </data>
   <data name="Client Key">
-    <value>Client key file:</value>
+    <value>Client &amp;key file:</value>
   </data>
   <data name="Client Key Password">
-    <value>Client key password:</value>
+    <value>Client key &amp;password:</value>
   </data>
   <data name="Save Label">
     <value>Save:</value>
