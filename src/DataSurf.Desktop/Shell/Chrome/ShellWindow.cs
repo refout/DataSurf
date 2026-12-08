@@ -420,6 +420,11 @@ internal sealed partial class ShellWindow : Window
         ResultGridView.DefaultExportFormat = _settings.ExportFormat;
         ResultGridView.DefaultPageSize = _settings.DefaultPageSize;
         ResultGridView.DefaultPagingDock = ResultGridView.DockFromSetting(_settings.PagingControlPosition);
+        ResultGridView.LinkPolicy = new LinkOpenPolicy(
+            _settings.OpenSecureLinks,
+            _settings.OpenHttpLinks,
+            _settings.OpenLocalFileLinks,
+            _settings.AssumeHttpWhenProtocolMissing);
         // 追加排序修饰键同属网格静态口径，启动时按持久化偏好落静态配置，不必等设置窗 Apply。
         HeaderGesture.AppendModifier = _settings.SortAppendModifier;
         _providers = host.Providers;

@@ -2,7 +2,7 @@ using DataSurf.Desktop.Grid.View;
 
 namespace DataSurf.Ui.Tests;
 
-/// <summary>D23 分页位置：偏好串与落点枚举双向映射，非法串回落左下浮动。</summary>
+/// <summary>D23 分页位置：偏好串与落点枚举双向映射，非法串回落底部居中浮动。</summary>
 public sealed class GridPagingDockTests
 {
     [Theory]
@@ -19,9 +19,9 @@ public sealed class GridPagingDockTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("nowhere")]
-    public void UnknownPositionFallsBackToGridLeft(string? setting)
+    public void UnknownPositionFallsBackToGridCenter(string? setting)
     {
-        Assert.Equal(FloatingPagingDock.GridLeft, ResultGridView.DockFromSetting(setting));
+        Assert.Equal(FloatingPagingDock.GridCenter, ResultGridView.DockFromSetting(setting));
     }
 
     [Fact]

@@ -151,6 +151,31 @@ public sealed class UiSettingsTests : IDisposable
     }
 
     [Fact]
+    public void DataEditorViewDefaultsMatchCapture()
+    {
+        var settings = UiSettings.Load(FilePath);
+
+        // 数据修改：立即提交更改关闭；为 JOIN 子句查询启用编辑、提交前 DML 预览开启。
+        Assert.False(settings.SubmitChangesImmediately);
+        Assert.True(settings.AllowEditJoinQueries);
+        Assert.True(settings.ShowDmlPreviewBeforeJoinCommit);
+
+        // URL 点击设置：安全链接、HTTP 链接、本地文件链接、缺协议假定 HTTP 四项默认全关。
+        Assert.False(settings.OpenSecureLinks);
+        Assert.False(settings.OpenHttpLinks);
+        Assert.False(settings.OpenLocalFileLinks);
+        Assert.False(settings.AssumeHttpWhenProtocolMissing);
+
+        // 分页控件默认落网格底部（内部 slug；显示标签「网格底部(浮动)」由 i18n 资源提供）。
+        Assert.Equal("gridBottom", settings.PagingControlPosition);
+
+        // 时区未设置为空串：跟随系统，不被替换成系统时区名；显式存空回读仍是空串。
+        Assert.Equal(string.Empty, settings.TimeZone);
+        File.WriteAllText(FilePath, JsonSerializer.Serialize(new { timeZone = string.Empty }));
+        Assert.Equal(string.Empty, UiSettings.Load(FilePath).TimeZone);
+    }
+
+    [Fact]
     public void PolicyOverridesThemeAndNewFields()
     {
         File.WriteAllText(Path.Combine(_folder, "policy.json"), JsonSerializer.Serialize(new

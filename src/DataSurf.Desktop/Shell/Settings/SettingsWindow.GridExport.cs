@@ -23,6 +23,7 @@ internal sealed partial class SettingsWindow
         BuildExportCard(),
         BuildDataSortingCard(),
         BuildDataModificationCard(),
+        BuildUrlClickCard(),
         BuildCustomFormatsCard());
 
     private static readonly FloatingPagingDock[] PagingPositionChoices =
@@ -346,7 +347,66 @@ internal sealed partial class SettingsWindow
         var submitImmediatelyRow = RegisterCheck(
             GridExportPageKey, submitImmediately, new[] { "submit", "commit", "immediate", "edit" });
 
-        return Card(Ui.T("Data Modification Card"), submitImmediatelyRow);
+        var allowEditJoin = Check(Ui.T("Allow Edit Join Queries"), _draft.AllowEditJoinQueries);
+        allowEditJoin.IsCheckedChanged += (_, _) =>
+        {
+            _draft.AllowEditJoinQueries = allowEditJoin.IsChecked == true;
+            MarkDirty();
+        };
+        var allowEditJoinRow = RegisterCheck(
+            GridExportPageKey, allowEditJoin, new[] { "join", "edit", "query" });
+
+        var previewBeforeJoinCommit = Check(Ui.T("Show Dml Preview Before Join Commit"), _draft.ShowDmlPreviewBeforeJoinCommit);
+        previewBeforeJoinCommit.IsCheckedChanged += (_, _) =>
+        {
+            _draft.ShowDmlPreviewBeforeJoinCommit = previewBeforeJoinCommit.IsChecked == true;
+            MarkDirty();
+        };
+        var previewRow = RegisterCheck(
+            GridExportPageKey, previewBeforeJoinCommit, new[] { "join", "dml", "preview", "commit" });
+
+        return Card(Ui.T("Data Modification Card"), submitImmediatelyRow, allowEditJoinRow, previewRow);
+    }
+
+    private Control BuildUrlClickCard()
+    {
+        var secureLinks = Check(Ui.T("Open Secure Links"), _draft.OpenSecureLinks);
+        secureLinks.IsCheckedChanged += (_, _) =>
+        {
+            _draft.OpenSecureLinks = secureLinks.IsChecked == true;
+            MarkDirty();
+        };
+        var secureLinksRow = RegisterCheck(
+            GridExportPageKey, secureLinks, new[] { "https", "secure", "url", "link" });
+
+        var httpLinks = Check(Ui.T("Open Http Links"), _draft.OpenHttpLinks);
+        httpLinks.IsCheckedChanged += (_, _) =>
+        {
+            _draft.OpenHttpLinks = httpLinks.IsChecked == true;
+            MarkDirty();
+        };
+        var httpLinksRow = RegisterCheck(
+            GridExportPageKey, httpLinks, new[] { "http", "url", "link" });
+
+        var localFileLinks = Check(Ui.T("Open Local File Links"), _draft.OpenLocalFileLinks);
+        localFileLinks.IsCheckedChanged += (_, _) =>
+        {
+            _draft.OpenLocalFileLinks = localFileLinks.IsChecked == true;
+            MarkDirty();
+        };
+        var localFileLinksRow = RegisterCheck(
+            GridExportPageKey, localFileLinks, new[] { "local", "file", "path", "link" });
+
+        var assumeHttp = Check(Ui.T("Assume Http When Protocol Missing"), _draft.AssumeHttpWhenProtocolMissing);
+        assumeHttp.IsCheckedChanged += (_, _) =>
+        {
+            _draft.AssumeHttpWhenProtocolMissing = assumeHttp.IsChecked == true;
+            MarkDirty();
+        };
+        var assumeHttpRow = RegisterCheck(
+            GridExportPageKey, assumeHttp, new[] { "protocol", "missing", "assume", "http", "url" });
+
+        return Card(Ui.T("Url Click Card"), secureLinksRow, httpLinksRow, localFileLinksRow, assumeHttpRow);
     }
 
     private Control BuildCustomFormatsCard()

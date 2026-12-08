@@ -87,6 +87,11 @@ internal sealed partial class ShellWindow
         ResultGridView.DefaultExportFormat = _settings.ExportFormat;
         ResultGridView.DefaultPageSize = _settings.DefaultPageSize;
         ResultGridView.DefaultPagingDock = ResultGridView.DockFromSetting(_settings.PagingControlPosition);
+        ResultGridView.LinkPolicy = new LinkOpenPolicy(
+            _settings.OpenSecureLinks,
+            _settings.OpenHttpLinks,
+            _settings.OpenLocalFileLinks,
+            _settings.AssumeHttpWhenProtocolMissing);
         HeaderGesture.AppendModifier = _settings.SortAppendModifier;
         _grid.ApplyDensity();
         _grid.ApplyPagingPosition();

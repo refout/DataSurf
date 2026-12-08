@@ -42,7 +42,7 @@ public sealed class UiSettingsPagingTests : IDisposable
     {
         var loaded = UiSettings.Load(FilePath);
 
-        Assert.Equal("gridLeft", loaded.PagingControlPosition);
+        Assert.Equal("gridBottom", loaded.PagingControlPosition);
         Assert.Equal(500, loaded.DefaultPageSize);
     }
 
@@ -53,7 +53,7 @@ public sealed class UiSettingsPagingTests : IDisposable
 
         var loaded = UiSettings.Load(FilePath);
 
-        Assert.Equal("gridLeft", loaded.PagingControlPosition);
+        Assert.Equal("gridBottom", loaded.PagingControlPosition);
     }
 
     [Fact]

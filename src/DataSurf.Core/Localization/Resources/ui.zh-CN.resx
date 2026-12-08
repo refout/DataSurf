@@ -970,7 +970,7 @@
     <value>启动时提示恢复上次会话</value>
   </data>
   <data name="Default Time Zone">
-    <value>默认时区</value>
+    <value>在时区中显示时间数据</value>
   </data>
   <data name="Configuration File">
     <value>配置文件</value>
@@ -2890,13 +2890,13 @@
     <value>编辑器工具栏</value>
   </data>
   <data name="Grid Floating Bar Dock Grid Left">
-    <value>网格左侧</value>
+    <value>网格左下角(浮动)</value>
   </data>
   <data name="Grid Floating Bar Dock Grid Center">
-    <value>网格居中</value>
+    <value>网格底部(浮动)</value>
   </data>
   <data name="Grid Floating Bar Dock Grid Right">
-    <value>网格右侧</value>
+    <value>网格右下角(浮动)</value>
   </data>
   <data name="Grid Floating Bar Hide">
     <value>隐藏悬浮分页条</value>
@@ -3983,5 +3983,38 @@
   </data>
   <data name="Grid No Result Query">
     <value>当前没有结果查询</value>
+  </data>
+  <data name="Allow Edit Join Queries">
+    <value>为带有 JOIN 子句的查询启用编辑</value>
+  </data>
+  <data name="Show Dml Preview Before Join Commit">
+    <value>在提交带有 JOIN 子句的查询更改之前显示 DML 预览</value>
+  </data>
+  <data name="Url Click Card">
+    <value>URL 点击设置</value>
+  </data>
+  <data name="Open Secure Links">
+    <value>安全链接(HTTPS)</value>
+  </data>
+  <data name="Open Http Links">
+    <value>标准链接(HTTP)</value>
+  </data>
+  <data name="Open Local File Links">
+    <value>本地文件链接</value>
+  </data>
+  <data name="Assume Http When Protocol Missing">
+    <value>如果未指定协议则假定 URL 使用 HTTP 协议</value>
+  </data>
+  <data name="Grid Link Blocked By Settings">
+    <value>链接打开被设置关闭</value>
+  </data>
+  <data name="Dml Preview Before Join Commit Headline">
+    <value>提交联表更改前请核对 DML</value>
+  </data>
+  <data name="Dml Preview Before Join Commit Note">
+    <value>取消后改动保留为待提交</value>
+  </data>
+  <data name="Grid Join Commit Preview Cancelled">
+    <value>已取消联表更改提交</value>
   </data>
 </root>

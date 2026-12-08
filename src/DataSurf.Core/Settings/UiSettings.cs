@@ -237,9 +237,9 @@ public sealed partial class UiSettings
 
     /// <summary>
     /// 分页控件位置：gridBottom / gridLeft / gridRight / editorToolbar；
-    /// 读取时归一化，非法值回落 gridLeft。
+    /// 读取时归一化，非法值回落默认的 gridBottom（网格底部浮动）。
     /// </summary>
-    public string PagingControlPosition { get; set; } = "gridLeft";
+    public string PagingControlPosition { get; set; } = "gridBottom";
 
     /// <summary>新开结果网格的默认每页行数；0 表示不分页（All）。</summary>
     public int DefaultPageSize { get; set; } = 500;
@@ -745,7 +745,7 @@ public sealed partial class UiSettings
         "gridleft" => "gridLeft",
         "gridright" => "gridRight",
         "editortoolbar" => "editorToolbar",
-        _ => "gridLeft",
+        _ => "gridBottom",
     };
 
     /// <summary>诊断偏好回读：独立日志目录与诊断导出开关。</summary>

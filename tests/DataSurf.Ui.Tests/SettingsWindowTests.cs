@@ -201,6 +201,12 @@ public sealed class SettingsWindowTests : IDisposable
             NumericPrimaryKeySort = "desc",
             SortAppendModifier = "shift",
             SubmitChangesImmediately = true,
+            AllowEditJoinQueries = false,
+            ShowDmlPreviewBeforeJoinCommit = false,
+            OpenSecureLinks = true,
+            OpenHttpLinks = true,
+            OpenLocalFileLinks = true,
+            AssumeHttpWhenProtocolMissing = true,
             DateTimeFormat = "yyyy/MM/dd",
             DateTimeWithZoneFormat = "yyyy/MM/dd zzz",
             TimeFormat = "HH.mm",
@@ -217,6 +223,12 @@ public sealed class SettingsWindowTests : IDisposable
         Assert.Equal("desc", restored.NumericPrimaryKeySort);
         Assert.Equal("shift", restored.SortAppendModifier);
         Assert.True(restored.SubmitChangesImmediately);
+        Assert.False(restored.AllowEditJoinQueries);
+        Assert.False(restored.ShowDmlPreviewBeforeJoinCommit);
+        Assert.True(restored.OpenSecureLinks);
+        Assert.True(restored.OpenHttpLinks);
+        Assert.True(restored.OpenLocalFileLinks);
+        Assert.True(restored.AssumeHttpWhenProtocolMissing);
         Assert.Equal("yyyy/MM/dd", restored.DateTimeFormat);
         Assert.Equal("yyyy/MM/dd zzz", restored.DateTimeWithZoneFormat);
         Assert.Equal("HH.mm", restored.TimeFormat);
@@ -234,6 +246,13 @@ public sealed class SettingsWindowTests : IDisposable
             NumericPrimaryKeySort = "desc",
             SortAppendModifier = "ctrl",
             SubmitChangesImmediately = true,
+            AllowEditJoinQueries = false,
+            ShowDmlPreviewBeforeJoinCommit = false,
+            OpenSecureLinks = true,
+            OpenHttpLinks = true,
+            OpenLocalFileLinks = true,
+            AssumeHttpWhenProtocolMissing = true,
+            PagingControlPosition = "editorToolbar",
             DateTimeFormat = "yyyy/MM/dd",
         };
 
@@ -244,7 +263,36 @@ public sealed class SettingsWindowTests : IDisposable
         Assert.Equal("asc", draft.NumericPrimaryKeySort);
         Assert.Equal("alt", draft.SortAppendModifier);
         Assert.False(draft.SubmitChangesImmediately);
+        Assert.True(draft.AllowEditJoinQueries);
+        Assert.True(draft.ShowDmlPreviewBeforeJoinCommit);
+        Assert.False(draft.OpenSecureLinks);
+        Assert.False(draft.OpenHttpLinks);
+        Assert.False(draft.OpenLocalFileLinks);
+        Assert.False(draft.AssumeHttpWhenProtocolMissing);
+        Assert.Equal("gridBottom", draft.PagingControlPosition);
         Assert.Equal("yyyy-MM-dd HH:mm:ss", draft.DateTimeFormat);
+    }
+
+    [Fact]
+    public void ResetDiagnosticsRestoresEmptyTimeZone()
+    {
+        var settings = new UiSettings(Path.Combine(_folder, "ui.json"))
+        {
+            TimeZone = "Asia/Tokyo",
+        };
+
+        var draft = Draft.Capture(settings);
+        SettingsWindow.RestorePageDefaults(draft, SettingsWindow.DiagnosticsPageKey);
+
+        Assert.Equal(string.Empty, draft.TimeZone);
+    }
+
+    [Fact]
+    public void FreshDraftPagingPositionDefaultsToGridBottom()
+    {
+        var draft = new Draft();
+
+        Assert.Equal("gridBottom", draft.PagingControlPosition);
     }
 
     [Fact]

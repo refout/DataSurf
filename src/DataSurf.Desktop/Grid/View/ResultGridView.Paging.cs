@@ -102,7 +102,10 @@ internal sealed partial class ResultGridView
     public static int DefaultPageSize { get; set; } = 500;
 
     /// <summary>新开网格的分页控件默认落点；由外壳从偏好设置写入。</summary>
-    public static FloatingPagingDock DefaultPagingDock { get; set; } = FloatingPagingDock.GridLeft;
+    public static FloatingPagingDock DefaultPagingDock { get; set; } = FloatingPagingDock.GridCenter;
+
+    /// <summary>单元格链接点击放行口径；由外壳从偏好设置写入，默认四类链接全部关闭。</summary>
+    public static LinkOpenPolicy LinkPolicy { get; set; } = LinkOpenPolicy.Default;
 
     /// <summary>把当前每页行数写成新的全局默认；外壳负责落盘并回写静态口径。</summary>
     public event Action<int>? ChangeDefaultPageSizeRequested;
@@ -142,14 +145,15 @@ internal sealed partial class ResultGridView
         SyncPagingSizeBar();
     }
 
-    /// <summary>偏好设置位置串 → 落点枚举；非法值回落左下浮动。</summary>
+    /// <summary>偏好设置位置串 → 落点枚举；非法值回落默认的底部居中浮动。</summary>
     internal static FloatingPagingDock DockFromSetting(string? position) =>
         (position ?? string.Empty).ToLowerInvariant() switch
         {
             "gridbottom" => FloatingPagingDock.GridCenter,
+            "gridleft" => FloatingPagingDock.GridLeft,
             "gridright" => FloatingPagingDock.GridRight,
             "editortoolbar" => FloatingPagingDock.EditorToolbar,
-            _ => FloatingPagingDock.GridLeft,
+            _ => FloatingPagingDock.GridCenter,
         };
 
     /// <summary>落点枚举 → 偏好设置位置串。</summary>

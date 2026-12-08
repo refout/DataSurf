@@ -71,7 +71,7 @@ internal sealed class Draft
     public string BinaryDisplay { get; set; } = "hex";
 
     /// <summary>分页控件位置：gridBottom / gridLeft / gridRight / editorToolbar。</summary>
-    public string PagingControlPosition { get; set; } = "gridLeft";
+    public string PagingControlPosition { get; set; } = "gridBottom";
 
     /// <summary>新开网格默认每页行数；0 表示不分页（All）。</summary>
     public int DefaultPageSize { get; set; } = 500;
@@ -85,6 +85,18 @@ internal sealed class Draft
     public string SortAppendModifier { get; set; } = "alt";
 
     public bool SubmitChangesImmediately { get; set; }
+
+    public bool AllowEditJoinQueries { get; set; } = true;
+
+    public bool ShowDmlPreviewBeforeJoinCommit { get; set; } = true;
+
+    public bool OpenSecureLinks { get; set; }
+
+    public bool OpenHttpLinks { get; set; }
+
+    public bool OpenLocalFileLinks { get; set; }
+
+    public bool AssumeHttpWhenProtocolMissing { get; set; }
 
     public string DateTimeFormat { get; set; } = "yyyy-MM-dd HH:mm:ss";
 
@@ -161,6 +173,12 @@ internal sealed class Draft
         NumericPrimaryKeySort = settings.NumericPrimaryKeySort,
         SortAppendModifier = settings.SortAppendModifier,
         SubmitChangesImmediately = settings.SubmitChangesImmediately,
+        AllowEditJoinQueries = settings.AllowEditJoinQueries,
+        ShowDmlPreviewBeforeJoinCommit = settings.ShowDmlPreviewBeforeJoinCommit,
+        OpenSecureLinks = settings.OpenSecureLinks,
+        OpenHttpLinks = settings.OpenHttpLinks,
+        OpenLocalFileLinks = settings.OpenLocalFileLinks,
+        AssumeHttpWhenProtocolMissing = settings.AssumeHttpWhenProtocolMissing,
         DateTimeFormat = settings.DateTimeFormat,
         DateTimeWithZoneFormat = settings.DateTimeWithZoneFormat,
         TimeFormat = settings.TimeFormat,
@@ -222,6 +240,12 @@ internal sealed class Draft
         settings.NumericPrimaryKeySort = draft.NumericPrimaryKeySort;
         settings.SortAppendModifier = draft.SortAppendModifier;
         settings.SubmitChangesImmediately = draft.SubmitChangesImmediately;
+        settings.AllowEditJoinQueries = draft.AllowEditJoinQueries;
+        settings.ShowDmlPreviewBeforeJoinCommit = draft.ShowDmlPreviewBeforeJoinCommit;
+        settings.OpenSecureLinks = draft.OpenSecureLinks;
+        settings.OpenHttpLinks = draft.OpenHttpLinks;
+        settings.OpenLocalFileLinks = draft.OpenLocalFileLinks;
+        settings.AssumeHttpWhenProtocolMissing = draft.AssumeHttpWhenProtocolMissing;
         settings.DateTimeFormat = draft.DateTimeFormat;
         settings.DateTimeWithZoneFormat = draft.DateTimeWithZoneFormat;
         settings.TimeFormat = draft.TimeFormat;

@@ -66,10 +66,11 @@ internal sealed class DiagnosticsPage : ISettingsPage
 
         var restoreSessionRow = context.RegisterCheck(SettingsWindow.DiagnosticsPageKey, restoreSession, new[] { "restore", "session" });
 
-        var timeZone = context.Choice(TimeZoneCatalog.Names, TimeZoneCatalog.Index(draft.TimeZone));
-        timeZone.SelectionChanged += (_, _) =>
+        // 未设置时留空：空串表示跟随系统，不预选目录里的某个时区名；输入框不挂占位提示。
+        var timeZone = context.TextBoxInput(draft.TimeZone);
+        timeZone.TextChanged += (_, _) =>
         {
-            draft.TimeZone = TimeZoneCatalog.Value(timeZone.SelectedIndex);
+            draft.TimeZone = timeZone.Text?.Trim() ?? string.Empty;
             context.MarkDirty();
         };
 
