@@ -400,6 +400,6 @@ public sealed class ConnectDialogSshSslHeadlessTests
         Assert.Equal(5, report.checkBoxes);
         Assert.Equal(6, report.comboBoxes);
         Assert.Equal(15, report.textBoxes);
-        Assert.Equal(6, report.buttons);
+        Assert.Equal(7, report.buttons);
     }
 }
