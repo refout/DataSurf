@@ -441,6 +441,8 @@ internal sealed partial class ResultGridView : UserControl
             _markers.Clear();
             _clones.Clear();
             _columnConditions.Clear();
+            _displayTypeOverrides.Clear();
+            _filterModes.Clear();
             _rows.Clear();
             _grid.Columns.Clear();
             _undoStack.Clear();
@@ -505,7 +507,7 @@ internal sealed partial class ResultGridView : UserControl
 
             for (var i = 0; i < result.Rows.Count; i++)
             {
-                _rows.Add(new DataRow(result.Rows[i], i + 1, result.Columns.Count, ColumnTypeNames(result)));
+                _rows.Add(new DataRow(this, result.Rows[i], i + 1, result.Columns.Count, ColumnTypeNames(result)));
             }
 
             if (HasLocalView)
@@ -692,7 +694,7 @@ internal sealed partial class ResultGridView : UserControl
 
         foreach (var (number, values) in ordered)
         {
-            var row = new DataRow(values, number, result.Columns.Count, ColumnTypeNames(result));
+            var row = new DataRow(this, values, number, result.Columns.Count, ColumnTypeNames(result));
             if (pending.TryGetValue(number, out var cells))
             {
                 foreach (var pair in cells)
@@ -889,7 +891,7 @@ internal sealed partial class ResultGridView : UserControl
     /// <summary>一行结果。原始值不动，改动单独记在 Pending 里，提交时按列名生成 UPDATE。</summary>
     private sealed class DataRow
     {
-        public DataRow(object?[] values, int number, int columns, IReadOnlyList<string?>? typeNames = null)
+        public DataRow(ResultGridView view, object?[] values, int number, int columns, IReadOnlyList<string?>? typeNames = null)
         {
             Values = values;
             Number = number;
@@ -897,7 +899,7 @@ internal sealed partial class ResultGridView : UserControl
             Cells = new Cell[columns];
             for (var i = 0; i < columns; i++)
             {
-                Cells[i] = new Cell(this, i);
+                Cells[i] = new Cell(view, this, i);
             }
         }
 
@@ -923,18 +925,20 @@ internal sealed partial class ResultGridView : UserControl
     /// <summary>一个单元格的显示状态。只有它变化才刷新，整表不重画。</summary>
     private sealed class Cell : INotifyPropertyChanged, IComparable
     {
+        private readonly ResultGridView _view;
         private readonly DataRow _row;
         private readonly int _index;
 
-        public Cell(DataRow row, int index)
+        public Cell(ResultGridView view, DataRow row, int index)
         {
+            _view = view;
             _row = row;
             _index = index;
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
-        public string Text => Format(_row.Current(_index), _row.TypeNameAt(_index));
+        public string Text => _view.RenderText(_row, _index);
 
         public IBrush Brush => _row.Pending.ContainsKey(_index)
             ? EditBrush

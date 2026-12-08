@@ -43,4 +43,6 @@ public sealed record SavedConnection(
     bool? TrackNamespaces = null,
     bool? UseMiniCat = null,
     string? ExternalModelData = null,
-    string? CodeStyle = null);
+    string? CodeStyle = null,
+    string? SchemasPattern = null,
+    string? ObjectFilter = null);

@@ -1,5 +1,7 @@
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using DataSurf.Abstractions;
+using DataSurf.Core.Connections.Metadata;
 
 namespace DataSurf.Desktop.Connections.Dialog;
 
@@ -61,6 +63,31 @@ internal sealed partial class ConnectDialog : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal void AddPropertyRowForTest(string key, string value) => AddPropertyRow(key, value);
 
+    /// <summary>自检用：底部确定按钮。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Button OkButtonForTest => _okButton;
+
+    /// <summary>自检用：底部取消按钮。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Button CancelButtonForTest => _cancelButton;
+
+    /// <summary>自检用：底部应用按钮。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Button ApplyButtonForTest => _applyButton;
+
+    /// <summary>自检用：顶部名称输入框。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal TextBox NameBoxForTest => _name;
+
+    /// <summary>自检用：驱动程序下拉框。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal ComboBox ProviderBoxForTest => _providerBox;
+
+    /// <summary>自检用：连接类型分段按钮组内的全部按钮。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IReadOnlyList<Button> SegmentedButtonsForTest =>
+        _connectionTypeSwitch?.GetVisualDescendants().OfType<Button>().ToArray() ?? Array.Empty<Button>();
+
     /// <summary>自检用：高级页当前属性行（键、值、是否已设置、是否用户定义）。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal IReadOnlyList<(string Key, string Value, bool IsSet, bool IsUserDefined)> AdvancedRowsForTest() =>
@@ -84,6 +111,18 @@ internal sealed partial class ConnectDialog : Window
         }
     }
 
+    /// <summary>自检用：按关键字选中高级页指定行（不依赖排序后的下标）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SelectAdvancedRowForTest(string key)
+    {
+        var property = _properties.FirstOrDefault(item =>
+            CurrentKey(item).Trim().Equals(key, StringComparison.OrdinalIgnoreCase));
+        if (property is not null)
+        {
+            SelectProperty(property);
+        }
+    }
+
     /// <summary>自检用：就地改写高级页指定行的值。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal void SetAdvancedValueForTest(int index, string value)
@@ -99,6 +138,26 @@ internal sealed partial class ConnectDialog : Window
     /// <summary>自检用：删除高级页当前选中行。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal void RemoveSelectedAdvancedRowForTest() => RemoveSelectedProperty();
+
+    /// <summary>自检用：高级页底部属性描述区当前文本。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string? AdvancedDescriptionForTest => _propertyDescription?.Text;
+
+    /// <summary>自检用：选中第一条能取到驱动说明的属性行，便于截图渲染描述区。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SelectFirstDocumentedPropertyForTest()
+    {
+        foreach (var property in _properties)
+        {
+            var key = CurrentKey(property).Trim();
+            if (ConnectionMetadataCatalog.Default.TryGetDescription(ProviderId, key, out _))
+            {
+                SelectProperty(property);
+                UpdateLayout();
+                return;
+            }
+        }
+    }
 
     /// <summary>自检用：读取 VM options 文本。</summary>
     // 仅供测试/自检使用：产品代码不得调用。

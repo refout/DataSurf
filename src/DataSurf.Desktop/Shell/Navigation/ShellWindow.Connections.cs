@@ -3,6 +3,8 @@ using Avalonia.Controls;
 using DataSurf.Abstractions;
 using DataSurf.Core.Connections;
 using DataSurf.Desktop.Diagnostics;
+using DataSurf.Desktop.Localization;
+using DataSurf.Desktop.Schema.Tree.FilterPopup;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 /// <summary>
@@ -431,6 +433,111 @@ internal sealed partial class ShellWindow
                 await session.DisposeAsync();
             }
         }
+    }
+
+    /// <summary>树数据源行徽标回调：返回该连接的已勾选/总数汇总；未连上或无列表时返回 null（徽标隐藏）。</summary>
+    private (int Shown, int Total)? FilterDatabaseSummary(SavedConnection saved) =>
+        _filterSummaryCache.TryGetValue(saved.Name, out var summary) ? summary : null;
+
+    /// <summary>树数据源行徽标点击：打开数据库筛选浮层，勾选立即写回共享的 SchemasPattern 状态。</summary>
+    private async Task ChooseDatabasesAsync(SavedConnection saved)
+    {
+        IDbSession? session = null;
+        var temporary = false;
+        ConnectionProfile profile;
+        IReadOnlyList<string> databases;
+        string current;
+        try
+        {
+            profile = ConnectionStore.Default.ToProfile(saved.Name);
+            if (saved.Name.Equals(_connectionName, StringComparison.OrdinalIgnoreCase))
+            {
+                session = _session;
+            }
+            else
+            {
+                _openSessions.TryGetValue(saved.Name, out session);
+            }
+
+            if (session is null)
+            {
+                session = await OpenWithTimeoutAsync(profile);
+                temporary = true;
+            }
+
+            databases = await LoadDatabaseNamesAsync(session, profile);
+            current = DatabaseName(profile);
+        }
+        catch (ProviderException ex)
+        {
+            SetStatus(Ui.T("Database Filter Load Failed", ex.Message), error: true);
+            if (temporary && session is not null)
+            {
+                await session.DisposeAsync();
+            }
+
+            return;
+        }
+
+        var entries = DatabaseScopeSelection.Build(databases, current, profile.SchemasPattern);
+        var popup = new DatabaseFilterPopup(entries);
+        var flyout = new Flyout
+        {
+            Placement = PlacementMode.BottomEdgeAlignedLeft,
+            Content = popup,
+        };
+
+        popup.SelectionChanged += checkedNames => ApplyDatabaseFilter(saved, profile, databases, current, checkedNames);
+        popup.CloseRequested += () => flyout.Hide();
+
+        var anchor = _tree.FilterBadgeAnchorForTest(saved.Name);
+        if (anchor is null)
+        {
+            return;
+        }
+
+        flyout.ShowAt(anchor);
+
+        _filterSummaryCache[saved.Name] = (entries.Count(static entry => entry.IsChecked), entries.Count);
+        _tree.RefreshFilterBadges();
+
+        if (temporary)
+        {
+            await session.DisposeAsync();
+        }
+    }
+
+    private void ApplyDatabaseFilter(
+        SavedConnection saved,
+        ConnectionProfile profile,
+        IReadOnlyList<string> databases,
+        string current,
+        IReadOnlyList<string> checkedNames)
+    {
+        var entries = databases
+            .Select(name => new DatabaseScopeEntry(
+                name,
+                name.Equals(current, StringComparison.OrdinalIgnoreCase),
+                checkedNames.Contains(name, StringComparer.OrdinalIgnoreCase)))
+            .ToArray();
+        var updatedProfile = profile with { SchemasPattern = DatabaseScopeSelection.Serialize(entries) };
+
+        ConnectionStore.Default.Save(
+            ToSaved(updatedProfile, saved.Id) with { SavePassword = saved.SavePassword });
+
+        _filterSummaryCache[saved.Name] = (checkedNames.Count, databases.Count);
+        _tree.RefreshFilterBadges();
+
+        if (saved.Name.Equals(_connectionName, StringComparison.OrdinalIgnoreCase)
+            && _session is not null
+            && _tree.SavedNodeForTest(saved.Name) is { } activeNode)
+        {
+            _ = _tree.LoadConnectionAsync(_session, activeNode, _hiddenSchemas);
+        }
+
+        SetStatus(checkedNames.Count == 0
+            ? Ui.T("Database Filter Status Hidden All")
+            : Ui.T("Database Filter Status Shown", checkedNames.Count));
     }
 
     /// <summary>隐藏集合按连接名写到设置；供 schema 选择器与右键隐藏共用。</summary>

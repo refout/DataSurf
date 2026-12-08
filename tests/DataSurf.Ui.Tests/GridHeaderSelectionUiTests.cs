@@ -49,7 +49,7 @@ public sealed class GridHeaderSelectionUiTests
         var disabled = leaves.Where(static item => !item.Enabled).ToArray();
 
         Assert.Equal(
-            new[] { "action.Console.TableResult.ChangeColumnLanguage", "ChangeDisplayType" },
+            new[] { "action.Console.TableResult.ChangeColumnLanguage" },
             disabled.Select(static item => item.Key).ToArray());
         foreach (var item in disabled)
         {

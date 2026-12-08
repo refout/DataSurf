@@ -9,6 +9,7 @@ using Avalonia.Media;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Abstractions;
 using DataSurf.Core.Results;
+using DataSurf.Core.Results.GridParity;
 using DataSurf.Core.Settings;
 using DataSurf.Core.Values;
 using DataSurf.Desktop.Localization;
@@ -456,9 +457,11 @@ internal sealed partial class ResultGridView
     // 六类格式映射：DateTime→DateTimeFormat；DateTimeOffset→DateTimeWithZoneFormat；DateOnly→DateFormat；TimeOnly→TimeFormat。
     // timetz 一类带偏移的纯时间按列类型名投影成 TimeWithOffset 走 TimeWithZoneFormat；
     // 单独偏移标识走 TimeZoneFormat。带偏移的值按原始偏移展示，显示时区设置不二次换算，也不改写底层值。
-    private static string Format(object? value) => Format(value, null);
+    private static string Format(object? value) => Format(value, null, ColumnDisplayType.Auto);
 
-    private static string Format(object? value, string? typeName)
+    private static string Format(object? value, string? typeName) => Format(value, typeName, ColumnDisplayType.Auto);
+
+    private static string Format(object? value, string? typeName, ColumnDisplayType displayType)
     {
         // 判定只看列类型名，不在值上猜：Npgsql 把 timetz 投影成日期落在 BCL 纪元的 DateTimeOffset，
         // 这里只取时间部分与原始偏移，日期伪分量不进展示承载值。
@@ -477,10 +480,29 @@ internal sealed partial class ResultGridView
             TimeOnly time => TemporalDisplay.Format(time, TemporalFormats),
             TimeWithOffset withOffset => TemporalDisplay.Format(withOffset, TemporalFormats),
             ZoneOffset zone => TemporalDisplay.Format(zone, TemporalFormats),
-            byte[] bytes => "0x" + System.Convert.ToHexString(bytes, 0, Math.Min(bytes.Length, 8)) + (bytes.Length > 8 ? "…" : string.Empty),
+            Guid uuid => FormatUuid(uuid, displayType),
+            byte[] bytes => FormatBinary(bytes, displayType),
             IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
             _ => value.ToString() ?? string.Empty
         };
+    }
+
+    private static string FormatUuid(Guid uuid, ColumnDisplayType displayType) => displayType switch
+    {
+        ColumnDisplayType.UuidDigits => uuid.ToString("N"),
+        ColumnDisplayType.UuidUpper => uuid.ToString().ToUpperInvariant(),
+        _ => uuid.ToString(),
+    };
+
+    private static string FormatBinary(byte[] bytes, ColumnDisplayType displayType)
+    {
+        if (displayType == ColumnDisplayType.BinaryBase64)
+        {
+            return System.Convert.ToBase64String(bytes);
+        }
+
+        return "0x" + System.Convert.ToHexString(bytes, 0, Math.Min(bytes.Length, 8))
+            + (bytes.Length > 8 ? "…" : string.Empty);
     }
 
     /// <summary>自检 / 测试回读单元格格式化出口；不绕过任何格式回退口径。</summary>

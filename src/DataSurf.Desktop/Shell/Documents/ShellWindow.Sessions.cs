@@ -428,7 +428,9 @@ internal sealed partial class ShellWindow
             TrackNamespaces: profile.TrackNamespaces,
             UseMiniCat: profile.UseMiniCat,
             ExternalModelData: profile.ExternalModelData,
-            CodeStyle: profile.CodeStyle);
+            CodeStyle: profile.CodeStyle,
+            SchemasPattern: profile.SchemasPattern,
+            ObjectFilter: profile.ObjectFilter);
 
     private SavedConnection? CurrentSavedConnection() =>
         SavedConnections().FirstOrDefault(

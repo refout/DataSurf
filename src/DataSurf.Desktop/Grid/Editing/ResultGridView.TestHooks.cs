@@ -24,7 +24,7 @@ internal sealed partial class ResultGridView
     // 仅供测试/自检使用：产品代码不得调用。
     internal Control BuildTestTextEditorForTest(object? value, string? typeName)
     {
-        var row = new DataRow(new[] { value }, 1, 1, typeName is null ? null : new[] { typeName });
+        var row = new DataRow(this, new[] { value }, 1, 1, typeName is null ? null : new[] { typeName });
         return BuildEditor(row, 0, DataKind.Text);
     }
 

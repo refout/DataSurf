@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using DataSurf.Core.Results.GridParity;
+using DataSurf.Core.Values;
 using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Grid.View;
@@ -65,7 +66,11 @@ internal sealed partial class ResultGridView
             IsEnabled = spec.IsEffectiveEnabled(hasActiveOrder),
         };
 
-        if (!item.IsEnabled)
+        if (spec.HasSubmenu)
+        {
+            BuildDisplayTypeChildren(item, index);
+        }
+        else if (!item.IsEnabled)
         {
             ToolTip.SetTip(item, spec.DisableReason);
         }
@@ -75,6 +80,29 @@ internal sealed partial class ResultGridView
         }
 
         items.Add(item);
+    }
+
+    /// <summary>按列形状填充「更改显示类型」子菜单；当前生效类型勾选，未实现的解释类型不出项。</summary>
+    private void BuildDisplayTypeChildren(MenuItem parent, int index)
+    {
+        var shape = index >= 0 && _result is not null
+            ? ValueRules.Classify(_result.Columns[index].TypeName)
+            : ValueShape.Unknown;
+        var effective = DisplayTypeAt(index) == ColumnDisplayType.Auto
+            ? DisplayTypeCatalog.DefaultFor(shape)
+            : DisplayTypeAt(index);
+
+        foreach (var type in ApplicableDisplayTypes(index))
+        {
+            var child = new MenuItem
+            {
+                Header = Ui.T(DisplayTypeCatalog.HeaderKey(type)),
+                IsChecked = type == effective,
+            };
+            var captured = type;
+            child.Click += (_, _) => SetColumnDisplayType(index, captured);
+            parent.Items.Add(child);
+        }
     }
 
     /// <summary>
@@ -98,6 +126,7 @@ internal sealed partial class ResultGridView
         "action.Console.TableResult.ColumnSortAddDesc",
         "action.Console.TableResult.ColumnLocalFilter",
         "action.Console.TableResult.ColumnSortReset",
+        "ChangeDisplayType",
     ];
 
     /// <summary>把表头菜单项键映射到真实动作；下标失效时给确定提示，不做假动作。</summary>

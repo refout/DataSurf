@@ -24,6 +24,11 @@ internal sealed partial class SelfCheckRunner
             await Grid4SelfCheck.RunAsync(window);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_D27") == "1")
+        {
+            await DataSurf.Desktop.SelfChecks.Grid.D27SelfCheck.RunAsync(window);
+        }
+
         if (Environment.GetEnvironmentVariable("DS_UI_GRID5") == "1")
         {
             await Grid5SelfCheck.RunAsync(window);
@@ -91,6 +96,9 @@ internal sealed partial class SelfCheckRunner
         }
         if (Environment.GetEnvironmentVariable("DS_UI_TREEP2") == "1")
             await TreeP2SelfCheck.RunAsync(window);
+
+        if (Environment.GetEnvironmentVariable("DS_UI_D21") == "1")
+            await TreeFilterCompletionSelfCheck.RunAsync(window);
 
         if (Environment.GetEnvironmentVariable("DS_UI_P3SMALL") == "1")
             await P3SmallSelfCheck.RunAsync(window);
@@ -806,6 +814,11 @@ internal sealed partial class SelfCheckRunner
         if (Environment.GetEnvironmentVariable("DS_UI_DLG2") == "1")
         {
             await DataSurf.Desktop.SelfChecks.Connections.Dlg2SelfCheck.RunAsync(window);
+        }
+
+        if (Environment.GetEnvironmentVariable("DS_UI_TREEFILTER") == "1")
+        {
+            await DataSurf.Desktop.SelfChecks.Connections.TreeFilterSelfCheck.RunAsync(window);
         }
 
         if (Environment.GetEnvironmentVariable("DS_UI_DSRCSEC") == "1")

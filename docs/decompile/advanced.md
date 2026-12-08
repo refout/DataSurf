@@ -81,3 +81,48 @@
 2. 表头排序升/降序箭头图标来源：源码未显式引用，需补平台表头图标资源。
 3. 列宽 / 列权重来源：`ColumnInfo` 未覆写宽度，具体默认列宽未在本类取证。
 4. 工具栏 `+` / `−` 按钮与删除行条件：本类仅有右键重置菜单，若弹窗工具条另有增删按钮，需在容器类继续定位。
+
+<!-- metadata-filter:start -->
+## 5. .NET 连接串 builder 元数据过滤（BrowsableAttribute，构建期快照）
+
+> 本节由 `tools/ConnectionMetadataGenerator` 在标记区间内生成，重跑生成器自动刷新；请勿手改区间内容。
+
+过滤口径：仅纳入 `TypeDescriptor.GetProperties(builder)` 中 `IsBrowsable = true` 的属性；判定只看驱动标注的 `BrowsableAttribute`，不维护手写排除表。
+过滤在构建期完成，运行时不反射驱动 builder。被滤键不静默丢弃，下表给出关键字、属性名、声明类型与 `Browsable` 实测值。
+注：`ConnectionString` 实测 `Browsable = true`（`DbConnectionStringBuilder` 基类属性），保留在生成物中；高级页 curated 属性表不收录该键。
+
+### postgres（Npgsql 11.0.0）：纳入 53 条；滤掉 0 条。
+
+无被滤属性。
+
+### mysql（MySqlConnector 2.6.2）：纳入 55 条；滤掉 0 条。
+
+无被滤属性。
+
+### sqlserver（Microsoft.Data.SqlClient 7.1.2）：纳入 42 条；滤掉 6 条。
+
+| 关键字 | 属性名 | 声明类型 | Browsable |
+| --- | --- | --- | --- |
+| BrowsableConnectionString | BrowsableConnectionString | System.Data.Common.DbConnectionStringBuilder | False |
+| Count | Count | System.Data.Common.DbConnectionStringBuilder | False |
+| IsFixedSize | IsFixedSize | Microsoft.Data.SqlClient.SqlConnectionStringBuilder | False |
+| IsReadOnly | IsReadOnly | System.Data.Common.DbConnectionStringBuilder | False |
+| Keys | Keys | Microsoft.Data.SqlClient.SqlConnectionStringBuilder | False |
+| Values | Values | Microsoft.Data.SqlClient.SqlConnectionStringBuilder | False |
+
+### sqlite（Microsoft.Data.Sqlite 11.0.0）：纳入 14 条；滤掉 6 条。
+
+| 关键字 | 属性名 | 声明类型 | Browsable |
+| --- | --- | --- | --- |
+| BrowsableConnectionString | BrowsableConnectionString | System.Data.Common.DbConnectionStringBuilder | False |
+| Count | Count | System.Data.Common.DbConnectionStringBuilder | False |
+| IsFixedSize | IsFixedSize | System.Data.Common.DbConnectionStringBuilder | False |
+| IsReadOnly | IsReadOnly | System.Data.Common.DbConnectionStringBuilder | False |
+| Keys | Keys | Microsoft.Data.Sqlite.SqliteConnectionStringBuilder | False |
+| Values | Values | Microsoft.Data.Sqlite.SqliteConnectionStringBuilder | False |
+
+### redis（StackExchange.Redis 3.4.35）：纳入 0 条；滤掉 0 条。
+
+无被滤属性。
+
+<!-- metadata-filter:end -->

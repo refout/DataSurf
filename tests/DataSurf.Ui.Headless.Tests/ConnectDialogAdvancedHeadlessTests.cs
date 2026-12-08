@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Avalonia.Controls;
 using DataSurf.Abstractions;
+using DataSurf.Core.Connections.Metadata;
 using DataSurf.Desktop.Connections.Dialog;
 
 namespace DataSurf.Ui.Headless.Tests;
@@ -11,6 +12,8 @@ namespace DataSurf.Ui.Headless.Tests;
 /// </summary>
 public sealed class ConnectDialogAdvancedHeadlessTests
 {
+    private static readonly Regex Cjk = new("[㐀-䶿一-鿿]", RegexOptions.Compiled);
+
     private static ConnectDialog CreateDialog()
     {
         var providers = new[]
@@ -22,6 +25,19 @@ public sealed class ConnectDialogAdvancedHeadlessTests
             new ProviderDescriptor("redis", "Redis", Capabilities.Metadata),
         };
         return new ConnectDialog(providers, "postgres");
+    }
+
+    private static int FindRowIndex(IReadOnlyList<(string Key, string Value, bool IsSet, bool IsUserDefined)> rows, string key)
+    {
+        for (var i = 0; i < rows.Count; i++)
+        {
+            if (rows[i].Key.Equals(key, StringComparison.OrdinalIgnoreCase))
+            {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     private static IEnumerable<Control> WalkControls(Control root)
@@ -151,5 +167,68 @@ public sealed class ConnectDialogAdvancedHeadlessTests
 
         var concatenated = report.Where(text => Regex.IsMatch(text, @"\w\s*=\s*\w")).ToArray();
         Assert.Empty(concatenated);
+    }
+
+    [Fact]
+    public async Task Postgres_SslMode_DescriptionMatchesDriverMetadata()
+    {
+        var session = HeadlessFixture.Session;
+        var description = await session.Dispatch(
+            () =>
+            {
+                var dialog = CreateDialog();
+                dialog.ShowPageForTest(4);
+                dialog.SelectProviderForTest("postgres");
+                var rows = dialog.AdvancedRowsForTest();
+                Assert.True(FindRowIndex(rows, "Ssl Mode") >= 0, "未找到 Ssl Mode 属性行");
+                dialog.SelectAdvancedRowForTest("Ssl Mode");
+                return dialog.AdvancedDescriptionForTest;
+            },
+            CancellationToken.None);
+
+        Assert.True(ConnectionMetadataCatalog.Default.TryGetDescription("postgres", "SSL Mode", out var expected));
+        Assert.Equal(expected, description);
+    }
+
+    [Fact]
+    public async Task Sqlite_Cache_DescriptionMatchesManualSupplement()
+    {
+        var session = HeadlessFixture.Session;
+        var description = await session.Dispatch(
+            () =>
+            {
+                var dialog = CreateDialog();
+                dialog.ShowPageForTest(4);
+                dialog.SelectProviderForTest("sqlite");
+                var rows = dialog.AdvancedRowsForTest();
+                Assert.True(FindRowIndex(rows, "Cache") >= 0, "未找到 Cache 属性行");
+                dialog.SelectAdvancedRowForTest("Cache");
+                return dialog.AdvancedDescriptionForTest;
+            },
+            CancellationToken.None);
+
+        Assert.True(ConnectionMetadataCatalog.Default.TryGetDescription("sqlite", "Cache", out var expected));
+        Assert.Equal(expected, description);
+    }
+
+    [Fact]
+    public async Task SqlServer_PacketSize_DescriptionIsEnglish()
+    {
+        var session = HeadlessFixture.Session;
+        var description = await session.Dispatch(
+            () =>
+            {
+                var dialog = CreateDialog();
+                dialog.ShowPageForTest(4);
+                dialog.SelectProviderForTest("sqlserver");
+                var rows = dialog.AdvancedRowsForTest();
+                Assert.True(FindRowIndex(rows, "Packet Size") >= 0, "未找到 Packet Size 属性行");
+                dialog.SelectAdvancedRowForTest("Packet Size");
+                return dialog.AdvancedDescriptionForTest;
+            },
+            CancellationToken.None);
+
+        Assert.False(string.IsNullOrWhiteSpace(description));
+        Assert.DoesNotMatch(Cjk, description);
     }
 }

@@ -74,6 +74,8 @@ internal sealed partial class ConnectDialog : Window
     private readonly Control[] _pages;
     private Control? _connectionTypeSwitch;
     private int _connectionTypeIndex;
+    private readonly Button _okButton;
+    private readonly Button _cancelButton;
     private readonly Button _applyButton;
     private bool _dirty;
 
@@ -335,10 +337,10 @@ internal sealed partial class ConnectDialog : Window
         Avalonia.Controls.Grid.SetColumn(rightPane, 1);
         body.Children.Add(rightPane);
 
-        var ok = new Button { Content = Ui.T("OK"), IsDefault = true, MinWidth = 88, Height = 32, MinHeight = 32, Padding = new Thickness(12, 0) };
-        var cancel = new Button { Content = Ui.T("Cancel"), IsCancel = true, MinWidth = 88, Height = 32, MinHeight = 32, Padding = new Thickness(12, 0) };
+        _okButton = new Button { Content = Ui.T("OK"), IsDefault = true, MinWidth = 88, Height = 32, MinHeight = 32, Padding = new Thickness(12, 0) };
+        _cancelButton = new Button { Content = Ui.T("Cancel"), IsCancel = true, MinWidth = 88, Height = 32, MinHeight = 32, Padding = new Thickness(12, 0) };
         _applyButton = new Button { Content = Ui.T("Apply"), MinWidth = 88, Height = 32, MinHeight = 32, Padding = new Thickness(12, 0), IsEnabled = false };
-        ok.Click += (_, _) =>
+        _okButton.Click += (_, _) =>
         {
             var profile = BuildProfile();
             if (profile is null)
@@ -358,7 +360,7 @@ internal sealed partial class ConnectDialog : Window
                 DraftSnapshots(),
                 DeletedNames));
         };
-        cancel.Click += (_, _) => Close(null);
+        _cancelButton.Click += (_, _) => Close(null);
         _applyButton.Click += (_, _) =>
         {
             CaptureCurrent();
@@ -373,7 +375,7 @@ internal sealed partial class ConnectDialog : Window
             Orientation = Avalonia.Layout.Orientation.Horizontal,
             Spacing = 8,
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
-            Children = { ok, cancel, _applyButton },
+            Children = { _okButton, _cancelButton, _applyButton },
         });
 
         var footer = new Border
