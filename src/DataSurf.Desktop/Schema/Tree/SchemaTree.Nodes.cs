@@ -1,8 +1,10 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using DataSurf.Abstractions;
 using DataSurf.Core.Settings;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Schema.Tree;
 /// <summary>
@@ -88,6 +90,29 @@ internal sealed partial class SchemaTree
         _hidden = hidden ?? Array.Empty<string>();
         _hiddenChanged = hiddenChanged;
         await LoadContainersAsync(session, root, () => LoadConnectionAsync(session, root, hidden, hiddenChanged));
+    }
+
+    /// <summary>按外壳提供的汇总刷新各数据源行的 N/M 徽标；无汇总或未连上时隐藏。</summary>
+    public void RefreshFilterBadges()
+    {
+        foreach (var (node, badge) in _filterBadges)
+        {
+            if (node.Tag is not SavedConnection saved || _databaseFilterSummary is null)
+            {
+                badge.Badge.IsVisible = false;
+                continue;
+            }
+
+            var summary = _databaseFilterSummary(saved);
+            if (summary is null)
+            {
+                badge.Badge.IsVisible = false;
+                continue;
+            }
+
+            badge.Badge.Text = summary.Value.Shown + "/" + summary.Value.Total;
+            badge.Badge.IsVisible = true;
+        }
     }
 
     private async Task LoadContainersAsync(IDbSession session, TreeViewItem root, Func<Task> retry)
@@ -318,6 +343,33 @@ internal sealed partial class SchemaTree
             {
                 _connectionRows[connection.Name] = new ConnectionRow(node, dot, label);
             }
+
+            var filterBadge = new TextBlock
+            {
+                Foreground = Palette.Faint,
+                FontSize = 12,
+                Margin = new Thickness(6, 0, 0, 0),
+                IsVisible = false,
+            };
+            var filterButton = new Button
+            {
+                Content = filterBadge,
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Padding = new Thickness(2),
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            };
+            filterButton.PointerPressed += (_, e) => e.Handled = true;
+            ToolTip.SetTip(filterButton, Ui.T("Database Filter Badge Tooltip"));
+            filterButton.Click += async (_, _) =>
+            {
+                if (_chooseDatabases is not null)
+                {
+                    await _chooseDatabases(connection);
+                }
+            };
+            header.Children.Add(filterButton);
+            _filterBadges[node] = new FilterBadge(filterButton, filterBadge);
         }
 
         SetConnectionState(connection.Name, TreeConnectionState.Idle);

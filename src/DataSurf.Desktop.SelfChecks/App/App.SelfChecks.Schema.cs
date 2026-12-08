@@ -808,6 +808,11 @@ internal sealed partial class SelfCheckRunner
             await DataSurf.Desktop.SelfChecks.Connections.Dlg2SelfCheck.RunAsync(window);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_TREEFILTER") == "1")
+        {
+            await DataSurf.Desktop.SelfChecks.Connections.TreeFilterSelfCheck.RunAsync(window);
+        }
+
         if (Environment.GetEnvironmentVariable("DS_UI_DSRCSEC") == "1")
         {
             await DataSurf.Desktop.SelfChecks.Connections.DsrcSecSelfCheck.RunAsync(window);

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Core.Connections;
+using DataSurf.Core.Connections.Metadata;
 using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Connections.Dialog;
@@ -88,11 +89,14 @@ internal sealed partial class ConnectDialog
 
         _propertyDescription = new TextBlock
         {
-            Text = Ui.T("Connect Dialog Property Description Empty"),
+            Text = string.Empty,
             FontSize = 11,
             Foreground = Palette.Muted,
-            TextWrapping = TextWrapping.Wrap,
-            MinHeight = 48,
+            TextWrapping = TextWrapping.NoWrap,
+            MaxWidth = 655,
+            TextTrimming = TextTrimming.WordEllipsis,
+            Height = 48,
+            VerticalAlignment = VerticalAlignment.Top,
             Margin = new Thickness(8, 8, 8, 0),
         };
 
@@ -352,9 +356,12 @@ internal sealed partial class ConnectDialog
             return;
         }
 
-        _propertyDescription.Text = property?.Description is { Length: > 0 } description
-            ? description
-            : Ui.T("Connect Dialog Property Description Empty");
+        var key = property is null ? null : CurrentKey(property).Trim();
+        var description = ConnectionMetadataCatalog.Default.TryGetDescription(ProviderId, key, out var found)
+            ? found
+            : string.Empty;
+        _propertyDescription.Text = description;
+        ToolTip.SetTip(_propertyDescription, string.IsNullOrEmpty(description) ? null : description);
     }
 
     private IReadOnlyDictionary<string, string> ReadProperties()

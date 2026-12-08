@@ -52,6 +52,11 @@ internal sealed partial class SchemaTree
     private readonly Func<string>? _databaseName;
     private readonly Func<SavedConnection, Task>? _editConnection;
     private readonly Func<SavedConnection, Task>? _chooseSchemas;
+    private readonly Func<SavedConnection, Task>? _chooseDatabases;
+    private readonly Func<SavedConnection, (int Shown, int Total)?>? _databaseFilterSummary;
+    private readonly Dictionary<TreeViewItem, FilterBadge> _filterBadges = new();
+
+    private sealed record FilterBadge(Button Anchor, TextBlock Badge);
     private readonly Func<IDbSession, string, Task>? _renameContainer;
     private readonly Func<IDbSession, string, Task>? _dropContainer;
     private readonly Func<IDbSession, ObjectRef, Task>? _renameObject;
@@ -97,6 +102,7 @@ internal sealed partial class SchemaTree
         Action<string>? insertText = null,
         Func<SavedConnection, Task>? editConnection = null,
         Func<SavedConnection, Task>? chooseSchemas = null,
+        Func<SavedConnection, Task>? chooseDatabases = null,
         Func<IDbSession, string, Task>? renameContainer = null,
         Func<IDbSession, string, Task>? dropContainer = null,
         Func<IDbSession, ObjectRef, Task>? renameObject = null,
@@ -122,7 +128,8 @@ internal sealed partial class SchemaTree
         Func<int>? openSessionCount = null,
         Action<string>? openDdlInConsole = null,
         Func<SavedConnection, Task>? deactivateConnection = null,
-        Func<SavedConnection, Task>? reactivateConnection = null)
+        Func<SavedConnection, Task>? reactivateConnection = null,
+        Func<SavedConnection, (int Shown, int Total)?>? databaseFilterSummary = null)
     {
         _report = report;
         _openTable = openTable;
@@ -137,6 +144,8 @@ internal sealed partial class SchemaTree
         _databaseName = databaseName;
         _editConnection = editConnection;
         _chooseSchemas = chooseSchemas;
+        _chooseDatabases = chooseDatabases;
+        _databaseFilterSummary = databaseFilterSummary;
         _renameContainer = renameContainer;
         _dropContainer = dropContainer;
         _renameObject = renameObject;

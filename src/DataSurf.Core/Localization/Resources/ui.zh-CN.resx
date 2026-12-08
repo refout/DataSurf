@@ -4374,4 +4374,22 @@
   <data name="Proxy Port">
     <value>代理端口：</value>
   </data>
+  <data name="Database Filter Apply Hint">
+    <value>按 Enter 或点击列表外部以应用</value>
+  </data>
+  <data name="Database Filter Add Pattern Disabled">
+    <value>添加通配符模式暂未支持</value>
+  </data>
+  <data name="Database Filter Badge Tooltip">
+    <value>选择要显示的数据库</value>
+  </data>
+  <data name="Database Filter Status Shown">
+    <value>已显示 {0} 个数据库</value>
+  </data>
+  <data name="Database Filter Status Hidden All">
+    <value>已隐藏全部数据库</value>
+  </data>
+  <data name="Database Filter Load Failed">
+    <value>读取数据库列表失败：{0}</value>
+  </data>
 </root>

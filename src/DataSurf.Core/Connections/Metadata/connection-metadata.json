@@ -1,0 +1,1173 @@
+{
+  "schemaVersion": 1,
+  "generated": {
+    "tool": "tools/ConnectionMetadataGenerator",
+    "runtimeNote": "Build-time snapshot; the desktop runtime must not reflect over driver builders.",
+    "drivers": {
+      "postgres": "Npgsql 11.0.0",
+      "mysql": "MySqlConnector 2.6.2",
+      "sqlserver": "Microsoft.Data.SqlClient 7.1.2",
+      "sqlite": "Microsoft.Data.Sqlite 11.0.0",
+      "redis": "StackExchange.Redis 3.4.35"
+    }
+  },
+  "providers": {
+    "postgres": [
+      {
+        "keyword": "Application Name",
+        "description": "The optional application name parameter to be sent to the backend during connection initiation",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Array Nullability Mode",
+        "description": "Configure the way arrays of value types are returned when requested as object instances.",
+        "category": "Advanced",
+        "default": "Never",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Auto Prepare Min Usages",
+        "description": "The minimum number of usages an SQL statement is used before it's automatically prepared. Defaults to 5.",
+        "category": "Advanced",
+        "default": "5",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Cancellation Timeout",
+        "description": "After Command Timeout is reached (or user supplied cancellation token is cancelled) and command cancellation is attempted, Npgsql waits for this additional timeout (in milliseconds) before breaking the connection. Defaults to 2000, set to zero for infinity.",
+        "category": "Timeouts",
+        "default": "2000",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Channel Binding",
+        "description": "Controls whether channel binding is required, disabled or preferred, depending on server support.",
+        "category": "Security",
+        "default": "Prefer",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Check Certificate Revocation",
+        "description": "Whether to check the certificate revocation list during authentication.",
+        "category": "Security",
+        "default": "False",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Client Encoding",
+        "description": "Gets or sets the client_encoding parameter.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Command Timeout",
+        "description": "The time to wait (in seconds) while trying to execute a command before terminating the attempt and generating an error. Set to zero for infinity.",
+        "category": "Timeouts",
+        "default": "30",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Connection Idle Lifetime",
+        "description": "The time to wait before closing unused connections in the pool if the count of all connections exceeds MinPoolSize.",
+        "category": "Pooling",
+        "default": "300",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Connection Lifetime",
+        "description": "The total maximum lifetime of connections (in seconds).",
+        "category": "Pooling",
+        "default": "3600",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Connection Pruning Interval",
+        "description": "How many seconds the pool waits before attempting to prune idle connections that are beyond idle lifetime.",
+        "category": "Pooling",
+        "default": "10",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Database",
+        "description": "The PostgreSQL database to connect to.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Encoding",
+        "description": "Gets or sets the .NET encoding that will be used to encode/decode PostgreSQL string data.",
+        "category": "Connection",
+        "default": "UTF8",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Enlist",
+        "description": "Whether to enlist in an ambient TransactionScope.",
+        "category": "Connection",
+        "default": "True",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "GSS Encryption Mode",
+        "description": "Controls whether GSS encryption is required, disabled or preferred, depending on server support.",
+        "category": "Security",
+        "default": "Prefer",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Host",
+        "description": "The hostname or IP address of the PostgreSQL server to connect to.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Host Recheck Seconds",
+        "description": "Controls for how long the host's cached state will be considered as valid.",
+        "category": "Failover and load balancing",
+        "default": "10",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Include Error Detail",
+        "description": "When enabled, PostgreSQL error and notice details are included on PostgresException.Detail and PostgresNotice.Detail. These can contain sensitive data.",
+        "category": "Security",
+        "default": "False",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Include Failed Batched Command",
+        "description": "When enabled, failed batched commands are included on NpgsqlException.BatchCommand.",
+        "category": "Security",
+        "default": "False",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Include Realm",
+        "description": "The Kerberos realm to be used for authentication.",
+        "category": "Security",
+        "default": "True",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Keepalive",
+        "description": "The number of seconds of connection inactivity before Npgsql sends a keepalive query.",
+        "category": "Advanced",
+        "default": "0",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Kerberos Service Name",
+        "description": "The Kerberos service name to be used for authentication.",
+        "category": "Security",
+        "default": "postgres",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Load Balance Hosts",
+        "description": "Enables balancing between multiple hosts by round-robin.",
+        "category": "Failover and load balancing",
+        "default": "False",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Log Parameters",
+        "description": "When enabled, parameter values are logged when commands are executed. Defaults to false.",
+        "category": "Security",
+        "default": "False",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Max Auto Prepare",
+        "description": "The maximum number SQL statements that can be automatically prepared at any given point. Beyond this number the least-recently-used statement will be recycled. Zero (the default) disables automatic preparation.",
+        "category": "Advanced",
+        "default": "0",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Maximum Pool Size",
+        "description": "The maximum connection pool size.",
+        "category": "Pooling",
+        "default": "100",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Minimum Pool Size",
+        "description": "The minimum connection pool size.",
+        "category": "Pooling",
+        "default": "0",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "No Reset On Close",
+        "description": "If set to true, a pool connection's state won't be reset when it is closed (improves performance). Do not specify this unless you know what you're doing.",
+        "category": "Advanced",
+        "default": "False",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Options",
+        "description": "Set PostgreSQL configuration parameter default values for the connection.",
+        "category": "Advanced",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Passfile",
+        "description": "Path to a PostgreSQL password file (PGPASSFILE), from which the password would be taken.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Password",
+        "description": "The password to connect with.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Persist Security Info",
+        "description": "Gets or sets a Boolean value that indicates if security-sensitive information, such as the password, is not returned as part of the connection if the connection is open or has ever been in an open state.",
+        "category": "Security",
+        "default": "False",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Pooling",
+        "description": "Whether connection pooling should be used.",
+        "category": "Pooling",
+        "default": "True",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Port",
+        "description": "The TCP port of the PostgreSQL server.",
+        "category": "Connection",
+        "default": "5432",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Read Buffer Size",
+        "description": "Determines the size of the internal buffer Npgsql uses when reading. Increasing may improve performance if transferring large values from the database.",
+        "category": "Advanced",
+        "default": "8192",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Require Auth",
+        "description": "Controls the available authentication methods.",
+        "category": "Security",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Root Certificate",
+        "description": "Location of a CA certificate used to validate the server certificate.",
+        "category": "Security",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Search Path",
+        "description": "Gets or sets the schema search path.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Socket Receive Buffer Size",
+        "description": "Determines the size of socket receive buffer.",
+        "category": "Advanced",
+        "default": "0",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Socket Send Buffer Size",
+        "description": "Determines the size of socket send buffer.",
+        "category": "Advanced",
+        "default": "0",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "SSL Certificate",
+        "description": "Location of a client certificate to be sent to the server.",
+        "category": "Security",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "SSL Key",
+        "description": "Location of a client key for a client certificate to be sent to the server.",
+        "category": "Security",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "SSL Mode",
+        "description": "Controls whether SSL is required, disabled or preferred, depending on server support.",
+        "category": "Security",
+        "default": "Prefer",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "SSL Negotiation",
+        "description": "Controls how SSL encryption is negotiated with the server, if SSL is used.",
+        "category": "Security",
+        "default": "Postgres",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "SSL Password",
+        "description": "Password for a key for a client certificate.",
+        "category": "Security",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Target Session Attributes",
+        "description": "Determines the preferred PostgreSQL target server type.",
+        "category": "Failover and load balancing",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "TCP Keepalive",
+        "description": "Whether to use TCP keepalive with system defaults if overrides isn't specified.",
+        "category": "Advanced",
+        "default": "False",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "TCP Keepalive Interval",
+        "description": "The interval, in seconds, between when successive keep-alive packets are sent if no acknowledgement is received.",
+        "category": "Advanced",
+        "default": "0",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "TCP Keepalive Time",
+        "description": "The number of seconds of connection inactivity before a TCP keepalive query is sent.",
+        "category": "Advanced",
+        "default": "0",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Timeout",
+        "description": "The time to wait (in seconds) while trying to establish a connection before terminating the attempt and generating an error.",
+        "category": "Timeouts",
+        "default": "15",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Timezone",
+        "description": "Gets or sets the PostgreSQL session timezone, in Olson/IANA database format.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Username",
+        "description": "The username to connect with.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Write Buffer Size",
+        "description": "Determines the size of the internal buffer Npgsql uses when writing. Increasing may improve performance if transferring large values to the database.",
+        "category": "Advanced",
+        "default": "8192",
+        "isReadOnly": false
+      }
+    ],
+    "mysql": [
+      {
+        "keyword": "Allow Load Local Infile",
+        "description": "Allows the LOAD DATA LOCAL command to request files from the client.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Allow Public Key Retrieval",
+        "description": "Allows the client to automatically request the RSA public key from the server.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Allow User Variables",
+        "description": "Allows user-defined variables (prefixed with @) to be used in SQL statements.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Allow Zero DateTime",
+        "description": "Returns DATETIME fields as MySqlDateTime objects instead of DateTime objects.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Application Name",
+        "description": "Sets the program_name connection attribute passed to MySQL Server.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Auto Enlist",
+        "description": "Automatically enlists this connection in any active TransactionScope.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Cancellation Timeout",
+        "description": "The length of time (in seconds) to wait for a query to be canceled when MySqlCommand.CommandTimeout expires, or zero for no timeout.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Certificate File",
+        "description": "The path to a certificate file in PKCS #12 (.pfx) format containing a bundled Certificate and Private Key used for mutual authentication.",
+        "category": "TLS",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Certificate Password",
+        "description": "The password for the certificate specified using the Certificate File option.",
+        "category": "TLS",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Certificate Store Location",
+        "description": "Uses a certificate from the specified Certificate Store on the machine.",
+        "category": "TLS",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Certificate Thumbprint",
+        "description": "Specifies which certificate should be used from the certificate store specified in Certificate Store Location",
+        "category": "TLS",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Character Set",
+        "description": "",
+        "category": "Obsolete",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Connection Idle Timeout",
+        "description": "The amount of time (in seconds) that a connection can remain idle in the pool.",
+        "category": "Pooling",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Connection Lifetime",
+        "description": "The maximum lifetime (in seconds) for any connection, or 0 for no lifetime limit.",
+        "category": "Pooling",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Connection Protocol",
+        "description": "The protocol to use to connect to the MySQL Server.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Connection Reset",
+        "description": "Whether connections are reset when being retrieved from the pool.",
+        "category": "Pooling",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Connection Timeout",
+        "description": "The length of time (in seconds) to wait for a connection to the server before terminating the attempt and generating an error.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Convert Zero DateTime",
+        "description": "Whether invalid DATETIME fields should be converted to DateTime.MinValue.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Database",
+        "description": "The case-sensitive name of the initial database to use",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "DateTime Kind",
+        "description": "The DateTimeKind to use when deserializing DATETIME values.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Default Command Timeout",
+        "description": "The length of time (in seconds) each command can execute before the query is cancelled on the server, or zero to disable timeouts.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "DNS Check Interval",
+        "description": "The number of seconds between checks for DNS changes.",
+        "category": "Pooling",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Force Synchronous",
+        "description": "Forces all async methods to execute synchronously.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "GUID Format",
+        "description": "Determines which column type (if any) should be read as a Guid.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Ignore Command Transaction",
+        "description": "Does not check the MySqlCommand.Transaction property for validity when executing a command.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Ignore Prepare",
+        "description": "Ignores calls to MySqlCommand.Prepare and PrepareAsync.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Interactive Session",
+        "description": "Instructs the MySQL server that this is an interactive session.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Keep Alive",
+        "description": "TCP Keepalive idle time (in seconds), or 0 to use OS defaults.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Load Balance",
+        "description": "Specifies how load is distributed across backend servers.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Maximum Pool Size",
+        "description": "The maximum number of connections allowed in the pool.",
+        "category": "Pooling",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Minimum Pool Size",
+        "description": "The minimum number of connections to leave in the pool if Connection Idle Timeout is reached.",
+        "category": "Pooling",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "No Backslash Escapes",
+        "description": "Doesn't escape backslashes in string parameters. For use with the NO_BACKSLASH_ESCAPES MySQL server mode.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Old Guids",
+        "description": "",
+        "category": "Obsolete",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Password",
+        "description": "The password for the MySQL user.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Persist Security Info",
+        "description": "Preserves security-sensitive information in the connection string retrieved from any open MySqlConnection.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Pipe Name",
+        "description": "The name of the Windows named pipe to use to connect to the server.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Pipelining",
+        "description": "Enables query pipelining.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Pooling",
+        "description": "Enables connection pooling.",
+        "category": "Pooling",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Port",
+        "description": "The TCP port on which MySQL Server is listening for connections.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Server",
+        "description": "The host name or network address of the MySQL Server to which to connect.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Server Redirection Mode",
+        "description": "Whether to use server redirection.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Server RSA Public Key File",
+        "description": "The path to a file containing the server's RSA public key.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Server SPN",
+        "description": "The server’s Service Principal Name (for auth_gssapi_client authentication).",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Skip Certificate Revocation Check",
+        "description": "Turns off the TLS certificate revocation check when using VerifyFull. This allows a connection to be made even when revocation status can't be determined, but it also means revoked certificates may not be detected. All other checks are still performed. Intended for private clouds that don't use revocation.",
+        "category": "TLS",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "SSL CA",
+        "description": "The path to a CA certificate file in a PEM Encoded (.pem) format.",
+        "category": "TLS",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "SSL Cert",
+        "description": "The path to the client’s SSL certificate file in PEM format.",
+        "category": "TLS",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "SSL Key",
+        "description": "The path to the client’s SSL private key in PEM format.",
+        "category": "TLS",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "SSL Mode",
+        "description": "Whether to use SSL/TLS when connecting to the MySQL server.",
+        "category": "TLS",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "TLS Cipher Suites",
+        "description": "The TLS cipher suites which may be used during TLS negotiation.",
+        "category": "TLS",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "TLS Version",
+        "description": "The TLS versions which may be used during TLS negotiation.",
+        "category": "TLS",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Treat Tiny As Boolean",
+        "description": "Returns TINYINT(1) fields as Boolean values.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Use Affected Rows",
+        "description": "Report changed rows instead of found rows.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Use Compression",
+        "description": "Compress packets sent to and from the server.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Use XA Transactions",
+        "description": "Use XA transactions to implement System.Transactions distributed transactions.",
+        "category": "Other",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "User ID",
+        "description": "The MySQL user ID.",
+        "category": "Connection",
+        "default": "",
+        "isReadOnly": false
+      }
+    ],
+    "sqlserver": [
+      {
+        "keyword": "Application Intent",
+        "description": "Declares the application workload type when connecting to a server.",
+        "category": "Initialization",
+        "default": "ReadWrite",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Application Name",
+        "description": "The name of the application.",
+        "category": "Context",
+        "default": "Core Microsoft SqlClient Data Provider",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "AttachDbFilename",
+        "description": "The name of the primary file, including the full path name, of an attachable database.",
+        "category": "Source",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Attestation Protocol",
+        "description": "Specifies an attestation protocol for its corresponding enclave attestation service.",
+        "category": "Security",
+        "default": "NotSpecified",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Authentication",
+        "description": "Specifies the method of authenticating with SQL Server.",
+        "category": "Security",
+        "default": "NotSpecified",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Column Encryption Setting",
+        "description": "Default column encryption setting for all the commands on the connection.",
+        "category": "Security",
+        "default": "Disabled",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Command Timeout",
+        "description": "Time to wait for command to execute.",
+        "category": "Initialization",
+        "default": "30",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Connect Retry Count",
+        "description": "Number of attempts to restore connection.",
+        "category": "Connection Resiliency",
+        "default": "1",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Connect Retry Interval",
+        "description": "Delay between attempts to restore connection.",
+        "category": "Connection Resiliency",
+        "default": "10",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Connect Timeout",
+        "description": "The length of time (in seconds) to wait for a connection to the server before terminating the attempt and generating an error.",
+        "category": "Initialization",
+        "default": "15",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Connection Idle Timeout",
+        "description": "The maximum amount of time (in seconds) a connection can sit unused (idle) in the pool before it is discarded when legacy idle-timeout behavior is disabled. A value of 0 disables idle expiration.",
+        "category": "Pooling",
+        "default": "300",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "ConnectionString",
+        "description": "",
+        "category": "Misc",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Current Language",
+        "description": "The SQL Server Language record name.",
+        "category": "Initialization",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Data Source",
+        "description": "Indicates the name of the data source to connect to.",
+        "category": "Source",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Enclave Attestation Url",
+        "description": "Specifies an endpoint of an enclave attestation service, which will be used to verify whether the enclave, configured in the SQL Server instance for computations on database columns encrypted using Always Encrypted, is valid and secure.",
+        "category": "Security",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Encrypt",
+        "description": "When true, SQL Server uses SSL encryption for all data sent between the client and server if the server has a certificate installed.",
+        "category": "Security",
+        "default": "True",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Enlist",
+        "description": "Sessions in a Component Services (or MTS, if you are using Microsoft Windows NT) environment should automatically be enlisted in a global transaction where required.",
+        "category": "Pooling",
+        "default": "True",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Failover Partner",
+        "description": "The name or network address of the instance of SQL Server that acts as a failover partner.",
+        "category": "Source",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Failover Partner SPN",
+        "description": "The service principal name (SPN) of the failover partner.",
+        "category": "Source",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Host Name In Certificate",
+        "description": "The hostname to be expected in the server's certificate when encryption is negotiated, if it's different from the default value derived from Addr/Address/Server.",
+        "category": "Security",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Initial Catalog",
+        "description": "The name of the initial catalog or database in the data source.",
+        "category": "Source",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Integrated Security",
+        "description": "Whether the connection is to be a secure connection or not.",
+        "category": "Security",
+        "default": "False",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "IP Address Preference",
+        "description": "Specifies an IP address preference when connecting to SQL instances.",
+        "category": "Security",
+        "default": "IPv4First",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Load Balance Timeout",
+        "description": "The minimum amount of time (in seconds) for this connection to live in the pool before being destroyed.",
+        "category": "Pooling",
+        "default": "0",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Max Pool Size",
+        "description": "The maximum number of connections allowed in the pool.",
+        "category": "Pooling",
+        "default": "100",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Min Pool Size",
+        "description": "The minimum number of connections allowed in the pool.",
+        "category": "Pooling",
+        "default": "0",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Multi Subnet Failover",
+        "description": "If your application is connecting to a high-availability, disaster recovery (AlwaysOn) availability group (AG) on different subnets, MultiSubnetFailover=Yes configures SqlConnection to provide faster detection of and connection to the (currently) active server.",
+        "category": "Source",
+        "default": "False",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Multiple Active Result Sets",
+        "description": "When true, multiple result sets can be returned and read from one connection.",
+        "category": "Advanced",
+        "default": "False",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Packet Size",
+        "description": "Size in bytes of the network packets used to communicate with an instance of SQL Server.",
+        "category": "Advanced",
+        "default": "8000",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Password",
+        "description": "Indicates the password to be used when connecting to the data source.",
+        "category": "Security",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Persist Security Info",
+        "description": "When false, security-sensitive information, such as the password, is not returned as part of the connection if the connection is open or has ever been in an open state.",
+        "category": "Security",
+        "default": "False",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Pool Blocking Period",
+        "description": "Defines the blocking period behavior for a connection pool.",
+        "category": "Pooling",
+        "default": "Auto",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Pooling",
+        "description": "When true, the connection object is drawn from the appropriate pool, or if necessary, is created and added to the appropriate pool.",
+        "category": "Pooling",
+        "default": "True",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Replication",
+        "description": "Used by SQL Server in Replication.",
+        "category": "Replication",
+        "default": "False",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Server Certificate",
+        "description": "The path to a certificate file to match against the SQL Server TLS/SSL certificate.",
+        "category": "Security",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Server SPN",
+        "description": "The service principal name (SPN) of the server.",
+        "category": "Source",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Transaction Binding",
+        "description": "Indicates binding behavior of connection to a System.Transactions Transaction when enlisted.",
+        "category": "Advanced",
+        "default": "Implicit Unbind",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Trust Server Certificate",
+        "description": "When true (and encrypt=true), SQL Server uses SSL encryption for all data sent between the client and server without validating the server certificate.",
+        "category": "Security",
+        "default": "False",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Type System Version",
+        "description": "Indicates which server type system the provider will expose through the DataReader.",
+        "category": "Advanced",
+        "default": "Latest",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "User ID",
+        "description": "Indicates the user ID to be used when connecting to the data source.",
+        "category": "Security",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "User Instance",
+        "description": "Indicates whether the connection will be re-directed to connect to an instance of SQL Server running under the user's account.",
+        "category": "Source",
+        "default": "False",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Workstation ID",
+        "description": "The name of the workstation connecting to SQL Server.",
+        "category": "Context",
+        "default": "",
+        "isReadOnly": false
+      }
+    ],
+    "sqlite": [
+      {
+        "keyword": "Cache",
+        "description": "",
+        "category": "Misc",
+        "default": "Default",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "ConnectionString",
+        "description": "",
+        "category": "Misc",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Data Source",
+        "description": "",
+        "category": "Misc",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "DataSource",
+        "description": "",
+        "category": "Misc",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Default Timeout",
+        "description": "",
+        "category": "Misc",
+        "default": "30",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "DefaultTimeout",
+        "description": "",
+        "category": "Misc",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Foreign Keys",
+        "description": "",
+        "category": "Misc",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "ForeignKeys",
+        "description": "",
+        "category": "Misc",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Mode",
+        "description": "",
+        "category": "Misc",
+        "default": "ReadWriteCreate",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Password",
+        "description": "",
+        "category": "Misc",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Pooling",
+        "description": "",
+        "category": "Misc",
+        "default": "True",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Recursive Triggers",
+        "description": "",
+        "category": "Misc",
+        "default": "False",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "RecursiveTriggers",
+        "description": "",
+        "category": "Misc",
+        "default": "",
+        "isReadOnly": false
+      },
+      {
+        "keyword": "Vfs",
+        "description": "",
+        "category": "Misc",
+        "default": "",
+        "isReadOnly": false
+      }
+    ],
+    "redis": []
+  }
+}

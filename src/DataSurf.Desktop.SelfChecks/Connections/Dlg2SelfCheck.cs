@@ -305,6 +305,13 @@ internal static class Dlg2SelfCheck
             dialog.SelectAdvancedRowForTest(0);
         }
 
+        // 高级页默认选第一条有驱动说明的属性行，便于截图渲染描述区；
+        // selected-advanced 由状态链自行落位，不在此覆盖。
+        if (page == 4 && !state.Equals("selected-advanced", StringComparison.OrdinalIgnoreCase))
+        {
+            dialog.SelectFirstDocumentedPropertyForTest();
+        }
+
         await Task.Delay(300);
         await RenderAsync(dialog, shotPath, scale, page, scrollToEnd);
         Console.WriteLine("SHOT=" + shotPath + " dlg2 page=" + page + " scale=" + scale);

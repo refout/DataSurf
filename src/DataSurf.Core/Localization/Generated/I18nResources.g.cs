@@ -1468,6 +1468,12 @@ internal static partial class I18nResources
             ["Proxy Group Title"] = "Proxy",
             ["Proxy Host"] = "Proxy host:",
             ["Proxy Port"] = "Proxy port:",
+            ["Database Filter Apply Hint"] = "Press Enter or click outside the list to apply",
+            ["Database Filter Add Pattern Disabled"] = "Adding wildcard patterns is not supported yet",
+            ["Database Filter Badge Tooltip"] = "Choose databases to show",
+            ["Database Filter Status Shown"] = "{0} databases shown",
+            ["Database Filter Status Hidden All"] = "All databases hidden",
+            ["Database Filter Load Failed"] = "Failed to load databases: {0}",
         };
 
     /// <summary>ZhCn 静态资源字典；运行时零反射。</summary>
@@ -2930,6 +2936,12 @@ internal static partial class I18nResources
             ["Proxy Group Title"] = "代理",
             ["Proxy Host"] = "代理主机：",
             ["Proxy Port"] = "代理端口：",
+            ["Database Filter Apply Hint"] = "按 Enter 或点击列表外部以应用",
+            ["Database Filter Add Pattern Disabled"] = "添加通配符模式暂未支持",
+            ["Database Filter Badge Tooltip"] = "选择要显示的数据库",
+            ["Database Filter Status Shown"] = "已显示 {0} 个数据库",
+            ["Database Filter Status Hidden All"] = "已隐藏全部数据库",
+            ["Database Filter Load Failed"] = "读取数据库列表失败：{0}",
         };
 }
 
