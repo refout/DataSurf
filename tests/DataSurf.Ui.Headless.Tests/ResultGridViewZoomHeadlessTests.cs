@@ -10,7 +10,7 @@ using DataSurf.Desktop.Schema.Tree;
 namespace DataSurf.Ui.Headless.Tests;
 
 /// <summary>
-/// IDE 缩放无头回归：网格行高、表头、类型字形字号、排序标记字号、列宽估算与结构树行高
+/// IDE 缩放无头回归：网格行高、表头、类型字形字号、排序级别号字号、列宽估算与结构树行高
 /// 全部按「基值 × 系数」重排版；字号与行高同比例放大，比例不劣化。
 /// </summary>
 public sealed class ResultGridViewZoomHeadlessTests
@@ -47,7 +47,7 @@ public sealed class ResultGridViewZoomHeadlessTests
         double RowHeight,
         double HeaderHeight,
         double GlyphFontSize,
-        double SortMarkerFontSize,
+        double LevelNumberFontSize,
         double EstimatedWidth,
         double CellFontSize);
 
@@ -76,15 +76,15 @@ public sealed class ResultGridViewZoomHeadlessTests
     }
 
     [Theory]
-    [InlineData(100, 28, 26, 9, 9, 170, 12)]
-    [InlineData(150, 42, 39, 13.5, 13.5, 255, 18)]
-    [InlineData(200, 56, 52, 18, 18, 340, 24)]
+    [InlineData(100, 28, 26, 9, 13, 170, 12)]
+    [InlineData(150, 42, 39, 13.5, 19.5, 255, 18)]
+    [InlineData(200, 56, 52, 18, 26, 340, 24)]
     public async Task GridLayoutScalesByFactor(
         int percent,
         double rowHeight,
         double headerHeight,
         double glyphFontSize,
-        double sortMarkerFontSize,
+        double levelNumberFontSize,
         double estimatedWidth,
         double cellFontSize)
     {
@@ -104,7 +104,7 @@ public sealed class ResultGridViewZoomHeadlessTests
         Assert.Equal(rowHeight, snapshot.RowHeight, 6);
         Assert.Equal(headerHeight, snapshot.HeaderHeight, 6);
         Assert.Equal(glyphFontSize, snapshot.GlyphFontSize, 6);
-        Assert.Equal(sortMarkerFontSize, snapshot.SortMarkerFontSize, 6);
+        Assert.Equal(levelNumberFontSize, snapshot.LevelNumberFontSize, 6);
         Assert.Equal(estimatedWidth, snapshot.EstimatedWidth, 6);
         Assert.Equal(cellFontSize, snapshot.CellFontSize, 6);
     }

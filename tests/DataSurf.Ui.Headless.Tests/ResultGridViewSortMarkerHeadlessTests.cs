@@ -116,7 +116,7 @@ public sealed class ResultGridViewSortMarkerHeadlessTests
     }
 
     [Fact]
-    public async Task 双键按ORDERBY位置标1和2且数字跟随箭头字号()
+    public async Task 双键按ORDERBY位置标1和2且数字跟随列名字号()
     {
         var session = HeadlessFixture.Session;
         var report = await session.Dispatch(
@@ -131,7 +131,7 @@ public sealed class ResultGridViewSortMarkerHeadlessTests
                 {
                     First = Inspect(grid.SortSlotContentForTest(0)),
                     Second = Inspect(grid.SortSlotContentForTest(1)),
-                    FontSize = ResultGridView.SortMarkerFontSize,
+                    FontSize = ResultGridView.HeaderLabelFontSize,
                 };
             },
             CancellationToken.None);
