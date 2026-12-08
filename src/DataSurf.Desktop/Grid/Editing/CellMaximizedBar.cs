@@ -41,10 +41,10 @@ internal sealed class CellMaximizedBar : StackPanel
         Background = Palette.SurfaceAlt;
         Margin = new Thickness(10, 4, 10, 4);
 
-        var previous = NavButton("‹ 上一条", () => Previous?.Invoke());
-        var next = NavButton("下一条 ›", () => Next?.Invoke());
-        var first = NavButton("首条", () => First?.Invoke());
-        var last = NavButton("末条", () => Last?.Invoke());
+        var previous = NavButton("chevron-left", "上一条", () => Previous?.Invoke());
+        var next = NavButton("chevron-right", "下一条", () => Next?.Invoke());
+        var first = NavButton(null, "首条", () => First?.Invoke());
+        var last = NavButton(null, "末条", () => Last?.Invoke());
 
         _layout.Click += (_, _) => ToggleLayout?.Invoke();
         _hideDeleted.IsCheckedChanged += (_, _) => HideDeletedToggled?.Invoke(_hideDeleted.IsChecked == true);
@@ -88,9 +88,21 @@ internal sealed class CellMaximizedBar : StackPanel
         set => _layout.Content = value ? "面板：底部" : "面板：右侧";
     }
 
-    private static Button NavButton(string content, Action handler)
+    private static Button NavButton(string? iconName, string label, Action handler)
     {
-        var button = new Button { Content = content, FontSize = 11, MinHeight = 28 };
+        var panel = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 4,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        if (iconName is not null)
+        {
+            panel.Children.Add(Icons.View(iconName, 11, Palette.Muted));
+        }
+
+        panel.Children.Add(new TextBlock { Text = label, FontSize = 11, VerticalAlignment = VerticalAlignment.Center });
+        var button = new Button { Content = panel, FontSize = 11, MinHeight = 28 };
         button.Click += (_, _) => handler();
         return button;
     }

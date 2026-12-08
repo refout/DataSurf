@@ -231,83 +231,50 @@ internal sealed partial class ResultGridView
         return slot;
     }
 
-    /// <summary>未排序态的排序标记：上下两枚小实心三角，低对比常显；几何口径见 <see cref="HeaderIconMetrics"/>。</summary>
+    /// <summary>未排序态的排序标记：上下两枚 Fluent 排序箭头叠放，低对比常显；弱化不透明度见 <see cref="HeaderIconMetrics"/>。</summary>
     private static Control SortMarkerIdle()
     {
-        var (up, down) = HeaderIconMetrics.IdleTriangleLayout();
-        var fill = new SolidColorBrush(Palette.Text.Color) { Opacity = HeaderIconMetrics.IdleOpacity };
-        return new Avalonia.Controls.Shapes.Path
+        var half = UiScale.Apply(6, ZoomPercent);
+        return new StackPanel
         {
-            Tag = "sort-idle",
-            Data = Geometry.Parse(IdleTrianglePath(up, down)),
-            Fill = fill,
+            Orientation = Orientation.Vertical,
+            Spacing = 0,
             Width = HeaderIconBoxSize,
             Height = HeaderIconBoxSize,
-            Stretch = Stretch.Fill,
+            Opacity = HeaderIconMetrics.IdleOpacity,
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Center,
+            Tag = "sort-idle",
+            Children =
+            {
+                Icons.View("sort-up", half, Palette.Text),
+                Icons.View("sort-down", half, Palette.Text),
+            },
         };
     }
 
-    /// <summary>由两枚三角的基准矩形拼出未排序槽的矢量路径（12×12 坐标空间）。</summary>
-    private static string IdleTrianglePath(HeaderIconMetrics.Box up, HeaderIconMetrics.Box down)
-    {
-        static string Fmt(double value) => value.ToString(CultureInfo.InvariantCulture);
-        var upApex = (X: Fmt(up.X + up.Width / 2d), Y: Fmt(up.Y));
-        var upLeft = (X: Fmt(up.X), Y: Fmt(up.Y + up.Height));
-        var upRight = (X: Fmt(up.X + up.Width), Y: Fmt(up.Y + up.Height));
-        var downLeft = (X: Fmt(down.X), Y: Fmt(down.Y));
-        var downRight = (X: Fmt(down.X + down.Width), Y: Fmt(down.Y));
-        var downApex = (X: Fmt(down.X + down.Width / 2d), Y: Fmt(down.Y + down.Height));
-        return $"M{upApex.X},{upApex.Y} L{upLeft.X},{upLeft.Y} L{upRight.X},{upRight.Y} Z " +
-               $"M{downLeft.X},{downLeft.Y} L{downRight.X},{downRight.Y} L{downApex.X},{downApex.Y} Z";
-    }
-
-    /// <summary>
-    /// 漏斗矢量路径（原样取自 `intellij.database.jar` 内 `icons/funnel-gray.svg` /
-    /// `funnel-hover.svg` / `funnel-selected.svg` 的 Union 轮廓，16×16 视框）：
-    /// 顶边宽、腰内收、底部竖柄；渲染时由 12×12 方框等比拉伸。真实 SVG 为填充剪影、未使用 stroke，
-    /// 描边线宽未取到，不在代码里臆造（见 PR 未证实清单）。
-    /// </summary>
-    private const string FunnelPathData =
-        "M14 2H2V2.85714L6.5 8V14H9.5V8L14 2.85714V2Z";
-
     /// <summary>
     /// 按生效 / 悬停态刷新漏斗图标与浅底：未激活取灰色 50% 填充，悬停提到 90%，筛选生效取主题强调色 100%；
-    /// 填充不透明度口径见 <see cref="HeaderIconMetrics"/>，路径为 SVG 原轮廓等比缩放。
+    /// 填充不透明度口径见 <see cref="HeaderIconMetrics"/>，字形走 FluentIcons 填充剪影。
     /// </summary>
     private static void ApplyFunnelVisual(Button filter, bool active, bool hover)
     {
-        var baseBrush = active ? Palette.Accent : Palette.Muted;
+        var brush = active ? Palette.Accent : Palette.Muted;
         var opacity = active
             ? HeaderIconMetrics.FunnelActiveOpacity
             : hover
                 ? HeaderIconMetrics.FunnelHoverOpacity
                 : HeaderIconMetrics.FunnelIdleOpacity;
-        var funnel = new Avalonia.Controls.Shapes.Path
-        {
-            Tag = "filter-funnel",
-            Data = Geometry.Parse(FunnelPathData),
-            Fill = new SolidColorBrush(baseBrush.Color) { Opacity = opacity },
-            Width = HeaderIconBoxSize,
-            Height = HeaderIconBoxSize,
-            Stretch = Stretch.Fill,
-            VerticalAlignment = VerticalAlignment.Center,
-            HorizontalAlignment = HorizontalAlignment.Center,
-        };
+        var funnel = Icons.Solid("filter", HeaderIconBoxSize, brush);
+        funnel.Opacity = opacity;
+        funnel.Tag = "filter-funnel";
         filter.Content = funnel;
         filter.Background = hover ? Palette.RowHover : Brushes.Transparent;
         filter.CornerRadius = new CornerRadius(HeaderIconMetrics.FunnelHoverCornerRadius);
     }
 
-    /// <summary>升序箭头路径（12×12 坐标空间，尖端朝上）。</summary>
-    private const string SortArrowUpPathData = "M6,3 L3,9 L9,9 Z";
-
-    /// <summary>降序箭头路径（12×12 坐标空间，尖端朝下）。</summary>
-    private const string SortArrowDownPathData = "M3,3 L9,3 L6,9 Z";
-
     /// <summary>
-    /// 排序指示：升序画向上实心三角，降序画向下实心三角。级别号仅在多键排序时挂在箭头右侧：
+    /// 排序指示：升序画向上箭头，降序画向下箭头。级别号仅在多键排序时挂在箭头右侧：
     /// 单键排序（<paramref name="level"/> 为 null）只返回箭头，不画数字；多键按 ORDER BY 位置标 1、2……
     /// 级别号字号跟随列名字号、同基线排列，箭头仍收在 12×12 方框内。
     /// </summary>
@@ -315,20 +282,9 @@ internal sealed partial class ResultGridView
     /// <param name="level">级别号；null 表示单键排序，不画级别号。</param>
     private static Control SortIndicator(bool descending, int? level)
     {
-        var arrow = new Avalonia.Controls.Shapes.Path
-        {
-            Tag = "sort-arrow",
-            Data = Geometry.Parse(descending ? SortArrowDownPathData : SortArrowUpPathData),
-            Fill = Palette.Accent,
-            Width = HeaderIconBoxSize,
-            Height = HeaderIconBoxSize,
-            Stretch = Stretch.Fill,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
+        var arrow = Icons.View(descending ? "sort-down" : "sort-up", HeaderIconBoxSize, Palette.Accent);
+        arrow.Tag = "sort-arrow";
 
-        // 未证实：升 / 降序箭头的 SVG 路径与三角底宽 / 矢高未取到。反编译 `icons/DatabaseIcons.class`
-        // 字段仅有 SortedSet / SortedSetKey，无升 / 降序箭头常量；平台 `general/arrowUp.svg` / `arrowDown.svg`
-        // 的挂接点未定位到结果表头。当前仅按 12×12 方框居中放置方向三角，不另编已实测的像素值。
         if (level is null)
         {
             return arrow;

@@ -5,7 +5,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DataSurf.Abstractions;
 using DataSurf.Desktop.Grid.View;
-using Path = Avalonia.Controls.Shapes.Path;
+using FluentIcons.Avalonia.Fluent;
 
 namespace DataSurf.Ui.Headless.Tests;
 
@@ -58,7 +58,7 @@ public sealed class ResultGridViewSortMarkerHeadlessTests
         var all = new[] { content }.Concat(content.GetVisualDescendants());
         foreach (var node in all)
         {
-            if (node is Path path && (string?)path.Tag == "sort-arrow")
+            if (node is FluentIcon icon && icon.Tag as string == "sort-arrow")
             {
                 hasArrow = true;
             }
