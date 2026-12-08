@@ -239,7 +239,7 @@ public sealed partial class UiSettings
     // ---- D23 ----
 
     /// <summary>
-    /// 分页控件位置：gridBottom / gridLeft / gridRight / editorToolbar；
+    /// 分页控件位置：gridCenter / gridLeft / gridRight / editorToolbar；
     /// 读取时归一化，非法值回落默认的 gridRight（网格右下角浮动）。
     /// </summary>
     public string PagingControlPosition { get; set; } = "gridRight";
@@ -747,9 +747,14 @@ public sealed partial class UiSettings
         }
     }
 
+    /// <summary>
+    /// 分页位置串归一化。旧版贴底居中写成 <c>gridBottom</c>，现按 DataGrip 口径归到右下角浮动；
+    /// 显式居中改用 <c>gridCenter</c>，两个值不再互相覆盖。
+    /// </summary>
     private static string NormalizePagingPosition(string? raw) => (raw ?? string.Empty).ToLowerInvariant() switch
     {
-        "gridbottom" => "gridBottom",
+        "gridbottom" => "gridRight",
+        "gridcenter" => "gridCenter",
         "gridleft" => "gridLeft",
         "gridright" => "gridRight",
         "editortoolbar" => "editorToolbar",

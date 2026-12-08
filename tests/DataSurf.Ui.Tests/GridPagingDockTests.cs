@@ -6,13 +6,20 @@ namespace DataSurf.Ui.Tests;
 public sealed class GridPagingDockTests
 {
     [Theory]
-    [InlineData("gridBottom", FloatingPagingDock.GridCenter)]
+    [InlineData("gridCenter", FloatingPagingDock.GridCenter)]
     [InlineData("gridLeft", FloatingPagingDock.GridLeft)]
     [InlineData("gridRight", FloatingPagingDock.GridRight)]
     [InlineData("editorToolbar", FloatingPagingDock.EditorToolbar)]
     public void DockFromSettingMapsKnownPositions(string setting, FloatingPagingDock expected)
     {
         Assert.Equal(expected, ResultGridView.DockFromSetting(setting));
+    }
+
+    /// <summary>旧版的贴底居中串 gridBottom 归到右下角：DataGrip 的浮层默认贴右下，旧值不再代表当前落点。</summary>
+    [Fact]
+    public void LegacyGridBottomMapsToGridRight()
+    {
+        Assert.Equal(FloatingPagingDock.GridRight, ResultGridView.DockFromSetting("gridBottom"));
     }
 
     [Theory]
@@ -27,9 +34,18 @@ public sealed class GridPagingDockTests
     [Fact]
     public void SettingFromDockRoundTripsAllKnownDocks()
     {
-        Assert.Equal("gridBottom", ResultGridView.SettingFromDock(FloatingPagingDock.GridCenter));
+        Assert.Equal("gridCenter", ResultGridView.SettingFromDock(FloatingPagingDock.GridCenter));
         Assert.Equal("gridLeft", ResultGridView.SettingFromDock(FloatingPagingDock.GridLeft));
         Assert.Equal("gridRight", ResultGridView.SettingFromDock(FloatingPagingDock.GridRight));
         Assert.Equal("editorToolbar", ResultGridView.SettingFromDock(FloatingPagingDock.EditorToolbar));
+    }
+
+    /// <summary>显式居中写出的 gridCenter 读回仍是居中，不被旧值兼容规则改成右下角。</summary>
+    [Fact]
+    public void ExplicitCenterSurvivesRoundTrip()
+    {
+        var setting = ResultGridView.SettingFromDock(FloatingPagingDock.GridCenter);
+
+        Assert.Equal(FloatingPagingDock.GridCenter, ResultGridView.DockFromSetting(setting));
     }
 }
