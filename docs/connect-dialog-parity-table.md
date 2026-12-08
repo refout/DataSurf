@@ -6,6 +6,8 @@
 
 证据引用格式：`jar 名 · 类全名 · 方法/字段 · 反编译文件:行号`，行号以本机反编译产物为准；每条附 evidence id（见文末「附录 A 证据 id 清单」）。反编译产物目录：`C:\Users\xizxi\Apps\CraftAnything\_vf_out`（外壳类）、`C:\Users\xizxi\Apps\CraftAnything\_vf_out2`（其余类）。
 
+交互态（悬停/按下/禁用/焦点环/选中/只读）专项审计见 [connect-dialog-interaction-states.md](connect-dialog-interaction-states.md)，含 27 条对照表、取证手法与截图清单。
+
 ## 1. 外壳与左侧列表
 
 | 控件 | DataGrip 值（evidence id / 源码:行号） | 我们的实现（文件/常量） | 差异 |
