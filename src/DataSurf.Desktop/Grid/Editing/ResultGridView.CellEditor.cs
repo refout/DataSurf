@@ -73,6 +73,7 @@ internal sealed partial class ResultGridView
                 FontFamily = MonoFamily,
                 PlaceholderText = ValueRules.Example(shape),
                 Text = cell.Text,
+                VerticalAlignment = VerticalAlignment.Center,
             };
             _box.TextChanged += (_, _) =>
             {
@@ -81,20 +82,27 @@ internal sealed partial class ResultGridView
                 ToolTip.SetTip(_box, problem ?? ValueRules.Example(shape));
             };
 
-            var nullButton = new Button { Content = "NULL", Padding = new Thickness(8, 2) };
+            var nullButton = new Button
+            {
+                Content = "NULL",
+                Padding = new Thickness(8, 2),
+                VerticalAlignment = VerticalAlignment.Center,
+            };
             nullButton.Click += (_, _) => _box.Text = "NULL";
-            var emptyButton = new Button { Content = Ui.T("Grid Empty String Button"), Padding = new Thickness(8, 2) };
+            var emptyButton = new Button
+            {
+                Content = Ui.T("Grid Empty String Button"),
+                Padding = new Thickness(8, 2),
+                VerticalAlignment = VerticalAlignment.Center,
+            };
             emptyButton.Click += (_, _) => _box.Text = string.Empty;
             var actions = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
                 Spacing = 6,
+                VerticalAlignment = VerticalAlignment.Center,
                 Children = { nullButton, emptyButton },
             };
-
-            var root = new DockPanel();
-            DockPanel.SetDock(actions, Dock.Top);
-            root.Children.Add(actions);
 
             var blob = row.Current(index) as byte[];
             if (shape == ValueShape.Binary && blob is not null)
@@ -105,19 +113,22 @@ internal sealed partial class ResultGridView
                     VerticalAlignment = VerticalAlignment.Center,
                     Foreground = Palette.Muted,
                 };
-                var save = new Button { Content = Ui.T("Save As…"), Padding = new Thickness(8, 2) };
-                save.Click += async (_, _) => await SaveBlobAsync(blob);
-                var blobBar = new StackPanel
+                var save = new Button
                 {
-                    Orientation = Orientation.Horizontal,
-                    Spacing = 6,
-                    Margin = new Thickness(0, 0, 0, 4),
-                    Children = { size, save },
+                    Content = Ui.T("Save As…"),
+                    Padding = new Thickness(8, 2),
+                    VerticalAlignment = VerticalAlignment.Center,
                 };
-                DockPanel.SetDock(blobBar, Dock.Top);
-                root.Children.Add(blobBar);
+                save.Click += async (_, _) => await SaveBlobAsync(blob);
+                actions.Children.Add(size);
+                actions.Children.Add(save);
             }
 
+            var root = new DockPanel();
+            // 候选与编辑框同一行：候选贴右、编辑框填左侧剩余宽度；行高只有一格时上下不再叠压，
+            // 不靠压低整体透明度遮重影。
+            DockPanel.SetDock(actions, Dock.Right);
+            root.Children.Add(actions);
             root.Children.Add(_box);
             Content = root;
             SyncBox(cell);
