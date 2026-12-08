@@ -53,8 +53,10 @@
 | 终极锁标记 | `lock-ultimate.svg` | `icons/lockUltimate.svg` | `DatabaseIcons` |
 | 盾牌（SSL / 安全） | `shield-blue.svg` | `icons/shieldBlue.svg` | `DatabaseIcons` |
 | 外部跳转箭头（字段右侧外链） | `field-external-link.svg` | `icons/external_link_arrow.svg` | `DataSourceScopeEditorTree.java:731`（`DatabaseIcons.External_link_arrow`） |
-| 筛选器（未激活 / 灰） | `filter-gray.svg` | `icons/funnel-gray.svg` | `DatabaseIcons` |
-| 筛选器（选中） | `filter-selected.svg` | `icons/funnel-selected.svg` | `DatabaseIcons` |
+| 筛选器（未激活 / 灰） | `filter-gray.svg` | `icons/funnel-gray.svg` | `DatabaseIcons.FunnelGray`（`icons/DatabaseIcons.class` 字段常量取证）；16×16 填充剪影，`fill="#7F8B91" fill-opacity="0.5"`，无 stroke |
+| 筛选器（悬停） | `filter-hover.svg` | `icons/funnel-hover.svg` | `DatabaseIcons.FunnelHover`；同轮廓，`fill="#7F8B91" fill-opacity="0.9"`，无 stroke |
+| 筛选器（选中） | `filter-selected.svg` | `icons/funnel-selected.svg` | `DatabaseIcons.FunnelSelected`；同轮廓，`fill="#40B6E0"`，fill-opacity 1.0，无 stroke |
+| 排序占位 / 多键标记 | `sortedSet.svg` / `sortedSetKey.svg` | `icons/sortedSet.svg` / `icons/sortedSetKey.svg` | `DatabaseIcons.SortedSet` / `DatabaseIcons.SortedSetKey`；16×16，`fill="#9AA7B0"` |
 | 数据源管理入口 | `manage-data-sources.svg` | `icons/manageDataSources.svg` | `DatabaseIcons` |
 | 内省级别 · 自动 | `level-auto.svg` | `icons/levelAuto.svg` | 选项页级别选择器 |
 | 内省级别 · L1 | `level-1.svg` | `icons/level1.svg` | 选项页级别选择器 |
@@ -92,3 +94,5 @@
 2. 深色（`_dark`）变体：本次仅导出默认亮色资源；暗色主题对应 `*_dark.svg` 未一并导出。
 3. 部分平台图标（`toolbar-plus / minus / settings / search / goto-next / goto-prev`）在本批弹窗面板源码中未检索到直接挂接点，其使用位置需在对应工具条装配类进一步确认。
 4. PNG / 位图资源：DatabaseTools 插件 jar 内未发现 `.png` / `.gif`；如弹窗存在栅格图标，来源需另查。
+5. **结果表头升 / 降序箭头**：未取到专属 SVG 或反编译常量。`DatabaseIcons` 字段清单（`icons/DatabaseIcons.class` javap 取证）仅有 `SortedSet` / `SortedSetKey`；平台 `general/arrowUp.svg` / `general/arrowDown.svg`（`intellij.platform.icons.jar`）在结果表头的挂接点未定位，箭头三角底宽 / 矢高暂不编像素值。
+6. **漏斗描边线宽**：三个漏斗变体 SVG 均为填充剪影、未使用 `stroke`，描边线宽在资源中无取值；代码侧按填充渲染，不臆造描边宽度。

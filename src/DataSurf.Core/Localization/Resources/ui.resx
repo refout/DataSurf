@@ -4338,4 +4338,7 @@
   <data name="Proxy Auth User Password">
     <value>User and Password</value>
   </data>
+  <data name="Url Expand Button">
+    <value>Expand editor</value>
+  </data>
 </root>

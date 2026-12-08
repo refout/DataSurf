@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Connections.Dialog;
 /// <summary>
@@ -11,6 +12,8 @@ namespace DataSurf.Desktop.Connections.Dialog;
 /// </summary>
 internal sealed partial class ConnectDialog : Window
 {
+    private Button? _urlExpandButton;
+
     private void ShowPage()
     {
         var index = Math.Clamp(_nav.SelectedIndex, 0, _pages.Length - 1);
@@ -258,6 +261,38 @@ internal sealed partial class ConnectDialog : Window
         MinHeight = ConnectDialogParity.CompactFieldInteriorHeight + 4,
         HorizontalAlignment = HorizontalAlignment.Stretch,
     };
+
+    /// <summary>JDBC URL 行：紧凑多行域 + 右端展开按钮（对标 ExpandableEditorSupport 的展开扩展）。</summary>
+    private Control UrlRow(TextBox field)
+    {
+        var expand = new Button
+        {
+            Content = Icons.View("expand-component", 16, Palette.Muted),
+            Height = 32,
+            MinHeight = 32,
+            Padding = new Thickness(8, 0),
+            Background = Brushes.Transparent,
+            BorderThickness = new Thickness(0),
+        };
+        ToolTip.SetTip(expand, Ui.T("Url Expand Button"));
+        expand.Click += async (_, _) =>
+        {
+            var edited = await UrlEditorWindow.ShowAsync(this, Ui.T("Url Expand Button"), field.Text ?? string.Empty);
+            if (edited is not null)
+            {
+                field.Text = edited;
+                MarkDirty();
+            }
+        };
+        _urlExpandButton = expand;
+
+        var line = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(expand, Dock.Right);
+        line.Children.Add(expand);
+        field.Margin = new Thickness(0, 0, 8, 0);
+        line.Children.Add(field);
+        return Row(Ui.T("Connect Dialog Jdbc Url"), line);
+    }
 
     /// <summary>文件路径一行：文本框加“浏览…”，选完回填绝对路径。</summary>
     private Control PathRow(string label, TextBox field)

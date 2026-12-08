@@ -45,6 +45,10 @@ internal sealed partial class ConnectDialog : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal string? DriverRowTextForTest => _driverRow.Text;
 
+    /// <summary>自检用：JDBC URL 右端展开按钮。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Button? UrlExpandButtonForTest => _urlExpandButton;
+
     /// <summary>自检用：按当前草稿构造连接配置（不校验落盘）。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal ConnectionProfile? ProfileForTest() => BuildProfile();

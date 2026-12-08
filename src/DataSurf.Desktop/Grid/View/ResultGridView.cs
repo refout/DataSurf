@@ -336,6 +336,7 @@ internal sealed partial class ResultGridView : UserControl
     private readonly List<Button> _headerFilters = new();
     private readonly List<Button> _headerSortSlots = new();
     private readonly List<TextBlock> _headerGlyphs = new();
+    private readonly List<TextBlock> _headerLabels = new();
     private int _localSortIndex = -1;
     private bool _localSortDesc;
     private readonly List<(int Index, bool Desc)> _localSortMore = new();
@@ -434,6 +435,7 @@ internal sealed partial class ResultGridView : UserControl
             _headerFilters.Clear();
             _headerSortSlots.Clear();
             _headerGlyphs.Clear();
+            _headerLabels.Clear();
             _defaultWidths.Clear();
             _aliases.Clear();
             _markers.Clear();

@@ -80,7 +80,7 @@
 | 密码 + 保存下拉同排 | `PasswordControl` 与 `StorageControl` 同排放置；`...url.ui.DatasourceAuthWidgetHelperKt · fillControlsAndReturnFocused · _vf_out2/.../DatasourceAuthWidgetHelperKt.kt:96-100`（ev_4f8cba52…） | `_saveStorage` 下拉（`ConnectDialog.cs`）：永久 / 本次会话，默认永久；`SavePassword` 布尔映射永久=true、会话=false | 已落地；保存为下拉，非勾选框 |
 | 同排列划分 | 主控件列 0 跨 4；保存控件列 4 跨 2；`place()`，`DatasourceAuthWidgetHelperKt.kt:125,128`（ev_4f8cba52…） | 密码主列 + 保存窄列 92（`SecondFieldWidth`，截图量测） | 已落地：主字段 / 保存窄列同排 |
 | 数据库字段 | 走参数面板 `UrlPropertiesPanel` → `ParametersLayoutUtils` 布局；`...url.ui.UrlPropertiesPanel · buildComponent · _vf_out2/.../UrlPropertiesPanel.java:81,97,101,172-175`（ev_ac837b4b…） | `_database` 可编辑下拉（`IsEditable`）：允许手填，ItemsSource 取上游已探测库名（`databases`）；探测失败/无列表时仅留手填，不报错不阻塞 | 已落地 |
-| URL 多行框 | `EditorTextField` + `ExpandableEditorSupport`；`DynamicJdbcUrlEditor.java:273-274`；URL 子面板 `GridLayoutManager(2, 6)`、`setVGap(0)`；`:317-318`（ev_18d87695…） | 未记录多行框 | TODO：URL 多行编辑 |
+| URL 多行框 | `EditorTextField` + `ExpandableEditorSupport`；`DynamicJdbcUrlEditor.java:273-274`；URL 子面板 `GridLayoutManager(2, 6)`、`setVGap(0)`；`:317-318`（ev_18d87695…） | `UrlField` 紧凑多行域；右端展开按钮（`UrlRow`），点击弹 `UrlEditorWindow` 展开编辑器（软换行，确认回写） | 已落地 |
 | URL 下方灰字提示 | `JBBox(1)` 横向盒：小字号标签 + `Box.createVerticalStrut(4)`；词条 `data.source.editor.url.ad`（带认证）/ 避免凭据警告词条；`:324-336`（ev_18d87695…） | 未记录提示行 | TODO：提示行上方 4px 撑杆 |
 | 标签列宽来源 | 标签约束 prefWidth = 标签 preferred width；`...url.ui.DatabaseUIUtils · createLabelConstraints · _vf_out2/.../DatabaseUIUtils.java:16-18`（ev_ef540f48…） | 未记录 | 源码无固定常量；标签起点截图量测 x=307（附录 D），列宽 69px 脚本未检出 · TODO |
 | 非首列标签左边距 | `innerLabelBorder()` = `Borders.emptyLeft(10)`；`DatabaseUIUtils.java:75-77`（ev_ef540f48…） | 未记录 | TODO：次列标签左内边距 10 |

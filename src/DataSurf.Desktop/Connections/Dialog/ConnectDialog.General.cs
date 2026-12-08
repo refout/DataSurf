@@ -27,7 +27,7 @@ internal sealed partial class ConnectDialog
         Row(Ui.T("Username"), _user),
         Pair(Ui.T("Password"), _password, null, _saveStorage, ConnectDialogParity.SecondFieldWidth),
         Row(Ui.T("Database"), _database),
-        Row(Ui.T("Connect Dialog Jdbc Url"), _jdbcUrl),
+        UrlRow(_jdbcUrl),
         Note(Ui.T("Connect Dialog Rewrite Above")),
         _driverRow);
 

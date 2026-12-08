@@ -1456,6 +1456,7 @@ internal static partial class I18nResources
             ["Proxy Type SOCKS5"] = "SOCKS5",
             ["Proxy Auth None"] = "No Authorization",
             ["Proxy Auth User Password"] = "User and Password",
+            ["Url Expand Button"] = "Expand editor",
         };
 
     /// <summary>ZhCn 静态资源字典；运行时零反射。</summary>
@@ -2906,6 +2907,7 @@ internal static partial class I18nResources
             ["Proxy Type SOCKS5"] = "SOCKS5",
             ["Proxy Auth None"] = "无授权",
             ["Proxy Auth User Password"] = "用户名和密码",
+            ["Url Expand Button"] = "展开编辑器",
         };
 }
 
