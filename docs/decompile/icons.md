@@ -7,6 +7,7 @@
   - `intellij.database.jar`（`plugins\DatabaseTools\lib\modules\`）：数据库对象、锁标记、筛选、分页、驱动彩色块。
   - `intellij.platform.icons.jar`（`DataGrip\lib\`，平台 `AllIcons` 资源；插件源码只引用 `AllIcons.Actions / Toolbar / Diff` 常量，实际资源在平台 jar）：工具栏 +/−/刷新/复制/设置/搜索、箭头、展开折叠、跳转。
 - 尺寸：导出 SVG 原始为 16×16（`viewBox="0 0 16 16"`），未做缩放。
+- 实现口径（2026-12-09 订正）：以上 jar 内 SVG 仅作取证归档，代码侧未内嵌任何 SVG 路径资源；表头排序箭头、筛选漏斗与分页导航字形统一改用 `FluentIcons.Avalonia`（Fluent UI System Icons，MIT）内嵌字体字形，SVG 轮廓 / 不透明度口径只作为视觉对齐参考保留在本表。
 
 ## A. 平台工具栏 / 箭头 / 跳转（`intellij.platform.icons.jar`）
 

@@ -51,11 +51,11 @@ internal sealed partial class ResultGridView
     private void AttachPagingBar(Panel host)
     {
         _pagingOverlayHost = host;
-        _firstPageButton = MakeNavButton("«", Ui.T("First Page"), () => GoToPageAction(1));
-        _previousPageButton = MakeNavButton("‹", Ui.T("Previous Page"), () => GoToPageAction(CurrentPage - 1));
-        _nextPageButton = MakeNavButton("›", Ui.T("Next Page"), () => GoToPageAction(CurrentPage + 1));
-        _lastPageButton = MakeNavButton("»", Ui.T("Last Page"), () => GoToPageAction(PageCount));
-        _reloadPageButton = MakeNavButton("⟳", Ui.T("Grid Paging Reload"), () => ReloadRequested?.Invoke());
+        _firstPageButton = MakeNavButton("chevron-double-left", Ui.T("First Page"), () => GoToPageAction(1));
+        _previousPageButton = MakeNavButton("chevron-left", Ui.T("Previous Page"), () => GoToPageAction(CurrentPage - 1));
+        _nextPageButton = MakeNavButton("chevron-right", Ui.T("Next Page"), () => GoToPageAction(CurrentPage + 1));
+        _lastPageButton = MakeNavButton("chevron-double-right", Ui.T("Last Page"), () => GoToPageAction(PageCount));
+        _reloadPageButton = MakeNavButton("refresh", Ui.T("Grid Paging Reload"), () => ReloadRequested?.Invoke());
 
         _pagingStatus = new TextBlock
         {
@@ -68,7 +68,7 @@ internal sealed partial class ResultGridView
             TextWrapping = TextWrapping.NoWrap,
         };
 
-        var customize = new Button { Content = "⚙", MinWidth = 28, MinHeight = 26, FontSize = 12 };
+        var customize = new Button { Content = Icons.View("settings", 16, Palette.Muted), MinWidth = 28, MinHeight = 26 };
         customize.Click += (_, _) => OpenPagingCustomizeFlyout(customize);
 
         // 整页悬浮分页条：首 / 上 / 状态 / 下 / 末 / 重载 / 自定义。
@@ -192,15 +192,13 @@ internal sealed partial class ResultGridView
         }
     }
 
-    /// <summary>构造分页导航按钮；字形作 Content，标题同时进 ToolTip 与无障碍名。尺寸常量待实拍基线，见 TODO。</summary>
-    private Button MakeNavButton(string glyph, string title, Action onClick)
+    /// <summary>构造分页导航按钮；图标按语义名走 FluentIcons，标题同时进 ToolTip 与无障碍名。</summary>
+    private Button MakeNavButton(string iconName, string title, Action onClick)
     {
         var button = new Button
         {
-            Content = glyph,
+            Content = Icons.View(iconName, 16, Palette.Muted),
             VerticalAlignment = VerticalAlignment.Center,
-            // TODO(paging): 导航按钮宽高、字号与段间距待 100% 网格基线实拍后定值；
-            // 依据：现有 150%/200% 缩放比值不得反推，等比换算留给 IDE 缩放线。
         };
         ToolTip.SetTip(button, title);
         AutomationProperties.SetName(button, title);

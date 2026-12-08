@@ -103,7 +103,7 @@
 
 **来源**
 
-- 全部图标走 Fluent 体系：优先 `FluentAvalonia` 自带 `SymbolIcon`；缺失的用 Fluent UI System Icons 的 SVG path 补齐（MIT 许可，仓库保留 `LICENSE` 与版权声明文件 `assets/icons/FLUENT-LICENSE.txt`）。
+- 全部图标走 Fluent 体系：统一引用 `FluentIcons.Avalonia.Fluent` 包（Fluent UI System Icons，字形随包内嵌字体，MIT 许可，来源 `github.com/davidxuang/FluentIcons`），语义名到 `Icon` 枚举的映射收在桌面层 `Icons` 封装；不再自绘几何、不内嵌 SVG path 资源，也不用字符 / emoji 充当图标。
 - 禁止提取、临摹、重绘 JetBrains 专有图标。布局与位置可以对 DataGrip 像素级对齐，图形本身一律用 Fluent 语义近形。
 
 **规格**
@@ -124,7 +124,7 @@
 | 表 | `Table` | `Grid` | 结构树 |
 | 视图 | `Eye` | `DocumentTable` | |
 | 函数 / 例程 | `Code` | `Braces` | |
-| 排序升 / 降 | `ArrowSortUp` / `ArrowSortDown` | `ArrowUp` / `ArrowDown` | 列头第三态用 `ArrowSort` |
+| 排序升 / 降 | `ArrowSortUp` / `ArrowSortDown` | `ArrowUp` / `ArrowDown` | 未排序占位用上下两枚叠放弱化显示 |
 | 筛选 | `Filter` | 无 | 漏斗，浮层锚点 |
 | 提交 / 回滚 | `Checkmark` / `ArrowUndo` | `Save` / `Undo` | |
 | 编辑单元格 | `Edit` | `Pen` | |
@@ -174,7 +174,7 @@
 | 重做 | `ArrowRedo` | 有近似 | 已在 Map（redo） |
 | 编辑单元格 | `Edit`（备选 `Pen`） | 有近似 | 两个枚举均已核验；Icons.cs 尚未登记，接线时补入 Map |
 | 排序升 / 降 | `ArrowSortUp` / `ArrowSortDown` | 有近似 | 已在 Map（sort-up/down） |
-| 排序第三态（不排序） | `ArrowSort` | 有近似 | 新增登记，枚举已核验 |
+| 排序第三态（不排序） | 未采用 `ArrowSort` | 有近似 | 实际未排序占位用 `ArrowSortUp` / `ArrowSortDown` 两枚叠放 + 弱化不透明度 |
 | 筛选 | `Filter` | 有近似 | 已在 Map |
 | 搜索 | `Search` | 有近似 | 已在 Map |
 | 关闭页签 | `Dismiss` | 有近似 | 已在 Map（close） |
@@ -792,7 +792,7 @@
 | 表头 → 首行 | 1px 网格线（Border `#2F3136`） | `GridLinesVisibility.All` |
 | 箭头 ↔ 列名 / 序号 ↔ 箭头 | 4 / 4 | `ResultGridView.Rendering.cs` 指示槽与指示面板 |
 | 漏斗 / 排序热区 | 28×28 正方形 | 表头纯图标按钮 |
-| 漏斗图标 | 16×16 矢量 Path | `FunnelGlyph` |
+| 漏斗图标 | 12×12 FluentIcon（`Filter` 填充变体） | `ResultGridView.Rendering.cs` `ApplyFunnelVisual` |
 
 本轮清理的非刻度值：类型标记右距 2→4；指示槽左距 2→4；序号-箭头间距 2→4；空列表纵向边距 10→12。
 

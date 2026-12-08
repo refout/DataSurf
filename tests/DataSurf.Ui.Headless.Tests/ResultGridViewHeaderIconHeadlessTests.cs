@@ -6,18 +6,22 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DataSurf.Abstractions;
 using DataSurf.Desktop.Grid.View;
-using Path = Avalonia.Controls.Shapes.Path;
+using FluentIcons.Avalonia.Fluent;
+using FluentIcons.Common;
 using IoPath = System.IO.Path;
 
 namespace DataSurf.Ui.Headless.Tests;
 
 /// <summary>
-/// 列头排序标记 / 筛选漏斗无头回归：图标一律矢量 Path 渲染，方框尺寸不超过列名文字；
+/// 列头排序标记 / 筛选漏斗无头回归：图标一律走 FluentIcons 控件，方框尺寸不超过列名文字；
 /// 单键只画箭头、双键级别号跟随列名字号；最小列宽下列名优先截断，图标不被压扁或越界。
+/// 字符 / 手绘几何不得回退，源码禁字扫描在 <see cref="源码不含字符或三角字形充当图标"/>。
 /// </summary>
 public sealed class ResultGridViewHeaderIconHeadlessTests
 {
-    private static readonly char[] ForbiddenGlyphs = ['▲', '▼', '▽', '△', '▴', '▵', '▾', '▿'];
+    private static readonly char[] TriangleGlyphs = ['▲', '▼', '▽', '△', '▴', '▵', '▾', '▿'];
+
+    private static readonly char[] PagingGlyphs = ['«', '‹', '›', '»', '⟳', '⚙'];
 
     private static QueryResult SampleResult() => new(
         new[]
@@ -55,8 +59,20 @@ public sealed class ResultGridViewHeaderIconHeadlessTests
         return result;
     }
 
+    private static FluentIcon? IconWithTag(Control? content, string tag)
+    {
+        if (content is null)
+        {
+            return null;
+        }
+
+        return new[] { content }.Concat(content.GetVisualDescendants())
+            .OfType<FluentIcon>()
+            .FirstOrDefault(icon => icon.Tag as string == tag);
+    }
+
     [Fact]
-    public async Task 漏斗与未排序槽均为矢量Path且路径非空()
+    public async Task 漏斗与未排序槽均为FluentIcon且字形枚举正确()
     {
         var session = HeadlessFixture.Session;
         var report = await session.Dispatch(
@@ -66,22 +82,24 @@ public sealed class ResultGridViewHeaderIconHeadlessTests
                 var grid = HostInWindow(window);
                 LoadSample(grid);
 
-                var idle = grid.SortSlotContentForTest(0) as Path;
-                var funnel = grid.HeaderFunnelPathForTest(0);
+                var idle = grid.SortSlotContentForTest(0);
+                var idleIcons = new[] { idle! }.Concat(idle!.GetVisualDescendants()).OfType<FluentIcon>().ToArray();
+                var funnel = grid.HeaderFunnelIconForTest(0);
                 return new
                 {
-                    IdleIsPath = idle is not null,
-                    IdleData = idle?.Data,
-                    FunnelIsPath = funnel is not null,
-                    FunnelData = funnel?.Data,
+                    IdleIconCount = idleIcons.Length,
+                    IdleUp = idleIcons.Any(icon => icon.Icon == Icon.ArrowSortUp),
+                    IdleDown = idleIcons.Any(icon => icon.Icon == Icon.ArrowSortDown),
+                    FunnelIcon = funnel?.Icon,
                 };
             },
             CancellationToken.None);
 
-        Assert.True(report.IdleIsPath);
-        Assert.NotNull(report.IdleData);
-        Assert.True(report.FunnelIsPath);
-        Assert.NotNull(report.FunnelData);
+        Assert.Equal(2, report.IdleIconCount);
+        Assert.True(report.IdleUp);
+        Assert.True(report.IdleDown);
+        Assert.NotNull(report.FunnelIcon);
+        Assert.Equal(Icon.Filter, report.FunnelIcon);
     }
 
     [Fact]
@@ -99,7 +117,7 @@ public sealed class ResultGridViewHeaderIconHeadlessTests
                 return new
                 {
                     IconWidth = grid.HeaderIconBoxWidthForTest(0),
-                    FunnelWidth = grid.HeaderFunnelPathForTest(0)?.Width,
+                    FunnelWidth = grid.HeaderFunnelIconForTest(0)?.Width,
                     LabelFontSize = grid.HeaderLabelForTest(0)?.FontSize,
                     BoxSize = ResultGridView.HeaderIconBoxSize,
                     LabelSize = ResultGridView.HeaderLabelFontSize,
@@ -127,7 +145,7 @@ public sealed class ResultGridViewHeaderIconHeadlessTests
 
                 var content = grid.SortSlotContentForTest(0);
                 var nodes = new[] { content! }.Concat(content!.GetVisualDescendants()).ToArray();
-                var arrow = nodes.OfType<Path>().FirstOrDefault(node => node.Tag as string == "sort-arrow");
+                var arrow = IconWithTag(content, "sort-arrow");
                 var numbers = nodes.OfType<TextBlock>().Where(node => int.TryParse(node.Text, out _)).ToArray();
                 return new { HasArrow = arrow is not null, NumberCount = numbers.Length };
             },
@@ -149,9 +167,9 @@ public sealed class ResultGridViewHeaderIconHeadlessTests
                 LoadSample(grid, ("id", false), ("name", false));
 
                 var content = grid.SortSlotContentForTest(0);
-                var nodes = new[] { content! }.Concat(content!.GetVisualDescendants()).ToArray();
-                var arrow = nodes.OfType<Path>().FirstOrDefault(node => node.Tag as string == "sort-arrow");
-                var number = nodes.OfType<TextBlock>().FirstOrDefault(node => int.TryParse(node.Text, out _));
+                var arrow = IconWithTag(content, "sort-arrow");
+                var number = new[] { content! }.Concat(content!.GetVisualDescendants())
+                    .OfType<TextBlock>().FirstOrDefault(node => int.TryParse(node.Text, out _));
                 return new
                 {
                     ArrowWidth = arrow?.Width,
@@ -168,7 +186,7 @@ public sealed class ResultGridViewHeaderIconHeadlessTests
     }
 
     [Fact]
-    public async Task 漏斗为填充剪影无描边且收在十二方框内()
+    public async Task 漏斗为FluentIcon填充剪影且收在十二方框内()
     {
         var session = HeadlessFixture.Session;
         var report = await session.Dispatch(
@@ -179,12 +197,11 @@ public sealed class ResultGridViewHeaderIconHeadlessTests
                 var grid = HostInWindow(window);
                 LoadSample(grid);
 
-                var funnel = grid.HeaderFunnelPathForTest(0);
+                var funnel = grid.HeaderFunnelIconForTest(0);
                 return new
                 {
-                    FunnelIsPath = funnel is not null,
-                    FillIsSet = funnel?.Fill is not null,
-                    StrokeIsSet = funnel?.Stroke is not null,
+                    FunnelIcon = funnel?.Icon,
+                    ForegroundIsSet = funnel?.Foreground is not null,
                     FunnelWidth = funnel?.Width,
                     FunnelHeight = funnel?.Height,
                     BoxSize = ResultGridView.HeaderIconBoxSize,
@@ -192,29 +209,48 @@ public sealed class ResultGridViewHeaderIconHeadlessTests
             },
             CancellationToken.None);
 
-        Assert.True(report.FunnelIsPath);
-        Assert.True(report.FillIsSet);
-        Assert.False(report.StrokeIsSet);
+        Assert.NotNull(report.FunnelIcon);
+        Assert.Equal(Icon.Filter, report.FunnelIcon);
+        Assert.True(report.ForegroundIsSet);
         Assert.Equal(report.BoxSize, report.FunnelWidth!.Value, 6);
         Assert.Equal(report.BoxSize, report.FunnelHeight!.Value, 6);
     }
 
     [Fact]
-    public async Task 源码不含三角字符充当图标()
+    public async Task 源码不含字符或三角字形充当图标()
     {
         var session = HeadlessFixture.Session;
-        var source = await session.Dispatch(
+        var sources = await session.Dispatch(
             () =>
             {
                 var root = FindRepoRoot();
-                var file = IoPath.Combine(root, "src", "DataSurf.Desktop", "Grid", "View", "ResultGridView.Rendering.cs");
-                return File.ReadAllText(file);
+                return new[]
+                {
+                    new
+                    {
+                        Text = File.ReadAllText(IoPath.Combine(root, "src", "DataSurf.Desktop", "Grid", "View", "ResultGridView.Rendering.cs")),
+                        Glyphs = TriangleGlyphs,
+                    },
+                    new
+                    {
+                        Text = File.ReadAllText(IoPath.Combine(root, "src", "DataSurf.Desktop", "Grid", "View", "ResultGridView.P3FloatingBar.cs")),
+                        Glyphs = PagingGlyphs,
+                    },
+                    new
+                    {
+                        Text = File.ReadAllText(IoPath.Combine(root, "src", "DataSurf.Desktop", "Grid", "Editing", "CellMaximizedBar.cs")),
+                        Glyphs = new[] { '‹', '›' },
+                    },
+                };
             },
             CancellationToken.None);
 
-        foreach (var glyph in ForbiddenGlyphs)
+        foreach (var source in sources)
         {
-            Assert.DoesNotContain(glyph, source);
+            foreach (var glyph in source.Glyphs)
+            {
+                Assert.DoesNotContain(glyph, source.Text);
+            }
         }
     }
 
@@ -239,7 +275,7 @@ public sealed class ResultGridViewHeaderIconHeadlessTests
                 {
                     Trimming = label?.TextTrimming,
                     IconWidth = grid.HeaderIconBoxWidthForTest(0),
-                    FunnelWidth = grid.HeaderFunnelPathForTest(0)?.Width,
+                    FunnelWidth = grid.HeaderFunnelIconForTest(0)?.Width,
                     BoxSize = ResultGridView.HeaderIconBoxSize,
                 };
             },

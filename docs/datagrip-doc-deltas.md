@@ -218,7 +218,7 @@
 - **行为变化**：新建网格每页默认 **100 → 500**，依据本节「Change Default: 500」；只影响新建网格的初始默认，Apply 不重置当前会话已改值。
 - **2026-12-08 实拍补强**（PR #121）：默认落点的显示串是 **`网格底部(浮动)`**（带「(浮动)」后缀，不是文档里的「网格底部」），模型内部 slug 为 `gridBottom`，设置页下拉、持久化默认值、分页实际落位三处一致；非法值回落 `GridCenter`。右下角还常显三段药丸 `N 行 ▾ ⋮`（PR #123），行数为当前结果集行数，`▾` 复用每页条数与位置菜单，`⋮` 挂既有行计数动作。实拍依据 `capture-report-20261208.md` §4、§8。
 - **分页动作落地**（PR #128）：按官方 action 键把分页控件做实——`ShowPaginationAction`（药丸 ▾ 里的「分页」开关，关掉只藏整条 `_pagingBar`、药丸保留）、`FirstPage` / `PreviousPage` / `NextPage` / `LastPage`（1-based 页位，首页禁「上一页」、末页禁「下一页」且再点页码不动）、`Reload`（`ReloadRequested` 事件 → `ShellWindow` 调 `ReloadCurrentResultAsync()` 重查，不改结果集语义）、`group.Console.TableResult.ChangePageSize`（▾ 浮层里预设列表之上加禁用分组标题，选值走既有 `PageSizeChanged`）。置灰一律 `IsEnabled`，无假控件；导航按钮尺寸留 `TODO(paging)`（100% 基线缺失，不用 150/200 比值反推）。
-- **待实拍**：分页条与承载条的像素尺寸、间距、对齐无文档数字，未硬编码；整页分页条（多页数据）未拍，实际落位待复核；导航按钮字形暂用 `« ‹ › » ⟳`，未接图标体系。
+- **待实拍**：分页条与承载条的像素尺寸、间距、对齐无文档数字，未硬编码；整页分页条（多页数据）未拍，实际落位待复核；导航按钮已于 2026-12-09 接入 FluentIcons（`ChevronDoubleLeft` / `ChevronLeft` / `ChevronRight` / `ChevronDoubleRight`，重载 `ArrowSync`，自定义 `Settings`），字符字形不再使用。
 - **分类**：缺功能（已实现 #107 + #121 + #123 + #128）。
 
 ### D24 布尔文本模式的真值白点与作弊键

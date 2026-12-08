@@ -7,6 +7,8 @@ using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using DataSurf.Abstractions;
 using DataSurf.Desktop.Grid.View;
+using FluentIcons.Avalonia.Fluent;
+using FluentIcons.Common;
 
 namespace DataSurf.Ui.Headless.Tests;
 
@@ -288,5 +290,35 @@ public sealed class ResultGridViewPagingActionsHeadlessTests
         Assert.True(report.StatusInsideBar);
         Assert.Equal(TextWrapping.NoWrap, report.StatusWrap);
         Assert.Equal(2, report.ClusterChildCount);
+    }
+
+    [Fact]
+    public async Task NavigationButtonsUseFluentChevronIcons()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var window = new Window();
+                var grid = HostInWindow(window);
+                grid.SetResult(SampleResult(13));
+
+                var (first, prev, next, last, reload) = grid.PagingNavigationButtonsForTest;
+                return new
+                {
+                    First = (first?.Content as FluentIcon)?.Icon,
+                    Previous = (prev?.Content as FluentIcon)?.Icon,
+                    Next = (next?.Content as FluentIcon)?.Icon,
+                    Last = (last?.Content as FluentIcon)?.Icon,
+                    Reload = (reload?.Content as FluentIcon)?.Icon,
+                };
+            },
+            CancellationToken.None);
+
+        Assert.Equal(Icon.ChevronDoubleLeft, report.First);
+        Assert.Equal(Icon.ChevronLeft, report.Previous);
+        Assert.Equal(Icon.ChevronRight, report.Next);
+        Assert.Equal(Icon.ChevronDoubleRight, report.Last);
+        Assert.Equal(Icon.ArrowSync, report.Reload);
     }
 }

@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.VisualTree;
-using Path = Avalonia.Controls.Shapes.Path;
+using FluentIcons.Avalonia.Fluent;
 
 namespace DataSurf.Desktop.Grid.View;
 
@@ -80,9 +80,9 @@ internal sealed partial class ResultGridView
     // 仅供测试/自检使用：产品代码不得调用。
     internal static double DebugEstimateColumnWidthForTest(int chars) => EstimateColumnWidth(chars, 110, 360);
 
-    /// <summary>自检回读：指定列头漏斗矢量路径；列越界或表头未建返回 null。</summary>
+    /// <summary>自检回读：指定列头漏斗 FluentIcon；列越界或表头未建返回 null。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
-    internal Path? HeaderFunnelPathForTest(int index)
+    internal FluentIcon? HeaderFunnelIconForTest(int index)
     {
         if (index < 0 || index >= _headerFilters.Count)
         {
@@ -91,8 +91,8 @@ internal sealed partial class ResultGridView
 
         return new[] { _headerFilters[index].Content }
             .Concat(_headerFilters[index].GetVisualDescendants())
-            .OfType<Path>()
-            .FirstOrDefault(path => path.Tag as string == "filter-funnel");
+            .OfType<FluentIcon>()
+            .FirstOrDefault(icon => icon.Tag as string == "filter-funnel");
     }
 
     /// <summary>自检回读：指定列头列名文本块；列越界或表头未建返回 null。</summary>
@@ -100,7 +100,7 @@ internal sealed partial class ResultGridView
     internal TextBlock? HeaderLabelForTest(int index) =>
         index >= 0 && index < _headerLabels.Count ? _headerLabels[index] : null;
 
-    /// <summary>自检回读：指定列头排序槽内矢量图标的方框宽度（DIP）；无图标返回 null。</summary>
+    /// <summary>自检回读：指定列头排序槽内图标的方框宽度（DIP）；无图标返回 null。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal double? HeaderIconBoxWidthForTest(int index)
     {
@@ -110,8 +110,8 @@ internal sealed partial class ResultGridView
             return null;
         }
 
-        var paths = new[] { content }.Concat(content.GetVisualDescendants()).OfType<Path>();
-        return paths.Max(path => path.Width);
+        var icons = new[] { content }.Concat(content.GetVisualDescendants()).OfType<FluentIcon>();
+        return icons.Max(icon => icon.Width);
     }
 
     /// <summary>自检回读：把指定列宽压到给定值（DIP），用于最小列宽截断断言。</summary>
