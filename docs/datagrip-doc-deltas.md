@@ -251,7 +251,22 @@
 
 - **实拍**（DataGrip 2026.3，中文界面，右键列头）：复制列名称 / 选择列 `Ctrl+W` / 固定列 / 将此列及之前的列固定 / 隐藏列 / 隐藏其他列 / 管理列… `Ctrl+F12`。
 - **我们现状**：#62 落地 17 项菜单，含适应窗口、排序升/降、ORDER BY 拆分等。**复核更正（2026-12-07 夜间）**：固定列两条并不缺失——`ColumnHeaderMenu.cs:28-29` 已登记 `FreezeColumn` / `FreezeThroughColumn`，`ResultGridView.HeaderMenu.cs:75-80` 接到 `PinCurrentColumn` / `FreezeThroughCurrent`，落 `ResultGridView.Columns.cs:216-245` 的 `FrozenColumnCount`，点下去真的改冻结区并回写状态栏。
-- **处置**：`部分`——条目集待裁：实拍 7 项（复制列名称 / 选择列 `Ctrl+W` / 固定列 / 将此列及之前的列固定 / 隐藏列 / 隐藏其他列 / 管理列 `Ctrl+F12`）我方已齐；多出 10 项（`PivotValues`、`ResetColumnWidth`、`FitColumnWidthToViewport`、`OrderAscending`、`OrderDescending`、`AddToOrderByAscending`、`AddToOrderByDescending`、`LocalFilter`、`ClearSort`、`HighlightLanguage`）文档与实拍都不出现，来源一律记**推测**，删减待完整实拍（含子菜单与分组标题）后裁定；「管理列…」需先做列管理面板才能从置灰改为可用。
+- **处置**：`部分`——实拍 7 项（复制列名称 / 选择列 `Ctrl+W` / 固定列 / 将此列及之前的列固定 / 隐藏列 / 隐藏其他列 / 管理列 `Ctrl+F12`）我方已齐。原记「推测」的其余列头动作，2026-12-08 对照官方资源包核对后按实名收口（实名来源：`docs/datagrip-grid-actions-20261208.md`）：
+
+| 旧记录（推测） | 官方资源键 | 文案 |
+| --- | --- | --- |
+| `ResetColumnWidth` | `action.ResetColumnsWidth` | 重置列宽 |
+| `FitColumnWidth` / `FitColumnWidthToViewport` | `action.FitColumnWidthToViewport` | 使列适应窗口 |
+| `OrderAscending` | `action.Console.TableResult.ColumnSortAsc` | 升序 |
+| `OrderDescending` | `action.Console.TableResult.ColumnSortDesc` | 降序 |
+| `AddToSort` / `AddToOrderByAscending` | `action.Console.TableResult.ColumnSortAddAsc` | 添加升序 |
+| `AddToSort` / `AddToOrderByDescending` | `action.Console.TableResult.ColumnSortAddDesc` | 添加降序 |
+| `LocalFilter` | `action.Console.TableResult.ColumnLocalFilter` | 设置本地筛选器 |
+| `ClearSort` | `action.Console.TableResult.ColumnSortReset` | 清除排序 |
+| `HighlightLanguage` | `action.Console.TableResult.ChangeColumnLanguage` | 设置高亮显示语言… |
+| `PivotValues` | — | **未证实，已从菜单移除**：官方 `DataGridBundle` 中查无同名字样，不置灰占位，也不进键位表与派发。 |
+
+「管理列…」已接通，见下条；置灰未落地项（高亮语言、更改显示类型）待实拍后裁定。
 - **「管理列…」已接通**（PR #113）：右键「管理列…」与 `Ctrl+F12` 走同一入口 `RaiseManageColumnsEntry`，面板列出全部列、逐列可见性勾选、按列名过滤、全选 / 全不选 / 恢复默认（回到面板打开时的快照），确定实时预览、取消与 Esc 连已预览的可见性一并回滚；会话级生效，落盘与否写 `TODO(colmanage)` 挂待实拍。面板宽高、行高、勾选框尺寸走控件默认密度，未编数值。
 - **分类**：部分（条目集待裁，进 backlog；「管理列…」已完成 #113）。
 
