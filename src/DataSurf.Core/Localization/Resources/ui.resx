@@ -4374,4 +4374,22 @@
   <data name="Proxy Port">
     <value>Proxy port:</value>
   </data>
+  <data name="Database Filter Apply Hint">
+    <value>Press Enter or click outside the list to apply</value>
+  </data>
+  <data name="Database Filter Add Pattern Disabled">
+    <value>Adding wildcard patterns is not supported yet</value>
+  </data>
+  <data name="Database Filter Badge Tooltip">
+    <value>Choose databases to show</value>
+  </data>
+  <data name="Database Filter Status Shown">
+    <value>{0} databases shown</value>
+  </data>
+  <data name="Database Filter Status Hidden All">
+    <value>All databases hidden</value>
+  </data>
+  <data name="Database Filter Load Failed">
+    <value>Failed to load databases: {0}</value>
+  </data>
 </root>
