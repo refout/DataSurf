@@ -258,6 +258,19 @@ internal static class Dlg2SelfCheck
             dialog.EnableTransportGroups();
             scrollToEnd = true;
         }
+        else if (state.Equals("options-bottom", StringComparison.OrdinalIgnoreCase))
+        {
+            scrollToEnd = true;
+        }
+        else if (state.Equals("options-editor", StringComparison.OrdinalIgnoreCase))
+        {
+            // 滚动偏移在首次布局完成后计算，状态链里不落位。
+        }
+        else if (state.StartsWith("hover:row", StringComparison.OrdinalIgnoreCase))
+        {
+            // 补一条草稿后原草稿变为未选中行，悬停取证落在未选中行上。
+            dialog.AddDraftForTest();
+        }
         else if (state.Equals("success", StringComparison.OrdinalIgnoreCase) && !string.IsNullOrWhiteSpace(connectionString))
         {
             await FillProbeAsync(dialog, provider, connectionString);
@@ -314,6 +327,12 @@ internal static class Dlg2SelfCheck
 
         await Task.Delay(300);
         await RenderAsync(dialog, shotPath, scale, page, scrollToEnd);
+        if (state.Equals("options-editor", StringComparison.OrdinalIgnoreCase))
+        {
+            dialog.ScrollStartupScriptIntoViewForTest();
+            await RenderAsync(dialog, shotPath, scale, page, scrollToEnd);
+        }
+
         Console.WriteLine("SHOT=" + shotPath + " dlg2 page=" + page + " scale=" + scale);
     }
 
@@ -335,8 +354,11 @@ internal static class Dlg2SelfCheck
         "provider" => dialog.ProviderBoxForTest,
         "segmented" => dialog.SegmentedButtonsForTest.Count > 0 ? dialog.SegmentedButtonsForTest[0] : null,
         "icon" => dialog.GetVisualDescendants().OfType<Button>().FirstOrDefault(button => button.Content is not string),
-        "link" => dialog.GetVisualDescendants().OfType<Button>()
-            .FirstOrDefault(button => button.Foreground == Palette.Accent),
+        "link" => dialog.LinkButtonsForTest.FirstOrDefault(),
+        "row" => dialog.DraftRowsForTest().FirstOrDefault(row => row.Tag is DataSourceDraft),
+        "rail-tool" => dialog.RailToolButtonsForTest.FirstOrDefault(),
+        "rail-entry" => dialog.RailEntryButtonsForTest.FirstOrDefault(),
+        "url" => dialog.UrlExpandButtonForTest,
         _ => null,
     };
 

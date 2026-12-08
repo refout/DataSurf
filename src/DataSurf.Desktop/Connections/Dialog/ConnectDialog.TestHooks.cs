@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using DataSurf.Abstractions;
@@ -202,5 +203,90 @@ internal sealed partial class ConnectDialog : Window
     /// <summary>自检用：左栏草稿列表的直接子项（分组标题与条目行）。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal IReadOnlyList<Control> DraftRowsForTest() => _draftListHost.Children.ToArray();
+
+    /// <summary>自检用：保活勾选框。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal CheckBox KeepAliveEnableBox => _keepAliveEnable;
+
+    /// <summary>自检用：保活超时时长框。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal TextBox KeepAliveTimeoutField => _keepAliveTimeout;
+
+    /// <summary>自检用：自动断开勾选框。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal CheckBox AutoCloseEnableBox => _autoCloseEnable;
+
+    /// <summary>自检用：自动断开超时时长框。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal TextBox AutoCloseTimeoutField => _autoCloseTimeout;
+
+    /// <summary>自检用：左栏工具条图标按钮（新增/复制/删除/设置/外链）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IReadOnlyList<Button> RailToolButtonsForTest =>
+        new[] { _addDraftButton, _duplicateDraftButton, _deleteDraftButton }
+            .Where(button => button is not null)
+            .ToArray()!;
+
+    /// <summary>自检用：侧栏图标轨五类入口按钮。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IReadOnlyList<Button> RailEntryButtonsForTest =>
+        this.GetVisualDescendants().OfType<Button>()
+            .Where(button => button.Classes.Contains("dlg-icon"))
+            .ToArray();
+
+    /// <summary>自检用：对话框内全部链接按钮（注释/模板/复制 From）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IReadOnlyList<Button> LinkButtonsForTest =>
+        this.GetVisualDescendants().OfType<Button>()
+            .Where(button => button.Classes.Contains("dlg-link"))
+            .ToArray();
+
+    /// <summary>自检用：选项分页宿主。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Control OptionsPageForTest => _pages[1];
+
+    /// <summary>自检用：当前选中草稿。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal DataSourceDraft? SelectedDraftForTest => _selectedDraft;
+
+    /// <summary>自检用：新增一条空白草稿，便于构造多条列表行做悬停/选中回归。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void AddDraftForTest() => AddDraft();
+
+    /// <summary>自检用：初始化脚本所在行的网格（标签列 + 编辑区列）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Avalonia.Controls.Grid? StartupScriptRowForTest =>
+        _startupScript.GetVisualAncestors()
+            .OfType<Avalonia.Controls.Grid>()
+            .FirstOrDefault(candidate => candidate.Children.Contains(_startupScript));
+
+    /// <summary>自检用：初始化脚本标签列的设定宽度（标签 preferred 宽度 + 右内边距）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal double StartupScriptLabelColumnWidthForTest =>
+        StartupScriptRowForTest?.ColumnDefinitions[0].Width.Value ?? 0;
+
+    /// <summary>自检用：布局完成后把初始化脚本编辑区滚动进视口，复核多行编辑区未被下边缘裁切。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ScrollStartupScriptIntoViewForTest()
+    {
+        if (_pages[1] is not ScrollViewer scroll || _startupScript is not { } field)
+        {
+            return;
+        }
+
+        if (scroll.Content is not Visual content)
+        {
+            return;
+        }
+
+        var transform = field.TransformToVisual(content);
+        if (transform is not { HasInverse: true } matrix)
+        {
+            return;
+        }
+
+        var top = matrix.Transform(new Point(0, 0)).Y;
+        scroll.Offset = new Vector(0, Math.Max(0, top - 24));
+    }
 
 }

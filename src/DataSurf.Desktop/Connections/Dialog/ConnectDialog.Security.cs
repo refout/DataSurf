@@ -1,7 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
-using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using DataSurf.Desktop.Localization;
 
@@ -48,16 +47,7 @@ internal sealed partial class ConnectDialog
 
     // ---- SSL 面板（§2，DataSourceSshSslPanel.mySslPanel）----
     private readonly CheckBox _useSsl = new() { Content = Ui.T("Use SSL"), FontSize = 12 };
-    private readonly Button _sslCopyFromLink = new()
-    {
-        Content = Ui.T("Copy From"),
-        Background = Brushes.Transparent,
-        BorderThickness = new Thickness(0),
-        Foreground = Palette.Accent,
-        Padding = new Thickness(12, 0),
-        HorizontalAlignment = HorizontalAlignment.Left,
-        VerticalAlignment = VerticalAlignment.Center,
-    };
+    private readonly Button _sslCopyFromLink = CreateLinkButton(Ui.T("Copy From"), HorizontalAlignment.Left);
     private readonly TextBox _caCertField = new();
     private readonly CheckBox _ideStoreBox = new() { Content = Ui.T("IDE") };
     private readonly CheckBox _javaStoreBox = new() { Content = Ui.T("Java") };

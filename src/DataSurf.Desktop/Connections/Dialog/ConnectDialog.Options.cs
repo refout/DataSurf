@@ -102,7 +102,7 @@ internal sealed partial class ConnectDialog
         _singleDatabaseMode,
         Row(Ui.T("Options Connection Mode Label"), _connectionMode),
         Pair(Ui.T("Connect Timeout"), _connectTimeout, Ui.T("Command Timeout"), _commandTimeout, 150),
-        Row(Ui.T("Options Startup Script Label"), _startupScript),
+        WideLabelRow(Ui.T("Options Startup Script Label"), _startupScript),
         Section(Ui.T("Options Group Introspection")),
         _autoSync,
         Row(Ui.T("Options Introspection Level Label"), _introspectionLevel),
@@ -130,6 +130,9 @@ internal sealed partial class ConnectDialog
             Foreground = Palette.Muted,
             Margin = new Thickness(4, 0, 0, 0),
         };
+        // 未勾选时时长框跟随禁用，避免在未启用保活/自动断开时还能编辑超时值。
+        timeout.IsEnabled = enable.IsChecked == true;
+        enable.IsCheckedChanged += (_, _) => timeout.IsEnabled = enable.IsChecked == true;
         return new StackPanel
         {
             Orientation = Orientation.Horizontal,
