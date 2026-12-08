@@ -7,12 +7,16 @@ using DataSurf.Desktop.Localization;
 namespace DataSurf.Desktop.Grid.Paging;
 
 /// <summary>
-/// 结果网格分页条上的「每页行数」选择器：预设 / All / Custom… 与 Change Default 菜单项。
-/// 只经事件对外通信，不直接读取网格私有状态；当前值与默认值由网格经属性灌入。
+/// 结果网格右下角行数药丸，对齐 DataGrip 2026.3 实拍：常显三段结构
+/// 「数字+行」「▾」「⋮」。▾ 挂每页条数与分页位置选项；⋮ 挂分页相关动作。
+/// 只经事件对外通信，不直接读取网格私有状态；行数、每页行数与默认值由网格经属性灌入。
 /// </summary>
 internal sealed class GridPagingBar : UserControl
 {
-    private readonly Button _button;
+    private readonly TextBlock _rowCountText;
+    private readonly Button _dropdownButton;
+    private readonly Button _overflowButton;
+    private readonly StackPanel _segments;
 
     /// <summary>选中新的每页行数（0 = All 不分页）。</summary>
     public event Action<int>? PageSizeChanged;
@@ -20,33 +24,91 @@ internal sealed class GridPagingBar : UserControl
     /// <summary>请求把当前每页行数写成新的全局默认。</summary>
     public event Action<int>? ChangeDefaultRequested;
 
+    /// <summary>向 ▾ 浮层追加分页位置项；由网格装配既有落点/隐藏菜单，药丸不维护第二套位置状态。</summary>
+    public event Action<MenuFlyout>? PositionOptionsRequested;
+
+    /// <summary>向 ⋮ 浮层追加溢出动作项；无订阅或无项时不弹空菜单。</summary>
+    public event Action<MenuFlyout>? OverflowOptionsRequested;
+
+    /// <summary>当前结果集行数；只驱动第一段文本，不参与分页状态。</summary>
+    public int RowCount { get; set; }
+
     /// <summary>当前每页行数；0 表示 All。</summary>
     public int PageSize { get; set; }
 
     /// <summary>全局默认每页行数，用于 Change Default 菜单项文案。</summary>
     public int DefaultPageSize { get; set; }
 
+    /// <summary>第一段：行数文本。</summary>
+    internal TextBlock RowCountText => _rowCountText;
+
+    /// <summary>第二段：▾ 下拉按钮。</summary>
+    internal Button DropdownButton => _dropdownButton;
+
+    /// <summary>第三段：⋮ 溢出菜单按钮。</summary>
+    internal Button OverflowButton => _overflowButton;
+
+    /// <summary>三段承载面板；顺序固定为文本、▾、分隔竖线、⋮。</summary>
+    internal StackPanel Segments => _segments;
+
     public GridPagingBar()
     {
-        _button = new Button
+        _rowCountText = new TextBlock
         {
-            MinWidth = 56,
-            MinHeight = 26,
-            FontSize = 11,
+            VerticalAlignment = VerticalAlignment.Center,
+            Foreground = Palette.Muted,
+        };
+
+        _dropdownButton = new Button
+        {
+            Content = "▾",
             VerticalAlignment = VerticalAlignment.Center,
         };
-        _button.Click += (_, _) => OpenFlyout(_button);
-        Content = _button;
+        _dropdownButton.Click += (_, _) => BuildDropdownFlyout().ShowAt(_dropdownButton);
+
+        _overflowButton = new Button
+        {
+            Content = "⋮",
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        _overflowButton.Click += (_, _) => OpenOverflowFlyout();
+
+        // TODO(rowpill): 分隔竖线的高宽与段间距待 100% 网格基线实拍后定值；
+        // 依据：zoom-measure-20261208.md §3.5，100% 基线缺失，不反推像素。
+        var divider = new Border
+        {
+            Width = 1,
+            Background = Palette.Border,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+
+        _segments = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Children = { _rowCountText, _dropdownButton, divider, _overflowButton },
+        };
+
+        // TODO(rowpill): 药丸宽高、内边距、圆角、段间距与字号待 100% 网格基线实拍后定值。
+        // 依据：artifacts/parity-diff/zoom-measure-20261208.md §3.5 —— 100% 基线未拍到网格，
+        // 150%/200% 实测比值不得反推；等比缩放换算留给 IDE 缩放线统一处理，本线不写像素常量。
+        Content = new Border
+        {
+            Background = Palette.SurfaceAlt,
+            BorderBrush = Palette.Border,
+            Child = _segments,
+        };
+
         Refresh();
     }
 
-    /// <summary>外部状态变化后刷新按钮文案。</summary>
+    /// <summary>外部状态变化后刷新药丸行数文本。</summary>
     public void Refresh()
     {
-        _button.Content = ButtonText(PageSize);
+        _rowCountText.Text = Ui.T("Grid Row Pill", RowCount.ToString(CultureInfo.InvariantCulture));
     }
 
-    private void OpenFlyout(Control anchor)
+    /// <summary>构建 ▾ 浮层：每页条数预设 / All / 自定义 / 设为默认，再追加网格装配的位置项。</summary>
+    internal MenuFlyout BuildDropdownFlyout()
     {
         var flyout = new MenuFlyout();
         foreach (var preset in GridPageSize.Presets)
@@ -79,7 +141,27 @@ internal sealed class GridPagingBar : UserControl
         changeDefault.Click += (_, _) => ChangeDefaultRequested?.Invoke(PageSize);
         flyout.Items.Add(changeDefault);
 
-        flyout.ShowAt(anchor);
+        PositionOptionsRequested?.Invoke(flyout);
+        return flyout;
+    }
+
+    /// <summary>构建 ⋮ 浮层；无动作项时返回空浮层，点击不弹层，不造空菜单占位。</summary>
+    internal MenuFlyout BuildOverflowFlyout()
+    {
+        var flyout = new MenuFlyout();
+        OverflowOptionsRequested?.Invoke(flyout);
+        return flyout;
+    }
+
+    private void OpenOverflowFlyout()
+    {
+        var flyout = BuildOverflowFlyout();
+        if (flyout.Items.Count == 0)
+        {
+            return;
+        }
+
+        flyout.ShowAt(_overflowButton);
     }
 
     private async Task OpenCustomAsync()

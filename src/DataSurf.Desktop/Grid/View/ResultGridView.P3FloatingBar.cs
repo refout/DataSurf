@@ -2,7 +2,6 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
-using DataSurf.Core.Results.GridParity;
 using DataSurf.Desktop.Grid.Paging;
 using DataSurf.Desktop.Localization;
 
@@ -30,12 +29,10 @@ internal sealed partial class ResultGridView
     private TextBlock? _pagingStatus;
     private FloatingPagingDock _pagingDock = DefaultPagingDock;
     private bool _pagingEnabled = true;
-    private Border? _rowCountPill;
-    private TextBlock? _rowCountPillText;
+    private GridPagingBar? _rowCountPill;
     private Border? _pagingToolbarStrip;
     private StackPanel? _pagingToolbarHost;
     private Panel? _pagingOverlayHost;
-    private GridPagingBar? _pagingSizeBar;
 
     /// <summary>当前悬浮分页条停靠位置。</summary>
     public FloatingPagingDock PagingDock => _pagingDock;
@@ -78,19 +75,12 @@ internal sealed partial class ResultGridView
         var customize = new Button { Content = "⚙", MinWidth = 28, MinHeight = 26, FontSize = 12 };
         customize.Click += (_, _) => OpenPagingCustomizeFlyout(customize);
 
-        _pagingSizeBar = new GridPagingBar
-        {
-            PageSize = PageSize,
-            DefaultPageSize = DefaultPageSize,
-        };
-        _pagingSizeBar.PageSizeChanged += ApplyPageSize;
-        _pagingSizeBar.ChangeDefaultRequested += size => ChangeDefaultPageSizeRequested?.Invoke(size);
-
+        // 整页悬浮分页条（prev / 状态 / next / 自定义）属待实拍范围，本线不改其构成。
         var row = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 4,
-            Children = { prev, _pagingStatus, _pagingSizeBar, next, customize },
+            Children = { prev, _pagingStatus, next, customize },
         };
 
         _pagingBar = new Border
@@ -105,31 +95,19 @@ internal sealed partial class ResultGridView
 
         host.Children.Add(_pagingBar);
 
-        _rowCountPillText = new TextBlock
+        // 右下角三段药丸：「数字+行」「▾」「⋮」。每页条数与位置选项复用既有事件，不另起第二套状态。
+        _rowCountPill = new GridPagingBar
         {
-            FontSize = 11,
-            Foreground = Palette.Muted,
-            VerticalAlignment = VerticalAlignment.Center,
+            PageSize = PageSize,
+            DefaultPageSize = DefaultPageSize,
         };
-        _rowCountPill = new Border
-        {
-            Background = Palette.SurfaceAlt,
-            BorderBrush = Palette.Border,
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(4),
-            Padding = new Thickness(6, 3),
-            HorizontalAlignment = HorizontalAlignment.Right,
-            VerticalAlignment = VerticalAlignment.Bottom,
-            Margin = new Thickness(0, 0, 8, 8),
-            Child = _rowCountPillText,
-        };
-        _rowCountPill.PointerReleased += (_, e) =>
-        {
-            if (e.GetCurrentPoint(_rowCountPill).Properties.IsLeftButtonPressed)
-            {
-                OpenRowCountMenu(_rowCountPill);
-            }
-        };
+        _rowCountPill.PageSizeChanged += ApplyPageSize;
+        _rowCountPill.ChangeDefaultRequested += size => ChangeDefaultPageSizeRequested?.Invoke(size);
+        _rowCountPill.PositionOptionsRequested += AppendPagingPositionItems;
+        _rowCountPill.OverflowOptionsRequested += AppendRowCountActions;
+        _rowCountPill.HorizontalAlignment = HorizontalAlignment.Right;
+        _rowCountPill.VerticalAlignment = VerticalAlignment.Bottom;
+        _rowCountPill.Margin = new Thickness(0, 0, 8, 8);
         host.Children.Add(_rowCountPill);
 
         ApplyPagingBarLayout();
@@ -137,9 +115,35 @@ internal sealed partial class ResultGridView
         RefreshRowCountPill();
     }
 
-    private void OpenRowCountMenu(Control anchor)
+    /// <summary>向药丸 ▾ 浮层追加分页位置项：四个落点 + 隐藏悬浮条，状态走既有 <see cref="MoveFloatingPaging"/> / <see cref="DisableFloatingToolbar"/>。</summary>
+    private void AppendPagingPositionItems(MenuFlyout flyout)
     {
-        var flyout = new MenuFlyout();
+        foreach (var dock in new[]
+        {
+            FloatingPagingDock.EditorToolbar,
+            FloatingPagingDock.GridLeft,
+            FloatingPagingDock.GridCenter,
+            FloatingPagingDock.GridRight,
+        })
+        {
+            var captured = dock;
+            var item = new MenuItem
+            {
+                Header = (dock == _pagingDock ? "✓ " : string.Empty) + PagingDockText(dock),
+            };
+            item.Click += (_, _) => MoveFloatingPaging(captured);
+            flyout.Items.Add(item);
+        }
+
+        flyout.Items.Add(new Separator());
+        var hide = new MenuItem { Header = Ui.T("Grid Floating Bar Hide") };
+        hide.Click += (_, _) => DisableFloatingToolbar();
+        flyout.Items.Add(hide);
+    }
+
+    /// <summary>向药丸 ⋮ 浮层追加行计数相关动作：复制行计数、跳到首行、跳到末行。</summary>
+    private void AppendRowCountActions(MenuFlyout flyout)
+    {
         var copyCount = new MenuItem { Header = Ui.T("Grid Row Count Copy Count") };
         copyCount.Click += (_, _) => _ = CopyTextAsync(Ui.T("Grid Row Count Text", VisibleRowCount));
         var firstRow = new MenuItem { Header = Ui.T("Grid Row Count Go To First") };
@@ -149,20 +153,23 @@ internal sealed partial class ResultGridView
         flyout.Items.Add(copyCount);
         flyout.Items.Add(firstRow);
         flyout.Items.Add(lastRow);
-        flyout.ShowAt(anchor);
     }
 
-    /// <summary>按当前可见行数刷新右下胶囊文本；行数随筛选/分页实时变化。</summary>
+    /// <summary>按当前可见行数刷新右下药丸第一段文本；行数随筛选/分页实时变化。</summary>
     internal void RefreshRowCountPill()
     {
-        if (_rowCountPillText is not null)
+        if (_rowCountPill is not null)
         {
-            _rowCountPillText.Text = GridStatusText.Pill(VisibleRowCount);
+            _rowCountPill.RowCount = VisibleRowCount;
+            _rowCountPill.Refresh();
         }
     }
 
-    /// <summary>自检：回读右下胶囊文本。</summary>
-    internal string RowCountPillText => _rowCountPillText?.Text ?? string.Empty;
+    /// <summary>自检：回读右下药丸行数文本。</summary>
+    internal string RowCountPillText => _rowCountPill?.RowCountText.Text ?? string.Empty;
+
+    /// <summary>自检：回读右下药丸控件，供无头测试核对三段结构与浮层装配。</summary>
+    internal GridPagingBar? RowCountPillForTest => _rowCountPill;
 
     /// <summary>Console.TableResult.MoveGridFloatingPaging.*：把悬浮分页条移到指定落点并恢复显示。</summary>
     public void MoveFloatingPaging(FloatingPagingDock dock)
@@ -198,28 +205,7 @@ internal sealed partial class ResultGridView
     private void OpenPagingCustomizeFlyout(Control anchor)
     {
         var flyout = new MenuFlyout();
-        foreach (var dock in new[]
-        {
-            FloatingPagingDock.EditorToolbar,
-            FloatingPagingDock.GridLeft,
-            FloatingPagingDock.GridCenter,
-            FloatingPagingDock.GridRight,
-        })
-        {
-            var captured = dock;
-            var item = new MenuItem
-            {
-                Header = (dock == _pagingDock ? "✓ " : string.Empty) + PagingDockText(dock),
-            };
-            item.Click += (_, _) => MoveFloatingPaging(captured);
-            flyout.Items.Add(item);
-        }
-
-        flyout.Items.Add(new Separator());
-        var hide = new MenuItem { Header = Ui.T("Grid Floating Bar Hide") };
-        hide.Click += (_, _) => DisableFloatingToolbar();
-        flyout.Items.Add(hide);
-
+        AppendPagingPositionItems(flyout);
         flyout.ShowAt(anchor);
     }
 

@@ -37,7 +37,7 @@ public static class OrderByLabel
 /// <summary>右下浮动胶囊与底部状态栏 SUM 文本格式。</summary>
 public static class GridStatusText
 {
-    /// <summary>行计数胶囊：<c>N 行 ⋮</c>。</summary>
+    /// <summary>行计数药丸第一段文本：<c>N 行</c>；▾ 与 ⋮ 是独立控件段，不写进文本。</summary>
     public static string Pill(int rows) =>
         string.Format(Locale.Get("Grid Row Pill"), rows.ToString(CultureInfo.InvariantCulture));
 

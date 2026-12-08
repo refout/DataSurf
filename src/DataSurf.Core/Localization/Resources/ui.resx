@@ -2869,7 +2869,7 @@
     <value>Filter history size</value>
   </data>
   <data name="Grid Row Pill">
-    <value>{0} rows ⋮</value>
+    <value>{0} row(s)</value>
   </data>
   <data name="Grid Row Count Text">
     <value>{0} rows</value>
