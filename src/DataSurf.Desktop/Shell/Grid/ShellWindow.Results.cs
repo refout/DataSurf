@@ -189,7 +189,7 @@ internal sealed partial class ShellWindow
             return;
         }
 
-        var query = _activeQuery is not null;
+        var query = _showingQuery;
         if (_resultBody is not null)
         {
             _resultBody.IsVisible = query && !_resultCollapsed;

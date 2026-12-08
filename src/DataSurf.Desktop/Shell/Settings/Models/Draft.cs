@@ -71,7 +71,7 @@ internal sealed class Draft
     public string BinaryDisplay { get; set; } = "hex";
 
     /// <summary>分页控件位置：gridBottom / gridLeft / gridRight / editorToolbar。</summary>
-    public string PagingControlPosition { get; set; } = "gridBottom";
+    public string PagingControlPosition { get; set; } = "gridRight";
 
     /// <summary>新开网格默认每页行数；0 表示不分页（All）。</summary>
     public int DefaultPageSize { get; set; } = 500;

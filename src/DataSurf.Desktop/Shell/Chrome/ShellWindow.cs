@@ -185,6 +185,9 @@ internal sealed partial class ShellWindow : Window
 
     private bool _resultCollapsed;
 
+    /// <summary>当前可见页签是否为查询编辑器页；表数据页不保留查询结果那条固定高度空槽。</summary>
+    private bool _showingQuery;
+
     private bool _aggregateEnabled;
 
     private Button? _aggregateButton;

@@ -163,62 +163,6 @@ internal sealed partial class ShellWindow
         Console.WriteLine("TABLE_EDITOPS " + document.DebugEditableOps());
     }
 
-    /// <summary>无人值守复核用：打开表数据页并翻一页。</summary>
-    // 仅供测试/自检使用：产品代码不得调用。
-    internal async Task PageForTestAsync(string schema, string table, int direction)
-    {
-        var document = await OpenTableDocumentAsync(schema, table);
-        if (document is null)
-        {
-            Console.WriteLine("PAGE=NO_DOC");
-            return;
-        }
-
-        Console.WriteLine(await document.DebugPageAsync(direction));
-    }
-
-    /// <summary>无人值守复核用：打开表数据页并跳到指定页。</summary>
-    // 仅供测试/自检使用：产品代码不得调用。
-    internal async Task PageToForTestAsync(string schema, string table, int page)
-    {
-        var document = await OpenTableDocumentAsync(schema, table);
-        if (document is null)
-        {
-            Console.WriteLine("GOTOPAGE=NO_DOC");
-            return;
-        }
-
-        Console.WriteLine(await document.DebugPageToAsync(page));
-    }
-
-    /// <summary>无人值守复核用：统计表数据页当前筛选下的总行数。</summary>
-    // 仅供测试/自检使用：产品代码不得调用。
-    internal async Task CountForTestAsync(string schema, string table)
-    {
-        var document = await OpenTableDocumentAsync(schema, table);
-        if (document is null)
-        {
-            Console.WriteLine("COUNT=NO_DOC");
-            return;
-        }
-
-        Console.WriteLine(await document.DebugCountAsync());
-    }
-
-    /// <summary>无人值守复核用：跳到表数据页最后一页。</summary>
-    // 仅供测试/自检使用：产品代码不得调用。
-    internal async Task LastPageForTestAsync(string schema, string table)
-    {
-        var document = await OpenTableDocumentAsync(schema, table);
-        if (document is null)
-        {
-            Console.WriteLine("LASTPAGE=NO_DOC");
-            return;
-        }
-
-        Console.WriteLine(await document.DebugLastPageAsync());
-    }
-
     /// <summary>无人值守复核用：打印表数据页最近一次执行的 SQL。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal async Task TableSqlForTestAsync(string schema, string table)

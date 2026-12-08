@@ -166,8 +166,8 @@ public sealed class UiSettingsTests : IDisposable
         Assert.False(settings.OpenLocalFileLinks);
         Assert.False(settings.AssumeHttpWhenProtocolMissing);
 
-        // 分页控件默认落网格底部（内部 slug；显示标签「网格底部(浮动)」由 i18n 资源提供）。
-        Assert.Equal("gridBottom", settings.PagingControlPosition);
+        // 分页控件默认落网格右下角（内部 slug；显示标签由 i18n 资源提供）。
+        Assert.Equal("gridRight", settings.PagingControlPosition);
 
         // 时区未设置为空串：跟随系统，不被替换成系统时区名；显式存空回读仍是空串。
         Assert.Equal(string.Empty, settings.TimeZone);
