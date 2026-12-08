@@ -4,6 +4,22 @@ namespace DataSurf.Desktop.Grid.View;
 
 internal sealed partial class ResultGridView
 {
+    /// <summary>自检回读：最外层内容容器（顶部条 + 网格覆盖层宿主）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Panel? ResultContentPanelForTest => Content as Panel;
+
+    /// <summary>自检回读：网格覆盖层宿主（网格、空态、聚合浮层、分页条与药丸都挂在这里）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Panel? ResultOverlayHostForTest => _pagingOverlayHost;
+
+    /// <summary>自检回读：聚合浮层控件。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Border? AggregateBarForTest => _aggregateBar;
+
+    /// <summary>自检回读：底层结果网格控件。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Control? ResultGridForTest => _grid;
+
     /// <summary>自检回读：第四批动作事件是否已被外壳订阅（表数据页接线用）。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool Grid4WiredForTest =>
