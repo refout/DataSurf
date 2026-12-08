@@ -29,8 +29,17 @@ public sealed class ProxyTunnel : ILocalForward
         _acceptLoop = Task.Run(AcceptLoopAsync);
     }
 
+    /// <summary>本机实际绑定的回环端口。</summary>
     public int LocalPort { get; }
 
+    /// <summary>先经代理握手探活，再在回环端口起一条本地转发；握手失败按认证或不可达分类抛出。</summary>
+    /// <param name="options">代理地址与认证材料。</param>
+    /// <param name="targetHost">转发目标主机。</param>
+    /// <param name="targetPort">转发目标端口。</param>
+    /// <param name="timeout">探活等待上限；缺省取 15 秒。</param>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>已启动的本地转发实例。</returns>
+    /// <exception cref="ProviderException">代理不可达，或代理认证被拒绝。</exception>
     public static ProxyTunnel Open(
         ProxyOptions options,
         string targetHost,
@@ -277,6 +286,7 @@ public sealed class ProxyTunnel : ILocalForward
         return buffer;
     }
 
+    /// <summary>停止本地监听并回收在途转发连接，重复调用无副作用。</summary>
     public void Dispose()
     {
         if (_disposed)

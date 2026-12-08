@@ -35,6 +35,8 @@ public sealed class SshTunnel : ILocalForward
     /// <param name="knownHosts">主机指纹校验依据。</param>
     /// <param name="timeout">连接等待上限；缺省取 <see cref="DefaultConnectTimeout"/>。</param>
     /// <param name="cancellationToken">取消令牌，取消与超时分别归类为 <see cref="ProviderErrorKind.Cancelled"/> 与 <see cref="ProviderErrorKind.Timeout"/>。</param>
+    /// <returns>已启动的 SSH 隧道实例。</returns>
+    /// <exception cref="ProviderException">认证失败、主机指纹不符、跳板机不可达、连接超时或被取消。</exception>
     public static async Task<SshTunnel> OpenAsync(
         SshTunnelOptions options,
         string targetHost,
@@ -141,6 +143,7 @@ public sealed class SshTunnel : ILocalForward
         }
     }
 
+    /// <summary>停止本地转发端口并断开 SSH 连接，重复调用无副作用。</summary>
     public void Dispose()
     {
         if (_disposed)
@@ -166,6 +169,8 @@ public sealed class SshTunnel : ILocalForward
     }
 
     /// <summary>SHA256 指纹，形式与 OpenSSH 的 SHA256: 一致。</summary>
+    /// <param name="hostKey">主机公钥原始字节。</param>
+    /// <returns>SHA256 指纹字符串，以 SHA256: 开头。</returns>
     public static string Fingerprint(byte[] hostKey)
     {
         var hash = SHA256.HashData(hostKey);
