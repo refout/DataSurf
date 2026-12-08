@@ -25,10 +25,10 @@
 
 - **文档说法**（`tables-sort.html`）：
   > The number to the right of the marker (1 on the picture) is the sorting level. You can sort by more than one column. In such cases, different columns will have different sorting levels.
-- **我们现状**：排序指示槽带优先级序号，`priority = i + 1`（1 起始）；渲染时仅 `priority > 1` 才画数字，首列（优先级 1）只画箭头、不画级别号。代码：`src/DataSurf.Desktop/Grid/View/ResultGridView.Rendering.cs:217` `SortIndicator`、`:238` `if (priority > 1)`；优先级赋值 `ResultGridView.cs` `SortOrderFor`。
-- **差异**：DG 各级别列都显示级别号（首列显示 1）；我们第一列不显示 1，只在第二列及以后显示 2、3…。
-- **处置**：`语义错（必须改）`——补首列级别号渲染（优先级 1 也显示 1），位置与字号按实拍刻度对齐；代码落点 `ResultGridView.Rendering.cs:217-251`。该项不依赖开窗，可先改渲染条件；首列序号的实拍位置待第三阶段清单核对。
-- **分类**：语义错（必须改）。
+- **我们现状**：排序指示槽带优先级序号，`priority = i + 1`（1 起始）；早期实现是 `priority > 1` 才画数字，首列只画箭头。
+- **差异**：文档写「数字是排序级别」，2026-12-08 实拍把细节钉死了——**单键排序只有 `∧`，不画数字；键数 ≥ 2 才出现 `∧ 1`、`∧ 2`**，数字紧贴箭头右侧、与箭头同字号。依据：`artifacts/datagrip-ref/capture-report-20261208.md` §1，裁图 `capture-20261208/sort-single-key.png`、`sort-two-keys-levels.png`。
+- **处置**：`已实现`——编号规则改成「键数 ≥ 2 才编号」，纯规则落 `Core/Results/GridParity/SortOrderList.LevelNumber`（键数 < 2 或越界返回 null），渲染层按 null 不画数字；单键升 / 降、双键 1/2、清除后一起消失均有断言。合并于 PR #119。
+- **分类**：已实现（#119）。箭头与数字的精确间距、150%/200% 下的字号仍未量测，挂 `TODO(sortlevel)`。
 
 ### D3 服务端排序 vs 客户端排序：数据库对象数据与查询结果集是否区分
 
@@ -179,9 +179,9 @@
 
 - **文档说法**：标记只有四态——未排序（列名右侧上下双箭头）、升序（`^`）、降序（`v`）、带级别（`v 1`，数字在标记**右侧**）。"标记右侧的数字（图片中的 1）是排序级别"，即**首列也显示 1**。
 - **我们现状**：仅 `priority > 1` 才画数字，首列不画；未排序态是否画上下双箭头待静态复核。代码 `ResultGridView.Rendering.cs:217-251`。
-- **处置**：`语义错（必须改）`——首列补 1；未排序态补上下双箭头；级别数字固定在标记右侧。
-- **落地**：已改 `ResultGridView.Rendering.cs` 的 `SortIndicator` / 新增 `SortMarkerIdle`，首列画 1。合并于 PR #102（`399b8f1`）。
-- **分类**：语义错（已实现 #102）。
+- **处置**：`已实现`——首列画 1 的规则已在 2026-12-08 实拍推翻并改掉，见 D2；未排序态的上下小箭头常显（不依赖悬停，放大前后都像一个小字形），级别数字固定在标记右侧、与箭头同字号。
+- **落地**：`SortIndicator` / `SortMarkerIdle` 落于 `ResultGridView.Rendering.cs`（#102）；编号规则改「键数 ≥ 2 才编号」（#119）。实拍依据 `capture-report-20261208.md` §1。
+- **分类**：已实现（#102 + #119）。
 
 ### D20 排序热区：列名旁的图标是独立热区（补强 D1）
 
@@ -200,11 +200,14 @@
 - **落地**：已实现（PR #106）。条由只读 `TextBlock` 改成可输入 `TextBox`；`OrderByExpression.Parse` 认 `列名` / `列名 asc|desc` / 逗号多列，列名大小写不敏感并归一到结果列名，列序复用 `SortOrderList` 同一 `(string Column, bool Descending)` 模型；Enter 经新事件 `OrderByReplaced` 下推回库，Esc 还原，清除沿用 `ClearSortRequested`；未知列 / 格式错 / 空表达式三类给确定提示并保留原排序。条可见性由「无排序即隐藏」改为「有列即可见」（依据：文档里该字段常驻网格上方，要留输入入口）。**未覆盖**：WHERE 字段在 `SqlInlineEditor`，与本地搜索框都未接 `Alt+↓`，`FilterHistoryStore.Where` 分桶已预留。
 - **分类**：缺功能（已实现 #106）。
 
+### D22 筛选历史：`Alt+↓` 弹层与容量
+
 - **文档说法**：点击 WHERE 或 ORDER BY 字段后按 `Alt+↓` 打开筛选历史；条目数由「筛选历史大小」控制（默认 10）。
 - **我们现状**：无筛选历史、无 `Alt+↓` 绑定、UiSettings 无该字段。
 - **处置**：`缺功能（进 backlog）`——补 `Alt+↓` 弹层、历史环形缓冲、容量设置项。
 - **落地**：已实现（PR #106）。`Alt+↓` 在 ORDER BY 条拉起历史弹层，选中只回填不直接提交；`FilterHistory` 是会话内存环形缓冲，置顶、重复去重、按容量截断，**不落盘**（依据：文档只规定入口与容量，没有持久化口径）；`UiSettings.FilterHistorySize` 默认 10、范围 1–100，属性 / `Save()` / `Load()` 三处接线且越界钳制；设置页「网格与导出」卡片给 5/10/20/50 下拉，`Draft` 往返可落盘。
-- **分类**：缺功能（已实现 #106）。
+- **2026-12-08 实拍补强**（PR #118）：弹层形态与实拍一致——单条记录就是**完整条件串**（实拍值 `amount > 10`），无表头、无图标、无「删除单条」按钮；无历史时浮层内一行「没有数据」；容量仍按设置项（默认 10，最近 10 条、最新在前、忽略大小写去重）。实拍依据 `capture-report-20261208.md` §3、裁图 `capture-20261208/filter-history-popup.png`；圆角 / 内边距 / 行高未量测，挂 `TODO(filterhistory)`。
+- **分类**：缺功能（已实现 #106 + #118）。
 
 ### D23 分页控件位置四选与每页显示数预设
 
@@ -213,7 +216,8 @@
 - **处置**：`部分` → `缺功能（进 backlog）`——补四选位置、预设下拉与 Change Default 入口。
 - **落地**：已实现（PR #107）。四个位置都真实重挂父级：底部居中 / 左下 / 右下走浮层覆盖，数据编辑器工具栏落到新增顶部承载条（自检回读 `mount=toolbar|overlay`，无置灰占位）。每页预设 1 / 4 / 10 / 100 / 500 / 1,000 / All / Custom…，`All` 复用既有 `PageSize = 0` 不分页路径，`Custom…` 弹窗对 0 / 负数 / 非数字 / 超上限窗内报错且不改当前值。`Change Default: {默认}` 写 `UiSettings.DefaultPageSize` 落盘。持久化 `PagingControlPosition`（默认 `gridLeft`）与 `DefaultPageSize`（默认 500）三处接线，非法值回落不抛。分页工具条抽成独立控件 `Grid/Paging/GridPagingBar.cs`（只暴露 `PageSizeChanged` / `ChangeDefaultRequested`），`Grid/View` 保持 20 个 .cs，未登记白名单。
 - **行为变化**：新建网格每页默认 **100 → 500**，依据本节「Change Default: 500」；只影响新建网格的初始默认，Apply 不重置当前会话已改值。
-- **待实拍**：分页条与承载条的像素尺寸、间距、对齐无文档数字，未硬编码，实际落位待桌面实拍复核。
+- **2026-12-08 实拍补强**（PR #121）：默认落点的显示串是 **`网格底部(浮动)`**（带「(浮动)」后缀，不是文档里的「网格底部」），模型内部 slug 为 `gridBottom`，设置页下拉、持久化默认值、分页实际落位三处一致；非法值回落 `GridCenter`。右下角还常显三段药丸 `N 行 ▾ ⋮`（PR #123），行数为当前结果集行数，`▾` 复用每页条数与位置菜单，`⋮` 挂既有行计数动作。实拍依据 `capture-report-20261208.md` §4、§8。
+- **待实拍**：分页条与承载条的像素尺寸、间距、对齐无文档数字，未硬编码；整页分页条（多页数据）未拍，实际落位待复核。
 - **分类**：缺功能（已实现 #107）。
 
 ### D24 布尔文本模式的真值白点与作弊键
@@ -238,7 +242,9 @@
 - **日期时间格式出口**：`ResultGridView.Rendering.cs:421` 私有 `Format` 按 CLR 类型路由到 `Core/Values/TemporalDisplay.cs`——`DateTime`→日期时间格式、`DateTimeOffset`→带时区日期时间格式（先按 `DisplayTimeZone` 换算）、`DateOnly`→日期格式、`TimeOnly`→时间格式；null / bool / byte[] / 其它 `IFormattable` 保持原口径，空串或非法模式回退默认且不抛不变空。跨库覆盖：PG `timestamptz`、SQL Server `datetimeoffset` 走 DateTimeOffset 分支，MySQL `datetime` 走 DateTime 分支，SQLite 文本原样透传。
 - **带时区的时间 / 时区两类落地**（PR #114）：值模型最小侵入加两种只读 kind——`Core/Values/TimeWithOffset.cs`（`readonly record struct TimeWithOffset(TimeOnly Time, TimeSpan Offset)`）与 `Core/Values/ZoneOffset.cs`（`readonly record struct ZoneOffset(TimeSpan Offset)`），行结构与 `object?[]` 约定没动。PG `timetz` 按 `ColumnInfo.TypeName`（`timetz` / `time with time zone`）映射，只取时间与偏移，不带 BCL 的纪元日期；MySQL `time`、SQL Server `time`、SQLite 文本仍走原 CLR 分支。格式化走「带时区的时间」模式（`Default.TimeWithZone = "HH:mm:sszzz"`），空模式回退默认不抛异常；「时区」设置只作用于无偏移的 `DateTime`，出口对 `DateTimeOffset` 不再做 `ConvertTime`，`DisplayTimeZone` 不二次换算带偏移值，headless 断言切换时区后展示文本与 `UtcDateTime` / `Offset` 均不变。编辑侧形状渲染为只读并给原因（双 resx `Grid Time With Zone Readonly`），提交链路不写 Pending。
 - **仍受限**：暂无 provider 产出 `ZoneOffset`，该分支就位等纯时区列单独成列；排序、复制/导出等拿不到列类型名的出口仍按原始 CLR 类型渲染。
-- **分类**：缺功能（已实现 #108 + #114）；只读编辑器样式与浮层文案待实拍。
+- **格式串改 Z 口径**（PR #117）：2026-12-08 实拍 `capture-report-20261208.md` §4 给出五类真值——`yyyy-MM-dd HH:mm:ss`、`yyyy-MM-dd HH:mm:ss Z`、`HH:mm:ss`、`HH:mm:ss Z`、`yyyy-MM-dd`，带时区的输出形如 `15:21:44 +0800`。DataGrip 的模式串是 Java `DateTimeFormatter` 口径，`Z` 表示**无冒号偏移**；格式化出口改成按 Java 语义解释大写 `Z`（`zzz` 等 .NET 旧写法仍接受并保留 `+08:00` 形状，老配置不迁移），设置项显示串、预览、实际渲染三处共用同一模式串。`TimeWithZone` 默认由 `HH:mm:sszzz` 改为 `HH:mm:ss Z`。
+- **设置页实拍值**（PR #121）：「在时区中显示时间数据」是空输入框（未设置即空，不回填系统时区）；「数据修改」三项默认 立即提交 ☐ / JOIN 编辑 ☑ / DML 预览 ☑；「URL 点击设置」四项全 ☐。
+- **分类**：缺功能（已实现 #108 + #114 + #117 + #121）；只读编辑器样式与浮层文案待实拍。
 
 ### D26 自定义数字格式默认值
 
@@ -251,6 +257,7 @@
 
 - **实拍**（DataGrip 2026.3，中文界面，右键列头）：复制列名称 / 选择列 `Ctrl+W` / 固定列 / 将此列及之前的列固定 / 隐藏列 / 隐藏其他列 / 管理列… `Ctrl+F12`。
 - **我们现状**：#62 落地 17 项菜单，含适应窗口、排序升/降、ORDER BY 拆分等。**复核更正（2026-12-07 夜间）**：固定列两条并不缺失——`ColumnHeaderMenu.cs:28-29` 已登记 `FreezeColumn` / `FreezeThroughColumn`，`ResultGridView.HeaderMenu.cs:75-80` 接到 `PinCurrentColumn` / `FreezeThroughCurrent`，落 `ResultGridView.Columns.cs:216-245` 的 `FrozenColumnCount`，点下去真的改冻结区并回写状态栏。
+- **2026-12-08 完整实拍**（`capture-report-20261208.md` §2，裁图 `capture-20261208/header-menu-top.png`、`header-menu-bottom.png`）：菜单是 **15 条 + 2 个分组标题**，顺序为 复制列名称 / 选择列 `Ctrl+W` / 固定列 / 将此列及之前的列固定 / 隐藏列 / 隐藏其他列 / 管理列… `Ctrl+F12` / 使列适应窗口 / 重置列宽 `Ctrl+Alt+Shift+向左箭头` / 分组头 `ORDER BY`（升序 `Alt+Shift+向上箭头`、降序 `Alt+Shift+向下箭头`）/ 分组头 `添加到 ORDER BY`（升序 `Alt+单击`、降序 `Alt+双击`）/ 设置本地筛选器 / 清除排序 `Ctrl+Alt+Shift+Backspace`（无排序整条置灰）/ 设置高亮显示语言… / 更改显示类型 ▸（子菜单）。据此，`ResetColumnsWidth`、`FitColumnWidthToViewport`、`ColumnSortReset`、`ColumnLocalFilter`、`ChangeColumnLanguage` 五项**从「推测」改判为实拍确认**；菜单已按此重建（PR #120）。
 - **处置**：`部分`——实拍 7 项（复制列名称 / 选择列 `Ctrl+W` / 固定列 / 将此列及之前的列固定 / 隐藏列 / 隐藏其他列 / 管理列 `Ctrl+F12`）我方已齐。原记「推测」的其余列头动作，2026-12-08 对照官方资源包核对后按实名收口（实名来源：`docs/datagrip-grid-actions-20261208.md`）：
 
 | 旧记录（推测） | 官方资源键 | 文案 |
@@ -268,7 +275,7 @@
 
 「管理列…」已接通，见下条；置灰未落地项（高亮语言、更改显示类型）待实拍后裁定。
 - **「管理列…」已接通**（PR #113）：右键「管理列…」与 `Ctrl+F12` 走同一入口 `RaiseManageColumnsEntry`，面板列出全部列、逐列可见性勾选、按列名过滤、全选 / 全不选 / 恢复默认（回到面板打开时的快照），确定实时预览、取消与 Esc 连已预览的可见性一并回滚；会话级生效，落盘与否写 `TODO(colmanage)` 挂待实拍。面板宽高、行高、勾选框尺寸走控件默认密度，未编数值。
-- **分类**：部分（条目集待裁，进 backlog；「管理列…」已完成 #113）。
+- **分类**：部分（菜单结构已按 #120 重建、实名已按 #125 收口；剩余未落地项是「更改显示类型」子菜单内容与本地筛选器变体，均挂待实拍）。
 
 ## 五、本轮取证受阻记录（2026-12-07 23:5x）
 
@@ -363,3 +370,44 @@
 
 - 扫描方式：`zipfile` 遍历安装目录全部 jar；读取 `intellij.platform.resources.jar` 的 `keymaps/$default.xml`、`idea/DefaultKeymap.xml`；在动作声明 xml 中提取 `<keyboard-shortcut>`、`<mouse-shortcut>` 与 `use-shortcut-of` 属性，继承引用回到 `$default.xml` 解析。
 - 基线范围：本次结论基于 `$default` 基线。其它平台 keymap 对同一继承动作存在差异化覆盖（例如 Mac 下 `EditorSelectWord` 为 `Alt+Up`、`Refresh` 为 `Meta+R`），未纳入本次对照；如需其它平台口径需另行扫描对应 keymap 文件。
+
+## 八、2026-12-08 实拍取证汇总（capture-report-20261208 及其增量）
+
+本节只做索引与结论挂接，不复述每条细节；逐项读数在原始报告里。
+
+### 8.1 证据清单
+
+| 证据 | 路径 | 覆盖 |
+| --- | --- | --- |
+| 实拍报告 | `artifacts/datagrip-ref/capture-report-20261208.md` | §1 表头与排序标记、§2 列头菜单 15 条 + 2 分组头、§3 筛选历史、§4 设置页下半段、§5 ORDER BY 条补全、§6 未取到项、§8 缩放三档 |
+| 裁图 12 张 | `artifacts/datagrip-ref/capture-20261208/` | `header-icons-idle`、`sort-single-key`、`sort-two-keys-levels`、`header-menu-top/bottom`、`filter-history-popup`、`settings-01..06`、`zoom-100/150/200` |
+| 缩放量测（设置导航树行距） | `artifacts/datagrip-ref/measurements-20261208.md` | 行距 100% = 24.5px、150% ≈ 39、200% = 49，倍数 1.00 / 1.59 / 2.00 |
+| 缩放量测（网格裁图） | `artifacts/parity-diff/zoom-measure-20261208.md` | 150/200 两档表头、行、图标、箭头、药丸的实测值与 200/150 比值 |
+| 动作实名表 | `docs/datagrip-grid-actions-20261208.md` + `artifacts/datagrip-ref/dg-grid-action-keys.txt` | 官方资源键、纠偏表、未证实项、分页动作六项 |
+| 设计值 | `docs/ui-tokens.md`「设计值（2026-12-08）」节 | 主题 JSON / 图标 SVG 取到的字号、行高、图标画布 |
+
+### 8.2 已并入实现的条目
+
+| 条目 | 实拍结论 | 落地 |
+| --- | --- | --- |
+| D2 / D19 排序级别号 | 单键只有 `∧`，≥ 2 键才 `∧ 1` / `∧ 2` | #119 |
+| D27 列头菜单 | 15 条 + 2 分组头，5 项由推测转实拍确认 | #120（结构）、#125（实名） |
+| D27 新增手势 | `Alt+单击` = 添加升序，`Alt+双击` = 添加降序 | #120 |
+| D22 筛选历史 | 单条为完整条件串、无表头无图标、空态「没有数据」 | #118 |
+| D25 时间格式 | 带时区用 `Z`（无冒号偏移），`HH:mm:ss Z` / `yyyy-MM-dd HH:mm:ss Z` | #117 |
+| D23 / D28 设置默认 | 分页位置 `网格底部(浮动)`、时区空输入、数据修改三项、URL 点击四项全关 | #121 |
+| 行数药丸 | `N 行 ▾ ⋮` 三段常显 | #123 |
+| IDE 缩放 | 重排版非位图放大，`值 × 系数` 贯通行高、表头、字号、树行高 | #124 |
+
+### 8.3 证据偏差（必须记着）
+
+- `capture-20261208/zoom-100.png` 实拍到的不是数据网格，而是「设置 > 外观」的缩放滑块页；因此**网格在 100% 下的绝对像素值没有基线**，只能报 150/200 两档与 200/150 比值（`zoom-measure-20261208.md` §0）。需要 100% 基线时按同框重拍网格，不得反推。
+- `measurements-20261208.md` 的 24.5 / 39 / 49 是**设置导航树文本行距**，不是网格行高，不能拿来当表头或数据行高的实拍值。
+
+### 8.4 仍未取证（继续挂待实拍）
+
+- 150% / 200% 下数据网格的行高、表头、图标边长（100% 基线缺失，见 8.3）。
+- DGREF 7 个缺口（Test Connection 成功/失败、设置页 Grid、设置页 Diagnostics、改动标记 + Reset to Default、Editor General 深色等）。
+- 整页分页条（需多页数据）；本轮只拍到右下角药丸。
+- 多条筛选历史时的排序与容量表现。
+- 渲染实测：所有「设计值」都还没在本机渲染中复拍比对，`docs/ui-tokens.md` 的设计值节已单列挂账。
