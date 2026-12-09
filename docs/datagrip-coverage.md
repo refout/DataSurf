@@ -521,9 +521,11 @@ AI 助手与会话          234      0      0      0    234
 DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuItems` 挂到对象右键菜单末尾；无人值守自检入口 App.SelfChecks.Schema.cs:728 环境变量 `DS_UI_DDLOPS=1` 门控、:730 调 `SchemaDdlOpsSelfCheck.RunAsync`，自检本体 Schema/SchemaDdlOpsSelfCheck.cs:18 `RunAsync`，输出一行 `DDLOPS menu_preview=… menu_deps=… menu_diff=… ddl_view=… ddl_routine=… ddl_index=… ddl_table=… deps=…`。定义预览、依赖关系、同库同类型 DDL 比较三个入口在附录 A 无独立 id，不占功能号、不计入分母，明细见上表三行。
 
 
-## 4. 未实现清单（数据库核心域）
+## 4. 未实现清单（历史快照，2026-12-07 前口径）
 
-只列数据库核心域（539 条）的未实现项；平台能力类见 4.2，不计入 1:1 目标。
+> **本节只作追溯，不作为现状。** 下列 26 + 5 + 39 + 44 = 114 条已在 B2 / B5 / B6 / B7 / B8 / B9–B12 / B13 批次里逐条回填，现台账为「未实现 0 条」（见 §2 第 117 行复算输出与附录 A）。保留原文是为了让当初的分组与代表 id 可查，数字不再与总计相加。
+
+原文：只列数据库核心域（539 条）的未实现项；平台能力类见 4.2，不计入 1:1 目标。
 
 - **结果网格**：未实现 26 条；代表性 id：Console.TableResult.AddColumn、Console.TableResult.DeleteRows、Console.TableResult.LoadFile、Console.TableResult.OpenLocalFileAction、Console.TableResult.ShowDumpDialogGrid、Console.TableResult.SkipComputedColumns、Console.TableResult.ToggleSqlExpressionMode、Console.TableResult.EditMaximized.Record.ToggleLayout
 - **控制台与 SQL 执行**：未实现 5 条；代表性 id：Console.Jdbc.Debug、Console.Jdbc.RoleAndWarehouseChooser、Console.Toggle.Notebook.Mode、Console.Transaction.Debug.LogTxState、Jdbc.OpenConsole.Any

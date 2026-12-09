@@ -1,0 +1,108 @@
+# DataSurf 剩余工作清单（2026-12-09 核账）
+
+本文回答一个问题：**除了已归档的「不做」与「后续实现」之外，到底还剩什么没做。** 全文按代码与产物实测判定，不采信任何文档的状态列；每项给出可复现的落点与验收方式。
+
+基线：`main` @ `8424a3be`（`origin/main` 同 SHA），工作树干净，`git rev-list --count HEAD` = 121，历史根为 `7fc7a355`（#61）。**这个根提交把此前所有分支的成果一次性导入，0 rename、1505 文件**，因此台账里写的 PR 号一律无法用 `merge-base --is-ancestor` 追溯，只能核 main 树里的代码与产物。凡下文出现「PR 不可追溯」都是这个原因，不再逐条重复。
+
+## 1. 结论先行
+
+- **功能层基本清空**：数据库核心域台账 501 已实现 / 0 部分 / 0 未实现 / 2365 不做（合计 2866），`docs/replication-backlog.md` 记的「剩余 0 条」属实。
+- **「界面批次进行中」那 5 条不是 5 件事，是 1 件半**：ARC-4 已完成；D21 完成 4/6；VISUAL-AUDIT、CONSOLE-FINISH、THEME-EDIT 三项功能代码都在 main，欠的是**验收证据与断言**，不是功能。
+- **真正的欠账集中在三类**：①4 个用户可感知缺陷（折叠开关不即时生效、锁形开关底边越界 1.0px、菜单/树 5 条阈值 FAIL、库名候选只做了 PostgreSQL）；②界面批次取证缺失（§5 像素表未回填、125% 档全缺、CONSOLE-FINISH 33 张截图 0 张入库）；③台账与文档口径债（生成器已失效、覆盖台账 §4 与总计自相矛盾、全量文档路径仍是旧分层）。
+- 四份文档里的「未完成标记」合计约 220 处，**按代码核对后属于真欠账的不到 20 处**，其余是记账滞后（「我们的实现」列写「未记录」）、归档噪音与「源码无常量、不该写死」的口径问题。逐类归并见第 4 节。
+
+## 2. 五条「界面批次进行中」的逐条判定
+
+| 批次 | 台账原文 | 实测判定 | 依据 |
+| --- | --- | --- | --- |
+| ARC-4 | 界面批次进行中／证据 — | **已完成，可销账** | 三处顶层 `.cs`：`Workspace` 4、`Connections` 0、`Core/Schema` 0（阈值 20 未调大，`DirectorySizeGuardTests.cs:11`）；ARC-4 三条已从 `dirs-allowed-over-limit.txt` 移出（余 3 条属 SELFCHECK-2）；全仓无悬空 using |
+| D21 | 界面批次进行中（WHERE 字段与本地搜索框补全） | **4 完成 / 1 部分 / 1 未做** | ORDER BY 内联输入、Enter 生效、清除、逗号叠加均落地并有测试；WHERE 内联条补全已接（`SqlInlineAssistant`），条件对话框无候选；结果网格本地筛选框无补全 |
+| CONSOLE-FINISH | 界面批次进行中（#41 收尾合并） | **功能 6/6，证据 0/33，不能销账** | 六项生产代码与自检钩子齐备、非常量打点；`artifacts/ui-console-finish/` 只剩 `console-finish-evidence.md`，33 张截图与 `plan-parse.log` 未入库 |
+| THEME-EDIT | 界面批次进行中／证据 — | **代码与产物在，验收链不完整，不能全额销账** | 材质策略、编辑器外观、语言事件均真实接线；自检仅 7 条 `ReportScope` 断言，编辑器 6 项只计数不判定，`hotlang=1` 是硬编码 |
+| VISUAL-AUDIT | 界面批次进行中 | **不能销账** | `docs/ui-parity-plan.md` §5 实测列仍「待采集／待复测」；27 条交互态 PASS 13 / FAIL 5 / 未验证 9；125% 档仅 4 张网格截图 |
+
+`docs/replication-backlog.md` 自身还有两处矛盾必须在本次回填里消掉：第 56 行记 THEME-EDIT「证据 —」而第 119 行记「已合并、28/28 PASS、58 张 PNG」；第 107 行把 5 条并作一句「进行中」。回填后该文件以本文第 2 节的口径为准。
+
+## 3. 按优先级排序的剩余清单
+
+排序标准：先用户能看见的缺陷，再发布阻塞，再验收证据，最后台账债。P0 是用户决策项，不是开发任务。
+
+### P0 发布阻塞（需用户拍板，非代码工作）
+
+| # | 项 | 现象 | 落点 | 验收方式 | 证据缺口 | 五库 |
+| --- | --- | --- | --- | --- | --- | --- |
+| P0-1 | Windows 代码签名 | 2026-12-09 定为「暂缓，先不考虑证书」；未签名产物对外分发会被 SmartScreen 拦一次 | `docs/release-checklist.md:5-9` | 恢复时按该文第 11-34 行执行：OV 证书 + 云 HSM，`aot-gate.yml` 的 publish job 插签名步骤，`signtool verify /pa /v` 留日志 | 无证书、无 CI 接入位、无验证记录 | 无关 |
+| P0-2 | 分发通道未定 | 文档给了三条路（Store 首发 / 内网自签名 / 开源免费签名），但没有选定记录；Store 上架是否做、MSIX 打包形态是否采用，均无结论 | `docs/release-checklist.md:22-25` | 拍板后在 `release-checklist.md` 落一行「选定方案 + 日期 + 影响面」 | 无决策记录；MSIX/MSI 打包尚未在仓库出现 | 无关 |
+
+### P1 用户可感知缺陷（建议下一批就做）
+
+| # | 项 | 现象 | 落点 | 验收方式 | 证据缺口 | 五库 |
+| --- | --- | --- | --- | --- | --- | --- |
+| P1-1 | 折叠开关不即时生效 | 设置里切 `FoldingEnabled` 后，`ApplySettings()` 没调 `RebuildEditorFoldings()`，折叠区要重开文档或等诊断定时器才重建 | `Shell/Navigation/ShellWindow.Tree.cs:75-110`；`Shell/Editor/ShellWindow.EditorFolding.cs:16-39` | 改设置后不重开文档，折叠块立即出现/消失；加一条无头断言读 `FoldingManager` 安装状态 | 无控件级断言 | 无关 |
+| P1-2 | 右下角锁形开关底边越界 1.0px | `ToggleButton` 位于 (1404,877)、24×24，bottom=901 超出客户区 900，越界判据 `bottom > client.Height + 0.5` 命中 | 状态栏该行垂直对齐；度量脚本 `artifacts/renderbands/analyze-renderbands.ps1` | 复跑 `DS_UI_RENDERBAND` 自检，越界条目归零 | 只有审计结论，未修 | 无关 |
+| P1-3 | 菜单三条阈值 FAIL | #1 菜单项高 28（阈值 24±1）；#2 菜单项无图标（`iconCount=0`）；#3 快捷键拼进 Header 文案、无独立右对齐列 | 菜单项模板与 `MenuItem` 项高设置 | 按阈值复测落 PASS，回填证据路径 | `parity-interaction/menu-open/*/menu-open-light.detail.txt` 已记录 FAIL，未修 | 无关 |
+| P1-4 | 树两条阈值 FAIL | #9 缺贴左缘 2–4px 高亮条；#10 多级缩进 `paddingLeft=0.0` | `SchemaTree` 树行模板 | 缩进每级 16±1、左缘高亮条宽度落 2–4px | 同上，`tree-probe` 明细已记 FAIL | 无关 |
+| P1-5 | 库名候选只做了 PostgreSQL | 编辑数据源时的库名下拉只在 `postgres` 方言下探测；MySQL / SQL Server 走 `_ => string.Empty`，退回「只显示当前库」 | `Shell/Documents/ShellWindow.Sessions.cs:85-94`；MySQL 侧已有 `information_schema.schemata` 查询（`Providers/DataSurf.Providers.MySql/MySqlProviderFactory.cs:130`） | 三个方言各开一次编辑对话框，库名下拉出现真实库列表；探测失败只留手填、不报错 | 仅 PostgreSQL 有真连证据 | **是**（MySQL / SQL Server / SQLite；Redis 无库概念） |
+
+### P2 验收证据缺口（不补不能销账）
+
+| # | 项 | 现象 | 落点 | 验收方式 | 证据缺口 | 五库 |
+| --- | --- | --- | --- | --- | --- | --- |
+| P2-1 | §5 实测像素表未回填 | `ui-parity-plan.md` §5 主表 4 行「待采集」、§5.3 测点「待复测」；批次像素表只在 `artifacts/` | `docs/ui-parity-plan.md:250-295` | §5 逐控件列实测像素并与 DataGrip 同位对照；错位/模糊/裁切即退回 | 成表缺失，证据与 §5 断链 | 无关 |
+| P2-2 | 125% 缩放档整体缺失 | 全仓 125% 只有 `ui-gridfix` 4 张（网格/筛选浮层）；设置页、弹窗、主窗无 | `artifacts/ui-settings/`、`artifacts/ui-datasource/`、`artifacts/parity-diff/` | 四档逐档出图并量测线性，误差 ≤1 逻辑像素 | 除网格外为 0 | 无关 |
+| P2-3 | 9 条交互态未验证 | #5/#7 图标五态与禁用态、#8 树选中/失焦、#14 页签热区、#15 溢出下拉、#19 折叠标记、#21 光标、#31 分割条 hover、#32 圆角阴影 | `docs/datagrip-window-checklist.md` §四 W-PAR-5/7/8/14/15/19/21/31/32 | 人工开窗逐态触发，回填 PASS/FAIL 与实测值 | 9 条未取证；#25 只有选中态，悬停/失焦未取样 | 无关 |
+| P2-4 | 网格 100% 基线缺失 | `zoom-100.png` 拍到的是缩放设置页，不含网格；表头/行高/药丸的 100% 绝对值无法测 | `artifacts/parity-diff/zoom-measure-20261208.md` §6 | 100% 同框重拍（表头+数据行+右下药丸），与 150/200 对齐 | 100% 基线 0 证据 | 无关 |
+| P2-5 | 深色 150/200 不全 | 主窗深色高缩放档缺；设置页 7 页里只有 appearance/keymap 两页做了 150/200 | `artifacts/parity-diff/`、`artifacts/ui-settings/pixel-measurements.md:65-72` | 浅深 × 四档矩阵闭环，深色下不残留黑图标 | 主窗深色 150/200、设置页其余 5 页 | 无关 |
+| P2-6 | 错误态只有一维 | 只有 `test-failure-dark-100.png` 一张深色 100%；浅色、其它缩放档、网格与编辑器错误态均无 | `artifacts/ui-datasource/test-failure-dark-100.png`、`db-probe.md` | 错误态给人话提示 + 可点处理入口，浅深/缩放覆盖，原文不被吞 | 单维证据 | 无关 |
+| P2-7 | token 与批次设计值打架 | `ui-tokens.md` 允许间距 2/4/6/8/12/16（无 24）、控件高 24/26/28/30（无 32）、图标 14/15（非 16）；批次表记 32 按钮、16 图标、间距含 24 | `docs/ui-tokens.md:37-45` | token 层先收口，再在 §5 复核闭环 | 两套数值并存，未裁决 | 无关 |
+| P2-8 | CONSOLE-FINISH 取证产物未入库 | `artifacts/ui-console-finish/` 只有 `console-finish-evidence.md`（4472 B）；33 张截图与 `plan-parse.log` 全仓零命中；`*.log` 被 `.gitignore:6` 忽略 | 该目录；取证报告 `console-finish-evidence.md` 具名 10 张 | 重跑 `DS_UI_CONSOLEFIN=1` 出图入库；`plan-parse.log` 改名或加例外规则 | 0/33 截图、0/5 selfcheck 图、日志缺失；SQLite 4 节点无样例可离线复算 | **是**（四库计划树节点数为验收项） |
+| P2-9 | THEME-EDIT 断言与帧矩阵不足 | 自检 7 条只断底板不透明；编辑器 6 项只 `count++`；语言 2 帧无文案断言；缺深色 100%（system/solid）、150/200（mica/acrylic/solid）、深色 150/200、语言同帧对照 | `DataSurf.Desktop.SelfChecks/Shell/ThemeEditSelfCheck.cs:61-67,180-254,297-349` | 补回退材质/原因码 Assert、控件属性 Assert、文案变更 Assert 与同帧图；补缺帧 | 断言与帧都有洞 | 无关 |
+| P2-10 | 语言热刷新鲜有订阅者 | 全仓 `LocalizationService.Instance.Changed +=` 只有 `ShellWindow.I18n.cs:41` 一处；树标题、页签标题、工具窗标题、固化列头与空态不刷新 | `Shell/Chrome/ShellWindow.I18n.cs:11-43` | 切语言后上述位置即时变中文/英文；逐处断言 | 无逐处断言 | 无关 |
+| P2-11 | 结果网格本地筛选框无补全 | `_filter` 只做子串过滤（`TextChanged → SetFilter`），无候选源、无浮层、无测试 | `Schema/Editor/Table/TableDocument.cs:39,132-139` | 键入弹候选、Enter/Tab 接受、Esc 关闭；至少 1 条候选集断言 | 0 条补全断言 | **是**（网格能力，五库通用） |
+
+### P3 台账与文档债（本次部分处理，其余登记待办）
+
+| # | 项 | 现象 | 落点 | 验收方式 | 证据缺口 | 五库 |
+| --- | --- | --- | --- | --- | --- | --- |
+| P3-1 | 台账生成器已失效 | `tools/gen-replication-backlog.ps1` 读 `docs/datagrip-gap-plan.md`（已归档到 `docs/archive/`），且会把整份文件连同旧版「待派」骨架一起覆写；`replication-backlog.md` 头部却写「由脚本生成、勿手改行数据」 | 脚本第 8 行；台账第 3 行 | 二选一：修脚本（改读归档路径 + 只重写附录段）或把头部口径改成「手维护」 | 现状是两者都不成立 | 无关 |
+| P3-2 | 覆盖台账 §4 与总计矛盾 | `docs/datagrip-coverage.md` 总计写「未实现: 0」，§4「未实现清单」仍列 26+5+39+44 = 114 条 | 该文第 117 行与第 524-531 行 | §4 改标为历史快照或删除；复算脚本输出与正文一致 | 同一文件两个事实 | 无关 |
+| P3-3 | 全量参考覆盖率两个值 | §2 写 17.7%，§6 写 17.5%；按 501/2866 = 17.48% 算，17.5% 对 | `replication-backlog.md:25`、`:106` | 统一为 17.5% | 无 | 无关 |
+| P3-4 | 文档路径整体滞后于代码分层 | 文档仍写 `src\DataSurf\Desktop\...`，实际已拆成 `src\DataSurf.Desktop`、`DataSurf.Core`、`DataSurf.Grid`、`DataSurf.Editor`、`DataSurf.Workspace`、`DataSurf.Desktop.SelfChecks` 等独立项目 | 全 `docs/` | 按新分层批量替换；`code-layout.md` 同步目录记录 | 旧路径在 main 上已不存在 | 无关 |
+| P3-5 | 「97 条回填」不可复算 | 台账称 B2/B6–B12 回填 97 条，归档 gap-plan 里这几个批次的分项合计 69 条（B2 22 + B6 17 + B7 8 + B8 13 + B9 2 + B10 4 + B11 1 + B12 2） | `replication-backlog.md:20`；`docs/archive/datagrip-gap-plan.md` §2 | 给出可复算的计数口径，或改成「分批回填见 B 系列 PR」 | 差 28 条无对账依据 | 无关 |
+| P3-6 | #169 文档内部口径冲突 | `connect-dialog-interaction-states.md` §3 记 7 条「已修」，§4「必须修条目」仍列同 7 条为缺口 | 该文 §3、§4 | 两表对齐，注明以哪份为准 | #12/#16 焦点环仍「未证实」 | 无关 |
+
+## 4. 四份文档未完成标记的归并
+
+| 文档 | 命中 | 归并结果 |
+| --- | --- | --- |
+| `docs/archive/datagrip-gap-plan.md` | 97 | **归档噪音。** 该文已被 `DOC-INDEX.md` 标为归档、不参与开发依据；203 行清单（109 部分 + 94 未实现）已由 B1–B12 批次吸收，其中 C-REFACTOR 17 条与 C-DIAG 20 条是判定「不做」。不产生新欠账 |
+| `docs/connect-dialog-parity-table.md` | 75 | **绝大多数是「我们侧未记录」，不是功能缺口。** 该表「差异」列写 TODO 的行，多为「DataGrip 值已取证、我们的实现写『未记录』」，实际代码早已落地（例：窗口尺寸现为 996×639 / Min 996×639，满足源码 ≥980×600，而表里还记着 880×640 / 760×520）。真正待办的只有两类：①注释链接缺左 16 右 3 内边距；②§11.2 SSH·SSL 页三档复核因 #170 合入已过期，需重拍 |
+| `docs/connect-dialog-parity-implementation.md` | 26 | **8 处已过期、6 处仍是真差距。** 已落地：URL 提示行 4px 上边距（`Note()` 的 `Margin=0,4,0,0`）、架构页 1px 顶部分隔线（`ConnectDialog.Schemas.cs:66`）、悬停态（`dlg-icon:pointerover`，随 #175 收口）、三按钮 88×32。仍是差距：列表项图标内边距（源码 15/3，现 8）、注释链接 16/3、认证区 2×6 网格与 4/2 列划分、高级页属性表行高/斑马纹/选中态（待反编译 `DriverPropertiesComponent`）、选项页三个平台面板（连接前步骤 / 会话模板 / 事务复合控件）、库名探测仅 PG |
+| `docs/datagrip-coverage.md` | 24 | **20 处是口径释义噪音**（正文解释「未实现」这个状态名怎么定义），只有 §4 那 4 行长段是真问题 —— 见 P3-2。另有第 7 行支持范围说明，属有意排除，不是欠账 |
+
+判定口径：一条算「真欠账」的条件是代码里确实没有、或不满足已取证的源码/阈值；「未记录」「待采集」「源码无常量」都不算功能未做，只算记账或口径债。
+
+## 5. 不算未做的项（避免再次混入清单）
+
+- **后续实现方言**：Oracle、DB2、Snowflake、H2。属 `replication-backlog.md` §1.1 明确排除，不计数。
+- **不做（边界）**：导入 DataGrip/其它 IDE 配置（用户 2026-12-08 拍板）；Java 专属项（VM options、JBR 运行时、工作目录、专家参数）；光标形状与闪烁（AvaloniaEdit 12 `Caret` 无公开 API）；C-REFACTOR 17 条、C-DIAG 20 条。
+- **平台能力类 2327 条**：版本控制、调试器、终端、AI 助手等整模块在 DataSurf 定位外，已记「不做（边界）」。
+- **DGREF 23 场景参考图**：受阻于桌面控制权限，不是欠开发，是欠一次人工开窗。
+
+## 6. 复现本文结论的命令
+
+```powershell
+$r = 'C:\Users\xizxi\DoubaoWork\chats\2026-12-02\new-chat'
+git -C $r rev-list --count HEAD                      # 121
+git -C $r rev-list --max-parents=0 HEAD              # 7fc7a355（#61，大 squash 根）
+# ARC-4 三处顶层 .cs
+'DataSurf.Desktop/Workspace','DataSurf.Desktop/Connections','DataSurf.Core/Schema' |
+  ForEach-Object { "{0} = {1}" -f $_, (Get-ChildItem "$r\src\$_" -File -Filter *.cs).Count }
+# 台账状态分布
+Select-String -Path "$r\docs\datagrip-coverage.md" -Pattern '^\| [^|]+ \| [^|]+ \| (已实现|部分|未实现|不做（边界）) \|$' |
+  ForEach-Object { ($_.Line -split '\|')[3].Trim() } | Group-Object | Select-Object Name,Count
+# CONSOLE-FINISH 产物
+git -C $r ls-files artifacts/ui-console-finish        # 只有 console-finish-evidence.md
+# THEME-EDIT 产物
+(git -C $r ls-files artifacts/theme-edit).Count       # 60
+```

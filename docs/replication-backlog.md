@@ -1,6 +1,8 @@
 # DataSurf 复刻总清单
 
-最后生成：2026-12-07 00:45（由 `tools/gen-replication-backlog.ps1` 从台账附录 A 生成，勿手改行数据）
+最后核账回填：2026-12-09（main `8424a3be`）。批次行数据按代码与产物实测维护，不再由脚本产出。
+
+**生成器状态（2026-12-09 核实）**：`tools/gen-replication-backlog.ps1` 仍读 `docs/datagrip-gap-plan.md`，该文已归档至 `docs/archive/`，且脚本会连同旧版「待派」骨架整份覆写本文件。修好之前不得执行该脚本，否则会冲掉现行章节。剩余工作总表见 `docs/remaining-work.md`。
 
 ## 1. 口径
 
@@ -17,12 +19,14 @@
 
 ## 2. 台账剩余（0 条，2026-12-07 B13 收口）
 
-2026-12-07 之前剩余 45 部分 + 73 未实现；经 B2/B6/B7/B8/B9-B12 回填 97 条、B13 复核回填 21 条后，**数据库核心域已无「部分 / 未实现」**。
+2026-12-07 之前剩余 45 部分 + 73 未实现；经 B2/B6/B7/B8/B9-B12 回填、B13 复核回填 21 条后，**数据库核心域已无「部分 / 未实现」**。
+
+> 计数存疑：本文原记「B2/B6/B7/B8/B9-B12 回填 97 条」，但归档 `docs/archive/datagrip-gap-plan.md` 里这些批次的分项合计为 69 条（B2 22 + B6 17 + B7 8 + B8 13 + B9 2 + B10 4 + B11 1 + B12 2）。差 28 条暂无对账依据，登记为 `docs/remaining-work.md` P3-5。
 
 复算（`%TEMP%\ds-coverage\recompute-coverage.ps1`）：
 
 - 已实现 501 / 部分 0 / 未实现 0 / 不做（边界）2365（合计 2866）
-- 数据库域覆盖率 **88.9%**；全量参考覆盖率 17.7%
+- 数据库域覆盖率 **88.9%**；全量参考覆盖率 17.5%（501 / 2866 = 17.48%，取 17.5%）
 
 逐条明细见 `docs/datagrip-coverage.md` 附录 A；本批闭合记录见 PR #22 描述与 `artifacts/b13/b13-report.md`。
 
@@ -50,12 +54,12 @@
 | KEYMAP-HELP | 快捷键帮助窗 + 菜单瞬时反馈 + 筛选摘要格式化串 + 伪本地化矩阵补拍 | 帮助条目与真实绑定一致；无中文残留 | i18n worker | 已合并 | PR #36，`artifacts/ui-keymap-help/`（20 张） |
 | DATAEDIT-ADV | 数据编辑高级：值编辑器、批量修改、转置、聚合、库间复制表数据 | 四库真改真读回；转置/聚合结果截图 | 数据编辑 worker | 已合并 | PR #38、#40，`artifacts/dataedit-adv/` |
 | SETTINGS-FULL | 设置项全覆盖（主题/编辑器行为/网格行为/语言）+ 键位冲突替代键 + 即刻生效口径 | 改一项即生效或明示重启；重开持久化 | 设置 worker | 已合并 | PR #39，`artifacts/settings-full/` |
-| VISUAL-AUDIT | 边距（4/8/12/16/24）、16px 图标五态、28/32px 按钮、100/125/150/200% 缩放、浅深主题、空态/错误态；含 27 条交互态取证（菜单展开、图标五态、hover、圆角阴影） | 实测像素表进 docs/ui-parity-plan.md §5；错位/模糊/裁切即退回 | 随各批 | 界面批次进行中 | 各批 `pixel-measurements.md` |
+| VISUAL-AUDIT | 边距（4/8/12/16/24）、16px 图标五态、28/32px 按钮、100/125/150/200% 缩放、浅深主题、空态/错误态；含 27 条交互态取证（菜单展开、图标五态、hover、圆角阴影） | 实测像素表进 docs/ui-parity-plan.md §5；错位/模糊/裁切即退回 | 随各批 | 未销账：§5 成表缺失，27 条 PASS 13 / FAIL 5 / 未验证 9（2026-12-09 核） | `artifacts/ui-settings/pixel-measurements.md`、`artifacts/ui-datasource/pixel-measurements.md`、`artifacts/parity-diff/pixel-diff.md`；缺口项见 `docs/remaining-work.md` P2-1~P2-7 |
 | ARC-3 | `Desktop/Shell`（81）拆 8 子目录（Chrome/Editor/SelfChecks/Settings/Navigation/Windows/Documents/Grid） | 纯搬移 101 rename、`split_partials=0`、无悬空 using；白名单移出 Shell | 结构 worker | 已合并 | PR #37，`artifacts/arc3/arc3-report.md` |
-| ARC-4 | `Desktop/Workspace`（35）、`Desktop/Connections`（32）、`Core/Schema`（23）拆分 | 同上；白名单三条全删，不调大上限 | 结构 worker | 界面批次进行中 | — |
-| THEME-EDIT | 窗口材质三态 + 编辑器行为消费侧 + 语言热刷新 | 材质回退矩阵、逐项改前改后截图、切换同帧截图 | i18n worker | 界面批次进行中 | — |
+| ARC-4 | `Desktop/Workspace`（35）、`Desktop/Connections`（32）、`Core/Schema`（23）拆分 | 同上；白名单三条全删，不调大上限 | 结构 worker | 已完成（2026-12-09 核） | 顶层 `.cs`：Workspace 4 / Connections 0 / Core/Schema 0（阈值 20 未动，`tests/DataSurf.Architecture.Tests/DirectorySizeGuardTests.cs:11`）；ARC-4 三条已移出 `dirs-allowed-over-limit.txt`（余 3 条属 SELFCHECK-2）；无悬空 using |
+| THEME-EDIT | 窗口材质三态 + 编辑器行为消费侧 + 语言热刷新 | 材质回退矩阵、逐项改前改后截图、切换同帧截图 | i18n worker | 未销账：代码与 60 张产物在 main，自检仅 7 条底板断言（2026-12-09 核） | `artifacts/theme-edit/`（58 PNG + 脚本 + 报告）；`Shell/Chrome/MaterialSupport.cs`、`ShellWindow.Material.cs`、`SelfChecks/Shell/ThemeEditSelfCheck.cs`；缺口见 `docs/remaining-work.md` P2-9/P2-10 |
 | SMOKE2-FIX | 四库 UI 冒烟 5 缺陷：探针 schema 预置、SQLite 表数据页重载不回收行 | 四库 `SMOKE2 … fail=0`；`run-regression.ps1` 四步整链串行复核一次 | 网格 worker | 已合并 | PR #46（四库 `total=35 pass=35 fail=0`、68 张截图）；2026-12-09 整链复核 `ALL GREEN` 见 §9，`artifacts/ui-smoke2/smoke2-report.md`、`artifacts/ui-smoke2/20261209-1151/` |
-| CONSOLE-FINISH | 计划树面板、结果对比三色三图标、历史清空/重跑、`select *` 展开、代价着色图例、重构 diff 预览 | 四库计划树节点数；对比度 ≥4.5:1；六项自检全 1 | 结构 worker | 界面批次进行中（#41 收尾合并） | PR #41；`artifacts/ui-console-finish/`（33 张 + `plan-parse.log`） |
+| CONSOLE-FINISH | 计划树面板、结果对比三色三图标、历史清空/重跑、`select *` 展开、代价着色图例、重构 diff 预览 | 四库计划树节点数；对比度 ≥4.5:1；六项自检全 1 | 结构 worker | 未销账：功能 6/6 在 main，取证 0/33 入库（2026-12-09 核） | 代码 `Core/Console/PlanTreeParser.cs`、`Grid/Export/DiffColors.cs`、`Core/Console/SqlRefactor.cs`、`Core/Console/RefactorPreview.cs`；自检 `ConsoleFinishSelfCheck.cs`；对比度离线复算 5.127 ≥ 4.5；`artifacts/ui-console-finish/` 仅存 `console-finish-evidence.md`，33 张截图与 `plan-parse.log` 未入库（见 `docs/remaining-work.md` P2-8） |
 | DGREF | DataGrip 2026.3 活基准参考图补拍（23 场景） | 需主桌面控制权限 | 主 agent/用户 | 受阻 | `artifacts/datagrip-ref/capture-checklist.md` |
 
 ## 5. 派发队列
@@ -75,7 +79,7 @@
 | --- | --- | --- | --- |
 | D19 | 排序标记四态：未排序上下双箭头 / 升 / 降 / 带级别；2026-12-08 实拍改口径——单键只画箭头、无数字，键数 ≥ 2 才 `∧ 1` / `∧ 2`，数字紧贴箭头右侧、同字号 | `ResultGridView.Rendering.cs` + `Core/Results/GridParity/SortOrderList.cs` | 已合并 #102；编号规则改 #119 |
 | D20 | 列头拆两热区：列名区选列、图标区裸点排序、Alt+点图标叠加 | `ResultGridView.HeaderGesture.cs`、`Core/Results/GridParity/HeaderGesture.cs` | 已合并 #102 |
-| D21 | ORDER BY 条内联输入（不写 `ORDER BY` 关键字）+ Enter 生效 + 清除；叠加排序用逗号分隔列名 | 结果视图 ORDER BY 条 | 已合并 #106；本地搜索框键入补全随本 PR 落地；WHERE 字段补全待后续批次 |
+| D21 | ORDER BY 条内联输入（不写 `ORDER BY` 关键字）+ Enter 生效 + 清除；叠加排序用逗号分隔列名 | 结果视图 ORDER BY 条 | 已合并 #106；#155 接 WHERE 条补全；结果网格本地筛选框补全未做（2026-12-09 核） |
 | D22 | `Alt+↓` 打开筛选历史；容量取设置项「筛选历史大小」（默认 10）；2026-12-08 实拍：单条即完整条件串、无表头无图标、空态「没有数据」 | 筛选浮层 + `UiSettings` | 已合并 #106；浮层形态 #118 |
 | D23 | 分页位置四选（网格底部 / 左下角 / 右下角浮动 / 数据编辑器工具栏）；每页预设 1 / 4 / 10 / 100 / 500 / 1,000 / All / Custom…；底部 `Change Default: 500`；2026-12-08 实拍显示串为 `网格底部(浮动)`（slug `gridBottom`），右下角常显 `N 行 ▾ ⋮` 药丸；分页动作按官方键补齐（开关 / 首末上下 / Reload / 改页大小） | 分页线 + `UiSettings` + `Grid/Paging/GridPagingBar.cs` | 已合并 #107（默认每页 100→500）、#121 显示串、#123 药丸、#128 分页动作 |
 | D24 | 布尔「文本」模式真值白点区分 `true` / `false`；编辑期 Space 切换与 `f`/`t`/`d`/`n` 作弊键；`g`/`c` 按生成列状态生效 | 网格编辑器线 + `Core/Editing/ColumnEditPolicy` | 已合并 #105；g/c 建模已合并 #115 |
@@ -104,7 +108,7 @@ D26（自定义数字格式默认值 `.` / 空 / `Infinity` / `NaN`）与实拍�
 - 台账未实现：0 条
 - 台账已实现：501 条 / 不做（边界）2365 条 = 2866 行
 - 数据库核心域：479 / 539 = 88.9%；全量 17.5%
-- 界面批次进行中：**5 条** —— VISUAL-AUDIT（含 27 条交互态取证）、ARC-4、THEME-EDIT、CONSOLE-FINISH、D21（WHERE 字段与本地搜索框补全）；SMOKE2-FIX 已收口（#46 + 2026-12-09 整链复核，见 §9）
+- 界面批次进行中：**0 条**（2026-12-09 核账结论）—— ARC-4 已完成销账；D21 剩结果网格本地筛选框补全 1 项；VISUAL-AUDIT、CONSOLE-FINISH、THEME-EDIT 功能代码均在 main，欠的是验收证据与断言，逐项拆入 `docs/remaining-work.md` P2 段；SMOKE2-FIX 已收口（#46 + 2026-12-09 整链复核，见 §9）
 - 已合并 PR：#2–#99（#66 并入 #76 后关闭；#51–#62、#63–#99 逐条见 `gh pr list --state merged`）；2026-12-08 追加 #112–#135
 - 测试基线：1239（Arch 12 / Contract 50 / Core 671 / MySql 25 / SqlServer 22 / Sql.Structure 62 / Ui 266 / Headless 131），main `ed661788` 本机实测 0 失败、build 0 错（180 条 CS1591 既有告警）、format exit 0，整链明细见 §9
 
@@ -117,7 +121,7 @@ D26（自定义数字格式默认值 `.` / 空 / `Infinity` / `NaN`）与实拍�
 | `C:\ds-wt-console-finish` | `wt/console-finish` | 已合并（#41 / #50） | 无 |
 | `C:\ds-wt-smoke2` | `wt/smoke2` | 已合并（#46 / #51），四库 `total=35 pass=35 fail=0`、68 张截图 | 无；2026-12-09 已补四步整链串行复核（`ALL GREEN`，见 §9） |
 | `C:\ds-wt-theme-edit` | `wt/theme-edit` | 已合并（#43 / #48 / #53），28/28 PASS、58 张库内 PNG | 无；作用是范围 7 条断言全 PASS |
-| `C:\ds-wt-parity` | `wt/parity` | 已合并（#45 / #52），34 阈值 PASS 7 / FAIL 0 / N/A 27 | **待补：27 条交互态**（菜单展开、图标五态、树选中、页签热区、网格三态、hover、圆角阴影）需代码级触发（pseudo-class / 程序化打开浮层），不能靠人工点 |
+| `C:\ds-wt-parity` | `wt/parity` | 已合并（#45 / #52），34 阈值 PASS 7 / FAIL 0 / N/A 27 | 27 条交互态已由 #90 落自检钩子并逐条判定（2026-12-09 核）：PASS 13 / FAIL 5 / 未验证 9；FAIL 五条（#1/#2/#3/#9/#10）待修，未验证九条挂人工开窗（`docs/remaining-work.md` P1-3/P1-4、P2-3） |
 | `C:\ds-wt-aot` | `wt/core-edge` | #47 / #49 已合并；**UI 16 条取证本轮被打断** | 续做：`capture-ui-matrix.ps1 -Case lob|binary|concurrency|error|nullvis` 逐 Case 跑，已跑部分按实填，其余标 `待补拍（桌面暂停）` |
 | 主工作区 | `main` / 本地 `a05e48d`（含 DGREF 42 张） | origin/main `40c4c04`；推送时 GitHub 502，待重试 | DGREF 42 张参考图已入库待推 |
 
@@ -127,7 +131,7 @@ D26（自定义数字格式默认值 `.` / 空 / `Infinity` / `NaN`）与实拍�
 
 **桌面取证已完成**：控制台四库计划树面板节点数 = 解析值（PG 5 / MySQL 6 / MSSQL 2 / SQLite 4 = 17），`CONSOLEFIN plan_tree=17 compare_contrast=5.13 history_clear=1 rerun=1 star_expand=1 cost_legend=1 refactor_diff=1 checked=22`；截图 `artifacts/ui-console-finish/plan-*-light-100.png` + `selfcheck/` 5 张。
 
-**UI 队列剩余（串行单窗口）**：SMOKE2 MSSQL/SQLite 补跑 → PARITY 9 类 34 阈值（P1 `r5-editor-body`、`r3-nav-tree`）→ THEME 18 行补拍 → CORE-EDGE 16 条 → DGREF 23 场景（主会话接手）。
+**UI 队列剩余（串行单窗口）**：以 `docs/remaining-work.md` P1/P2 两段为准。原队列里的 PARITY 34 阈值与 THEME 18 行已于 #90/#48 落钩子，剩余为 FAIL 五条修复、9 条人工开窗复核、125% 档与深色高缩放档补拍、CONSOLE-FINISH 截图重出、DGREF 23 场景（主会话接手）。
 
 
 ## 8. Arch 测试主机崩溃（2026-12-07 排查并修复）

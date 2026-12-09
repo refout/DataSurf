@@ -3,6 +3,8 @@
 配套取证总表：[`connect-dialog-parity-table.md`](connect-dialog-parity-table.md)。
 口径：只把反编译源码或参考图像素量测能证实的项落到代码；未证实像素标 `TODO(evidence)`，不用目测值填死；JVM 专属项记「Java 专属，不做」。
 
+> **2026-12-09 复核（main `8424a3be`）**：正文各表的状态列写于 #170/#174/#175 之前，已有 8 处与本端现状不符、6 处仍是真实差距。逐项对照见文末 §13，以 §13 为准；正文保留原文以便对照当初判定。
+
 ## 1. 外壳与左侧列表
 
 | 证据 id / 源码位置 | DataGrip 值 | 本端落点 | 状态 |
@@ -187,3 +189,35 @@
 
 - 平台 `ExpandableEditorSupport` 的悬停高亮态、键盘快捷键（动作 id `action.expand`）未在本端复刻；当前按钮为最小可信行为。
 - 展开编辑器弹窗在 DataGrip 内为轻量 popup；本端用模态次级窗口实现，尺寸/定位未按平台 popup 量测。
+
+## 13. 2026-12-09 复核：状态列回填
+
+核对基线 main `8424a3be`，落点已迁到多项目结构（`src/DataSurf.Desktop/Connections/Dialog/`、`src/DataSurf.Core/Connections/`）。判定只用两类证据：代码里读得到的具体值，与源码/参考图已取证的数值。
+
+### 13.1 已过期（正文状态列落后于代码）
+
+| 正文位置 | 原记 | 现状实测 | 证据 |
+| --- | --- | --- | --- |
+| §4 行「提示行 + 4px 竖撑杆」 | `4px 撑杆未补` | 已补 | `ConnectDialog.Form.cs:109-116` `Note()` 的 `Margin = new Thickness(0, 4, 0, 0)` |
+| §5 行「树形区 1px 底部分隔线」 | `分隔线未补` | 已补（顶边 1px） | `ConnectDialog.Schemas.cs:66` `BorderThickness = new Thickness(0, 1, 0, 0)`；另有 `Divider()` 助手 `ConnectDialog.Form.cs:101-106` |
+| §12.2「悬停高亮态未复刻」 | 未复刻 | 已复刻 | `ConnectDialog.Form.cs:381-431` `.dlg-icon:pointerover` / `.dlg-row:pointerover` / `.dlg-segment:pointerover` / `.dlg-link:pointerover`，随 #175 收口 |
+| §1 行「窗首选尺寸下限」 | 未对齐 980×600 | 已对齐（且更大） | `ConnectDialog.cs:150-153` 996×639、Min 996×639 |
+| §6 行「三按钮尺寸 TODO」 | TODO | 有确定值 | `ConnectDialog.cs:321-323` MinWidth 88 / Height 32 / MinHeight 32；是否与平台封装的真实尺寸一致仍未量测 |
+| §9 行「URL 多行域 + 灰字提示」中的 4px | 已在 §9 记已落地 | 一致 | 同上，两处表述合并 |
+
+### 13.2 仍是真实差距（代码里确实没做或没对齐）
+
+| 项 | 源码/取证要求 | 本端现状 | 落点 | 验收方式 |
+| --- | --- | --- | --- | --- |
+| 列表项图标内边距 | `Borders.empty(0,15,0,3)`（左 15 右 3）、选中区 `insets(0,8)` | 条目左内边距 24、图标右间距 8，未见 15/3 | `ConnectDialog.List.cs:305,287` | 右间距改 3、补 15 左基准后按 100/150/200% 量测 |
+| 注释链接内边距 | `Borders.empty(0,16,0,3)` | 链接仅在顶部行右对齐，无 16/3 内边距 | `ConnectDialog.cs:287-292` | 加 `Margin` 后量测左 16 右 3 |
+| 认证区网格 | `GridLayoutManager(2,6)`，下拉跨 5 列；密码主列 0 跨 4、保存列 4 跨 2 | 认证方式 / 用户名 / 密码各占一行，无 2×6 网格与跨列 | `ConnectDialog.General.cs:32-40` | 先裁决「行式布局视觉等价」是否可接受；要 1:1 则改网格并量测列跨度 |
+| 高级页属性表 | 行高、斑马纹、选中态、表头箭头 | 只有名称加粗与就地编辑，行高/斑马纹/选中态未对齐 | `ConnectDialog.Advanced.cs:280-310` | 反编译 `DriverPropertiesComponent` 取 token 后补 |
+| 选项页平台面板 | 连接前步骤面板、会话模板面板、事务复合控件（`txComponent`） | 三项均未置占位 | `ConnectDialog.Options.cs:12` 已自述 | 裁决是否在支持范围内；若做需先反编译子项 |
+| 库名候选探测 | 四方言均有库概念 | 仅 `postgres` 有 `pg_database` 查询，其余返回当前库 | `Shell/Documents/ShellWindow.Sessions.cs:85-94` | MySQL 用 `information_schema.schemata`（Provider 已有同款查询）、SQL Server 用 `sys.databases`，SQLite 单库可明确记不做 |
+| 单库模式条件可见性 | `isDatabaseBounded` 影响部分控件可见性 | 全仓无 `isDatabaseBounded`，该联动未接线 | `ConnectDialog.Options.cs`（无相关分支） | 接甲方库/多库模式判断，切换后部分控件隐藏 |
+
+### 13.3 口径说明
+
+`TODO(evidence)` 的本义是「落点已实现、缺源码值或量测值」，不是「功能未实现」。本轮把 26 处逐条判完后，属「未记录/未量测」的 12 处不需要写代码，只需补量测或改断言口径；属真差距的 6 类列在 13.2。
+
