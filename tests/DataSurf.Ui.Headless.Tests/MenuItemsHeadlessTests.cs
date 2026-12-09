@@ -15,7 +15,10 @@ namespace DataSurf.Ui.Headless.Tests;
 /// 主菜单骨架回归：Header 必须是三列网格而非带制表符的字符串；图标列为固定宽度方框，
 /// 无图标时占位同宽；标题左缘对齐，快捷键独立右对齐且同组右缘成线；项高保持 24。
 /// 几何断言全部来自无头会话真实 Measure/Arrange 后的 Bounds，不只读属性声明值。
+/// 本类要构造外壳，外壳构造会改写进程级静态口径，故挂进不并行的静态口径集合
+/// （见 <see cref="ShellWindowStaticStateCollection"/>），避免与网格/树用例互相踩状态。
 /// </summary>
+[Collection(ShellWindowStaticStateCollection.Name)]
 public sealed class MenuItemsHeadlessTests
 {
     private sealed record RowGeometry(
