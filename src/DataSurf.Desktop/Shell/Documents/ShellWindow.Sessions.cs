@@ -452,24 +452,27 @@ internal sealed partial class ShellWindow
 
     private async Task EditCurrentConnectionAsync()
     {
-        if (CurrentSavedConnection() is not { } saved)
+        if (CurrentSavedConnection() is { } saved)
         {
-            SetStatus("先连接一个已保存的数据源", error: true);
+            RecordEntryDialogForTest("EditConnection");
+            await EditConnectionAsync(saved);
             return;
         }
 
-        await EditConnectionAsync(saved);
+        // 临时连接且无对应已保存数据源：打开数据源对话框按当前参数预填供另存，不再弹红字。
+        await OpenSaveAsDataSourceAsync();
     }
 
     private async Task ChooseCurrentSchemasAsync()
     {
-        if (CurrentSavedConnection() is not { } saved)
+        if (CurrentSavedConnection() is { } saved)
         {
-            SetStatus("先连接一个已保存的数据源", error: true);
+            RecordEntryDialogForTest("SchemaPicker");
+            await ChooseSchemasAsync(saved);
             return;
         }
 
-        await ChooseSchemasAsync(saved);
+        await OpenSaveAsDataSourceAsync();
     }
 
     private async Task ShowConnectAsync()
