@@ -280,6 +280,7 @@ internal sealed partial class SettingsWindow : Window
                 draft.UiFontSize = defaults.UiFontSize;
                 draft.ToolWindowFont = defaults.ToolWindowFont;
                 draft.GridRowHeight = defaults.GridRowHeight;
+                draft.ZoomPercent = defaults.ZoomPercent;
                 draft.Language = defaults.Language;
                 break;
             case EditorPageKey:

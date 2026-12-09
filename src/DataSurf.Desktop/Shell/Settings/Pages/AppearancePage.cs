@@ -16,6 +16,7 @@ internal sealed class AppearancePage : ISettingsPage
     private ComboBox _theme = null!;
     private ComboBox _density = null!;
     private ComboBox _material = null!;
+    private ComboBox _zoom = null!;
     private TextBlock _materialNote = null!;
 
     // 语言名按惯例保留原生写法，不随界面语言本地化；伪语言标记保留固定口径。
@@ -28,7 +29,7 @@ internal sealed class AppearancePage : ISettingsPage
     public string Icon => "palette";
 
     public string[] Keywords =>
-        ["theme", "color", "density", "font size", "tool window font", "language"];
+        ["theme", "color", "density", "font size", "tool window font", "language", "zoom", "缩放"];
 
     public string Description => "Appearance Page Description";
 
@@ -102,13 +103,24 @@ internal sealed class AppearancePage : ISettingsPage
             Text = MaterialNote(context),
         };
 
+        _zoom = context.Choice(
+            UiScale.Levels.Select(level => level + "%").ToArray(),
+            ZoomIndex(draft.ZoomPercent));
+        _zoom.SelectionChanged += (_, _) =>
+        {
+            draft.ZoomPercent = ZoomValue(_zoom.SelectedIndex);
+            context.MarkDirty();
+        };
+
         return context.Card(Ui.T("Appearance Card"),
             context.RegisterRow(SettingsWindow.AppearancePageKey, Ui.T("Theme"), _theme, "theme",
                 new[] { "theme", "color", "dark", "light" }, Ui.T("Theme Hint")),
             context.RegisterRow(SettingsWindow.AppearancePageKey, Ui.T("Density"), _density, null,
                 new[] { "density", "row height", "compact" }, Ui.T("Density Hint")),
             context.RegisterRow(SettingsWindow.AppearancePageKey, Ui.T("Material"), _material, null,
-                new[] { "material", "mica", "acrylic", "blur" }, Ui.T("Material Hint")));
+                new[] { "material", "mica", "acrylic", "blur" }, Ui.T("Material Hint")),
+            context.RegisterRow(SettingsWindow.AppearancePageKey, Ui.T("IDE Zoom"), _zoom, null,
+                new[] { "zoom", "缩放", "ide zoom" }, Ui.T("Zoom Hint")));
     }
 
     private Control BuildInterfaceCard(SettingsPageContext context)
@@ -152,6 +164,38 @@ internal sealed class AppearancePage : ISettingsPage
         "system" => 0,
         _ => 1,
     };
+
+    /// <summary>自检钩子：暴露缩放下拉，供无头回归核对选项与选中项；产品代码不得调用。</summary>
+    internal ComboBox ZoomField => _zoom;
+
+    /// <summary>自检钩子：按口径选中缩放档，走下拉事件回写草稿；产品代码不得调用。</summary>
+    internal void SetZoomForTest(int percent) => _zoom.SelectedIndex = ZoomIndex(percent);
+
+    private static int ZoomIndex(int percent)
+    {
+        var clamped = UiScale.Clamp(percent);
+        var exact = Array.IndexOf(UiScale.Levels, clamped);
+        if (exact >= 0)
+        {
+            return exact;
+        }
+
+        var best = 0;
+        var bestDistance = int.MaxValue;
+        for (var i = 0; i < UiScale.Levels.Length; i++)
+        {
+            var distance = Math.Abs(UiScale.Levels[i] - clamped);
+            if (distance < bestDistance)
+            {
+                best = i;
+                bestDistance = distance;
+            }
+        }
+
+        return best;
+    }
+
+    private static int ZoomValue(int index) => UiScale.Levels[Math.Clamp(index, 0, UiScale.Levels.Length - 1)];
 
     private static int LanguageIndex(string code) => Languages.Normalize(code) switch
     {

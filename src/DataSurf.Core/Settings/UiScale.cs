@@ -4,6 +4,7 @@ namespace DataSurf.Core.Settings;
 /// IDE 缩放纯口径：百分比 ↔ 系数换算，不依赖任何界面控件。
 /// 实拍依据 capture-report-20261208.md §8：100/150/200 三档等比重排版，
 /// 行高、字号、列宽、图标统一乘系数；禁止整棵视觉树做位图拉伸。
+/// 125% 档由本次扩展引入，尚无新的实拍基线，系数按线性口径 1.25 折算。
 /// </summary>
 public static class UiScale
 {
@@ -17,24 +18,24 @@ public static class UiScale
     public const int MaxPercent = 200;
 
     /// <summary>档位步进（百分点）。</summary>
-    public const int StepPercent = 50;
+    public const int StepPercent = 25;
 
-    /// <summary>实拍确认的三档：100 / 150 / 200。</summary>
-    public static readonly int[] Levels = [MinPercent, MinPercent + StepPercent, MaxPercent];
+    /// <summary>可选档位：100 / 125 / 150 / 200；其中 125 为本次扩展引入，无实拍基线。</summary>
+    public static readonly int[] Levels = [MinPercent, 125, 150, MaxPercent];
 
-    /// <summary>把任意百分比夹到 100–200 区间；越界按最近边界落。</summary>
+    /// <summary>把任意百分比夹到 100–200 区间；越界按最近边界落；非档位值不吸附到档位。</summary>
     public static int Clamp(int percent) => Math.Clamp(percent, MinPercent, MaxPercent);
 
-    /// <summary>百分比 → 缩放系数：100→1.0、150→1.5、200→2.0。</summary>
+    /// <summary>百分比 → 缩放系数：100→1.0、125→1.25、150→1.5、200→2.0。</summary>
     public static double Factor(int percent) => Clamp(percent) / 100.0;
 
     /// <summary>基值 × 当前系数；行高、字号、列宽等基值先乘系数再重新排版，不靠位图放大。</summary>
     public static double Apply(double baseValue, int percent) => baseValue * Factor(percent);
 
-    /// <summary>上调一档：100→150→200，已在顶档保持 200。</summary>
+    /// <summary>上调一档：100→125→150→200，已在顶档保持 200。</summary>
     public static int Increase(int percent) => Step(percent, +1);
 
-    /// <summary>下调一档：200→150→100，已在底档保持 100。</summary>
+    /// <summary>下调一档：200→150→125→100，已在底档保持 100。</summary>
     public static int Decrease(int percent) => Step(percent, -1);
 
     private static int Step(int percent, int direction)

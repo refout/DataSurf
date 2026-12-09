@@ -59,7 +59,7 @@ public sealed partial class UiSettings
     /// <summary>网格字号（px），10–20。</summary>
     public double GridFontSize { get; set; } = 12;
 
-    /// <summary>IDE 缩放百分比，三档 100/150/200；按系数重排版网格与结构树，不做整树位图缩放。</summary>
+    /// <summary>IDE 缩放百分比，四档 100/125/150/200；按系数重排版网格与结构树，不做整树位图缩放。</summary>
     public int ZoomPercent { get; set; } = UiScale.DefaultPercent;
 
     /// <summary>导出默认格式：csv / json / insert。</summary>

@@ -62,6 +62,9 @@ internal sealed class Draft
 
     public double GridFontSize { get; set; } = 12;
 
+    /// <summary>IDE 缩放百分比，档位见 <see cref="Core.Settings.UiScale.Levels"/>。</summary>
+    public int ZoomPercent { get; set; } = Core.Settings.UiScale.DefaultPercent;
+
     public bool ValueEditorWrap { get; set; } = true;
 
     public int ValueEditorMaxLines { get; set; } = 20;
@@ -163,6 +166,7 @@ internal sealed class Draft
         ConfirmBeforeExecute = settings.ConfirmBeforeExecute,
         GridRowHeight = settings.GridRowHeight,
         GridFontSize = settings.GridFontSize,
+        ZoomPercent = settings.ZoomPercent,
         ValueEditorWrap = settings.ValueEditorWrap,
         ValueEditorMaxLines = settings.ValueEditorMaxLines,
         NullDisplay = settings.NullDisplay,
@@ -230,6 +234,7 @@ internal sealed class Draft
         settings.ConfirmBeforeExecute = draft.ConfirmBeforeExecute;
         settings.GridRowHeight = draft.GridRowHeight;
         settings.GridFontSize = draft.GridFontSize;
+        settings.ZoomPercent = draft.ZoomPercent;
         settings.ValueEditorWrap = draft.ValueEditorWrap;
         settings.ValueEditorMaxLines = draft.ValueEditorMaxLines;
         settings.NullDisplay = draft.NullDisplay;

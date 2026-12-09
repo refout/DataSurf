@@ -29,6 +29,10 @@ public sealed class UiSettingsZoomTests : IDisposable
         var fresh = UiSettings.Load(FilePath);
         Assert.Equal(100, fresh.ZoomPercent);
 
+        fresh.ZoomPercent = 125;
+        fresh.Save();
+        Assert.Equal(125, UiSettings.Load(FilePath).ZoomPercent);
+
         fresh.ZoomPercent = 150;
         fresh.Save();
         Assert.Equal(150, UiSettings.Load(FilePath).ZoomPercent);

@@ -68,6 +68,20 @@ internal sealed partial class SettingsWindow : Window
         }
     }
 
+    /// <summary>自检钩子：外观页缩放下拉；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal ComboBox? IdeZoomFieldForTest => _host.MigratedPage<AppearancePage>(AppearancePageKey)?.ZoomField;
+
+    /// <summary>自检钩子：按口径选中缩放档并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetIdeZoomForTest(int percent)
+    {
+        if (_host.MigratedPage<AppearancePage>(AppearancePageKey) is { } appearance)
+        {
+            appearance.SetZoomForTest(percent);
+        }
+    }
+
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool IsDarkForTest => Palette.IsDark;
 

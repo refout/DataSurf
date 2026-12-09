@@ -1659,6 +1659,12 @@
   <data name="Density Hint">
     <value>密度落到网格行高，与“Grid &amp; Export”页的行高同步。</value>
   </data>
+  <data name="IDE Zoom">
+    <value>IDE 缩放</value>
+  </data>
+  <data name="Zoom Hint">
+    <value>按系数缩放结果网格与结构树；随设置一并保存。</value>
+  </data>
   <data name="Material">
     <value>窗口材质</value>
   </data>
