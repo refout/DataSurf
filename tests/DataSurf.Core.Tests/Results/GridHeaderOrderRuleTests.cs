@@ -8,6 +8,7 @@ namespace DataSurf.Core.Tests.Results;
 /// (Column, Descending) 列表回放 DataGrip 2026.3 口径：裸单击不动排序，Alt 追加，
 /// 同列再按翻转方向，清除后集合 / 条文本 / 可见性一并归位。
 /// </summary>
+[Collection(GlobalLocalizationStateCollection.Name)]
 public sealed class GridHeaderOrderRuleTests
 {
     private static readonly HeaderModifiers None = new(Alt: false, Shift: false, Control: false);

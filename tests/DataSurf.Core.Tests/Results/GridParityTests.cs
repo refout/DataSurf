@@ -4,6 +4,7 @@ using DataSurf.Core.Results.GridParity;
 namespace DataSurf.Core.Tests.Results;
 
 /// <summary>DataGrip 2026.3 网格列头 / 筛选浮层 / 状态栏口径的纯规则回归。</summary>
+[Collection(GlobalLocalizationStateCollection.Name)]
 public sealed class GridParityTests
 {
     private static readonly string[] ExpectedTopLevelHeaders =

@@ -122,7 +122,7 @@
 ## 6. 待办
 
 - PARITY / THEME / DGREF / CORE-EDGE 四批 UI 取证按后续窗口槽位推进。
-- 回归脚本 `run-regression.ps1` 整链路（含 build/test/format 在同一 wrapper 内串行）待桌面空闲复核一次。
+- 回归脚本 `run-regression.ps1` 整链路已在 2026-12-09 一次串行跑通：`ALL GREEN`（build 0 错 / test 1239 通过 0 失败 / format exit 0 / smoke2 PG `total=35 pass=35 fail=0`），证据 `artifacts/ui-smoke2/20261209-1151/`，逐步数字见 `docs/replication-backlog.md` §9。
 
 ## 7. 附带记录的业务侧观察（不在本批修复范围）
 

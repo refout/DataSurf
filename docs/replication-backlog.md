@@ -54,7 +54,7 @@
 | ARC-3 | `Desktop/Shell`（81）拆 8 子目录（Chrome/Editor/SelfChecks/Settings/Navigation/Windows/Documents/Grid） | 纯搬移 101 rename、`split_partials=0`、无悬空 using；白名单移出 Shell | 结构 worker | 已合并 | PR #37，`artifacts/arc3/arc3-report.md` |
 | ARC-4 | `Desktop/Workspace`（35）、`Desktop/Connections`（32）、`Core/Schema`（23）拆分 | 同上；白名单三条全删，不调大上限 | 结构 worker | 界面批次进行中 | — |
 | THEME-EDIT | 窗口材质三态 + 编辑器行为消费侧 + 语言热刷新 | 材质回退矩阵、逐项改前改后截图、切换同帧截图 | i18n worker | 界面批次进行中 | — |
-| SMOKE2-FIX | 四库 UI 冒烟 5 缺陷：探针 schema 预置、SQLite 表数据页重载不回收行 | 四库 `SMOKE2 … fail=0` | 网格 worker | 界面批次进行中 | `artifacts/ui-smoke2/smoke2-report.md` |
+| SMOKE2-FIX | 四库 UI 冒烟 5 缺陷：探针 schema 预置、SQLite 表数据页重载不回收行 | 四库 `SMOKE2 … fail=0`；`run-regression.ps1` 四步整链串行复核一次 | 网格 worker | 已合并 | PR #46（四库 `total=35 pass=35 fail=0`、68 张截图）；2026-12-09 整链复核 `ALL GREEN` 见 §9，`artifacts/ui-smoke2/smoke2-report.md`、`artifacts/ui-smoke2/20261209-1151/` |
 | CONSOLE-FINISH | 计划树面板、结果对比三色三图标、历史清空/重跑、`select *` 展开、代价着色图例、重构 diff 预览 | 四库计划树节点数；对比度 ≥4.5:1；六项自检全 1 | 结构 worker | 界面批次进行中（#41 收尾合并） | PR #41；`artifacts/ui-console-finish/`（33 张 + `plan-parse.log`） |
 | DGREF | DataGrip 2026.3 活基准参考图补拍（23 场景） | 需主桌面控制权限 | 主 agent/用户 | 受阻 | `artifacts/datagrip-ref/capture-checklist.md` |
 
@@ -104,9 +104,9 @@ D26（自定义数字格式默认值 `.` / 空 / `Infinity` / `NaN`）与实拍�
 - 台账未实现：0 条
 - 台账已实现：501 条 / 不做（边界）2365 条 = 2866 行
 - 数据库核心域：479 / 539 = 88.9%；全量 17.5%
-- 界面批次进行中：**6 条** —— VISUAL-AUDIT（含 27 条交互态取证）、ARC-4、THEME-EDIT、SMOKE2-FIX、CONSOLE-FINISH、D21（WHERE 字段与本地搜索框补全）
+- 界面批次进行中：**5 条** —— VISUAL-AUDIT（含 27 条交互态取证）、ARC-4、THEME-EDIT、CONSOLE-FINISH、D21（WHERE 字段与本地搜索框补全）；SMOKE2-FIX 已收口（#46 + 2026-12-09 整链复核，见 §9）
 - 已合并 PR：#2–#99（#66 并入 #76 后关闭；#51–#62、#63–#99 逐条见 `gh pr list --state merged`）；2026-12-08 追加 #112–#135
-- 测试基线：1101（Arch 12 / Contract 44 / Core 627 / MySql 23 / SqlServer 22 / Sql.Structure 62 / Ui 263 / Headless 48），main `df36c06` 本机实测 0 失败、build 0 错、format exit 0
+- 测试基线：1239（Arch 12 / Contract 50 / Core 671 / MySql 25 / SqlServer 22 / Sql.Structure 62 / Ui 266 / Headless 131），main `ed661788` 本机实测 0 失败、build 0 错（180 条 CS1591 既有告警）、format exit 0，整链明细见 §9
 
 ## 7. 桌面占用中断（2026-12-07，用户要用桌面）
 
@@ -115,7 +115,7 @@ D26（自定义数字格式默认值 `.` / 空 / `Infinity` / `NaN`）与实拍�
 | worktree | 分支 / HEAD | 状态 | 续做点 |
 | --- | --- | --- | --- |
 | `C:\ds-wt-console-finish` | `wt/console-finish` | 已合并（#41 / #50） | 无 |
-| `C:\ds-wt-smoke2` | `wt/smoke2` | 已合并（#46 / #51），四库 `total=35 pass=35 fail=0`、68 张截图 | 待补：`run-regression.ps1` 四步整链一次串行复核 |
+| `C:\ds-wt-smoke2` | `wt/smoke2` | 已合并（#46 / #51），四库 `total=35 pass=35 fail=0`、68 张截图 | 无；2026-12-09 已补四步整链串行复核（`ALL GREEN`，见 §9） |
 | `C:\ds-wt-theme-edit` | `wt/theme-edit` | 已合并（#43 / #48 / #53），28/28 PASS、58 张库内 PNG | 无；作用是范围 7 条断言全 PASS |
 | `C:\ds-wt-parity` | `wt/parity` | 已合并（#45 / #52），34 阈值 PASS 7 / FAIL 0 / N/A 27 | **待补：27 条交互态**（菜单展开、图标五态、树选中、页签热区、网格三态、hover、圆角阴影）需代码级触发（pseudo-class / 程序化打开浮层），不能靠人工点 |
 | `C:\ds-wt-aot` | `wt/core-edge` | #47 / #49 已合并；**UI 16 条取证本轮被打断** | 续做：`capture-ui-matrix.ps1 -Case lob|binary|concurrency|error|nullvis` 逐 Case 跑，已跑部分按实填，其余标 `待补拍（桌面暂停）` |
@@ -174,3 +174,28 @@ dotnet test tests/DataSurf.Architecture.Tests/DataSurf.Architecture.Tests.csproj
 - Arch 守卫保持纯静态扫描（读 csproj 与源码文本），不得反射加载或 `Assembly.Load` 被测程序集。
 - 后续新增 Arch 守卫如需解析源码，复用 `RepositoryModel` 已缓存的 `Usings`/`SourceFiles`，不要各自读盘或各自构造正则。
 - CI 在 Linux 充足内存环境串行/并行均可通过；本机保留串行兜底，避免紧张内存下并发扫树再次挂起。
+
+## 9. 合并前四步整链复核（2026-12-09，SMOKE2-FIX 收尾）
+
+### 执行口径
+
+- 代码：main 头 `ed661788`；临时 worktree `C:\ds-wt-regress`（分支 `chore/regression-chain-20261209`），桌面无残留 `DataSurf` / `testhost` 进程后执行。
+- 命令：`pwsh tools/run-regression.ps1`（Debug、PG 探针、smoke 超时 120s），四步同一 wrapper 内串行，任一步非零即中止。
+
+### 每步实测
+
+| 步 | 命令 | 结果 |
+| --- | --- | --- |
+| 1/4 | `dotnet build DataSurf.slnx -c Debug` | 0 错误；180 条 CS1591 既有文档注释告警 |
+| 2/4 | `dotnet test DataSurf.slnx -c Debug` | 1239 通过 / 0 失败 / 0 跳过（Arch 12 / Sql.Structure 62 / MySql 25 / SqlServer 22 / Core 671 / Contract 50 / Ui 266 / Headless 131） |
+| 3/4 | `dotnet format --verify-no-changes` | exit 0，无差异 |
+| 4/4 | `run-ui-smoke2.ps1`（`provider=postgres`） | `SMOKE2 total=35 pass=35 fail=0 provider=postgres` |
+
+- 整链耗时 303 秒（11:48:30 → 11:53:33），末行 `[regression] ALL GREEN`。
+- 产物：`artifacts/ui-smoke2/20261209-1151/`（17 张 png、`smoke2-result.txt`、`desktop-stdout.log`、整链 `chain-final.log`）。
+
+### 首跑暴露的偶发失败（已修）
+
+- **现象**：首次整链在 2/4 步失败 1 条 —— `DataSurf.Core.Tests.Results.GridHeaderOrderRuleTests.ORDERBY条无排序隐藏单列与多列按追加次序渲染`，`Expected: "ORDER BY amount, amount DESC"`、`Actual: "ORDER BY amount, amount [[DËSCŵx]]"`；单独跑该类 19/19 通过，全量 Core 连跑 3 次不复现。
+- **根因**：`LocalizationServiceTests.PseudoLocalizerWrapsAndElongates` 断言前把进程级单例 `LocalizationService.Instance` 切到 `Languages.Pseudo`，断言后才还原；xUnit 不同测试类并行，`GridHeaderOrderRuleTests` / `GridParityTests` 恰落在该窗口内读 `Locale.Get("Grid Order By Descending Token")`，于是拿到伪本地化串。
+- **改法**：只动测试，不碰产品代码 —— 新增 `tests/DataSurf.Core.Tests/Results/GlobalLocalizationStateCollection.cs`（集合定义，`DisableParallelization = true`），把 `LocalizationServiceTests`、`GridHeaderOrderRuleTests`、`GridParityTests` 收进同一串行集合。修后 Core 全量连跑 8 次均 671/671、整链一次 `ALL GREEN`。
