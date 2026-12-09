@@ -95,20 +95,28 @@ internal sealed partial class CatalogWindow : Window
             },
         });
 
-        _list.ItemTemplate = new FuncDataTemplate<CatalogItem>((item, _) => new StackPanel
+        _list.ItemTemplate = new FuncDataTemplate<CatalogItem>((item, _) =>
         {
-            Spacing = 1,
-            Children =
+            if (item is null)
             {
-                new TextBlock { Text = item.Name, Foreground = Palette.Text, FontSize = 12 },
-                new TextBlock
+                return new Panel();
+            }
+
+            return new StackPanel
+            {
+                Spacing = 1,
+                Children =
                 {
-                    Text = item.Detail,
-                    Foreground = Palette.Muted,
-                    FontSize = 10,
-                    TextTrimming = TextTrimming.CharacterEllipsis,
+                    new TextBlock { Text = item.Name, Foreground = Palette.Text, FontSize = 12 },
+                    new TextBlock
+                    {
+                        Text = item.Detail,
+                        Foreground = Palette.Muted,
+                        FontSize = 10,
+                        TextTrimming = TextTrimming.CharacterEllipsis,
+                    },
                 },
-            },
+            };
         });
         _list.SelectionChanged += (_, _) => ShowSelection();
 

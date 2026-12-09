@@ -165,20 +165,28 @@ internal sealed partial class ConnectDialog : Window
         _providerBox = new ComboBox
         {
             ItemsSource = providers,
-            ItemTemplate = new FuncDataTemplate<ProviderDescriptor>((provider, _) => new StackPanel
+            ItemTemplate = new FuncDataTemplate<ProviderDescriptor>((provider, _) =>
             {
-                Orientation = Orientation.Horizontal,
-                Spacing = 8,
-                VerticalAlignment = VerticalAlignment.Center,
-                Children =
+                if (provider is null)
                 {
-                    ProviderBrand.View(provider.Id, 16),
-                    new TextBlock
+                    return new Panel();
+                }
+
+                return new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    Spacing = 8,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Children =
                     {
-                        Text = provider.DisplayName,
-                        VerticalAlignment = VerticalAlignment.Center,
+                        ProviderBrand.View(provider.Id, 16),
+                        new TextBlock
+                        {
+                            Text = provider.DisplayName,
+                            VerticalAlignment = VerticalAlignment.Center,
+                        },
                     },
-                },
+                };
             }, supportsRecycling: true),
             HorizontalAlignment = HorizontalAlignment.Stretch,
             SelectedIndex = 0,

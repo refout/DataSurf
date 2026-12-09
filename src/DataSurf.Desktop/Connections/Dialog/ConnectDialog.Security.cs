@@ -157,12 +157,21 @@ internal sealed partial class ConnectDialog
         _sshCopyButton.IsEnabled = selected is not null;
     }
 
-    /// <summary>下拉摘要：用户@主机:端口 认证方式。</summary>
-    private static string BuildSshSummary(SshConfigEntry entry)
+    /// <summary>
+    /// 下拉摘要：用户@主机:端口 认证方式。条目为空时返回空占位，
+    /// 避免下拉选中框/回收容器以 null 调模板时裸解引用导致进程崩溃。
+    /// </summary>
+    private static string BuildSshSummary(SshConfigEntry? entry)
     {
+        if (entry is null)
+        {
+            return string.Empty;
+        }
+
         var auth = (entry.UseKeyAuth ? Ui.T("Private Key") : Ui.T("Password")).TrimEnd(':', '：');
         var user = string.IsNullOrWhiteSpace(entry.User) ? string.Empty : entry.User + "@";
-        return $"{user}{entry.Host}:{entry.Port} {auth}";
+        var host = string.IsNullOrWhiteSpace(entry.Host) ? string.Empty : entry.Host;
+        return $"{user}{host}:{entry.Port} {auth}";
     }
 
     /// <summary>打开「SSH 配置」编辑器：编辑选中条目，或新增一份配置。</summary>
@@ -244,8 +253,12 @@ internal sealed partial class ConnectDialog
     /// </summary>
     private Control BuildSshSettingsPanel()
     {
-        _sshConfigBox.ItemTemplate = new FuncDataTemplate<SshConfigEntry>((entry, _) =>
-            new TextBlock { Text = BuildSshSummary(entry), VerticalAlignment = VerticalAlignment.Center },
+        _sshConfigBox.ItemTemplate = new FuncDataTemplate<SshConfigEntry?>((entry, _) =>
+            new TextBlock
+            {
+                Text = entry is null ? string.Empty : BuildSshSummary(entry),
+                VerticalAlignment = VerticalAlignment.Center,
+            },
             supportsRecycling: true);
 
         _sshBrowseButton.Content = Icons.View("more", 16, Palette.Muted);

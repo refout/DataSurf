@@ -49,21 +49,29 @@ internal sealed partial class SettingsWindow
         _nav.BorderThickness = new Thickness(0);
         _nav.Padding = new Thickness(8, 4);
         _nav.ItemsSource = Pages;
-        _nav.ItemTemplate = new FuncDataTemplate<SettingPage>((page, _) => new StackPanel
+        _nav.ItemTemplate = new FuncDataTemplate<SettingPage>((page, _) =>
         {
-            Orientation = Orientation.Horizontal,
-            Spacing = 8,
-            VerticalAlignment = VerticalAlignment.Center,
-            Children =
+            if (page is null)
             {
-                Icons.View(page.Icon, 16, Palette.Muted),
-                new TextBlock
+                return new Panel();
+            }
+
+            return new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 8,
+                VerticalAlignment = VerticalAlignment.Center,
+                Children =
                 {
-                    Text = Ui.T(page.Title),
-                    FontSize = 12,
-                    VerticalAlignment = VerticalAlignment.Center,
+                    Icons.View(page.Icon, 16, Palette.Muted),
+                    new TextBlock
+                    {
+                        Text = Ui.T(page.Title),
+                        FontSize = 12,
+                        VerticalAlignment = VerticalAlignment.Center,
+                    },
                 },
-            },
+            };
         }, supportsRecycling: true);
         _nav.Styles.Add(new Style(x => x.OfType<ListBoxItem>())
         {

@@ -83,29 +83,37 @@ internal sealed class SqlInlineEditor : UserControl
         _completionList.MinWidth = 230;
         _completionList.Background = Palette.Surface;
         _completionList.BorderThickness = new Thickness(0);
-        _completionList.ItemTemplate = new FuncDataTemplate<CompletionItem>((item, _) => new Avalonia.Controls.Grid
+        _completionList.ItemTemplate = new FuncDataTemplate<CompletionItem>((item, _) =>
         {
-            ColumnDefinitions = new ColumnDefinitions("*,Auto"),
-            Children =
+            if (item is null)
             {
-                new TextBlock
+                return new Panel();
+            }
+
+            return new Avalonia.Controls.Grid
+            {
+                ColumnDefinitions = new ColumnDefinitions("*,Auto"),
+                Children =
                 {
-                    Text = item.Text,
-                    FontFamily = FontFamily.Parse(Palette.MonoFont),
-                    FontSize = 11.5,
-                    Foreground = Palette.Text,
-                    VerticalAlignment = VerticalAlignment.Center,
+                    new TextBlock
+                    {
+                        Text = item.Text,
+                        FontFamily = FontFamily.Parse(Palette.MonoFont),
+                        FontSize = 11.5,
+                        Foreground = Palette.Text,
+                        VerticalAlignment = VerticalAlignment.Center,
+                    },
+                    new TextBlock
+                    {
+                        Text = item.Kind,
+                        FontSize = 10,
+                        Foreground = Palette.Faint,
+                        Margin = new Thickness(12, 0, 0, 0),
+                        VerticalAlignment = VerticalAlignment.Center,
+                        [Avalonia.Controls.Grid.ColumnProperty] = 1,
+                    },
                 },
-                new TextBlock
-                {
-                    Text = item.Kind,
-                    FontSize = 10,
-                    Foreground = Palette.Faint,
-                    Margin = new Thickness(12, 0, 0, 0),
-                    VerticalAlignment = VerticalAlignment.Center,
-                    [Avalonia.Controls.Grid.ColumnProperty] = 1,
-                },
-            },
+            };
         });
         _completionList.PointerReleased += (_, _) =>
         {

@@ -65,6 +65,11 @@ internal sealed partial class NewDataSourceWizard : Window
         _picker.Background = Brushes.Transparent;
         _picker.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<ProviderDescriptor>((provider, _) =>
         {
+            if (provider is null)
+            {
+                return new Panel();
+            }
+
             var name = new TextBlock
             {
                 Text = provider.DisplayName,

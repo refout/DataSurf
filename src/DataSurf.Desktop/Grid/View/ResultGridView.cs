@@ -497,9 +497,11 @@ internal sealed partial class ResultGridView : UserControl
                     Tag = index,
                     SortMemberPath = "Cells[" + index + "]",
                     CellTemplate = new FuncDataTemplate<DataRow>(
-                        (row, _) => BuildCell(row!, index, numeric, kind == DataKind.Bool), true),
+                        (row, _) => row is null ? new Panel() : BuildCell(row, index, numeric, kind == DataKind.Bool), true),
                     CellEditingTemplate = new FuncDataTemplate<DataRow>(
-                        (row, _) => BuildEditor(row!, index, index < _kinds.Length ? _kinds[index] : DataKind.Text),
+                        (row, _) => row is null
+                            ? new Panel()
+                            : BuildEditor(row, index, index < _kinds.Length ? _kinds[index] : DataKind.Text),
                         true),
                 };
                 _grid.Columns.Add(column);
