@@ -126,6 +126,14 @@
 
 ---
 
+## 4-bis. 资源管理器工具条「数据源属性」图标撤掉角标（已改）
+
+| DataGrip 实测（图名 + bbox/色值） | DataSurf 当前（file:line） | 差 |
+| --- | --- | --- |
+| 核对 `artifacts/datagrip-ref/icons/` 抽取原图：`toolbar-plus.svg` 单色 `#6C707E` 加号、无角标；`manage-data-sources.svg` 单色 `#6E6E6E` 数据库字形、无角标；`toolbar-settings.svg` 单色齿轮、无角标；icons 目录内不存在蓝色角标 / 双色叠加资产。主窗实拍 `dg2026.3_main_window_light_100.png` 资源管理器工具条第二图标右下角带蓝色小齿轮徽标，该徽标无对应抽取 SVG 原图 → TODO(evidence)。判定：DG 工具条图标不是双色叠角标字形。 | 已改（声明值）：`Shell/Chrome/ShellWindow.Layout.cs` `DatabasePropertiesButton` 去掉 `IconWithCorner("database", "settings", Palette.Accent, 8)` 叠加，Content 改为单色 `Icons.View("database", Tokens.Icon, Palette.Text)`；入口含义由 ToolTip「数据源属性」表达，不在下标画装饰件。无头断言 `PropertiesButton_HasSingleDatabaseGlyph_NoCornerBadge`：按钮内容为单个 `FluentIcon`，无第二层角标控件。 | 原 Accent 蓝色设置角标（8px）叠在 Database 字形右下角，下标糊成一坨；现已移除。DG 实拍第二图标的蓝色齿轮徽标缺抽取原图，待同状态补拍核对。 |
+
+---
+
 ## 5. 未连接时点数据源按钮的真实行为（取证阶段，待补拍）
 
 | DataGrip 实测（图名 + bbox/色值） | DataSurf 当前（file:line） | 差 |
