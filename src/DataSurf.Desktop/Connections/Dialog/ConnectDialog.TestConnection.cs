@@ -3,26 +3,41 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Input;
 using DataSurf.Abstractions;
 
 namespace DataSurf.Desktop.Connections.Dialog;
 
 /// <summary>
-/// 测试连接：独立结果区回显版本、当前用户、可写性；失败时原样显示底层错误文本。
+/// 测试连接：链接与状态在内容区底部、分隔线之上；版本/当前用户/可写性等详情不内联展开，
+/// 改为点状态文字在西北方位弹出 Flyout，失焦/点外部/Esc 自动关闭。失败时错误文本同样进弹窗。
 /// </summary>
 internal sealed partial class ConnectDialog
 {
     private Button? _testButton;
-    private readonly TextBlock _testSummary = new() { FontSize = 12, Foreground = Palette.Muted };
+    private readonly TextBlock _testSummary = new()
+    {
+        FontSize = 12,
+        Foreground = Palette.Muted,
+        TextDecorations = TextDecorations.Underline,
+        VerticalAlignment = VerticalAlignment.Center,
+    };
     private readonly TextBlock _testDriverVersion = new() { FontSize = 11, Foreground = Palette.Faint, VerticalAlignment = VerticalAlignment.Center };
-    private readonly StackPanel _testRows = new() { Spacing = 4 };
+    private readonly List<(string Label, string? Value)> _detailRows = new();
+    private Flyout? _detailFlyout;
 
     private Control BuildTestConnectionPanel()
     {
-        _testButton = new Button { Content = "测试连接", MinWidth = 88, Height = 32, MinHeight = 32, Padding = new Thickness(12, 0) };
+        _testButton = CreateLinkButton("测试连接", HorizontalAlignment.Left);
         _testButton.Click += async (_, _) => await TestConnectionFromUiAsync();
 
-        var header = new StackPanel
+        _testSummary.PointerPressed += (_, args) =>
+        {
+            OpenDetailFlyout();
+            args.Handled = true;
+        };
+
+        var row = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 8,
@@ -30,12 +45,11 @@ internal sealed partial class ConnectDialog
             Children = { _testButton, _testDriverVersion, _testSummary },
         };
 
+        // 链接行距底部分隔线 12px（DG 实测：文字 y 648–658，分隔线 y 670）。
         return new Border
         {
-            Padding = new Thickness(16, 12),
-            BorderBrush = Palette.Border,
-            BorderThickness = new Thickness(0, 1, 0, 0),
-            Child = new StackPanel { Spacing = 8, Children = { header, _testRows } },
+            Padding = new Thickness(16, 0, 16, 12),
+            Child = row,
         };
     }
 
@@ -46,7 +60,7 @@ internal sealed partial class ConnectDialog
             button.IsEnabled = false;
         }
 
-        _testRows.Children.Clear();
+        _detailRows.Clear();
         _testSummary.Text = "正在连接…";
         _testSummary.Foreground = Palette.Muted;
         try
@@ -105,32 +119,45 @@ internal sealed partial class ConnectDialog
 
     private void RenderTestResult(TestConnectionResult result)
     {
-        _testRows.Children.Clear();
+        _detailRows.Clear();
         if (result.Ok)
         {
             _testSummary.Text = "连接成功";
             _testSummary.Foreground = Palette.Success;
-            AddTestRow("版本", result.Version);
-            AddTestRow("当前用户", result.User);
-            AddTestRow("可写", result.Writable);
+            _detailRows.Add(("版本", result.Version));
+            _detailRows.Add(("当前用户", result.User));
+            _detailRows.Add(("可写", result.Writable));
             return;
         }
 
         _testSummary.Text = "连接失败";
         _testSummary.Foreground = Palette.Error;
-        _testRows.Children.Add(new TextBox
-        {
-            IsReadOnly = true,
-            Text = result.Error,
-            FontFamily = Palette.MonoFont,
-            TextWrapping = TextWrapping.Wrap,
-            Background = Brushes.Transparent,
-            BorderThickness = new Thickness(0),
-            Padding = new Thickness(0),
-        });
+        _detailRows.Add(("错误", result.Error));
     }
 
-    private void AddTestRow(string label, string? value)
+    /// <summary>在状态文字西北方位弹出详情 Flyout；无详情时不打开。</summary>
+    private void OpenDetailFlyout()
+    {
+        if (_detailRows.Count == 0)
+        {
+            return;
+        }
+
+        var panel = new StackPanel { Spacing = 6, MinWidth = 240 };
+        foreach (var (label, value) in _detailRows)
+        {
+            panel.Children.Add(BuildDetailLine(label, value));
+        }
+
+        _detailFlyout ??= new Flyout
+        {
+            Placement = PlacementMode.TopEdgeAlignedLeft,
+        };
+        _detailFlyout.Content = panel;
+        _detailFlyout.ShowAt(_testSummary);
+    }
+
+    private static DockPanel BuildDetailLine(string label, string? value)
     {
         var line = new DockPanel { LastChildFill = true };
         var labelBlock = new TextBlock
@@ -149,9 +176,9 @@ internal sealed partial class ConnectDialog
             FontSize = 12,
             Foreground = Palette.Text,
             VerticalAlignment = VerticalAlignment.Center,
+            TextWrapping = TextWrapping.Wrap,
         });
-        line.Margin = new Avalonia.Thickness(0, 4, 0, 0);
-        _testRows.Children.Add(line);
+        return line;
     }
 
     internal sealed record TestConnectionResult(bool Ok, string? Version, string? User, string? Writable, string? Error);

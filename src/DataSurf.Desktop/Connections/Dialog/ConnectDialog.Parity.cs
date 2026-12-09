@@ -36,11 +36,12 @@ internal static class ConnectDialogParity
     // 不是反编译源码常量；源码侧标签宽取 preferred width 动态测宽（ev_ef540f48…），
     // 列表宽取 getItemWidth() preferred width（ev_73b0b1cc…），无常量可回填。
 
-    // 标签列宽 = 控件左缘 371 − 标签起点 307 = 64（e7a7d2a0…json：label_first_x=307，字段左界 371）。
-    public const double LabelColumnWidth = 64;
+    // 标签列共享固定宽 88（DG 实拍标签右缘 364、字段左界 379，标签列从内容左缘起约 84–88px）；
+    // 超长标签行走 WideLabelRow 按 preferred 宽度放开，不再写死 64。
+    public const double LabelColumnWidth = 88;
 
-    // 标签与控件之间的右内边距，对应源码 innerLabelBorder = Borders.emptyLeft(10)（ev_ef540f48…）。
-    public const double LabelRightInset = 10;
+    // 标签与控件之间的右内边距 15px（DG 实测间距 15px；源码 innerLabelBorder = Borders.emptyLeft(10)，ev_ef540f48…）。
+    public const double LabelRightInset = 15;
 
     // 单行控件内部高中位数 26px（field_interior_height_median）。
     public const double FieldInteriorHeight = 26;

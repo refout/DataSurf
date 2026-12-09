@@ -28,6 +28,15 @@ internal static class Palette
     public static readonly SolidColorBrush RowSelected = Brush("#214283");
     public static readonly SolidColorBrush RowSelectedUnfocused = Brush("#26303D");
     public static readonly SolidColorBrush RowHover = Brush("#232528");
+
+    /// <summary>选中页签 pill 底色（主题分列：浅 <see cref="PillSelectedBackground"/> 取 DG 实拍 #E3EBFE，深取蓝系 #2459C4）。</summary>
+    public static readonly SolidColorBrush PillSelectedBackground = Brush("#2459C4");
+
+    /// <summary>选中页签文字前景（浅色近黑、深色近白），与 <see cref="PillSelectedBackground"/> 对比度 ≥4.5:1。</summary>
+    public static readonly SolidColorBrush PillSelectedForeground = Brush("#FFFFFF");
+
+    /// <summary>选中页签图标前景（浅色强调蓝 #3383D8、深色近白浅蓝）。</summary>
+    public static readonly SolidColorBrush PillSelectedIcon = Brush("#FFFFFF");
     public static readonly SolidColorBrush Error = Brush("#DB5C5C");
     public static readonly SolidColorBrush Warning = Brush("#D6AE58");
     public static readonly SolidColorBrush Success = Brush("#5FAF5F");
@@ -73,6 +82,15 @@ internal static class Palette
         RowSelected.Color = c.RowSelected;
         RowSelectedUnfocused.Color = c.RowSelectedUnfocused;
         RowHover.Color = c.RowHover;
+
+        // 选中页签 pill：浅色照 DG 实拍（#E3EBFE 底 / 近黑字 / #3383D8 图标）；深色深底浅字，
+        // 白字对 #2459C4 对比度 6.36 ≥4.5:1。
+        var pill = dark
+            ? (Background: Color.Parse("#2459C4"), Foreground: Color.Parse("#FFFFFF"), Icon: Color.Parse("#DCE9FF"))
+            : (Background: Color.Parse("#E3EBFE"), Foreground: Color.Parse("#000000"), Icon: Color.Parse("#3383D8"));
+        PillSelectedBackground.Color = pill.Background;
+        PillSelectedForeground.Color = pill.Foreground;
+        PillSelectedIcon.Color = pill.Icon;
         Error.Color = c.Error;
         Warning.Color = c.Warning;
         Success.Color = c.Success;

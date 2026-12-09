@@ -164,6 +164,7 @@ internal sealed partial class ConnectDialog : Window
         Foreground = Palette.Muted,
         VerticalAlignment = VerticalAlignment.Center,
         HorizontalAlignment = HorizontalAlignment.Right,
+        MinWidth = ConnectDialogParity.LabelColumnWidth,
         Margin = new Thickness(0, 0, ConnectDialogParity.LabelRightInset, 0),
     };
 
@@ -172,6 +173,7 @@ internal sealed partial class ConnectDialog : Window
         field.VerticalAlignment = VerticalAlignment.Center;
         var grid = new Avalonia.Controls.Grid
         {
+            // 标签列共享固定宽（最小 88），保证同行字段左缘对齐；超长标签行走 WideLabelRow。
             ColumnDefinitions = new ColumnDefinitions(ConnectDialogParity.LabelColumnWidth + ",*"),
         };
         var labelBlock = MakeLabel(label);

@@ -44,6 +44,22 @@ internal sealed partial class ConnectDialog : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal Control PageHostForTest(int index) => _pages[Math.Clamp(index, 0, _pages.Length - 1)];
 
+    /// <summary>自检用：顶部页签条。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal PageTabStrip NavForTest => _nav;
+
+    /// <summary>自检用：底部按钮条所在的分隔边框。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Border FooterBorderForTest => _footerBorder;
+
+    /// <summary>自检用：测试连接链接所在面板。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Border TestPanelForTest => _testPanel;
+
+    /// <summary>自检用：确定/取消/应用按钮条。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IReadOnlyList<Button> FooterButtonsForTest => new[] { _okButton, _cancelButton, _applyButton };
+
     /// <summary>自检用：General 底部驱动只读行文案。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal string? DriverRowTextForTest => _driverRow.Text;
