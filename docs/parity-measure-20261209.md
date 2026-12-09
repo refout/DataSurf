@@ -1,0 +1,134 @@
+# DataGrip ↔ DataSurf 实测量测表（2026-12-09）
+
+口径：本表数值均由 PIL 从仓内真实 DataGrip 截图量出（墨迹外接框 bbox / 取色 / 行投影），不是控件声明值，也不是目测估计。
+- 量测脚本：`tools/measure_ds_dialog.py`、`tools/measure_boxes.py`；本轮新增复量步骤见各节坐标。
+- 参考图：
+  - `artifacts/datagrip-ref/dg2026.3_ds_general_light_100.png`（1564×777，2026-12-07 抓，171437 B）
+  - `artifacts/datagrip-ref/live-20261209/datagrip-main-20261209.png`（1898×1024，2026-12-09 17:31 抓，342246 B）
+  - `artifacts/datagrip-ref/dg2026.3_main_window_with_grid_light_100.png`（1564×777）
+- 三列：**DataGrip 实测**（图名 + bbox/色值）｜**DataSurf 当前**（file:line，注明声明值/量测值）｜**差**。
+- 判定：`达标` / `待修` / `证据不足`。取色容差 ΔE≤3；几何容差 ±1px。
+- 反编译取值格式照 `docs/decompile/*.md`：`类·方法·文件:行号 + ev_id`；取不到标 `TODO(evidence)`。
+
+> 状态：⑧⑨⑥ 三条 DG 侧已复量；其余四条（树缩进、表头/分页图标、工具栏、新建数据源图标、未连接按钮行为、详情弹窗）仍停在取证阶段，等桌面空闲后按 `tools/capture-datagrip-states.ps1` 补拍。
+
+---
+
+## ⑧ 页签选中态（PageTabStrip：常规/选项/SSH·SSL/架构/高级）
+
+| DataGrip 实测（图名 + bbox/色值） | DataSurf 当前（file:line） | 差 |
+| --- | --- | --- |
+| 选中 pill 底色 `#E3EBFE (227,235,254)`；bbox x 308–347、y 95–126（宽 40，高 31）；文字近黑 `#000`；图标蓝 `#3383D8 (51,131,216)`；页签条下边线 y=128。源图 `dg2026.3_ds_general_light_100.png`。 | 已改（声明值）：`Shell/Chrome/Palette.cs` 新增 `PillSelectedBackground/Foreground/Icon`，`Apply` 按 Dark/Light 分列赋值；`Connections/Profiles/PageTabStrip.cs` 四态分列——选中 `PillSelectedBackground` 底 + `PillSelectedForeground` 字 + `PillSelectedIcon` 图标，未选中透明底 + `Palette.Muted`。深色：底 `#2459C4 (36,89,196)`、字 `#FFFFFF`、图标 `#DCE9FF`（白字对底对比度 6.36 ≥4.5:1）；浅色：底 `#E3EBFE`、字 `#000000`、图标 `#3383D8`。无头断言 `SelectedTabPill_ForegroundAndIconContrast_AreCompliant`（文字/图标对比度均 ≥4.5:1）。 | 浅色照 DG 实拍；深色为派生值 + 实测对比度。几何（pill 宽 40、高 31、边线 y=128）待同状态重拍回读，尚未量测 DataSurf 运行 Bounds。 |
+
+**复量核对**
+- 底色 `(227,235,254)` 与给定值逐通道一致（ΔE=0）。
+- 图标蓝采样 `(51,131,216)`，与 `#3383D8` 逐通道一致。
+- 文字暗像素 `(0,0,0)` 38 px，与给定 `#000` 一致。
+- **偏差标注**：pill 实测高 31px（y95–126），给定 29px；差 +2px，超出 ±1px 容差。宽度 40px 一致。可能为 pill 描边/抗锯齿计入外框，待同状态高清重拍复核内框净高；未悄悄改成 29 凑值。
+- 下边线 y=128 已实测（横线占比 0.99）。
+
+**判定：已改，待同状态重拍收敛。** 重拍后几何差须 ≤±1px、颜色 ΔE≤3；深色侧按「派生值 + 实测对比度」记录。
+
+**反编译**：TODO(evidence)——导航页签组件的 UI DSL 类/方法未在本轮反编译；待补。
+
+---
+
+## ⑨ 表单标签列宽（ConnectDialog.Form.cs）
+
+| DataGrip 实测（图名 + bbox/色值） | DataSurf 当前（file:line） | 差 |
+| --- | --- | --- |
+| 标签文字右缘 x=364；字段左边框 x=379；标签—字段间距 15px；标签列从内容左缘起约 84–88px。源图 `dg2026.3_ds_general_light_100.png`，字段竖边框色 `(209,211,217)`。 | 已改（声明值）：`Connections/Dialog/ConnectDialog.Parity.cs` `LabelColumnWidth=88`（原 64）、`LabelRightInset=15`（原 10）；`ConnectDialog.Form.cs` `MakeLabel` `MinWidth=88`、右对齐、右内边距 15，`Row`/`Pair` 标签列共享固定宽 88；超长标签行走 `WideLabelRow` 按 preferred width 放开。无头断言 `LabelColumn_MinWidth88_Gap15_AndFieldNotCovered`（MinWidth=88、间距 ≥14.5、标签不越字段左缘）。 | 列宽由写死 64 → 88 地板共享列；间距 11 → 15。运行 Bounds（标签右缘/字段左界 x）待同状态重拍回读。 |
+
+**复量核对**
+- 标签右缘 364、字段左界 379、间距 15，与给定值一致（±0px）。
+- 字段竖边框 x=379 由 `measure_ds_dialog.py` 候选竖线定位得到。
+
+**判定：已改，待同状态重拍收敛。** 重拍后字段左缘对齐离散 ≤2px、标签不压字段；五个页签长标签（数据库文件、身份验证、客户端密钥密码等）逐行复核。
+
+**反编译**：源码侧标签宽取 preferred width 动态测宽（`ev_ef540f48…`），列表宽取 `getItemWidth()` preferred width（`ev_73b0b1cc…`），无常量可回填。
+
+---
+
+## ⑥ 测试连接两行制（ConnectDialog.TestConnection.cs / ConnectDialog.cs footer）
+
+| DataGrip 实测（图名 + bbox/色值） | DataSurf 当前（file:line） | 差 |
+| --- | --- | --- |
+| 「测试连接」链接 + 驱动灰字在内容区最底部、分隔线之上：链接文字 y=648–658；分隔线 y=670；按钮条在分隔线之下，y=682–709（高 28px）。源图 `dg2026.3_ds_general_light_100.png`。 | 已改（声明值）：`ConnectDialog.TestConnection.cs` 链接走 `dlg-link` 真链接样式（`CreateLinkButton`）；版本/当前用户/可写三行不再内联，改为点状态文字在西北方位 `Flyout`（`PlacementMode.TopEdgeAlignedLeft`），`Flyout` 不参与布局测量；`ConnectDialog.cs` footer 单条顶部分隔线，确定/取消/应用按钮条 `Height=28`（原 32）。无头断言 `Footer_HasSingleSeparator_LinkAbove_ButtonBarHeight28`（单分隔线、链接存在、按钮条高 28、无内联详情三行）。 | 删掉内联详情整块；链接/按钮条按两行制归位；按钮条高 32 → 28。运行 y 坐标（链接基线、分隔线、按钮条顶/底）待同状态重拍回读。 |
+
+**复量核对**
+- 链接文字 y 648–658（蓝色 `(56,113,225)` 行投影），与给定一致。
+- 分隔线 y=670（横线占比 1.00），与给定一致。
+- 按钮条顶 y=682；给定高 28 → 底 710（底缘被状态栏蓝色图标污染，未单独复核）。
+
+**判定：已改，待同状态重拍收敛。** 重拍后链接距分隔线 12px、按钮条高 28、footer 仅一条分隔线；详情弹窗锚点/尺寸/行距见 §7 取证项。链接为真链接机制（`dlg-link` 类 + hover 下划线），非置 0 边框留 hover 底色。
+
+**反编译**：
+- 底部条结构：`com.intellij.database.dataSource.ui.DataSourceTestConnectionComponent` · 构造器 · `DataSourceTestConnectionComponent.kt:50-61`（`ev_399987e635ff89a7db2a0edebb114faf2598a910939debdfe412bb942c2ef28d`）。
+- 测试连接链接：同组件 · `lambda$0$0`/`lambda$0$0$0` · `DataSourceTestConnectionComponent.kt:137-138,109-116`（同上 ev_id）。
+- 详情弹窗：同组件 · `showDetails` · `DataSourceTestConnectionComponent.kt:74-78,125-127`（同上 ev_id）。
+
+---
+
+## 1. 树层级缩进（取证阶段，待补拍）
+
+| DataGrip 实测（图名 + bbox/色值） | DataSurf 当前（file:line） | 差 |
+| --- | --- | --- |
+| 源图 `dg2026.3_main_window_with_grid_light_100.png`，树区 x0–255、y130–720。层级基线（箭头 x / 图标 x / 文本 x）：L0 26 / 47 / 62；L1 43 / 66 / 81；L2 64 / 85 / 100；L3 83 / 104 / 119；L4 102 / 123 / 138。每级净位移箭头 +19、图标 +18、文本 +19；行高 24px。 | `Schema/Tree/SchemaTree.Nodes.cs:55-67` `ApplyRowIndent` 写 `item.Padding = (level+1)*16` 左缩进；`App.axaml:92-103` 仅设 MinHeight 28 / Padding 0，模板 ToggleButton Margin `0,0,-12,0`、Width 12。 | Padding 只挤内容、不移动模板箭头；箭头钉死最左、图标被推远。 |
+
+**判定：证据不足（DG 侧已有同状态实拍可继续量；DataSurf 侧待无头/截图回读）。** 目标：箭头与图标作为整体按层级右移，缩进落到模板 ItemsPresenter/内容容器，每级净位移 16±1；3px 左缘选中条保留，行背景整行铺满。
+
+---
+
+## 2. 表头类型/排序/漏斗图标 + 分页条字形（取证阶段，待补拍）
+
+| DataGrip 实测（图名 + bbox/色值） | DataSurf 当前（file:line） | 差 |
+| --- | --- | --- |
+| 表头未排序态：`capture-20261208/header-icons-idle.png`；单键排序 `sort-single-key.png`；双键 `sort-two-keys-levels.png`。图标墨迹 bbox **未完成逐框量测**（宽幅合成图行列投影混叠）。分页条 6 按钮字形 **无实拍**——`capture-report-20261208.md` §6 记录需 500+ 行表才逼出分页条，本轮未取到。 | `Core/Results/HeaderIconMetrics.cs:13,16,22,34,43-44`：IconBoxSize 12、IdleOpacity 0.30、FunnelIdleOpacity 0.5、HeaderLabelFontSize 13；`Grid/View/ResultGridView.Rendering.cs:81,215-216,243-245,268-269,286`；`Shell/Chrome/Icons.cs:81,85`（size 直接当 FontSize + Width/Height）。分页条 `ResultGridView.P3FloatingBar.cs`。 | 类型图标/排序/漏斗墨迹偏小偏淡；分页条字形未对齐 16px。 |
+
+**判定：证据不足。** 缺口：① 表头 5 列图标墨迹 bbox（类型 #/A/•、漏斗、排序槽）；② 分页条 « ‹ › » ⟳ ⚙ 6 按钮墨迹 bbox；③ 未排序态取色（同坐标取色给 RGB 与差值）。需要：结果集 ≥ 一页行数的表，补拍表头 + 分页条。
+
+---
+
+## 3. 编辑器工具栏行居中（取证阶段，待补拍）
+
+| DataGrip 实测（图名 + bbox/色值） | DataSurf 当前（file:line） | 差 |
+| --- | --- | --- |
+| 源图 `dg2026.3_main_window_with_grid_light_100.png` 工具栏行；标签条底边、工具栏底边、组合框上下边、左侧图标中心线 **未完成逐边量测**。 | `Schema/Editor/Table/TableDocument.cs:225-285` 工具行横向 StackPanel（Spacing 4、VerticalAlignment Center、Margin 6,0,0,0），无显式行高；事务组 `:434-465`（`_txLabel` FontSize 11、Margin 4,0,4,0；提交/回滚 Padding 6,1）。 | 行高由内容+控件内边距撑出，内容居中偏上，上下留白不对称。 |
+
+**判定：证据不足。** 缺口：标签条底边 y、工具栏底边 y、组合框上下边 y、左侧首图标墨迹中心 y；需 100% 缩放放大图逐边量。
+
+---
+
+## 4. 「新建数据源」图标是否双色（取证阶段，待补拍）
+
+| DataGrip 实测（图名 + bbox/色值） | DataSurf 当前（file:line） | 差 |
+| --- | --- | --- |
+| 待核 `artifacts/datagrip-ref/icons/` 原图与主窗工具条「新建数据源」图标；**未完成双色判定**。 | 待定位我们新建数据源图标的构建处（工具条第 2 个）。 | 现状图标右下角叠小蓝点/小加号，下标糊成一坨。 |
+
+**判定：证据不足。** 核对结论（哪张图、看到什么）补录于此；若 DG 不是双色/带加号字形，只用单色 Database 字形，不叠角标，「新建」含义走 ToolTip。
+
+---
+
+## 5. 未连接时点数据源按钮的真实行为（取证阶段，待补拍）
+
+| DataGrip 实测（图名 + bbox/色值） | DataSurf 当前（file:line） | 差 |
+| --- | --- | --- |
+| **无实拍**。需未连接数据源上下文，点「编辑连接」「选择架构」按钮，记录 DataGrip 是直接开界面还是报错。 | `Shell/Documents/ShellWindow.Sessions.cs:457` `EditCurrentConnectionAsync`、`:468` `ChooseCurrentSchemasAsync`；现有红字「先连接一个已保存的数据源」。 | 未连接即报错；未按临时连接预填另存。 |
+
+**判定：证据不足。** 缺口：未连接状态下两按钮的真实 DataGrip 行为截图。
+
+---
+
+## 7. 测试连接详情弹窗（取证阶段，待补拍）
+
+| DataGrip 实测（图名 + bbox/色值） | DataSurf 当前（file:line） | 差 |
+| --- | --- | --- |
+| **无实拍**。反编译：`DataSourceTestConnectionComponent.showDetails` · `DataSourceTestConnectionComponent.kt:74-78,125-127`（`ev_399987e6…`），点状态文字在其西北方位弹详情。 | 已改：`ConnectDialog.TestConnection.cs` 详情三行收进 `Flyout`（西北锚定 `TopEdgeAlignedLeft`），常态底部区不再被详情撑高；弹窗内容为 版本/当前用户/可写（失败态为 错误/错误文本）。 | 弹窗锚点、尺寸、行距与常态底部条高度差仍待实拍核对；当前为派生实现，未对照 DG 弹窗实测几何。 |
+
+**判定：证据不足。** 缺口：成功/失败两态点状态文字后的弹窗锚点、尺寸、行距实拍；常态底部条高度须与「未测试」时一致（差 ≤1px）。实现用 Flyout/Popup 西北锚定，Popup 不参与布局测量；失焦/点外部/Esc 关闭。
+
+---
+
+## 待回填 §5（ui-parity-plan.md）
+
+本表结论待对应 PR 收口后，按 `docs/ui-parity-plan.md` §5 既有三段式（DataGrip 实测 / DataSurf 现状 file:line / 结论）回填；本轮先挂在本文件，不提前改写 §5。
