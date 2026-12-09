@@ -76,6 +76,8 @@ internal sealed partial class ConnectDialog : Window
     private readonly Button _okButton;
     private readonly Button _cancelButton;
     private readonly Button _applyButton;
+    private Border _footerBorder = null!;
+    private Border _testPanel = null!;
     private bool _dirty;
 
     private readonly List<DataSourceDraft> _drafts;
@@ -326,9 +328,9 @@ internal sealed partial class ConnectDialog : Window
         Avalonia.Controls.Grid.SetColumn(rightPane, 1);
         body.Children.Add(rightPane);
 
-        _okButton = new Button { Content = Ui.T("OK"), IsDefault = true, MinWidth = 88, Height = 32, MinHeight = 32, Padding = new Thickness(12, 0) };
-        _cancelButton = new Button { Content = Ui.T("Cancel"), IsCancel = true, MinWidth = 88, Height = 32, MinHeight = 32, Padding = new Thickness(12, 0) };
-        _applyButton = new Button { Content = Ui.T("Apply"), MinWidth = 88, Height = 32, MinHeight = 32, Padding = new Thickness(12, 0), IsEnabled = false };
+        _okButton = new Button { Content = Ui.T("OK"), IsDefault = true, MinWidth = 88, Height = 28, MinHeight = 28, Padding = new Thickness(12, 0) };
+        _cancelButton = new Button { Content = Ui.T("Cancel"), IsCancel = true, MinWidth = 88, Height = 28, MinHeight = 28, Padding = new Thickness(12, 0) };
+        _applyButton = new Button { Content = Ui.T("Apply"), MinWidth = 88, Height = 28, MinHeight = 28, Padding = new Thickness(12, 0), IsEnabled = false };
         _okButton.Click += (_, _) =>
         {
             var profile = BuildProfile();
@@ -375,7 +377,9 @@ internal sealed partial class ConnectDialog : Window
             Child = footerPanel,
         };
 
+        _footerBorder = footer;
         var testPanel = BuildTestConnectionPanel();
+        _testPanel = (Border)testPanel;
         DockPanel.SetDock(testPanel, Dock.Bottom);
 
         var root = new DockPanel();
