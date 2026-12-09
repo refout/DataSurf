@@ -366,14 +366,14 @@
 
 ### 5.6 PARITY-INTERACTION 批次取证结论（2026-12-07 自检钩子矩阵）
 
-取证口径：PR #52 评测表 34 条阈值原始记录 **PASS 7 / FAIL 0 / N/A 27**；本批对 27 行 N/A 经自检钩子走产品真实路径复测，PG 与 SQLite 双库各一遍，截图 PNG + 数值明细落 `artifacts/parity-interaction/<case>/{postgres,sqlite}/`。2026-12-09 回填后本批结论：**PASS 16 / FAIL 2 / 未验证 9**；未验证项须人工开窗或补样例，已单列 `docs/datagrip-window-checklist.md` §四（W-PAR-*），不计入通过。逐条回填与证据路径见 `artifacts/parity-diff/pixel-diff.md` 34 行表（原编号不变、列数不变）。
-> 编辑器修复批次（证据 `artifacts/parity-editor-fix/`）：#16、#17、#18、#20 已由 FAIL 转 **PASS**；2026-12-09 回填后当前残留 FAIL 为 #2、#3。
+取证口径：PR #52 评测表 34 条阈值原始记录 **PASS 7 / FAIL 0 / N/A 27**；本批对 27 行 N/A 经自检钩子走产品真实路径复测，PG 与 SQLite 双库各一遍，截图 PNG + 数值明细落 `artifacts/parity-interaction/<case>/{postgres,sqlite}/`。2026-12-10 回填后本批结论：**PASS 18 / FAIL 0 / 未验证 9**；未验证项须人工开窗或补样例，已单列 `docs/datagrip-window-checklist.md` §四（W-PAR-*），不计入通过。逐条回填与证据路径见 `artifacts/parity-diff/pixel-diff.md` 34 行表（原编号不变、列数不变）。
+> 编辑器修复批次（证据 `artifacts/parity-editor-fix/`）：#16、#17、#18、#20 已由 FAIL 转 **PASS**；#2、#3 由 PR #190（`fix(shell): 菜单项补齐图标列与独立右对齐快捷键列`）修掉，当前残留 FAIL 清零。
 
 | 区域 | 原编号 | 测点 | 实测结论 | 证据 / 落点 |
 | --- | --- | --- | --- | --- |
 | 菜单 | #1 | 下拉菜单项高 | **PASS**：MinHeight 24，24±1 内；右键 ContextMenu 项高 28 不纳入本项口径 | 代码 `src/DataSurf.Desktop/App.axaml:50-52`（`MenuItem` MinHeight=24；`:43-47` 为右键 ContextMenu 项样式 MinHeight=28）；无头套件无专用项高断言；自检探针 `RunMenuOpen` 经 TestHook `ParityMenuSpecForTest` 回读 minHeight=24.0（`artifacts/p1v-p2/menu-open-after.detail.txt`，2026-12-09 自检快照，非本轮新截图）；旧读数 MinHeight=28 为 #180 之前口径，已作废 |
-| 菜单 | #2 | 菜单图标尺寸 | **FAIL**：iconCount=0，菜单项未挂图标 | 同上；落点菜单项图标列未实现 |
-| 菜单 | #3 | 快捷键右对齐 | **FAIL**：快捷键拼进 Header 文案，无独立快捷键列 | 同上；落点需独立 HotKey 列并右对齐 |
+| 菜单 | #2 | 菜单图标尺寸 | **PASS**：图标列 16×16，无图标留同宽占位，标题左缘统一 | 代码 `src/DataSurf.Desktop/Shell/Chrome/ShellWindow.MenuItems.cs:17`（`MenuIconColumnSize=16` 固定图标列）、`:50-57`（图标列 16×16 占位，无图标同宽）、`:104-109`（`CreateSkeletonMenuItem` 项高 24）；无头断言 `MenuItemsHeadlessTests.SkeletonLayout_IconColumnFixed_PlaceholderMatches_HotkeyRightAligned_RowHeight24`（图标列 16×16、占位同宽、项高 ≥24）、`MenuItemsHeadlessTests.AssembledMenu_HeaderIsSkeletonGrid_TitleContainsNoTab`（Header 为三列骨架网格，标题无制表符）；落点 PR #190 分支 `fix/menu-icon-hotkey-column`；旧读数 iconCount=0 为 #190 之前口径，已作废 |
+| 菜单 | #3 | 快捷键右对齐 | **PASS**：独立右对齐快捷键列，快捷键右缘对齐；标题不再拼快捷键 | 代码 `src/DataSurf.Desktop/Shell/Chrome/ShellWindow.MenuItems.cs:20`（`MenuHotkeyGap=28` 独立快捷键列）、`:77-87`（hotkey 独立列、右对齐）；无头断言 `MenuItemsHeadlessTests.SkeletonLayout_IconColumnFixed_PlaceholderMatches_HotkeyRightAligned_RowHeight24`（快捷键右缘同组成线、右对齐）、`MenuItemsHeadlessTests.AssembledMenu_HeaderIsSkeletonGrid_TitleContainsNoTab`（标题不含制表符）；实测口径：快捷键右缘对齐，项高 ≥24；旧读数「快捷键拼进 Header 文案」为 #190 之前口径，已作废 |
 | 菜单 | #4 | 菜单项字号 | **PASS**：12 pt，12±0.5 内 | 同上 |
 | 图标 | #5 | 五态可区分 | 未验证：悬停/按下/选中/禁用需真实指针与命令禁用态 | 人工 `W-PAR-5` |
 | 图标 | #6 | 主图标尺寸 | **PASS**：FluentIcon 16×16（5 个图标按钮） | `artifacts/parity-interaction/toolbar-icons/{postgres,sqlite}/toolbar-icons-light.detail.txt` |
@@ -407,6 +407,13 @@
   - #10、#11 由 `3de277c`（#184，`fix(shell): 结构树缩进落模板头部容器（每级 18px）+ 行高 24px（P1-4 口径修正）`）修掉：缩进从 `item.Padding` 改为 `PART_Header` Margin，每级 18px；树行高 28→24，`App.axaml` `TreeViewItem` MinHeight 与 `SchemaTree.BaseRowHeight` 同步。
 - 旧读数作废：`artifacts/parity-interaction/menu-open/{postgres,sqlite}/menu-open-light.detail.txt` 的 minHeight=28、`artifacts/parity-interaction/tree-probe/{postgres,sqlite}/tree-probe-light.detail.txt` 的 highlightBars=1（非左缘条）/ paddingLeft=0.0 / minHeight=28.0，均为 #180、#184 之前的自检快照，代码改口径后未重跑，不能作为当前判据；`artifacts/p1v-p2/`、`artifacts/parity-interaction-p1v/` 留存明细为 #180 时点，其中 #10 paddingLeft=16.0、#11 minHeight=28.0 已被 #184 代码口径覆盖，属过期读数。
 - 本轮证据来源：a147ff5 分支代码落点 + 无头测试断言（#10、#11）；#1、#9 无头套件无专用断言，自动化回读为自检探针 TestHook 留存快照；本轮未启动桌面 GUI、未拍新截图。树缩进与行高三列对照另见 `docs/parity-measure-20261209.md` §①。
+
+**2026-12-10 回填说明**
+
+- 回填范围：本表 #2（菜单图标尺寸）、#3（快捷键右对齐）两项；原编号、列数与表结构不变。
+- 修复提交：#2、#3 由 PR #190（分支 `fix/menu-icon-hotkey-column`，`0bd9240`，`fix(shell): 菜单项补齐图标列与独立右对齐快捷键列`）修掉：三列骨架固定 16×16 图标列（无图标同宽占位）+ 标题列 + 间距 28 的独立右对齐快捷键列，`CreateSkeletonMenuItem` 项高 24。
+- 无头断言：`MenuItemsHeadlessTests.SkeletonLayout_IconColumnFixed_PlaceholderMatches_HotkeyRightAligned_RowHeight24`、`MenuItemsHeadlessTests.AssembledMenu_HeaderIsSkeletonGrid_TitleContainsNoTab`；几何来自无头会话 Measure/Arrange 后 Bounds，不只读属性声明值。
+- 合并顺序依赖：#190 先合入 main，本回填 PR 后合；本分支代码基线为 main，#190 无头用例随 #190 合入后生效。
 
 ## 6. 现状测绘（代码侧）
 
