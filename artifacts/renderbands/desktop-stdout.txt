@@ -1,0 +1,129 @@
+RB-METRIC bounds=0.0,0.0,1440.0,900.0 client=1440.0,900.0 scaling=1.0
+RB-FRAME dx=0.0 dy=0.0
+RB-ROOT type=Grid desired=917.0,900.0 bounds=0.0,0.0,1440.0,900.0
+RB-OOB count=2
+RB-OOB type=ToggleButton name=[] classes=[:unchecked,statusIcon] parent=StackPanel at=1404.0,877.0 size=24.0,24.0 right=1428.0 bottom=901.0
+RB-OOB type=ContentPresenter name=[PART_ContentPresenter] classes=[] parent=ToggleButton at=1404.0,877.0 size=24.0,24.0 right=1428.0 bottom=901.0
+RB-REGION type=FluentIcon name=[] bg=- child=- at=1380.0,69.0 size=16.0,16.0
+RB-REGION type=Panel name=[] bg=- child=- at=1380.0,69.0 size=16.0,16.0
+RB-REGION type=Core name=[] bg=- child=- at=1380.0,69.0 size=16.0,16.0
+RB-REGION type=Button name=[] bg=Transparent child=FluentIcon at=1404.0,63.0 size=28.0,28.0
+RB-REGION type=ContentPresenter name=[PART_ContentPresenter] bg=- child=- at=1404.0,63.0 size=28.0,28.0
+RB-REGION type=FluentIcon name=[] bg=- child=- at=1410.0,69.0 size=16.0,16.0
+RB-REGION type=Panel name=[] bg=- child=- at=1410.0,69.0 size=16.0,16.0
+RB-REGION type=Core name=[] bg=- child=- at=1410.0,69.0 size=16.0,16.0
+RB-VISUAL type=Panel parent=ShellWindow at=0.0,0.0 size=1440.0,900.0
+RB-VISUAL type=Border parent=Panel at=0.0,0.0 size=1440.0,900.0
+RB-VISUAL type=Border parent=Panel at=0.0,0.0 size=1440.0,900.0
+RB-VISUAL type=Panel parent=Panel at=0.0,0.0 size=1440.0,900.0
+RB-VISUAL type=VisualLayerManager parent=Panel at=0.0,0.0 size=1440.0,900.0
+RB-VISUAL type=ContentPresenter parent=VisualLayerManager at=0.0,0.0 size=1440.0,900.0
+RB-VISUAL type=Grid parent=ContentPresenter at=0.0,0.0 size=1440.0,900.0
+RB-VISUAL type=DockPanel parent=Grid at=0.0,0.0 size=1440.0,900.0
+RB-VISUAL type=Grid parent=DockPanel at=301.0,35.0 size=1139.0,841.0
+RB-VISUAL type=DockPanel parent=Grid at=301.0,35.0 size=1139.0,518.0
+RB-VISUAL type=Panel parent=DockPanel at=301.0,35.0 size=1139.0,28.0
+RB-VISUAL type=Border parent=Panel at=301.0,62.0 size=1139.0,1.0
+RB-VISUAL type=DockPanel parent=Panel at=301.0,35.0 size=1139.0,28.0
+RB-VISUAL type=StackPanel parent=DockPanel at=301.0,35.0 size=1139.0,28.0
+RB-VISUAL type=Panel parent=DockPanel at=301.0,63.0 size=1139.0,490.0
+RB-VISUAL type=DockPanel parent=Panel at=301.0,63.0 size=1139.0,490.0
+RB-VISUAL type=DockPanel parent=DockPanel at=307.0,63.0 size=1125.0,28.0
+RB-VISUAL type=StackPanel parent=DockPanel at=1213.0,63.0 size=219.0,28.0
+RB-VISUAL type=StackPanel parent=StackPanel at=1305.0,63.0 size=127.0,28.0
+RB-VISUAL type=Button parent=StackPanel at=1404.0,63.0 size=28.0,28.0
+RB-VISUAL type=ContentPresenter parent=Button at=1404.0,63.0 size=28.0,28.0
+RB-VISUAL type=TextEditor parent=DockPanel at=301.0,91.0 size=1139.0,462.0
+RB-VISUAL type=Border parent=TextEditor at=301.0,91.0 size=1139.0,462.0
+RB-VISUAL type=ScrollViewer parent=Border at=301.0,91.0 size=1139.0,462.0
+RB-VISUAL type=Grid parent=ScrollViewer at=301.0,91.0 size=1139.0,462.0
+RB-BUTTON type=ToggleButton bg=#b3ffffff at=1404.0,877.0 size=24.0,24.0
+RB-BUTTON type=Button bg=Transparent at=0.0,3.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=41.0,3.0 size=97.0,28.0
+RB-BUTTON type=Button bg=Transparent at=153.0,3.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=183.0,3.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=211.0,3.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=241.0,3.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=6.0,67.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=38.0,67.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=83.0,67.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=115.0,67.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=160.0,67.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=192.0,67.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=224.0,67.0 size=32.0,28.0
+RB-BUTTON type=Button bg=Transparent at=260.0,67.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=305.0,67.0 size=28.0,28.0
+RB-BUTTON type=ToggleButton bg=- at=12.0,143.0 size=12.0,12.0
+RB-BUTTON type=Button bg=Transparent at=132.0,147.0 size=4.0,4.0
+RB-BUTTON type=ToggleButton bg=- at=12.0,171.0 size=12.0,12.0
+RB-BUTTON type=Button bg=Transparent at=133.0,175.0 size=4.0,4.0
+RB-BUTTON type=ToggleButton bg=- at=12.0,199.0 size=12.0,12.0
+RB-BUTTON type=Button bg=Transparent at=136.0,203.0 size=4.0,4.0
+RB-BUTTON type=ToggleButton bg=- at=12.0,227.0 size=12.0,12.0
+RB-BUTTON type=Button bg=Transparent at=163.0,231.0 size=4.0,4.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=ToggleButton bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=307.0,35.0 size=112.0,28.0
+RB-BUTTON type=Button bg=Transparent at=389.0,42.0 size=20.0,12.0
+RB-BUTTON type=Button bg=Transparent at=421.0,35.0 size=28.0,28.0
+RB-BUTTON type=Button bg=#fff6f7f9 at=1213.0,65.0 size=86.0,24.0
+RB-BUTTON type=Button bg=Transparent at=1305.0,65.0 size=67.0,24.0
+RB-BUTTON type=Button bg=Transparent at=1374.0,63.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=1404.0,63.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=307.0,63.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=337.0,63.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=367.0,63.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=408.0,63.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=438.0,63.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=468.0,63.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=307.0,63.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=301.0,63.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=301.0,63.0 size=0.0,0.0
+RB-BUTTON type=CheckBox bg=Transparent at=301.0,63.0 size=0.0,0.0
+RB-BUTTON type=CheckBox bg=Transparent at=301.0,63.0 size=0.0,0.0
+RB-BUTTON type=CheckBox bg=Transparent at=301.0,63.0 size=0.0,0.0
+RB-BUTTON type=CheckBox bg=Transparent at=301.0,63.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=301.0,63.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=301.0,63.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=301.0,63.0 size=0.0,0.0
+RB-BUTTON type=Button bg=#b3ffffff at=301.0,63.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=301.0,556.0 size=44.0,28.0
+RB-BUTTON type=Button bg=Transparent at=345.0,556.0 size=44.0,28.0
+RB-BUTTON type=Button bg=Transparent at=389.0,556.0 size=68.0,28.0
+RB-BUTTON type=Button bg=#b3ffffff at=1354.0,556.0 size=0.0,0.0
+RB-BUTTON type=Button bg=#b3ffffff at=1354.0,556.0 size=0.0,0.0
+RB-BUTTON type=Button bg=Transparent at=1370.0,556.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=1406.0,556.0 size=28.0,28.0
+RB-BUTTON type=Button bg=Transparent at=301.0,584.0 size=0.0,0.0
+RB-BUTTON type=Button bg=#b3ffffff at=831.0,827.0 size=40.0,29.0
+RB-BUTTON type=Button bg=#b3ffffff at=875.0,827.0 size=40.0,29.0
+RB-BUTTON type=Button bg=#b3ffffff at=1152.0,827.0 size=40.0,29.0
+RB-BUTTON type=Button bg=#b3ffffff at=1196.0,827.0 size=40.0,29.0
+RB-BUTTON type=Button bg=#b3ffffff at=1240.0,827.0 size=40.0,29.0
+RB-BUTTON type=Button bg=#b3ffffff at=1284.0,827.0 size=40.0,29.0
+RB-BUTTON type=Button bg=#b3ffffff at=1361.0,825.0 size=33.0,32.0
+RB-BUTTON type=Button bg=#b3ffffff at=1395.0,825.0 size=29.0,32.0
+RB-BUTTON type=Button bg=#b3ffffff at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=#b3ffffff at=0.0,0.0 size=0.0,0.0
+RB-BUTTON type=Button bg=#b3ffffff at=0.0,0.0 size=0.0,0.0
+RB-SHOT path=C:\ds-wt-rb-20261209\artifacts\renderbands\main-window.png 1440x900
+RB-DONE
