@@ -76,6 +76,11 @@ internal sealed partial class ResultGridView
     internal double? TypeGlyphFontSizeForTest(int index) =>
         index >= 0 && index < _headerGlyphs.Count ? _headerGlyphs[index].FontSize : null;
 
+    /// <summary>自检回读：指定列头类型字形文本块；列越界或表头未建返回 null。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal TextBlock? HeaderTypeGlyphForTest(int index) =>
+        index >= 0 && index < _headerGlyphs.Count ? _headerGlyphs[index] : null;
+
     /// <summary>自检回读：当前缩放下按字符数估算的列宽（DIP）。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal static double DebugEstimateColumnWidthForTest(int chars) => EstimateColumnWidth(chars, 110, 360);

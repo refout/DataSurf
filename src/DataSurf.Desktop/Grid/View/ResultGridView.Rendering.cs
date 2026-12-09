@@ -68,7 +68,7 @@ internal sealed partial class ResultGridView
         return EstimateColumnWidth(widest, 110, 360);
     }
 
-    /// <summary>类型字形字号基数（DIP）。</summary>
+    /// <summary>类型字形字号基数（DIP）；列类型文本 #/A/• 沿用基线刻度，不随图标字形放大。</summary>
     internal const double BaseTypeGlyphFontSize = 9;
 
     /// <summary>类型字形字号 = 基数 × 缩放系数。</summary>
@@ -79,6 +79,9 @@ internal sealed partial class ResultGridView
 
     /// <summary>排序箭头 / 未排序槽 / 漏斗图标方框边长（DIP，已乘缩放系数）。</summary>
     internal static double HeaderIconBoxSize => UiScale.Apply(HeaderIconMetrics.IconBoxSize, ZoomPercent);
+
+    /// <summary>排序箭头 / 漏斗 Fluent 字形字号（DIP，已乘缩放系数）；与方框解耦，口径见 <see cref="HeaderIconMetrics.IconGlyphFontSize"/>。</summary>
+    internal static double HeaderIconGlyphFontSize => UiScale.Apply(HeaderIconMetrics.IconGlyphFontSize, ZoomPercent);
 
     /// <summary>按字符数折算列宽：7.8px/字符 + 92px 余量，落到给定上下限之间，再乘缩放系数。</summary>
     private static double EstimateColumnWidth(int chars, double min, double max) =>
@@ -97,7 +100,7 @@ internal sealed partial class ResultGridView
             Text = TypeGlyph(typeName),
             FontSize = TypeGlyphFontSize,
             Foreground = Palette.Faint,
-            Width = 12,
+            Width = HeaderIconBoxSize,
             Margin = new Thickness(0, 0, 4, 0),
             VerticalAlignment = VerticalAlignment.Center,
             TextAlignment = TextAlignment.Center,
@@ -266,7 +269,7 @@ internal sealed partial class ResultGridView
             : hover
                 ? HeaderIconMetrics.FunnelHoverOpacity
                 : HeaderIconMetrics.FunnelIdleOpacity;
-        var funnel = Icons.Solid("filter", HeaderIconBoxSize, brush);
+        var funnel = Icons.Solid("filter", HeaderIconBoxSize, brush, HeaderIconGlyphFontSize);
         funnel.Opacity = opacity;
         funnel.Tag = "filter-funnel";
         filter.Content = funnel;
@@ -283,7 +286,7 @@ internal sealed partial class ResultGridView
     /// <param name="level">级别号；null 表示单键排序，不画级别号。</param>
     private static Control SortIndicator(bool descending, int? level)
     {
-        var arrow = Icons.View(descending ? "sort-down" : "sort-up", HeaderIconBoxSize, Palette.Accent);
+        var arrow = Icons.View(descending ? "sort-down" : "sort-up", HeaderIconBoxSize, Palette.Accent, HeaderIconGlyphFontSize);
         arrow.Tag = "sort-arrow";
 
         if (level is null)
