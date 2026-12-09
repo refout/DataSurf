@@ -366,12 +366,12 @@
 
 ### 5.6 PARITY-INTERACTION 批次取证结论（2026-12-07 自检钩子矩阵）
 
-取证口径：PR #52 评测表 34 条阈值原始记录 **PASS 7 / FAIL 0 / N/A 27**；本批对 27 行 N/A 经自检钩子走产品真实路径复测，PG 与 SQLite 双库各一遍，截图 PNG + 数值明细落 `artifacts/parity-interaction/<case>/{postgres,sqlite}/`。本批结论：**PASS 9 / FAIL 9 / 未验证 9**；未验证项须人工开窗或补样例，已单列 `docs/datagrip-window-checklist.md` §四（W-PAR-*），不计入通过。逐条回填与证据路径见 `artifacts/parity-diff/pixel-diff.md` 34 行表（原编号不变、列数不变）。
-> 编辑器修复批次（证据 `artifacts/parity-editor-fix/`）：#16、#17、#18、#20 已由 FAIL 转 **PASS**；当前残留 FAIL 为 #1、#2、#3、#9、#10。
+取证口径：PR #52 评测表 34 条阈值原始记录 **PASS 7 / FAIL 0 / N/A 27**；本批对 27 行 N/A 经自检钩子走产品真实路径复测，PG 与 SQLite 双库各一遍，截图 PNG + 数值明细落 `artifacts/parity-interaction/<case>/{postgres,sqlite}/`。2026-12-09 回填后本批结论：**PASS 16 / FAIL 2 / 未验证 9**；未验证项须人工开窗或补样例，已单列 `docs/datagrip-window-checklist.md` §四（W-PAR-*），不计入通过。逐条回填与证据路径见 `artifacts/parity-diff/pixel-diff.md` 34 行表（原编号不变、列数不变）。
+> 编辑器修复批次（证据 `artifacts/parity-editor-fix/`）：#16、#17、#18、#20 已由 FAIL 转 **PASS**；2026-12-09 回填后当前残留 FAIL 为 #2、#3。
 
 | 区域 | 原编号 | 测点 | 实测结论 | 证据 / 落点 |
 | --- | --- | --- | --- | --- |
-| 菜单 | #1 | 下拉菜单项高 | **FAIL**：MinHeight 28，超 24±1 | `artifacts/parity-interaction/menu-open/{postgres,sqlite}/menu-open-light.detail.txt`；落点菜单 MenuItem 项高 |
+| 菜单 | #1 | 下拉菜单项高 | **PASS**：MinHeight 24，24±1 内；右键 ContextMenu 项高 28 不纳入本项口径 | 代码 `src/DataSurf.Desktop/App.axaml:50-52`（`MenuItem` MinHeight=24；`:43-47` 为右键 ContextMenu 项样式 MinHeight=28）；无头套件无专用项高断言；自检探针 `RunMenuOpen` 经 TestHook `ParityMenuSpecForTest` 回读 minHeight=24.0（`artifacts/p1v-p2/menu-open-after.detail.txt`，2026-12-09 自检快照，非本轮新截图）；旧读数 MinHeight=28 为 #180 之前口径，已作废 |
 | 菜单 | #2 | 菜单图标尺寸 | **FAIL**：iconCount=0，菜单项未挂图标 | 同上；落点菜单项图标列未实现 |
 | 菜单 | #3 | 快捷键右对齐 | **FAIL**：快捷键拼进 Header 文案，无独立快捷键列 | 同上；落点需独立 HotKey 列并右对齐 |
 | 菜单 | #4 | 菜单项字号 | **PASS**：12 pt，12±0.5 内 | 同上 |
@@ -379,9 +379,9 @@
 | 图标 | #6 | 主图标尺寸 | **PASS**：FluentIcon 16×16（5 个图标按钮） | `artifacts/parity-interaction/toolbar-icons/{postgres,sqlite}/toolbar-icons-light.detail.txt` |
 | 图标 | #7 | 禁用态 | 未验证：禁用命令态未触发 | 人工 `W-PAR-7` |
 | 导航 | #8 | 选中行底色 | 未验证：回读选中底色=#FFFFFF=正文，通道差 0；失焦/悬停未取样 | `artifacts/parity-interaction/tree-probe/{postgres,sqlite}/tree-probe-light.detail.txt`；人工 `W-PAR-8` |
-| 导航 | #9 | 左侧高亮条 | **FAIL**：无贴左缘 2–4px 高亮条 | 同上；落点 `SchemaTree` 树行模板 |
-| 导航 | #10 | 多级缩进 | **FAIL**：paddingLeft=0.0，未按每级 16px 档 | 同上；多级展开差人工复核 |
-| 导航 | #11 | 树行高 | **PASS**：MinHeight 28，28±1 内 | 同上 |
+| 导航 | #9 | 左侧高亮条 | **PASS**：贴行左缘 3px 高亮条，随选中态显隐 | 代码 `src/DataSurf.Desktop/Schema/Tree/SchemaTree.Nodes.cs:87`（`SelectionBarKey`）、`:89-125`（`AttachSelectionBar`）：`Width=3`（`:98`）、`HorizontalAlignment=Left`（`:100`）、`IsVisible` 跟随 `IsSelected`（`:101`、`:104-110`），挂在整行铺满的 `PART_LayoutRoot` 背景 Border 容器内；无头套件无专用高亮条断言；自检探针 `RunTreeProbeAsync` 经 TestHook `ParityTreeStateForTest` 回读 `highlightTagged=1 / highlightBarWidth=3.0 / highlightBarAlign=Left`（`artifacts/p1v-p2/tree-probe-after.detail.txt`）；旧读数「无贴左缘高亮条」为 #180 之前口径，已作废 |
+| 导航 | #10 | 多级缩进 | **PASS**：每级缩进 18px，箭头/图标/文本整体平移；背景 Border 不挂缩进 | 代码 `src/DataSurf.Desktop/Schema/Tree/SchemaTree.cs:43`（`IndentPerLevel=18`）；`src/DataSurf.Desktop/Schema/Tree/SchemaTree.Nodes.cs:59-80`（`ApplyLevelIndent`，`:79` `PART_Header` Margin=`level×18,0,0,0`）；无头断言 `TreeRowIndentHeadlessTests.IndentShiftsArrowIconTextTogether_PerLevelEighteen`（每级净位移 17–19，箭头/图标/文本同层平移、同层箭头—图标间距恒定）、`TreeRowIndentHeadlessTests.IndentedRowBackgroundStillFullBleeds`（背景 X=0、铺满面板）；旧读数 paddingLeft=0.0 / 每级 16px 为 #184 之前口径，已作废 |
+| 导航 | #11 | 树行高 | **PASS**：MinHeight 24，24±1 内 | 代码 `src/DataSurf.Desktop/Schema/Tree/SchemaTree.cs:40`（`BaseRowHeight=24`）；`src/DataSurf.Desktop/App.axaml:93-96`（`TreeViewItem` MinHeight=24）；无头断言 `ResultGridViewZoomHeadlessTests.TreeRowAndLabelScaleByFactor`（100% 行高 24）、`TreeRowHighlightFullBleedHeadlessTests.FullBleedHoldsUnderZoom`（100% 行高 24）；旧读数 MinHeight=28、28±1 口径为 #184 之前，已作废 |
 | 页签 | #14 | 关闭按钮热区 | 未验证：热区需悬停/按压量测 | 人工 `W-PAR-14` |
 | 页签 | #15 | 溢出下拉 | 未验证：单页签未触发，当前未实现溢出入口 | 人工 `W-PAR-15` |
 | 编辑器 | #16 | 行号栏宽度 | **PASS**：改后 43.0 px（light/dark 一致），落在 36–44；分解 书签 10 + 行号 16 + 分隔 4 + 折叠 13 | `artifacts/parity-editor-fix/editor-multiline/{postgres,sqlite}/editor-multiline-light.detail.txt`、深色 `.../postgres/editor-multiline-dark.detail.txt`；落点 `Tokens.EditorBookmarkMarginWidth` / `EditorFoldingMarginWidth` |
@@ -398,6 +398,15 @@
 | 状态栏 | #28 | 右对齐指标位置 | **PASS**：右留白 12.0，12±1 内 | `artifacts/parity-interaction/status-right/{postgres,sqlite}/status-right-light.detail.txt` |
 | 框架 | #31 | 分割条 hover 变色 | 未验证：需真实指针悬停 | 人工 `W-PAR-31` |
 | 框架 | #32 | 圆角/阴影 | 未验证：系统装饰不可自绘取样 | 人工 `W-PAR-32` |
+
+**2026-12-09 回填说明**
+
+- 回填范围：本表 #1（下拉菜单项高）、#9（左侧高亮条）、#10（多级缩进）、#11（树行高）四项；原编号、列数与表结构不变。
+- 修复提交：
+  - #1、#9 由 `a445ce8`（#180，`fix(shell): 锁形开关归位 + 菜单对齐 DataGrip + 树行选中条/缩进（P1-2/P1-3/P1-4）`）修掉：菜单项高 28→24；选中行左缘补 3px 高亮条，挂 `PART_LayoutRoot` 容器内随选中态显隐。
+  - #10、#11 由 `3de277c`（#184，`fix(shell): 结构树缩进落模板头部容器（每级 18px）+ 行高 24px（P1-4 口径修正）`）修掉：缩进从 `item.Padding` 改为 `PART_Header` Margin，每级 18px；树行高 28→24，`App.axaml` `TreeViewItem` MinHeight 与 `SchemaTree.BaseRowHeight` 同步。
+- 旧读数作废：`artifacts/parity-interaction/menu-open/{postgres,sqlite}/menu-open-light.detail.txt` 的 minHeight=28、`artifacts/parity-interaction/tree-probe/{postgres,sqlite}/tree-probe-light.detail.txt` 的 highlightBars=1（非左缘条）/ paddingLeft=0.0 / minHeight=28.0，均为 #180、#184 之前的自检快照，代码改口径后未重跑，不能作为当前判据；`artifacts/p1v-p2/`、`artifacts/parity-interaction-p1v/` 留存明细为 #180 时点，其中 #10 paddingLeft=16.0、#11 minHeight=28.0 已被 #184 代码口径覆盖，属过期读数。
+- 本轮证据来源：a147ff5 分支代码落点 + 无头测试断言（#10、#11）；#1、#9 无头套件无专用断言，自动化回读为自检探针 TestHook 留存快照；本轮未启动桌面 GUI、未拍新截图。树缩进与行高三列对照另见 `docs/parity-measure-20261209.md` §①。
 
 ## 6. 现状测绘（代码侧）
 
