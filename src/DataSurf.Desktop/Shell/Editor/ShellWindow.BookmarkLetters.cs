@@ -197,24 +197,24 @@ internal sealed partial class ShellWindow
 
     private MenuItem BuildBookmarkLetterMenu()
     {
-        var root = new MenuItem { Header = "字母 / 编号书签" };
-        var set = new MenuItem { Header = "设置书签" };
-        var go = new MenuItem { Header = "跳到书签" };
+        var root = CreateSkeletonMenuItem("字母 / 编号书签");
+        var set = CreateSkeletonMenuItem("设置书签");
+        var go = CreateSkeletonMenuItem("跳到书签");
         foreach (var slot in BookmarkSlotKeys)
         {
             var captured = slot;
-            var setItem = new MenuItem { Header = "Ctrl+Shift+" + captured };
+            var setItem = CreateSkeletonMenuItem("Ctrl+Shift+" + captured);
             setItem.Click += (_, _) => ToggleBookmarkSlot(captured);
             set.Items.Add(setItem);
 
-            var goItem = new MenuItem { Header = "Ctrl+" + captured };
+            var goItem = CreateSkeletonMenuItem("Ctrl+" + captured);
             goItem.Click += (_, _) => GoToBookmarkSlot(captured);
             go.Items.Add(goItem);
         }
 
         root.Items.Add(set);
         root.Items.Add(go);
-        var edit = new MenuItem { Header = "编辑当前行书签…" };
+        var edit = CreateSkeletonMenuItem("编辑当前行书签…");
         edit.Click += (_, _) => _ = EditBookmarkAsync();
         root.Items.Add(edit);
         return root;

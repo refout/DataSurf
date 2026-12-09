@@ -56,6 +56,10 @@ internal sealed partial class ShellWindow : Window
         return headers;
     }
 
+    /// <summary>自检回读：主菜单浮层本体，供无头测试遍历条目骨架与实测布局。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal MenuFlyout? MainMenuFlyoutForTest => _menuButton?.Flyout as MenuFlyout;
+
     /// <summary>自检：打开审计侧栏。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal void ShowAuditForTest()

@@ -8,33 +8,69 @@ using MenuGrid = Avalonia.Controls.Grid;
 namespace DataSurf.Desktop.Shell.Chrome;
 
 /// <summary>
-/// 菜单项骨架：标题 + 右对齐快捷键列 + 语义图标，项高按 DataGrip 的 24。
+/// 菜单项骨架：固定宽度图标列 + 标题列 + 独立右对齐快捷键列，项高按 DataGrip 的 24。
 /// 从主菜单装配里拆出来，避免 ShellWindow.Menus.cs 越过 1000 行上限。
 /// </summary>
 internal sealed partial class ShellWindow
 {
+    /// <summary>菜单图标列固定方框边长（DIP）：有图标 / 无图标都占同一宽度，标题左缘对齐。</summary>
+    internal const double MenuIconColumnSize = 16;
+
+    /// <summary>标题列与快捷键列之间的水平间距（DIP）。</summary>
+    private const double MenuHotkeyGap = 28;
+
+    /// <summary>主菜单条目骨架最小宽度（DIP）：先把快捷键列的右基线撑稳。</summary>
+    private const double MenuHeaderMinWidth = 224;
+
+    /// <summary>骨架图标列在网格中的列序号。</summary>
+    internal const int MenuIconColumnIndex = 0;
+
+    /// <summary>骨架标题列在网格中的列序号。</summary>
+    internal const int MenuTitleColumnIndex = 1;
+
+    /// <summary>骨架快捷键列在网格中的列序号。</summary>
+    internal const int MenuHotkeyColumnIndex = 2;
+
     /// <summary>
-    /// 菜单项统一骨架：左标题、右独立快捷键列。
-    /// 快捷键不再拼进标题文案，同一菜单内各行快捷键贴同一条右基线；
-    /// 网格宽度给足 224，标题再长也先把快捷键列的位置撑稳。
+    /// 构造主菜单项骨架：三列网格（固定图标列 + 标题列 + 右对齐快捷键列）。
+    /// 输入仍按「标题\tab快捷键」拼接（<see cref="Ui.Menu"/>），拆分后标题只放纯文案，
+    /// 快捷键进独立列；无图标时图标列留同宽占位，保证同一菜单内标题左缘不被图标宽度推挤。
     /// </summary>
-    private static Control BuildMenuHeader(string header)
+    internal static Control BuildMenuHeader(string header)
     {
-        var tab = header.IndexOf('\t', StringComparison.Ordinal);
-        var title = tab < 0 ? header : header[..tab];
-        var gesture = tab < 0 ? string.Empty : header[(tab + 1)..];
+        var (title, gesture) = SplitMenuHeader(header);
 
         var grid = new MenuGrid
         {
-            MinWidth = 224,
-            ColumnDefinitions = new ColumnDefinitions("*,Auto"),
+            MinWidth = MenuHeaderMinWidth,
+            ColumnDefinitions = new ColumnDefinitions($"{MenuIconColumnSize},*,Auto"),
+            Tag = "menu-header",
         };
-        grid.Children.Add(new TextBlock
+
+        var iconBox = new Panel
+        {
+            Width = MenuIconColumnSize,
+            Height = MenuIconColumnSize,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            Tag = "menu-icon-column",
+        };
+        if (MenuIconFor(title) is { } iconName)
+        {
+            iconBox.Children.Add(Icons.View(iconName, 14));
+        }
+
+        var titleBlock = new TextBlock
         {
             Text = title,
             VerticalAlignment = VerticalAlignment.Center,
             TextTrimming = TextTrimming.CharacterEllipsis,
-        });
+            Tag = "menu-title",
+        };
+        MenuGrid.SetColumn(titleBlock, MenuTitleColumnIndex);
+
+        grid.Children.Add(iconBox);
+        grid.Children.Add(titleBlock);
 
         if (gesture.Length > 0)
         {
@@ -42,15 +78,36 @@ internal sealed partial class ShellWindow
             {
                 Text = gesture,
                 Foreground = Palette.Faint,
-                Margin = new Thickness(28, 0, 0, 0),
+                Margin = new Thickness(MenuHotkeyGap, 0, 0, 0),
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Center,
+                Tag = "menu-hotkey",
             };
-            MenuGrid.SetColumn(hotkey, 1);
+            MenuGrid.SetColumn(hotkey, MenuHotkeyColumnIndex);
             grid.Children.Add(hotkey);
         }
 
         return grid;
+    }
+
+    /// <summary>把「标题\tab快捷键」拆成纯标题与快捷键文案；没有制表符时快捷键为空。</summary>
+    private static (string Title, string Gesture) SplitMenuHeader(string header)
+    {
+        var tab = header.IndexOf('\t', StringComparison.Ordinal);
+        return tab < 0 ? (header, string.Empty) : (header[..tab], header[(tab + 1)..]);
+    }
+
+    /// <summary>
+    /// 按统一骨架构造主菜单项：Header 为三列网格，项高 24。
+    /// 供装配代码与直接构造的子菜单复用；开关属性（ToggleType / IsChecked / IsEnabled）由调用方补。
+    /// </summary>
+    internal static MenuItem CreateSkeletonMenuItem(string header)
+    {
+        return new MenuItem
+        {
+            Header = BuildMenuHeader(header),
+            MinHeight = 24,
+        };
     }
 
     /// <summary>
@@ -101,16 +158,7 @@ internal sealed partial class ShellWindow
 
     private MenuItem Item(string header, Func<Task> action)
     {
-        var item = new MenuItem
-        {
-            Header = BuildMenuHeader(header),
-            MinHeight = 24,
-        };
-        if (MenuIconFor(header.Split('\t')[0]) is { } icon)
-        {
-            item.Icon = Icons.View(icon, 14);
-        }
-
+        var item = CreateSkeletonMenuItem(header);
         item.Click += async (_, _) => await action();
         return item;
     }
@@ -118,16 +166,7 @@ internal sealed partial class ShellWindow
     private MenuItem CheckItem(string header, Func<bool> isChecked, Action toggle)
     {
         var text = header + (isChecked() ? Ui.T("State On") : Ui.T("State Off"));
-        var item = new MenuItem
-        {
-            Header = BuildMenuHeader(text),
-            MinHeight = 24,
-        };
-        if (MenuIconFor(header) is { } icon)
-        {
-            item.Icon = Icons.View(icon, 14);
-        }
-
+        var item = CreateSkeletonMenuItem(text);
         item.Click += (_, _) => toggle();
         return item;
     }
