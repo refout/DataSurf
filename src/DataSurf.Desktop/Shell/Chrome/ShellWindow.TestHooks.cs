@@ -79,6 +79,10 @@ internal sealed partial class ShellWindow : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal string StatusForTest => _status.Text ?? string.Empty;
 
+    /// <summary>自检用：当前状态栏是否处于错误态。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool StatusIsErrorForTest => ReferenceEquals(_statusDot.Fill, Palette.Error);
+
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool ReconnectVisibleForTest => _reconnect.IsVisible;
 

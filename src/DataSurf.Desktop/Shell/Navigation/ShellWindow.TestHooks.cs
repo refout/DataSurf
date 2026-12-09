@@ -17,6 +17,34 @@ internal sealed partial class ShellWindow
     // 仅供测试/自检使用：产品代码不得调用。
     internal Task<IDbSession> OpenDemoSessionForTestAsync(ConnectionProfile profile) => OpenWithTimeoutAsync(profile);
 
+    /// <summary>自检记录：入口已打开的对话框类别（EditConnection / SchemaPicker / SaveAsDataSource）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal List<string> OpenedEntryDialogsForTest { get; } = new();
+
+    /// <summary>自检可替换的另存数据源对话框打开委托；产品路径默认打开「保存数据源」对话框。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Func<ConnectionProfile?, Task>? SaveAsDataSourceOpenerForTest { get; set; }
+
+    /// <summary>自检记录入口对话框类别。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    private void RecordEntryDialogForTest(string kind) => OpenedEntryDialogsForTest.Add(kind);
+
+    /// <summary>自检用：安排当前临时连接上下文（未连接状态）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetCurrentContextForTest(ConnectionProfile? profile, string? connectionName)
+    {
+        _profile = profile;
+        _connectionName = connectionName ?? string.Empty;
+    }
+
+    /// <summary>自检用：走「数据源属性」入口。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Task EditCurrentConnectionForTestAsync() => EditCurrentConnectionAsync();
+
+    /// <summary>自检用：走「选择架构」入口。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Task ChooseCurrentSchemasForTestAsync() => ChooseCurrentSchemasAsync();
+
     /// <summary>自检钩子：链接面板按连接名取会话，复用已开会话或开临时会话。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal Task<(IDbSession Session, bool Owned)> OpenLinkedSessionForTestAsync(string connectionName) =>

@@ -119,6 +119,14 @@
 
 ---
 
+## 5-bis. 数据源入口不再要求先连接（已改）
+
+| DataGrip 实测（图名 + bbox/色值） | DataSurf 当前（file:line） | 差 |
+| --- | --- | --- |
+| **无实拍**：未连接状态下点「数据源属性 / 选择架构」时 DG 的真实弹窗与预填值 → TODO(evidence)。 | 已改（声明值）：`Shell/Documents/ShellWindow.Sessions.cs` `EditCurrentConnectionAsync` / `ChooseCurrentSchemasAsync` 命中已保存数据源（哪怕未连接）直接进对应界面；未命中时走 `Shell/Documents/ShellWindow.SaveAsDataSource.cs` `OpenSaveAsDataSourceAsync`，打开连接对话框按当前临时连接预填主机/端口/库供另存。原红字「先连接一个已保存的数据源」已从两处入口移除，全仓 grep 无复用。无头断言 `EditEntry_TempConnectionWithoutSavedMatch_OpensSaveAsDialog_NoError`、`SchemasEntry_TempConnectionWithoutSavedMatch_OpensSaveAsDialog_NoError`：记录到 SaveAsDataSource 对话框、接收预填连接串、状态栏非错误态。 | 行为对齐：未连接不再弹红字拦截；临时连接另存路径已接通。DG 未连接态弹窗锚点与字段预填几何缺实拍，待补拍核对。 |
+
+---
+
 ## 7. 测试连接详情弹窗（取证阶段，待补拍）
 
 | DataGrip 实测（图名 + bbox/色值） | DataSurf 当前（file:line） | 差 |
