@@ -4,7 +4,6 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using FluentIcons.Avalonia.Fluent;
-using DataSurf.Desktop.Shell.Chrome;
 
 namespace DataSurf.Desktop.Connections.Profiles;
 
