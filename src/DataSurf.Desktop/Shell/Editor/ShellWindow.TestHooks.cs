@@ -529,4 +529,12 @@ internal sealed partial class ShellWindow
     // 仅供测试/自检使用：产品代码不得调用。
     internal EditorHistoryStore EditorHistoryForTest => _editorHistory;
 
+    /// <summary>自检回读：折叠边栏当前是否已装到编辑器上。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool IsFoldingInstalledForTest => IsFoldingInstalled;
+
+    /// <summary>自检回读：当前折叠区数量。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal int FoldingCountForTest => InstalledFoldingCount;
+
 }
