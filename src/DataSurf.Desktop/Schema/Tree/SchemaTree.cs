@@ -42,6 +42,9 @@ internal sealed partial class SchemaTree
     /// <summary>结构树每级缩进（DIP），对齐 DataGrip 实测每级净位移；箭头与图标作为整体按层级右移。</summary>
     internal const double IndentPerLevel = 18;
 
+    /// <summary>三角容器右缘回收量（DIP，负 margin）：收窄三角槽与图标之间的空隙，对齐 DataGrip 同层箭头—图标间距；不改动箭头尺寸与缩进。</summary>
+    internal const double ChevronTrailingGap = -2;
+
     private readonly Action<string> _report;
     private readonly Action<string, string> _openTable;
     private readonly Func<ObjectRef, Task> _openDefinition;

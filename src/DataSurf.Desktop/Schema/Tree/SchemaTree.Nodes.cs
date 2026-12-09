@@ -32,6 +32,7 @@ internal sealed partial class SchemaTree
             {
                 rootBorder.Margin = new Avalonia.Thickness(0);
                 ApplyLevelIndent(item, args.NameScope);
+                ApplyChevronTrailingGap(args.NameScope);
                 // 模板应用时内容可能还没填进 PART_LayoutRoot：先试一次，再排一轮补装（幂等）
                 AttachSelectionBar(item, rootBorder);
                 Avalonia.Threading.Dispatcher.UIThread.Post(() => AttachSelectionBar(item, rootBorder));
@@ -77,6 +78,20 @@ internal sealed partial class SchemaTree
         }
 
         header.Margin = new Avalonia.Thickness(level * IndentPerLevel, 0, 0, 0);
+    }
+
+    /// <summary>
+    /// 三角容器右缘负 margin：容器的 ControlTheme 把 Margin 锁为 12,0,12,0，应用样式优先级压不住，
+    /// 模板应用后按 LocalValue 把右 margin 回收 2px；作用在容器上，展开与叶子（箭头隐藏）层级口径一致。
+    /// 箭头尺寸、每级缩进与行高均不动。
+    /// </summary>
+    private static void ApplyChevronTrailingGap(INameScope? nameScope)
+    {
+        var container = nameScope?.Find<Panel>("PART_ExpandCollapseChevronContainer");
+        if (container is not null)
+        {
+            container.Margin = new Avalonia.Thickness(12, 0, 12 + ChevronTrailingGap, 0);
+        }
     }
 
     /// <summary>
@@ -844,7 +859,7 @@ internal sealed partial class SchemaTree
         {
             Orientation = Avalonia.Layout.Orientation.Horizontal,
             Spacing = 5,
-            Margin = new Avalonia.Thickness(2, 0),
+            Margin = new Avalonia.Thickness(0, 0),
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
         };
 

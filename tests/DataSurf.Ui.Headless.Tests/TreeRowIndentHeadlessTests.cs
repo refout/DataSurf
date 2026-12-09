@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Layout;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -19,7 +20,7 @@ public sealed class TreeRowIndentHeadlessTests
     private static SchemaTree NewTree() =>
         new(_ => { }, (_, _) => { }, _ => Task.CompletedTask, _ => { });
 
-    private sealed record RowGeometry(int Level, double ArrowX, double IconX, double TextX);
+    private sealed record RowGeometry(int Level, double ArrowX, double IconX, double TextX, double MinHeight);
 
     [Fact]
     public async Task IndentShiftsArrowIconTextTogether_PerLevelEighteen()
@@ -71,13 +72,24 @@ public sealed class TreeRowIndentHeadlessTests
             }
         }
 
-        // 同层箭头—图标间距基线恒定，不随层级增大。
+        // 行高保持 24±1（BaseRowHeight=24，未随本次间距调整改动）。
+        foreach (var row in rows)
+        {
+            AssertInRange(row.MinHeight, 23, 25, $"L{row.Level} 行高");
+        }
+
+        // 同层箭头—图标间距落在 DataGrip 口径 21–23px，且三层恒定不随层级发散。
         var gaps = rows
             .Where(static row => !double.IsNaN(row.ArrowX))
             .Select(static row => row.IconX - row.ArrowX)
             .ToArray();
         Assert.True(gaps.Length >= 2, "至少两级带展开三角的行可回读箭头位置");
-        Assert.True(gaps.Max() - gaps.Min() <= 2, $"箭头—图标间距随层级发散：[{string.Join(", ", gaps)}]");
+        foreach (var gap in gaps)
+        {
+            AssertInRange(gap, 21, 23, "箭头—图标间距");
+        }
+
+        Assert.True(gaps.Max() - gaps.Min() <= 1, $"箭头—图标间距跨层发散：[{string.Join(", ", gaps)}]");
     }
 
     [Fact]
@@ -111,6 +123,42 @@ public sealed class TreeRowIndentHeadlessTests
         Assert.Equal(PanelWidth, geometry.Item2, 0.5);
     }
 
+    [Fact]
+    public async Task SelectionBarIsThreePixelsAndLeftAligned()
+    {
+        var bar = await HeadlessFixture.Session.Dispatch(
+            () =>
+            {
+                EnsureTheme();
+                var tree = NewTree();
+                var root = tree.DebugNodeForTest("root");
+                var child = tree.DebugNodeForTest("child");
+                root.Items.Add(child);
+                root.IsExpanded = true;
+                root.IsSelected = true;
+                tree.View.Items.Add(root);
+
+                var window = new Window { Content = tree.View };
+                window.Show();
+                window.Measure(new Size(PanelWidth, 400));
+                window.Arrange(new Rect(0, 0, PanelWidth, 400));
+                Dispatcher.UIThread.RunJobs();
+
+                if (root.Resources.TryGetValue(SchemaTree.SelectionBarKey, out var value)
+                    && value is Border { } border)
+                {
+                    return (border.Width, border.HorizontalAlignment, border.Bounds.X);
+                }
+
+                return (double.NaN, HorizontalAlignment.Stretch, double.NaN);
+            },
+            CancellationToken.None);
+
+        AssertInRange(bar.Item1, 2.5, 3.5, "选中条宽度");
+        Assert.Equal(HorizontalAlignment.Left, bar.Item2);
+        Assert.Equal(0, bar.Item3, 0.5);
+    }
+
     private static RowGeometry MeasureRow(TreeViewItem item, Visual root)
     {
         var arrow = item.GetVisualDescendants()
@@ -124,7 +172,7 @@ public sealed class TreeRowIndentHeadlessTests
         double X(Control? control) =>
             control is null ? double.NaN : control.TranslatePoint(new Point(0, 0), root)?.X ?? double.NaN;
 
-        return new RowGeometry(item.Level, X(arrow), X(icon), X(text));
+        return new RowGeometry(item.Level, X(arrow), X(icon), X(text), item.MinHeight);
     }
 
     private static void AssertInRange(double value, double min, double max, string label)
