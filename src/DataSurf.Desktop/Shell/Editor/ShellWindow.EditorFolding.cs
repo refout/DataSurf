@@ -12,6 +12,30 @@ internal sealed partial class ShellWindow
 {
     private FoldingManager? _foldingManager;
 
+    /// <summary>上一次实际生效的折叠开关；null 表示还没应用过。</summary>
+    private bool? _foldingEnabledApplied;
+
+    /// <summary>折叠边栏当前是否已装到编辑器上；设置页与自检共用这个口径。</summary>
+    internal bool IsFoldingInstalled => _foldingManager is not null;
+
+    /// <summary>当前折叠区数量；关闭折叠后应为 0。</summary>
+    internal int InstalledFoldingCount => _foldingManager is null ? 0 : _foldingManager.AllFoldings.Count();
+
+    /// <summary>
+    /// 设置保存后立即对齐折叠开关：开关值变了就重建/卸载折叠区，不等重开文档或诊断定时器。
+    /// 开关没变时不动，避免每次保存设置都把当页折叠状态打乱。
+    /// </summary>
+    internal void ApplyFoldingSettings()
+    {
+        if (_foldingEnabledApplied == _settings.FoldingEnabled)
+        {
+            return;
+        }
+
+        _foldingEnabledApplied = _settings.FoldingEnabled;
+        RebuildEditorFoldings();
+    }
+
     /// <summary>按当前编辑器文本重建折叠区，并恢复本页保存的折叠状态。</summary>
     internal void RebuildEditorFoldings()
     {

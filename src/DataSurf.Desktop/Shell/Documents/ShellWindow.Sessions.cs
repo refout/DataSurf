@@ -77,17 +77,31 @@ internal sealed partial class ShellWindow
         }
     }
 
+    /// <summary>
+    /// 库名候选查询：按方言给出查库列表的 SQL。
+    /// SQLite 是单文件库、Redis 无库概念，返回空串走「只显示当前库」。
+    /// MySQL 的 schema 即 database；SQL Server 用 sys.databases，database_id &gt; 4 排除四个系统库。
+    /// </summary>
+    internal static string DatabaseListSql(string providerId) =>
+        providerId.ToLowerInvariant() switch
+        {
+            "postgres" or "postgresql" =>
+                "select datname from pg_database where datistemplate = false order by datname",
+            "mysql" or "mariadb" =>
+                "select schema_name from information_schema.schemata "
+                + "where schema_name not in ('mysql', 'information_schema', 'performance_schema', 'sys') "
+                + "order by schema_name",
+            "sqlserver" or "mssql" =>
+                "select name from sys.databases where database_id > 4 order by name",
+            _ => string.Empty,
+        };
+
     private static async Task<IReadOnlyList<string>> LoadDatabaseNamesAsync(
         IDbSession session,
         ConnectionProfile profile)
     {
         var current = DatabaseName(profile);
-        var sql = profile.ProviderId.ToLowerInvariant() switch
-        {
-            "postgres" or "postgresql" =>
-                "select datname from pg_database where datistemplate = false order by datname",
-            _ => string.Empty,
-        };
+        var sql = DatabaseListSql(profile.ProviderId);
         if (sql.Length == 0)
         {
             return new[] { current };

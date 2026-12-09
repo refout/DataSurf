@@ -104,6 +104,7 @@ internal sealed partial class ShellWindow
         _themeItem.IsChecked = _settings.ThemeMode.Equals("light", StringComparison.OrdinalIgnoreCase);
         ApplyWindowMaterial();
         ApplyEditorSettings();
+        ApplyFoldingSettings();
         RunDiagnostics(silent: true);
         _editor.TextArea.TextView.InvalidateVisual();
         InvalidateVisual();
