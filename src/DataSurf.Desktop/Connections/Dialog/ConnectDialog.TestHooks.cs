@@ -80,6 +80,15 @@ internal sealed partial class ConnectDialog : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal TextBox NameBoxForTest => _name;
 
+    /// <summary>自检用：库名下拉当前候选。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IReadOnlyList<string> DatabaseItemsForTest =>
+        _database.ItemsSource?.Cast<string>().ToArray() ?? Array.Empty<string>();
+
+    /// <summary>自检用：展开库名下拉，截图核对候选。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void OpenDatabaseDropDownForTest() => _database.IsDropDownOpen = true;
+
     /// <summary>自检用：驱动程序下拉框。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal ComboBox ProviderBoxForTest => _providerBox;

@@ -1,0 +1,8 @@
+﻿case=db-names
+provider=mysql
+theme=light
+time=2026-12-09T16:06:27.4095582+08:00
+dbNamesProvider=mysql
+dbNames=datasurf_probe,datasurf_probe2
+verdict #1 PASS measured=[count=2 names=[datasurf_probe,datasurf_probe2] leaked=[]] threshold=[候选非空且不含系统库] note=[MySQL 查 information_schema.schemata 排除四个系统库；SQL Server 查 sys.databases 且 database_id > 4]
+dialogItems=datasurf_probe,datasurf_probe2

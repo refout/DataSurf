@@ -86,6 +86,35 @@ internal sealed partial class ShellWindow
             schemas is null ? null : new[] { "pg_catalog" });
     }
 
+    /// <summary>自检用：按给定连接真跑一次库名候选查询（走产品同一条 SQL 路径）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal async Task<IReadOnlyList<string>> DebugDatabaseNamesForTestAsync(ConnectionProfile profile)
+    {
+        await using var session = await OpenWithTimeoutAsync(profile);
+        return await LoadDatabaseNamesAsync(session, profile);
+    }
+
+    /// <summary>自检用：带真实库名候选造编辑对话框，截图核对下拉。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal ConnectDialog CreateConnectDialogWithDatabasesForTest(
+        string provider,
+        ConnectionProfile profile,
+        IReadOnlyList<string> databases,
+        string currentDatabase) =>
+        new(
+            _providers,
+            provider,
+            profile,
+            SavedConnections().Select(static c => c.Name).ToArray(),
+            "编辑数据源",
+            "保存",
+            schemas: null,
+            hiddenSchemas: null,
+            savePassword: true,
+            databases,
+            currentDatabase,
+            schemaLoader: null);
+
     /// <summary>自检用：按库里的真实 schema 造一个选择窗，不写设置。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal async Task<Window?> CreateSchemaPickerForTestAsync(string connectionName)

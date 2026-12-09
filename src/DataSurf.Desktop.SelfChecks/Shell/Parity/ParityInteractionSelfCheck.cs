@@ -1,5 +1,6 @@
 using System.Globalization;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Media.Imaging;
 using DataSurf.Abstractions;
@@ -85,6 +86,9 @@ internal static class ParityInteractionSelfCheck
                     break;
                 case "tree-probe":
                     await RunTreeProbeAsync(window, session, report);
+                    break;
+                case "db-names":
+                    await RunDbNamesAsync(window, report);
                     break;
                 case "editor-multiline":
                     RunEditorMultiline(window, report);
@@ -401,6 +405,107 @@ internal static class ParityInteractionSelfCheck
         report.Verdict("11", minHeight is null ? "未验证" : Within(minHeight.Value, 27, 29) ? "PASS" : "FAIL",
             minHeight?.ToString("F1", CultureInfo.InvariantCulture) ?? "inherit",
             "28±1 px", "树行 MinHeight 回读");
+    }
+
+    /// <summary>
+    /// 库名候选真连取证：按 DS_DB_PROVIDER（mysql / sqlserver）连真库，走产品同一条
+    /// LoadDatabaseNamesAsync 路径取候选，核对系统库是否被排除，再带候选造编辑对话框截图。
+    /// </summary>
+    private static async Task RunDbNamesAsync(ShellWindow window, ParityReport report)
+    {
+        var provider = (Environment.GetEnvironmentVariable("DS_DB_PROVIDER") ?? "mysql").ToLowerInvariant();
+        string[] systemDatabases;
+        ConnectionProfile profile;
+        string currentDatabase;
+        if (provider is "sqlserver" or "mssql")
+        {
+            provider = "sqlserver";
+            systemDatabases = ["master", "tempdb", "model", "msdb"];
+            currentDatabase = "master";
+            profile = new ConnectionProfile(
+                "sqlserver",
+                "probe-sqlserver",
+                "Server=10.0.0.10,31433;User Id=sa;Password=DataSurf2026x;Database=master;TrustServerCertificate=True;Encrypt=False");
+        }
+        else
+        {
+            provider = "mysql";
+            systemDatabases = ["mysql", "information_schema", "performance_schema", "sys"];
+            currentDatabase = "mysql";
+            profile = new ConnectionProfile(
+                "mysql",
+                "probe-mysql",
+                "Server=10.0.0.10;Port=33306;User Id=root;Password=88888888;Database=mysql;SslMode=None;AllowPublicKeyRetrieval=True");
+        }
+
+        IReadOnlyList<string> names;
+        try
+        {
+            names = await window.DebugDatabaseNamesForTestAsync(profile);
+        }
+        catch (Exception ex)
+        {
+            report.Record("dbNamesProvider", provider);
+            report.Verdict("1", "FAIL", ex.GetType().Name + ":" + ex.Message, "真连取到库名候选", "数据库连不上");
+            return;
+        }
+
+        var leaked = names.Where(name => systemDatabases.Contains(name, StringComparer.OrdinalIgnoreCase)).ToArray();
+        report.Record("dbNamesProvider", provider);
+        report.Record("dbNames", string.Join(",", names));
+        report.Verdict("1", names.Count > 0 && leaked.Length == 0 ? "PASS" : "FAIL",
+            $"count={names.Count} names=[{string.Join(",", names)}] leaked=[{string.Join(",", leaked)}]",
+            "候选非空且不含系统库",
+            "MySQL 查 information_schema.schemata 排除四个系统库；SQL Server 查 sys.databases 且 database_id > 4");
+
+        var dialog = window.CreateConnectDialogWithDatabasesForTest(provider, profile, names, currentDatabase);
+        dialog.Show();
+        await Task.Delay(250);
+        dialog.OpenDatabaseDropDownForTest();
+        await Task.Delay(250);
+        report.Record("dialogItems", string.Join(",", dialog.DatabaseItemsForTest));
+
+        var root = Environment.GetEnvironmentVariable("DS_UI_PARITY_DIR") ?? "artifacts/parity-interaction";
+        var dir = Path.Combine(root, "db-names", provider);
+        Directory.CreateDirectory(dir);
+        var png = Path.Combine(dir, $"db-names-{provider}.png");
+        dialog.Measure(new Size(880, 640));
+        dialog.Arrange(new Rect(0, 0, 880, 640));
+        using (var bitmap = new RenderTargetBitmap(new PixelSize(880, 640), new Vector(96, 96)))
+        {
+            bitmap.Render(dialog);
+            bitmap.Save(png, PngBitmapEncoderOptions.Default);
+        }
+
+        Console.WriteLine("DBNAMES_SHOT=" + png);
+        dialog.Close();
+
+        // 下拉弹层是独立 Popup，进不了对话框离屏渲染，另出一张候选清单卡作对照图
+        var listPanel = new StackPanel { Spacing = 6, Margin = new Thickness(16) };
+        listPanel.Children.Add(new TextBlock
+        {
+            Text = $"{provider} 库名候选（真连 {names.Count} 个）",
+            FontSize = 14,
+            FontWeight = Avalonia.Media.FontWeight.SemiBold,
+        });
+        foreach (var name in names)
+        {
+            listPanel.Children.Add(new TextBlock { Text = name, FontSize = 12 });
+        }
+
+        var card = new Border
+        {
+            Background = Avalonia.Media.Brushes.White,
+            Width = 320,
+            Child = listPanel,
+        };
+        card.Measure(new Size(320, 400));
+        card.Arrange(new Rect(0, 0, 320, 400));
+        using (var listBitmap = new RenderTargetBitmap(new PixelSize(320, 400), new Vector(96, 96)))
+        {
+            listBitmap.Render(card);
+            listBitmap.Save(Path.Combine(dir, $"db-names-{provider}-list.png"), PngBitmapEncoderOptions.Default);
+        }
     }
 
     // ------------------------------------------------------------- 编辑器多行
