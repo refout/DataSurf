@@ -95,12 +95,7 @@
       <Setter Property="Padding" Value="0" />
     </Style>
 
-    <!-- 三角列本身留了空白，往左压掉，让图标贴着三角 -->
-    <Style Selector="TreeViewItem /template/ ToggleButton">
-      <Setter Property="Margin" Value="0,0,-12,0" />
-      <Setter Property="MinWidth" Value="12" />
-      <Setter Property="Width" Value="12" />
-    </Style>
+    <!-- 三角—图标行内间距：按钮 ControlTheme 锁住 Margin，应用样式压不住，由模板应用钩子按 DataGrip 口径回收 -->
 
     <!-- 单元格与行号栏的左右内边距，避免相邻列的值贴在一起 -->
     <Style Selector="DataGridCell">
