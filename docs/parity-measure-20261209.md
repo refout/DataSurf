@@ -89,6 +89,23 @@
 
 ---
 
+## ② 表头/分页图标（本轮改动，2026-12-09）
+
+| DataGrip 实测（图名 + bbox/色值） | DataSurf 实测（离屏渲染量到的 bbox） | 差 |
+| --- | --- | --- |
+| 未排序态取 `dg2026.3_grid_sort_none_light_100.png`（1564×777），列头带 y155–167；未排序双箭头核心灰度约 115（白底合成亮度）。指定主窗图 `dg2026.3_main_window_with_grid_light_100.png` 网格处于「正在处理」、0 行，无已渲染列头，**无法同坐标取样未排序灰度** → TODO(evidence)。分页条 « ‹ › » ⟳ ⚙ 6 按钮**无实拍**（需 ≥ 一页行数的结果集才逼出分页条）→ TODO(evidence)，缺图：分页条状态实拍。 | 真实像素墨迹 bbox：**TODO(evidence)**。无头会话默认存根绘图后端（`HeadlessPlatformRenderInterface` / `HeadlessGlyphRunStub`），`HeadlessUnitTestSession.StartNew` 未暴露 Skia 渲染选项、构造私有，`RenderTargetBitmap` 离屏无法对字形做真实栅格化；带 `Opacity<1` 的弱态控件在即时离屏合成下被压成近透明。结构口径已由无头断言回读：漏斗/箭头方框 = `HeaderIconBoxSize` 12、字形字号 = `HeaderIconGlyphFontSize` 16（字号 > 方框，已解耦）；分页 6 图标方框/字号 = 16。断言名：`漏斗与箭头字形字号与方框解耦且字形大于方框`、`分页条六个图标方框统一为十六`。待可运行宿主自检离屏出图后，由 `tools/measure_header_icon_ink.py` 回读真实墨迹外接框。 | 大小：Fluent 字形字号与热区方框解耦（12 方框 / 16 字形），补 Fluent 字形内部留白；分页条 6 按钮统一 16。淡：`IdleOpacity` 0.30 保留为可配置常量，未按 DG 回填（主窗图缺表头）；`FunnelIdleOpacity` 0.5。真实墨迹高度达标（表头图标 ≥10px@100%、分页 16±1px）尚未在可运行宿主量测闭环。 |
+
+**改动文件**
+- `src/DataSurf.Core/Results/HeaderIconMetrics.cs`：新增 `IconGlyphFontSize=16`（Fluent 字形字号 ≈1.33×12 方框）；`IdleOpacity` 加 TODO(evidence) 注释，保留可配置常量。
+- `src/DataSurf.Desktop/Shell/Chrome/Icons.cs`：`View/Solid` 把 `boxSize`（方框）与可选 `glyphFontSize`（字形字号）解耦；`Make` 内 `FontSize=glyphFontSize ?? boxSize`，`Width/Height=boxSize`。
+- `src/DataSurf.Desktop/Grid/View/ResultGridView.Rendering.cs`：漏斗/排序箭头传入解耦字形字号 `HeaderIconGlyphFontSize`；新增同名字号属性（已乘缩放系数）。
+- `src/DataSurf.Desktop/Grid/View/ResultGridView.P3FloatingBar.cs`：自定义（齿轮）按钮提升为字段 `_customizeButton`，补 `PagingCustomizeButtonForTest` 钩子。
+- `src/DataSurf.Desktop/Grid/View/ResultGridView.TestHooks.cs`：补 `HeaderTypeGlyphForTest` 钩子。
+
+**取证限制说明**：本轮未在可运行宿主出图（演示实例占用桌面，禁止启动主程序/抓窗/kill 进程）；无头存根后端不承载真实字形栅格化，故 DS 侧墨迹 bbox 暂为 TODO(evidence)，结构与尺寸口径已由无头断言锁定。`tools/measure_header_icon_ink.py` 已就位，待宿主环境离屏出图后直接回读断言（表头墨迹高 ≥10px、分页设计框 16px）。
+
+---
+
 ## 3. 编辑器工具栏行居中（取证阶段，待补拍）
 
 | DataGrip 实测（图名 + bbox/色值） | DataSurf 当前（file:line） | 差 |

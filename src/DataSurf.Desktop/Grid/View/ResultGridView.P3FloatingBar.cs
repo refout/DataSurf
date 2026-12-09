@@ -37,6 +37,7 @@ internal sealed partial class ResultGridView
     private Button? _nextPageButton;
     private Button? _lastPageButton;
     private Button? _reloadPageButton;
+    private Button? _customizeButton;
     private Border? _pagingToolbarStrip;
     private StackPanel? _pagingToolbarHost;
     private Panel? _pagingOverlayHost;
@@ -68,8 +69,8 @@ internal sealed partial class ResultGridView
             TextWrapping = TextWrapping.NoWrap,
         };
 
-        var customize = new Button { Content = Icons.View("settings", 16, Palette.Muted), MinWidth = 28, MinHeight = 26 };
-        customize.Click += (_, _) => OpenPagingCustomizeFlyout(customize);
+        _customizeButton = new Button { Content = Icons.View("settings", 16, Palette.Muted), MinWidth = 28, MinHeight = 26 };
+        _customizeButton.Click += (_, _) => OpenPagingCustomizeFlyout(_customizeButton);
 
         // 整页悬浮分页条：首 / 上 / 状态 / 下 / 末 / 重载 / 自定义。
         var row = new StackPanel
@@ -84,7 +85,7 @@ internal sealed partial class ResultGridView
                 _nextPageButton,
                 _lastPageButton,
                 _reloadPageButton,
-                customize,
+                _customizeButton,
             },
         };
 
@@ -253,6 +254,9 @@ internal sealed partial class ResultGridView
     /// <summary>自检：回读首 / 上 / 下 / 末 / 重载导航按钮，供无头测试核对置灰态与事件。</summary>
     internal (Button? First, Button? Previous, Button? Next, Button? Last, Button? Reload) PagingNavigationButtonsForTest =>
         (_firstPageButton, _previousPageButton, _nextPageButton, _lastPageButton, _reloadPageButton);
+
+    /// <summary>自检：回读分页条自定义（齿轮）按钮，供无头测试核对图标装配。</summary>
+    internal Button? PagingCustomizeButtonForTest => _customizeButton;
 
     /// <summary>自检：分页条当前是否可见（药丸不在其内，单独保留）。</summary>
     internal bool PagingBarVisibleForTest => _pagingBar?.IsVisible == true;

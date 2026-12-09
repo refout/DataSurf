@@ -75,29 +75,37 @@ internal static partial class Icons
     };
 
     /// <summary>
-    /// 取一个图标控件。字形本身画在图标字体里，指定 FontSize 即可；
-    /// 同一个尺寸下所有图标的视觉重量由字体保证一致，不再各自缩包围盒。
+    /// 取一个图标控件。<paramref name="boxSize"/> 定点击热区方框边长；字形字号默认跟随方框，
+    /// 需要补 Fluent 字形内部留白时可单独传 <paramref name="glyphFontSize"/> 与方框解耦。
     /// </summary>
-    public static Control View(string name, double size = 16, IBrush? brush = null, double thickness = 0) =>
-        Make(name, size, brush, IconVariant.Regular);
+    /// <param name="name">图标语义名（见 <see cref="Map"/>）。</param>
+    /// <param name="boxSize">热区方框边长（DIP）。</param>
+    /// <param name="brush">前景画刷；null 取 <see cref="Palette.Muted"/>。</param>
+    /// <param name="glyphFontSize">字形字号（DIP）；null 跟随 <paramref name="boxSize"/>。</param>
+    public static Control View(string name, double boxSize = 16, IBrush? brush = null, double? glyphFontSize = null) =>
+        Make(name, boxSize, brush, IconVariant.Regular, glyphFontSize);
 
     /// <summary>实心图标（执行键的绿三角这类）。</summary>
-    public static Control Solid(string name, double size = 16, IBrush? brush = null) =>
-        Make(name, size, brush, IconVariant.Filled);
+    /// <param name="name">图标语义名（见 <see cref="Map"/>）。</param>
+    /// <param name="boxSize">热区方框边长（DIP）。</param>
+    /// <param name="brush">前景画刷；null 取 <see cref="Palette.Muted"/>。</param>
+    /// <param name="glyphFontSize">字形字号（DIP）；null 跟随 <paramref name="boxSize"/>。</param>
+    public static Control Solid(string name, double boxSize = 16, IBrush? brush = null, double? glyphFontSize = null) =>
+        Make(name, boxSize, brush, IconVariant.Filled, glyphFontSize);
 
     /// <summary>图标元数据（语义名 → 字形枚举）的有界 LRU 缓存；容量 256 条，超出淘汰最久未用。</summary>
     private static readonly BoundedResourceCache<string, Icon> IconCache = new(256);
 
 
-    private static FluentIcon Make(string name, double size, IBrush? brush, IconVariant variant) => new()
+    private static FluentIcon Make(string name, double boxSize, IBrush? brush, IconVariant variant, double? glyphFontSize = null) => new()
     {
         Icon = IconCache.GetOrAdd(name, n => Map.TryGetValue(n, out var found) ? found : Icon.CircleSmall),
         IconVariant = variant,
         IconSize = IconSize.Resizable,
-        FontSize = size,
+        FontSize = glyphFontSize ?? boxSize,
         Foreground = brush ?? Palette.Muted,
-        Width = size,
-        Height = size,
+        Width = boxSize,
+        Height = boxSize,
         HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
         VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
         IsHitTestVisible = false,

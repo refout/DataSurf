@@ -12,8 +12,14 @@ public static class HeaderIconMetrics
     /// <summary>列名文字字号基数（DIP）。</summary>
     public const double HeaderLabelFontSize = 13;
 
-    /// <summary>排序箭头 / 未排序槽 / 漏斗的基准方框边长（DIP）。</summary>
+    /// <summary>排序箭头 / 未排序槽 / 漏斗的基准方框边长（DIP）。方框只定点击热区与留白，不再等于字形字号。</summary>
     public const double IconBoxSize = 12;
+
+    /// <summary>
+    /// 排序箭头 / 漏斗 Fluent 字形的字号（DIP）。Fluent 字形在 em 框内留有内部留白，
+    /// 字号取方框的约 1.33 倍，使 100% 缩放下可见墨迹高度 ≥10px；离屏渲染实测口径见表头图标无头测试。
+    /// </summary>
+    public const double IconGlyphFontSize = 16;
 
     /// <summary>漏斗距列名右缘的间距（DIP）。</summary>
     public const double FunnelLabelGap = 6;
@@ -30,7 +36,11 @@ public static class HeaderIconMetrics
     /// <summary>漏斗悬停浅底圆角半径（DIP）。</summary>
     public const double FunnelHoverCornerRadius = 2;
 
-    /// <summary>未排序槽整体前景透明度（0–1）；双箭头占位按此弱化常显。</summary>
+    /// <summary>
+    /// 未排序槽整体前景透明度（0–1）；双箭头占位按此弱化常显。
+    /// TODO(evidence)：指定参考图 <c>dg2026.3_main_window_with_grid_light_100.png</c> 处于「正在处理」态、未渲染列表头，
+    /// 未排序态灰度无从同坐标取样；当前值为可配置占位，待同状态表头实拍后按 DG 灰度回填。
+    /// </summary>
     public const double IdleOpacity = 0.30;
 
     /// <summary>多键排序级别号与箭头的间距（DIP）。</summary>
