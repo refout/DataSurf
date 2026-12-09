@@ -63,7 +63,7 @@ internal sealed partial class ResultGridView
             Header = header,
             Width = new DataGridLength(width),
             Tag = "clone:" + cloneIndex,
-            CellTemplate = new FuncDataTemplate<DataRow>((row, _) => BuildCloneCell(clone, row!), true),
+            CellTemplate = new FuncDataTemplate<DataRow>((row, _) => row is null ? new Panel() : BuildCloneCell(clone, row), true),
         };
         _grid.Columns.Add(column);
     }

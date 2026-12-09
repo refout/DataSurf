@@ -67,29 +67,37 @@ internal sealed partial class GridRecordWindow : Window
         header.Children.Add(_position);
 
         _list.Background = Brushes.Transparent;
-        _list.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<RowValue>((item, _) => new AvaloniaGrid
+        _list.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<RowValue>((item, _) =>
         {
-            ColumnDefinitions = new ColumnDefinitions("180,*"),
-            Children =
+            if (item is null)
             {
-                new TextBlock
+                return new Panel();
+            }
+
+            return new AvaloniaGrid
+            {
+                ColumnDefinitions = new ColumnDefinitions("180,*"),
+                Children =
                 {
-                    Text = item.Column,
-                    Foreground = Palette.Muted,
-                    FontSize = 11,
-                    TextTrimming = TextTrimming.CharacterEllipsis,
-                    Margin = new Thickness(0, 2, 8, 2),
+                    new TextBlock
+                    {
+                        Text = item.Column,
+                        Foreground = Palette.Muted,
+                        FontSize = 11,
+                        TextTrimming = TextTrimming.CharacterEllipsis,
+                        Margin = new Thickness(0, 2, 8, 2),
+                    },
+                    new TextBlock
+                    {
+                        [AvaloniaGrid.ColumnProperty] = 1,
+                        Text = item.Value,
+                        Foreground = Palette.Text,
+                        FontSize = 12,
+                        TextWrapping = TextWrapping.Wrap,
+                        Margin = new Thickness(0, 2, 0, 2),
+                    },
                 },
-                new TextBlock
-                {
-                    [AvaloniaGrid.ColumnProperty] = 1,
-                    Text = item.Value,
-                    Foreground = Palette.Text,
-                    FontSize = 12,
-                    TextWrapping = TextWrapping.Wrap,
-                    Margin = new Thickness(0, 2, 0, 2),
-                },
-            },
+            };
         });
 
         var root = new DockPanel();

@@ -29,6 +29,9 @@ public partial class App : Application
 
     public override void OnFrameworkInitializationCompleted()
     {
+        // 全局崩溃兜底：调度线程 / AppDomain 未处理异常写崩溃日志并弹错误框，避免无声退出。
+        CrashGuard.Register();
+
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             // 主题在开窗之前应用，避免首帧闪一下深色

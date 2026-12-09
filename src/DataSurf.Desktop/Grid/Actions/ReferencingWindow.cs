@@ -29,26 +29,34 @@ internal sealed partial class ReferencingWindow : Window
 
         _list.Background = Brushes.Transparent;
         _list.ItemsSource = options;
-        _list.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<Option>((item, _) => new StackPanel
+        _list.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<Option>((item, _) =>
         {
-            Spacing = 2,
-            Margin = new Thickness(4, 4),
-            Children =
+            if (item is null)
             {
-                new TextBlock
+                return new Panel();
+            }
+
+            return new StackPanel
+            {
+                Spacing = 2,
+                Margin = new Thickness(4, 4),
+                Children =
                 {
-                    Text = item.Label,
-                    FontSize = 12,
-                    Foreground = Palette.Text,
+                    new TextBlock
+                    {
+                        Text = item.Label,
+                        FontSize = 12,
+                        Foreground = Palette.Text,
+                    },
+                    new TextBlock
+                    {
+                        Text = item.Sql,
+                        FontSize = 10,
+                        Foreground = Palette.Faint,
+                        TextTrimming = TextTrimming.CharacterEllipsis,
+                    },
                 },
-                new TextBlock
-                {
-                    Text = item.Sql,
-                    FontSize = 10,
-                    Foreground = Palette.Faint,
-                    TextTrimming = TextTrimming.CharacterEllipsis,
-                },
-            },
+            };
         });
         _list.DoubleTapped += (_, _) =>
         {

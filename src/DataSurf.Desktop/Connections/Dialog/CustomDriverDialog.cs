@@ -30,7 +30,14 @@ internal sealed partial class CustomDriverDialog : Window
             ItemsSource = providers,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             ItemTemplate = new FuncDataTemplate<ProviderDescriptor>((provider, _) =>
-                new TextBlock { Text = provider.DisplayName, VerticalAlignment = VerticalAlignment.Center }),
+            {
+                if (provider is null)
+                {
+                    return new Panel();
+                }
+
+                return new TextBlock { Text = provider.DisplayName, VerticalAlignment = VerticalAlignment.Center };
+            }),
         };
         if (providers.Count > 0)
         {

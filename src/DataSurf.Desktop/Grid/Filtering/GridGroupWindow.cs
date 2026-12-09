@@ -38,22 +38,30 @@ internal sealed partial class GridGroupWindow : Window
 
         _list.Background = Brushes.Transparent;
         _list.ItemsSource = groups;
-        _list.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<Group>((item, _) => new AvaloniaGrid
+        _list.ItemTemplate = new Avalonia.Controls.Templates.FuncDataTemplate<Group>((item, _) =>
         {
-            ColumnDefinitions = new ColumnDefinitions("*,90"),
-            Margin = new Thickness(4, 2),
-            Children =
+            if (item is null)
             {
-                new TextBlock
+                return new Panel();
+            }
+
+            return new AvaloniaGrid
+            {
+                ColumnDefinitions = new ColumnDefinitions("*,90"),
+                Margin = new Thickness(4, 2),
+                Children =
                 {
-                    Text = item.Value,
-                    FontSize = 12,
-                    Foreground = Palette.Text,
-                    TextTrimming = TextTrimming.CharacterEllipsis,
-                    VerticalAlignment = VerticalAlignment.Center,
+                    new TextBlock
+                    {
+                        Text = item.Value,
+                        FontSize = 12,
+                        Foreground = Palette.Text,
+                        TextTrimming = TextTrimming.CharacterEllipsis,
+                        VerticalAlignment = VerticalAlignment.Center,
+                    },
+                    CountCell(item.Count),
                 },
-                CountCell(item.Count),
-            },
+            };
         });
         _list.DoubleTapped += (_, _) =>
         {
