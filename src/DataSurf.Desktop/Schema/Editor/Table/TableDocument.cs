@@ -48,6 +48,9 @@ internal sealed partial class TableDocument : UserControl
     private readonly TextBlock _editSummary = new();
     private int _rowLimit = DefaultLimit;
 
+    /// <summary>本表数据页上方工具条整行（自检回读行高与居中用）。</summary>
+    private DockPanel? _toolbarRow;
+
     /// <summary>即时提交进行中标记：避免改动事件在等待回库期间重复触发提交。</summary>
     private bool _committingImmediately;
     private QueryResult? _lastResult;
@@ -269,6 +272,8 @@ internal sealed partial class TableDocument : UserControl
 
         var row = new DockPanel
         {
+            Height = Tokens.ToolbarRowHeight,
+            MinHeight = Tokens.ToolbarRowHeight,
             Background = Palette.SurfaceAlt,
             LastChildFill = false,
         };
@@ -276,6 +281,7 @@ internal sealed partial class TableDocument : UserControl
         row.Children.Add(left);
         DockPanel.SetDock(exportGroup, Dock.Right);
         row.Children.Add(exportGroup);
+        _toolbarRow = row;
 
         var bar = new Border
         {
@@ -586,6 +592,13 @@ internal sealed partial class TableDocument : UserControl
     /// <summary>工具条右侧那行统计，外壳把它顺手拿去写状态栏。</summary>
     public string RowSummary => _summary.Text ?? string.Empty;
 
+    /// <summary>自检回读：本表工具条整行（DockPanel）；未布局时返回 null。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal DockPanel? ToolbarRowForTest => _toolbarRow;
+
+    /// <summary>自检回读：工具条左侧首个图标按钮（刷新）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Button RefreshButtonForTest => _refresh;
 
     /// <summary>载入完成后把行数摘要回写给主窗状态栏。</summary>
     internal Action<string>? StatusSink { get; set; }

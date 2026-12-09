@@ -131,6 +131,36 @@
 
 ---
 
+## ③ 工具栏行（行高 32 / 组合框 24 / 垂直居中）
+
+落点：表数据页工具行 `Schema/Editor/Table/TableDocument.cs:225-285`（左图标组 StackPanel、右导出组，原无显式行高）；编辑器工具行 `Shell/Chrome/ShellWindow.Layout.cs:241-282`（左动作组、右库名胶囊 + 事务组）。库名胶囊不在表工具行内，按 shell 侧一并对齐行高与居中。行高/控件高度常量 `Shell/Chrome/Tokens.cs`（`ToolbarRowHeight=32`、`ToolbarControlHeight=24`）。
+
+| DataGrip 实测（图名 + bbox/色值） | DataSurf 实测（无头布局 Bounds，100% 缩放） | 差 |
+| --- | --- | --- |
+| TODO(evidence)：仓内无 DataGrip 工具条行实拍，未量到 DG 行高/胶囊 bbox。 | 工具条整行高 **32px**：barTop=64、barBottom=96（`measure.json` shell.barTop/barBottom）。 | TODO（待 DG 实拍后填） |
+| TODO(evidence) | 库名胶囊（组合框）高 **24px**：chipTop=68、chipBottom=92（shell.chipTop/chipBottom）。 | TODO |
+| TODO(evidence) | 胶囊上留白 **4px**（shell.marginTop=4）。 | TODO |
+| TODO(evidence) | 胶囊下留白 **4px**（shell.marginBottom=4）；上下留白差 0px。 | TODO |
+| TODO(evidence) | 左侧首图标墨迹中心 y=80，胶囊中心 y=80，中心线差 **0px**（shell.centerDiff=0）。 | TODO |
+| 标签条高（见 §1，28 不动）。 | 标签条高 28，本轮未改；tabStripBottom=64。 | 0 |
+
+**改前 / 改后五条 y 值**（改前为用户桌面 100% 截图、基线 `ac72aab9`；改后为无头窗口布局实测，两者绝对原点不同，只比相对量）：
+
+| 量项 | 改前（现状截图） | 改后（无头实测） |
+| --- | --- | --- |
+| 标签条底边 y | 37 | 64 |
+| 工具栏底边 y | 72（行高 35） | 96（行高 32） |
+| 组合框上边 y | 40 | 68 |
+| 组合框下边 y | 63（高 23） | 92（高 24） |
+| 左侧首图标墨迹中心 y | 51.5（行中心 54.5，偏上 3.0px） | 80（行中心 80，对齐） |
+| 上 / 下留白 | 3 / 9（不对称 6px） | 4 / 4（差 0px） |
+
+**取证图**：`artifacts/toolbar-32/shell-toolbar-left.png`（左图标组）、`artifacts/toolbar-32/shell-toolbar-right.png`（右胶囊 + 事务组）；回量数据 `artifacts/toolbar-32/measure-readback.json`，原始布局 `artifacts/toolbar-32/measure.json`。
+
+**取证口径说明**：无头会话内建绘制模式不暴露可捕获帧，本轮未做真实像素栅格化；示意图由 PIL 按无头 Bounds 几何绘制并回量 bbox/中心线，独立几何值以 `measure.json` 为准，未伪造像素截图。DG 侧待补 100% 缩放工具条行实拍后回填 bbox 与差值。
+
+---
+
 ## 4. 「新建数据源」图标是否双色（取证阶段，待补拍）
 
 | DataGrip 实测（图名 + bbox/色值） | DataSurf 当前（file:line） | 差 |
