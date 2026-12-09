@@ -31,7 +31,7 @@ internal sealed partial class SchemaTree
             if (args.NameScope.Find<Border>("PART_LayoutRoot") is { } rootBorder)
             {
                 rootBorder.Margin = new Avalonia.Thickness(0);
-                ApplyRowIndent(item);
+                ApplyLevelIndent(item, args.NameScope);
                 // 模板应用时内容可能还没填进 PART_LayoutRoot：先试一次，再排一轮补装（幂等）
                 AttachSelectionBar(item, rootBorder);
                 Avalonia.Threading.Dispatcher.UIThread.Post(() => AttachSelectionBar(item, rootBorder));
@@ -51,8 +51,12 @@ internal sealed partial class SchemaTree
         };
     }
 
-    /// <summary>DataGrip 结构树每级缩进 16：按父链上的 TreeViewItem 层数落行左内边距。</summary>
-    private static void ApplyRowIndent(TreeViewItem item)
+    /// <summary>
+    /// 层级缩进落在模板头部容器（PART_Header：箭头 + 图标 + 文本整行）上：
+    /// 按父链上的 TreeViewItem 层数每级右移 <see cref="IndentPerLevel"/>，箭头与图标作为整体平移；
+    /// 背景 Border 不挂缩进，行背景仍整行铺满。
+    /// </summary>
+    private static void ApplyLevelIndent(TreeViewItem item, INameScope? nameScope)
     {
         var level = 0;
         for (var parent = item.Parent; parent is not null; parent = (parent as Control)?.Parent)
@@ -63,7 +67,16 @@ internal sealed partial class SchemaTree
             }
         }
 
-        item.Padding = new Avalonia.Thickness((level + 1) * 16, 0, 0, 0);
+        var header = nameScope?.Find<Avalonia.Controls.Grid>("PART_Header")
+            ?? item.GetVisualDescendants()
+                .OfType<Avalonia.Controls.Grid>()
+                .FirstOrDefault(static grid => grid.Name == "PART_Header");
+        if (header is null)
+        {
+            return;
+        }
+
+        header.Margin = new Avalonia.Thickness(level * IndentPerLevel, 0, 0, 0);
     }
 
     /// <summary>

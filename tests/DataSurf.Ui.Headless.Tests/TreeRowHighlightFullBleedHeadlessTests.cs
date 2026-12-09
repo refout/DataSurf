@@ -58,9 +58,9 @@ public sealed class TreeRowHighlightFullBleedHeadlessTests
     }
 
     [Theory]
-    [InlineData(100, 28)]
-    [InlineData(150, 42)]
-    [InlineData(200, 56)]
+    [InlineData(100, 24)]
+    [InlineData(150, 36)]
+    [InlineData(200, 48)]
     public async Task FullBleedHoldsUnderZoom(int percent, double rowHeight)
     {
         var snapshot = await HeadlessFixture.Session.Dispatch(

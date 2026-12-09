@@ -1,5 +1,7 @@
 using System.Globalization;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using DataSurf.Abstractions;
@@ -168,7 +170,7 @@ internal sealed partial class SchemaTree
         }
     }
 
-    /// <summary>PARITY 取证：选中第一棵可用节点，回读选中态底色、左侧高亮条、缩进与行高。</summary>
+    /// <summary>PARITY 取证：选中第一棵可用节点，回读选中态底色、左侧高亮条、逐级箭头/图标/文本可视坐标与行高。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal string ParityTreeStateForTest()
     {
@@ -191,11 +193,15 @@ internal sealed partial class SchemaTree
             .Count(static rect => rect.Width is >= 2 and <= 4);
 
         var background = BrushHex(selected.Background);
-        var padding = selected.Padding;
         var minHeight = selected.MinHeight;
         var label = selected.Header is Control headerControl
             ? headerControl.GetType().Name
             : selected.Header?.ToString() ?? string.Empty;
+
+        var rows = MeasureVisibleRows();
+        var selectedRow = rows.FirstOrDefault(row => ReferenceEquals(row.Item, selected));
+        var selectedArrowX = selectedRow?.ArrowX ?? double.NaN;
+
         return string.Join(
             "\n",
             [
@@ -206,10 +212,73 @@ internal sealed partial class SchemaTree
                 $"highlightTagged={(selectionBar is null ? 0 : 1)}",
                 $"highlightBarWidth={(selectionBar is null ? 0 : selectionBar.Width).ToString("F1", CultureInfo.InvariantCulture)}",
                 $"highlightBarAlign={(selectionBar?.HorizontalAlignment.ToString() ?? "none")}",
-                $"paddingLeft={padding.Left.ToString("F1", CultureInfo.InvariantCulture)}",
+                $"paddingLeft={FormatX(selectedArrowX)}",
                 $"minHeight={(double.IsNaN(minHeight) ? "inherit" : minHeight.ToString("F1", CultureInfo.InvariantCulture))}",
+                $"levelArrowX={FormatSeries(rows, static row => row.ArrowX)}",
+                $"levelIconX={FormatSeries(rows, static row => row.IconX)}",
+                $"levelTextX={FormatSeries(rows, static row => row.TextX)}",
+                $"levelArrowIconGap={FormatSeries(rows, static row => row.IconX - row.ArrowX)}",
             ]);
     }
+
+    /// <summary>逐级回读到的可视坐标：行节点、箭头/图标/文本相对树根的 x。</summary>
+    private sealed record RowGeometry(TreeViewItem Item, double ArrowX, double IconX, double TextX);
+
+    private List<RowGeometry> MeasureVisibleRows()
+    {
+        var root = TopLevel.GetTopLevel(_view);
+        var rows = new List<RowGeometry>();
+        foreach (var rootItem in _view.Items.OfType<TreeViewItem>())
+        {
+            CollectRowGeometry(rootItem, root, rows);
+        }
+
+        return rows;
+    }
+
+    private static void CollectRowGeometry(TreeViewItem item, Visual? root, List<RowGeometry> rows)
+    {
+        var arrow = item.GetVisualDescendants()
+            .OfType<ToggleButton>()
+            .FirstOrDefault(static button => button.Name == "PART_ExpandCollapseChevron");
+        var header = item.Header as Panel;
+        var icon = header?.Children.FirstOrDefault(static control => control is not TextBlock) as Control;
+        var text = header?.Children.OfType<TextBlock>()
+            .FirstOrDefault(static block => block.Tag as string == "tree-label");
+
+        var arrowX = VisualX(arrow, root);
+        if (!double.IsNaN(arrowX))
+        {
+            rows.Add(new RowGeometry(item, arrowX, VisualX(icon, root), VisualX(text, root)));
+        }
+
+        foreach (var child in item.Items.OfType<TreeViewItem>())
+        {
+            CollectRowGeometry(child, root, rows);
+        }
+    }
+
+    private static double VisualX(Control? control, Visual? root)
+    {
+        if (control is null || root is null)
+        {
+            return double.NaN;
+        }
+
+        return control.TranslatePoint(new Point(0, 0), root)?.X ?? double.NaN;
+    }
+
+    private static string FormatSeries(IEnumerable<RowGeometry> rows, Func<RowGeometry, double> selector)
+    {
+        var grouped = rows
+            .GroupBy(static row => row.Item.Level)
+            .OrderBy(static group => group.Key);
+        return string.Join(",", grouped.Select(group =>
+            $"{group.Key}:{FormatX(selector(group.First()))}"));
+    }
+
+    private static string FormatX(double x) =>
+        double.IsNaN(x) ? "na" : x.ToString("F1", CultureInfo.InvariantCulture);
 
     private static string BrushHex(IBrush? brush) =>
         brush is SolidColorBrush solid

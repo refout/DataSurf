@@ -37,7 +37,10 @@ internal sealed partial class SchemaTree
     public static int ZoomPercent { get; set; } = UiScale.DefaultPercent;
 
     /// <summary>树节点行高基数（DIP），与 App.axaml 里 TreeViewItem 的 MinHeight 口径一致。</summary>
-    internal const double BaseRowHeight = 28;
+    internal const double BaseRowHeight = 24;
+
+    /// <summary>结构树每级缩进（DIP），对齐 DataGrip 实测每级净位移；箭头与图标作为整体按层级右移。</summary>
+    internal const double IndentPerLevel = 18;
 
     private readonly Action<string> _report;
     private readonly Action<string, string> _openTable;

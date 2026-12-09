@@ -89,9 +89,9 @@
       <Setter Property="Background" Value="Transparent" />
     </Style>
 
-    <!-- 树：行高 28，三角和文字之间的空隙收窄 -->
+    <!-- 树：行高 24，三角和文字之间的空隙收窄 -->
     <Style Selector="TreeViewItem">
-      <Setter Property="MinHeight" Value="28" />
+      <Setter Property="MinHeight" Value="24" />
       <Setter Property="Padding" Value="0" />
     </Style>
 
