@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using DataSurf.Abstractions;
 using DataSurf.Core.Settings;
 using DataSurf.Desktop.Localization;
@@ -30,8 +31,84 @@ internal sealed partial class SchemaTree
             if (args.NameScope.Find<Border>("PART_LayoutRoot") is { } rootBorder)
             {
                 rootBorder.Margin = new Avalonia.Thickness(0);
+                ApplyRowIndent(item);
+                // 模板应用时内容可能还没填进 PART_LayoutRoot：先试一次，再排一轮补装（幂等）
+                AttachSelectionBar(item, rootBorder);
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => AttachSelectionBar(item, rootBorder));
             }
         };
+
+        // 模板应用时 PART_LayoutRoot 的 Child 还没挂上内容，高亮条等 Loaded 后按可视树再装一次
+        item.Loaded += (_, _) =>
+        {
+            var rootBorder = item.GetVisualDescendants()
+                .OfType<Border>()
+                .FirstOrDefault(static border => border.Name == "PART_LayoutRoot");
+            if (rootBorder is not null)
+            {
+                AttachSelectionBar(item, rootBorder);
+            }
+        };
+    }
+
+    /// <summary>DataGrip 结构树每级缩进 16：按父链上的 TreeViewItem 层数落行左内边距。</summary>
+    private static void ApplyRowIndent(TreeViewItem item)
+    {
+        var level = 0;
+        for (var parent = item.Parent; parent is not null; parent = (parent as Control)?.Parent)
+        {
+            if (parent is TreeViewItem)
+            {
+                level++;
+            }
+        }
+
+        item.Padding = new Avalonia.Thickness((level + 1) * 16, 0, 0, 0);
+    }
+
+    /// <summary>
+    /// 选中行左缘 3px 高亮条：贴行最左，只随选中态显隐。
+    /// 不改模板原件，只在背景 Border 的容器里叠一条竖条，避免动 Fluent 模板结构。
+    /// </summary>
+    /// <summary>选中条回读键：存在 item.Resources 里，避免占用节点的 Tag（Tag 归双击解析用）。</summary>
+    internal const string SelectionBarKey = "datasurf.selection-bar";
+
+    private static void AttachSelectionBar(TreeViewItem item, Border rootBorder)
+    {
+        if (item.Resources.ContainsKey(SelectionBarKey) || rootBorder.Child is not Control content)
+        {
+            return;
+        }
+
+        var bar = new Border
+        {
+            Width = 3,
+            Background = Palette.Accent,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left,
+            IsVisible = item.IsSelected,
+            IsHitTestVisible = false,
+        };
+        item.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == TreeViewItem.IsSelectedProperty)
+            {
+                bar.IsVisible = item.IsSelected;
+            }
+        };
+
+        if (content is Panel panel)
+        {
+            panel.Children.Add(bar);
+            item.Resources[SelectionBarKey] = bar;
+            return;
+        }
+
+        rootBorder.Child = null;
+        var wrapper = new Avalonia.Controls.Grid();
+        wrapper.Children.Add(content);
+        wrapper.Children.Add(bar);
+        rootBorder.Child = wrapper;
+        item.Resources[SelectionBarKey] = bar;
     }
 
     /// <summary>载入数据源并重建结构树节点。</summary>

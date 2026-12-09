@@ -46,7 +46,12 @@
       <Setter Property="Padding" Value="8,0" />
     </Style>
 
-    <!-- 状态栏里的图标开关：状态栏只有 28 高，用 24 的方框，别顶出去 -->
+    <!-- 菜单项：DataGrip 项高 24，Fluent 默认 28 会把整条菜单撑高 -->
+    <Style Selector="MenuItem">
+      <Setter Property="MinHeight" Value="24" />
+    </Style>
+
+    <!-- 状态栏里的图标开关：状态栏内容区 24 高，用 24 的方框正好吃满，别顶出去 -->
     <Style Selector=":is(ToggleButton).statusIcon">
       <Setter Property="Padding" Value="0" />
       <Setter Property="Width" Value="24" />

@@ -19,7 +19,16 @@ internal sealed partial class ShellWindow
     {
         MenuItem Group(string header, params object[] children)
         {
-            var group = new MenuItem { Header = header };
+            var group = new MenuItem
+            {
+                Header = BuildMenuHeader(header),
+                MinHeight = 24,
+            };
+            if (MenuIconFor(header) is { } icon)
+            {
+                group.Icon = Icons.View(icon, 14);
+            }
+
             foreach (var child in children)
             {
                 group.Items.Add(child);
@@ -698,21 +707,6 @@ internal sealed partial class ShellWindow
         return button;
     }
 
-
-    private MenuItem Item(string header, Func<Task> action)
-    {
-        var item = new MenuItem { Header = header };
-        item.Click += async (_, _) => await action();
-        return item;
-    }
-
-    private MenuItem CheckItem(string header, Func<bool> isChecked, Action toggle)
-    {
-        var item = new MenuItem { Header = header + (isChecked() ? Ui.T("State On") : Ui.T("State Off")) };
-        item.Click += (_, _) => toggle();
-        return item;
-    }
-
     /// <summary>书签列表窗的展示选项子菜单：确认删除、双向滚动与按行分组。</summary>
     private MenuItem BuildBookmarkOptionsMenu()
     {
@@ -775,7 +769,7 @@ internal sealed partial class ShellWindow
             return;
         }
 
-        var header = item.Header?.ToString();
+        var header = ReadMenuHeader(item.Header).Title;
         if (!string.IsNullOrEmpty(header))
         {
             headers.Add(header);
