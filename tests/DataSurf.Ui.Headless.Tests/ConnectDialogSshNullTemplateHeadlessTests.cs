@@ -2,7 +2,6 @@ using Avalonia.Controls;
 using Avalonia.Threading;
 using DataSurf.Abstractions;
 using DataSurf.Desktop.Connections.Dialog;
-using DataSurf.Desktop.Connections.Dialog.SshConfig;
 
 namespace DataSurf.Ui.Headless.Tests;
 
