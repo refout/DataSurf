@@ -33,6 +33,12 @@ internal sealed partial class SelfCheckRunner
                 return;
             }
 
+            if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DS_UI_RENDERBAND")))
+            {
+                await DataSurf.Desktop.SelfChecks.Shell.RenderBands.RenderBandSelfCheck.RunAsync(window, desktop, path);
+                return;
+            }
+
             await Task.Delay(1500);
 
             var gridQuickResult = await RunGridQuickChecksAsync(window, path, desktop);

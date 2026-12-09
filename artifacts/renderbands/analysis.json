@@ -1,0 +1,154 @@
+{
+  "run": {
+    "worktree": "C:\\ds-wt-rb-20261209",
+    "branch": "chore/renderband-evidence-20261209",
+    "baseCommit": "0ec1d5b3",
+    "theme": "light",
+    "shot": "artifacts/renderbands/main-window.png",
+    "env": {
+      "DS_UI_RENDERBAND": "1",
+      "DS_UI_SHOT": "artifacts/renderbands/main-window.png",
+      "DS_UI_DSRC2": "1",
+      "DS_THEME": "light"
+    }
+  },
+  "metric": {
+    "bounds": { "x": 0.0, "y": 0.0, "width": 1440.0, "height": 900.0 },
+    "client": { "width": 1440.0, "height": 900.0 },
+    "scaling": 1.0,
+    "frameDx": 0.0,
+    "frameDy": 0.0,
+    "bitmap": { "width": 1440, "height": 900 },
+    "bitmapEqualsClient": true,
+    "note": "frame dx/dy=0：自渲染位图不含非客户区边框，位图尺寸与 client 完全一致。"
+  },
+  "bitmapBasic": {
+    "avgRGB": [251, 251, 252],
+    "avgHex": "#FBFBFC",
+    "darkPixels": 1820,
+    "darkPixelFrac": 0.001,
+    "cornerPixels": ["#E9EAEE", "#E9EAEE", "#E9EAEE", "#E9EAEE"],
+    "centerPixel": "#FFFFFF"
+  },
+  "verticalBandScan": {
+    "thresholdLuminance": 60,
+    "columnDarkFractionThreshold": 0.95,
+    "bandIntervals": [],
+    "maxColumnDarkFraction": 0.031,
+    "maxColumnX": 301,
+    "verdict": "不存在 ≥95% 行同为深色的连续竖列区间。"
+  },
+  "horizontalBandScan": {
+    "thresholdLuminance": 60,
+    "region": "bottom y>=800",
+    "rowDarkFractionThreshold": 0.95,
+    "bandIntervals": [],
+    "maxRowDarkFraction": 0.083,
+    "maxRowY": 112,
+    "verdict": "底部区域不存在 ≥95% 列同为深色的连续横行区间。"
+  },
+  "editorRightEdgeLast40Cols": {
+    "xRange": [1400, 1439],
+    "columns": [
+      { "x": 1400, "uniqueColors": 13, "meanLuminance": 250.9, "darkRows": 4, "edgeAlternations": 8 },
+      { "x": 1401, "uniqueColors": 13, "meanLuminance": 251.0, "darkRows": 3, "edgeAlternations": 6 },
+      { "x": 1402, "uniqueColors": 10, "meanLuminance": 251.3, "darkRows": 3, "edgeAlternations": 6 },
+      { "x": 1403, "uniqueColors": 13, "meanLuminance": 251.1, "darkRows": 3, "edgeAlternations": 6 },
+      { "x": 1404, "uniqueColors": 21, "meanLuminance": 250.5, "darkRows": 1, "edgeAlternations": 2 },
+      { "x": 1405, "uniqueColors": 21, "meanLuminance": 251.8, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1406, "uniqueColors": 17, "meanLuminance": 252.2, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1407, "uniqueColors": 14, "meanLuminance": 252.3, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1408, "uniqueColors": 12, "meanLuminance": 252.3, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1409, "uniqueColors": 12, "meanLuminance": 252.3, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1410, "uniqueColors": 12, "meanLuminance": 252.3, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1411, "uniqueColors": 15, "meanLuminance": 252.3, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1412, "uniqueColors": 18, "meanLuminance": 251.4, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1413, "uniqueColors": 22, "meanLuminance": 251.0, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1414, "uniqueColors": 24, "meanLuminance": 251.1, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1415, "uniqueColors": 31, "meanLuminance": 251.3, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1416, "uniqueColors": 33, "meanLuminance": 251.0, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1417, "uniqueColors": 35, "meanLuminance": 251.1, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1418, "uniqueColors": 35, "meanLuminance": 251.1, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1419, "uniqueColors": 37, "meanLuminance": 250.4, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1420, "uniqueColors": 32, "meanLuminance": 251.1, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1421, "uniqueColors": 29, "meanLuminance": 251.5, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1422, "uniqueColors": 28, "meanLuminance": 251.7, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1423, "uniqueColors": 24, "meanLuminance": 251.2, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1424, "uniqueColors": 18, "meanLuminance": 252.5, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1425, "uniqueColors": 14, "meanLuminance": 252.7, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1426, "uniqueColors": 14, "meanLuminance": 252.6, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1427, "uniqueColors": 13, "meanLuminance": 252.1, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1428, "uniqueColors": 9, "meanLuminance": 252.4, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1429, "uniqueColors": 10, "meanLuminance": 252.4, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1430, "uniqueColors": 9, "meanLuminance": 252.4, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1431, "uniqueColors": 9, "meanLuminance": 252.4, "darkRows": 0, "edgeAlternations": 0 },
+      { "x": 1432, "uniqueColors": 9, "meanLuminance": 244.5, "darkRows": 28, "edgeAlternations": 2 },
+      { "x": 1433, "uniqueColors": 9, "meanLuminance": 244.5, "darkRows": 28, "edgeAlternations": 2 },
+      { "x": 1434, "uniqueColors": 9, "meanLuminance": 244.5, "darkRows": 28, "edgeAlternations": 2 },
+      { "x": 1435, "uniqueColors": 9, "meanLuminance": 244.5, "darkRows": 28, "edgeAlternations": 2 },
+      { "x": 1436, "uniqueColors": 9, "meanLuminance": 244.5, "darkRows": 28, "edgeAlternations": 2 },
+      { "x": 1437, "uniqueColors": 9, "meanLuminance": 244.5, "darkRows": 28, "edgeAlternations": 2 },
+      { "x": 1438, "uniqueColors": 9, "meanLuminance": 244.5, "darkRows": 28, "edgeAlternations": 2 },
+      { "x": 1439, "uniqueColors": 9, "meanLuminance": 244.3, "darkRows": 28, "edgeAlternations": 2 }
+    ],
+    "note": "x=1432..1439 的 28 个深色行对应右下角锁形开关按钮（RB-BUTTON ToggleButton at=1404,877 24x24），不是竖向字形残影。"
+  },
+  "oob": {
+    "client": { "width": 1440.0, "height": 900.0 },
+    "threshold": "right > client.Width+0.5 或 bottom > client.Height+0.5",
+    "entries": [
+      {
+        "type": "ToggleButton",
+        "name": "",
+        "classes": ["unchecked", "statusIcon"],
+        "parent": "StackPanel",
+        "at": { "x": 1404.0, "y": 877.0 },
+        "size": { "width": 24.0, "height": 24.0 },
+        "right": 1428.0,
+        "bottom": 901.0,
+        "overRight": -12.0,
+        "overBottom": 1.0,
+        "realOOB": true,
+        "judgement": "水平方向在 client 内（right=1428 < 1440）；垂直方向仅超出 client 底边 1.0px，属亚像素级越界。"
+      },
+      {
+        "type": "ContentPresenter",
+        "name": "PART_ContentPresenter",
+        "classes": [],
+        "parent": "ToggleButton",
+        "at": { "x": 1404.0, "y": 877.0 },
+        "size": { "width": 24.0, "height": 24.0 },
+        "right": 1428.0,
+        "bottom": 901.0,
+        "overRight": -12.0,
+        "overBottom": 1.0,
+        "realOOB": true,
+        "judgement": "与父 ToggleButton 同一控件对，随父控件一起仅底边超 1.0px。"
+      }
+    ]
+  },
+  "referenceVsSelfProfile": {
+    "ref": {
+      "orig-right-strip.png": { "size": "60x2700", "meanLuminance": 187.2, "darkFrac": 0.231 },
+      "orig-bottom-strip.png": { "size": "2880x32", "meanLuminance": 156.7, "darkFrac": 0.285 },
+      "orig-corner.png": { "size": "420x135", "meanLuminance": 192.3, "darkFrac": 0.195 }
+    },
+    "self": {
+      "right-60px": { "meanLuminance": 250.4, "darkFrac": 0.005 },
+      "bottom-32px": { "meanLuminance": 235.5, "darkFrac": 0.000 },
+      "corner-210x68": { "meanLuminance": 235.6, "darkFrac": 0.021 }
+    }
+  },
+  "referenceTextReadout": {
+    "origRightStrip": "上段浅色面板内可见红色 o、i、r 与黑色 5；下段深藏青底上叠排白色类 S 字形，竖排重复。",
+    "origBottomStrip": "浅色行内可辨提交信息：fix(grid): 就地单元格编辑器候选与编辑框同行排布，消除叠字重影 (#158)；末段可见 Database · dsrc2 batch-a · memory> main。深色横带位于提交信息行下方。",
+    "origCorner": "浅面板内可见 emory: > main 与锁形图标；深藏青竖带在裁片右缘、横带在裁片底缘。"
+  },
+  "conclusion": {
+    "verticalBandInSelfRender": false,
+    "horizontalBandInSelfRender": false,
+    "editorRightEdgeTextAfterimage": false,
+    "attribution": "窗口外取景（截图取景范围包含窗口外的桌面/终端背景），不是应用自身渲染范围内的真实缺陷；材质透出不成立：自渲染位图四角与内容层均为不透明浅色。",
+    "onlyOob": "右下角锁形开关按钮及其 ContentPresenter，底边超 client 1.0px，水平方向在 client 内；属亚像素级布局越界，不构成可见横/竖带。"
+  }
+}
