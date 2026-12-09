@@ -123,12 +123,9 @@ internal sealed partial class ShellWindow
 
     private MenuItem ShortenTabTitlesMenuItem()
     {
-        var item = new MenuItem
-        {
-            Header = "缩短页签标题",
-            ToggleType = MenuItemToggleType.CheckBox,
-            IsChecked = _shortenTabTitles,
-        };
+        var item = CreateSkeletonMenuItem("缩短页签标题");
+        item.ToggleType = MenuItemToggleType.CheckBox;
+        item.IsChecked = _shortenTabTitles;
         item.Click += (_, _) => ToggleShortenTabTitles();
         return item;
     }

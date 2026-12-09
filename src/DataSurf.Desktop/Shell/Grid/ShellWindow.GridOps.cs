@@ -13,8 +13,8 @@ internal sealed partial class ShellWindow
 {
     private MenuItem BuildGridMoreMenu()
     {
-        var root = new MenuItem { Header = "网格高级操作" };
-        var width = new MenuItem { Header = "列宽" };
+        var root = CreateSkeletonMenuItem("网格高级操作");
+        var width = CreateSkeletonMenuItem("列宽");
         foreach (var value in new double[] { 60, 80, 100, 120, 150, 180, 220, 300 })
         {
             var captured = value;
@@ -23,7 +23,7 @@ internal sealed partial class ShellWindow
 
         root.Items.Add(width);
 
-        var height = new MenuItem { Header = "行高" };
+        var height = CreateSkeletonMenuItem("行高");
         foreach (var value in new double[] { 20, 22, 24, 26, 30, 34 })
         {
             var captured = value;
@@ -32,14 +32,14 @@ internal sealed partial class ShellWindow
 
         root.Items.Add(height);
 
-        var visibility = new MenuItem { Header = "列可见性" };
+        var visibility = CreateSkeletonMenuItem("列可见性");
         visibility.Items.Add(Item("显示全部列", () => { ActiveGrid.ShowAllColumns(); return Task.CompletedTask; }));
         visibility.Items.Add(Item("隐藏空列", () => { SetStatus(Ui.T("Grid Empty Columns Hidden", ActiveGrid.HideEmptyColumns())); return Task.CompletedTask; }));
         visibility.Items.Add(Item("隐藏当前列", () => { ActiveGrid.SetColumnVisible(ActiveGrid.CurrentOutputColumn, false); return Task.CompletedTask; }));
         visibility.Items.Add(Item("显示当前列", () => { ActiveGrid.SetColumnVisible(ActiveGrid.CurrentOutputColumn, true); return Task.CompletedTask; }));
         root.Items.Add(visibility);
 
-        var data = new MenuItem { Header = "数据处理" };
+        var data = CreateSkeletonMenuItem("数据处理");
         data.Items.Add(Item("清除本地过滤", () => { ActiveGrid.ClearLocalView(); return Task.CompletedTask; }));
         data.Items.Add(Item("清除本地排序", () => { ActiveGrid.ClearLocalSort(); return Task.CompletedTask; }));
         data.Items.Add(Item("刷新聚合条", () => { ActiveGrid.RefreshAggregation(); return Task.CompletedTask; }));
@@ -62,7 +62,7 @@ internal sealed partial class ShellWindow
         }));
         root.Items.Add(data);
 
-        var navigation = new MenuItem { Header = "定位" };
+        var navigation = CreateSkeletonMenuItem("定位");
         navigation.Items.Add(Item("第一行", () => { ActiveGrid.GoToFirstRow(); return Task.CompletedTask; }));
         navigation.Items.Add(Item("最后一行", () => { ActiveGrid.GoToLastRow(); return Task.CompletedTask; }));
         navigation.Items.Add(Item("下一行", () => { ActiveGrid.GoToNextRow(); return Task.CompletedTask; }));
@@ -73,7 +73,7 @@ internal sealed partial class ShellWindow
         navigation.Items.Add(Item("上一列", () => { ActiveGrid.GoToPreviousColumn(); return Task.CompletedTask; }));
         root.Items.Add(navigation);
 
-        var copy = new MenuItem { Header = "复制" };
+        var copy = CreateSkeletonMenuItem("复制");
         copy.Items.Add(Item("当前单元格", () => { _ = CopyGridTextAsync(ActiveGrid.CurrentCellText(), Ui.T("Grid Cell Copied")); return Task.CompletedTask; }));
         copy.Items.Add(Item("当前行", () => { _ = CopyGridTextAsync(ActiveGrid.CurrentRowText(), Ui.T("Grid Row Copied")); return Task.CompletedTask; }));
         copy.Items.Add(Item("当前列", () => { _ = CopyGridTextAsync(ActiveGrid.CurrentColumnText(), Ui.T("Grid Column Copied")); return Task.CompletedTask; }));
@@ -86,13 +86,13 @@ internal sealed partial class ShellWindow
 
     private MenuItem BuildGridBulkMenu()
     {
-        var root = new MenuItem { Header = "网格批量操作" };
-        var position = new MenuItem { Header = "列位置" };
+        var root = CreateSkeletonMenuItem("网格批量操作");
+        var position = CreateSkeletonMenuItem("列位置");
         position.Items.Add(Item("当前列移到最前", () => { ActiveGrid.MoveColumnToEdge(false); return Task.CompletedTask; }));
         position.Items.Add(Item("当前列移到最后", () => { ActiveGrid.MoveColumnToEdge(true); return Task.CompletedTask; }));
         root.Items.Add(position);
 
-        var freeze = new MenuItem { Header = "冻结列" };
+        var freeze = CreateSkeletonMenuItem("冻结列");
         for (var count = 1; count <= 5; count++)
         {
             var captured = count;
@@ -102,25 +102,25 @@ internal sealed partial class ShellWindow
         freeze.Items.Add(Item("取消冻结", () => { ActiveGrid.FreezeColumns(0); return Task.CompletedTask; }));
         root.Items.Add(freeze);
 
-        var width = new MenuItem { Header = "列宽" };
+        var width = CreateSkeletonMenuItem("列宽");
         width.Items.Add(Item("窄（90）", () => { ActiveGrid.SetColumnWidth(90); return Task.CompletedTask; }));
         width.Items.Add(Item("中（160）", () => { ActiveGrid.SetColumnWidth(160); return Task.CompletedTask; }));
         width.Items.Add(Item("宽（260）", () => { ActiveGrid.SetColumnWidth(260); return Task.CompletedTask; }));
         root.Items.Add(width);
 
-        var height = new MenuItem { Header = "行高" };
+        var height = CreateSkeletonMenuItem("行高");
         height.Items.Add(Item("紧凑（22）", () => { ActiveGrid.SetRowHeight(22); return Task.CompletedTask; }));
         height.Items.Add(Item("默认（28）", () => { ActiveGrid.SetRowHeight(28); return Task.CompletedTask; }));
         height.Items.Add(Item("舒适（34）", () => { ActiveGrid.SetRowHeight(34); return Task.CompletedTask; }));
         root.Items.Add(height);
 
-        var visibility = new MenuItem { Header = "列可见" };
+        var visibility = CreateSkeletonMenuItem("列可见");
         visibility.Items.Add(Item("只显示当前列", () => { ActiveGrid.ShowOnlyCurrentColumn(); return Task.CompletedTask; }));
         visibility.Items.Add(Item("隐藏左侧列", () => { ActiveGrid.HideColumnsBeforeCurrent(); return Task.CompletedTask; }));
         visibility.Items.Add(Item("隐藏右侧列", () => { ActiveGrid.HideColumnsAfterCurrent(); return Task.CompletedTask; }));
         root.Items.Add(visibility);
 
-        var select = new MenuItem { Header = "选择行" };
+        var select = CreateSkeletonMenuItem("选择行");
         select.Items.Add(Item("反向选择", () => { ActiveGrid.InvertSelection(); return Task.CompletedTask; }));
         select.Items.Add(Item("选择奇数行", () => { ActiveGrid.SelectRowsByParity(false); return Task.CompletedTask; }));
         select.Items.Add(Item("选择偶数行", () => { ActiveGrid.SelectRowsByParity(true); return Task.CompletedTask; }));
@@ -128,7 +128,7 @@ internal sealed partial class ShellWindow
         select.Items.Add(Item("选择后 10 行", () => { ActiveGrid.SelectEdgeRows(true, 10); return Task.CompletedTask; }));
         root.Items.Add(select);
 
-        var extreme = new MenuItem { Header = "极值" };
+        var extreme = CreateSkeletonMenuItem("极值");
         extreme.Items.Add(Item("跳到最大值行", () => { ActiveGrid.GoToExtremeValue(true); return Task.CompletedTask; }));
         extreme.Items.Add(Item("跳到最小值行", () => { ActiveGrid.GoToExtremeValue(false); return Task.CompletedTask; }));
         extreme.Items.Add(Item("复制最大值", () => { _ = CopyGridTextAsync(ActiveGrid.ExtremeValueText(true), Ui.T("Grid Max Value Copied")); return Task.CompletedTask; }));

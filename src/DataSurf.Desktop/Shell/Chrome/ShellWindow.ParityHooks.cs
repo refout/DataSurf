@@ -46,7 +46,7 @@ internal sealed partial class ShellWindow
             var (titleText, gesture, hotkeyColumn) = ReadMenuHeader(item.Header);
             var minHeight = FormatDouble(item.MinHeight);
             var fontSize = FormatDouble(item.FontSize);
-            var hasIcon = item.Icon is not null ? 1 : 0;
+            var hasIcon = MenuSkeletonHasIcon(item.Header) ? 1 : 0;
             lines.Add(
                 $"depth={depth} header=[{titleText}] minHeight={minHeight} fontSize={fontSize} " +
                 $"icon={hasIcon} gesture=[{gesture}] hotkeyColumn={(hotkeyColumn ? 1 : 0)}");
@@ -77,6 +77,19 @@ internal sealed partial class ShellWindow
         }
 
         return (header?.ToString() ?? string.Empty, string.Empty, false);
+    }
+
+    /// <summary>骨架图标列里是否放了图标控件（无图标时为同宽占位空列）。</summary>
+    private static bool MenuSkeletonHasIcon(object? header)
+    {
+        if (header is not MenuGrid grid)
+        {
+            return false;
+        }
+
+        var iconBox = grid.Children.OfType<Panel>()
+            .FirstOrDefault(static panel => string.Equals(panel.Tag as string, "menu-icon-column", StringComparison.Ordinal));
+        return iconBox?.Children.Count > 0;
     }
 
     /// <summary>PARITY 取证回读：状态栏右侧分段的可见性与外边距（右对齐位置判据）。</summary>

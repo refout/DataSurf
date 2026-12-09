@@ -19,16 +19,7 @@ internal sealed partial class ShellWindow
     {
         MenuItem Group(string header, params object[] children)
         {
-            var group = new MenuItem
-            {
-                Header = BuildMenuHeader(header),
-                MinHeight = 24,
-            };
-            if (MenuIconFor(header) is { } icon)
-            {
-                group.Icon = Icons.View(icon, 14);
-            }
-
+            var group = CreateSkeletonMenuItem(header);
             foreach (var child in children)
             {
                 group.Items.Add(child);
@@ -43,6 +34,12 @@ internal sealed partial class ShellWindow
             Item(Ui.T("Excel Workbook…"), () => ExportAsync("xlsx")),
             Item("JSON…", () => ExportAsync("json")),
             Item(Ui.T("INSERT Statement…"), () => ExportAsync("insert")));
+
+        var goToTab = CreateSkeletonMenuItem(Ui.T("Go to Tab"));
+        for (var slot = 1; slot <= 9; slot += 1)
+        {
+            goToTab.Items.Add(TabNumberItem(slot));
+        }
 
         var file = Group(
             Ui.T("File"),
@@ -86,15 +83,7 @@ internal sealed partial class ShellWindow
             Item(Ui.T("Last Tab"), () => { GoToLastDocument(); return Task.CompletedTask; }),
             Item(Ui.T("Next Modified Tab"), () => { CycleModifiedDocument(1); return Task.CompletedTask; }),
             Item(Ui.T("Previous Modified Tab"), () => { CycleModifiedDocument(-1); return Task.CompletedTask; }),
-            new MenuItem
-            {
-                Header = Ui.T("Go to Tab"),
-                Items =
-                {
-                    TabNumberItem(1), TabNumberItem(2), TabNumberItem(3), TabNumberItem(4), TabNumberItem(5),
-                    TabNumberItem(6), TabNumberItem(7), TabNumberItem(8), TabNumberItem(9),
-                },
-            },
+            goToTab,
             Item(Ui.T("Pin / Unpin Tab"), () => { TogglePinnedDocument(); return Task.CompletedTask; }),
             Item(Ui.T("Pin All Tabs"), () => { PinAllDocuments(true); return Task.CompletedTask; }),
             Item(Ui.T("Unpin All Tabs"), () => { PinAllDocuments(false); return Task.CompletedTask; }),
@@ -169,6 +158,63 @@ internal sealed partial class ShellWindow
             Item(Ui.T("Next Occurrence"), () => { GoToAdjacentOccurrence(forward: true); return Task.CompletedTask; }),
             Item(Ui.T("Previous Occurrence"), () => { GoToAdjacentOccurrence(forward: false); return Task.CompletedTask; }));
 
+        var lineOperations = Group(
+            Ui.T("Line Operations"),
+            Item(Ui.Menu("Duplicate Selection or Line", "Ctrl+D"), () => { DuplicateSelectionOrLine(); return Task.CompletedTask; }),
+            Item(Ui.Menu("Delete Current Line", "Ctrl+Shift+K"), () => { DeleteCurrentLine(); return Task.CompletedTask; }),
+            Item(Ui.Menu("Move Line Up", "Alt+Up"), () => { MoveCurrentLine(up: true); return Task.CompletedTask; }),
+            Item(Ui.Menu("Move Line Down", "Alt+Down"), () => { MoveCurrentLine(up: false); return Task.CompletedTask; }),
+            Item(Ui.Menu("Insert Line Below", "Shift+Enter"), () => { InsertLineBelow(); return Task.CompletedTask; }),
+            Item(Ui.Menu("Insert Line Above", "Ctrl+Alt+Enter"), () => { InsertLineAbove(); return Task.CompletedTask; }),
+            Item(Ui.Menu("Delete to Line End", "Ctrl+Shift+Delete"), () => { DeleteToLineEnd(); return Task.CompletedTask; }),
+            new Separator(),
+            Item(Ui.Menu("Toggle Line Comment", "Ctrl+/"), () => { ToggleLineComment(); return Task.CompletedTask; }),
+            Item(Ui.T("Insert Timestamp"), () => { InsertTimestamp(); return Task.CompletedTask; }),
+            new Separator(),
+            Item(Ui.Menu("Go to Line…", "Ctrl+L"), () => { _ = GoToEditorLineAsync(); return Task.CompletedTask; }));
+
+        var statementMenu = Group(
+            Ui.T("Statement"),
+            Item(Ui.T("Select Current Statement"), () => { SelectCurrentStatement(); return Task.CompletedTask; }),
+            Item(Ui.T("Copy Current Statement"), () => { _ = CopyCurrentStatementAsync(); return Task.CompletedTask; }),
+            Item(Ui.Menu("Format Current Statement", "Ctrl+Alt+Shift+L"), () => { FormatSelectionOrStatement(); return Task.CompletedTask; }));
+
+        var textOperations = Group(
+            Ui.T("Text Operations"),
+            Item(Ui.Menu("Copy Current Line", "Ctrl+C（无选中）"), () => { _ = CopyCurrentLineAsync(); return Task.CompletedTask; }),
+            Item(Ui.Menu("Toggle Block Comment", "Ctrl+Shift+/"), () => { ToggleBlockComment(); return Task.CompletedTask; }),
+            Item(Ui.Menu("Toggle Case", "Ctrl+Shift+U"), () => { ToggleCase(); return Task.CompletedTask; }),
+            Item(Ui.Menu("Join Lines", "Ctrl+Shift+J"), () => { JoinLines(); return Task.CompletedTask; }),
+            Item(Ui.T("Split Line at Cursor"), () => { ConsoleSplitLine(); return Task.CompletedTask; }),
+            Item(Ui.T("Selection to JSON"), () => { ShowSelectionAsJson(); return Task.CompletedTask; }),
+            Item(Ui.T("Fold Similar Lines"), () => { FoldLinesLikeThis(); return Task.CompletedTask; }),
+            Item(Ui.T("Sort Selected Lines Alphabetically"), () => { SortSelectedLines(); return Task.CompletedTask; }),
+            Item(Ui.T("Sort Selected Lines Descending"), () => { SortSelectedLines(descending: true); return Task.CompletedTask; }),
+            Item(Ui.T("Remove Duplicate Selected Lines"), () => { RemoveDuplicateLines(); return Task.CompletedTask; }),
+            Item(Ui.T("Remove Consecutive Duplicate Lines"), () => { RemoveConsecutiveDuplicateLines(); return Task.CompletedTask; }),
+            Item(Ui.T("Append Comma to Selected Lines"), () => { AppendToSelectedLines(","); return Task.CompletedTask; }),
+            Item(Ui.T("Append Semicolon to Selected Lines"), () => { AppendToSelectedLines(";"); return Task.CompletedTask; }),
+            Item(Ui.T("Quote Selected Lines as SQL String"), () => { QuoteSelectedLines(); return Task.CompletedTask; }),
+            Item(Ui.T("To snake_case"), () => { ToSnakeCase(); return Task.CompletedTask; }),
+            Item(Ui.T("To UPPER_SNAKE"), () => { ToUpperSnakeCase(); return Task.CompletedTask; }),
+            Item(Ui.T("To camelCase"), () => { ToCamelCase(); return Task.CompletedTask; }),
+            Item(Ui.T("Escape SQL Single Quotes"), () => { EscapeSqlText(); return Task.CompletedTask; }),
+            Item(Ui.T("Unescape SQL Single Quotes"), () => { UnescapeSqlText(); return Task.CompletedTask; }),
+            Item(Ui.T("Trim Leading Whitespace"), () => { TrimLeadingWhitespace(); return Task.CompletedTask; }),
+            Item(Ui.T("Collapse Blank Lines"), () => { CollapseBlankLines(); return Task.CompletedTask; }),
+            Item(Ui.T("Toggle LF / CRLF"), () => { ToggleLineEndings(); return Task.CompletedTask; }),
+            Item(Ui.T("Tabs to Spaces"), () => { TabsToSpaces(); return Task.CompletedTask; }),
+            Item(Ui.T("Spaces to Tabs"), () => { SpacesToTabs(); return Task.CompletedTask; }),
+            Item(Ui.T("Reverse Selected Lines"), () => { ReverseSelectedLines(); return Task.CompletedTask; }),
+            Item(Ui.T("Delete Blank Lines"), () => { DeleteBlankLines(); return Task.CompletedTask; }),
+            Item(Ui.T("Trim Trailing Whitespace"), () => { TrimTrailingWhitespace(); return Task.CompletedTask; }),
+            new Separator(),
+            Item(Ui.Menu("Indent Selection", "Ctrl+]"), () => { IndentSelection(outdent: false); return Task.CompletedTask; }),
+            Item(Ui.Menu("Outdent Selection", "Ctrl+["), () => { IndentSelection(outdent: true); return Task.CompletedTask; }),
+            Item(Ui.Menu("Select Current Line", "Alt+L"), () => { SelectCurrentLine(); return Task.CompletedTask; }),
+            Item(Ui.T("Duplicate Line Above"), () => { DuplicateLineAbove(); return Task.CompletedTask; }),
+            Item(Ui.Menu("Go to Matching Bracket", "Ctrl+Shift+M"), () => { GoToMatchingBracket(); return Task.CompletedTask; }));
+
         var edit = Group(
             Ui.T("Edit"),
             Item(Ui.Menu("Undo", "Ctrl+Z"), () =>
@@ -231,75 +277,9 @@ internal sealed partial class ShellWindow
             }),
             BuildSqlTemplateMenu(),
             BuildTextTransformMenu(),
-            new MenuItem
-            {
-                Header = Ui.T("Line Operations"),
-                Items =
-                {
-                    Item(Ui.Menu("Duplicate Selection or Line", "Ctrl+D"), () => { DuplicateSelectionOrLine(); return Task.CompletedTask; }),
-                    Item(Ui.Menu("Delete Current Line", "Ctrl+Shift+K"), () => { DeleteCurrentLine(); return Task.CompletedTask; }),
-                    Item(Ui.Menu("Move Line Up", "Alt+Up"), () => { MoveCurrentLine(up: true); return Task.CompletedTask; }),
-                    Item(Ui.Menu("Move Line Down", "Alt+Down"), () => { MoveCurrentLine(up: false); return Task.CompletedTask; }),
-                    Item(Ui.Menu("Insert Line Below", "Shift+Enter"), () => { InsertLineBelow(); return Task.CompletedTask; }),
-                    Item(Ui.Menu("Insert Line Above", "Ctrl+Alt+Enter"), () => { InsertLineAbove(); return Task.CompletedTask; }),
-                    Item(Ui.Menu("Delete to Line End", "Ctrl+Shift+Delete"), () => { DeleteToLineEnd(); return Task.CompletedTask; }),
-                    new Separator(),
-                    Item(Ui.Menu("Toggle Line Comment", "Ctrl+/"), () => { ToggleLineComment(); return Task.CompletedTask; }),
-                    Item(Ui.T("Insert Timestamp"), () => { InsertTimestamp(); return Task.CompletedTask; }),
-                    new Separator(),
-                    Item(Ui.Menu("Go to Line…", "Ctrl+L"), () => { _ = GoToEditorLineAsync(); return Task.CompletedTask; }),
-                },
-            },
-            new MenuItem
-            {
-                Header = Ui.T("Statement"),
-                Items =
-                {
-                    Item(Ui.T("Select Current Statement"), () => { SelectCurrentStatement(); return Task.CompletedTask; }),
-                    Item(Ui.T("Copy Current Statement"), () => { _ = CopyCurrentStatementAsync(); return Task.CompletedTask; }),
-                    Item(Ui.Menu("Format Current Statement", "Ctrl+Alt+Shift+L"), () => { FormatSelectionOrStatement(); return Task.CompletedTask; }),
-                },
-            },
-            new MenuItem
-            {
-                Header = Ui.T("Text Operations"),
-                Items =
-                {
-                    Item(Ui.Menu("Copy Current Line", "Ctrl+C（无选中）"), () => { _ = CopyCurrentLineAsync(); return Task.CompletedTask; }),
-                    Item(Ui.Menu("Toggle Block Comment", "Ctrl+Shift+/"), () => { ToggleBlockComment(); return Task.CompletedTask; }),
-                    Item(Ui.Menu("Toggle Case", "Ctrl+Shift+U"), () => { ToggleCase(); return Task.CompletedTask; }),
-                    Item(Ui.Menu("Join Lines", "Ctrl+Shift+J"), () => { JoinLines(); return Task.CompletedTask; }),
-                    Item(Ui.T("Split Line at Cursor"), () => { ConsoleSplitLine(); return Task.CompletedTask; }),
-                    Item(Ui.T("Selection to JSON"), () => { ShowSelectionAsJson(); return Task.CompletedTask; }),
-                    Item(Ui.T("Fold Similar Lines"), () => { FoldLinesLikeThis(); return Task.CompletedTask; }),
-                    Item(Ui.T("Sort Selected Lines Alphabetically"), () => { SortSelectedLines(); return Task.CompletedTask; }),
-                    Item(Ui.T("Sort Selected Lines Descending"), () => { SortSelectedLines(descending: true); return Task.CompletedTask; }),
-                    Item(Ui.T("Remove Duplicate Selected Lines"), () => { RemoveDuplicateLines(); return Task.CompletedTask; }),
-                    Item(Ui.T("Remove Consecutive Duplicate Lines"), () => { RemoveConsecutiveDuplicateLines(); return Task.CompletedTask; }),
-                    Item(Ui.T("Append Comma to Selected Lines"), () => { AppendToSelectedLines(","); return Task.CompletedTask; }),
-                    Item(Ui.T("Append Semicolon to Selected Lines"), () => { AppendToSelectedLines(";"); return Task.CompletedTask; }),
-                    Item(Ui.T("Quote Selected Lines as SQL String"), () => { QuoteSelectedLines(); return Task.CompletedTask; }),
-                    Item(Ui.T("To snake_case"), () => { ToSnakeCase(); return Task.CompletedTask; }),
-                    Item(Ui.T("To UPPER_SNAKE"), () => { ToUpperSnakeCase(); return Task.CompletedTask; }),
-                    Item(Ui.T("To camelCase"), () => { ToCamelCase(); return Task.CompletedTask; }),
-                    Item(Ui.T("Escape SQL Single Quotes"), () => { EscapeSqlText(); return Task.CompletedTask; }),
-                    Item(Ui.T("Unescape SQL Single Quotes"), () => { UnescapeSqlText(); return Task.CompletedTask; }),
-                    Item(Ui.T("Trim Leading Whitespace"), () => { TrimLeadingWhitespace(); return Task.CompletedTask; }),
-                    Item(Ui.T("Collapse Blank Lines"), () => { CollapseBlankLines(); return Task.CompletedTask; }),
-                    Item(Ui.T("Toggle LF / CRLF"), () => { ToggleLineEndings(); return Task.CompletedTask; }),
-                    Item(Ui.T("Tabs to Spaces"), () => { TabsToSpaces(); return Task.CompletedTask; }),
-                    Item(Ui.T("Spaces to Tabs"), () => { SpacesToTabs(); return Task.CompletedTask; }),
-                    Item(Ui.T("Reverse Selected Lines"), () => { ReverseSelectedLines(); return Task.CompletedTask; }),
-                    Item(Ui.T("Delete Blank Lines"), () => { DeleteBlankLines(); return Task.CompletedTask; }),
-                    Item(Ui.T("Trim Trailing Whitespace"), () => { TrimTrailingWhitespace(); return Task.CompletedTask; }),
-                    new Separator(),
-                    Item(Ui.Menu("Indent Selection", "Ctrl+]"), () => { IndentSelection(outdent: false); return Task.CompletedTask; }),
-                    Item(Ui.Menu("Outdent Selection", "Ctrl+["), () => { IndentSelection(outdent: true); return Task.CompletedTask; }),
-                    Item(Ui.Menu("Select Current Line", "Alt+L"), () => { SelectCurrentLine(); return Task.CompletedTask; }),
-                    Item(Ui.T("Duplicate Line Above"), () => { DuplicateLineAbove(); return Task.CompletedTask; }),
-                    Item(Ui.Menu("Go to Matching Bracket", "Ctrl+Shift+M"), () => { GoToMatchingBracket(); return Task.CompletedTask; }),
-                },
-            },
+            lineOperations,
+            statementMenu,
+            textOperations,
             Item(Ui.Menu("Search…", "Ctrl+K"), () =>
             {
                 OpenSearch();
@@ -327,22 +307,26 @@ internal sealed partial class ShellWindow
                 return Task.CompletedTask;
             }));
 
-        _showObjectDetail.Header = Ui.T("Object Details");
+        _showObjectDetail.Header = BuildMenuHeader(Ui.T("Object Details"));
+        _showObjectDetail.MinHeight = 24;
         _showObjectDetail.ToggleType = MenuItemToggleType.CheckBox;
         _showObjectDetail.IsChecked = false;
         _showObjectDetail.Click += (_, _) => ToggleObjectPanel();
 
-        _showOutline.Header = Ui.T("File Outline");
+        _showOutline.Header = BuildMenuHeader(Ui.T("File Outline"));
+        _showOutline.MinHeight = 24;
         _showOutline.ToggleType = MenuItemToggleType.CheckBox;
         _showOutline.IsChecked = false;
         _showOutline.Click += (_, _) => ToggleOutlinePanel();
 
-        _showHistory.Header = Ui.T("Execution History");
+        _showHistory.Header = BuildMenuHeader(Ui.T("Execution History"));
+        _showHistory.MinHeight = 24;
         _showHistory.ToggleType = MenuItemToggleType.CheckBox;
         _showHistory.IsChecked = false;
         _showHistory.Click += (_, _) => ToggleHistoryPanel();
 
-        _showAudit.Header = Ui.T("Audit");
+        _showAudit.Header = BuildMenuHeader(Ui.T("Audit"));
+        _showAudit.MinHeight = 24;
         _showAudit.ToggleType = MenuItemToggleType.CheckBox;
         _showAudit.IsChecked = false;
         _showAudit.Click += (_, _) =>
@@ -357,10 +341,19 @@ internal sealed partial class ShellWindow
             }
         };
 
-        _themeItem.Header = Ui.T("Light Theme");
+        _themeItem.Header = BuildMenuHeader(Ui.T("Light Theme"));
+        _themeItem.MinHeight = 24;
         _themeItem.ToggleType = MenuItemToggleType.CheckBox;
         _themeItem.IsChecked = _settings.ThemeMode.Equals("light", StringComparison.OrdinalIgnoreCase);
         _themeItem.Click += (_, _) => ToggleTheme();
+
+        var pagingMenu = Group(
+            Ui.T("Paging"),
+            Item(Ui.T("First Page"), () => { ActiveGrid.GoToPage(1); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
+            Item(Ui.T("Previous Page"), () => { ActiveGrid.GoToPage(ActiveGrid.CurrentPage - 1); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
+            Item(Ui.T("Next Page"), () => { ActiveGrid.GoToPage(ActiveGrid.CurrentPage + 1); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
+            Item(Ui.T("Last Page"), () => { ActiveGrid.GoToPage(ActiveGrid.PageCount); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
+            Item(Ui.T("Paging Status"), () => { SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }));
 
         var view = Group(
             Ui.T("View"),
@@ -459,18 +452,7 @@ internal sealed partial class ShellWindow
             Item(Ui.T("Save Cell As…"), () => { _ = SaveCurrentCellAsync(); return Task.CompletedTask; }),
             Item(Ui.T("Pin Current Column"), () => { SetStatus(ActiveGrid.PinCurrentColumn() ? Ui.T("Current Column Pinned") : Ui.T("No Column To Pin")); return Task.CompletedTask; }),
             Item(Ui.T("Unpin All Columns"), () => { ActiveGrid.UnpinAllColumns(); SetStatus(Ui.T("All Columns Unpinned")); return Task.CompletedTask; }),
-            new MenuItem
-            {
-                Header = Ui.T("Paging"),
-                Items =
-                {
-                    Item(Ui.T("First Page"), () => { ActiveGrid.GoToPage(1); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
-                    Item(Ui.T("Previous Page"), () => { ActiveGrid.GoToPage(ActiveGrid.CurrentPage - 1); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
-                    Item(Ui.T("Next Page"), () => { ActiveGrid.GoToPage(ActiveGrid.CurrentPage + 1); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
-                    Item(Ui.T("Last Page"), () => { ActiveGrid.GoToPage(ActiveGrid.PageCount); SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
-                    Item(Ui.T("Paging Status"), () => { SetStatus(ActiveGrid.PageStatus()); return Task.CompletedTask; }),
-                },
-            },
+            pagingMenu,
             Item(Ui.T("Preview DML…"), () => { ShowEditDmlPreview(); return Task.CompletedTask; }),
             Item(Ui.T("Reload Result Query"), ReloadCurrentResultAsync),
             Item(Ui.T("Restore Original Column Order"), () => { ActiveGrid.RestoreOriginalOrder(); return Task.CompletedTask; }),
@@ -710,7 +692,7 @@ internal sealed partial class ShellWindow
     /// <summary>书签列表窗的展示选项子菜单：确认删除、双向滚动与按行分组。</summary>
     private MenuItem BuildBookmarkOptionsMenu()
     {
-        var root = new MenuItem { Header = Ui.T("Bookmark List Options") };
+        var root = CreateSkeletonMenuItem(Ui.T("Bookmark List Options"));
         root.Items.Add(CheckItem(Ui.T("Confirm Before Delete"),
             () => _bookmarkOptions.AskBeforeDelete,
             () => _bookmarkOptions.AskBeforeDelete = !_bookmarkOptions.AskBeforeDelete));
@@ -729,7 +711,7 @@ internal sealed partial class ShellWindow
     /// <summary>工具窗子菜单：把既有面板 / 浮层按工具窗口径挂出独立入口。</summary>
     private MenuItem BuildToolWindowMenu()
     {
-        var root = new MenuItem { Header = Ui.T("Tool Windows") };
+        var root = CreateSkeletonMenuItem(Ui.T("Tool Windows"));
         root.Items.Add(Item(Ui.T("Object Details"), () => { ActivateObjectDetail(); return Task.CompletedTask; }));
         root.Items.Add(Item(Ui.T("File Outline"), () => { ActivateOutlinePanel(); return Task.CompletedTask; }));
         root.Items.Add(Item(Ui.T("Execution History"), () => { ActivateHistoryPanel(); return Task.CompletedTask; }));
@@ -797,16 +779,16 @@ internal sealed partial class ShellWindow
 
     private MenuItem BuildBookmarkSlotMenu()
     {
-        var root = new MenuItem { Header = Ui.T("Numbered Bookmarks") };
-        var set = new MenuItem { Header = Ui.T("Set Bookmark") };
-        var go = new MenuItem { Header = Ui.T("Go to Bookmark") };
+        var root = CreateSkeletonMenuItem(Ui.T("Numbered Bookmarks"));
+        var set = CreateSkeletonMenuItem(Ui.T("Set Bookmark"));
+        var go = CreateSkeletonMenuItem(Ui.T("Go to Bookmark"));
         for (var slot = 1; slot <= 9; slot++)
         {
             var captured = slot;
-            var setItem = new MenuItem { Header = "Ctrl+Shift+" + slot };
+            var setItem = CreateSkeletonMenuItem("Ctrl+Shift+" + slot);
             setItem.Click += (_, _) => SetBookmarkSlot(captured);
             set.Items.Add(setItem);
-            var goItem = new MenuItem { Header = "Ctrl+" + slot };
+            var goItem = CreateSkeletonMenuItem("Ctrl+" + slot);
             goItem.Click += (_, _) => GoToBookmarkSlot(captured);
             go.Items.Add(goItem);
         }
@@ -822,7 +804,7 @@ internal sealed partial class ShellWindow
 
     private MenuItem TabNumberItem(int number)
     {
-        var item = new MenuItem { Header = Ui.T("Tab Number", number) };
+        var item = CreateSkeletonMenuItem(Ui.T("Tab Number", number));
         item.Click += (_, _) => GoToDocumentNumber(number);
         return item;
     }
@@ -897,14 +879,14 @@ internal sealed partial class ShellWindow
 
     private MenuItem BuildSqlTemplateMenu()
     {
-        var root = new MenuItem { Header = Ui.T("SQL Templates") };
+        var root = CreateSkeletonMenuItem(Ui.T("SQL Templates"));
         foreach (var group in SqlTemplates.All.GroupBy(static template => template.Category))
         {
-            var category = new MenuItem { Header = group.Key };
+            var category = CreateSkeletonMenuItem(group.Key);
             foreach (var template in group)
             {
                 var captured = template;
-                var item = new MenuItem { Header = captured.Title };
+                var item = CreateSkeletonMenuItem(captured.Title);
                 item.Click += (_, _) => InsertSqlTemplate(captured);
                 category.Items.Add(item);
             }
@@ -917,14 +899,14 @@ internal sealed partial class ShellWindow
 
     private MenuItem BuildTextTransformMenu()
     {
-        var root = new MenuItem { Header = Ui.T("Text Transformations") };
+        var root = CreateSkeletonMenuItem(Ui.T("Text Transformations"));
         foreach (var group in TextTransformCatalog.All.GroupBy(static transform => transform.Category))
         {
-            var category = new MenuItem { Header = group.Key };
+            var category = CreateSkeletonMenuItem(group.Key);
             foreach (var transform in group)
             {
                 var captured = transform;
-                var item = new MenuItem { Header = captured.Title };
+                var item = CreateSkeletonMenuItem(captured.Title);
                 item.Click += (_, _) => ApplyTextTransform(captured);
                 category.Items.Add(item);
             }
