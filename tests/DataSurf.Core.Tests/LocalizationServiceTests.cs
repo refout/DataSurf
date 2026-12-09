@@ -4,6 +4,7 @@ using DataSurf.Core.Settings;
 namespace DataSurf.Core.Tests;
 
 /// <summary>语言归一化、静态字典查询、伪本地化与偏好落盘往返。</summary>
+[Collection(Results.GlobalLocalizationStateCollection.Name)]
 public sealed class LocalizationServiceTests
 {
     [Theory]
