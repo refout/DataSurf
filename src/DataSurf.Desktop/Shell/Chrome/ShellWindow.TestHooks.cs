@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 using DataSurf.Core.Settings;
 using DataSurf.Sql.Structure;
 
@@ -82,6 +83,13 @@ internal sealed partial class ShellWindow : Window
     /// <summary>自检用：当前状态栏是否处于错误态。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool StatusIsErrorForTest => ReferenceEquals(_statusDot.Fill, Palette.Error);
+
+    /// <summary>自检用：按 ToolTip 文案定位资源管理器工具条按钮，回读图标构成。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Button? ExplorerToolbarButtonForTest(string tooltip) =>
+        this.GetVisualDescendants()
+            .OfType<Button>()
+            .FirstOrDefault(button => string.Equals(ToolTip.GetTip(button) as string, tooltip, StringComparison.Ordinal));
 
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool ReconnectVisibleForTest => _reconnect.IsVisible;

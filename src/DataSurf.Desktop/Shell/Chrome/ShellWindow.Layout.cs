@@ -696,7 +696,8 @@ internal sealed partial class ShellWindow
         var button = new Button
         {
             Classes = { "icon" },
-            Content = IconWithCorner("database", "settings", Palette.Accent, 8),
+            // DataGrip 工具条图标均为单色字形，不叠角标；属性入口含义由 ToolTip 表达。
+            Content = Icons.View("database", Tokens.Icon, Palette.Text),
         };
         ToolTip.SetTip(button, "数据源属性");
         button.Click += async (_, _) => await EditCurrentConnectionAsync();
