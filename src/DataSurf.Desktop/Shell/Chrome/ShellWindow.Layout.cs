@@ -270,8 +270,11 @@ internal sealed partial class ShellWindow
         right.Children.Add(_databaseChip);
         right.Children.Add(BuildTransactionBar());
 
+        // 工具条固定 32px 高：数据源胶囊/事务键 24px，上下各留 4px；动作按钮 28px 垂直居中。
         var bar = new DockPanel
         {
+            Height = Tokens.ToolbarRowHeight,
+            MinHeight = Tokens.ToolbarRowHeight,
             Background = Palette.Background,
             Margin = new Thickness(Tokens.Space3, 0, Tokens.Space4, 0),
             LastChildFill = false,
@@ -279,6 +282,9 @@ internal sealed partial class ShellWindow
         DockPanel.SetDock(right, Dock.Right);
         bar.Children.Add(right);
         bar.Children.Add(left);
+        _editorToolbarBar = bar;
+        _editorToolbarLeft = left;
+        _editorToolbarRight = right;
         return bar;
     }
 
@@ -366,8 +372,8 @@ internal sealed partial class ShellWindow
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(3),
-            Height = 24,
-            MinHeight = 24,
+            Height = Tokens.ToolbarControlHeight,
+            MinHeight = Tokens.ToolbarControlHeight,
             MaxWidth = 228,
             Padding = new Thickness(7, 0, 6, 0),
             Margin = new Thickness(0, 0, 4, 0),
@@ -392,8 +398,8 @@ internal sealed partial class ShellWindow
         _rollbackTxItem.Click += async (_, _) => await RunTransactionAsync("已回滚", static (s, t) => s.RollbackAsync(t));
 
         _txButton.VerticalAlignment = VerticalAlignment.Center;
-        _txButton.Height = 24;
-        _txButton.MinHeight = 24;
+        _txButton.Height = Tokens.ToolbarControlHeight;
+        _txButton.MinHeight = Tokens.ToolbarControlHeight;
         _txButton.Padding = new Thickness(6, 0, 6, 0);
         _txButton.FontSize = 11;
         _txButton.Background = Brushes.Transparent;

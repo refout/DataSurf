@@ -26,6 +26,12 @@ internal static class Tokens
     public const double Icon = 16;
     public const double IconSmall = 14;
 
+    /// <summary>编辑器上方工具条整行高度：数据源胶囊/事务键 24px，上下各留 4px。</summary>
+    public const double ToolbarRowHeight = 32;
+
+    /// <summary>工具条内数据源胶囊/事务键高度（24px，嵌在 32px 行内上下各 4px）。</summary>
+    public const double ToolbarControlHeight = 24;
+
     // 编辑器边栏
     /// <summary>书签边栏宽度（圆点槽位）。</summary>
     public const double EditorBookmarkMarginWidth = 10;

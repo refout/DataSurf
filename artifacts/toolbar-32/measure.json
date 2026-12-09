@@ -1,0 +1,185 @@
+{
+  "shell": {
+    "tabStripBottom": 64,
+    "barTop": 64,
+    "barBottom": 96,
+    "barHeight": 32,
+    "chipTop": 68,
+    "chipBottom": 92,
+    "chipHeight": 24,
+    "iconCenterY": 80,
+    "chipCenterY": 80,
+    "marginTop": 4,
+    "marginBottom": 4,
+    "marginDiff": 0,
+    "centerDiff": 0,
+    "left": {
+      "X": 307,
+      "Y": 66,
+      "Width": 225,
+      "Height": 29,
+      "Position": {
+        "X": 307,
+        "Y": 66
+      },
+      "Size": {
+        "AspectRatio": 7.758620689655173,
+        "Width": 225,
+        "Height": 29
+      },
+      "Right": 532,
+      "Bottom": 95,
+      "Left": 307,
+      "Top": 66,
+      "TopLeft": {
+        "X": 307,
+        "Y": 66
+      },
+      "TopRight": {
+        "X": 532,
+        "Y": 66
+      },
+      "BottomLeft": {
+        "X": 307,
+        "Y": 95
+      },
+      "BottomRight": {
+        "X": 532,
+        "Y": 95
+      },
+      "Center": {
+        "X": 419.5,
+        "Y": 80.5
+      }
+    },
+    "right": {
+      "X": 961,
+      "Y": 66,
+      "Width": 231,
+      "Height": 29,
+      "Position": {
+        "X": 961,
+        "Y": 66
+      },
+      "Size": {
+        "AspectRatio": 7.9655172413793105,
+        "Width": 231,
+        "Height": 29
+      },
+      "Right": 1192,
+      "Bottom": 95,
+      "Left": 961,
+      "Top": 66,
+      "TopLeft": {
+        "X": 961,
+        "Y": 66
+      },
+      "TopRight": {
+        "X": 1192,
+        "Y": 66
+      },
+      "BottomLeft": {
+        "X": 961,
+        "Y": 95
+      },
+      "BottomRight": {
+        "X": 1192,
+        "Y": 95
+      },
+      "Center": {
+        "X": 1076.5,
+        "Y": 80.5
+      }
+    },
+    "leftChildren": [
+      {
+        "Index": 0,
+        "Kind": "icon",
+        "X": 0,
+        "Y": 0,
+        "Width": 34,
+        "Height": 29
+      },
+      {
+        "Index": 1,
+        "Kind": "icon",
+        "X": 36,
+        "Y": 0,
+        "Width": 34,
+        "Height": 29
+      },
+      {
+        "Index": 2,
+        "Kind": "icon",
+        "X": 72,
+        "Y": 0,
+        "Width": 34,
+        "Height": 29
+      },
+      {
+        "Index": 3,
+        "Kind": "icon",
+        "X": 112,
+        "Y": 6,
+        "Width": 1,
+        "Height": 16
+      },
+      {
+        "Index": 4,
+        "Kind": "icon",
+        "X": 119,
+        "Y": 0,
+        "Width": 34,
+        "Height": 29
+      },
+      {
+        "Index": 5,
+        "Kind": "icon",
+        "X": 155,
+        "Y": 0,
+        "Width": 34,
+        "Height": 29
+      },
+      {
+        "Index": 6,
+        "Kind": "icon",
+        "X": 191,
+        "Y": 0,
+        "Width": 34,
+        "Height": 29
+      },
+      {
+        "Index": 7,
+        "Kind": "icon",
+        "X": 0,
+        "Y": 0,
+        "Width": 0,
+        "Height": 0
+      }
+    ],
+    "rightChildren": [
+      {
+        "Index": 0,
+        "Kind": "text",
+        "X": 0,
+        "Y": 2,
+        "Width": 86,
+        "Height": 24
+      },
+      {
+        "Index": 1,
+        "Kind": "text",
+        "X": 92,
+        "Y": 0,
+        "Width": 139,
+        "Height": 29
+      }
+    ]
+  },
+  "table": {
+    "rowHeight": 32,
+    "rowCenterY": 16,
+    "iconCenterY": 16
+  },
+  "note": "headless \u5185\u5EFA\u7ED8\u5236\u6A21\u5F0F\u4E0D\u66B4\u9732\u53EF\u6355\u83B7\u5E27\uFF1B\u672C\u6587\u4EF6\u51E0\u4F55\u7531\u65E0\u5934\u5E03\u5C40 Bounds \u5B9E\u6D4B\uFF0C\u793A\u610F\u56FE\u7531 PIL \u6309\u672C\u6587\u4EF6\u51E0\u4F55\u7ED8\u5236\uFF0C\u975E\u771F\u5B9E\u50CF\u7D20\u6805\u683C\u5316\u3002"
+}

@@ -608,6 +608,15 @@ internal sealed partial class ShellWindow : Window
     /// <summary>执行键：16 px 实心三角，颜色 #4B7D4F。</summary>
     private Button? _runButton;
 
+    /// <summary>编辑器上方工具条整行：左动作组、右数据源/事务组。</summary>
+    private DockPanel? _editorToolbarBar;
+
+    /// <summary>编辑器工具条左侧动作组（执行、脚本、计划、格式化等）。</summary>
+    private StackPanel? _editorToolbarLeft;
+
+    /// <summary>编辑器工具条右侧数据源胶囊与事务组。</summary>
+    private StackPanel? _editorToolbarRight;
+
     private static readonly HashSet<string> SqlKeywordSet = new(StringComparer.OrdinalIgnoreCase)
     {
         "ADD", "ALTER", "AND", "AS", "ASC", "BEGIN", "BETWEEN", "BY", "CASCADE", "CASE",

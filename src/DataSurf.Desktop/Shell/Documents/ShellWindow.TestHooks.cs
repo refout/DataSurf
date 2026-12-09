@@ -1,3 +1,4 @@
+using Avalonia.Controls;
 using DataSurf.Desktop.Diagnostics;
 
 namespace DataSurf.Desktop.Shell.Chrome;
@@ -84,6 +85,30 @@ internal sealed partial class ShellWindow
     /// <summary>自检回读：当前打开的页签总数。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal int DocumentCountForTest => _docOrder.Count;
+
+    /// <summary>自检回读：编辑器上方工具条整行。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal DockPanel? EditorToolbarBarForTest => _editorToolbarBar;
+
+    /// <summary>自检回读：编辑器工具条左侧动作组。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal StackPanel? EditorToolbarLeftForTest => _editorToolbarLeft;
+
+    /// <summary>自检回读：编辑器工具条右侧数据源/事务组。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal StackPanel? EditorToolbarRightForTest => _editorToolbarRight;
+
+    /// <summary>自检回读：数据源胶囊（库名下拉）按钮。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Button? DatabaseChipForTest => _databaseChip;
+
+    /// <summary>自检回读：执行键（工具条左侧首个图标按钮）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Button? RunButtonForTest => _runButton;
+
+    /// <summary>自检回读：编辑器页签条（工具条上方那条）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal DockTabStrip DocumentTabsForTest => _docTabs;
 
     /// <summary>自检回读：当前查询页签标题。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
