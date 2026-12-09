@@ -1,0 +1,9 @@
+﻿case=tree-probe
+provider=sqlite
+theme=light
+time=2026-12-09T15:54:38.2315389+08:00
+treeState=rootItems=5 | selected=[StackPanel] | selectedBackground=#FFFFFF | highlightBars=2 | highlightTagged=1 | highlightBarWidth=3.0 | highlightBarAlign=Left | paddingLeft=16.0 | minHeight=28.0
+verdict #8 未验证 measured=[selectedBackground=#FFFFFF body=#FFFFFF diff=0] threshold=[选中/未选/失焦两两色差 ≥2 色阶] note=[树行模板未显式设置选中画刷，回读底色等同正文；失焦/悬停态未取样，需人工点选复核]
+verdict #9 PASS measured=[highlightBars=2 tagged=1 width=3.0 align=Left] threshold=[宽 2–4 px 贴行左缘] note=[选中行左缘 3px 高亮条随选中态显隐]
+verdict #10 PASS measured=[16.0] threshold=[每级 16±1 px] note=[首级缩进回读；多级展开差待人工复核]
+verdict #11 PASS measured=[28.0] threshold=[28±1 px] note=[树行 MinHeight 回读]

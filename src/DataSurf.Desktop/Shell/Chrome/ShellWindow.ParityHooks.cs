@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using MenuGrid = Avalonia.Controls.Grid;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 
@@ -42,18 +43,40 @@ internal sealed partial class ShellWindow
                 continue;
             }
 
-            var rawHeader = item.Header?.ToString() ?? string.Empty;
-            var header = rawHeader.Replace("\t", "⇥");
+            var (titleText, gesture, hotkeyColumn) = ReadMenuHeader(item.Header);
             var minHeight = FormatDouble(item.MinHeight);
             var fontSize = FormatDouble(item.FontSize);
             var hasIcon = item.Icon is not null ? 1 : 0;
-            var hotkey = item.HotKey?.ToString() ?? string.Empty;
-            var gesture = rawHeader.Contains('\t') ? rawHeader.Split('\t')[1] : hotkey;
             lines.Add(
-                $"depth={depth} header=[{header}] minHeight={minHeight} fontSize={fontSize} " +
-                $"icon={hasIcon} gesture=[{gesture}]");
+                $"depth={depth} header=[{titleText}] minHeight={minHeight} fontSize={fontSize} " +
+                $"icon={hasIcon} gesture=[{gesture}] hotkeyColumn={(hotkeyColumn ? 1 : 0)}");
             CollectMenuEntries(item.Items, depth + 1, lines);
         }
+    }
+
+    /// <summary>
+    /// 菜单项标题读法：新骨架是「标题 + 右对齐快捷键列」两列网格，
+    /// 老骨架是「标题\tab快捷键」单串；两种都要能读出标题、快捷键与是否有独立列。
+    /// </summary>
+    private static (string Title, string Gesture, bool HotkeyColumn) ReadMenuHeader(object? header)
+    {
+        if (header is string raw)
+        {
+            var tab = raw.IndexOf('\t', StringComparison.Ordinal);
+            return tab < 0
+                ? (raw, string.Empty, false)
+                : (raw[..tab], raw[(tab + 1)..], false);
+        }
+
+        if (header is MenuGrid grid)
+        {
+            var blocks = grid.Children.OfType<TextBlock>().ToArray();
+            var title = blocks.Length > 0 ? blocks[0].Text ?? string.Empty : string.Empty;
+            var hotkey = blocks.Length > 1 ? blocks[1].Text ?? string.Empty : string.Empty;
+            return (title, hotkey, blocks.Length > 1);
+        }
+
+        return (header?.ToString() ?? string.Empty, string.Empty, false);
     }
 
     /// <summary>PARITY 取证回读：状态栏右侧分段的可见性与外边距（右对齐位置判据）。</summary>

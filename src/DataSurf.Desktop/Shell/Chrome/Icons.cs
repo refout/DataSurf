@@ -69,6 +69,9 @@ internal static partial class Icons
         ["type"] = Icon.Tag,
         ["domain"] = Icon.Tag,
         ["role"] = Icon.People,
+        ["save"] = Icon.Save,
+        ["edit"] = Icon.Edit,
+        ["help"] = Icon.QuestionCircle,
     };
 
     /// <summary>

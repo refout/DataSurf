@@ -496,8 +496,9 @@ internal sealed partial class ShellWindow
 
         return new Border
         {
-            Height = 24,
-            MinHeight = 24,
+            // 总高 = 1px 上边框 + 24 内容区：右侧锁形开关是 24 的方框，内容区低于 24 会把底边顶出客户区
+            Height = 25,
+            MinHeight = 25,
             Background = Palette.Toolbar,
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(0, 1, 0, 0),

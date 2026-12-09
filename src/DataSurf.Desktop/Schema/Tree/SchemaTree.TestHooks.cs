@@ -180,6 +180,9 @@ internal sealed partial class SchemaTree
         }
 
         _view.SelectedItem = selected;
+        var selectionBar = selected.Resources.TryGetValue(SchemaTree.SelectionBarKey, out var barValue)
+            ? barValue as Border
+            : null;
         var barBorders = selected.GetVisualDescendants()
             .OfType<Border>()
             .Count(static border => border.Width is >= 2 and <= 4);
@@ -200,6 +203,9 @@ internal sealed partial class SchemaTree
                 $"selected=[{label}]",
                 $"selectedBackground={background}",
                 $"highlightBars={barBorders + barRects}",
+                $"highlightTagged={(selectionBar is null ? 0 : 1)}",
+                $"highlightBarWidth={(selectionBar is null ? 0 : selectionBar.Width).ToString("F1", CultureInfo.InvariantCulture)}",
+                $"highlightBarAlign={(selectionBar?.HorizontalAlignment.ToString() ?? "none")}",
                 $"paddingLeft={padding.Left.ToString("F1", CultureInfo.InvariantCulture)}",
                 $"minHeight={(double.IsNaN(minHeight) ? "inherit" : minHeight.ToString("F1", CultureInfo.InvariantCulture))}",
             ]);

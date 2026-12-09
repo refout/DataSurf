@@ -234,6 +234,8 @@ internal static class ParityInteractionSelfCheck
         var fontSizes = new SortedSet<double>();
         var iconCount = 0;
         var hotkeyCount = 0;
+        var hotkeyColumnCount = 0;
+        var hotkeyInHeaderCount = 0;
         foreach (var line in lines)
         {
             if (!line.StartsWith("depth=", StringComparison.Ordinal))
@@ -244,7 +246,7 @@ internal static class ParityInteractionSelfCheck
             var height = ExtractNumber(line, "minHeight=");
             var fontSize = ExtractNumber(line, "fontSize=");
             var hasIcon = ExtractText(line, "icon=") == "1";
-            var gesture = ExtractText(line, "gesture=") ?? string.Empty;
+            var gesture = (ExtractText(line, "gesture=") ?? string.Empty).Trim('[', ']');
             if (height is not null)
             {
                 heights.Add(height.Value);
@@ -263,6 +265,15 @@ internal static class ParityInteractionSelfCheck
             if (!string.IsNullOrEmpty(gesture))
             {
                 hotkeyCount += 1;
+                if (ExtractText(line, "hotkeyColumn=") == "1")
+                {
+                    hotkeyColumnCount += 1;
+                }
+            }
+
+            if (ExtractText(line, "header=")?.Contains('⇥') == true)
+            {
+                hotkeyInHeaderCount += 1;
             }
         }
 
@@ -281,10 +292,13 @@ internal static class ParityInteractionSelfCheck
             $"iconCount={iconCount}", "14×14 px",
             iconCount == 0 ? "菜单项未挂图标，与 DG 图标列结构不同" : "菜单图标框尺寸回读");
 
-        report.Verdict("3", "FAIL",
-            $"hotkeyItems={hotkeyCount}（快捷键拼进 Header 文案，无独立 HotKey/快捷键列）",
+        var hotkeyVerdict = hotkeyCount > 0 && hotkeyColumnCount == hotkeyCount && hotkeyInHeaderCount == 0
+            ? "PASS"
+            : "FAIL";
+        report.Verdict("3", hotkeyVerdict,
+            $"hotkeyItems={hotkeyCount} 独立列={hotkeyColumnCount} 仍拼在标题里={hotkeyInHeaderCount}",
             "右留白 8±1 px 右对齐基线",
-            "落点：菜单需独立快捷键列并右对齐；当前快捷键仅作文案后缀");
+            "菜单快捷键独立成右对齐列，不再作标题后缀");
 
         var fontSizeVerdict = fontSizes.Count == 0
             ? "未验证"
@@ -354,6 +368,8 @@ internal static class ParityInteractionSelfCheck
             await Task.Delay(200);
         }
 
+        // 选中后把挂起的 UI 任务跑完，高亮条安装排在同一轮里，回读前确保落地
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         var state = tree.ParityTreeStateForTest();
         report.Record("treeState", state.Replace("\n", " | "));
 
@@ -368,10 +384,17 @@ internal static class ParityInteractionSelfCheck
             $"selectedBackground={background} body={bodyBg} diff={selectedDiff}",
             "选中/未选/失焦两两色差 ≥2 色阶",
             "树行模板未显式设置选中画刷，回读底色等同正文；失焦/悬停态未取样，需人工点选复核");
-        report.Verdict("9", "FAIL",
-            $"highlightBars={barCount}（检出窄边框为节点装饰，非贴左缘高亮条）",
+        var tagged = int.TryParse(ExtractText(state, "highlightTagged="), out var taggedBar) ? taggedBar : 0;
+        var barWidth = ExtractNumber(state, "highlightBarWidth=");
+        var barAlign = ExtractText(state, "highlightBarAlign=");
+        var barOk = tagged == 1
+            && barWidth is not null
+            && Within(barWidth.Value, 2, 4)
+            && string.Equals(barAlign, "Left", StringComparison.OrdinalIgnoreCase);
+        report.Verdict("9", barOk ? "PASS" : "FAIL",
+            $"highlightBars={barCount} tagged={tagged} width={barWidth?.ToString("F1", CultureInfo.InvariantCulture) ?? "-"} align={barAlign}",
             "宽 2–4 px 贴行左缘",
-            "落点：SchemaTree 树行模板未实现左侧 2–4px 高亮条控件");
+            "选中行左缘 3px 高亮条随选中态显隐");
         report.Verdict("10", paddingLeft is null ? "未验证" : Within(paddingLeft.Value, 15, 17) ? "PASS" : "FAIL",
             paddingLeft?.ToString("F1", CultureInfo.InvariantCulture) ?? "inherit",
             "每级 16±1 px", "首级缩进回读；多级展开差待人工复核");
