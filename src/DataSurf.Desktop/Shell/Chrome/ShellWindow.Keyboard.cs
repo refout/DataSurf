@@ -140,7 +140,7 @@ internal sealed partial class ShellWindow
             return;
         }
 
-        // IDE 缩放三档：Alt+Shift+= 增大、Alt+Shift+- 减小、Alt+Shift+0 复位；
+        // IDE 缩放四档：Alt+Shift+= 增大、Alt+Shift+- 减小、Alt+Shift+0 复位；
         // Ctrl+Alt+= 实拍无效，不绑定（判定里带 Ctrl 一律不命中）。
         var ideZoom = IdeZoomBinding.Match(e.Key, e.KeyModifiers);
         if (ideZoom is not null)

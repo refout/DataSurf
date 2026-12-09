@@ -1659,6 +1659,12 @@
   <data name="Density Hint">
     <value>Density maps to grid row height, synced with the Grid &amp; Export page.</value>
   </data>
+  <data name="IDE Zoom">
+    <value>IDE zoom</value>
+  </data>
+  <data name="Zoom Hint">
+    <value>Scales the result grid and schema tree by a factor; saved with your settings.</value>
+  </data>
   <data name="Material">
     <value>Window material</value>
   </data>
