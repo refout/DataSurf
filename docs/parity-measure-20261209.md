@@ -79,6 +79,21 @@
 
 ---
 
+## ① 树层级缩进与行高（新口径：每级 18px、行高 24px）
+
+| DataGrip 实测（图名 + 每级 bbox x） | DataSurf 实测（headless 布局量到的每级 x） | 差 |
+| --- | --- | --- |
+| 源图 `artifacts/datagrip-ref/dg2026.3_main_window_with_grid_light_100.png`（1564×777）。箭头 / 图标 / 文本 x：L0 26 / 47 / 62；L1 43 / 66 / 81；L2 64 / 85 / 100；L3 83 / 104 / 119；L4 102 / 123 / 138。每级净位移箭头 +17~21、图标 +19、文本 +19；行高 24px。 | headless 布局（300px 宽面板，未连库的三层构造树）箭头 / 图标 / 文本 x：L0 13 / 39 / 59；L1 31 / 57 / 77；L2 49 / 75 / 95。每级净位移箭头 +18、图标 +18、文本 +18；同层箭头—图标间距恒为 26。L3、L4 无 headless 样本，**待重拍**。行高 24px（`BaseRowHeight=24`，App.axaml `TreeViewItem MinHeight=24`）。 | 每级步长：DG 18–19 vs DS 18，±1 内达标。箭头—图标间距：DG 21–23 vs DS 26，基线偏 +3~5px，待真机对齐。L0 起点：DG 26 vs DS 13，差 -13px（面板基边距/折叠槽宽度口径不同），待同状态重拍收敛。 |
+
+**实现落点**
+- 缩进不再写 `item.Padding`；落在模板头部容器 `PART_Header`（箭头 + 图标 + 文本整行），按父链层数每级右移 `IndentPerLevel = 18`（`Schema/Tree/SchemaTree.Nodes.cs` `ApplyLevelIndent`）；背景 `PART_LayoutRoot` 不挂缩进，行背景整行铺满。
+- 3px 左缘高亮条保留：`SelectionBarKey` / `AttachSelectionBar`，贴行左缘随选中态显隐。
+- 自检 #10 改为逐级回读箭头/图标/文本可视 x（`levelArrowX / levelIconX / levelTextX / levelArrowIconGap`），断言跨层平移 18±1、同层箭头—图标间距不随层级增大；不再读 `paddingLeft` 声明值。#11 行高口径 24±1。
+
+**TODO(evidence)**：探针表 `ds_parity_probe`（待对照的表(35)）展开到**表名层级**（连接/库 → schema → 表分组 → 表名）的 100% 缩放实拍对照图，待桌面空闲后补：窗口取主窗默认尺寸（宽 ≥1440、高 ≥900），左侧结构树完整可见，逐级截下箭头/图标/文本 bbox，回填本表 L3/L4 与 L0 起点差。本轮次未启动 DataSurf、未抓窗口截图。
+
+---
+
 ## 2. 表头类型/排序/漏斗图标 + 分页条字形（取证阶段，待补拍）
 
 | DataGrip 实测（图名 + bbox/色值） | DataSurf 当前（file:line） | 差 |

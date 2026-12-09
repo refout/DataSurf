@@ -361,8 +361,8 @@ internal static class ParityInteractionSelfCheck
         {
             report.Verdict("8", "未验证", "无在线会话", "选中/未选/失焦两两可辨", "未连探针库");
             report.Verdict("9", "未验证", "无在线会话", "宽 2–4 px 贴行左缘", "未连探针库");
-            report.Verdict("10", "未验证", "无在线会话", "每级 16±1 px", "未连探针库");
-            report.Verdict("11", "未验证", "无在线会话", "28±1 px", "未连探针库");
+            report.Verdict("10", "未验证", "无在线会话", "每级 18±1 px", "未连探针库");
+            report.Verdict("11", "未验证", "无在线会话", "24±1 px", "未连探针库");
             return;
         }
 
@@ -379,7 +379,6 @@ internal static class ParityInteractionSelfCheck
 
         var barCount = int.TryParse(ExtractText(state, "highlightBars="), out var bars) ? bars : 0;
         var minHeight = ExtractNumber(state, "minHeight=");
-        var paddingLeft = ExtractNumber(state, "paddingLeft=");
         var background = ExtractText(state, "selectedBackground=");
 
         var bodyBg = $"#{Palette.Background.Color.R:X2}{Palette.Background.Color.G:X2}{Palette.Background.Color.B:X2}";
@@ -399,12 +398,12 @@ internal static class ParityInteractionSelfCheck
             $"highlightBars={barCount} tagged={tagged} width={barWidth?.ToString("F1", CultureInfo.InvariantCulture) ?? "-"} align={barAlign}",
             "宽 2–4 px 贴行左缘",
             "选中行左缘 3px 高亮条随选中态显隐");
-        report.Verdict("10", paddingLeft is null ? "未验证" : Within(paddingLeft.Value, 15, 17) ? "PASS" : "FAIL",
-            paddingLeft?.ToString("F1", CultureInfo.InvariantCulture) ?? "inherit",
-            "每级 16±1 px", "首级缩进回读；多级展开差待人工复核");
-        report.Verdict("11", minHeight is null ? "未验证" : Within(minHeight.Value, 27, 29) ? "PASS" : "FAIL",
+        var indent = MeasureTreeIndent(state);
+        report.Verdict("10", indent.Verdict, indent.Measured,
+            "每级 18±1 px", "逐级回读箭头/图标/文本可视 x；同层箭头—图标间距不随层级增大");
+        report.Verdict("11", minHeight is null ? "未验证" : Within(minHeight.Value, 23, 25) ? "PASS" : "FAIL",
             minHeight?.ToString("F1", CultureInfo.InvariantCulture) ?? "inherit",
-            "28±1 px", "树行 MinHeight 回读");
+            "24±1 px", "树行 MinHeight 回读");
     }
 
     /// <summary>
@@ -602,6 +601,79 @@ internal static class ParityInteractionSelfCheck
     {
         var index = line.IndexOf(marker, StringComparison.Ordinal);
         return index < 0 ? null : line[(index + marker.Length)..].Split(' ', ']', '\n', '\r')[0];
+    }
+
+    /// <summary>结构树逐级缩进回读结论：箭头/图标/文本每级平移量与同层箭头—图标间距。</summary>
+    private sealed record TreeIndentMeasure(string Verdict, string Measured);
+
+    private static TreeIndentMeasure MeasureTreeIndent(string state)
+    {
+        var arrowSeries = ExtractSeries(state, "levelArrowX");
+        var iconSeries = ExtractSeries(state, "levelIconX");
+        var textSeries = ExtractSeries(state, "levelTextX");
+        var gapSeries = ExtractSeries(state, "levelArrowIconGap");
+
+        var levels = arrowSeries.Keys.ToList();
+        if (levels.Count < 2)
+        {
+            return new TreeIndentMeasure("未验证", "可见层级不足两级");
+        }
+
+        var steps = new List<double>();
+        var stepOk = true;
+        for (var i = 1; i < levels.Count; i += 1)
+        {
+            var prev = levels[i - 1];
+            var curr = levels[i];
+            if (!arrowSeries.TryGetValue(curr, out var arrow) || !arrowSeries.TryGetValue(prev, out var arrowPrev) ||
+                !iconSeries.TryGetValue(curr, out var icon) || !iconSeries.TryGetValue(prev, out var iconPrev) ||
+                !textSeries.TryGetValue(curr, out var text) || !textSeries.TryGetValue(prev, out var textPrev))
+            {
+                stepOk = false;
+                break;
+            }
+
+            steps.Add(arrow - arrowPrev);
+            steps.Add(icon - iconPrev);
+            steps.Add(text - textPrev);
+            if (!Within(arrow - arrowPrev, 17, 19) ||
+                !Within(icon - iconPrev, 17, 19) ||
+                !Within(text - textPrev, 17, 19))
+            {
+                stepOk = false;
+            }
+        }
+
+        var gaps = gapSeries.Values.ToList();
+        var gapStable = gaps.Count > 0 && gaps.Max() - gaps.Min() <= 2;
+        var verdict = stepOk && gapStable ? "PASS" : "FAIL";
+        var measured = $"steps=[{string.Join(",", steps.Select(s => s.ToString("F1", CultureInfo.InvariantCulture)))}] " +
+                       $"gaps=[{string.Join(",", gaps.Select(g => g.ToString("F1", CultureInfo.InvariantCulture)))}]";
+        return new TreeIndentMeasure(verdict, measured);
+    }
+
+    private static SortedDictionary<int, double> ExtractSeries(string state, string marker)
+    {
+        var result = new SortedDictionary<int, double>();
+        var token = ExtractText(state, marker + "=");
+        if (token is null)
+        {
+            return result;
+        }
+
+        foreach (var entry in token.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var parts = entry.Split(':');
+            if (parts.Length == 2 &&
+                int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var level) &&
+                double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var value) &&
+                !double.IsNaN(value))
+            {
+                result[level] = value;
+            }
+        }
+
+        return result;
     }
 
     private static int ChannelDiff(string? hexA, string? hexB)

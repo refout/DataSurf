@@ -145,9 +145,9 @@ public sealed class ResultGridViewZoomHeadlessTests
     }
 
     [Theory]
-    [InlineData(100, 28, 13)]
-    [InlineData(150, 42, 19.5)]
-    [InlineData(200, 56, 26)]
+    [InlineData(100, 24, 13)]
+    [InlineData(150, 36, 19.5)]
+    [InlineData(200, 48, 26)]
     public async Task TreeRowAndLabelScaleByFactor(int percent, double rowHeight, double labelFontSize)
     {
         var session = HeadlessFixture.Session;
