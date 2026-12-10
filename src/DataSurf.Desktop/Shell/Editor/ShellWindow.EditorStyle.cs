@@ -5,7 +5,8 @@ namespace DataSurf.Desktop.Shell.Chrome;
 
 /// <summary>
 /// 编辑器设置消费侧接线：字体族/字号/行高/连字/折叠/智能键在初始化与 ApplySettings 时统一落编辑器。
-/// 光标样式与闪烁：AvaloniaEdit 12.0 的 <c>Caret</c> 未暴露形状/闪烁 API，暂不可接线（见报告限制项）。
+/// 光标形状与闪烁：AvaloniaEdit 12.0 的 <c>Caret</c> 未暴露形状/闪烁 API，暂不可接线（见报告限制项）；
+/// 光标颜色取 <see cref="Palette.Accent"/>，与正文 <see cref="Palette.Code"/> 拉开 ≥3 色阶。
 /// </summary>
 internal sealed partial class ShellWindow
 {
@@ -16,6 +17,7 @@ internal sealed partial class ShellWindow
         _editor.FontSize = _settings.EditorFontSize;
         _editor.Options.LineHeightFactor = _settings.EditorLineHeight;
         ApplyLigatures(_editor, _settings.EditorLigatures);
+        _editor.TextArea.CaretBrush = Palette.Accent;
     }
 
     private string EditorFontFamily() =>

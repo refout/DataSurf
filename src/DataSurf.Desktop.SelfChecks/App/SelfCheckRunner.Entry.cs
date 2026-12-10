@@ -51,6 +51,12 @@ internal sealed partial class SelfCheckRunner
                 return;
             }
 
+            if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DS_UI_CARET_FOLD")))
+            {
+                await DataSurf.Desktop.SelfChecks.Shell.Parity.CaretFoldSelfCheck.RunAsync(window, desktop);
+                return;
+            }
+
             await Task.Delay(1500);
 
             var gridQuickResult = await RunGridQuickChecksAsync(window, path, desktop);

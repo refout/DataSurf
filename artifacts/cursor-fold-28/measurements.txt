@@ -1,0 +1,32 @@
+cursor-fold #28 pixel measurements (dark, 100% zoom)
+source: real rendered PNG from DS_UI_CARET_FOLD self-check
+
+state=expanded (collapsible, minus glyph)
+  png=fold-expanded.png
+  markerBbox=(0,26)-(12,75) size=13x50 px
+  outlinePen=Color [A=255, R=154, G=158, B=166] #9A9EA6 penPx=91
+  glyphPx=7 glyphRef=#DFE1E5
+  gutterBackground=#26282D ref=#26282D
+
+state=collapsed (plus glyph)
+  png=fold-collapsed.png
+  markerBbox=(0,26)-(12,38) size=13x13 px
+  outlinePen=Color [A=255, R=154, G=158, B=166] #9A9EA6 penPx=48
+  glyphPx=13 glyphRef=#DFE1E5
+  gutterBackground=#26282D ref=#26282D
+
+state=caret-focused
+  png=caret-focused.png
+  caretStroke=NOT DETECTED (待采集: no accent pixel in frame)
+  blocker=standalone hidden self-check window did not hold TextArea focus; caret layer stroke
+          is gated on active focus + built visual lines. Attempted: TextArea.Focus(),
+          Caret.Show(), EnsureVisualLines().
+  caretBrush=asserted headless #3574F0 (dark) / #2F6FEB (light); not sampled from this frame
+  lineWidth=library-fixed 0.5 DIP, PixelSnap rounds to ~1 px; no public width setter in AvaloniaEdit 12.0.0
+
+state=hover
+  png=fold-hover.png
+  hoverFrame=NOT CAPTURED (待采集: IsPointerOver requires real pointer injection)
+  hoverBrushRef=#DFE1E5  hoverBackgroundRef=#232528
+  hoverBrush=asserted headless against CompactFoldingMargin Selected* brushes
+
