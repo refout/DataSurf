@@ -47,13 +47,14 @@
 | `artifacts/worktree-audit-42/audit.md` | #42 工作树与分支只读核对：在途 / 可清 / 本地分支状态 | 只读核对，未移除或修改任何 worktree；squash 合并状态需在 GitHub 复核 | 2026-12-10 |
 | `docs/branch-cleanup-audit-20261210.md` | A 批远端历史分支只读清理前置审计：218 个远端头三桶分类（可删 / 保留 / 待人工判）、可删清单与待人工判证据 | 远端分支清理前置核对依据；本审计不删除任何分支，执行删除须另行授权 | 2026-12-10 |
 | `artifacts/evidence-34-38-41-42/three-green.md` | 证据批三绿记录：构建 0 错误、格式无差异、测试免跑理由与改动范围核对 | 闸门退出码与范围核对的唯一记录；未改产品/测试/工具代码 | 2026-12-10 |
-| `docs/pixel-review-final.md` | #38 整体像素复核收官：全仓已采证据与声明值逐项对账总表（四态：一致 50 / 有差异登记 4 / 未采集 8 / 口径冲突 0）、未采集清单与冲突清单；取代 `artifacts/pixel-review-38/review.md`；U6 图标 slot 线性、U11 200% 档行高、X2 树行高文档口径、X3 网格行高语境裁定已闭环；U12 菜单浮层外延羽化带待真实屏帧；B11 网格基线、类型图标与四档密度已闭环，仅余 DG 2026.3 外部对照 | 本轮视觉像素对账结论与差异登记的唯一汇总；旧复核表仅作历史快照，数值以本文为准 | 2026-12-11 |
+| `docs/pixel-review-final.md` | #38 整体像素复核收官：全仓已采证据与声明值逐项对账总表（四态：一致 50 / 有差异登记 4 / 未采集 8 / 口径冲突 0）、未采集清单与冲突清单；取代 `artifacts/pixel-review-38/review.md`；U6 图标 slot 线性、U11 200% 档行高、X2 树行高文档口径、X3 网格行高语境裁定已闭环；U12 菜单浮层外延羽化带待真实屏帧；B11 网格基线、六类类型图标与四档密度已闭环，仅余 DG 2026.3 外部对照（外部不具备环境、不反推） | 本轮视觉像素对账结论与差异登记的唯一汇总；旧复核表仅作历史快照，数值以本文为准 | 2026-12-11 |
 | `docs/toolchain-encoding.md` | 工具链编码口径根治：BOM / 行尾 / UTF-8 / 二进制判定口径、校验脚本与 CI 阻断守卫、存量违规清单 | 编码与 BOM 口径唯一依据；ps1 带 BOM、其余文本无 BOM 的规则以本文为准 | 2026-12-11 |
 | `artifacts/zoom-200-iconslot/measurements.txt` | #34 后续：200% 档树行高帧（pitch 47.0px）与 90/100/150/200 树节点图标墨框、顶部工具栏固定参考带实测 | 实测像素来自 DS_UI_SHOT 渲染帧，不做套算；slot 布局盒未栅格观测，盒尺寸以代码路径与 100% 无头回读为准 | 2026-12-11 |
 | `artifacts/row-height-conflicts/measurements.txt` | X2/X3 行高口径裁定取证：树 `BaseRowHeight=24` 与网格 `RowHeight=28` 代码路径、既有回读与 2026.2 DG 历史基线出处；X2 文档错已回改，X3 语境不同、代码无真错，DG 目标 24 转 B11 挂账 | 行高口径裁定的代码行号与实测出处唯一归档；网格 100% 同框基线待 B11 批次，禁止按 24 反推代码 | 2026-12-11 |
 | `docs/i18n-key-audit.md` | i18n 中英词条全量对账：en/zh 差集、空值、resx↔g.cs 同步、引用缺失、死键、键名规范六类结果与待确认死键清单 | 词条完整性对账结论与死键待确认清单唯一依据；死键未经产品确认不得删除 | 2026-12-11 |
 | `artifacts/grid-baseline/measurements.txt` | B11 网格 100% 同框基线帧：PG 探针库 open-table 帧，数据行内高中位 28.0px / pitch 27.5px、表头回读 26.0、表头排序/漏斗字形墨框 12×8、行号数字 7×10；类型图标与密度档缺口由 `grid-density/` 续批补齐 | 本批网格基线实测值归档；声明值不填成实测值，DG 2026.3 绝对像素另挂比对批 | 2026-12-11 |
-| `artifacts/grid-density/measurements.txt` | B11 续批：类型样本表 `public.demo_event` / `public.users` 与两条投影查询帧的表头类型字形墨框（中位 5.5–6×7，声明字号 9 / 槽 12）；四档密度 24/28/32/36 行内高实测与声明差 0、单元格墨高恒 10px；采集方式 offscreen-rtb | 类型图标与四档密度实测值唯一归档；槽未上漆栅格不可见，DG 2026.3 绝对像素与 bytea 字形样本仍挂外部对照 | 2026-12-11 |
+| `artifacts/grid-density/measurements.txt` | B11 续批：类型样本表 `public.demo_event` / `public.users` 与两条投影查询帧的表头类型字形墨框（中位 5.5–6×7，声明字号 9 / 槽 12）；四档密度 24/28/32/36 行内高实测与声明差 0、单元格墨高恒 10px；采集方式 offscreen-rtb | 五类类型图标与四档密度实测值归档；槽未上漆栅格不可见，bytea 字形样本由 `grid-bytea/` 收尾批补齐，DG 2026.3 绝对像素仍挂外部对照 | 2026-12-11 |
+| `artifacts/grid-bytea/measurements.txt` | B11 收尾批：临时表 `ds_probe_bytea`（id bigint / label text / payload bytea / created_at timestamptz，2 行，采集后已 drop）表文档帧与 SQL 帧；bytea `▣` 字形墨框 6×5px 两帧一致；DDL 与查询见 `capture.txt`；采集方式 offscreen-rtb | bytea 类型图标实测唯一归档；声明字号 9 / 槽 12，槽未上漆栅格不可见；DG 2026.3 绝对像素外部对照外部不具备、不反推 | 2026-12-11 |
 | `docs/xml-doc-pass1.md` | CS1591 第一批收口：`DataSurf.Core` 180 个公共成员中文 XML 注释补全，前后计数、逐文件清单、语义难点、建议降可见性边界项与后续批次计划 | 本批 Core 注释收口结果与计数口径唯一归档；注释文风仍以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
 
 ## 归档区（archived，只读）

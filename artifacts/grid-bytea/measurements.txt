@@ -1,0 +1,32 @@
+# 网格 bytea ▣ 类型图标量测（债台账 B11 收尾批）
+
+- 采集方式：offscreen-rtb；100% 缩放，96 DPI 下 1 DIP = 1 px。
+- reason=session screen DC unavailable: CopyFromScreen reported an invalid handle across 2 attempts.
+- 实测值全部来自栅格墨带 / 边界线；声明值取自代码常量，不填成实测。
+
+## 一、样本表与查询（PG `datasurf_probe`）
+
+- DDL：`create table ds_probe_bytea (id bigint primary key, label text, payload bytea, created_at timestamptz);`
+- 查询：`select id, label, payload, created_at from ds_probe_bytea order by id`
+- 清理：pending (drop table ds_probe_bytea after capture; record dropped here)
+
+## 二、表头类型字形墨框（本批两帧）
+
+- 声明：类型字形字号 9 DIP，图标槽 12 DIP（槽未上漆，栅格不可见）。
+
+| 帧 | 列 | 类型 | 字形 | 字形墨框 宽×高 (px) | 备注 |
+| --- | --- | --- | --- | --- | --- |
+| bytea-table.png | id | bigint | # | 6×7 | 墨框为笔画墨色范围，不等同字号 em |
+| bytea-table.png | label | text | A | 6×7 | 墨框为笔画墨色范围，不等同字号 em |
+| bytea-table.png | payload | bytea | ▣ | 6×5 | 墨框为笔画墨色范围，不等同字号 em |
+| bytea-table.png | created_at | timestamptz | ◷ | 6×5 | 墨框为笔画墨色范围，不等同字号 em |
+| bytea-sql.png | id | bigint | # | 6×7 | 墨框为笔画墨色范围，不等同字号 em |
+| bytea-sql.png | label | text | A | 6×7 | 墨框为笔画墨色范围，不等同字号 em |
+| bytea-sql.png | payload | bytea | ▣ | 6×5 | 墨框为笔画墨色范围，不等同字号 em |
+| bytea-sql.png | created_at | timestamptz | ◷ | 6×5 | 墨框为笔画墨色范围，不等同字号 em |
+
+- bytea `▣` 字形墨框中位：宽 6.0、高 5.0 px（2 个样本簇）。
+- 既有五类字形（# / A / {} / ◷ / ◑）池化墨框中位宽 5.0–6.0、高 5.5–7.0 px（出处 `artifacts/grid-density/measurements.txt`，本批未重测）。
+
+## 三、未闭环项
+- DG 2026.3 网格绝对像素（行高 / 表头 / 图标槽外部对照）：外部不具备 DataGrip 2026.3 环境，本批未取到，不反推代码值，定格为外部对照缺口。
