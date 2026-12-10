@@ -1,0 +1,31 @@
+# 网格类型图标 + 密度档量测（债台账 B11 续批）
+
+- 采集方式：offscreen-rtb；100% 缩放，96 DPI 下 1 DIP = 1 px。
+- reason=session screen DC unavailable: CopyFromScreen reported an invalid handle across 2 attempts.
+- 实测值全部来自栅格墨带 / 边界线；声明值取自代码常量，不填成实测。
+
+## 一、密度档行高（表 public.demo_order，5 列）
+
+| 档位声明 (DIP) | 行内高实测 (px) | 行间距 pitch (px) | 行内高差 | 判定 | 单元格墨高 (px) |
+| --- | --- | --- | --- | --- | --- |
+| 24 | 24.0 | 25.0 | 0.0 | 一致 | 10.0 |
+| 28 | 28.0 | 29.0 | 0.0 | 一致 | 10 |
+| 32 | 32.0 | 33.0 | 0.0 | 一致 | 10 |
+| 36 | 36.0 | 37.0 | 0.0 | 一致 | 10.0 |
+
+行间距 pitch = 行内高 + 1 px 边框线；行内高逐档跟随设置值。
+
+## 二、表头类型图标（栅格墨框）
+
+- 声明：类型字形字号 9 DIP，图标槽 12 DIP（槽未上漆，栅格不可见）。
+
+| 帧 | 期望列（类型 → 字形） | 候选字形簇数 | 字形墨框中位 宽×高 (px) | 表头标签墨高 (px) |
+| --- | --- | --- | --- | --- |
+| types-event.png | id bigint #、customer_id bigint #、kind text A、payload jsonb {}、at timestamptz ◷ | 4 | 6.0×7.0 | 11.0 |
+| types-event-sql.png | id bigint #、kind text A、at timestamptz ◷、payload jsonb {} | 4 | 5.5×7.0 | 10.0 |
+| types-users.png | id bigint #、name text A、email text A、status text A、is_active boolean ◑、created_at timestamptz ◷ | 5 | 6×7 | 10 |
+| types-users-sql.png | id bigint #、name text A、is_active boolean ◑、created_at timestamptz ◷ | 4 | 5.0×5.5 | 11.0 |
+
+## 三、未闭环项
+- DG 2026.3 网格绝对像素（行高 / 表头 / 图标槽外部对照）本批未取到，留作外部对照缺口，不反推代码值。
+- bytea ▣ 字形本批样本表未纳入；映射口径见 ResultGridView.Rendering.cs TypeGlyph。

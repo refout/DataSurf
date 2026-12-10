@@ -1,8 +1,8 @@
 # #38 整体像素复核收官报告（最终对账总表）
 
-- 复核日期：2026-12-11（B11 网格 100% 同框基线帧补采批次；此前批次：X2/X3 行高口径裁定、200% 档帧与图标 slot 线性证据）
-- 基线：`origin/main` = `dc22d22`（`chore(i18n): 全量对账中英词条并接入非阻断对账守卫 (#242)`）；首次对账基线 `fd249e9`
-- 工作树：`DataSurf-wt3/grid-baseline`，分支 `evidence/grid-baseline-frame`
+- 复核日期：2026-12-11（B11 网格 100% 同框基线帧补采批次；续批补网格类型图标与四档密度行高；此前批次：X2/X3 行高口径裁定、200% 档帧与图标 slot 线性证据）
+- 基线：本批续批 `origin/main` = `11b937f`（`evidence(ui): 补采网格 100% 同框基线帧并部分闭环 B11 (#243)`）；上一基线 `dc22d22`（`chore(i18n): 全量对账中英词条并接入非阻断对账守卫 (#242)`）；首次对账基线 `fd249e9`
+- 工作树：基线批 `DataSurf-wt3/grid-baseline`（`evidence/grid-baseline-frame`）；续批 `DataSurf-wt3/grid-density`（`evidence/grid-density-icons`）
 - 方法：**只读对账**。逐个读取仓内已归档的 `artifacts/**/measurements.txt`、`artifacts/**/*.detail.txt`、`docs/evidence-*.md`、`artifacts/pixel-review-38/review.md`、`artifacts/evidence-debt-41/debt.md`，把声明口径（代码常量 / Palette / Tokens / 设计文档）与最新实测值逐项比对；本批次补采网格 100% 同框基线帧并量表头 / 数据行高 / 行内图标，未改产品或测试代码，发现差异只登记不修。
 - 状态口径（四选一，不含「大致」「基本一致」类表述）：
   - **已复核一致**：像素带或无头回读值与声明口径一致；几何容差 ±1px、颜色取色容差 ΔE≤3，超出即记差异。
@@ -121,7 +121,9 @@
 | --- | --- | --- | --- | --- |
 | 网格数据行高（100% 同框基线） | `ResultGridView.RowHeight=28`（`ResultGridView.cs:51`；`UiSettings.GridRowHeight` 默认 28、可配置 20–60） | 100% 帧边界到边界行内高中位 28.0px；文字中心 pitch 中位 27.5px（±1px 内）（`artifacts/grid-baseline/measurements.txt`、`geometry.txt`） | 无 | 已复核一致 |
 | 网格表头行高 | `ResultGridView.BaseHeaderHeight=26`（`ResultGridView.cs:56`；`EffectiveHeaderHeight` :71） | 无头回读 headerHeight=26.0（既有 `artifacts/parity-interaction/grid-geometry/postgres/grid-geometry-light.detail.txt`）；栅格观察带 146–177 共 32px，上下留白未界定，未按 32 记差异 | 栅格净高未独立界定 | 已复核一致（回读 26.0；观察带含留白，见 measurements.txt 说明） |
-| 网格行内图标（类型图标 / 排序箭头 / 漏斗） | 图标槽 `HeaderIconMetrics.IconBoxSize=12`、字形字号 `IconGlyphFontSize=16`（`HeaderIconMetrics.cs:16,22`）；槽只定点击热区、不上漆 | 表头排序/漏斗字形墨框 12×8（2 簇）、行号数字字形 7×10（4 簇）已量；探针表无类型列，正文类型图标未入帧；槽尺寸栅格不可见（`artifacts/grid-baseline/measurements.txt`、`geometry.txt`） | 正文类型图标缺样本列 | 仍未采集（表头字形已量；正文类型图标、三档密度行高待含类型列样本帧） |
+| 表头排序 / 漏斗字形与行号数字 | 图标槽 `HeaderIconMetrics.IconBoxSize=12`、字形字号 `IconGlyphFontSize=16`（`HeaderIconMetrics.cs:16,22`）；槽只定点击热区、不上漆 | 基线帧表头排序/漏斗字形墨框 12×8（2 簇）、行号数字字形 7×10（4 簇）已量；槽尺寸栅格不可见（`artifacts/grid-baseline/measurements.txt`、`geometry.txt`） | 槽未上漆 | 已复核一致 |
+| 网格类型图标（表头类型字形） | 类型字形字号 `BaseTypeGlyphFontSize=9`、图标槽 `IconBoxSize=12`（`ResultGridView.Rendering.cs:22-53`、`HeaderIconMetrics.cs:13`）；槽只定点击热区、不上漆 | 类型样本帧 `public.demo_event`（id/customer_id bigint `#`、kind text `A`、payload jsonb `{}`、at timestamptz `◷`）与 `public.users`（is_active boolean `◑`），外加两条投影查询帧；表头候选字形墨框中位 5.5–6×7px，表头标签墨高 10–11px（`artifacts/grid-density/measurements.txt`、`geometry.txt`） | 槽未上漆，栅格不可见；右缘截断列字形只见碎片 | 已复核一致 |
+| 网格密度档行高 24/28/32/36 | `UiSettings.GridRowHeight` 档位 24/28/32/36（`SettingsWindow.GridExport.cs:46`）；默认 28、clamp 20–60 | `public.demo_order` 逐档开窗：行内高实测 24.0 / 28.0 / 32.0 / 36.0px，与声明逐档差 0；行间距 pitch = 行内高 +1px 边框；单元格墨高恒 10px，字号不随行高变（`artifacts/grid-density/measurements.txt`、`geometry.txt`） | 无 | 已复核一致 |
 
 ## 3. 仍未采集清单（含原因与补采条件）
 
@@ -146,7 +148,7 @@
 | U11 | 200% 档树行高帧 | `artifacts/zoom-200-iconslot/measurements.txt`：200% pitch 47.0px（预期 48px，±1px） | 已复核一致，见 §2.9 |
 | X2 | 树行高代码基值文档过时 | `artifacts/row-height-conflicts/measurements.txt`：代码 `SchemaTree.BaseRowHeight=24`（`SchemaTree.cs:40`、`App.axaml:93-94`），设计值 expUI `Tree.rowHeight=24`，100% 实测 24.2px、三态 bandHeight=24px；旧 `tree-probe` minHeight=28.0 为 #184 前快照 | 已复核一致；`ui-tokens.md` 陈旧 28 口径已回改，见 §4 X2 |
 | X3 | 网格数据行高：代码 28 vs 既有实测 24 | `artifacts/row-height-conflicts/measurements.txt`：代码 `ResultGridView.RowHeight=28`（`ResultGridView.cs:51`，`UiSettings.GridRowHeight` 默认 28、可配置 20–60），本应用回读 rowHeight=28.0 与代码一致；「行 24」为 2026.2 DG 历史基线，2026.3 帧未量测 | 代码侧已复核一致；DG 目标 24 仍未复拍，禁止按 24 反推代码，见 §4 X3 |
-| B11 | 网格 100% 同框基线帧 | `artifacts/grid-baseline/measurements.txt`：PG 探针库 open-table 帧；数据行内高 28.0px / pitch 27.5px，表头回读 26.0，表头字形墨框 12×8、行号数字 7×10；正文类型图标与密度档行高仍缺 | 数据行高已复核一致；表头回读一致；正文类型图标挂后续含类型列样本帧，见 §2.10 |
+| B11 | 网格 100% 同框基线帧 | `artifacts/grid-baseline/measurements.txt`：PG 探针库 open-table 帧；数据行内高 28.0px / pitch 27.5px，表头回读 26.0，表头字形墨框 12×8、行号数字 7×10。`artifacts/grid-density/measurements.txt` 续批：类型样本表 `public.demo_event` / `public.users` 与两条投影查询帧，类型字形墨框中位 5.5–6×7；四档密度 24/28/32/36 行内高实测与声明差 0 | 数据行高 / 表头回读 / 表头字形 / 类型图标 / 四档密度已复核一致；仅余 DG 2026.3 网格绝对像素外部对照与 bytea 字形样本，见 §2.10 与 B11 台账行 |
 
 ## 4. 口径冲突清单（需裁定 / 回改）
 
@@ -161,7 +163,8 @@
 - #240 批次未触碰 `src/`、`tests/`、`tools/`；`artifacts/` 仅新增 `row-height-conflicts/` 裁定取证目录；既有证据目录的 PNG / measurements 未覆盖。
 - 菜单收口批（#241）改动 `src/DataSurf.Desktop/Shell/Chrome/MenuStyles.cs`、菜单无头测试、菜单自检、`tools/run-menu-popup.ps1`、`tools/measure_menu_popup.py` 与 `artifacts/menu-popup/`；`Tokens.cs`、`Palette.cs` 既有色值未改，设置页 / 按钮 / 页签 / 分割条 / 间距样式 / 树 / 连接对话框测试钩子未碰。
 - 本批次（B11 网格基线）未触碰 `src/`、`tests/`；`tools/` 仅新增采集脚本 `capture-grid-baseline.ps1` 与量测脚本 `measure_grid_baseline.py`；`artifacts/` 仅新增 `grid-baseline/` 基线目录；既有证据目录的 PNG / measurements 未覆盖。
-- 总表状态计数（本批次回改后，按 §2 现状逐行点数）：已复核一致 36、已复核有差异（登记）4、仍未采集 11；口径冲突 0（§4 仅保留 X1 已裁定记录；X2/X3 已闭环，B11 部分闭环，见 §3.1）。
+- 续批（网格类型图标 + 四档密度）未触碰 `src/`、`tests/`；`tools/` 仅新增 `capture-grid-density.ps1` 与 `measure_grid_density.py`；`artifacts/` 仅新增 `grid-density/` 目录；`grid-baseline/`、`ui-smoke2/` 既有产物未覆盖。
+- 总表状态计数（本批次回改后，按 §2 现状逐行点数）：已复核一致 42、已复核有差异（登记）4、仍未采集 7；口径冲突 0（§4 仅保留 X1 已裁定记录；X2/X3 已闭环，B11 类型图标与四档密度已闭环，仅余 DG 2026.3 外部对照，见 §3.1）。
 - 差异项（§2.4 文本按钮三态沿用旧批次归档实测、本批未复测；§2.5 图标 slot 宽度滞后）只登记实测值与通道差；本批次未改绑任何画刷，是否改绑 `Palette` 色属按钮态色批次裁决。
 - 证据文件缺失或数值自相矛盾处，本报告记为「仍未采集」或「口径冲突」，未猜测补数；离屏 / 无头回读与真实帧实测分别标注，不混用。
 - 其他已读证据类别（网格几何 / 编辑器多行 / 菜单骨架图标列与快捷键列 / 设置页与数据源弹窗像素表 / 主窗渲染带审计）不属于 #38 视觉闭环范围，未纳入本轮总表；其结论以各自归档文档为准。
