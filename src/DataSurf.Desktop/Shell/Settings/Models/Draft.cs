@@ -42,6 +42,9 @@ internal sealed class Draft
 
     public int DefaultRowLimit { get; set; } = 500;
 
+    /// <summary>单次结果集读取行数上限；默认 20 000，硬上限 100 万，超出即截断并提示。</summary>
+    public int ResultRowLimit { get; set; } = 20_000;
+
     public int ConnectTimeoutSeconds { get; set; } = 15;
 
     public int CommandTimeoutSeconds { get; set; }
@@ -156,6 +159,7 @@ internal sealed class Draft
         CheckErrors = settings.CheckErrors,
         CheckWarnings = settings.CheckWarnings,
         DefaultRowLimit = settings.DefaultRowLimit,
+        ResultRowLimit = settings.ResultRowLimit,
         ConnectTimeoutSeconds = settings.ConnectTimeoutSeconds,
         CommandTimeoutSeconds = settings.CommandTimeoutSeconds,
         DriverDirectory = settings.DriverDirectory,
@@ -224,6 +228,7 @@ internal sealed class Draft
         settings.CheckErrors = draft.CheckErrors;
         settings.CheckWarnings = draft.CheckWarnings;
         settings.DefaultRowLimit = draft.DefaultRowLimit;
+        settings.ResultRowLimit = draft.ResultRowLimit;
         settings.ConnectTimeoutSeconds = draft.ConnectTimeoutSeconds;
         settings.CommandTimeoutSeconds = draft.CommandTimeoutSeconds;
         settings.DriverDirectory = draft.DriverDirectory;
