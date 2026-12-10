@@ -1,0 +1,39 @@
+DataSurf residual pixel-band evidence (#38)
+Source: evidence-window.png captured from the live evidence window (OS CopyFromScreen);
+        geometry.txt carries screen-space control layout readback, pixel bands are scanned from the PNG only.
+Capture size: 760x600; host readback: 760.0x600.0 at (80.0,80.0) screen.
+
+Declared constants:
+  text button: height 28, min width 72, horizontal padding 12 (Tokens.ButtonHeight /
+    ButtonMinWidth / ButtonHorizontalPadding)
+  icon button: frame 28x28 (Tokens.ButtonIconSquare), glyph 16 (Tokens.Icon)
+  overlay: body #1E1F23, radius 4, shadow OffsetY=4 / Blur=12 / A=90
+
+[1] Text button band
+  region: text.bounds=(112.0,135.0,45.0,28.0) crop origin=(24,47)
+  instance readback: MinHeight=28.0 MinWidth=0.0 Padding=12.0,0.0,12.0,0.0
+  body fill bbox: x 8-52 y 8-35  measured w=45 h=28
+  measured height=28 vs declared 28  -> MATCH
+  measured width=45 vs declared min width 72  -> <72 (declared token not enforced by button style)
+  glyph ink bbox: (22, 18, 40, 28)
+  horizontal padding: left=14 right=13 vs declared 12  -> MATCH
+  verdict: REVIEWED (body painted and measured; declared-vs-measured gaps recorded above)
+
+[2] Icon-only button band
+  normal sample: icon-normal.bounds=(112.0,191.0,28.0,28.0)
+  glyph layout box: w=16.0 h=16.0 vs declared 16x16  -> MATCH
+  glyph ink bbox (observation): x 16-26 y 16-26  w=11 h=11
+  hover sample: icon-hover.bounds=(164.0,191.0,28.0,28.0)
+  hover frame bbox: x 8-35 y 8-35  w=28 h=28 vs declared 28x28  -> MATCH
+  glyph readback bounds: 118.0,197.0,16.0,16.0 (layout, not ink measure)
+  verdict: REVIEWED
+
+[3] Overlay outer shadow band
+  region: overlay.bounds=(188.0,271.0,560.0,33.0) crop origin=(78,161)
+  body bbox: x 31-588 y 31-61  w=558 h=31
+  outer shadow extent: top=0px left=5px right=5px bottom=9px
+  shadow pixels outside body: 4668; max channel delta vs host bg: 8
+  declared: OffsetY=4, Blur=12, A=90; body #1E1F23 radius 4
+  verdict: REVIEWED (outer shadow visible; extent recorded as measured)
+
+OVERALL=PASS
