@@ -842,7 +842,7 @@
 - 截图目录 `artifacts/ui-gridfix/`：网格与浮层各 100 / 125 / 150 / 200% × 浅色 / 深色；浮层边距标注图 `filter-dark-100-annotated.png`。
 - 未达标 / 待办：
   - DataGrip 同位叠对比图：执行环境未安装 DataGrip，无参考截图可叠，待主桌面采集 DataGrip 同位置画面后补叠。
-  - 按钮五态（普通 / 悬停 / 按下 / 选中 / 禁用）未逐态出静态截图；禁用态由 FluentAvalonia 主题禁用色 + 边框区分，未只降透明度。常态 / 按下 / 禁用三态色带已在 `docs/evidence-button-minwidth.md` 实测登记，文本按钮态画刷未绑定 `Palette` 的映射差异仍挂起；悬停 / 选中态未采。
+  - 按钮悬停 / 按下 / 禁用三态已在文本按钮链接 `Palette` 画刷并像素复核（悬停 `#232528`、按下 `#26303D`、禁用前景 `#9A9EA6`，差 0，见 `docs/evidence-button-tristate.md`）；常态 / 按下 / 禁用色带历史实测见 `docs/evidence-button-minwidth.md`。选中态仍未接线或出静态截图，浅色三态未重复采样。
 - 待修（2026.3 实拍对照）：列头右键菜单条目集未对齐（实拍 7 项 vs repo 17 项，多出 10 项来源为推测待裁、「管理列」仍置灰），见 §5.4 第 2 条；设置树多出独立 Diagnostics 分类，见 §5.4 第 6 条；主题选项未做 Islands 族命名对照，见 §5.4 第 7 条。
 
 > **待回改（缩放 90 档，另一 PR 进行中）**：当前代码 `UiScale.Levels = [100,125,150,200]`、`MinPercent=100`，90 被钳到 100；产品侧拟补 90 档（90 仍钳到 100）。该代码 PR 合入后，本节档位矩阵与 §4.1「四档」表述需按新 Levels 回改；本 PR 不改动档位结论。口径冲突见 `artifacts/evidence-debt-41/debt.md` C1、`artifacts/zoom-34/measurements.txt`。

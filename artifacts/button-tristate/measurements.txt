@@ -1,0 +1,36 @@
+DataSurf text button hover / pressed / disabled brush fix evidence
+Source: real-window OS CopyFromScreen capture; geometry.txt carries screen-space
+        control readback, pixel bands are scanned from the PNG only.
+
+Declared constants:
+  hover fill #232528 (RowHover), pressed fill #26303D (RowSelectedUnfocused),
+  disabled foreground #9A9EA6 (Muted)
+
+capture mode: offscreen-rtb
+
+[1] Text button normal
+  region: text-normal.bounds=(112.0,135.0,45.0,28.0) crop origin=(14,14)
+  instance readback: foreground=#C5C8CE A=255 background=#FFFFFF A=15
+  normal fill measured=#272729 (baseline reference; no declared fill compared)
+  normal foreground measured=#BBC8C3
+  verdict: REVIEWED (baseline recorded)
+
+[2] Text button hover
+  region: text-hover.bounds=(112.0,191.0,62.0,28.0)
+  instance readback: presenter background=#232528 A=255
+  hover fill measured=#232528 vs declared #232528  max channel delta=0
+  verdict: PASS (hover fill matches RowHover within tol 8)
+
+[3] Text button pressed
+  region: text-pressed.bounds=(112.0,247.0,62.0,28.0)
+  instance readback: presenter background=#26303D A=255
+  pressed fill measured=#26303D vs declared #26303D  max channel delta=0
+  verdict: PASS (pressed fill matches RowSelectedUnfocused within tol 8)
+
+[4] Text button disabled
+  region: text-disabled.bounds=(112.0,303.0,80.0,28.0)
+  instance readback: foreground=#9A9EA6 A=255
+  disabled foreground measured=#9A9EA6 vs declared #9A9EA6  max channel delta=0
+  verdict: PASS (disabled foreground matches Muted within tol 8)
+
+OVERALL=PASS

@@ -51,6 +51,65 @@ public sealed class ButtonSpecHeadlessTests
     }
 
     [Fact]
+    public async Task TextButtonHover_AppliesRowHoverBackground()
+    {
+        var report = await HeadlessFixture.Session.Dispatch(
+            () =>
+            {
+                EnsureTheme();
+                var (window, button) = BuildTextButton();
+                ForcePseudo(button, ":pointerover");
+                Dispatcher.UIThread.RunJobs();
+                var presenter = Presenter(button);
+                return new { Window = window, Background = presenter?.Background, Foreground = button.Foreground };
+            },
+            CancellationToken.None);
+
+        Assert.True(ReferenceEquals(Palette.RowHover, report.Background), "文本按钮悬停底色未应用 RowHover 画刷");
+        Assert.True(ReferenceEquals(Palette.TextStrong, report.Foreground), "文本按钮悬停前景未应用 TextStrong 画刷");
+    }
+
+    [Fact]
+    public async Task TextButtonPressed_AppliesRowSelectedUnfocusedBackground()
+    {
+        var report = await HeadlessFixture.Session.Dispatch(
+            () =>
+            {
+                EnsureTheme();
+                var (window, button) = BuildTextButton();
+                ForcePseudo(button, ":pressed");
+                ForcePseudo(button, ":pointerover");
+                Dispatcher.UIThread.RunJobs();
+                var presenter = Presenter(button);
+                return new { Window = window, Background = presenter?.Background, Foreground = button.Foreground };
+            },
+            CancellationToken.None);
+
+        Assert.True(ReferenceEquals(Palette.RowSelectedUnfocused, report.Background), "文本按钮按下底色未应用 RowSelectedUnfocused 画刷");
+        Assert.True(ReferenceEquals(Palette.TextStrong, report.Foreground), "文本按钮按下前景未应用 TextStrong 画刷");
+    }
+
+    [Fact]
+    public async Task TextButtonDisabled_MutedForeground()
+    {
+        var report = await HeadlessFixture.Session.Dispatch(
+            () =>
+            {
+                EnsureTheme();
+                var (window, button) = BuildTextButton();
+                button.IsEnabled = false;
+                Dispatcher.UIThread.RunJobs();
+                var presenter = Presenter(button);
+                return new { Window = window, Foreground = button.Foreground, PresenterForeground = presenter?.Foreground };
+            },
+            CancellationToken.None);
+
+        Assert.True(ReferenceEquals(Palette.Muted, report.Foreground), "文本按钮禁用前景未应用 Muted 画刷");
+        Assert.True(ReferenceEquals(Palette.Muted, report.PresenterForeground),
+            "文本按钮禁用 presenter 前景未应用 Muted 画刷（主题半透明白前景未被覆盖）");
+    }
+
+    [Fact]
     public async Task IconButton_IsSquare28_ContentCentered()
     {
         var report = await HeadlessFixture.Session.Dispatch(

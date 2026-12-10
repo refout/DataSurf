@@ -45,6 +45,12 @@ internal sealed partial class SelfCheckRunner
                 return;
             }
 
+            if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DS_UI_TRISTATE")))
+            {
+                await DataSurf.Desktop.SelfChecks.Shell.Evidence.ButtonTristateEvidenceSelfCheck.RunAsync(window, desktop);
+                return;
+            }
+
             if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DS_UI_MINWIDTH")))
             {
                 await DataSurf.Desktop.SelfChecks.Shell.Evidence.ButtonMinWidthEvidenceSelfCheck.RunAsync(window, desktop);

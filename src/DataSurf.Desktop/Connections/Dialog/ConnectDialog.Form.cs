@@ -423,13 +423,22 @@ internal sealed partial class ConnectDialog : Window
         });
         Styles.Add(new Style(x => x.OfType<Button>().Class("dlg-link").Class(":pointerover"))
         {
-            Setters = { new Setter(Button.ForegroundProperty, Palette.TextStrong) },
+            Setters =
+            {
+                new Setter(Button.ForegroundProperty, Palette.TextStrong),
+                // 全局文本按钮悬停浅底不接管链接：链接悬停保持透明底，只换前景与下划线。
+                new Setter(Button.BackgroundProperty, Brushes.Transparent),
+            },
         });
         Styles.Add(new Style(
             x => x.OfType<Button>().Class("dlg-link").Class(":pointerover")
                 .Template().OfType<ContentPresenter>().Name("PART_ContentPresenter"))
         {
-            Setters = { new Setter(ContentPresenter.ForegroundProperty, Palette.TextStrong) },
+            Setters =
+            {
+                new Setter(ContentPresenter.ForegroundProperty, Palette.TextStrong),
+                new Setter(ContentPresenter.BackgroundProperty, Brushes.Transparent),
+            },
         });
         Styles.Add(new Style(x => x.OfType<Button>().Class("dlg-link").Class(":pointerover").Descendant().OfType<TextBlock>())
         {
