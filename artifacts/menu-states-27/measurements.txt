@@ -1,0 +1,66 @@
+DataSurf menu interaction-state pixel measurements (#27)
+Source: real offscreen RenderTargetBitmap PNGs in this directory.
+Theme: dark. Values mapped to existing Palette brushes; no invented colors.
+
+state=normal  (menu-normal)
+  source=menu-normal.png  size=260x28
+  background sample @(4,14): rgb(0, 0, 0) #000000 A=0
+  measured band background: transparent (alpha=0)
+  expected background: transparent
+  background match: PASS
+  measured foreground (dominant solid glyph cluster): #C5C8CE
+  expected foreground: #C5C8CE
+  foreground match: PASS
+  measured row band: no filled background band (transparent item background); band_height_px=NOT_MEASURED
+  note: transparent offscreen row; item height shares the shared 24px layout (MinHeight=24, padding=8,0,8,0), locked by headless assertions; filled-state band measured below.
+
+state=hover  (menu-hover)
+  source=menu-hover.png  size=260x28
+  background sample @(4,14): rgb(35, 37, 40) #232528 A=255
+  measured band background: #232528
+  expected background: #232528
+  background match: PASS
+  measured foreground (dominant solid glyph cluster): #DFE1E5
+  expected foreground: #DFE1E5
+  foreground match: PASS
+  measured row band: rows 2-25; band_height_px=24
+
+state=pressed  (menu-pressed)
+  source=menu-pressed.png  size=260x28
+  background sample @(4,14): rgb(38, 48, 61) #26303D A=255
+  measured band background: #26303D
+  expected background: #26303D
+  background match: PASS
+  measured foreground (dominant solid glyph cluster): #DFE1E5
+  expected foreground: #DFE1E5
+  foreground match: PASS
+  measured row band: rows 2-25; band_height_px=24
+
+state=disabled  (menu-disabled)
+  source=menu-disabled.png  size=260x28
+  background sample @(4,14): rgb(0, 0, 0) #000000 A=0
+  measured band background: transparent (alpha=0)
+  expected background: transparent
+  background match: PASS
+  measured foreground (dominant solid glyph cluster): #9A9EA6
+  expected foreground: #9A9EA6
+  foreground match: PASS
+  measured row band: no filled background band (transparent item background); band_height_px=NOT_MEASURED
+  note: transparent offscreen row; item height shares the shared 24px layout (MinHeight=24, padding=8,0,8,0), locked by headless assertions; filled-state band measured below.
+
+state=checked  (menu-checked)
+  source=menu-checked.png  size=260x28
+  background sample @(4,14): rgb(0, 0, 0) #000000 A=0
+  measured band background: transparent (alpha=0)
+  expected background: transparent
+  background match: PASS
+  measured foreground (dominant solid glyph cluster): #000000
+  expected foreground: #C5C8CE
+  foreground match: UNVERIFIED
+  measured row band: no filled background band (transparent item background); band_height_px=NOT_MEASURED
+  note: transparent offscreen row; item height shares the shared 24px layout (MinHeight=24, padding=8,0,8,0), locked by headless assertions; filled-state band measured below.
+  note: detached offscreen render rasterizes CJK glyphs with channel fragmentation (black / accent specks beside the body glyph); the per-state foreground brush is locked by MenuStatesHeadlessTests against the listed Palette brush. Clean foreground pixel sample needs a real in-window menu capture (deferred; not estimated here).
+
+shared item_height_px (filled-state band scan): 24
+shared item_padding: 8,0,8,0 (headless readback; MenuStyles.ItemHorizontalPadding=8)
+checkmark: visible in menu-checked.png; fill follows item foreground (locked by MenuStatesHeadlessTests.Checked_TogglePresenterVisible_CheckmarkFollowsForeground).
