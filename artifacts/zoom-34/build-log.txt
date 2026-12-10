@@ -1,0 +1,32 @@
+﻿  正在确定要还原的项目…
+  所有项目均是最新的，无法还原。
+  DataSurf.Architecture.Tests -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\tests\DataSurf.Architecture.Tests\bin\Debug\net11.0\DataSurf.Architecture.Tests.dll
+  DataSurf.Abstractions -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\src\DataSurf.Abstractions\bin\Debug\net11.0\DataSurf.Abstractions.dll
+  DataSurf.Sql.Structure -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\src\DataSurf.Sql.Structure\bin\Debug\net11.0\DataSurf.Sql.Structure.dll
+  DataSurf.Providers.Redis -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\src\Providers\DataSurf.Providers.Redis\bin\Debug\net11.0\DataSurf.Providers.Redis.dll
+  DataSurf.Providers.Sql.Common -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\src\Providers\DataSurf.Providers.Sql.Common\bin\Debug\net11.0\DataSurf.Providers.Sql.Common.dll
+  DataSurf.Providers.SqlServer -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\src\Providers\DataSurf.Providers.SqlServer\bin\Debug\net11.0\DataSurf.Providers.SqlServer.dll
+  DataSurf.Providers.Sqlite -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\src\Providers\DataSurf.Providers.Sqlite\bin\Debug\net11.0\DataSurf.Providers.Sqlite.dll
+  DataSurf.Providers.Postgres -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\src\Providers\DataSurf.Providers.Postgres\bin\Debug\net11.0\DataSurf.Providers.Postgres.dll
+  DataSurf.Providers.MySql -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\src\Providers\DataSurf.Providers.MySql\bin\Debug\net11.0\DataSurf.Providers.MySql.dll
+  DataSurf.Sql.Structure.Tests -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\tests\DataSurf.Sql.Structure.Tests\bin\Debug\net11.0\DataSurf.Sql.Structure.Tests.dll
+  DataSurf.Providers.SqlServer.Tests -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\tests\DataSurf.Providers.SqlServer.Tests\bin\Debug\net11.0\DataSurf.Providers.SqlServer.Tests.dll
+  DataSurf.Grid -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\src\DataSurf.Grid\bin\Debug\net11.0\DataSurf.Grid.dll
+  DataSurf.Core -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\src\DataSurf.Core\bin\Debug\net11.0\DataSurf.Core.dll
+  DataSurf.ContractTests -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\tests\DataSurf.ContractTests\bin\Debug\net11.0\DataSurf.ContractTests.dll
+  DataSurf.Workspace -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\src\DataSurf.Workspace\bin\Debug\net11.0\DataSurf.Workspace.dll
+  DataSurf.Core.Tests -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\tests\DataSurf.Core.Tests\bin\Debug\net11.0\DataSurf.Core.Tests.dll
+  DataSurf.Providers.MySql.Tests -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\tests\DataSurf.Providers.MySql.Tests\bin\Debug\net11.0\DataSurf.Providers.MySql.Tests.dll
+  DataSurf.Editor -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\src\DataSurf.Editor\bin\Debug\net11.0\DataSurf.Editor.dll
+  DataSurf.Agent -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\src\DataSurf.Agent\bin\Debug\net11.0\DataSurf.Agent.dll
+  DataSurf.Desktop -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\src\DataSurf.Desktop\bin\Debug\net11.0\DataSurf.Desktop.dll
+  DataSurf.Ui.Tests -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\tests\DataSurf.Ui.Tests\bin\Debug\net11.0\DataSurf.Ui.Tests.dll
+  DataSurf.Ui.Headless.Tests -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\tests\DataSurf.Ui.Headless.Tests\bin\Debug\net11.0\DataSurf.Ui.Headless.Tests.dll
+  DataSurf.Desktop.SelfChecks -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\src\DataSurf.Desktop.SelfChecks\bin\Debug\net11.0\DataSurf.Desktop.SelfChecks.dll
+  DataSurf -> C:\Users\hale\IdeaProjects\DataSurf-wt3\e-evidence\src\DataSurf\bin\Debug\net11.0\DataSurf.dll
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:55.46
