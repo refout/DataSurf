@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DataSurf.Abstractions;
 using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Connections.Dialog;
@@ -32,6 +33,10 @@ internal sealed partial class ConnectDialog
     private StackPanel? _schemaTreeHost;
     private TextBox? _schemaSearch;
     private TextBlock? _schemaTemplateHint;
+    private DockPanel? _schemaToolbar;
+    private Avalonia.Controls.Grid? _patternRow;
+    private Avalonia.Controls.Grid? _filterRow;
+    private TextBlock? _schemaUnavailableHint;
 
     private readonly TextBox _schemasPattern = new()
     {
@@ -48,15 +53,31 @@ internal sealed partial class ConnectDialog
     private bool SchemasKnown =>
         _initialSchemas is not null || _databases is not null || _schemaLoader is not null;
 
+    private ProviderDescriptor? CurrentProvider =>
+        _providers.Count == 0
+            ? null
+            : _providers[Math.Clamp(_providerBox.SelectedIndex, 0, _providers.Count - 1)];
+
+    /// <summary>
+    /// 当前驱动是否提供按架构勾选：声明了 Metadata 或 SchemaBrowse 的关系库支持；
+    /// 未声明这两个能力位的键值型驱动不模拟架构树，置灰底部字段并给出只读提示。
+    /// </summary>
+    private bool SupportsSchemaSelection =>
+        CurrentProvider?.Has(Capabilities.Metadata) == true
+        || CurrentProvider?.Has(Capabilities.SchemaBrowse) == true;
+
     private ScrollViewer BuildSchemasPage()
     {
         var toolbar = BuildSchemaToolbar();
+        _schemaToolbar = toolbar;
         _schemaTreeHost = new StackPanel { Spacing = 0 };
         BuildSchemaTree();
         RenderSchemaTree();
 
         var patternRow = BuildFilterRow(Ui.T("Schemas Pattern Label"), _schemasPattern);
         var filterRow = BuildFilterRow(Ui.T("Schemas Object Filter Label"), _objectFilter);
+        _patternRow = patternRow;
+        _filterRow = filterRow;
 
         // 底部条：架构模式 / 对象筛选器两行，内边距 8/12/8/12（schemas.md DataSourceSchemasPanel:179-182）。
         var bottomBar = new Border
@@ -67,16 +88,51 @@ internal sealed partial class ConnectDialog
             Child = new StackPanel { Spacing = 8, Children = { patternRow, filterRow } },
         };
 
+        _schemaUnavailableHint = Note(Ui.T("Schemas Unsupported Hint"));
+
         var panel = new StackPanel { Spacing = 12, Margin = new Thickness(16) };
         panel.Children.Add(toolbar);
         panel.Children.Add(_schemaTreeHost);
+        panel.Children.Add(_schemaUnavailableHint);
         panel.Children.Add(bottomBar);
+
+        ApplySchemaAvailability();
 
         return new ScrollViewer
         {
             Content = panel,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
         };
+    }
+
+    /// <summary>按当前驱动能力刷新架构树、工具条、底部字段与只读提示的可见/禁用态。</summary>
+    private void ApplySchemaAvailability()
+    {
+        var supported = SupportsSchemaSelection;
+        if (_schemaToolbar is not null)
+        {
+            _schemaToolbar.IsVisible = supported;
+        }
+
+        if (_schemaTreeHost is not null)
+        {
+            _schemaTreeHost.IsVisible = supported;
+        }
+
+        if (_patternRow is not null)
+        {
+            _patternRow.IsEnabled = supported;
+        }
+
+        if (_filterRow is not null)
+        {
+            _filterRow.IsEnabled = supported;
+        }
+
+        if (_schemaUnavailableHint is not null)
+        {
+            _schemaUnavailableHint.IsVisible = !supported;
+        }
     }
 
     // ---------------- 工具条 ----------------

@@ -370,4 +370,190 @@ public sealed class ConnectDialogSchemasHeadlessTests
         Assert.Contains("db:" + DefaultDb, report.visible);
         Assert.Contains("db:" + DefaultDb + ":other", report.visible);
     }
+
+    private static ConnectDialog CreateDialogForProviders(
+        ProviderDescriptor[] providers,
+        string defaultProvider,
+        ConnectionProfile? last = null,
+        IReadOnlyList<string>? schemas = null,
+        IReadOnlyList<string>? hidden = null,
+        IReadOnlyList<string>? databases = null,
+        string? currentDatabase = null,
+        Func<string, Task<IReadOnlyList<string>>>? loader = null)
+    {
+        return new ConnectDialog(
+            providers,
+            defaultProvider,
+            last,
+            existingNames: null,
+            title: "headless",
+            submitText: "保存",
+            schemas,
+            hidden,
+            savePassword: true,
+            databases,
+            currentDatabase,
+            loader);
+    }
+
+    [Fact]
+    public async Task KeyValueProvider_HidesSchemaTree_DisablesFields_ShowsHint()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var providers = new[]
+                {
+                    new ProviderDescriptor("redis", "Redis", Capabilities.Query | Capabilities.KeyValue),
+                };
+                var dialog = CreateDialogForProviders(
+                    providers,
+                    "redis",
+                    schemas: new[] { "db0" },
+                    databases: null,
+                    currentDatabase: null);
+
+                return new
+                {
+                    Supported = dialog.SupportsSchemaSelectionForTest,
+                    ToolbarVisible = dialog.SchemaToolbarVisibleForTest,
+                    TreeVisible = dialog.SchemaTreeHostVisibleForTest,
+                    PatternEnabled = dialog.SchemaPatternRowEnabledForTest,
+                    FilterEnabled = dialog.SchemaFilterRowEnabledForTest,
+                    HintVisible = dialog.SchemaUnavailableHintForTest?.IsVisible == true,
+                    HintText = dialog.SchemaUnavailableHintForTest?.Text,
+                };
+            },
+            CancellationToken.None);
+
+        Assert.False(report.Supported);
+        Assert.False(report.ToolbarVisible);
+        Assert.False(report.TreeVisible);
+        Assert.False(report.PatternEnabled);
+        Assert.False(report.FilterEnabled);
+        Assert.True(report.HintVisible);
+        Assert.False(string.IsNullOrWhiteSpace(report.HintText));
+    }
+
+    [Fact]
+    public async Task RelationalProvider_KeepsSchemaTree_EnablesFields_HidesHint()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var providers = new[]
+                {
+                    new ProviderDescriptor("postgres", "PostgreSQL", Capabilities.Metadata),
+                };
+                var dialog = CreateDialogForProviders(
+                    providers,
+                    "postgres",
+                    schemas: new[] { "public" },
+                    databases: new[] { DefaultDb },
+                    currentDatabase: DefaultDb);
+
+                return new
+                {
+                    Supported = dialog.SupportsSchemaSelectionForTest,
+                    ToolbarVisible = dialog.SchemaToolbarVisibleForTest,
+                    TreeVisible = dialog.SchemaTreeHostVisibleForTest,
+                    PatternEnabled = dialog.SchemaPatternRowEnabledForTest,
+                    FilterEnabled = dialog.SchemaFilterRowEnabledForTest,
+                    HintVisible = dialog.SchemaUnavailableHintForTest?.IsVisible == true,
+                };
+            },
+            CancellationToken.None);
+
+        Assert.True(report.Supported);
+        Assert.True(report.ToolbarVisible);
+        Assert.True(report.TreeVisible);
+        Assert.True(report.PatternEnabled);
+        Assert.True(report.FilterEnabled);
+        Assert.False(report.HintVisible);
+    }
+
+    [Fact]
+    public async Task EditedValues_FlowIntoProfile_AndReopenRestores()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var first = CreateDialog(
+                    schemas: new[] { "public", "orders", "logs" },
+                    databases: new[] { DefaultDb },
+                    currentDatabase: DefaultDb);
+                first.SchemasPatternFieldForTest.Text = "public,orders";
+                first.ObjectFilterFieldForTest.Text = "active";
+                first.SetSchemaCheckForTest("orders", false);
+                var hidden = first.HiddenSchemasForTest;
+
+                var profile = first.ProfileForTest()!;
+
+                var reopened = CreateDialogForProviders(
+                    new[] { new ProviderDescriptor("postgres", "PostgreSQL", Capabilities.Metadata) },
+                    "postgres",
+                    last: profile,
+                    schemas: new[] { "public", "orders", "logs" },
+                    hidden: hidden,
+                    databases: new[] { DefaultDb },
+                    currentDatabase: DefaultDb);
+
+                return new
+                {
+                    profile.SchemasPattern,
+                    profile.ObjectFilter,
+                    ReopenedPattern = reopened.SchemasPatternFieldForTest.Text,
+                    ReopenedFilter = reopened.ObjectFilterFieldForTest.Text,
+                    OrdersState = reopened.SchemaNodeForTest("orders")!.CheckState,
+                };
+            },
+            CancellationToken.None);
+
+        Assert.Equal("public,orders", report.SchemasPattern);
+        Assert.Equal("active", report.ObjectFilter);
+        Assert.Equal("public,orders", report.ReopenedPattern);
+        Assert.Equal("active", report.ReopenedFilter);
+        Assert.False(report.OrdersState);
+    }
+
+    [Fact]
+    public async Task Cancel_LeavesDraftProfile_Unpolluted()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var seed = new ConnectionProfile(
+                    "postgres",
+                    "探针库",
+                    "Host=localhost;Database=probe",
+                    SchemasPattern: "public",
+                    ObjectFilter: "old");
+                var dialog = CreateDialogForProviders(
+                    new[] { new ProviderDescriptor("postgres", "PostgreSQL", Capabilities.Metadata) },
+                    "postgres",
+                    last: seed,
+                    schemas: new[] { "public" },
+                    databases: new[] { DefaultDb },
+                    currentDatabase: DefaultDb);
+
+                // 只改控件，不点 Apply/OK：草稿 Profile 不应被编辑值污染。
+                dialog.SchemasPatternFieldForTest.Text = "orders";
+                dialog.ObjectFilterFieldForTest.Text = "dirty";
+
+                var draft = dialog.SelectedDraftForTest!;
+                return new
+                {
+                    DraftPattern = draft.Profile.SchemasPattern,
+                    DraftFilter = draft.Profile.ObjectFilter,
+                };
+            },
+            CancellationToken.None);
+
+        Assert.Equal("public", report.DraftPattern);
+        Assert.Equal("old", report.DraftFilter);
+    }
 }

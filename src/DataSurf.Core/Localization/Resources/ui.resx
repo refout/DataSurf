@@ -4143,6 +4143,9 @@
   <data name="Schemas Empty">
     <value>No schemas available.</value>
   </data>
+  <data name="Schemas Unsupported Hint">
+    <value>This driver does not support selecting schemas; the tree shows all its namespaces.</value>
+  </data>
   <data name="Connect Dialog Data Source">
     <value>Data Source</value>
   </data>
