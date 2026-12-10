@@ -1,0 +1,25 @@
+capture=offscreen-rtb
+dc-attempts=2
+conn=Host=10.0.0.10;Port=54321;Username=postgres;Password=88888888;Database=datasurf_probe
+capturedAt=2026-12-11 05:51:13
+frame-source=DS_UI_SHOT host-window RenderTargetBitmap (grid body attached to main window)
+
+frame=types-event.png open=public/demo_event declaredRowHeight=28 frameExists=True timedOut=False exit=0
+  note=表 public.demo_event：id bigint# / customer_id bigint# / kind text A / payload jsonb {} / at timestamptz ◷
+frame=types-event-sql.png sql=select id, kind, at, payload from demo_event order by id declaredRowHeight=28 frameExists=True timedOut=False exit=0
+  note=查询帧（demo_event 投影列）：id bigint# / kind text A / at timestamptz ◷ / payload jsonb {}
+frame=types-users.png open=public/users declaredRowHeight=28 frameExists=True timedOut=False exit=0
+  note=表 public.users：id bigint# / name text A / email text A / status text A / is_active boolean ◑ / created_at timestamptz ◷
+frame=types-users-sql.png sql=select id, name, is_active, created_at from users order by id declaredRowHeight=28 frameExists=True timedOut=False exit=0
+  note=查询帧（users 投影列）：id bigint# / name text A / is_active boolean ◑ / created_at timestamptz ◷
+frame=density-24.png open=public/demo_order declaredRowHeight=24 frameExists=True timedOut=False exit=0
+  note=密度档 24；列 id# / customer_id# / amount numeric# / status A / created_at ◷
+frame=density-28.png open=public/demo_order declaredRowHeight=28 frameExists=True timedOut=False exit=0
+  note=密度档 28（默认档）；同上列
+frame=density-32.png open=public/demo_order declaredRowHeight=32 frameExists=True timedOut=False exit=0
+  note=密度档 32；同上列
+frame=density-36.png open=public/demo_order declaredRowHeight=36 frameExists=True timedOut=False exit=0
+  note=密度档 36；同上列
+
+reason=session screen DC unavailable: CopyFromScreen reported an invalid handle across 2 attempts.
+method=frames are host-window RTB renders; detached-popout caveat does not apply to the attached grid body.

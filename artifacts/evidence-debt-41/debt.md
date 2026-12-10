@@ -32,7 +32,7 @@
 | B8 | DGREF 未拍场景：Test Connection 成功/失败弹窗、设置页 Grid、Diagnostics/Logs、改动标记 + Reset to Default、Editor General 深色态 | §5.5「未拍场景」清单；连接弹窗锚点/尺寸/行距为派生实现，未对照 DG 实测几何 | 现有 smoke 链未覆盖这些场景 | 逐场景出真实窗帧并量测几何 |
 | B9 | 多列排序与 NULL 位置 | §5.5：各方言 NULL 首尾位置未测 | 未构造多列排序 + NULL 行样本 | 各方言灌入 NULL 样本，核对排序与 NULL 落点 |
 | B10 | 匹配数渲染（SUM 摘要串） | §5.5：摘要串未对照 | 未比对 DG 匹配数文案/格式 | 对照 DG 网格状态栏摘要串 |
-| B11 | 网格 100% 同框基线 + 表头/行高/图标三档 | **部分闭环（2026-12-11）**：PG 探针库 `datasurf_probe` open-table 同框帧 `artifacts/grid-baseline/open-table-after.png`；数据行内高中位 28.0px、文字 pitch 中位 27.5px（`RowHeight=28` 一致）；无头回读 header 26.0 / row 28.0（既有 grid-geometry detail）；表头排序/漏斗字形墨框 12×8（2 簇）、行号数字字形 7×10（4 簇），量测明细 `artifacts/grid-baseline/measurements.txt`、`geometry.txt` | 探针表仅 id/label 两列，正文类型图标不在帧内；三档密度（24/28/32/36）行高未量；DataGrip 2026.3 网格绝对像素仍未对照 | 含类型列样本帧补采正文类型图标墨框；需要时再分密度档量行高；DG 2026.3 同框帧另挂交互比对批 |
+| B11 | 网格 100% 同框基线 + 表头/行高/图标三档 | **基本闭环（2026-12-11 续批）**：PG 探针库 `datasurf_probe`。基线帧 `artifacts/grid-baseline/open-table-after.png`：数据行内高中位 28.0px、pitch 27.5px，表头回读 26.0，排序/漏斗字形墨框 12×8、行号数字 7×10。续批 `artifacts/grid-density/`：类型样本表 `public.demo_event`（id/customer_id bigint、kind text、payload jsonb、at timestamptz）与 `public.users`（is_active boolean），外加两条投影查询帧；表头类型字形墨框中位 5.5–6×7（声明字号 9 DIP、槽 12 DIP，槽未上漆）；四档密度（`public.demo_order`）行内高实测 24.0 / 28.0 / 32.0 / 36.0px，与声明逐档差 0，单元格墨高恒 10px；量测明细 `artifacts/grid-density/measurements.txt`、`geometry.txt` | DataGrip 2026.3 网格绝对像素（行高 / 表头 / 图标槽外部对照）仍未对照；bytea `▣` 字形本批未纳入样本 | DG 2026.3 同框帧另挂交互比对批；bytea 字形待含二进制列样本帧 |
 
 ## C. 口径冲突 / 阻塞项
 
@@ -43,6 +43,6 @@
 ## 盘点汇总
 
 - A 类（本轮视觉复核遗留）：**8 项**未采集。
-- B 类（既有未验证项）：**11 项**未采集；其中 B11 网格 100% 同框基线帧已部分闭环（数据行高 / 表头回读 / 表头字形已量，正文类型图标与密度档行高仍缺，见 B11 行）。
+- B 类（既有未验证项）：**11 项**未采集；其中 B11 网格 100% 同框基线帧已基本闭环（数据行高 / 表头回读 / 表头字形 / 类型图标 / 四档密度行高已量，仅余 DG 2026.3 外部对照与 bytea 字形样本，见 B11 行）。
 - C 类（口径冲突阻塞）：**1 项**，需产品侧决定后再补采。
 - 已闭环、不需再采的项：菜单悬停 `#232528` / 按下 `#26303D`、页签行高 28、关闭热区 16×16、溢出条目 24、分割条 4px 与常态/悬停色、浮层圆角 4、树三态 `#214283`/`#26303D`/`#232528` 与行高 24，证据路径见 `artifacts/pixel-review-38/review.md`。
