@@ -37,7 +37,7 @@ internal sealed partial class DatabaseFilterPopup : Border
 
     private readonly List<Entry> _entries;
     private readonly CheckBox _master;
-    private readonly StackPanel _rows = new() { Spacing = 4 };
+    private readonly StackPanel _rows = new() { Spacing = Tokens.IconTextGap };
     private bool _suppressEvents;
 
     /// <summary>勾选集合变化时回传当前勾选的库名；浮层保持打开，由外壳持久化并刷新树。</summary>
@@ -59,7 +59,7 @@ internal sealed partial class DatabaseFilterPopup : Border
         BorderBrush = Palette.Border;
         BorderThickness = new Thickness(1);
         CornerRadius = new CornerRadius(6);
-        Padding = new Thickness(10);
+        Padding = new Thickness(Tokens.PanelInset);
         MinWidth = 250;
         MaxHeight = 340;
 
@@ -117,7 +117,7 @@ internal sealed partial class DatabaseFilterPopup : Border
 
     private DockPanel BuildHeader()
     {
-        var panel = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
+        var panel = new DockPanel { Margin = new Thickness(0, 0, 0, Tokens.GroupGap) };
 
         var close = ToolButton("close", Ui.T("Close"), () => CloseRequested?.Invoke());
         var refresh = ToolButton("refresh", Ui.T("Refresh"), () => RefreshRequested?.Invoke());
@@ -130,7 +130,7 @@ internal sealed partial class DatabaseFilterPopup : Border
 
     private DockPanel BuildFooter()
     {
-        var panel = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
+        var panel = new DockPanel { Margin = new Thickness(0, Tokens.GroupGap, 0, 0) };
 
         // TODO(evidence)：DataGrip「添加模式」在原端是向同一棵树插入通配符节点并进入行内编辑；
         // 本浮层是扁平勾选列表，未移植行内通配符编辑，先做只读入口，不弹自造对话框。
@@ -168,7 +168,7 @@ internal sealed partial class DatabaseFilterPopup : Border
             Content = Icons.View(icon, Tokens.IconSize, Palette.Muted),
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
-            Padding = new Thickness(4),
+            Padding = new Thickness(Tokens.IconTextGap),
         };
         ToolTip.SetTip(button, tooltip);
         button.Click += (_, _) => onClick();

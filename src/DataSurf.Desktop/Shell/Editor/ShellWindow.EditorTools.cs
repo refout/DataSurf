@@ -152,12 +152,12 @@ internal sealed partial class ShellWindow
         }
 
         var close = Step("×", "关闭查找", CloseFindBar);
-        close.Margin = new Thickness(6, 0, 0, 0);
+        close.Margin = new Thickness(Tokens.GroupGap, 0, 0, 0);
 
         var firstRow = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 6,
+            Spacing = Tokens.GroupGap,
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
@@ -183,8 +183,8 @@ internal sealed partial class ShellWindow
         var replaceRow = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 6,
-            Margin = new Thickness(0, 5, 0, 0),
+            Spacing = Tokens.GroupGap,
+            Margin = new Thickness(0, Tokens.GroupGap, 0, 0),
             Children =
             {
                 new TextBlock
@@ -233,7 +233,7 @@ internal sealed partial class ShellWindow
             Background = Palette.SurfaceAlt,
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(0, 0, 0, 1),
-            Padding = new Thickness(8, 5, 8, 6),
+            Padding = new Thickness(Tokens.GroupGap, Tokens.GroupGap, Tokens.GroupGap, Tokens.GroupGap),
             IsVisible = false,
             Child = new StackPanel
             {

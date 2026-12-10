@@ -68,12 +68,12 @@ internal sealed partial class ShellWindow
         var left = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 2,
+            Spacing = Tokens.GroupGap,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        left.Children.Add(new Border { Width = 1, Height = 16, Background = Palette.Border, Margin = new Thickness(4, 0) });
+        left.Children.Add(new Border { Width = 1, Height = 16, Background = Palette.Border, Margin = new Thickness(Tokens.IconTextGap, 0) });
         left.Children.Add(BuildWindowDatabaseChip());
-        left.Children.Add(new Border { Width = 1, Height = 16, Background = Palette.Border, Margin = new Thickness(4, 0) });
+        left.Children.Add(new Border { Width = 1, Height = 16, Background = Palette.Border, Margin = new Thickness(Tokens.IconTextGap, 0) });
         left.Children.Add(IconButton("search", Ui.T("Search Everywhere Tooltip"), () =>
         {
             OpenSearch();
@@ -99,9 +99,9 @@ internal sealed partial class ShellWindow
         var right = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 2,
+            Spacing = Tokens.GroupGap,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, 8, 0),
+            Margin = new Thickness(0, 0, Tokens.GroupGap, 0),
         };
         right.Children.Add(IconButton("history", Ui.T("Execution History Tooltip"), () =>
         {
@@ -165,7 +165,7 @@ internal sealed partial class ShellWindow
         _toast.BorderBrush = Palette.Border;
         _toast.BorderThickness = new Thickness(1);
         SplitterStyles.ApplyOverlay(_toast);
-        _toast.Padding = new Thickness(12, 8);
+        _toast.Padding = new Thickness(Tokens.PanelInset, Tokens.GroupGap);
         _toast.MaxWidth = 380;
         _toast.Margin = new Thickness(0, 0, 20, 44);
         _toast.HorizontalAlignment = HorizontalAlignment.Right;
@@ -185,7 +185,7 @@ internal sealed partial class ShellWindow
         var header = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 7,
+            Spacing = Tokens.IconTextGap,
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
@@ -195,7 +195,7 @@ internal sealed partial class ShellWindow
         };
 
         var tabs = _docTabs;
-        tabs.Margin = new Thickness(6, 0, 0, 0);
+        tabs.Margin = new Thickness(Tokens.GroupGap, 0, 0, 0);
         _activeQuery = new QueryDocument
         {
             Title = "查询",
@@ -219,7 +219,7 @@ internal sealed partial class ShellWindow
         var strip = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 2,
+            Spacing = Tokens.GroupGap,
             Children = { tabs, newQuery },
         };
 
@@ -243,7 +243,7 @@ internal sealed partial class ShellWindow
         var left = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 2,
+            Spacing = Tokens.GroupGap,
             VerticalAlignment = VerticalAlignment.Center,
         };
 
@@ -264,7 +264,7 @@ internal sealed partial class ShellWindow
         var right = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 2,
+            Spacing = Tokens.GroupGap,
             VerticalAlignment = VerticalAlignment.Center,
         };
         right.Children.Add(_databaseChip);
@@ -276,7 +276,7 @@ internal sealed partial class ShellWindow
             Height = Tokens.ToolbarRowHeight,
             MinHeight = Tokens.ToolbarRowHeight,
             Background = Palette.Background,
-            Margin = new Thickness(Tokens.Space3, 0, Tokens.Space4, 0),
+            Margin = new Thickness(Tokens.GroupGap, 0, Tokens.GroupGap, 0),
             LastChildFill = false,
         };
         DockPanel.SetDock(right, Dock.Right);
@@ -301,7 +301,7 @@ internal sealed partial class ShellWindow
         var content = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 6,
+            Spacing = Tokens.IconTextGap,
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
@@ -319,8 +319,8 @@ internal sealed partial class ShellWindow
             MinHeight = 28,
             MinWidth = 92,
             MaxWidth = 220,
-            Padding = new Thickness(8, 0, 6, 0),
-            Margin = new Thickness(2, 0, 2, 0),
+            Padding = new Thickness(Tokens.GroupGap, 0, Tokens.GroupGap, 0),
+            Margin = new Thickness(Tokens.IconTextGap, 0, Tokens.IconTextGap, 0),
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalContentAlignment = HorizontalAlignment.Left,
             VerticalContentAlignment = VerticalAlignment.Center,
@@ -357,7 +357,7 @@ internal sealed partial class ShellWindow
         content.Children.Add(new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 5,
+            Spacing = Tokens.IconTextGap,
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
@@ -375,8 +375,8 @@ internal sealed partial class ShellWindow
             Height = Tokens.ToolbarControlHeight,
             MinHeight = Tokens.ToolbarControlHeight,
             MaxWidth = 228,
-            Padding = new Thickness(7, 0, 6, 0),
-            Margin = new Thickness(0, 0, 4, 0),
+            Padding = new Thickness(Tokens.GroupGap, 0, Tokens.GroupGap, 0),
+            Margin = new Thickness(0, 0, Tokens.IconTextGap, 0),
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalContentAlignment = HorizontalAlignment.Left,
             VerticalContentAlignment = VerticalAlignment.Center,
@@ -400,7 +400,7 @@ internal sealed partial class ShellWindow
         _txButton.VerticalAlignment = VerticalAlignment.Center;
         _txButton.Height = Tokens.ToolbarControlHeight;
         _txButton.MinHeight = Tokens.ToolbarControlHeight;
-        _txButton.Padding = new Thickness(6, 0, 6, 0);
+        _txButton.Padding = new Thickness(Tokens.GroupGap, 0, Tokens.GroupGap, 0);
         _txButton.FontSize = 11;
         _txButton.Background = Brushes.Transparent;
         _txButton.BorderThickness = new Thickness(0);
@@ -425,7 +425,7 @@ internal sealed partial class ShellWindow
         return new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 2,
+            Spacing = Tokens.GroupGap,
             VerticalAlignment = VerticalAlignment.Center,
             Children = { _txButton, _commitButton, _rollbackButton },
         };
@@ -471,7 +471,7 @@ internal sealed partial class ShellWindow
         var left = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 7,
+            Spacing = Tokens.GroupGap,
             VerticalAlignment = VerticalAlignment.Center,
             Children = { _statusDot, _status, _envBadge },
         };
@@ -481,7 +481,7 @@ internal sealed partial class ShellWindow
         _breadcrumb.Foreground = Palette.Faint;
         _breadcrumb.VerticalAlignment = VerticalAlignment.Center;
         _breadcrumb.TextTrimming = TextTrimming.CharacterEllipsis;
-        _breadcrumb.Margin = new Thickness(Tokens.Space4, 0, Tokens.Space3, 0);
+        _breadcrumb.Margin = new Thickness(Tokens.GroupGap, 0, Tokens.GroupGap, 0);
 
         ToolTip.SetTip(_readOnly, Ui.T("Read Only Mode"));
         AutomationProperties.SetName(_readOnly, Ui.T("Read Only Mode"));
@@ -490,12 +490,12 @@ internal sealed partial class ShellWindow
         var right = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = Tokens.Space3,
+            Spacing = Tokens.GroupGap,
             VerticalAlignment = VerticalAlignment.Center,
             Children = { _infoLabel, _breadcrumb, _readOnly },
         };
 
-        var bar = new DockPanel { Margin = new Thickness(10, 0, 12, 0) };
+        var bar = new DockPanel { Margin = new Thickness(Tokens.PanelInset, 0, Tokens.PanelInset, 0) };
         DockPanel.SetDock(right, Dock.Right);
         bar.Children.Add(right);
         bar.Children.Add(left);
@@ -520,7 +520,7 @@ internal sealed partial class ShellWindow
         var header = new Border
         {
             Height = 30,
-            Padding = new Thickness(10, 0, 8, 0),
+            Padding = new Thickness(Tokens.PanelInset, 0, Tokens.PanelInset, 0),
             Background = Palette.Surface,
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(0, 0, 0, 1),
@@ -610,7 +610,7 @@ internal sealed partial class ShellWindow
         var tools = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 4,
+            Spacing = Tokens.GroupGap,
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
@@ -664,7 +664,7 @@ internal sealed partial class ShellWindow
         var toolsRow = new Border
         {
             Height = 34,
-            Padding = new Thickness(6, 0),
+            Padding = new Thickness(Tokens.GroupGap, 0),
             BorderBrush = Palette.Border,
             BorderThickness = new Thickness(0, 0, 0, 1),
             Child = tools,
@@ -676,7 +676,7 @@ internal sealed partial class ShellWindow
         DockPanel.SetDock(filterRow, Dock.Top);
         panel.Children.Add(filterRow);
 
-        var scroll = new ScrollViewer { Content = _tree.View, Padding = new Thickness(0, 0, 0, 8) };
+        var scroll = new ScrollViewer { Content = _tree.View, Padding = new Thickness(0, 0, 0, Tokens.GroupGap) };
         var emptyState = BuildEmptyStatePanel();
         var leftHost = new AvaloniaGrid { Children = { scroll, emptyState } };
         panel.Children.Add(leftHost);
@@ -772,7 +772,7 @@ internal sealed partial class ShellWindow
         emptyNew.Click += (_, _) => AddQueryTab();
         _emptyDoc = new StackPanel
         {
-            Spacing = 10,
+            Spacing = Tokens.SectionGap,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             IsVisible = false,
@@ -909,7 +909,7 @@ internal sealed partial class ShellWindow
         var content = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 7,
+            Spacing = Tokens.IconTextGap,
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
@@ -943,7 +943,7 @@ internal sealed partial class ShellWindow
     {
         Width = 1,
         Height = 16,
-        Margin = new Thickness(4, 0),
+        Margin = new Thickness(Tokens.IconTextGap, 0),
         Background = Palette.Border,
         VerticalAlignment = VerticalAlignment.Center
     };

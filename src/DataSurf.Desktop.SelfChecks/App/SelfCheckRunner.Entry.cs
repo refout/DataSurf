@@ -81,6 +81,12 @@ internal sealed partial class SelfCheckRunner
                 return;
             }
 
+            if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DS_UI_SPACING33")))
+            {
+                await DataSurf.Desktop.SelfChecks.Shell.Spacing.SpacingSelfCheck.RunAsync(window, desktop);
+                return;
+            }
+
             await Task.Delay(1500);
 
             var gridQuickResult = await RunGridQuickChecksAsync(window, path, desktop);

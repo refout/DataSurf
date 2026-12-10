@@ -60,7 +60,7 @@ internal sealed partial class ShellWindow
         var header = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 6,
+            Spacing = Tokens.IconTextGap,
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
@@ -213,7 +213,7 @@ internal sealed partial class ShellWindow
         var header = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 7,
+            Spacing = Tokens.IconTextGap,
             VerticalAlignment = VerticalAlignment.Center,
             Children = { text },
         };

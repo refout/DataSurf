@@ -793,7 +793,7 @@ internal sealed partial class SchemaTree
         var panel = new StackPanel
         {
             Orientation = Avalonia.Layout.Orientation.Horizontal,
-            Spacing = 6,
+            Spacing = Tokens.GroupGap,
             Margin = new Avalonia.Thickness(2, 0),
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
         };
@@ -863,7 +863,7 @@ internal sealed partial class SchemaTree
         var header = new StackPanel
         {
             Orientation = Avalonia.Layout.Orientation.Horizontal,
-            Spacing = 5,
+            Spacing = Tokens.IconTextGap,
             Margin = new Avalonia.Thickness(0, 0),
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
         };
