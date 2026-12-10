@@ -11,6 +11,9 @@ namespace DataSurf.Desktop.Shell.Chrome;
 /// 项高 24、左右内边距 8 与 App.axaml 菜单基线保持一致。
 /// 状态色通过覆盖 Fluent 主题资源键注入，模板部件按 DynamicResource 消费，
 /// 主菜单、弹出上下文菜单与工具条溢出菜单走同一套解析链。
+/// 二级子菜单条目与顶层条目走同一套 <see cref="MenuItem"/> 基类布局样式；浮层容器
+/// （MenuFlyoutPresenter 与二级弹出 Border）底色 / 边框取既有浮层口径，圆角与投影沿用
+/// <see cref="SplitterStyles"/> 浮层常数。
 /// </summary>
 internal static class MenuStyles
 {
@@ -19,6 +22,9 @@ internal static class MenuStyles
 
     /// <summary>菜单项左右内边距：标题左缘与快捷键右缘各留 8px。</summary>
     internal const double ItemHorizontalPadding = 8.0;
+
+    /// <summary>浮层容器圆角（DIP）：与既有 QuickDoc / 分割条浮层 4px 口径一致。</summary>
+    internal const double OverlayRadius = Tokens.RadiusBrand;
 
     /// <summary>已挂载布局样式的应用实例；换实例时再挂一次，避免同一实例重复叠加。</summary>
     private static Application? _layoutStyleOwner;
@@ -56,6 +62,11 @@ internal static class MenuStyles
         Set(resources, "MenuFlyoutItemKeyboardAcceleratorTextForegroundDisabled", Palette.Faint);
         Set(resources, "MenuFlyoutSubItemChevronDisabled", Palette.Faint);
 
+        // 浮层容器：底色 SurfaceAlt、边框 Border，与既有 QuickDoc 浮层同一套层级；
+        // 顶层 presenter 与二级子菜单弹出 Border 都消费 MenuFlyoutPresenterBackground 资源键。
+        Set(resources, "MenuFlyoutPresenterBackground", Palette.SurfaceAlt);
+        Set(resources, "MenuFlyoutPresenterBorderBrush", Palette.Border);
+
         if (!ReferenceEquals(_layoutStyleOwner, application))
         {
             application.Styles.Add(new Style(x => x.OfType<MenuItem>())
@@ -66,6 +77,32 @@ internal static class MenuStyles
                     new Setter(MenuItem.FontSizeProperty, Tokens.FontSmall),
                     new Setter(MenuItem.ForegroundProperty, Palette.Text),
                     new Setter(MenuItem.PaddingProperty, new Thickness(ItemHorizontalPadding, 0)),
+                },
+            });
+
+            // 浮层容器：1px 边框、4 圆角；投影挂模板根 LayoutRoot Border，常数复用分割条浮层口径
+            // （OffsetY=4 / Blur=12 / 黑 A=90）。二级弹出 Border 模板未绑 BoxShadow 属性，
+            // 其投影沿用主题默认，见 docs/evidence-menu-submenu.md 边界登记。
+            application.Styles.Add(new Style(x => x.OfType<MenuFlyoutPresenter>())
+            {
+                Setters =
+                {
+                    new Setter(MenuFlyoutPresenter.BorderThicknessProperty, new Thickness(1)),
+                    new Setter(MenuFlyoutPresenter.CornerRadiusProperty, new CornerRadius(OverlayRadius)),
+                },
+            });
+            application.Styles.Add(new Style(
+                x => x.OfType<MenuFlyoutPresenter>().Template().OfType<Border>().Name("LayoutRoot"))
+            {
+                Setters =
+                {
+                    new Setter(Border.BoxShadowProperty, new BoxShadows(new BoxShadow
+                    {
+                        OffsetX = 0,
+                        OffsetY = SplitterStyles.ShadowOffsetY,
+                        Blur = SplitterStyles.ShadowBlur,
+                        Color = SplitterStyles.ShadowColor,
+                    })),
                 },
             });
             _layoutStyleOwner = application;

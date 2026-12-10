@@ -1,0 +1,33 @@
+﻿theme=dark
+capture=offscreen-rtb
+host.x=52.0
+host.y=52.0
+host.width=1000.0
+host.height=900.0
+presenter.background=#1E1F23 A=255
+presenter.radius=4.0
+presenter.shadowCount=1
+presenter.shadowOffsetY=4.0
+presenter.shadowBlur=12.0
+presenter.shadowAlpha=90
+submenu.child.bounds=n/a
+submenu.child.rel=n/a
+submenu.child.minHeight=24.0
+submenu.child.padding=8,0,8,0
+submenu.child.fontSize=12.0
+submenu.child.foreground=#C5C8CE A=255
+submenu.child.layoutRoot.background=#FFFFFF A=0
+checked.bounds=n/a
+checked.rel=n/a
+checked.foreground=#C5C8CE A=255
+checked.toggleVisible=true
+checked.checkmarkFill=none
+separator.bounds=n/a
+separator.rel=n/a
+declared.body=#1E1F23
+declared.radius=4
+declared.shadow=OffsetY=4 Blur=12 A=90
+declared.item.height=24
+declared.item.padding=8,0,8,0
+declared.item.fontSize=12
+declared.item.foreground=#C5C8CE

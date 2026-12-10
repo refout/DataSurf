@@ -1,0 +1,48 @@
+DataSurf menu submenu / checked-state / overlay container evidence (#66)
+Readback comes from geometry.txt control instance values; pixel bands are scanned
+from PNG frames only. Offscreen sample frames supplement but do not replace popup capture.
+
+Declared constants:
+  overlay body #1E1F23 (SurfaceAlt), radius 4, shadow OffsetY=4 Blur=12 A=90,
+  item height 24, padding 8,0,8,0, font 12, foreground #C5C8CE (Text).
+  Separator: no DataGrip declared spec; measured color recorded without comparison.
+
+capture mode: offscreen-rtb
+
+[1] Presenter overlay container (readback)
+  body: measured=#1E1F23 declared=#1E1F23 max channel delta=0
+  radius: measured=4.0 declared=4.0 delta=0.0
+  shadow OffsetY: measured=4.0 declared=4.0 delta=0.0
+  shadow Blur: measured=12.0 declared=12.0 delta=0.0
+  shadow Alpha: measured=90.0 declared=90.0 delta=0.0
+  shadow count: 1
+
+[2] Submenu child row (readback)
+  item height: measured=24.0 declared=24.0 delta=0.0
+  font size: measured=12.0 declared=12.0 delta=0.0
+  padding: measured=8,0,8,0 declared=8,0,8,0 delta=0
+  foreground: measured=#C5C8CE declared=#C5C8CE max channel delta=0
+
+[3] Checked item (readback)
+  foreground: measured=#C5C8CE declared=#C5C8CE max channel delta=0
+  toggle visible: true
+  checkmark fill readback: none
+  note: detached popup session did not materialize the toggle template Shape;
+        checkmark Fill binds the item Foreground in the Fluent template, locked
+        by the headless checked-state assertion.
+
+[4] Pixel bands
+  submenu row: NOT MEASURED (popup row not attached to the host visual tree;
+               host RTB frame does not paint the detached flyout body)
+  submenu sample glyph foreground: #C5C8CE (offscreen single-item frame)
+  checked item: NOT MEASURED (checked row not attached to the host visual tree)
+  checked sample glyph foreground: #C5C8CE (offscreen frame)
+  checked sample toggle-column ink: #6EA2CE (offscreen frame)
+  separator measured: #000000 (no declared spec; Fluent default retained)
+
+Residual (pixel bands pending a real attached popup / screen session):
+  - checkmark-fill-readback-detached
+  - submenu-row-pixel
+  - checked-pixel
+
+OVERALL=PASS (readback wiring matches declared; pixel residuals listed above)

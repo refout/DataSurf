@@ -36,12 +36,12 @@
 | 项目 | 声明口径（出处） | 最新实测值（出处） | 差异 | 状态 |
 | --- | --- | --- | --- | --- |
 | 菜单项高（填充态） | `MinHeight=24`；`ItemHorizontalPadding=8`（`artifacts/menu-states-27/menu-states.detail.txt`；`docs/ui-parity-plan.md` 菜单 #2） | hover/pressed 填充带 rows 2-25，band_height=24px；normal/disabled/checked 为透明行，行带未扫，无头回读 MinHeight=24（`artifacts/menu-states-27/measurements.txt`） | 常态/禁用/勾选三行透明，未扫像素行带，仅无头回读锁定 | 已复核一致 |
-| 菜单内边距 8,0,8,0 | `MenuStyles.ItemHorizontalPadding=8` | 无头回读 padding=8,0,8,0；像素内边距未单独扫带（`artifacts/menu-states-27/menu-states.detail.txt`） | 像素带未采 | 仍未采集（无头回读已锁；需真实窗帧量左右留白） |
+| 菜单内边距 8,0,8,0 | `MenuStyles.ItemHorizontalPadding=8` | 无头 + 自检回读 padding=8,0,8,0（`artifacts/menu-submenu/measurements.txt`）；像素内边距未单独扫带（弹出层未挂入宿主视觉树） | 像素带未采 | 回读已复核一致；像素左右留白仍需真实附着弹窗帧（见 U1） |
 | 菜单悬停底色 | `RowHover=#232528` | rgb(35,37,40) `#232528` A=255，background PASS；前景 `#DFE1E5` PASS（`artifacts/menu-states-27/measurements.txt`） | 无 | 已复核一致 |
 | 菜单按下底色 | `RowSelectedUnfocused=#26303D` | rgb(38,48,61) `#26303D` A=255，background PASS；前景 `#DFE1E5` PASS（`artifacts/menu-states-27/measurements.txt`） | 无 | 已复核一致 |
 | 菜单常态前景 | `Palette.Text=#C5C8CE`（`Palette.cs:16`） | normal 主导字形 `#C5C8CE` A=255，foreground PASS（`artifacts/menu-states-27/measurements.txt`） | 无 | 已复核一致 |
 | 菜单禁用前景 | `Palette.Muted=#9A9EA6`（`Palette.cs:18`） | disabled 主导字形 `#9A9EA6` A=255，foreground PASS（`artifacts/menu-states-27/measurements.txt`） | 无 | 已复核一致 |
-| 菜单勾选态前景 | 勾选前景随 `Text=#C5C8CE`；无头断言对勾跟随前景（`artifacts/menu-states-27/measurements.txt` 注） | `menu-checked.png` 主导字形采样 `#000000`，expected `#C5C8CE`，foreground UNVERIFIED；离屏 CJK 字形碎通道（同文件） | 离屏帧取不到可用前景像素 | 仍未采集（离屏光栅化碎通道；需真实展开菜单采勾选项前景与对勾图标） |
+| 菜单勾选态前景 | 勾选前景随 `Text=#C5C8CE`；对勾 `Path.Fill` 绑定 `$parent[MenuItem].Foreground`（`artifacts/menu-submenu/measurements.txt`；`docs/evidence-menu-submenu.md` §3） | 自检回读勾选项前景 `#C5C8CE A=255`，通道差 0；无头断言锁定对勾填充引用条目前景；弹窗内勾选墨框像素未采（弹出层 detached，离屏 CJK 碎通道） | 弹窗像素带未采 | 回读 / 接线已复核一致；勾选墨框像素仍需真实展开菜单帧（见 U2） |
 
 ### 2.3 光标 / 折叠标记（#28）
 
@@ -118,8 +118,8 @@
 
 | 编号 | 缺什么 | 缺口原因 | 补采条件 / 建议动作 |
 | --- | --- | --- | --- |
-| U1 | 菜单内边距像素扫带（8,0,8,0） | 离屏菜单行为透明行，未扫左右留白；无头仅回读 Padding | 真实开窗展开菜单，在 Bounds 邻域量文字左缘 / 右缘到项边界的像素距离 |
-| U2 | 菜单勾选态前景与对勾图标 | 离屏 CJK 字形光栅化碎成单通道，取不到可用前景像素 | 真实窗帧展开带勾选的菜单，采勾选项前景色与对勾字形墨框 |
+| U1 | 菜单内边距像素扫带（8,0,8,0） | #66 自检 / 无头已回读 padding=8,0,8,0；但弹出层未挂入宿主视觉树，宿主 RTB 帧不画弹出体，左右留白像素带仍未扫 | 真实开窗展开菜单，在 Bounds 邻域量文字左缘 / 右缘到项边界的像素距离 |
+| U2 | 菜单勾选态前景与对勾图标 | #66 自检回读勾选项前景 `#C5C8CE`、对勾 Fill 绑定条目前景（无头断言锁定引用一致）；弹出层 detached，离屏 CJK 碎通道，勾选墨框像素未采 | 真实窗帧展开带勾选的菜单，采勾选项前景色与对勾字形墨框 |
 | U3 | 编辑器光标可见 stroke（颜色 / 宽度） | 隐藏自检窗未保持 TextArea 焦点，光标层未绘制；库固定 0.5 DIP | 编辑器获焦真实帧，采光标竖线颜色与宽度；补 CaretBrush 赋值回读 |
 | U4 | 折叠标记悬停帧 | `IsPointerOver` 需真实指针注入，无头环境不触发指针悬停 | 真实指针移入折叠边距并采帧，核对悬停字 `#DFE1E5` / 底 `#232528` |
 | U5 | 纯图标按钮悬停 / 按下 / 禁用底色像素带 | 离屏模板根背景未落位图；真实帧只量了外框尺寸，未采态底色 | 真实窗帧逐态采纯图标按钮底色与前景，对照 RowHover / RowSelectedUnfocused / Muted |
