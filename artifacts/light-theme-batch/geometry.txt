@@ -1,0 +1,55 @@
+﻿theme=light
+capture=offscreen-rtb
+host.x=80.0
+host.y=80.0
+host.width=716.0
+host.height=720.0
+btn-normal.bounds=112.0,135.0,72.0,28.0
+btn-normal.rel=24.0,24.0,72.0,28.0
+btn-normal.instance.foreground=#2B2F36 A=255
+btn-normal.instance.background=#FFFFFF A=179
+btn-hover.bounds=112.0,179.0,72.0,28.0
+btn-hover.rel=24.0,68.0,72.0,28.0
+btn-hover.instance.background=#F2F6FC A=255
+btn-hover.instance.foreground=#16191D A=255
+btn-pressed.bounds=112.0,223.0,72.0,28.0
+btn-pressed.rel=24.0,112.0,72.0,28.0
+btn-pressed.instance.background=#EAF3FF A=255
+btn-pressed.instance.foreground=#16191D A=255
+btn-disabled.bounds=112.0,267.0,80.0,28.0
+btn-disabled.rel=24.0,156.0,80.0,28.0
+btn-disabled.instance.foreground=#5F6672 A=255
+btn-disabled.presenter.foreground=#5F6672 A=255
+btn-disabled.textblock.foreground=#5F6672 A=255
+overlay.bounds=166.0,343.0,560.0,33.0
+overlay.rel=78.0,232.0,560.0,33.0
+overlay.body=#F6F7F9 A=255
+overlay.border=#DDE1E6 A=255
+overlay.borderThickness=1.0,1.0,1.0,1.0
+overlay.radius=4.0
+overlay.shadow.offsetX=0.0
+overlay.shadow.offsetY=4.0
+overlay.shadow.blur=12.0
+overlay.shadow.color=#000000 A=90
+tree.row1.bounds=112.0,424.0,668.0,24.0
+tree.row1.rel=24.0,313.0,668.0,24.0
+tree.row3.bounds=112.0,472.0,668.0,24.0
+tree.row3.rel=24.0,361.0,668.0,24.0
+tree.focused.brush=#A6D2FF A=255
+tree.unfocused.brush=#EAF3FF A=255
+tree.hover.brush=#F2F6FC A=255
+declared.btn.normal.fg=#2B2F36
+declared.btn.hover.bg=#F2F6FC
+declared.btn.hover.fg=#16191D
+declared.btn.pressed.bg=#EAF3FF
+declared.btn.pressed.fg=#16191D
+declared.btn.disabled.fg=#5F6672
+declared.overlay.body=#F6F7F9
+declared.overlay.border=#DDE1E6
+declared.overlay.radius=4
+declared.overlay.offsetY=4
+declared.overlay.blur=12
+declared.overlay.alpha=90
+declared.tree.focused=#A6D2FF
+declared.tree.unfocused=#EAF3FF
+declared.tree.hover=#F2F6FC
