@@ -107,7 +107,7 @@ git -C $r ls-files artifacts/ui-console-finish        # 只有 console-finish-ev
 (git -C $r ls-files artifacts/theme-edit).Count       # 60
 ```
 
-## 7. D 批回填取证记录（2026-12-10，基线 `c0978d75`）
+## 7. D 批回填取证记录（2026-12-10，原基线 `c0978d75`，rebase 后基于 `origin/main @ ad3c6519`）
 
 本批只改 `docs/**` 与 `artifacts/**`，产品代码只读核对。取证明细与卡点见 `artifacts/evidence-batch-d/evidence-batch-d.md`。
 
@@ -124,5 +124,7 @@ tools/run-ui-smoke2.ps1 -Provider postgres -OutDir artifacts/evidence-batch-d/sm
 
 - 无头两批次：11/11、10/10 通过（0 失败、0 跳过）；日志 `artifacts/evidence-batch-d/headless-test-20261210.log`。
 - smoke2：`SMOKE2 total=35 pass=35 fail=0 provider=postgres`；结果 `artifacts/evidence-batch-d/smoke2-pg/smoke2-result.txt`，主窗帧 `artifacts/evidence-batch-d/smoke2-pg/final-shell.png`。
+- **#194 已修（已合入 main，`5be9f18`）**：SQL Server 列元数据序号错位修复，空默认值 / 空注释列映射不再抛空值异常。落点 `src/Providers/DataSurf.Providers.SqlServer/SqlServerProviderFactory.cs:256`（`Column()` 映射）；回归测试 `tests/DataSurf.Providers.SqlServer.Tests/SqlServerColumnOrdinalTests.cs`（2 条理论用例）。本批台账此前未把该项记为「在途未合并」，此处补记为已修。
+- rebase 至 `origin/main @ ad3c6519` 后门禁：`dotnet build DataSurf.slnx -c Debug` 0 错误；`dotnet test DataSurf.slnx -c Debug` 0 失败（8 个程序集合计 1284 通过）；`dotnet format DataSurf.slnx --verify-no-changes` 通过无差异。测试日志 `artifacts/evidence-batch-d/rebase-test-20261210.log`。
 - 未取证卡点：DG 桌面对照像素、三方言真实下拉、9 条指针交互态、缩放/错误态帧矩阵、CONSOLE-FINISH 原始产物，详见证据底稿第 5 节。
 

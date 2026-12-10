@@ -81,3 +81,12 @@ tools/run-ui-smoke2.ps1 -Provider postgres -OutDir artifacts/evidence-batch-d/sm
 3. **9 条交互态**（W-PAR-5/7/8/14/15/19/21/31/32）：依赖真实指针悬停 / 按压 / 失焦或系统装饰取样，现有离线脚本不产出这类状态；smoke2 明细只回读计数与文本，不覆盖这些视觉态。
 4. **125% / 深色 150·200 / 网格 100% 基线 / 错误态矩阵**：现有帧矩阵不闭环；重拍需要对应自检钩子连跑多档，本批未产出新帧。
 5. **CONSOLE-FINISH 原始产物**：33 张截图与 `plan-parse.log` 磁盘与索引均零命中，无法回填像素或文案断言；只能按台账登记缺口与补救口径，不凭空造产物。
+
+## 6. Rebase 与门禁复核（2026-12-10，main `ad3c6519`）
+
+- 分支 `docs/evidence-batch-d` rebase 到 `origin/main @ ad3c6519`（含 #194 `5be9f18`、#202 无头测试串行化）；无文件级冲突。
+- 门禁结果：
+  - `dotnet build DataSurf.slnx -c Debug`：0 错误（180 个既有 XML 注释警告）。
+  - `dotnet test DataSurf.slnx -c Debug`：0 失败；8 个程序集合计 1284 通过（Architecture 12 / Contract 50 / Sql.Structure 62 / Core 674 / MySql 25 / SqlServer 24 / Ui 266 / Ui.Headless 171）；日志 `artifacts/evidence-batch-d/rebase-test-20261210.log`。
+  - `dotnet format DataSurf.slnx --verify-no-changes`：通过，无格式差异。
+- **#194 已修落地**：SQL Server 列元数据序号错位修复（PR #194，提交 `5be9f18`）。落点 `src/Providers/DataSurf.Providers.SqlServer/SqlServerProviderFactory.cs:256`（`Column()` 映射）；回归测试 `tests/DataSurf.Providers.SqlServer.Tests/SqlServerColumnOrdinalTests.cs`（2 条理论用例，覆盖空注释 / 空默认值列不抛异常、`is_computed` 与 `IsGenerated` 一致）。台账此前未将该项记为在途，本次补记已修。
