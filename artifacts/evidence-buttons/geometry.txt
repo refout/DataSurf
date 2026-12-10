@@ -1,0 +1,28 @@
+﻿host.x=80.0
+host.y=80.0
+host.width=760.0
+host.height=600.0
+text.bounds=112.0,135.0,45.0,28.0
+text.instance.minHeight=28.0
+text.instance.minWidth=0.0
+text.instance.padding=12.0,0.0,12.0,0.0
+text.declared.height=28
+text.declared.minWidth=72
+text.declared.paddingHorizontal=12
+icon-normal.bounds=112.0,191.0,28.0,28.0
+icon-normal.glyph.bounds=118.0,197.0,16.0,16.0
+icon-hover.bounds=164.0,191.0,28.0,28.0
+icon.declared.square=28
+icon.declared.glyph=16
+overlay.bounds=188.0,271.0,560.0,33.0
+overlay.body=#1E1F23 A=255
+overlay.radius=4.0
+overlay.shadow.offsetX=0.0
+overlay.shadow.offsetY=4.0
+overlay.shadow.blur=12.0
+overlay.shadow.color=#000000 A=90
+overlay.declared.body=#1E1F23
+overlay.declared.radius=4
+overlay.declared.offsetY=4
+overlay.declared.blur=12
+overlay.declared.alpha=90
