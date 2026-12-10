@@ -4362,6 +4362,9 @@
   <data name="Options Session Template None">
     <value>无</value>
   </data>
+  <data name="Options Introspection Unsupported Hint">
+    <value>该驱动不提供架构内省相关选项，以下设置不可用。</value>
+  </data>
   <data name="Use SSH Tunnel">
     <value>使用 SSH 隧道(&amp;H)</value>
   </data>

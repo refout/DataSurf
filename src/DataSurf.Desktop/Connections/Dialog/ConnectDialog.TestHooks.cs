@@ -393,4 +393,18 @@ internal sealed partial class ConnectDialog : Window
     /// <summary>自检用：等价点击取消按钮，以 null 结果关闭，丢弃未 Apply 的改动。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal void RequestCancelForTest() => Close(null);
+
+    // ===== P4-2 Options 补项自检钩子（本段仅尾部追加，不重排 General/SSH-SSL/Schemas/Advanced 既有钩子）=====
+
+    /// <summary>自检用：内省组受控控件清单（按驱动能力置灰）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IReadOnlyList<Control> IntrospectionControlsForTest => IntrospectionControls;
+
+    /// <summary>自检用：内省组受控控件是否全部处于可用态。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool IntrospectionControlsEnabledForTest => IntrospectionControls.All(control => control.IsEnabled);
+
+    /// <summary>自检用：当前驱动不支持内省选项的只读提示是否可见。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool IntrospectionUnsupportedHintVisibleForTest => _introspectionUnsupportedHint.IsVisible;
 }

@@ -4362,6 +4362,9 @@
   <data name="Options Session Template None">
     <value>None</value>
   </data>
+  <data name="Options Introspection Unsupported Hint">
+    <value>This driver does not support schema introspection options; these settings are unavailable.</value>
+  </data>
   <data name="Use SSH Tunnel">
     <value>Use SS&amp;H tunnel</value>
   </data>
