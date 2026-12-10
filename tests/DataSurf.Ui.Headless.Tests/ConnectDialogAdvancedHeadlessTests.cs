@@ -1,8 +1,10 @@
 using System.Text.RegularExpressions;
 using Avalonia.Controls;
 using DataSurf.Abstractions;
+using DataSurf.Core.Connections;
 using DataSurf.Core.Connections.Metadata;
 using DataSurf.Desktop.Connections.Dialog;
+using DataSurf.Desktop.Connections.Wizard;
 
 namespace DataSurf.Ui.Headless.Tests;
 
@@ -230,5 +232,118 @@ public sealed class ConnectDialogAdvancedHeadlessTests
 
         Assert.False(string.IsNullOrWhiteSpace(description));
         Assert.DoesNotMatch(Cjk, description);
+    }
+
+    [Fact]
+    public async Task Properties_SurviveStoreSaveReload_AndReopenDialog()
+    {
+        var session = HeadlessFixture.Session;
+        var folder = Path.Combine(Path.GetTempPath(), "ds-adv-rt-" + Guid.NewGuid().ToString("N")[..8]);
+        var report = await session.Dispatch(
+            () =>
+            {
+                var dialog = CreateDialog();
+                dialog.ShowPageForTest(4);
+                dialog.AddPropertyRowForTest("application_name", "datasurf-probe");
+                dialog.AddPropertyRowForTest("max_auto_prepare", "20");
+
+                var profile = dialog.ProfileForTest();
+                Assert.NotNull(profile);
+
+                var saved = DataSourceWizardPersistence.ToSaved(profile!, "c-adv-rt");
+                var store = new ConnectionStore(folder);
+                store.Save(saved);
+
+                var reloaded = store.ToProfile("c-adv-rt");
+                var reopened = new ConnectDialog(
+                    new[] { new ProviderDescriptor("postgres", "PostgreSQL", Capabilities.Metadata) },
+                    "postgres",
+                    last: reloaded);
+                reopened.ShowPageForTest(4);
+
+                return new
+                {
+                    Stored = profile!.Properties,
+                    Reopened = reopened.AdvancedRowsForTest(),
+                    Json = File.ReadAllText(Path.Combine(folder, "connections.json")),
+                };
+            },
+            CancellationToken.None);
+
+        try
+        {
+            Assert.NotNull(report.Stored);
+            Assert.Equal("datasurf-probe", report.Stored!["application_name"]);
+            Assert.Equal("20", report.Stored!["max_auto_prepare"]);
+            Assert.Contains(report.Reopened, row => row.Key == "application_name" && row.Value == "datasurf-probe");
+            Assert.Contains(report.Reopened, row => row.Key == "max_auto_prepare" && row.Value == "20");
+            Assert.Contains("\"properties\"", report.Json);
+            Assert.Contains("\"application_name\": \"datasurf-probe\"", report.Json);
+        }
+        finally
+        {
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder, true);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task Cancel_LeavesDraftProperties_Unpolluted()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var seed = new ConnectionProfile(
+                    "postgres",
+                    "探针库",
+                    "Host=localhost;Database=probe",
+                    Properties: new Dictionary<string, string> { ["search_path"] = "public" });
+                var dialog = new ConnectDialog(
+                    new[] { new ProviderDescriptor("postgres", "PostgreSQL", Capabilities.Metadata) },
+                    "postgres",
+                    last: seed);
+                dialog.ShowPageForTest(4);
+
+                // 只改控件，不点 Apply/OK：草稿 Profile 不应被新增/编辑属性污染。
+                dialog.AddPropertyRowForTest("dirty.key", "dirty-value");
+
+                var draft = dialog.SelectedDraftForTest!;
+                return new { DraftProperties = draft.Profile.Properties };
+            },
+            CancellationToken.None);
+
+        Assert.NotNull(report.DraftProperties);
+        Assert.Equal("public", report.DraftProperties!["search_path"]);
+        Assert.DoesNotContain(report.DraftProperties!, pair => pair.Key == "dirty.key");
+    }
+
+    [Fact]
+    public async Task DuplicatePropertyKeys_AreRejected_OnBuildProfile()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var dialog = CreateDialog();
+                dialog.ShowPageForTest(4);
+                dialog.AddPropertyRowForTest("custom.probe.key", "first");
+                dialog.AddPropertyRowForTest("Custom.Probe.Key", "second");
+
+                var profile = dialog.ProfileForTest();
+                return new
+                {
+                    Profile = profile,
+                    Error = dialog.ErrorTextForTest,
+                    Duplicates = dialog.DuplicatePropertyKeysForTest(),
+                };
+            },
+            CancellationToken.None);
+
+        Assert.Null(report.Profile);
+        Assert.NotEmpty(report.Duplicates);
+        Assert.Contains("custom.probe.key", report.Error, StringComparison.OrdinalIgnoreCase);
     }
 }

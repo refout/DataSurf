@@ -149,6 +149,8 @@ internal sealed partial class ConnectDialog
 
         public bool IsUserDefined { get; init; }
 
+        public bool HasDuplicate { get; set; }
+
         public required Border Row { get; init; }
 
         public TextBlock? KeyLabel { get; init; }
@@ -208,6 +210,7 @@ internal sealed partial class ConnectDialog
             property.Value = valueBox.Text ?? string.Empty;
             ApplyTypography(property);
             RefreshDescription(property);
+            RefreshDuplicateMarks();
             MarkDirty();
         };
         if (keyBox is not null)
@@ -215,6 +218,7 @@ internal sealed partial class ConnectDialog
             keyBox.TextChanged += (_, _) =>
             {
                 property.Key = keyBox.Text ?? string.Empty;
+                RefreshDuplicateMarks();
                 MarkDirty();
             };
         }
@@ -274,6 +278,49 @@ internal sealed partial class ConnectDialog
         {
             ApplyRowVisual(sorted[i], i);
             _propertyRows.Children.Add(sorted[i].Row);
+        }
+
+        RefreshDuplicateMarks();
+    }
+
+    /// <summary>返回当前属性表中重复出现（不区分大小写）的非空键；空键行不参与重复判定。</summary>
+    private IReadOnlyList<string> DuplicatePropertyKeys()
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var duplicates = new List<string>();
+        foreach (var property in _properties)
+        {
+            var key = CurrentKey(property).Trim();
+            if (key.Length == 0)
+            {
+                continue;
+            }
+
+            if (!seen.Add(key) && !duplicates.Contains(key, StringComparer.OrdinalIgnoreCase))
+            {
+                duplicates.Add(key);
+            }
+        }
+
+        return duplicates;
+    }
+
+    /// <summary>把重复键所在行标红并挂提示；非重复行恢复默认前景色与提示。</summary>
+    private void RefreshDuplicateMarks()
+    {
+        var duplicates = new HashSet<string>(DuplicatePropertyKeys(), StringComparer.OrdinalIgnoreCase);
+        foreach (var property in _properties)
+        {
+            var key = CurrentKey(property).Trim();
+            property.HasDuplicate = key.Length > 0 && duplicates.Contains(key);
+            var mark = property.HasDuplicate;
+            if (property.KeyBox is not null)
+            {
+                property.KeyBox.Foreground = mark ? Palette.Error : Palette.Text;
+                ToolTip.SetTip(property.KeyBox, mark ? Ui.T("Connect Dialog Property Duplicate", key) : null);
+            }
+
+            ToolTip.SetTip(property.Row, mark ? Ui.T("Connect Dialog Property Duplicate", key) : null);
         }
     }
 
@@ -360,7 +407,9 @@ internal sealed partial class ConnectDialog
         var description = ConnectionMetadataCatalog.Default.TryGetDescription(ProviderId, key, out var found)
             ? found
             : string.Empty;
-        _propertyDescription.Text = description;
+        _propertyDescription.Text = string.IsNullOrEmpty(description)
+            ? Ui.T("Connect Dialog Property Description Empty")
+            : description;
         ToolTip.SetTip(_propertyDescription, string.IsNullOrEmpty(description) ? null : description);
     }
 

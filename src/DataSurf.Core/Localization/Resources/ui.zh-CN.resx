@@ -4185,6 +4185,9 @@
   <data name="Connect Dialog Property Description Empty">
     <value>属性描述。</value>
   </data>
+  <data name="Connect Dialog Property Duplicate">
+    <value>属性键重复：{0}</value>
+  </data>
   <data name="Save Password">
     <value>保存密码</value>
   </data>

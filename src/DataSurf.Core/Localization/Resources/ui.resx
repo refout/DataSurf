@@ -4185,6 +4185,9 @@
   <data name="Connect Dialog Property Description Empty">
     <value>No description available.</value>
   </data>
+  <data name="Connect Dialog Property Duplicate">
+    <value>Duplicate property key: {0}</value>
+  </data>
   <data name="Save Password">
     <value>Save password</value>
   </data>

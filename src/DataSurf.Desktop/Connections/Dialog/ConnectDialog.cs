@@ -595,6 +595,12 @@ internal sealed partial class ConnectDialog : Window
 
         var connectionString = string.IsNullOrWhiteSpace(_jdbcUrl.Text) ? connection : _jdbcUrl.Text!.Trim();
 
+        var duplicatePropertyKeys = DuplicatePropertyKeys();
+        if (duplicatePropertyKeys.Count > 0)
+        {
+            return Fail(Ui.T("Connect Dialog Property Duplicate", duplicatePropertyKeys[0]));
+        }
+
         SshTunnelOptions? tunnel = null;
         ProxyOptions? proxy = null;
         if (_useSsh.IsChecked == true)
