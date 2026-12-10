@@ -1,0 +1,67 @@
+# P1-2 状态栏锁形开关越界 1px —— 复核实测记录
+
+复核日期：2026-12-11
+复核工作树基线：`6c2e5bf40c4b94e670121ba2f3ebae4957b80f47`（`6c2e5bf`）；本 PR 经 rebase 落地于 main `9ea7858`（#248 仅含文档对账，产品代码与 `6c2e5bf` 一致）。
+复核对象：P1-2 右下角只读锁形 `ToggleButton`（`statusIcon` 类）底边是否仍越界客户区。
+
+## 1. 采集链路
+
+- smoke2 全链路：`tools/run-ui-smoke2.ps1 -Provider sqlite -OutDir artifacts/p12-lock-recheck/smoke2`
+  - `SMOKE2 total=35 pass=35 fail=0 provider=sqlite`（见 `smoke2/smoke2-result.txt`、`smoke2/desktop-stdout.txt`）。
+  - 整帧：`final-shell.png`（深色主题，1000×900，`UI_SHOT=PASS`）。
+- RenderBand 自检：`DS_UI_RENDERBAND=1`，回读控件几何并自渲染主窗（浅色主题）。
+  - 整帧：`renderband-window.png`（1000×900）；回读日志：`renderband-stdout.txt`。
+- 裁片与放大：`status-band-dark.png` / `status-band-light.png`（状态栏整条带）、`lock-zoom-dark.png` / `lock-zoom-light.png`（锁形按钮 4× 最近邻放大）。
+- 量测脚本：`measure-lock.ps1`（只读像素分析，可复跑）。
+
+## 2. 自检回读（RenderBand 几何）
+
+- `RB-METRIC bounds=0.0,0.0,1000.0,900.0 client=1000.0,900.0 scaling=1.0`
+- `RB-FRAME dx=0.0 dy=0.0`：自渲染位图不含非客户区边框，位图尺寸与 client 一致。
+- 锁形开关回读：
+  - `RB-BUTTON type=ToggleButton bg=#b3ffffff at=964.0,876.0 size=24.0,24.0`
+  - 右缘 `right=964.0+24.0=988.0`，下缘 `bottom=876.0+24.0=900.0`。
+- 越界判据（与旧 `artifacts/renderbands/analysis.json` 同一口径）：`right > client.Width+0.5` 或 `bottom > client.Height+0.5`。
+  - 水平：`988.0 < 1000.5`，未越界。
+  - 垂直：`900.0 < 900.5`，未越界；`overBottom = 900.0-900.0 = 0.0px`。
+- `RB-OOB count=11`：11 条全部为 `GridPagingBar` 及其后代（bottom=855.0），属窗口宽度被远程桌面钳制后网格分页条横向溢出，与状态栏锁形开关无关；越界清单内**不含**该 `ToggleButton`，也不含其 `PART_ContentPresenter`。
+
+## 3. 像素实测（状态栏带）
+
+深色帧 `final-shell.png`：
+
+| 行区间 | 像素色（x=100 采样） | 说明 |
+| --- | --- | --- |
+| y=875 | `#2F3136` | 状态栏 1px 上边框行 |
+| y=876..899 | `#26282C` | 状态栏 24px 内容区（24 行） |
+
+- 锁形图标亮色墨框（亮度 >150 阈值）：x=972..978，y=881..893；墨框落在内容区 876..899 之内，上边框行 875 与客户区末行 899 均无图标墨点。
+
+浅色帧 `renderband-window.png`：
+
+| 行区间 | 像素色（x=100 采样） | 说明 |
+| --- | --- | --- |
+| y=875 | `#DDE1E6` | 状态栏 1px 上边框行 |
+| y=876..899 | `#E9EAEE` | 状态栏 24px 内容区（24 行） |
+
+- 锁形图标暗色墨框（亮度 <130 阈值）：x=972..980，y=881..893；同样落在内容区内，边框行与末行无裁切墨点。
+
+## 4. 间隙量测（按钮外框 vs 状态栏边界）
+
+- 按钮外框（RB 回读）：x=964..987，y=876..899，24×24。
+- 状态栏：上边框行 y=875，内容区 y=876..899，客户区底边 y=900。
+- 顶部间隙：按钮顶边 y=876，与内容区顶边齐平；不压 1px 上边框行（875）。
+- 底部间隙：按钮下缘 bottom=900.0，与客户区底边齐平；无像素被裁出客户区。
+- 水平间隙：按钮右缘 988，距客户区右缘 1000 余 12px。
+
+## 5. 结论
+
+**已修复（间隙 ≥0 且无裁切）。**
+
+- 按钮外框 `bottom=900.0`，`overBottom=0.0px`，不在 RenderBand 越界清单内；图标墨框完全落在状态栏 24px 内容区，上下边界均无裁切。
+- 旧记录（#176 时点，`artifacts/renderbands/analysis.json`）：`ToggleButton at=1404,877 24×24 bottom=901.0 overBottom=1.0`，该 1px 垂直越界在当前基线已消除。
+
+## 6. 环境限制说明
+
+- 本机远程桌面工作区宽度受限，窗口 client 宽被钳到 1000（Height=900 正常保留）。状态栏为底部 DockPanel 停靠、高度固定 25px，垂直位置与高度不受宽度钳制影响；本次复核判定的是垂直方向 1px 越界，结论不受宽度钳制影响。
+- RB-OOB 中的网格分页条横向溢出是宽度钳制副产物，另属网格分页条布局议题，不在 P1-2 范围内。

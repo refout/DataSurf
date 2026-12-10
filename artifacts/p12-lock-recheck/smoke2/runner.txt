@@ -1,0 +1,95 @@
+﻿[ui-smoke2] dotnet build C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\DataSurf.slnx (Debug)
+  正在确定要还原的项目…
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf.Abstractions\DataSurf.Abstractions.csproj (用时 16 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\Providers\DataSurf.Providers.Postgres\DataSurf.Providers.Postgres.csproj (用时 51 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf.Core\DataSurf.Core.csproj (用时 79 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\Providers\DataSurf.Providers.MySql\DataSurf.Providers.MySql.csproj (用时 88 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf.Workspace\DataSurf.Workspace.csproj (用时 97 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf.Grid\DataSurf.Grid.csproj (用时 3 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf.Sql.Structure\DataSurf.Sql.Structure.csproj (用时 14 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\Providers\DataSurf.Providers.Sql.Common\DataSurf.Providers.Sql.Common.csproj (用时 10 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\Providers\DataSurf.Providers.Redis\DataSurf.Providers.Redis.csproj (用时 40 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\Providers\DataSurf.Providers.Sqlite\DataSurf.Providers.Sqlite.csproj (用时 85 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf.Agent\DataSurf.Agent.csproj (用时 283 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\tests\DataSurf.Architecture.Tests\DataSurf.Architecture.Tests.csproj (用时 121 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\tests\DataSurf.ContractTests\DataSurf.ContractTests.csproj (用时 156 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\tests\DataSurf.Ui.Tests\DataSurf.Ui.Tests.csproj (用时 71 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf.Desktop.SelfChecks\DataSurf.Desktop.SelfChecks.csproj (用时 324 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf.Editor\DataSurf.Editor.csproj (用时 4 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\tests\DataSurf.Sql.Structure.Tests\DataSurf.Sql.Structure.Tests.csproj (用时 4 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf.Desktop\DataSurf.Desktop.csproj (用时 8 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\tests\DataSurf.Providers.MySql.Tests\DataSurf.Providers.MySql.Tests.csproj (用时 5 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\tests\DataSurf.Providers.SqlServer.Tests\DataSurf.Providers.SqlServer.Tests.csproj (用时 96 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\tests\DataSurf.Core.Tests\DataSurf.Core.Tests.csproj (用时 7 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\tests\DataSurf.Ui.Headless.Tests\DataSurf.Ui.Headless.Tests.csproj (用时 89 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\Providers\DataSurf.Providers.SqlServer\DataSurf.Providers.SqlServer.csproj (用时 213 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf\DataSurf.csproj (用时 504 毫秒)。
+  DataSurf.Abstractions -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf.Abstractions\bin\Debug\net11.0\DataSurf.Abstractions.dll
+  DataSurf.Architecture.Tests -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\tests\DataSurf.Architecture.Tests\bin\Debug\net11.0\DataSurf.Architecture.Tests.dll
+  DataSurf.Grid -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf.Grid\bin\Debug\net11.0\DataSurf.Grid.dll
+  DataSurf.Providers.Sql.Common -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\Providers\DataSurf.Providers.Sql.Common\bin\Debug\net11.0\DataSurf.Providers.Sql.Common.dll
+  DataSurf.Providers.Redis -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\Providers\DataSurf.Providers.Redis\bin\Debug\net11.0\DataSurf.Providers.Redis.dll
+  DataSurf.Sql.Structure -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf.Sql.Structure\bin\Debug\net11.0\DataSurf.Sql.Structure.dll
+  DataSurf.Providers.SqlServer -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\Providers\DataSurf.Providers.SqlServer\bin\Debug\net11.0\DataSurf.Providers.SqlServer.dll
+  DataSurf.Providers.Sqlite -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\Providers\DataSurf.Providers.Sqlite\bin\Debug\net11.0\DataSurf.Providers.Sqlite.dll
+  DataSurf.Providers.Postgres -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\Providers\DataSurf.Providers.Postgres\bin\Debug\net11.0\DataSurf.Providers.Postgres.dll
+  DataSurf.Providers.MySql -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\Providers\DataSurf.Providers.MySql\bin\Debug\net11.0\DataSurf.Providers.MySql.dll
+  DataSurf.Providers.SqlServer.Tests -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\tests\DataSurf.Providers.SqlServer.Tests\bin\Debug\net11.0\DataSurf.Providers.SqlServer.Tests.dll
+  DataSurf.Providers.MySql.Tests -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\tests\DataSurf.Providers.MySql.Tests\bin\Debug\net11.0\DataSurf.Providers.MySql.Tests.dll
+  DataSurf.Sql.Structure.Tests -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\tests\DataSurf.Sql.Structure.Tests\bin\Debug\net11.0\DataSurf.Sql.Structure.Tests.dll
+  DataSurf.Core -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf.Core\bin\Debug\net11.0\DataSurf.Core.dll
+  DataSurf.Workspace -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf.Workspace\bin\Debug\net11.0\DataSurf.Workspace.dll
+  DataSurf.Core.Tests -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\tests\DataSurf.Core.Tests\bin\Debug\net11.0\DataSurf.Core.Tests.dll
+  DataSurf.Editor -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf.Editor\bin\Debug\net11.0\DataSurf.Editor.dll
+  DataSurf.Agent -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf.Agent\bin\Debug\net11.0\DataSurf.Agent.dll
+  DataSurf.ContractTests -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\tests\DataSurf.ContractTests\bin\Debug\net11.0\DataSurf.ContractTests.dll
+  DataSurf.Desktop -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf.Desktop\bin\Debug\net11.0\DataSurf.Desktop.dll
+  DataSurf.Desktop.SelfChecks -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf.Desktop.SelfChecks\bin\Debug\net11.0\DataSurf.Desktop.SelfChecks.dll
+  DataSurf.Ui.Headless.Tests -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\tests\DataSurf.Ui.Headless.Tests\bin\Debug\net11.0\DataSurf.Ui.Headless.Tests.dll
+  DataSurf.Ui.Tests -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\tests\DataSurf.Ui.Tests\bin\Debug\net11.0\DataSurf.Ui.Tests.dll
+  DataSurf -> C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf\bin\Debug\net11.0\DataSurf.dll
+
+已成功生成。
+    0 个警告
+    0 个错误
+
+已用时间 00:00:38.19
+[ui-smoke2] start C:\Users\hale\IdeaProjects\DataSurf-wt3\p12-lockicon\src\DataSurf\bin\Debug\net11.0\DataSurf.exe provider=sqlite timeout=120s out=artifacts/p12-lock-recheck/smoke2
+
+[ui-smoke2:sqlite] steps:
+  SMOKE2 step=1 name=shell-ready ok=1 ms=0 detail=docs=1
+  SMOKE2 step=2 name=connect-ok ok=1 ms=34 detail=provider=sqlite schema=
+  SMOKE2 step=3 name=connect-fail ok=1 ms=715 detail=err=选一个数据库文件
+  SMOKE2 step=4 name=dialog-fields ok=1 ms=774 detail=pages=5 profile=0
+  SMOKE2 step=5 name=tree-refresh ok=1 ms=819 detail=objects=1
+  SMOKE2 step=6 name=tree-search ok=1 ms=654 detail=selected=0
+  SMOKE2 step=7 name=tree-menu ok=1 ms=31 detail=headers=63 sample=新建|新建查询|表…
+  SMOKE2 step=8 name=ddl-preview ok=1 ms=165 detail=DDL lines=5 columns=2 pk=1 head=create table "ds_smoke2_probe" (
+  SMOKE2 step=9 name=dependency ok=1 ms=196 detail=REFERENCING count=0 first=- hasSql=0
+  SMOKE2 step=10 name=er-diagram ok=1 ms=374 detail=shot=1
+  SMOKE2 step=11 name=open-table ok=1 ms=877 detail=rows=4 cols=2
+  SMOKE2 step=12 name=grid-sort ok=1 ms=1108 detail=asc=alpha,beta,delta,gamma desc=gamma,delta,beta,alpha
+  SMOKE2 step=13 name=grid-filter ok=1 ms=924 detail=total=4 filtered=1 restored=4
+  SMOKE2 step=14 name=grid-select ok=1 ms=817 detail=row=1	alpha selected=1
+  SMOKE2 step=15 name=grid-edit ok=1 ms=1680 detail=afterCommit=smoke2-committed afterRevert=smoke2-committed
+  SMOKE2 step=16 name=value-editor ok=1 ms=647 detail=preview=12 chars
+  SMOKE2 step=17 name=transpose ok=1 ms=639 detail=text=69 chars
+  SMOKE2 step=18 name=aggregate ok=1 ms=642 detail=summaryLines=3
+  SMOKE2 step=19 name=export-csv ok=1 ms=2 detail=bytes=56
+  SMOKE2 step=20 name=export-json ok=1 ms=1 detail=bytes=375
+  SMOKE2 step=21 name=export-xlsx ok=1 ms=19 detail=bytes=2670
+  SMOKE2 step=22 name=console-execute ok=1 ms=540 detail=first=1
+  SMOKE2 step=23 name=console-plan ok=1 ms=438 detail=plan=27 chars
+  SMOKE2 step=24 name=console-params ok=1 ms=1 detail=params=2 keys=a,b
+  SMOKE2 step=25 name=tx-commit ok=1 ms=31 detail=after=smoke2-commit
+  SMOKE2 step=26 name=tx-rollback ok=1 ms=23 detail=after=alpha
+  SMOKE2 step=27 name=history ok=1 ms=347 detail=history=200
+  SMOKE2 step=28 name=format-sql ok=1 ms=6 detail=len=30
+  SMOKE2 step=29 name=split-stmts ok=1 ms=3 detail=STMT=2|select 1 ;; select 2
+  SMOKE2 step=30 name=settings-persist ok=1 ms=22 detail=rowHeight=34 connectTimeout=30
+  SMOKE2 step=31 name=keymap-conflict ok=1 ms=7 detail=conflicts=1
+  SMOKE2 step=32 name=settings-reset ok=1 ms=270 detail=uiFontSize=12
+  SMOKE2 step=33 name=language-switch ok=1 ms=902 detail=en=1 zh=1
+  SMOKE2 step=34 name=help-shortcuts ok=1 ms=581 detail=entries=40
+  SMOKE2 step=35 name=close-all ok=1 ms=373 detail=docs=0
+[ui-smoke2:sqlite] SMOKE2 total=35 pass=35 fail=0 provider=sqlite
