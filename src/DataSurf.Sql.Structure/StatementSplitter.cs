@@ -6,6 +6,9 @@ namespace DataSurf.Sql.Structure;
 /// </summary>
 public static class StatementSplitter
 {
+    /// <summary>按语句边界切分文本；字符串、引号标识符、注释内的分号不计为分隔符，GO 独占一行视为批次分隔。</summary>
+    /// <param name="text">待切分的 SQL 文本。</param>
+    /// <returns>每条语句对应的文本区间清单。</returns>
     public static IReadOnlyList<TextRange> Split(string text)
     {
         var result = new List<TextRange>();

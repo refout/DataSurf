@@ -13,8 +13,12 @@ public static class Spelling
         "table", "index", "view", "alter", "drop", "truncate", "begin", "commit", "rollback"
     };
 
+    /// <summary>判断给定词是否为内置 SQL 关键字（大小写不敏感）。</summary>
+    /// <param name="word">待判断的词。</param>
+    /// <returns>命中关键字集合返回 <see langword="true"/>。</returns>
     public static bool IsKeyword(string word) => DefaultKeywords.Contains(word);
 
+    /// <summary>内置 SQL 关键字的只读集合。</summary>
     public static IReadOnlyCollection<string> Keywords => DefaultKeywords;
 
     /// <summary>距离不超过阈值时返回最近的唯一候选，否则返回 null。</summary>

@@ -3,7 +3,10 @@ namespace DataSurf.Sql.Structure;
 /// <summary>提示等级：错误画实心波浪线，警告画虚下划线，两者分开开关。</summary>
 public enum SqlDiagnosticSeverity
 {
+    /// <summary>阻断性问题，如未闭合符号、表或列不存在。</summary>
     Error,
+
+    /// <summary>提示性问题，如关键字拼写可疑。</summary>
     Warning,
 }
 
@@ -23,6 +26,12 @@ public sealed record SqlDiagnostic(
 /// </summary>
 public static class SqlDiagnostics
 {
+    /// <summary>
+    /// 对当前文本做离线结构检查：括号/引号配对、关键字拼写、表名与列名是否存在；拿不准的不报。
+    /// </summary>
+    /// <param name="text">待检查的 SQL 文本。</param>
+    /// <param name="schema">表名到列名清单的映射，来自当前连接的元数据快照。</param>
+    /// <returns>按起始位置排序的诊断清单。</returns>
     public static IReadOnlyList<SqlDiagnostic> Run(
         string text,
         IReadOnlyDictionary<string, IReadOnlyList<string>> schema)
