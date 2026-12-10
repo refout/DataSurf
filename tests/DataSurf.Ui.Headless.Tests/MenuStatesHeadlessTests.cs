@@ -177,6 +177,7 @@ public sealed class MenuStatesHeadlessTests
 
         Assert.True(report.ToggleVisible == true, "勾选态切换标记未显示");
         Assert.NotNull(report.CheckmarkFill);
+        Assert.True(ReferenceEquals(Palette.Text, report.ItemForeground), "勾选项条目前景未应用 Text 画刷");
         Assert.True(ReferenceEquals(report.ItemForeground, report.CheckmarkFill), "勾选标记填充未跟随条目前景");
     }
 

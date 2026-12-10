@@ -1,8 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using DataSurf.Abstractions;
 using DataSurf.Core;
 using DataSurf.Core.Settings;
@@ -30,6 +32,21 @@ public sealed class MenuItemsHeadlessTests
         double? HotkeyRight,
         HorizontalAlignment? HotkeyAlign,
         double ItemHeight);
+
+    private sealed record SubmenuRow(
+        double MinHeight,
+        Thickness Padding,
+        double FontSize,
+        IBrush? Foreground,
+        double BoundsHeight);
+
+    private sealed record PresenterReport(
+        IBrush? Background,
+        CornerRadius CornerRadius,
+        int ShadowCount,
+        double ShadowOffsetY,
+        double ShadowBlur,
+        byte ShadowAlpha);
 
     [Fact]
     public async Task AssembledMenu_HeaderIsSkeletonGrid_TitleContainsNoTab()
@@ -181,6 +198,119 @@ public sealed class MenuItemsHeadlessTests
         }
     }
 
+    [Fact]
+    public async Task SubmenuChildren_ShareTopLevelHeightPaddingFont_ForegroundText()
+    {
+        var report = await HeadlessFixture.Session.Dispatch(
+            () =>
+            {
+                EnsureTheme();
+                var settings = UiSettings.CreateDefault();
+                var host = new SessionHost(Array.Empty<IProviderFactory>());
+                var window = new ShellWindow(host, settings);
+                try
+                {
+                    window.Show();
+                    window.Measure(new Size(1280, 800));
+                    window.Arrange(new Rect(0, 0, 1280, 800));
+                    window.ShowMainMenuForTest();
+                    Dispatcher.UIThread.RunJobs();
+
+                    var flyout = window.MainMenuFlyoutForTest;
+                    var groups = flyout?.Items?.OfType<MenuItem>().ToArray() ?? [];
+                    foreach (var group in groups)
+                    {
+                        group.IsSubMenuOpen = true;
+                    }
+
+                    Dispatcher.UIThread.RunJobs();
+
+                    var rows = new List<SubmenuRow>();
+                    foreach (var group in groups)
+                    {
+                        foreach (var child in group.Items.OfType<MenuItem>())
+                        {
+                            rows.Add(new SubmenuRow(
+                                child.MinHeight,
+                                child.Padding,
+                                child.FontSize,
+                                child.Foreground,
+                                child.Bounds.Height));
+                        }
+                    }
+
+                    return rows;
+                }
+                finally
+                {
+                    window.Close();
+                }
+            },
+            CancellationToken.None);
+
+        Assert.True(report.Count >= 5, "应有足够二级子菜单条目回读几何");
+        foreach (var row in report)
+        {
+            Assert.Equal(MenuStyles.ItemHeight, row.MinHeight, 0.5);
+            Assert.Equal(new Thickness(MenuStyles.ItemHorizontalPadding, 0), row.Padding);
+            Assert.Equal(Tokens.FontSmall, row.FontSize, 0.5);
+            Assert.True(ReferenceEquals(Palette.Text, row.Foreground), "子菜单条目前景未应用 Text 画刷");
+            Assert.True(row.BoundsHeight >= 23.5, $"子菜单项高 {row.BoundsHeight:F1} 未达到 24");
+        }
+    }
+
+    [Fact]
+    public async Task MenuPresenter_UsesOverlaySurfaceAlt_Radius4_Shadow()
+    {
+        var report = await HeadlessFixture.Session.Dispatch(
+            () =>
+            {
+                EnsureTheme();
+                var settings = UiSettings.CreateDefault();
+                var host = new SessionHost(Array.Empty<IProviderFactory>());
+                var window = new ShellWindow(host, settings);
+                try
+                {
+                    window.Show();
+                    window.Measure(new Size(1280, 800));
+                    window.Arrange(new Rect(0, 0, 1280, 800));
+                    window.ShowMainMenuForTest();
+                    Dispatcher.UIThread.RunJobs();
+
+                    var flyout = window.MainMenuFlyoutForTest;
+                    var topLevel = flyout?.Items?.OfType<MenuItem>().FirstOrDefault();
+                    var presenter = topLevel?.GetVisualAncestors().OfType<MenuFlyoutPresenter>().FirstOrDefault();
+                    var root = presenter?.GetVisualDescendants()
+                        .OfType<Border>()
+                        .FirstOrDefault(b => b.Name == "LayoutRoot");
+                    var shadow = root is not null && root.BoxShadow.Count > 0
+                        ? root.BoxShadow[0]
+                        : default;
+
+                    return new PresenterReport(
+                        presenter?.Background,
+                        presenter?.CornerRadius ?? default,
+                        root?.BoxShadow.Count ?? 0,
+                        shadow.OffsetY,
+                        shadow.Blur,
+                        shadow.Color.A);
+                }
+                finally
+                {
+                    window.Close();
+                }
+            },
+            CancellationToken.None);
+
+        Assert.True(ReferenceEquals(Palette.SurfaceAlt, report.Background), "浮层容器底色未应用 SurfaceAlt 画刷");
+        Assert.True(Math.Abs(report.CornerRadius.TopLeft - MenuStyles.OverlayRadius) < 0.5,
+            $"浮层圆角 {report.CornerRadius.TopLeft:F1} 未达到 {MenuStyles.OverlayRadius}");
+        Assert.True(report.ShadowCount >= 1, "浮层容器未挂投影");
+        Assert.Equal(SplitterStyles.ShadowOffsetY, report.ShadowOffsetY, 0.5);
+        Assert.Equal(SplitterStyles.ShadowBlur, report.ShadowBlur, 0.5);
+        Assert.Equal(SplitterStyles.ShadowColor.A, report.ShadowAlpha);
+    }
+
     private static void CollectItems(System.Collections.IEnumerable? items, List<MenuItem> result)
     {
         if (items is null)
@@ -207,5 +337,7 @@ public sealed class MenuItemsHeadlessTests
         {
             Application.Current.Styles.Add(new FluentTheme());
         }
+
+        MenuStyles.Register(Application.Current);
     }
 }
