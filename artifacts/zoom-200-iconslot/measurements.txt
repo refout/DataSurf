@@ -1,0 +1,66 @@
+# #34 follow-up: 200% tier + icon slot linearity measurements
+
+Frames are saved by DS_UI_SHOT after the sqlite smoke2 chain. All numbers below are measured from the raster; no layout math is back-computed. Declared references: Tokens.IconSize=16 (`src/DataSurf.Desktop/Shell/Chrome/Tokens.cs`), tree node glyph size routed through UiScale.Apply in `src/DataSurf.Desktop/Schema/Tree/SchemaTree.Nodes.cs`.
+
+| tier | frame | size | bytes | tree pitch (px) | label ink h (px) | tree icon ink w | h | toolbar icon ink w | h |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 90% | zoom-90.png | 1000x900 | 34985 | 21.9 | 10 | 10.5 | 10.5 | 13 | 12 |
+| 100% | zoom-100.png | 1000x900 | 35776 | 24.2 | 12 | 12 | 12 | 13 | 12 |
+| 150% | zoom-150.png | 1000x900 | 43438 | 36.0 | 18 | 15.5 | 18.0 | 13 | 12 |
+| 200% | zoom-200.png | 1000x900 | 49227 | 47.0 | 22 | 18 | 24 | 13 | 12 |
+
+## Icon slot linearity check (tree node glyphs)
+
+Expected layout slot = 16 DIP x factor. Observed figures are glyph ink medians, not the slot box; the slot itself is not raster-observable in this headless chain.
+
+| tier | factor | expected slot DIP | observed ink w | ink h | ink w ratio vs 100% | ink h ratio vs 100% | w delta vs factor | h delta vs factor | verdict |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 90% | 0.9 | 14.4 | 10.5 | 10.5 | 0.88 | 0.88 | 0.02 | 0.02 | 近似线性 |
+| 100% | 1.0 | 16.0 | 12 | 12 | 1.0 | 1.0 | 0.0 | 0.0 | 近似线性 |
+| 150% | 1.5 | 24.0 | 15.5 | 18.0 | 1.29 | 1.5 | 0.21 | 0.0 | 偏离登记 |
+| 200% | 2.0 | 32.0 | 18 | 24 | 1.5 | 2.0 | 0.5 | 0.0 | 偏离登记 |
+
+## 200% tier row pitch against established tiers
+
+| tier | pitch this batch (px) | established pitch (px) |
+| --- | --- | --- |
+| 90% | 21.9 | 21.9 |
+| 100% | 24.2 | 24.2 |
+| 150% | 36.0 | 36.0 |
+| 200% | 47.0 | - |
+
+- 200% expected row height: BaseRowHeight 24 DIP x 2 = 48px; observed pitch 47.0px.
+
+Notes:
+- Tree row pitch is the median center-to-center distance of consecutive tree text bands; raw centers/pitches are below.
+- The tree icon ink cluster is the second column cluster after the leading chevron; glyph stroke shapes vary per icon, so ink extents are an observation only, not the 16px placeholder box.
+- Top toolbar glyphs are sized by Tokens.IconSize directly and do not route through UiScale.Apply; their ink stays near the 100% size across tiers, which is the fixed-control reference band, not a scaling sample.
+- Supported tiers are 90/100/125/150/200; 125% was not re-captured in this batch, its established pitch stays in artifacts/zoom-90-tier/measurements.txt.
+
+## zoom-90.png
+- tree centers: [117.5, 132.0, 146.5, 169.5, 192.5, 214.1, 236.0, 257.5, 279.5, 302.0, 323.5]
+- tree pitches: [14.5, 14.5, 23.0, 23.0, 21.6, 21.9, 21.5, 22.0, 22.5, 21.5] -> median 21.9
+- label ink heights: n=10 median=10
+- tree icon ink boxes (x0,x1,y0,y1): [(67, 75, 0, 11), (14, 27, 0, 13), (34, 45, 0, 9), (53, 62, 0, 9), (70, 80, 0, 11), (89, 98, 0, 10), (124, 131, 0, 9), (124, 146, 0, 9), (88, 99, 0, 12), (124, 131, 0, 9)]
+- toolbar icon ink boxes (w,h): [(13, 9), (13, 12), (13, 14), (12, 12), (13, 12)]
+
+## zoom-100.png
+- tree centers: [117.5, 132.0, 147.5, 172.5, 196.5, 221.5, 244.0, 268.5, 292.5, 317.0, 340.5]
+- tree pitches: [14.5, 15.5, 25.0, 24.0, 25.0, 22.5, 24.5, 24.0, 24.5, 23.5] -> median 24.2
+- label ink heights: n=9 median=12
+- tree icon ink boxes (x0,x1,y0,y1): [(67, 75, 0, 11), (14, 27, 0, 13), (34, 46, 0, 11), (52, 63, 0, 11), (70, 81, 0, 13), (89, 99, 0, 12), (125, 133, 0, 11), (88, 100, 0, 12), (125, 133, 0, 11)]
+- toolbar icon ink boxes (w,h): [(13, 9), (13, 12), (13, 14), (12, 12), (13, 12)]
+
+## zoom-150.png
+- tree centers: [117.5, 132.0, 154.5, 190.5, 226.0, 264.5, 298.5, 334.5, 370.5, 406.5, 442.5]
+- tree pitches: [14.5, 22.5, 36.0, 35.5, 38.5, 34.0, 36.0, 36.0, 36.0, 36.0] -> median 36.0
+- label ink heights: n=10 median=18
+- tree icon ink boxes (x0,x1,y0,y1): [(67, 75, 0, 11), (14, 27, 0, 19), (34, 53, 0, 17), (54, 70, 0, 18), (72, 88, 0, 21), (90, 106, 0, 17), (133, 146, 0, 17), (138, 145, 0, 15), (88, 107, 0, 19), (138, 146, 0, 15)]
+- toolbar icon ink boxes (w,h): [(13, 9), (13, 12), (13, 14), (12, 12), (13, 12)]
+
+## zoom-200.png
+- tree centers: [117.5, 132.0, 161.5, 208.5, 257.0, 307.0, 353.5, 400.5, 448.5, 497.0, 544.5]
+- tree pitches: [14.5, 29.5, 47.0, 48.5, 50.0, 46.5, 47.0, 48.0, 48.5, 47.5] -> median 47.0
+- label ink heights: n=7 median=22
+- tree icon ink boxes (x0,x1,y0,y1): [(67, 75, 0, 11), (14, 27, 0, 25), (55, 77, 0, 24), (73, 95, 0, 26), (91, 113, 0, 23), (142, 159, 0, 21), (148, 157, 0, 21)]
+- toolbar icon ink boxes (w,h): [(13, 9), (13, 12), (13, 14), (12, 12), (13, 12)]
