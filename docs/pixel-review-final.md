@@ -1,9 +1,9 @@
 # #38 整体像素复核收官报告（最终对账总表）
 
-- 复核日期：2026-12-11
-- 基线：`origin/main` = `fd249e9`（`fix(ui): 文本按钮最小宽 72 样式落地并补采三态/浅色浮层色带 (#234)`）
-- 工作树：`DataSurf-wt3/pixel-review-final`，分支 `docs/pixel-review-final`
-- 方法：**只读对账**。逐个读取仓内已归档的 `artifacts/**/measurements.txt`、`artifacts/**/*.detail.txt`、`docs/evidence-*.md`、`artifacts/pixel-review-38/review.md`、`artifacts/evidence-debt-41/debt.md`，把声明口径（代码常量 / Palette / Tokens / 设计文档）与最新实测值逐项比对；本轮未重跑渲染、未改产品或测试代码，发现差异只登记不修。
+- 复核日期：2026-12-11（200% 档帧与图标 slot 线性补采批次）
+- 基线：`origin/main` = `949288a`（`chore(toolchain): 根治 BOM/行尾/UTF-8 口径并加 CI 编码守卫 (#236)`）；首次对账基线 `fd249e9`
+- 工作树：`DataSurf-wt3/u-zoom200`，分支 `evidence/zoom-200-and-icon-slot`
+- 方法：**只读对账**。逐个读取仓内已归档的 `artifacts/**/measurements.txt`、`artifacts/**/*.detail.txt`、`docs/evidence-*.md`、`artifacts/pixel-review-38/review.md`、`artifacts/evidence-debt-41/debt.md`，把声明口径（代码常量 / Palette / Tokens / 设计文档）与最新实测值逐项比对；本批次为 U6 / U11 补采了渲染帧，未改产品或测试代码，发现差异只登记不修。
 - 状态口径（四选一，不含「大致」「基本一致」类表述）：
   - **已复核一致**：像素带或无头回读值与声明口径一致；几何容差 ±1px、颜色取色容差 ΔE≤3，超出即记差异。
   - **已复核有差异（登记）**：已采到实测值，与声明口径存在已量化的差异，本报告只登记，修复另开 PR。
@@ -72,7 +72,7 @@
 | 项目 | 声明口径（出处） | 最新实测值（出处） | 差异 | 状态 |
 | --- | --- | --- | --- | --- |
 | 图标布局盒 16×16 | `Tokens.IconSize=16`（`Tokens.cs:27`） | 7 个图标 boxW/boxH=16.0，居中 PASS；墨框 w 12–15、h 10–16（`artifacts/icon-size-30/measurements.txt`） | 无 | 已复核一致 |
-| 图标 slot 随缩放档位线性 | 线性口径：125% 应 ≈20、150% ≈24（`artifacts/evidence-debt-41/debt.md` A8） | 缩放四档顶部工具栏墨框恒 13×12，未随档缩放；slot 缩放未在栅格层确认（`artifacts/zoom-34/measurements.txt`、`artifacts/zoom-90-tier/measurements.txt`） | 顶部工具栏图标未随 IDE zoom 缩放 | 仍未采集（树节点 / 编辑器内图标 slot 未单独采样；需各档帧量 slot 方框核对 16→20→24 线性） |
+| 图标 slot 随缩放档位线性 | 声明 `Tokens.IconSize=16`，树节点字形经 `UiScale.Apply(Tokens.IconSize, ZoomPercent)` 落位（`src/DataSurf.Desktop/Schema/Tree/SchemaTree.Nodes.cs:877`）；线性口径 125% ≈20、150% ≈24（`artifacts/evidence-debt-41/debt.md` A8） | 树节点图标墨框（90/100/150/200）：10.5×10.5、12×12、15.5×18.0、18×24；高度墨框比 0.88 / 1.0 / 1.5 / 2.0 贴合系数，宽度墨框比 0.88 / 1.0 / 1.29 / 1.5；顶部工具栏墨框恒 13×12，不走 Apply（固定参考带）（`artifacts/zoom-200-iconslot/measurements.txt`） | 150% / 200% 宽度墨框滞后系数 0.21 / 0.5；slot 布局盒本身未在栅格层观测到，盒尺寸仍依赖代码路径与 100% 无头回读（`artifacts/icon-size-30/measurements.txt`） | 已复核有差异（登记） |
 
 ### 2.6 页签（#31）
 
@@ -112,7 +112,7 @@
 | 100% 树行高 | 1.0 系数 | pitch 24.2px（`artifacts/zoom-90-tier/measurements.txt`） | 无 | 已复核一致 |
 | 125% 树行高 | 1.25 系数 | pitch 29.5px（`artifacts/zoom-90-tier/measurements.txt`） | 无 | 已复核一致 |
 | 150% 树行高 | 1.5 系数 | pitch 36.0px（`artifacts/zoom-90-tier/measurements.txt`） | 无 | 已复核一致 |
-| 200% 树行高 | Levels 含 200 上限档（`UiScale.cs:19,25`） | 本批未重采 200 栅格帧，无 200 pitch 记录（`artifacts/zoom-90-tier/measurements.txt` 注） | 200 帧未采 | 仍未采集（需补 200% 同框图量行高 / 图标 slot） |
+| 200% 树行高 | Levels 含 200 上限档（`UiScale.cs:19,25`）；`BaseRowHeight=24` 按 2.0 系数应为 48px | 200% 帧 pitch 47.0px（稳态行带 46.5–50.0）；本批复采 90/100/150 为 21.9 / 24.2 / 36.0，与既有记录一致（`artifacts/zoom-200-iconslot/measurements.txt`） | 实测 47.0 vs 预期 48，±1px 容差内 | 已复核一致 |
 
 ## 3. 仍未采集清单（含原因与补采条件）
 
@@ -123,12 +123,17 @@
 | U3 | 编辑器光标可见 stroke（颜色 / 宽度） | 隐藏自检窗未保持 TextArea 焦点，光标层未绘制；库固定 0.5 DIP | 编辑器获焦真实帧，采光标竖线颜色与宽度；补 CaretBrush 赋值回读 |
 | U4 | 折叠标记悬停帧 | `IsPointerOver` 需真实指针注入，无头环境不触发指针悬停 | 真实指针移入折叠边距并采帧，核对悬停字 `#DFE1E5` / 底 `#232528` |
 | U5 | 纯图标按钮悬停 / 按下 / 禁用底色像素带 | 离屏模板根背景未落位图；真实帧只量了外框尺寸，未采态底色 | 真实窗帧逐态采纯图标按钮底色与前景，对照 RowHover / RowSelectedUnfocused / Muted |
-| U6 | 图标 slot 随缩放档位线性（125% ≈20、150% ≈24） | 顶部工具栏墨框恒 13×12 未随档缩放；树 / 编辑器图标 slot 未单独采样 | 各档帧采树节点、编辑器图标 slot 方框，核对 16→20→24 线性；区分墨框与布局盒 |
 | U7 | 页签关闭钮真实指针悬停 / 按压量测 | 无头不触发指针悬停 / 按压 | 真实指针悬停、按压关闭钮，量测热区 16×16 与按压态反馈 |
 | U8 | 页签溢出下拉触发态真机帧 | 单页签未撑出溢出；条目高已采，触发态未复现 | 多页签撑出溢出下拉后采帧，核对条目高 24 与省略截断 |
 | U9 | 分割条拖曳中帧 | 无头只复现常态 / 悬停，不产生拖曳过程帧 | 真实悬停 + 拖曳过程采样，记录拖曳态色带 |
 | U10 | 间距五档像素带（4 / 8 / 12 / 16 / 24） | 离屏稀疏像素、无完整控件体；无头 Bounds 间隙已锁 | 真实窗帧量图标-文字、组内、面板内边距、区块间、大区块间隔五档像素 |
-| U11 | 200% 档树行高帧 | 本批未重采 200 栅格帧；Levels 保留 200 上限 | 补 200% 含结构树的同框图，量行高中位间距与图标 slot |
+
+### 3.1 已闭环条目（本批次补采）
+
+| 编号 | 项目 | 闭环依据 | 结论 |
+| --- | --- | --- | --- |
+| U6 | 图标 slot 随缩放档位线性 | `artifacts/zoom-200-iconslot/measurements.txt`：90/100/150/200 树节点图标墨框 10.5×10.5、12×12、15.5×18.0、18×24；高度随系数线性，宽度 150/200 滞后；slot 盒未栅格观测 | 已复核有差异（登记），见 §2.5 |
+| U11 | 200% 档树行高帧 | `artifacts/zoom-200-iconslot/measurements.txt`：200% pitch 47.0px（预期 48px，±1px） | 已复核一致，见 §2.9 |
 
 ## 4. 口径冲突清单（需裁定 / 回改）
 
@@ -140,8 +145,9 @@
 
 ## 5. 复核边界与未做项
 
-- 本 PR 只新增 `docs/pixel-review-final.md` 与 `docs/DOC-INDEX.md` 一行；未触碰 `src/`、`tests/`、`artifacts/`、`tools/`。
-- 差异项（§2.4 D7–D9）只登记实测值与通道差，未改绑任何按钮态画刷；是否改绑 `Palette` 色属按钮态色批次裁决。
+- 本批次未触碰 `src/`、`tests/`；`tools/` 仅新增采集与量测脚本（`tools/capture-zoom200.ps1`、`tools/measure_zoom200_iconslot.py`），`artifacts/` 仅新增 `zoom-200-iconslot/` 证据目录；既有证据目录的 PNG / measurements 未覆盖。
+- 总表状态计数（本批次回改后）：已复核一致 34、已复核有差异（登记）4、仍未采集 9、口径冲突 3。
+- 差异项（§2.4 文本按钮三态沿用旧批次归档实测、本批未复测；§2.5 图标 slot 宽度滞后）只登记实测值与通道差；本批次未改绑任何画刷，是否改绑 `Palette` 色属按钮态色批次裁决。
 - 证据文件缺失或数值自相矛盾处，本报告记为「仍未采集」或「口径冲突」，未猜测补数；离屏 / 无头回读与真实帧实测分别标注，不混用。
 - 其他已读证据类别（网格几何 / 编辑器多行 / 菜单骨架图标列与快捷键列 / 设置页与数据源弹窗像素表 / 主窗渲染带审计）不属于 #38 视觉闭环范围，未纳入本轮总表；其结论以各自归档文档为准。
 - 旧复核表 `artifacts/pixel-review-38/review.md` 与旧债务台账 `artifacts/evidence-debt-41/debt.md` 按约束保留未改；二者过时记录以本报告 §4 标注为准。
