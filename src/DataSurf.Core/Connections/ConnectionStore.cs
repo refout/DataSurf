@@ -67,7 +67,8 @@ public sealed class ConnectionStore
             {
                 HasSecret = secrets.ContainsKey(Key(entry.Id, "db"))
                             || secrets.ContainsKey(Key(entry.Id, "ssh"))
-                            || secrets.ContainsKey(Key(entry.Id, "proxy")),
+                            || secrets.ContainsKey(Key(entry.Id, "proxy"))
+                            || secrets.ContainsKey(Key(entry.Id, "sshKeyPass")),
             })
             .ToArray();
     }
@@ -129,6 +130,17 @@ public sealed class ConnectionStore
             PersistSecret(Key(stored.Id, "proxy"), proxyPassword);
         }
 
+        // 私钥口令与 SSH 口令同属凭据：不进 connections.json，统一走凭据库；清空时一并移除既有条目。
+        var sshKeyPassphrase = stored.Tunnel?.PrivateKeyPassphrase;
+        if (sshKeyPassphrase is { Length: > 0 })
+        {
+            PersistSecret(Key(stored.Id, "sshKeyPass"), sshKeyPassphrase);
+        }
+        else
+        {
+            RemoveSecret(Key(stored.Id, "sshKeyPass"));
+        }
+
         return stored with
         {
             HasSecret = saveDatabasePassword && effectiveDatabasePassword is { Length: > 0 }
@@ -162,6 +174,7 @@ public sealed class ConnectionStore
         RemoveSecret(Key(target.Id, "db"));
         RemoveSecret(Key(target.Id, "ssh"));
         RemoveSecret(Key(target.Id, "proxy"));
+        RemoveSecret(Key(target.Id, "sshKeyPass"));
         return true;
     }
 
@@ -183,6 +196,12 @@ public sealed class ConnectionStore
             if (sshPassword is { Length: > 0 })
             {
                 tunnel = tunnel with { Password = sshPassword };
+            }
+
+            var sshKeyPassphrase = GetSecret(Key(saved.Id, "sshKeyPass"));
+            if (sshKeyPassphrase is { Length: > 0 })
+            {
+                tunnel = tunnel with { PrivateKeyPassphrase = sshKeyPassphrase };
             }
         }
 

@@ -285,6 +285,58 @@ public sealed class ConnectDialogSshSslHeadlessTests
     }
 
     [Fact]
+    public async Task Prefilled_TunnelAndTls_RestoredIntoControls()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var dialog = CreateDialog();
+                dialog.Show();
+                var profile = new ConnectionProfile(
+                    "postgres",
+                    "回填",
+                    "Host=db.example;Database=app",
+                    Tunnel: new SshTunnelOptions(
+                        "jump.example",
+                        2222,
+                        "root",
+                        PrivateKeyPath: "C:\\keys\\id_ed25519",
+                        PrivateKeyPassphrase: "key-pass"),
+                    Tls: new TlsOptions(
+                        TlsMode.Require,
+                        RootCertificate: "C:\\certs\\ca.pem",
+                        ClientCertificate: "C:\\certs\\client.crt",
+                        ClientKey: "C:\\certs\\client.key"));
+                dialog.PrefillProfileForTest(profile);
+
+                var rebuilt = dialog.ProfileForTest();
+                return new
+                {
+                    tunnel = rebuilt?.Tunnel,
+                    tls = rebuilt?.Tls,
+                    sshChecked = dialog.UseSshForTest.IsChecked == true,
+                    sslChecked = dialog.UseSslForTest.IsChecked == true,
+                };
+            },
+            CancellationToken.None);
+
+        Assert.True(report.sshChecked);
+        Assert.True(report.sslChecked);
+        Assert.NotNull(report.tunnel);
+        Assert.Equal("jump.example", report.tunnel!.Host);
+        Assert.Equal(2222, report.tunnel.Port);
+        Assert.Equal("root", report.tunnel.User);
+        Assert.Equal("C:\\keys\\id_ed25519", report.tunnel.PrivateKeyPath);
+        Assert.Equal("key-pass", report.tunnel.PrivateKeyPassphrase);
+        Assert.NotNull(report.tls);
+        Assert.Equal(TlsMode.Require, report.tls!.Mode);
+        Assert.Equal("C:\\certs\\ca.pem", report.tls.RootCertificate);
+        Assert.Equal("C:\\certs\\client.crt", report.tls.ClientCertificate);
+        Assert.Equal("C:\\certs\\client.key", report.tls.ClientKey);
+    }
+
+    [Fact]
     public async Task SslMode_Unselected_FallsBackToVerifyCA()
     {
         var session = HeadlessFixture.Session;
