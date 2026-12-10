@@ -18,6 +18,10 @@ internal sealed class AppearancePage : ISettingsPage
     private ComboBox _material = null!;
     private ComboBox _zoom = null!;
     private TextBlock _materialNote = null!;
+    private ComboBox _uiFontSize = null!;
+    private TextBox _toolWindowFont = null!;
+    private ComboBox _language = null!;
+    private Draft _draft = null!;
 
     // 语言名按惯例保留原生写法，不随界面语言本地化；伪语言标记保留固定口径。
     private static readonly string[] LanguageOptions = ["简体中文", "English", "qps-ploc"];
@@ -33,10 +37,11 @@ internal sealed class AppearancePage : ISettingsPage
 
     public string Description => "Appearance Page Description";
 
-    public Control BuildContent(SettingsPageContext context) => context.Page(
-        BuildAppearanceCard(context),
-        _materialNote,
-        BuildInterfaceCard(context));
+    public Control BuildContent(SettingsPageContext context)
+    {
+        _draft = context.Draft;
+        return context.Page(BuildAppearanceCard(context), _materialNote, BuildInterfaceCard(context));
+    }
 
     private Control BuildAppearanceCard(SettingsPageContext context)
     {
@@ -125,35 +130,33 @@ internal sealed class AppearancePage : ISettingsPage
 
     private Control BuildInterfaceCard(SettingsPageContext context)
     {
-        var draft = context.Draft;
-
-        var uiFontSize = context.Choice(new[] { "10", "11", "12", "13", "14", "16" }, UiFontIndex(draft.UiFontSize));
-        uiFontSize.SelectionChanged += (_, _) =>
+        _uiFontSize = context.Choice(new[] { "10", "11", "12", "13", "14", "16" }, UiFontIndex(_draft.UiFontSize));
+        _uiFontSize.SelectionChanged += (_, _) =>
         {
-            draft.UiFontSize = UiFontValue(uiFontSize.SelectedIndex);
+            _draft.UiFontSize = UiFontValue(_uiFontSize.SelectedIndex);
             context.MarkDirty();
         };
 
-        var toolFont = context.TextBoxInput(draft.ToolWindowFont);
-        toolFont.TextChanged += (_, _) =>
+        _toolWindowFont = context.TextBoxInput(_draft.ToolWindowFont);
+        _toolWindowFont.TextChanged += (_, _) =>
         {
-            draft.ToolWindowFont = toolFont.Text?.Trim() ?? string.Empty;
+            SyncToolWindowFontForTest();
             context.MarkDirty();
         };
 
-        var language = context.Choice(LanguageOptions, LanguageIndex(draft.Language));
-        language.SelectionChanged += (_, _) =>
+        _language = context.Choice(LanguageOptions, LanguageIndex(_draft.Language));
+        _language.SelectionChanged += (_, _) =>
         {
-            draft.Language = LanguageValue(language.SelectedIndex);
+            _draft.Language = LanguageValue(_language.SelectedIndex);
             context.MarkDirty();
         };
 
         return context.Card(Ui.T("Interface Card"),
-            context.RegisterRow(SettingsWindow.AppearancePageKey, Ui.T("Interface Font Size"), uiFontSize, null,
+            context.RegisterRow(SettingsWindow.AppearancePageKey, Ui.T("Interface Font Size"), _uiFontSize, null,
                 new[] { "font size", "ui font" }, Ui.T("Ui Font Hint")),
-            context.RegisterRow(SettingsWindow.AppearancePageKey, Ui.T("Tool Window Font"), toolFont, null,
+            context.RegisterRow(SettingsWindow.AppearancePageKey, Ui.T("Tool Window Font"), _toolWindowFont, null,
                 new[] { "tool window", "font" }, Ui.T("Tool Window Font Hint")),
-            context.RegisterRow(SettingsWindow.AppearancePageKey, Ui.T("Interface Language"), language, "language",
+            context.RegisterRow(SettingsWindow.AppearancePageKey, Ui.T("Interface Language"), _language, "language",
                 new[] { "language", "locale" }, Ui.T("Language Hint")));
     }
 
@@ -170,6 +173,32 @@ internal sealed class AppearancePage : ISettingsPage
 
     /// <summary>自检钩子：按口径选中缩放档，走下拉事件回写草稿；产品代码不得调用。</summary>
     internal void SetZoomForTest(int percent) => _zoom.SelectedIndex = ZoomIndex(percent);
+
+    /// <summary>自检钩子：按口径选中界面字号档，走下拉事件回写草稿；产品代码不得调用。</summary>
+    internal void SetUiFontSizeForTest(double size) => _uiFontSize.SelectedIndex = UiFontIndex(size);
+
+    /// <summary>自检钩子：写入工具窗字体文本，并按同一口径同步进草稿；产品代码不得调用。</summary>
+    internal void SetToolWindowFontForTest(string font)
+    {
+        _toolWindowFont.Text = font;
+        SyncToolWindowFontForTest();
+    }
+
+    /// <summary>
+    /// 自检接缝：把工具窗字体控件当前值同步进草稿。未挂载到可视树时文本框 TextChanged 不触发，
+    /// 无头回归经此接缝走与事件处理器相同的写入口径；产品代码不得调用。
+    /// </summary>
+    internal void SyncToolWindowFontForTest() =>
+        _draft.ToolWindowFont = _toolWindowFont.Text?.Trim() ?? string.Empty;
+
+    /// <summary>自检钩子：暴露工具窗字体文本框，供无头回读控件文本；产品代码不得调用。</summary>
+    internal TextBox ToolWindowFontField => _toolWindowFont;
+
+    /// <summary>自检钩子：按口径选中界面语言，走下拉事件回写草稿；产品代码不得调用。</summary>
+    internal void SetLanguageForTest(string code) => _language.SelectedIndex = LanguageIndex(code);
+
+    /// <summary>自检钩子：按行高口径选中紧凑度档，走下拉事件回写草稿；产品代码不得调用。</summary>
+    internal void SetDensityForTest(int rowHeight) => _density.SelectedIndex = DensityIndex(rowHeight);
 
     private static int ZoomIndex(int percent)
     {
