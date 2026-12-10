@@ -97,9 +97,9 @@ public class SqlServerProviderTests
             ("ordinal", typeof(int), 1),
             ("pk", typeof(bool), true),
             ("identity", typeof(bool), true),
+            ("computed", typeof(bool), false),
             ("comment", typeof(string), DBNull.Value),
-            ("default", typeof(string), "((0))"),
-            ("computed", typeof(bool), false)).CreateDataReader();
+            ("default", typeof(string), "((0))")).CreateDataReader();
 
         Assert.True(reader.Read());
         var column = SqlServerCatalogMap.Column(reader);
@@ -131,9 +131,9 @@ public class SqlServerProviderTests
             ("ordinal", typeof(int), 2),
             ("pk", typeof(bool), false),
             ("identity", typeof(bool), false),
+            ("computed", typeof(bool), false),
             ("comment", typeof(string), DBNull.Value),
-            ("default", typeof(string), DBNull.Value),
-            ("computed", typeof(bool), false)).CreateDataReader();
+            ("default", typeof(string), DBNull.Value)).CreateDataReader();
 
         Assert.True(reader.Read());
         var column = SqlServerCatalogMap.Column(reader);
@@ -155,9 +155,9 @@ public class SqlServerProviderTests
             ("ordinal", typeof(int), 1),
             ("pk", typeof(bool), false),
             ("identity", typeof(bool), false),
+            ("computed", typeof(bool), false),
             ("comment", typeof(string), DBNull.Value),
-            ("default", typeof(string), DBNull.Value),
-            ("computed", typeof(bool), false)).CreateDataReader();
+            ("default", typeof(string), DBNull.Value)).CreateDataReader();
 
         Assert.True(reader.Read());
         var column = SqlServerCatalogMap.Column(reader);
