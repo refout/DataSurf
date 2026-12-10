@@ -24,12 +24,49 @@ internal sealed partial class ConnectDialog : Window
             _ => TlsMode.VerifyCA,
         };
 
+        var trustStore = BuildTrustStore();
+        var passphrase = Blank(_clientKeyPassphrase.Text) ? null : _clientKeyPassphrase.Text!.Trim();
         return new TlsOptions(
             mode,
             Blank(_caCertField.Text) ? null : _caCertField.Text!.Trim(),
             Blank(_clientCertField.Text) ? null : _clientCertField.Text!.Trim(),
             Blank(_clientKeyField.Text) ? null : _clientKeyField.Text!.Trim(),
-            TrustStore: null);
+            TrustStore: trustStore,
+            ClientKeyPassphrase: passphrase);
+    }
+
+    /// <summary>信任库勾选组合编码为逗号分隔键串（ide/java/system）；全不选时返回 null。</summary>
+    private string? BuildTrustStore()
+    {
+        var parts = new List<string>();
+        if (_ideStoreBox.IsChecked == true)
+        {
+            parts.Add("ide");
+        }
+
+        if (_javaStoreBox.IsChecked == true)
+        {
+            parts.Add("java");
+        }
+
+        if (_systemStoreBox.IsChecked == true)
+        {
+            parts.Add("system");
+        }
+
+        return parts.Count == 0 ? null : string.Join(',', parts);
+    }
+
+    /// <summary>把信任库逗号串回填到三勾；无法识别的键忽略。</summary>
+    private void FillTrustStore(string? trustStore)
+    {
+        var parts = (trustStore ?? string.Empty)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(part => part.ToLowerInvariant())
+            .ToHashSet(StringComparer.Ordinal);
+        _ideStoreBox.IsChecked = parts.Contains("ide");
+        _javaStoreBox.IsChecked = parts.Contains("java");
+        _systemStoreBox.IsChecked = parts.Contains("system");
     }
 
     /// <summary>代理分组读取已并入配置条目；保留过渡说明：代理参数随 <see cref="SshConfigEntry.Proxy"/> 携带。</summary>
@@ -56,6 +93,8 @@ internal sealed partial class ConnectDialog : Window
             _caCertField.Text = tls.RootCertificate ?? string.Empty;
             _clientCertField.Text = tls.ClientCertificate ?? string.Empty;
             _clientKeyField.Text = tls.ClientKey ?? string.Empty;
+            FillTrustStore(tls.TrustStore);
+            _clientKeyPassphrase.Text = tls.ClientKeyPassphrase ?? string.Empty;
         }
     }
 }

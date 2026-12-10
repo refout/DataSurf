@@ -13,6 +13,13 @@ internal sealed partial class ConnectDialog : Window
         || id.Equals("mysql", StringComparison.OrdinalIgnoreCase)
         || id.Equals("sqlserver", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>驱动真正消费 TLS 配置的数据源；SQLite 本地文件不参与网络 TLS，SSL 面板随之置灰。</summary>
+    private static bool SupportsTls(string id) =>
+        id.Equals("postgres", StringComparison.OrdinalIgnoreCase)
+        || id.Equals("mysql", StringComparison.OrdinalIgnoreCase)
+        || id.Equals("sqlserver", StringComparison.OrdinalIgnoreCase)
+        || id.Equals("redis", StringComparison.OrdinalIgnoreCase);
+
     private static (string Port, string Database, string User) ServerDefaults(string id) =>
         id.ToLowerInvariant() switch
         {

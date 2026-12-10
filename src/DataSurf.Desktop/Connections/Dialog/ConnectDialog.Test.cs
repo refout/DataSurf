@@ -111,4 +111,10 @@ internal sealed partial class ConnectDialog : Window
     /// <summary>自检用：SSL 面板是否可用。</summary>
     internal bool SslPanelEnabledForTest => _sslPanel.IsEnabled;
 
+    /// <summary>自检用：SSL 勾选框当前是否可用（驱动能力置灰判断）。</summary>
+    internal bool UseSslEnabledForTest => _useSsl.IsEnabled;
+
+    /// <summary>自检用：信任库三勾当前编码组合（ide/java/system，逗号分隔；全不选返回 null）。</summary>
+    internal string? TrustStoreForTest => BuildTrustStore();
+
 }

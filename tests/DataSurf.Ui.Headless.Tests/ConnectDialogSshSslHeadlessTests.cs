@@ -474,4 +474,146 @@ public sealed class ConnectDialogSshSslHeadlessTests
         Assert.True(report.passwordBottom < 520, $"password bottom={report.passwordBottom}");
         Assert.True(report.keyBottom < 520, $"key bottom={report.keyBottom}");
     }
+
+    [Fact]
+    public async Task TlsTrustStoreAndPassphrase_ReadBackIntoModel()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var dialog = CreateDialog();
+                dialog.Show();
+                dialog.PrefillProbeForTest("db.example", "5432", "db", "user", "password");
+
+                dialog.UseSslForTest.IsChecked = true;
+                dialog.IdeStoreForTest.IsChecked = true;
+                dialog.SystemStoreForTest.IsChecked = true;
+                dialog.ClientKeyFieldForTest.Text = "C:\\certs\\client.key";
+                dialog.PassphraseFieldForTest.Text = "tls-pass-777";
+
+                var profile = dialog.ProfileForTest();
+                return new
+                {
+                    tls = profile?.Tls,
+                    trustStore = dialog.TrustStoreForTest,
+                };
+            },
+            CancellationToken.None);
+
+        Assert.NotNull(report.tls);
+        Assert.Equal("ide,system", report.trustStore);
+        Assert.Equal("ide,system", report.tls!.TrustStore);
+        Assert.Equal("C:\\certs\\client.key", report.tls.ClientKey);
+        Assert.Equal("tls-pass-777", report.tls.ClientKeyPassphrase);
+    }
+
+    [Fact]
+    public async Task Prefilled_TlsTrustStoreAndPassphrase_RestoredIntoControls()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var dialog = CreateDialog();
+                dialog.Show();
+                var profile = new ConnectionProfile(
+                    "postgres",
+                    "回填",
+                    "Host=db.example;Database=app",
+                    Tls: new TlsOptions(
+                        TlsMode.VerifyFull,
+                        ClientKey: "C:\\certs\\client.key",
+                        TrustStore: "ide,system",
+                        ClientKeyPassphrase: "tls-pass-777"));
+                dialog.PrefillProfileForTest(profile);
+
+                var rebuilt = dialog.ProfileForTest();
+                return new
+                {
+                    ide = dialog.IdeStoreForTest.IsChecked == true,
+                    java = dialog.JavaStoreForTest.IsChecked == true,
+                    system = dialog.SystemStoreForTest.IsChecked == true,
+                    passphrase = dialog.PassphraseFieldForTest.Text,
+                    tls = rebuilt?.Tls,
+                };
+            },
+            CancellationToken.None);
+
+        Assert.True(report.ide);
+        Assert.False(report.java);
+        Assert.True(report.system);
+        Assert.Equal("tls-pass-777", report.passphrase);
+        Assert.NotNull(report.tls);
+        Assert.Equal("ide,system", report.tls!.TrustStore);
+        Assert.Equal("tls-pass-777", report.tls.ClientKeyPassphrase);
+    }
+
+    [Fact]
+    public async Task SslPanel_DisabledForSqlite_EnabledForPostgres()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var providers = new[]
+                {
+                    new ProviderDescriptor("postgres", "PostgreSQL", Capabilities.Metadata),
+                    new ProviderDescriptor("sqlite", "SQLite", Capabilities.Metadata),
+                };
+                var dialog = new ConnectDialog(providers, "postgres");
+                dialog.Show();
+
+                var postgresEnabled = dialog.UseSslEnabledForTest;
+                dialog.SelectProviderForTest("sqlite");
+                var sqliteEnabled = dialog.UseSslEnabledForTest;
+                var sqliteChecked = dialog.UseSslForTest.IsChecked == true;
+                var sqlitePanelDisabled = !dialog.SslPanelEnabledForTest;
+
+                dialog.SelectProviderForTest("postgres");
+                var postgresEnabledAfterSwitch = dialog.UseSslEnabledForTest;
+
+                return new
+                {
+                    postgresEnabled,
+                    sqliteEnabled,
+                    sqliteChecked,
+                    sqlitePanelDisabled,
+                    postgresEnabledAfterSwitch,
+                };
+            },
+            CancellationToken.None);
+
+        Assert.True(report.postgresEnabled);
+        Assert.False(report.sqliteEnabled);
+        Assert.False(report.sqliteChecked);
+        Assert.True(report.sqlitePanelDisabled);
+        Assert.True(report.postgresEnabledAfterSwitch);
+    }
+
+    [Fact]
+    public async Task Cancel_DiscardsUnappliedTlsEdits()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var dialog = CreateDialog();
+                dialog.Show();
+
+                var closed = false;
+                dialog.Closed += (_, _) => closed = true;
+
+                dialog.UseSslForTest.IsChecked = true;
+                dialog.IdeStoreForTest.IsChecked = true;
+                dialog.PassphraseFieldForTest.Text = "不该落盘";
+                dialog.RequestCancelForTest();
+
+                return new { Closed = closed, DraftTls = dialog.SelectedDraftForTest!.Profile.Tls };
+            },
+            CancellationToken.None);
+
+        Assert.True(report.Closed);
+        Assert.Null(report.DraftTls);
+    }
 }

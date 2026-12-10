@@ -223,10 +223,17 @@ internal sealed partial class ConnectDialog
         RefreshSshConfigBox(clone);
     }
 
-    /// <summary>SSL 勾选联动（§4，DataSourceSshSslPanel.java:265-266）：面板随勾选启用，复制链接随勾选可见。</summary>
+    /// <summary>SSL 勾选联动（§4，DataSourceSshSslPanel.java:265-266）：面板随勾选启用，复制链接随勾选可见；当前驱动不支持 TLS 时整组置灰并取消勾选。</summary>
     private void UpdateSslPanel()
     {
-        var enabled = _useSsl.IsChecked == true;
+        var canTls = SupportsTls(ProviderId);
+        _useSsl.IsEnabled = canTls;
+        if (!canTls && _useSsl.IsChecked == true)
+        {
+            _useSsl.IsChecked = false;
+        }
+
+        var enabled = canTls && _useSsl.IsChecked == true;
         _sslPanel.IsEnabled = enabled;
         _sslCopyFromLink.IsVisible = enabled;
     }

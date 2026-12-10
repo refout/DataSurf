@@ -406,7 +406,7 @@ internal sealed partial class ConnectDialog : Window
         RenderDraftList();
         _colorBox.SelectionChanged += (_, _) => ApplyColorTagToDraft();
         SyncColorTag();
-        WireDirty(_name, _host, _port, _user, _password, _redisHost, _redisPort, _redisPassword, _redisDatabase, _file, _comment);
+        WireDirty(_name, _host, _port, _user, _password, _redisHost, _redisPort, _redisPassword, _redisDatabase, _file, _comment, _clientKeyPassphrase);
         _database.SelectionChanged += (_, _) => MarkDirty();
         _database.LostFocus += (_, _) => MarkDirty();
         _providerBox.SelectionChanged += (_, _) =>
@@ -416,6 +416,7 @@ internal sealed partial class ConnectDialog : Window
             RefreshDriverRow();
             RefreshAdvanced();
             ApplySchemaAvailability();
+            UpdateSslPanel();
             MarkDirty();
         };
         _authMethod.SelectionChanged += (_, _) => MarkDirty();
