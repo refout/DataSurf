@@ -256,7 +256,7 @@ public static class SqlServerCatalogMap
     public static ColumnInfo Column(DbDataReader reader)
     {
         var typeName = reader.GetString(1);
-        var (isGenerated, generatedKind) = MapComputed(reader.GetBoolean(8));
+        var (isGenerated, generatedKind) = MapComputed(reader.GetBoolean(6));
         return new ColumnInfo(
             reader.GetString(0),
             typeName,
@@ -264,8 +264,8 @@ public static class SqlServerCatalogMap
             reader.GetInt32(3),
             reader.GetBoolean(4),
             reader.GetBoolean(5) || IsRowVersionType(typeName),
-            reader.IsDBNull(6) ? null : reader.GetString(6),
             reader.IsDBNull(7) ? null : reader.GetString(7),
+            reader.IsDBNull(8) ? null : reader.GetString(8),
             isGenerated,
             generatedKind);
     }
