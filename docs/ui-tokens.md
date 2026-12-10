@@ -43,14 +43,14 @@
 | 图标 | 16 | 统一 16×16（`Tokens.IconSize`），在 24px 行高 / 28px 按钮内居中；页签关闭钮等小槽位按 #31 口径另定 |
 | 页签关闭钮热区 | 16×16 | 点击区域不小于 16×16（`Tokens.TabCloseHotSize`），视觉图标 12px 居中（`Tokens.TabCloseIconSize`） |
 | 页签最大宽度 | 168 | 单页签标题超出后省略截断（`Tokens.TabMaxWidth`，`TextTrimming.CharacterEllipsis`）；放不下的页签收进右侧溢出下拉 |
-| 结果网格 | 表头 26 / 行号栏 44（本应用无头回读一致）；数据行 24 为 2026.2 DataGrip 历史基线，2026.3 帧未复拍 | 表头 / 行号栏有本应用回读 26.0 / 44.0；数据行目标 24 待网格 100% 同框基线批次（B11）复拍，不按 24 反推代码 |
+| 结果网格 | 表头 26 / 行号栏 44（本应用无头回读一致）；数据行 28（100% 同框基线帧行内高 28.0px 复核一致）；数据行 24 为 2026.2 DataGrip 历史基线，2026.3 帧未复拍 | 表头 / 行号栏有本应用回读 26.0 / 44.0；数据行 28 已由 `artifacts/grid-baseline/measurements.txt` 栅格复核；DG 目标 24 仍待含类型列样本帧对照，不按 24 反推代码 |
 | 编辑器边栏 | 书签槽 10 / 折叠槽 13；gutter 总宽 43（区间 36–44） | `Tokens.EditorBookmarkMarginWidth` / `EditorFoldingMarginWidth`；折叠槽由字号等比改为固定槽位 |
 
 ## 为什么是这些数
 
 - DataGrip 这台机器上没覆盖字体（`options\editor-font.xml` 只有版本号），界面和编辑器都是默认 13 号，所以正文用 13，不是 12。
 - 它的复选框是 15 见方、3 圆角；Fluent 默认 20 见方，放进 26 高的工具条里会压过图标，必须整块换模板。
-- 顶栏 41、页签 28、状态栏 24；结构树行高代码 24、100% 实测 24.2px（±1px 内）。结果网格表头 26、行号栏 44 有本应用无头回读；数据行 24 为未复拍的历史 DataGrip 基线，见待复拍挂账。
+- 顶栏 41、页签 28、状态栏 24；结构树行高代码 24、100% 实测 24.2px（±1px 内）。结果网格表头 26、行号栏 44 有本应用无头回读；数据行 28 已由 100% 同框基线帧栅格复核，数据行 24 为未复拍的历史 DataGrip 基线。
 - 字号与高度是一套比例：13 号字配 26 高控件、24 高表格行，看着不挤也不散。单独改一个会立刻显得失衡。
 
 ## 设计值（2026-12-08，来自主题/图标资源）
@@ -106,8 +106,8 @@
 | 结构树节点行高 | `SchemaTree.BaseRowHeight = 24`（`SchemaTree.cs:40`；`App.axaml:93-94`） | 设计值 `Tree.rowHeight = 24`（expUI）；Darcula 20 | 已复核一致：100% 实测 24.2px、三态 bandHeight=24px，±1px 内；旧 28 读数为 #184 前快照，已作废 |
 | 树标签 / 计数字号 | 13 / 11 | 主题 JSON 无 base fontSize（平台默认口径） | 挂待实拍 |
 | 树节点图标 | 16（`Tokens.IconSize`） | SVG 主流画布 16×16；项目图标 20 | 已对齐 16×16（#228 后全仓图标统一 16px，无 14/15 站点）；项目图标 20 另口径 |
-| 结果网格数据行高 | `ResultGridView.RowHeight = 28`（`ResultGridView.cs:51`；`UiSettings.GridRowHeight` 默认 28，可配置 20–60） | 本应用无头回读 rowHeight=28.0（grid-geometry detail），与代码一致；「行 24」为 2026.2 DG 历史基线，2026.3 帧未量测 | 代码侧已复核一致；DG 目标 24 未复拍，转网格 100% 同框基线批次（B11）挂账；禁止按 24 反推代码 |
-| 结果网格表头行高 | `BaseHeaderHeight = 26` | 资源未声明；实拍未量测 | 挂待实拍 |
+| 结果网格数据行高 | `ResultGridView.RowHeight = 28`（`ResultGridView.cs:51`；`UiSettings.GridRowHeight` 默认 28，可配置 20–60） | 无头回读 rowHeight=28.0（grid-geometry detail）；100% 同框基线帧行内高中位 28.0px、pitch 27.5px（`artifacts/grid-baseline/measurements.txt`），与代码一致；「行 24」为 2026.2 DG 历史基线，2026.3 帧未量测 | 代码侧已复核一致；DG 目标 24 未复拍，禁止按 24 反推代码 |
+| 结果网格表头行高 | `BaseHeaderHeight = 26`（`ResultGridView.cs:56`） | 无头回读 headerHeight=26.0（grid-geometry detail）；栅格观察带 32px 含未界定上下留白，未按 32 记差异（`artifacts/grid-baseline/measurements.txt`） | 回读已复核一致；栅格净高未独立界定 |
 | 类型字形 / 排序标记字号 | 9 | 资源未声明；实拍未量测 | 挂待实拍 |
 | 结果网格列宽估算 | 7.8 px/字符 + 92 余量 | 资源未声明；实拍未量测 | 挂待实拍 |
 

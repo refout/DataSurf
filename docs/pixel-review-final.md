@@ -1,9 +1,9 @@
 # #38 整体像素复核收官报告（最终对账总表）
 
-- 复核日期：2026-12-11（X2/X3 行高口径裁定批次；此前批次补采 200% 档帧与图标 slot 线性证据）
-- 基线：`origin/main` = `b3a2161`（`evidence(ui): 补采 200% 档帧与图标 slot 线性证据并回改复核报告 (#238)`）；首次对账基线 `fd249e9`
-- 工作树：`DataSurf-wt3/x23-rowheights`，分支 `docs/row-height-conflicts`
-- 方法：**只读对账**。逐个读取仓内已归档的 `artifacts/**/measurements.txt`、`artifacts/**/*.detail.txt`、`docs/evidence-*.md`、`artifacts/pixel-review-38/review.md`、`artifacts/evidence-debt-41/debt.md`，把声明口径（代码常量 / Palette / Tokens / 设计文档）与最新实测值逐项比对；本批次只裁定 X2/X3 两条行高口径冲突，未改产品或测试代码，发现差异只登记不修。
+- 复核日期：2026-12-11（B11 网格 100% 同框基线帧补采批次；此前批次：X2/X3 行高口径裁定、200% 档帧与图标 slot 线性证据）
+- 基线：`origin/main` = `dc22d22`（`chore(i18n): 全量对账中英词条并接入非阻断对账守卫 (#242)`）；首次对账基线 `fd249e9`
+- 工作树：`DataSurf-wt3/grid-baseline`，分支 `evidence/grid-baseline-frame`
+- 方法：**只读对账**。逐个读取仓内已归档的 `artifacts/**/measurements.txt`、`artifacts/**/*.detail.txt`、`docs/evidence-*.md`、`artifacts/pixel-review-38/review.md`、`artifacts/evidence-debt-41/debt.md`，把声明口径（代码常量 / Palette / Tokens / 设计文档）与最新实测值逐项比对；本批次补采网格 100% 同框基线帧并量表头 / 数据行高 / 行内图标，未改产品或测试代码，发现差异只登记不修。
 - 状态口径（四选一，不含「大致」「基本一致」类表述）：
   - **已复核一致**：像素带或无头回读值与声明口径一致；几何容差 ±1px、颜色取色容差 ΔE≤3，超出即记差异。
   - **已复核有差异（登记）**：已采到实测值，与声明口径存在已量化的差异，本报告只登记，修复另开 PR。
@@ -18,7 +18,7 @@
   - 纯图标 28×28 像素带 → `artifacts/evidence-buttons/measurements.txt` §2；
   - 浮层外投影带（深色 + 浅色两套）→ `artifacts/evidence-buttons/measurements.txt` §3、`artifacts/button-28-minwidth/measurements.txt` §4。
 - 本报告取代旧表作为视觉像素对账的唯一汇总；旧表中与最新实测矛盾的记录（见 §4 口径冲突清单）不回填，只标注过时。
-- 旧台账 `artifacts/evidence-debt-41/debt.md` A1–A8 已在本报告 §3 按最新证据重新分诊；B1–B11（交互五态、网格基线、弹窗实拍等）不在 #38 视觉对账范围，仍挂账待对应批次处理。
+- 旧台账 `artifacts/evidence-debt-41/debt.md` A1–A8 已在本报告 §3 按最新证据重新分诊；B1–B10（交互五态、弹窗实拍等）不在 #38 视觉对账范围，仍挂账待对应批次处理；B11 网格 100% 同框基线帧已部分闭环，见 §2.10 与 §3.1。
 
 ## 2. 对账总表
 
@@ -115,6 +115,14 @@
 | 150% 树行高 | 1.5 系数 | pitch 36.0px（`artifacts/zoom-90-tier/measurements.txt`） | 无 | 已复核一致 |
 | 200% 树行高 | Levels 含 200 上限档（`UiScale.cs:19,25`）；`BaseRowHeight=24` 按 2.0 系数应为 48px | 200% 帧 pitch 47.0px（稳态行带 46.5–50.0）；本批复采 90/100/150 为 21.9 / 24.2 / 36.0，与既有记录一致（`artifacts/zoom-200-iconslot/measurements.txt`） | 实测 47.0 vs 预期 48，±1px 容差内 | 已复核一致 |
 
+### 2.10 结果网格（B11 100% 同框基线）
+
+| 项目 | 声明口径（出处） | 最新实测值（出处） | 差异 | 状态 |
+| --- | --- | --- | --- | --- |
+| 网格数据行高（100% 同框基线） | `ResultGridView.RowHeight=28`（`ResultGridView.cs:51`；`UiSettings.GridRowHeight` 默认 28、可配置 20–60） | 100% 帧边界到边界行内高中位 28.0px；文字中心 pitch 中位 27.5px（±1px 内）（`artifacts/grid-baseline/measurements.txt`、`geometry.txt`） | 无 | 已复核一致 |
+| 网格表头行高 | `ResultGridView.BaseHeaderHeight=26`（`ResultGridView.cs:56`；`EffectiveHeaderHeight` :71） | 无头回读 headerHeight=26.0（既有 `artifacts/parity-interaction/grid-geometry/postgres/grid-geometry-light.detail.txt`）；栅格观察带 146–177 共 32px，上下留白未界定，未按 32 记差异 | 栅格净高未独立界定 | 已复核一致（回读 26.0；观察带含留白，见 measurements.txt 说明） |
+| 网格行内图标（类型图标 / 排序箭头 / 漏斗） | 图标槽 `HeaderIconMetrics.IconBoxSize=12`、字形字号 `IconGlyphFontSize=16`（`HeaderIconMetrics.cs:16,22`）；槽只定点击热区、不上漆 | 表头排序/漏斗字形墨框 12×8（2 簇）、行号数字字形 7×10（4 簇）已量；探针表无类型列，正文类型图标未入帧；槽尺寸栅格不可见（`artifacts/grid-baseline/measurements.txt`、`geometry.txt`） | 正文类型图标缺样本列 | 仍未采集（表头字形已量；正文类型图标、三档密度行高待含类型列样本帧） |
+
 ## 3. 仍未采集清单（含原因与补采条件）
 
 | 编号 | 缺什么 | 缺口原因 | 补采条件 / 建议动作 |
@@ -137,7 +145,8 @@
 | U6 | 图标 slot 随缩放档位线性 | `artifacts/zoom-200-iconslot/measurements.txt`：90/100/150/200 树节点图标墨框 10.5×10.5、12×12、15.5×18.0、18×24；高度随系数线性，宽度 150/200 滞后；slot 盒未栅格观测 | 已复核有差异（登记），见 §2.5 |
 | U11 | 200% 档树行高帧 | `artifacts/zoom-200-iconslot/measurements.txt`：200% pitch 47.0px（预期 48px，±1px） | 已复核一致，见 §2.9 |
 | X2 | 树行高代码基值文档过时 | `artifacts/row-height-conflicts/measurements.txt`：代码 `SchemaTree.BaseRowHeight=24`（`SchemaTree.cs:40`、`App.axaml:93-94`），设计值 expUI `Tree.rowHeight=24`，100% 实测 24.2px、三态 bandHeight=24px；旧 `tree-probe` minHeight=28.0 为 #184 前快照 | 已复核一致；`ui-tokens.md` 陈旧 28 口径已回改，见 §4 X2 |
-| X3 | 网格数据行高：代码 28 vs 既有实测 24 | `artifacts/row-height-conflicts/measurements.txt`：代码 `ResultGridView.RowHeight=28`（`ResultGridView.cs:51`，`UiSettings.GridRowHeight` 默认 28、可配置 20–60），本应用回读 rowHeight=28.0 与代码一致；「行 24」为 2026.2 DG 历史基线，2026.3 帧未量测，网格 100% 同框基线挂 B11 | 代码侧已复核一致；DG 目标 24 转 B11 挂账，禁止按 24 反推代码，见 §4 X3 |
+| X3 | 网格数据行高：代码 28 vs 既有实测 24 | `artifacts/row-height-conflicts/measurements.txt`：代码 `ResultGridView.RowHeight=28`（`ResultGridView.cs:51`，`UiSettings.GridRowHeight` 默认 28、可配置 20–60），本应用回读 rowHeight=28.0 与代码一致；「行 24」为 2026.2 DG 历史基线，2026.3 帧未量测 | 代码侧已复核一致；DG 目标 24 仍未复拍，禁止按 24 反推代码，见 §4 X3 |
+| B11 | 网格 100% 同框基线帧 | `artifacts/grid-baseline/measurements.txt`：PG 探针库 open-table 帧；数据行内高 28.0px / pitch 27.5px，表头回读 26.0，表头字形墨框 12×8、行号数字 7×10；正文类型图标与密度档行高仍缺 | 数据行高已复核一致；表头回读一致；正文类型图标挂后续含类型列样本帧，见 §2.10 |
 
 ## 4. 口径冲突清单（需裁定 / 回改）
 
@@ -145,13 +154,14 @@
 | --- | --- | --- | --- |
 | X1 | 90 档是否被钳到 100 | 旧帧 `artifacts/zoom-34/measurements.txt`：90/100 字节均 38220、pitch 均 24.2，记 90 被钳到 100；新帧 `artifacts/zoom-90-tier/measurements.txt`：90 pitch 21.9、字节 34985 ≠ 35776，独立渲染；代码 `UiScale.cs:16,25` 现为 `MinPercent=90`、`Levels=[90,100,125,150,200]`；旧 `artifacts/evidence-debt-41/debt.md` C1 仍按钳制口径记录 | 以新帧 + 当前代码为准；另线回改 debt.md C1、`docs/DOC-INDEX.md` 树行 / 缩放旧行、`docs/ui-parity-plan.md` 第 848 行旧「待回改」注；本报告不改既有台账 |
 | X2 | 树行高代码基值文档过时（已闭环） | 已裁定：代码 `SchemaTree.cs:40` 实为 24（`App.axaml:93-94` MinHeight=24），与设计值 expUI `Tree.rowHeight=24`、实测 100% pitch 24.2px / 三态 bandHeight 24px 一致；旧 `artifacts/parity-interaction/tree-probe` detail minHeight=28.0 为 #184 前改前快照 | 文档错，`docs/ui-tokens.md` 已回改为 24 并移出待裁决；树行高 24 已由 §2.1 复核一致，详见 §3.1 X2 |
-| X3 | 网格数据行高：代码 28 vs 既有实测 24（已闭环） | 已裁定：代码 `ResultGridView.RowHeight=28`（`ResultGridView.cs:51`）、`UiSettings.GridRowHeight` 默认 28、可配置 20–60，本应用 `artifacts/parity-interaction/grid-geometry` detail 回读 rowHeight=28.0，与代码一致；「实测行 24」为 2026.2 DataGrip 历史基线（`interaction-notes.md:96`），2026.3 帧网格绝对像素未量测（`measurements-20261208.md:24`、`capture-report-20261208.md:137`） | 代码无真错，不另开代码条目；DG 目标 24 转网格 100% 同框基线批次（债务台账 B11）挂账，禁止按 24 反推代码，详见 §3.1 X3 |
+| X3 | 网格数据行高：代码 28 vs 既有实测 24（已闭环） | 已裁定：代码 `ResultGridView.RowHeight=28`（`ResultGridView.cs:51`）、`UiSettings.GridRowHeight` 默认 28、可配置 20–60，本应用 `artifacts/parity-interaction/grid-geometry` detail 回读 rowHeight=28.0，与代码一致；「实测行 24」为 2026.2 DataGrip 历史基线（`interaction-notes.md:96`），2026.3 帧网格绝对像素未量测；B11 批次已补采 100% 同框基线帧，数据行内高 28.0px 栅格复核一致（`artifacts/grid-baseline/measurements.txt`） | 代码无真错，不另开代码条目；DG 目标 24 仍未复拍，禁止按 24 反推代码，详见 §3.1 X3 |
 
 ## 5. 复核边界与未做项
 
 - #240 批次未触碰 `src/`、`tests/`、`tools/`；`artifacts/` 仅新增 `row-height-conflicts/` 裁定取证目录；既有证据目录的 PNG / measurements 未覆盖。
 - 菜单收口批（#241）改动 `src/DataSurf.Desktop/Shell/Chrome/MenuStyles.cs`、菜单无头测试、菜单自检、`tools/run-menu-popup.ps1`、`tools/measure_menu_popup.py` 与 `artifacts/menu-popup/`；`Tokens.cs`、`Palette.cs` 既有色值未改，设置页 / 按钮 / 页签 / 分割条 / 间距样式 / 树 / 连接对话框测试钩子未碰。
-- 总表状态计数（本批次回改后）：§2 已复核一致 34、已复核有差异（登记）4、仍未采集 10；口径冲突 0（§4 仅保留 X1 已裁定记录；X2/X3 本批闭环，见 §3.1）。
+- 本批次（B11 网格基线）未触碰 `src/`、`tests/`；`tools/` 仅新增采集脚本 `capture-grid-baseline.ps1` 与量测脚本 `measure_grid_baseline.py`；`artifacts/` 仅新增 `grid-baseline/` 基线目录；既有证据目录的 PNG / measurements 未覆盖。
+- 总表状态计数（本批次回改后，按 §2 现状逐行点数）：已复核一致 36、已复核有差异（登记）4、仍未采集 11；口径冲突 0（§4 仅保留 X1 已裁定记录；X2/X3 已闭环，B11 部分闭环，见 §3.1）。
 - 差异项（§2.4 文本按钮三态沿用旧批次归档实测、本批未复测；§2.5 图标 slot 宽度滞后）只登记实测值与通道差；本批次未改绑任何画刷，是否改绑 `Palette` 色属按钮态色批次裁决。
 - 证据文件缺失或数值自相矛盾处，本报告记为「仍未采集」或「口径冲突」，未猜测补数；离屏 / 无头回读与真实帧实测分别标注，不混用。
 - 其他已读证据类别（网格几何 / 编辑器多行 / 菜单骨架图标列与快捷键列 / 设置页与数据源弹窗像素表 / 主窗渲染带审计）不属于 #38 视觉闭环范围，未纳入本轮总表；其结论以各自归档文档为准。
