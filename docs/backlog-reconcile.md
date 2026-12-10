@@ -1,0 +1,100 @@
+# backlog 台账对账（`remaining-work.md` / `ui-parity-plan.md` 待办收口）
+
+- 基线：`origin/main` = `6c2e5bf`（`chore(xml): 补全 DataSurf.Core 公共 API 中文 XML 注释（CS1591 首批收口） (#247)`）；分支 `docs/backlog-reconcile`。
+- 对账时间：2026-12-11。本批只动 `docs/`，不构建、不开窗、不跑测试；源码与产物均为只读核对。
+- 方法：先拉 `git log --oneline origin/main -60` 与已合并 PR 清单（`gh pr list --state merged --limit 40`），再逐条核 `docs/remaining-work.md`、`docs/ui-parity-plan.md` 待办条目在 main 树里的代码落点、产物入库情况与无头断言，给出四选一判定。
+
+## 判定口径
+
+每条只落四档之一，不写含糊状态：
+
+- **已完成**：代码落地、断言或产物齐备，剩余项不再是开发/取证欠账。
+- **部分完成**：主体已落地，但仍有明确剩余范围（新功能、断言、像素证据或复核帧）；表内写清剩下什么。
+- **未开始**：main 上代码 / 产物 / 断言均无对应落点，受环境限制未能取证的也归此档并写明卡点。
+- **口径已变更**：原条目描述的前提已被后续批次改变，需按新口径重写或销账；写清新口径与依据。
+
+每条附可核对出处：PR 号 / merge commit / 文档行号 / 源码文件:行号。判定不把「部分完成」写成「已完成」。
+
+## 一、`remaining-work.md` 逐条对账
+
+### 1. 五条「界面批次进行中」（原 §2）
+
+| 条目 | 原状态 | 新状态 | 依据与剩余范围 |
+| --- | --- | --- | --- |
+| ARC-4 架构守卫 / 目录超标 | 已完成，可销账 | **已完成** | 三处顶层 `.cs` 计数在阈值内，ARC-4 三条已从 `dirs-allowed-over-limit.txt` 移出；全仓无悬空 using。架构守卫后续由 #242 i18n 对账守卫、#236 编码守卫延续。落点 `tests/DataSurf.Architecture.Tests/DirectorySizeGuardTests.cs:11`；台账 `remaining-work.md:18`。 |
+| D21 WHERE 字段与本地搜索框补全 | 4 完成 / 1 部分 / 1 未做 | **部分完成** | 已落地：ORDER BY 内联输入、Enter 生效、清除、逗号叠加；WHERE 内联条补全已接 `SqlInlineAssistant`（`src/DataSurf.Desktop/Schema/Editor/Table/TableDocument.cs:90-91`）。**剩余**：条件对话框无候选；结果网格本地筛选框仍只有子串过滤（见 P2-11），无候选源 / 浮层 / 断言。 |
+| CONSOLE-FINISH（#41 收尾合并） | 功能 6/6，证据 0/33，不能销账 | **部分完成** | 六项生产代码与自检钩子齐备、非常量打点。**剩余**：`artifacts/ui-console-finish/` 入库仍仅 `console-finish-evidence.md`（`git ls-files` 实证），33 张截图与 `plan-parse.log` 全仓零命中；需重跑 `DS_UI_CONSOLEFIN=1` 出图入库，日志按路径加 `.gitignore` 例外或 `git add -f`。 |
+| THEME-EDIT 主题编辑验收链 | 代码与产物在，验收链不完整，不能全额销账 | **部分完成** | 材质策略、编辑器外观、语言事件已真实接线；`artifacts/theme-edit/` 入库 58 张 PNG。**剩余**：自检 7 条只断底板不透明；编辑器 6 项只 `count++`；语言 2 帧无文案断言；缺深色 100%（system/solid）、150/200（mica/acrylic/solid）、深色 150/200、语言同帧对照。落点 `DataSurf.Desktop.SelfChecks/Shell/ThemeEditSelfCheck.cs:61-67,180-254,297-349`。 |
+| VISUAL-AUDIT 视觉审计 | 不能销账 | **部分完成** | `ui-parity-plan.md` §5 实测列仍「待采集 / 待复测」；交互态按 §5.6 口径 PASS 18 / FAIL 0 / 未验证 9。**剩余**：DataGrip 桌面对照像素（本环境未装 DataGrip，子代理无输入注入通道）；125% 档主窗 / 设置页 / 弹窗帧；9 条指针交互态人工开窗复核。 |
+
+### 2. P0 发布阻塞（需用户拍板，非代码工作）
+
+| 条目 | 原状态 | 新状态 | 依据与剩余范围 |
+| --- | --- | --- | --- |
+| P0-1 Windows 代码签名 | 暂缓，先不考虑证书 | **未开始** | `docs/release-checklist.md:5-9` 仍记暂缓；无证书、无 CI 接入位、无验证记录。恢复时按该文 11-34 行执行 OV 证书 + 云 HSM，`aot-gate.yml` publish job 插签名步骤并留 `signtool verify /pa /v` 日志。 |
+| P0-2 分发通道未定 | 三条路未选定 | **未开始** | `docs/release-checklist.md:22-25` 无选定记录；Store 上架是否做、MSIX 打包形态是否采用均无结论；MSIX/MSI 打包尚未在仓库出现。需拍板后落一行「选定方案 + 日期 + 影响面」。 |
+
+### 3. P1 用户可感知缺陷
+
+| 条目 | 原状态 | 新状态 | 依据与剩余范围 |
+| --- | --- | --- | --- |
+| P1-1 折叠开关即时生效 | 已修（代码 + 无头断言） | **已完成** | `ApplySettings()` 收尾调 `ApplyFoldingSettings()`，变化即 `RebuildEditorFoldings()`；无头断言 `EditorFoldingApplyHeadlessTests.TogglingFoldingSettingRebuildsImmediately`。落点 `Shell/Navigation/ShellWindow.Tree.cs:107`、`Shell/Editor/ShellWindow.EditorFolding.cs:28-63`。缺桌面帧截图佐证，但功能与断言在，不构成新欠账。 |
+| P1-2 右下角锁形开关底边越界 1.0px | 只有审计结论，未修 | **部分完成** | 样式已收口：`App.axaml:55-62` 把 `.statusIcon` 固定 24×24、`VerticalContentAlignment=Center`，注释「24 的方框正好吃满，别顶出去」。**剩余**：`artifacts/renderbands/analysis.json` 的越界记录（ToggleButton at=1404,877 24×24，bottom=901，overBottom=1.0）是 #176 时点旧结论，#180 之后未重采 `DS_UI_RENDERBAND` 帧复核越界归零；需复跑自检确认 1px 越界消除。 |
+| P1-3 菜单三条阈值 FAIL | 已修（PR #190，代码 + 无头断言） | **已完成** | 三列骨架：固定 16×16 图标列、标题列、间距 28 独立右对齐快捷键列，项高 24。无头 `MenuItemsHeadlessTests` 两条；2026-12-10 无头批次 10/10 通过。落点 `Shell/Chrome/ShellWindow.MenuItems.cs:17,20,50-57,77-87,104-109`。 |
+| P1-4 树两条阈值 FAIL | 已修（代码 + 无头断言） | **已完成** | 选中行左缘 3px 高亮条随选中态显隐；多级缩进每级 18px，箭头/图标/文本整体平移，背景不挂缩进。无头 `TreeRowIndentHeadlessTests`、`TreeRowHighlightFullBleedHeadlessTests` 各三条。落点 `Schema/Tree/SchemaTree.Nodes.cs:102,113,115-123`、`Schema/Tree/SchemaTree.cs:43`。 |
+| P1-5 库名候选只做了 PostgreSQL | 代码 / SQL 层已修，实时下拉证据待采集 | **部分完成** | `DatabaseListSql` 已覆盖 postgres / mysql / sqlserver 三方言；SQLite / Redis 回落空串。无头 `DatabaseListSqlTests` 断 10 条方言 SQL 文本。**剩余**：三方言真实下拉未开窗验证；探测失败只留手填、不报错的链路需真实库复核；本机无 `psql/mysql/sqlcmd` CLI 旁路复算。落点 `Shell/Documents/ShellWindow.Sessions.cs:85-119`。 |
+
+### 4. P2 验收证据缺口
+
+| 条目 | 原状态 | 新状态 | 依据与剩余范围 |
+| --- | --- | --- | --- |
+| P2-1 §5 实测像素表未回填 | 待采集 / 待复测 | **未开始** | `ui-parity-plan.md:250-295` DG 实测列仍无采集；本环境未装 DataGrip、无输入注入通道，DataSurf 侧现状仍引自 §6.8 代码基线，未重量像素。卡点见 §5.7。 |
+| P2-2 125% 缩放档整体缺失 | 125% 仅 4 张网格截图 | **部分完成** | 全仓 125% PNG 现 6 张：`ui-gridfix/` 4 张（网格/筛选浮层浅深）、`zoom-34/` 1 张、`zoom-90-tier/` 1 张。**剩余**：设置页、弹窗、主窗 125% 帧仍缺；四档逐档出图量测线性、误差 ≤1 逻辑像素的矩阵未闭环。 |
+| P2-3 9 条交互态未验证 | 9 条未取证 | **部分完成** | 代码接线大多已修：图标 16px 收口（#214）、树三态可区分（#207）、页签热区与溢出下拉（#216）、折叠三态画刷（#211）、光标色取 Accent（#211）、分割条 hover（#217）。**剩余**：#5/#7 图标五态与禁用态、#8 树失焦/悬停、#14 页签热区、#15 溢出下拉、#19 折叠标记、#21 光标、#31 分割条 hover、#32 圆角阴影仍需真实指针开窗复核；清单见 `docs/datagrip-window-checklist.md` §四 W-PAR-*。 |
+| P2-4 网格 100% 基线缺失 | 部分闭环 | **部分完成** | `artifacts/grid-baseline/` 已采 PG 探针库 open-table 同框帧：数据行内高 28.0px、表头回读 26.0、表头字形 12×8、行号数字 7×10（#243）；续批 `artifacts/grid-density/` 类型图标与四档密度 24/28/32/36 行内高差 0（#245）。**剩余**：DG 2026.3 网格绝对像素外部对照；bytea 字形样本。 |
+| P2-5 深色 150/200 不全 | 设置页两页有高缩放，深色主窗缺 | **部分完成** | `ui-settings/` 内 appearance、keymap 两页已有浅深 150/200；`parity-diff/` 高缩放仅 light 150/200（`r8-zoom-light-150/200.png`）。**剩余**：深色主窗 150/200 帧缺；data-sources / diagnostics / editor / grid-export / sql-execution 其余 5 个设置页 150/200 缺；深色下不残留黑图标需复核。 |
+| P2-6 错误态只有一维 | 仅一张深色 100% | **部分完成** | 现已有四方言浅色连接失败帧 `error-mysql-light` / `error-postgres-light` / `error-sqlite-light` / `error-sqlserver-light`；深色仍仅 `test-failure-dark-100.png` 一张。**剩余**：浅色其它缩放档、网格与编辑器错误态覆盖仍缺；错误态需给人话提示 + 可点处理入口，原文不被吞。 |
+| P2-7 token 与批次设计值打架 | 间距 / 高度两套数值并存，未裁决 | **部分完成** | 图标已收口 16px（#228）。**剩余**：源码 `Tokens.cs` 间距 `BlockGap=24`（`:87`）未进 `ui-tokens.md:39` 允许值（2/4/6/8/12/16）；高度 `ToolbarRowHeight=32`（`:59`）未进 `ui-tokens.md:40` 允许值（24/26/28/30）。两套数值仍未裁决对齐，本批未改 token 取值。 |
+| P2-8 CONSOLE-FINISH 取证产物未入库 | 仅证据 md，33 张截图零命中 | **未开始** | 与 §2 CONSOLE-FINISH 同一项；`git ls-files artifacts/ui-console-finish` 仅 `console-finish-evidence.md`，磁盘无 console-finish PNG、无 `plan-parse.log`；现存 `*.log` 均为早年 `git add -f` 强制入库，新日志默认仍被 `.gitignore:6` 忽略。 |
+| P2-9 THEME-EDIT 断言与帧矩阵不足 | 断言缺、缺帧 | **部分完成** | 与 §2 THEME-EDIT 同一项；58 张 PNG 在，代码断言现状未变（底板不透明计数、编辑器 6 项只计数、语言帧无文案断言、缺深色/高缩放帧）。落点 `ThemeEditSelfCheck.cs:61-67,180-223,237-254,297-349`。 |
+| P2-10 语言热刷新鲜有订阅者 | 订阅点仅 1 处 | **未开始** | `LocalizationService.Instance.Changed +=` 仍仅 `Shell/Chrome/ShellWindow.I18n.cs:41` 一处；`OnLanguageChanged` 只重建工具条并刷新已开面板。**剩余**：树标题、页签标题、工具窗标题、固化列头与空态切语言后即时刷新；逐处断言。 |
+| P2-11 结果网格本地筛选框无补全 | 0 条补全断言 | **未开始** | `TableDocument.cs:39,135-140` 仍只 `TextChanged → SetFilter` 子串过滤，无候选源、无浮层、无补全断言。**剩余**：键入弹候选、Enter/Tab 接受、Esc 关闭；至少 1 条候选集断言。 |
+
+### 5. P3 台账与文档债
+
+| 条目 | 原状态 | 新状态 | 依据与剩余范围 |
+| --- | --- | --- | --- |
+| P3-1 台账生成器已失效 | 脚本读已归档路径，头部口径矛盾 | **未开始** | `tools/gen-replication-backlog.ps1:6-8` 仍按旧根目录名读取缺口计划文件；该文件已归档，副本在 `docs/archive/datagrip-gap-plan.md`，根目录对应文件不存在，脚本因此失效。`replication-backlog.md:3` 头部却写「由脚本生成、勿手改行数据」。二选一未做：修脚本（改读归档路径 + 只重写附录段），或把头部口径改成「手维护」。 |
+| P3-2 覆盖台账 §4 与总计矛盾 | §4 仍列 114 条未实现 | **已完成** | `docs/datagrip-coverage.md:52` 合计「未实现 0」；`§4`（524 行起）标题已改「未实现清单（历史快照，2026-12-07 前口径）」，526 行注明「本节只作追溯，不作为现状……数字不再与总计相加」。两处事实已对齐，矛盾消掉。 |
+| P3-3 全量参考覆盖率两个值 | 17.7% / 17.5% 并存 | **已完成** | `replication-backlog.md:29,110` 均统一为 17.5%（501/2866 = 17.48% 取 17.5%）；无 17.7% 残留。 |
+| P3-4 文档路径整体滞后代码分层 | 文档仍写旧 `src\DataSurf\Desktop\...` | **部分完成** | `code-layout.md` 已记录新分层目录（`src/DataSurf.Desktop` 下 Grid / Schema / Shell / Editors / Connections / Workspace + SelfChecks，`code-layout.md:7-28`）；docs 内旧分层路径仅 `remaining-work.md:70` 描述行残留，源码引用已用新分层。**剩余**：个别文档旧路径引用批量核对与替换；`code-layout.md` 目录记录已同步，无需再补。 |
+| P3-5 「97 条回填」不可复算 | 归档分项合计 69，差 28 无依据 | **未开始** | `replication-backlog.md:24` 仍记「B2/B6–B12 回填 97 条」与归档分项 69 条（B2 22 + B6 17 + B7 8 + B8 13 + B9 2 + B10 4 + B11 1 + B12 2）差 28，无对账依据。需给可复算计数口径，或改成「分批回填见 B 系列 PR」。 |
+| P3-6 #169 文档内部口径冲突 | §3 记 7 条已修，§4 仍列同 7 条缺口 | **未开始** | `docs/connect-dialog-interaction-states.md` §3（41-62 行）已把 #2/#4/#6/#13/#18/#19/#23 标「已修」，§4（72-78 行）仍列同 7 条为「必须修条目」，缺口描述还是旧的「无悬停背景 / 未联动禁用」。两处未对齐；#12/#16 焦点环仍「未证实」。需两表对齐并注明以哪份为准。 |
+
+## 二、`ui-parity-plan.md` 缺口段对账
+
+| 缺口段 | 原状态 | 新状态 | 依据与剩余范围 |
+| --- | --- | --- | --- |
+| §5.1 主表四行：Settings / Data Sources and Drivers / New Data Source 向导 / Test Connection 结果区 | 待采集，未开始 | **未开始** | `ui-parity-plan.md:254-257` 四行 DG 实测列仍「待采集」；卡点为 DG 桌面帧缺（§5.7），本轮无 DataGrip 实拍。 |
+| §5.2 主窗七测点：标题/页签条高、状态栏高、树行高、内容区背景、状态栏背景、分隔线、图标笔画 | 待复测 | **部分完成** | 树行高代码侧 PASS（#11，`BaseRowHeight=24`，100% 实测 24.2px，`:271`）；图标已统一 16px（`:275`）。**剩余**：标题/状态栏高、浅深背景、分隔线、图标笔画高的 DG 物理像素复测仍缺；主题分列不可直比。 |
+| §5.3 弹窗与设置页十三测点：外边距 / 分组间距 / 标签-输入 / 输入-按钮 / 按钮间距 / 列表内边距 / 表头-首行 / 按钮高 / 图标尺寸间距 / 分页标签高 / 卡片内边距行距 / 标签列宽 / 徽标内边距 | 待复测 | **未开始** | `ui-parity-plan.md:283-295` 十三行 DG 实测列仍「待采集」；DataSurf 现状引自 §6.8 A/B/C 段，差值与判定维持「待复测」，不计入需改。 |
+| §5.4 九条未验证交互态：#5/#7/#8/#14/#15/#19/#21/#31/#32 | 未验证 9 | **部分完成** | 代码接线多已修（见 P2-3）；**剩余**：真实指针悬停 / 按压 / 失焦 / 禁用态像素复核仍未做，清单挂 `docs/datagrip-window-checklist.md` §四。 |
+| §5.5 缩放档位缺口：网格 100% 同框基线 + 表头/行高/图标三档 | 缺口收窄为网格基线与三档 | **部分完成** | #243 网格 100% 同框基线帧、#233 90 档放行（`Levels=[90,100,125,150,200]`）、#238 200% 档行高与图标 slot 已补；#245 类型图标与四档密度闭环。**剩余**：DG 2026.3 网格绝对像素外部对照、bytea 字形样本。 |
+| §9.4 缩放 90 档「待回改」注释（`ui-parity-plan.md:849`） | 另一 PR 进行中，代码 `Levels=[100,125,150,200]`、90 钳到 100 | **口径已变更** | 该 PR 已合入：#233（`8249554`，`feat(ui): 缩放档位纳入 90% 档并放行 0.9 系数`），源码 `UiScale.cs:16,25,30` 为 `MinPercent=90`、`Levels=[90,100,125,150,200]`、90→0.9 系数；§4.1（`:86`）与 §5.5（`:363`）已按五档回改。849 行旧注释描述的「90 钳到 100」前提已不成立，应删除或更新为本批口径。 |
+
+## 三、计数汇总（基线 `6c2e5bf`）
+
+| 判定档 | remaining-work 条目 | ui-parity-plan 缺口段 | 合计 |
+| --- | --- | --- | --- |
+| 已完成 | 6（ARC-4、P1-1、P1-3、P1-4、P3-2、P3-3） | 0 | **6** |
+| 部分完成 | 14（D21、CONSOLE-FINISH、THEME-EDIT、VISUAL-AUDIT、P1-2、P1-5、P2-2、P2-3、P2-4、P2-5、P2-6、P2-7、P2-9、P3-4） | 3（§5.2、§5.4、§5.5） | **17** |
+| 未开始 | 9（P0-1、P0-2、P2-1、P2-8、P2-10、P2-11、P3-1、P3-5、P3-6） | 2（§5.1、§5.3） | **11** |
+| 口径已变更 | 0 | 1（§9.4 90 档注释） | **1** |
+
+> 说明：CONSOLE-FINISH / THEME-EDIT 在 remaining-work §2 与 P2-8 / P2-9 是同一项的两处记录，上表按条目去重计数，不重复累加。
+
+## 四、本批未触碰范围
+
+- 只改 `docs/`；未碰 `src/`、`tests/`、`artifacts/`、`tools/`。
+- 未把任何「部分完成」判成「已完成」，也未把声明色值 / 阈值改成实测值。
+- 历史条目全部保留，仅在其后追加新状态与依据；已闭环项不删除原记录。
