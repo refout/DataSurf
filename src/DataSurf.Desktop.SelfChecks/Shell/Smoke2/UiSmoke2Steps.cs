@@ -88,6 +88,10 @@ internal static class UiSmoke2Steps
         dialog.SelectProviderForTest(context.Provider);
         await Task.Delay(150);
         FillProbe(dialog, context.Provider, "88888888");
+        // 与 connect-fail 一致：先把对话框挂到可视根走完布局与首帧绘制再截图。未 Show 的顶层窗口
+        // 不参与 Measure/Arrange，Bounds 仍为 0，截图会被最小画布兜底成一张空白占位图。
+        dialog.Show();
+        await Task.Delay(200);
 
         var pages = dialog.PageCountForTest;
         var profile = dialog.ProfileForTest();
