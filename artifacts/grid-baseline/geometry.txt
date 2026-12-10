@@ -1,0 +1,11 @@
+# geometry.txt — 原始量测坐标
+frame=open-table-after.png size=1000x900
+row text centers (y): [193.5, 221.0, 253.0, 279.0]
+row pitches: [27.5, 32.0, 26.0] -> median 27.5
+body border lines (y): [207.0, 236.0, 265.0, 294.0]
+row interiors: [28.0, 28.0, 28.0] -> median 28.0
+body cell ink heights: n=4 median=11.0
+row-number glyph boxes (x0,x1,y0,y1,w,h): [(354, 360, 188, 197, 7, 10), (354, 360, 217, 226, 7, 10), (354, 360, 248, 255, 7, 8), (354, 360, 275, 284, 7, 10)]
+header band: y 146..178 = 32px; label ink median h=10.0
+header label boxes: [(357, 360, 166, 168, 4, 3), (370, 378, 162, 171, 9, 10), (467, 470, 168, 168, 4, 1), (480, 505, 162, 171, 26, 10)]
+header glyph boxes (x0,x1,y0,y1,w,h): [(431, 442, 163, 170, 12, 8), (562, 573, 163, 170, 12, 8)]
