@@ -90,7 +90,9 @@ pwsh tools/run-ui-smoke.ps1
 
 在原 10 步冒烟（§4.1–4.3）之上扩成覆盖已合并全部功能的端到端闸门，每批合并前跑一遍。
 
-- 入口：`pwsh tools/run-ui-smoke2.ps1`；四库各跑一遍加 `-AllProviders`（postgres / mysql / sqlserver / sqlite，SQLite 用临时文件库）。等价环境变量：`DS_UI_SMOKE2=1 DS_UI_SMOKE2_OUT=<目录> DS_PROVIDER=<provider> DS_CONN=<探针连接串>`。
+- 入口：`pwsh tools/run-ui-smoke2.ps1`；五库各跑一遍加 `-AllProviders`（postgres / mysql / sqlserver / sqlite / redis，SQLite 用临时文件库）。等价环境变量：`DS_UI_SMOKE2=1 DS_UI_SMOKE2_OUT=<目录> DS_PROVIDER=<provider> DS_CONN=<探针连接串>`。
+- Redis 不走桌面 35 步序列（该序列是表/网格/事务用例），由 `probe/RedisProbe` 单独取证：连接、`SERVER_REDIS_VERSION/MODE`、PING、SET/GET、SCAN 键浏览、发布订阅，每项打印实际返回值，`RESULT=connected` 且无 `PROBE FAIL` 才算通过。口径默认 `10.0.0.10:63791`、无口令，可用参数 `-RedisAddr/-RedisPort/-RedisPassword` 或环境变量 `REDIS_ADDR/REDIS_PORT/REDIS_PASSWORD` 覆盖。
+- 探针独立还原必须带 `-p:ManagePackageVersionsCentrally=false`：探针显式锁定 `StackExchange.Redis 3.4.35`，与仓库 `Directory.Packages.props` 中央版本管理冲突会报 NU1008；脚本调用时已强制该参数。
 - 串行回归闸门：`pwsh tools/run-regression.ps1`，按 build → test → format → smoke2 顺序执行，任一非零即中止并退出；`-SkipSmoke` 可跳过末步 UI 冒烟。
 - 输出：每步 `SMOKE2 step=<n> name=<x> ok=<0|1> ms=<n> detail=...`，末行 `SMOKE2 total=N pass=M fail=K provider=<p>`；失败步落原因与 `<name>-error.png`。
 - 产物：`artifacts/ui-smoke2/<runid>/<provider>/` 下 `smoke2-result.txt`、每步截图、`desktop-stdout.log` / `desktop-stderr.log`、`final-shell.png`、ER 图 `er-diagram.png`。

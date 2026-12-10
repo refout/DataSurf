@@ -7,13 +7,18 @@
     - Start-Process 重定向 stdout/stderr 到文件（禁止管道读子进程输出）；
     - 桌面进程不自退：超时后显式 Kill；
     - 解析 SMOKE2 行，打印 SMOKE2 total=N pass=M fail=K；fail>0 以非零码退出。
-    - -AllProviders 时按 postgres / mysql / sqlserver / sqlite 各跑一遍，每库独立子目录。
+    - 起进程前先做 TCP 连通预检：目标地址端口不可达时明确 SKIP（退出码 5），
+      不计入 pass/fail，单独统计；不伪造通过结果。
+    - -AllProviders 按 postgres / mysql / sqlserver / sqlite / redis 各跑一遍，每库独立子目录。
+      35 步序列是表/网格/事务用例，无 Redis 步骤；Redis 由 probe/RedisProbe 单独取证。
+    - RedisProbe 独立还原必须带 -p:ManagePackageVersionsCentrally=false：探针显式锁定驱动版本，
+      与仓库 Directory.Packages.props 中央版本管理冲突会报 NU1008。脚本调用时已强制该参数。
 
 .PARAMETER Provider
-    探针数据源：postgres（默认）、mysql、sqlserver、sqlite。
+    探针数据源：postgres（默认）、mysql、sqlserver、sqlite、redis。
 
 .PARAMETER ConnectionString
-    探针连接串；缺省走内置探针（SQLite 用临时文件库）。
+    探针连接串；缺省走内置探针（SQLite 用临时文件库；Redis 走 -RedisAddr/-RedisPort/-RedisPassword 口径）。
 
 .PARAMETER Configuration
     构建配置，默认 Debug。
@@ -24,8 +29,17 @@
 .PARAMETER TimeoutSeconds
     覆盖默认超时（秒）。
 
+.PARAMETER RedisAddr
+    Redis 主机；缺省取环境变量 REDIS_ADDR（可带 host:port），再缺省 10.0.0.10。
+
+.PARAMETER RedisPort
+    Redis 端口；缺省取环境变量 REDIS_PORT，再缺省 63791。
+
+.PARAMETER RedisPassword
+    Redis 口令；缺省取环境变量 REDIS_PASSWORD，再缺省空（无口令）。
+
 .PARAMETER AllProviders
-    四库各跑一遍；忽略 -Provider/-ConnectionString，使用内置默认探针口径。
+    全部内置 SQL/文件 provider 各跑一遍；忽略 -Provider/-ConnectionString，使用内置默认探针口径。
 #>
 [CmdletBinding()]
 param(
@@ -34,6 +48,9 @@ param(
     [string]$Configuration = "Debug",
     [string]$OutDir = "",
     [int]$TimeoutSeconds = 0,
+    [string]$RedisAddr = "",
+    [int]$RedisPort = 0,
+    [string]$RedisPassword = "",
     [switch]$AllProviders
 )
 
@@ -87,14 +104,298 @@ function Get-DefaultConnection([string]$provider) {
             $tmp = Join-Path $env:TEMP ("ds-smoke2-" + [Guid]::NewGuid().ToString("N").Substring(0, 8) + ".db")
             return "Data Source=$tmp"
         }
+        "redis" {
+            return (Get-RedisCaliber).Connection
+        }
         default {
             return "Host=10.0.0.10;Port=54321;Username=postgres;Password=88888888;Database=datasurf_probe"
         }
     }
 }
 
+# 解析 Redis 连接口径：参数 > 环境变量 > 脚本内默认值（10.0.0.10:63791，无口令）。
+# 连接串格式取自 ConnectDialog 真实构造逻辑：host:port[,password=<pwd>]，
+# 对应 StackExchange.Redis ConfigurationOptions.Parse 接受的写法，不臆造格式。
+function Get-RedisCaliber {
+    $addrSource = $RedisAddr
+    if ([string]::IsNullOrWhiteSpace($addrSource)) {
+        $addrSource = $env:REDIS_ADDR
+    }
+
+    $hostName = "10.0.0.10"
+    $combinedPort = 0
+    if (-not [string]::IsNullOrWhiteSpace($addrSource)) {
+        $colon = $addrSource.LastIndexOf(':')
+        if ($colon -ge 0) {
+            $hostName = $addrSource.Substring(0, $colon).Trim()
+            $portText = $addrSource.Substring($colon + 1).Trim()
+            if (-not [int]::TryParse($portText, [ref]$combinedPort) -or $combinedPort -le 0) {
+                $combinedPort = 0
+            }
+        }
+        else {
+            $hostName = $addrSource.Trim()
+        }
+    }
+
+    $port = $combinedPort
+    if ($RedisPort -gt 0) {
+        $port = $RedisPort
+    }
+    elseif ($port -le 0) {
+        $envPort = $env:REDIS_PORT
+        $envParsed = 0
+        if (-not [string]::IsNullOrWhiteSpace($envPort) -and [int]::TryParse($envPort, [ref]$envParsed) -and $envParsed -gt 0) {
+            $port = $envParsed
+        }
+        else {
+            $port = 63791
+        }
+    }
+
+    $password = $RedisPassword
+    if ([string]::IsNullOrWhiteSpace($password)) {
+        $password = $env:REDIS_PASSWORD
+    }
+    if ($null -eq $password) {
+        $password = ""
+    }
+
+    $connection = $hostName + ":" + $port
+    if (-not [string]::IsNullOrWhiteSpace($password)) {
+        $connection += ",password=" + $password.Trim()
+    }
+
+    return [pscustomobject]@{
+        Host = $hostName
+        Port = $port
+        Password = $password
+        Connection = $connection
+    }
+}
+
+# 从既有 provider 连接串里解析 TCP 目标（host, port）；SQLite 是本地文件，无 TCP 目标返回 $null。
+function Get-TcpEndpoint([string]$provider, [string]$connection) {
+    switch ($provider.ToLowerInvariant()) {
+        "redis" {
+            $head = $connection
+            $comma = $connection.IndexOf(',')
+            if ($comma -ge 0) {
+                $head = $connection.Substring(0, $comma)
+            }
+            $hostName = ""
+            $port = 0
+            $colon = $head.LastIndexOf(':')
+            if ($colon -ge 0) {
+                $hostName = $head.Substring(0, $colon).Trim()
+                [int]::TryParse($head.Substring($colon + 1).Trim(), [ref]$port) | Out-Null
+            }
+            else {
+                $hostName = $head.Trim()
+            }
+
+            if ([string]::IsNullOrWhiteSpace($hostName) -or $port -le 0) {
+                $caliber = Get-RedisCaliber
+                $hostName = $caliber.Host
+                $port = $caliber.Port
+            }
+            return [pscustomobject]@{ Host = $hostName; Port = $port }
+        }
+        "postgres" {
+            $hostName = ""
+            $port = 5432
+            foreach ($part in $connection.Split(';', [System.StringSplitOptions]::RemoveEmptyEntries)) {
+                $kv = $part.Split('=', 2)
+                if ($kv.Length -ne 2) { continue }
+                if ($kv[0].Trim().Equals("Host", [System.StringComparison]::OrdinalIgnoreCase)) {
+                    $hostName = $kv[1].Trim()
+                }
+                elseif ($kv[0].Trim().Equals("Port", [System.StringComparison]::OrdinalIgnoreCase)) {
+                    [int]::TryParse($kv[1].Trim(), [ref]$port) | Out-Null
+                }
+            }
+            return [pscustomobject]@{ Host = $hostName; Port = $port }
+        }
+        "mysql" {
+            $hostName = ""
+            $port = 3306
+            foreach ($part in $connection.Split(';', [System.StringSplitOptions]::RemoveEmptyEntries)) {
+                $kv = $part.Split('=', 2)
+                if ($kv.Length -ne 2) { continue }
+                if ($kv[0].Trim().Equals("Server", [System.StringComparison]::OrdinalIgnoreCase)) {
+                    $hostName = $kv[1].Trim()
+                }
+                elseif ($kv[0].Trim().Equals("Port", [System.StringComparison]::OrdinalIgnoreCase)) {
+                    [int]::TryParse($kv[1].Trim(), [ref]$port) | Out-Null
+                }
+            }
+            return [pscustomobject]@{ Host = $hostName; Port = $port }
+        }
+        "sqlserver" {
+            $serverPart = ""
+            foreach ($part in $connection.Split(';', [System.StringSplitOptions]::RemoveEmptyEntries)) {
+                $kv = $part.Split('=', 2)
+                if ($kv.Length -eq 2 -and $kv[0].Trim().Equals("Server", [System.StringComparison]::OrdinalIgnoreCase)) {
+                    $serverPart = $kv[1].Trim()
+                }
+            }
+            $hostName = ""
+            $port = 1433
+            $comma = $serverPart.IndexOf(',')
+            if ($comma -ge 0) {
+                $hostName = $serverPart.Substring(0, $comma).Trim()
+                [int]::TryParse($serverPart.Substring($comma + 1).Trim(), [ref]$port) | Out-Null
+            }
+            else {
+                $hostName = $serverPart.Trim()
+            }
+            return [pscustomobject]@{ Host = $hostName; Port = $port }
+        }
+        default {
+            return $null
+        }
+    }
+}
+
+# TCP 连通预检：3s 超时，连不上返回 $false；由调用方判 SKIP，不在这里伪造通过。
+function Test-TcpReachable([string]$hostName, [int]$port) {
+    if ([string]::IsNullOrWhiteSpace($hostName) -or $port -le 0) {
+        return $false
+    }
+
+    $client = New-Object System.Net.Sockets.TcpClient
+    try {
+        $async = $client.BeginConnect($hostName, $port, $null, $null)
+        if (-not $async.AsyncWaitHandle.WaitOne(3000, $false)) {
+            return $false
+        }
+        $client.EndConnect($async)
+        return $true
+    }
+    catch {
+        return $false
+    }
+    finally {
+        $client.Close()
+    }
+}
+
+# Redis 专用探针：dotnet run probe/RedisProbe（Release，强制关闭中央包管理以避免 NU1008），
+# 环境口径 REDIS_ADDR/REDIS_PASSWORD 由脚本按解析结果注入；RESULT=connected 且无 PROBE FAIL 才算通过。
+function Invoke-RedisProbeRun([string]$runConnection, [string]$runOutDir, [int]$runTimeout) {
+    $caliber = Get-RedisCaliber
+    $targetConn = $runConnection
+    if ([string]::IsNullOrWhiteSpace($targetConn)) {
+        $targetConn = $caliber.Connection
+    }
+
+    $stdoutLog = Join-Path $runOutDir "redis-probe-stdout.log"
+    $stderrLog = Join-Path $runOutDir "redis-probe-stderr.log"
+    foreach ($log in @($stdoutLog, $stderrLog)) {
+        if (Test-Path $log) {
+            Remove-Item $log -Force
+        }
+    }
+
+    $env:REDIS_ADDR = $caliber.Host + ":" + $caliber.Port
+    if ([string]::IsNullOrWhiteSpace($caliber.Password)) {
+        Remove-Item Env:REDIS_PASSWORD -ErrorAction SilentlyContinue
+    }
+    else {
+        $env:REDIS_PASSWORD = $caliber.Password
+    }
+    $env:REDIS_EXPECT = "1"
+    $env:REDIS_ADMIN = "1"
+
+    $probeProject = Join-Path $repoRoot "probe\RedisProbe\RedisProbe.csproj"
+    Write-Host ("[ui-smoke2:redis] Redis 口径：host=" + $caliber.Host + " port=" + $caliber.Port + " password=" + $caliber.Password)
+    Write-Host ("[ui-smoke2:redis] dotnet run --project " + $probeProject + " -c Release -p:ManagePackageVersionsCentrally=false")
+
+    $argList = @(
+        "run",
+        "--project", $probeProject,
+        "-c", "Release",
+        "-p:ManagePackageVersionsCentrally=false",
+        "--nologo"
+    )
+    $proc = Start-Process -FilePath "dotnet" -ArgumentList $argList -WorkingDirectory $repoRoot `
+        -RedirectStandardOutput $stdoutLog -RedirectStandardError $stderrLog -PassThru -NoNewWindow
+
+    $timedOut = $false
+    if (-not $proc.WaitForExit($runTimeout * 1000)) {
+        $timedOut = $true
+        Write-Host "[ui-smoke2:redis] TIMEOUT, killing process pid=$($proc.Id)"
+        try {
+            Stop-Process -Id $proc.Id -Force -ErrorAction Stop
+        }
+        catch {
+            Write-Host "[ui-smoke2:redis] kill failed: $($_.Exception.Message)"
+        }
+    }
+
+    if (-not $proc.HasExited) {
+        $proc.WaitForExit(3000) | Out-Null
+    }
+
+    $probeLines = @()
+    if (Test-Path $stdoutLog) {
+        $probeLines = Select-String -Path $stdoutLog -Pattern '^' | ForEach-Object { $_.Line }
+    }
+
+    Write-Host ""
+    Write-Host "[ui-smoke2:redis] probe output:"
+    foreach ($line in $probeLines) {
+        Write-Host "  $line"
+    }
+
+    $resultLine = $probeLines | Where-Object { $_ -match '^RESULT=' } | Select-Object -Last 1
+    $probeFail = @($probeLines | Where-Object { $_ -match 'PROBE .* FAIL' }).Count
+
+    if ($null -eq $resultLine) {
+        Write-Host "[ui-smoke2:redis] RESULT line missing (probe did not complete)"
+        return 2
+    }
+    if ($resultLine -notmatch 'RESULT=connected') {
+        return 1
+    }
+    if ($probeFail -gt 0) {
+        return 1
+    }
+    if ($timedOut) {
+        Write-Host "[ui-smoke2:redis] completed after timeout kill"
+    }
+    return 0
+}
+
 function Invoke-Smoke2Run([string]$runProvider, [string]$runConnection, [string]$runOutDir, [int]$runTimeout) {
     New-Item -ItemType Directory -Force -Path $runOutDir | Out-Null
+
+    # 连通预检：TCP 探一次目标地址端口；不可达明确 SKIP（退出码 5），不启动桌面进程、不计通过。
+    $endpoint = Get-TcpEndpoint $runProvider $runConnection
+    if ($null -ne $endpoint -and -not (Test-TcpReachable $endpoint.Host $endpoint.Port)) {
+        $skipLine = "[ui-smoke2:" + $runProvider + "] SKIP: 阻塞：目标地址 " + $endpoint.Host + ":" + $endpoint.Port + " 不可达"
+        Write-Host ""
+        Write-Host $skipLine
+        Write-Host "[ui-smoke2:" + $runProvider + "] 连接口径：provider=" + $runProvider + " conn=" + $runConnection
+        if ($runProvider.Equals("redis", [System.StringComparison]::OrdinalIgnoreCase)) {
+            $caliber = Get-RedisCaliber
+            Write-Host "[ui-smoke2:" + $runProvider + "] Redis 口径：host=" + $caliber.Host + " port=" + $caliber.Port + " password=" + $caliber.Password
+        }
+
+        $skipRecord = Join-Path $runOutDir "smoke2-skip.txt"
+        Set-Content -Path $skipRecord -Encoding UTF8 -Value @(
+            $skipLine,
+            "provider=" + $runProvider,
+            "conn=" + $runConnection,
+            "endpoint=" + $endpoint.Host + ":" + $endpoint.Port
+        )
+        return 5
+    }
+
+    # Redis 不走桌面 35 步序列，改由 probe/RedisProbe 取证（连接/PING/SET-GET/SCAN/订阅发布）。
+    if ($runProvider.Equals("redis", [System.StringComparison]::OrdinalIgnoreCase)) {
+        return Invoke-RedisProbeRun $runConnection $runOutDir $runTimeout
+    }
 
     $stdoutLog = Join-Path $runOutDir "desktop-stdout.log"
     $stderrLog = Join-Path $runOutDir "desktop-stderr.log"
@@ -193,8 +494,10 @@ function Invoke-Smoke2Run([string]$runProvider, [string]$runConnection, [string]
 }
 
 if ($AllProviders) {
-    $providers = @("postgres", "mysql", "sqlserver", "sqlite")
-    $worst = 0
+    $providers = @("postgres", "mysql", "sqlserver", "sqlite", "redis")
+    $pass = 0
+    $fail = 0
+    $skip = 0
     foreach ($p in $providers) {
         $pConn = Get-DefaultConnection $p
         $pOut = Join-Path $OutDir $p
@@ -204,12 +507,24 @@ if ($AllProviders) {
         }
 
         $code = Invoke-Smoke2Run $p $pConn $pOut $pTimeout
-        if ($code -gt $worst) {
-            $worst = $code
+        switch ($code) {
+            0 { $pass++ }
+            5 { $skip++ }
+            default { $fail++ }
         }
     }
 
-    exit $worst
+    # SKIP 不计入 pass/fail，单独统计；有真失败才判红，纯阻塞只回退 SKIP 码 5。
+    $ran = $pass + $fail
+    Write-Host ""
+    Write-Host "[ui-smoke2] providers summary: run=$ran pass=$pass fail=$fail skip=$skip"
+    if ($fail -gt 0) {
+        exit 1
+    }
+    if ($skip -gt 0) {
+        exit 5
+    }
+    exit 0
 }
 
 $resolvedConn = $ConnectionString
