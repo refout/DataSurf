@@ -178,7 +178,7 @@ internal sealed partial class DatabaseEditorWindow
             var open = new Button
             {
                 Classes = { "icon" },
-                Content = Icons.View("chevron-right", 14, Palette.Muted),
+                Content = Icons.View("chevron-right", Tokens.IconSize, Palette.Muted),
             };
             ToolTip.SetTip(open, "在查询控制台中打开");
             open.Click += (_, _) =>

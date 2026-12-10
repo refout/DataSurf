@@ -23,8 +23,11 @@ internal static class Tokens
     public const double RadiusBrand = 4;
 
     // 图标
-    public const double Icon = 16;
-    public const double IconSmall = 14;
+    /// <summary>界面图标方框边长（DIP）：16×16，在 24px 行高与 28px 按钮内居中。</summary>
+    public const double IconSize = 16;
+
+    /// <summary>兼容别名：同 <see cref="IconSize"/>。</summary>
+    public const double Icon = IconSize;
 
     // 按钮
     /// <summary>标准文本按钮高度（对话框页脚、列表操作、浏览按钮）。</summary>

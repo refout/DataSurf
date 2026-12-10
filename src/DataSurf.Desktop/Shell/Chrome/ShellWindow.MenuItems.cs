@@ -57,7 +57,7 @@ internal sealed partial class ShellWindow
         };
         if (MenuIconFor(title) is { } iconName)
         {
-            iconBox.Children.Add(Icons.View(iconName, 14));
+            iconBox.Children.Add(Icons.View(iconName, Tokens.IconSize));
         }
 
         var titleBlock = new TextBlock

@@ -43,7 +43,7 @@ internal sealed class HistoryPanel : Border
         var clear = new Button
         {
             Classes = { "icon" },
-            Content = Icons.View("trash", 14, Palette.Muted),
+            Content = Icons.View("trash", Tokens.IconSize, Palette.Muted),
             VerticalAlignment = VerticalAlignment.Center,
         };
         clear.Click += async (_, _) => await ClearAllAsync();
@@ -52,7 +52,7 @@ internal sealed class HistoryPanel : Border
         var close = new Button
         {
             Classes = { "icon" },
-            Content = Icons.View("close", 14, Palette.Muted),
+            Content = Icons.View("close", Tokens.IconSize, Palette.Muted),
             VerticalAlignment = VerticalAlignment.Center,
         };
         close.Click += (_, _) => HidePanel();

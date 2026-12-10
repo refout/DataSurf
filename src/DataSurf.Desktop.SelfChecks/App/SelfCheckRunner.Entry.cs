@@ -63,6 +63,12 @@ internal sealed partial class SelfCheckRunner
                 return;
             }
 
+            if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DS_UI_ICON30")))
+            {
+                await DataSurf.Desktop.SelfChecks.Shell.Parity.IconSizeSelfCheck.RunAsync(window, desktop);
+                return;
+            }
+
             await Task.Delay(1500);
 
             var gridQuickResult = await RunGridQuickChecksAsync(window, path, desktop);

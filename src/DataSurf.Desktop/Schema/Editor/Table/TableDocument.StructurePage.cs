@@ -65,7 +65,7 @@ internal sealed partial class TableDocument
                 PersistColumnLayout();
             };
 
-            var up = new Button { Content = Icons.View("chevron-up", Tokens.IconSmall, Palette.Muted), Classes = { "icon" } };
+            var up = new Button { Content = Icons.View("chevron-up", Tokens.IconSize, Palette.Muted), Classes = { "icon" } };
             up.Click += (_, _) =>
             {
                 var position = _grid.DisplayPosition(index);
@@ -73,7 +73,7 @@ internal sealed partial class TableDocument
                 PersistColumnLayout();
                 FillColumnsFlyout(flyout);
             };
-            var down = new Button { Content = Icons.View("chevron-down", Tokens.IconSmall, Palette.Muted), Classes = { "icon" } };
+            var down = new Button { Content = Icons.View("chevron-down", Tokens.IconSize, Palette.Muted), Classes = { "icon" } };
             down.Click += (_, _) =>
             {
                 var position = _grid.DisplayPosition(index);

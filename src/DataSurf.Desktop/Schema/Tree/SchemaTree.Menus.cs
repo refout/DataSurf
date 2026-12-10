@@ -11,10 +11,10 @@ internal sealed partial class SchemaTree
     private ContextMenu BuildRoleGroupMenu(IDbSession session)
     {
         var menu = new ContextMenu();
-        var manage = new MenuItem { Header = "管理角色和用户…", Icon = Icons.View("role", 14, Palette.Muted) };
+        var manage = new MenuItem { Header = "管理角色和用户…", Icon = Icons.View("role", Tokens.IconSize, Palette.Muted) };
         manage.Click += async (_, _) => await _manageRoles!(session);
         menu.Items.Add(manage);
-        var refresh = new MenuItem { Header = "刷新", Icon = Icons.View("refresh", 14, Palette.Muted) };
+        var refresh = new MenuItem { Header = "刷新", Icon = Icons.View("refresh", Tokens.IconSize, Palette.Muted) };
         refresh.Click += async (_, _) =>
         {
             if (_reload is not null)
@@ -29,7 +29,7 @@ internal sealed partial class SchemaTree
     private ContextMenu BuildDatabaseMenu(string database)
     {
         var menu = new ContextMenu();
-        var refresh = new MenuItem { Header = "刷新", Icon = Icons.View("refresh", 14, Palette.Muted) };
+        var refresh = new MenuItem { Header = "刷新", Icon = Icons.View("refresh", Tokens.IconSize, Palette.Muted) };
         refresh.Click += async (_, _) =>
         {
             if (_reload is not null)
@@ -39,40 +39,40 @@ internal sealed partial class SchemaTree
         };
         menu.Items.Add(refresh);
 
-        var create = new MenuItem { Header = "新建", Icon = Icons.View("plus", 14, Palette.Muted) };
+        var create = new MenuItem { Header = "新建", Icon = Icons.View("plus", Tokens.IconSize, Palette.Muted) };
         if (_newTable is not null)
         {
-            var table = new MenuItem { Header = "表…", Icon = Icons.View("table", 14, Palette.Muted) };
+            var table = new MenuItem { Header = "表…", Icon = Icons.View("table", Tokens.IconSize, Palette.Muted) };
             table.Click += async (_, _) => await _newTable(string.Empty);
             create.Items.Add(table);
         }
 
         if (_newDatabase is not null)
         {
-            var newDatabaseItem = new MenuItem { Header = "数据库…", Icon = Icons.View("database", 14, Palette.Muted) };
+            var newDatabaseItem = new MenuItem { Header = "数据库…", Icon = Icons.View("database", Tokens.IconSize, Palette.Muted) };
             newDatabaseItem.Click += async (_, _) => await _newDatabase();
             create.Items.Add(newDatabaseItem);
         }
 
         if (_newSchema is not null)
         {
-            var newSchemaItem = new MenuItem { Header = "模式…", Icon = Icons.View("folder", 14, Palette.Muted) };
+            var newSchemaItem = new MenuItem { Header = "模式…", Icon = Icons.View("folder", Tokens.IconSize, Palette.Muted) };
             newSchemaItem.Click += async (_, _) => await _newSchema();
             create.Items.Add(newSchemaItem);
         }
 
         if (_newSequence is not null)
         {
-            var newSequenceItem = new MenuItem { Header = "序列…", Icon = Icons.View("sequence", 14, Palette.Muted) };
+            var newSequenceItem = new MenuItem { Header = "序列…", Icon = Icons.View("sequence", Tokens.IconSize, Palette.Muted) };
             newSequenceItem.Click += async (_, _) => await _newSequence(string.Empty);
             create.Items.Add(newSequenceItem);
         }
 
         if (_newRoutine is not null)
         {
-            var functionItem = new MenuItem { Header = "函数…", Icon = Icons.View("function", 14, Palette.Muted) };
+            var functionItem = new MenuItem { Header = "函数…", Icon = Icons.View("function", Tokens.IconSize, Palette.Muted) };
             functionItem.Click += async (_, _) => await _newRoutine(string.Empty, false);
-            var procedureItem = new MenuItem { Header = "过程…", Icon = Icons.View("function", 14, Palette.Muted) };
+            var procedureItem = new MenuItem { Header = "过程…", Icon = Icons.View("function", Tokens.IconSize, Palette.Muted) };
             procedureItem.Click += async (_, _) => await _newRoutine(string.Empty, true);
             create.Items.Add(functionItem);
             create.Items.Add(procedureItem);
@@ -80,9 +80,9 @@ internal sealed partial class SchemaTree
 
         if (_newType is not null)
         {
-            var typeItem = new MenuItem { Header = "类型…", Icon = Icons.View("tag", 14, Palette.Muted) };
+            var typeItem = new MenuItem { Header = "类型…", Icon = Icons.View("tag", Tokens.IconSize, Palette.Muted) };
             typeItem.Click += async (_, _) => await _newType(string.Empty, "type");
-            var domainItem = new MenuItem { Header = "域…", Icon = Icons.View("tag", 14, Palette.Muted) };
+            var domainItem = new MenuItem { Header = "域…", Icon = Icons.View("tag", Tokens.IconSize, Palette.Muted) };
             domainItem.Click += async (_, _) => await _newType(string.Empty, "domain");
             create.Items.Add(typeItem);
             create.Items.Add(domainItem);
@@ -95,18 +95,18 @@ internal sealed partial class SchemaTree
 
         if (_modifyDatabase is not null)
         {
-            var modify = new MenuItem { Header = "修改数据库…", Icon = Icons.View("settings", 14, Palette.Muted) };
+            var modify = new MenuItem { Header = "修改数据库…", Icon = Icons.View("settings", Tokens.IconSize, Palette.Muted) };
             modify.Click += async (_, _) => await _modifyDatabase();
             menu.Items.Add(modify);
 
             // DatabaseView.Alterations.ModifyGrants：授权编辑面板复用数据库编辑器，
             // 入口从数据库节点右键挂出，面板内增删授权行走既有 Grants 链路。
-            var grants = new MenuItem { Header = "修改授权…", Icon = Icons.View("shield", 14, Palette.Muted) };
+            var grants = new MenuItem { Header = "修改授权…", Icon = Icons.View("shield", Tokens.IconSize, Palette.Muted) };
             grants.Click += async (_, _) => await _modifyDatabase();
             menu.Items.Add(grants);
         }
 
-        var clipboard = new MenuItem { Header = "复制/粘贴", Icon = Icons.View("file-text", 14, Palette.Muted) };
+        var clipboard = new MenuItem { Header = "复制/粘贴", Icon = Icons.View("file-text", Tokens.IconSize, Palette.Muted) };
         var copy = new MenuItem { Header = "复制名称" };
         copy.Click += async (_, _) =>
         {
@@ -122,7 +122,7 @@ internal sealed partial class SchemaTree
     {
         var menu = new ContextMenu();
 
-        var connect = new MenuItem { Header = "连接", Icon = Icons.View("plug", 14, Palette.Muted) };
+        var connect = new MenuItem { Header = "连接", Icon = Icons.View("plug", Tokens.IconSize, Palette.Muted) };
         connect.Click += async (_, _) =>
         {
             if (_connectSaved is not null)
@@ -134,7 +134,7 @@ internal sealed partial class SchemaTree
 
         if (_editConnection is not null)
         {
-            var edit = new MenuItem { Header = "编辑连接…", Icon = Icons.View("settings", 14, Palette.Muted) };
+            var edit = new MenuItem { Header = "编辑连接…", Icon = Icons.View("settings", Tokens.IconSize, Palette.Muted) };
             edit.Click += async (_, _) => await _editConnection(connection);
             menu.Items.Add(edit);
         }
@@ -150,12 +150,12 @@ internal sealed partial class SchemaTree
 
         if (_newDatabase is not null)
         {
-            var newDatabase = new MenuItem { Header = "新建数据库…", Icon = Icons.View("database", 14, Palette.Muted) };
+            var newDatabase = new MenuItem { Header = "新建数据库…", Icon = Icons.View("database", Tokens.IconSize, Palette.Muted) };
             newDatabase.Click += async (_, _) => await _newDatabase();
             menu.Items.Add(newDatabase);
         }
 
-        var refresh = new MenuItem { Header = "刷新", Icon = Icons.View("refresh", 14, Palette.Muted) };
+        var refresh = new MenuItem { Header = "刷新", Icon = Icons.View("refresh", Tokens.IconSize, Palette.Muted) };
         refresh.Click += async (_, _) =>
         {
             if (_reload is not null)
@@ -169,14 +169,14 @@ internal sealed partial class SchemaTree
 
         if (_chooseSchemas is not null)
         {
-            var contentLevel = new MenuItem { Header = "内容级别", Icon = Icons.View("folder", 14, Palette.Muted) };
+            var contentLevel = new MenuItem { Header = "内容级别", Icon = Icons.View("folder", Tokens.IconSize, Palette.Muted) };
             var schemas = new MenuItem { Header = "选择显示的 schema…" };
             schemas.Click += async (_, _) => await _chooseSchemas(connection);
             contentLevel.Items.Add(schemas);
             menu.Items.Add(contentLevel);
         }
 
-        var clipboard = new MenuItem { Header = "复制/粘贴", Icon = Icons.View("file-text", 14, Palette.Muted) };
+        var clipboard = new MenuItem { Header = "复制/粘贴", Icon = Icons.View("file-text", Tokens.IconSize, Palette.Muted) };
         var copy = new MenuItem { Header = "复制名称" };
         copy.Click += async (_, _) =>
         {
@@ -188,7 +188,7 @@ internal sealed partial class SchemaTree
 
         menu.Items.Add(new Separator());
 
-        var disconnect = new MenuItem { Header = "断开连接", Icon = Icons.View("unplug", 14, Palette.Muted) };
+        var disconnect = new MenuItem { Header = "断开连接", Icon = Icons.View("unplug", Tokens.IconSize, Palette.Muted) };
         disconnect.Click += async (_, _) =>
         {
             if (_disconnect is not null)
@@ -200,14 +200,14 @@ internal sealed partial class SchemaTree
 
         if (_deactivateConnection is not null)
         {
-            var deactivate = new MenuItem { Header = "停用数据源", Icon = Icons.View("unplug", 14, Palette.Muted) };
+            var deactivate = new MenuItem { Header = "停用数据源", Icon = Icons.View("unplug", Tokens.IconSize, Palette.Muted) };
             deactivate.Click += async (_, _) => await _deactivateConnection(connection);
             menu.Items.Add(deactivate);
         }
 
         if (_reactivateConnection is not null)
         {
-            var reactivate = new MenuItem { Header = "激活数据源", Icon = Icons.View("plug", 14, Palette.Muted) };
+            var reactivate = new MenuItem { Header = "激活数据源", Icon = Icons.View("plug", Tokens.IconSize, Palette.Muted) };
             reactivate.Click += async (_, _) => await _reactivateConnection(connection);
             menu.Items.Add(reactivate);
         }
@@ -219,13 +219,13 @@ internal sealed partial class SchemaTree
     {
         var menu = new ContextMenu();
 
-        var query = new MenuItem { Header = "新建查询", Icon = Icons.View("plus", 14, Palette.Muted) };
+        var query = new MenuItem { Header = "新建查询", Icon = Icons.View("plus", Tokens.IconSize, Palette.Muted) };
         query.Click += (_, _) => _insertText?.Invoke("select * from \"" + container.Name + "\".\"\"");
         menu.Items.Add(query);
 
         if (_modifySchema is not null)
         {
-            var modifySchema = new MenuItem { Header = "修改模式…", Icon = Icons.View("settings", 14, Palette.Muted) };
+            var modifySchema = new MenuItem { Header = "修改模式…", Icon = Icons.View("settings", Tokens.IconSize, Palette.Muted) };
             modifySchema.Click += async (_, _) => await _modifySchema(session, container.Name);
             menu.Opening += (_, _) =>
             {
@@ -237,28 +237,28 @@ internal sealed partial class SchemaTree
 
         if (_newTable is not null)
         {
-            var table = new MenuItem { Header = "新建表…", Icon = Icons.View("table", 14, Palette.Muted) };
+            var table = new MenuItem { Header = "新建表…", Icon = Icons.View("table", Tokens.IconSize, Palette.Muted) };
             table.Click += async (_, _) => await _newTable(container.Name);
             menu.Items.Add(table);
         }
 
         if (_newView is not null)
         {
-            var view = new MenuItem { Header = "新建视图…", Icon = Icons.View("view", 14, Palette.Muted) };
+            var view = new MenuItem { Header = "新建视图…", Icon = Icons.View("view", Tokens.IconSize, Palette.Muted) };
             view.Click += async (_, _) => await _newView(container.Name);
             menu.Items.Add(view);
         }
 
         if (_newSequence is not null)
         {
-            var sequence = new MenuItem { Header = "新建序列…", Icon = Icons.View("sequence", 14, Palette.Muted) };
+            var sequence = new MenuItem { Header = "新建序列…", Icon = Icons.View("sequence", Tokens.IconSize, Palette.Muted) };
             sequence.Click += async (_, _) => await _newSequence(container.Name);
             menu.Items.Add(sequence);
         }
 
         if (_newRoutine is not null)
         {
-            var routine = new MenuItem { Header = "新建例程", Icon = Icons.View("function", 14, Palette.Muted) };
+            var routine = new MenuItem { Header = "新建例程", Icon = Icons.View("function", Tokens.IconSize, Palette.Muted) };
             var function = new MenuItem { Header = "函数…" };
             function.Click += async (_, _) => await _newRoutine(container.Name, false);
             var procedure = new MenuItem { Header = "过程…" };
@@ -270,22 +270,22 @@ internal sealed partial class SchemaTree
 
         if (_newTrigger is not null)
         {
-            var trigger = new MenuItem { Header = "新建触发器…", Icon = Icons.View("trigger", 14, Palette.Muted) };
+            var trigger = new MenuItem { Header = "新建触发器…", Icon = Icons.View("trigger", Tokens.IconSize, Palette.Muted) };
             trigger.Click += async (_, _) => await _newTrigger(container.Name);
             menu.Items.Add(trigger);
         }
 
         if (_newType is not null)
         {
-            var type = new MenuItem { Header = "新建类型…", Icon = Icons.View("type", 14, Palette.Muted) };
+            var type = new MenuItem { Header = "新建类型…", Icon = Icons.View("type", Tokens.IconSize, Palette.Muted) };
             type.Click += async (_, _) => await _newType(container.Name, "type");
             menu.Items.Add(type);
-            var domain = new MenuItem { Header = "新建域…", Icon = Icons.View("domain", 14, Palette.Muted) };
+            var domain = new MenuItem { Header = "新建域…", Icon = Icons.View("domain", Tokens.IconSize, Palette.Muted) };
             domain.Click += async (_, _) => await _newType(container.Name, "domain");
             menu.Items.Add(domain);
         }
 
-        var refresh = new MenuItem { Header = "刷新", Icon = Icons.View("refresh", 14, Palette.Muted) };
+        var refresh = new MenuItem { Header = "刷新", Icon = Icons.View("refresh", Tokens.IconSize, Palette.Muted) };
         refresh.Click += async (_, _) =>
         {
             if (_reload is not null)
@@ -295,7 +295,7 @@ internal sealed partial class SchemaTree
         };
         menu.Items.Add(refresh);
 
-        var statistics = new MenuItem { Header = "模型统计…", Icon = Icons.View("folder", 14, Palette.Muted) };
+        var statistics = new MenuItem { Header = "模型统计…", Icon = Icons.View("folder", Tokens.IconSize, Palette.Muted) };
         statistics.Click += async (_, _) => await ShowModelStatistics(container, session);
         menu.Items.Add(statistics);
 
@@ -309,7 +309,7 @@ internal sealed partial class SchemaTree
 
         menu.Items.Add(new Separator());
 
-        var contentLevel = new MenuItem { Header = "内容级别", Icon = Icons.View("folder", 14, Palette.Muted) };
+        var contentLevel = new MenuItem { Header = "内容级别", Icon = Icons.View("folder", Tokens.IconSize, Palette.Muted) };
         var hide = new MenuItem { Header = "隐藏此模式" };
         hide.Click += (_, _) =>
         {
@@ -335,7 +335,7 @@ internal sealed partial class SchemaTree
         if (session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase)
             && (_renameContainer is not null || _dropContainer is not null))
         {
-            var objectOps = new MenuItem { Header = "对象操作", Icon = Icons.View("settings", 14, Palette.Muted) };
+            var objectOps = new MenuItem { Header = "对象操作", Icon = Icons.View("settings", Tokens.IconSize, Palette.Muted) };
             if (_renameContainer is not null)
             {
                 var rename = new MenuItem { Header = "重命名模式…" };
@@ -361,7 +361,7 @@ internal sealed partial class SchemaTree
             menu.Items.Add(objectOps);
         }
 
-        var clipboard = new MenuItem { Header = "复制/粘贴", Icon = Icons.View("file-text", 14, Palette.Muted) };
+        var clipboard = new MenuItem { Header = "复制/粘贴", Icon = Icons.View("file-text", Tokens.IconSize, Palette.Muted) };
         var copy = new MenuItem { Header = "复制名称" };
         copy.Click += async (_, _) =>
         {
@@ -420,20 +420,20 @@ internal sealed partial class SchemaTree
         var isType = reference.Kind.Equals("type", StringComparison.OrdinalIgnoreCase)
                      || reference.Kind.Equals("domain", StringComparison.OrdinalIgnoreCase);
 
-        var create = new MenuItem { Header = "新建", Icon = Icons.View("plus", 14, Palette.Muted) };
+        var create = new MenuItem { Header = "新建", Icon = Icons.View("plus", Tokens.IconSize, Palette.Muted) };
         var newQuery = new MenuItem { Header = "新建查询" };
         newQuery.Click += (_, _) => _insertText?.Invoke("select * from " + Qualified(reference.Container, reference.Name));
         create.Items.Add(newQuery);
         if (_newTable is not null && !isView)
         {
-            var table = new MenuItem { Header = "表…", Icon = Icons.View("table", 14, Palette.Muted) };
+            var table = new MenuItem { Header = "表…", Icon = Icons.View("table", Tokens.IconSize, Palette.Muted) };
             table.Click += async (_, _) => await _newTable(reference.Container);
             create.Items.Add(table);
         }
 
         if (_newView is not null && !isView)
         {
-            var view = new MenuItem { Header = "视图…", Icon = Icons.View("view", 14, Palette.Muted) };
+            var view = new MenuItem { Header = "视图…", Icon = Icons.View("view", Tokens.IconSize, Palette.Muted) };
             view.Click += async (_, _) => await _newView(reference.Container);
             create.Items.Add(view);
         }
@@ -442,7 +442,7 @@ internal sealed partial class SchemaTree
 
         if (!isView && _editSchema is not null)
         {
-            var editSchema = new MenuItem { Header = "修改表…", Icon = Icons.View("table", 14, Palette.Muted) };
+            var editSchema = new MenuItem { Header = "修改表…", Icon = Icons.View("table", Tokens.IconSize, Palette.Muted) };
             editSchema.Click += (_, _) => _editSchema(reference);
             menu.Opening += (_, _) =>
             {
@@ -454,7 +454,7 @@ internal sealed partial class SchemaTree
         }
         else if (isView && _modifyView is not null)
         {
-            var modifyView = new MenuItem { Header = "修改视图…", Icon = Icons.View("view", 14, Palette.Muted) };
+            var modifyView = new MenuItem { Header = "修改视图…", Icon = Icons.View("view", Tokens.IconSize, Palette.Muted) };
             modifyView.Click += async (_, _) => await _modifyView(session, reference);
             menu.Opening += (_, _) =>
             {
@@ -465,7 +465,7 @@ internal sealed partial class SchemaTree
         }
         else if (isSequence && _modifySequence is not null)
         {
-            var modifySequence = new MenuItem { Header = "修改序列…", Icon = Icons.View("sequence", 14, Palette.Muted) };
+            var modifySequence = new MenuItem { Header = "修改序列…", Icon = Icons.View("sequence", Tokens.IconSize, Palette.Muted) };
             modifySequence.Click += async (_, _) => await _modifySequence(session, reference);
             menu.Opening += (_, _) =>
             {
@@ -480,7 +480,7 @@ internal sealed partial class SchemaTree
             var modifyRoutine = new MenuItem
             {
                 Header = isProcedure ? "修改过程…" : "修改函数…",
-                Icon = Icons.View("function", 14, Palette.Muted),
+                Icon = Icons.View("function", Tokens.IconSize, Palette.Muted),
             };
             modifyRoutine.Click += async (_, _) => await _modifyRoutine(session, reference);
             menu.Opening += (_, _) =>
@@ -495,7 +495,7 @@ internal sealed partial class SchemaTree
             var modifyType = new MenuItem
             {
                 Header = reference.Kind.Equals("domain", StringComparison.OrdinalIgnoreCase) ? "修改域…" : "修改类型…",
-                Icon = Icons.View(reference.Kind.Equals("domain", StringComparison.OrdinalIgnoreCase) ? "domain" : "type", 14, Palette.Muted),
+                Icon = Icons.View(reference.Kind.Equals("domain", StringComparison.OrdinalIgnoreCase) ? "domain" : "type", Tokens.IconSize, Palette.Muted),
             };
             modifyType.Click += async (_, _) => await _modifyType(session, reference);
             menu.Opening += (_, _) =>
@@ -507,7 +507,7 @@ internal sealed partial class SchemaTree
 
             if (_dropType is not null)
             {
-                var dropType = new MenuItem { Header = "删除…", Icon = Icons.View("trash", 14, Palette.Muted) };
+                var dropType = new MenuItem { Header = "删除…", Icon = Icons.View("trash", Tokens.IconSize, Palette.Muted) };
                 dropType.Click += async (_, _) => await _dropType(session, reference);
                 menu.Opening += (_, _) =>
                 {
@@ -519,7 +519,7 @@ internal sealed partial class SchemaTree
         }
         else if (isTrigger && _modifyTrigger is not null)
         {
-            var modifyTrigger = new MenuItem { Header = "修改触发器…", Icon = Icons.View("trigger", 14, Palette.Muted) };
+            var modifyTrigger = new MenuItem { Header = "修改触发器…", Icon = Icons.View("trigger", Tokens.IconSize, Palette.Muted) };
             modifyTrigger.Click += async (_, _) => await _modifyTrigger(session, reference);
             menu.Opening += (_, _) =>
             {
@@ -530,7 +530,7 @@ internal sealed partial class SchemaTree
 
             if (_dropTrigger is not null)
             {
-                var dropTrigger = new MenuItem { Header = "删除触发器…", Icon = Icons.View("trash", 14, Palette.Muted) };
+                var dropTrigger = new MenuItem { Header = "删除触发器…", Icon = Icons.View("trash", Tokens.IconSize, Palette.Muted) };
                 dropTrigger.Click += async (_, _) => await _dropTrigger(session, reference);
                 menu.Opening += (_, _) =>
                 {
@@ -541,7 +541,7 @@ internal sealed partial class SchemaTree
             }
         }
 
-        var clipboard = new MenuItem { Header = "复制/粘贴", Icon = Icons.View("file-text", 14, Palette.Muted) };
+        var clipboard = new MenuItem { Header = "复制/粘贴", Icon = Icons.View("file-text", Tokens.IconSize, Palette.Muted) };
         var copy = new MenuItem { Header = "复制名称" };
         copy.Click += async (_, _) =>
         {
@@ -657,7 +657,7 @@ internal sealed partial class SchemaTree
 
         menu.Items.Add(clipboard);
 
-        var edit = new MenuItem { Header = "编辑数据", IsVisible = false, Icon = Icons.View("table", 14, Palette.Muted) };
+        var edit = new MenuItem { Header = "编辑数据", IsVisible = false, Icon = Icons.View("table", Tokens.IconSize, Palette.Muted) };
         edit.Click += (_, _) => _openTable(reference.Container, reference.Name);
         menu.Items.Add(edit);
         menu.Opening += async (_, _) =>
@@ -668,7 +668,7 @@ internal sealed partial class SchemaTree
             }
         };
 
-        var refresh = new MenuItem { Header = "刷新", Icon = Icons.View("refresh", 14, Palette.Muted) };
+        var refresh = new MenuItem { Header = "刷新", Icon = Icons.View("refresh", Tokens.IconSize, Palette.Muted) };
         refresh.Click += async (_, _) =>
         {
             if (_reload is not null)
@@ -678,7 +678,7 @@ internal sealed partial class SchemaTree
         };
         menu.Items.Add(refresh);
 
-        var forceRefresh = new MenuItem { Header = "强制刷新（重读元数据）", Icon = Icons.View("refresh", 14, Palette.Muted) };
+        var forceRefresh = new MenuItem { Header = "强制刷新（重读元数据）", Icon = Icons.View("refresh", Tokens.IconSize, Palette.Muted) };
         forceRefresh.Click += async (_, _) => await ForceRefreshAsync();
         menu.Items.Add(forceRefresh);
 
@@ -698,7 +698,7 @@ internal sealed partial class SchemaTree
 
         menu.Items.Add(new Separator());
 
-        var objectOps = new MenuItem { Header = "对象操作", Icon = Icons.View("settings", 14, Palette.Muted) };
+        var objectOps = new MenuItem { Header = "对象操作", Icon = Icons.View("settings", Tokens.IconSize, Palette.Muted) };
         if (canQuery && _renameObject is not null)
         {
             var rename = new MenuItem { Header = isView ? "重命名视图…" : "重命名表…" };
@@ -731,11 +731,11 @@ internal sealed partial class SchemaTree
 
         menu.Items.Add(new Separator());
 
-        var docs = new MenuItem { Header = "快速文档", Icon = Icons.View("file-text", 14, Palette.Muted) };
+        var docs = new MenuItem { Header = "快速文档", Icon = Icons.View("file-text", Tokens.IconSize, Palette.Muted) };
         docs.Click += (_, _) => _ = _openDefinition(reference);
         menu.Items.Add(docs);
 
-        var navigation = new MenuItem { Header = "导航", Icon = Icons.View("folder", 14, Palette.Muted) };
+        var navigation = new MenuItem { Header = "导航", Icon = Icons.View("folder", Tokens.IconSize, Palette.Muted) };
         var open = new MenuItem { Header = "打开数据", IsVisible = canQuery };
         open.Click += (_, _) => _openTable(reference.Container, reference.Name);
         navigation.Items.Add(open);
@@ -794,7 +794,7 @@ internal sealed partial class SchemaTree
 
         menu.Items.Add(new Separator());
 
-        var scripts = new MenuItem { Header = "SQL 脚本", Icon = Icons.View("terminal", 14, Palette.Muted) };
+        var scripts = new MenuItem { Header = "SQL 脚本", Icon = Icons.View("terminal", Tokens.IconSize, Palette.Muted) };
         if (canQuery)
         {
             var select = new MenuItem { Header = "生成 SELECT" };
@@ -872,7 +872,7 @@ internal sealed partial class SchemaTree
 
         if (canQuery && _importData is not null)
         {
-            var importExport = new MenuItem { Header = "导入/导出", Icon = Icons.View("download", 14, Palette.Muted) };
+            var importExport = new MenuItem { Header = "导入/导出", Icon = Icons.View("download", Tokens.IconSize, Palette.Muted) };
             var import = new MenuItem { Header = "导入数据…" };
             import.Click += (_, _) => _importData(reference);
             importExport.Items.Add(import);

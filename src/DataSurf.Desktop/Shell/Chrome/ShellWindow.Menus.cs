@@ -815,7 +815,7 @@ internal sealed partial class ShellWindow
     /// </summary>
     private Button BuildViewOptionsButton()
     {
-        var filter = new MenuItem { Header = Ui.T("Filter…"), Icon = Icons.View("filter", 14, Palette.Muted) };
+        var filter = new MenuItem { Header = Ui.T("Filter…"), Icon = Icons.View("filter", Tokens.IconSize, Palette.Muted) };
         filter.Click += async (_, _) =>
         {
             var text = await PromptWindow.ShowAsync(
@@ -834,14 +834,14 @@ internal sealed partial class ShellWindow
             SetStatus(text.Length == 0 ? Ui.T("Filter Cleared") : Ui.T("Filter Summary", text, hits));
         };
 
-        var clearFilter = new MenuItem { Header = Ui.T("Clear Filter"), Icon = Icons.View("close", 14, Palette.Muted) };
+        var clearFilter = new MenuItem { Header = Ui.T("Clear Filter"), Icon = Icons.View("close", Tokens.IconSize, Palette.Muted) };
         clearFilter.Click += (_, _) =>
         {
             _tree.ApplyFilter(string.Empty);
             SetStatus(Ui.T("Filter Cleared"));
         };
 
-        var showAll = new MenuItem { Header = Ui.T("Show All Schemas"), Icon = Icons.View("database", 14, Palette.Muted) };
+        var showAll = new MenuItem { Header = Ui.T("Show All Schemas"), Icon = Icons.View("database", Tokens.IconSize, Palette.Muted) };
         showAll.Click += async (_, _) =>
         {
             if (_session is null)
@@ -854,7 +854,7 @@ internal sealed partial class ShellWindow
             SetStatus(Ui.T("All Modes Shown"));
         };
 
-        var collapse = new MenuItem { Header = Ui.T("Collapse All"), Icon = Icons.View("chevron-up", 14, Palette.Muted) };
+        var collapse = new MenuItem { Header = Ui.T("Collapse All"), Icon = Icons.View("chevron-up", Tokens.IconSize, Palette.Muted) };
         collapse.Click += (_, _) => _tree.CollapseAll();
 
         var button = new Button

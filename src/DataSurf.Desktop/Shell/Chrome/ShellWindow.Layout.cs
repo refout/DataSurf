@@ -563,25 +563,25 @@ internal sealed partial class ShellWindow
             }
         };
 
-        var newItem = new MenuItem { Header = "数据源…", Icon = Icons.View("database", 14, Palette.Muted) };
+        var newItem = new MenuItem { Header = "数据源…", Icon = Icons.View("database", Tokens.IconSize, Palette.Muted) };
         newItem.Click += (_, _) => _ = ShowNewDataSourceWizardAsync();
-        var newQueryItem = new MenuItem { Header = "查询控制台", Icon = Icons.View("terminal", 14, Palette.Muted) };
+        var newQueryItem = new MenuItem { Header = "查询控制台", Icon = Icons.View("terminal", Tokens.IconSize, Palette.Muted) };
         newQueryItem.Click += (_, _) => AddQueryTab();
-        var newTableItem = new MenuItem { Header = "表…", Icon = Icons.View("table", 14, Palette.Muted) };
+        var newTableItem = new MenuItem { Header = "表…", Icon = Icons.View("table", Tokens.IconSize, Palette.Muted) };
         newTableItem.Click += (_, _) => _ = CreateTableInteractiveAsync();
-        var newDatabaseItem = new MenuItem { Header = "数据库…", Icon = Icons.View("database", 14, Palette.Muted) };
+        var newDatabaseItem = new MenuItem { Header = "数据库…", Icon = Icons.View("database", Tokens.IconSize, Palette.Muted) };
         newDatabaseItem.Click += (_, _) => _ = CreateDatabaseInteractiveAsync();
-        var newSchemaItem = new MenuItem { Header = "架构…", Icon = Icons.View("folder", 14, Palette.Muted) };
+        var newSchemaItem = new MenuItem { Header = "架构…", Icon = Icons.View("folder", Tokens.IconSize, Palette.Muted) };
         newSchemaItem.Click += (_, _) => _ = CreateSchemaInteractiveAsync();
-        var newViewItem = new MenuItem { Header = "视图…", Icon = Icons.View("view", 14, Palette.Muted) };
+        var newViewItem = new MenuItem { Header = "视图…", Icon = Icons.View("view", Tokens.IconSize, Palette.Muted) };
         newViewItem.Click += (_, _) => _ = CreateViewInteractiveAsync();
-        var newSequenceItem = new MenuItem { Header = "序列…", Icon = Icons.View("sequence", 14, Palette.Muted) };
+        var newSequenceItem = new MenuItem { Header = "序列…", Icon = Icons.View("sequence", Tokens.IconSize, Palette.Muted) };
         newSequenceItem.Click += (_, _) => _ = CreateSequenceInteractiveAsync();
-        var newFunctionItem = new MenuItem { Header = "函数…", Icon = Icons.View("function", 14, Palette.Muted) };
+        var newFunctionItem = new MenuItem { Header = "函数…", Icon = Icons.View("function", Tokens.IconSize, Palette.Muted) };
         newFunctionItem.Click += (_, _) => _ = CreateRoutineInteractiveAsync(null, procedure: false);
-        var newProcedureItem = new MenuItem { Header = "过程…", Icon = Icons.View("function", 14, Palette.Muted) };
+        var newProcedureItem = new MenuItem { Header = "过程…", Icon = Icons.View("function", Tokens.IconSize, Palette.Muted) };
         newProcedureItem.Click += (_, _) => _ = CreateRoutineInteractiveAsync(null, procedure: true);
-        var newTriggerItem = new MenuItem { Header = "触发器…", Icon = Icons.View("trigger", 14, Palette.Muted) };
+        var newTriggerItem = new MenuItem { Header = "触发器…", Icon = Icons.View("trigger", Tokens.IconSize, Palette.Muted) };
         newTriggerItem.Click += (_, _) => _ = CreateTriggerInteractiveAsync();
         var newButton = new Button
         {
@@ -915,7 +915,7 @@ internal sealed partial class ShellWindow
             VerticalAlignment = VerticalAlignment.Center,
             Children =
             {
-                Icons.View(icon, Tokens.IconSmall, primary ? Palette.Accent : Palette.Text),
+                Icons.View(icon, Tokens.IconSize, primary ? Palette.Accent : Palette.Text),
                 new TextBlock
                 {
                     Text = text,

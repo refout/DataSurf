@@ -113,7 +113,7 @@ internal sealed partial class TableEditorWindow
         var button = new Button
         {
             Classes = { "icon" },
-            Content = Icons.View(icon, 14, Palette.Text),
+            Content = Icons.View(icon, Tokens.IconSize, Palette.Text),
         };
         ToolTip.SetTip(button, tip);
         button.Click += (_, _) => click();
@@ -122,8 +122,8 @@ internal sealed partial class TableEditorWindow
 
     private static Control IconWithCorner(string icon, string corner, IBrush brush, double cornerSize)
     {
-        var panel = new AvaloniaGrid { Width = 16, Height = 16 };
-        var main = Icons.View(icon, 14, brush);
+        var panel = new AvaloniaGrid { Width = Tokens.IconSize, Height = Tokens.IconSize };
+        var main = Icons.View(icon, Tokens.IconSize, brush);
         var chevron = Icons.View(corner, cornerSize, brush);
         main.HorizontalAlignment = HorizontalAlignment.Left;
         main.VerticalAlignment = VerticalAlignment.Top;
@@ -231,7 +231,7 @@ internal sealed partial class TableEditorWindow
             var open = new Button
             {
                 Classes = { "icon" },
-                Content = Icons.View("chevron-right", 14, Palette.Muted),
+                Content = Icons.View("chevron-right", Tokens.IconSize, Palette.Muted),
             };
             ToolTip.SetTip(open, "在查询控制台中打开");
             open.Click += (_, _) =>
@@ -403,7 +403,7 @@ internal sealed partial class TableEditorWindow
             Spacing = 5,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        header.Children.Add(Icons.View(icon, 14, color));
+        header.Children.Add(Icons.View(icon, Tokens.IconSize, color));
         header.Children.Add(label);
         if (!string.IsNullOrWhiteSpace(detail))
         {
