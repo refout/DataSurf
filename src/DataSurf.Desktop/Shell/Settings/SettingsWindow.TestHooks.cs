@@ -127,6 +127,50 @@ internal sealed partial class SettingsWindow : Window
         }
     }
 
+    /// <summary>自检钩子：写入编辑器字体族并按同一口径同步进草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetEditorFontFamilyForTest(string family)
+    {
+        _editorFontFamily.Text = family;
+        SyncEditorFontFamilyForTest();
+    }
+
+    /// <summary>自检钩子：选中编辑器字号档并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetEditorFontSizeForTest(int points) => _editorFontSize.SelectedIndex = Math.Clamp(points - 12, 0, 3);
+
+    /// <summary>自检钩子：选中行高倍率档并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetEditorLineHeightForTest(double height) => _editorLineHeight.SelectedIndex = LineHeightIndex(height);
+
+    /// <summary>自检钩子：切换连字开关并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetEditorLigaturesForTest(bool on) => _editorLigatures.IsChecked = on;
+
+    /// <summary>自检钩子：选中光标样式并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetEditorCursorStyleForTest(string style) => _editorCursorStyle.SelectedIndex = CursorStyleIndex(style);
+
+    /// <summary>自检钩子：切换光标闪烁开关并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetEditorCursorBlinkForTest(bool on) => _editorCursorBlink.IsChecked = on;
+
+    /// <summary>自检钩子：切换代码折叠开关并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetEditorFoldingForTest(bool on) => _editorFolding.IsChecked = on;
+
+    /// <summary>自检钩子：切换自动补全开关并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetEditorSmartCompletionForTest(bool on) => _editorSmartCompletion.IsChecked = on;
+
+    /// <summary>自检钩子：切换自动闭合括号开关并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetEditorSmartBracketsForTest(bool on) => _editorSmartBrackets.IsChecked = on;
+
+    /// <summary>自检钩子：切换自动闭合引号开关并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetEditorSmartQuotesForTest(bool on) => _editorSmartQuotes.IsChecked = on;
+
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool IsDarkForTest => Palette.IsDark;
 

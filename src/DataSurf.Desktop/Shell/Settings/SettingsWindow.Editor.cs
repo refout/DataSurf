@@ -5,58 +5,65 @@ namespace DataSurf.Desktop.Shell.Settings;
 
 internal sealed partial class SettingsWindow
 {
+    private CheckBox _editorSmartCompletion = null!;
+    private CheckBox _editorSmartBrackets = null!;
+    private CheckBox _editorSmartQuotes = null!;
+    private CheckBox _editorLineNumbers = null!;
+    private CheckBox _editorCheckErrors = null!;
+    private CheckBox _editorCheckWarnings = null!;
+
     private Control BuildEditorPage() => Page(BuildEditorFontCard(), BuildEditorSmartCard());
 
     /// <summary>智能键、行号与输入检查卡片。</summary>
     private Control BuildEditorSmartCard()
     {
-        var completion = Check(Ui.T("Smart Completion"), _draft.SmartCompletion);
-        completion.IsCheckedChanged += (_, _) =>
+        _editorSmartCompletion = Check(Ui.T("Smart Completion"), _draft.SmartCompletion);
+        _editorSmartCompletion.IsCheckedChanged += (_, _) =>
         {
-            _draft.SmartCompletion = completion.IsChecked == true;
+            _draft.SmartCompletion = _editorSmartCompletion.IsChecked == true;
             MarkDirty();
         };
-        var completionRow = RegisterCheck(EditorPageKey, completion, new[] { "completion", "smart" });
+        var completionRow = RegisterCheck(EditorPageKey, _editorSmartCompletion, new[] { "completion", "smart" });
 
-        var brackets = Check(Ui.T("Smart Brackets"), _draft.SmartBrackets);
-        brackets.IsCheckedChanged += (_, _) =>
+        _editorSmartBrackets = Check(Ui.T("Smart Brackets"), _draft.SmartBrackets);
+        _editorSmartBrackets.IsCheckedChanged += (_, _) =>
         {
-            _draft.SmartBrackets = brackets.IsChecked == true;
+            _draft.SmartBrackets = _editorSmartBrackets.IsChecked == true;
             MarkDirty();
         };
-        var bracketsRow = RegisterCheck(EditorPageKey, brackets, new[] { "brackets", "smart" });
+        var bracketsRow = RegisterCheck(EditorPageKey, _editorSmartBrackets, new[] { "brackets", "smart" });
 
-        var quotes = Check(Ui.T("Smart Quotes"), _draft.SmartQuotes);
-        quotes.IsCheckedChanged += (_, _) =>
+        _editorSmartQuotes = Check(Ui.T("Smart Quotes"), _draft.SmartQuotes);
+        _editorSmartQuotes.IsCheckedChanged += (_, _) =>
         {
-            _draft.SmartQuotes = quotes.IsChecked == true;
+            _draft.SmartQuotes = _editorSmartQuotes.IsChecked == true;
             MarkDirty();
         };
-        var quotesRow = RegisterCheck(EditorPageKey, quotes, new[] { "quotes", "smart" });
+        var quotesRow = RegisterCheck(EditorPageKey, _editorSmartQuotes, new[] { "quotes", "smart" });
 
-        var lineNumbers = Check(Ui.T("Show Line Numbers"), _draft.ShowLineNumbers);
-        lineNumbers.IsCheckedChanged += (_, _) =>
+        _editorLineNumbers = Check(Ui.T("Show Line Numbers"), _draft.ShowLineNumbers);
+        _editorLineNumbers.IsCheckedChanged += (_, _) =>
         {
-            _draft.ShowLineNumbers = lineNumbers.IsChecked == true;
+            _draft.ShowLineNumbers = _editorLineNumbers.IsChecked == true;
             MarkDirty();
         };
-        var lineNumbersRow = RegisterCheck(EditorPageKey, lineNumbers, new[] { "line numbers" });
+        var lineNumbersRow = RegisterCheck(EditorPageKey, _editorLineNumbers, new[] { "line numbers" });
 
-        var checkErrors = Check(Ui.T("Check Errors (Table Names, Columns, Brackets)"), _draft.CheckErrors);
-        checkErrors.IsCheckedChanged += (_, _) =>
+        _editorCheckErrors = Check(Ui.T("Check Errors (Table Names, Columns, Brackets)"), _draft.CheckErrors);
+        _editorCheckErrors.IsCheckedChanged += (_, _) =>
         {
-            _draft.CheckErrors = checkErrors.IsChecked == true;
+            _draft.CheckErrors = _editorCheckErrors.IsChecked == true;
             MarkDirty();
         };
-        var checkErrorsRow = RegisterCheck(EditorPageKey, checkErrors, new[] { "check", "errors" });
+        var checkErrorsRow = RegisterCheck(EditorPageKey, _editorCheckErrors, new[] { "check", "errors" });
 
-        var checkWarnings = Check(Ui.T("Check Keyword Spelling (Warnings)"), _draft.CheckWarnings);
-        checkWarnings.IsCheckedChanged += (_, _) =>
+        _editorCheckWarnings = Check(Ui.T("Check Keyword Spelling (Warnings)"), _draft.CheckWarnings);
+        _editorCheckWarnings.IsCheckedChanged += (_, _) =>
         {
-            _draft.CheckWarnings = checkWarnings.IsChecked == true;
+            _draft.CheckWarnings = _editorCheckWarnings.IsChecked == true;
             MarkDirty();
         };
-        var checkWarningsRow = RegisterCheck(EditorPageKey, checkWarnings, new[] { "check", "spelling", "warnings" });
+        var checkWarningsRow = RegisterCheck(EditorPageKey, _editorCheckWarnings, new[] { "check", "spelling", "warnings" });
 
         return Page(
             Card(Ui.T("Smart Keys Card"), completionRow, bracketsRow, quotesRow),
