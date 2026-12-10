@@ -41,7 +41,7 @@ internal sealed class AuditPanel : Border
         var exportButton = new Button
         {
             Classes = { "icon" },
-            Content = Icons.View("download", 14, Palette.Muted),
+            Content = Icons.View("download", Tokens.IconSize, Palette.Muted),
             VerticalAlignment = VerticalAlignment.Center,
         };
         ToolTip.SetTip(exportButton, Ui.T("Export CSV"));
@@ -52,7 +52,7 @@ internal sealed class AuditPanel : Border
         var close = new Button
         {
             Classes = { "icon" },
-            Content = Icons.View("close", 14, Palette.Muted),
+            Content = Icons.View("close", Tokens.IconSize, Palette.Muted),
             VerticalAlignment = VerticalAlignment.Center,
         };
         close.Click += (_, _) => HidePanel();

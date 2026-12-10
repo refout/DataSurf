@@ -58,7 +58,7 @@ internal sealed partial class ObjectPanel : Border
         var close = new Button
         {
             Classes = { "icon" },
-            Content = Icons.View("close", 14, Palette.Muted),
+            Content = Icons.View("close", Tokens.IconSize, Palette.Muted),
             VerticalAlignment = VerticalAlignment.Center,
         };
         close.Click += (_, _) => Hide();

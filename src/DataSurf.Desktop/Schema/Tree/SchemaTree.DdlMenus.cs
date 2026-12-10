@@ -20,7 +20,7 @@ internal sealed partial class SchemaTree
         var group = new MenuItem
         {
             Header = "DDL 与依赖",
-            Icon = Icons.View("file-text", 14, Palette.Muted),
+            Icon = Icons.View("file-text", Tokens.IconSize, Palette.Muted),
         };
 
         var preview = new MenuItem { Header = "查看 DDL…" };

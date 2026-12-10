@@ -165,7 +165,7 @@ internal sealed partial class DatabaseFilterPopup : Border
     {
         var button = new Button
         {
-            Content = Icons.View(icon, 14, Palette.Muted),
+            Content = Icons.View(icon, Tokens.IconSize, Palette.Muted),
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
             Padding = new Thickness(4),

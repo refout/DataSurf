@@ -258,7 +258,7 @@ internal sealed partial class ShellWindow : Window
     private readonly ToggleButton _readOnly = new()
     {
         Classes = { "statusIcon" },
-        Content = Icons.View("lock", Tokens.Icon - 1),
+        Content = Icons.View("lock", Tokens.IconSize),
         VerticalAlignment = VerticalAlignment.Center,
         Margin = new Thickness(6, 0, 0, 0),
     };

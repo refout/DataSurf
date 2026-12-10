@@ -357,7 +357,7 @@ internal sealed partial class SchemaTree
                     tip: (login ? "登录角色" : "组角色") + " " + name);
                 node.Tag = new ObjectRef(string.Empty, name, "role");
                 var menu = new ContextMenu();
-                var manage = new MenuItem { Header = "修改角色…", Icon = Icons.View("role", 14, Palette.Muted) };
+                var manage = new MenuItem { Header = "修改角色…", Icon = Icons.View("role", Tokens.IconSize, Palette.Muted) };
                 manage.Click += async (_, _) => await _manageRoles!(session);
                 menu.Items.Add(manage);
                 var copy = new MenuItem { Header = "复制名称" };
@@ -874,7 +874,7 @@ internal sealed partial class SchemaTree
         }
         else if (icon is not null)
         {
-            header.Children.Add(Icons.View(icon, UiScale.Apply(15, ZoomPercent), brush));
+            header.Children.Add(Icons.View(icon, UiScale.Apply(Tokens.IconSize, ZoomPercent), brush));
         }
 
         var label = new TextBlock

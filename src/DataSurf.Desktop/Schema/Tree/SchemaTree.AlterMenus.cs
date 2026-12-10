@@ -17,7 +17,7 @@ internal sealed partial class SchemaTree
     /// <param name="session">当前会话。</param>
     internal void AddAlterMenuItems(ContextMenu root, ObjectRef reference, IDbSession session)
     {
-        var alter = new MenuItem { Header = "结构变更", Icon = Icons.View("settings", 14, Palette.Muted) };
+        var alter = new MenuItem { Header = "结构变更", Icon = Icons.View("settings", Tokens.IconSize, Palette.Muted) };
         AddAlterAction(alter, "修改注释…", AlterPanelMode.Comment, reference, session);
         AddAlterAction(alter, "添加 CHECK 约束…", AlterPanelMode.AddCheck, reference, session);
         AddAlterAction(alter, "添加唯一约束…", AlterPanelMode.AddUnique, reference, session);
@@ -34,7 +34,7 @@ internal sealed partial class SchemaTree
         };
         root.Items.Add(alter);
 
-        var color = new MenuItem { Header = "标记色", Icon = Icons.View("dot", 14, Palette.Muted) };
+        var color = new MenuItem { Header = "标记色", Icon = Icons.View("dot", Tokens.IconSize, Palette.Muted) };
         var assign = new MenuItem { Header = "设置颜色…" };
         assign.Click += (_, _) => OpenColorPanel(reference);
         color.Items.Add(assign);

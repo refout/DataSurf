@@ -1,0 +1,42 @@
+DataSurf icon 14->16px measurements (#30)
+Source: real offscreen RenderTargetBitmap PNGs in this directory.
+Layout box/centering: icon30.detail.txt (Measure/Arrange Bounds); ink bbox: pixel scan of non-transparent glyph pixels.
+
+tokenIconSize=16
+
+name=toolbar-refresh
+  source=toolbar-refresh.png  boxW=16.0 boxH=16.0  align=Center/Center
+  ink bbox: x 9-22 y 8-23  w=14 h=16  ink center offset (+0.00, +0.00)  center=both
+  box verdict: PASS  center verdict: PASS
+
+name=toolbar-database
+  source=toolbar-database.png  boxW=16.0 boxH=16.0  align=Center/Center
+  ink bbox: x 10-21 y 9-22  w=12 h=14  ink center offset (+0.00, +0.00)  center=both
+  box verdict: PASS  center verdict: PASS
+
+name=toolbar-play
+  source=toolbar-play.png  boxW=16.0 boxH=16.0  align=Center/Center
+  ink bbox: x 11-23 y 10-21  w=13 h=12  ink center offset (+1.50, +0.00)  center=both
+  box verdict: PASS  center verdict: PASS
+
+name=menu-table
+  source=menu-table.png  boxW=16.0 boxH=16.0  align=Center/Center
+  ink bbox: x 10-22 y 10-21  w=13 h=12  ink center offset (+0.50, +0.00)  center=both
+  box verdict: PASS  center verdict: PASS
+
+name=node-folder
+  source=node-folder.png  boxW=16.0 boxH=16.0  align=Center/Center
+  ink bbox: x 9-23 y 10-21  w=15 h=12  ink center offset (+0.50, +0.00)  center=both
+  box verdict: PASS  center verdict: PASS
+
+name=panel-close
+  source=panel-close.png  boxW=16.0 boxH=16.0  align=Center/Center
+  ink bbox: x 10-21 y 11-20  w=12 h=10  ink center offset (+0.00, +0.00)  center=both
+  box verdict: PASS  center verdict: PASS
+
+name=icontext-row
+  source=icontext-row.png  boxW=16.0 boxH=16.0  align=Center/Center
+  ink bbox: x 1-14 y 8-23  w=14 h=16  ink center offset (-92.00, +0.00)  center=vertical-only
+  box verdict: PASS  center verdict: PASS
+
+OVERALL=PASS

@@ -1,0 +1,10 @@
+﻿tokenIconSize=16
+tokenIconAlias=16
+canvas=32
+name=toolbar-refresh png=toolbar-refresh.png boxW=16.0 boxH=16.0 hAlign=Center vAlign=Center
+name=toolbar-database png=toolbar-database.png boxW=16.0 boxH=16.0 hAlign=Center vAlign=Center
+name=toolbar-play png=toolbar-play.png boxW=16.0 boxH=16.0 hAlign=Center vAlign=Center
+name=menu-table png=menu-table.png boxW=16.0 boxH=16.0 hAlign=Center vAlign=Center
+name=node-folder png=node-folder.png boxW=16.0 boxH=16.0 hAlign=Center vAlign=Center
+name=panel-close png=panel-close.png boxW=16.0 boxH=16.0 hAlign=Center vAlign=Center
+name=icontext-row png=icontext-row.png boxW=16.0 boxH=16.0 hAlign=Center vAlign=Center

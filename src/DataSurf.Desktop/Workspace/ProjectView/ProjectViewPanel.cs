@@ -98,7 +98,7 @@ internal sealed partial class ProjectViewPanel : Border
         var close = new Button
         {
             Classes = { "icon" },
-            Content = Icons.View("close", 14, Palette.Muted),
+            Content = Icons.View("close", Tokens.IconSize, Palette.Muted),
             VerticalAlignment = VerticalAlignment.Center,
         };
         close.Click += (_, _) => HidePanel();
@@ -121,7 +121,7 @@ internal sealed partial class ProjectViewPanel : Border
         var options = new Button
         {
             Classes = { "icon" },
-            Content = Icons.View("more", 14, Palette.Muted),
+            Content = Icons.View("more", Tokens.IconSize, Palette.Muted),
             Flyout = BuildOptionsFlyout(),
         };
         ToolTip.SetTip(options, Ui.T("View Options"));
@@ -164,7 +164,7 @@ internal sealed partial class ProjectViewPanel : Border
         var button = new Button
         {
             Classes = { "icon" },
-            Content = Icons.View(icon, 14, Palette.Muted),
+            Content = Icons.View(icon, Tokens.IconSize, Palette.Muted),
             VerticalAlignment = VerticalAlignment.Center,
         };
         ToolTip.SetTip(button, tip);
@@ -177,7 +177,7 @@ internal sealed partial class ProjectViewPanel : Border
         var button = new ToggleButton
         {
             Classes = { "icon" },
-            Content = Icons.View(icon, 14, Palette.Muted),
+            Content = Icons.View(icon, Tokens.IconSize, Palette.Muted),
             IsChecked = state(),
             VerticalAlignment = VerticalAlignment.Center,
         };
@@ -545,7 +545,7 @@ internal sealed partial class ProjectViewPanel : Border
             VerticalAlignment = VerticalAlignment.Center,
         };
 
-        header.Children.Add(Icons.View(KindIcon(node.Kind), 15, BrushFor(node.Kind)));
+        header.Children.Add(Icons.View(KindIcon(node.Kind), Tokens.IconSize, BrushFor(node.Kind)));
         header.Children.Add(new TextBlock
         {
             Text = node.Name,

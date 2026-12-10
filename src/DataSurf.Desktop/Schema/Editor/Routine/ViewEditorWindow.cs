@@ -293,7 +293,7 @@ internal sealed class ViewEditorWindow : Window
             var open = new Button
             {
                 Classes = { "icon" },
-                Content = Icons.View("chevron-right", 14, Palette.Muted),
+                Content = Icons.View("chevron-right", Tokens.IconSize, Palette.Muted),
                 HorizontalAlignment = HorizontalAlignment.Right,
             };
             ToolTip.SetTip(open, "在查询控制台中打开");
