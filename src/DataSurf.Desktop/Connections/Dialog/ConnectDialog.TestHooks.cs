@@ -354,4 +354,13 @@ internal sealed partial class ConnectDialog : Window
         scroll.Offset = new Vector(0, Math.Max(0, top - 24));
     }
 
+    // ---------------- Advanced 段（仅尾部追加，既有钩子未重排） ----------------
+
+    /// <summary>自检用：底部错误提示当前文案；无错误时为空。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string? ErrorTextForTest => _error.Text;
+
+    /// <summary>自检用：当前属性表重复（不区分大小写）的非空键清单。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IReadOnlyList<string> DuplicatePropertyKeysForTest() => DuplicatePropertyKeys();
 }
