@@ -4449,4 +4449,13 @@
   <data name="Database Filter Load Failed">
     <value>读取数据库列表失败：{0}</value>
   </data>
+  <data name="Diagnostics Export">
+    <value>诊断信息导出</value>
+  </data>
+  <data name="Export Diagnostics…">
+    <value>导出诊断信息包…</value>
+  </data>
+  <data name="Reset Directory">
+    <value>重置</value>
+  </data>
 </root>

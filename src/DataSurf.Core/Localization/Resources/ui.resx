@@ -4449,4 +4449,13 @@
   <data name="Database Filter Load Failed">
     <value>Failed to load databases: {0}</value>
   </data>
+  <data name="Diagnostics Export">
+    <value>Diagnostics export</value>
+  </data>
+  <data name="Export Diagnostics…">
+    <value>Export diagnostics bundle…</value>
+  </data>
+  <data name="Reset Directory">
+    <value>Reset</value>
+  </data>
 </root>
