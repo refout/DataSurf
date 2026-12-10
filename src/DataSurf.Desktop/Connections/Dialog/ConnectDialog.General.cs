@@ -14,6 +14,12 @@ internal sealed partial class ConnectDialog
 {
     private static readonly string[] ColorTags = ["无", "蓝", "绿", "黄", "红", "紫"];
     private readonly ComboBox _colorBox = new() { ItemsSource = ColorTags, SelectedIndex = 0 };
+    private readonly TextBox _comment = new()
+    {
+        PlaceholderText = Ui.T("Connect Dialog Comment Empty"),
+        HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+    };
+    private readonly StackPanel _commentRow = new() { IsVisible = false, Spacing = 4 };
     private readonly TextBlock _storageNotice = new()
     {
         IsVisible = false,
@@ -76,6 +82,20 @@ internal sealed partial class ConnectDialog
         {
             _selectedDraft.ColorTag = tag.Equals(ColorTags[0], StringComparison.Ordinal) ? null : tag;
         }
+    }
+
+    /// <summary>展开注释行（对标 DataGrip「添加注释」链接点击后显示 myComment 行）并聚焦输入框。</summary>
+    private void ShowCommentRow()
+    {
+        _commentRow.IsVisible = true;
+        _comment.Focus();
+    }
+
+    /// <summary>按已保存配置回填注释；有值时保持注释行展开，无值时收起。</summary>
+    private void SyncComment(string? comment)
+    {
+        _comment.Text = comment ?? string.Empty;
+        _commentRow.IsVisible = !Blank(comment);
     }
 
     private static string AuthMethodValue(int index) => index switch

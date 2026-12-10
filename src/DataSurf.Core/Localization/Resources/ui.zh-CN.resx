@@ -4164,6 +4164,9 @@
   <data name="Connect Dialog Add Comment">
     <value>添加注释</value>
   </data>
+  <data name="Connect Dialog Comment Empty">
+    <value>补充这条数据源的备注</value>
+  </data>
   <data name="Connect Dialog Connection Type">
     <value>连接类型</value>
   </data>

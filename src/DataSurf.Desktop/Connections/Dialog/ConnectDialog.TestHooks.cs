@@ -363,4 +363,34 @@ internal sealed partial class ConnectDialog : Window
     /// <summary>自检用：当前属性表重复（不区分大小写）的非空键清单。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal IReadOnlyList<string> DuplicatePropertyKeysForTest() => DuplicatePropertyKeys();
+
+    // ===== P4-2 General 补项自检钩子（本段仅尾部追加，不重排 Options/SSH-SSL/Schemas/Advanced 既有钩子）=====
+
+    /// <summary>自检用：注释输入框。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal TextBox CommentFieldForTest => _comment;
+
+    /// <summary>自检用：注释行当前是否展开。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool CommentRowVisibleForTest => _commentRow.IsVisible;
+
+    /// <summary>自检用：当前草稿颜色标记；「无」对应 null。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string? ColorTagForTest => _selectedDraft?.ColorTag;
+
+    /// <summary>自检用：顶部颜色下拉框。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal ComboBox ColorBoxForTest => _colorBox;
+
+    /// <summary>自检用：底部错误提示文本；无可见提示时返回 null。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string? ErrorMessageForTest => _error.IsVisible ? _error.Text : null;
+
+    /// <summary>自检用：展开注释行（等价点击「添加注释」链接）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ShowCommentRowForTest() => ShowCommentRow();
+
+    /// <summary>自检用：等价点击取消按钮，以 null 结果关闭，丢弃未 Apply 的改动。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void RequestCancelForTest() => Close(null);
 }

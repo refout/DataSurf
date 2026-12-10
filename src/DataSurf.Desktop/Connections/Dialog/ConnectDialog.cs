@@ -228,11 +228,11 @@ internal sealed partial class ConnectDialog : Window
         _drafts = new List<DataSourceDraft>();
         if (initialDrafts is { Count: > 0 })
         {
-            _drafts.AddRange(initialDrafts.Select(profile => new DataSourceDraft { Id = NewDraftId(), Profile = profile }));
+            _drafts.AddRange(initialDrafts.Select(profile => new DataSourceDraft { Id = NewDraftId(), Profile = profile, ColorTag = profile.ColorTag }));
         }
         else if (last is { } rememberedProfile)
         {
-            _drafts.Add(new DataSourceDraft { Id = NewDraftId(), Profile = rememberedProfile });
+            _drafts.Add(new DataSourceDraft { Id = NewDraftId(), Profile = rememberedProfile, ColorTag = rememberedProfile.ColorTag });
         }
         else
         {
@@ -293,8 +293,9 @@ internal sealed partial class ConnectDialog : Window
         nameHost.Children.Add(nameLabel);
         nameHost.Children.Add(_name);
 
-        // TODO(evidence)：注释落盘字段后端尚未提供，链接先占位，待对照表与后端确认后接入。
         var commentLink = CreateLinkButton(Ui.T("Connect Dialog Add Comment"), Avalonia.Layout.HorizontalAlignment.Right);
+        commentLink.Click += (_, _) => ShowCommentRow();
+        _commentRow.Children.Add(_comment);
 
         var topRow = new DockPanel { Margin = new Thickness(16, 12, 16, 8) };
         DockPanel.SetDock(commentLink, Dock.Right);
@@ -302,6 +303,8 @@ internal sealed partial class ConnectDialog : Window
         topRow.Children.Add(commentLink);
         topRow.Children.Add(_colorBox);
         topRow.Children.Add(nameHost);
+
+        _commentRow.Margin = new Thickness(16, 0, 16, 8);
 
         var navPanel = new DockPanel();
         DockPanel.SetDock(templateLink, Dock.Right);
@@ -313,6 +316,8 @@ internal sealed partial class ConnectDialog : Window
         var rightPane = new DockPanel();
         DockPanel.SetDock(topRow, Dock.Top);
         rightPane.Children.Add(topRow);
+        DockPanel.SetDock(_commentRow, Dock.Top);
+        rightPane.Children.Add(_commentRow);
         DockPanel.SetDock(navHost, Dock.Top);
         rightPane.Children.Add(navHost);
         rightPane.Children.Add(pageHost);
@@ -401,7 +406,7 @@ internal sealed partial class ConnectDialog : Window
         RenderDraftList();
         _colorBox.SelectionChanged += (_, _) => ApplyColorTagToDraft();
         SyncColorTag();
-        WireDirty(_name, _host, _port, _user, _password, _redisHost, _redisPort, _redisPassword, _redisDatabase, _file);
+        WireDirty(_name, _host, _port, _user, _password, _redisHost, _redisPort, _redisPassword, _redisDatabase, _file, _comment);
         _database.SelectionChanged += (_, _) => MarkDirty();
         _database.LostFocus += (_, _) => MarkDirty();
         _providerBox.SelectionChanged += (_, _) =>
@@ -663,7 +668,9 @@ internal sealed partial class ConnectDialog : Window
             TrackNamespaces: _trackNamespaces.IsChecked,
             UseMiniCat: _useMiniCat.IsChecked,
             ExternalModelData: Blank(_externalModelData.Text) ? null : _externalModelData.Text!.Trim(),
-            CodeStyle: _codeStyle.SelectedItem?.ToString());
+            CodeStyle: _codeStyle.SelectedItem?.ToString(),
+            Comment: Blank(_comment.Text) ? null : _comment.Text!.Trim(),
+            ColorTag: _selectedDraft?.ColorTag);
 
         return profile;
     }
@@ -704,6 +711,7 @@ internal sealed partial class ConnectDialog : Window
         PrefillTransport(profile);
         _authMethod.SelectedIndex = AuthMethodIndex(profile.AuthMethod);
         _jdbcUrl.Text = profile.JdbcUrl ?? string.Empty;
+        SyncComment(profile.Comment);
         _startupScript.Text = profile.StartupScript ?? string.Empty;
         _introspection.SelectedIndex = IntrospectionIndex(profile.IntrospectionScope);
         _idleDisconnect.SelectedIndex = IdleDisconnectIndex(profile.IdleDisconnectSeconds);

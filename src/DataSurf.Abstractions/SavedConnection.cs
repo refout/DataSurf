@@ -45,4 +45,6 @@ public sealed record SavedConnection(
     string? ExternalModelData = null,
     string? CodeStyle = null,
     string? SchemasPattern = null,
-    string? ObjectFilter = null);
+    string? ObjectFilter = null,
+    string? Comment = null,
+    string? ColorTag = null);

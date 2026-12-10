@@ -53,5 +53,7 @@ internal static class DataSourceWizardPersistence
             profile.Properties,
             profile.VmOptions,
             SchemasPattern: profile.SchemasPattern,
-            ObjectFilter: profile.ObjectFilter);
+            ObjectFilter: profile.ObjectFilter,
+            Comment: profile.Comment,
+            ColorTag: profile.ColorTag);
 }

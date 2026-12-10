@@ -65,6 +65,27 @@ public sealed class DialogSettingsTests : IDisposable
     }
 
     [Fact]
+    public void CommentAndColorTag_SurviveSaveAndReload()
+    {
+        var store = new ConnectionStore(_directory);
+        store.Save(new SavedConnection(
+            "c-comment",
+            "备注库",
+            "postgres",
+            "Host=localhost;Database=probe",
+            Comment: "仅限只读分析",
+            ColorTag: "蓝"));
+
+        var stored = Assert.Single(store.List());
+        Assert.Equal("仅限只读分析", stored.Comment);
+        Assert.Equal("蓝", stored.ColorTag);
+
+        var profile = store.ToProfile("备注库");
+        Assert.Equal("仅限只读分析", profile.Comment);
+        Assert.Equal("蓝", profile.ColorTag);
+    }
+
+    [Fact]
     public void LegacyEntryWithoutNewFieldsDefaultsToNull()
     {
         Directory.CreateDirectory(_directory);
@@ -83,6 +104,8 @@ public sealed class DialogSettingsTests : IDisposable
         Assert.Null(stored.TrustStore);
         Assert.Null(stored.Properties);
         Assert.Null(stored.VmOptions);
+        Assert.Null(stored.Comment);
+        Assert.Null(stored.ColorTag);
     }
 
     public void Dispose()
