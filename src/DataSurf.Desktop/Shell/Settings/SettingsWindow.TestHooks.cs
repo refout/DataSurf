@@ -206,6 +206,34 @@ internal sealed partial class SettingsWindow : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal void SetEditorSmartQuotesForTest(bool on) => _editorSmartQuotes.IsChecked = on;
 
+    /// <summary>自检钩子：按口径选中网格行高并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetGridRowHeightForTest(int px) => _gridRowHeight.SelectedIndex = GridHeightIndex(px);
+
+    /// <summary>自检钩子：按口径选中网格字号并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetGridFontSizeForTest(int px) => _gridFontSize.SelectedIndex = Math.Clamp(px - 11, 0, 3);
+
+    /// <summary>自检钩子：切换值编辑器自动换行开关并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetValueEditorWrapForTest(bool on) => _valueEditorWrap.IsChecked = on;
+
+    /// <summary>自检钩子：按口径选中值编辑器最大行数并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetValueEditorMaxLinesForTest(int lines) => _valueEditorMaxLines.SelectedIndex = MaxLinesIndex(lines);
+
+    /// <summary>自检钩子：写入 NULL 显示文本并按同一口径同步进草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetNullDisplayForTest(string text)
+    {
+        _nullDisplay.Text = text;
+        SyncNullDisplayForTest();
+    }
+
+    /// <summary>自检钩子：按口径选中二进制显示方式并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetBinaryDisplayForTest(string value) => _binaryDisplay.SelectedIndex = BinaryIndex(value);
+
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool IsDarkForTest => Palette.IsDark;
 

@@ -13,6 +13,11 @@ namespace DataSurf.Desktop.Shell.Settings;
 internal sealed partial class SettingsWindow
 {
     private ComboBox _gridRowHeight = null!;
+    private ComboBox _gridFontSize = null!;
+    private CheckBox _valueEditorWrap = null!;
+    private ComboBox _valueEditorMaxLines = null!;
+    private TextBox _nullDisplay = null!;
+    private ComboBox _binaryDisplay = null!;
 
     /// <summary>DataGrip 数据编辑器与查看器设置页官方文档地址；「日期模式」链接指向它，不用占位。</summary>
     private const string DataEditorDocUrl = "https://www.jetbrains.com/help/datagrip/2026.3/settings-tools-database-data-views.html";
@@ -57,10 +62,10 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        var gridFontSize = Choice(new[] { "11", "12", "13", "14" }, Math.Clamp((int)Math.Round(_draft.GridFontSize) - 11, 0, 3));
-        gridFontSize.SelectionChanged += (_, _) =>
+        _gridFontSize = Choice(new[] { "11", "12", "13", "14" }, Math.Clamp((int)Math.Round(_draft.GridFontSize) - 11, 0, 3));
+        _gridFontSize.SelectionChanged += (_, _) =>
         {
-            _draft.GridFontSize = 11 + Math.Clamp(gridFontSize.SelectedIndex, 0, 3);
+            _draft.GridFontSize = 11 + Math.Clamp(_gridFontSize.SelectedIndex, 0, 3);
             MarkDirty();
         };
 
@@ -112,7 +117,7 @@ internal sealed partial class SettingsWindow
         return Card(Ui.T("Result Grid Card"),
             RegisterRow(GridExportPageKey, Ui.T("Row Height"), _gridRowHeight, "gridRowHeight",
                 new[] { "row height", "grid" }),
-            RegisterRow(GridExportPageKey, Ui.T("Grid Font Size"), gridFontSize, "gridFontSize",
+            RegisterRow(GridExportPageKey, Ui.T("Grid Font Size"), _gridFontSize, "gridFontSize",
                 new[] { "font size", "grid font" }),
             RegisterRow(GridExportPageKey, Ui.T("Font Family"), defaultFontFamily, null,
                 new[] { "font family", "grid font", "default" }),
@@ -166,33 +171,32 @@ internal sealed partial class SettingsWindow
 
     private Control BuildValueEditorCard()
     {
-        var valueEditorWrap = Check(Ui.T("Value Editor Wrap"), _draft.ValueEditorWrap);
-        valueEditorWrap.IsCheckedChanged += (_, _) =>
+        _valueEditorWrap = Check(Ui.T("Value Editor Wrap"), _draft.ValueEditorWrap);
+        _valueEditorWrap.IsCheckedChanged += (_, _) =>
         {
-            _draft.ValueEditorWrap = valueEditorWrap.IsChecked == true;
+            _draft.ValueEditorWrap = _valueEditorWrap.IsChecked == true;
             MarkDirty();
         };
-        var valueEditorWrapRow = RegisterCheck(GridExportPageKey, valueEditorWrap, new[] { "value editor", "wrap" });
+        var valueEditorWrapRow = RegisterCheck(GridExportPageKey, _valueEditorWrap, new[] { "value editor", "wrap" });
 
-        var maxLines = Choice(new[] { "5", "10", "20", "50", "100" }, MaxLinesIndex(_draft.ValueEditorMaxLines));
-        maxLines.SelectionChanged += (_, _) =>
+        _valueEditorMaxLines = Choice(new[] { "5", "10", "20", "50", "100" }, MaxLinesIndex(_draft.ValueEditorMaxLines));
+        _valueEditorMaxLines.SelectionChanged += (_, _) =>
         {
-            _draft.ValueEditorMaxLines = MaxLinesValue(maxLines.SelectedIndex);
-            MarkDirty();
-        };
-
-        var nullDisplay = TextBoxInput(_draft.NullDisplay);
-        nullDisplay.TextChanged += (_, _) =>
-        {
-            var raw = nullDisplay.Text?.Trim() ?? string.Empty;
-            _draft.NullDisplay = string.IsNullOrEmpty(raw) ? "NULL" : raw;
+            _draft.ValueEditorMaxLines = MaxLinesValue(_valueEditorMaxLines.SelectedIndex);
             MarkDirty();
         };
 
-        var binaryDisplay = Choice(new[] { Ui.T("Hexadecimal"), "Base64", Ui.T("Decimal") }, BinaryIndex(_draft.BinaryDisplay));
-        binaryDisplay.SelectionChanged += (_, _) =>
+        _nullDisplay = TextBoxInput(_draft.NullDisplay);
+        _nullDisplay.TextChanged += (_, _) =>
         {
-            _draft.BinaryDisplay = binaryDisplay.SelectedIndex switch
+            SyncNullDisplayForTest();
+            MarkDirty();
+        };
+
+        _binaryDisplay = Choice(new[] { Ui.T("Hexadecimal"), "Base64", Ui.T("Decimal") }, BinaryIndex(_draft.BinaryDisplay));
+        _binaryDisplay.SelectionChanged += (_, _) =>
+        {
+            _draft.BinaryDisplay = _binaryDisplay.SelectedIndex switch
             {
                 1 => "base64",
                 2 => "decimal",
@@ -203,12 +207,22 @@ internal sealed partial class SettingsWindow
 
         return Card(Ui.T("Value Editor Card"),
             valueEditorWrapRow,
-            RegisterRow(GridExportPageKey, Ui.T("Max Lines"), maxLines, null,
+            RegisterRow(GridExportPageKey, Ui.T("Max Lines"), _valueEditorMaxLines, null,
                 new[] { "value editor", "max lines" }),
-            RegisterRow(GridExportPageKey, Ui.T("Null Display"), nullDisplay, null,
+            RegisterRow(GridExportPageKey, Ui.T("Null Display"), _nullDisplay, null,
                 new[] { "null", "null display" }),
-            RegisterRow(GridExportPageKey, Ui.T("Binary Display"), binaryDisplay, null,
+            RegisterRow(GridExportPageKey, Ui.T("Binary Display"), _binaryDisplay, null,
                 new[] { "binary", "blob" }));
+    }
+
+    /// <summary>
+    /// 自检接缝：把 NULL 显示文本框当前值按同一口径同步进草稿。未挂载到可视树时
+    /// 文本框 TextChanged 不触发，无头回归经此接缝走与事件处理器相同的写入口径；产品代码不得调用。
+    /// </summary>
+    internal void SyncNullDisplayForTest()
+    {
+        var raw = _nullDisplay.Text?.Trim() ?? string.Empty;
+        _draft.NullDisplay = string.IsNullOrEmpty(raw) ? "NULL" : raw;
     }
 
     private Control BuildExportCard()
