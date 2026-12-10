@@ -1,0 +1,57 @@
+SMOKE2 step=1 name=shell-ready ok=1 ms=0 detail=docs=1
+SMOKE2 step=2 name=connect-ok ok=1 ms=2319 detail=provider=sqlserver schema=dbo
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\sqlserver\connect-fail-edge.png 996x639 connect-fail:edge
+SMOKE2 step=3 name=connect-fail ok=1 ms=828 detail=err=Login failed for user 'sa'.
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\sqlserver\dialog-fields-after.png 996x639 dialog-fields:after
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\sqlserver\dialog-fields-edge.png 996x639 dialog-fields:edge
+SMOKE2 step=4 name=dialog-fields ok=1 ms=742 detail=pages=5 profile=1
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\sqlserver\tree-refresh-after.png 1440x900 tree-refresh:after
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\sqlserver\tree-refresh-edge.png 1440x900 tree-refresh:edge
+SMOKE2 step=5 name=tree-refresh ok=1 ms=1131 detail=objects=18
+SEARCH q=ds_smoke2_probe count=1
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\sqlserver\tree-search-after.png 1440x900 tree-search:after
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\sqlserver\tree-search-edge.png 1440x900 tree-search:edge
+SMOKE2 step=6 name=tree-search ok=1 ms=973 detail=selected=0
+SMOKE2 step=7 name=tree-menu ok=1 ms=258 detail=headers=63 sample=新建|新建查询|表…
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\sqlserver\ddl-preview-after.png 1440x900 ddl-preview:after
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\sqlserver\ddl-preview-edge.png 1440x900 ddl-preview:edge
+SMOKE2 step=8 name=ddl-preview ok=1 ms=517 detail=DDL lines=5 columns=2 pk=1 head=create table [dbo].[ds_smoke2_probe] (
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\sqlserver\dependency-after.png 1440x900 dependency:after
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\sqlserver\dependency-edge.png 1440x900 dependency:edge
+SMOKE2 step=9 name=dependency ok=1 ms=502 detail=REFERENCING unsupported dialect=sqlserver
+ER_TABLES=16 ER_EDGES=0
+SMOKE2 step=10 name=er-diagram ok=1 ms=1507 detail=shot=1
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\sqlserver\open-table-after.png 1440x900 open-table:after
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\sqlserver\open-table-edge.png 1440x900 open-table:edge
+SMOKE2 step=11 name=open-table ok=1 ms=1129 detail=rows=4 cols=2
+SMOKE2 step=12 name=grid-sort ok=1 ms=1368 detail=asc=alpha,beta,delta,gamma desc=gamma,delta,beta,alpha
+SMOKE2 step=13 name=grid-filter ok=1 ms=1140 detail=total=4 filtered=1 restored=4
+SMOKE2 step=14 name=grid-select ok=1 ms=1349 detail=row=1	alpha selected=1
+TABLE_SUMMARY=已提交 1 行修改
+SMOKE2 step=15 name=grid-edit ok=1 ms=2194 detail=afterCommit=smoke2-committed afterRevert=smoke2-committed
+SMOKE2 step=16 name=value-editor ok=1 ms=2082 detail=preview=12 chars
+SMOKE2 step=17 name=transpose ok=1 ms=1047 detail=text=69 chars
+SMOKE2 step=18 name=aggregate ok=1 ms=910 detail=summaryLines=3
+SMOKE2 step=19 name=export-csv ok=1 ms=2 detail=bytes=56
+SMOKE2 step=20 name=export-json ok=1 ms=1 detail=bytes=375
+SMOKE2 step=21 name=export-xlsx ok=1 ms=16 detail=bytes=2670
+SMOKE2 step=22 name=console-execute ok=1 ms=1266 detail=first=1
+SMOKE2 step=23 name=console-plan ok=1 ms=732 detail=plan=129 chars
+SMOKE2 step=24 name=console-params ok=1 ms=5 detail=params=2 keys=a,b
+SMOKE2 step=25 name=tx-commit ok=1 ms=619 detail=after=smoke2-commit
+SMOKE2 step=26 name=tx-rollback ok=1 ms=284 detail=after=alpha
+SMOKE2 step=27 name=history ok=1 ms=526 detail=history=100
+SMOKE2 step=28 name=format-sql ok=1 ms=5 detail=len=30
+SMOKE2 step=29 name=split-stmts ok=1 ms=2 detail=STMT=2|select 1 ;; select 2
+SMOKE2 step=30 name=settings-persist ok=1 ms=21 detail=rowHeight=34 connectTimeout=30
+SMOKE2 step=31 name=keymap-conflict ok=1 ms=6 detail=conflicts=1
+SMOKE2 step=32 name=settings-reset ok=1 ms=290 detail=uiFontSize=12
+SMOKE2 step=33 name=language-switch ok=1 ms=528 detail=en=1 zh=1
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\sqlserver\help-shortcuts-after.png 640x520 help-shortcuts:after
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\sqlserver\help-shortcuts-edge.png 640x520 help-shortcuts:edge
+SMOKE2 step=34 name=help-shortcuts ok=1 ms=582 detail=entries=40
+DOCS=0 EMPTY=True
+SMOKE2 step=35 name=close-all ok=1 ms=323 detail=docs=0
+SMOKE2 total=35 pass=35 fail=0 provider=sqlserver
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\sqlserver\final-shell.png 1440x900
+UI_SHOT=PASS
