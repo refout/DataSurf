@@ -160,6 +160,7 @@ public sealed class ConnectionStore
             HasSecret = saveDatabasePassword && effectiveDatabasePassword is { Length: > 0 }
                         || sshPassword is { Length: > 0 }
                         || proxyPassword is { Length: > 0 }
+                        || sshKeyPassphrase is { Length: > 0 }
                         || tlsKeyPassphrase is { Length: > 0 },
         };
     }

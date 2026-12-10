@@ -187,6 +187,57 @@ public sealed class DsrcSecSecurityTests : IDisposable
     }
 
     [Fact]
+    public void SshKeyPass_RemovedOnConnectionDelete()
+    {
+        var store = new ConnectionStore(_directory, new FakeSecretStore());
+        var tunnel = new SshTunnelOptions(
+            "bastion.local",
+            22,
+            "jump",
+            PrivateKeyPath: "C:\\keys\\id_ed25519",
+            PrivateKeyPassphrase: "key-pass-delete");
+        store.Save(new SavedConnection(
+            "c-ssh-del",
+            "ssh-del",
+            "postgres",
+            "Host=db.local;Database=app",
+            Tunnel: tunnel));
+
+        var credentialsPath = Path.Combine(_directory, "credentials.json");
+        var before = File.ReadAllText(credentialsPath);
+        Assert.Contains("c-ssh-del:sshKeyPass", before, StringComparison.Ordinal);
+
+        Assert.True(store.Remove("ssh-del"));
+
+        var after = File.ReadAllText(credentialsPath);
+        Assert.DoesNotContain("c-ssh-del:sshKeyPass", after, StringComparison.Ordinal);
+        Assert.DoesNotContain("key-pass-delete", after, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SshKeyPass_MarksSavedAndListedHasSecret()
+    {
+        var store = new ConnectionStore(_directory, new FakeSecretStore());
+        var tunnel = new SshTunnelOptions(
+            "bastion.local",
+            22,
+            "jump",
+            PrivateKeyPassphrase: "key-pass-only");
+        var saved = store.Save(new SavedConnection(
+            "c-ssh-secret",
+            "ssh-secret",
+            "postgres",
+            "Host=db.local;Database=app",
+            Tunnel: tunnel));
+
+        // 仅持有私钥口令（无数据库/SSH/代理/TLS 口令）：保存返回值与列表重算都应标记持有凭据。
+        Assert.True(saved.HasSecret);
+
+        var listed = Assert.Single(store.List());
+        Assert.True(listed.HasSecret);
+    }
+
+    [Fact]
     public async Task SshTunnel_AlreadyCancelledToken_ThrowsCancelled_DoesNotOpenSocket()
     {
         var options = new SshTunnelOptions("127.0.0.1", 22, "u", Password: "x");
