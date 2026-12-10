@@ -68,7 +68,8 @@ public sealed class ConnectionStore
                 HasSecret = secrets.ContainsKey(Key(entry.Id, "db"))
                             || secrets.ContainsKey(Key(entry.Id, "ssh"))
                             || secrets.ContainsKey(Key(entry.Id, "proxy"))
-                            || secrets.ContainsKey(Key(entry.Id, "sshKeyPass")),
+                            || secrets.ContainsKey(Key(entry.Id, "sshKeyPass"))
+                            || secrets.ContainsKey(Key(entry.Id, "tlsKeyPass")),
             })
             .ToArray();
     }
@@ -141,11 +142,23 @@ public sealed class ConnectionStore
             RemoveSecret(Key(stored.Id, "sshKeyPass"));
         }
 
+        // 客户端 TLS 密钥口令同属凭据：只进凭据库，connections.json 的 tls 段不落明文；清空时移除既有条目。
+        var tlsKeyPassphrase = stored.Tls?.ClientKeyPassphrase;
+        if (tlsKeyPassphrase is { Length: > 0 })
+        {
+            PersistSecret(Key(stored.Id, "tlsKeyPass"), tlsKeyPassphrase);
+        }
+        else
+        {
+            RemoveSecret(Key(stored.Id, "tlsKeyPass"));
+        }
+
         return stored with
         {
             HasSecret = saveDatabasePassword && effectiveDatabasePassword is { Length: > 0 }
                         || sshPassword is { Length: > 0 }
-                        || proxyPassword is { Length: > 0 },
+                        || proxyPassword is { Length: > 0 }
+                        || tlsKeyPassphrase is { Length: > 0 },
         };
     }
 
@@ -175,6 +188,7 @@ public sealed class ConnectionStore
         RemoveSecret(Key(target.Id, "ssh"));
         RemoveSecret(Key(target.Id, "proxy"));
         RemoveSecret(Key(target.Id, "sshKeyPass"));
+        RemoveSecret(Key(target.Id, "tlsKeyPass"));
         return true;
     }
 
@@ -215,6 +229,16 @@ public sealed class ConnectionStore
             }
         }
 
+        var tls = saved.Tls;
+        if (tls is not null)
+        {
+            var tlsKeyPassphrase = GetSecret(Key(saved.Id, "tlsKeyPass"));
+            if (tlsKeyPassphrase is { Length: > 0 })
+            {
+                tls = tls with { ClientKeyPassphrase = tlsKeyPassphrase };
+            }
+        }
+
         return new ConnectionProfile(
             saved.ProviderId,
             saved.Name,
@@ -222,7 +246,7 @@ public sealed class ConnectionStore
             readOnlyOverride ?? saved.ReadOnly,
             saved.Environment,
             tunnel,
-            saved.Tls,
+            tls,
             proxy,
             saved.AllowAgent,
             saved.ConnectTimeoutSeconds,
@@ -394,7 +418,8 @@ public sealed class ConnectionStore
             mode,
             ReadString(tls, "rootCertificate"),
             ReadString(tls, "clientCertificate"),
-            ReadString(tls, "clientKey"));
+            ReadString(tls, "clientKey"),
+            ReadString(tls, "trustStore"));
     }
 
     private static ProxyOptions? ReadProxy(JsonElement item)
@@ -647,6 +672,11 @@ public sealed class ConnectionStore
                 if (tls.ClientKey is { Length: > 0 })
                 {
                     writer.WriteString("clientKey", tls.ClientKey);
+                }
+
+                if (tls.TrustStore is { Length: > 0 })
+                {
+                    writer.WriteString("trustStore", tls.TrustStore);
                 }
 
                 writer.WriteEndObject();

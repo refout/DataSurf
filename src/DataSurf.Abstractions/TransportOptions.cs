@@ -19,13 +19,14 @@ public enum TlsMode
     VerifyFull,
 }
 
-/// <summary>传输层证书设置。只存文件路径，证书内容不复制进配置。</summary>
+/// <summary>传输层证书设置。只存文件路径，证书内容不复制进配置；客户端密钥口令属凭据，由上层从凭据库取，本记录不落盘明文。</summary>
 public sealed record TlsOptions(
     TlsMode Mode = TlsMode.Prefer,
     string? RootCertificate = null,
     string? ClientCertificate = null,
     string? ClientKey = null,
-    string? TrustStore = null);
+    string? TrustStore = null,
+    string? ClientKeyPassphrase = null);
 
 /// <summary>代理类型。</summary>
 public enum ProxyKind

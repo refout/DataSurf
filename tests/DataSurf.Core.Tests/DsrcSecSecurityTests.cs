@@ -131,6 +131,62 @@ public sealed class DsrcSecSecurityTests : IDisposable
     }
 
     [Fact]
+    public void TlsClientKeyPassphrase_StoredInSecretStore_TrustStoreRoundTrip_NotInConnectionsJson()
+    {
+        var store = new ConnectionStore(_directory, new FakeSecretStore());
+        store.Save(new SavedConnection(
+            "c-tls-pass",
+            "tls-pass",
+            "postgres",
+            "Host=db.local;Database=app",
+            Tls: new TlsOptions(
+                TlsMode.VerifyFull,
+                RootCertificate: "C:\\certs\\ca.pem",
+                ClientCertificate: "C:\\certs\\client.crt",
+                ClientKey: "C:\\certs\\client.key",
+                TrustStore: "ide,system",
+                ClientKeyPassphrase: "tls-pass-999")));
+
+        // 证书路径与信任库组合可进 connections.json；客户端密钥口令属凭据，只进凭据库，明文不落连接文件。
+        var connectionsText = File.ReadAllText(Path.Combine(_directory, "connections.json"));
+        Assert.Contains("client.key", connectionsText, StringComparison.Ordinal);
+        Assert.Contains("ide,system", connectionsText, StringComparison.Ordinal);
+        Assert.DoesNotContain("tls-pass-999", connectionsText, StringComparison.Ordinal);
+
+        var credentialsPath = Path.Combine(_directory, "credentials.json");
+        Assert.True(File.Exists(credentialsPath));
+        var credentialsText = File.ReadAllText(credentialsPath);
+        Assert.DoesNotContain("tls-pass-999", credentialsText, StringComparison.Ordinal);
+        Assert.Contains("tlsKeyPass", credentialsText, StringComparison.Ordinal);
+
+        var stored = Assert.Single(store.List());
+        Assert.True(stored.HasSecret);
+
+        var profile = store.ToProfile("tls-pass");
+        Assert.NotNull(profile.Tls);
+        Assert.Equal("tls-pass-999", profile.Tls!.ClientKeyPassphrase);
+        Assert.Equal("ide,system", profile.Tls.TrustStore);
+    }
+
+    [Fact]
+    public void TlsKeyPassphrase_RemovedOnConnectionDelete()
+    {
+        var store = new ConnectionStore(_directory, new FakeSecretStore());
+        store.Save(new SavedConnection(
+            "c-tls-del",
+            "tls-del",
+            "mysql",
+            "Server=db.local;Database=app",
+            Tls: new TlsOptions(TlsMode.Require, ClientKey: "C:\\certs\\client.key", ClientKeyPassphrase: "tls-pass-42")));
+
+        Assert.True(store.Remove("tls-del"));
+
+        var credentialsText = File.ReadAllText(Path.Combine(_directory, "credentials.json"));
+        Assert.DoesNotContain("c-tls-del:tlsKeyPass", credentialsText, StringComparison.Ordinal);
+        Assert.DoesNotContain("tls-pass-42", credentialsText, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task SshTunnel_AlreadyCancelledToken_ThrowsCancelled_DoesNotOpenSocket()
     {
         var options = new SshTunnelOptions("127.0.0.1", 22, "u", Password: "x");
