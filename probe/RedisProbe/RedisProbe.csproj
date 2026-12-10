@@ -10,8 +10,10 @@
     <AssemblyName>RedisProbe</AssemblyName>
   </PropertyGroup>
 
+  <!-- 版本由仓库 Directory.Packages.props 中央提供（CPM），包引用不写 Version；
+       普通 dotnet restore / run / publish 即可，无需任何 ManagePackageVersionsCentrally 开关。 -->
   <ItemGroup>
-    <PackageReference Include="StackExchange.Redis" Version="3.4.35" />
+    <PackageReference Include="StackExchange.Redis" />
   </ItemGroup>
 
 </Project>
