@@ -249,4 +249,43 @@ internal sealed partial class SettingsWindow : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool IsDarkForTest => Palette.IsDark;
 
+    // ---- Database（数据源）页自检接缝：产品代码不得调用 ----
+
+    /// <summary>自检钩子：写入驱动目录文本框并按同一口径同步进草稿；产品代码不得调用。</summary>
+    internal void SetDriverDirectoryForTest(string directory)
+    {
+        _driverDirectoryBox!.Text = directory;
+        SyncDriverDirectoryForTest();
+    }
+
+    /// <summary>自检钩子：写入默认 Schema 文本框并按同一口径同步进草稿；产品代码不得调用。</summary>
+    internal void SetDefaultSchemaForTest(string schema)
+    {
+        _defaultSchemaBox!.Text = schema;
+        SyncDefaultSchemaForTest();
+    }
+
+    /// <summary>自检钩子：按口径选中默认方言档并回写草稿；产品代码不得调用。</summary>
+    internal void SetDefaultDialectForTest(string dialect) =>
+        _dialectBox!.SelectedIndex = DialectIndex(dialect);
+
+    /// <summary>自检钩子：写入解析作用域文本框并按同一口径同步进草稿；产品代码不得调用。</summary>
+    internal void SetSchemaSearchPathForTest(string path)
+    {
+        _searchPathBox!.Text = path;
+        SyncSchemaSearchPathForTest();
+    }
+
+    /// <summary>自检钩子：暴露驱动目录文本框，供无头回读控件文本；产品代码不得调用。</summary>
+    internal TextBox? DriverDirectoryFieldForTest => _driverDirectoryBox;
+
+    /// <summary>自检钩子：暴露默认 Schema 文本框，供无头回读控件文本；产品代码不得调用。</summary>
+    internal TextBox? DefaultSchemaFieldForTest => _defaultSchemaBox;
+
+    /// <summary>自检钩子：暴露默认方言下拉，供无头回读选中档；产品代码不得调用。</summary>
+    internal ComboBox? DefaultDialectFieldForTest => _dialectBox;
+
+    /// <summary>自检钩子：暴露解析作用域文本框，供无头回读控件文本；产品代码不得调用。</summary>
+    internal TextBox? SchemaSearchPathFieldForTest => _searchPathBox;
+
 }
