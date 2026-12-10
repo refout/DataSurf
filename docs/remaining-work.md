@@ -8,7 +8,7 @@
 
 - **功能层基本清空**：数据库核心域台账 501 已实现 / 0 部分 / 0 未实现 / 2365 不做（合计 2866），`docs/replication-backlog.md` 记的「剩余 0 条」属实。
 - **「界面批次进行中」那 5 条不是 5 件事，是 1 件半**：ARC-4 已完成；D21 完成 4/6；VISUAL-AUDIT、CONSOLE-FINISH、THEME-EDIT 三项功能代码都在 main，欠的是**验收证据与断言**，不是功能。
-- **真正的欠账集中在三类**：①4 个用户可感知缺陷（折叠开关不即时生效、锁形开关底边越界 1.0px、菜单/树 5 条阈值 FAIL、库名候选只做了 PostgreSQL）；②界面批次取证缺失（§5 像素表未回填、125% 档全缺、CONSOLE-FINISH 33 张截图 0 张入库）；③台账与文档口径债（生成器已失效、覆盖台账 §4 与总计自相矛盾、全量文档路径仍是旧分层）。
+- **真正的欠账集中在三类**：①用户可感知缺陷——P1-1 折叠开关即时生效、P1-3 菜单三条、P1-4 树两条在 main 已修且有无头断言；P1-2 锁形开关底边越界 1.0px 仍未修；P1-5 库名三方言 SQL 已修、真实下拉证据仍缺。②界面批次取证缺失（§5 像素表未回填、125% 档全缺、CONSOLE-FINISH 33 张截图 0 张入库）；③台账与文档口径债（生成器已失效、覆盖台账 §4 与总计自相矛盾、全量文档路径仍是旧分层）。
 - 四份文档里的「未完成标记」合计约 220 处，**按代码核对后属于真欠账的不到 20 处**，其余是记账滞后（「我们的实现」列写「未记录」）、归档噪音与「源码无常量、不该写死」的口径问题。逐类归并见第 4 节。
 
 ## 2. 五条「界面批次进行中」的逐条判定
@@ -17,9 +17,9 @@
 | --- | --- | --- | --- |
 | ARC-4 | 界面批次进行中／证据 — | **已完成，可销账** | 三处顶层 `.cs`：`Workspace` 4、`Connections` 0、`Core/Schema` 0（阈值 20 未调大，`DirectorySizeGuardTests.cs:11`）；ARC-4 三条已从 `dirs-allowed-over-limit.txt` 移出（余 3 条属 SELFCHECK-2）；全仓无悬空 using |
 | D21 | 界面批次进行中（WHERE 字段与本地搜索框补全） | **4 完成 / 1 部分 / 1 未做** | ORDER BY 内联输入、Enter 生效、清除、逗号叠加均落地并有测试；WHERE 内联条补全已接（`SqlInlineAssistant`），条件对话框无候选；结果网格本地筛选框无补全 |
-| CONSOLE-FINISH | 界面批次进行中（#41 收尾合并） | **功能 6/6，证据 0/33，不能销账** | 六项生产代码与自检钩子齐备、非常量打点；`artifacts/ui-console-finish/` 只剩 `console-finish-evidence.md`，33 张截图与 `plan-parse.log` 未入库 |
-| THEME-EDIT | 界面批次进行中／证据 — | **代码与产物在，验收链不完整，不能全额销账** | 材质策略、编辑器外观、语言事件均真实接线；自检仅 7 条 `ReportScope` 断言，编辑器 6 项只计数不判定，`hotlang=1` 是硬编码 |
-| VISUAL-AUDIT | 界面批次进行中 | **不能销账** | `docs/ui-parity-plan.md` §5 实测列仍「待采集／待复测」；27 条交互态 PASS 13 / FAIL 5 / 未验证 9；125% 档仅 4 张网格截图 |
+| CONSOLE-FINISH | 界面批次进行中（#41 收尾合并） | **功能 6/6，证据 0/33，不能销账** | 六项生产代码与自检钩子齐备、非常量打点；2026-12-10 复核 `git ls-files artifacts/ui-console-finish` 仅 `console-finish-evidence.md`（4472 B），33 张截图与 `plan-parse.log` 磁盘/索引零命中；补救口径见 P2-8 |
+| THEME-EDIT | 界面批次进行中／证据 — | **代码与产物在，验收链不完整，不能全额销账** | 材质策略、编辑器外观、语言事件均真实接线；自检仅 7 条 `ReportScope` 断言，编辑器 6 项只计数不判定，`hotlang=1` 是硬编码；2026-12-10 复核代码断言与 58 张 PNG 帧矩阵现状未变，缺口见 P2-9 |
+| VISUAL-AUDIT | 界面批次进行中 | **不能销账** | `docs/ui-parity-plan.md` §5 实测列仍「待采集／待复测」；交互态按 §5.6 口径 PASS 18 / FAIL 0 / 未验证 9；125% 档仍仅 4 张网格截图（2026-12-10 复核） |
 
 `docs/replication-backlog.md` 自身还有两处矛盾必须在本次回填里消掉：第 56 行记 THEME-EDIT「证据 —」而第 119 行记「已合并、28/28 PASS、58 张 PNG」；第 107 行把 5 条并作一句「进行中」。回填后该文件以本文第 2 节的口径为准。
 
@@ -38,26 +38,26 @@
 
 | # | 项 | 现象 | 落点 | 验收方式 | 证据缺口 | 五库 |
 | --- | --- | --- | --- | --- | --- | --- |
-| P1-1 | 折叠开关不即时生效 | 设置里切 `FoldingEnabled` 后，`ApplySettings()` 没调 `RebuildEditorFoldings()`，折叠区要重开文档或等诊断定时器才重建 | `Shell/Navigation/ShellWindow.Tree.cs:75-110`；`Shell/Editor/ShellWindow.EditorFolding.cs:16-39` | 改设置后不重开文档，折叠块立即出现/消失；加一条无头断言读 `FoldingManager` 安装状态 | 无控件级断言 | 无关 |
+| P1-1 | 折叠开关不即时生效 | **已修（代码 + 无头断言）**。`ApplySettings()` 已在收尾调 `ApplyFoldingSettings()`；后者检测到设置值变化后立即 `RebuildEditorFoldings()`，不等重开文档或诊断定时器 | 调用点 `Shell/Navigation/ShellWindow.Tree.cs:107`；实现 `Shell/Editor/ShellWindow.EditorFolding.cs:28-37`（变化即重建）、`:40-63`（`RebuildEditorFoldings`）；无头断言 `EditorFoldingApplyHeadlessTests.TogglingFoldingSettingRebuildsImmediately` | 改设置后不重开文档，折叠块立即出现/消失；无头断言已读 `FoldingManager` 安装状态 | 无头用例 2026-12-10 实跑通过（见 §7 命令与 `artifacts/evidence-batch-d/headless-test-20261210.log`）；尚无桌面帧截图佐证 | 无关 |
 | P1-2 | 右下角锁形开关底边越界 1.0px | `ToggleButton` 位于 (1404,877)、24×24，bottom=901 超出客户区 900，越界判据 `bottom > client.Height + 0.5` 命中 | 状态栏该行垂直对齐；度量脚本 `artifacts/renderbands/analyze-renderbands.ps1` | 复跑 `DS_UI_RENDERBAND` 自检，越界条目归零 | 只有审计结论，未修 | 无关 |
-| P1-3 | 菜单三条阈值 FAIL | #1 菜单项高 28（阈值 24±1）；#2 菜单项无图标（`iconCount=0`）；#3 快捷键拼进 Header 文案、无独立右对齐列 | 菜单项模板与 `MenuItem` 项高设置 | 按阈值复测落 PASS，回填证据路径 | `parity-interaction/menu-open/*/menu-open-light.detail.txt` 已记录 FAIL，未修 | 无关 |
-| P1-4 | 树两条阈值 FAIL | #9 缺贴左缘 2–4px 高亮条；#10 多级缩进 `paddingLeft=0.0` | `SchemaTree` 树行模板 | 缩进每级 16±1、左缘高亮条宽度落 2–4px | 同上，`tree-probe` 明细已记 FAIL | 无关 |
-| P1-5 | 库名候选只做了 PostgreSQL | 编辑数据源时的库名下拉只在 `postgres` 方言下探测；MySQL / SQL Server 走 `_ => string.Empty`，退回「只显示当前库」 | `Shell/Documents/ShellWindow.Sessions.cs:85-94`；MySQL 侧已有 `information_schema.schemata` 查询（`Providers/DataSurf.Providers.MySql/MySqlProviderFactory.cs:130`） | 三个方言各开一次编辑对话框，库名下拉出现真实库列表；探测失败只留手填、不报错 | 仅 PostgreSQL 有真连证据 | **是**（MySQL / SQL Server / SQLite；Redis 无库概念） |
+| P1-3 | 菜单三条阈值 FAIL | **已修（PR #190，代码 + 无头断言）**。菜单项三列骨架：固定 16×16 图标列（无图标同宽占位）、标题列、间距 28 的独立右对齐快捷键列，项高 24 | 代码 `Shell/Chrome/ShellWindow.MenuItems.cs:17`（`MenuIconColumnSize=16`）、`:20`（`MenuHotkeyGap=28`）、`:50-57`（图标列占位）、`:77-87`（快捷键独立右对齐列）、`:104-109`（`CreateSkeletonMenuItem` `MinHeight=24`）；无头断言 `MenuItemsHeadlessTests` 两条 | 按阈值复测落 PASS：项高 24±1、图标列等宽、快捷键右对齐；2026-12-10 无头批次 10/10 通过（`artifacts/evidence-batch-d/headless-test-20261210.log`） | 无本轮新桌面帧；旧 `menu-open-*.detail.txt` 的 minHeight=28 / iconCount=0 为 #190 之前口径，已作废 | 无关 |
+| P1-4 | 树两条阈值 FAIL | **已修（代码 + 无头断言）**。选中行左缘 3px 高亮条随选中态显隐；多级缩进每级 18px，箭头/图标/文本整体平移，背景不挂缩进 | 代码 `Schema/Tree/SchemaTree.Nodes.cs:102`（`SelectionBarKey`）、`:113`（`Width=3`）、`:115-116`（`Left`、随 `IsSelected` 显隐）、`:123`；`Schema/Tree/SchemaTree.cs:43`（`IndentPerLevel=18`）；无头断言 `TreeRowIndentHeadlessTests` 三条、`TreeRowHighlightFullBleedHeadlessTests` 三条 | 缩进每级 18±1、左缘高亮条宽度 2–4px；2026-12-10 无头批次 10/10 通过（同日志） | 无本轮新桌面帧；旧 `tree-probe` 明细 `paddingLeft=0.0` / 无左缘条为 #180/#184 之前口径，已作废 | 无关 |
+| P1-5 | 库名候选只做了 PostgreSQL | **代码 / SQL 层已修，实时下拉证据待采集**。`DatabaseListSql` 已覆盖 postgres / mysql / sqlserver 三方言；SQLite / Redis 仍回落空串。旧口径「MySQL / SQL Server 走 `_ => string.Empty`」已过期 | 查询构造 `Shell/Documents/ShellWindow.Sessions.cs:85-97`（三方言分支）；装载 `:99-119`；MySQL 侧 `information_schema.schemata` 查询 `Providers/DataSurf.Providers.MySql/MySqlProviderFactory.cs:130`；无头断言 `DatabaseListSqlTests`（10 条方言 SQL 文本） | 三个方言各开一次编辑对话框，库名下拉出现真实库列表；探测失败只留手填、不报错 | 无头只断 SQL 文本；三方言真实下拉未开窗验证；本机无 `psql/mysql/sqlcmd` CLI 可旁路复算，PG 链路另有 smoke2 记录但不含下拉候选回读 | **是**（MySQL / SQL Server / SQLite；Redis 无库概念） |
 
 ### P2 验收证据缺口（不补不能销账）
 
 | # | 项 | 现象 | 落点 | 验收方式 | 证据缺口 | 五库 |
 | --- | --- | --- | --- | --- | --- | --- |
-| P2-1 | §5 实测像素表未回填 | `ui-parity-plan.md` §5 主表 4 行「待采集」、§5.3 测点「待复测」；批次像素表只在 `artifacts/` | `docs/ui-parity-plan.md:250-295` | §5 逐控件列实测像素并与 DataGrip 同位对照；错位/模糊/裁切即退回 | 成表缺失，证据与 §5 断链 | 无关 |
-| P2-2 | 125% 缩放档整体缺失 | 全仓 125% 只有 `ui-gridfix` 4 张（网格/筛选浮层）；设置页、弹窗、主窗无 | `artifacts/ui-settings/`、`artifacts/ui-datasource/`、`artifacts/parity-diff/` | 四档逐档出图并量测线性，误差 ≤1 逻辑像素 | 除网格外为 0 | 无关 |
-| P2-3 | 9 条交互态未验证 | #5/#7 图标五态与禁用态、#8 树选中/失焦、#14 页签热区、#15 溢出下拉、#19 折叠标记、#21 光标、#31 分割条 hover、#32 圆角阴影 | `docs/datagrip-window-checklist.md` §四 W-PAR-5/7/8/14/15/19/21/31/32 | 人工开窗逐态触发，回填 PASS/FAIL 与实测值 | 9 条未取证；#25 只有选中态，悬停/失焦未取样 | 无关 |
-| P2-4 | 网格 100% 基线缺失 | `zoom-100.png` 拍到的是缩放设置页，不含网格；表头/行高/药丸的 100% 绝对值无法测 | `artifacts/parity-diff/zoom-measure-20261208.md` §6 | 100% 同框重拍（表头+数据行+右下药丸），与 150/200 对齐 | 100% 基线 0 证据 | 无关 |
-| P2-5 | 深色 150/200 不全 | 主窗深色高缩放档缺；设置页 7 页里只有 appearance/keymap 两页做了 150/200 | `artifacts/parity-diff/`、`artifacts/ui-settings/pixel-measurements.md:65-72` | 浅深 × 四档矩阵闭环，深色下不残留黑图标 | 主窗深色 150/200、设置页其余 5 页 | 无关 |
-| P2-6 | 错误态只有一维 | 只有 `test-failure-dark-100.png` 一张深色 100%；浅色、其它缩放档、网格与编辑器错误态均无 | `artifacts/ui-datasource/test-failure-dark-100.png`、`db-probe.md` | 错误态给人话提示 + 可点处理入口，浅深/缩放覆盖，原文不被吞 | 单维证据 | 无关 |
-| P2-7 | token 与批次设计值打架 | `ui-tokens.md` 允许间距 2/4/6/8/12/16（无 24）、控件高 24/26/28/30（无 32）、图标 14/15（非 16）；批次表记 32 按钮、16 图标、间距含 24 | `docs/ui-tokens.md:37-45` | token 层先收口，再在 §5 复核闭环 | 两套数值并存，未裁决 | 无关 |
-| P2-8 | CONSOLE-FINISH 取证产物未入库 | `artifacts/ui-console-finish/` 只有 `console-finish-evidence.md`（4472 B）；33 张截图与 `plan-parse.log` 全仓零命中；`*.log` 被 `.gitignore:6` 忽略 | 该目录；取证报告 `console-finish-evidence.md` 具名 10 张 | 重跑 `DS_UI_CONSOLEFIN=1` 出图入库；`plan-parse.log` 改名或加例外规则 | 0/33 截图、0/5 selfcheck 图、日志缺失；SQLite 4 节点无样例可离线复算 | **是**（四库计划树节点数为验收项） |
-| P2-9 | THEME-EDIT 断言与帧矩阵不足 | 自检 7 条只断底板不透明；编辑器 6 项只 `count++`；语言 2 帧无文案断言；缺深色 100%（system/solid）、150/200（mica/acrylic/solid）、深色 150/200、语言同帧对照 | `DataSurf.Desktop.SelfChecks/Shell/ThemeEditSelfCheck.cs:61-67,180-254,297-349` | 补回退材质/原因码 Assert、控件属性 Assert、文案变更 Assert 与同帧图；补缺帧 | 断言与帧都有洞 | 无关 |
-| P2-10 | 语言热刷新鲜有订阅者 | 全仓 `LocalizationService.Instance.Changed +=` 只有 `ShellWindow.I18n.cs:41` 一处；树标题、页签标题、工具窗标题、固化列头与空态不刷新 | `Shell/Chrome/ShellWindow.I18n.cs:11-43` | 切语言后上述位置即时变中文/英文；逐处断言 | 无逐处断言 | 无关 |
+| P2-1 | §5 实测像素表未回填 | `ui-parity-plan.md` §5 主表 4 行「待采集」、§5.3 测点「待复测」；批次像素表只在 `artifacts/` | `docs/ui-parity-plan.md:250-295` | §5 逐控件列实测像素并与 DataGrip 同位对照；错位/模糊/裁切即退回 | 2026-12-10 复核：DG 实测列仍无采集——本环境未装 DataGrip，子代理无输入注入通道；DataSurf 侧现状仍引自 §6.8 代码基线，未重量像素。本轮 PG smoke2 仅留主窗帧 `artifacts/evidence-batch-d/smoke2-pg/final-shell.png`，不构成控件像素对照 | 无关 |
+| P2-2 | 125% 缩放档整体缺失 | 全仓 125% 只有 `ui-gridfix` 4 张（网格/筛选浮层）；设置页、弹窗、主窗无 | `artifacts/ui-settings/`、`artifacts/ui-datasource/`、`artifacts/parity-diff/` | 四档逐档出图并量测线性，误差 ≤1 逻辑像素 | 2026-12-10 复核（`Get-ChildItem artifacts -Recurse -Filter *.png | ? Name -match '125'`）：125% PNG 仍为 4 张，全部位于 `artifacts/ui-gridfix/`（`filter-dark-125.png`、`filter-light-125.png`、`grid-dark-125.png`、`grid-light-125.png`）；除网格外为 0 | 无关 |
+| P2-3 | 9 条交互态未验证 | #5/#7 图标五态与禁用态、#8 树选中/失焦、#14 页签热区、#15 溢出下拉、#19 折叠标记、#21 光标、#31 分割条 hover、#32 圆角阴影 | `docs/datagrip-window-checklist.md` §四 W-PAR-5/7/8/14/15/19/21/31/32 | 人工开窗逐态触发，回填 PASS/FAIL 与实测值 | 2026-12-10 复核：9 条仍未取证；现有离线脚本不产出悬停/按压/失焦/系统装饰态，本轮 smoke2 明细只回读计数与文本，不覆盖这些视觉态；#25 只有选中态，悬停/失焦未取样 | 无关 |
+| P2-4 | 网格 100% 基线缺失 | `zoom-100.png` 拍到的是缩放设置页，不含网格；表头/行高/药丸的 100% 绝对值无法测 | `artifacts/parity-diff/zoom-measure-20261208.md` §6 | 100% 同框重拍（表头+数据行+右下药丸），与 150/200 对齐 | 2026-12-10 复核：100% 网格基线仍 0 证据；现有 `zoom-100.png` 落点未变 | 无关 |
+| P2-5 | 深色 150/200 不全 | 主窗深色高缩放档缺；设置页 7 页里只有 appearance/keymap 两页做了 150/200 | `artifacts/parity-diff/`、`artifacts/ui-settings/pixel-measurements.md:65-72` | 浅深 × 四档矩阵闭环，深色下不残留黑图标 | 2026-12-10 复核：设置页 150/200 仍仅 appearance、keymap 两页（浅深各一）；`parity-diff/` 高缩放帧只有 light 150/200，深色 150/200 主窗帧缺；其余 5 个设置页 150/200 缺 | 无关 |
+| P2-6 | 错误态只有一维 | 连接测试失败 UI 仅 `test-failure-dark-100.png` 一张深色 100%；浅色、其它缩放档、网格与编辑器错误态均无 | `artifacts/ui-datasource/test-failure-dark-100.png`、`db-probe.md` | 错误态给人话提示 + 可点处理入口，浅深/缩放覆盖，原文不被吞 | 2026-12-10 复核：连接失败态仍单维。注：`artifacts/ui-smoke*/**/*-error.png`、`core-edge/.../error-*.png` 属流程失败帧，与本验收态不是同一类，不计入错误态覆盖；浅色/其它缩放档/网格/编辑器错误态仍缺 | 无关 |
+| P2-7 | token 与批次设计值打架 | `ui-tokens.md` 允许间距 2/4/6/8/12/16（无 24）、控件高 24/26/28/30（无 32）、图标 14/15（非 16）；批次表记 32 按钮、16 图标、间距含 24 | `docs/ui-tokens.md:37-45`（`:39` 间距、`:40` 控件高、`:43` 图标） | token 层先收口，再在 §5 复核闭环 | 2026-12-10 复核：两套数值并存，未裁决；本批未改 token 取值 | 无关 |
+| P2-8 | CONSOLE-FINISH 取证产物未入库 | `artifacts/ui-console-finish/` 只有 `console-finish-evidence.md`（4472 B）；33 张截图与 `plan-parse.log` 全仓零命中；`*.log` 被 `.gitignore:6` 忽略 | 该目录；取证报告 `console-finish-evidence.md` 具名 10 张 | 重跑 `DS_UI_CONSOLEFIN=1` 出图入库；`plan-parse.log` 改名或加例外规则 | 2026-12-10 复核：`git ls-files artifacts/ui-console-finish` 仅 `console-finish-evidence.md`；磁盘无任何 console-finish PNG、无 `plan-parse.log`；跟踪索引里现存的 `*.log` 均为早年 `git add -f` 强制入库，新日志默认仍被忽略。补救口径：①重跑 CONSOLEFIN 钩子把 PNG + 结果文本入库；②日志若需留痕，按路径加 `.gitignore` 例外或 `git add -f`；③SQLite 4 节点无样例，离线复算需先补种子数据。本批未凭空造产物 | **是**（四库计划树节点数为验收项） |
+| P2-9 | THEME-EDIT 断言与帧矩阵不足 | 自检 7 条只断底板不透明；编辑器 6 项只 `count++`；语言 2 帧无文案断言；缺深色 100%（system/solid）、150/200（mica/acrylic/solid）、深色 150/200、语言同帧对照 | `DataSurf.Desktop.SelfChecks/Shell/ThemeEditSelfCheck.cs:61-67,180-254,297-349` | 补回退材质/原因码 Assert、控件属性 Assert、文案变更 Assert 与同帧图；补缺帧 | 2026-12-10 复核：代码断言现状未变（`:61-67` 汇总行 `hotlang=1` 硬编码；`:180-223` 六对编辑器帧只计数；`:237-254` 两语言帧无文案断言；`:297-349` 只断底板不透明/提示）；`artifacts/theme-edit/` 现存 58 张 PNG，缺帧清单同台账 | 无关 |
+| P2-10 | 语言热刷新鲜有订阅者 | 全仓 `LocalizationService.Instance.Changed +=` 只有 `ShellWindow.I18n.cs:41` 一处；树标题、页签标题、工具窗标题、固化列头与空态不刷新 | `Shell/Chrome/ShellWindow.I18n.cs:11-43` | 切语言后上述位置即时变中文/英文；逐处断言 | 2026-12-10 复核：订阅点仍仅 1 处，`OnLanguageChanged` 只重建工具条并刷新已开面板；无逐处断言。本轮 smoke2 step=33 `language-switch` 仅回读 `en=1 zh=1`，不覆盖上述位置刷新 | 无关 |
 | P2-11 | 结果网格本地筛选框无补全 | `_filter` 只做子串过滤（`TextChanged → SetFilter`），无候选源、无浮层、无测试 | `Schema/Editor/Table/TableDocument.cs:39,132-139` | 键入弹候选、Enter/Tab 接受、Esc 关闭；至少 1 条候选集断言 | 0 条补全断言 | **是**（网格能力，五库通用） |
 
 ### P3 台账与文档债（本次部分处理，其余登记待办）
@@ -106,3 +106,25 @@ git -C $r ls-files artifacts/ui-console-finish        # 只有 console-finish-ev
 # THEME-EDIT 产物
 (git -C $r ls-files artifacts/theme-edit).Count       # 60
 ```
+
+## 7. D 批回填取证记录（2026-12-10，原基线 `c0978d75`，rebase 后基于 `origin/main @ ad3c6519`）
+
+本批只改 `docs/**` 与 `artifacts/**`，产品代码只读核对。取证明细与卡点见 `artifacts/evidence-batch-d/evidence-batch-d.md`。
+
+```powershell
+# 无头测试：P1-1 折叠即时生效 + P1-5 三方言库名 SQL
+dotnet test tests/DataSurf.Ui.Headless.Tests/DataSurf.Ui.Headless.Tests.csproj -c Debug --nologo `
+  --filter "FullyQualifiedName~EditorFoldingApplyHeadlessTests|FullyQualifiedName~DatabaseListSqlTests"
+# 无头测试：P1-3 菜单骨架 + P1-4 树缩进/高亮条
+dotnet test tests/DataSurf.Ui.Headless.Tests/DataSurf.Ui.Headless.Tests.csproj -c Debug --nologo --no-build `
+  --filter "FullyQualifiedName~MenuItemsHeadlessTests|FullyQualifiedName~TreeRowIndentHeadlessTests|FullyQualifiedName~TreeRowHighlightFullBleedHeadlessTests"
+# PG 链路 smoke2 复跑
+tools/run-ui-smoke2.ps1 -Provider postgres -OutDir artifacts/evidence-batch-d/smoke2-pg
+```
+
+- 无头两批次：11/11、10/10 通过（0 失败、0 跳过）；日志 `artifacts/evidence-batch-d/headless-test-20261210.log`。
+- smoke2：`SMOKE2 total=35 pass=35 fail=0 provider=postgres`；结果 `artifacts/evidence-batch-d/smoke2-pg/smoke2-result.txt`，主窗帧 `artifacts/evidence-batch-d/smoke2-pg/final-shell.png`。
+- **#194 已修（已合入 main，`5be9f18`）**：SQL Server 列元数据序号错位修复，空默认值 / 空注释列映射不再抛空值异常。落点 `src/Providers/DataSurf.Providers.SqlServer/SqlServerProviderFactory.cs:256`（`Column()` 映射）；回归测试 `tests/DataSurf.Providers.SqlServer.Tests/SqlServerColumnOrdinalTests.cs`（2 条理论用例）。本批台账此前未把该项记为「在途未合并」，此处补记为已修。
+- rebase 至 `origin/main @ ad3c6519` 后门禁：`dotnet build DataSurf.slnx -c Debug` 0 错误；`dotnet test DataSurf.slnx -c Debug` 0 失败（8 个程序集合计 1284 通过）；`dotnet format DataSurf.slnx --verify-no-changes` 通过无差异。测试日志 `artifacts/evidence-batch-d/rebase-test-20261210.log`。
+- 未取证卡点：DG 桌面对照像素、三方言真实下拉、9 条指针交互态、缩放/错误态帧矩阵、CONSOLE-FINISH 原始产物，详见证据底稿第 5 节。
+
