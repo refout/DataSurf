@@ -58,7 +58,7 @@ DataSurf 的目标是 1:1 复刻 DataGrip 的**数据库工具能力**，不是�
 
 - 解析 `docs/datagrip-actions.txt`：前 5 行为注释与数量行，正文一条一行，丢弃空行；清单总数必须等于 2866，不等则修分组规则，不改数字。
 - 分组按 action id 前缀正则有序匹配，首条命中归组；全部规则未命中兜底归入“平台通用编辑器动作”。
-- 状态判定：证据台账（临时文件 `%TEMP%\ds-coverage\registry.csv`，不提交仓库）逐条标注“已实现 / 部分”；台账之外一律记“未实现”。证据只取自三类来源：代码中的菜单 / 命令 / 快捷键文案（file:line）、`docs/features.md` 的 F0x-n 条目、可运行自检名；找不到证据不凭 DataGrip 语义猜测。
+- 状态判定：证据台账（临时文件 `%TEMP%\ds-coverage\registry.csv`，不提交仓库）逐条标注“已实现 / 部分”；台账之外一律记“未实现”。证据只取自三类来源：代码中的菜单 / 命令 / 快捷键文案（file:line）、`docs/archive/features.md` 的 F0x-n 条目、可运行自检名；找不到证据不凭 DataGrip 语义猜测。
 - “部分”表示核心动作存在，但分支功能、参数口径或数据范围按 DataSurf 定位收窄；不把“模块里有一条实现”写成整模块已实现。
 
 ### 2.2 分组规则（可复现正则）
@@ -139,7 +139,7 @@ AI 助手与会话          234      0      0      0    234
 
 ## 3. 已实现 / 部分明细表
 
-仅列入有证据支撑的 action；“证据”列为 file:line 或确切菜单 / 命令文案；“功能编号”对应 `docs/features.md` 的 F0x-n 条目，无对应编号记“—”。
+仅列入有证据支撑的 action；“证据”列为 file:line 或确切菜单 / 命令文案；“功能编号”对应 `docs/archive/features.md` 的 F0x-n 条目，无对应编号记“—”。
 
 | action id | DataSurf 对应项 | 证据 | 功能编号 |
 | --- | --- | --- | --- |
@@ -176,7 +176,7 @@ AI 助手与会话          234      0      0      0    234
 | Console.TableResult.EditValue | 编辑值 | ResultGridView.cs:831 菜单“编辑值” | F08 |
 | Console.TableResult.ExportToClipboard | 导出结果 | ShellWindow.cs:1504 “导出结果”；ResultGridView.cs:994 “导出为…” | F06 |
 | Console.TableResult.Find | 在结果中查找 | ShellWindow.cs:1844 菜单“在结果中查找…” | F05-237 |
-| Console.TableResult.FindInGrid | 查找下一个 | ShellWindow.cs:9585 FindInGridAsync；features.md F05-238 | F05-238 |
+| Console.TableResult.FindInGrid | 查找下一个 | ShellWindow.cs:9585 FindInGridAsync；docs/archive/features.md F05-238 | F05-238 |
 | Console.TableResult.FirstPage | 第一页 | ShellWindow.cs:1888 菜单“第一页” | F05-278 |
 | Console.TableResult.GotoReferencedResult | 外键跳转被引用行 | ShellWindow.cs:8445 “外键跳转：打开被引用的表” | F32 |
 | Console.TableResult.GotoReferencingResult | 反向引用行 | ResultGridView.cs:852 菜单“查找引用当前行的表…”；ReferencingWindow.cs:19 | F05-263 |
@@ -196,7 +196,7 @@ AI 助手与会话          234      0      0      0    234
 | Console.TableResult.RenameTab | 重命名查询页签 | ShellWindow.cs:1558 菜单“重命名页签…”；自检 RENAMETAB ShellWindow.cs:9649 | F07-42 |
 | Console.TableResult.ResetView | 重置视图 | ResultGridView.cs:945 “重置视图”；整表重置 ResultGridView.cs:1872 | F05-256 |
 | Console.TableResult.RevertSelected | 撤销当前行改动 | ResultGridView.cs:839 菜单“撤销当前行改动” | F08 |
-| Console.TableResult.SaveLobAs | LOB 二进制另存 | features.md F05-254；LargeObjectWindow.cs:30 | F05-254 |
+| Console.TableResult.SaveLobAs | LOB 二进制另存 | docs/archive/features.md F05-254；LargeObjectWindow.cs:30 | F05-254 |
 | Console.TableResult.SelectColumn | 复制当前列 | ResultGridView.cs:926 菜单“复制当前列（每行一个值）” | F05-276 |
 | Console.TableResult.SelectRow | 复制当前行 | ResultGridView.cs:923 菜单“复制当前行（制表分隔）” | F05-276 |
 | Console.TableResult.SetNull | 设为 NULL | ResultGridView.cs:832 菜单“设为 NULL” | F08 |
@@ -216,8 +216,8 @@ AI 助手与会话          234      0      0      0    234
 | Console.TableResult.ViewAsTreeTable | 树形表视图 | ResultGridView.cs:951 菜单“树形表视图…”；GridTreeWindow.cs:20 | F05-265 |
 | Console.Execute | 执行整个脚本 | ShellWindow.cs:1919 菜单“执行整个脚本” | F04 |
 | Console.History.Browse | 执行历史面板 | ShellWindow.cs:1770 “执行历史”；HistoryPanel.cs:34 | F33 |
-| Console.History.Next | 历史下一条 | features.md 附录B F04-1969“查询历史上下条” | F04-1969 |
-| Console.History.Previous | 历史上一条 | features.md 附录B F04-1970 | F04-1970 |
+| Console.History.Next | 历史下一条 | docs/archive/features.md 附录B F04-1969“查询历史上下条” | F04-1969 |
+| Console.History.Previous | 历史上一条 | docs/archive/features.md 附录B F04-1970 | F04-1970 |
 | Console.Jdbc.Cancel | 停止执行 | ShellWindow.cs:1922 菜单“停止执行” | F04 |
 | Console.Jdbc.Execute | 执行光标处语句 | ShellWindow.cs:1918 菜单“执行光标处语句 F5” | F04 |
 | Console.Jdbc.Execute.Selection | 执行选中内容 | ShellWindow.cs:3680 提示“执行光标处语句或选中内容” | F04 |
@@ -568,8 +568,8 @@ DDL 批次接线：菜单分组由 Schema/SchemaTree.Menus.cs:916 `AddDdlMenuIte
 
 1. **映射性质**：本台账是“基线清单映射”：只证明 DataSurf 存在与该 action 对应的入口或能力，未逐条验证交互路径、边界条件、分支与异常处理，不等价于行为等价证明。
 2. **匹配依据**：分组靠 id 命名前缀规则；功能匹配靠代码文案检索与功能文档条目。DataGrip action id 与其界面文案并非一一对应，语义相近但无文案 / 文档证据支撑的，一律记未实现。
-3. **收窄口径**：已列入“部分”的动作，核心路径可用，但 DataSurf 主动砍掉了分支或口径（如无类型推导、仅统计已加载行、仅 PostgreSQL 会话视图、导入无建表推导等），收窄边界以 `docs/features.md` 对照表为准。
-4. **定位内不做的模块**：内置 AI 助手 / 智能体会话、版本控制、终端仿真、调试器与运行配置、Markdown / 富文本编辑、外部构建系统与部署、图表图编排（Graph / Diagram / UML 导出分析）等，在 DataSurf 当前定位内不做，整模块记未实现；这与 `docs/features.md` 对照表“不做 / 主动替换”行一致。
+3. **收窄口径**：已列入“部分”的动作，核心路径可用，但 DataSurf 主动砍掉了分支或口径（如无类型推导、仅统计已加载行、仅 PostgreSQL 会话视图、导入无建表推导等），收窄边界以 `docs/archive/features.md` 对照表为准。
+4. **定位内不做的模块**：内置 AI 助手 / 智能体会话、版本控制、终端仿真、调试器与运行配置、Markdown / 富文本编辑、外部构建系统与部署、图表图编排（Graph / Diagram / UML 导出分析）等，在 DataSurf 当前定位内不做，整模块记未实现；这与 `docs/archive/features.md` 对照表“不做 / 主动替换”行一致。
 5. **后续回填**：每补一项能力，须在证据台账回填 file:line / 菜单文案 / F 编号后，再把对应 action 从未实现改为已实现 / 部分；覆盖率数字必须能从附录逐条状态重新加总复算。
 6. **未覆盖项类型**：清单中含一批平台内部调试、插件内部统计、欢迎页 / 工具窗布局类 action，DataSurf 无对应界面面，记未实现；本表不逐条解释。
 

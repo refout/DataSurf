@@ -2,7 +2,7 @@
 
 最后核账回填：2026-12-09（main `8424a3be`）。批次行数据按代码与产物实测维护，不再由脚本产出。
 
-**生成器状态（2026-12-09 核实）**：`tools/gen-replication-backlog.ps1` 仍读 `docs/datagrip-gap-plan.md`，该文已归档至 `docs/archive/`，且脚本会连同旧版「待派」骨架整份覆写本文件。修好之前不得执行该脚本，否则会冲掉现行章节。剩余工作总表见 `docs/remaining-work.md`。
+**生成器状态（2026-12-09 核实）**：`tools/gen-replication-backlog.ps1` 仍读 `docs/archive/datagrip-gap-plan.md`，该文已归档至 `docs/archive/`，且脚本会连同旧版「待派」骨架整份覆写本文件。修好之前不得执行该脚本，否则会冲掉现行章节。剩余工作总表见 `docs/remaining-work.md`。
 
 ## 1. 口径
 
