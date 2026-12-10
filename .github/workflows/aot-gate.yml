@@ -262,3 +262,17 @@ jobs:
           if [ "$code" -ne 0 ]; then
             echo "::warning::CS1591 缺口回升，超过扫描器基线（非阻断，不进合并门槛）"
           fi
+
+      - name: i18n 键对账（非阻断）
+        # 真坏账（代码引用缺失 resx、resx/g.cs 不同步）回潮时出 warning；死键与规范提示
+        # 本就不阻断。待死键清单经产品确认后，可再评估是否升入 build-and-test 阻断位。
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          pwsh tools/audit-i18n-keys.ps1 -Json > i18n-audit.json 2>&1
+          code=$?
+          cat i18n-audit.json
+          if [ "$code" -ne 0 ]; then
+            echo "::warning::i18n 对账发现代码引用缺失 resx 或 resx/g.cs 不同步（非阻断，需人工确认）"
+          fi
