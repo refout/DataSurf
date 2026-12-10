@@ -138,7 +138,7 @@
 | 警告 / 错误 | `Warning` / `ErrorCircle` | 无 | 状态色另配文字 |
 | 书签 | `Bookmark` | 无 | 字母槽位叠加文字 |
 
-**补全映射（2026-12-07 核对，枚举名已在 FluentIcons.Common 2.1.341 包内核验存在；与 `src/DataSurf.Desktop/Shell/Icons.cs` 现有 Map 对齐）**
+**补全映射（2026-12-07 核对，枚举名已在 FluentIcons.Common 2.1.341 包内核验存在；与 `src/DataSurf.Desktop/Shell/Chrome/Icons.cs` 现有 Map 对齐）**
 
 | DataGrip 动作 | Fluent 图标名 | 近似判定 | 备注 |
 | --- | --- | --- | --- |
@@ -261,6 +261,16 @@
 本轮在子代理执行环境采集：GCU 桌面控制通道对本子代理角色关闭，输入注入被 PIP 隔离桌面阻断（SendInput / PostMessage 均未触发弹窗，UIA 子树为空）；仅 `PrintWindow` 可截主窗口内容，本地配置 XML 可读。凡需点击菜单 / 列头 / 漏斗 / 右键 / 切主题的场景本轮未实测，明细与复测步骤见 `artifacts/datagrip-ref/interaction-notes.md`。
 
 口径：下表「DataGrip 实测」一列，凡标「待复测」者表示本轮未在主桌面量到物理像素，**不得预判对齐 / 需改**；DataSurf 现状引自 §6.8 代码侧测绘基线。截图像素为会话内虚拟坐标，物理 px 需主桌面按真实 DPI 换算后回填。2026-12-10 D 批复跑仅补齐自动化链路证据（无头断言 + PG smoke2），DG 实测列仍待采集，卡点见 §5.7。
+
+### 5.1a 2026-12-11 对账收口（基线 `6c2e5bf`）
+
+- **§5.1 主表四行**（Settings / Data Sources and Drivers / New Data Source 向导 / Test Connection 结果区）：**未开始**。DG 桌面帧仍缺，卡点见 §5.7，本轮无 DataGrip 实拍。
+- **§5.2 主窗七测点**：**部分完成**。树行高代码侧 PASS（#11，`BaseRowHeight=24`，100% 实测 24.2px）；图标已统一 16px。剩余：标题/状态栏高、浅深背景、分隔线、图标笔画高的 DG 物理像素复测；主题分列不可直比。
+- **§5.3 弹窗与设置页十三测点**：**未开始**。DG 实测列仍「待采集」，DataSurf 现状引自 §6.8 A/B/C 段，差值与判定维持「待复测」，不计入需改。
+- **§5.4 九条未验证交互态**（#5/#7/#8/#14/#15/#19/#21/#31/#32）：**部分完成**。代码接线多已修（图标 16px、树三态、页签热区/溢出下拉、折叠三态、光标色、分割条 hover）；剩余真实指针悬停/按压/失焦/禁用态像素复核，清单挂 `docs/datagrip-window-checklist.md` §四 W-PAR-*。
+- **§5.5 缩放档位缺口**：**部分完成**。#243 网格 100% 同框基线、#233 90 档放行、#238 200% 档行高与图标 slot、#245 类型图标与四档密度已闭环；剩余 DG 2026.3 网格绝对像素外部对照与 bytea 字形样本。
+
+明细见 `docs/backlog-reconcile.md` §二。
 
 ### 5.2 主窗口实测对照（浅色 Islands Light，截图 `artifacts/datagrip-ref/dg2026.3_main_window_light_100.png`）
 
@@ -847,6 +857,8 @@
 - 待修（2026.3 实拍对照）：列头右键菜单条目集未对齐（实拍 7 项 vs repo 17 项，多出 10 项来源为推测待裁、「管理列」仍置灰），见 §5.4 第 2 条；设置树多出独立 Diagnostics 分类，见 §5.4 第 6 条；主题选项未做 Islands 族命名对照，见 §5.4 第 7 条。
 
 > **待回改（缩放 90 档，另一 PR 进行中）**：当前代码 `UiScale.Levels = [100,125,150,200]`、`MinPercent=100`，90 被钳到 100；产品侧拟补 90 档（90 仍钳到 100）。该代码 PR 合入后，本节档位矩阵与 §4.1「四档」表述需按新 Levels 回改；本 PR 不改动档位结论。口径冲突见 `artifacts/evidence-debt-41/debt.md` C1、`artifacts/zoom-34/measurements.txt`。
+>
+> **2026-12-11 对账收口（口径已变更）**：上述旧前提已不成立。该 PR 已合入为 #233（merge `8249554`，`feat(ui): 缩放档位纳入 90% 档并放行 0.9 系数`）；源码 `UiScale.cs:16,25,30` 为 `MinPercent=90`、`Levels=[90,100,125,150,200]`、90→0.9 系数。§4.1（`:86`）与 §5.5（`:363`）已按五档回改；本块「90 钳到 100」描述作废，仅留作历史。对账明细见 `docs/backlog-reconcile.md` §二。
 - 明细报告：`artifacts/gridfix/gridfix-report.md`。
 
 ## 10. 文档 ↔ 实拍冲突裁决规则（2026-12-07 增补）
