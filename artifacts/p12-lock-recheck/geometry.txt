@@ -1,0 +1,71 @@
+# P1-2 锁形开关 —— 布局坐标算式（源码只读核对）
+
+复核工作树基线 `6c2e5bf`；本 PR 经 rebase 落地于 main `9ea7858`（产品代码未变）。本轮未改 `src/`、`tests/`，以下常量均读自当前 main 树。
+
+## 1. 样式常量（`src/DataSurf.Desktop/App.axaml:55-62`）
+
+`Style Selector=":is(ToggleButton).statusIcon"`：
+
+- `Padding = 0`
+- `Width = 24`，`Height = 24`
+- `CornerRadius = 4`
+- `HorizontalContentAlignment = Center`，`VerticalContentAlignment = Center`
+
+## 2. 状态栏容器（`src/DataSurf.Desktop/Shell/Chrome/ShellWindow.Layout.cs:503-513`）
+
+```csharp
+return new Border
+{
+    Height = 25,
+    MinHeight = 25,
+    Background = Palette.Toolbar,
+    BorderBrush = Palette.Border,
+    BorderThickness = new Thickness(0, 1, 0, 0),
+    Padding = new Thickness(0),
+    Child = bar
+};
+```
+
+- 外框总高 `Height=25`；`BorderThickness` 仅顶部 1px，其余三边 0。
+- `Padding=0`，内容区高度 = 25 − 1（上边框）= 24px。
+- 锁形开关 `_readOnly`（`ShellWindow.cs:258-264`）：`Classes={"statusIcon"}`，`VerticalAlignment=Center`，`Margin=(GroupGap,0,0,0)`。
+
+## 3. 坐标算式（client 高 900，底部停靠）
+
+状态栏 DockPanel 停靠底部，占客户区最下方 25px：
+
+- 上边框行：`y=875`（1px）。
+- 内容区：`y ∈ [876, 900)`，共 24 行（876..899）。
+- 按钮 24×24，`VerticalAlignment=Center` 居于 24px 内容区：
+  - 顶边 `y=876`，底边 `y=900.0`（`876+24`）。
+  - 水平方向回读 `x=964`，右缘 `964+24=988`。
+
+越界判定：
+
+- 垂直：`bottom=900.0`，client.Height=900；`overBottom = 900.0 − 900.0 = 0.0px`，不满足 `bottom > 900+0.5`。
+- 水平：`right=988.0`，client.Width=1000；`overRight = 988.0 − 1000.0 = −12.0px`，未越界。
+
+## 4. #180 改动前后对照
+
+#180（`a445ce8`，fix(shell): 锁形开关归位 …（P1-2/P1-3/P1-4））对状态栏容器的改动：
+
+| 项 | #180 之前 | #180 之后（当前 main） |
+| --- | --- | --- |
+| `Height / MinHeight` | 24 / 24 | 25 / 25 |
+| 上边框 | 1px（`BorderThickness(0,1,0,0)`） | 1px（同左） |
+| 内容区高度 | 24 − 1 = 23px | 25 − 1 = 24px |
+| 按钮尺寸 | 24×24 | 24×24 |
+| 垂直居中余量 | 24 按钮放入 23 内容区，上下各溢出约 0.5px；旧回读 bottom=901.0，`overBottom=1.0` | 24 按钮放入 24 内容区，吃满内容区，bottom=900.0，`overBottom=0.0` |
+
+旧越界记录出处：`artifacts/renderbands/analysis.json`（#176 时点，light 主题）：
+
+```json
+{ "type": "ToggleButton", "classes": ["unchecked", "statusIcon"],
+  "at": { "x": 1404.0, "y": 877.0 }, "size": { "width": 24.0, "height": 24.0 },
+  "right": 1428.0, "bottom": 901.0, "overRight": -12.0, "overBottom": 1.0, "realOOB": true }
+```
+
+## 5. 结论对应
+
+- 数学算式：25px 总高 − 1px 上边框 = 24px 内容区，恰好容纳 24×24 按钮，无垂直溢出。
+- 实测复核：见 `measurements.txt` 第 2–4 节；按钮 `bottom=900.0`、`overBottom=0.0`，图标墨框在内容区内，无裁切。

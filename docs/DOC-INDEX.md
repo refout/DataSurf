@@ -55,6 +55,7 @@
 | `artifacts/grid-baseline/measurements.txt` | B11 网格 100% 同框基线帧：PG 探针库 open-table 帧，数据行内高中位 28.0px / pitch 27.5px、表头回读 26.0、表头排序/漏斗字形墨框 12×8、行号数字 7×10；类型图标与密度档缺口由 `grid-density/` 续批补齐 | 本批网格基线实测值归档；声明值不填成实测值，DG 2026.3 绝对像素另挂比对批 | 2026-12-11 |
 | `artifacts/grid-density/measurements.txt` | B11 续批：类型样本表 `public.demo_event` / `public.users` 与两条投影查询帧的表头类型字形墨框（中位 5.5–6×7，声明字号 9 / 槽 12）；四档密度 24/28/32/36 行内高实测与声明差 0、单元格墨高恒 10px；采集方式 offscreen-rtb | 五类类型图标与四档密度实测值归档；槽未上漆栅格不可见，bytea 字形样本由 `grid-bytea/` 收尾批补齐，DG 2026.3 绝对像素仍挂外部对照 | 2026-12-11 |
 | `artifacts/grid-bytea/measurements.txt` | B11 收尾批：临时表 `ds_probe_bytea`（id bigint / label text / payload bytea / created_at timestamptz，2 行，采集后已 drop）表文档帧与 SQL 帧；bytea `▣` 字形墨框 6×5px 两帧一致；DDL 与查询见 `capture.txt`；采集方式 offscreen-rtb | bytea 类型图标实测唯一归档；声明字号 9 / 槽 12，槽未上漆栅格不可见；DG 2026.3 绝对像素外部对照外部不具备、不反推 | 2026-12-11 |
+| `artifacts/p12-lock-recheck/measurements.txt` | P1-2 复核：状态栏锁形 `statusIcon` ToggleButton 越界 1px 复采；RenderBand 回读 `at=964,876 24×24 bottom=900.0`、`overBottom=0.0px`，越界清单不含锁形开关；深色/浅色状态栏裁片与图标放大帧归档 | 本批复核结论唯一归档；#180 之前旧读数（bottom=901、overBottom=1.0）见 `artifacts/renderbands/analysis.json` 历史快照，不作当前判据 | 2026-12-11 |
 | `docs/xml-doc-pass1.md` | CS1591 第一批收口：`DataSurf.Core` 180 个公共成员中文 XML 注释补全，前后计数、逐文件清单、语义难点、建议降可见性边界项与后续批次计划 | 本批 Core 注释收口结果与计数口径唯一归档；注释文风仍以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
 
 ## 归档区（archived，只读）
