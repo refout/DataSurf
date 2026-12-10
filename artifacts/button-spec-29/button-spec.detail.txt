@@ -1,0 +1,10 @@
+﻿state=text-normal png=text-normal.png bg=#FFFFFF A=15 fg=#C5C8CE A=255 minHeight=28 minWidth=0 padding=12,0,12,0 bounds=62.0x28.0
+state=text-hover png=text-hover.png bg=ImmutableSolidColorBrush fg=#C5C8CE A=255 minHeight=28 minWidth=0 padding=12,0,12,0 bounds=62.0x28.0
+state=text-pressed png=text-pressed.png bg=ImmutableSolidColorBrush fg=#C5C8CE A=255 minHeight=28 minWidth=0 padding=12,0,12,0 bounds=62.0x28.0
+state=text-disabled png=text-disabled.png bg=ImmutableSolidColorBrush fg=#C5C8CE A=255 minHeight=28 minWidth=0 padding=12,0,12,0 bounds=62.0x28.0
+state=icon-normal png=icon-normal.png bg=ImmutableSolidColorBrush fg=#C5C8CE A=255 minHeight=28 minWidth=0 padding=0,0,0,0 bounds=28.0x28.0
+state=icon-hover png=icon-hover.png bg=ImmutableSolidColorBrush fg=#DFE1E5 A=255 minHeight=28 minWidth=0 padding=0,0,0,0 bounds=28.0x28.0
+state=icon-pressed png=icon-pressed.png bg=ImmutableSolidColorBrush fg=#DFE1E5 A=255 minHeight=28 minWidth=0 padding=0,0,0,0 bounds=28.0x28.0
+state=icon-disabled png=icon-disabled.png bg=ImmutableSolidColorBrush fg=#9A9EA6 A=255 minHeight=28 minWidth=0 padding=0,0,0,0 bounds=28.0x28.0
+state=toolbar-normal png=toolbar-normal.png bg=ImmutableSolidColorBrush fg=#C5C8CE A=255 minHeight=28 minWidth=0 padding=0,0,0,0 bounds=28.0x28.0
+state=toolbar-hover png=toolbar-hover.png bg=ImmutableSolidColorBrush fg=#DFE1E5 A=255 minHeight=28 minWidth=0 padding=0,0,0,0 bounds=28.0x28.0

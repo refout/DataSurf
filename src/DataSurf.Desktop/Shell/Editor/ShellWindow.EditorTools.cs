@@ -142,8 +142,6 @@ internal sealed partial class ShellWindow
             var button = new Button
             {
                 Content = glyph,
-                Width = glyph.Length > 1 ? 48 : 26,
-                Height = 24,
                 FontSize = 12,
                 Padding = new Thickness(0),
                 Classes = { "icon" },
