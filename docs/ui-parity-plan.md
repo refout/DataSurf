@@ -272,7 +272,7 @@
 | 内容区背景（light） | `#FFFFFF` | 深色基线 Surface `#191A1C`（ui-tokens，主题分列不可直比） | 主题分列 | 待复测 |
 | 状态栏背景（light） | `#E9EAEE` | 深色基线 Toolbar `#26282C` | 主题分列 | 待复测 |
 | 分隔线（工具行下沿） | `#ECECF0` | 深色基线 Border `#2F3136` | 主题分列 | 待复测 |
-| 工具栏图标笔画高 | ≈12 截图像素 | 图标 14px 五处 / 16px 一处混用（§6.8 结论） | 待复测 | 待复测 |
+| 工具栏图标笔画高 | ≈12 截图像素 | 图标统一 16px（§6.8，无 14/15 站点） | 待复测 | 待复测 |
 
 ### 5.3 弹窗与设置页测点清单（DataGrip 实测待主桌面采集）
 
@@ -288,7 +288,7 @@
 | 列表项内边距 | 待采集 | 列表行 Margin 10,4,10,4；列表 Spacing 2；徽标 Spacing 6（`List.cs:159,15,142`） | 待复测 | 待复测 |
 | 表头到首行 | 待采集 | 待代码侧回读（§6.8 未单列） | 待复测 | 待复测 |
 | 按钮高度 | 待采集 | 列表操作按钮 26、分页条 MinHeight 38、schema 按钮 26、浏览按钮 0、主按钮组主题默认 | 待复测 | 待复测 |
-| 图标尺寸 / 图标-文字间距 | 待采集 | 图标 14/16 混用；间距导航 10、分页条 8、列表行 6、向导 10、下拉 8，同界面多值 | 待复测 | 待复测 |
+| 图标尺寸 / 图标-文字间距 | 待采集 | 图标统一 16px；间距导航 10、分页条 8、列表行 6、向导 10、下拉 8，同界面多值 | 待复测 | 待复测 |
 | 分页标签高度 | 待采集 | 分页条 ToggleButton MinHeight 38（`PageTabStrip.cs:28`） | 待复测 | 待复测 |
 | 卡片内边距 / 卡片行距 | 待采集 | 卡片 Padding 14,12；行距 Spacing 10；卡片间距 14（`SettingsWindow.cs:244,225,251`） | 待复测 | 待复测 |
 | 标签列宽 / 标签-提示间距 | 待采集 | 标签列宽 170；标签-提示 Spacing 3（`SettingsWindow.cs:268,299`，§6.8 判非刻度） | 待复测 | 待复测 |
@@ -688,7 +688,7 @@
 | 左侧栏标题边距 | Margin 18,18,12,12 | `SettingsWindow.cs:88` | 18✗ / 12✓ |
 | 搜索框高度 / 边距 | Height 28；Margin 12,0,12,8 | `SettingsWindow.cs:92-93` | 高度 28✓；12✓ / 8✓ |
 | 导航栏内边距 / 项高 | Padding 8,10；ListBoxItem MinHeight 30、Padding 10,0 | `Tree.cs:49,71-72` | 8✓ / 10✗；项高 30 不在 28/32 |
-| 导航图标尺寸 / 图标-文字间距 | 14；Spacing 10 | `Tree.cs:54,58` | 图标 14✗（应 16）；间距 10✗ |
+| 导航图标尺寸 / 图标-文字间距 | 图标 16；Spacing 10 | `SettingsWindow.Tree.cs:66`；间距 `Tree.cs:54` | 图标 16✓；间距 10✗ |
 | 页面标题到内容 | pageHost Margin 0,16,0,0 | `SettingsWindow.cs:110` | 16✓ |
 | 卡片内边距 / 卡片内行距 | Padding 14,12；Spacing 10 | `SettingsWindow.cs:244,225` | 14✗ / 12✓；10✗ |
 | 页内卡片间距 | Spacing 14 | `SettingsWindow.cs:251` | 14✗ |
@@ -706,7 +706,7 @@
 | 窗口尺寸 | 880×640，最小 760×520 | `ConnectDialog.cs:178-181` | — |
 | 左栏宽 | 264（Grid 列 264,*） | `ConnectDialog.cs:325` | — |
 | 头部内边距 / 标题-副标题间距 | Padding 18,12；Spacing 2 | `ConnectDialog.cs:335,340` | 18✗ / 12✓；2✗ |
-| 分页条按钮 | MinHeight 38；Padding 12,0；图标 14；图标-文字 Spacing 8 | `PageTabStrip.cs:28-29,33,37` | 高度 38✗；12✓；图标 14✗；8✓ |
+| 分页条按钮 | MinHeight 38；Padding 12,0；图标 16；图标-文字 Spacing 8 | `PageTabStrip.cs:28-29,33,34` | 高度 38✗；12✓；图标 16✓；8✓ |
 | 分页内容外边距 / 页内间距 | Margin 20,16；Spacing 14 | `Form.cs:31-32` | 20✗ / 16✓；14✗ |
 | 分组标题-内容 | Section Spacing 8 | `Form.cs:80` | 8✓ |
 | 分组内控件间距 | Group Spacing 10 | `Form.cs:114` | 10✗ |
@@ -723,7 +723,7 @@
 | 全选/全不选按钮 | Height/MinHeight 26；Padding 10,0 | `Schemas.cs:52-54,66-68` | 高度 26✗；10✗ |
 | schema 复选框 | MinHeight 26；FontSize 12 | `Schemas.cs:115-116` | 高度 26✗ |
 | 浏览按钮 | MinHeight 0；Padding 10,4；输入框右侧 Margin 0,0,6,0 | `Form.cs:157,174` | 高度 0✗；10✗ / 4✓；6✗ |
-| 列表/表单图标尺寸 | 14（列表行）；provider 下拉 14 | `List.cs:156`；`ConnectDialog.cs:202` | 图标 14✗ |
+| 列表/表单图标尺寸 | 图标 16（列表行）；provider 品牌图标 16 | `ConnectDialog.List.cs:60,150`；`ConnectDialog.cs:184` / `ProviderBrand.cs:33` | 图标 16✓ |
 
 **C. 新建向导（`NewDataSourceWizard.cs`）**
 
@@ -757,11 +757,11 @@
   - schema 全选/全不选：**26px**（`Schemas.cs:52-54,66-68`），不达标。
   - 浏览按钮：**MinHeight 0**（`Form.cs:157`），不达标。
   - 新建数据源按钮：**MinHeight 26**（`DataSourceSettingsPage.cs:38,59`），不达标。
-- 图标实测尺寸：**14px** 5 处（导航 `Tree.cs:58`、列表行 `List.cs:156`、provider 下拉 `ConnectDialog.cs:202`、分页条 `PageTabStrip.cs:37`、数据源 DB 图标 `DataSources.cs:73`）；**16px** 1 处（向导 picker `Wizard.cs:110`）；现状不统一，细则要求统一 16px。
+- 图标实测尺寸：全仓图标站点统一 **16px**（`Tokens.IconSize = 16`），**无 14px / 15px 图标站点**。导航 `SettingsWindow.Tree.cs:66`、列表行 `ConnectDialog.List.cs:60,150`、provider 品牌图标 `ProviderBrand.cs:33`、分页条 `PageTabStrip.cs:34`、数据源 DB 图标 `SettingsWindow.DataSources.cs:146`、向导 picker `NewDataSourceWizard.cs:94` 均为 16；细则要求的 16px 图标口径已统一。
 - 图标-文字间距不一致：导航 10、分页条 8、列表行 6、向导 10、provider 下拉 8；弹窗界面内同时存在 6 / 8 / 10 三个值，不符合「同一界面内只允许一个值」。
 - 纯图标按钮：三个窗口现状均无纯图标按钮，所有按钮均带文字，故无正方形图标按钮可核；后续若加图标按钮须满足正方形 + ≥28×28 点击区。
 
-**E. 待视觉审计复核项**：主按钮组高度现状未显式设置（主题默认），列表操作按钮 26、分页条 38、schema 按钮 26、浏览按钮 0；图标 14/16 混用；间距 1/2/3/5/6/10/14/18/20 多族非刻度值待统一到 4/8/12/16/24。改后按 §4.1 回读实测像素并出 100%/150%/200% 三档 × 浅深两套截图。
+**E. 待视觉审计复核项**：主按钮组高度现状未显式设置（主题默认），列表操作按钮 26、分页条 38、schema 按钮 26、浏览按钮 0；图标已统一 16px（无 14/15 站点）；间距 1/2/3/5/6/10/14/18/20 多族非刻度值待统一到 4/8/12/16/24。改后按 §4.1 回读实测像素并出 100%/150%/200% 三档 × 浅深两套截图。
 
 ## 7. P5 性能与可靠性（待排期）
 

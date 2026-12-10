@@ -4,6 +4,8 @@ using Avalonia.Threading;
 using DataSurf.Abstractions;
 using DataSurf.Core.Localization;
 using DataSurf.Desktop.Connections.Dialog;
+using System.Text.RegularExpressions;
+using IoPath = System.IO.Path;
 
 namespace DataSurf.Ui.Headless.Tests;
 
@@ -555,5 +557,54 @@ public sealed class ConnectDialogSchemasHeadlessTests
 
         Assert.Equal("public", report.DraftPattern);
         Assert.Equal("old", report.DraftFilter);
+    }
+
+    private static readonly Regex IconLiteral14Or15 = new(
+        @"Icons\.(View|Solid)\(\s*""[^""]*""\s*,\s*(?:14|15)\b",
+        RegexOptions.Compiled);
+
+    [Fact]
+    public async Task SchemasIcons_UseTokenIconSize_NoLiteral14Or15()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var root = FindRepoRoot();
+                var path = IoPath.Combine(
+                    root,
+                    "src",
+                    "DataSurf.Desktop",
+                    "Connections",
+                    "Dialog",
+                    "ConnectDialog.Schemas.cs");
+                var text = File.ReadAllText(path);
+                return new
+                {
+                    LiteralCount = IconLiteral14Or15.Matches(text).Count,
+                    TokenCount = Regex.Matches(text, "Tokens\\.IconSize").Count,
+                };
+            },
+            CancellationToken.None);
+
+        Assert.Equal(0, report.LiteralCount);
+        Assert.True(report.TokenCount >= 3);
+    }
+
+    private static string FindRepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null)
+        {
+            if (Directory.Exists(IoPath.Combine(dir.FullName, "src")) &&
+                Directory.Exists(IoPath.Combine(dir.FullName, "tests")))
+            {
+                return dir.FullName;
+            }
+
+            dir = dir.Parent;
+        }
+
+        throw new DirectoryNotFoundException("未找到仓库根目录（需同时包含 src/ 与 tests/）。");
     }
 }
