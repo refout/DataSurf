@@ -252,7 +252,9 @@ public sealed class ConnectDialogAdvancedHeadlessTests
 
                 var saved = DataSourceWizardPersistence.ToSaved(profile!, "c-adv-rt");
                 var store = new ConnectionStore(folder);
-                store.Save(saved);
+                // 无头 CI 跑在 Linux 且无 D-Bus 会话，凭据库不可用；本用例只验证属性键值落盘往返，
+                // 因此显式关闭密码持久化，避免触发 secret store。
+                store.Save(saved, saveDatabasePassword: false);
 
                 var reloaded = store.ToProfile("c-adv-rt");
                 var reopened = new ConnectDialog(
