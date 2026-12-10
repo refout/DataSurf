@@ -145,6 +145,7 @@ public sealed class ResultGridViewZoomHeadlessTests
     }
 
     [Theory]
+    [InlineData(90, 21.6, 11.7)]
     [InlineData(100, 24, 13)]
     [InlineData(150, 36, 19.5)]
     [InlineData(200, 48, 26)]

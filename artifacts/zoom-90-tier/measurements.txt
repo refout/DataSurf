@@ -1,0 +1,40 @@
+# #34 follow-up: 90-tier measurements (real rendered frames)
+
+Frames are saved by DS_UI_SHOT after the sqlite smoke2 chain. All numbers below are measured from the raster; no layout math is back-computed.
+
+| tier | frame | size | bytes | tree row pitch (px) | icon ink w (px) | icon ink h (px) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 90% | zoom-90.png | 1000x900 | 34985 | 21.9 | 13 | 12 |
+| 100% | zoom-100.png | 1000x900 | 35776 | 24.2 | 13 | 12 |
+| 125% | zoom-125.png | 1000x900 | 36287 | 29.5 | 13 | 12 |
+| 150% | zoom-150.png | 1000x900 | 43438 | 36.0 | 13 | 12 |
+
+## 90-vs-100 difference evidence
+- 90% frame bytes: 34985; 100% frame bytes: 35776; identical bytes: False.
+- 90% tree pitch: 21.9 px; 100% tree pitch: 24.2 px; pitch delta: 2.3 px.
+- Frames differ, so the 90 tier is rendered at its own 0.9 factor rather than clamped to 100.
+
+Notes:
+- Tree row pitch is the median center-to-center distance of consecutive tree text bands; see the raw centers/pitches below.
+- The icon figures are ink bounding boxes of the top app toolbar glyphs, not the layout slot. The 16px icon slot itself is locked by the headless Bounds readback in artifacts/icon-size-30/measurements.txt.
+- Supported tiers after this change are 90/100/125/150/200. The 200% tier is retained as the upper bound; it was not re-captured in this batch, so no 200 raster pitch is recorded here.
+
+## zoom-90.png
+- tree centers: [117.5, 132.0, 146.5, 169.5, 192.5, 214.1, 236.0, 257.5, 279.5, 302.0, 323.5]
+- tree pitches: [14.5, 14.5, 23.0, 23.0, 21.6, 21.9, 21.5, 22.0, 22.5, 21.5] -> median 21.9
+- icon ink boxes (w,h): [(13, 9), (13, 12), (13, 14), (12, 12), (13, 12)]
+
+## zoom-100.png
+- tree centers: [117.5, 132.0, 147.5, 172.5, 196.5, 221.5, 244.0, 268.5, 292.5, 317.0, 340.5]
+- tree pitches: [14.5, 15.5, 25.0, 24.0, 25.0, 22.5, 24.5, 24.0, 24.5, 23.5] -> median 24.2
+- icon ink boxes (w,h): [(13, 9), (13, 12), (13, 14), (12, 12), (13, 12)]
+
+## zoom-125.png
+- tree centers: [117.5, 132.0, 152.0, 181.5, 213.0, 243.5, 272.5, 301.5, 331.5, 362.5, 391.5]
+- tree pitches: [14.5, 20.0, 29.5, 31.5, 30.5, 29.0, 29.0, 30.0, 31.0, 29.0] -> median 29.5
+- icon ink boxes (w,h): [(13, 9), (13, 12), (13, 14), (12, 12), (13, 12)]
+
+## zoom-150.png
+- tree centers: [117.5, 132.0, 154.5, 190.5, 226.0, 264.5, 298.5, 334.5, 370.5, 406.5, 442.5]
+- tree pitches: [14.5, 22.5, 36.0, 35.5, 38.5, 34.0, 36.0, 36.0, 36.0, 36.0] -> median 36.0
+- icon ink boxes (w,h): [(13, 9), (13, 12), (13, 14), (12, 12), (13, 12)]

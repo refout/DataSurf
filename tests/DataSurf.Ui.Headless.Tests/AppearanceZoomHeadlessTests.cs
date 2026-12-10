@@ -7,7 +7,7 @@ using DataSurf.Desktop.Shell.Chrome;
 
 namespace DataSurf.Ui.Headless.Tests;
 
-/// <summary>外观页 IDE 缩放下拉：四档选项与顺序、选中值回写草稿。</summary>
+/// <summary>外观页 IDE 缩放下拉：五档选项与顺序、选中值回写草稿。</summary>
 public sealed class AppearanceZoomHeadlessTests
 {
     [Fact]
@@ -45,8 +45,8 @@ public sealed class AppearanceZoomHeadlessTests
             },
             CancellationToken.None);
 
-        Assert.Equal(["100%", "125%", "150%", "200%"], snapshot.Items);
-        Assert.Equal(0, snapshot.InitialIndex);
+        Assert.Equal(["90%", "100%", "125%", "150%", "200%"], snapshot.Items);
+        Assert.Equal(1, snapshot.InitialIndex);
         Assert.Equal(125, snapshot.DraftZoom);
     }
 }

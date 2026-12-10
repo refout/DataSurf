@@ -41,7 +41,7 @@ public sealed class UiSettingsZoomTests : IDisposable
         Assert.Equal(200, UiSettings.Load(FilePath).ZoomPercent);
 
         File.WriteAllText(FilePath, JsonSerializer.Serialize(new { zoomPercent = 40 }));
-        Assert.Equal(100, UiSettings.Load(FilePath).ZoomPercent);
+        Assert.Equal(90, UiSettings.Load(FilePath).ZoomPercent);
 
         Assert.Equal(100, new UiSettings(string.Empty).ZoomPercent);
     }
