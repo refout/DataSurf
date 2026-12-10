@@ -8,6 +8,9 @@ internal sealed partial class SettingsWindow
     private TextBox _editorFontFamily = null!;
     private ComboBox _editorFontSize = null!;
     private ComboBox _editorLineHeight = null!;
+    private ComboBox _editorTabWidth = null!;
+    private CheckBox _editorSoftWrap = null!;
+    private CheckBox _editorShowWhitespace = null!;
     private CheckBox _editorLigatures = null!;
     private ComboBox _editorCursorStyle = null!;
     private CheckBox _editorCursorBlink = null!;
@@ -36,6 +39,29 @@ internal sealed partial class SettingsWindow
             _draft.EditorLineHeight = LineHeightValue(_editorLineHeight.SelectedIndex);
             MarkDirty();
         };
+
+        _editorTabWidth = Choice(new[] { "2", "4", "8" }, TabWidthIndex(_draft.EditorTabWidth));
+        _editorTabWidth.SelectionChanged += (_, _) =>
+        {
+            _draft.EditorTabWidth = TabWidthValue(_editorTabWidth.SelectedIndex);
+            MarkDirty();
+        };
+
+        _editorSoftWrap = Check(Ui.T("Soft Wrap"), _draft.EditorSoftWrap);
+        _editorSoftWrap.IsCheckedChanged += (_, _) =>
+        {
+            _draft.EditorSoftWrap = _editorSoftWrap.IsChecked == true;
+            MarkDirty();
+        };
+        var softWrapRow = RegisterCheck(EditorPageKey, _editorSoftWrap, new[] { "soft wrap", "wrap" });
+
+        _editorShowWhitespace = Check(Ui.T("Show Whitespace"), _draft.EditorShowWhitespace);
+        _editorShowWhitespace.IsCheckedChanged += (_, _) =>
+        {
+            _draft.EditorShowWhitespace = _editorShowWhitespace.IsChecked == true;
+            MarkDirty();
+        };
+        var showWhitespaceRow = RegisterCheck(EditorPageKey, _editorShowWhitespace, new[] { "whitespace", "spaces" });
 
         _editorLigatures = Check(Ui.T("Ligatures"), _draft.EditorLigatures);
         _editorLigatures.IsCheckedChanged += (_, _) =>
@@ -78,6 +104,9 @@ internal sealed partial class SettingsWindow
             RegisterRow(EditorPageKey, Ui.T("Font Family"), _editorFontFamily, null, new[] { "font family", "editor font" }),
             RegisterRow(EditorPageKey, Ui.T("Font Size"), _editorFontSize, null, new[] { "font size" }),
             RegisterRow(EditorPageKey, Ui.T("Line Height"), _editorLineHeight, null, new[] { "line height" }),
+            RegisterRow(EditorPageKey, Ui.T("Tab Width"), _editorTabWidth, "editorTabWidth", new[] { "tab width", "indent" }),
+            softWrapRow,
+            showWhitespaceRow,
             ligaturesRow,
             RegisterRow(EditorPageKey, Ui.T("Cursor Style"), _editorCursorStyle, null, new[] { "cursor" }),
             cursorBlinkRow,
@@ -105,6 +134,15 @@ internal sealed partial class SettingsWindow
         1 => 1.5,
         2 => 1.8,
         _ => 2.0,
+    };
+
+    private static int TabWidthIndex(int width) => width <= 2 ? 0 : width <= 4 ? 1 : 2;
+
+    private static int TabWidthValue(int index) => index switch
+    {
+        0 => 2,
+        1 => 4,
+        _ => 8,
     };
 
     private static int CursorStyleIndex(string style) => style.ToLowerInvariant() switch

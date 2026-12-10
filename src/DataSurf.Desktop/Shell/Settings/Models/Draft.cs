@@ -34,6 +34,12 @@ internal sealed class Draft
 
     public bool SmartQuotes { get; set; } = true;
 
+    public int EditorTabWidth { get; set; } = 4;
+
+    public bool EditorSoftWrap { get; set; }
+
+    public bool EditorShowWhitespace { get; set; }
+
     public bool ShowLineNumbers { get; set; } = true;
 
     public bool CheckErrors { get; set; } = true;
@@ -155,6 +161,9 @@ internal sealed class Draft
         SmartCompletion = settings.SmartCompletion,
         SmartBrackets = settings.SmartBrackets,
         SmartQuotes = settings.SmartQuotes,
+        EditorTabWidth = settings.EditorTabWidth,
+        EditorSoftWrap = settings.EditorSoftWrap,
+        EditorShowWhitespace = settings.EditorShowWhitespace,
         ShowLineNumbers = settings.ShowLineNumbers,
         CheckErrors = settings.CheckErrors,
         CheckWarnings = settings.CheckWarnings,
@@ -224,6 +233,9 @@ internal sealed class Draft
         settings.SmartCompletion = draft.SmartCompletion;
         settings.SmartBrackets = draft.SmartBrackets;
         settings.SmartQuotes = draft.SmartQuotes;
+        settings.EditorTabWidth = draft.EditorTabWidth;
+        settings.EditorSoftWrap = draft.EditorSoftWrap;
+        settings.EditorShowWhitespace = draft.EditorShowWhitespace;
         settings.ShowLineNumbers = draft.ShowLineNumbers;
         settings.CheckErrors = draft.CheckErrors;
         settings.CheckWarnings = draft.CheckWarnings;

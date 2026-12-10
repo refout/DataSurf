@@ -452,6 +452,15 @@ internal sealed partial class ShellWindow
     // 仅供测试/自检使用：产品代码不得调用。
     internal void ApplySettingsForTest() => ApplySettings();
 
+    /// <summary>自检用：当前编辑器 Tab 缩进宽度（空格数）；产品代码不得调用。</summary>
+    internal int EditorTabWidthForTest => _editor.Options.IndentationSize;
+
+    /// <summary>自检用：当前编辑器软换行是否开启；产品代码不得调用。</summary>
+    internal bool EditorWordWrapForTest => _editor.WordWrap;
+
+    /// <summary>自检用：当前编辑器是否显示空白字符；产品代码不得调用。</summary>
+    internal bool EditorShowWhitespaceForTest => _editor.Options.ShowSpaces;
+
     /// <summary>自检用：给当前表数据页写入筛选词。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal void FilterTableForTest(string text)

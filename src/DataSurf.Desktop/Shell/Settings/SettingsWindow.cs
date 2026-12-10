@@ -330,6 +330,9 @@ internal sealed partial class SettingsWindow : Window
         draft.SmartCompletion = defaults.SmartCompletion;
         draft.SmartBrackets = defaults.SmartBrackets;
         draft.SmartQuotes = defaults.SmartQuotes;
+        draft.EditorTabWidth = defaults.EditorTabWidth;
+        draft.EditorSoftWrap = defaults.EditorSoftWrap;
+        draft.EditorShowWhitespace = defaults.EditorShowWhitespace;
         draft.ShowLineNumbers = defaults.ShowLineNumbers;
         draft.CheckErrors = defaults.CheckErrors;
         draft.CheckWarnings = defaults.CheckWarnings;
