@@ -1440,6 +1440,15 @@
   <data name="Reset Default Note">
     <value>恢复默认只影响当前页；未 Apply 的其他页改动保留。</value>
   </data>
+  <data name="Reset All Settings">
+    <value>重置全部设置</value>
+  </data>
+  <data name="Reset All Question">
+    <value>将全部设置恢复为默认值？</value>
+  </data>
+  <data name="Reset All Note">
+    <value>仅重置设置项；已保存的连接、凭据与业务数据保持不变。</value>
+  </data>
   <data name="Open Console for Any Data Source…">
     <value>打开任意数据源控制台…</value>
   </data>

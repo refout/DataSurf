@@ -38,6 +38,7 @@ internal sealed partial class SettingsWindow : Window
     private bool _dirty;
     private Button _applyButton = null!;
     private Button _resetButton = null!;
+    private Button _globalResetButton = null!;
 
     public SettingsWindow(
         UiSettings settings,
@@ -141,6 +142,9 @@ internal sealed partial class SettingsWindow : Window
         _resetButton = new Button { Content = Ui.T("Reset to Default"), MinWidth = 104, Height = 32 };
         _resetButton.Click += OnResetClick;
 
+        _globalResetButton = new Button { Content = Ui.T("Reset All Settings"), MinWidth = 116, Height = 32 };
+        _globalResetButton.Click += OnGlobalResetClick;
+
         var cancel = new Button { Content = "Cancel", IsCancel = true, MinWidth = 88, Height = 32 };
         _applyButton = new Button { Content = "Apply", MinWidth = 88, Height = 32, IsEnabled = false };
         var ok = new Button { Content = "OK", IsDefault = true, MinWidth = 88, Height = 32 };
@@ -161,7 +165,7 @@ internal sealed partial class SettingsWindow : Window
             Orientation = Orientation.Horizontal,
             Spacing = 8,
             HorizontalAlignment = HorizontalAlignment.Left,
-            Children = { _resetButton },
+            Children = { _resetButton, _globalResetButton },
         };
         var rightBar = new StackPanel
         {
@@ -265,6 +269,44 @@ internal sealed partial class SettingsWindow : Window
         _host.Rebuild(_host.CurrentKey);
         ShowPage(_host.CurrentKey);
         MarkDirty();
+    }
+
+    /// <summary>全局恢复默认：弹既有确认框，确认后所有设置项回出厂值并落盘。</summary>
+    private async void OnGlobalResetClick(object? sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var confirmed = await ConfirmWindow.ShowAsync(
+                this,
+                Ui.T("Reset to Default"),
+                Ui.T("Reset All Question"),
+                Ui.T("Reset All Note"),
+                null,
+                Ui.T("Reset to Default"));
+            if (confirmed)
+            {
+                ResetAllSettings();
+            }
+        }
+        catch (Exception ex)
+        {
+            // 事件处理器不能让异常落到同步上下文；global 级别无当前页，日志只带操作名
+            DataSurf.Core.Diagnostics.Log.Error("settings", "reset-all", ex);
+        }
+    }
+
+    /// <summary>全局恢复默认：草稿全部字段回出厂值，落盘后重建所有页控件；不触碰连接、凭据与业务数据。</summary>
+    private void ResetAllSettings()
+    {
+        foreach (var page in Pages)
+        {
+            RestorePageDefaults(_draft, page.Key);
+        }
+
+        CommitDraft();
+        _host.RebuildAll();
+        ShowPage(_host.CurrentKey);
+        ClearMarkers();
     }
 
     private void RestorePageDefaults(string pageKey) => RestorePageDefaults(_draft, pageKey);
