@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     DataSurf SMOKE2 全链路回归：清产物 → 构建 → 起桌面进程跑 DS_UI_SMOKE2 → 解析断言输出。
 
@@ -40,6 +40,9 @@
 
 .PARAMETER AllProviders
     全部内置 SQL/文件 provider 各跑一遍；忽略 -Provider/-ConnectionString，使用内置默认探针口径。
+
+.NOTES
+    退出码 6：本机未安装 PowerShell 7（pwsh），脚本无法自举启动。
 #>
 [CmdletBinding()]
 param(
@@ -53,6 +56,33 @@ param(
     [string]$RedisPassword = "",
     [switch]$AllProviders
 )
+
+# --- PowerShell 7 自举 -------------------------------------------------------
+# Windows PowerShell 5.1 读取无 BOM 脚本时按 ANSI 解码，中文串会损坏；
+# 且 5.1 解析器不接受命令位置 "..." + $var 这类拼接。检测到 5.1 及以下时，
+# 用 pwsh 7 重新拉起本脚本，绑定参数与子进程退出码原样透传；本机缺 pwsh 时退出码 6。
+if ($PSVersionTable.PSVersion.Major -lt 7) {
+    $pwshExe = Get-Command pwsh -ErrorAction SilentlyContinue
+    if ($null -eq $pwshExe) {
+        Write-Host "[bootstrap] PowerShell 7 (pwsh) was not found on PATH; this script requires pwsh 7. Exit code 6."
+        exit 6
+    }
+
+    $bootstrapArgs = @()
+    foreach ($paramName in $PSBoundParameters.Keys) {
+        $paramValue = $PSBoundParameters[$paramName]
+        if ($paramValue -is [System.Management.Automation.SwitchParameter]) {
+            if ($paramValue.IsPresent) { $bootstrapArgs += "-$paramName" }
+        }
+        else {
+            $bootstrapArgs += "-$paramName"
+            $bootstrapArgs += $paramValue
+        }
+    }
+
+    & $pwshExe.Source -NoProfile -File $PSCommandPath @bootstrapArgs
+    exit $LASTEXITCODE
+}
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
@@ -375,10 +405,10 @@ function Invoke-Smoke2Run([string]$runProvider, [string]$runConnection, [string]
         $skipLine = "[ui-smoke2:" + $runProvider + "] SKIP: 阻塞：目标地址 " + $endpoint.Host + ":" + $endpoint.Port + " 不可达"
         Write-Host ""
         Write-Host $skipLine
-        Write-Host "[ui-smoke2:" + $runProvider + "] 连接口径：provider=" + $runProvider + " conn=" + $runConnection
+        Write-Host "[ui-smoke2:$runProvider] 连接口径：provider=$runProvider conn=$runConnection"
         if ($runProvider.Equals("redis", [System.StringComparison]::OrdinalIgnoreCase)) {
             $caliber = Get-RedisCaliber
-            Write-Host "[ui-smoke2:" + $runProvider + "] Redis 口径：host=" + $caliber.Host + " port=" + $caliber.Port + " password=" + $caliber.Password
+            Write-Host "[ui-smoke2:$runProvider] Redis 口径：host=$($caliber.Host) port=$($caliber.Port) password=$($caliber.Password)"
         }
 
         $skipRecord = Join-Path $runOutDir "smoke2-skip.txt"

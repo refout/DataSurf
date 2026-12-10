@@ -94,6 +94,7 @@ pwsh tools/run-ui-smoke.ps1
 - Redis 不走桌面 35 步序列（该序列是表/网格/事务用例），由 `probe/RedisProbe` 单独取证：连接、`SERVER_REDIS_VERSION/MODE`、PING、SET/GET、SCAN 键浏览、发布订阅，每项打印实际返回值，`RESULT=connected` 且无 `PROBE FAIL` 才算通过。口径默认 `10.0.0.10:63791`、无口令，可用参数 `-RedisAddr/-RedisPort/-RedisPassword` 或环境变量 `REDIS_ADDR/REDIS_PORT/REDIS_PASSWORD` 覆盖。
 - 探针走中央包管理（CPM）兼容形态：包引用不写 Version，版本由 `Directory.Packages.props` 提供；普通 `dotnet restore / run / publish` 即可，不带任何 `ManagePackageVersionsCentrally` 开关。
 - 串行回归闸门：`pwsh tools/run-regression.ps1`，按 build → test → format → smoke2 顺序执行，任一非零即中止并退出；`-SkipSmoke` 可跳过末步 UI 冒烟。
+- 运行时口径：`run-regression.ps1` 与 `run-ui-smoke2.ps1` 内置 PowerShell 7 自举。在 Windows PowerShell 5.1 下启动时，脚本检测到 `$PSVersionTable.PSVersion.Major -lt 7` 会用 `pwsh` 7 重新拉起自身，绑定参数与子进程退出码原样透传，不要求手工切换到 pwsh。若本机 PATH 上找不到 `pwsh`，脚本输出明确错误并以退出码 6 结束（区别于业务失败码 1/2/3/4/5）。
 - 输出：每步 `SMOKE2 step=<n> name=<x> ok=<0|1> ms=<n> detail=...`，末行 `SMOKE2 total=N pass=M fail=K provider=<p>`；失败步落原因与 `<name>-error.png`。
 - 产物：`artifacts/ui-smoke2/<runid>/<provider>/` 下 `smoke2-result.txt`、每步截图、`desktop-stdout.log` / `desktop-stderr.log`、`final-shell.png`、ER 图 `er-diagram.png`。
 

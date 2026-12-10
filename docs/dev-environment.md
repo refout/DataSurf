@@ -50,4 +50,5 @@
 
 - .NET SDK 11.0.100 可用，但**没有 MSVC 工具链**，`PublishAot` 在本机跑不了，AOT 一律走 GitHub Actions 的四平台 job。
 - Bash 工具在本机不可用，脚本用 PowerShell 7 写。
+- 回归脚本 `tools/run-regression.ps1`、`tools/run-ui-smoke2.ps1` 内置 pwsh 7 自举：在 5.1 下启动会自动转 pwsh 7 跑；本机缺 `pwsh` 时退出码为 6（脚本头注释与 `docs/ui-acceptance.md` §4.5 同步说明）。
 - 构建前先 `Get-Process DataSurf | Stop-Process -Force`，否则 DLL 被占用、编译报文件锁。
