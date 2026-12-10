@@ -74,6 +74,63 @@ public sealed class DsrcSecSecurityTests : IDisposable
     }
 
     [Fact]
+    public void SshKeyAuth_KeyPathAndPassphrase_RoundTripThroughSecretStore()
+    {
+        var store = new ConnectionStore(_directory, new FakeSecretStore());
+        var tunnel = new SshTunnelOptions(
+            "bastion.local",
+            22,
+            "jump",
+            PrivateKeyPath: "C:\\keys\\id_ed25519",
+            PrivateKeyPassphrase: "key-passphrase-777");
+        store.Save(new SavedConnection(
+            "c-ssh-key",
+            "ssh-key-roundtrip",
+            "postgres",
+            "Host=db.local;Database=app",
+            Tunnel: tunnel));
+
+        // 私钥路径可进 connections.json；口令属凭据，只进凭据库，明文不得落连接文件。
+        var connectionsText = File.ReadAllText(Path.Combine(_directory, "connections.json"));
+        Assert.Contains("id_ed25519", connectionsText, StringComparison.Ordinal);
+        Assert.DoesNotContain("key-passphrase-777", connectionsText, StringComparison.Ordinal);
+
+        var profile = store.ToProfile("ssh-key-roundtrip");
+        Assert.NotNull(profile.Tunnel);
+        Assert.Equal("bastion.local", profile.Tunnel!.Host);
+        Assert.Equal("C:\\keys\\id_ed25519", profile.Tunnel.PrivateKeyPath);
+        Assert.Equal("key-passphrase-777", profile.Tunnel.PrivateKeyPassphrase);
+    }
+
+    [Fact]
+    public void TlsCertificateFiles_RoundTripThroughStore()
+    {
+        var store = new ConnectionStore(_directory);
+        store.Save(new SavedConnection(
+            "c-tls-cert",
+            "tls-cert",
+            "postgres",
+            "Host=db.local;Database=app",
+            Tls: new TlsOptions(
+                TlsMode.VerifyFull,
+                RootCertificate: "C:\\certs\\ca.pem",
+                ClientCertificate: "C:\\certs\\client.crt",
+                ClientKey: "C:\\certs\\client.key")));
+
+        var stored = Assert.Single(store.List());
+        Assert.NotNull(stored.Tls);
+        Assert.Equal(TlsMode.VerifyFull, stored.Tls!.Mode);
+        Assert.Equal("C:\\certs\\ca.pem", stored.Tls.RootCertificate);
+        Assert.Equal("C:\\certs\\client.crt", stored.Tls.ClientCertificate);
+        Assert.Equal("C:\\certs\\client.key", stored.Tls.ClientKey);
+
+        var profile = store.ToProfile("tls-cert");
+        Assert.Equal("C:\\certs\\ca.pem", profile.Tls!.RootCertificate);
+        Assert.Equal("C:\\certs\\client.crt", profile.Tls.ClientCertificate);
+        Assert.Equal("C:\\certs\\client.key", profile.Tls.ClientKey);
+    }
+
+    [Fact]
     public async Task SshTunnel_AlreadyCancelledToken_ThrowsCancelled_DoesNotOpenSocket()
     {
         var options = new SshTunnelOptions("127.0.0.1", 22, "u", Password: "x");

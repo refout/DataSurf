@@ -72,6 +72,10 @@ internal sealed partial class ConnectDialog : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal ConnectionProfile? ProfileForTest() => BuildProfile();
 
+    /// <summary>自检用：按既有 profile 回填本页全部字段（对标编辑已保存连接的回填路径）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void PrefillProfileForTest(ConnectionProfile profile) => Prefill(profile);
+
     /// <summary>自检用：Advanced 属性表当前键值。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal IReadOnlyDictionary<string, string> PropertiesForTest() => ReadProperties();
