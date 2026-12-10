@@ -82,6 +82,51 @@ internal sealed partial class SettingsWindow : Window
         }
     }
 
+    /// <summary>自检钩子：按口径选中界面字号档并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetUiFontSizeForTest(double size)
+    {
+        if (_host.MigratedPage<AppearancePage>(AppearancePageKey) is { } appearance)
+        {
+            appearance.SetUiFontSizeForTest(size);
+        }
+    }
+
+    /// <summary>自检钩子：写入工具窗字体并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetToolWindowFontForTest(string font)
+    {
+        if (_host.MigratedPage<AppearancePage>(AppearancePageKey) is { } appearance)
+        {
+            appearance.SetToolWindowFontForTest(font);
+        }
+    }
+
+    /// <summary>自检钩子：暴露工具窗字体文本框，供无头回读控件文本；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal TextBox? ToolWindowFontFieldForTest =>
+        _host.MigratedPage<AppearancePage>(AppearancePageKey)?.ToolWindowFontField;
+
+    /// <summary>自检钩子：按口径选中界面语言并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetLanguageForTest(string code)
+    {
+        if (_host.MigratedPage<AppearancePage>(AppearancePageKey) is { } appearance)
+        {
+            appearance.SetLanguageForTest(code);
+        }
+    }
+
+    /// <summary>自检钩子：按行高口径选中紧凑度档并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetDensityForTest(int rowHeight)
+    {
+        if (_host.MigratedPage<AppearancePage>(AppearancePageKey) is { } appearance)
+        {
+            appearance.SetDensityForTest(rowHeight);
+        }
+    }
+
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool IsDarkForTest => Palette.IsDark;
 
