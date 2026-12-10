@@ -1,0 +1,55 @@
+# X2 / X3 行高口径裁定取证记录（2026-12-11）
+
+本批只做代码口径、既有回读与历史基线的只读核对，未采新渲染帧，未改产品 / 测试代码。树行高与网格行高的声明值、实测值出处如下，裁定结论见文末。
+
+## 1. 代码侧出处
+
+### 结构树（X2）
+
+- `src/DataSurf.Desktop/Schema/Tree/SchemaTree.cs:40`：`internal const double BaseRowHeight = 24;`
+- `src/DataSurf.Desktop/Schema/Tree/SchemaTree.cs:243`：`item.MinHeight = UiScale.Apply(BaseRowHeight, ZoomPercent);`
+- `src/DataSurf.Desktop/Schema/Tree/SchemaTree.Nodes.cs:916`：节点 `MinHeight = UiScale.Apply(BaseRowHeight, ZoomPercent)` 同口径。
+- `src/DataSurf.Desktop/App.axaml:93-94`：`TreeViewItem` 样式 `MinHeight` = 24。
+- 行高来源：DIP 常量 24，按 `UiScale.Apply` 乘缩放系数，不是控件模板派生值。
+
+### 结果网格（X3）
+
+- `src/DataSurf.Desktop/Grid/View/ResultGridView.cs:51`：`public static double RowHeight { get; set; } = 28;`
+- `src/DataSurf.Desktop/Grid/View/ResultGridView.cs:68`：`EffectiveRowHeight = UiScale.Apply(RowHeight, ZoomPercent);`
+- `src/DataSurf.Core/Settings/UiSettings.cs:57`：`GridRowHeight { get; set; } = 28`（clamp 20–60，持久化键 `gridRowHeight`）。
+- 接线：`src/DataSurf.Desktop/Shell/Navigation/ShellWindow.Tree.cs:77`、`src/DataSurf.Desktop/Shell/Chrome/ShellWindow.cs:416`，`ApplySettings()` 把 `settings.GridRowHeight` 写入 `ResultGridView.RowHeight`。
+- 密度档：`src/DataSurf.Desktop/Shell/Settings/SettingsWindow.GridExport.cs:46` 选项 24 / 28 / 32 / 36；`src/DataSurf.Desktop/Shell/Grid/ShellWindow.GridOps.cs:112-114` 紧凑 22 / 默认 28 / 舒适 34。
+
+## 2. 既有实测 / 回读记录
+
+### 结构树
+
+- `artifacts/tree-states-26/measurements.txt`：焦点 / 失焦 / 悬停三态 `bandHeight=24px`。
+- `artifacts/zoom-90-tier/measurements.txt`：树行 pitch 90% 21.9、100% 24.2、125% 29.5、150% 36.0 px。
+- `artifacts/zoom-200-iconslot/measurements.txt`：200% pitch 47.0px（稳态行带 46.5–50.0，预期 24×2=48，±1px 内）；90/100/150 复采 21.9 / 24.2 / 36.0，与既有记录一致。
+- 旧快照（已作废）：`artifacts/parity-interaction/tree-probe/{postgres,sqlite}/tree-probe-light.detail.txt` 回读 `minHeight=28.0`，为 #184 之前口径；代码改 24 后未重跑，不能作为当前判据。
+
+### 结果网格
+
+- `artifacts/parity-interaction/grid-geometry/{postgres,sqlite}/grid-geometry-light.detail.txt`：`headerHeight=26.0`、`rowHeight=28.0`、`rowHeaderWidth=44.0`；verdict #23 PASS，阈值 28±1 px（标准档）。
+- `artifacts/gridfix/gridfix-report.md:172`：数据行高 28，`ResultGridView.cs:48`，复核 ✅。
+- 网格 100% 同框基线帧仍未采：数据网格表头 / 数据行高 / 列宽三档绝对像素缺闭环（债务台账 B11）。
+
+## 3. 历史基线来源（未复拍）
+
+- 「结果行 24」出自 `artifacts/datagrip-ref/interaction-notes.md:96`：2026.2 批次截图历史基线（顶栏 41、页签 28、状态栏 24、树行 28；结果行 24、表头 26、行号栏 44），本轮 2026.3 未逐项复拍核对。
+- `artifacts/datagrip-ref/measurements-20261208.md:24`、`artifacts/datagrip-ref/capture-report-20261208.md:137`：数据网格表头行高、数据行行高、列宽在三档下的绝对像素未量测；归档 `zoom-*.png` 拍到的是缩放设置页，不含数据网格，不得用三档行距反推网格行高。
+
+## 4. 裁定结论
+
+### X2 结构树节点行高 —— 文档错（代码正确）
+
+- 代码 `BaseRowHeight=24` 与设计值 expUI `Tree.rowHeight=24` 一致；100% 实测 pitch 24.2px、三态 bandHeight 24px，落在 ±1px 容差内。
+- `ui-tokens.md` 待裁决表记的 `BaseRowHeight=28` 为陈旧口径，已回改为 24；旧 `tree-probe` minHeight=28.0 是 #184 前改前快照，作废保留。
+- 状态：已复核一致。
+
+### X3 结果网格数据行高 —— 两者都对但语境不同（代码无真错）
+
+- 28 是本应用当前默认密度 DIP，可配置（20–60），本应用无头回读 rowHeight=28.0 与代码默认一致，代码侧已复核一致。
+- 24 是未复核的 2026.2 DataGrip 历史目标基线；2026.3 帧网格绝对像素未量测，网格 100% 同框基线仍缺（B11）。
+- 不构成代码与实测的矛盾，不另开代码条目；目标密度对齐挂 B11 网格基线批次，禁止按 24 反推代码。
