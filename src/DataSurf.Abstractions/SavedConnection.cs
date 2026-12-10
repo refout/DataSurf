@@ -47,4 +47,6 @@ public sealed record SavedConnection(
     string? SchemasPattern = null,
     string? ObjectFilter = null,
     string? Comment = null,
-    string? ColorTag = null);
+    string? ColorTag = null,
+    // 列表内稳定展示顺序；null 表示未指定，落盘后按名称兜底排序。
+    int? DisplayOrder = null);

@@ -4251,6 +4251,15 @@
   <data name="Connect Dialog Driver Prefix">
     <value>驱动：</value>
   </data>
+  <data name="Connect Dialog Driver Unknown">
+    <value>未知</value>
+  </data>
+  <data name="Connect Dialog Driver BuiltIn">
+    <value>内置</value>
+  </data>
+  <data name="Connect Dialog Driver External">
+    <value>外部</value>
+  </data>
   <data name="Introspection Scope">
     <value>内省范围</value>
   </data>

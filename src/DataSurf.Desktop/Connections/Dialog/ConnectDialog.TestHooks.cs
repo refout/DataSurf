@@ -407,4 +407,40 @@ internal sealed partial class ConnectDialog : Window
     /// <summary>自检用：当前驱动不支持内省选项的只读提示是否可见。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool IntrospectionUnsupportedHintVisibleForTest => _introspectionUnsupportedHint.IsVisible;
+
+    // ===== #62 拖拽排序与驱动信息自检钩子（本段仅尾部追加，不重排既有钩子）=====
+
+    /// <summary>自检用：左栏草稿当前顺序的连接名清单（与内存中 <c>_drafts</c> 顺序一致）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IReadOnlyList<string> DraftOrderForTest() =>
+        _drafts.Select(draft => draft.Profile.Name).ToArray();
+
+    /// <summary>自检用：当前选中草稿的连接名；无选中返回 null。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string? SelectedDraftNameForTest => _selectedDraft?.Profile.Name;
+
+    /// <summary>自检用：按草稿 id 把源草稿拖到目标草稿位置（等价拖拽落点）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ReorderDraftForTest(string sourceId, string targetId)
+    {
+        var source = _drafts.FirstOrDefault(draft => draft.Id.Equals(sourceId, StringComparison.OrdinalIgnoreCase));
+        var target = _drafts.FirstOrDefault(draft => draft.Id.Equals(targetId, StringComparison.OrdinalIgnoreCase));
+        if (source is not null && target is not null)
+        {
+            ReorderDraft(source.Id, target);
+        }
+    }
+
+    /// <summary>自检用：按草稿连接名取草稿 id；找不到返回 null。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string? DraftIdForTest(string name) =>
+        _drafts.FirstOrDefault(draft => draft.Profile.Name.Equals(name, StringComparison.OrdinalIgnoreCase))?.Id;
+
+    /// <summary>自检用：当前 provider 的真实驱动元数据快照（版本 / 文件路径 / 内置来源，取不到为 null）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal DriverInfoDescriptor DriverInfoForTest => DriverInfo.Resolve(ProviderId);
+
+    /// <summary>自检用：底部完整驱动只读行文案。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string? DriverFullRowForTest => _testDriverFull.Text;
 }

@@ -22,6 +22,7 @@ internal sealed partial class ConnectDialog
         VerticalAlignment = VerticalAlignment.Center,
     };
     private readonly TextBlock _testDriverVersion = new() { FontSize = 11, Foreground = Palette.Faint, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock _testDriverFull = new() { FontSize = 11, Foreground = Palette.Faint, VerticalAlignment = VerticalAlignment.Center };
     private readonly List<(string Label, string? Value)> _detailRows = new();
     private Flyout? _detailFlyout;
 
@@ -36,12 +37,15 @@ internal sealed partial class ConnectDialog
             args.Handled = true;
         };
 
+        _providerBox.SelectionChanged += (_, _) => RefreshTestDriverFull();
+        RefreshTestDriverFull();
+
         var row = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 8,
             VerticalAlignment = VerticalAlignment.Center,
-            Children = { _testButton, _testDriverVersion, _testSummary },
+            Children = { _testButton, _testDriverVersion, _testDriverFull, _testSummary },
         };
 
         // 链接行距底部分隔线 12px（DG 实测：文字 y 648–658，分隔线 y 670）。
@@ -51,6 +55,9 @@ internal sealed partial class ConnectDialog
             Child = row,
         };
     }
+
+    /// <summary>按当前 provider 刷新完整驱动只读行：版本 / 文件路径 / 内置来源取自真实程序集，取不到回落「未知」。</summary>
+    private void RefreshTestDriverFull() => _testDriverFull.Text = DriverInfo.DescribeFull(ProviderId);
 
     private async Task TestConnectionFromUiAsync()
     {
