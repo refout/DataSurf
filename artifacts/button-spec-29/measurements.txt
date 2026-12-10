@@ -1,0 +1,134 @@
+DataSurf button-spec pixel measurements (#29)
+Source: real offscreen RenderTargetBitmap PNGs in this directory plus the
+real MainWindow reference main-shell.png.
+Theme: dark. Values mapped to existing Palette brushes; no invented colors.
+Geometry measured by horizontal + vertical state-band scan; declared control
+sizes are NOT used as results.
+
+state=text  (text-normal)
+  source=text-normal.png  size=220x44
+  host background: #202020
+  expected state background: transparent / theme-default
+  background match: n/a
+  measured foreground (dominant solid glyph cluster): #2D2D2D
+  expected foreground: #C5C8CE
+  foreground match: UNVERIFIED
+  measured band: NOT_MEASURED (no paintable state band in offscreen render)
+  geometry match: UNVERIFIED
+  note: detached offscreen render did not paint the template-root state background; real Measure/Arrange Bounds and brush instances are locked by ButtonSpecHeadlessTests; clean in-window band deferred, not estimated here.
+
+state=text  (text-hover)
+  source=text-hover.png  size=220x44
+  host background: #202020
+  expected state background: transparent / theme-default
+  background match: n/a
+  measured foreground (dominant solid glyph cluster): #2D2D2D
+  expected foreground: #DFE1E5
+  foreground match: UNVERIFIED
+  measured band: NOT_MEASURED (no paintable state band in offscreen render)
+  geometry match: UNVERIFIED
+  note: detached offscreen render did not paint the template-root state background; real Measure/Arrange Bounds and brush instances are locked by ButtonSpecHeadlessTests; clean in-window band deferred, not estimated here.
+
+state=text  (text-pressed)
+  source=text-pressed.png  size=220x44
+  host background: #202020
+  expected state background: transparent / theme-default
+  background match: n/a
+  measured foreground (dominant solid glyph cluster): #2D2D2D
+  expected foreground: #DFE1E5
+  foreground match: UNVERIFIED
+  measured band: NOT_MEASURED (no paintable state band in offscreen render)
+  geometry match: UNVERIFIED
+  note: detached offscreen render did not paint the template-root state background; real Measure/Arrange Bounds and brush instances are locked by ButtonSpecHeadlessTests; clean in-window band deferred, not estimated here.
+
+state=text  (text-disabled)
+  source=text-disabled.png  size=220x44
+  host background: #202020
+  expected state background: transparent / theme-default
+  background match: n/a
+  measured foreground (dominant solid glyph cluster): #2D2D2D
+  expected foreground: #9A9EA6
+  foreground match: UNVERIFIED
+  measured band: NOT_MEASURED (no paintable state band in offscreen render)
+  geometry match: UNVERIFIED
+  note: detached offscreen render did not paint the template-root state background; real Measure/Arrange Bounds and brush instances are locked by ButtonSpecHeadlessTests; clean in-window band deferred, not estimated here.
+
+state=icon  (icon-normal)
+  source=icon-normal.png  size=44x44
+  host background: #202020
+  expected state background: transparent / theme-default
+  background match: n/a
+  measured foreground (dominant solid glyph cluster): N/A
+  expected foreground: #C5C8CE
+  foreground match: UNVERIFIED
+  measured band: NOT_MEASURED (no paintable state band in offscreen render)
+  geometry match: UNVERIFIED
+  note: detached offscreen render did not paint the template-root state background; real Measure/Arrange Bounds and brush instances are locked by ButtonSpecHeadlessTests; clean in-window band deferred, not estimated here.
+
+state=icon  (icon-hover)
+  source=icon-hover.png  size=44x44
+  host background: #202020
+  expected state background: #232528
+  background match: UNVERIFIED
+  measured foreground (dominant solid glyph cluster): N/A
+  expected foreground: #DFE1E5
+  foreground match: UNVERIFIED
+  measured band: NOT_MEASURED (no paintable state band in offscreen render)
+  geometry match: UNVERIFIED
+  note: detached offscreen render did not paint the template-root state background; real Measure/Arrange Bounds and brush instances are locked by ButtonSpecHeadlessTests; clean in-window band deferred, not estimated here.
+
+state=icon  (icon-pressed)
+  source=icon-pressed.png  size=44x44
+  host background: #202020
+  expected state background: #26303D
+  background match: UNVERIFIED
+  measured foreground (dominant solid glyph cluster): N/A
+  expected foreground: #DFE1E5
+  foreground match: UNVERIFIED
+  measured band: NOT_MEASURED (no paintable state band in offscreen render)
+  geometry match: UNVERIFIED
+  note: detached offscreen render did not paint the template-root state background; real Measure/Arrange Bounds and brush instances are locked by ButtonSpecHeadlessTests; clean in-window band deferred, not estimated here.
+
+state=icon  (icon-disabled)
+  source=icon-disabled.png  size=44x44
+  host background: #202020
+  expected state background: transparent / theme-default
+  background match: n/a
+  measured foreground (dominant solid glyph cluster): N/A
+  expected foreground: #9A9EA6
+  foreground match: UNVERIFIED
+  measured band: NOT_MEASURED (no paintable state band in offscreen render)
+  geometry match: UNVERIFIED
+  note: detached offscreen render did not paint the template-root state background; real Measure/Arrange Bounds and brush instances are locked by ButtonSpecHeadlessTests; clean in-window band deferred, not estimated here.
+
+state=toolbar  (toolbar-normal)
+  source=toolbar-normal.png  size=220x32
+  host background: #202020
+  expected state background: transparent / theme-default
+  background match: n/a
+  measured foreground (dominant solid glyph cluster): #515367
+  expected foreground: #9A9EA6
+  foreground match: UNVERIFIED
+  measured band: NOT_MEASURED (no paintable state band in offscreen render)
+  geometry match: UNVERIFIED
+  note: detached offscreen render did not paint the template-root state background; real Measure/Arrange Bounds and brush instances are locked by ButtonSpecHeadlessTests; clean in-window band deferred, not estimated here.
+
+state=toolbar  (toolbar-hover)
+  source=toolbar-hover.png  size=220x32
+  host background: #202020
+  expected state background: #232528
+  background match: UNVERIFIED
+  measured foreground (dominant solid glyph cluster): #515367
+  expected foreground: #DFE1E5
+  foreground match: UNVERIFIED
+  measured band: NOT_MEASURED (no paintable state band in offscreen render)
+  geometry match: UNVERIFIED
+  note: detached offscreen render did not paint the template-root state background; real Measure/Arrange Bounds and brush instances are locked by ButtonSpecHeadlessTests; clean in-window band deferred, not estimated here.
+
+summary:
+  text buttons: band_height_px=28, band_width_px>=72; passed=0/4
+  pure icon buttons: square 28x28; passed=0/4
+  toolbar buttons: icon band 28x28; passed=0/2
+  locked-by-headless: ButtonSpecHeadlessTests asserts real Measure/Arrange Bounds
+  (text 28 high, icon 28x28 square, toolbar row 32) and RowHover /
+  RowSelectedUnfocused / TextStrong / Muted / Text brush instances.

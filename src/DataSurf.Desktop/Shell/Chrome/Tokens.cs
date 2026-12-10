@@ -1,6 +1,6 @@
 namespace DataSurf.Desktop.Shell.Chrome;
 /// <summary>
-/// 界面用的字号、间距、圆角和图标号。控件高度不在这里，由各控件按内容决定。
+/// 界面用的字号、间距、圆角、图标号与按钮规格。
 /// 字号三档：11 px 辅助、12 px 次要、13 px 正文；间距只用 2/4/6/8/12/16 px；圆角只用 Radius。
 /// </summary>
 internal static class Tokens
@@ -25,6 +25,19 @@ internal static class Tokens
     // 图标
     public const double Icon = 16;
     public const double IconSmall = 14;
+
+    // 按钮
+    /// <summary>标准文本按钮高度（对话框页脚、列表操作、浏览按钮）。</summary>
+    public const double ButtonHeight = 28;
+
+    /// <summary>纯图标按钮方形边长（工具条 / 表头 / 菜单内图标按钮）。</summary>
+    public const double ButtonIconSquare = 28;
+
+    /// <summary>标准文本按钮最小宽度。</summary>
+    public const double ButtonMinWidth = 72;
+
+    /// <summary>标准文本按钮左右内边距。</summary>
+    public const double ButtonHorizontalPadding = 12;
 
     /// <summary>编辑器上方工具条整行高度：数据源胶囊/事务键 24px，上下各留 4px。</summary>
     public const double ToolbarRowHeight = 32;

@@ -65,7 +65,7 @@ internal sealed class ImportWindow : Window
         Background = Palette.Surface;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-        var browse = new Button { Content = "浏览…", MinHeight = 0, Padding = new Thickness(10, 4) };
+        var browse = new Button { Content = "浏览…" };
         browse.Click += async (_, _) => await PickFileAsync();
         var pathLine = new DockPanel { LastChildFill = true };
         DockPanel.SetDock(browse, Dock.Right);
