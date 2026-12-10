@@ -1,0 +1,4 @@
+﻿state=splitter-normal label=常态分割条 png=splitter-normal.png bg=#2F3136 A=255 height=4.0 boundsH=4.0 minH=4.0
+state=splitter-hover label=悬停分割条 png=splitter-hover.png bg=#232528 A=255 height=4.0 boundsH=4.0 minH=4.0
+overlay=overlay-search type=SearchPalette png=overlay-search.png radius=4.0 shadowCount=1 offsetY=4.0 blur=12.0 shadowColor=#000000 A=90
+overlay=overlay-switcher type=SwitcherOverlay png=overlay-switcher.png radius=4.0 shadowCount=1 offsetY=4.0 blur=12.0 shadowColor=#000000 A=90

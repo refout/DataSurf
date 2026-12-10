@@ -32,6 +32,7 @@ internal sealed partial class SwitcherOverlay : Border
         Background = Palette.SurfaceAlt;
         BorderBrush = Palette.Border;
         BorderThickness = new Thickness(1);
+        SplitterStyles.ApplyOverlay(this);
 
         var header = new TextBlock
         {

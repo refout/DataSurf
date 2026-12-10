@@ -164,7 +164,7 @@ internal sealed partial class ShellWindow
         _toast.Background = Palette.SurfaceAlt;
         _toast.BorderBrush = Palette.Border;
         _toast.BorderThickness = new Thickness(1);
-        _toast.CornerRadius = new CornerRadius(4);
+        SplitterStyles.ApplyOverlay(_toast);
         _toast.Padding = new Thickness(12, 8);
         _toast.MaxWidth = 380;
         _toast.Margin = new Thickness(0, 0, 20, 44);
@@ -802,13 +802,11 @@ internal sealed partial class ShellWindow
         work.Children.Add(tabs);
         work.Children.Add(_docHost);
 
-        _resultSplitter = new GridSplitter
+        _resultSplitter = SplitterStyles.ApplyResultSplitter(new GridSplitter
         {
-            Height = 3,
-            Background = Palette.Border,
             ResizeDirection = GridResizeDirection.Rows,
             HorizontalAlignment = HorizontalAlignment.Stretch
-        };
+        });
         _resultSplitter.DragCompleted += (_, _) =>
         {
             if (_workGrid is not null && _workGrid.RowDefinitions[2].ActualHeight > 60)
@@ -821,7 +819,7 @@ internal sealed partial class ShellWindow
 
         var grid = new AvaloniaGrid
         {
-            RowDefinitions = new RowDefinitions("*,3,320"),
+            RowDefinitions = new RowDefinitions("*,4,320"),
             Children = { work, _resultSplitter, _resultPanel }
         };
         AvaloniaGrid.SetRow(work, 0);

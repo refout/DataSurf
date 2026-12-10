@@ -31,6 +31,7 @@ public partial class App : Application
         MenuStyles.Register(this);
         ButtonStyles.Register(this);
         TabStyles.Register(this);
+        SplitterStyles.Register(this);
     }
 
     public override void OnFrameworkInitializationCompleted()

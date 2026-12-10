@@ -98,6 +98,10 @@ internal sealed partial class ShellWindow : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool ReconnectVisibleForTest => _reconnect.IsVisible;
 
+    /// <summary>自检用：编辑器与结果区之间的分割条，回读热区宽度与常态 / 悬停画刷。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal GridSplitter? ResultSplitterForTest => _resultSplitter;
+
     /// <summary>自检 / 截图用：直接往状态栏通道写一条反馈文案（不弹模态）。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal void SetStatusForTest(string message, bool error = false) => SetStatus(message, error);
