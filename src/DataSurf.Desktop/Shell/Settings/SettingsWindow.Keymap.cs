@@ -44,27 +44,12 @@ internal sealed partial class SettingsWindow
             _keymapRows.Children.Add(BuildKeymapRow(action));
         }
 
-        var reset = new Button
-        {
-            Content = Ui.T("Reset Keymap"),
-            MinWidth = 120,
-            Height = 32,
-            HorizontalAlignment = HorizontalAlignment.Left,
-        };
-        reset.Click += (_, _) =>
-        {
-            _draft.ShortcutOverrides.Clear();
-            RebuildKeymapRows();
-            MarkDirty();
-        };
-
         RefreshKeymapConflicts();
         return Page(
             Card(Ui.T("Mapping Scheme Card"),
                 RegisterRow(KeymapPageKey, Ui.T("Mapping Scheme"), scheme, "keymap",
                     new[] { "keymap", "scheme" })),
-            Card(Ui.T("Shortcuts Card"), _keymapConflictText, _keymapRows),
-            reset);
+            Card(Ui.T("Shortcuts Card"), _keymapConflictText, _keymapRows));
     }
 
     private Control BuildKeymapRow(KeymapAction action)
@@ -80,21 +65,7 @@ internal sealed partial class SettingsWindow
             FontSize = 12,
         };
         _shortcutBoxes[action.Id] = box;
-        box.TextChanged += (_, _) =>
-        {
-            var normalized = KeymapCatalog.Normalize(box.Text);
-            if (normalized.Length == 0)
-            {
-                _draft.ShortcutOverrides.Remove(action.Id);
-            }
-            else
-            {
-                _draft.ShortcutOverrides[action.Id] = normalized;
-            }
-
-            RefreshKeymapConflicts();
-            MarkDirty();
-        };
+        box.TextChanged += (_, _) => SyncShortcutOverride(action.Id, box);
 
         var badge = new Border
         {
@@ -133,17 +104,21 @@ internal sealed partial class SettingsWindow
         return grid;
     }
 
-    private void RebuildKeymapRows()
+    /// <summary>把快捷键文本归一化后写入草稿；空串移除覆盖，随后重算冲突并标记未保存。</summary>
+    private void SyncShortcutOverride(string actionId, TextBox box)
     {
-        _shortcutBoxes.Clear();
-        _conflictBadges.Clear();
-        _keymapRows.Children.Clear();
-        foreach (var action in KeymapCatalog.Actions)
+        var normalized = KeymapCatalog.Normalize(box.Text ?? string.Empty);
+        if (normalized.Length == 0)
         {
-            _keymapRows.Children.Add(BuildKeymapRow(action));
+            _draft.ShortcutOverrides.Remove(actionId);
+        }
+        else
+        {
+            _draft.ShortcutOverrides[actionId] = normalized;
         }
 
         RefreshKeymapConflicts();
+        MarkDirty();
     }
 
     private void RefreshKeymapConflicts()
@@ -179,4 +154,27 @@ internal sealed partial class SettingsWindow
         "vscode" => 2,
         _ => 0,
     };
+
+    /// <summary>自检钩子：按动作 id 写入快捷键并同步进草稿；产品代码不得调用。</summary>
+    internal void SetShortcutForTest(string actionId, string shortcut)
+    {
+        if (_shortcutBoxes.TryGetValue(actionId, out var box))
+        {
+            box.Text = shortcut;
+            SyncShortcutOverride(actionId, box);
+        }
+    }
+
+    /// <summary>自检钩子：回读动作当前快捷键文本；产品代码不得调用。</summary>
+    internal string? ShortcutForTest(string actionId) =>
+        _shortcutBoxes.TryGetValue(actionId, out var box) ? box.Text : null;
+
+    /// <summary>自检钩子：当前草稿下检出的全部冲突组合；产品代码不得调用。</summary>
+    internal IReadOnlyList<KeymapConflict> ConflictsForTest =>
+        KeymapCatalog.FindConflicts(KeymapCatalog.Actions
+            .Select(action => (action.Id, KeymapCatalog.Resolve(_draft.Keymap, action.Id, _draft.ShortcutOverrides))));
+
+    /// <summary>自检钩子：动作是否处于冲突徽标可见状态；产品代码不得调用。</summary>
+    internal bool IsConflictBadgeVisibleForTest(string actionId) =>
+        _conflictBadges.TryGetValue(actionId, out var badge) && badge.IsVisible;
 }
