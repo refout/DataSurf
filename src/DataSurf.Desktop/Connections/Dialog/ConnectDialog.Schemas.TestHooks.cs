@@ -30,6 +30,9 @@ internal sealed partial class ConnectDialog
     /// <summary>自检用：对象筛选器输入框。</summary>
     internal TextBox ObjectFilterFieldForTest => _objectFilter;
 
+    /// <summary>自检用：重新拉取当前库的架构列表并重建树（对标工具条刷新动作）。</summary>
+    internal void RefreshSchemasForTest() => _ = RefreshSchemasAsync();
+
     /// <summary>自检用：树过滤搜索框。</summary>
     internal TextBox? SchemaSearchForTest => _schemaSearch;
 
@@ -148,4 +151,22 @@ internal sealed partial class ConnectDialog
             node.CheckState,
             node.IsExpanded,
             node.Children.Count);
+
+    /// <summary>自检用：当前驱动是否提供按架构勾选。</summary>
+    internal bool SupportsSchemaSelectionForTest => SupportsSchemaSelection;
+
+    /// <summary>自检用：不支持架构勾选时的只读提示块。</summary>
+    internal TextBlock? SchemaUnavailableHintForTest => _schemaUnavailableHint;
+
+    /// <summary>自检用：架构工具条是否可见。</summary>
+    internal bool SchemaToolbarVisibleForTest => _schemaToolbar?.IsVisible == true;
+
+    /// <summary>自检用：架构树宿主是否可见。</summary>
+    internal bool SchemaTreeHostVisibleForTest => _schemaTreeHost?.IsVisible == true;
+
+    /// <summary>自检用：架构模式行是否可用。</summary>
+    internal bool SchemaPatternRowEnabledForTest => _patternRow?.IsEnabled != false;
+
+    /// <summary>自检用：对象筛选器行是否可用。</summary>
+    internal bool SchemaFilterRowEnabledForTest => _filterRow?.IsEnabled != false;
 }

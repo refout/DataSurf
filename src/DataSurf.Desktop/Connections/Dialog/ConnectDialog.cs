@@ -410,6 +410,7 @@ internal sealed partial class ConnectDialog : Window
             UpdateTitle();
             RefreshDriverRow();
             RefreshAdvanced();
+            ApplySchemaAvailability();
             MarkDirty();
         };
         _authMethod.SelectionChanged += (_, _) => MarkDirty();

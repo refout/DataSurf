@@ -44,6 +44,27 @@ public sealed class DialogSettingsTests : IDisposable
     }
 
     [Fact]
+    public void SchemaPatternAndObjectFilter_SurviveSaveAndReload()
+    {
+        var store = new ConnectionStore(_directory);
+        store.Save(new SavedConnection(
+            "c-pattern",
+            "模式筛选库",
+            "postgres",
+            "Host=localhost;Database=probe",
+            SchemasPattern: "public,orders",
+            ObjectFilter: "active"));
+
+        var stored = Assert.Single(store.List());
+        Assert.Equal("public,orders", stored.SchemasPattern);
+        Assert.Equal("active", stored.ObjectFilter);
+
+        var profile = store.ToProfile("模式筛选库");
+        Assert.Equal("public,orders", profile.SchemasPattern);
+        Assert.Equal("active", profile.ObjectFilter);
+    }
+
+    [Fact]
     public void LegacyEntryWithoutNewFieldsDefaultsToNull()
     {
         Directory.CreateDirectory(_directory);

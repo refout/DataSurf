@@ -4143,6 +4143,9 @@
   <data name="Schemas Empty">
     <value>当前连接没有可读取的模式列表。</value>
   </data>
+  <data name="Schemas Unsupported Hint">
+    <value>该驱动不提供按架构勾选，结构树展示其全部命名空间。</value>
+  </data>
   <data name="Connect Dialog Data Source">
     <value>数据源</value>
   </data>
