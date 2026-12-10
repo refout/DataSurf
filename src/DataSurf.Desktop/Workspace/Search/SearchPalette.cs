@@ -45,6 +45,7 @@ internal sealed partial class SearchPalette : Border
         Background = Palette.SurfaceAlt;
         BorderBrush = Palette.Border;
         BorderThickness = new Thickness(1);
+        SplitterStyles.ApplyOverlay(this);
 
         _query.PlaceholderText = Ui.T("Search Placeholder");
         _query.Margin = new Thickness(10, 10, 10, 6);

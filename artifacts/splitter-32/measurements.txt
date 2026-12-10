@@ -1,0 +1,48 @@
+DataSurf splitter hover & overlay corner/shadow pixel measurements (#32)
+Source: real offscreen RenderTargetBitmap PNGs in this directory.
+Theme: dark. Colors mapped to existing Palette brushes; sizes to Tokens; no invented values.
+
+state=normal (splitter-normal)
+  source=splitter-normal.png  size=400x16
+  sample pixel @(200,2): rgb(47, 49, 54) #2F3136 A=255
+  measured band background: #2F3136
+  expected background: #2F3136
+  background match: PASS
+  measured hot-zone band_height_px=4 (rows 0-3)
+  expected hot-zone >= 4px; match: PASS
+
+state=hover (splitter-hover)
+  source=splitter-hover.png  size=400x16
+  sample pixel @(200,2): rgb(35, 37, 40) #232528 A=255
+  measured band background: #232528
+  expected background: #232528
+  background match: PASS
+  measured hot-zone band_height_px=4 (rows 0-3)
+  expected hot-zone >= 4px; match: PASS
+
+overlay=search overlay (overlay-search)
+  source=overlay-search.png  size=560x180
+  body bbox: (0, 559, 0, 85)
+  dominant body color: #1E1F23
+  expected body: #1E1F23
+  body match: PASS
+  corner (0,0): rgb(0, 0, 0) #000000 A=5
+  corner cut proxy: first opaque x on top row=3, first opaque y on left col=3; first full-opaque x=5, y=5
+  expected radius=4px; corner match: PASS
+  shadow outer band pixels=0 max_alpha=0  -> 待采集: detached offscreen RenderTargetBitmap clips the outer projection to control bounds; shadow parameters are locked by SplitterStylesHeadlessTests property readback (offsetY=4, blur=12, color=black A=90). Real in-window capture deferred.
+
+overlay=switcher overlay (overlay-switcher)
+  source=overlay-switcher.png  size=560x180
+  body bbox: (0, 559, 0, 32)
+  dominant body color: #1E1F23
+  expected body: #1E1F23
+  body match: PASS
+  corner (0,0): rgb(0, 0, 0) #000000 A=5
+  corner cut proxy: first opaque x on top row=3, first opaque y on left col=3; first full-opaque x=5, y=5
+  expected radius=4px; corner match: PASS
+  shadow outer band pixels=0 max_alpha=0  -> 待采集: detached offscreen RenderTargetBitmap clips the outer projection to control bounds; shadow parameters are locked by SplitterStylesHeadlessTests property readback (offsetY=4, blur=12, color=black A=90). Real in-window capture deferred.
+
+Splitter styles locked by headless tests:
+  SplitterStyles.HotZone=4 (Tokens.Space2); OverlayRadius=4 (Tokens.RadiusBrand)
+  Shadow: OffsetY=Tokens.Space2=4, Blur=Tokens.Space5=12, Color=black A=90 (same tier as QuickDocPanel).
+overall pixel gate: PARTIAL (see 待采集 lines)
