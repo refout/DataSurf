@@ -12,7 +12,10 @@ namespace DataSurf.Ui.Headless.Tests;
 /// <summary>
 /// 列头排序指示槽无头回归：单键只画方向箭头、不画级别号；多键按 ORDER BY 位置标 1、2；
 /// 清除排序后箭头与级别号一起退回未排序占位。间距 / 字号的像素级复核不在无头环境做，挂待实拍。
+/// 本类读 ResultGridView 缩放派生的列头静态字号，挂进不并行的静态口径集合
+/// （见 <see cref="ShellWindowStaticStateCollection"/>），避免与外壳构造用例互相踩状态。
 /// </summary>
+[Collection(ShellWindowStaticStateCollection.Name)]
 public sealed class ResultGridViewSortMarkerHeadlessTests
 {
     private static QueryResult SampleResult() => new(

@@ -18,7 +18,10 @@ namespace DataSurf.Ui.Headless.Tests;
 /// 编辑器上方工具条无头回归：整行固定 32px 高，数据源胶囊/事务键 24px 上下各 4px，
 /// 左侧图标墨迹中心线与胶囊中心线对齐。测量结果写入 artifacts/toolbar-32/measure.json，
 /// 供离屏示意绘制与 parity 取证使用。
+/// 本类构造外壳，外壳构造会改写进程级静态口径，挂进不并行的静态口径集合
+/// （见 <see cref="ShellWindowStaticStateCollection"/>）。
 /// </summary>
+[Collection(ShellWindowStaticStateCollection.Name)]
 public sealed class ToolbarRowHeadlessTests
 {
     private const double RowHeight = 32;

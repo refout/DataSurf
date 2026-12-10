@@ -12,7 +12,10 @@ namespace DataSurf.Ui.Headless.Tests;
 /// <summary>
 /// IDE 缩放无头回归：网格行高、表头、类型字形字号、排序级别号字号、列宽估算与结构树行高
 /// 全部按「基值 × 系数」重排版；字号与行高同比例放大，比例不劣化。
+/// 本类改写 ResultGridView/SchemaTree 进程级缩放静态，用例结束后恢复原值，
+/// 并挂进不并行的静态口径集合（见 <see cref="ShellWindowStaticStateCollection"/>）。
 /// </summary>
+[Collection(ShellWindowStaticStateCollection.Name)]
 public sealed class ResultGridViewZoomHeadlessTests
 {
     private static QueryResult SampleResult() => new(
@@ -92,12 +95,20 @@ public sealed class ResultGridViewZoomHeadlessTests
         var snapshot = await session.Dispatch(
             () =>
             {
+                var restoreZoom = ResultGridView.ZoomPercent;
                 ResultGridView.ZoomPercent = percent;
                 var window = new Window();
-                var grid = HostInWindow(window);
-                grid.SortOrders = new[] { ("id", false), ("name", false) };
-                grid.SetResult(SampleResult());
-                return CaptureGrid(grid);
+                try
+                {
+                    var grid = HostInWindow(window);
+                    grid.SortOrders = new[] { ("id", false), ("name", false) };
+                    grid.SetResult(SampleResult());
+                    return CaptureGrid(grid);
+                }
+                finally
+                {
+                    ResultGridView.ZoomPercent = restoreZoom;
+                }
             },
             CancellationToken.None);
 
@@ -118,11 +129,19 @@ public sealed class ResultGridViewZoomHeadlessTests
             var snapshot = await session.Dispatch(
                 () =>
                 {
+                    var restoreZoom = ResultGridView.ZoomPercent;
                     ResultGridView.ZoomPercent = percent;
                     var window = new Window();
-                    var grid = HostInWindow(window);
-                    grid.SetResult(SampleResult());
-                    return CaptureGrid(grid);
+                    try
+                    {
+                        var grid = HostInWindow(window);
+                        grid.SetResult(SampleResult());
+                        return CaptureGrid(grid);
+                    }
+                    finally
+                    {
+                        ResultGridView.ZoomPercent = restoreZoom;
+                    }
                 },
                 CancellationToken.None);
 
@@ -154,9 +173,17 @@ public sealed class ResultGridViewZoomHeadlessTests
         var snapshot = await session.Dispatch(
             () =>
             {
+                var restoreZoom = SchemaTree.ZoomPercent;
                 SchemaTree.ZoomPercent = percent;
-                var tree = new SchemaTree(_ => { }, (_, _) => { }, _ => Task.CompletedTask, _ => { });
-                return CaptureTree(tree);
+                try
+                {
+                    var tree = new SchemaTree(_ => { }, (_, _) => { }, _ => Task.CompletedTask, _ => { });
+                    return CaptureTree(tree);
+                }
+                finally
+                {
+                    SchemaTree.ZoomPercent = restoreZoom;
+                }
             },
             CancellationToken.None);
 

@@ -6,7 +6,10 @@ namespace DataSurf.Ui.Headless.Tests;
 /// <summary>
 /// 网格出口对 PG timetz 的类型名投影，以及显示时区设置对带偏移值的边界回归。
 /// 走共享 headless 调度线程，避免在 xUnit 池线程上裸建控件触发跨线程校验。
+/// 本类改写 ResultGridView 进程级静态格式 / 时区口径，挂进不并行的静态口径集合
+/// （见 <see cref="ShellWindowStaticStateCollection"/>）。
 /// </summary>
+[Collection(ShellWindowStaticStateCollection.Name)]
 public sealed class GridTimetzZoneHeadlessTests
 {
     [Fact]

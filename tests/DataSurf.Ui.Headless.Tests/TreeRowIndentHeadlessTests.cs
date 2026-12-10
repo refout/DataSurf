@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using DataSurf.Core.Settings;
 using DataSurf.Desktop.Schema.Tree;
 
 namespace DataSurf.Ui.Headless.Tests;
@@ -12,7 +13,11 @@ namespace DataSurf.Ui.Headless.Tests;
 /// <summary>
 /// 结构树层级缩进回归：箭头、图标、文本作为整体按层级右移，每级净位移 18±1px；
 /// 同层箭头—图标间距不随层级增大；行背景 Border 仍整行铺满（X=0、宽度等于面板）。
+/// 本类读 SchemaTree 进程级缩放静态换算的行高，用例内钉回默认缩放并恢复原值，
+/// 并挂进不并行的静态口径集合（见 <see cref="ShellWindowStaticStateCollection"/>），
+/// 避免与外壳构造 / 缩放用例互相踩状态。
 /// </summary>
+[Collection(ShellWindowStaticStateCollection.Name)]
 public sealed class TreeRowIndentHeadlessTests
 {
     private const double PanelWidth = 300;
@@ -20,13 +25,28 @@ public sealed class TreeRowIndentHeadlessTests
     private static SchemaTree NewTree() =>
         new(_ => { }, (_, _) => { }, _ => Task.CompletedTask, _ => { });
 
+    /// <summary>把树缩放静态钉回默认比例执行 <paramref name="action"/>，结束后恢复原值，保证与执行顺序无关。</summary>
+    private static T WithDefaultTreeZoom<T>(Func<T> action)
+    {
+        var restoreZoom = SchemaTree.ZoomPercent;
+        SchemaTree.ZoomPercent = UiScale.DefaultPercent;
+        try
+        {
+            return action();
+        }
+        finally
+        {
+            SchemaTree.ZoomPercent = restoreZoom;
+        }
+    }
+
     private sealed record RowGeometry(int Level, double ArrowX, double IconX, double TextX, double MinHeight);
 
     [Fact]
     public async Task IndentShiftsArrowIconTextTogether_PerLevelEighteen()
     {
         var rows = await HeadlessFixture.Session.Dispatch(
-            () =>
+            () => WithDefaultTreeZoom(() =>
             {
                 EnsureTheme();
                 var tree = NewTree();
@@ -51,7 +71,7 @@ public sealed class TreeRowIndentHeadlessTests
                     MeasureRow(child, window),
                     MeasureRow(grandchild, window),
                 };
-            },
+            }),
             CancellationToken.None);
 
         Assert.Equal(3, rows.Length);

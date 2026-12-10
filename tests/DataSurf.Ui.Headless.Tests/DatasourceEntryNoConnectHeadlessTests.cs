@@ -11,7 +11,10 @@ namespace DataSurf.Ui.Headless.Tests;
 /// <summary>
 /// 数据源入口不再要求先连接：临时连接无对应已保存数据源时，
 /// 打开另存对话框并按当前参数预填，不产生错误状态。
+/// 本类构造外壳，外壳构造会改写进程级静态口径，挂进不并行的静态口径集合
+/// （见 <see cref="ShellWindowStaticStateCollection"/>）。
 /// </summary>
+[Collection(ShellWindowStaticStateCollection.Name)]
 public sealed class DatasourceEntryNoConnectHeadlessTests
 {
     [Fact]

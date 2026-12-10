@@ -11,7 +11,10 @@ namespace DataSurf.Ui.Headless.Tests;
 /// <summary>
 /// 结构树行背景整行铺满回归：背景 Border 左右到面板边界，不留白缝；层级缩进只作用于内层标题列。
 /// 缩放改变行高后铺满关系保持；过滤框与树顶之间保留非零垂直间距。
+/// 本类改写 SchemaTree 进程级缩放静态，用例结束后恢复原值，
+/// 并挂进不并行的静态口径集合（见 <see cref="ShellWindowStaticStateCollection"/>）。
 /// </summary>
+[Collection(ShellWindowStaticStateCollection.Name)]
 public sealed class TreeRowHighlightFullBleedHeadlessTests
 {
     private const double PanelWidth = 300;
@@ -67,13 +70,21 @@ public sealed class TreeRowHighlightFullBleedHeadlessTests
             () =>
             {
                 EnsureTheme();
+                var restoreZoom = SchemaTree.ZoomPercent;
                 SchemaTree.ZoomPercent = percent;
-                var tree = NewTree();
-                var node = tree.DebugNodeForTest("users");
-                tree.View.Items.Add(node);
+                try
+                {
+                    var tree = NewTree();
+                    var node = tree.DebugNodeForTest("users");
+                    tree.View.Items.Add(node);
 
-                var geometry = ArrangeAndMeasure(tree, node);
-                return (node.MinHeight, geometry.X, geometry.Width);
+                    var geometry = ArrangeAndMeasure(tree, node);
+                    return (node.MinHeight, geometry.X, geometry.Width);
+                }
+                finally
+                {
+                    SchemaTree.ZoomPercent = restoreZoom;
+                }
             },
             CancellationToken.None);
 

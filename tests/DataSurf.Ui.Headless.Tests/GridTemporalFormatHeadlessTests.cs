@@ -8,7 +8,10 @@ namespace DataSurf.Ui.Headless.Tests;
 /// 网格单元格日期时间格式化出口回归：自定义模式生效，非法 / 空模式回退默认，
 /// 非时间值保持原渲染。出口在 <see cref="ResultGridView"/> 静态格式化开关上，
 /// 走共享 headless 调度线程，避免在 xUnit 池线程上裸建控件触发跨线程校验。
+/// 本类改写 ResultGridView 进程级静态格式 / 时区口径，挂进不并行的静态口径集合
+/// （见 <see cref="ShellWindowStaticStateCollection"/>），避免与外壳构造用例互相踩状态。
 /// </summary>
+[Collection(ShellWindowStaticStateCollection.Name)]
 public sealed class GridTemporalFormatHeadlessTests
 {
     [Fact]

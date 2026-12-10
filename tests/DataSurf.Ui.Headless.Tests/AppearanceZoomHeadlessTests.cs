@@ -7,7 +7,10 @@ using DataSurf.Desktop.Shell.Chrome;
 
 namespace DataSurf.Ui.Headless.Tests;
 
-/// <summary>外观页 IDE 缩放下拉：四档选项与顺序、选中值回写草稿。</summary>
+/// <summary>外观页 IDE 缩放下拉：四档选项与顺序、选中值回写草稿。
+/// 本类构造外壳，外壳构造会改写 ResultGridView/SchemaTree 进程级静态口径，
+/// 挂进不并行的静态口径集合（见 <see cref="ShellWindowStaticStateCollection"/>）。</summary>
+[Collection(ShellWindowStaticStateCollection.Name)]
 public sealed class AppearanceZoomHeadlessTests
 {
     [Fact]

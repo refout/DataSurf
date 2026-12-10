@@ -10,7 +10,10 @@ namespace DataSurf.Ui.Headless.Tests;
 /// <summary>
 /// 折叠开关即时生效：设置保存走 ApplySettings 后，按 FoldingEnabled 当场装/卸折叠边栏，
 /// 不再等重开文档或诊断定时器。
+/// 本类构造外壳，外壳构造会改写进程级静态口径，挂进不并行的静态口径集合
+/// （见 <see cref="ShellWindowStaticStateCollection"/>）。
 /// </summary>
+[Collection(ShellWindowStaticStateCollection.Name)]
 public sealed class EditorFoldingApplyHeadlessTests
 {
     private const string FoldableSql = "select 1;\nbegin\n  select 2;\nend;\n";

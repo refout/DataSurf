@@ -16,7 +16,10 @@ namespace DataSurf.Ui.Headless.Tests;
 /// 列头排序标记 / 筛选漏斗无头回归：图标一律走 FluentIcons 控件，方框尺寸不超过列名文字；
 /// 单键只画箭头、双键级别号跟随列名字号；最小列宽下列名优先截断，图标不被压扁或越界。
 /// 字符 / 手绘几何不得回退，源码禁字扫描在 <see cref="源码不含字符或三角字形充当图标"/>。
+/// 本类读 ResultGridView 缩放派生的列头静态尺寸，挂进不并行的静态口径集合
+/// （见 <see cref="ShellWindowStaticStateCollection"/>），避免与外壳构造用例互相踩状态。
 /// </summary>
+[Collection(ShellWindowStaticStateCollection.Name)]
 public sealed class ResultGridViewHeaderIconHeadlessTests
 {
     private static readonly char[] TriangleGlyphs = ['▲', '▼', '▽', '△', '▴', '▵', '▾', '▿'];

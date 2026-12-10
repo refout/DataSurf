@@ -15,7 +15,10 @@ namespace DataSurf.Ui.Headless.Tests;
 /// 真实像素墨迹外接框（bbox）需在可运行宿主的自检里离屏出图后由
 /// <c>tools/measure_header_icon_ink.py</c> 回读；无头会话默认用存根绘图后端，
 /// 不承载真实字形栅格化，故这里只做装配与尺寸口径断言，不读控件 Width/Height 充当墨迹证据。
+/// 本类读 ResultGridView 缩放派生的列头静态尺寸，挂进不并行的静态口径集合
+/// （见 <see cref="ShellWindowStaticStateCollection"/>）。
 /// </summary>
+[Collection(ShellWindowStaticStateCollection.Name)]
 public sealed class ResultGridViewHeaderIconInkHeadlessTests
 {
     private static QueryResult SampleResult() => new(
