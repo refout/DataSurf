@@ -128,6 +128,10 @@ internal sealed partial class ConnectDialog : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal TextBox JdbcUrlFieldForTest => _jdbcUrl;
 
+    /// <summary>自检用：Options 页只读连接勾选框。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal CheckBox ReadOnlyForTest => _readOnly;
+
     /// <summary>自检用：库名下拉当前候选。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal IReadOnlyList<string> DatabaseItemsForTest =>
