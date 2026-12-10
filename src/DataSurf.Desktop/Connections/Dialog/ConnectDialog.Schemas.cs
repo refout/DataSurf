@@ -167,7 +167,7 @@ internal sealed partial class ConnectDialog
             VerticalAlignment = VerticalAlignment.Center,
             PlaceholderText = string.Empty,
         };
-        var magnifier = Icons.View("search", 14, Palette.Faint);
+        var magnifier = Icons.View("search", Tokens.IconSize, Palette.Faint);
         var searchHost = new DockPanel { HorizontalAlignment = HorizontalAlignment.Right, Width = 220 };
         DockPanel.SetDock(magnifier, Dock.Left);
         searchHost.Children.Add(magnifier);
@@ -462,7 +462,7 @@ internal sealed partial class ConnectDialog
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
             Padding = new Thickness(0),
-            Content = Icons.View(node.IsExpanded ? "chevron-down" : "chevron-right", 14, Palette.Faint),
+            Content = Icons.View(node.IsExpanded ? "chevron-down" : "chevron-right", Tokens.IconSize, Palette.Faint),
             IsVisible = node.HasChildren || node.Kind == SchemaNodeKind.Database,
             IsChecked = node.IsExpanded,
         };
@@ -696,7 +696,7 @@ internal sealed partial class ConnectDialog
 
         var expand = new Button
         {
-            Content = Icons.View("expand-all", 14, Palette.Muted),
+            Content = Icons.View("expand-all", Tokens.IconSize, Palette.Muted),
             Width = 32,
             Height = 32,
             VerticalAlignment = VerticalAlignment.Center,
