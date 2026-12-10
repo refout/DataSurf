@@ -8,8 +8,19 @@ namespace DataSurf.Core.Editing;
 /// </summary>
 public sealed record PlannedDelete(string Sql, IReadOnlyList<object?> Parameters);
 
+/// <summary>按主键值生成参数化 DELETE 语句；条件值全部绑定参数，不拼接用户输入。</summary>
 public static class DeletePlanner
 {
+    /// <summary>
+    /// 根据表结构与原主键值规划一条删除语句。
+    /// </summary>
+    /// <param name="schema">所在模式，可为空。</param>
+    /// <param name="table">表名。</param>
+    /// <param name="columns">表列元数据，用于识别主键列。</param>
+    /// <param name="originalValues">待删行的原始值，按键名取主键值。</param>
+    /// <param name="style">参数占位符风格。</param>
+    /// <returns>含 SQL 文本与绑定参数的删除计划。</returns>
+    /// <exception cref="ProviderException">表无主键，或缺少某个主键值。</exception>
     public static PlannedDelete Plan(
         string schema,
         string table,

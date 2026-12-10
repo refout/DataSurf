@@ -11,6 +11,9 @@ namespace DataSurf.Core.Export;
 /// </summary>
 public static class ResultWriter
 {
+    /// <summary>把结果集格式化为 RFC 4180 口径的 CSV 文本，NULL 写成可识别的占位符。</summary>
+    /// <param name="result">待导出的查询结果。</param>
+    /// <returns>CSV 字符串。</returns>
     public static string ToCsv(QueryResult result)
     {
         using var writer = new StringWriter(CultureInfo.InvariantCulture);
@@ -28,6 +31,9 @@ public static class ResultWriter
         }
     }
 
+    /// <summary>把结果集格式化为缩进 JSON，保留列名、类型、行值、影响行数与是否被截断。</summary>
+    /// <param name="result">待导出的查询结果。</param>
+    /// <returns>UTF-8 JSON 字符串。</returns>
     public static string ToJson(QueryResult result)
     {
         using var stream = new MemoryStream();
@@ -102,6 +108,9 @@ public static class ResultWriter
         }
     }
 
+    /// <summary>把标识符按双引号口径引用，内部双引号翻倍转义。</summary>
+    /// <param name="identifier">原始标识符。</param>
+    /// <returns>加引号后的限定片段。</returns>
     public static string Quote(string identifier) => '"' + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + '"';
 
     private static string EscapeCsv(string text) =>

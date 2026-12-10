@@ -8,12 +8,25 @@ public static class GridQueryBuilder
     /// <summary>条件运算符；<see cref="Like"/> 由调用方把通配符包进值字面量。</summary>
     public enum FilterOperator
     {
+        /// <summary>等于。</summary>
         Equal,
+
+        /// <summary>不等于。</summary>
         NotEqual,
+
+        /// <summary>模式匹配，值需自行包裹通配符。</summary>
         Like,
+
+        /// <summary>大于。</summary>
         GreaterThan,
+
+        /// <summary>小于。</summary>
         LessThan,
+
+        /// <summary>大于等于。</summary>
         GreaterOrEqual,
+
+        /// <summary>小于等于。</summary>
         LessOrEqual,
     }
 

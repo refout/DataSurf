@@ -17,6 +17,13 @@ public sealed record HistoryEntry(
     long DurationMs,
     int Rows)
 {
+    /// <summary>构造一条成功执行的记录。</summary>
+    /// <param name="connection">连接名称。</param>
+    /// <param name="provider">提供方标识。</param>
+    /// <param name="sql">执行的语句原文。</param>
+    /// <param name="duration">执行耗时。</param>
+    /// <param name="rows">返回或影响的行数。</param>
+    /// <returns>标记为成功的历史记录。</returns>
     public static HistoryEntry Success(
         string connection,
         string provider,
@@ -34,6 +41,13 @@ public sealed record HistoryEntry(
             (long)duration.TotalMilliseconds,
             rows);
 
+    /// <summary>构造一条失败执行的记录。</summary>
+    /// <param name="connection">连接名称。</param>
+    /// <param name="provider">提供方标识。</param>
+    /// <param name="sql">执行的语句原文。</param>
+    /// <param name="duration">执行到失败为止的耗时。</param>
+    /// <param name="error">失败原因。</param>
+    /// <returns>标记为失败并带错误信息的历史记录。</returns>
     public static HistoryEntry Failure(
         string connection,
         string provider,
@@ -57,12 +71,16 @@ public sealed record HistoryEntry(
 /// </summary>
 public sealed class QueryHistoryStore
 {
+    /// <summary>默认保留的历史记录条数上限，超出后淘汰最旧记录。</summary>
     public const int DefaultLimit = 200;
 
     private readonly object _gate = new();
     private readonly string? _path;
     private readonly List<HistoryEntry> _entries = new();
 
+    /// <summary>从指定持久化文件载入历史；路径为空时只在内存中保留。</summary>
+    /// <param name="path">历史 JSON 文件路径，可为空。</param>
+    /// <param name="limit">保留条数上限，小于 1 时按 1 处理。</param>
     public QueryHistoryStore(string? path, int limit = DefaultLimit)
     {
         _path = path;
@@ -70,19 +88,23 @@ public sealed class QueryHistoryStore
         Load();
     }
 
+    /// <summary>按默认目录初始化的单例历史存储。</summary>
     public static QueryHistoryStore Default { get; } =
         new(Path.Combine(ConnectionStore.DefaultDirectory(), "history.json"));
 
     /// <summary>关闭后不再新增，既有记录仍可查看。</summary>
     public bool Enabled { get; set; } = true;
 
+    /// <summary>保留条数上限。</summary>
     public int Limit { get; }
 
     /// <summary>最近一次落盘失败的原因；成功写入后清空。</summary>
     public string? LastWriteError { get; private set; }
 
+    /// <summary>持久化文件路径；内存模式下为空。</summary>
     public string? FilePath => _path;
 
+    /// <summary>当前已存记录条数。</summary>
     public int Count
     {
         get
@@ -94,6 +116,7 @@ public sealed class QueryHistoryStore
         }
     }
 
+    /// <summary>复制当前全部记录的快照，新的在前；后续变更不影响返回结果。</summary>
     public IReadOnlyList<HistoryEntry> Snapshot()
     {
         lock (_gate)
@@ -102,6 +125,8 @@ public sealed class QueryHistoryStore
         }
     }
 
+    /// <summary>把新记录插到最前，超上限时淘汰最旧记录；存储被关闭时直接忽略。</summary>
+    /// <param name="entry">要追加的执行记录。</param>
     public void Add(HistoryEntry entry)
     {
         ArgumentNullException.ThrowIfNull(entry);
@@ -149,6 +174,9 @@ public sealed class QueryHistoryStore
         }
     }
 
+    /// <summary>按记录标识删除一条历史；实际删除后回写持久化文件。</summary>
+    /// <param name="id">记录标识。</param>
+    /// <returns>存在并已删除返回 <see langword="true"/>；未找到返回 <see langword="false"/>。</returns>
     public bool Remove(string id)
     {
         lock (_gate)

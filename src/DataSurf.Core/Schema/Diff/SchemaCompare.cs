@@ -10,13 +10,25 @@ public sealed record TableSnapshot(
     IReadOnlyList<ColumnInfo> Columns,
     IReadOnlyList<IndexInfo> Indexes);
 
+/// <summary>结构差异的归属方向。</summary>
 public enum SchemaDiffKind
 {
+    /// <summary>仅左侧库存在。</summary>
     LeftOnly,
+
+    /// <summary>仅右侧库存在。</summary>
     RightOnly,
+
+    /// <summary>两侧都存在，但列或索引状态不同。</summary>
     Changed,
 }
 
+/// <summary>两侧库之间的一条结构差异：所属模式、对象名、对象类别、方向与明细说明。</summary>
+/// <param name="Schema">对象所在模式。</param>
+/// <param name="Object">对象名。</param>
+/// <param name="Kind">对象类别，如表、列、索引。</param>
+/// <param name="Direction">差异归属方向。</param>
+/// <param name="Details">逐条差异说明。</param>
 public sealed record SchemaDifference(
     string Schema,
     string Object,
@@ -30,6 +42,10 @@ public sealed record SchemaDifference(
 /// </summary>
 public static class SchemaCompare
 {
+    /// <summary>遍历会话可见的模式与表，抓取列与索引，组成一侧库的结构快照。</summary>
+    /// <param name="session">已连接的数据库会话。</param>
+    /// <param name="cancellationToken">取消抓取的令牌。</param>
+    /// <returns>表结构快照清单。</returns>
     public static async Task<IReadOnlyList<TableSnapshot>> SnapshotAsync(
         IDbSession session,
         CancellationToken cancellationToken)
@@ -50,6 +66,13 @@ public static class SchemaCompare
         return result;
     }
 
+    /// <summary>
+    /// 比较两侧表快照，产出差异清单与“从左侧补到右侧”的脚本；不生成删除语句，也不执行。
+    /// </summary>
+    /// <param name="left">左侧库快照。</param>
+    /// <param name="right">右侧库快照。</param>
+    /// <param name="providerId">提供方标识，决定类型修改语句是否可用。</param>
+    /// <returns>差异清单与补全脚本文本。</returns>
     public static (IReadOnlyList<SchemaDifference> Differences, string Script) Compare(
         IReadOnlyList<TableSnapshot> left,
         IReadOnlyList<TableSnapshot> right,

@@ -23,16 +23,27 @@ public sealed class DatabaseCatalog
         Types = types;
     }
 
+    /// <summary>pg_proc 中读到的函数与过程条目。</summary>
     public IReadOnlyList<CatalogItem> Functions { get; }
 
+    /// <summary>pg_settings 中读到的服务器配置项。</summary>
     public IReadOnlyList<CatalogItem> Settings { get; }
 
+    /// <summary>pg_collation 中读到的排序规则。</summary>
     public IReadOnlyList<CatalogItem> Collations { get; }
 
+    /// <summary>pg_type 中读到的数据类型。</summary>
     public IReadOnlyList<CatalogItem> Types { get; }
 
+    /// <summary>四类条目合计条数。</summary>
     public int Total => Functions.Count + Settings.Count + Collations.Count + Types.Count;
 
+    /// <summary>
+    /// 通过指定会话查询 pg_catalog，一次性读出函数、设置、排序规则与类型并组装成本快照。
+    /// </summary>
+    /// <param name="session">已连接的会话。</param>
+    /// <param name="cancellationToken">取消查询的令牌。</param>
+    /// <returns>填充完毕的服务器目录快照。</returns>
     public static async Task<DatabaseCatalog> LoadPostgresAsync(IDbSession session, CancellationToken cancellationToken)
     {
         var functions = await ReadAsync(session, FunctionsSql, cancellationToken);

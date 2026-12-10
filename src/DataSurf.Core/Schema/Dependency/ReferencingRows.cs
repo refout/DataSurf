@@ -80,6 +80,9 @@ public static class ReferencingRows
         order by m.name, p.id, p.seq
         """;
 
+    /// <summary>把目录查询结果按外键约束分组，还原成子表、子列与被引用父列清单。</summary>
+    /// <param name="result">目录查询返回的结果集。</param>
+    /// <returns>按模式、表名、约束名排序的反向外键清单；列数不足时返回空。</returns>
     public static IReadOnlyList<ReferencingForeignKey> Parse(QueryResult result)
     {
         if (result.Columns.Count < 6)
@@ -156,6 +159,9 @@ public static class ReferencingRows
         return dialect.Page(body, limit, 0) + ";";
     }
 
+    /// <summary>生成外键在界面上的展示标签：模式.表 (子列) · 约束名。</summary>
+    /// <param name="foreignKey">反向外键描述。</param>
+    /// <returns>可读标签文本。</returns>
     public static string Label(ReferencingForeignKey foreignKey) =>
         foreignKey.Schema + "." + foreignKey.Table + " (" + string.Join(", ", foreignKey.Columns) + ") · " + foreignKey.Name;
 }

@@ -12,6 +12,7 @@ public sealed record EditorHistoryEntry(string Id, DateTimeOffset At, string Sou
 /// </summary>
 public sealed class EditorHistoryStore
 {
+    /// <summary>每个文档来源默认保留的快照条数，超出后淘汰最旧快照。</summary>
     public const int DefaultLimitPerSource = 50;
 
     private readonly object _gate = new();
@@ -19,6 +20,9 @@ public sealed class EditorHistoryStore
     private readonly List<EditorHistoryEntry> _entries = new();
     private readonly int _limitPerSource;
 
+    /// <summary>从指定持久化文件载入历史；路径为空时只在内存中保留。</summary>
+    /// <param name="path">历史 JSON 文件路径，可为空。</param>
+    /// <param name="limitPerSource">每个来源保留条数，小于 1 时按 1 处理。</param>
     public EditorHistoryStore(string? path, int limitPerSource = DefaultLimitPerSource)
     {
         _path = path;
@@ -26,9 +30,11 @@ public sealed class EditorHistoryStore
         Load();
     }
 
+    /// <summary>按默认目录初始化的单例历史存储。</summary>
     public static EditorHistoryStore Default { get; } =
         new(Path.Combine(ConnectionStore.DefaultDirectory(), "editor-history.json"));
 
+    /// <summary>持久化文件路径；内存模式下为空。</summary>
     public string? FilePath => _path;
 
     /// <summary>指定来源的快照，新的在前。</summary>

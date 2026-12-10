@@ -3,11 +3,19 @@ using System.Text.RegularExpressions;
 
 namespace DataSurf.Core.Diagnostics;
 
+/// <summary>日志严重级别，数值越小越详细；低于 <see cref="Log.MinLevel"/> 的记录不落盘。</summary>
 public enum LogLevel
 {
+    /// <summary>排错用的细粒度事件，默认级别下被过滤。</summary>
     Debug,
+
+    /// <summary>常规运行事件，默认落盘级别。</summary>
     Info,
+
+    /// <summary>不影响主流程但需要留意的异常情况。</summary>
     Warn,
+
+    /// <summary>出错或失败事件。</summary>
     Error,
 }
 
@@ -34,6 +42,7 @@ public static class Log
             _ => LogLevel.Info,
         };
 
+    /// <summary>按天落盘的日志目录；首次访问时创建。</summary>
     public static string Folder => _folder ??= EnsureFolder();
 
     /// <summary>清过期文件；程序启动时调一次。</summary>
@@ -64,6 +73,11 @@ public static class Log
         }
     }
 
+    /// <summary>记录一条常规运行事件。</summary>
+    /// <param name="module">产生事件的模块名。</param>
+    /// <param name="event">事件标识。</param>
+    /// <param name="elapsedMs">耗时（毫秒），为 0 时不写耗时字段。</param>
+    /// <param name="detail">附加细节，落盘前会做密码类脱敏。</param>
     public static void Info(string module, string @event, double elapsedMs = 0, string? detail = null) =>
         Write(LogLevel.Info, module, @event, elapsedMs, detail);
 
@@ -71,9 +85,17 @@ public static class Log
     public static void Debug(string module, string @event, double elapsedMs = 0, string? detail = null) =>
         Write(LogLevel.Debug, module, @event, elapsedMs, detail);
 
+    /// <summary>记录一条需要留意但主流程未中断的告警。</summary>
+    /// <param name="module">产生告警的模块名。</param>
+    /// <param name="event">事件标识。</param>
+    /// <param name="detail">附加细节，落盘前会做密码类脱敏。</param>
     public static void Warn(string module, string @event, string? detail = null) =>
         Write(LogLevel.Warn, module, @event, 0, detail);
 
+    /// <summary>记录一条出错事件，细节取异常类型名与消息。</summary>
+    /// <param name="module">出错的模块名。</param>
+    /// <param name="event">事件标识。</param>
+    /// <param name="error">触发记录的异常。</param>
     public static void Error(string module, string @event, Exception error) =>
         Write(LogLevel.Error, module, @event, 0, error.GetType().Name + ": " + error.Message);
 

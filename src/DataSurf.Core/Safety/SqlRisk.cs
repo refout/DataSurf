@@ -3,10 +3,16 @@ using DataSurf.Sql.Structure;
 namespace DataSurf.Core.Safety;
 
 /// <summary>语句危险等级。用于生产环境的写保护与执行前预检。</summary>
+/// <summary>语句危险等级。用于生产环境的写保护与执行前预检。</summary>
 public enum StatementRisk
 {
+    /// <summary>读语句或未纳入风险分类的语句。</summary>
     None,
+
+    /// <summary>带条件的写语句，会改数据但有 where 限定。</summary>
     Guarded,
+
+    /// <summary>不可逆的结构/权限变更，或无 where 命中全表的写语句。</summary>
     Destructive,
 }
 
@@ -50,6 +56,11 @@ public static class SqlRisk
         return false;
     }
 
+    /// <summary>
+    /// 按语句首词与是否带 where 判定风险等级；判不准的写法不在这里拦截，交由数据库与只读兜底。
+    /// </summary>
+    /// <param name="sql">待预检语句。</param>
+    /// <returns>风险等级与面向用户的原因；无风险时原因为空。</returns>
     public static (StatementRisk Risk, string? Reason) Classify(string sql)
     {
         var tokens = SqlLexer.Tokenize(sql ?? string.Empty)

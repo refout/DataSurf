@@ -51,6 +51,7 @@
 | `docs/i18n-key-audit.md` | i18n 中英词条全量对账：en/zh 差集、空值、resx↔g.cs 同步、引用缺失、死键、键名规范六类结果与待确认死键清单 | 词条完整性对账结论与死键待确认清单唯一依据；死键未经产品确认不得删除 | 2026-12-11 |
 | `artifacts/grid-baseline/measurements.txt` | B11 网格 100% 同框基线帧：PG 探针库 open-table 帧，数据行内高中位 28.0px / pitch 27.5px、表头回读 26.0、表头排序/漏斗字形墨框 12×8、行号数字 7×10；类型图标与密度档缺口由 `grid-density/` 续批补齐 | 本批网格基线实测值归档；声明值不填成实测值，DG 2026.3 绝对像素另挂比对批 | 2026-12-11 |
 | `artifacts/grid-density/measurements.txt` | B11 续批：类型样本表 `public.demo_event` / `public.users` 与两条投影查询帧的表头类型字形墨框（中位 5.5–6×7，声明字号 9 / 槽 12）；四档密度 24/28/32/36 行内高实测与声明差 0、单元格墨高恒 10px；采集方式 offscreen-rtb | 类型图标与四档密度实测值唯一归档；槽未上漆栅格不可见，DG 2026.3 绝对像素与 bytea 字形样本仍挂外部对照 | 2026-12-11 |
+| `docs/xml-doc-pass1.md` | CS1591 第一批收口：`DataSurf.Core` 180 个公共成员中文 XML 注释补全，前后计数、逐文件清单、语义难点、建议降可见性边界项与后续批次计划 | 本批 Core 注释收口结果与计数口径唯一归档；注释文风仍以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
 
 ## 归档区（archived，只读）
 

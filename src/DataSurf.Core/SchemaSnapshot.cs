@@ -8,12 +8,22 @@ namespace DataSurf.Core;
 /// Level1 只取对象名；Level2 追加列；Level3 再追加索引与外键。
 /// Auto 按完整级别抓取，Inherited 沿用上一级（缺省按 Level2）。
 /// </summary>
+/// <summary>内省级别：决定下一次抓取模型时拉到多深。</summary>
 public enum IntrospectionLevel
 {
+    /// <summary>按完整级别（Level3）抓取。</summary>
     Auto,
+
+    /// <summary>沿用上一级或数据源默认级别。</summary>
     Inherited,
+
+    /// <summary>只取对象名。</summary>
     Level1,
+
+    /// <summary>在 Level1 基础上追加列信息。</summary>
     Level2,
+
+    /// <summary>在 Level2 基础上再追加索引与外键。</summary>
     Level3,
 }
 
@@ -23,6 +33,7 @@ public enum IntrospectionLevel
 /// </summary>
 public sealed class SchemaSnapshot
 {
+    /// <summary>不含任何表、列、索引的空快照，供尚未抓取时占位。</summary>
     public static readonly SchemaSnapshot Empty = new(
         new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase),
         new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase),
@@ -44,6 +55,7 @@ public sealed class SchemaSnapshot
         LoadedIn = loadedIn;
     }
 
+    /// <summary>按表名归集的列名；Level1 级别下列清单为空。</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<string>> Tables { get; }
 
     /// <summary>按表名归集的索引名；Level3 才填充，其余级别为空。</summary>
@@ -55,12 +67,16 @@ public sealed class SchemaSnapshot
     /// <summary>实际采用的内省级别。</summary>
     public IntrospectionLevel Level { get; }
 
+    /// <summary>本次抓取快照耗时。</summary>
     public TimeSpan LoadedIn { get; }
 
+    /// <summary>快照内表（含视图）数量。</summary>
     public int TableCount => Tables.Count;
 
+    /// <summary>快照内列总数。</summary>
     public int ColumnCount => Tables.Values.Sum(static columns => columns.Count);
 
+    /// <summary>快照内索引与外键总数。</summary>
     public int IndexCount => Indexes.Values.Sum(static indexes => indexes.Count);
 
     /// <summary>

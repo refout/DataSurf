@@ -1,9 +1,15 @@
 namespace DataSurf.Core.History;
 
+/// <summary>单行在两份文本中的相对状态。</summary>
 public enum DiffKind
 {
+    /// <summary>两侧都存在且内容相同。</summary>
     Same,
+
+    /// <summary>仅新文本一侧存在。</summary>
     Added,
+
+    /// <summary>仅旧文本一侧存在。</summary>
     Removed,
 }
 
@@ -13,6 +19,10 @@ public sealed record DiffRow(DiffKind Kind, int? OldLine, int? NewLine, string T
 /// <summary>按行的最长公共子序列比较，给历史面板与 diff 视图共用。</summary>
 public static class LineDiff
 {
+    /// <summary>按行最长公共子序列比较两份文本，逐行给出相同、新增或删除状态及行号。</summary>
+    /// <param name="oldText">旧文本。</param>
+    /// <param name="newText">新文本。</param>
+    /// <returns>带两侧行号的 diff 行序列。</returns>
     public static IReadOnlyList<DiffRow> Compare(string oldText, string newText)
     {
         var before = Split(oldText);

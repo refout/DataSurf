@@ -15,6 +15,18 @@ public sealed record IndexSpec(string Name, IReadOnlyList<string> Columns, bool 
 /// </summary>
 public static class SchemaDiff
 {
+    /// <summary>
+    /// 按现有列/索引与期望状态生成加列、删列、改类型/可空、加删索引的 DDL；不碰存储过程，也不生成数据迁移。
+    /// </summary>
+    /// <param name="providerId">提供方标识，SQLite 改类型会被拒绝。</param>
+    /// <param name="schema">表所在模式。</param>
+    /// <param name="table">表名。</param>
+    /// <param name="current">现有列元数据。</param>
+    /// <param name="desired">期望的列状态。</param>
+    /// <param name="currentIndexes">现有索引元数据。</param>
+    /// <param name="desiredIndexes">期望的索引状态。</param>
+    /// <returns>待执行的 DDL 语句清单。</returns>
+    /// <exception cref="ProviderException">SQLite 下需要修改列类型。</exception>
     public static IReadOnlyList<string> Build(
         string providerId,
         string schema,
