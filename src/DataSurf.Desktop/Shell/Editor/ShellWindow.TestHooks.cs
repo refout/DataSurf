@@ -536,5 +536,4 @@ internal sealed partial class ShellWindow
     /// <summary>自检回读：当前折叠区数量。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal int FoldingCountForTest => InstalledFoldingCount;
-
 }

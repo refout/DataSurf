@@ -1,0 +1,12 @@
+﻿cursor-fold #28 取证（深色口径）
+foldRegions=1
+markerBounds=13.0x13.0
+caretBrush=#3574F0
+foldMarkerBrush=#9A9EA6
+foldMarkerBackground=#26282D
+foldHoverBrush=#DFE1E5
+foldHoverBackground=#232528
+expandedPng=fold-expanded.png
+collapsedPng=fold-collapsed.png
+caretPng=caret-focused.png
+hoverPng=fold-hover.png

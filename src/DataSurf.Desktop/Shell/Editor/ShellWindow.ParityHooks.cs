@@ -1,4 +1,5 @@
 using System.Globalization;
+using Avalonia.Controls;
 using Avalonia.Media;
 using DataSurf.Desktop.Editors.Gutter;
 
@@ -7,7 +8,7 @@ namespace DataSurf.Desktop.Shell.Chrome;
 internal sealed partial class ShellWindow
 {
     /// <summary>
-    /// PARITY 取证回读：编辑器行号栏、当前行高亮、光标颜色、折叠数量、行号栏宽度与缩进参考线。
+    /// PARITY 取证回读：编辑器行号栏、当前行高亮、光标颜色、折叠数量、行号栏宽度、缩进参考线与折叠标记三态画刷/尺寸。
     /// 只读产品编辑器既有状态，不替它开/关功能。
     /// </summary>
     // 仅供测试/自检使用：产品代码不得调用。
@@ -28,6 +29,13 @@ internal sealed partial class ShellWindow
         var guide = textArea.TextView.BackgroundRenderers.OfType<EditorIndentGuideRenderer>().FirstOrDefault();
         var guideAttached = guide is not null ? 1 : 0;
 
+        var foldMargin = textArea.LeftMargins.OfType<CompactFoldingMargin>().FirstOrDefault();
+        var foldMarkers = foldMargin?.MarkersForTest.ToList() ?? new List<Control>();
+        var firstMarker = foldMarkers.FirstOrDefault();
+        var markerBounds = firstMarker is null
+            ? "none"
+            : $"{firstMarker.Bounds.Width.ToString("F1", CultureInfo.InvariantCulture)}x{firstMarker.Bounds.Height.ToString("F1", CultureInfo.InvariantCulture)}";
+
         return string.Join(
             "\n",
             [
@@ -42,6 +50,12 @@ internal sealed partial class ShellWindow
                 $"viewBackground={BrushHex(_editor.Background)}",
                 $"caretColor={BrushHex(textArea.Caret.CaretBrush)}",
                 $"foldingCount={EditorFoldingCountForTest}",
+                $"foldMarkerCount={foldMarkers.Count}",
+                $"foldMarkerBrush={BrushHex(foldMargin?.FoldingMarkerBrush)}",
+                $"foldMarkerBackground={BrushHex(foldMargin?.FoldingMarkerBackgroundBrush)}",
+                $"foldHoverBrush={BrushHex(foldMargin?.SelectedFoldingMarkerBrush)}",
+                $"foldHoverBackground={BrushHex(foldMargin?.SelectedFoldingMarkerBackgroundBrush)}",
+                $"foldMarkerBounds={markerBounds}",
                 $"indentGuides={guideAttached}",
                 $"guideBrush={BrushHex(Palette.IndentGuide)}",
             ]);
