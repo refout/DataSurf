@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     DataSurf MEM-SAFE 内存冒烟：清产物 → 构建 → 起桌面进程跑 DS_UI_MEMORY → 解析断言输出。
 

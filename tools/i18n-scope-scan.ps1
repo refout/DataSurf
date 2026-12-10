@@ -1,4 +1,4 @@
-<# 扫描本批范围内 .cs 文件里含中文的双引号字面量，对照 zh-CN 资源值，输出已覆盖 / 未覆盖清单。#>
+﻿<# 扫描本批范围内 .cs 文件里含中文的双引号字面量，对照 zh-CN 资源值，输出已覆盖 / 未覆盖清单。#>
 param(
     [string]$RepoPath = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 )

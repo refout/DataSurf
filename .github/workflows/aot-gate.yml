@@ -15,6 +15,8 @@ on:
       - '*.props'
       - '*.slnx'
       - 'global.json'
+      - 'tools/**'
+      - '.gitattributes'
       - '.github/workflows/aot-gate.yml'
   pull_request:
     paths:
@@ -36,6 +38,9 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
+      - name: Encoding / BOM / UTF-8 gate
+        # 阻断位：编码/BOM/UTF-8 是可机械判定的硬门槛；违规退出 1 直接阻断，不进入构建。
+        run: pwsh tools/check-encoding.ps1
       - name: Build (warnings are errors)
         run: dotnet build DataSurf.slnx -c Release
       - name: Test
