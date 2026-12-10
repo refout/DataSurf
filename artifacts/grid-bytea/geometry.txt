@@ -1,0 +1,24 @@
+# geometry.txt — 原始量测坐标
+capture=offscreen-rtb
+
+[bytea-table.png]
+  size=1000x900 body_lines(y)=[178.0, 207.0, 236.0]
+  header_band(y)=(150, 178)
+  glyph_boxes(x0,x1,y0,y1,w,h)=[(356, 361, 164, 170, 6, 7), (466, 471, 164, 170, 6, 7), (605, 610, 165, 169, 6, 5), (798, 803, 165, 169, 6, 5)]
+  label_boxes(x0,x1,y0,y1,w,h)=[(370, 378, 162, 171, 9, 10), (480, 505, 162, 171, 26, 10), (619, 662, 162, 174, 44, 13), (811, 869, 162, 173, 59, 12)]
+  assign col=id type=bigint glyph=# box=(356, 361, 164, 170, 6, 7)
+  assign col=label type=text glyph=A box=(466, 471, 164, 170, 6, 7)
+  assign col=payload type=bytea glyph=▣ box=(605, 610, 165, 169, 6, 5)
+  assign col=created_at type=timestamptz glyph=◷ box=(798, 803, 165, 169, 6, 5)
+
+[bytea-sql.png]
+  size=1000x900 body_lines(y)=[632.0, 661.0, 690.0]
+  header_band(y)=(604, 632)
+  glyph_boxes(x0,x1,y0,y1,w,h)=[(356, 361, 618, 624, 6, 7), (466, 471, 618, 624, 6, 7), (605, 610, 619, 623, 6, 5), (798, 803, 619, 623, 6, 5)]
+  label_boxes(x0,x1,y0,y1,w,h)=[(370, 378, 616, 625, 9, 10), (480, 505, 616, 625, 26, 10), (619, 662, 616, 628, 44, 13), (811, 869, 616, 627, 59, 12)]
+  assign col=id type=bigint glyph=# box=(356, 361, 618, 624, 6, 7)
+  assign col=label type=text glyph=A box=(466, 471, 618, 624, 6, 7)
+  assign col=payload type=bytea glyph=▣ box=(605, 610, 619, 623, 6, 5)
+  assign col=created_at type=timestamptz glyph=◷ box=(798, 803, 619, 623, 6, 5)
+
+bytea glyph median w=6.0 h=5.0

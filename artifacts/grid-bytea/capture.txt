@@ -1,0 +1,18 @@
+capture=offscreen-rtb
+dc-attempts=2
+conn=Host=10.0.0.10;Port=54321;Username=postgres;Password=88888888;Database=datasurf_probe
+capturedAt=2026-12-11 06:45:33
+frame-source=DS_UI_SHOT host-window RenderTargetBitmap (grid body attached to main window)
+
+ddl=create table ds_probe_bytea (id bigint primary key, label text, payload bytea, created_at timestamptz);
+insert=insert into ds_probe_bytea (id, label, payload, created_at) values (1, 'blob-a', decode('010203040506070809', 'hex'), now()), (2, 'blob-b', decode('deadbeef', 'hex'), now());
+query=select id, label, payload, created_at from ds_probe_bytea order by id
+cleanup=dropped (drop table ds_probe_bytea after capture; information_schema 复核 remaining=0)
+
+frame=bytea-table.png open=public/ds_probe_bytea declaredRowHeight=28 frameExists=True timedOut=False exit=0
+  note=表 public.ds_probe_bytea：id bigint# / label text A / payload bytea ▣ / created_at timestamptz ◷
+frame=bytea-sql.png sql=select id, label, payload, created_at from ds_probe_bytea order by id declaredRowHeight=28 frameExists=True timedOut=False exit=0
+  note=查询帧（ds_probe_bytea 投影列）：id bigint# / label text A / payload bytea ▣ / created_at timestamptz ◷
+
+reason=session screen DC unavailable: CopyFromScreen reported an invalid handle across 2 attempts.
+method=frames are host-window RTB renders; detached-popout caveat does not apply to the attached grid body.
