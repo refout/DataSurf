@@ -11,6 +11,9 @@ public sealed record PagingPlan(string OriginalSql, string PageSql, int Limit, i
 /// <summary>能否分批的判定结论；拒绝时 Reason 是给用户看的中文原因。</summary>
 public sealed record PagingDecision(bool CanPage, string? Reason, PagingPlan? Plan)
 {
+    /// <summary>构造一个拒绝分批的判定结论，原因面向用户展示。</summary>
+    /// <param name="reason">不能分批的中文原因。</param>
+    /// <returns>标记为不可分批的判定结论。</returns>
     public static PagingDecision Reject(string reason) => new(false, reason, null);
 }
 

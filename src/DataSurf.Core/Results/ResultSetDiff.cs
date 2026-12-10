@@ -5,16 +5,28 @@ using DataSurf.Abstractions;
 namespace DataSurf.Core.Results;
 
 /// <summary>一行差异的归属。</summary>
+/// <summary>一行差异的归属。</summary>
 public enum DiffKind
 {
+    /// <summary>仅左侧结果集存在该行。</summary>
     LeftOnly,
+
+    /// <summary>仅右侧结果集存在该行。</summary>
     RightOnly,
+
+    /// <summary>两侧都匹配到该行，但部分列值不同。</summary>
     Changed,
 }
 
 /// <summary>一列的左右值；两边相同就不列出。</summary>
 public sealed record DiffCell(string Column, object? Left, object? Right);
 
+/// <summary>结果集之间的一行差异：归属类型、展示标签、两侧行号与不一致列清单。</summary>
+/// <param name="Kind">差异归属类型。</param>
+/// <param name="Label">界面展示用的行标识，如主键值或“第 N 行”。</param>
+/// <param name="LeftIndex">左侧行号；该行不在左侧时为空。</param>
+/// <param name="RightIndex">右侧行号；该行不在右侧时为空。</param>
+/// <param name="Cells">两侧取值不一致的列；单边存在行为空。</param>
 public sealed record DiffRow(
     DiffKind Kind,
     string Label,
@@ -35,6 +47,13 @@ public sealed record DiffResult(
 /// </summary>
 public static class ResultSetDiff
 {
+    /// <summary>
+    /// 逐行比较两个结果集：给定主键列时按主键匹配，否则按全列签名计数匹配；只读比较，不生成同步语句。
+    /// </summary>
+    /// <param name="left">左侧结果集。</param>
+    /// <param name="right">右侧结果集。</param>
+    /// <param name="keyColumns">用于匹配行的键列；为空时退回全列签名匹配。</param>
+    /// <returns>差异行清单、参与比较的列、匹配策略与是否只比较了已加载窗口。</returns>
     public static DiffResult Compare(
         QueryResult left,
         QueryResult right,

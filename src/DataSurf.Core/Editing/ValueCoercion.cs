@@ -9,6 +9,13 @@ namespace DataSurf.Core.Editing;
 /// </summary>
 public static class ValueCoercion
 {
+    /// <summary>
+    /// 把外部输入按列类型转成驱动可绑定的值；字符串 <c>null</c> 转为 SQL NULL，认不出的类型原样下传交由数据库报错。
+    /// </summary>
+    /// <param name="value">待转换的输入值。</param>
+    /// <param name="column">目标列元数据，提供类型名。</param>
+    /// <returns>转换后可绑定的值；无法确定转换时返回原字符串。</returns>
+    /// <exception cref="ProviderException">布尔列收到无法识别的取值。</exception>
     public static object? Coerce(object? value, ColumnInfo column)
     {
         if (value is not string text)

@@ -27,6 +27,14 @@ public static class DiagnosticsPackage
     /// <summary>本地数据模型版本；落盘格式变一次加一。</summary>
     public const int LocalStoreVersion = 1;
 
+    /// <summary>
+    /// 按勾选范围收集环境、日志、连接、设置与本地库结构，打成 zip 诊断包；默认不含语句原文。
+    /// </summary>
+    /// <param name="targetPath">输出 zip 的完整路径。</param>
+    /// <param name="options">要纳入诊断包的部分清单。</param>
+    /// <param name="launchMode">本次启动模式。</param>
+    /// <param name="statements">要附加的语句文本；为空且勾选语句时，取最近 20 条历史语句。</param>
+    /// <returns>导出结果，含包路径、写入条目清单与字节数。</returns>
     public static DiagnosticsResult Export(
         string targetPath,
         DiagnosticsOptions options,
@@ -108,6 +116,7 @@ public static class DiagnosticsPackage
         return builder.ToString();
     }
 
+    /// <summary>可附加进诊断包的历史语句条数，上限 20。</summary>
     public static int StatementCount() => Math.Min(20, QueryHistoryStore.Default.Query().Count);
 
     private static void Add(string folder, string name, string content, List<string> items)
@@ -232,6 +241,7 @@ public static class DiagnosticsPackage
 /// <summary>版本与符号标识，诊断包与关于页共用。</summary>
 public static class AppInfo
 {
+    /// <summary>当前程序集的三段版本号；取不到时为 <c>0.0.0</c>。</summary>
     public static string Version { get; } =
         typeof(AppInfo).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
 
@@ -239,5 +249,6 @@ public static class AppInfo
     public static string SymbolsId { get; } =
         typeof(AppInfo).Assembly.ManifestModule.ModuleVersionId.ToString("N")[..12];
 
+    /// <summary>当前进程编号的字符串形式，用于诊断包区分多次启动。</summary>
     public static string ProcessId => Environment.ProcessId.ToString();
 }

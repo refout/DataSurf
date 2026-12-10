@@ -12,6 +12,9 @@ public sealed class PolicySettings
 
     private PolicySettings(Dictionary<string, string> locked) => _locked = locked;
 
+    /// <summary>从数据目录读取 policy.json 的锁定项；文件缺失或损坏时返回空策略。</summary>
+    /// <param name="directory">policy.json 所在目录。</param>
+    /// <returns>解析后的策略设置。</returns>
     public static PolicySettings Load(string directory)
     {
         var path = Path.Combine(directory, "policy.json");
@@ -45,8 +48,14 @@ public sealed class PolicySettings
         }
     }
 
+    /// <summary>判断指定偏好项是否被策略锁定。</summary>
+    /// <param name="key">偏好项键名。</param>
+    /// <returns>被锁定返回 <see langword="true"/>。</returns>
     public bool IsLocked(string key) => _locked.ContainsKey(key);
 
+    /// <summary>取锁定项的策略值；未锁定时返回 <see langword="null"/>。</summary>
+    /// <param name="key">偏好项键名。</param>
+    /// <returns>策略值；未锁定为空。</returns>
     public string? Value(string key) => _locked.TryGetValue(key, out var value) ? value : null;
 
     /// <summary>把锁定项盖到偏好上；返回被覆盖的键，设置页据此标注来源。</summary>

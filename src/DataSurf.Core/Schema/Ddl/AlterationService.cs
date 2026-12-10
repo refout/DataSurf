@@ -4,11 +4,19 @@ using DataSurf.Core.Schema.Diff;
 namespace DataSurf.Core.Schema.Ddl;
 
 /// <summary>结构变更约束类别：CHECK、唯一、主键、外键。</summary>
+/// <summary>结构变更约束类别。</summary>
 public enum AlterConstraintKind
 {
+    /// <summary>CHECK 校验约束。</summary>
     Check,
+
+    /// <summary>唯一约束。</summary>
     Unique,
+
+    /// <summary>主键约束。</summary>
     PrimaryKey,
+
+    /// <summary>外键约束。</summary>
     ForeignKey,
 }
 

@@ -21,6 +21,11 @@ public sealed record AuditEntry(
 /// <summary>审计写入不可用：调用方要把它当成“这次写操作不能做”。</summary>
 public sealed class AuditUnavailableException : Exception
 {
+    /// <summary>
+    /// 初始化审计不可用异常。
+    /// </summary>
+    /// <param name="message">面向用户的阻断原因。</param>
+    /// <param name="inner">底层 IO 或权限异常，可为空。</param>
     public AuditUnavailableException(string message, Exception? inner = null)
         : base(message, inner)
     {
@@ -37,11 +42,16 @@ public sealed class AuditStore
 
     private readonly string _folder;
 
+    /// <summary>
+    /// 用指定的审计目录创建存储；目录在首次写入时创建。
+    /// </summary>
+    /// <param name="folder">JSONL 审计文件所在目录。</param>
     public AuditStore(string folder)
     {
         _folder = folder;
     }
 
+    /// <summary>按默认目录初始化的单例存储。</summary>
     public static AuditStore Default => DefaultStore.Value;
 
     /// <summary>%APPDATA%\DataSurf\audit，和连接、历史放在同一层。</summary>
@@ -50,6 +60,7 @@ public sealed class AuditStore
         "DataSurf",
         "audit");
 
+    /// <summary>本实例 JSONL 审计文件所在目录。</summary>
     public string Folder => _folder;
 
     /// <summary>先落一条 pending；写不进去就抛，让调用方放弃这次写。</summary>
@@ -72,6 +83,14 @@ public sealed class AuditStore
         return entry;
     }
 
+    /// <summary>
+    /// 用写操作的最终结果收口对应的 pending 记录，覆盖耗时、影响行数与状态后追加落盘。
+    /// </summary>
+    /// <param name="pending">此前 <see cref="Begin"/> 返回的待收口记录。</param>
+    /// <param name="affected">受影响行数。</param>
+    /// <param name="elapsedMs">语句执行耗时（毫秒）。</param>
+    /// <param name="status">最终状态，如成功、失败或中断。</param>
+    /// <param name="note">补充说明；为空时保留 pending 记录上原有的备注。</param>
     public void Complete(AuditEntry pending, long affected, double elapsedMs, string status, string? note = null) =>
         Append(pending with
         {
@@ -82,6 +101,8 @@ public sealed class AuditStore
             Note = note ?? pending.Note,
         });
 
+    /// <summary>把一条记录原样追加到对应分类的 JSONL 文件；写入失败时抛 <see cref="AuditUnavailableException"/>。</summary>
+    /// <param name="entry">要落盘的审计记录。</param>
     public void Append(AuditEntry entry)
     {
         try

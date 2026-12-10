@@ -14,13 +14,22 @@ public sealed record FileVersionInfo(string Id, DateTimeOffset SavedAt, int Line
 /// </summary>
 public sealed class FileHistoryStore
 {
+    /// <summary>普通文件每个保留的快照份数上限。</summary>
     public const int Limit = 50;
+
+    /// <summary>超大文件每个保留的快照份数上限。</summary>
     public const int LargeFileLimit = 10;
+
+    /// <summary>判定为超大文件的字节阈值，超过后按 <see cref="LargeFileLimit"/> 留份。</summary>
     public const long LargeFileBytes = 5 * 1024 * 1024;
+
+    /// <summary>快照最长保留期限，超期后最旧版本先被淘汰。</summary>
     public static readonly TimeSpan MaxAge = TimeSpan.FromDays(30);
 
     private readonly string _root;
 
+    /// <summary>用指定快照根目录初始化存储。</summary>
+    /// <param name="root">各文件快照目录的父目录。</param>
     public FileHistoryStore(string root)
     {
         _root = root;

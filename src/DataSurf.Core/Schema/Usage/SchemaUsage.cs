@@ -8,6 +8,10 @@ namespace DataSurf.Core.Schema.Usage;
 /// </summary>
 public static class SchemaUsage
 {
+    /// <summary>生成查询视图与函数对指定表依赖关系的 SQL；只查系统目录，不改库。</summary>
+    /// <param name="schema">表所在模式。</param>
+    /// <param name="table">表名。</param>
+    /// <returns>返回引用类型与对象名的查询语句。</returns>
     public static string FindingsSql(string schema, string table)
     {
         var regclass = "'" + TableDdlGenerator.Quote(schema) + "." + TableDdlGenerator.Quote(table) + "'";
@@ -32,6 +36,9 @@ public static class SchemaUsage
                """.Replace("%REGCLASS%", regclass, StringComparison.Ordinal);
     }
 
+    /// <summary>把依赖发现结果格式化为界面可读的中文清单；无引用时给出空结论。</summary>
+    /// <param name="usages">引用类型与对象名清单。</param>
+    /// <returns>多行说明文本。</returns>
     public static string Format(IReadOnlyList<(string Kind, string Name)> usages)
     {
         if (usages.Count == 0)

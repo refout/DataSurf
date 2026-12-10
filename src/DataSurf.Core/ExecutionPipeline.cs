@@ -6,6 +6,10 @@ using DataSurf.Sql.Structure;
 
 namespace DataSurf.Core;
 
+/// <summary>单条语句的执行结果：语句原文、查询结果与总耗时。</summary>
+/// <param name="Statement">实际执行的语句文本。</param>
+/// <param name="Result">语句返回的查询结果与影响行数。</param>
+/// <param name="Total">从发起到执行完成的总耗时。</param>
 public sealed record ExecutionOutcome(string Statement, QueryResult Result, TimeSpan Total);
 
 /// <summary>
@@ -21,6 +25,15 @@ public sealed class ExecutionPipeline
     private readonly string _sessionId;
     private readonly bool _viaAgent;
 
+    /// <summary>
+    /// 初始化执行管道，绑定环境标识、危险语句放行开关、审计存储与本次会话信息。
+    /// </summary>
+    /// <param name="environment">连接环境，为 production 时拒绝未显式放行的危险语句。</param>
+    /// <param name="allowDangerous">是否显式放行无 where 的写语句与结构变更。</param>
+    /// <param name="audit">审计存储；为空时写操作不留痕。</param>
+    /// <param name="connectionName">审计与日志使用的连接名称。</param>
+    /// <param name="sessionId">审计使用的会话标识。</param>
+    /// <param name="viaAgent">本次是否经由 Agent 发起。</param>
     public ExecutionPipeline(
         string? environment = null,
         bool allowDangerous = false,
@@ -57,6 +70,14 @@ public sealed class ExecutionPipeline
         }
     }
 
+    /// <summary>
+    /// 预检后执行一条语句并计时、留痕；空语句与生产环境危险语句会被拒绝。
+    /// </summary>
+    /// <param name="session">已连接的数据库会话。</param>
+    /// <param name="text">待执行语句文本。</param>
+    /// <param name="cancellationToken">取消执行的令牌。</param>
+    /// <returns>语句原文、查询结果与总耗时。</returns>
+    /// <exception cref="ProviderException">语句为空、语法问题或被生产环境策略拒绝。</exception>
     public async Task<ExecutionOutcome> RunAsync(
         IDbSession session,
         string text,

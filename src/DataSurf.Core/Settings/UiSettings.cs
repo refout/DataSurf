@@ -6,18 +6,18 @@ using DataSurf.Core.Schema.Model;
 
 namespace DataSurf.Core.Settings;
 
-/// <summary>
-/// 界面偏好：主题、ER 图是否显示列。写失败不抛，读不到就用默认值。
-/// </summary>
+/// <summary>界面偏好：主题、ER 图是否显示列。写失败不抛，读不到就用默认值。</summary>
 public sealed partial class UiSettings
 {
     private readonly string _path;
 
+    /// <summary>用偏好文件路径初始化设置；读取失败时保留默认值并标记 <see cref="LoadFailed"/>。</summary>
     public UiSettings(string path)
     {
         _path = path;
     }
 
+    /// <summary>是否使用深色主题；与 <see cref="ThemeMode"/> 折算保持一致。</summary>
     public bool DarkTheme { get; set; } = true;
 
     /// <summary>主题口径：system / dark / light。旧配置只有 darkTheme 时按它折算。</summary>
@@ -95,11 +95,13 @@ public sealed partial class UiSettings
     /// <summary>偏好文件读坏过，界面启动时提示一次。</summary>
     public bool LoadFailed { get; private set; }
 
+    /// <summary>ER 图表框内是否列出列。</summary>
     public bool DiagramShowsColumns { get; set; } = true;
 
     /// <summary>编辑器字号。</summary>
     public double EditorFontSize { get; set; } = 13;
 
+    /// <summary>编辑器是否显示行号。</summary>
     public bool ShowLineNumbers { get; set; } = true;
 
     /// <summary>编辑器内检查：错误类（表名、列名、括号）单独开关。</summary>
@@ -271,6 +273,7 @@ public sealed partial class UiSettings
         return loaded;
     }
 
+    /// <summary>从偏好文件反序列化设置；文件缺失用默认值，损坏时保留默认值并标记读取失败。</summary>
     public static UiSettings Load(string path)
     {
         var settings = new UiSettings(path);
@@ -987,6 +990,7 @@ public sealed partial class UiSettings
         }
     }
 
+    /// <summary>最近一次偏好文件落盘失败的原因；成功写入后清空。</summary>
     public string? LastError { get; private set; }
 
     /// <summary>偏好文件落盘路径；自检与诊断包回读用。</summary>

@@ -5,11 +5,19 @@ using DataSurf.Abstractions;
 namespace DataSurf.Core.Sql;
 
 /// <summary>生成字面量与标识符引用的方言；只有引用方式与时间/二进制的写法不同。</summary>
+/// <summary>生成字面量与标识符引用时使用的 SQL 方言。</summary>
 public enum SqlDialect
 {
+    /// <summary>PostgreSQL，双引号引用、类型用 :: 转换。</summary>
     Postgres,
+
+    /// <summary>SQLite，双引号引用、动态类型不做显式转换。</summary>
     Sqlite,
+
+    /// <summary>MySQL / MariaDB，反引号引用、十六进制用 X'...'。</summary>
     MySql,
+
+    /// <summary>SQL Server，方括号引用、布尔写成 1/0、二进制用 0x 前缀。</summary>
     SqlServer,
 }
 
@@ -119,6 +127,13 @@ public static class CopyAsSql
         return statements;
     }
 
+    /// <summary>把结果集指定行还原成单条 INSERT，标识符与字面量按 PostgreSQL 口径处理。</summary>
+    /// <param name="schema">所在模式，可为空。</param>
+    /// <param name="table">表名。</param>
+    /// <param name="result">来源结果集。</param>
+    /// <param name="rowIndex">行在结果集中的序号。</param>
+    /// <returns>单条 INSERT 语句文本。</returns>
+    /// <exception cref="ArgumentOutOfRangeException"><paramref name="rowIndex"/> 超出结果集范围。</exception>
     public static string Insert(string? schema, string table, QueryResult result, int rowIndex)
     {
         var row = Row(result, rowIndex);
@@ -167,6 +182,10 @@ public static class CopyAsSql
     /// <summary>单个值写成 SQL 字面量；未知类型按文本加引号，不猜。</summary>
     public static string Literal(object? value) => Literal(value, SqlDialect.Postgres);
 
+    /// <summary>把单个值按方言写成 SQL 字面量；未知类型按文本加引号，不做类型猜测。</summary>
+    /// <param name="value">待绑定的值。</param>
+    /// <param name="dialect">目标方言。</param>
+    /// <returns>可直接拼进语句的字面量文本。</returns>
     public static string Literal(object? value, SqlDialect dialect)
     {
         switch (value)

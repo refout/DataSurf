@@ -37,6 +37,9 @@ public static class SqlFormatter
         "join", "left", "right", "inner", "outer", "full", "cross",
     };
 
+    /// <summary>把挤成一行的 SQL 按子句断行、关键字转大写；字符串、引号标识符与注释整段原样保留。</summary>
+    /// <param name="sql">待排版的 SQL 文本。</param>
+    /// <returns>排版后的多行 SQL；空白输入原样返回。</returns>
     public static string Format(string sql)
     {
         if (string.IsNullOrWhiteSpace(sql))

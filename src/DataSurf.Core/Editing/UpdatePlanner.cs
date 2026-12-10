@@ -18,6 +18,18 @@ public sealed record PlannedUpdate(string Sql, IReadOnlyList<object?> Parameters
 /// </summary>
 public static class UpdatePlanner
 {
+    /// <summary>
+    /// 根据单元格修改规划一条按主键定位的参数化 UPDATE；主键列、服务器生成列与计算列就地修改会被拒绝。
+    /// </summary>
+    /// <param name="schema">所在模式，可为空。</param>
+    /// <param name="table">表名。</param>
+    /// <param name="columns">表列元数据，用于识别主键、生成列与校验列名。</param>
+    /// <param name="originalValues">待改行的原始值，按键名取主键定位值。</param>
+    /// <param name="changes">要写入的单元格修改。</param>
+    /// <param name="style">参数占位符风格。</param>
+    /// <param name="dialect">SQL 方言，决定标识符引用方式。</param>
+    /// <returns>含 SQL 文本与绑定参数的更新计划。</returns>
+    /// <exception cref="ProviderException">无修改、列不存在、修改主键/生成列，或缺主键值。</exception>
     public static PlannedUpdate Plan(
         string schema,
         string table,

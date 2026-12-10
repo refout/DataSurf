@@ -15,6 +15,9 @@ public static class ExcelResultWriter
     private const string SpreadsheetNs = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
     private const string OfficeRelNs = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
+    /// <summary>把结果集序列化为最小可用的 xlsx 包字节；数字、布尔、日期保留类型，其余按文本写入。</summary>
+    /// <param name="result">待导出的查询结果。</param>
+    /// <returns>xlsx 文件的完整字节数组。</returns>
     public static byte[] ToBytes(QueryResult result)
     {
         using var buffer = new MemoryStream();

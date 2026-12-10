@@ -25,14 +25,33 @@ public sealed record ErDiagram(IReadOnlyList<ErTable> Tables, IReadOnlyList<ErEd
 /// </summary>
 public static class ErLayout
 {
+    /// <summary>每张表框的固定宽度（像素）。</summary>
     public const double TableWidth = 240;
+
+    /// <summary>表标题栏高度（像素）。</summary>
     public const double HeaderHeight = 32;
+
+    /// <summary>单列行高（像素）。</summary>
     public const double RowHeight = 20;
+
+    /// <summary>同一行两张表之间的水平间距（像素）。</summary>
     public const double GapX = 96;
+
+    /// <summary>相邻两行表之间的垂直间距（像素）。</summary>
     public const double GapY = 56;
+
+    /// <summary>画布四周留白（像素）。</summary>
     public const double Margin = 24;
+
+    /// <summary>每张表最多画出的列数，超出部分折叠为一行省略提示。</summary>
     public const int MaxVisibleColumns = 14;
 
+    /// <summary>
+    /// 把输入表按方形网格排成 ER 图，计算各表位置与画布尺寸；指向范围外表的外键不生成边。
+    /// </summary>
+    /// <param name="tables">参与布局的表元数据。</param>
+    /// <param name="showColumns">是否在表框内列出列；为 false 时表框只保留标题栏高度。</param>
+    /// <returns>位置尺寸算好的 ER 图。</returns>
     public static ErDiagram Build(IReadOnlyList<TableSource> tables, bool showColumns)
     {
         var diagrams = new List<ErTable>(tables.Count);

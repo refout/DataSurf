@@ -10,12 +10,17 @@ public static class CrashReporter
 {
     private static int _hooked;
 
+    /// <summary>崩溃转储文件所在目录。</summary>
     public static string Folder => Path.Combine(ConnectionStoreFolder, "crash");
 
     private static string ConnectionStoreFolder => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "DataSurf");
 
+    /// <summary>
+    /// 挂接未处理异常与未观察到的任务异常回调；重复调用不会重复挂接。
+    /// </summary>
+    /// <param name="launchMode">本次启动模式，写入转储便于区分常规启动与自检等场景。</param>
     public static void Hook(string launchMode)
     {
         if (Interlocked.Exchange(ref _hooked, 1) == 1)
@@ -53,6 +58,11 @@ public static class CrashReporter
         }
     }
 
+    /// <summary>
+    /// 把异常类型、消息与调用栈写成一份转储；目录不可写时静默放弃，不再向外抛异常。
+    /// </summary>
+    /// <param name="launchMode">本次启动模式。</param>
+    /// <param name="error">触发留证的异常。</param>
     public static void Write(string launchMode, Exception error)
     {
         try
