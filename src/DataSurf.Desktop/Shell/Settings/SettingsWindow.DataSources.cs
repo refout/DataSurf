@@ -9,6 +9,11 @@ namespace DataSurf.Desktop.Shell.Settings;
 
 internal sealed partial class SettingsWindow
 {
+    private TextBox? _driverDirectoryBox;
+    private TextBox? _defaultSchemaBox;
+    private ComboBox? _dialectBox;
+    private TextBox? _searchPathBox;
+
     private Control BuildDataSourcesPage()
     {
         var addSource = new Button
@@ -55,26 +60,26 @@ internal sealed partial class SettingsWindow
 
     private Control BuildDefaultsCard()
     {
-        var driverDirectory = TextBoxInput(_draft.DriverDirectory);
-        driverDirectory.TextChanged += (_, _) =>
+        _driverDirectoryBox = TextBoxInput(_draft.DriverDirectory);
+        _driverDirectoryBox.TextChanged += (_, _) =>
         {
-            _draft.DriverDirectory = driverDirectory.Text?.Trim() ?? string.Empty;
+            SyncDriverDirectoryForTest();
             MarkDirty();
         };
 
-        var defaultSchema = TextBoxInput(_draft.DefaultSchema);
-        defaultSchema.TextChanged += (_, _) =>
+        _defaultSchemaBox = TextBoxInput(_draft.DefaultSchema);
+        _defaultSchemaBox.TextChanged += (_, _) =>
         {
-            _draft.DefaultSchema = defaultSchema.Text?.Trim() ?? string.Empty;
+            SyncDefaultSchemaForTest();
             MarkDirty();
         };
 
-        var dialect = Choice(
+        _dialectBox = Choice(
             new[] { Ui.T("Dialect Follow Data Source"), "PostgreSQL", "MySQL", "SQL Server", "SQLite" },
             DialectIndex(_draft.DefaultDialect));
-        dialect.SelectionChanged += (_, _) =>
+        _dialectBox.SelectionChanged += (_, _) =>
         {
-            _draft.DefaultDialect = dialect.SelectedIndex switch
+            _draft.DefaultDialect = _dialectBox.SelectedIndex switch
             {
                 1 => "postgres",
                 2 => "mysql",
@@ -85,23 +90,35 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        var searchPath = TextBoxInput(_draft.SchemaSearchPath);
-        searchPath.TextChanged += (_, _) =>
+        _searchPathBox = TextBoxInput(_draft.SchemaSearchPath);
+        _searchPathBox.TextChanged += (_, _) =>
         {
-            _draft.SchemaSearchPath = searchPath.Text?.Trim() ?? string.Empty;
+            SyncSchemaSearchPathForTest();
             MarkDirty();
         };
 
         return Card(Ui.T("Defaults Card"),
-            RegisterRow(DataSourcesPageKey, Ui.T("Driver Directory"), driverDirectory, null,
+            RegisterRow(DataSourcesPageKey, Ui.T("Driver Directory"), _driverDirectoryBox, null,
                 new[] { "driver", "directory" }, Ui.T("Driver Directory Hint")),
-            RegisterRow(DataSourcesPageKey, Ui.T("Default Schema"), defaultSchema, null,
+            RegisterRow(DataSourcesPageKey, Ui.T("Default Schema"), _defaultSchemaBox, null,
                 new[] { "schema", "default schema" }, Ui.T("Default Schema Hint")),
-            RegisterRow(DataSourcesPageKey, Ui.T("Default Dialect"), dialect, null,
+            RegisterRow(DataSourcesPageKey, Ui.T("Default Dialect"), _dialectBox, null,
                 new[] { "dialect" }),
-            RegisterRow(DataSourcesPageKey, Ui.T("Resolution Scope"), searchPath, null,
+            RegisterRow(DataSourcesPageKey, Ui.T("Resolution Scope"), _searchPathBox, null,
                 new[] { "scope", "search path" }, Ui.T("Search Path Hint")));
     }
+
+    /// <summary>自检接缝：把驱动目录文本框当前值归一化写回草稿；产品代码不得调用。</summary>
+    internal void SyncDriverDirectoryForTest() =>
+        _draft.DriverDirectory = _driverDirectoryBox?.Text?.Trim() ?? string.Empty;
+
+    /// <summary>自检接缝：把默认 Schema 文本框当前值归一化写回草稿；产品代码不得调用。</summary>
+    internal void SyncDefaultSchemaForTest() =>
+        _draft.DefaultSchema = _defaultSchemaBox?.Text?.Trim() ?? string.Empty;
+
+    /// <summary>自检接缝：把解析作用域文本框当前值归一化写回草稿；产品代码不得调用。</summary>
+    internal void SyncSchemaSearchPathForTest() =>
+        _draft.SchemaSearchPath = _searchPathBox?.Text?.Trim() ?? string.Empty;
 
     private Control BuildConnectionRow(SavedConnection connection)
     {
