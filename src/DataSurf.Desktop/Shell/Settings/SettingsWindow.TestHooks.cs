@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using DataSurf.Core.Diagnostics;
 using DataSurf.Core.Settings;
 using DataSurf.Desktop.Shell.Settings.Pages;
 
@@ -126,6 +127,40 @@ internal sealed partial class SettingsWindow : Window
             appearance.SetDensityForTest(rowHeight);
         }
     }
+
+    /// <summary>自检钩子：按口径选中日志级别档并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetDiagnosticsLogLevelForTest(string level)
+    {
+        if (_host.MigratedPage<DiagnosticsPage>(DiagnosticsPageKey) is { } page)
+        {
+            page.SetLogLevelForTest(level);
+        }
+    }
+
+    /// <summary>自检钩子：写入日志目录并按同一口径同步进草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetDiagnosticsLogDirectoryForTest(string directory)
+    {
+        if (_host.MigratedPage<DiagnosticsPage>(DiagnosticsPageKey) is { } page)
+        {
+            page.SetLogDirectoryForTest(directory);
+        }
+    }
+
+    /// <summary>自检钩子：暴露日志目录文本框，供无头回读控件文本；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal TextBox? DiagnosticsLogDirectoryFieldForTest =>
+        _host.MigratedPage<DiagnosticsPage>(DiagnosticsPageKey)?.LogDirectoryField;
+
+    /// <summary>自检钩子：导出诊断快照到指定路径并返回结果；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal DiagnosticsResult ExportDiagnosticsToForTest(string targetPath) =>
+        _host.MigratedPage<DiagnosticsPage>(DiagnosticsPageKey) switch
+        {
+            null => throw new InvalidOperationException("Diagnostics page is not migrated."),
+            { } page => page.ExportToForTest(targetPath),
+        };
 
     /// <summary>自检钩子：写入编辑器字体族并按同一口径同步进草稿；产品代码不得调用。</summary>
     // 仅供测试/自检使用：产品代码不得调用。

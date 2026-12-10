@@ -1493,6 +1493,9 @@ internal static partial class I18nResources
             ["Database Filter Status Shown"] = "{0} databases shown",
             ["Database Filter Status Hidden All"] = "All databases hidden",
             ["Database Filter Load Failed"] = "Failed to load databases: {0}",
+            ["Diagnostics Export"] = "Diagnostics export",
+            ["Export Diagnostics…"] = "Export diagnostics bundle…",
+            ["Reset Directory"] = "Reset",
         };
 
     /// <summary>ZhCn 静态资源字典；运行时零反射。</summary>
@@ -2980,6 +2983,9 @@ internal static partial class I18nResources
             ["Database Filter Status Shown"] = "已显示 {0} 个数据库",
             ["Database Filter Status Hidden All"] = "已隐藏全部数据库",
             ["Database Filter Load Failed"] = "读取数据库列表失败：{0}",
+            ["Diagnostics Export"] = "诊断信息导出",
+            ["Export Diagnostics…"] = "导出诊断信息包…",
+            ["Reset Directory"] = "重置",
         };
 }
 
