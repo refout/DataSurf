@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Shapes;
 using Avalonia.Media;
@@ -64,6 +65,7 @@ internal static class MenuSubmenuEvidenceSelfCheck
             Dispatcher.UIThread.RunJobs();
 
             CollectPresenter(window, groups, lines);
+            CollectNestedPopup(window, groups, lines);
             CollectSubmenuChild(window, groups, lines);
             CollectChecked(window, groups, lines);
             CollectSeparator(window, groups, lines);
@@ -128,6 +130,46 @@ internal static class MenuSubmenuEvidenceSelfCheck
         catch (Exception ex)
         {
             lines.Add("presenter.error=" + ex.GetType().Name + ":" + ex.Message);
+        }
+    }
+
+    private static void CollectNestedPopup(ShellWindow window, IReadOnlyList<MenuItem> groups, List<string> lines)
+    {
+        try
+        {
+            Border? popupBorder = null;
+            foreach (var group in groups)
+            {
+                var child = group.Items.OfType<MenuItem>().FirstOrDefault();
+                popupBorder = child?.GetVisualAncestors()
+                    .OfType<Border>()
+                    .FirstOrDefault(b => b.Name != "PART_LayoutRoot");
+                if (popupBorder is not null)
+                {
+                    break;
+                }
+
+                var popup = group.GetVisualDescendants().OfType<Popup>().FirstOrDefault();
+                popupBorder = popup?.Child as Border;
+                if (popupBorder is not null)
+                {
+                    break;
+                }
+            }
+
+            var shadow = popupBorder is not null && popupBorder.BoxShadow.Count > 0
+                ? popupBorder.BoxShadow[0]
+                : default;
+
+            lines.Add("nested.found=" + (popupBorder is not null ? "true" : "false"));
+            lines.Add("nested.shadowCount=" + (popupBorder?.BoxShadow.Count ?? 0));
+            lines.Add("nested.shadowOffsetY=" + F(shadow.OffsetY));
+            lines.Add("nested.shadowBlur=" + F(shadow.Blur));
+            lines.Add("nested.shadowAlpha=" + shadow.Color.A);
+        }
+        catch (Exception ex)
+        {
+            lines.Add("nested.error=" + ex.GetType().Name + ":" + ex.Message);
         }
     }
 

@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 using Avalonia.Styling;
 
@@ -96,18 +97,35 @@ internal static class MenuStyles
             {
                 Setters =
                 {
-                    new Setter(Border.BoxShadowProperty, new BoxShadows(new BoxShadow
-                    {
-                        OffsetX = 0,
-                        OffsetY = SplitterStyles.ShadowOffsetY,
-                        Blur = SplitterStyles.ShadowBlur,
-                        Color = SplitterStyles.ShadowColor,
-                    })),
+                    new Setter(Border.BoxShadowProperty, OverlayShadow()),
+                },
+            });
+
+            // 二级子菜单弹出 Border（MenuItem 模板内 PART_Popup 的内容 Border）：与顶层 presenter
+            // 挂同一套浮层投影，常数复用分割条浮层口径（OffsetY=4 / Blur=12 / 黑 A=90）。
+            application.Styles.Add(new Style(
+                x => x.OfType<MenuItem>()
+                    .Template().OfType<Popup>().Name("PART_Popup")
+                    .Descendant().OfType<Border>())
+            {
+                Setters =
+                {
+                    new Setter(Border.BoxShadowProperty, OverlayShadow()),
                 },
             });
             _layoutStyleOwner = application;
         }
     }
+
+    /// <summary>浮层投影：OffsetY=4 / Blur=12 / 黑 A=90，常数复用 <see cref="SplitterStyles"/>。</summary>
+    private static BoxShadows OverlayShadow() =>
+        new(new BoxShadow
+        {
+            OffsetX = 0,
+            OffsetY = SplitterStyles.ShadowOffsetY,
+            Blur = SplitterStyles.ShadowBlur,
+            Color = SplitterStyles.ShadowColor,
+        });
 
     private static void Set(IResourceDictionary resources, string key, IBrush brush) => resources[key] = brush;
 }

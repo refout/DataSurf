@@ -36,12 +36,13 @@
 | 项目 | 声明口径（出处） | 最新实测值（出处） | 差异 | 状态 |
 | --- | --- | --- | --- | --- |
 | 菜单项高（填充态） | `MinHeight=24`；`ItemHorizontalPadding=8`（`artifacts/menu-states-27/menu-states.detail.txt`；`docs/ui-parity-plan.md` 菜单 #2） | hover/pressed 填充带 rows 2-25，band_height=24px；normal/disabled/checked 为透明行，行带未扫，无头回读 MinHeight=24（`artifacts/menu-states-27/measurements.txt`） | 常态/禁用/勾选三行透明，未扫像素行带，仅无头回读锁定 | 已复核一致 |
-| 菜单内边距 8,0,8,0 | `MenuStyles.ItemHorizontalPadding=8` | 无头 + 自检回读 padding=8,0,8,0（`artifacts/menu-submenu/measurements.txt`）；像素内边距未单独扫带（弹出层未挂入宿主视觉树） | 像素带未采 | 回读已复核一致；像素左右留白仍需真实附着弹窗帧（见 U1） |
+| 菜单内边距 8,0,8,0 | `MenuStyles.ItemHorizontalPadding=8` | 无头 + 自检回读 padding=8,0,8,0（`artifacts/menu-submenu/measurements.txt`、`artifacts/menu-popup/measurements.txt` §1 回读链）；像素内边距未单独扫带（弹出层未挂入宿主视觉树；收口批屏幕 DC 仍不可用，见 U1） | 像素带未采 | 回读已复核一致；像素左右留白仍需真实附着弹窗帧（见 U1） |
 | 菜单悬停底色 | `RowHover=#232528` | rgb(35,37,40) `#232528` A=255，background PASS；前景 `#DFE1E5` PASS（`artifacts/menu-states-27/measurements.txt`） | 无 | 已复核一致 |
 | 菜单按下底色 | `RowSelectedUnfocused=#26303D` | rgb(38,48,61) `#26303D` A=255，background PASS；前景 `#DFE1E5` PASS（`artifacts/menu-states-27/measurements.txt`） | 无 | 已复核一致 |
 | 菜单常态前景 | `Palette.Text=#C5C8CE`（`Palette.cs:16`） | normal 主导字形 `#C5C8CE` A=255，foreground PASS（`artifacts/menu-states-27/measurements.txt`） | 无 | 已复核一致 |
 | 菜单禁用前景 | `Palette.Muted=#9A9EA6`（`Palette.cs:18`） | disabled 主导字形 `#9A9EA6` A=255，foreground PASS（`artifacts/menu-states-27/measurements.txt`） | 无 | 已复核一致 |
-| 菜单勾选态前景 | 勾选前景随 `Text=#C5C8CE`；对勾 `Path.Fill` 绑定 `$parent[MenuItem].Foreground`（`artifacts/menu-submenu/measurements.txt`；`docs/evidence-menu-submenu.md` §3） | 自检回读勾选项前景 `#C5C8CE A=255`，通道差 0；无头断言锁定对勾填充引用条目前景；弹窗内勾选墨框像素未采（弹出层 detached，离屏 CJK 碎通道） | 弹窗像素带未采 | 回读 / 接线已复核一致；勾选墨框像素仍需真实展开菜单帧（见 U2） |
+| 菜单勾选态前景 | 勾选前景随 `Text=#C5C8CE`；对勾 `Path.Fill` 绑定 `$parent[MenuItem].Foreground`（`artifacts/menu-submenu/measurements.txt`；`docs/evidence-menu-submenu.md` §3） | 自检回读勾选项前景 `#C5C8CE A=255`，通道差 0；无头断言锁定对勾填充引用条目前景；弹窗内勾选墨框像素未采（弹出层 detached，离屏 CJK 碎通道；收口批 `artifacts/menu-popup/measurements.txt` §3 仍 NOT MEASURED） | 弹窗像素带未采 | 回读 / 接线已复核一致；勾选墨框像素仍需真实展开菜单帧（见 U2） |
+| 二级弹出 Border 投影 | 复用 `SplitterStyles` 常数 OffsetY=4 / Blur=12 / 黑 A=90；选择器 `MenuItem /template/ Popup#PART_Popup Border`（`MenuStyles.cs`；无头断言 `SubmenuPopupBorder_UsesOverlayShadow`） | 自检回读 `nested.shadowCount=1`、OffsetY=4.0 / Blur=12.0 / Alpha=90，差 0（`artifacts/menu-popup/measurements.txt` §1）；外延羽化像素带未采（见 U12） | 实例回读一致；外延像素带未采 | 回读 / 接线已复核一致；羽化带需真实屏帧补采（见 U12） |
 
 ### 2.3 光标 / 折叠标记（#28）
 
@@ -118,8 +119,8 @@
 
 | 编号 | 缺什么 | 缺口原因 | 补采条件 / 建议动作 |
 | --- | --- | --- | --- |
-| U1 | 菜单内边距像素扫带（8,0,8,0） | #66 自检 / 无头已回读 padding=8,0,8,0；但弹出层未挂入宿主视觉树，宿主 RTB 帧不画弹出体，左右留白像素带仍未扫 | 真实开窗展开菜单，在 Bounds 邻域量文字左缘 / 右缘到项边界的像素距离 |
-| U2 | 菜单勾选态前景与对勾图标 | #66 自检回读勾选项前景 `#C5C8CE`、对勾 Fill 绑定条目前景（无头断言锁定引用一致）；弹出层 detached，离屏 CJK 碎通道，勾选墨框像素未采 | 真实窗帧展开带勾选的菜单，采勾选项前景色与对勾字形墨框 |
+| U1 | 菜单内边距像素扫带（8,0,8,0） | #66 自检 / 无头已回读 padding=8,0,8,0；弹出层未挂入宿主视觉树，宿主 RTB 帧不画弹出体；收口批 `artifacts/menu-popup/` 重探屏幕 DC 仍报句柄无效（`capture=offscreen-rtb`，原因见 `capture-notes.txt`），左右留白像素带仍未扫 | 真实开窗展开菜单，在 Bounds 邻域量文字左缘 / 右缘到项边界的像素距离 |
+| U2 | 菜单勾选态前景与对勾图标 | #66 自检回读勾选项前景 `#C5C8CE`、对勾 Fill 绑定条目前景（无头断言锁定引用一致）；弹出层 detached，离屏 CJK 碎通道；收口批屏帧仍不可采，勾选墨框像素未采 | 真实窗帧展开带勾选的菜单，采勾选项前景色与对勾字形墨框 |
 | U3 | 编辑器光标可见 stroke（颜色 / 宽度） | 隐藏自检窗未保持 TextArea 焦点，光标层未绘制；库固定 0.5 DIP | 编辑器获焦真实帧，采光标竖线颜色与宽度；补 CaretBrush 赋值回读 |
 | U4 | 折叠标记悬停帧 | `IsPointerOver` 需真实指针注入，无头环境不触发指针悬停 | 真实指针移入折叠边距并采帧，核对悬停字 `#DFE1E5` / 底 `#232528` |
 | U5 | 纯图标按钮悬停 / 按下 / 禁用底色像素带 | 离屏模板根背景未落位图；真实帧只量了外框尺寸，未采态底色 | 真实窗帧逐态采纯图标按钮底色与前景，对照 RowHover / RowSelectedUnfocused / Muted |
@@ -127,6 +128,7 @@
 | U8 | 页签溢出下拉触发态真机帧 | 单页签未撑出溢出；条目高已采，触发态未复现 | 多页签撑出溢出下拉后采帧，核对条目高 24 与省略截断 |
 | U9 | 分割条拖曳中帧 | 无头只复现常态 / 悬停，不产生拖曳过程帧 | 真实悬停 + 拖曳过程采样，记录拖曳态色带 |
 | U10 | 间距五档像素带（4 / 8 / 12 / 16 / 24） | 离屏稀疏像素、无完整控件体；无头 Bounds 间隙已锁 | 真实窗帧量图标-文字、组内、面板内边距、区块间、大区块间隔五档像素 |
+| U12 | 菜单浮层外延羽化阴影像素带 | 二级弹出 Border 投影实例回读已挂（OffsetY=4 / Blur=12 / A=90，`artifacts/menu-popup/measurements.txt` §1）；弹出层 detached + 会话屏幕 DC 不可用，外延羽化像素带未扫 | 真实屏帧展开主菜单 / 二级子菜单，沿浮层外缘扫羽化衰减带，对照投影常数 |
 
 ### 3.1 已闭环条目（本批次补采 / 裁定）
 
@@ -147,8 +149,9 @@
 
 ## 5. 复核边界与未做项
 
-- 本批次未触碰 `src/`、`tests/`、`tools/`；`artifacts/` 仅新增 `row-height-conflicts/` 裁定取证目录；既有证据目录的 PNG / measurements 未覆盖。
-- 总表状态计数（本批次回改后）：§2 已复核一致 34、已复核有差异（登记）4、仍未采集 9；口径冲突 0（§4 仅保留 X1 已裁定记录；X2/X3 本批闭环，见 §3.1）。
+- #240 批次未触碰 `src/`、`tests/`、`tools/`；`artifacts/` 仅新增 `row-height-conflicts/` 裁定取证目录；既有证据目录的 PNG / measurements 未覆盖。
+- 菜单收口批（#241）改动 `src/DataSurf.Desktop/Shell/Chrome/MenuStyles.cs`、菜单无头测试、菜单自检、`tools/run-menu-popup.ps1`、`tools/measure_menu_popup.py` 与 `artifacts/menu-popup/`；`Tokens.cs`、`Palette.cs` 既有色值未改，设置页 / 按钮 / 页签 / 分割条 / 间距样式 / 树 / 连接对话框测试钩子未碰。
+- 总表状态计数（本批次回改后）：§2 已复核一致 34、已复核有差异（登记）4、仍未采集 10；口径冲突 0（§4 仅保留 X1 已裁定记录；X2/X3 本批闭环，见 §3.1）。
 - 差异项（§2.4 文本按钮三态沿用旧批次归档实测、本批未复测；§2.5 图标 slot 宽度滞后）只登记实测值与通道差；本批次未改绑任何画刷，是否改绑 `Palette` 色属按钮态色批次裁决。
 - 证据文件缺失或数值自相矛盾处，本报告记为「仍未采集」或「口径冲突」，未猜测补数；离屏 / 无头回读与真实帧实测分别标注，不混用。
 - 其他已读证据类别（网格几何 / 编辑器多行 / 菜单骨架图标列与快捷键列 / 设置页与数据源弹窗像素表 / 主窗渲染带审计）不属于 #38 视觉闭环范围，未纳入本轮总表；其结论以各自归档文档为准。
