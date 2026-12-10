@@ -1,0 +1,14 @@
+runtime=11.0.0 addr=10.0.0.10:63791 expect=True
+protocol=resp2 admin=True
+PROBE connect PASS multiplexer connected endpoint=10.0.0.10:63791
+SERVER_REDIS_VERSION=8.12.0
+SERVER_REDIS_MODE=standalone
+SERVER_OS=Linux 6.18.18.c1274-trim x86_64
+PING=3.7ms
+PROBE ping PASS raw PING=PONG
+SETGET=hello
+PROBE setget PASS SET probe:key=hello
+PROBE scan PASS scan probe:* keys=1 [probe:key]
+PUBSUB=hello-pubsub
+PROBE pubsub PASS channel=probe:chan
+RESULT=connected

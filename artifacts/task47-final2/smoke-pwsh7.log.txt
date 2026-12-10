@@ -1,0 +1,593 @@
+﻿[ui-smoke2] dotnet build C:\Users\hale\IdeaProjects\DataSurf\DataSurf.slnx (Debug)
+  正在确定要还原的项目…
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.Sql.Common\DataSurf.Providers.Sql.Common.csproj (用时 17 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Grid\DataSurf.Grid.csproj (用时 16 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Sql.Structure\DataSurf.Sql.Structure.csproj (用时 3 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Workspace\DataSurf.Workspace.csproj (用时 86 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.MySql\DataSurf.Providers.MySql.csproj (用时 52 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.Postgres\DataSurf.Providers.Postgres.csproj (用时 54 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.Redis\DataSurf.Providers.Redis.csproj (用时 82 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.Sqlite\DataSurf.Providers.Sqlite.csproj (用时 127 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\tests\DataSurf.Architecture.Tests\DataSurf.Architecture.Tests.csproj (用时 191 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\tests\DataSurf.Providers.MySql.Tests\DataSurf.Providers.MySql.Tests.csproj (用时 142 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.SqlServer\DataSurf.Providers.SqlServer.csproj (用时 186 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\tests\DataSurf.Core.Tests\DataSurf.Core.Tests.csproj (用时 4 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\tests\DataSurf.Providers.SqlServer.Tests\DataSurf.Providers.SqlServer.Tests.csproj (用时 164 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Editor\DataSurf.Editor.csproj (用时 6 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Desktop.SelfChecks\DataSurf.Desktop.SelfChecks.csproj (用时 361 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\tests\DataSurf.ContractTests\DataSurf.ContractTests.csproj (用时 195 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Desktop\DataSurf.Desktop.csproj (用时 10 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj (用时 18 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Abstractions\DataSurf.Abstractions.csproj (用时 2 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Agent\DataSurf.Agent.csproj (用时 52 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\tests\DataSurf.Sql.Structure.Tests\DataSurf.Sql.Structure.Tests.csproj (用时 3 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf\DataSurf.csproj (用时 415 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\tests\DataSurf.Ui.Headless.Tests\DataSurf.Ui.Headless.Tests.csproj (用时 49 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\tests\DataSurf.Ui.Tests\DataSurf.Ui.Tests.csproj (用时 56 毫秒)。
+  DataSurf.Abstractions -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Abstractions\bin\Debug\net11.0\DataSurf.Abstractions.dll
+  DataSurf.Architecture.Tests -> C:\Users\hale\IdeaProjects\DataSurf\tests\DataSurf.Architecture.Tests\bin\Debug\net11.0\DataSurf.Architecture.Tests.dll
+  DataSurf.Grid -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Grid\bin\Debug\net11.0\DataSurf.Grid.dll
+  DataSurf.Providers.Redis -> C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.Redis\bin\Debug\net11.0\DataSurf.Providers.Redis.dll
+  DataSurf.Sql.Structure -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Sql.Structure\bin\Debug\net11.0\DataSurf.Sql.Structure.dll
+  DataSurf.Providers.Sql.Common -> C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.Sql.Common\bin\Debug\net11.0\DataSurf.Providers.Sql.Common.dll
+  DataSurf.Providers.Sqlite -> C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.Sqlite\bin\Debug\net11.0\DataSurf.Providers.Sqlite.dll
+  DataSurf.Providers.Postgres -> C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.Postgres\bin\Debug\net11.0\DataSurf.Providers.Postgres.dll
+  DataSurf.Providers.MySql -> C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.MySql\bin\Debug\net11.0\DataSurf.Providers.MySql.dll
+  DataSurf.Providers.SqlServer -> C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.SqlServer\bin\Debug\net11.0\DataSurf.Providers.SqlServer.dll
+  DataSurf.Sql.Structure.Tests -> C:\Users\hale\IdeaProjects\DataSurf\tests\DataSurf.Sql.Structure.Tests\bin\Debug\net11.0\DataSurf.Sql.Structure.Tests.dll
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Audit\AuditStore.cs(24,12): warning CS1591: 缺少对公共可见类型或成员“AuditUnavailableException.AuditUnavailableException(string, Exception?)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Audit\AuditStore.cs(40,12): warning CS1591: 缺少对公共可见类型或成员“AuditStore.AuditStore(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Audit\AuditStore.cs(45,30): warning CS1591: 缺少对公共可见类型或成员“AuditStore.Default”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Audit\AuditStore.cs(53,19): warning CS1591: 缺少对公共可见类型或成员“AuditStore.Folder”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Audit\AuditStore.cs(75,17): warning CS1591: 缺少对公共可见类型或成员“AuditStore.Complete(AuditEntry, long, double, string, string?)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Audit\AuditStore.cs(85,17): warning CS1591: 缺少对公共可见类型或成员“AuditStore.Append(AuditEntry)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Catalog\DatabaseCatalog.cs(26,39): warning CS1591: 缺少对公共可见类型或成员“DatabaseCatalog.Functions”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Catalog\DatabaseCatalog.cs(28,39): warning CS1591: 缺少对公共可见类型或成员“DatabaseCatalog.Settings”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Catalog\DatabaseCatalog.cs(30,39): warning CS1591: 缺少对公共可见类型或成员“DatabaseCatalog.Collations”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Catalog\DatabaseCatalog.cs(32,39): warning CS1591: 缺少对公共可见类型或成员“DatabaseCatalog.Types”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Catalog\DatabaseCatalog.cs(34,16): warning CS1591: 缺少对公共可见类型或成员“DatabaseCatalog.Total”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Catalog\DatabaseCatalog.cs(36,47): warning CS1591: 缺少对公共可见类型或成员“DatabaseCatalog.LoadPostgresAsync(IDbSession, CancellationToken)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\CrashReporter.cs(13,26): warning CS1591: 缺少对公共可见类型或成员“CrashReporter.Folder”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\CrashReporter.cs(19,24): warning CS1591: 缺少对公共可见类型或成员“CrashReporter.Hook(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\CrashReporter.cs(56,24): warning CS1591: 缺少对公共可见类型或成员“CrashReporter.Write(string, Exception)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\DiagnosticsPackage.cs(30,37): warning CS1591: 缺少对公共可见类型或成员“DiagnosticsPackage.Export(string, DiagnosticsOptions, string, string?)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\DiagnosticsPackage.cs(111,23): warning CS1591: 缺少对公共可见类型或成员“DiagnosticsPackage.StatementCount()”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\DiagnosticsPackage.cs(235,26): warning CS1591: 缺少对公共可见类型或成员“AppInfo.Version”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\DiagnosticsPackage.cs(242,26): warning CS1591: 缺少对公共可见类型或成员“AppInfo.ProcessId”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\Log.cs(6,13): warning CS1591: 缺少对公共可见类型或成员“LogLevel”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\Log.cs(8,5): warning CS1591: 缺少对公共可见类型或成员“LogLevel.Debug”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\Log.cs(9,5): warning CS1591: 缺少对公共可见类型或成员“LogLevel.Info”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\Log.cs(10,5): warning CS1591: 缺少对公共可见类型或成员“LogLevel.Warn”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\Log.cs(11,5): warning CS1591: 缺少对公共可见类型或成员“LogLevel.Error”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\Log.cs(37,26): warning CS1591: 缺少对公共可见类型或成员“Log.Folder”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\Log.cs(67,24): warning CS1591: 缺少对公共可见类型或成员“Log.Info(string, string, double, string?)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\Log.cs(74,24): warning CS1591: 缺少对公共可见类型或成员“Log.Warn(string, string, string?)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\Log.cs(77,24): warning CS1591: 缺少对公共可见类型或成员“Log.Error(string, string, Exception)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(11,17): warning CS1591: 缺少对公共可见类型或成员“MetricSet.Supported”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(14,21): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(16,25): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics.PostgresVersion”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(20,25): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics.PostgresUptime”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(24,25): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics.PostgresConnections”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(32,25): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics.PostgresTransactions”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(38,25): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics.PostgresCacheHit”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(44,25): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics.PostgresDatabaseSize”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(48,25): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics.PostgresTopTables”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(72,29): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics.For(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(80,26): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics.Describe(ProviderDescriptor)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\SessionQueries.cs(9,25): warning CS1591: 缺少对公共可见类型或成员“SessionQueries.PostgresSessions”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\SessionQueries.cs(24,25): warning CS1591: 缺少对公共可见类型或成员“SessionQueries.PostgresLocks”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\SessionQueries.cs(43,27): warning CS1591: 缺少对公共可见类型或成员“SessionQueries.Sessions(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\SessionQueries.cs(49,27): warning CS1591: 缺少对公共可见类型或成员“SessionQueries.Locks(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\SessionQueries.cs(55,26): warning CS1591: 缺少对公共可见类型或成员“SessionQueries.Unsupported(string, string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagram\ErLayout.cs(28,25): warning CS1591: 缺少对公共可见类型或成员“ErLayout.TableWidth”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagram\ErLayout.cs(29,25): warning CS1591: 缺少对公共可见类型或成员“ErLayout.HeaderHeight”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagram\ErLayout.cs(30,25): warning CS1591: 缺少对公共可见类型或成员“ErLayout.RowHeight”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagram\ErLayout.cs(31,25): warning CS1591: 缺少对公共可见类型或成员“ErLayout.GapX”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagram\ErLayout.cs(32,25): warning CS1591: 缺少对公共可见类型或成员“ErLayout.GapY”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagram\ErLayout.cs(33,25): warning CS1591: 缺少对公共可见类型或成员“ErLayout.Margin”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagram\ErLayout.cs(34,22): warning CS1591: 缺少对公共可见类型或成员“ErLayout.MaxVisibleColumns”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagram\ErLayout.cs(36,29): warning CS1591: 缺少对公共可见类型或成员“ErLayout.Build(IReadOnlyList<ErLayout.TableSource>, bool)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Editing\DeletePlanner.cs(11,21): warning CS1591: 缺少对公共可见类型或成员“DeletePlanner”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Editing\DeletePlanner.cs(13,33): warning CS1591: 缺少对公共可见类型或成员“DeletePlanner.Plan(string, string, IReadOnlyList<ColumnInfo>, IReadOnlyDictionary<string, object?>, SqlParameterStyle)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Editing\InsertPlanner.cs(10,21): warning CS1591: 缺少对公共可见类型或成员“InsertPlanner”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Editing\InsertPlanner.cs(12,33): warning CS1591: 缺少对公共可见类型或成员“InsertPlanner.Plan(string, string, IReadOnlyList<ColumnInfo>, IReadOnlyList<CellChange>, SqlParameterStyle, SqlDialect)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Editing\UpdatePlanner.cs(21,33): warning CS1591: 缺少对公共可见类型或成员“UpdatePlanner.Plan(string, string, IReadOnlyList<ColumnInfo>, IReadOnlyDictionary<string, object?>, IReadOnlyList<CellChange>, SqlParameterStyle, SqlDialect)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Editing\ValueCoercion.cs(12,27): warning CS1591: 缺少对公共可见类型或成员“ValueCoercion.Coerce(object?, ColumnInfo)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\ExecutionPipeline.cs(9,22): warning CS1591: 缺少对公共可见类型或成员“ExecutionOutcome”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\ExecutionPipeline.cs(9,22): warning CS1591: 缺少对公共可见类型或成员“ExecutionOutcome.ExecutionOutcome(string, QueryResult, TimeSpan)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\ExecutionPipeline.cs(9,46): warning CS1591: 缺少对公共可见类型或成员“ExecutionOutcome.Statement”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\ExecutionPipeline.cs(9,69): warning CS1591: 缺少对公共可见类型或成员“ExecutionOutcome.Result”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\ExecutionPipeline.cs(9,86): warning CS1591: 缺少对公共可见类型或成员“ExecutionOutcome.Total”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\ExecutionPipeline.cs(24,12): warning CS1591: 缺少对公共可见类型或成员“ExecutionPipeline.ExecutionPipeline(string?, bool, AuditStore?, string, string, bool)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\ExecutionPipeline.cs(60,41): warning CS1591: 缺少对公共可见类型或成员“ExecutionPipeline.RunAsync(IDbSession, string, CancellationToken)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Export\ExcelResultWriter.cs(18,26): warning CS1591: 缺少对公共可见类型或成员“ExcelResultWriter.ToBytes(QueryResult)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Export\ResultWriter.cs(14,26): warning CS1591: 缺少对公共可见类型或成员“ResultWriter.ToCsv(QueryResult)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Export\ResultWriter.cs(31,26): warning CS1591: 缺少对公共可见类型或成员“ResultWriter.ToJson(QueryResult)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Export\ResultWriter.cs(105,26): warning CS1591: 缺少对公共可见类型或成员“ResultWriter.Quote(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\EditorHistoryStore.cs(15,22): warning CS1591: 缺少对公共可见类型或成员“EditorHistoryStore.DefaultLimitPerSource”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\EditorHistoryStore.cs(22,12): warning CS1591: 缺少对公共可见类型或成员“EditorHistoryStore.EditorHistoryStore(string?, int)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\EditorHistoryStore.cs(29,38): warning CS1591: 缺少对公共可见类型或成员“EditorHistoryStore.Default”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\EditorHistoryStore.cs(32,20): warning CS1591: 缺少对公共可见类型或成员“EditorHistoryStore.FilePath”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\FileHistoryStore.cs(17,22): warning CS1591: 缺少对公共可见类型或成员“FileHistoryStore.Limit”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\FileHistoryStore.cs(18,22): warning CS1591: 缺少对公共可见类型或成员“FileHistoryStore.LargeFileLimit”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\FileHistoryStore.cs(19,23): warning CS1591: 缺少对公共可见类型或成员“FileHistoryStore.LargeFileBytes”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\FileHistoryStore.cs(20,37): warning CS1591: 缺少对公共可见类型或成员“FileHistoryStore.MaxAge”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\FileHistoryStore.cs(24,12): warning CS1591: 缺少对公共可见类型或成员“FileHistoryStore.FileHistoryStore(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\LineDiff.cs(3,13): warning CS1591: 缺少对公共可见类型或成员“DiffKind”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\LineDiff.cs(5,5): warning CS1591: 缺少对公共可见类型或成员“DiffKind.Same”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\LineDiff.cs(6,5): warning CS1591: 缺少对公共可见类型或成员“DiffKind.Added”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\LineDiff.cs(7,5): warning CS1591: 缺少对公共可见类型或成员“DiffKind.Removed”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\LineDiff.cs(16,42): warning CS1591: 缺少对公共可见类型或成员“LineDiff.Compare(string, string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryBrowser.cs(13,12): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryBrowser.QueryHistoryBrowser(IEnumerable<string>)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryBrowser.cs(19,16): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryBrowser.Count”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryBrowser.cs(24,17): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryBrowser.AtDraft”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryBrowser.cs(26,19): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryBrowser.Current”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryBrowser.cs(57,17): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryBrowser.Reset()”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(20,32): warning CS1591: 缺少对公共可见类型或成员“HistoryEntry.Success(string, string, string, TimeSpan, int)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(37,32): warning CS1591: 缺少对公共可见类型或成员“HistoryEntry.Failure(string, string, string, TimeSpan, string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(60,22): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryStore.DefaultLimit”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(66,12): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryStore.QueryHistoryStore(string?, int)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(73,37): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryStore.Default”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(79,16): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryStore.Limit”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(84,20): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryStore.FilePath”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(86,16): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryStore.Count”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(97,40): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryStore.Snapshot()”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(105,17): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryStore.Add(HistoryEntry)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(152,17): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryStore.Remove(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\QueryPaging.cs(14,34): warning CS1591: 缺少对公共可见类型或成员“PagingDecision.Reject(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(10,5): warning CS1591: 缺少对公共可见类型或成员“DiffKind.LeftOnly”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(11,5): warning CS1591: 缺少对公共可见类型或成员“DiffKind.RightOnly”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(12,5): warning CS1591: 缺少对公共可见类型或成员“DiffKind.Changed”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(18,22): warning CS1591: 缺少对公共可见类型或成员“DiffRow”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(18,22): warning CS1591: 缺少对公共可见类型或成员“DiffRow.DiffRow(DiffKind, string, int?, int?, IReadOnlyList<DiffCell>)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(19,14): warning CS1591: 缺少对公共可见类型或成员“DiffRow.Kind”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(20,12): warning CS1591: 缺少对公共可见类型或成员“DiffRow.Label”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(21,10): warning CS1591: 缺少对公共可见类型或成员“DiffRow.LeftIndex”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(22,10): warning CS1591: 缺少对公共可见类型或成员“DiffRow.RightIndex”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(23,29): warning CS1591: 缺少对公共可见类型或成员“DiffRow.Cells”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(38,30): warning CS1591: 缺少对公共可见类型或成员“ResultSetDiff.Compare(QueryResult, QueryResult, IReadOnlyCollection<string>?)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\TextDifference.cs(11,34): warning CS1591: 缺少对公共可见类型或成员“TextDifference.Compare(string?, string?)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Safety\SqlRisk.cs(8,5): warning CS1591: 缺少对公共可见类型或成员“StatementRisk.None”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Safety\SqlRisk.cs(9,5): warning CS1591: 缺少对公共可见类型或成员“StatementRisk.Guarded”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Safety\SqlRisk.cs(10,5): warning CS1591: 缺少对公共可见类型或成员“StatementRisk.Destructive”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Safety\SqlRisk.cs(53,56): warning CS1591: 缺少对公共可见类型或成员“SqlRisk.Classify(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(13,5): warning CS1591: 缺少对公共可见类型或成员“IntrospectionLevel.Auto”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(14,5): warning CS1591: 缺少对公共可见类型或成员“IntrospectionLevel.Inherited”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(15,5): warning CS1591: 缺少对公共可见类型或成员“IntrospectionLevel.Level1”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(16,5): warning CS1591: 缺少对公共可见类型或成员“IntrospectionLevel.Level2”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(17,5): warning CS1591: 缺少对公共可见类型或成员“IntrospectionLevel.Level3”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(26,43): warning CS1591: 缺少对公共可见类型或成员“SchemaSnapshot.Empty”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(47,63): warning CS1591: 缺少对公共可见类型或成员“SchemaSnapshot.Tables”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(58,21): warning CS1591: 缺少对公共可见类型或成员“SchemaSnapshot.LoadedIn”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(60,16): warning CS1591: 缺少对公共可见类型或成员“SchemaSnapshot.TableCount”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(62,16): warning CS1591: 缺少对公共可见类型或成员“SchemaSnapshot.ColumnCount”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(64,16): warning CS1591: 缺少对公共可见类型或成员“SchemaSnapshot.IndexCount”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Ddl\AlterationService.cs(9,5): warning CS1591: 缺少对公共可见类型或成员“AlterConstraintKind.Check”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Ddl\AlterationService.cs(10,5): warning CS1591: 缺少对公共可见类型或成员“AlterConstraintKind.Unique”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Ddl\AlterationService.cs(11,5): warning CS1591: 缺少对公共可见类型或成员“AlterConstraintKind.PrimaryKey”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Ddl\AlterationService.cs(12,5): warning CS1591: 缺少对公共可见类型或成员“AlterConstraintKind.ForeignKey”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Ddl\InsertTemplateGenerator.cs(8,26): warning CS1591: 缺少对公共可见类型或成员“InsertTemplateGenerator.Create(string, string, IReadOnlyList<ColumnInfo>)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Ddl\InsertTemplateGenerator.cs(27,26): warning CS1591: 缺少对公共可见类型或成员“InsertTemplateGenerator.Placeholder(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Ddl\TableDdlGenerator.cs(8,26): warning CS1591: 缺少对公共可见类型或成员“TableDdlGenerator.CreateTable(string, string, IReadOnlyList<ColumnInfo>, ISqlDialect?, bool)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Ddl\TableDdlGenerator.cs(62,26): warning CS1591: 缺少对公共可见类型或成员“TableDdlGenerator.Quote(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Dependency\ReferencingRows.cs(83,56): warning CS1591: 缺少对公共可见类型或成员“ReferencingRows.Parse(QueryResult)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Dependency\ReferencingRows.cs(159,26): warning CS1591: 缺少对公共可见类型或成员“ReferencingRows.Label(ReferencingForeignKey)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(13,13): warning CS1591: 缺少对公共可见类型或成员“SchemaDiffKind”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(15,5): warning CS1591: 缺少对公共可见类型或成员“SchemaDiffKind.LeftOnly”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(16,5): warning CS1591: 缺少对公共可见类型或成员“SchemaDiffKind.RightOnly”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(17,5): warning CS1591: 缺少对公共可见类型或成员“SchemaDiffKind.Changed”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(20,22): warning CS1591: 缺少对公共可见类型或成员“SchemaDifference”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(20,22): warning CS1591: 缺少对公共可见类型或成员“SchemaDifference.SchemaDifference(string, string, string, SchemaDiffKind, IReadOnlyList<string>)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(21,12): warning CS1591: 缺少对公共可见类型或成员“SchemaDifference.Schema”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(22,12): warning CS1591: 缺少对公共可见类型或成员“SchemaDifference.Object”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(23,12): warning CS1591: 缺少对公共可见类型或成员“SchemaDifference.Kind”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(24,20): warning CS1591: 缺少对公共可见类型或成员“SchemaDifference.Direction”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(25,27): warning CS1591: 缺少对公共可见类型或成员“SchemaDifference.Details”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(33,60): warning CS1591: 缺少对公共可见类型或成员“SchemaCompare.SnapshotAsync(IDbSession, CancellationToken)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(53,80): warning CS1591: 缺少对公共可见类型或成员“SchemaCompare.Compare(IReadOnlyList<TableSnapshot>, IReadOnlyList<TableSnapshot>, string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaDiff.cs(18,41): warning CS1591: 缺少对公共可见类型或成员“SchemaDiff.Build(string, string, string, IReadOnlyList<ColumnInfo>, IReadOnlyList<ColumnSpec>, IReadOnlyList<IndexInfo>, IReadOnlyList<IndexSpec>)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Usage\SchemaUsage.cs(11,26): warning CS1591: 缺少对公共可见类型或成员“SchemaUsage.FindingsSql(string, string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Usage\SchemaUsage.cs(35,26): warning CS1591: 缺少对公共可见类型或成员“SchemaUsage.Format(IReadOnlyList<(string Kind, string Name)>)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SessionHost.cs(15,12): warning CS1591: 缺少对公共可见类型或成员“SessionHost.SessionHost(IEnumerable<IProviderFactory>, KnownHosts?)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SessionHost.cs(25,46): warning CS1591: 缺少对公共可见类型或成员“SessionHost.Providers”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SessionHost.cs(28,35): warning CS1591: 缺少对公共可见类型或成员“SessionHost.OpenAsync(ConnectionProfile, CancellationToken)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SessionHost.cs(95,28): warning CS1591: 缺少对公共可见类型或成员“SessionHost.DisposeAsync()”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Settings\PolicySettings.cs(15,34): warning CS1591: 缺少对公共可见类型或成员“PolicySettings.Load(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Settings\PolicySettings.cs(48,17): warning CS1591: 缺少对公共可见类型或成员“PolicySettings.IsLocked(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Settings\PolicySettings.cs(50,20): warning CS1591: 缺少对公共可见类型或成员“PolicySettings.Value(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+  DataSurf.Providers.SqlServer.Tests -> C:\Users\hale\IdeaProjects\DataSurf\tests\DataSurf.Providers.SqlServer.Tests\bin\Debug\net11.0\DataSurf.Providers.SqlServer.Tests.dll
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Settings\UiSettings.cs(16,12): warning CS1591: 缺少对公共可见类型或成员“UiSettings.UiSettings(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Settings\UiSettings.cs(21,17): warning CS1591: 缺少对公共可见类型或成员“UiSettings.DarkTheme”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Settings\UiSettings.cs(98,17): warning CS1591: 缺少对公共可见类型或成员“UiSettings.DiagramShowsColumns”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Settings\UiSettings.cs(103,17): warning CS1591: 缺少对公共可见类型或成员“UiSettings.ShowLineNumbers”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Settings\UiSettings.cs(265,30): warning CS1591: 缺少对公共可见类型或成员“UiSettings.Load(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Settings\UiSettings.cs(963,20): warning CS1591: 缺少对公共可见类型或成员“UiSettings.LastError”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SqlFormatter.cs(40,26): warning CS1591: 缺少对公共可见类型或成员“SqlFormatter.Format(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\CopyAsSql.cs(10,5): warning CS1591: 缺少对公共可见类型或成员“SqlDialect.Postgres”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\CopyAsSql.cs(11,5): warning CS1591: 缺少对公共可见类型或成员“SqlDialect.Sqlite”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\CopyAsSql.cs(12,5): warning CS1591: 缺少对公共可见类型或成员“SqlDialect.MySql”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\CopyAsSql.cs(13,5): warning CS1591: 缺少对公共可见类型或成员“SqlDialect.SqlServer”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\CopyAsSql.cs(122,26): warning CS1591: 缺少对公共可见类型或成员“CopyAsSql.Insert(string?, string, QueryResult, int)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\CopyAsSql.cs(170,26): warning CS1591: 缺少对公共可见类型或成员“CopyAsSql.Literal(object?, SqlDialect)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\GridQueryBuilder.cs(11,9): warning CS1591: 缺少对公共可见类型或成员“GridQueryBuilder.FilterOperator.Equal”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\GridQueryBuilder.cs(12,9): warning CS1591: 缺少对公共可见类型或成员“GridQueryBuilder.FilterOperator.NotEqual”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\GridQueryBuilder.cs(13,9): warning CS1591: 缺少对公共可见类型或成员“GridQueryBuilder.FilterOperator.Like”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\GridQueryBuilder.cs(14,9): warning CS1591: 缺少对公共可见类型或成员“GridQueryBuilder.FilterOperator.GreaterThan”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\GridQueryBuilder.cs(15,9): warning CS1591: 缺少对公共可见类型或成员“GridQueryBuilder.FilterOperator.LessThan”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\GridQueryBuilder.cs(16,9): warning CS1591: 缺少对公共可见类型或成员“GridQueryBuilder.FilterOperator.GreaterOrEqual”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\GridQueryBuilder.cs(17,9): warning CS1591: 缺少对公共可见类型或成员“GridQueryBuilder.FilterOperator.LessOrEqual”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+  DataSurf.Core -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\bin\Debug\net11.0\DataSurf.Core.dll
+  DataSurf.Providers.MySql.Tests -> C:\Users\hale\IdeaProjects\DataSurf\tests\DataSurf.Providers.MySql.Tests\bin\Debug\net11.0\DataSurf.Providers.MySql.Tests.dll
+  DataSurf.Workspace -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Workspace\bin\Debug\net11.0\DataSurf.Workspace.dll
+  DataSurf.Core.Tests -> C:\Users\hale\IdeaProjects\DataSurf\tests\DataSurf.Core.Tests\bin\Debug\net11.0\DataSurf.Core.Tests.dll
+  DataSurf.Editor -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Editor\bin\Debug\net11.0\DataSurf.Editor.dll
+  DataSurf.Agent -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Agent\bin\Debug\net11.0\DataSurf.Agent.dll
+  DataSurf.ContractTests -> C:\Users\hale\IdeaProjects\DataSurf\tests\DataSurf.ContractTests\bin\Debug\net11.0\DataSurf.ContractTests.dll
+  DataSurf.Desktop -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Desktop\bin\Debug\net11.0\DataSurf.Desktop.dll
+  DataSurf.Ui.Tests -> C:\Users\hale\IdeaProjects\DataSurf\tests\DataSurf.Ui.Tests\bin\Debug\net11.0\DataSurf.Ui.Tests.dll
+  DataSurf.Ui.Headless.Tests -> C:\Users\hale\IdeaProjects\DataSurf\tests\DataSurf.Ui.Headless.Tests\bin\Debug\net11.0\DataSurf.Ui.Headless.Tests.dll
+  DataSurf.Desktop.SelfChecks -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Desktop.SelfChecks\bin\Debug\net11.0\DataSurf.Desktop.SelfChecks.dll
+  DataSurf -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf\bin\Debug\net11.0\DataSurf.dll
+
+已成功生成。
+
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Audit\AuditStore.cs(24,12): warning CS1591: 缺少对公共可见类型或成员“AuditUnavailableException.AuditUnavailableException(string, Exception?)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Audit\AuditStore.cs(40,12): warning CS1591: 缺少对公共可见类型或成员“AuditStore.AuditStore(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Audit\AuditStore.cs(45,30): warning CS1591: 缺少对公共可见类型或成员“AuditStore.Default”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Audit\AuditStore.cs(53,19): warning CS1591: 缺少对公共可见类型或成员“AuditStore.Folder”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Audit\AuditStore.cs(75,17): warning CS1591: 缺少对公共可见类型或成员“AuditStore.Complete(AuditEntry, long, double, string, string?)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Audit\AuditStore.cs(85,17): warning CS1591: 缺少对公共可见类型或成员“AuditStore.Append(AuditEntry)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Catalog\DatabaseCatalog.cs(26,39): warning CS1591: 缺少对公共可见类型或成员“DatabaseCatalog.Functions”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Catalog\DatabaseCatalog.cs(28,39): warning CS1591: 缺少对公共可见类型或成员“DatabaseCatalog.Settings”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Catalog\DatabaseCatalog.cs(30,39): warning CS1591: 缺少对公共可见类型或成员“DatabaseCatalog.Collations”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Catalog\DatabaseCatalog.cs(32,39): warning CS1591: 缺少对公共可见类型或成员“DatabaseCatalog.Types”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Catalog\DatabaseCatalog.cs(34,16): warning CS1591: 缺少对公共可见类型或成员“DatabaseCatalog.Total”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Catalog\DatabaseCatalog.cs(36,47): warning CS1591: 缺少对公共可见类型或成员“DatabaseCatalog.LoadPostgresAsync(IDbSession, CancellationToken)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\CrashReporter.cs(13,26): warning CS1591: 缺少对公共可见类型或成员“CrashReporter.Folder”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\CrashReporter.cs(19,24): warning CS1591: 缺少对公共可见类型或成员“CrashReporter.Hook(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\CrashReporter.cs(56,24): warning CS1591: 缺少对公共可见类型或成员“CrashReporter.Write(string, Exception)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\DiagnosticsPackage.cs(30,37): warning CS1591: 缺少对公共可见类型或成员“DiagnosticsPackage.Export(string, DiagnosticsOptions, string, string?)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\DiagnosticsPackage.cs(111,23): warning CS1591: 缺少对公共可见类型或成员“DiagnosticsPackage.StatementCount()”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\DiagnosticsPackage.cs(235,26): warning CS1591: 缺少对公共可见类型或成员“AppInfo.Version”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\DiagnosticsPackage.cs(242,26): warning CS1591: 缺少对公共可见类型或成员“AppInfo.ProcessId”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\Log.cs(6,13): warning CS1591: 缺少对公共可见类型或成员“LogLevel”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\Log.cs(8,5): warning CS1591: 缺少对公共可见类型或成员“LogLevel.Debug”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\Log.cs(9,5): warning CS1591: 缺少对公共可见类型或成员“LogLevel.Info”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\Log.cs(10,5): warning CS1591: 缺少对公共可见类型或成员“LogLevel.Warn”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\Log.cs(11,5): warning CS1591: 缺少对公共可见类型或成员“LogLevel.Error”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\Log.cs(37,26): warning CS1591: 缺少对公共可见类型或成员“Log.Folder”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\Log.cs(67,24): warning CS1591: 缺少对公共可见类型或成员“Log.Info(string, string, double, string?)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\Log.cs(74,24): warning CS1591: 缺少对公共可见类型或成员“Log.Warn(string, string, string?)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\Log.cs(77,24): warning CS1591: 缺少对公共可见类型或成员“Log.Error(string, string, Exception)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(11,17): warning CS1591: 缺少对公共可见类型或成员“MetricSet.Supported”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(14,21): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(16,25): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics.PostgresVersion”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(20,25): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics.PostgresUptime”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(24,25): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics.PostgresConnections”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(32,25): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics.PostgresTransactions”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(38,25): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics.PostgresCacheHit”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(44,25): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics.PostgresDatabaseSize”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(48,25): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics.PostgresTopTables”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(72,29): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics.For(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\ServerMetrics.cs(80,26): warning CS1591: 缺少对公共可见类型或成员“ServerMetrics.Describe(ProviderDescriptor)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\SessionQueries.cs(9,25): warning CS1591: 缺少对公共可见类型或成员“SessionQueries.PostgresSessions”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\SessionQueries.cs(24,25): warning CS1591: 缺少对公共可见类型或成员“SessionQueries.PostgresLocks”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\SessionQueries.cs(43,27): warning CS1591: 缺少对公共可见类型或成员“SessionQueries.Sessions(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\SessionQueries.cs(49,27): warning CS1591: 缺少对公共可见类型或成员“SessionQueries.Locks(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagnostics\SessionQueries.cs(55,26): warning CS1591: 缺少对公共可见类型或成员“SessionQueries.Unsupported(string, string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagram\ErLayout.cs(28,25): warning CS1591: 缺少对公共可见类型或成员“ErLayout.TableWidth”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagram\ErLayout.cs(29,25): warning CS1591: 缺少对公共可见类型或成员“ErLayout.HeaderHeight”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagram\ErLayout.cs(30,25): warning CS1591: 缺少对公共可见类型或成员“ErLayout.RowHeight”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagram\ErLayout.cs(31,25): warning CS1591: 缺少对公共可见类型或成员“ErLayout.GapX”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagram\ErLayout.cs(32,25): warning CS1591: 缺少对公共可见类型或成员“ErLayout.GapY”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagram\ErLayout.cs(33,25): warning CS1591: 缺少对公共可见类型或成员“ErLayout.Margin”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagram\ErLayout.cs(34,22): warning CS1591: 缺少对公共可见类型或成员“ErLayout.MaxVisibleColumns”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Diagram\ErLayout.cs(36,29): warning CS1591: 缺少对公共可见类型或成员“ErLayout.Build(IReadOnlyList<ErLayout.TableSource>, bool)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Editing\DeletePlanner.cs(11,21): warning CS1591: 缺少对公共可见类型或成员“DeletePlanner”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Editing\DeletePlanner.cs(13,33): warning CS1591: 缺少对公共可见类型或成员“DeletePlanner.Plan(string, string, IReadOnlyList<ColumnInfo>, IReadOnlyDictionary<string, object?>, SqlParameterStyle)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Editing\InsertPlanner.cs(10,21): warning CS1591: 缺少对公共可见类型或成员“InsertPlanner”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Editing\InsertPlanner.cs(12,33): warning CS1591: 缺少对公共可见类型或成员“InsertPlanner.Plan(string, string, IReadOnlyList<ColumnInfo>, IReadOnlyList<CellChange>, SqlParameterStyle, SqlDialect)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Editing\UpdatePlanner.cs(21,33): warning CS1591: 缺少对公共可见类型或成员“UpdatePlanner.Plan(string, string, IReadOnlyList<ColumnInfo>, IReadOnlyDictionary<string, object?>, IReadOnlyList<CellChange>, SqlParameterStyle, SqlDialect)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Editing\ValueCoercion.cs(12,27): warning CS1591: 缺少对公共可见类型或成员“ValueCoercion.Coerce(object?, ColumnInfo)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\ExecutionPipeline.cs(9,22): warning CS1591: 缺少对公共可见类型或成员“ExecutionOutcome”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\ExecutionPipeline.cs(9,22): warning CS1591: 缺少对公共可见类型或成员“ExecutionOutcome.ExecutionOutcome(string, QueryResult, TimeSpan)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\ExecutionPipeline.cs(9,46): warning CS1591: 缺少对公共可见类型或成员“ExecutionOutcome.Statement”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\ExecutionPipeline.cs(9,69): warning CS1591: 缺少对公共可见类型或成员“ExecutionOutcome.Result”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\ExecutionPipeline.cs(9,86): warning CS1591: 缺少对公共可见类型或成员“ExecutionOutcome.Total”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\ExecutionPipeline.cs(24,12): warning CS1591: 缺少对公共可见类型或成员“ExecutionPipeline.ExecutionPipeline(string?, bool, AuditStore?, string, string, bool)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\ExecutionPipeline.cs(60,41): warning CS1591: 缺少对公共可见类型或成员“ExecutionPipeline.RunAsync(IDbSession, string, CancellationToken)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Export\ExcelResultWriter.cs(18,26): warning CS1591: 缺少对公共可见类型或成员“ExcelResultWriter.ToBytes(QueryResult)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Export\ResultWriter.cs(14,26): warning CS1591: 缺少对公共可见类型或成员“ResultWriter.ToCsv(QueryResult)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Export\ResultWriter.cs(31,26): warning CS1591: 缺少对公共可见类型或成员“ResultWriter.ToJson(QueryResult)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Export\ResultWriter.cs(105,26): warning CS1591: 缺少对公共可见类型或成员“ResultWriter.Quote(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\EditorHistoryStore.cs(15,22): warning CS1591: 缺少对公共可见类型或成员“EditorHistoryStore.DefaultLimitPerSource”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\EditorHistoryStore.cs(22,12): warning CS1591: 缺少对公共可见类型或成员“EditorHistoryStore.EditorHistoryStore(string?, int)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\EditorHistoryStore.cs(29,38): warning CS1591: 缺少对公共可见类型或成员“EditorHistoryStore.Default”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\EditorHistoryStore.cs(32,20): warning CS1591: 缺少对公共可见类型或成员“EditorHistoryStore.FilePath”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\FileHistoryStore.cs(17,22): warning CS1591: 缺少对公共可见类型或成员“FileHistoryStore.Limit”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\FileHistoryStore.cs(18,22): warning CS1591: 缺少对公共可见类型或成员“FileHistoryStore.LargeFileLimit”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\FileHistoryStore.cs(19,23): warning CS1591: 缺少对公共可见类型或成员“FileHistoryStore.LargeFileBytes”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\FileHistoryStore.cs(20,37): warning CS1591: 缺少对公共可见类型或成员“FileHistoryStore.MaxAge”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\FileHistoryStore.cs(24,12): warning CS1591: 缺少对公共可见类型或成员“FileHistoryStore.FileHistoryStore(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\LineDiff.cs(3,13): warning CS1591: 缺少对公共可见类型或成员“DiffKind”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\LineDiff.cs(5,5): warning CS1591: 缺少对公共可见类型或成员“DiffKind.Same”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\LineDiff.cs(6,5): warning CS1591: 缺少对公共可见类型或成员“DiffKind.Added”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\LineDiff.cs(7,5): warning CS1591: 缺少对公共可见类型或成员“DiffKind.Removed”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\LineDiff.cs(16,42): warning CS1591: 缺少对公共可见类型或成员“LineDiff.Compare(string, string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryBrowser.cs(13,12): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryBrowser.QueryHistoryBrowser(IEnumerable<string>)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryBrowser.cs(19,16): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryBrowser.Count”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryBrowser.cs(24,17): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryBrowser.AtDraft”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryBrowser.cs(26,19): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryBrowser.Current”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryBrowser.cs(57,17): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryBrowser.Reset()”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(20,32): warning CS1591: 缺少对公共可见类型或成员“HistoryEntry.Success(string, string, string, TimeSpan, int)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(37,32): warning CS1591: 缺少对公共可见类型或成员“HistoryEntry.Failure(string, string, string, TimeSpan, string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(60,22): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryStore.DefaultLimit”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(66,12): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryStore.QueryHistoryStore(string?, int)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(73,37): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryStore.Default”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(79,16): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryStore.Limit”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(84,20): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryStore.FilePath”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(86,16): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryStore.Count”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(97,40): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryStore.Snapshot()”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(105,17): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryStore.Add(HistoryEntry)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\History\QueryHistoryStore.cs(152,17): warning CS1591: 缺少对公共可见类型或成员“QueryHistoryStore.Remove(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\QueryPaging.cs(14,34): warning CS1591: 缺少对公共可见类型或成员“PagingDecision.Reject(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(10,5): warning CS1591: 缺少对公共可见类型或成员“DiffKind.LeftOnly”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(11,5): warning CS1591: 缺少对公共可见类型或成员“DiffKind.RightOnly”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(12,5): warning CS1591: 缺少对公共可见类型或成员“DiffKind.Changed”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(18,22): warning CS1591: 缺少对公共可见类型或成员“DiffRow”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(18,22): warning CS1591: 缺少对公共可见类型或成员“DiffRow.DiffRow(DiffKind, string, int?, int?, IReadOnlyList<DiffCell>)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(19,14): warning CS1591: 缺少对公共可见类型或成员“DiffRow.Kind”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(20,12): warning CS1591: 缺少对公共可见类型或成员“DiffRow.Label”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(21,10): warning CS1591: 缺少对公共可见类型或成员“DiffRow.LeftIndex”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(22,10): warning CS1591: 缺少对公共可见类型或成员“DiffRow.RightIndex”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(23,29): warning CS1591: 缺少对公共可见类型或成员“DiffRow.Cells”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\ResultSetDiff.cs(38,30): warning CS1591: 缺少对公共可见类型或成员“ResultSetDiff.Compare(QueryResult, QueryResult, IReadOnlyCollection<string>?)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Results\TextDifference.cs(11,34): warning CS1591: 缺少对公共可见类型或成员“TextDifference.Compare(string?, string?)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Safety\SqlRisk.cs(8,5): warning CS1591: 缺少对公共可见类型或成员“StatementRisk.None”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Safety\SqlRisk.cs(9,5): warning CS1591: 缺少对公共可见类型或成员“StatementRisk.Guarded”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Safety\SqlRisk.cs(10,5): warning CS1591: 缺少对公共可见类型或成员“StatementRisk.Destructive”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Safety\SqlRisk.cs(53,56): warning CS1591: 缺少对公共可见类型或成员“SqlRisk.Classify(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(13,5): warning CS1591: 缺少对公共可见类型或成员“IntrospectionLevel.Auto”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(14,5): warning CS1591: 缺少对公共可见类型或成员“IntrospectionLevel.Inherited”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(15,5): warning CS1591: 缺少对公共可见类型或成员“IntrospectionLevel.Level1”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(16,5): warning CS1591: 缺少对公共可见类型或成员“IntrospectionLevel.Level2”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(17,5): warning CS1591: 缺少对公共可见类型或成员“IntrospectionLevel.Level3”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(26,43): warning CS1591: 缺少对公共可见类型或成员“SchemaSnapshot.Empty”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(47,63): warning CS1591: 缺少对公共可见类型或成员“SchemaSnapshot.Tables”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(58,21): warning CS1591: 缺少对公共可见类型或成员“SchemaSnapshot.LoadedIn”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(60,16): warning CS1591: 缺少对公共可见类型或成员“SchemaSnapshot.TableCount”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(62,16): warning CS1591: 缺少对公共可见类型或成员“SchemaSnapshot.ColumnCount”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SchemaSnapshot.cs(64,16): warning CS1591: 缺少对公共可见类型或成员“SchemaSnapshot.IndexCount”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Ddl\AlterationService.cs(9,5): warning CS1591: 缺少对公共可见类型或成员“AlterConstraintKind.Check”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Ddl\AlterationService.cs(10,5): warning CS1591: 缺少对公共可见类型或成员“AlterConstraintKind.Unique”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Ddl\AlterationService.cs(11,5): warning CS1591: 缺少对公共可见类型或成员“AlterConstraintKind.PrimaryKey”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Ddl\AlterationService.cs(12,5): warning CS1591: 缺少对公共可见类型或成员“AlterConstraintKind.ForeignKey”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Ddl\InsertTemplateGenerator.cs(8,26): warning CS1591: 缺少对公共可见类型或成员“InsertTemplateGenerator.Create(string, string, IReadOnlyList<ColumnInfo>)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Ddl\InsertTemplateGenerator.cs(27,26): warning CS1591: 缺少对公共可见类型或成员“InsertTemplateGenerator.Placeholder(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Ddl\TableDdlGenerator.cs(8,26): warning CS1591: 缺少对公共可见类型或成员“TableDdlGenerator.CreateTable(string, string, IReadOnlyList<ColumnInfo>, ISqlDialect?, bool)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Ddl\TableDdlGenerator.cs(62,26): warning CS1591: 缺少对公共可见类型或成员“TableDdlGenerator.Quote(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Dependency\ReferencingRows.cs(83,56): warning CS1591: 缺少对公共可见类型或成员“ReferencingRows.Parse(QueryResult)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Dependency\ReferencingRows.cs(159,26): warning CS1591: 缺少对公共可见类型或成员“ReferencingRows.Label(ReferencingForeignKey)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(13,13): warning CS1591: 缺少对公共可见类型或成员“SchemaDiffKind”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(15,5): warning CS1591: 缺少对公共可见类型或成员“SchemaDiffKind.LeftOnly”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(16,5): warning CS1591: 缺少对公共可见类型或成员“SchemaDiffKind.RightOnly”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(17,5): warning CS1591: 缺少对公共可见类型或成员“SchemaDiffKind.Changed”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(20,22): warning CS1591: 缺少对公共可见类型或成员“SchemaDifference”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(20,22): warning CS1591: 缺少对公共可见类型或成员“SchemaDifference.SchemaDifference(string, string, string, SchemaDiffKind, IReadOnlyList<string>)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(21,12): warning CS1591: 缺少对公共可见类型或成员“SchemaDifference.Schema”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(22,12): warning CS1591: 缺少对公共可见类型或成员“SchemaDifference.Object”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(23,12): warning CS1591: 缺少对公共可见类型或成员“SchemaDifference.Kind”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(24,20): warning CS1591: 缺少对公共可见类型或成员“SchemaDifference.Direction”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(25,27): warning CS1591: 缺少对公共可见类型或成员“SchemaDifference.Details”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(33,60): warning CS1591: 缺少对公共可见类型或成员“SchemaCompare.SnapshotAsync(IDbSession, CancellationToken)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaCompare.cs(53,80): warning CS1591: 缺少对公共可见类型或成员“SchemaCompare.Compare(IReadOnlyList<TableSnapshot>, IReadOnlyList<TableSnapshot>, string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Diff\SchemaDiff.cs(18,41): warning CS1591: 缺少对公共可见类型或成员“SchemaDiff.Build(string, string, string, IReadOnlyList<ColumnInfo>, IReadOnlyList<ColumnSpec>, IReadOnlyList<IndexInfo>, IReadOnlyList<IndexSpec>)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Usage\SchemaUsage.cs(11,26): warning CS1591: 缺少对公共可见类型或成员“SchemaUsage.FindingsSql(string, string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Schema\Usage\SchemaUsage.cs(35,26): warning CS1591: 缺少对公共可见类型或成员“SchemaUsage.Format(IReadOnlyList<(string Kind, string Name)>)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SessionHost.cs(15,12): warning CS1591: 缺少对公共可见类型或成员“SessionHost.SessionHost(IEnumerable<IProviderFactory>, KnownHosts?)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SessionHost.cs(25,46): warning CS1591: 缺少对公共可见类型或成员“SessionHost.Providers”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SessionHost.cs(28,35): warning CS1591: 缺少对公共可见类型或成员“SessionHost.OpenAsync(ConnectionProfile, CancellationToken)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SessionHost.cs(95,28): warning CS1591: 缺少对公共可见类型或成员“SessionHost.DisposeAsync()”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Settings\PolicySettings.cs(15,34): warning CS1591: 缺少对公共可见类型或成员“PolicySettings.Load(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Settings\PolicySettings.cs(48,17): warning CS1591: 缺少对公共可见类型或成员“PolicySettings.IsLocked(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Settings\PolicySettings.cs(50,20): warning CS1591: 缺少对公共可见类型或成员“PolicySettings.Value(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Settings\UiSettings.cs(16,12): warning CS1591: 缺少对公共可见类型或成员“UiSettings.UiSettings(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Settings\UiSettings.cs(21,17): warning CS1591: 缺少对公共可见类型或成员“UiSettings.DarkTheme”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Settings\UiSettings.cs(98,17): warning CS1591: 缺少对公共可见类型或成员“UiSettings.DiagramShowsColumns”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Settings\UiSettings.cs(103,17): warning CS1591: 缺少对公共可见类型或成员“UiSettings.ShowLineNumbers”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Settings\UiSettings.cs(265,30): warning CS1591: 缺少对公共可见类型或成员“UiSettings.Load(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Settings\UiSettings.cs(963,20): warning CS1591: 缺少对公共可见类型或成员“UiSettings.LastError”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\SqlFormatter.cs(40,26): warning CS1591: 缺少对公共可见类型或成员“SqlFormatter.Format(string)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\CopyAsSql.cs(10,5): warning CS1591: 缺少对公共可见类型或成员“SqlDialect.Postgres”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\CopyAsSql.cs(11,5): warning CS1591: 缺少对公共可见类型或成员“SqlDialect.Sqlite”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\CopyAsSql.cs(12,5): warning CS1591: 缺少对公共可见类型或成员“SqlDialect.MySql”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\CopyAsSql.cs(13,5): warning CS1591: 缺少对公共可见类型或成员“SqlDialect.SqlServer”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\CopyAsSql.cs(122,26): warning CS1591: 缺少对公共可见类型或成员“CopyAsSql.Insert(string?, string, QueryResult, int)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\CopyAsSql.cs(170,26): warning CS1591: 缺少对公共可见类型或成员“CopyAsSql.Literal(object?, SqlDialect)”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\GridQueryBuilder.cs(11,9): warning CS1591: 缺少对公共可见类型或成员“GridQueryBuilder.FilterOperator.Equal”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\GridQueryBuilder.cs(12,9): warning CS1591: 缺少对公共可见类型或成员“GridQueryBuilder.FilterOperator.NotEqual”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\GridQueryBuilder.cs(13,9): warning CS1591: 缺少对公共可见类型或成员“GridQueryBuilder.FilterOperator.Like”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\GridQueryBuilder.cs(14,9): warning CS1591: 缺少对公共可见类型或成员“GridQueryBuilder.FilterOperator.GreaterThan”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\GridQueryBuilder.cs(15,9): warning CS1591: 缺少对公共可见类型或成员“GridQueryBuilder.FilterOperator.LessThan”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\GridQueryBuilder.cs(16,9): warning CS1591: 缺少对公共可见类型或成员“GridQueryBuilder.FilterOperator.GreaterOrEqual”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\Sql\GridQueryBuilder.cs(17,9): warning CS1591: 缺少对公共可见类型或成员“GridQueryBuilder.FilterOperator.LessOrEqual”的 XML 注释 [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj]
+    180 个警告
+    0 个错误
+
+已用时间 00:00:31.63
+[ui-smoke2] start C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf\bin\Debug\net11.0\DataSurf.exe provider=postgres timeout=150s out=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\postgres
+
+[ui-smoke2:postgres] steps:
+  SMOKE2 step=1 name=shell-ready ok=1 ms=0 detail=docs=1
+  SMOKE2 step=2 name=connect-ok ok=1 ms=2215 detail=provider=postgres schema=demo
+  SMOKE2 step=3 name=connect-fail ok=1 ms=735 detail=err=password authentication failed for user "postgres"
+  SMOKE2 step=4 name=dialog-fields ok=1 ms=684 detail=pages=5 profile=1
+  SMOKE2 step=5 name=tree-refresh ok=1 ms=1274 detail=objects=68
+  SMOKE2 step=6 name=tree-search ok=1 ms=961 detail=selected=0
+  SMOKE2 step=7 name=tree-menu ok=1 ms=365 detail=headers=63 sample=新建|新建查询|表…
+  SMOKE2 step=8 name=ddl-preview ok=1 ms=543 detail=DDL lines=5 columns=2 pk=1 head=create table "demo"."ds_smoke2_probe" (
+  SMOKE2 step=9 name=dependency ok=1 ms=628 detail=REFERENCING count=0 first=- hasSql=0
+  SMOKE2 step=10 name=er-diagram ok=1 ms=769 detail=shot=1
+  SMOKE2 step=11 name=open-table ok=1 ms=1330 detail=rows=4 cols=2
+  SMOKE2 step=12 name=grid-sort ok=1 ms=1510 detail=asc=alpha,beta,delta,gamma desc=gamma,delta,beta,alpha
+  SMOKE2 step=13 name=grid-filter ok=1 ms=1238 detail=total=4 filtered=1 restored=4
+  SMOKE2 step=14 name=grid-select ok=1 ms=1383 detail=row=1	alpha selected=1
+  SMOKE2 step=15 name=grid-edit ok=1 ms=2077 detail=afterCommit=smoke2-committed afterRevert=smoke2-committed
+  SMOKE2 step=16 name=value-editor ok=1 ms=959 detail=preview=12 chars
+  SMOKE2 step=17 name=transpose ok=1 ms=967 detail=text=69 chars
+  SMOKE2 step=18 name=aggregate ok=1 ms=950 detail=summaryLines=3
+  SMOKE2 step=19 name=export-csv ok=1 ms=1 detail=bytes=56
+  SMOKE2 step=20 name=export-json ok=1 ms=1 detail=bytes=392
+  SMOKE2 step=21 name=export-xlsx ok=1 ms=17 detail=bytes=2670
+  SMOKE2 step=22 name=console-execute ok=1 ms=877 detail=first=1
+  SMOKE2 step=23 name=console-plan ok=1 ms=766 detail=plan=41 chars
+  SMOKE2 step=24 name=console-params ok=1 ms=2 detail=params=2 keys=a,b
+  SMOKE2 step=25 name=tx-commit ok=1 ms=349 detail=after=smoke2-commit
+  SMOKE2 step=26 name=tx-rollback ok=1 ms=280 detail=after=alpha
+  SMOKE2 step=27 name=history ok=1 ms=754 detail=history=92
+  SMOKE2 step=28 name=format-sql ok=1 ms=4 detail=len=30
+  SMOKE2 step=29 name=split-stmts ok=1 ms=2 detail=STMT=2|select 1 ;; select 2
+  SMOKE2 step=30 name=settings-persist ok=1 ms=24 detail=rowHeight=34 connectTimeout=30
+  SMOKE2 step=31 name=keymap-conflict ok=1 ms=4 detail=conflicts=1
+  SMOKE2 step=32 name=settings-reset ok=1 ms=288 detail=uiFontSize=12
+  SMOKE2 step=33 name=language-switch ok=1 ms=557 detail=en=1 zh=1
+  SMOKE2 step=34 name=help-shortcuts ok=1 ms=607 detail=entries=40
+  SMOKE2 step=35 name=close-all ok=1 ms=343 detail=docs=0
+[ui-smoke2:postgres] SMOKE2 total=35 pass=35 fail=0 provider=postgres
+[ui-smoke2] start C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf\bin\Debug\net11.0\DataSurf.exe provider=mysql timeout=150s out=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\mysql
+
+[ui-smoke2:mysql] steps:
+  SMOKE2 step=1 name=shell-ready ok=1 ms=0 detail=docs=1
+  SMOKE2 step=2 name=connect-ok ok=1 ms=4377 detail=provider=mysql schema=datasurf_probe
+  SMOKE2 step=3 name=connect-fail ok=1 ms=926 detail=err=Access denied for user 'root'@'10.0.0.24' (using password: YES)
+  SMOKE2 step=4 name=dialog-fields ok=1 ms=706 detail=pages=5 profile=1
+  SMOKE2 step=5 name=tree-refresh ok=1 ms=3157 detail=objects=19
+  SMOKE2 step=6 name=tree-search ok=1 ms=3819 detail=selected=0
+  SMOKE2 step=7 name=tree-menu ok=1 ms=3260 detail=headers=63 sample=新建|新建查询|表…
+  SMOKE2 step=8 name=ddl-preview ok=1 ms=2865 detail=DDL lines=5 columns=2 pk=1 head=create table `datasurf_probe`.`ds_smoke2_probe` (
+  SMOKE2 step=9 name=dependency ok=1 ms=2628 detail=REFERENCING unsupported dialect=mysql
+  SMOKE2 step=10 name=er-diagram ok=1 ms=3276 detail=shot=1
+  SMOKE2 step=11 name=open-table ok=1 ms=3634 detail=rows=4 cols=2
+  SMOKE2 step=12 name=grid-sort ok=1 ms=4303 detail=asc=alpha,beta,delta,gamma desc=gamma,delta,beta,alpha
+  SMOKE2 step=13 name=grid-filter ok=1 ms=4286 detail=total=4 filtered=1 restored=4
+  SMOKE2 step=14 name=grid-select ok=1 ms=5961 detail=row=1	alpha selected=1
+  SMOKE2 step=15 name=grid-edit ok=1 ms=4762 detail=afterCommit=smoke2-committed afterRevert=smoke2-committed
+  SMOKE2 step=16 name=value-editor ok=1 ms=3554 detail=preview=12 chars
+  SMOKE2 step=17 name=transpose ok=1 ms=3195 detail=text=69 chars
+  SMOKE2 step=18 name=aggregate ok=1 ms=2929 detail=summaryLines=3
+  SMOKE2 step=19 name=export-csv ok=1 ms=2 detail=bytes=56
+  SMOKE2 step=20 name=export-json ok=1 ms=1 detail=bytes=374
+  SMOKE2 step=21 name=export-xlsx ok=1 ms=17 detail=bytes=2670
+  SMOKE2 step=22 name=console-execute ok=1 ms=3403 detail=first=1
+  SMOKE2 step=23 name=console-plan ok=1 ms=3115 detail=plan=80 chars
+  SMOKE2 step=24 name=console-params ok=1 ms=3 detail=params=2 keys=a,b
+  SMOKE2 step=25 name=tx-commit ok=1 ms=4047 detail=after=smoke2-commit
+  SMOKE2 step=26 name=tx-rollback ok=1 ms=2817 detail=after=alpha
+  SMOKE2 step=27 name=history ok=1 ms=2811 detail=history=96
+  SMOKE2 step=28 name=format-sql ok=1 ms=5 detail=len=30
+  SMOKE2 step=29 name=split-stmts ok=1 ms=2 detail=STMT=2|select 1 ;; select 2
+  SMOKE2 step=30 name=settings-persist ok=1 ms=23 detail=rowHeight=34 connectTimeout=30
+  SMOKE2 step=31 name=keymap-conflict ok=1 ms=5 detail=conflicts=1
+  SMOKE2 step=32 name=settings-reset ok=1 ms=272 detail=uiFontSize=12
+  SMOKE2 step=33 name=language-switch ok=1 ms=515 detail=en=1 zh=1
+  SMOKE2 step=34 name=help-shortcuts ok=1 ms=547 detail=entries=40
+  SMOKE2 step=35 name=close-all ok=1 ms=327 detail=docs=0
+[ui-smoke2:mysql] SMOKE2 total=35 pass=35 fail=0 provider=mysql
+[ui-smoke2] start C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf\bin\Debug\net11.0\DataSurf.exe provider=sqlserver timeout=150s out=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\sqlserver
+
+[ui-smoke2:sqlserver] steps:
+  SMOKE2 step=1 name=shell-ready ok=1 ms=0 detail=docs=1
+  SMOKE2 step=2 name=connect-ok ok=1 ms=2319 detail=provider=sqlserver schema=dbo
+  SMOKE2 step=3 name=connect-fail ok=1 ms=828 detail=err=Login failed for user 'sa'.
+  SMOKE2 step=4 name=dialog-fields ok=1 ms=742 detail=pages=5 profile=1
+  SMOKE2 step=5 name=tree-refresh ok=1 ms=1131 detail=objects=18
+  SMOKE2 step=6 name=tree-search ok=1 ms=973 detail=selected=0
+  SMOKE2 step=7 name=tree-menu ok=1 ms=258 detail=headers=63 sample=新建|新建查询|表…
+  SMOKE2 step=8 name=ddl-preview ok=1 ms=517 detail=DDL lines=5 columns=2 pk=1 head=create table [dbo].[ds_smoke2_probe] (
+  SMOKE2 step=9 name=dependency ok=1 ms=502 detail=REFERENCING unsupported dialect=sqlserver
+  SMOKE2 step=10 name=er-diagram ok=1 ms=1507 detail=shot=1
+  SMOKE2 step=11 name=open-table ok=1 ms=1129 detail=rows=4 cols=2
+  SMOKE2 step=12 name=grid-sort ok=1 ms=1368 detail=asc=alpha,beta,delta,gamma desc=gamma,delta,beta,alpha
+  SMOKE2 step=13 name=grid-filter ok=1 ms=1140 detail=total=4 filtered=1 restored=4
+  SMOKE2 step=14 name=grid-select ok=1 ms=1349 detail=row=1	alpha selected=1
+  SMOKE2 step=15 name=grid-edit ok=1 ms=2194 detail=afterCommit=smoke2-committed afterRevert=smoke2-committed
+  SMOKE2 step=16 name=value-editor ok=1 ms=2082 detail=preview=12 chars
+  SMOKE2 step=17 name=transpose ok=1 ms=1047 detail=text=69 chars
+  SMOKE2 step=18 name=aggregate ok=1 ms=910 detail=summaryLines=3
+  SMOKE2 step=19 name=export-csv ok=1 ms=2 detail=bytes=56
+  SMOKE2 step=20 name=export-json ok=1 ms=1 detail=bytes=375
+  SMOKE2 step=21 name=export-xlsx ok=1 ms=16 detail=bytes=2670
+  SMOKE2 step=22 name=console-execute ok=1 ms=1266 detail=first=1
+  SMOKE2 step=23 name=console-plan ok=1 ms=732 detail=plan=129 chars
+  SMOKE2 step=24 name=console-params ok=1 ms=5 detail=params=2 keys=a,b
+  SMOKE2 step=25 name=tx-commit ok=1 ms=619 detail=after=smoke2-commit
+  SMOKE2 step=26 name=tx-rollback ok=1 ms=284 detail=after=alpha
+  SMOKE2 step=27 name=history ok=1 ms=526 detail=history=100
+  SMOKE2 step=28 name=format-sql ok=1 ms=5 detail=len=30
+  SMOKE2 step=29 name=split-stmts ok=1 ms=2 detail=STMT=2|select 1 ;; select 2
+  SMOKE2 step=30 name=settings-persist ok=1 ms=21 detail=rowHeight=34 connectTimeout=30
+  SMOKE2 step=31 name=keymap-conflict ok=1 ms=6 detail=conflicts=1
+  SMOKE2 step=32 name=settings-reset ok=1 ms=290 detail=uiFontSize=12
+  SMOKE2 step=33 name=language-switch ok=1 ms=528 detail=en=1 zh=1
+  SMOKE2 step=34 name=help-shortcuts ok=1 ms=582 detail=entries=40
+  SMOKE2 step=35 name=close-all ok=1 ms=323 detail=docs=0
+[ui-smoke2:sqlserver] SMOKE2 total=35 pass=35 fail=0 provider=sqlserver
+[ui-smoke2] start C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf\bin\Debug\net11.0\DataSurf.exe provider=sqlite timeout=150s out=C:\Users\hale\IdeaProjects\DataSurf\artifacts\ui-smoke2\20261210-1242\sqlite
+
+[ui-smoke2:sqlite] steps:
+  SMOKE2 step=1 name=shell-ready ok=1 ms=0 detail=docs=1
+  SMOKE2 step=2 name=connect-ok ok=1 ms=32 detail=provider=sqlite schema=
+  SMOKE2 step=3 name=connect-fail ok=1 ms=704 detail=err=选一个数据库文件
+  SMOKE2 step=4 name=dialog-fields ok=1 ms=814 detail=pages=5 profile=0
+  SMOKE2 step=5 name=tree-refresh ok=1 ms=879 detail=objects=1
+  SMOKE2 step=6 name=tree-search ok=1 ms=732 detail=selected=0
+  SMOKE2 step=7 name=tree-menu ok=1 ms=31 detail=headers=63 sample=新建|新建查询|表…
+  SMOKE2 step=8 name=ddl-preview ok=1 ms=225 detail=DDL lines=5 columns=2 pk=1 head=create table "ds_smoke2_probe" (
+  SMOKE2 step=9 name=dependency ok=1 ms=262 detail=REFERENCING count=0 first=- hasSql=0
+  SMOKE2 step=10 name=er-diagram ok=1 ms=351 detail=shot=1
+  SMOKE2 step=11 name=open-table ok=1 ms=944 detail=rows=4 cols=2
+  SMOKE2 step=12 name=grid-sort ok=1 ms=1116 detail=asc=alpha,beta,delta,gamma desc=gamma,delta,beta,alpha
+  SMOKE2 step=13 name=grid-filter ok=1 ms=870 detail=total=4 filtered=1 restored=4
+  SMOKE2 step=14 name=grid-select ok=1 ms=820 detail=row=1	alpha selected=1
+  SMOKE2 step=15 name=grid-edit ok=1 ms=1650 detail=afterCommit=smoke2-committed afterRevert=smoke2-committed
+  SMOKE2 step=16 name=value-editor ok=1 ms=648 detail=preview=12 chars
+  SMOKE2 step=17 name=transpose ok=1 ms=634 detail=text=69 chars
+  SMOKE2 step=18 name=aggregate ok=1 ms=639 detail=summaryLines=3
+  SMOKE2 step=19 name=export-csv ok=1 ms=2 detail=bytes=56
+  SMOKE2 step=20 name=export-json ok=1 ms=1 detail=bytes=375
+  SMOKE2 step=21 name=export-xlsx ok=1 ms=20 detail=bytes=2670
+  SMOKE2 step=22 name=console-execute ok=1 ms=542 detail=first=1
+  SMOKE2 step=23 name=console-plan ok=1 ms=437 detail=plan=27 chars
+  SMOKE2 step=24 name=console-params ok=1 ms=2 detail=params=2 keys=a,b
+  SMOKE2 step=25 name=tx-commit ok=1 ms=38 detail=after=smoke2-commit
+  SMOKE2 step=26 name=tx-rollback ok=1 ms=25 detail=after=alpha
+  SMOKE2 step=27 name=history ok=1 ms=340 detail=history=104
+  SMOKE2 step=28 name=format-sql ok=1 ms=7 detail=len=30
+  SMOKE2 step=29 name=split-stmts ok=1 ms=3 detail=STMT=2|select 1 ;; select 2
+  SMOKE2 step=30 name=settings-persist ok=1 ms=20 detail=rowHeight=34 connectTimeout=30
+  SMOKE2 step=31 name=keymap-conflict ok=1 ms=6 detail=conflicts=1
+  SMOKE2 step=32 name=settings-reset ok=1 ms=271 detail=uiFontSize=12
+  SMOKE2 step=33 name=language-switch ok=1 ms=625 detail=en=1 zh=1
+  SMOKE2 step=34 name=help-shortcuts ok=1 ms=565 detail=entries=40
+  SMOKE2 step=35 name=close-all ok=1 ms=328 detail=docs=0
+[ui-smoke2:sqlite] SMOKE2 total=35 pass=35 fail=0 provider=sqlite
+[ui-smoke2:redis] Redis 口径：host=10.0.0.10 port=63791 password=
+[ui-smoke2:redis] dotnet run --project C:\Users\hale\IdeaProjects\DataSurf\probe\RedisProbe\RedisProbe.csproj -c Release
+
+[ui-smoke2:redis] probe output:
+  runtime=11.0.0 addr=10.0.0.10:63791 expect=True
+  protocol=resp2 admin=True
+  PROBE connect PASS multiplexer connected endpoint=10.0.0.10:63791
+  SERVER_REDIS_VERSION=8.12.0
+  SERVER_REDIS_MODE=standalone
+  SERVER_OS=Linux 6.18.18.c1274-trim x86_64
+  PING=3.7ms
+  PROBE ping PASS raw PING=PONG
+  SETGET=hello
+  PROBE setget PASS SET probe:key=hello
+  PROBE scan PASS scan probe:* keys=1 [probe:key]
+  PUBSUB=hello-pubsub
+  PROBE pubsub PASS channel=probe:chan
+  RESULT=connected
+
+[ui-smoke2] providers summary: run=5 pass=5 fail=0 skip=0
