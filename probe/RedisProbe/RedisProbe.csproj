@@ -10,10 +10,10 @@
     <AssemblyName>RedisProbe</AssemblyName>
   </PropertyGroup>
 
-  <!-- 探针独立还原必须带 -p:ManagePackageVersionsCentrally=false：本工程显式锁定驱动版本，
-       与仓库 Directory.Packages.props 的中央版本管理冲突会报 NU1008。脚本调用时已强制该参数。 -->
+  <!-- 版本由仓库 Directory.Packages.props 中央提供（CPM），包引用不写 Version；
+       普通 dotnet restore / run / publish 即可，无需任何 ManagePackageVersionsCentrally 开关。 -->
   <ItemGroup>
-    <PackageReference Include="StackExchange.Redis" Version="3.4.35" />
+    <PackageReference Include="StackExchange.Redis" />
   </ItemGroup>
 
 </Project>

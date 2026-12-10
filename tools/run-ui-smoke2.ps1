@@ -11,8 +11,8 @@
       不计入 pass/fail，单独统计；不伪造通过结果。
     - -AllProviders 按 postgres / mysql / sqlserver / sqlite / redis 各跑一遍，每库独立子目录。
       35 步序列是表/网格/事务用例，无 Redis 步骤；Redis 由 probe/RedisProbe 单独取证。
-    - RedisProbe 独立还原必须带 -p:ManagePackageVersionsCentrally=false：探针显式锁定驱动版本，
-      与仓库 Directory.Packages.props 中央版本管理冲突会报 NU1008。脚本调用时已强制该参数。
+    - RedisProbe 走中央包管理（CPM）兼容形态：包引用不写 Version，版本由 Directory.Packages.props 提供；
+      普通 dotnet restore / run / publish 即可，调用不带任何 ManagePackageVersionsCentrally 开关。
 
 .PARAMETER Provider
     探针数据源：postgres（默认）、mysql、sqlserver、sqlite、redis。
@@ -280,7 +280,7 @@ function Test-TcpReachable([string]$hostName, [int]$port) {
     }
 }
 
-# Redis 专用探针：dotnet run probe/RedisProbe（Release，强制关闭中央包管理以避免 NU1008），
+# Redis 专用探针：dotnet run probe/RedisProbe（Release，CPM 兼容，无额外还原开关），
 # 环境口径 REDIS_ADDR/REDIS_PASSWORD 由脚本按解析结果注入；RESULT=connected 且无 PROBE FAIL 才算通过。
 function Invoke-RedisProbeRun([string]$runConnection, [string]$runOutDir, [int]$runTimeout) {
     $caliber = Get-RedisCaliber
@@ -309,13 +309,12 @@ function Invoke-RedisProbeRun([string]$runConnection, [string]$runOutDir, [int]$
 
     $probeProject = Join-Path $repoRoot "probe\RedisProbe\RedisProbe.csproj"
     Write-Host ("[ui-smoke2:redis] Redis 口径：host=" + $caliber.Host + " port=" + $caliber.Port + " password=" + $caliber.Password)
-    Write-Host ("[ui-smoke2:redis] dotnet run --project " + $probeProject + " -c Release -p:ManagePackageVersionsCentrally=false")
+    Write-Host ("[ui-smoke2:redis] dotnet run --project " + $probeProject + " -c Release")
 
     $argList = @(
         "run",
         "--project", $probeProject,
         "-c", "Release",
-        "-p:ManagePackageVersionsCentrally=false",
         "--nologo"
     )
     $proc = Start-Process -FilePath "dotnet" -ArgumentList $argList -WorkingDirectory $repoRoot `
