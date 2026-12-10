@@ -12,6 +12,9 @@ namespace DataSurf.Agent;
 /// </summary>
 public static class McpEntry
 {
+    /// <summary>以 stdio 传输启动 MCP 服务，注册 McpTools 工具并阻塞运行到停止。</summary>
+    /// <param name="factories">可用的 provider 工厂清单。</param>
+    /// <returns>进程退出码，正常结束为 0。</returns>
     [DynamicDependency(DynamicallyAccessedMemberTypes.PublicMethods, typeof(McpTools))]
     public static async Task<int> RunAsync(IReadOnlyList<IProviderFactory> factories)
     {
