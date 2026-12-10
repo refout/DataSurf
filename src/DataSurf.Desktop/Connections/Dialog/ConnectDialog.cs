@@ -500,6 +500,8 @@ internal sealed partial class ConnectDialog : Window
         {
             ApplyServerDefaults(id);
         }
+
+        ApplyOptionsAvailability();
     }
 
     private void UpdateTitle()

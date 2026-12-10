@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using DataSurf.Abstractions;
 using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Connections.Dialog;
@@ -92,6 +93,9 @@ internal sealed partial class ConnectDialog
         SelectedIndex = -1,
     };
 
+    /// <summary>当前驱动不提供架构内省选项时展示的只读提示。</summary>
+    private readonly TextBlock _introspectionUnsupportedHint = Note(Ui.T("Options Introspection Unsupported Hint"));
+
     private ScrollViewer BuildOptionsPage() => Page(
         Section(Ui.T("Options Group Connection")),
         _readOnly,
@@ -114,6 +118,7 @@ internal sealed partial class ConnectDialog
         PathRow(Ui.T("Options External Data Label"), _externalModelData),
         Row(Ui.T("Default Schema"), _defaultSchema),
         Pair(Ui.T("Introspection Scope"), _introspection, Ui.T("Idle Disconnect"), _idleDisconnect, 150),
+        _introspectionUnsupportedHint,
         Section(Ui.T("Options Group Other")),
         Row(Ui.T("Options Code Style Label"), _codeStyle),
         _optionsReadOnly,
@@ -234,4 +239,41 @@ internal sealed partial class ConnectDialog
 
     private static int? TimeoutSeconds(TextBox box) =>
         int.TryParse(box.Text, out var seconds) && seconds > 0 ? seconds : null;
+
+    /// <summary>
+    /// 当前驱动是否提供架构/元数据内省选项：声明 Metadata 或 SchemaBrowse 的关系库支持；
+    /// 键值型驱动不模拟架构内省，相关选项置灰并给出只读提示。
+    /// </summary>
+    private bool SupportsIntrospection =>
+        CurrentProvider?.Has(Capabilities.Metadata) == true
+        || CurrentProvider?.Has(Capabilities.SchemaBrowse) == true;
+
+    /// <summary>依赖架构内省的选项控件；非内省驱动统一置灰，通用连接项不在此列。</summary>
+    private IReadOnlyList<Control> IntrospectionControls => new Control[]
+    {
+        _schemaControl,
+        _singleDatabaseMode,
+        _autoSync,
+        _introspectionLevel,
+        _sourceLoading,
+        _sessionTemplate,
+        _warnOutdated,
+        _trackNamespaces,
+        _useMiniCat,
+        _externalModelData,
+        _introspection,
+        _defaultSchema,
+    };
+
+    /// <summary>按当前驱动能力刷新内省组选项的禁用态与只读提示。</summary>
+    private void ApplyOptionsAvailability()
+    {
+        var supported = SupportsIntrospection;
+        foreach (var control in IntrospectionControls)
+        {
+            control.IsEnabled = supported;
+        }
+
+        _introspectionUnsupportedHint.IsVisible = !supported;
+    }
 }
