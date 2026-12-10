@@ -5,42 +5,51 @@ namespace DataSurf.Desktop.Shell.Settings;
 
 internal sealed partial class SettingsWindow
 {
+    private TextBox _editorFontFamily = null!;
+    private ComboBox _editorFontSize = null!;
+    private ComboBox _editorLineHeight = null!;
+    private CheckBox _editorLigatures = null!;
+    private ComboBox _editorCursorStyle = null!;
+    private CheckBox _editorCursorBlink = null!;
+    private CheckBox _editorFolding = null!;
+
     /// <summary>编辑器字体、行高、连字、光标与折叠卡片。</summary>
     private Control BuildEditorFontCard()
     {
-        var fontFamily = TextBoxInput(_draft.EditorFontFamily);
-        fontFamily.TextChanged += (_, _) =>
+        _editorFontFamily = TextBoxInput(_draft.EditorFontFamily);
+        _editorFontFamily.TextChanged += (_, _) =>
         {
-            _draft.EditorFontFamily = fontFamily.Text?.Trim() ?? string.Empty;
+            SyncEditorFontFamilyForTest();
             MarkDirty();
         };
 
-        var fontSize = Choice(new[] { "12", "13", "14", "15" }, Math.Clamp((int)_draft.EditorFontSize - 12, 0, 3));
-        fontSize.SelectionChanged += (_, _) =>
+        _editorFontSize = Choice(new[] { "12", "13", "14", "15" }, Math.Clamp((int)_draft.EditorFontSize - 12, 0, 3));
+        _editorFontSize.SelectionChanged += (_, _) =>
         {
-            _draft.EditorFontSize = 12 + Math.Clamp(fontSize.SelectedIndex, 0, 3);
+            _draft.EditorFontSize = 12 + Math.Clamp(_editorFontSize.SelectedIndex, 0, 3);
             MarkDirty();
         };
 
-        var lineHeight = Choice(new[] { "1.2", "1.5", "1.8", "2.0" }, LineHeightIndex(_draft.EditorLineHeight));
-        lineHeight.SelectionChanged += (_, _) =>
+        _editorLineHeight = Choice(new[] { "1.2", "1.5", "1.8", "2.0" }, LineHeightIndex(_draft.EditorLineHeight));
+        _editorLineHeight.SelectionChanged += (_, _) =>
         {
-            _draft.EditorLineHeight = LineHeightValue(lineHeight.SelectedIndex);
+            _draft.EditorLineHeight = LineHeightValue(_editorLineHeight.SelectedIndex);
             MarkDirty();
         };
 
-        var ligatures = Check(Ui.T("Ligatures"), _draft.EditorLigatures);
-        ligatures.IsCheckedChanged += (_, _) =>
+        _editorLigatures = Check(Ui.T("Ligatures"), _draft.EditorLigatures);
+        _editorLigatures.IsCheckedChanged += (_, _) =>
         {
-            _draft.EditorLigatures = ligatures.IsChecked == true;
+            _draft.EditorLigatures = _editorLigatures.IsChecked == true;
             MarkDirty();
         };
-        var ligaturesRow = RegisterCheck(EditorPageKey, ligatures, new[] { "ligatures" });
+        var ligaturesRow = RegisterCheck(EditorPageKey, _editorLigatures, new[] { "ligatures" });
 
-        var cursorStyle = Choice(new[] { Ui.T("Cursor Line"), Ui.T("Cursor Block"), Ui.T("Cursor Underscore") }, CursorStyleIndex(_draft.CursorStyle));
-        cursorStyle.SelectionChanged += (_, _) =>
+        _editorCursorStyle = Choice(new[] { Ui.T("Cursor Line"), Ui.T("Cursor Block"), Ui.T("Cursor Underscore") },
+            CursorStyleIndex(_draft.CursorStyle));
+        _editorCursorStyle.SelectionChanged += (_, _) =>
         {
-            _draft.CursorStyle = cursorStyle.SelectedIndex switch
+            _draft.CursorStyle = _editorCursorStyle.SelectedIndex switch
             {
                 1 => "block",
                 2 => "underscore",
@@ -49,31 +58,38 @@ internal sealed partial class SettingsWindow
             MarkDirty();
         };
 
-        var cursorBlink = Check(Ui.T("Cursor Blink"), _draft.CursorBlink);
-        cursorBlink.IsCheckedChanged += (_, _) =>
+        _editorCursorBlink = Check(Ui.T("Cursor Blink"), _draft.CursorBlink);
+        _editorCursorBlink.IsCheckedChanged += (_, _) =>
         {
-            _draft.CursorBlink = cursorBlink.IsChecked == true;
+            _draft.CursorBlink = _editorCursorBlink.IsChecked == true;
             MarkDirty();
         };
-        var cursorBlinkRow = RegisterCheck(EditorPageKey, cursorBlink, new[] { "cursor", "blink" });
+        var cursorBlinkRow = RegisterCheck(EditorPageKey, _editorCursorBlink, new[] { "cursor", "blink" });
 
-        var folding = Check(Ui.T("Folding"), _draft.FoldingEnabled);
-        folding.IsCheckedChanged += (_, _) =>
+        _editorFolding = Check(Ui.T("Folding"), _draft.FoldingEnabled);
+        _editorFolding.IsCheckedChanged += (_, _) =>
         {
-            _draft.FoldingEnabled = folding.IsChecked == true;
+            _draft.FoldingEnabled = _editorFolding.IsChecked == true;
             MarkDirty();
         };
-        var foldingRow = RegisterCheck(EditorPageKey, folding, new[] { "folding" });
+        var foldingRow = RegisterCheck(EditorPageKey, _editorFolding, new[] { "folding" });
 
         return Card(Ui.T("Font and Caret Card"),
-            RegisterRow(EditorPageKey, Ui.T("Font Family"), fontFamily, null, new[] { "font family", "editor font" }),
-            RegisterRow(EditorPageKey, Ui.T("Font Size"), fontSize, null, new[] { "font size" }),
-            RegisterRow(EditorPageKey, Ui.T("Line Height"), lineHeight, null, new[] { "line height" }),
+            RegisterRow(EditorPageKey, Ui.T("Font Family"), _editorFontFamily, null, new[] { "font family", "editor font" }),
+            RegisterRow(EditorPageKey, Ui.T("Font Size"), _editorFontSize, null, new[] { "font size" }),
+            RegisterRow(EditorPageKey, Ui.T("Line Height"), _editorLineHeight, null, new[] { "line height" }),
             ligaturesRow,
-            RegisterRow(EditorPageKey, Ui.T("Cursor Style"), cursorStyle, null, new[] { "cursor" }),
+            RegisterRow(EditorPageKey, Ui.T("Cursor Style"), _editorCursorStyle, null, new[] { "cursor" }),
             cursorBlinkRow,
             foldingRow);
     }
+
+    /// <summary>
+    /// 自检接缝：把字体族控件当前值同步进草稿。未挂载到可视树时文本框 TextChanged 不触发，
+    /// 无头回归经此接缝走与事件处理器相同的写入口径；产品代码不得调用。
+    /// </summary>
+    internal void SyncEditorFontFamilyForTest() =>
+        _draft.EditorFontFamily = _editorFontFamily.Text?.Trim() ?? string.Empty;
 
     private static int LineHeightIndex(double height) => height switch
     {
