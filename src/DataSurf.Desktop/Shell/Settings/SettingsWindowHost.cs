@@ -88,6 +88,15 @@ internal sealed class SettingsWindowHost
         return rebuilt;
     }
 
+    /// <summary>重建全部页面：全局恢复默认后让各页控件同步回出厂口径。</summary>
+    internal void RebuildAll()
+    {
+        foreach (var page in Catalog)
+        {
+            Rebuild(page.Key);
+        }
+    }
+
     internal void MarkDirty() => DirtyChanged?.Invoke();
 
     internal void MarkEntryChanged(SettingsWindow.SettingEntry entry)

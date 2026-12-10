@@ -57,6 +57,18 @@ internal sealed partial class SettingsWindow : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal void ResetCurrentPageForTest() => ResetCurrentPage();
 
+    /// <summary>自检钩子：全局恢复默认；confirmed=false 模拟确认框取消，草稿与设置保持不变。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ResetAllSettingsForTest(bool confirmed)
+    {
+        if (!confirmed)
+        {
+            return;
+        }
+
+        ResetAllSettings();
+    }
+
     // 仅供测试/自检使用：产品代码不得调用。
     internal string LockSummaryForTest => SettingLocks.Describe(_policy);
 

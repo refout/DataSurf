@@ -1440,6 +1440,15 @@
   <data name="Reset Default Note">
     <value>Reset affects the current page only; unsaved changes on other pages are kept.</value>
   </data>
+  <data name="Reset All Settings">
+    <value>Reset all settings</value>
+  </data>
+  <data name="Reset All Question">
+    <value>Restore all settings to defaults?</value>
+  </data>
+  <data name="Reset All Note">
+    <value>Only settings are reset; saved connections, credentials and business data are kept.</value>
+  </data>
   <data name="Open Console for Any Data Source…">
     <value>Open Console for Any Data Source…</value>
   </data>
