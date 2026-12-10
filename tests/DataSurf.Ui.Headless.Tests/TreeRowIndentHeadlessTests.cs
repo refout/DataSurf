@@ -17,8 +17,13 @@ public sealed class TreeRowIndentHeadlessTests
 {
     private const double PanelWidth = 300;
 
-    private static SchemaTree NewTree() =>
-        new(_ => { }, (_, _) => { }, _ => Task.CompletedTask, _ => { });
+    private static SchemaTree NewTree()
+    {
+        // 本用例断言的是 100% 缩放下的基准行高；其它缩放用例会把静态口径留在
+        // 150%/200%，同一程序集串行执行时也会串进来，必须先归位再建树。
+        SchemaTree.ZoomPercent = 100;
+        return new SchemaTree(_ => { }, (_, _) => { }, _ => Task.CompletedTask, _ => { });
+    }
 
     private sealed record RowGeometry(int Level, double ArrowX, double IconX, double TextX, double MinHeight);
 
