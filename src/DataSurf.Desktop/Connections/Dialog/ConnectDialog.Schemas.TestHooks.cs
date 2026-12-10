@@ -30,6 +30,9 @@ internal sealed partial class ConnectDialog
     /// <summary>自检用：对象筛选器输入框。</summary>
     internal TextBox ObjectFilterFieldForTest => _objectFilter;
 
+    /// <summary>自检用：重新拉取当前库的架构列表并重建树（对标工具条刷新动作）。</summary>
+    internal void RefreshSchemasForTest() => _ = RefreshSchemasAsync();
+
     /// <summary>自检用：树过滤搜索框。</summary>
     internal TextBox? SchemaSearchForTest => _schemaSearch;
 

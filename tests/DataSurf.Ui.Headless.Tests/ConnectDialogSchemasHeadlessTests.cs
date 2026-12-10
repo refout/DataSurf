@@ -276,6 +276,77 @@ public sealed class ConnectDialogSchemasHeadlessTests
     }
 
     [Fact]
+    public async Task HiddenSelection_SeedsUnchecked_AndRestoredOnReopen()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var first = CreateDialog(
+                    schemas: new[] { "public", "orders", "logs" },
+                    hidden: new[] { "logs" },
+                    databases: new[] { DefaultDb },
+                    currentDatabase: DefaultDb);
+                first.SetSchemaCheckForTest("orders", false);
+                var hiddenAfterEdit = first.HiddenSchemasForTest!.ToArray();
+
+                // 重开等价路径：把上一轮隐藏集合作为新对话框的 hidden 种子传入，核对勾选态还原。
+                var reopened = CreateDialog(
+                    schemas: new[] { "public", "orders", "logs" },
+                    hidden: hiddenAfterEdit,
+                    databases: new[] { DefaultDb },
+                    currentDatabase: DefaultDb);
+
+                return new
+                {
+                    hiddenAfterEdit,
+                    publicState = reopened.SchemaNodeForTest("public")!.CheckState,
+                    ordersState = reopened.SchemaNodeForTest("orders")!.CheckState,
+                    logsState = reopened.SchemaNodeForTest("logs")!.CheckState,
+                };
+            },
+            CancellationToken.None);
+
+        Assert.Equal(new[] { "logs", "orders" }, report.hiddenAfterEdit.OrderBy(x => x, StringComparer.Ordinal).ToArray());
+        Assert.True(report.publicState);
+        Assert.False(report.ordersState);
+        Assert.False(report.logsState);
+    }
+
+    [Fact]
+    public async Task LoaderResult_PopulatesTreeOnRefresh()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var loaderCalled = false;
+                Func<string, Task<IReadOnlyList<string>>> loader = async database =>
+                {
+                    loaderCalled = true;
+                    return new[] { "public", "audit", "logs" };
+                };
+                var dialog = CreateDialog(
+                    schemas: null,
+                    databases: new[] { DefaultDb },
+                    currentDatabase: DefaultDb,
+                    loader: loader);
+
+                dialog.RefreshSchemasForTest();
+                Dispatcher.UIThread.RunJobs();
+
+                var leaves = dialog.SchemaNodesForTest().Where(node => node.IsLeaf).Select(node => node.Key).ToArray();
+                return new { loaderCalled, leaves };
+            },
+            CancellationToken.None);
+
+        Assert.True(report.loaderCalled);
+        Assert.Contains("audit", report.leaves);
+        Assert.Contains("logs", report.leaves);
+        Assert.Contains("public", report.leaves);
+    }
+
+    [Fact]
     public async Task SearchFilter_KeepsMatchingLeaves_AndParentChain()
     {
         var session = HeadlessFixture.Session;
