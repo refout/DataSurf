@@ -16,6 +16,9 @@ internal sealed partial class ShellWindow
         _editor.FontFamily = FontFamily.Parse(EditorFontFamily());
         _editor.FontSize = _settings.EditorFontSize;
         _editor.Options.LineHeightFactor = _settings.EditorLineHeight;
+        _editor.Options.IndentationSize = _settings.EditorTabWidth;
+        ApplyWordWrap(_editor, _settings.EditorSoftWrap);
+        ApplyWhitespace(_editor, _settings.EditorShowWhitespace);
         ApplyLigatures(_editor, _settings.EditorLigatures);
         _editor.TextArea.CaretBrush = Palette.Accent;
     }
@@ -28,5 +31,15 @@ internal sealed partial class ShellWindow
         editor.FontFeatures = enabled
             ? new FontFeatureCollection { new FontFeature { Tag = "liga", Value = 1 } }
             : new FontFeatureCollection();
+    }
+
+    private static void ApplyWordWrap(TextEditor editor, bool enabled) =>
+        editor.WordWrap = enabled;
+
+    private static void ApplyWhitespace(TextEditor editor, bool enabled)
+    {
+        editor.Options.ShowSpaces = enabled;
+        editor.Options.ShowTabs = enabled;
+        editor.Options.ShowEndOfLine = enabled;
     }
 }

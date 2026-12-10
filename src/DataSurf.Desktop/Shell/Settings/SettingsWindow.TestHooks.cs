@@ -178,6 +178,18 @@ internal sealed partial class SettingsWindow : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal void SetEditorLineHeightForTest(double height) => _editorLineHeight.SelectedIndex = LineHeightIndex(height);
 
+    /// <summary>自检钩子：选中 Tab 宽度档并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetEditorTabWidthForTest(int width) => _editorTabWidth.SelectedIndex = TabWidthIndex(width);
+
+    /// <summary>自检钩子：切换软换行开关并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetEditorSoftWrapForTest(bool on) => _editorSoftWrap.IsChecked = on;
+
+    /// <summary>自检钩子：切换空白字符显示开关并回写草稿；产品代码不得调用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetEditorShowWhitespaceForTest(bool on) => _editorShowWhitespace.IsChecked = on;
+
     /// <summary>自检钩子：切换连字开关并回写草稿；产品代码不得调用。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal void SetEditorLigaturesForTest(bool on) => _editorLigatures.IsChecked = on;

@@ -1749,6 +1749,15 @@
   <data name="Line Height">
     <value>Line height</value>
   </data>
+  <data name="Tab Width">
+    <value>Tab width</value>
+  </data>
+  <data name="Soft Wrap">
+    <value>Soft-wrap</value>
+  </data>
+  <data name="Show Whitespace">
+    <value>Show whitespaces</value>
+  </data>
   <data name="Ligatures">
     <value>Enable ligatures</value>
   </data>

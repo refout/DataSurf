@@ -195,6 +195,15 @@ public sealed partial class UiSettings
     /// <summary>智能键：自动闭合引号。</summary>
     public bool SmartQuotes { get; set; } = true;
 
+    /// <summary>编辑器 Tab 缩进宽度（空格数），取值 2/4/8，默认 4。</summary>
+    public int EditorTabWidth { get; set; } = 4;
+
+    /// <summary>编辑器是否按窗口宽度自动换行（软换行）。</summary>
+    public bool EditorSoftWrap { get; set; }
+
+    /// <summary>编辑器是否显示空白字符（空格、Tab、行尾标记）。</summary>
+    public bool EditorShowWhitespace { get; set; }
+
     /// <summary>驱动目录；空串表示使用内置驱动。</summary>
     public string DriverDirectory { get; set; } = string.Empty;
 
@@ -664,6 +673,21 @@ public sealed partial class UiSettings
         {
             settings.SmartQuotes = quotes.GetBoolean();
         }
+
+        if (root.TryGetProperty("editorTabWidth", out var tabWidth) && tabWidth.TryGetInt32(out var width))
+        {
+            settings.EditorTabWidth = Math.Clamp(width, 2, 8);
+        }
+
+        if (root.TryGetProperty("editorSoftWrap", out var softWrap))
+        {
+            settings.EditorSoftWrap = softWrap.GetBoolean();
+        }
+
+        if (root.TryGetProperty("editorShowWhitespace", out var showWhitespace))
+        {
+            settings.EditorShowWhitespace = showWhitespace.GetBoolean();
+        }
     }
 
     /// <summary>数据源默认偏好回读。</summary>
@@ -921,6 +945,9 @@ public sealed partial class UiSettings
             writer.WriteBoolean("smartCompletion", SmartCompletion);
             writer.WriteBoolean("smartBrackets", SmartBrackets);
             writer.WriteBoolean("smartQuotes", SmartQuotes);
+            writer.WriteNumber("editorTabWidth", EditorTabWidth);
+            writer.WriteBoolean("editorSoftWrap", EditorSoftWrap);
+            writer.WriteBoolean("editorShowWhitespace", EditorShowWhitespace);
             writer.WriteString("driverDirectory", DriverDirectory);
             writer.WriteString("defaultSchema", DefaultSchema);
             writer.WriteString("defaultDialect", DefaultDialect);
