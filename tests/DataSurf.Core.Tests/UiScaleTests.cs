@@ -6,6 +6,7 @@ namespace DataSurf.Core.Tests;
 public sealed class UiScaleTests
 {
     [Theory]
+    [InlineData(90, 0.9)]
     [InlineData(100, 1.0)]
     [InlineData(125, 1.25)]
     [InlineData(150, 1.5)]
@@ -18,14 +19,16 @@ public sealed class UiScaleTests
     [Fact]
     public void ApplyMultipliesBaseByFactor()
     {
+        Assert.Equal(25.2, UiScale.Apply(28, 90), 6);
         Assert.Equal(35, UiScale.Apply(28, 125), 6);
         Assert.Equal(42, UiScale.Apply(28, 150), 6);
         Assert.Equal(52, UiScale.Apply(26, 200), 6);
     }
 
     [Theory]
-    [InlineData(0, 100)]
-    [InlineData(-40, 100)]
+    [InlineData(0, 90)]
+    [InlineData(-40, 90)]
+    [InlineData(80, 90)]
     [InlineData(250, 200)]
     [InlineData(150, 150)]
     public void ClampFallsIntoRange(int input, int expected)
@@ -36,6 +39,7 @@ public sealed class UiScaleTests
     [Fact]
     public void IncreaseStepsUpAndCapsAtTop()
     {
+        Assert.Equal(100, UiScale.Increase(90));
         Assert.Equal(125, UiScale.Increase(100));
         Assert.Equal(150, UiScale.Increase(125));
         Assert.Equal(200, UiScale.Increase(150));
@@ -48,7 +52,17 @@ public sealed class UiScaleTests
         Assert.Equal(150, UiScale.Decrease(200));
         Assert.Equal(125, UiScale.Decrease(150));
         Assert.Equal(100, UiScale.Decrease(125));
-        Assert.Equal(100, UiScale.Decrease(100));
+        Assert.Equal(90, UiScale.Decrease(100));
+        Assert.Equal(90, UiScale.Decrease(90));
+    }
+
+    [Fact]
+    public void NinetyPercentIsAccepted_NotClampedToHundred()
+    {
+        // 90 档必须真生效：落在 0.9 系数，而不是被钳到 100（1.0）。
+        Assert.Equal(90, UiScale.Clamp(90));
+        Assert.Equal(0.9, UiScale.Factor(90), 6);
+        Assert.Equal(21.6, UiScale.Apply(24, 90), 6);
     }
 
     [Fact]
