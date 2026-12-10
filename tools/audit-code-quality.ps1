@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     DataSurf 代码质量只读体检：结构统计、禁忌写法、注释缺口与 partial 拆分分布。
 

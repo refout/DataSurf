@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     DataSurf UI 冒烟可重复套件：清产物 → 构建 → 起桌面进程跑 DS_UI_SMOKE → 解析断言输出。
 

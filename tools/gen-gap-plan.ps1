@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$RepoPath = "C:\Users\xizxi\DoubaoWork\chats\2026-12-02\new-chat",
     [string]$ItemsCsv = "$env:TEMP\gap-items.csv"
 )

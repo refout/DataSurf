@@ -1,0 +1,52 @@
+# ============================================================================
+# 仓库行尾与二进制判定口径（与 .editorconfig end_of_line=crlf 对齐）
+#
+# 目的：
+#   1. 文本文件在入库时归一化、检出时按 CRLF 落盘，避免 Windows/Linux 间
+#      行尾来回漂移产生巨型 diff；
+#   2. 二进制资源显式标记 binary，不做行尾转换、不按文本逐行 diff。
+#
+# 说明：本文件只定口径，不强制重写存量文件；现有源码已全为 CRLF，
+#       后续修改在提交时自然收敛。
+# ============================================================================
+
+# 文本默认口径：自动判定为文本时按 CRLF 检出。
+* text=auto eol=crlf
+
+# --- 受管文本：显式标记为文本，避免 auto 把二进制误判 ---
+*.cs        text eol=crlf
+*.ps1       text eol=crlf
+*.md        text eol=crlf
+*.json      text eol=crlf
+*.yml       text eol=crlf
+*.yaml      text eol=crlf
+*.xml       text eol=crlf
+*.props     text eol=crlf
+*.targets   text eol=crlf
+*.csproj    text eol=crlf
+*.slnx      text eol=crlf
+*.resx      text eol=crlf
+*.axaml     text eol=crlf
+*.xaml      text eol=crlf
+*.sql       text eol=crlf
+*.txt       text eol=crlf
+*.csv       text eol=crlf
+*.config    text eol=crlf
+
+# --- 二进制：不做行尾归一化，不按文本 diff/merge ---
+*.png       binary
+*.ico       binary
+*.icns      binary
+*.jpg       binary
+*.jpeg      binary
+*.gif       binary
+*.zip       binary
+*.xlsx      binary
+*.db        binary
+*.dll       binary
+*.exe       binary
+*.pdf       binary
+*.woff      binary
+*.woff2     binary
+*.ttf       binary
+*.otf       binary

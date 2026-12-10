@@ -1,4 +1,4 @@
-<# 把 ShellWindow.Menus.cs 里能在 zh-CN 资源中精确命中的中文菜单字面量改走 Ui.T / Ui.Menu。
+﻿<# 把 ShellWindow.Menus.cs 里能在 zh-CN 资源中精确命中的中文菜单字面量改走 Ui.T / Ui.Menu。
    未命中的字面量保留原样并打印，供人工补键。仅处理菜单装配位置，不动动作回调里的状态提示。#>
 param(
     [string]$RepoPath = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path

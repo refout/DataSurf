@@ -1,4 +1,4 @@
-# DataSurf 图标生成器（引擎模式 / 类别模式）
+﻿# DataSurf 图标生成器（引擎模式 / 类别模式）
 # 用法:
 #   pwsh -File build-icon.ps1 -Config engines.json -Out datasurf-icon-gridbg.svg [-Preview out.png] [-Transparent]
 param(

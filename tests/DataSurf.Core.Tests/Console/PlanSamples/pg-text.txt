@@ -1,4 +1,4 @@
-﻿
+
 Sort  (cost=25.17..25.35 rows=72 width=37)
   Sort Key: o.amount
   ->  Hash Join  (cost=2.80..22.95 rows=72 width=37)
