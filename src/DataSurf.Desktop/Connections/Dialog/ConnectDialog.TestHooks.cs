@@ -100,6 +100,38 @@ internal sealed partial class ConnectDialog : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal TextBox NameBoxForTest => _name;
 
+    /// <summary>自检用：主机输入框。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal TextBox HostFieldForTest => _host;
+
+    /// <summary>自检用：端口输入框。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal TextBox PortFieldForTest => _port;
+
+    /// <summary>自检用：库名下拉（可手填）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal ComboBox DatabaseFieldForTest => _database;
+
+    /// <summary>自检用：用户名输入框。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal TextBox UserFieldForTest => _user;
+
+    /// <summary>自检用：密码输入框。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal TextBox PasswordFieldForTest => _password;
+
+    /// <summary>自检用：认证方式下拉选中下标。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal int AuthMethodIndexForTest => _authMethod.SelectedIndex;
+
+    /// <summary>自检用：认证方式下拉框。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal ComboBox AuthMethodBoxForTest => _authMethod;
+
+    /// <summary>自检用：JDBC URL 多行域。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal TextBox JdbcUrlFieldForTest => _jdbcUrl;
+
     /// <summary>自检用：库名下拉当前候选。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal IReadOnlyList<string> DatabaseItemsForTest =>

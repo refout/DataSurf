@@ -251,16 +251,16 @@
 
 | 弹窗 | 改前截图 | 改后截图 | 差异结论 | 状态 |
 | --- | --- | --- | --- | --- |
-| Settings | 待采集 | — | — | 未开始 |
-| Data Sources and Drivers | 待采集 | — | — | 未开始 |
-| New Data Source 向导 | 待采集 | — | — | 未开始 |
-| Test Connection 结果区 | 待采集 | — | — | 未开始 |
+| Settings | 待采集 | — | — | 未开始；DG 桌面帧缺，卡点见 §5.7 |
+| Data Sources and Drivers | 待采集 | — | — | 未开始；DG 桌面帧缺，卡点见 §5.7 |
+| New Data Source 向导 | 待采集 | — | — | 未开始；DG 桌面帧缺，卡点见 §5.7 |
+| Test Connection 结果区 | 待采集 | — | — | 未开始；DG 桌面帧缺，卡点见 §5.7 |
 
 ### 5.1 2026-12-07 基准采集记录（受限说明）
 
 本轮在子代理执行环境采集：GCU 桌面控制通道对本子代理角色关闭，输入注入被 PIP 隔离桌面阻断（SendInput / PostMessage 均未触发弹窗，UIA 子树为空）；仅 `PrintWindow` 可截主窗口内容，本地配置 XML 可读。凡需点击菜单 / 列头 / 漏斗 / 右键 / 切主题的场景本轮未实测，明细与复测步骤见 `artifacts/datagrip-ref/interaction-notes.md`。
 
-口径：下表「DataGrip 实测」一列，凡标「待复测」者表示本轮未在主桌面量到物理像素，**不得预判对齐 / 需改**；DataSurf 现状引自 §6.8 代码侧测绘基线。截图像素为会话内虚拟坐标，物理 px 需主桌面按真实 DPI 换算后回填。
+口径：下表「DataGrip 实测」一列，凡标「待复测」者表示本轮未在主桌面量到物理像素，**不得预判对齐 / 需改**；DataSurf 现状引自 §6.8 代码侧测绘基线。截图像素为会话内虚拟坐标，物理 px 需主桌面按真实 DPI 换算后回填。2026-12-10 D 批复跑仅补齐自动化链路证据（无头断言 + PG smoke2），DG 实测列仍待采集，卡点见 §5.7。
 
 ### 5.2 主窗口实测对照（浅色 Islands Light，截图 `artifacts/datagrip-ref/dg2026.3_main_window_light_100.png`）
 
@@ -415,8 +415,32 @@
 - 无头断言：`MenuItemsHeadlessTests.SkeletonLayout_IconColumnFixed_PlaceholderMatches_HotkeyRightAligned_RowHeight24`、`MenuItemsHeadlessTests.AssembledMenu_HeaderIsSkeletonGrid_TitleContainsNoTab`；几何来自无头会话 Measure/Arrange 后 Bounds，不只读属性声明值。
 - 合并顺序依赖：#190 先合入 main，本回填 PR 后合；本分支代码基线为 main，#190 无头用例随 #190 合入后生效。
 
-## 6. 现状测绘（代码侧）
+### 5.7 2026-12-10 D 批复跑记录（取证口径与未闭环卡点）
 
+基线：`main @ c0978d75`（与 `origin/main` 同 SHA）。本批只跑自动化取证，不补 DataGrip 实拍；任何 DG 像素值本轮未采集，也不沿用 2026-12-07 / 12-08 历史快照读数。
+
+**本轮已取到的自动化证据**
+
+| 项 | 取值 | 取证命令 / 来源 |
+| --- | --- | --- |
+| PG 链路 smoke2 汇总 | `total=35 pass=35 fail=0 provider=postgres` | `tools/run-ui-smoke2.ps1 -Provider postgres -OutDir artifacts/evidence-batch-d/smoke2-pg`；结果 `artifacts/evidence-batch-d/smoke2-pg/smoke2-result.txt:36`（2026-12-10 10:50:08 +08:00） |
+| 主窗收尾帧 | `final-shell.png` 70795 B | `artifacts/evidence-batch-d/smoke2-pg/final-shell.png`（2026-12-10 10:50:09 +08:00） |
+| 链路关键明细 | tree `objects=68`；open-table `rows=4 cols=2`；filter `total=4 filtered=1 restored=4`；history `=32`；settings-persist `rowHeight=34 connectTimeout=30`；language-switch `en=1 zh=1`；help-shortcuts `entries=40` | `artifacts/evidence-batch-d/smoke2-pg/smoke2-result.txt:1-35` |
+| 无头测试（折叠 / 库名 SQL） | 11/11 通过，0 失败 0 跳过 | `dotnet test ... --filter "FullyQualifiedName~EditorFoldingApplyHeadlessTests|FullyQualifiedName~DatabaseListSqlTests"`；日志 `artifacts/evidence-batch-d/headless-test-20261210.log`（2026-12-10 10:45:06 +08:00） |
+| 无头测试（菜单 / 树） | 10/10 通过，0 失败 0 跳过 | 同日志二次运行段；filter 含 `MenuItemsHeadlessTests`、`TreeRowIndentHeadlessTests`、`TreeRowHighlightFullBleedHeadlessTests` |
+
+**仍未闭环的行与卡点**
+
+| §5 位置 | 待采集 / 待复测项 | 卡点原因 |
+| --- | --- | --- |
+| §5 主表（Settings / Data Sources and Drivers / New Data Source 向导 / Test Connection 结果区） | 4 行 DataGrip 改前截图 | 本环境未安装 DataGrip 桌面；子代理无输入注入通道（见 §5.1 受限说明），无法点开对应弹窗取帧 |
+| §5.2 主窗口测点 | DG 实测列（标题/页签条高、状态栏高、树行高、背景、图标笔画高等） | 无 DG 实拍像素；DataSurf 侧现状仍以 §6.8 代码基线为准，本轮未从主窗帧回量像素 |
+| §5.3 弹窗与设置页测点 | DG 实测列（外边距、分组间距、标签-输入间距、按钮间距、列表内边距、按钮高、图标尺寸、分页标签高、卡片内边距、标签列宽、徽标内边距等） | 同上：无 DG 桌面实测；DataSurf 侧引用 §6.8 A/B/C 段代码落点，差值与判定维持「待复测」，不计入需改 |
+| 交互态 #5/#7/#8/#14/#15/#19/#21/#31/#32 | 悬停 / 按压 / 失焦 / 溢出 / 折叠标记 / 光标 / 分割条 hover / 圆角阴影 | 现有离线脚本只回读计数与文本，不产出真实指针态与系统装饰取样；需人工开窗逐态复核（W-PAR-*） |
+
+口径：上表「待采集／待复测」行在 DG 实拍补齐前不得判 PASS；DataSurf 侧代码落点未变，本批不改动 §6.8 基线数值。
+
+## 6. 现状测绘（代码侧）
 测绘基线：worktree `wt/p4-map`，代码对齐 `origin/main`（6690e00）；下列 file:line 均为该基线行号。结论分三档：已有 / 部分 / 缺失。
 
 ### 6.1 总览
