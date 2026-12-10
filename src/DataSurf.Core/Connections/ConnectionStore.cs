@@ -63,6 +63,8 @@ public sealed class ConnectionStore
         var entries = ReadConnections();
         var secrets = ReadRecords();
         return entries
+            .OrderBy(static entry => entry.DisplayOrder ?? int.MaxValue)
+            .ThenBy(static entry => entry.Name, StringComparer.OrdinalIgnoreCase)
             .Select(entry => entry with
             {
                 HasSecret = secrets.ContainsKey(Key(entry.Id, "db"))
@@ -371,7 +373,8 @@ public sealed class ConnectionStore
                     ReadString(item, "schemasPattern"),
                     ReadString(item, "objectFilter"),
                     ReadString(item, "comment"),
-                    ReadString(item, "colorTag")));
+                    ReadString(item, "colorTag"),
+                    (int?)ReadNumber(item, "displayOrder")));
             }
 
             return result;
@@ -454,7 +457,9 @@ public sealed class ConnectionStore
         using var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true });
         writer.WriteStartObject();
         writer.WriteStartArray("connections");
-        foreach (var entry in entries.OrderBy(static entry => entry.Name, StringComparer.OrdinalIgnoreCase))
+        foreach (var entry in entries
+                     .OrderBy(static entry => entry.DisplayOrder ?? int.MaxValue)
+                     .ThenBy(static entry => entry.Name, StringComparer.OrdinalIgnoreCase))
         {
             writer.WriteStartObject();
             writer.WriteString("id", entry.Id);
@@ -627,6 +632,11 @@ public sealed class ConnectionStore
             if (entry.ColorTag is { Length: > 0 })
             {
                 writer.WriteString("colorTag", entry.ColorTag);
+            }
+
+            if (entry.DisplayOrder is { } displayOrder)
+            {
+                writer.WriteNumber("displayOrder", displayOrder);
             }
 
             if (entry.Tunnel is { } tunnel)

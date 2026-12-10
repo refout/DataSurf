@@ -4251,6 +4251,15 @@
   <data name="Connect Dialog Driver Prefix">
     <value>Driver:</value>
   </data>
+  <data name="Connect Dialog Driver Unknown">
+    <value>Unknown</value>
+  </data>
+  <data name="Connect Dialog Driver BuiltIn">
+    <value>Bundled</value>
+  </data>
+  <data name="Connect Dialog Driver External">
+    <value>External</value>
+  </data>
   <data name="Introspection Scope">
     <value>Introspection Scope</value>
   </data>
