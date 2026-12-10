@@ -24,6 +24,9 @@ public static class SqlOutline
         @"(?:\bwith|,)\s+(?:recursive\s+)?([a-zA-Z_][\w$]*)\s+as\s*(?:not\s+materialized\s*)?\(",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
+    /// <summary>把文本切成语句大纲，识别每条语句的首词类型、预览文本与 WITH 子句里的 CTE。</summary>
+    /// <param name="text">待生成大纲的 SQL 文本。</param>
+    /// <returns>按原文顺序排列的大纲项清单。</returns>
     public static IReadOnlyList<SqlOutlineItem> Build(string text)
     {
         var items = new List<SqlOutlineItem>();

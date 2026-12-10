@@ -3,6 +3,11 @@ namespace DataSurf.Sql.Structure;
 /// <summary>文本里出现的一处表引用。Start/Length 指向表名本身，用于定位诊断。</summary>
 public sealed record SqlTableRef(string Name, string? Alias, int Start, int Length);
 
+/// <summary>语句作用域分析结果。</summary>
+/// <param name="Tables">识别出的表引用清单。</param>
+/// <param name="Aliases">表别名集合（大小写不敏感）。</param>
+/// <param name="CteNames">WITH 子句定义的 CTE 名字集合。</param>
+/// <param name="HasDerivedScope">是否含子查询等派生表，此时列名无法可靠判定。</param>
 public sealed record SqlScopeResult(
     IReadOnlyList<SqlTableRef> Tables,
     IReadOnlySet<string> Aliases,
@@ -20,6 +25,9 @@ public static class SqlScope
         "from", "join", "update", "into"
     };
 
+    /// <summary>提取语句引用的表、别名与 CTE 名字；不解析子查询作用域，拿不准的少报。</summary>
+    /// <param name="text">待分析的 SQL 文本。</param>
+    /// <returns>表引用、别名、CTE 名字与是否含派生表的分析结果。</returns>
     public static SqlScopeResult Analyze(string text)
     {
         var tokens = SqlLexer.Tokenize(text);

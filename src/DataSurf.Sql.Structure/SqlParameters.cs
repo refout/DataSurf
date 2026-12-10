@@ -1,5 +1,6 @@
 namespace DataSurf.Sql.Structure;
 
+/// <summary>参数占位符风格。</summary>
 public enum SqlParameterStyle
 {
     /// <summary>PostgreSQL 的 $1、$2。</summary>
@@ -9,6 +10,11 @@ public enum SqlParameterStyle
     Named
 }
 
+/// <summary>一个识别出的参数占位符。</summary>
+/// <param name="Name">占位符文本；问号占位符用序号字符串。</param>
+/// <param name="Style">参数风格，位置式或具名。</param>
+/// <param name="Start">占位符在原文中的起始偏移。</param>
+/// <param name="Length">占位符长度。</param>
 public sealed record SqlParameter(string Name, SqlParameterStyle Style, int Start, int Length);
 
 /// <summary>
@@ -17,6 +23,9 @@ public sealed record SqlParameter(string Name, SqlParameterStyle Style, int Star
 /// </summary>
 public static class SqlParameters
 {
+    /// <summary>扫描文本里的 $n、@name、:name、? 四类占位符；类型转换 :: 与字符串、注释内的符号不计。</summary>
+    /// <param name="text">待扫描的 SQL 文本。</param>
+    /// <returns>按原文顺序排列的参数清单。</returns>
     public static IReadOnlyList<SqlParameter> Scan(string text)
     {
         var parameters = new List<SqlParameter>();
