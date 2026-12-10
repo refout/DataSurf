@@ -195,8 +195,8 @@ internal sealed partial class ShellWindow : Window
     private readonly StackPanel _resultSetStrip = new()
     {
         Orientation = Orientation.Horizontal,
-        Spacing = 2,
-        Margin = new Thickness(6, 0),
+        Spacing = Tokens.GroupGap,
+        Margin = new Thickness(Tokens.GroupGap, 0),
     };
 
     private Border? _resultSetStripHost;
@@ -260,7 +260,7 @@ internal sealed partial class ShellWindow : Window
         Classes = { "statusIcon" },
         Content = Icons.View("lock", Tokens.IconSize),
         VerticalAlignment = VerticalAlignment.Center,
-        Margin = new Thickness(6, 0, 0, 0),
+        Margin = new Thickness(Tokens.GroupGap, 0, 0, 0),
     };
 
     private readonly Button _txButton = new();

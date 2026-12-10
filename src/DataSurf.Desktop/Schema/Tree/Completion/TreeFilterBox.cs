@@ -69,7 +69,7 @@ internal sealed class TreeFilterBox : UserControl
                         Text = item.Kind,
                         FontSize = 10,
                         Foreground = Palette.Faint,
-                        Margin = new Thickness(12, 0, 0, 0),
+                        Margin = new Thickness(Tokens.PanelInset, 0, 0, 0),
                         VerticalAlignment = VerticalAlignment.Center,
                         [Avalonia.Controls.Grid.ColumnProperty] = 1,
                     },

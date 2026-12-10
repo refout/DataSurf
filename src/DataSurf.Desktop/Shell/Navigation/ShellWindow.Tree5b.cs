@@ -235,8 +235,8 @@ internal sealed partial class ShellWindow
         var panel = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 6,
-            Margin = new Thickness(8, 2, 8, 4),
+            Spacing = Tokens.GroupGap,
+            Margin = new Thickness(Tokens.GroupGap, Tokens.IconTextGap, Tokens.GroupGap, Tokens.IconTextGap),
             Children = { filter, countBlock },
         };
 

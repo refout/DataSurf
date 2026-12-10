@@ -67,4 +67,22 @@ internal static class Tokens
 
     /// <summary>折叠边栏宽度（折叠标记槽位）。</summary>
     public const double EditorFoldingMarginWidth = 13;
+
+    // 间距刻度（4/8/12/16/24）：图标-文字 4、组内元素 8、面板内边距 12、区块之间 16、大区块 24。
+    // 既有 Space1..Space6 为旧编号档，保留不重排；下方语义名按层级归类，新用点一律引用语义名。
+
+    /// <summary>图标与相邻文字之间的紧凑间隙（4px）。</summary>
+    public const double IconTextGap = 4;
+
+    /// <summary>同一组内相邻控件之间的间隙（8px）。</summary>
+    public const double GroupGap = 8;
+
+    /// <summary>面板 / 浮层四边内边距（12px）。</summary>
+    public const double PanelInset = 12;
+
+    /// <summary>相邻功能区块之间的纵向间隔（16px）。</summary>
+    public const double SectionGap = 16;
+
+    /// <summary>页面级大区块之间的间隔（24px）。</summary>
+    public const double BlockGap = 24;
 }

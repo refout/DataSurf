@@ -29,6 +29,7 @@ public partial class App : Application
     {
         AvaloniaXamlLoader.Load(this);
         MenuStyles.Register(this);
+        SpacingStyles.Register(this);
         ButtonStyles.Register(this);
         TabStyles.Register(this);
         SplitterStyles.Register(this);

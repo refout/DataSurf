@@ -1,0 +1,5 @@
+﻿state=icon-text-4 png=icon-text-4.png metric=Spacing declared=4.0 measuredGap=4.0
+state=group-8 png=group-8.png metric=Spacing declared=8.0 measuredGap=8.0
+state=panel-12 png=panel-12.png metric=PaddingLeft declared=12.0 measuredGap=12.0
+state=section-16 png=section-16.png metric=Spacing declared=16.0 measuredGap=16.0
+state=block-24 png=block-24.png metric=Spacing declared=24.0 measuredGap=24.0

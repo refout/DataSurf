@@ -179,9 +179,9 @@ internal sealed partial class ShellWindow
         var stats = new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Spacing = 8,
+            Spacing = Tokens.GroupGap,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(0, 0, 6, 0),
+            Margin = new Thickness(0, 0, Tokens.GroupGap, 0),
             Children = { _editSummary, _commitEditsButton, _revertEditsButton, _resultSummary, _resultFlags },
         };
 
@@ -249,7 +249,7 @@ internal sealed partial class ShellWindow
         _outputLog.FontFamily = FontFamily.Parse(Palette.MonoFont);
         _outputLog.FontSize = 12;
         _outputLog.Foreground = Palette.Muted;
-        _outputLog.Margin = new Thickness(10, 6);
+        _outputLog.Margin = new Thickness(Tokens.PanelInset, Tokens.GroupGap);
         _outputLog.TextWrapping = TextWrapping.NoWrap;
 
         _outputScroll.Content = _outputLog;

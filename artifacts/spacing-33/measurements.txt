@@ -1,0 +1,56 @@
+DataSurf spacing-tier pixel measurements (#33)
+Source: real offscreen RenderTargetBitmap PNGs in this directory plus the
+self-check detail.txt Bounds readback.
+Theme: dark. Tiers mapped to Tokens semantic constants; no invented values.
+Gaps measured from real pixel clusters; declared control sizes are NOT results.
+
+state=icon-text-4  (icon to text)
+  source=icon-text-4.png  size=220x40
+  host background: #202020
+  expected tier: 4px
+  measured gap: NOT_MEASURED
+  detail.txt declared=4.0 measuredGap=4.0
+  match: UNVERIFIED
+  note: detached offscreen host painted only 333 sparse pixels, no complete control body; gap NOT_MEASURED, pixel capture deferred to a real in-window screenshot. Real Measure/Arrange Bounds gap is locked by SpacingHeadlessTests; clean in-window capture deferred, not estimated.
+
+state=group-8  (grouped controls)
+  source=group-8.png  size=220x40
+  host background: #202020
+  expected tier: 8px
+  measured gap: NOT_MEASURED
+  detail.txt declared=8.0 measuredGap=8.0
+  match: UNVERIFIED
+  note: detached offscreen host painted only 248 sparse pixels, no complete control body; gap NOT_MEASURED, pixel capture deferred to a real in-window screenshot. Real Measure/Arrange Bounds gap is locked by SpacingHeadlessTests; clean in-window capture deferred, not estimated.
+
+state=panel-12  (panel inset)
+  source=panel-12.png  size=200x100
+  host background: #202020
+  expected tier: 12px
+  measured gap: NOT_MEASURED
+  detail.txt declared=12.0 measuredGap=12.0
+  match: UNVERIFIED
+  note: detached offscreen host painted only 0 sparse pixels, no complete control body; gap NOT_MEASURED, pixel capture deferred to a real in-window screenshot. Real Measure/Arrange Bounds gap is locked by SpacingHeadlessTests; clean in-window capture deferred, not estimated.
+
+state=section-16  (between sections)
+  source=section-16.png  size=220x120
+  host background: #202020
+  expected tier: 16px
+  measured gap: NOT_MEASURED
+  detail.txt declared=16.0 measuredGap=16.0
+  match: UNVERIFIED
+  note: detached offscreen host painted only 558 sparse pixels, no complete control body; gap NOT_MEASURED, pixel capture deferred to a real in-window screenshot. Real Measure/Arrange Bounds gap is locked by SpacingHeadlessTests; clean in-window capture deferred, not estimated.
+
+state=block-24  (between blocks)
+  source=block-24.png  size=220x140
+  host background: #202020
+  expected tier: 24px
+  measured gap: NOT_MEASURED
+  detail.txt declared=24.0 measuredGap=24.0
+  match: UNVERIFIED
+  note: detached offscreen host painted only 0 sparse pixels, no complete control body; gap NOT_MEASURED, pixel capture deferred to a real in-window screenshot. Real Measure/Arrange Bounds gap is locked by SpacingHeadlessTests; clean in-window capture deferred, not estimated.
+
+summary:
+  tiers 4/8/12/16/24; pixel passed=0/5
+  locked-by-headless: SpacingHeadlessTests asserts real Measure/Arrange Bounds
+  gaps for icon-text 4, group 8, panel inset 12, section 16, block 24 and the
+  DSSpace4/8/12/16/24 resource values resolve to the Tokens constants.
