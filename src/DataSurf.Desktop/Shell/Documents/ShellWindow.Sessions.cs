@@ -250,7 +250,7 @@ internal sealed partial class ShellWindow
     private void UpdateTransactionBar()
     {
         var inTransaction = _session?.InTransaction == true;
-        _txButton.Content = inTransaction ? "事务：进行中" : "事务：自动";
+        _txButton.Content = inTransaction ? "事务：进行中" : TransactionModeLabel();
         _txButton.IsEnabled = _session is not null;
 
         var enabled = _session is not null;
@@ -498,6 +498,7 @@ internal sealed partial class ShellWindow
     private async Task<IDbSession> OpenWithTimeoutAsync(ConnectionProfile profile)
     {
         var seconds = profile.ConnectTimeoutSeconds ?? _settings.ConnectTimeoutSeconds;
+        var sessionProfile = WithSessionDefaults(profile);
         using var timeout = new CancellationTokenSource();
         if (seconds > 0)
         {
@@ -506,7 +507,7 @@ internal sealed partial class ShellWindow
 
         try
         {
-            return await _host.OpenAsync(profile, timeout.Token);
+            return await _host.OpenAsync(sessionProfile, timeout.Token);
         }
         catch (OperationCanceledException)
         {

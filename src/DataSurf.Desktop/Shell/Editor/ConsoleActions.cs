@@ -1,5 +1,7 @@
 using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
+using DataSurf.Core.Safety;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 /// <summary>
@@ -137,6 +139,11 @@ internal sealed partial class ShellWindow
             return;
         }
 
+        if (!await ConfirmWriteIfNeededAsync(sql))
+        {
+            return;
+        }
+
         _busy = true;
         SetRunning(true);
         ShowQueryEditor();
@@ -211,6 +218,32 @@ internal sealed partial class ShellWindow
         await RunConsoleStatementAsync(sql.Trim(), "执行片段");
     }
 
+    /// <summary>
+    /// 仅写语句（INSERT/UPDATE/DELETE/MERGE/DDL）在开启执行前确认时弹确认；只读语句不打扰。
+    /// 取消则不发语句、不写历史。
+    /// </summary>
+    private async Task<bool> ConfirmWriteIfNeededAsync(string sql)
+    {
+        if (!_settings.ConfirmBeforeExecute || !SqlRisk.IsWrite(sql))
+        {
+            return true;
+        }
+
+        var confirmed = await ConfirmWindow.ShowAsync(
+            this,
+            Ui.T("Confirm Write Execute Title"),
+            Ui.T("Confirm Write Execute Headline"),
+            Preview(sql),
+            Ui.T("Confirm Write Execute Note"),
+            Ui.T("Approve and Execute"));
+        if (!confirmed)
+        {
+            SetStatus(Ui.T("Write Execute Cancelled"), error: true);
+        }
+
+        return confirmed;
+    }
+
     private async Task<QueryResult?> RunConsoleStatementAsync(string sql, string label)
     {
         if (_session is null)
@@ -228,6 +261,11 @@ internal sealed partial class ShellWindow
         if (string.IsNullOrWhiteSpace(sql))
         {
             SetStatus("没有可执行的语句", error: true);
+            return null;
+        }
+
+        if (!await ConfirmWriteIfNeededAsync(sql))
+        {
             return null;
         }
 

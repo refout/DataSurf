@@ -184,6 +184,7 @@ internal sealed partial class SettingsWindow : Window
     {
         Draft.ApplyTo(_settings, _draft);
         PolicySettings.Load(_dataFolder).Apply(_settings);
+        ProviderLimits.ResultRowLimit = ProviderLimits.ClampResultRowLimit(_settings.ResultRowLimit);
         DataSurf.Core.Diagnostics.Log.SetLevel(_settings.LogLevel);
         LocalizationService.Instance.Apply(_settings.Language);
         _settings.Save();
@@ -294,6 +295,7 @@ internal sealed partial class SettingsWindow : Window
                 break;
             case SqlExecutionPageKey:
                 draft.DefaultRowLimit = defaults.DefaultRowLimit;
+                draft.ResultRowLimit = defaults.ResultRowLimit;
                 draft.ConnectTimeoutSeconds = defaults.ConnectTimeoutSeconds;
                 draft.CommandTimeoutSeconds = defaults.CommandTimeoutSeconds;
                 draft.TransactionMode = defaults.TransactionMode;

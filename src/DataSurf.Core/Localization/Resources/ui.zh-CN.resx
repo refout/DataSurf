@@ -930,6 +930,9 @@
   <data name="Default Row Limit">
     <value>默认行数上限</value>
   </data>
+  <data name="Result Row Limit">
+    <value>结果行数上限</value>
+  </data>
   <data name="Connect Timeout">
     <value>连接超时</value>
   </data>
@@ -1829,6 +1832,18 @@
   </data>
   <data name="Confirm Before Execute">
     <value>执行前要求确认</value>
+  </data>
+  <data name="Confirm Write Execute Title">
+    <value>确认执行写语句</value>
+  </data>
+  <data name="Confirm Write Execute Headline">
+    <value>该语句将修改数据或结构：</value>
+  </data>
+  <data name="Confirm Write Execute Note">
+    <value>取消则不发送语句，也不写入历史记录。</value>
+  </data>
+  <data name="Write Execute Cancelled">
+    <value>已取消执行写语句</value>
   </data>
   <data name="Seconds 30">
     <value>30 秒</value>
