@@ -1,0 +1,6 @@
+﻿tokenTabHeight=28 tokenTabCloseHotSize=16 tokenTabCloseIconSize=12 tokenTabMaxWidth=168
+state=strip-normal png=strip-normal.png rowHeight=28.0 closeHotW=16.0 closeHotH=16.0 closeIconW=12.0 closeIconH=12.0 hiddenCount=0 flyoutItemCount=0
+state=close-hover png=close-hover.png closeHotW=16.0 closeHotH=16.0 closeIconW=12.0 closeIconH=12.0
+state=overflow-strip png=overflow-strip.png rowHeight=28.0 closeHotW=16.0 closeHotH=16.0 closeIconW=12.0 closeIconH=12.0 hiddenCount=11 flyoutItemCount=11
+state=overflow-item png=overflow-item.png itemHeight=24.0 desiredHeight=24.0 minHeight=24
+state=truncated-tab png=truncated-tab.png maxWidth=168.0 trimming=CharacterEllipsis

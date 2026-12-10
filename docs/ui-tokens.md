@@ -41,6 +41,8 @@
 | 结构高度 | 41 / 24 | 顶栏 41、状态栏 24 |
 | 圆角 | 3 / 4 | 3 是默认，4 只给品牌方块 |
 | 图标 | 16 | 统一 16×16（`Tokens.IconSize`），在 24px 行高 / 28px 按钮内居中；页签关闭钮等小槽位按 #31 口径另定 |
+| 页签关闭钮热区 | 16×16 | 点击区域不小于 16×16（`Tokens.TabCloseHotSize`），视觉图标 12px 居中（`Tokens.TabCloseIconSize`） |
+| 页签最大宽度 | 168 | 单页签标题超出后省略截断（`Tokens.TabMaxWidth`，`TextTrimming.CharacterEllipsis`）；放不下的页签收进右侧溢出下拉 |
 | 结果网格 | 行 24 / 表头 26 / 行号栏 44 | 与 DataGrip 实测一致 |
 | 编辑器边栏 | 书签槽 10 / 折叠槽 13；gutter 总宽 43（区间 36–44） | `Tokens.EditorBookmarkMarginWidth` / `EditorFoldingMarginWidth`；折叠槽由字号等比改为固定槽位 |
 

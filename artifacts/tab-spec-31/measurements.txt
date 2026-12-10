@@ -1,0 +1,20 @@
+DataSurf tab close-hit-area / overflow dropdown measurements (#31)
+Source: real offscreen RenderTargetBitmap PNGs in this directory plus
+tab-spec.detail.txt (real Measure/Arrange Bounds).
+Theme: dark. Colors mapped to existing Palette brushes; no invented colors.
+
+tokenTabHeight=28 tokenTabCloseHotSize=16 tokenTabCloseIconSize=12 tokenTabMaxWidth=168
+
+state=strip-normal  source=strip-normal.png  shot=900x44
+  measured rowHeight=28.0px  verdict=PASS
+state=close-hover  source=close-hover.png  shot=44x44
+  measured close hot area: width_px=16  height_px=16
+  measured close icon ink: w=12.0 h=12.0 (icon 12px, not the hot area)
+  hot area verdict: PASS
+state=overflow-strip  hiddenCount=11 flyoutItemCount=11  verdict=PASS
+state=overflow-item  source=overflow-item.png  shot=260x28
+  measured itemHeight=24.0px  verdict=PASS
+  ink bbox: x 12-180 y 8-19 w=169 h=12
+state=truncated-tab  maxWidth=168.0 trimming=CharacterEllipsis  verdict=PASS
+
+OVERALL=PASS

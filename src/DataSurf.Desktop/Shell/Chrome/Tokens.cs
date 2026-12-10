@@ -42,6 +42,19 @@ internal static class Tokens
     /// <summary>标准文本按钮左右内边距。</summary>
     public const double ButtonHorizontalPadding = 12;
 
+    // 页签
+    /// <summary>页签行高（DIP）：28，与既有页签 MinHeight 同一口径。</summary>
+    public const double TabHeight = 28;
+
+    /// <summary>页签关闭钮点击热区边长（DIP）：不小于 16×16。</summary>
+    public const double TabCloseHotSize = 16;
+
+    /// <summary>页签关闭钮视觉图标边长（DIP）：12，居中于 16×16 热区内。</summary>
+    public const double TabCloseIconSize = 12;
+
+    /// <summary>单个页签最大宽度（DIP）：超出后标题省略截断。</summary>
+    public const double TabMaxWidth = 168;
+
     /// <summary>编辑器上方工具条整行高度：数据源胶囊/事务键 24px，上下各留 4px。</summary>
     public const double ToolbarRowHeight = 32;
 
