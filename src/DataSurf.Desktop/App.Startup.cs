@@ -25,7 +25,11 @@ public partial class App : Application
     /// </summary>
     internal static IUiSnapshotSink? SnapshotSink { get; set; }
 
-    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+        MenuStyles.Register(this);
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {

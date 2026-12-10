@@ -1,0 +1,5 @@
+﻿state=menu-normal png=menu-normal.png bg=#FFFFFF A=0 fg=#C5C8CE A=255 checkmark=none minHeight=24 padding=8,0,8,0 boundsHeight=28.0
+state=menu-hover png=menu-hover.png bg=#232528 A=255 fg=#DFE1E5 A=255 checkmark=none minHeight=24 padding=8,0,8,0 boundsHeight=28.0
+state=menu-pressed png=menu-pressed.png bg=#26303D A=255 fg=#DFE1E5 A=255 checkmark=none minHeight=24 padding=8,0,8,0 boundsHeight=28.0
+state=menu-disabled png=menu-disabled.png bg=ImmutableSolidColorBrush fg=#9A9EA6 A=255 checkmark=none minHeight=24 padding=8,0,8,0 boundsHeight=28.0
+state=menu-checked png=menu-checked.png bg=#FFFFFF A=0 fg=#C5C8CE A=255 checkmark=none minHeight=24 padding=8,0,8,0 boundsHeight=28.0
