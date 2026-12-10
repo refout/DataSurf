@@ -32,7 +32,7 @@
   - 实例回读 `MinWidth=0.0`：`ButtonStyles.Register` 文本样式只挂了 `MinHeight=28`、`Padding=12,0`、`Foreground=Text` 三个 setter，**没有挂 `MinWidthProperty`**；`ButtonStyles.MinWidth` / `Tokens.ButtonMinWidth=72` 只是常量与设计口径，样式链路未强制。短标签样本因此按主题默认宽度铺开（45 px），未到 72 地板。
   - 连接对话框 footer 按钮另在 `ConnectDialog.cs` 显式 `MinWidth=88`、`Height=28`，属覆写路径，不在本样本内。
   - 按钮常态填充为 Fluent 主题默认深灰（采样 `#272729`），未取 `Palette` 内指定画刷；本轮只量几何，不判底色归属。
-- 结论：**高度 28、横向内边距 12 已复核（像素）**；**最小宽 72 未复核**——样式未落地该地板，实测 45 px，差异如实登记，未把 72 填成实测值。该项是否需要在样式链补 `MinWidth=72` 留给设置/按钮规格批次裁决。
+- 结论：**高度 28、横向内边距 12 已复核（像素）**；本批取证时**最小宽 72 未落地**（实测 45 px，差异如实登记，未把 72 填成实测值）。该待裁决项已由后续批次 `docs/evidence-button-minwidth.md` 裁定并接线：基文本按钮样式补挂 `MinWidthProperty=Tokens.ButtonMinWidth`，复测短标签样本外框 **72×28 px**、实例回读 `MinWidth=72.0`。
 
 ## 2. 纯图标按钮 28×28 像素带（复核 #6 / 债务 A2）
 
@@ -71,6 +71,6 @@ pwsh -NoProfile -File tools/run-evidence-bands.ps1
 
 ## 边界与未做项
 
-- 本轮只采深色主题；浅色主题浮层阴影对比更高，未在本批重复采样。
-- 文本按钮常态底色归属（Fluent 默认 vs `Palette`）未在本轮判定；按下 / 禁用态色带未采。
+- 本轮只采深色主题；浅色主题浮层阴影已在后续批次补采，见 `docs/evidence-button-minwidth.md` §4。
+- 文本按钮常态底色归属（Fluent 默认 vs `Palette`）未在本轮判定；按下 / 禁用态色带已在后续批次实测并登记映射差异，见 `docs/evidence-button-minwidth.md` §2/§3。
 - 未改 `src/` 产品代码：新增内容仅限 SelfChecks 门控自检类与其入口分支；`Settings/Pages/*`、`SettingsWindow*`、各 `*Styles.cs`、`Tokens.cs`、`SchemaTree*`、`ConnectDialog.TestHooks.cs` 均未触碰。

@@ -249,6 +249,7 @@ public sealed class ConnectDialogStatesHeadlessTests
                 return new
                 {
                     Count = links.Count,
+                    LinkMinWidth = link.MinWidth,
                     normalForeground,
                     hoverForeground,
                     hoverDecorations,
@@ -257,6 +258,7 @@ public sealed class ConnectDialogStatesHeadlessTests
             CancellationToken.None);
 
         Assert.True(report.Count >= 1, "链接按钮不足");
+        Assert.Equal(0, report.LinkMinWidth, 0.5);
         Assert.Equal(Palette.Accent, report.normalForeground);
         Assert.NotEqual(Palette.Accent, report.hoverForeground);
         Assert.Equal(Palette.TextStrong, report.hoverForeground);

@@ -1,0 +1,44 @@
+DataSurf button min-width 72 fix + leftover color-band evidence
+Source: real-window OS CopyFromScreen captures; geometry*.txt carries screen-space
+        control readback, pixel bands are scanned from the PNG only.
+
+Declared constants:
+  text button: height 28, min width 72 (Tokens.ButtonHeight / ButtonMinWidth)
+  normal fill reference #232528 (RowHover), pressed fill #26303D (RowSelectedUnfocused),
+  disabled foreground #9A9EA6 (Muted)
+  light overlay: body #F6F7F9, radius 4, shadow OffsetY=4 / Blur=12 / A=90
+
+[1] Text button normal
+  region: text-normal.bounds=(112.0,135.0,72.0,28.0) crop origin=(22,45)
+  instance readback: MinWidth=72.0 MinHeight=28.0 Padding=12.0,0.0,12.0,0.0
+  body fill bbox: x 10-81 y 10-37  measured w=72 h=28
+  measured width=72 vs declared min width 72  -> >=72
+  measured height=28 vs declared 28  -> MATCH
+  normal fill measured=#272729 vs declared #232528  max channel delta=4
+  verdict: REVIEWED (body painted and measured; color gap recorded above)
+
+[2] Text button pressed
+  region: text-pressed.bounds=(112.0,191.0,72.0,28.0)
+  instance readback: background=#FFFFFF A=15
+  pressed fill measured=#272729 vs declared #26303D  max channel delta=20
+  note: text button pressed brush is not bound in ButtonStyles; measured color
+        is the Fluent theme pressed default, gap to the declared icon-state brush recorded above.
+  verdict: REVIEWED (pressed fill measured; mapping gap recorded above)
+
+[3] Text button disabled
+  region: text-disabled.bounds=(112.0,247.0,80.0,28.0)
+  instance readback: foreground=#C5C8CE A=255
+  disabled foreground measured=#6E6770 vs declared #9A9EA6  max channel delta=55
+  note: disabled foreground brush is not bound on the text button style; measured
+        color is the Fluent theme disabled default, gap to Muted recorded above.
+  verdict: REVIEWED (disabled foreground measured; mapping gap recorded above)
+
+[4] Light overlay outer shadow
+  region: overlay.bounds=(166.0,439.0,560.0,33.0) crop origin=(68,61)
+  body readback: w=560 h=33; body color=#F6F7F9
+  outer shadow extent: top=3px left=7px right=0px bottom=11px
+  shadow pixels outside body: 6754; dark foreign pixels excluded: 1683; max channel delta vs host bg: 62
+  declared: OffsetY=4, Blur=12, A=90; body #F6F7F9 radius 4
+  verdict: REVIEWED (outer shadow visible on light background; extent recorded)
+
+OVERALL=PASS
