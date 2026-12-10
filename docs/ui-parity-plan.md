@@ -827,7 +827,7 @@
 | 同组按钮之间 | 8 | 底部 footer Spacing 8 |
 | 列表项行高 | 28 | 复选框行 Height 28 |
 | 条件 / 搜索框高 | 28 | TextBox Height 28 |
-| 底部按钮高 / 最小宽 | 28 / 72 | 全选/清空/取消/应用 |
+| 底部按钮高 / 最小宽 | 28 / 72 | 全选/清空/取消/应用；最小宽 72 已在 `ButtonStyles` 基文本按钮样式落地，复测外框 72 px，见 `docs/evidence-button-minwidth.md` §1 |
 | 表头高 / 数据行高 | 32 / 28 | `ResultGridView.cs` |
 | 表头 → 首行 | 1px 网格线（Border `#2F3136`） | `GridLinesVisibility.All` |
 | 箭头 ↔ 列名 / 序号 ↔ 箭头 | 4 / 4 | `ResultGridView.Rendering.cs` 指示槽与指示面板 |
@@ -841,7 +841,7 @@
 - 截图目录 `artifacts/ui-gridfix/`：网格与浮层各 100 / 125 / 150 / 200% × 浅色 / 深色；浮层边距标注图 `filter-dark-100-annotated.png`。
 - 未达标 / 待办：
   - DataGrip 同位叠对比图：执行环境未安装 DataGrip，无参考截图可叠，待主桌面采集 DataGrip 同位置画面后补叠。
-  - 按钮五态（普通 / 悬停 / 按下 / 选中 / 禁用）未逐态出静态截图；禁用态由 FluentAvalonia 主题禁用色 + 边框区分，未只降透明度。
+  - 按钮五态（普通 / 悬停 / 按下 / 选中 / 禁用）未逐态出静态截图；禁用态由 FluentAvalonia 主题禁用色 + 边框区分，未只降透明度。常态 / 按下 / 禁用三态色带已在 `docs/evidence-button-minwidth.md` 实测登记，文本按钮态画刷未绑定 `Palette` 的映射差异仍挂起；悬停 / 选中态未采。
 - 待修（2026.3 实拍对照）：列头右键菜单条目集未对齐（实拍 7 项 vs repo 17 项，多出 10 项来源为推测待裁、「管理列」仍置灰），见 §5.4 第 2 条；设置树多出独立 Diagnostics 分类，见 §5.4 第 6 条；主题选项未做 Islands 族命名对照，见 §5.4 第 7 条。
 - 明细报告：`artifacts/gridfix/gridfix-report.md`。
 

@@ -1,0 +1,17 @@
+theme=light
+host.x=80.0
+host.y=360.0
+host.width=716.0
+host.height=560.0
+overlay.bounds=166.0,439.0,560.0,33.0
+overlay.body=#F6F7F9 A=255
+overlay.radius=4.0
+overlay.shadow.offsetX=0.0
+overlay.shadow.offsetY=4.0
+overlay.shadow.blur=12.0
+overlay.shadow.color=#000000 A=90
+declared.body=#F6F7F9
+declared.radius=4
+declared.offsetY=4
+declared.blur=12
+declared.alpha=90

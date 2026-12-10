@@ -1,0 +1,19 @@
+theme=dark
+host.x=80.0
+host.y=80.0
+host.width=716.0
+host.height=560.0
+text-normal.bounds=112.0,135.0,72.0,28.0
+text-normal.instance.minWidth=72.0
+text-normal.instance.minHeight=28.0
+text-normal.instance.padding=12.0,0.0,12.0,0.0
+text-normal.instance.foreground=#C5C8CE A=255
+text-normal.instance.background=#FFFFFF A=15
+text-pressed.bounds=112.0,191.0,72.0,28.0
+text-pressed.instance.background=#FFFFFF A=15
+text-disabled.bounds=112.0,247.0,80.0,28.0
+text-disabled.instance.foreground=#C5C8CE A=255
+declared.minWidth=72
+declared.normal.bg=#232528
+declared.pressed.bg=#26303D
+declared.disabled.fg=#9A9EA6

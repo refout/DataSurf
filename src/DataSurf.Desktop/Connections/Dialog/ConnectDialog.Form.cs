@@ -372,6 +372,7 @@ internal sealed partial class ConnectDialog : Window
         {
             Setters =
             {
+                new Setter(Button.MinWidthProperty, 0.0),
                 new Setter(Button.BackgroundProperty, Brushes.Transparent),
                 new Setter(Button.BorderThicknessProperty, new Thickness(0)),
                 new Setter(Button.CornerRadiusProperty, new CornerRadius(4)),
@@ -408,11 +409,13 @@ internal sealed partial class ConnectDialog : Window
             Setters = { new Setter(ContentPresenter.BackgroundProperty, Palette.RowHover) },
         });
 
-        // 链接按钮：常态强调色前景，悬停换强前景并给内容文字加下划线。
+        // 链接按钮：常态强调色前景，悬停换强前景并给内容文字加下划线；
+        // 链接不继承标准文本按钮 72 最小宽，让位回 0（同纯图标按钮口径）。
         Styles.Add(new Style(x => x.OfType<Button>().Class("dlg-link"))
         {
             Setters =
             {
+                new Setter(Button.MinWidthProperty, 0.0),
                 new Setter(Button.BackgroundProperty, Brushes.Transparent),
                 new Setter(Button.BorderThicknessProperty, new Thickness(0)),
                 new Setter(Button.ForegroundProperty, Palette.Accent),

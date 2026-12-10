@@ -11,6 +11,8 @@ namespace DataSurf.Desktop.Shell.Chrome;
 /// 按钮高度体系与纯图标按钮规格：标准文本按钮 28 高 / 最小宽 72，纯图标按钮 28×28 方形居中。
 /// 色值全部取自既有 <see cref="Palette"/>，尺寸取自 <see cref="Tokens"/>，不自创数值；
 /// 悬停 / 按下 / 禁用态只覆盖纯图标按钮，文本按钮保留主题默认态色。
+/// 最小宽 72 由本基样式在 <see cref="Button.MinWidthProperty"/> 上强制；纯图标按钮与
+/// 对话框链接 / 窄栏图标按钮在各自类样式或实例本地值上让位回 0 / 32，不继承该地板。
 /// 状态底色同时刷模板根 Button.Background 与模板内 PART_ContentPresenter：主题模板在悬停态
 /// 会用自己的资源覆盖 presenter 底色，单侧设置不一定落盘（同对话框 dlg-icon 链路）。
 /// </summary>
@@ -40,12 +42,13 @@ internal static class ButtonStyles
             return;
         }
 
-        // 标准文本按钮：28 高、左右 12 内边距；前景取 Text 画刷。
+        // 标准文本按钮：28 高、最小宽 72、左右 12 内边距；前景取 Text 画刷。
         application.Styles.Add(new Style(x => x.OfType<Button>())
         {
             Setters =
             {
                 new Setter(Button.MinHeightProperty, Tokens.ButtonHeight),
+                new Setter(Button.MinWidthProperty, Tokens.ButtonMinWidth),
                 new Setter(Button.PaddingProperty, new Thickness(Tokens.ButtonHorizontalPadding, 0)),
                 new Setter(Button.ForegroundProperty, Palette.Text),
             },
