@@ -69,7 +69,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 结构树 / 列表行高（expUI 深色/浅色） | 24 px | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.Tree.rowHeight`、`ui.List.rowHeight` | 设计值 |
 | 结构树 / 列表行高（Darcula 旧主题） | 20 px（compact 22） | `intellij.platform.resources.jar` | `themes/darcula.theme.json` | `ui.List.rowHeight`、`ui.List.rowHeight.compact` | 设计值 |
-| 按钮 / 输入框 / 下拉 / Spinner 最小高度 | 28 px（最小宽 72 / 49） | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.Button.minimumSize`、`ui.TextField.minimumSize`、`ui.ComboBox.minimumSize`、`ui.Spinner.minimumSize` | 设计值 |
+| 按钮 / 输入框 / 下拉 / Spinner 最小高度 | 28 px（平台设计最小宽 72 / 49；我方样式链未强制 72，实测短文本按钮 45px，见 `evidence-button-splitter-bands.md` §1） | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.Button.minimumSize`、`ui.TextField.minimumSize`、`ui.ComboBox.minimumSize`、`ui.Spinner.minimumSize` | 设计值 |
 | 复选框 / 单选框图标尺寸 | 24 px | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.CheckBox.iconSize`、`ui.RadioButton.iconSize` | 设计值 |
 | 选项卡高度 | 40 px | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.TabbedPane.tabHeight` | 设计值 |
 | 工具窗标题按钮首选尺寸 | 40×40（compact 40×30） | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.TitlePane.Button.preferredSize` | 设计值 |
@@ -105,7 +105,7 @@
 | --- | --- | --- | --- |
 | 结构树节点行高 | `SchemaTree.BaseRowHeight = 28` | 设计值 `Tree.rowHeight = 24`（expUI）；Darcula 20 | 待裁决：差异 4 px，复拍树行高后定，本轮不改 |
 | 树标签 / 计数字号 | 13 / 11 | 主题 JSON 无 base fontSize（平台默认口径） | 挂待实拍 |
-| 树节点图标 | 15 | SVG 主流画布 16×16；项目图标 20 | 待裁决 |
+| 树节点图标 | 16（`Tokens.IconSize`） | SVG 主流画布 16×16；项目图标 20 | 已对齐 16×16（#228 后全仓图标统一 16px，无 14/15 站点）；项目图标 20 另口径 |
 | 结果网格数据行高 | `ResultGridView.RowHeight = 28` | 资源未声明；本页既有实测行记 24 | 挂待实拍，禁止按设计值反推；代码 28 与实测 24 的差异一并待复拍裁决 |
 | 结果网格表头行高 | `BaseHeaderHeight = 26` | 资源未声明；实拍未量测 | 挂待实拍 |
 | 类型字形 / 排序标记字号 | 9 | 资源未声明；实拍未量测 | 挂待实拍 |
