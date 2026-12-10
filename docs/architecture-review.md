@@ -105,5 +105,5 @@
 ## 5. 盘点结论
 
 - 超标 5 个目录、合计 269 个 `.cs`，占 `src` 的 66%，拆分后单目录最大 13（`Schema/Editors/Table/`）。
-- 分层现状已满足「Abstractions 不放 UI」，但 `Core` 内仍有按方言的字符串判断（B5a/B7 新增的 Explain、DDL 生成），需在 ARC-5 前抽成能力描述对象，方案见 `docs/datagrip-gap-plan.md` 的方言批次记录。
+- 分层现状已满足「Abstractions 不放 UI」，但 `Core` 内仍有按方言的字符串判断（B5a/B7 新增的 Explain、DDL 生成），需在 ARC-5 前抽成能力描述对象，方案见 `docs/archive/datagrip-gap-plan.md` 的方言批次记录。
 - 无 `Utils/Helpers/Common` 目录；`SharedObjectHistory.cs`（10 行）与 `TagSettingsBridge.cs`（14 行）属小壳文件，随所在子目录归位即可，不单独立目录。

@@ -64,7 +64,7 @@
 
 | # | 项 | 现象 | 落点 | 验收方式 | 证据缺口 | 五库 |
 | --- | --- | --- | --- | --- | --- | --- |
-| P3-1 | 台账生成器已失效 | `tools/gen-replication-backlog.ps1` 读 `docs/datagrip-gap-plan.md`（已归档到 `docs/archive/`），且会把整份文件连同旧版「待派」骨架一起覆写；`replication-backlog.md` 头部却写「由脚本生成、勿手改行数据」 | 脚本第 8 行；台账第 3 行 | 二选一：修脚本（改读归档路径 + 只重写附录段）或把头部口径改成「手维护」 | 现状是两者都不成立 | 无关 |
+| P3-1 | 台账生成器已失效 | `tools/gen-replication-backlog.ps1` 读 `docs/archive/datagrip-gap-plan.md`（已归档到 `docs/archive/`），且会把整份文件连同旧版「待派」骨架一起覆写；`replication-backlog.md` 头部却写「由脚本生成、勿手改行数据」 | 脚本第 8 行；台账第 3 行 | 二选一：修脚本（改读归档路径 + 只重写附录段）或把头部口径改成「手维护」 | 现状是两者都不成立 | 无关 |
 | P3-2 | 覆盖台账 §4 与总计矛盾 | `docs/datagrip-coverage.md` 总计写「未实现: 0」，§4「未实现清单」仍列 26+5+39+44 = 114 条 | 该文第 117 行与第 524-531 行 | §4 改标为历史快照或删除；复算脚本输出与正文一致 | 同一文件两个事实 | 无关 |
 | P3-3 | 全量参考覆盖率两个值 | §2 写 17.7%，§6 写 17.5%；按 501/2866 = 17.48% 算，17.5% 对 | `replication-backlog.md:25`、`:106` | 统一为 17.5% | 无 | 无关 |
 | P3-4 | 文档路径整体滞后于代码分层 | 文档仍写 `src\DataSurf\Desktop\...`，实际已拆成 `src\DataSurf.Desktop`、`DataSurf.Core`、`DataSurf.Grid`、`DataSurf.Editor`、`DataSurf.Workspace`、`DataSurf.Desktop.SelfChecks` 等独立项目 | 全 `docs/` | 按新分层批量替换；`code-layout.md` 同步目录记录 | 旧路径在 main 上已不存在 | 无关 |
