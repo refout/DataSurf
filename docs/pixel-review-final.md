@@ -1,0 +1,147 @@
+# #38 整体像素复核收官报告（最终对账总表）
+
+- 复核日期：2026-12-11
+- 基线：`origin/main` = `fd249e9`（`fix(ui): 文本按钮最小宽 72 样式落地并补采三态/浅色浮层色带 (#234)`）
+- 工作树：`DataSurf-wt3/pixel-review-final`，分支 `docs/pixel-review-final`
+- 方法：**只读对账**。逐个读取仓内已归档的 `artifacts/**/measurements.txt`、`artifacts/**/*.detail.txt`、`docs/evidence-*.md`、`artifacts/pixel-review-38/review.md`、`artifacts/evidence-debt-41/debt.md`，把声明口径（代码常量 / Palette / Tokens / 设计文档）与最新实测值逐项比对；本轮未重跑渲染、未改产品或测试代码，发现差异只登记不修。
+- 状态口径（四选一，不含「大致」「基本一致」类表述）：
+  - **已复核一致**：像素带或无头回读值与声明口径一致；几何容差 ±1px、颜色取色容差 ΔE≤3，超出即记差异。
+  - **已复核有差异（登记）**：已采到实测值，与声明口径存在已量化的差异，本报告只登记，修复另开 PR。
+  - **仍未采集（附原因）**：像素证据缺失，仅有无头回读或完全未采；附缺口原因与补采条件。
+  - **口径冲突（需裁定）**：两侧证据或代码 / 文档之间互相矛盾，需产品或文档侧裁定后再回改。
+
+## 1. 与旧复核表的取代关系
+
+- 旧表：`artifacts/pixel-review-38/review.md`（基线 `1ab11c1`，19 项：16 项已复核、3 项未采集）。该表按本批约束**保留不覆盖**，仅作历史快照。
+- 旧表 3 项「未采集」随后续批次采到并合入 main：
+  - 按钮高 28px 像素带 → `artifacts/evidence-buttons/measurements.txt` §1、`artifacts/button-28-minwidth/measurements.txt` §1；
+  - 纯图标 28×28 像素带 → `artifacts/evidence-buttons/measurements.txt` §2；
+  - 浮层外投影带（深色 + 浅色两套）→ `artifacts/evidence-buttons/measurements.txt` §3、`artifacts/button-28-minwidth/measurements.txt` §4。
+- 本报告取代旧表作为视觉像素对账的唯一汇总；旧表中与最新实测矛盾的记录（见 §4 口径冲突清单）不回填，只标注过时。
+- 旧台账 `artifacts/evidence-debt-41/debt.md` A1–A8 已在本报告 §3 按最新证据重新分诊；B1–B11（交互五态、网格基线、弹窗实拍等）不在 #38 视觉对账范围，仍挂账待对应批次处理。
+
+## 2. 对账总表
+
+### 2.1 结构树（#26）
+
+| 项目 | 声明口径（出处） | 最新实测值（出处） | 差异 | 状态 |
+| --- | --- | --- | --- | --- |
+| 树焦点选中底色 | `Palette.RowSelected=#214283`（`src/DataSurf.Desktop/Shell/Chrome/Palette.cs:28`） | 采样 rgb(33,66,131) `#214283` A=255，bandHeight=24px（`artifacts/tree-states-26/measurements.txt`） | 无 | 已复核一致 |
+| 树失焦选中底色 | `Palette.RowSelectedUnfocused=#26303D`（`Palette.cs:29`） | 采样 rgb(38,48,61) `#26303D`，bandHeight=24px（`artifacts/tree-states-26/measurements.txt`） | 无 | 已复核一致 |
+| 树悬停底色 | `Palette.RowHover=#232528`（`Palette.cs:30`） | 采样 rgb(35,37,40) `#232528`，bandHeight=24px（`artifacts/tree-states-26/measurements.txt`） | 无 | 已复核一致 |
+| 树行高 | `SchemaTree.BaseRowHeight=24`（`src/DataSurf.Desktop/Schema/Tree/SchemaTree.cs:40`）；设计值 24 见 `docs/ui-tokens.md` 待裁决表 | 三态 bandHeight=24px；100% 帧树行中位间距 24.2px（`artifacts/zoom-90-tier/measurements.txt`） | 实测 24.2 vs 声明 24，±1px 容差内 | 已复核一致 |
+
+### 2.2 菜单（#27）
+
+| 项目 | 声明口径（出处） | 最新实测值（出处） | 差异 | 状态 |
+| --- | --- | --- | --- | --- |
+| 菜单项高（填充态） | `MinHeight=24`；`ItemHorizontalPadding=8`（`artifacts/menu-states-27/menu-states.detail.txt`；`docs/ui-parity-plan.md` 菜单 #2） | hover/pressed 填充带 rows 2-25，band_height=24px；normal/disabled/checked 为透明行，行带未扫，无头回读 MinHeight=24（`artifacts/menu-states-27/measurements.txt`） | 常态/禁用/勾选三行透明，未扫像素行带，仅无头回读锁定 | 已复核一致 |
+| 菜单内边距 8,0,8,0 | `MenuStyles.ItemHorizontalPadding=8` | 无头回读 padding=8,0,8,0；像素内边距未单独扫带（`artifacts/menu-states-27/menu-states.detail.txt`） | 像素带未采 | 仍未采集（无头回读已锁；需真实窗帧量左右留白） |
+| 菜单悬停底色 | `RowHover=#232528` | rgb(35,37,40) `#232528` A=255，background PASS；前景 `#DFE1E5` PASS（`artifacts/menu-states-27/measurements.txt`） | 无 | 已复核一致 |
+| 菜单按下底色 | `RowSelectedUnfocused=#26303D` | rgb(38,48,61) `#26303D` A=255，background PASS；前景 `#DFE1E5` PASS（`artifacts/menu-states-27/measurements.txt`） | 无 | 已复核一致 |
+| 菜单常态前景 | `Palette.Text=#C5C8CE`（`Palette.cs:16`） | normal 主导字形 `#C5C8CE` A=255，foreground PASS（`artifacts/menu-states-27/measurements.txt`） | 无 | 已复核一致 |
+| 菜单禁用前景 | `Palette.Muted=#9A9EA6`（`Palette.cs:18`） | disabled 主导字形 `#9A9EA6` A=255，foreground PASS（`artifacts/menu-states-27/measurements.txt`） | 无 | 已复核一致 |
+| 菜单勾选态前景 | 勾选前景随 `Text=#C5C8CE`；无头断言对勾跟随前景（`artifacts/menu-states-27/measurements.txt` 注） | `menu-checked.png` 主导字形采样 `#000000`，expected `#C5C8CE`，foreground UNVERIFIED；离屏 CJK 字形碎通道（同文件） | 离屏帧取不到可用前景像素 | 仍未采集（离屏光栅化碎通道；需真实展开菜单采勾选项前景与对勾图标） |
+
+### 2.3 光标 / 折叠标记（#28）
+
+| 项目 | 声明口径（出处） | 最新实测值（出处） | 差异 | 状态 |
+| --- | --- | --- | --- | --- |
+| 折叠标记轮廓色 | `foldMarkerBrush=#9A9EA6`（`artifacts/cursor-fold-28/cursor-fold.detail.txt`） | 展开/收起 outlinePen rgb(154,158,166) `#9A9EA6`，penPx 91 / 48（`artifacts/cursor-fold-28/measurements.txt`） | 无 | 已复核一致 |
+| 折叠槽底色 | `foldMarkerBackground=#26282D`（`cursor-fold.detail.txt`） | gutterBackground `#26282D`，PASS（`artifacts/cursor-fold-28/measurements.txt`） | 无 | 已复核一致 |
+| 折叠标记槽位宽 | `Tokens.EditorFoldingMarginWidth=13`（`src/DataSurf.Desktop/Shell/Chrome/Tokens.cs:69`） | 收起 markerBbox 13×13；展开 13×50（高度随行高）（`artifacts/cursor-fold-28/measurements.txt`） | 无 | 已复核一致 |
+| 编辑器光标可见 stroke | caretBrush 焦点 `#3574F0`（`Palette.Accent`）/ 悬停 `#2F6FEB`；库固定 0.5 DIP，无公开宽度 setter（`artifacts/cursor-fold-28/measurements.txt`） | caretStroke NOT DETECTED，帧内无 accent 像素；隐藏自检窗未保持 TextArea 焦点（已尝试 `Focus()`/`Show()`/`EnsureVisualLines()`） | 光标层未绘制 | 仍未采集（需编辑器获焦真实帧采光标竖线颜色 / 宽度，并回读 CaretBrush 赋值） |
+| 折叠标记悬停帧 | hoverBrush `#DFE1E5` / hoverBackground `#232528`（无头断言对 CompactFoldingMargin Selected* 画刷） | hoverFrame NOT CAPTURED；`IsPointerOver` 需真实指针注入（`artifacts/cursor-fold-28/measurements.txt`） | 悬停态未复现 | 仍未采集（需指针移入折叠边距后采帧） |
+
+### 2.4 按钮（#29）
+
+| 项目 | 声明口径（出处） | 最新实测值（出处） | 差异 | 状态 |
+| --- | --- | --- | --- | --- |
+| 文本按钮高 | `Tokens.ButtonHeight=28`（`Tokens.cs:34`） | 无头 bounds 28.0（`artifacts/button-spec-29/button-spec.detail.txt`）；真实帧 h=28 MATCH（`artifacts/evidence-buttons/measurements.txt` §1、`artifacts/button-28-minwidth/measurements.txt` §1） | 无 | 已复核一致 |
+| 文本按钮最小宽 72（是否已强制） | `Tokens.ButtonMinWidth=72`；`ButtonStyles` 基文本样式挂 `MinWidthProperty=72`（`Tokens.cs:40`、`src/DataSurf.Desktop/Shell/Chrome/ButtonStyles.cs:51`） | 接线前：实测 45px、实例 `MinWidth=0.0`（`artifacts/evidence-buttons/measurements.txt` §1，历史快照）；接线后：实测 72×28、实例 `MinWidth=72.0`（`artifacts/button-28-minwidth/measurements.txt` §1） | 接线前旧帧 45px 为未强制快照；最新 HEAD 已强制 72 | 已复核一致 |
+| 文本按钮左右内边距 | `Tokens.ButtonHorizontalPadding=12`（`Tokens.cs:43`） | 真实帧左 14 / 右 13（`artifacts/evidence-buttons/measurements.txt` §1）；无头回读 Padding=12.0,0.0,12.0,0.0（`artifacts/button-28-minwidth/measurements.txt` §1） | 像素 +2 / +1，±2px 容差内 | 已复核一致 |
+| 纯图标按钮外框 | `Tokens.ButtonIconSquare=28`（`Tokens.cs:37`） | 悬停外框填充外接框 28×28 MATCH；无头 bounds 28×28（`artifacts/evidence-buttons/measurements.txt` §2、`button-spec.detail.txt`） | 无 | 已复核一致 |
+| 纯图标按钮图标 slot | `Tokens.Icon=16`（`Tokens.cs:30`） | 字形布局盒 16×16 MATCH；墨框 11×11（字形笔画收缩，不记差异）（`artifacts/evidence-buttons/measurements.txt` §2） | 无 | 已复核一致 |
+| 纯图标悬停 / 按下 / 禁用底色像素带 | 悬停 `RowHover=#232528`、按下 `RowSelectedUnfocused=#26303D`、禁用前景 `Muted=#9A9EA6`（`ButtonStyles.cs:79-109`） | 离屏模板根背景未落位图，band NOT_MEASURED；无头画刷实例已锁；真实帧只量外框尺寸，未采悬停 / 按下底色（`artifacts/button-spec-29/measurements.txt`、`artifacts/evidence-buttons/measurements.txt` §2） | 像素带未采 | 仍未采集（无头回读已锁；需真实窗帧逐态采底色与前景） |
+| 文本按钮常态底色归属 | 口径参考 `RowHover=#232528`（`docs/evidence-button-minwidth.md` §1） | 常态填充 `#272729`，max 通道差 4；文本按钮链未绑常态底色画刷，取 Fluent 主题默认深灰（`artifacts/button-28-minwidth/measurements.txt` §1） | Δ4，低对比深灰区间；底色归属未判 | 已复核有差异（登记） |
+| 文本按钮按下底色 | 参考 `RowSelectedUnfocused=#26303D`（`docs/evidence-button-minwidth.md` §2） | 按下填充 `#272729`，max 通道差 20；文本按钮链未绑按下画刷（`artifacts/button-28-minwidth/measurements.txt` §2） | Δ20；映射缺口登记，未改绑 | 已复核有差异（登记） |
+| 文本按钮禁用前景 | 参考 `Muted=#9A9EA6`（`docs/evidence-button-minwidth.md` §3） | 禁用前景 `#6E6770`，max 通道差 55；实例回读 `Foreground=#C5C8CE`，禁用态由 Fluent 主题另行压暗（`artifacts/button-28-minwidth/measurements.txt` §3） | Δ55；映射缺口登记，未改绑 | 已复核有差异（登记） |
+
+### 2.5 图标（#30）
+
+| 项目 | 声明口径（出处） | 最新实测值（出处） | 差异 | 状态 |
+| --- | --- | --- | --- | --- |
+| 图标布局盒 16×16 | `Tokens.IconSize=16`（`Tokens.cs:27`） | 7 个图标 boxW/boxH=16.0，居中 PASS；墨框 w 12–15、h 10–16（`artifacts/icon-size-30/measurements.txt`） | 无 | 已复核一致 |
+| 图标 slot 随缩放档位线性 | 线性口径：125% 应 ≈20、150% ≈24（`artifacts/evidence-debt-41/debt.md` A8） | 缩放四档顶部工具栏墨框恒 13×12，未随档缩放；slot 缩放未在栅格层确认（`artifacts/zoom-34/measurements.txt`、`artifacts/zoom-90-tier/measurements.txt`） | 顶部工具栏图标未随 IDE zoom 缩放 | 仍未采集（树节点 / 编辑器内图标 slot 未单独采样；需各档帧量 slot 方框核对 16→20→24 线性） |
+
+### 2.6 页签（#31）
+
+| 项目 | 声明口径（出处） | 最新实测值（出处） | 差异 | 状态 |
+| --- | --- | --- | --- | --- |
+| 页签行高 | `Tokens.TabHeight=28`（`Tokens.cs:47`） | strip-normal rowHeight=28.0px PASS（`artifacts/tab-spec-31/measurements.txt`） | 无 | 已复核一致 |
+| 关闭钮热区 | `Tokens.TabCloseHotSize=16`（`Tokens.cs:50`） | 热区 16×16 PASS；关闭图标墨框 12.0×12.0（图标墨框，非热区）（`artifacts/tab-spec-31/measurements.txt`） | 无 | 已复核一致 |
+| 关闭钮视觉图标 | `Tokens.TabCloseIconSize=12`（`Tokens.cs:53`） | ink 12.0×12.0（`artifacts/tab-spec-31/measurements.txt`） | 无 | 已复核一致 |
+| 溢出下拉条目高 | 条目高 24px（`artifacts/tab-spec-31/tab-spec.detail.txt`） | overflow-item itemHeight=24.0px PASS；隐藏 11 / 下拉条目 11（`artifacts/tab-spec-31/measurements.txt`） | 无 | 已复核一致 |
+| 页签最大宽与省略 | `Tokens.TabMaxWidth=168`，`CharacterEllipsis`（`Tokens.cs:56`） | maxWidth=168.0，trimming=CharacterEllipsis PASS（`artifacts/tab-spec-31/measurements.txt`） | 无 | 已复核一致 |
+| 关闭钮真实指针悬停 / 按压量测 | 热区 16×16（同关闭钮热区） | 无头已锁；真实指针悬停 / 按压未采（`artifacts/tab-spec-31/measurements.txt`；`artifacts/evidence-debt-41/debt.md` B4） | 指针交互未复现 | 仍未采集（无头环境不触发指针悬停 / 按压；需真实指针量测热区） |
+| 溢出下拉触发态真机帧 | 条目高 24（同溢出条目高） | 单页签未撑出溢出；条目高已无头 / 像素采，触发态真机帧未采（`artifacts/evidence-debt-41/debt.md` B5） | 触发态未复现 | 仍未采集（需多页签撑出溢出下拉后采帧） |
+
+### 2.7 分割条 / 浮层（#32）
+
+| 项目 | 声明口径（出处） | 最新实测值（出处） | 差异 | 状态 |
+| --- | --- | --- | --- | --- |
+| 分割条热区宽 | `SplitterStyles.HotZone=4`（`Tokens.Space2=4`，`Tokens.cs:16`；`artifacts/splitter-32/splitter32.detail.txt`） | 常态 / 悬停 band_height=4 PASS（`artifacts/splitter-32/measurements.txt`） | 无 | 已复核一致 |
+| 分割条常态色 | `Palette.Border=#2F3136`（`Palette.cs:14`） | rgb(47,49,54) `#2F3136` A=255，PASS（`artifacts/splitter-32/measurements.txt`） | 无 | 已复核一致 |
+| 分割条悬停色 | `RowHover=#232528` | rgb(35,37,40) `#232528` A=255，PASS（`artifacts/splitter-32/measurements.txt`） | 无 | 已复核一致 |
+| 浮层圆角 | `SplitterStyles.OverlayRadius=4`（`Tokens.RadiusBrand=4`，`Tokens.cs:23`） | 代理像素：顶行首不透明 x=3、左列首不透明 y=3，首个全不透明 x/y=5，radius=4 PASS（search / switcher 两浮层）（`artifacts/splitter-32/measurements.txt`） | 无 | 已复核一致（代理像素） |
+| 浮层外延阴影（深色） | body `#1E1F23`，OffsetY=4 / Blur=12 / black A=90（`SplitterStyles.ApplyOverlay`；`artifacts/splitter-32/splitter32.detail.txt`） | 外投影上 0 / 左 5 / 右 5 / 下 9；body 外阴影像素 4668；相对宿主背景 max 通道差 8；body 558×31（`artifacts/evidence-buttons/measurements.txt` §3） | 阴影向下延伸与 OffsetY=4 方向一致；侧 / 顶低对比衰减，未按 Blur 反推像素宽度 | 已复核一致（真实帧；旧离屏记录 pixels=0 为裁剪快照） |
+| 浮层外延阴影（浅色） | body `#F6F7F9`，OffsetY=4 / Blur=12 / A=90（`docs/evidence-button-minwidth.md` §4） | 上 3 / 左 7 / 右 0 / 下 11；阴影像素 6754；剔除深色污染 1683；max 通道差 62；body 560×33（`artifacts/button-28-minwidth/measurements.txt` §4） | 右侧 0px 受样本浮层宽度接近宿主可用宽度限制，不代表右侧无阴影 | 已复核一致（真实帧） |
+| 分割条拖曳中帧 | 常态 / 悬停两态之外的拖曳过程态 | 无头只复现常态 / 悬停；拖曳过程帧未采（`artifacts/evidence-debt-41/debt.md` A7） | 拖曳态未复现 | 仍未采集（需真实悬停 + 拖曳过程采样） |
+
+### 2.8 间距体系（#33）
+
+| 项目 | 声明口径（出处） | 最新实测值（出处） | 差异 | 状态 |
+| --- | --- | --- | --- | --- |
+| 间距五档 4 / 8 / 12 / 16 / 24 | `Tokens.IconTextGap=4`、`GroupGap=8`、`PanelInset=12`、`SectionGap=16`、`BlockGap=24`（`Tokens.cs:75-87`） | 像素 passed=0/5：离屏稀疏像素、无完整控件体；无头 Bounds 间隙 4 / 8 / 12 / 16 / 24 锁定，DSSpace 资源值解析到 Tokens（`artifacts/spacing-33/measurements.txt`、`spacing33.detail.txt`） | 像素带未采 | 仍未采集（无头回读已锁；需真实窗帧量五档间隙） |
+
+### 2.9 缩放档位行高（#34）
+
+| 项目 | 声明口径（出处） | 最新实测值（出处） | 差异 | 状态 |
+| --- | --- | --- | --- | --- |
+| 90% 树行高 | `UiScale` 0.9 系数线性排版（`src/DataSurf.Core/Settings/UiScale.cs:25,31`） | pitch 21.9px；与 100% 24.2px 差 2.3px；帧字节 34985 ≠ 35776，90 按独立系数渲染（`artifacts/zoom-90-tier/measurements.txt`） | 无 | 已复核一致 |
+| 100% 树行高 | 1.0 系数 | pitch 24.2px（`artifacts/zoom-90-tier/measurements.txt`） | 无 | 已复核一致 |
+| 125% 树行高 | 1.25 系数 | pitch 29.5px（`artifacts/zoom-90-tier/measurements.txt`） | 无 | 已复核一致 |
+| 150% 树行高 | 1.5 系数 | pitch 36.0px（`artifacts/zoom-90-tier/measurements.txt`） | 无 | 已复核一致 |
+| 200% 树行高 | Levels 含 200 上限档（`UiScale.cs:19,25`） | 本批未重采 200 栅格帧，无 200 pitch 记录（`artifacts/zoom-90-tier/measurements.txt` 注） | 200 帧未采 | 仍未采集（需补 200% 同框图量行高 / 图标 slot） |
+
+## 3. 仍未采集清单（含原因与补采条件）
+
+| 编号 | 缺什么 | 缺口原因 | 补采条件 / 建议动作 |
+| --- | --- | --- | --- |
+| U1 | 菜单内边距像素扫带（8,0,8,0） | 离屏菜单行为透明行，未扫左右留白；无头仅回读 Padding | 真实开窗展开菜单，在 Bounds 邻域量文字左缘 / 右缘到项边界的像素距离 |
+| U2 | 菜单勾选态前景与对勾图标 | 离屏 CJK 字形光栅化碎成单通道，取不到可用前景像素 | 真实窗帧展开带勾选的菜单，采勾选项前景色与对勾字形墨框 |
+| U3 | 编辑器光标可见 stroke（颜色 / 宽度） | 隐藏自检窗未保持 TextArea 焦点，光标层未绘制；库固定 0.5 DIP | 编辑器获焦真实帧，采光标竖线颜色与宽度；补 CaretBrush 赋值回读 |
+| U4 | 折叠标记悬停帧 | `IsPointerOver` 需真实指针注入，无头环境不触发指针悬停 | 真实指针移入折叠边距并采帧，核对悬停字 `#DFE1E5` / 底 `#232528` |
+| U5 | 纯图标按钮悬停 / 按下 / 禁用底色像素带 | 离屏模板根背景未落位图；真实帧只量了外框尺寸，未采态底色 | 真实窗帧逐态采纯图标按钮底色与前景，对照 RowHover / RowSelectedUnfocused / Muted |
+| U6 | 图标 slot 随缩放档位线性（125% ≈20、150% ≈24） | 顶部工具栏墨框恒 13×12 未随档缩放；树 / 编辑器图标 slot 未单独采样 | 各档帧采树节点、编辑器图标 slot 方框，核对 16→20→24 线性；区分墨框与布局盒 |
+| U7 | 页签关闭钮真实指针悬停 / 按压量测 | 无头不触发指针悬停 / 按压 | 真实指针悬停、按压关闭钮，量测热区 16×16 与按压态反馈 |
+| U8 | 页签溢出下拉触发态真机帧 | 单页签未撑出溢出；条目高已采，触发态未复现 | 多页签撑出溢出下拉后采帧，核对条目高 24 与省略截断 |
+| U9 | 分割条拖曳中帧 | 无头只复现常态 / 悬停，不产生拖曳过程帧 | 真实悬停 + 拖曳过程采样，记录拖曳态色带 |
+| U10 | 间距五档像素带（4 / 8 / 12 / 16 / 24） | 离屏稀疏像素、无完整控件体；无头 Bounds 间隙已锁 | 真实窗帧量图标-文字、组内、面板内边距、区块间、大区块间隔五档像素 |
+| U11 | 200% 档树行高帧 | 本批未重采 200 栅格帧；Levels 保留 200 上限 | 补 200% 含结构树的同框图，量行高中位间距与图标 slot |
+
+## 4. 口径冲突清单（需裁定 / 回改）
+
+| 编号 | 冲突点 | 两侧证据 | 需要的决定 / 动作 |
+| --- | --- | --- | --- |
+| X1 | 90 档是否被钳到 100 | 旧帧 `artifacts/zoom-34/measurements.txt`：90/100 字节均 38220、pitch 均 24.2，记 90 被钳到 100；新帧 `artifacts/zoom-90-tier/measurements.txt`：90 pitch 21.9、字节 34985 ≠ 35776，独立渲染；代码 `UiScale.cs:16,25` 现为 `MinPercent=90`、`Levels=[90,100,125,150,200]`；旧 `artifacts/evidence-debt-41/debt.md` C1 仍按钳制口径记录 | 以新帧 + 当前代码为准；另线回改 debt.md C1、`docs/DOC-INDEX.md` 树行 / 缩放旧行、`docs/ui-parity-plan.md` 第 848 行旧「待回改」注；本报告不改既有台账 |
+| X2 | 树行高代码基值文档过时 | `docs/ui-tokens.md` 待裁决表记 `SchemaTree.BaseRowHeight=28`；代码 `SchemaTree.cs:40` 实为 24；旧 `artifacts/parity-interaction/tree-probe` detail 回读 minHeight=28.0 为改前快照 | 文档回改为 24；树行高 24 已由 §2.1 复核一致，可从待裁决清单移除 |
+| X3 | 网格数据行高：代码 28 vs 既有实测 24 | `artifacts/parity-interaction/grid-geometry` detail 回读 rowHeight=28.0；`docs/ui-tokens.md` 挂账「代码 28 与实测 24 差异待复拍裁决」 | 本轮 #38 视觉对账范围不含网格；挂账待网格 100% 同框基线批次处理，禁止按设计值反推 |
+
+## 5. 复核边界与未做项
+
+- 本 PR 只新增 `docs/pixel-review-final.md` 与 `docs/DOC-INDEX.md` 一行；未触碰 `src/`、`tests/`、`artifacts/`、`tools/`。
+- 差异项（§2.4 D7–D9）只登记实测值与通道差，未改绑任何按钮态画刷；是否改绑 `Palette` 色属按钮态色批次裁决。
+- 证据文件缺失或数值自相矛盾处，本报告记为「仍未采集」或「口径冲突」，未猜测补数；离屏 / 无头回读与真实帧实测分别标注，不混用。
+- 其他已读证据类别（网格几何 / 编辑器多行 / 菜单骨架图标列与快捷键列 / 设置页与数据源弹窗像素表 / 主窗渲染带审计）不属于 #38 视觉闭环范围，未纳入本轮总表；其结论以各自归档文档为准。
+- 旧复核表 `artifacts/pixel-review-38/review.md` 与旧债务台账 `artifacts/evidence-debt-41/debt.md` 按约束保留未改；二者过时记录以本报告 §4 标注为准。

@@ -828,7 +828,7 @@
 | 同组按钮之间 | 8 | 底部 footer Spacing 8 |
 | 列表项行高 | 28 | 复选框行 Height 28 |
 | 条件 / 搜索框高 | 28 | TextBox Height 28 |
-| 底部按钮高 / 最小宽 | 高 28（已复核）；最小宽 72 未被样式链强制（实测短文本按钮 45px；自定义/覆写按钮另设 88/96） | 全选/清空/取消/应用；证据 `artifacts/evidence-buttons/measurements.txt` §1 |
+| 底部按钮高 / 最小宽 | 28 / 72 | 全选/清空/取消/应用；最小宽 72 已在 `ButtonStyles` 基文本按钮样式落地，复测外框 72 px（接线前短文本按钮实测 45 px）；自定义/覆写按钮另设 88/96，见 `docs/evidence-button-minwidth.md` §1 |
 | 表头高 / 数据行高 | 32 / 28 | `ResultGridView.cs` |
 | 表头 → 首行 | 1px 网格线（Border `#2F3136`） | `GridLinesVisibility.All` |
 | 箭头 ↔ 列名 / 序号 ↔ 箭头 | 4 / 4 | `ResultGridView.Rendering.cs` 指示槽与指示面板 |
@@ -842,7 +842,7 @@
 - 截图目录 `artifacts/ui-gridfix/`：网格与浮层各 100 / 125 / 150 / 200% × 浅色 / 深色；浮层边距标注图 `filter-dark-100-annotated.png`。
 - 未达标 / 待办：
   - DataGrip 同位叠对比图：执行环境未安装 DataGrip，无参考截图可叠，待主桌面采集 DataGrip 同位置画面后补叠。
-  - 按钮悬停 / 按下 / 禁用三态已在文本按钮链接 `Palette` 画刷并像素复核（悬停 `#232528`、按下 `#26303D`、禁用前景 `#9A9EA6`，差 0，见 `docs/evidence-button-tristate.md`）；选中态仍未接线或出静态截图，浅色三态未重复采样。
+  - 按钮悬停 / 按下 / 禁用三态已在文本按钮链接 `Palette` 画刷并像素复核（悬停 `#232528`、按下 `#26303D`、禁用前景 `#9A9EA6`，差 0，见 `docs/evidence-button-tristate.md`）；常态 / 按下 / 禁用色带历史实测见 `docs/evidence-button-minwidth.md`。选中态仍未接线或出静态截图，浅色三态未重复采样。
 - 待修（2026.3 实拍对照）：列头右键菜单条目集未对齐（实拍 7 项 vs repo 17 项，多出 10 项来源为推测待裁、「管理列」仍置灰），见 §5.4 第 2 条；设置树多出独立 Diagnostics 分类，见 §5.4 第 6 条；主题选项未做 Islands 族命名对照，见 §5.4 第 7 条。
 
 > **待回改（缩放 90 档，另一 PR 进行中）**：当前代码 `UiScale.Levels = [100,125,150,200]`、`MinPercent=100`，90 被钳到 100；产品侧拟补 90 档（90 仍钳到 100）。该代码 PR 合入后，本节档位矩阵与 §4.1「四档」表述需按新 Levels 回改；本 PR 不改动档位结论。口径冲突见 `artifacts/evidence-debt-41/debt.md` C1、`artifacts/zoom-34/measurements.txt`。

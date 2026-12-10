@@ -69,7 +69,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 结构树 / 列表行高（expUI 深色/浅色） | 24 px | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.Tree.rowHeight`、`ui.List.rowHeight` | 设计值 |
 | 结构树 / 列表行高（Darcula 旧主题） | 20 px（compact 22） | `intellij.platform.resources.jar` | `themes/darcula.theme.json` | `ui.List.rowHeight`、`ui.List.rowHeight.compact` | 设计值 |
-| 按钮 / 输入框 / 下拉 / Spinner 最小高度 | 28 px（平台设计最小宽 72 / 49；我方样式链未强制 72，实测短文本按钮 45px，见 `evidence-button-splitter-bands.md` §1） | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.Button.minimumSize`、`ui.TextField.minimumSize`、`ui.ComboBox.minimumSize`、`ui.Spinner.minimumSize` | 设计值 |
+| 按钮 / 输入框 / 下拉 / Spinner 最小高度 | 28 px（平台设计最小宽 72 / 49；按钮最小宽 72 已由 `ButtonStyles` 基文本按钮样式强制，复测外框 72 px；接线前短文本按钮实测 45px，见 `evidence-button-minwidth.md` §1） | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.Button.minimumSize`、`ui.TextField.minimumSize`、`ui.ComboBox.minimumSize`、`ui.Spinner.minimumSize` | 设计值 |
 | 复选框 / 单选框图标尺寸 | 24 px | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.CheckBox.iconSize`、`ui.RadioButton.iconSize` | 设计值 |
 | 选项卡高度 | 40 px | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.TabbedPane.tabHeight` | 设计值 |
 | 工具窗标题按钮首选尺寸 | 40×40（compact 40×30） | `intellij.platform.resources.jar` | `themes/expUI/expUI_dark.theme.json`、`themes/expUI/expUI_light.theme.json` | `ui.TitlePane.Button.preferredSize` | 设计值 |

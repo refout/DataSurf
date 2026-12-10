@@ -26,7 +26,8 @@ internal sealed partial class MnemonicBookmarkWindow : Window
         foreach (var letter in BookmarkMnemonic.Letters)
         {
             var captured = letter;
-            var button = new Button { Width = 44, Height = 32, Margin = new Thickness(0, 0, 8, 8), Content = captured.ToString() };
+            // 记忆键是 44px 方键帽，不继承标准文本按钮 72 最小宽；本地 MinWidth=0 让位。
+            var button = new Button { Width = 44, MinWidth = 0, Height = 32, Margin = new Thickness(0, 0, 8, 8), Content = captured.ToString() };
             if (occupied.TryGetValue(letter, out var line))
             {
                 ToolTip.SetTip(button, Ui.T("Slot Occupied", line));

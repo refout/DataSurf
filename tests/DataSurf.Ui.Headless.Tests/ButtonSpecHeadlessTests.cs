@@ -42,6 +42,7 @@ public sealed class ButtonSpecHeadlessTests
             CancellationToken.None);
 
         Assert.Equal(ButtonStyles.ButtonHeight, report.MinHeight, Tolerance);
+        Assert.Equal(Tokens.ButtonMinWidth, report.MinWidth, Tolerance);
         Assert.Equal(Tokens.ButtonHeight, report.BoundsHeight, Tolerance);
         Assert.True(report.BoundsWidth >= Tokens.ButtonMinWidth,
             $"文本按钮宽 {report.BoundsWidth:F1} 未达到最小宽 {Tokens.ButtonMinWidth}");
