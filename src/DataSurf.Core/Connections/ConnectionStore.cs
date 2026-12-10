@@ -254,7 +254,9 @@ public sealed class ConnectionStore
             ExternalModelData: saved.ExternalModelData,
             CodeStyle: saved.CodeStyle,
             SchemasPattern: saved.SchemasPattern,
-            ObjectFilter: saved.ObjectFilter);
+            ObjectFilter: saved.ObjectFilter,
+            Comment: saved.Comment,
+            ColorTag: saved.ColorTag);
     }
 
     private static string NewId() => "conn-" + Guid.NewGuid().ToString("N")[..12];
@@ -343,7 +345,9 @@ public sealed class ConnectionStore
                     ReadString(item, "externalModelData"),
                     ReadString(item, "codeStyle"),
                     ReadString(item, "schemasPattern"),
-                    ReadString(item, "objectFilter")));
+                    ReadString(item, "objectFilter"),
+                    ReadString(item, "comment"),
+                    ReadString(item, "colorTag")));
             }
 
             return result;
@@ -588,6 +592,16 @@ public sealed class ConnectionStore
             if (entry.ObjectFilter is { Length: > 0 })
             {
                 writer.WriteString("objectFilter", entry.ObjectFilter);
+            }
+
+            if (entry.Comment is { Length: > 0 })
+            {
+                writer.WriteString("comment", entry.Comment);
+            }
+
+            if (entry.ColorTag is { Length: > 0 })
+            {
+                writer.WriteString("colorTag", entry.ColorTag);
             }
 
             if (entry.Tunnel is { } tunnel)

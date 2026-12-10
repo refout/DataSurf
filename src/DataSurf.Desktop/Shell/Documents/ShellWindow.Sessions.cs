@@ -444,7 +444,9 @@ internal sealed partial class ShellWindow
             ExternalModelData: profile.ExternalModelData,
             CodeStyle: profile.CodeStyle,
             SchemasPattern: profile.SchemasPattern,
-            ObjectFilter: profile.ObjectFilter);
+            ObjectFilter: profile.ObjectFilter,
+            Comment: profile.Comment,
+            ColorTag: profile.ColorTag);
 
     private SavedConnection? CurrentSavedConnection() =>
         SavedConnections().FirstOrDefault(

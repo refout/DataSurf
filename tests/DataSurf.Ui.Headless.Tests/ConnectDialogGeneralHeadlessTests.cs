@@ -137,4 +137,118 @@ public sealed class ConnectDialogGeneralHeadlessTests
         Assert.Contains("Database=orders", profile.ConnectionString, StringComparison.Ordinal);
         Assert.Contains("Username=root", profile.ConnectionString, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task PrefilledProfile_RestoresCommentAndColorTag()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var providers = new[]
+                {
+                    new ProviderDescriptor("postgres", "PostgreSQL", Capabilities.Metadata),
+                };
+                var profile = new ConnectionProfile(
+                    "postgres",
+                    "探针库",
+                    "Host=db.probe;Database=probe",
+                    Comment: "压测备用库",
+                    ColorTag: "绿");
+                var dialog = new ConnectDialog(providers, "postgres", last: profile);
+                dialog.Show();
+                Arrange(dialog);
+
+                return new
+                {
+                    Comment = dialog.CommentFieldForTest.Text,
+                    CommentVisible = dialog.CommentRowVisibleForTest,
+                    ColorTag = dialog.ColorTagForTest,
+                };
+            },
+            CancellationToken.None);
+
+        Assert.Equal("压测备用库", report.Comment);
+        Assert.True(report.CommentVisible);
+        Assert.Equal("绿", report.ColorTag);
+    }
+
+    [Fact]
+    public async Task EditedCommentAndColorTag_FlowIntoProfile()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var dialog = CreateDialog();
+                dialog.Show();
+                Arrange(dialog);
+
+                dialog.CommentFieldForTest.Text = "归档库";
+                dialog.ColorBoxForTest.SelectedIndex = 1;
+
+                var profile = dialog.ProfileForTest();
+                return new { Profile = profile };
+            },
+            CancellationToken.None);
+
+        Assert.NotNull(report.Profile);
+        var profile = report.Profile!;
+        Assert.Equal("归档库", profile.Comment);
+        Assert.Equal("蓝", profile.ColorTag);
+    }
+
+    [Fact]
+    public async Task DuplicateName_RejectsWithErrorHint()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var providers = new[]
+                {
+                    new ProviderDescriptor("postgres", "PostgreSQL", Capabilities.Metadata),
+                };
+                var dialog = new ConnectDialog(providers, "postgres", existingNames: new[] { "重名库" });
+                dialog.Show();
+                Arrange(dialog);
+
+                dialog.NameBoxForTest.Text = "重名库";
+                dialog.HostFieldForTest.Text = "localhost";
+                dialog.DatabaseFieldForTest.Text = "db";
+                dialog.UserFieldForTest.Text = "u";
+
+                var profile = dialog.ProfileForTest();
+                return new { Profile = profile, Error = dialog.ErrorMessageForTest };
+            },
+            CancellationToken.None);
+
+        Assert.Null(report.Profile);
+        Assert.NotNull(report.Error);
+        Assert.Contains("同名", report.Error);
+    }
+
+    [Fact]
+    public async Task Cancel_DiscardsUnappliedEdits()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var dialog = CreateDialog();
+                dialog.Show();
+                Arrange(dialog);
+
+                var closed = false;
+                dialog.Closed += (_, _) => closed = true;
+                dialog.CommentFieldForTest.Text = "不该落盘";
+                dialog.RequestCancelForTest();
+
+                return new { Closed = closed, DraftComment = dialog.SelectedDraftForTest!.Profile.Comment };
+            },
+            CancellationToken.None);
+
+        Assert.True(report.Closed);
+        Assert.Null(report.DraftComment);
+    }
 }

@@ -43,4 +43,6 @@ public sealed record ConnectionProfile(
     bool? TrackNamespaces = null,
     bool? UseMiniCat = null,
     string? ExternalModelData = null,
-    string? CodeStyle = null);
+    string? CodeStyle = null,
+    string? Comment = null,
+    string? ColorTag = null);

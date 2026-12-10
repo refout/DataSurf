@@ -4164,6 +4164,9 @@
   <data name="Connect Dialog Add Comment">
     <value>Add comment</value>
   </data>
+  <data name="Connect Dialog Comment Empty">
+    <value>Add a note for this data source</value>
+  </data>
   <data name="Connect Dialog Connection Type">
     <value>Connection type</value>
   </data>
