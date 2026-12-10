@@ -1,0 +1,14 @@
+﻿tree-states #26 pixel measurements (dark, 100% zoom)
+
+state=focused-selected
+  png=tree-state-focused-selected.png sample=(240,12) rgb=33,66,131 hex=#214283 expected=#214283
+  bandHeight=24px
+
+state=unfocused-selected
+  png=tree-state-unfocused-selected.png sample=(240,12) rgb=38,48,61 hex=#26303D expected=#26303D
+  bandHeight=24px
+
+state=hover
+  png=tree-state-hover.png sample=(240,60) rgb=35,37,40 hex=#232528 expected=#232528
+  bandHeight=24px
+

@@ -24,7 +24,7 @@ internal sealed partial class SchemaTree
     /// 该值处于模板优先级，外部样式设置器压不住；模板应用后把背景内边距清零，背景铺满父容器，
     /// 层级缩进仍只作用于内层标题列，二者分离。行高与字号仍走 <see cref="UiScale.Apply"/> 口径。
     /// </summary>
-    private static void AttachFullBleed(TreeViewItem item)
+    private void AttachFullBleed(TreeViewItem item)
     {
         item.TemplateApplied += (_, args) =>
         {
@@ -36,6 +36,7 @@ internal sealed partial class SchemaTree
                 // 模板应用时内容可能还没填进 PART_LayoutRoot：先试一次，再排一轮补装（幂等）
                 AttachSelectionBar(item, rootBorder);
                 Avalonia.Threading.Dispatcher.UIThread.Post(() => AttachSelectionBar(item, rootBorder));
+                ApplyRowState(item);
             }
         };
 
@@ -49,7 +50,11 @@ internal sealed partial class SchemaTree
             {
                 AttachSelectionBar(item, rootBorder);
             }
+
+            ApplyRowState(item);
         };
+
+        AttachRowState(item);
     }
 
     /// <summary>
@@ -835,7 +840,7 @@ internal sealed partial class SchemaTree
     }
 
     /// <summary>根层叶子节点没有展开三角，模板仍给三角留了一列，内容左移一列对齐根节点。</summary>
-    private static TreeViewItem FlatNode(string text, IBrush brush, string? icon = null, bool bold = false, Control? glyph = null)
+    private TreeViewItem FlatNode(string text, IBrush brush, string? icon = null, bool bold = false, Control? glyph = null)
     {
         var node = Node(text, brush, icon, bold, glyph);
         if (node.Header is StackPanel header)
@@ -846,7 +851,7 @@ internal sealed partial class SchemaTree
         return node;
     }
 
-    private static TreeViewItem Node(
+    private TreeViewItem Node(
         string text,
         IBrush brush,
         string? icon = null,
