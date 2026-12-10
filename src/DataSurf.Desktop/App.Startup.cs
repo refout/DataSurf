@@ -30,6 +30,7 @@ public partial class App : Application
         AvaloniaXamlLoader.Load(this);
         MenuStyles.Register(this);
         ButtonStyles.Register(this);
+        TabStyles.Register(this);
     }
 
     public override void OnFrameworkInitializationCompleted()
