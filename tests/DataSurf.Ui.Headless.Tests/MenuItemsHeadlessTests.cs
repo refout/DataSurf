@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Themes.Fluent;
@@ -43,6 +44,13 @@ public sealed class MenuItemsHeadlessTests
     private sealed record PresenterReport(
         IBrush? Background,
         CornerRadius CornerRadius,
+        int ShadowCount,
+        double ShadowOffsetY,
+        double ShadowBlur,
+        byte ShadowAlpha);
+
+    private sealed record PopupBorderReport(
+        bool Found,
         int ShadowCount,
         double ShadowOffsetY,
         double ShadowBlur,
@@ -306,6 +314,78 @@ public sealed class MenuItemsHeadlessTests
         Assert.True(Math.Abs(report.CornerRadius.TopLeft - MenuStyles.OverlayRadius) < 0.5,
             $"浮层圆角 {report.CornerRadius.TopLeft:F1} 未达到 {MenuStyles.OverlayRadius}");
         Assert.True(report.ShadowCount >= 1, "浮层容器未挂投影");
+        Assert.Equal(SplitterStyles.ShadowOffsetY, report.ShadowOffsetY, 0.5);
+        Assert.Equal(SplitterStyles.ShadowBlur, report.ShadowBlur, 0.5);
+        Assert.Equal(SplitterStyles.ShadowColor.A, report.ShadowAlpha);
+    }
+
+    [Fact]
+    public async Task SubmenuPopupBorder_UsesOverlayShadow()
+    {
+        var report = await HeadlessFixture.Session.Dispatch(
+            () =>
+            {
+                EnsureTheme();
+                var settings = UiSettings.CreateDefault();
+                var host = new SessionHost(Array.Empty<IProviderFactory>());
+                var window = new ShellWindow(host, settings);
+                try
+                {
+                    window.Show();
+                    window.Measure(new Size(1280, 800));
+                    window.Arrange(new Rect(0, 0, 1280, 800));
+                    window.ShowMainMenuForTest();
+                    Dispatcher.UIThread.RunJobs();
+
+                    var flyout = window.MainMenuFlyoutForTest;
+                    var groups = flyout?.Items?.OfType<MenuItem>().ToArray() ?? [];
+                    foreach (var group in groups)
+                    {
+                        group.IsSubMenuOpen = true;
+                    }
+
+                    Dispatcher.UIThread.RunJobs();
+
+                    Border? popupBorder = null;
+                    foreach (var group in groups)
+                    {
+                        var child = group.Items.OfType<MenuItem>().FirstOrDefault();
+                        popupBorder = child?.GetVisualAncestors()
+                            .OfType<Border>()
+                            .FirstOrDefault(b => b.Name != "PART_LayoutRoot");
+                        if (popupBorder is not null)
+                        {
+                            break;
+                        }
+
+                        var popup = group.GetVisualDescendants().OfType<Popup>().FirstOrDefault();
+                        popupBorder = popup?.Child as Border;
+                        if (popupBorder is not null)
+                        {
+                            break;
+                        }
+                    }
+
+                    var shadow = popupBorder is not null && popupBorder.BoxShadow.Count > 0
+                        ? popupBorder.BoxShadow[0]
+                        : default;
+
+                    return new PopupBorderReport(
+                        popupBorder is not null,
+                        popupBorder?.BoxShadow.Count ?? 0,
+                        shadow.OffsetY,
+                        shadow.Blur,
+                        shadow.Color.A);
+                }
+                finally
+                {
+                    window.Close();
+                }
+            },
+            CancellationToken.None);
+
+        Assert.True(report.Found, "二级弹出 Border 未在视觉树中定位到");
+        Assert.True(report.ShadowCount >= 1, "二级弹出 Border 未挂投影");
         Assert.Equal(SplitterStyles.ShadowOffsetY, report.ShadowOffsetY, 0.5);
         Assert.Equal(SplitterStyles.ShadowBlur, report.ShadowBlur, 0.5);
         Assert.Equal(SplitterStyles.ShadowColor.A, report.ShadowAlpha);

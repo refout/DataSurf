@@ -1,0 +1,9 @@
+capture=offscreen-rtb
+reason=OS screen DC unavailable: CopyFromScreen reported an invalid handle across 3 attempts.
+session=RDP active but the redirected desktop surface is not capturable from this context.
+uncollected-bands=
+  1. submenu left/right whitespace pixel band (text edge to item boundary);
+  2. checked-item foreground pixel and checkmark ink box in an attached popup;
+  3. overlay outer feathered shadow pixel band.
+condition=re-run in a session with an available screen DC, open the main menu and nested
+           submenu on screen, then scan the band neighbourhoods from the geometry bounds.
