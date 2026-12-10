@@ -182,6 +182,7 @@ internal sealed partial class SchemaTree
 
         // TreeView 默认不可聚焦；工具窗激活与键盘导航都需要树本身能接焦点。
         _view.Focusable = true;
+        InitializeRowState();
 
         // 双击挂在树这一层而不是每个节点上：TreeView 自己会吃掉节点上的按下事件，
         // 逐节点订阅时灵时不灵；挂在这里从事件源往上找节点，稳定得多。

@@ -1,0 +1,5 @@
+﻿tree-states #26 三态取证（深色口径）
+rowMinHeight=24.0
+focusedSelected brush=#214283 png=tree-state-focused-selected.png
+unfocusedSelected brush=#26303D png=tree-state-unfocused-selected.png
+hover brush=#232528 png=tree-state-hover.png
