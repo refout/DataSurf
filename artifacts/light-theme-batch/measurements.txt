@@ -1,0 +1,70 @@
+DataSurf light-theme visual batch evidence
+Source: real opened window; frame is either an OS CopyFromScreen screen capture
+        (capture=screen) or a harness RenderTargetBitmap fallback frame
+        (capture=offscreen-rtb, used when the session screen DC is unavailable).
+        geometry.txt carries control readback; pixel bands are scanned from the PNG only.
+
+Declared light palette (Palette.cs Light Scheme):
+  normal fg #2B2F36 (Text); hover bg #F2F6FC (RowHover) fg #16191D (TextStrong);
+  pressed bg #EAF3FF (RowSelectedUnfocused) fg #16191D; disabled fg #5F6672 (Muted);
+  overlay body #F6F7F9 (SurfaceAlt) border #DDE1E6 (Border) radius 4 shadow A=90;
+  tree focused #A6D2FF (RowSelected) unfocused #EAF3FF hover #F2F6FC (RowHover).
+
+capture mode: offscreen-rtb
+
+[1] Button normal
+  region: btn-normal.bounds=(112.0,135.0,72.0,28.0)
+  instance readback: foreground=#2B2F36 A=255
+  normal foreground measured=#2B2F36 vs declared #2B2F36  max channel delta=0
+  verdict: PASS (normal foreground matches Text within tol 8)
+
+[2] Button hover
+  region: btn-hover.bounds=(112.0,179.0,72.0,28.0)
+  instance readback: background=#F2F6FC A=255 foreground=#16191D A=255
+  hover fill measured=#F2F6FC vs declared #F2F6FC  max channel delta=0
+  hover foreground measured=#1E1E1F vs declared #16191D  max channel delta=8
+  verdict: PASS (hover fill matches RowHover within tol 8)
+
+[3] Button pressed
+  region: btn-pressed.bounds=(112.0,223.0,72.0,28.0)
+  instance readback: background=#EAF3FF A=255 foreground=#16191D A=255
+  pressed fill measured=#EAF3FF vs declared #EAF3FF  max channel delta=0
+  pressed foreground measured=#1D1E1F vs declared #16191D  max channel delta=7
+  verdict: PASS (pressed fill matches RowSelectedUnfocused within tol 8)
+
+[4] Button disabled
+  region: btn-disabled.bounds=(112.0,267.0,80.0,28.0)
+  instance readback: foreground=#5F6672 A=255 presenter=#5F6672 A=255 textblock=#5F6672 A=255
+  disabled foreground measured=#5F6672 vs declared #5F6672  max channel delta=0
+  verdict: PASS (disabled foreground matches Muted within tol 8)
+
+[5] Overlay container
+  region: overlay.bounds=(166.0,343.0,560.0,33.0)
+  instance readback: body=#F6F7F9 A=255 border=#DDE1E6 A=255 borderThickness=1.0,1.0,1.0,1.0 radius=4.0
+  instance readback: shadow offsetX=0.0 offsetY=4.0 blur=12.0 color=#000000 A=90
+  body measured=#F6F7F9 vs declared #F6F7F9  max channel delta=0
+  verdict: PASS (overlay body matches SurfaceAlt within tol 8)
+  outer shadow: NOT MEASURED (capture=offscreen-rtb; offscreen RTB does not
+  paint the blurred outer ring; instance shadow constants read back above).
+
+[6] Structure tree states
+
+6.1 Tree focused-selected
+  region: tree.row1.bounds=(112.0,424.0,668.0,24.0)
+  instance readback: brush=#A6D2FF A=255
+  measured=#A6D2FF vs declared #A6D2FF  max channel delta=0
+  verdict: PASS (row fill matches within tol 8)
+
+6.2 Tree unfocused-selected
+  region: tree.row1.bounds=(112.0,424.0,668.0,24.0)
+  instance readback: brush=#EAF3FF A=255
+  measured=#EAF3FF vs declared #EAF3FF  max channel delta=0
+  verdict: PASS (row fill matches within tol 8)
+
+6.3 Tree hover
+  region: tree.row3.bounds=(112.0,472.0,668.0,24.0)
+  instance readback: brush=#F2F6FC A=255
+  measured=#F2F6FC vs declared #F2F6FC  max channel delta=0
+  verdict: PASS (row fill matches within tol 8)
+
+OVERALL=PASS

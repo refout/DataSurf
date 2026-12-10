@@ -30,6 +30,9 @@
 | 树失焦选中底色 | `Palette.RowSelectedUnfocused=#26303D`（`Palette.cs:29`） | 采样 rgb(38,48,61) `#26303D`，bandHeight=24px（`artifacts/tree-states-26/measurements.txt`） | 无 | 已复核一致 |
 | 树悬停底色 | `Palette.RowHover=#232528`（`Palette.cs:30`） | 采样 rgb(35,37,40) `#232528`，bandHeight=24px（`artifacts/tree-states-26/measurements.txt`） | 无 | 已复核一致 |
 | 树行高 | `SchemaTree.BaseRowHeight=24`（`src/DataSurf.Desktop/Schema/Tree/SchemaTree.cs:40`；`App.axaml:93-94`）；设计值 expUI `Tree.rowHeight=24` 见 `docs/ui-tokens.md` | 三态 bandHeight=24px；100% 帧树行中位间距 24.2px（`artifacts/zoom-90-tier/measurements.txt`） | 实测 24.2 vs 声明 24，±1px 容差内 | 已复核一致 |
+| 树焦点选中底色（浅色） | `Palette.RowSelected=#A6D2FF`（`Palette.cs:164`） | 实例回读 `#A6D2FF A=255`；离屏分态帧 700×56 布局受限，像素旁证不完整（`artifacts/light-theme-batch/measurements.txt` §6.1） | 回读 Δ0；像素帧受限 | 回读已复核一致；像素旁证受限（见 `docs/evidence-light-theme.md`） |
+| 树失焦选中底色（浅色） | `RowSelectedUnfocused=#EAF3FF`（`Palette.cs:165`） | 实例回读 `#EAF3FF A=255`；分态帧布局受限（`artifacts/light-theme-batch/measurements.txt` §6.2） | 回读 Δ0；像素帧受限 | 回读已复核一致；像素旁证受限 |
+| 树悬停底色（浅色） | `RowHover=#F2F6FC`（`Palette.cs:166`） | 实例回读 `#F2F6FC A=255`；悬停行越界，分态帧不完整（`artifacts/light-theme-batch/measurements.txt` §6.3） | 回读 Δ0；像素帧受限 | 回读已复核一致；像素旁证受限 |
 
 ### 2.2 菜单（#27）
 
@@ -67,6 +70,10 @@
 | 文本按钮常态底色归属 | 口径参考 `RowHover=#232528`（`docs/evidence-button-minwidth.md` §1） | 常态填充 `#272729`，max 通道差 4；文本按钮链未绑常态底色画刷，取 Fluent 主题默认深灰（`artifacts/button-28-minwidth/measurements.txt` §1） | Δ4，低对比深灰区间；底色归属未判 | 已复核有差异（登记） |
 | 文本按钮按下底色 | 参考 `RowSelectedUnfocused=#26303D`（`docs/evidence-button-minwidth.md` §2） | 按下填充 `#272729`，max 通道差 20；文本按钮链未绑按下画刷（`artifacts/button-28-minwidth/measurements.txt` §2） | Δ20；映射缺口登记，未改绑 | 已复核有差异（登记） |
 | 文本按钮禁用前景 | 参考 `Muted=#9A9EA6`（`docs/evidence-button-minwidth.md` §3） | 禁用前景 `#6E6770`，max 通道差 55；实例回读 `Foreground=#C5C8CE`，禁用态由 Fluent 主题另行压暗（`artifacts/button-28-minwidth/measurements.txt` §3） | Δ55；映射缺口登记，未改绑 | 已复核有差异（登记） |
+| 文本按钮常态前景（浅色） | `Text=#2B2F36`（`Palette.cs:152`） | 前景 `#2B2F36` A=255，Δ0（`artifacts/light-theme-batch/measurements.txt` §1） | 无 | 已复核一致 |
+| 文本按钮悬停（浅色） | 底 `RowHover=#F2F6FC`、前景 `TextStrong=#16191D`（`Palette.cs:166,153`） | 填充 `#F2F6FC` Δ0；前景 `#1E1E1F` Δ8 临界（离屏 AA 取色，实例回读 `#16191D A=255`）（`artifacts/light-theme-batch/measurements.txt` §2） | 底 0 / 前景 Δ8 临界，容差内 | 已复核一致 |
+| 文本按钮按下（浅色） | 底 `RowSelectedUnfocused=#EAF3FF`、前景 `TextStrong=#16191D`（`Palette.cs:165,153`） | 填充 `#EAF3FF` Δ0；前景 `#1D1E1F` Δ7（`artifacts/light-theme-batch/measurements.txt` §3） | 底 0 / 前景 Δ7，容差内 | 已复核一致 |
+| 文本按钮禁用前景（浅色） | `Muted=#5F6672`（`Palette.cs:154`） | 字形前景 `#5F6672`；根 / presenter / TextBlock 回读均 `#5F6672 A=255`，不透明度 1.0（`artifacts/light-theme-batch/measurements.txt` §4） | 0 | 已复核一致 |
 
 ### 2.5 图标（#30）
 
@@ -97,6 +104,8 @@
 | 浮层圆角 | `SplitterStyles.OverlayRadius=4`（`Tokens.RadiusBrand=4`，`Tokens.cs:23`） | 代理像素：顶行首不透明 x=3、左列首不透明 y=3，首个全不透明 x/y=5，radius=4 PASS（search / switcher 两浮层）（`artifacts/splitter-32/measurements.txt`） | 无 | 已复核一致（代理像素） |
 | 浮层外延阴影（深色） | body `#1E1F23`，OffsetY=4 / Blur=12 / black A=90（`SplitterStyles.ApplyOverlay`；`artifacts/splitter-32/splitter32.detail.txt`） | 外投影上 0 / 左 5 / 右 5 / 下 9；body 外阴影像素 4668；相对宿主背景 max 通道差 8；body 558×31（`artifacts/evidence-buttons/measurements.txt` §3） | 阴影向下延伸与 OffsetY=4 方向一致；侧 / 顶低对比衰减，未按 Blur 反推像素宽度 | 已复核一致（真实帧；旧离屏记录 pixels=0 为裁剪快照） |
 | 浮层外延阴影（浅色） | body `#F6F7F9`，OffsetY=4 / Blur=12 / A=90（`docs/evidence-button-minwidth.md` §4） | 上 3 / 左 7 / 右 0 / 下 11；阴影像素 6754；剔除深色污染 1683；max 通道差 62；body 560×33（`artifacts/button-28-minwidth/measurements.txt` §4） | 右侧 0px 受样本浮层宽度接近宿主可用宽度限制，不代表右侧无阴影 | 已复核一致（真实帧） |
+| 浮层容器 body / 边框 / 圆角 / 投影（浅色） | body `SurfaceAlt=#F6F7F9`、边框 `Border=#DDE1E6` 1px、圆角 4、投影 0/4/12/黑 A=90（`SwitcherOverlay.cs:32-35`；`SplitterStyles.cs:20,23,26,86-93`） | 实例回读 body `#F6F7F9` Δ0、边框 `#DDE1E6` 厚度 1px、圆角 4.0、OffsetY=4 / Blur=12 / 黑 A=90（`artifacts/light-theme-batch/measurements.txt` §5） | 常数 Δ0 | 回读已复核一致 |
+| 浮层外延羽化阴影（浅色，离屏帧） | OffsetY=4 / Blur=12 / A=90（同上） | NOT MEASURED：`capture=offscreen-rtb`，离屏 RTB 不画羽化外圈（`artifacts/light-theme-batch/measurements.txt` §5） | 外延像素未采 | 仍未采集（待真实屏帧补采羽化衰减带） |
 | 分割条拖曳中帧 | 常态 / 悬停两态之外的拖曳过程态 | 无头只复现常态 / 悬停；拖曳过程帧未采（`artifacts/evidence-debt-41/debt.md` A7） | 拖曳态未复现 | 仍未采集（需真实悬停 + 拖曳过程采样） |
 
 ### 2.8 间距体系（#33）
@@ -139,6 +148,7 @@
 | U9 | 分割条拖曳中帧 | 无头只复现常态 / 悬停，不产生拖曳过程帧 | 真实悬停 + 拖曳过程采样，记录拖曳态色带 |
 | U10 | 间距五档像素带（4 / 8 / 12 / 16 / 24） | 离屏稀疏像素、无完整控件体；无头 Bounds 间隙已锁 | 真实窗帧量图标-文字、组内、面板内边距、区块间、大区块间隔五档像素 |
 | U12 | 菜单浮层外延羽化阴影像素带 | 二级弹出 Border 投影实例回读已挂（OffsetY=4 / Blur=12 / A=90，`artifacts/menu-popup/measurements.txt` §1）；弹出层 detached + 会话屏幕 DC 不可用，外延羽化像素带未扫 | 真实屏帧展开主菜单 / 二级子菜单，沿浮层外缘扫羽化衰减带，对照投影常数 |
+| U13 | 浅色浮层外延羽化阴影像素带 | 本批离屏 RTB 帧不画羽化外圈；投影常数已回读一致（OffsetY=4 / Blur=12 / 黑 A=90，`artifacts/light-theme-batch/measurements.txt` §5），外延像素带未扫 | 真实屏帧展开切换器 / 二级浮层，沿外缘扫羽化衰减带，对照投影常数 |
 
 ### 3.1 已闭环条目（本批次补采 / 裁定）
 
@@ -164,7 +174,8 @@
 - 菜单收口批（#241）改动 `src/DataSurf.Desktop/Shell/Chrome/MenuStyles.cs`、菜单无头测试、菜单自检、`tools/run-menu-popup.ps1`、`tools/measure_menu_popup.py` 与 `artifacts/menu-popup/`；`Tokens.cs`、`Palette.cs` 既有色值未改，设置页 / 按钮 / 页签 / 分割条 / 间距样式 / 树 / 连接对话框测试钩子未碰。
 - 本批次（B11 网格基线）未触碰 `src/`、`tests/`；`tools/` 仅新增采集脚本 `capture-grid-baseline.ps1` 与量测脚本 `measure_grid_baseline.py`；`artifacts/` 仅新增 `grid-baseline/` 基线目录；既有证据目录的 PNG / measurements 未覆盖。
 - 续批（网格类型图标 + 四档密度）未触碰 `src/`、`tests/`；`tools/` 仅新增 `capture-grid-density.ps1` 与 `measure_grid_density.py`；`artifacts/` 仅新增 `grid-density/` 目录；`grid-baseline/`、`ui-smoke2/` 既有产物未覆盖。
-- 总表状态计数（本批次回改后，按 §2 现状逐行点数）：已复核一致 42、已复核有差异（登记）4、仍未采集 7；口径冲突 0（§4 仅保留 X1 已裁定记录；X2/X3 已闭环，B11 类型图标与四档密度已闭环，仅余 DG 2026.3 外部对照，见 §3.1）。
+- 浅色视觉批次（`evidence/light-theme-batch`）新增浅色取证自检 `LightThemeEvidenceSelfCheck.cs`、启动 / 量测脚本与 `artifacts/light-theme-batch/`，并回改本总表浅色行；未改产品样式画刷、未改 `Palette.cs` 既有色值，未触碰设置页 / 树结构逻辑 / 连接对话框测试钩子。
+- 总表状态计数（本批次回改后，按 §2 各行状态实点重算）：已复核一致 50、已复核有差异（登记）4、仍未采集 8；口径冲突 0（§4 仅保留 X1 已裁定记录；X2/X3 已闭环，B11 类型图标与四档密度已闭环；浅色浮层外延阴影与树帧受限项见 §3 U13、§2.1、§2.7）。
 - 差异项（§2.4 文本按钮三态沿用旧批次归档实测、本批未复测；§2.5 图标 slot 宽度滞后）只登记实测值与通道差；本批次未改绑任何画刷，是否改绑 `Palette` 色属按钮态色批次裁决。
 - 证据文件缺失或数值自相矛盾处，本报告记为「仍未采集」或「口径冲突」，未猜测补数；离屏 / 无头回读与真实帧实测分别标注，不混用。
 - 其他已读证据类别（网格几何 / 编辑器多行 / 菜单骨架图标列与快捷键列 / 设置页与数据源弹窗像素表 / 主窗渲染带审计）不属于 #38 视觉闭环范围，未纳入本轮总表；其结论以各自归档文档为准。
