@@ -35,6 +35,7 @@
 | `artifacts/zoom-34/measurements.txt` | #34 四档缩放（90/100/125/150）主窗真实帧与树行高、图标墨框实测像素 | 实测像素来自 DS_UI_SHOT 渲染帧，不做套算；90 档被代码钳到 100，口径冲突见 `artifacts/evidence-debt-41/debt.md` C1 | 2026-12-10 |
 | `artifacts/pixel-review-38/review.md` | #38 菜单 / 按钮 / 图标 / 页签 / 分割条 / 浮层 / 树三态视觉口径独立复核表 | 19 项：16 项已复核、3 项未采集；证据路径与实测值逐项登记 | 2026-12-10 |
 | `docs/evidence-button-splitter-bands.md` | #38 残留三项（文本按钮高/内边距/最小宽、纯图标 28×28、浮层外投影）真实开窗像素补采证据：截图、量测方法、实测值与声明差异、结论 | 本批三项像素带实测值与差异登记的唯一归档；与 `ui-tokens.md` 口径冲突时以实测为准并保留差异标注 | 2026-12-11 |
+| `docs/evidence-button-tristate.md` | 文本按钮悬停 `#232528` / 按下 `#26303D` / 禁用前景 `#9A9EA6` 三态画刷接线复核：样式落点、presenter/TextBlock 前景根因、帧来源标记、逐项实测值与无头断言 | 三态画刷归属与像素复核的唯一归档；离屏 RTB 兜底帧的适用边界以本文为准 | 2026-12-11 |
 | `docs/parity-consistency-pass2.md` | 第二波 parity 文档与实测结论一致性核查：图标 16px 收口、按钮最小宽 72 未强制、浮层阴影带实测、缩放 90 档待回改标记的逐条判定 | 本批口径回改与遗留项的核查依据；`artifacts/` 台账状态以另线回填为准 | 2026-12-11 |
 | `artifacts/evidence-debt-41/debt.md` | #41 证据债台账：未采集项的缺口、原因与补采条件 | A 类 8 项、B 类 11 项、C 类 1 项口径冲突；补采条件逐项写明 | 2026-12-10 |
 | `artifacts/worktree-audit-42/audit.md` | #42 工作树与分支只读核对：在途 / 可清 / 本地分支状态 | 只读核对，未移除或修改任何 worktree；squash 合并状态需在 GitHub 复核 | 2026-12-10 |

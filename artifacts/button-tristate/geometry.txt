@@ -1,0 +1,26 @@
+﻿theme=dark
+capture=offscreen-rtb
+host.x=80.0
+host.y=80.0
+host.width=716.0
+host.height=560.0
+text-normal.bounds=112.0,135.0,45.0,28.0
+text-normal.rel=24.0,24.0,45.0,28.0
+text-normal.instance.foreground=#C5C8CE A=255
+text-normal.instance.background=#FFFFFF A=15
+text-hover.bounds=112.0,191.0,62.0,28.0
+text-hover.rel=24.0,80.0,62.0,28.0
+text-hover.instance.background=#232528 A=255
+text-pressed.bounds=112.0,247.0,62.0,28.0
+text-pressed.rel=24.0,136.0,62.0,28.0
+text-pressed.instance.background=#26303D A=255
+text-disabled.bounds=112.0,303.0,80.0,28.0
+text-disabled.rel=24.0,192.0,80.0,28.0
+text-disabled.instance.foreground=#9A9EA6 A=255
+text-disabled.presenter.foreground=#9A9EA6 A=255
+text-disabled.textblock.foreground=#9A9EA6 A=255
+text-disabled.button.opacity=1.0
+text-disabled.presenter.opacity=1.0
+declared.hover.bg=#232528
+declared.pressed.bg=#26303D
+declared.disabled.fg=#9A9EA6
