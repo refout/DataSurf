@@ -1,0 +1,25 @@
+capture=offscreen-rtb
+captured-at=2026-12-11 13:30:26 +08:00
+gate=DS_UI_CONSOLEFIN=1
+shot-dir=DS_UI_CONSOLEFIN_SHOT
+scale=1.0
+theme=light
+screen-dc=unavailable: CopyFromScreen reported an invalid handle; RDP redirected desktop surface is not capturable.
+plan-frames=4
+selfcheck-frames=5
+
+# produced plan frames
+plan-mssql-light-100.png
+plan-mysql-light-100.png
+plan-pg-light-100.png
+plan-sqlite-light-100.png
+
+# produced selfcheck frames
+compare-three-icons-light-100.png
+history-clear-confirm-light-100.png
+refactor-preview-light-100.png
+star-expand-after-light-100.png
+star-expand-before-light-100.png
+
+# uncollected: frames the harness did not render in this run
+- final-shell.png (主窗状态栏重跑佐证): 自检未落该帧，仅以 rerun=1 证据行佐证。
