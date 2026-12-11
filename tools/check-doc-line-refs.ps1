@@ -1,0 +1,261 @@
+﻿<#
+.SYNOPSIS
+    docs/**/*.md 中「文件:行号」引用全量核对守卫。
+
+.DESCRIPTION
+    抽取现行文档内 file:line / file:line-line 形态引用，逐条解析目标文件并判定：
+
+      Present      文件存在且起始行号在文件行数范围内（机器校验；语义对齐以人工台账为准）
+      OutOfRange   文件存在但起始行号超出文件行数（代码已移动 / 行号漂移）
+      MissingFile 目标文件在现行仓库定位不到（改名 / 删除 / 路径写错）
+      Ambiguous   裸文件名命中多个现行文件，无法唯一解析
+      Uncommitted 目标位于未入库产物 artifacts/，属历史快照引用，不参与漂移判定
+      Archived     引用位于 docs/archive/ 历史快照，按既有口径不改，不参与漂移判定
+
+    本脚本当前只报数、不接 CI 阻断；-Strict 开关为后续接 CI 预留：非 Archived 的
+    漂移项（OutOfRange / MissingFile / Ambiguous）返回 1。
+
+    退出码：
+      0  全部 Present / Archived（或非 Strict 模式下无论结果都返回 0）
+      1  Strict 模式下存在 OutOfRange / MissingFile / Ambiguous
+
+.PARAMETER RepoPath
+    仓库根目录，默认脚本上一级。
+
+.PARAMETER Json
+    输出机读 JSON（Summary + Hits 数组），供 CI 复用。
+
+.PARAMETER ReportPath
+    把明细清单写到指定 markdown 文件。
+
+.PARAMETER Strict
+    漂移项非零时返回 1（为后续接入 CI 阻断预留）；默认关闭，仅报告。
+
+.EXAMPLE
+    pwsh tools/check-doc-line-refs.ps1
+    pwsh tools/check-doc-line-refs.ps1 -Json
+    pwsh tools/check-doc-line-refs.ps1 -ReportPath docs/p34-line-refs-report.md
+#>
+param(
+    [string]$RepoPath = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path,
+    [switch]$Json,
+    [string]$ReportPath,
+    [switch]$Strict
+)
+
+$ErrorActionPreference = 'Stop'
+
+# 缩写前缀 -> 工程目录（相对 RepoPath/src），与 docs/p34-path-audit.md 口径一致。
+$prefixMap = [ordered]@{
+    'Core'         = 'DataSurf.Core'
+    'Abstractions' = 'DataSurf.Abstractions'
+    'Providers'    = 'Providers'
+    'SelfChecks'   = 'DataSurf.Desktop.SelfChecks'
+    'Grid'         = 'DataSurf.Grid'
+    'Schema'       = 'DataSurf.Desktop/Schema'
+    'Shell'        = 'DataSurf.Desktop/Shell'
+    'Connections'  = 'DataSurf.Desktop/Connections'
+    'Workspace'    = 'DataSurf.Workspace'
+    'Editors'      = 'DataSurf.Desktop/Editors'
+    'Agent'        = 'DataSurf.Agent'
+    'Editor'       = 'DataSurf.Editor'
+    'Sql.Structure'= 'DataSurf.Sql.Structure'
+}
+
+$srcRoot = Join-Path $RepoPath 'src'
+$testRoot = Join-Path $RepoPath 'tests'
+$docsRoot = Join-Path $RepoPath 'docs'
+
+# 源码文件索引：basename -> 相对路径列表。
+$nameIndex = @{}
+$codeFiles = Get-ChildItem $srcRoot, $testRoot -Recurse -File -Include *.cs, *.xaml -ErrorAction SilentlyContinue
+foreach ($cf in $codeFiles) {
+    $bn = $cf.Name
+    $rel = ($cf.FullName.Substring($RepoPath.Length).TrimStart('\', '/')) -replace '\\', '/'
+    if (-not $nameIndex.ContainsKey($bn)) {
+        $nameIndex[$bn] = New-Object System.Collections.Generic.List[string]
+    }
+    $nameIndex[$bn].Add($rel)
+}
+
+# 文档文件索引（含 archive）：basename -> 相对路径列表。
+$mdIndex = @{}
+$mdFiles = Get-ChildItem $docsRoot -Recurse -File -Filter *.md -ErrorAction SilentlyContinue
+foreach ($mf in $mdFiles) {
+    $bn = $mf.Name
+    $rel = ($mf.FullName.Substring($RepoPath.Length).TrimStart('\', '/')) -replace '\\', '/'
+    if (-not $mdIndex.ContainsKey($bn)) {
+        $mdIndex[$bn] = New-Object System.Collections.Generic.List[string]
+    }
+    $mdIndex[$bn].Add($rel)
+}
+
+# 未入库产物（artifacts/）索引：这些路径不进版本库，引用属历史快照，单列 Uncommitted。
+$artRoot = Join-Path $RepoPath 'artifacts'
+$artMdIndex = @{}
+$artFiles = Get-ChildItem $artRoot -Recurse -File -Filter *.md -ErrorAction SilentlyContinue
+foreach ($af in $artFiles) {
+    $bn = $af.Name
+    $rel = ($af.FullName.Substring($RepoPath.Length).TrimStart('\', '/')) -replace '\\', '/'
+    if (-not $artMdIndex.ContainsKey($bn)) {
+        $artMdIndex[$bn] = New-Object System.Collections.Generic.List[string]
+    }
+    $artMdIndex[$bn].Add($rel)
+}
+
+$refRx = [regex]'(?<file>[A-Za-z0-9_./\\\-]+\.(?:cs|md|xaml|json|ps1|sql)):(?<start>\d+)(?:-(?<end>\d+))?'
+
+function Resolve-Target([string]$file) {
+    $norm = $file -replace '\\', '/'
+
+    # 文档互引：先按完整路径定位，再按 basename 在 docs/ 与未入库产物 artifacts/ 检索。
+    if ($norm -match '\.md$') {
+        $bn = Split-Path $norm -Leaf
+        if (Test-Path (Join-Path $RepoPath $norm)) {
+            $status = if ($norm -like 'artifacts/*') { 'Uncommitted' } else { 'Present' }
+            return @{ Status = $status; RelPath = $norm }
+        }
+        if ($mdIndex.ContainsKey($bn)) {
+            $cand = $mdIndex[$bn]
+            if ($cand.Count -eq 1) { return @{ Status = 'Present'; RelPath = $cand[0] } }
+            return @{ Status = 'Ambiguous'; RelPath = ($cand -join '; ') }
+        }
+        if ($artMdIndex.ContainsKey($bn)) {
+            $cand = $artMdIndex[$bn]
+            return @{ Status = 'Uncommitted'; RelPath = ($cand -join '; ') }
+        }
+        return @{ Status = 'MissingFile'; RelPath = $norm }
+    }
+
+    # 完整路径优先：显式 src/tests 路径或前缀映射补全后，先按唯一完整路径定位；
+    # 命中即唯一返回，不再叠加 basename 同名索引，避免同分片多文件被误判 Ambiguous。
+    $explicit = $null
+    if ($norm -like 'src/*' -or $norm -like 'tests/*') {
+        $explicit = $norm
+    }
+    else {
+        $seg = $norm.Split('/')[0]
+        if ($prefixMap.Contains($seg)) {
+            $tail = $norm.Substring($seg.Length).TrimStart('/')
+            $explicit = "src/$($prefixMap[$seg])/$tail"
+        }
+    }
+    if ($explicit -and (Test-Path (Join-Path $RepoPath $explicit))) {
+        return @{ Status = 'Present'; RelPath = $explicit }
+    }
+
+    # 完整路径定位不到，才退 basename 索引（短名简写场景）。
+    $bn = Split-Path $norm -Leaf
+    if ($nameIndex.ContainsKey($bn)) {
+        $cand = @($nameIndex[$bn] | Where-Object { Test-Path (Join-Path $RepoPath $_) } | Select-Object -Unique)
+        if ($cand.Count -eq 1) { return @{ Status = 'Present'; RelPath = $cand[0] } }
+        if ($cand.Count -gt 1) { return @{ Status = 'Ambiguous'; RelPath = ($cand -join '; ') } }
+    }
+    return @{ Status = 'MissingFile'; RelPath = $norm }
+}
+
+$hits = New-Object System.Collections.Generic.List[object]
+
+foreach ($md in $mdFiles) {
+    $relDoc = ($md.FullName.Substring($RepoPath.Length).TrimStart('\', '/')) -replace '\\', '/'
+    $isArchive = $relDoc -like 'docs/archive/*'
+    $lines = Get-Content -LiteralPath $md.FullName -Encoding UTF8
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        $lineNo = $i + 1
+        foreach ($m in $refRx.Matches($lines[$i])) {
+            $file = $m.Groups['file'].Value
+            $start = [int]$m.Groups['start'].Value
+            $endGroup = $m.Groups['end']
+            $end = if ($endGroup.Success) { [int]$endGroup.Value } else { $start }
+
+            $resolved = Resolve-Target $file
+            $status = $resolved.Status
+            $relPath = $resolved.RelPath
+            $snippet = ''
+            $lineCount = 0
+
+            if ($status -eq 'Present' -or $status -eq 'Uncommitted') {
+                $abs = Join-Path $RepoPath $relPath
+                $targetLines = Get-Content -LiteralPath $abs -Encoding UTF8
+                $lineCount = $targetLines.Count
+                if ($start -gt $lineCount) {
+                    if ($status -eq 'Present') { $status = 'OutOfRange' }
+                }
+                else {
+                    $snippet = ($targetLines[$start - 1] -replace '\s+', ' ').Trim()
+                    if ($snippet.Length -gt 60) { $snippet = $snippet.Substring(0, 60) }
+                }
+            }
+
+            if ($isArchive) { $status = 'Archived' }
+
+            $hits.Add([pscustomobject]@{
+                Doc        = $relDoc
+                DocLine    = $lineNo
+                Reference  = $m.Value
+                Target     = $relPath
+                Start      = $start
+                End        = $end
+                Status     = $status
+                LineCount  = $lineCount
+                Snippet    = $snippet
+            })
+        }
+    }
+}
+
+$summary = [ordered]@{
+    Total       = $hits.Count
+    Present     = @($hits | Where-Object { $_.Status -eq 'Present' }).Count
+    OutOfRange  = @($hits | Where-Object { $_.Status -eq 'OutOfRange' }).Count
+    MissingFile = @($hits | Where-Object { $_.Status -eq 'MissingFile' }).Count
+    Ambiguous   = @($hits | Where-Object { $_.Status -eq 'Ambiguous' }).Count
+    Uncommitted = @($hits | Where-Object { $_.Status -eq 'Uncommitted' }).Count
+    Archived    = @($hits | Where-Object { $_.Status -eq 'Archived' }).Count
+}
+
+$driftCount = $summary.OutOfRange + $summary.MissingFile + $summary.Ambiguous
+
+if ($Json) {
+    [pscustomobject]@{ Summary = $summary; Hits = $hits } | ConvertTo-Json -Depth 6
+}
+else {
+    Write-Output ('docs 行号引用核对：总计 {0}' -f $summary.Total)
+    Write-Output ('  Present      {0}' -f $summary.Present)
+    Write-Output ('  OutOfRange   {0}' -f $summary.OutOfRange)
+    Write-Output ('  MissingFile  {0}' -f $summary.MissingFile)
+    Write-Output ('  Ambiguous    {0}' -f $summary.Ambiguous)
+    Write-Output ('  Uncommitted  {0}' -f $summary.Uncommitted)
+    Write-Output ('  Archived     {0}' -f $summary.Archived)
+    if ($driftCount -gt 0) {
+        Write-Output ''
+        Write-Output '漂移明细：'
+        $hits | Where-Object { $_.Status -ne 'Present' -and $_.Status -ne 'Archived' } |
+            ForEach-Object { Write-Output ('  [{0}] {1}:{2} -> {3}' -f $_.Status, $_.Doc, $_.DocLine, $_.Reference) }
+    }
+}
+
+if ($ReportPath) {
+    $report = New-Object System.Text.StringBuilder
+    [void]$report.AppendLine('# docs 行号引用核对明细（脚本生成）')
+    [void]$report.AppendLine('')
+    [void]$report.AppendLine('- 判定口径与退出码见 `tools/check-doc-line-refs.ps1` 头注释。')
+    [void]$report.AppendLine('- Present 仅表示文件存在且行号在范围内；语义对齐以人工台账为准。')
+    [void]$report.AppendLine('')
+    [void]$report.AppendLine('| 判定 | 计数 |')
+    [void]$report.AppendLine('| --- | ---: |')
+    foreach ($k in 'Present', 'OutOfRange', 'MissingFile', 'Ambiguous', 'Uncommitted', 'Archived') {
+        [void]$report.AppendLine(('| {0} | {1} |' -f $k, $summary[$k]))
+    }
+    [void]$report.AppendLine('')
+    [void]$report.AppendLine('| 文档 | 文档行 | 引用 | 解析目标 | 判定 | 目标行摘要 |')
+    [void]$report.AppendLine('| --- | ---: | --- | --- | --- | --- |')
+    foreach ($h in $hits) {
+        [void]$report.AppendLine(('| {0} | {1} | `{2}` | {3} | {4} | {5} |' -f $h.Doc, $h.DocLine, $h.Reference, $h.Target, $h.Status, $h.Snippet))
+    }
+    $absReport = Join-Path $RepoPath $ReportPath
+    [System.IO.File]::WriteAllText($absReport, $report.ToString(), (New-Object System.Text.UTF8Encoding($false)))
+}
+
+if ($Strict -and $driftCount -gt 0) { exit 1 }
+exit 0

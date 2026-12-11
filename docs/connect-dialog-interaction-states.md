@@ -87,7 +87,7 @@
 | --- | --- | --- | --- | --- |
 | A1 | 高级属性表行 · 选中 | `ConnectDialog.Advanced.cs:276-283` | 符合：选中行 `#D0DFFE` 选中底（离屏探针已复现） | `states/advanced-row-selected.png` |
 | A2 | 高级属性表 · 斑马纹 | `ConnectDialog.Advanced.cs:281` | 符合：奇数行 `SurfaceAlt` 交替底色 | `states/advanced-default.png` |
-| A3 | 只读呈现 | 驱动行 `General.cs:29`；高级描述区 `Advanced.cs:89-97`；测试失败错误框 `TestConnection.cs:121-130`（`IsReadOnly=true`） | 符合：只读文本/只读框接线在位 | `states/advanced-default.png` |
+| A3 | 只读呈现 | 驱动行 `ConnectDialog.General.cs:29`；高级描述区 `ConnectDialog.Advanced.cs:89-97`；测试失败错误框 `ConnectDialog.TestConnection.cs:121-130`（`IsReadOnly=true`） | 符合：只读文本/只读框接线在位 | `states/advanced-default.png` |
 | A4 | 代理分组 · 联动禁用 | `ConnectDialog.Security.cs:182-189` | 符合：直连时代理主机行/认证类型/凭据行 `IsEnabled=false` | `states/transport-disabled.png` |
 | A5 | 高级工具条删除按钮 · 禁用 | `ConnectDialog.Advanced.cs:229-238` | 不符：无选中行时删除动作直接返回，但按钮 `IsEnabled` 未随选中联动；与左栏复制/删除按钮行为不一致 | `states/advanced-toolbar-hover.png` |
 | A6 | 表头排序头 · 点击 | `ConnectDialog.Advanced.cs:115-136` | 可接受：`PointerPressed` 接 `SortBy`；点击态未单独定制 | `states/advanced-default.png` |
