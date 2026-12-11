@@ -1,18 +1,33 @@
 namespace DataSurf.Sql.Structure;
 
+/// <summary>词法单元类别。</summary>
 public enum SqlTokenKind
 {
+    /// <summary>标识符、关键字或带前缀的词。</summary>
     Word,
+
+    /// <summary>数值字面量。</summary>
     Number,
+
+    /// <summary>单引号或美元引用的字符串。</summary>
     String,
+
+    /// <summary>双引号、反引号或方括号包裹的标识符。</summary>
     QuotedIdentifier,
+
+    /// <summary>行注释或块注释。</summary>
     Comment,
+
+    /// <summary>运算符与分隔符等标点。</summary>
     Punctuation
 }
 
 /// <summary>词法单元。只记位置，文本回原文取，避免为每个 token 复制字符串。</summary>
 public readonly record struct SqlToken(SqlTokenKind Kind, int Start, int Length)
 {
+    /// <summary>从原文取出本词法单元覆盖的文本。</summary>
+    /// <param name="source">原文本。</param>
+    /// <returns>词法单元对应的子串。</returns>
     public string TextOf(string source) => source.Substring(Start, Length);
 }
 
@@ -22,6 +37,9 @@ public readonly record struct SqlToken(SqlTokenKind Kind, int Start, int Length)
 /// </summary>
 public static class SqlLexer
 {
+    /// <summary>把 SQL 文本切成语法高亮、诊断、补全共用的词法单元序列。</summary>
+    /// <param name="text">待切词的 SQL 文本。</param>
+    /// <returns>按原文顺序排列的词法单元清单。</returns>
     public static IReadOnlyList<SqlToken> Tokenize(string text)
     {
         var tokens = new List<SqlToken>();

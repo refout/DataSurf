@@ -57,6 +57,9 @@
 | `artifacts/grid-bytea/measurements.txt` | B11 收尾批：临时表 `ds_probe_bytea`（id bigint / label text / payload bytea / created_at timestamptz，2 行，采集后已 drop）表文档帧与 SQL 帧；bytea `▣` 字形墨框 6×5px 两帧一致；DDL 与查询见 `capture.txt`；采集方式 offscreen-rtb | bytea 类型图标实测唯一归档；声明字号 9 / 槽 12，槽未上漆栅格不可见；DG 2026.3 绝对像素外部对照外部不具备、不反推 | 2026-12-11 |
 | `artifacts/p12-lock-recheck/measurements.txt` | P1-2 复核：状态栏锁形 `statusIcon` ToggleButton 越界 1px 复采；RenderBand 回读 `at=964,876 24×24 bottom=900.0`、`overBottom=0.0px`，越界清单不含锁形开关；深色/浅色状态栏裁片与图标放大帧归档 | 本批复核结论唯一归档；#180 之前旧读数（bottom=901、overBottom=1.0）见 `artifacts/renderbands/analysis.json` 历史快照，不作当前判据 | 2026-12-11 |
 | `docs/xml-doc-pass1.md` | CS1591 第一批收口：`DataSurf.Core` 180 个公共成员中文 XML 注释补全，前后计数、逐文件清单、语义难点、建议降可见性边界项与后续批次计划 | 本批 Core 注释收口结果与计数口径唯一归档；注释文风仍以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
+| `docs/cs1591-pass2.md` | CS1591 第二批收口：`DataSurf.Sql.Structure` 40、`DataSurf.Providers.Sql.Common` 32 个公共成员中文 XML 注释补齐，两工程升级 CS1591 编译阻断，前后计数、逐文件清单、反向验证与剩余工程计划 | 本批两工程注释收口与门禁加固结果唯一归档；注释文风以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
+| `docs/cs1591-gate.md` | CS1591 门禁台账：各工程加固状态、门禁配置口径、待补齐工程缺口计数与后续加固顺序 | 工程门禁加固状态与待补齐清单唯一台账；缺口计数当期以构建日志实测为准 | 2026-12-11 |
+| `docs/cs1591-pass3.md` | CS1591 第三批收口：`DataSurf.Workspace` 33、`DataSurf.Agent` 26 个公共成员中文 XML 注释补齐，两工程升级 CS1591 编译阻断，前后计数、逐文件清单、反向验证与剩余工程计划 | 本批两工程注释收口与门禁加固结果唯一归档；注释文风以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
 | `docs/cs1591-pass4.md` | CS1591 第四批收口：`DataSurf.Editor` 20 成员、`DataSurf.Grid` 6 成员中文 XML 注释补全并升级阻断，前后计数、逐文件清单、反向验证与剩余工程计划 | 本批 Editor/Grid 收口结果与计数口径唯一归档；门禁口径以 `cs1591-gate.md` 为准，注释文风以 `comment-conventions.md` 为准 | 2026-12-11 |
 
 ## 归档区（archived，只读）

@@ -11,6 +11,7 @@ namespace DataSurf.Agent;
 /// <summary>命令行入口。与界面共用 SessionHost 与执行管道，不另开一条连接路径。</summary>
 public static partial class CliRunner
 {
+    /// <summary>解析命令行参数并在给定会话宿主上执行对应命令，返回进程退出码（0 成功，1 失败，2 参数缺失，3 不支持）。</summary>
     public static async Task<int> RunAsync(string[] args, SessionHost host, CancellationToken cancellationToken)
     {
         if (args.Length == 0)

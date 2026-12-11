@@ -27,6 +27,10 @@ public abstract class RelationalSession : IDbSession
     /// </summary>
     private volatile bool _disposed;
 
+    /// <summary>创建会话，保存底层连接、provider 描述与只读标记。</summary>
+    /// <param name="connection">已打开的数据库连接。</param>
+    /// <param name="descriptor">本会话所属 provider 的描述。</param>
+    /// <param name="readOnly">是否以只读模式建会话。</param>
     protected RelationalSession(DbConnection connection, ProviderDescriptor descriptor, bool readOnly)
     {
         _connection = connection;
@@ -34,8 +38,10 @@ public abstract class RelationalSession : IDbSession
         ReadOnly = readOnly;
     }
 
+    /// <inheritdoc />
     public ProviderDescriptor Descriptor { get; }
 
+    /// <inheritdoc />
     public bool ReadOnly { get; }
 
     /// <inheritdoc />
@@ -44,11 +50,13 @@ public abstract class RelationalSession : IDbSession
     /// <summary>命令超时（秒）；null 走驱动默认，0 表示不限时。由工厂从连接配置灌入。</summary>
     protected internal int? CommandTimeoutSeconds { get; set; }
 
+    /// <inheritdoc />
     public bool InTransaction => _transaction is not null;
 
     /// <summary>单次读取的行数上限，超出即截断并在结果里标注；取值来自界面设置同步的 <see cref="ProviderLimits"/>。</summary>
     protected virtual int MaxRows => ProviderLimits.ResultRowLimit;
 
+    /// <inheritdoc />
     public Task<QueryResult> ExecuteAsync(string text, CancellationToken cancellationToken)
     {
         // 服务端已经开了只读，这里先拦一道给出更直接的提示，省掉一次往返
@@ -114,6 +122,7 @@ public abstract class RelationalSession : IDbSession
         return WriteKeywords.Contains(word) ? word.ToUpperInvariant() : null;
     }
 
+    /// <inheritdoc />
     public Task<QueryResult> ExecuteWithParametersAsync(
         string text,
         IReadOnlyList<object?> parameters,
@@ -210,18 +219,22 @@ public abstract class RelationalSession : IDbSession
         }
     }
 
+    /// <inheritdoc />
     public Task<IReadOnlyList<ContainerInfo>> GetContainersAsync(CancellationToken cancellationToken) =>
         GuardAsync(() => LoadContainersAsync(cancellationToken), cancellationToken);
 
+    /// <inheritdoc />
     public Task<IReadOnlyList<DbObject>> GetObjectsAsync(string container, CancellationToken cancellationToken) =>
         GuardAsync(() => LoadObjectsAsync(container, cancellationToken), cancellationToken);
 
+    /// <inheritdoc />
     public Task<IReadOnlyList<ColumnInfo>> GetColumnsAsync(
         string container,
         string objectName,
         CancellationToken cancellationToken) =>
         GuardAsync(() => LoadColumnsAsync(container, objectName, cancellationToken), cancellationToken);
 
+    /// <inheritdoc />
     public Task<IReadOnlyList<ForeignKeyInfo>> GetForeignKeysAsync(
         string container,
         string objectName,
@@ -235,6 +248,7 @@ public abstract class RelationalSession : IDbSession
         CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<ForeignKeyInfo>>(Array.Empty<ForeignKeyInfo>());
 
+    /// <inheritdoc />
     public Task<IReadOnlyList<IndexInfo>> GetIndexesAsync(
         string container,
         string objectName,
@@ -251,6 +265,7 @@ public abstract class RelationalSession : IDbSession
     /// <summary>执行计划的写法，PostgreSQL 是 explain，SQLite 是 explain query plan。</summary>
     protected virtual string ExplainPrefix => "explain";
 
+    /// <inheritdoc />
     public virtual Task<QueryResult> ExplainAsync(string text, CancellationToken cancellationToken) =>
         ExecuteAsync(ExplainPrefix + " " + text.Trim().TrimEnd(';'), cancellationToken);
 
@@ -277,12 +292,19 @@ public abstract class RelationalSession : IDbSession
         return await ExecuteAsync(analyze, cancellationToken);
     }
 
+    /// <inheritdoc />
     public Task<string?> GetObjectDefinitionAsync(string container, string objectName, CancellationToken cancellationToken) =>
         GuardAsync(() => LoadDefinitionAsync(container, objectName, cancellationToken), cancellationToken);
 
+    /// <summary>取对象定义原文；默认返回 null，能提供定义的 provider 覆盖。</summary>
+    /// <param name="container">容器名。</param>
+    /// <param name="objectName">对象名。</param>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>对象定义文本；不支持时为 null。</returns>
     protected virtual Task<string?> LoadDefinitionAsync(string container, string objectName, CancellationToken cancellationToken) =>
         Task.FromResult<string?>(null);
 
+    /// <inheritdoc />
     public Task<TableSample?> GetSampleAsync(string container, string objectName, CancellationToken cancellationToken) =>
         GuardAsync(() => LoadSampleAsync(container, objectName, cancellationToken), cancellationToken);
 
@@ -290,6 +312,7 @@ public abstract class RelationalSession : IDbSession
     protected virtual Task<TableSample?> LoadSampleAsync(string container, string objectName, CancellationToken cancellationToken) =>
         Task.FromResult<TableSample?>(null);
 
+    /// <inheritdoc />
     public Task PingAsync(CancellationToken cancellationToken) =>
         GuardAsync(async () =>
         {
@@ -300,6 +323,7 @@ public abstract class RelationalSession : IDbSession
             return true;
         }, cancellationToken);
 
+    /// <inheritdoc />
     public Task BeginAsync(CancellationToken cancellationToken) =>
         GuardAsync(async () =>
         {
@@ -312,6 +336,7 @@ public abstract class RelationalSession : IDbSession
             return true;
         }, cancellationToken);
 
+    /// <inheritdoc />
     public Task CommitAsync(CancellationToken cancellationToken) =>
         GuardAsync(async () =>
         {
@@ -326,6 +351,7 @@ public abstract class RelationalSession : IDbSession
             return true;
         }, cancellationToken);
 
+    /// <inheritdoc />
     public Task RollbackAsync(CancellationToken cancellationToken) =>
         GuardAsync(async () =>
         {
@@ -340,6 +366,7 @@ public abstract class RelationalSession : IDbSession
             return true;
         }, cancellationToken);
 
+    /// <summary>关闭会话：回滚并释放未提交事务，释放底层连接；关闭后排队操作按取消处理。</summary>
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
@@ -425,6 +452,7 @@ public abstract class RelationalSession : IDbSession
         }
     }
 
+    /// <summary>底层数据库连接，供方言子类执行专属元数据查询。</summary>
     protected DbConnection Connection => _connection;
 
     private void ApplyTimeout(DbCommand command)
@@ -435,19 +463,39 @@ public abstract class RelationalSession : IDbSession
         }
     }
 
+    /// <summary>探活所用的最简语句，由各方言子类提供。</summary>
     protected abstract string PingSql { get; }
 
+    /// <summary>加载容器（schema、命名空间等）清单，由各方言子类实现。</summary>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>容器信息列表。</returns>
     protected abstract Task<IReadOnlyList<ContainerInfo>> LoadContainersAsync(CancellationToken cancellationToken);
 
+    /// <summary>加载指定容器下的对象清单，由各方言子类实现。</summary>
+    /// <param name="container">容器名。</param>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>对象信息列表。</returns>
     protected abstract Task<IReadOnlyList<DbObject>> LoadObjectsAsync(string container, CancellationToken cancellationToken);
 
+    /// <summary>加载指定对象的列清单，由各方言子类实现。</summary>
+    /// <param name="container">容器名。</param>
+    /// <param name="objectName">对象名。</param>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>列信息列表。</returns>
     protected abstract Task<IReadOnlyList<ColumnInfo>> LoadColumnsAsync(
         string container,
         string objectName,
         CancellationToken cancellationToken);
 
+    /// <summary>把执行阶段的底层异常翻译为面向界面的 provider 异常，由各方言子类实现。</summary>
+    /// <param name="exception">驱动抛出的数据库异常。</param>
+    /// <returns>归类后的 provider 异常。</returns>
     protected abstract ProviderException Translate(DbException exception);
 
+    /// <summary>按 SQLSTATE 把常见错误归类为认证、权限、语法、约束、取消等类型。</summary>
+    /// <param name="sqlState">数据库返回的 SQLSTATE，可能为 null。</param>
+    /// <param name="message">原始错误信息。</param>
+    /// <returns>归类后的 provider 异常。</returns>
     protected static ProviderException TranslateBySqlState(string? sqlState, string message) => sqlState switch
     {
         "28P01" or "28000" => new ProviderException(ProviderErrorKind.Authentication, message),

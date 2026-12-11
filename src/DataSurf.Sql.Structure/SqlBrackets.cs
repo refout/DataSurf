@@ -9,6 +9,9 @@ public sealed record SqlBracketPair(int Open, int Close);
 /// </summary>
 public static class SqlBrackets
 {
+    /// <summary>扫描文本里的括号配对；字符串、注释、引号标识符内的括号不参与。</summary>
+    /// <param name="text">待扫描的 SQL 文本。</param>
+    /// <returns>配对清单；未闭合的左括号 Close 为 -1，多余右括号 Open 为 -1。</returns>
     public static IReadOnlyList<SqlBracketPair> Scan(string text)
     {
         var pairs = new List<SqlBracketPair>();

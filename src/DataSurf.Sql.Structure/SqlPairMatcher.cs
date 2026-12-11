@@ -3,11 +3,22 @@ namespace DataSurf.Sql.Structure;
 /// <summary>配对类型：括号族与字符串/引号族。</summary>
 public enum SqlPairKind
 {
+    /// <summary>圆括号 <c>()</c>。</summary>
     Paren,
+
+    /// <summary>方括号 <c>[]</c>。</summary>
     Bracket,
+
+    /// <summary>花括号 <c>{}</c>。</summary>
     Brace,
+
+    /// <summary>单引号字符串 <c>''</c>。</summary>
     SingleQuote,
+
+    /// <summary>双引号或反引号标识符 <c>""</c>。</summary>
     DoubleQuote,
+
+    /// <summary>美元引用字符串 <c>$$</c>。</summary>
     DollarQuote,
 }
 

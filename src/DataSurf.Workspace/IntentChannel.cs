@@ -6,10 +6,18 @@ namespace DataSurf.Workspace;
 /// <summary>意图的三种形态；界面只认这三种，其余一律拒绝。</summary>
 public static class IntentKinds
 {
+    /// <summary>草稿意图：把文本落到待编辑区。</summary>
     public const string Draft = "draft";
+
+    /// <summary>聚焦意图：把焦点切到对应对象。</summary>
     public const string Focus = "focus";
+
+    /// <summary>提示意图：在界面上给出一条提示。</summary>
     public const string Tip = "tip";
 
+    /// <summary>判断给定意图类型是否属于已知的三种形态。</summary>
+    /// <param name="kind">待判断的类型字符串。</param>
+    /// <returns>命中已知类型返回 <see langword="true"/>。</returns>
     public static bool IsKnown(string kind) =>
         kind is Draft or Focus or Tip;
 }
@@ -20,6 +28,7 @@ public static class IntentKinds
 /// </summary>
 public static class IntentChannel
 {
+    /// <summary>意图通道命名管道的固定名称。</summary>
     public const string PipeName = "DataSurf.Intents";
 
     private const int ConnectTimeoutMs = 800;
@@ -93,6 +102,11 @@ public static class IntentChannel
         return Encoding.UTF8.GetString(buffer.ToArray());
     }
 
+    /// <summary>解析管道收到的意图文本；缺 kind、类型未知或格式错误时返回 false 并给出原因。</summary>
+    /// <param name="text">收到的意图文本。</param>
+    /// <param name="intent">解析出的意图；失败时为占位空意图。</param>
+    /// <param name="error">解析失败原因；成功时为空字符串。</param>
+    /// <returns>解析成功返回 <see langword="true"/>。</returns>
     public static bool TryParse(string text, out AgentIntent intent, out string error)
     {
         try
@@ -136,11 +150,14 @@ public static class IntentChannel
         private readonly Func<AgentIntent, Task<string>> _handler;
         private Task? _loop;
 
+        /// <summary>创建监听服务器，绑定意图处理委托。</summary>
+        /// <param name="handler">收到意图后产出回复的委托。</param>
         public Server(Func<AgentIntent, Task<string>> handler)
         {
             _handler = handler;
         }
 
+        /// <summary>启动后台监听循环；重复调用不重复启动。</summary>
         public void Start() => _loop ??= Task.Run(() => LoopAsync(_stop.Token));
 
         private async Task LoopAsync(CancellationToken cancellationToken)
@@ -193,6 +210,7 @@ public static class IntentChannel
             }
         }
 
+        /// <summary>停止监听循环并释放取消令牌源。</summary>
         public async ValueTask DisposeAsync()
         {
             await _stop.CancelAsync();
