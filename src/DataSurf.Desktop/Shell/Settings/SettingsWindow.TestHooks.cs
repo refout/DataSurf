@@ -261,6 +261,18 @@ internal sealed partial class SettingsWindow : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool IsDarkForTest => Palette.IsDark;
 
+    /// <summary>自检回读：页面标题字号（DIP，外壳固定常量，不挂 IDE 缩放槽）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal double PageTitleFontSizeForTest => _pageTitle.FontSize;
+
+    /// <summary>自检回读：页面描述字号（DIP，外壳固定常量，不挂 IDE 缩放槽）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal double PageDescriptionFontSizeForTest => _pageDescription.FontSize;
+
+    /// <summary>自检回读：导航搜索框字号（DIP，外壳固定常量，不挂 IDE 缩放槽）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal double NavSearchFontSizeForTest => _navSearch.FontSize;
+
     // ---- Database（数据源）页自检接缝：产品代码不得调用 ----
 
     /// <summary>自检钩子：写入驱动目录文本框并按同一口径同步进草稿；产品代码不得调用。</summary>
