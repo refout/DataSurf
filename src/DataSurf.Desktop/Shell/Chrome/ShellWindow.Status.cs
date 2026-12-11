@@ -1,3 +1,4 @@
+using Avalonia.Controls.Documents;
 using Avalonia.Threading;
 using DataSurf.Core.Audit;
 using DataSurf.Core.History;
@@ -213,7 +214,17 @@ internal sealed partial class ShellWindow
     private void AppendOutput(string message)
     {
         var line = DateTime.Now.ToString("HH:mm:ss") + "  " + message;
-        _outputLog.Text = string.IsNullOrEmpty(_outputLog.Text) ? line : _outputLog.Text + Environment.NewLine + line;
+        var isFailure = message.StartsWith("失败：", StringComparison.Ordinal);
+        var run = new Run(line)
+        {
+            Foreground = isFailure ? Palette.Error : Palette.Muted,
+        };
+        if (_outputLog.Inlines is { Count: > 0 })
+        {
+            _outputLog.Inlines.Add(new LineBreak());
+        }
+
+        _outputLog.Inlines?.Add(run);
         _outputScroll.ScrollToEnd();
     }
 
@@ -415,11 +426,38 @@ internal sealed partial class ShellWindow
 
 
 
+    /// <summary>状态条是否粘住一条错误：未被下一次主动执行成功解除前，就绪/刷新提示不得覆盖。</summary>
+    private bool _statusErrorSticky;
+
     private void SetStatus(string message, bool error = false)
     {
+        if (error)
+        {
+            _statusErrorSticky = true;
+            _status.Text = message;
+            _status.Foreground = Palette.Error;
+            _statusDot.Fill = Palette.Error;
+            return;
+        }
+
+        // 粘滞错误期间，异步就绪/刷新/信息提示不得覆盖错误文案；解除只走 SetStatusSuccess。
+        if (_statusErrorSticky)
+        {
+            return;
+        }
+
         _status.Text = message;
-        _status.Foreground = error ? Palette.Error : Palette.Muted;
-        _statusDot.Fill = error ? Palette.Error : Palette.Success;
+        _status.Foreground = Palette.Muted;
+        _statusDot.Fill = Palette.Success;
+    }
+
+    /// <summary>主动执行成功后写入就绪状态并解除粘滞错误；就绪/刷新提示不走此入口。</summary>
+    private void SetStatusSuccess(string message)
+    {
+        _statusErrorSticky = false;
+        _status.Text = message;
+        _status.Foreground = Palette.Muted;
+        _statusDot.Fill = Palette.Success;
     }
 
     internal string StatusText => _status.Text ?? string.Empty;

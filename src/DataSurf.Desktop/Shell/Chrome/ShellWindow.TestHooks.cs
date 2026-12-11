@@ -1,4 +1,6 @@
 using Avalonia.Controls;
+using Avalonia.Controls.Documents;
+using Avalonia.Media;
 using Avalonia.VisualTree;
 using DataSurf.Core.Settings;
 using DataSurf.Sql.Structure;
@@ -87,6 +89,36 @@ internal sealed partial class ShellWindow : Window
     /// <summary>自检用：当前状态栏是否处于错误态。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool StatusIsErrorForTest => ReferenceEquals(_statusDot.Fill, Palette.Error);
+
+    /// <summary>自检用：错误态是否处于粘滞（就绪/刷新提示不得覆盖）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool StatusErrorStickyForTest => _statusErrorSticky;
+
+    /// <summary>自检回读：输出日志最后一条段落的前景画刷（失败行应为 Palette.Error）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IBrush? LastOutputBrushForTest =>
+        _outputLog.Inlines?.OfType<Run>().LastOrDefault()?.Foreground;
+
+    /// <summary>自检回读：输出日志最后一条段落文本。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string LastOutputTextForTest =>
+        _outputLog.Inlines?.OfType<Run>().LastOrDefault()?.Text ?? string.Empty;
+
+    /// <summary>自检用：写入一条错误状态（粘滞）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetStatusErrorForTest(string message) => SetStatus(message, error: true);
+
+    /// <summary>自检用：写入一条就绪/刷新信息提示（粘滞错误期间应被拦截）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetStatusReadyForTest(string message) => SetStatus(message, error: false);
+
+    /// <summary>自检用：写入成功就绪状态并解除粘滞错误。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetStatusSuccessForTest(string message) => SetStatusSuccess(message);
+
+    /// <summary>自检用：往输出日志追加一条段落。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void AppendOutputForTest(string message) => AppendOutput(message);
 
     /// <summary>自检用：按 ToolTip 文案定位资源管理器工具条按钮，回读图标构成。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
