@@ -6,6 +6,7 @@ using Avalonia.Media;
 using DataSurf.Abstractions;
 using DataSurf.Core.Results.GridParity;
 using DataSurf.Core.Settings;
+using DataSurf.Desktop.Localization;
 using DataSurf.Desktop.Schema.Tree.Completion;
 using DataSurf.Editor;
 using AvaloniaGrid = Avalonia.Controls.Grid;
@@ -36,6 +37,9 @@ internal sealed partial class TableDocument : UserControl
     private readonly TextBlock _txLabel = new();
     private readonly Button _txCommit = new();
     private readonly Button _txRollback = new();
+    private readonly Button _showSql = new();
+    private readonly Button _commitEdit = new();
+    private readonly Button _discardEdit = new();
     private string _lastSql = string.Empty;
     private int _offset;
     private readonly FilterCompletionBox _filter;
@@ -213,17 +217,17 @@ internal sealed partial class TableDocument : UserControl
         ToolTip.SetTip(ddl, "查看这张表的 DDL");
         ddl.Click += (_, _) => DdlRequested?.Invoke();
 
-        var showSql = new Button
+        _showSql = new Button
         {
-            Content = "查看 SQL",
+            Content = Ui.T("View SQL"),
             FontSize = 12,
             Padding = new Thickness(6, 2, 6, 2),
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
             VerticalAlignment = VerticalAlignment.Center,
         };
-        ToolTip.SetTip(showSql, "查看当前页实际执行的 SELECT，含筛选、排序与分页");
-        showSql.Click += (_, _) =>
+        ToolTip.SetTip(_showSql, "查看当前页实际执行的 SELECT，含筛选、排序与分页");
+        _showSql.Click += (_, _) =>
         {
             if (TopLevel.GetTopLevel(this) is Window owner)
             {
@@ -257,7 +261,7 @@ internal sealed partial class TableDocument : UserControl
                 Divider(),
                 BuildColumnsButton(),
                 ddl,
-                showSql,
+                _showSql,
                 compare,
                 Divider(),
                 _searchButton,
@@ -329,10 +333,10 @@ internal sealed partial class TableDocument : UserControl
         _editSummary.Foreground = Palette.Muted;
         _editSummary.VerticalAlignment = VerticalAlignment.Center;
 
-        var commit = new Button { Content = "提交", VerticalAlignment = VerticalAlignment.Center };
-        commit.Click += async (_, _) => await CommitAsync();
-        var discard = new Button { Content = "放弃", VerticalAlignment = VerticalAlignment.Center };
-        discard.Click += (_, _) =>
+        _commitEdit = new Button { Content = Ui.T("Commit"), VerticalAlignment = VerticalAlignment.Center };
+        _commitEdit.Click += async (_, _) => await CommitAsync();
+        _discardEdit = new Button { Content = Ui.T("Discard"), VerticalAlignment = VerticalAlignment.Center };
+        _discardEdit.Click += (_, _) =>
         {
             _grid.ClearEdits();
             UpdateEditBar();
@@ -343,7 +347,7 @@ internal sealed partial class TableDocument : UserControl
             Orientation = Orientation.Horizontal,
             Spacing = 6,
             Margin = new Thickness(8, 4, 8, 4),
-            Children = { _editSummary, commit, discard },
+            Children = { _editSummary, _commitEdit, _discardEdit },
         };
         _editBar.Background = Palette.SurfaceAlt;
         _editBar.BorderBrush = Palette.Border;
@@ -460,12 +464,12 @@ internal sealed partial class TableDocument : UserControl
         ToolTip.SetTip(_txLabel, "点一下开始事务；手动后可用右侧按钮提交或回滚");
         _txLabel.PointerPressed += async (_, _) => await ToggleTransactionAsync();
 
-        _txCommit.Content = "提交事务";
+        _txCommit.Content = Ui.T("Commit Transaction");
         _txCommit.FontSize = 11;
         _txCommit.Padding = new Thickness(6, 1, 6, 1);
         _txCommit.IsVisible = false;
         _txCommit.Click += async (_, _) => await FinishTransactionAsync(commit: true);
-        _txRollback.Content = "回滚事务";
+        _txRollback.Content = Ui.T("Rollback Transaction");
         _txRollback.FontSize = 11;
         _txRollback.Padding = new Thickness(6, 1, 6, 1);
         _txRollback.IsVisible = false;

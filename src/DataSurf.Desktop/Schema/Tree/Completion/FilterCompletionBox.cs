@@ -113,6 +113,12 @@ internal sealed class FilterCompletionBox : UserControl
     /// <summary>挂载的过滤历史；未挂载时历史候选不参与补全。</summary>
     public FilterHistory? History { get; set; }
 
+    /// <summary>
+    /// 浮层关闭状态下按回车时触发；对话框类外壳借此走默认确认，
+    /// 补全浮层打开时的回车仍由本控件接受候选，不向外冒泡。
+    /// </summary>
+    public event EventHandler? EnterPressed;
+
     /// <summary>输入框当前正文。</summary>
     public string Text
     {
@@ -235,6 +241,7 @@ internal sealed class FilterCompletionBox : UserControl
             CloseCompletion();
             RecordHistory();
             e.Handled = true;
+            EnterPressed?.Invoke(this, EventArgs.Empty);
         }
     }
 

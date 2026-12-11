@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using DataSurf.Abstractions;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Schema.Editor.Panels;
 /// <summary>
@@ -19,6 +20,12 @@ internal sealed class QuickDocPanel : Border
     private readonly StackPanel _body = new() { Spacing = 2 };
     private readonly List<ColumnInfo> _columns = new();
     private readonly Button _more = new() { FontSize = 12, IsVisible = false };
+    private readonly Button _definition = new() { FontSize = 12 };
+    private readonly Button _copyQualified = new() { FontSize = 12 };
+    private Button? _retry;
+    private string _kind = "table";
+    private bool _columnDoc;
+    private int _moreExtra;
 
     public QuickDocPanel()
     {
@@ -54,10 +61,10 @@ internal sealed class QuickDocPanel : Border
         _state.Foreground = Palette.Error;
         _state.IsVisible = false;
 
-        var definition = new Button { Content = "完整定义", FontSize = 12 };
-        definition.Click += (_, _) => DefinitionRequested?.Invoke(Container, ObjectName);
-        var copy = new Button { Content = "复制限定名", FontSize = 12 };
-        copy.Click += (_, _) => CopyRequested?.Invoke(QualifiedName);
+        _definition.Content = Ui.T("QuickDoc Definition");
+        _definition.Click += (_, _) => DefinitionRequested?.Invoke(Container, ObjectName);
+        _copyQualified.Content = Ui.T("QuickDoc Copy Qualified");
+        _copyQualified.Click += (_, _) => CopyRequested?.Invoke(QualifiedName);
         _more.Click += (_, _) =>
         {
             foreach (var column in _columns.Skip(MaxColumns))
@@ -73,7 +80,7 @@ internal sealed class QuickDocPanel : Border
             Orientation = Orientation.Horizontal,
             Spacing = 6,
             Margin = new Thickness(0, 8, 0, 0),
-            Children = { definition, copy, _more },
+            Children = { _definition, _copyQualified, _more },
         };
 
         var scroll = new ScrollViewer
@@ -119,9 +126,10 @@ internal sealed class QuickDocPanel : Border
         Container = container;
         ObjectName = name;
         ColumnName = string.Empty;
+        _kind = kind;
+        _columnDoc = false;
         _title.Text = name;
-        _subtitle.Text = (kind.Equals("view", StringComparison.OrdinalIgnoreCase) ? "视图" : "表")
-                         + " · " + (string.IsNullOrEmpty(container) ? "默认" : container);
+        _subtitle.Text = ComposeSubtitle();
         _body.Children.Clear();
         _state.IsVisible = false;
         _more.IsVisible = false;
@@ -175,7 +183,8 @@ internal sealed class QuickDocPanel : Border
 
         if (columns.Count > MaxColumns)
         {
-            _more.Content = "查看全部（+" + (columns.Count - MaxColumns) + "）";
+            _moreExtra = columns.Count - MaxColumns;
+            _more.Content = Ui.T("QuickDoc Show More", _moreExtra);
             _more.IsVisible = true;
         }
         else
@@ -201,8 +210,10 @@ internal sealed class QuickDocPanel : Border
         Container = container;
         ObjectName = table;
         ColumnName = column;
+        _kind = "table";
+        _columnDoc = true;
         _title.Text = column;
-        _subtitle.Text = "列 · " + table + " · " + (string.IsNullOrEmpty(container) ? "默认" : container);
+        _subtitle.Text = ComposeSubtitle();
         _body.Children.Clear();
         _columns.Clear();
         _more.IsVisible = false;
@@ -352,14 +363,14 @@ internal sealed class QuickDocPanel : Border
         _body.Children.Clear();
         _state.Text = message;
         _state.IsVisible = true;
-        var retry = new Button { Content = "重试", FontSize = 12 };
-        retry.Click += async (_, _) => await ShowAsync(session, container, name, kind);
+        _retry = new Button { Content = Ui.T("Retry"), FontSize = 12 };
+        _retry.Click += async (_, _) => await ShowAsync(session, container, name, kind);
         var row = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 8,
             Margin = new Thickness(0, 6, 0, 0),
-            Children = { retry },
+            Children = { _retry },
         };
         _body.Children.Add(row);
     }
@@ -384,6 +395,60 @@ internal sealed class QuickDocPanel : Border
             Foreground = brush,
             TextWrapping = TextWrapping.Wrap,
         });
+    }
+
+    /// <summary>按当前对象身份重拼副标题；列级走“列 · 表 · 容器”，对象级走“类型 · 容器”。</summary>
+    private string ComposeSubtitle()
+    {
+        var container = string.IsNullOrEmpty(Container) ? Ui.T("Object Default Container") : Container;
+        if (_columnDoc)
+        {
+            return Ui.T("Column Label") + " · " + ObjectName + " · " + container;
+        }
+
+        var kindLabel = _kind.Equals("view", StringComparison.OrdinalIgnoreCase)
+            ? Ui.T("Object Kind View")
+            : Ui.T("Object Kind Table");
+        return kindLabel + " · " + container;
+    }
+
+    /// <summary>切语言后无条件重设副标题与动作按钮文案。</summary>
+    internal void RefreshLanguage()
+    {
+        _subtitle.Text = ComposeSubtitle();
+        _definition.Content = Ui.T("QuickDoc Definition");
+        _copyQualified.Content = Ui.T("QuickDoc Copy Qualified");
+        if (_more.IsVisible)
+        {
+            _more.Content = Ui.T("QuickDoc Show More", _moreExtra);
+        }
+
+        if (_retry is not null)
+        {
+            _retry.Content = Ui.T("Retry");
+        }
+    }
+
+    /// <summary>自检回读：副标题当前文案。</summary>
+    internal string SubtitleForTest => _subtitle.Text ?? string.Empty;
+
+    /// <summary>自检回读：完整定义按钮文案。</summary>
+    internal string DefinitionButtonForTest => _definition.Content?.ToString() ?? string.Empty;
+
+    /// <summary>自检回读：复制限定名按钮文案。</summary>
+    internal string CopyQualifiedButtonForTest => _copyQualified.Content?.ToString() ?? string.Empty;
+
+    /// <summary>自检播种：不经过会话拉取，直接把对象身份填进浮层。</summary>
+    internal void SeedDetailForTest(string container, string name, string kind, string? columnName)
+    {
+        Container = container;
+        ObjectName = name;
+        ColumnName = columnName ?? string.Empty;
+        _columnDoc = !string.IsNullOrEmpty(ColumnName);
+        _kind = kind;
+        _title.Text = ColumnName.Length > 0 ? ColumnName : name;
+        _subtitle.Text = ComposeSubtitle();
+        IsVisible = true;
     }
 
     private static string Quote(string identifier) =>
