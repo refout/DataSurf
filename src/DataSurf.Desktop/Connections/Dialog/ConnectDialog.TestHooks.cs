@@ -443,4 +443,8 @@ internal sealed partial class ConnectDialog : Window
     /// <summary>自检用：底部完整驱动只读行文案。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal string? DriverFullRowForTest => _testDriverFull.Text;
+
+    /// <summary>自检回读：只读连接复选框字号（DIP，外壳固定常量，不挂 IDE 缩放槽）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal double ReadOnlyCheckboxFontSizeForTest => _readOnly.FontSize;
 }
