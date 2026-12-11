@@ -6,6 +6,7 @@ using DataSurf.Core.History;
 using DataSurf.Core.Sql;
 using DataSurf.Core.Actions;
 using DataSurf.Core.Bookmarks;
+using Avalonia.Media;
 using AvaloniaEdit.CodeCompletion;
 
 namespace DataSurf.Desktop.Shell.Chrome;
@@ -20,6 +21,9 @@ internal sealed partial class ShellWindow
 
     // 仅供测试/自检使用：产品代码不得调用。
     internal string EditorTextForTest => _editor.Text ?? string.Empty;
+
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IBrush? CaretBrushForTest => _editor.TextArea.Caret.CaretBrush;
 
     // 仅供测试/自检使用：产品代码不得调用。
     internal void SetEditorTextForTest(string text)

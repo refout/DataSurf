@@ -109,6 +109,52 @@ public sealed class TreeRowStatesHeadlessTests
         Assert.NotEqual(result.unfocused, result.hover);
     }
 
+    [Fact]
+    public async Task SelectionModel_SelectingRow_SetsSelectedItemAndIsSelected()
+    {
+        var result = await HeadlessFixture.Session.Dispatch(
+            () =>
+            {
+                var arranged = Build();
+                arranged.Row1.IsSelected = true;
+                arranged.Tree.RowStateSetFocusedForTest(true);
+                return new
+                {
+                    SelectedItemMatches = ReferenceEquals(arranged.Tree.View.SelectedItem, arranged.Row1),
+                    IsSelected = arranged.Row1.IsSelected,
+                    Brush = Hex(arranged.Tree.RowStateBrushForTest(arranged.Row1)),
+                };
+            },
+            CancellationToken.None);
+
+        Assert.True(result.SelectedItemMatches, "选中行应回写为 TreeView.SelectedItem");
+        Assert.True(result.IsSelected, "选中行 IsSelected 应为 true");
+        Assert.Equal("#214283", result.Brush);
+    }
+
+    [Fact]
+    public async Task SelectedRow_KeepsSelectedBrush_WhenHoveringOtherRow()
+    {
+        var result = await HeadlessFixture.Session.Dispatch(
+            () =>
+            {
+                var arranged = Build();
+                arranged.Row1.IsSelected = true;
+                arranged.Tree.RowStateSetFocusedForTest(true);
+                arranged.Tree.RowStateSetHoverForTest(arranged.Row3);
+                return new
+                {
+                    Selected = Hex(arranged.Tree.RowStateBrushForTest(arranged.Row1)),
+                    Hovered = Hex(arranged.Tree.RowStateBrushForTest(arranged.Row3)),
+                };
+            },
+            CancellationToken.None);
+
+        Assert.Equal("#214283", result.Selected);
+        Assert.Equal("#232528", result.Hovered);
+        Assert.NotEqual(result.Selected, result.Hovered);
+    }
+
     private static void EnsureTheme()
     {
         if (Application.Current!.Styles.Count == 0)
