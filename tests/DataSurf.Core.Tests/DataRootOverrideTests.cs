@@ -7,6 +7,7 @@ namespace DataSurf.Core.Tests;
 /// 整体指向临时根；优先级 internal 测试覆盖 &gt; 环境变量 &gt; 默认 ApplicationData\DataSurf；
 /// 非法根回退默认且不抛崩。全过程不触碰真实 %APPDATA%\DataSurf\ui.json。
 /// </summary>
+[Collection(DataRootEnvCollection.Name)]
 public sealed class DataRootOverrideTests
 {
     private const string EnvName = DataSurfRoot.DataRootEnvironmentVariable;
@@ -61,7 +62,7 @@ public sealed class DataRootOverrideTests
     }
 
     [Fact]
-    public void EnvRoot_NonexistentDirectory_IsCreated()
+    public void PureResolve_DoesNotCreateDirectory_ExplicitEnsureRootCreatesIt()
     {
         var root = Path.Combine(NewTempRoot(), "nested", "data-root");
         Assert.False(Directory.Exists(root));
@@ -72,6 +73,9 @@ public sealed class DataRootOverrideTests
             Environment.SetEnvironmentVariable(EnvName, root);
 
             Assert.Equal(root, DataSurfRoot.ResolveRoot());
+            Assert.False(Directory.Exists(root));
+
+            DataSurfRoot.EnsureRoot(root);
             Assert.True(Directory.Exists(root));
         }
         finally

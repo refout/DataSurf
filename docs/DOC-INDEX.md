@@ -66,6 +66,7 @@
 | `docs/p29-assertions.md` | P2-9 THEME-EDIT 断言加固：底板 token ARGB 对照、编辑器六项读消费侧真实属性、语言 resx 等值，12 条无头断言；帧矩阵缺口指向采集线 | 本批断言加固结论与未覆盖项唯一归档；底板对照值以 `Palette.cs` 登记 token 为准 | 2026-12-11 |
 | `docs/test-isolation.md` | 测试偏好文件根隔离：修 `CreateDefault()` 隐式读取本机 `ui.json` 的假红灯，internal 覆盖根指向临时目录；第二批补 Log/CrashReporter/SessionRecovery/DiagnosticsPackage 落盘根隔离，并在真实 125% 偏好下复跑全量 1447 | 本批测试卫生改造与隔离结论唯一归档；覆盖根为 internal 接缝，默认生产行为不变 | 2026-12-11 |
 | `docs/data-root-override.md` | 数据根环境变量覆盖：`DS_DATASURF_DATA_ROOT` 整体改到临时根（设置/连接/历史/日志/崩溃/恢复/审计），优先级 internal 覆盖 > 环境变量 > 默认，非法根回退默认并记警告；7 条无头断言、取证强制要求与门禁实测 | 数据根覆盖口径、优先级与兜底行为唯一归档；解析点 `DataSurfRoot.cs`，未设置时行为与现状一致 | 2026-12-11 |
+| `docs/dataroot-pure-resolve.md` | 数据根纯解析与显式建目录：拆离「问路径即建目录」副作用，纯解析不建目录/不写盘/不回环日志，建目录由写路径显式负责；9 个调用点核对、4 条回归断言与 CI 偶发红解释 | 纯解析口径与各存储落盘建目录落点唯一归档；解析点 `DataSurfRoot.cs`，落盘行为与改造前一致 | 2026-12-11 |
 | `docs/p210-i18n-hot-refresh.md` | P2-10 语言热刷新订阅点补齐：空态三处、查询页签前缀、历史/审计/大纲三标题切语言即时刷新，3 条无头断言，附未覆盖项与依据 | 本批热刷新落点、已覆盖位置与未覆盖项唯一依据 | 2026-12-11 |
 | `docs/i18n-hardcoded-debt.md` | P2-10 遗留硬编码债：Object/QuickDoc 副标题与按钮、表文档按钮抽 resx 并随语言热刷新，10 个新键、4 条无头断言，附未覆盖项与依据 | 本批三处按钮/副标题接线落点、已覆盖位置与未覆盖项唯一依据 | 2026-12-11 |
 | `docs/i18n-hardcoded-debt2.md` | i18n 硬编码第二批：ObjectPanel / QuickDocPanel / TableDocument / TableEditorWindow 固定文案抽 resx 并随语言热刷新，86 个新键、4 条无头断言，附数据派生文案处理与未覆盖项 | 第二批四控件接线落点、已覆盖位置与未覆盖项唯一依据 | 2026-12-11 |
