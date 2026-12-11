@@ -996,4 +996,3 @@ public sealed partial class UiSettings
     /// <summary>偏好文件落盘路径；自检与诊断包回读用。</summary>
     public string FilePath => _path;
 }
-

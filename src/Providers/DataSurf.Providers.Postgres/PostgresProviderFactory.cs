@@ -831,6 +831,3 @@ internal sealed class PostgresSession : RelationalSession
         command.Parameters.Add(parameter);
     }
 }
-
-
-

@@ -3034,4 +3034,3 @@ internal static partial class I18nResources
             ["Outline Empty"] = "编辑器里还没有语句",
         };
 }
-

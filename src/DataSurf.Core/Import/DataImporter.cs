@@ -508,5 +508,3 @@ public static class DataImporter
         return fields;
     }
 }
-
-

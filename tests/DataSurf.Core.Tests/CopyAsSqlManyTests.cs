@@ -72,5 +72,3 @@ public sealed class CopyAsSqlManyTests
         Assert.Contains("(\"name\")", statements[0], StringComparison.Ordinal);
     }
 }
-
-

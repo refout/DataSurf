@@ -70,6 +70,7 @@
 | P3-4 文档路径整体滞后代码分层 | 文档仍写旧 `src\DataSurf\Desktop\...` | **部分完成** | `code-layout.md` 已记录新分层目录（`src/DataSurf.Desktop` 下 Grid / Schema / Shell / Editors / Connections / Workspace + SelfChecks，`code-layout.md:7-28`）；docs 内旧分层路径仅 `remaining-work.md:70` 描述行残留，源码引用已用新分层。**剩余**：个别文档旧路径引用批量核对与替换；`code-layout.md` 目录记录已同步，无需再补。 |
 | P3-5 「97 条回填」不可复算 | 归档分项合计 69，差 28 无依据 | **已完成** | 归档 gap-plan §1/§2 分项复算合计 69 条（B2 22 + B6 17 + B7 8 + B8 13 + B9 2 + B10 4 + B11 1 + B12 2），B13 复核回填 21 条另计（`artifacts/b13/ids-b13.txt` 逐条可查）；旧记「97 条」无分项依据、差额 28 查无来源，已按 69 剔除 97，未反推 28。口径见 `replication-backlog.md:22-24`。 |
 | P3-6 #169 文档内部口径冲突 | §3 记 7 条已修，§4 仍列同 7 条缺口 | **已完成** | 7 条（#2/#4/#6/#13/#18/#19/#23）逐条回代码复核：`dlg-row`/`dlg-icon`/`dlg-link`/`dlg-segment` 悬停样式与 `TimedToggle` 联动禁用接线均在位；§4 已改为「历史缺口清单（2026-12-11 复核对齐，均已修）」并加口径声明，以 §3 为准。#12/#16 焦点环仍「未证实」：本机无 DG 桌面帧、对话框无输入注入通道，离屏 `Focus()` 不触发 `:focus-visible` 焦点环，留真实键盘交互复核。 |
+| P3-7 编码守卫不查行尾形态 | 只查 BOM/UTF-8，残缺行尾与二进制翻转靠事后实测 | **已完成** | 2026-12-11：`tools/check-encoding.ps1` 新增 CRCRLF、TRAILING_BLANK_LINES、EOL_INDEX_NONE / EOL_ATTR_BINARY 三类判定；三次反向验证均见违规 exit≠0、还原后 0 违规 exit 0；基线 32 个文件尾多余空行已归一化。规则、实测与未覆盖项见 `docs/eol-guard.md`。 |
 
 ## 二、`ui-parity-plan.md` 缺口段对账
 
@@ -86,7 +87,7 @@
 
 | 判定档 | remaining-work 条目 | ui-parity-plan 缺口段 | 合计 |
 | --- | --- | --- | --- |
-| 已完成 | 10（ARC-4、P1-1、P1-2、P1-3、P1-4、P3-1、P3-2、P3-3、P3-5、P3-6） | 0 | **10** |
+| 已完成 | 11（ARC-4、P1-1、P1-2、P1-3、P1-4、P3-1、P3-2、P3-3、P3-5、P3-6、P3-7） | 0 | **11** |
 | 部分完成 | 15（D21、CONSOLE-FINISH、THEME-EDIT、VISUAL-AUDIT、P1-5、P2-2、P2-3、P2-4、P2-5、P2-6、P2-7、P2-9、P2-10、P2-11、P3-4） | 3（§5.2、§5.4、§5.5） | **18** |
 | 未开始 | 4（P0-1、P0-2、P2-1、P2-8） | 2（§5.1、§5.3） | **6** |
 | 口径已变更 | 0 | 1（§9.4 90 档注释） | **1** |

@@ -247,4 +247,3 @@ public sealed class SshTunnel : ILocalForward
         }
     }
 }
-

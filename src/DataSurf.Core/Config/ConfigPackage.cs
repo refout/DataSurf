@@ -382,4 +382,3 @@ public static class ConfigPackage
     private static bool Boolean(JsonElement element, string name) =>
         element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.True;
 }
-
