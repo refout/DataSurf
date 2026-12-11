@@ -42,7 +42,7 @@
 | P1-2 右下角锁形开关底边越界 1.0px | 只有审计结论，未修 | **已完成** | #180（`a445ce8`）把状态栏 Border 总高 24→25（1px 上边框 + 24px 内容区），24×24 `.statusIcon` 按钮吃满内容区。2026-12-11 复采 `DS_UI_RENDERBAND` 复核帧：`ToggleButton at=964,876 24×24 bottom=900.0`，`overBottom=0.0px`，不在越界清单内；图标墨框落在 24px 内容区内、无裁切。旧 `artifacts/renderbands/analysis.json` 的 bottom=901 / overBottom=1.0 为 #176 时点旧结论，已作废。证据与量测见 `artifacts/p12-lock-recheck/`（`measurements.txt`、`geometry.txt`）。 |
 | P1-3 菜单三条阈值 FAIL | 已修（PR #190，代码 + 无头断言） | **已完成** | 三列骨架：固定 16×16 图标列、标题列、间距 28 独立右对齐快捷键列，项高 24。无头 `MenuItemsHeadlessTests` 两条；2026-12-10 无头批次 10/10 通过。落点 `Shell/Chrome/ShellWindow.MenuItems.cs:17,20,50-57,77-87,104-109`。 |
 | P1-4 树两条阈值 FAIL | 已修（代码 + 无头断言） | **已完成** | 选中行左缘 3px 高亮条随选中态显隐；多级缩进每级 18px，箭头/图标/文本整体平移，背景不挂缩进。无头 `TreeRowIndentHeadlessTests`、`TreeRowHighlightFullBleedHeadlessTests` 各三条。落点 `Schema/Tree/SchemaTree.Nodes.cs:102,113,115-123`、`Schema/Tree/SchemaTree.cs:43`。 |
-| P1-5 库名候选只做了 PostgreSQL | 代码 / SQL 层已修，实时下拉证据待采集 | **部分完成** | `DatabaseListSql` 已覆盖 postgres / mysql / sqlserver 三方言；SQLite / Redis 回落空串。无头 `DatabaseListSqlTests` 断 10 条方言 SQL 文本。**剩余**：三方言真实下拉未开窗验证；探测失败只留手填、不报错的链路需真实库复核；本机无 `psql/mysql/sqlcmd` CLI 旁路复算。落点 `Shell/Documents/ShellWindow.Sessions.cs:85-119`。 |
+| P1-5 库名候选只做了 PostgreSQL | 三方言真机候选证据已入库 | **已完成** | `DatabaseListSql` 已覆盖 postgres / mysql / sqlserver 三方言；SQLite / Redis 回落空串。三方言连探针库真机比对：候选集合与独立目录查询真实清单双向子集相等（PG `datasurf_cmp / datasurf_probe / postgres`，MySQL `datasurf_probe / datasurf_probe2`，SQL Server `datasurf_it / datasurf_probe`），系统库过滤干净、未发现缺陷；SQLite / Redis 空串口径锁定。证据与未覆盖项见 `docs/p15-db-candidates.md`；测试 `DatabaseCandidateEvidenceHeadlessTests`（3 真机 Fact + 2 点 Theory）。落点 `Shell/Documents/ShellWindow.Sessions.cs:85-119`。 |
 
 ### 4. P2 验收证据缺口
 
@@ -87,8 +87,8 @@
 
 | 判定档 | remaining-work 条目 | ui-parity-plan 缺口段 | 合计 |
 | --- | --- | --- | --- |
-| 已完成 | 11（ARC-4、P1-1、P1-2、P1-3、P1-4、P3-1、P3-2、P3-3、P3-5、P3-6、P3-7） | 0 | **11** |
-| 部分完成 | 16（D21、CONSOLE-FINISH、THEME-EDIT、VISUAL-AUDIT、P1-5、P2-2、P2-3、P2-4、P2-5、P2-6、P2-7、P2-8、P2-9、P2-10、P2-11、P3-4） | 3（§5.2、§5.4、§5.5） | **19** |
+| 已完成 | 12（ARC-4、P1-1、P1-2、P1-3、P1-4、P1-5、P3-1、P3-2、P3-3、P3-5、P3-6、P3-7） | 0 | **12** |
+| 部分完成 | 15（D21、CONSOLE-FINISH、THEME-EDIT、VISUAL-AUDIT、P2-2、P2-3、P2-4、P2-5、P2-6、P2-7、P2-8、P2-9、P2-10、P2-11、P3-4） | 3（§5.2、§5.4、§5.5） | **18** |
 | 未开始 | 3（P0-1、P0-2、P2-1） | 2（§5.1、§5.3） | **5** |
 | 口径已变更 | 0 | 1（§9.4 90 档注释） | **1** |
 
