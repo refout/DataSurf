@@ -8,8 +8,8 @@
 
 | 线 | 独占目录/文件 | 可对外依赖 |
 | --- | --- | --- |
-| P4-1 设置页 | `src/DataSurf.Desktop/Shell/SettingsWindow*.cs`、新建 `Shell/Settings/*.cs` | `Core/Settings/UiSettings`、`SettingsBridge` |
-| P4-2 数据源弹窗 | `src/DataSurf.Desktop/Connections/ConnectDialog*.cs`、`Connections/DataSourceSettingsPage.cs`、新建 `Connections/DataSourceDialog/*.cs` | 设置页读取连接默认值一律走 `DataSourceSettingsPage` 暴露的模型，不直接改设置页文件 |
+| P4-1 设置页 | `src/DataSurf.Desktop/Shell/Settings/SettingsWindow*.cs`、新建 `Shell/Settings/*.cs` | `Core/Settings/UiSettings`、`SettingsBridge` |
+| P4-2 数据源弹窗 | `src/DataSurf.Desktop/Connections/Dialog/ConnectDialog*.cs`、`Connections/Profiles/DataSourceSettingsPage.cs`、新建 `Connections/DataSourceDialog/*.cs` | 设置页读取连接默认值一律走 `DataSourceSettingsPage` 暴露的模型，不直接改设置页文件 |
 
 ## 2. P4-1 设置页（Settings / Preferences）
 
@@ -461,10 +461,10 @@
 
 | 现状文件 | 行数 | 现状要点 | 目标 |
 | --- | --- | --- | --- |
-| `Shell/SettingsWindow.cs` 及 10 个分部 | 1349（主 408 + 分部 941） | 左树 + 搜索 + 卡片 + Apply/OK/Cancel 骨架已搭；7 页均为部分实现，缺项见 6.2 | 按第 2 节重排，缺项补齐 |
+| `Shell/Settings/SettingsWindow.cs` 及 10 个分部 | 1349（主 408 + 分部 941） | 左树 + 搜索 + 卡片 + Apply/OK/Cancel 骨架已搭；7 页均为部分实现，缺项见 6.2 | 按第 2 节重排，缺项补齐 |
 | `Connections/ConnectDialog*.cs`（12 个分部） | 1927 | 五分页骨架已搭；General/Options/SSH-SSL/Schemas 部分实现，Advanced 仅只读回显 | 按第 3 节补齐 |
-| `Connections/DataSourceSettingsPage.cs` | 148 | 纯只读列表 UserControl，无分页表单结构 | 作为两条线唯一接口，内部重排 |
-| `Connections/NewDataSourceWizard.cs` + `NewDataSourceWizardModel.cs` | 249 + 49 | 单步 provider 选择 → 复用 ConnectDialog → 落盘；无独立字段 | 跟随弹窗线重排 |
+| `Connections/Profiles/DataSourceSettingsPage.cs` | 148 | 纯只读列表 UserControl，无分页表单结构 | 作为两条线唯一接口，内部重排 |
+| `Connections/Wizard/NewDataSourceWizard.cs` + `NewDataSourceWizardModel.cs` | 249 + 49 | 单步 provider 选择 → 复用 ConnectDialog → 落盘；无独立字段 | 跟随弹窗线重排 |
 | `Core/Settings/UiSettings.cs` | 518 | 偏好字段齐全但近半数无设置窗界面；落盘/读取闭环 | 缺界面项补绑定 |
 | `Core/Connections/ConnectionStore.cs` | 505 | 连接/凭据落盘闭环；第 3 节部分字段尚无持久化位置 | 随弹窗字段补模型 |
 
@@ -672,7 +672,7 @@
 
 **删除项核查（2026-12-06 裁决口径）**：现状未发现驱动下载、检查更新、缺失驱动安装入口、Drivers 下载页按钮；`Security.cs:20` 注释明确「本页不提供驱动下载」。本轮无删除项需要清理。
 
-### 6.6 嵌入列表 `Connections/DataSourceSettingsPage.cs`（148 行）
+### 6.6 嵌入列表 `Connections/Profiles/DataSourceSettingsPage.cs`（148 行）
 
 | 目标项 | 现状 file:line | 结论 |
 | --- | --- | --- |
@@ -680,7 +680,7 @@
 | 行点击回调编辑 / 新建入口 | 构造 `:28-39`；行点击 `:129` | 已有 |
 | DataGrip 分页表单结构 | 无；纯列表 UserControl，不落盘 | 缺失（按第 1 节边界由弹窗线内部重排） |
 
-### 6.7 新建向导 `Connections/NewDataSourceWizard.cs`（249 行）+ `NewDataSourceWizardModel.cs`（49 行）
+### 6.7 新建向导 `Connections/Wizard/NewDataSourceWizard.cs`（249 行）+ `NewDataSourceWizardModel.cs`（49 行）
 
 | 目标项 | 现状 file:line | 结论 |
 | --- | --- | --- |
@@ -805,8 +805,8 @@
 
 | 缺陷 | 修复口径 | 涉及文件 | 状态 |
 | --- | --- | --- | --- |
-| 表头排序只在本页重排；无三态循环；多列无优先级序号；NULL 位置各方言不一致 | 三态循环 升序 → 降序 → 不排序；Shift 追加多列，列头挂 1/2/3 序号；ORDER BY 下推服务端；NULL 口径：PG 原生 `NULLS LAST/FIRST`，MySQL/SQLite 用 `(col is null)` 前置表达式，SQL Server 用 `CASE WHEN col IS NULL` 前置；统一升序 NULL 在后、降序 NULL 在前 | `Core/Sql/GridQueryBuilder.cs`；`Desktop/Grid/ResultGridView.Rendering.cs`、`ResultGridView.Interaction.cs`；`Schema/TableDocument.Paging.cs`、`TableDocument.DataPage.cs`；`Shell/ShellWindow.P3.cs`、`ShellWindow.GridOps.cs`、`ShellWindow.Results.cs` | 已验收 |
-| 筛选弹窗为多层 `MenuFlyout`，与 DataGrip 单层浮层不符 | 重写为单层 Border 浮层：条件框、值搜索框、28px 行高复选框列表、底部 全选/清空/取消/应用；工作副本点「应用」才写回取值筛选与列条件，「取消」丢弃 | `Desktop/Grid/ResultGridView.Filter.cs` | 已验收 |
+| 表头排序只在本页重排；无三态循环；多列无优先级序号；NULL 位置各方言不一致 | 三态循环 升序 → 降序 → 不排序；Shift 追加多列，列头挂 1/2/3 序号；ORDER BY 下推服务端；NULL 口径：PG 原生 `NULLS LAST/FIRST`，MySQL/SQLite 用 `(col is null)` 前置表达式，SQL Server 用 `CASE WHEN col IS NULL` 前置；统一升序 NULL 在后、降序 NULL 在前 | `Core/Sql/GridQueryBuilder.cs`；`Desktop/Grid/View/ResultGridView.Rendering.cs`、`ResultGridView.Interaction.cs`；`Schema/Editor/Table/TableDocument.Paging.cs`、`TableDocument.DataPage.cs`；`Shell/Grid/ShellWindow.P3.cs`、`ShellWindow.GridOps.cs`、`ShellWindow.Results.cs` | 已验收 |
+| 筛选弹窗为多层 `MenuFlyout`，与 DataGrip 单层浮层不符 | 重写为单层 Border 浮层：条件框、值搜索框、28px 行高复选框列表、底部 全选/清空/取消/应用；工作副本点「应用」才写回取值筛选与列条件，「取消」丢弃 | `Desktop/Grid/Filtering/ResultGridView.Filter.cs` | 已验收 |
 | 选中行沿用主题默认蓝，三态不可分，NULL 色/状态色被整行压暗 | 行三态画刷：选中（聚焦）/ 选中（失焦）/ 悬停；背景只写在行根与行背景矩形，不动单元格前景、NULL 色、修改标记色。深色：选中 `#223352`、失焦 `#26303D`、悬停 `#232528`；浅色：选中 `#CCE8FF`、失焦 `#EAF3FF`、悬停 `#F2F6FC` | `Desktop/Shell/Palette.cs`；`Desktop/Grid/ResultGridView.RowState.cs` | 已验收 |
 
 > 2026.3 实拍复核注记（2026-12-07）：
