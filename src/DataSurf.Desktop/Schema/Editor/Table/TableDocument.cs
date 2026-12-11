@@ -566,9 +566,17 @@ internal sealed partial class TableDocument : UserControl
                 result?.Rows,
                 text,
                 null),
+            FilterCompletionPosition.Connector => FilterConnectorCandidates(),
             _ => names.Select(static name => new CompletionItem(name, "column")).ToArray(),
         };
     }
+
+    /// <summary>括号闭合后的连接词候选：AND / OR。</summary>
+    private static IReadOnlyList<CompletionItem> FilterConnectorCandidates() =>
+    [
+        new CompletionItem("AND", "keyword"),
+        new CompletionItem("OR", "keyword"),
+    ];
 
     /// <summary>谓词运算符候选；关键字类候选由插入规则补一个空格后缀。</summary>
     private static IReadOnlyList<CompletionItem> FilterOperatorCandidates() =>
