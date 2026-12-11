@@ -17,6 +17,7 @@ internal sealed class AuditPanel : Border
     private readonly TextBox _filter = new() { PlaceholderText = Ui.T("Filter Connection Statement Principal") };
     private readonly StackPanel _list = new() { Spacing = 2 };
     private readonly TextBlock _summary = new();
+    private readonly TextBlock _title = new();
 
     public AuditPanel(AuditStore store, Func<string, Task> export)
     {
@@ -29,14 +30,11 @@ internal sealed class AuditPanel : Border
         BorderBrush = Palette.Border;
         BorderThickness = new Thickness(1, 0, 0, 0);
 
-        var title = new TextBlock
-        {
-            Text = Ui.T("Audit"),
-            FontSize = 13,
-            FontWeight = FontWeight.SemiBold,
-            Foreground = Palette.TextStrong,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
+        _title.Text = Ui.T("Audit");
+        _title.FontSize = 13;
+        _title.FontWeight = FontWeight.SemiBold;
+        _title.Foreground = Palette.TextStrong;
+        _title.VerticalAlignment = VerticalAlignment.Center;
 
         var exportButton = new Button
         {
@@ -62,7 +60,7 @@ internal sealed class AuditPanel : Border
             Margin = new Thickness(12, 0, 6, 0),
             LastChildFill = false,
         };
-        header.Children.Add(title);
+        header.Children.Add(_title);
         DockPanel.SetDock(close, Dock.Right);
         header.Children.Add(close);
         DockPanel.SetDock(exportButton, Dock.Right);
@@ -96,6 +94,12 @@ internal sealed class AuditPanel : Border
 
     /// <summary>当前列表里的条数，自检用。</summary>
     public int RowCount => _list.Children.Count;
+
+    /// <summary>切语言后重设面板标题。</summary>
+    internal void RefreshLanguage() => _title.Text = Ui.T("Audit");
+
+    /// <summary>自检回读：面板标题当前文案。</summary>
+    internal string TitleForTest => _title.Text ?? string.Empty;
 
     /// <summary>打开审计页并按当前过滤条件刷新列表。</summary>
     public void ShowPanel()
