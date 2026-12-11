@@ -3,6 +3,7 @@ using DataSurf.Abstractions;
 using DataSurf.Core.Editing;
 using DataSurf.Desktop.Localization;
 using DataSurf.Desktop.Schema.Tree.Completion;
+using DataSurf.Editor;
 
 namespace DataSurf.Desktop.Schema.Editor.Table;
 
@@ -24,6 +25,14 @@ internal sealed partial class TableDocument : UserControl
     /// <summary>自检用：直接写入筛选词。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal void SetFilterForTest(string text) => _filter.Text = text;
+
+    /// <summary>自检用：绕过会话加载，直接把结果集喂给结果网格（补全候选断言用）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SetResultForTest(QueryResult result) => _grid.SetResult(result);
+
+    /// <summary>自检回读：按给定文本走全局筛选框补全闭包（读当前结果集，未做前缀过滤）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal IReadOnlyList<CompletionItem> BuildGlobalCandidatesForTest(string text) => BuildGlobalCandidates(text);
 
     /// <summary>自检回读：结果网格本地筛选框，补全浮层状态只读断言用。</summary>
     // 仅供测试/自检使用：产品代码不得调用。

@@ -1,4 +1,3 @@
-using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
@@ -30,7 +29,7 @@ internal sealed record GridCriteria(
 internal sealed class GridCriteriaDialog : Window
 {
     /// <summary>值位样本候选上限：只取当前结果集该列去重值前 N 个，是样本而非全量。</summary>
-    internal const int SampleValueLimit = 20;
+    internal const int SampleValueLimit = ValueSampleProvider.SampleValueLimit;
 
     /// <summary>条件行数上限：超过即禁用添加并给出提示文案。</summary>
     internal const int MaxConditionRows = 8;
@@ -254,69 +253,8 @@ internal sealed class GridCriteriaDialog : Window
         };
     }
 
-    private IReadOnlyList<CompletionItem> SampleCandidates(FilterCompletionBox box)
-    {
-        var index = ResolveSampleColumnIndex(box);
-        if (index < 0 || _resultRows is null)
-        {
-            return Array.Empty<CompletionItem>();
-        }
-
-        var seen = new HashSet<string>(StringComparer.Ordinal);
-        var items = new List<CompletionItem>();
-        foreach (var row in _resultRows)
-        {
-            if (index >= row.Length)
-            {
-                continue;
-            }
-
-            var text = FormatSampleCell(row[index]);
-            if (text.Length == 0 || !seen.Add(text))
-            {
-                continue;
-            }
-
-            items.Add(new CompletionItem(text, "value"));
-            if (items.Count >= SampleValueLimit)
-            {
-                break;
-            }
-        }
-
-        return items;
-    }
-
-    private int ResolveSampleColumnIndex(FilterCompletionBox box)
-    {
-        var parsed = ExpressionFilter.Parse(box.Text, _columns);
-        if (parsed.IsPredicate && parsed.IsValid && parsed.Clauses.Count > 0)
-        {
-            var clauseIndex = parsed.Clauses[0].Condition.ColumnIndex;
-            if (clauseIndex >= 0 && clauseIndex < _columns.Count)
-            {
-                return clauseIndex;
-            }
-        }
-
-        for (var i = 0; i < _columns.Count; i++)
-        {
-            if (_columns[i].Name.Equals(_column, StringComparison.OrdinalIgnoreCase))
-            {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    private static string FormatSampleCell(object? value) => value switch
-    {
-        null => string.Empty,
-        DBNull => string.Empty,
-        bool flag => flag ? "true" : "false",
-        _ => Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty,
-    };
+    private IReadOnlyList<CompletionItem> SampleCandidates(FilterCompletionBox box) =>
+        ValueSampleProvider.Candidates(_columns, _resultRows, box.Text, _column);
 
     private static IReadOnlyList<CompletionItem> OperatorCandidates() =>
     [
