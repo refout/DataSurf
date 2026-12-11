@@ -62,7 +62,7 @@ internal sealed partial class TableDocument : UserControl
     // 仅供测试/自检使用：产品代码不得调用。
     internal IReadOnlyList<ForeignKeyInfo> ForeignKeysForTest => _foreignKeys;
 
-    /// <summary>切语言后无条件重设数据操作与事务按钮文案。</summary>
+    /// <summary>切语言后无条件重设占位符、工具条按钮、ToolTip 与事务标签；数据类文案打开时刷新。</summary>
     internal void RefreshLanguage()
     {
         _showSql.Content = Ui.T("View SQL");
@@ -70,6 +70,49 @@ internal sealed partial class TableDocument : UserControl
         _discardEdit.Content = Ui.T("Discard");
         _txCommit.Content = Ui.T("Commit Transaction");
         _txRollback.Content = Ui.T("Rollback Transaction");
+
+        _where.PlaceholderText = Ui.T("Where Placeholder");
+        _orderBy.PlaceholderText = Ui.T("Order Placeholder");
+        _txLabel.Text = _session.InTransaction ? Ui.T("Tx Manual") : Ui.T("Tx Auto");
+        ToolTip.SetTip(_refresh, Ui.T("Reload Data"));
+        ToolTip.SetTip(_stop, Ui.T("Stop Reading"));
+        ToolTip.SetTip(_history, Ui.T("Where Order History"));
+        ToolTip.SetTip(_undo, Ui.T("Undo Cell Edits"));
+        ToolTip.SetTip(_redo, Ui.T("Redo Cell Edits"));
+        ToolTip.SetTip(_searchButton, Ui.T("Search Current Results"));
+        ToolTip.SetTip(_filterButton, Ui.T("Toggle Header Filter"));
+        SetTip(_ddlButton, Ui.T("View Table Ddl"));
+        ToolTip.SetTip(_showSql, Ui.T("View Executed Select"));
+        SetButtonText(_compare, Ui.T("Compare…"));
+        SetTip(_compare, Ui.T("Compare With Other Table"));
+        SetTip(_exportCsv, Ui.T("Export CSV"));
+        SetTip(_exportExcel, Ui.T("Export Excel Workbook"));
+        SetTip(_exportSql, Ui.T("Export Insert Statement"));
+    }
+
+    private static void SetTip(Button? button, string text)
+    {
+        if (button is not null)
+        {
+            ToolTip.SetTip(button, text);
+        }
+    }
+
+    private static void SetButtonText(Button? button, string text)
+    {
+        if (button is null)
+        {
+            return;
+        }
+
+        if (button.Content is TextBlock block)
+        {
+            block.Text = text;
+        }
+        else
+        {
+            button.Content = text;
+        }
     }
 
     /// <summary>自检回读：查看 SQL 按钮文案。</summary>
@@ -86,5 +129,17 @@ internal sealed partial class TableDocument : UserControl
 
     /// <summary>自检回读：回滚事务按钮文案。</summary>
     internal string RollbackTxButtonForTest => _txRollback.Content?.ToString() ?? string.Empty;
+
+    /// <summary>自检回读：比较按钮文案。</summary>
+    internal string CompareButtonForTest => _compare?.Content?.ToString() ?? string.Empty;
+
+    /// <summary>自检回读：Tx 状态标签文案。</summary>
+    internal string TxLabelForTest => _txLabel.Text ?? string.Empty;
+
+    /// <summary>自检回读：WHERE 输入框占位符。</summary>
+    internal string WherePlaceholderForTest => _where.PlaceholderText;
+
+    /// <summary>自检回读：刷新按钮 ToolTip。</summary>
+    internal string ReloadToolTipForTest => ToolTip.GetTip(_refresh)?.ToString() ?? string.Empty;
 
 }

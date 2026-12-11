@@ -269,7 +269,7 @@
 ### 11.5 五期门禁实测（2026-12-11）
 
 - Release 构建：0 错误、0 警告。
-- `dotnet test`（Release 全量）：**1512** 通过、0 失败、0 跳过（基线 1507，加本批 5 条）。分工程：Architecture 12、Sql.Structure 62、Core 711、Contract 50、SqlServer 24、MySql 25、Ui 267、Headless 361。
+- `dotnet test`（Release 全量）：**1516** 通过、0 失败、0 跳过（基线 1507，加本批 5 条；合并 #283 i18n 第二批 4 条后实测 1516）。分工程：Architecture 12、Sql.Structure 62、Core 711、Contract 50、SqlServer 24、MySql 25、Ui 267、Headless 365。
 - `dotnet format --verify-no-changes`（不带 `--nologo`）：退出码 0。
 - `tools/check-encoding.ps1`（pwsh）：退出码 0，0 条违规。
 - `tools/audit-i18n-keys.ps1`：差集 0，resx / g.cs 同步。
