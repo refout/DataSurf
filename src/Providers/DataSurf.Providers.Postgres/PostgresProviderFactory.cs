@@ -9,6 +9,7 @@ namespace DataSurf.Providers.Postgres;
 /// <summary>PostgreSQL 的 provider 入口；目录与对象定义查询集中在本文件，Desktop 层不出现 PG 方言 SQL。</summary>
 public sealed class PostgresProviderFactory : RelationalProviderFactory
 {
+    /// <summary>PostgreSQL provider 的静态描述：标识、显示名与已声明的能力位。</summary>
     public static readonly ProviderDescriptor PostgresDescriptor = new(
         "postgres",
         "PostgreSQL",
@@ -17,8 +18,10 @@ public sealed class PostgresProviderFactory : RelationalProviderFactory
         Capabilities.Metrics | Capabilities.SqlFacts | Capabilities.SchemaEdit | Capabilities.BulkWrite |
         Capabilities.SampleValues | Capabilities.SessionMonitor);
 
+    /// <inheritdoc />
     public override ProviderDescriptor Descriptor => PostgresDescriptor;
 
+    /// <inheritdoc />
     protected override DbConnection CreateConnection(string connectionString) =>
         new NpgsqlConnection(connectionString);
 
@@ -64,6 +67,7 @@ public sealed class PostgresProviderFactory : RelationalProviderFactory
         return builder.ConnectionString;
     }
 
+    /// <inheritdoc />
     protected override DbConnection CreateConnection(ConnectionProfile profile) =>
         new NpgsqlConnection(BuildConnectionString(profile));
 
@@ -75,9 +79,11 @@ public sealed class PostgresProviderFactory : RelationalProviderFactory
         }
     }
 
+    /// <inheritdoc />
     protected override IDbSession CreateSession(DbConnection connection, bool readOnly) =>
         new PostgresSession((NpgsqlConnection)connection, readOnly);
 
+    /// <inheritdoc />
     protected override async Task EnforceReadOnlyAsync(DbConnection connection, CancellationToken cancellationToken)
     {
         await using var command = connection.CreateCommand();
@@ -85,6 +91,7 @@ public sealed class PostgresProviderFactory : RelationalProviderFactory
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
+    /// <inheritdoc />
     protected override ProviderException TranslateOpen(DbException exception) =>
         exception is NpgsqlException { InnerException: TimeoutException }
             ? new ProviderException(ProviderErrorKind.Unreachable, "连接超时，检查地址与网络", exception)
