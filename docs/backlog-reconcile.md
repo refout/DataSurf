@@ -23,7 +23,7 @@
 | --- | --- | --- | --- |
 | ARC-4 架构守卫 / 目录超标 | 已完成，可销账 | **已完成** | 三处顶层 `.cs` 计数在阈值内，ARC-4 三条已从 `dirs-allowed-over-limit.txt` 移出；全仓无悬空 using。架构守卫后续由 #242 i18n 对账守卫、#236 编码守卫延续。落点 `tests/DataSurf.Architecture.Tests/DirectorySizeGuardTests.cs:11`；台账 `remaining-work.md:18`。 |
 | D21 WHERE 字段与本地搜索框补全 | 4 完成 / 1 部分 / 1 未做 | **部分完成** | 已落地：ORDER BY 内联输入、Enter 生效、清除、逗号叠加；WHERE 内联条补全已接 `SqlInlineAssistant`（`src/DataSurf.Desktop/Schema/Editor/Table/TableDocument.cs:90-91`）；结果网格本地筛选框列名补全见 P2-11（#257）；条件对话框值框列名补全本批落地（`src/DataSurf.Desktop/Grid/Filtering/GridCriteriaDialog.cs`，复用 `FilterCompletionBox`，5 条无头断言，见 `docs/d21-condition-dialog-completion.md`）。**剩余**：多列表达式语法、AND/OR 组合、会话历史与单元格值样本候选未做。 |
-| CONSOLE-FINISH（#41 收尾合并） | 功能 6/6，证据 0/33，不能销账 | **部分完成** | 六项生产代码与自检钩子齐备、非常量打点。**剩余**：`artifacts/ui-console-finish/` 入库仍仅 `console-finish-evidence.md`（`git ls-files` 实证），33 张截图与 `plan-parse.log` 全仓零命中；需重跑 `DS_UI_CONSOLEFIN=1` 出图入库，日志按路径加 `.gitignore` 例外或 `git add -f`。 |
+| CONSOLE-FINISH（#41 收尾合并） | 功能 6/6，证据 0/33，不能销账 | **部分完成** | 六项生产代码与自检钩子齐备、非常量打点。2026-12-11 重生成入库 9 张帧 + `plan-parse.log`（四库节点 5/6/2/4，`plan_tree=17`，对比度 5.13，明细 `docs/p28-console-finish.md`、`artifacts/ui-console-finish/`）；`.gitignore` 全局 `*.log` 已收窄，`artifacts/**` 取证产物默认可入库。**剩余**：`final-shell.png` 主窗结果网格重跑帧未单独采集；旧口径「33 张」差额帧现有门控无法追溯复现，未伪造。 |
 | THEME-EDIT 主题编辑验收链 | 代码与产物在，验收链不完整，不能全额销账 | **部分完成** | 材质策略、编辑器外观、语言事件已真实接线；`artifacts/theme-edit/` 入库 58 张 PNG。**断言已加固（本批）**：自检 7 条底板改 token ARGB 对照、编辑器 6 项读消费侧真实属性、语言 2 帧断 resx 等值，另补 12 条无头断言（见 `docs/p29-assertions.md`）。**剩余**：帧矩阵采集缺口——深色 100%（system/solid）、150/200（mica/acrylic/solid）、深色 150/200、语言同帧对照，归采集线；行号栏底色 / 选区画笔未直读。落点 `DataSurf.Desktop.SelfChecks/Shell/ThemeEditSelfCheck.cs`、`tests/DataSurf.Ui.Headless.Tests/ThemeEditAssertionHeadlessTests.cs`。 |
 | VISUAL-AUDIT 视觉审计 | 不能销账 | **部分完成** | `ui-parity-plan.md` §5 实测列仍「待采集 / 待复测」；交互态按 §5.6 口径 PASS 18 / FAIL 0 / 未验证 9。菜单勾选态条目级对勾墨框已离屏闭环（U2，9×6 px，明细 `docs/menu-check-ink.md`）。**剩余**：DataGrip 桌面对照像素（本环境未装 DataGrip，子代理无输入注入通道）；125% 档主窗 / 设置页 / 弹窗帧；9 条指针交互态人工开窗复核；菜单弹出层容器与真实窗帧前景墨色（并入 U1 / U12）。 |
 
@@ -55,7 +55,7 @@
 | P2-5 深色 150/200 不全 | 设置页两页有高缩放，深色主窗缺 | **部分完成** | `ui-settings/` 内 appearance、keymap 两页已有浅深 150/200；`parity-diff/` 高缩放仅 light 150/200（`r8-zoom-light-150/200.png`）。**剩余**：深色主窗 150/200 帧缺；data-sources / diagnostics / editor / grid-export / sql-execution 其余 5 个设置页 150/200 缺；深色下不残留黑图标需复核。 |
 | P2-6 错误态只有一维 | 仅一张深色 100% | **部分完成** | 现已有四方言浅色连接失败帧 `error-mysql-light` / `error-postgres-light` / `error-sqlite-light` / `error-sqlserver-light`；深色仍仅 `test-failure-dark-100.png` 一张。**剩余**：浅色其它缩放档、网格与编辑器错误态覆盖仍缺；错误态需给人话提示 + 可点处理入口，原文不被吞。 |
 | P2-7 token 与批次设计值打架 | 间距 / 高度两套数值并存，未裁决 | **部分完成** | 图标已收口 16px（#228）。**剩余**：源码 `Tokens.cs` 间距 `BlockGap=24`（`:87`）未进 `ui-tokens.md:39` 允许值（2/4/6/8/12/16）；高度 `ToolbarRowHeight=32`（`:59`）未进 `ui-tokens.md:40` 允许值（24/26/28/30）。两套数值仍未裁决对齐，本批未改 token 取值。 |
-| P2-8 CONSOLE-FINISH 取证产物未入库 | 仅证据 md，33 张截图零命中 | **未开始** | 与 §2 CONSOLE-FINISH 同一项；`git ls-files artifacts/ui-console-finish` 仅 `console-finish-evidence.md`，磁盘无 console-finish PNG、无 `plan-parse.log`；现存 `*.log` 均为早年 `git add -f` 强制入库，新日志默认仍被 `.gitignore:6` 忽略。 |
+| P2-8 CONSOLE-FINISH 取证产物未入库 | 仅证据 md，33 张截图零命中 | **部分完成** | 与 §2 CONSOLE-FINISH 同一项。2026-12-11 重跑 `DS_UI_CONSOLEFIN=1`：9 张帧（四库计划帧 + 5 场景帧）与 `plan-parse.log` 已入库；`.gitignore` 全局 `*.log` 收窄为根/`tools/` 临时日志，`artifacts/**` 证据产物白名单例外并重新排除 bin/obj/*.user 与本地备份，探针实测通过（`docs/p28-console-finish.md` §4）。**剩余**：`final-shell.png` 主窗网格重跑帧未采；旧「33 张」差额帧不可追溯。 |
 | P2-9 THEME-EDIT 断言与帧矩阵不足 | 断言缺、缺帧 | **部分完成** | 与 §2 THEME-EDIT 同一项；58 张 PNG 在。**断言部分已加固（本批）**：底板 7 条改 token ARGB 对照、编辑器 6 项读消费侧真实属性、语言 2 帧断 resx 等值，12 条无头断言（`docs/p29-assertions.md`）；实测画刷与登记 token 一致，未发现实现与 token 偏差。**剩余**：帧矩阵采集缺口（深色 100% system/solid、150/200 mica/acrylic/solid、深色 150/200、语言同帧对照）归采集线；行号栏底色 / 选区画笔未直读。落点 `ThemeEditSelfCheck.cs`、`ThemeEditAssertionHeadlessTests.cs`。 |
 | P2-10 语言热刷新鲜有订阅者 | 订阅点仅 1 处 | **部分完成** | 本批在 `OnLanguageChanged` 收口刷新空态三处、查询页签标题前缀、History/Audit/Outline 三工具窗标题，并补 3 条无头断言；订阅跟随窗口生命周期，关闭即退订。后续批（本批）已把 Object/QuickDoc 副标题与按钮、表文档按钮抽 resx 并热刷新，新增 10 键、4 条无头断言，见 `docs/i18n-hardcoded-debt.md`。**剩余**：树分组标签（未连库不渲染、无头不可回读）；网格列头是结果集数据不译；固化列头现状无静态文案；ObjectPanel DDL 按钮/选项标签/页签/内文、QuickDoc 分区标题与内文、TableDocument 历史条目/Tx 标签/summary 状态文案与 ToolTip 仍未抽。P2-10 落点清单见 `docs/p210-i18n-hot-refresh.md`，三处按钮/副标题依据见 `docs/i18n-hardcoded-debt.md`。 |
 | P2-11 结果网格本地筛选框补全 | 0 条补全断言 | **部分完成** | `TableDocument.cs:41,137-154` 筛选框已接当前结果集列名前缀补全，复用既有 `CompletionAcceptPolicy` / `CompletionSelection` / `CompletionInsertSuffix`；Enter/Tab 接受写回、Esc 关闭保留已键入文本；0 列或单列不出浮层；6 条无头断言（候选集 / Enter / Tab / Esc / 单列 / 空结果）。**剩余**：多列表达式语法、AND/OR 组合条件、筛选框会话历史、单元格值样本候选未做；未覆盖项见 `docs/p211-grid-filter-completion.md` §5。 |
@@ -88,8 +88,8 @@
 | 判定档 | remaining-work 条目 | ui-parity-plan 缺口段 | 合计 |
 | --- | --- | --- | --- |
 | 已完成 | 11（ARC-4、P1-1、P1-2、P1-3、P1-4、P3-1、P3-2、P3-3、P3-5、P3-6、P3-7） | 0 | **11** |
-| 部分完成 | 15（D21、CONSOLE-FINISH、THEME-EDIT、VISUAL-AUDIT、P1-5、P2-2、P2-3、P2-4、P2-5、P2-6、P2-7、P2-9、P2-10、P2-11、P3-4） | 3（§5.2、§5.4、§5.5） | **18** |
-| 未开始 | 4（P0-1、P0-2、P2-1、P2-8） | 2（§5.1、§5.3） | **6** |
+| 部分完成 | 16（D21、CONSOLE-FINISH、THEME-EDIT、VISUAL-AUDIT、P1-5、P2-2、P2-3、P2-4、P2-5、P2-6、P2-7、P2-8、P2-9、P2-10、P2-11、P3-4） | 3（§5.2、§5.4、§5.5） | **19** |
+| 未开始 | 3（P0-1、P0-2、P2-1） | 2（§5.1、§5.3） | **5** |
 | 口径已变更 | 0 | 1（§9.4 90 档注释） | **1** |
 
 > 说明：CONSOLE-FINISH / THEME-EDIT 在 remaining-work §2 与 P2-8 / P2-9 是同一项的两处记录，上表按条目去重计数，不重复累加。
