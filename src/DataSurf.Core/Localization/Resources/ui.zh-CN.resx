@@ -4572,4 +4572,262 @@
   <data name="View SQL">
     <value>查看 SQL</value>
   </data>
+  <data name="Columns">
+    <value>列</value>
+  </data>
+  <data name="Privileges">
+    <value>权限</value>
+  </data>
+  <data name="Dependencies">
+    <value>依赖</value>
+  </data>
+  <data name="New Tab">
+    <value>新标签页</value>
+  </data>
+  <data name="Regenerate">
+    <value>重新生成</value>
+  </data>
+  <data name="Include Schema">
+    <value>带 schema</value>
+  </data>
+  <data name="Quote Identifiers">
+    <value>引号</value>
+  </data>
+  <data name="Include Comments">
+    <value>注释</value>
+  </data>
+  <data name="Include Indexes">
+    <value>索引</value>
+  </data>
+  <data name="Reset Options">
+    <value>重置选项</value>
+  </data>
+  <data name="Hide Options">
+    <value>隐藏选项</value>
+  </data>
+  <data name="Toggle Options">
+    <value>切换选项</value>
+  </data>
+  <data name="Definition Copied">
+    <value>已复制定义</value>
+  </data>
+  <data name="Save Definition">
+    <value>保存定义</value>
+  </data>
+  <data name="Definition Saved">
+    <value>已保存：{0}</value>
+  </data>
+  <data name="Loading Columns…">
+    <value>读取列定义…</value>
+  </data>
+  <data name="No Readable Columns">
+    <value>没有可读的列</value>
+  </data>
+  <data name="Reading…">
+    <value>读取中…</value>
+  </data>
+  <data name="Definition Rebuilt">
+    <value>由结构重建，可能与原定义不同</value>
+  </data>
+  <data name="Privilege Required">
+    <value>需要：该对象的查看定义权限（表/视图的 SELECT 或属主权限）</value>
+  </data>
+  <data name="No Table Privilege View">
+    <value>该对象没有表级权限视图。</value>
+  </data>
+  <data name="Owner">
+    <value>所有者  {0}</value>
+  </data>
+  <data name="No Explicit Grants">
+    <value>没有显式授权</value>
+  </data>
+  <data name="Grantable">
+    <value>（可转授）</value>
+  </data>
+  <data name="No Dependency View">
+    <value>该对象没有依赖视图。</value>
+  </data>
+  <data name="Dependency Catalog Unsupported">
+    <value>当前连接（{0}）不支持依赖目录查询。</value>
+  </data>
+  <data name="No Dependents">
+    <value>没有依赖此对象的视图或外键。</value>
+  </data>
+  <data name="Comment">
+    <value>注释</value>
+  </data>
+  <data name="No Table Comment">
+    <value>这张表与它的列都没有注释</value>
+  </data>
+  <data name="Engine No Comment">
+    <value>该引擎不提供注释</value>
+  </data>
+  <data name="Columns Count">
+    <value>列 · {0}</value>
+  </data>
+  <data name="No Columns Read">
+    <value>没有读到列</value>
+  </data>
+  <data name="References">
+    <value>引用</value>
+  </data>
+  <data name="No Foreign Keys">
+    <value>没有外键</value>
+  </data>
+  <data name="Column Not Found">
+    <value>表 {0} 里没有列 {1}</value>
+  </data>
+  <data name="Constraints">
+    <value>约束</value>
+  </data>
+  <data name="Nullable">
+    <value>可空</value>
+  </data>
+  <data name="NotNull">
+    <value>不可空</value>
+  </data>
+  <data name="Primary Key">
+    <value>主键</value>
+  </data>
+  <data name="Default Value">
+    <value>默认 {0}</value>
+  </data>
+  <data name="No Column Comment">
+    <value>这一列没有注释</value>
+  </data>
+  <data name="No Column Foreign Key">
+    <value>这一列没有外键</value>
+  </data>
+  <data name="Default Value Inline">
+    <value>· 默认 {0}</value>
+  </data>
+  <data name="Where Placeholder">
+    <value>筛选条件</value>
+  </data>
+  <data name="Order Placeholder">
+    <value>排序列</value>
+  </data>
+  <data name="Reload Data">
+    <value>重新载入数据</value>
+  </data>
+  <data name="Stop Reading">
+    <value>停止当前读取</value>
+  </data>
+  <data name="Where Order History">
+    <value>这张表的 WHERE / ORDER BY 历史</value>
+  </data>
+  <data name="Undo Cell Edits">
+    <value>撤销未提交的单元格改动</value>
+  </data>
+  <data name="Redo Cell Edits">
+    <value>重做未提交的单元格改动</value>
+  </data>
+  <data name="Search Current Results">
+    <value>搜索当前结果</value>
+  </data>
+  <data name="Toggle Header Filter">
+    <value>启用/停用表头本地筛选</value>
+  </data>
+  <data name="View Table Ddl">
+    <value>查看这张表的 DDL</value>
+  </data>
+  <data name="View Executed Select">
+    <value>查看当前页实际执行的 SELECT，含筛选、排序与分页</value>
+  </data>
+  <data name="Table Data Query">
+    <value>表数据查询 · {0}</value>
+  </data>
+  <data name="No Query Executed">
+    <value>还没有执行过查询</value>
+  </data>
+  <data name="Compare…">
+    <value>比较…</value>
+  </data>
+  <data name="Compare With Other Table">
+    <value>与另一张表比较内容</value>
+  </data>
+  <data name="Export Excel Workbook">
+    <value>导出为 Excel 工作簿</value>
+  </data>
+  <data name="Export Insert Statement">
+    <value>导出为 INSERT 语句</value>
+  </data>
+  <data name="No History Entries">
+    <value>还没有历史条件</value>
+  </data>
+  <data name="All Rows">
+    <value>全部行</value>
+  </data>
+  <data name="Tx Auto">
+    <value>Tx: 自动</value>
+  </data>
+  <data name="Tx Manual">
+    <value>Tx: 手动</value>
+  </data>
+  <data name="Tx Tooltip">
+    <value>点一下开始事务；手动后可用右侧按钮提交或回滚</value>
+  </data>
+  <data name="Already In Manual Transaction">
+    <value>已在手动事务里，用“提交事务”或“回滚事务”结束</value>
+  </data>
+  <data name="Transaction Started">
+    <value>已开始事务：之后的改动在提交前不落库</value>
+  </data>
+  <data name="Begin Transaction Failed">
+    <value>开始事务失败：{0}</value>
+  </data>
+  <data name="Transaction Committed">
+    <value>事务已提交</value>
+  </data>
+  <data name="Transaction Rolled Back">
+    <value>事务已回滚</value>
+  </data>
+  <data name="Transaction Commit Failed">
+    <value>提交事务失败：{0}</value>
+  </data>
+  <data name="Transaction Rollback Failed">
+    <value>回滚事务失败：{0}</value>
+  </data>
+  <data name="Loading…">
+    <value>载入中…</value>
+  </data>
+  <data name="Read Cancelled">
+    <value>已取消读取</value>
+  </data>
+  <data name="Table Not Loaded">
+    <value>表还没有加载</value>
+  </data>
+  <data name="New Table">
+    <value>新建表</value>
+  </data>
+  <data name="Modify Table">
+    <value>修改表</value>
+  </data>
+  <data name="Load Structure Failed">
+    <value>读取结构失败：{0}</value>
+  </data>
+  <data name="ReadOnly Blocked">
+    <value>当前连接是只读的，不能执行结构变更</value>
+  </data>
+  <data name="Untitled">
+    <value>（未命名）</value>
+  </data>
+  <data name="Add Object">
+    <value>添加对象</value>
+  </data>
+  <data name="Revert All Changes">
+    <value>撤销全部改动</value>
+  </data>
+  <data name="Apply Structure Changes">
+    <value>应用结构变更</value>
+  </data>
+  <data name="Preview">
+    <value>预览</value>
+  </data>
+  <data name="Toggle Preview">
+    <value>折叠/展开预览</value>
+  </data>
+  <data name="Open In Console">
+    <value>在查询控制台中打开</value>
+  </data>
 </root>
