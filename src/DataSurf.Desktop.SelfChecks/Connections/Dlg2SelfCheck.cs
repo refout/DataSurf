@@ -316,7 +316,10 @@ internal static class Dlg2SelfCheck
                 dialog.PrefillProbeForTest("10.0.0.10", "54321", "datasurf_probe", "postgres", "wrong-password-dlg2");
             }
 
-            await dialog.RunTestConnectionForTestAsync();
+            var failure = await dialog.RunTestConnectionForTestAsync();
+            // 取证用：离屏 RTB 捕不到 Flyout 弹窗，把错误文案写到内联错误区入帧；仅自检链路调用。
+            dialog.ShowInlineErrorForTest(failure.Error ?? "未知连接错误");
+            Console.WriteLine("DLG2 failure error=" + failure.Error);
         }
         else if (state.StartsWith("focus:", StringComparison.OrdinalIgnoreCase))
         {

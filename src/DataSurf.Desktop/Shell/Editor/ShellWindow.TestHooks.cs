@@ -412,6 +412,19 @@ internal sealed partial class ShellWindow
     internal int ErrorDiagnosticCountForTest =>
         _overlay.CurrentDiagnostics.Count(static diagnostic => diagnostic.Severity == SqlDiagnosticSeverity.Error);
 
+    /// <summary>自检用：显示第一条诊断提示气泡，便于编辑器错误态入帧。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ShowFirstDiagnosticTipForTest() => _overlay.ShowFirst();
+
+    /// <summary>自检用：返回第一条错误诊断文案（无则为空串）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string FirstErrorDiagnosticMessageForTest()
+    {
+        var first = _overlay.CurrentDiagnostics
+            .FirstOrDefault(static diagnostic => diagnostic.Severity == SqlDiagnosticSeverity.Error);
+        return first?.Message ?? string.Empty;
+    }
+
     /// <summary>自检用：把第一条带建议的诊断就地改掉，返回改完的 SQL。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal string ApplyFirstSuggestionForTest()

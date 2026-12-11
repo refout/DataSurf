@@ -424,4 +424,8 @@ internal sealed partial class ShellWindow
 
     internal string StatusText => _status.Text ?? string.Empty;
 
+    /// <summary>自检用：回读状态栏当前文案。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string StatusTextForTest => StatusText;
+
 }
