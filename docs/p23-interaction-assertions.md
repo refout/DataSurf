@@ -54,6 +54,6 @@
 ## 6. 门禁结果
 
 - Release 构建：0 错误 0 警告。
-- 全量测试：1419 通过 / 0 失败 / 0 跳过（基线 1411，本批新增 8 条无头 Fact）。
+- 全量测试：1428 通过 / 0 失败 / 0 跳过（本批分支基线 1411，新增 8 条无头 Fact；合并 #263/#264 后合并树为 1428）。
 - `dotnet format DataSurf.slnx --verify-no-changes`：退出 0。
 - `tools/check-encoding.ps1`：0 违规。
