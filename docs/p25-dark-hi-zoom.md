@@ -3,7 +3,7 @@
 ## 1. 任务与基线
 
 - 任务：收口 P2-5「深色 150/200 不全」——补深色主窗高缩放档帧，以及设置五页深色 150/200 帧。
-- 基线：`origin/main` `8042e45`；合并上游 `41fb91b`（#271 缩放作用域边界断言）。
+- 基线：`origin/main` `8042e45`；合并上游 `41fb91b`（#271 缩放作用域边界断言）与 `65873b7`（#272 落盘根隔离）。
 - 工作树：`DataSurf-wt2/p25-dark-hi`；分支 `evidence/p25-dark-hi-zoom`。
 - 复用链路：`artifacts/zoom-125/`（#268）采集 / 量测口径；主窗走 `DS_UI_SMOKE2` sqlite 链，设置页走 `DS_UI_SETTINGS1` 链。未另造 UI 组合。
 
@@ -65,7 +65,7 @@
 ## 6. 门禁结果（合并 #271 后实测）
 
 - Release 构建：0 错 0 警。
-- `dotnet test DataSurf.slnx -c Release`：1449 通过 / 0 失败 / 0 跳过。
+- `dotnet test DataSurf.slnx -c Release`：1453 通过 / 0 失败 / 0 跳过。
 - `dotnet format DataSurf.slnx --verify-no-changes`：exit 0。
 - `pwsh tools/check-encoding.ps1`：0 违规，exit 0。
 
