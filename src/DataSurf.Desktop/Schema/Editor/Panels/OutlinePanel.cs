@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DataSurf.Desktop.Localization;
 using DataSurf.Sql.Structure;
 
 namespace DataSurf.Desktop.Schema.Editor.Panels;
@@ -14,11 +15,12 @@ internal sealed class OutlinePanel : Border
     private readonly ListBox _list = new() { Background = Brushes.Transparent };
     private readonly TextBlock _empty = new()
     {
-        Text = "编辑器里还没有语句",
+        Text = Ui.T("Outline Empty"),
         FontSize = 12,
         Foreground = Palette.Muted,
         Margin = new Thickness(12, 8),
     };
+    private readonly TextBlock _title = new();
 
     private readonly Action<int, int> _jump;
     private IReadOnlyList<OutlineRow> _rows = Array.Empty<OutlineRow>();
@@ -35,14 +37,11 @@ internal sealed class OutlinePanel : Border
         BorderBrush = Palette.Border;
         BorderThickness = new Thickness(1, 0, 0, 0);
 
-        var title = new TextBlock
-        {
-            Text = "大纲",
-            FontSize = 12,
-            FontWeight = FontWeight.SemiBold,
-            Foreground = Palette.TextStrong,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
+        _title.Text = Ui.T("Outline");
+        _title.FontSize = 12;
+        _title.FontWeight = FontWeight.SemiBold;
+        _title.Foreground = Palette.TextStrong;
+        _title.VerticalAlignment = VerticalAlignment.Center;
 
         var close = new Button
         {
@@ -57,7 +56,7 @@ internal sealed class OutlinePanel : Border
             Margin = new Thickness(12, 0, 6, 0),
             LastChildFill = false,
         };
-        header.Children.Add(title);
+        header.Children.Add(_title);
         DockPanel.SetDock(close, Dock.Right);
         header.Children.Add(close);
 
@@ -151,4 +150,14 @@ internal sealed class OutlinePanel : Border
     }
 
     public int Count => _rows.Count;
+
+    /// <summary>切语言后重设标题与空态文案。</summary>
+    internal void RefreshLanguage()
+    {
+        _title.Text = Ui.T("Outline");
+        _empty.Text = Ui.T("Outline Empty");
+    }
+
+    /// <summary>自检回读：面板标题当前文案。</summary>
+    internal string TitleForTest => _title.Text ?? string.Empty;
 }

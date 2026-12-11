@@ -1514,6 +1514,11 @@ internal static partial class I18nResources
             ["Diagnostics Export"] = "Diagnostics export",
             ["Export Diagnostics…"] = "Export diagnostics bundle…",
             ["Reset Directory"] = "Reset",
+            ["Empty State Title"] = "No open query",
+            ["Empty State Hint"] = "Double-click a table on the left to view data, or create a new query",
+            ["New Query"] = "New Query",
+            ["Outline"] = "Outline",
+            ["Outline Empty"] = "No statements in the editor",
         };
 
     /// <summary>ZhCn 静态资源字典；运行时零反射。</summary>
@@ -3022,6 +3027,11 @@ internal static partial class I18nResources
             ["Diagnostics Export"] = "诊断信息导出",
             ["Export Diagnostics…"] = "导出诊断信息包…",
             ["Reset Directory"] = "重置",
+            ["Empty State Title"] = "没有打开的查询",
+            ["Empty State Hint"] = "从左侧双击表看数据，或新建一个查询页",
+            ["New Query"] = "新建查询",
+            ["Outline"] = "大纲",
+            ["Outline Empty"] = "编辑器里还没有语句",
         };
 }
 

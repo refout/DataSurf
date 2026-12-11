@@ -114,6 +114,30 @@ internal sealed partial class ShellWindow
     // 仅供测试/自检使用：产品代码不得调用。
     internal string ActiveQueryTitleForTest => _activeQuery?.Title ?? string.Empty;
 
+    /// <summary>自检回读：空态标题当前文案。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string EmptyStateTitleForTest => _emptyTitle?.Text ?? string.Empty;
+
+    /// <summary>自检回读：空态提示当前文案。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string EmptyStateHintForTest => _emptyHint?.Text ?? string.Empty;
+
+    /// <summary>自检回读：空态新建按钮当前文案。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string EmptyStateNewForTest => _emptyNew?.Content as string ?? string.Empty;
+
+    /// <summary>自检回读：历史面板标题当前文案。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string HistoryPanelTitleForTest => _historyPanel.TitleForTest;
+
+    /// <summary>自检回读：审计面板标题当前文案。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string AuditPanelTitleForTest => _auditPanel.TitleForTest;
+
+    /// <summary>自检回读：大纲面板标题当前文案。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string OutlineTitleForTest => _outline.TitleForTest;
+
     /// <summary>自检回读：当前编辑器文本。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal string ActiveQueryTextForTest => _editor.Text ?? string.Empty;
