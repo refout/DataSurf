@@ -1,0 +1,65 @@
+# D21 条件对话框列名补全（2026-12-11）
+
+- 基线：`origin/main` = `84e2bbd`（#260 已合）
+- 范围：结果集列头「编辑条件」对话框（`GridCriteriaDialog`）值框接入既有通用补全框 `FilterCompletionBox`，作为结构树过滤框、结果网格筛选框之后的第三个补全入口。
+- 对账口径：`docs/backlog-reconcile.md` D21 原判「部分完成」——WHERE 内联条已接 `SqlInlineAssistant`、结果网格本地筛选框补全已由 P2-11（#257）落地；条件对话框值框当时仍是裸 `TextBox`，无候选。
+
+## 1. 改前现状
+
+落点：`src/DataSurf.Desktop/Grid/Filtering/GridCriteriaDialog.cs`。
+
+- 对话框由运算符 `ComboBox` 与值输入 `TextBox`（`_value`）组成；目标列名由列头固定传入（`_column`），对话框内不可改列。
+- 值框没有候选来源、没有候选浮层、没有接受 / 关闭交互，也没有对应的无头断言。
+
+## 2. 实现
+
+### 2.1 复用既有通用补全框，不自造控件体系
+
+值框复用 `Schema/Tree/Completion/FilterCompletionBox.cs`，内部继续沿用既有判据，不另起一套补全引擎：
+
+- 按键处置：`CompletionAcceptPolicy`（Enter / Tab 接受、仅关闭、原样放行）；
+- 选中移动：`CompletionSelection`（首项、末项、上下移动、Home / End）；
+- 插入后缀：`CompletionInsertSuffix`（列名类不带函数括号后缀）。
+
+### 2.2 对话框接线
+
+- `_value` 类型由 `TextBox` 改为 `FilterCompletionBox`；`ShowAsync` 新增 `columns` 形参，调用方 `ResultGridView.EditFilterCriteriaAsync()` 传入 `ColumnNames.ToArray()`。
+- 候选源接当前结果集列名；结果集为空（0 列）或只剩单列（1 列）时返回空集合，浮层不弹出。
+- Enter / Tab 接受当前候选并把列名写回值框；Esc 关闭浮层，保留已键入的前缀文本。
+- 浮层关闭时回车经 `FilterCompletionBox` 新增的 `EnterPressed` 事件走默认确认（`Confirm`），与原裸 `TextBox` 的 `IsDefault` 行为一致；浮层打开时回车只接受候选，不触发对话框确认。
+
+### 2.3 改动文件
+
+| 文件 | 改动 |
+| --- | --- |
+| `src/DataSurf.Desktop/Grid/Filtering/GridCriteriaDialog.cs` | 值框换用 `FilterCompletionBox`；候选源接结果集列名；0 / 1 列不出浮层；构造器放宽为 `internal` 供无头装配；`EnterPressed` 走默认确认 |
+| `src/DataSurf.Desktop/Schema/Tree/Completion/FilterCompletionBox.cs` | 新增 `EnterPressed` 事件：浮层关闭回车时触发，供对话框类外壳走默认确认，不吞默认按钮 |
+| `src/DataSurf.Desktop/Grid/View/ResultGridView.P3.cs` | `EditFilterCriteriaAsync` 把 `ColumnNames.ToArray()` 传入条件对话框 |
+| `tests/DataSurf.Ui.Headless.Tests/GridCriteriaCompletionHeadlessTests.cs` | 新增：条件对话框值框补全无头断言 |
+
+## 3. 无头断言
+
+测试工程：`tests/DataSurf.Ui.Headless.Tests`，会话与布局触发沿用既有网格 / 树补全测试套路。本批新增 5 条：
+
+| # | 测试方法 | 场景 | 断言 |
+| --- | --- | --- | --- |
+| 1 | `TypingPrefix_OpensCompletionWithMatchingColumnNames` | 列名 `id / name / email`，键入前缀 `em` | 浮层打开；候选 1 条；候选文本恰为 `email`（候选集内容断言） |
+| 2 | `EnterAcceptsSelectedCandidate_ReplacesPrefixAndCloses` | 列名 `id / name`，键入 `i` 后按 Enter | 接受前浮层打开；写回文本为 `id`；浮层关闭 |
+| 3 | `EscapeClosesPopup_KeepsTypedText` | 列名 `id / name`，键入 `n` 后按 Esc | 关闭前浮层打开；关闭后浮层关闭；已键入文本 `n` 保留 |
+| 4 | `SingleColumnSource_DoesNotOpenCompletion` | 候选源仅 1 列，键入字符 | 浮层不打开；候选数 0 |
+| 5 | `EmptyColumnSource_DoesNotOpenCompletion` | 空结果集（0 列）键入字符 | 浮层不打开；候选数 0 |
+
+## 4. 门禁实测（2026-12-11）
+
+- Release 构建：0 错误、0 警告。
+- `dotnet test`（Release 全量）：1416 通过、0 失败、0 跳过（基线 1411，加本批 5 条；其中 `DataSurf.Ui.Headless.Tests` 290 条，含本批新增 5 条）。
+- `dotnet format --verify-no-changes`：退出码 0。
+- `tools/check-encoding.ps1`（pwsh）：退出码 0，0 条违规。
+
+## 5. 未覆盖项（如实登记）
+
+- **多列表达式语法未实现**：候选只给列名，不支持 `列 = 值`、比较符（`> / < / LIKE`）、引号转义等表达式写法；接受候选后写回的仍是裸列名。
+- **AND / OR 组合条件未实现**：不支持多条件拼接、括号与优先级；候选不参与条件组合。
+- **条件对话框未挂会话历史**：本批值框未接历史浮层，也不做历史候选补全。
+- **候选不含单元格值样本**：不统计常见值 / 样例值，不做值补全；补全范围仅限当前结果集列名。
+- **对话框内未提供列名下拉切换**：目标列由列头固定传入，本批未在对话框内做列名选择器。
