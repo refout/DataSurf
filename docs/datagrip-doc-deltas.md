@@ -160,7 +160,7 @@
 ### D18 结果工具窗快捷键口径错位
 
 - **文档说法**（`guided-tour-around-the-user-interface.html#tool-windows`）：To open the Database Output tool window, press Alt+8.
-- **我们现状**：Alt+8 绑定 `ActivateServicesToolWindow`（数据源 / Services 面板）；Alt+0 绑定 `ActivateRunToolWindow`（结果网格，即 Database Output 类比）`Shell/Chrome/ShellWindow.Keyboard.cs:75-82`；菜单文案「运行 / 结果 Alt+0」`Shell/ShellWindow.Menus.cs:771`。
+- **我们现状**：Alt+8 绑定 `ActivateServicesToolWindow`（数据源 / Services 面板）；Alt+0 绑定 `ActivateRunToolWindow`（结果网格，即 Database Output 类比）`Shell/Chrome/ShellWindow.Keyboard.cs:75-82`；菜单文案「运行 / 结果 Alt+0」`Shell/Chrome/ShellWindow.Menus.cs:771`。
 - **差异**：同一 Alt+8 在 DG 是结果窗，我方是 Services 窗；结果窗占用 Alt+0。工具窗快捷键映射与文档口径不一致。
 - **处置**：`待开窗核对后裁决`；若对齐 DG，需把结果窗改绑 Alt+8，Services 面板另择未占用快捷键，并同步菜单文案与台账 action 绑定记录。
 - **分类**：语义口径差异（快捷键映射，待裁决）。
