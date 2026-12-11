@@ -82,6 +82,10 @@ grep `ApplicationData` / `GetFolderPath` / `ui.json` / `settings.json` / `Specia
 | 6 | `DiagnosticsPackageExportStagesInTempAndLeavesAppDataUntouched` | `DataSurf.Core.Tests`（`DiagnosticsRootIsolationTests.cs`） | 导出到显式临时 zip；包内条目与路径一致；系统临时目录无残留 `datasurf-diag-*` 暂存目录；真实 `DataSurf` 根存在性与写入时间不变 |
 | 7 | `SaveAndLoadStayInTempRootNotAppData` | `DataSurf.Ui.Tests`（`SessionRecoveryIsolationTests.cs`） | 覆盖根后保存快照并读回标题/正文/光标；`recovery` 子目录下存在 `last-query.json`；真实 `recovery` 不变；临时目录清理 |
 
+### 4.2 第三批：解析纯化解锁偶发红（2026-12-11）
+
+> 第 6 条 `DiagnosticsPackageExportStagesInTempAndLeavesAppDataUntouched` 曾在 CI 干净 runner 偶发红：旧实现 `DataSurfRoot.ResolveRoot()` 内部 `EnsureCreated`，只读解析就在真实 `AppData\DataSurf` 建目录，真实根存在性 `false → true` 导致断言波动。本批拆成纯解析（不建目录、不写盘、不回环日志）+ 显式 `EnsureRoot`，并补回归锁 `DiagnosticsPackageExport_DoesNotCreateOrTouchRealAppData`（`DataRootPureResolveTests.cs`）。根因、拆法与 9 个调用点核对见 `docs/dataroot-pure-resolve.md`。
+
 ## 5. 门禁实测（2026-12-11）
 
 ### 5.0 第二批门禁

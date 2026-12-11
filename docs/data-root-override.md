@@ -23,15 +23,17 @@
 
 ## 3. 兜底行为
 
-环境变量取值按下表校验，任一不满足即**回退默认根**并记一条 `Log.Warn` 警告，不抛崩、不中断启动：
+环境变量取值按下表校验，任一不满足即**回退默认根**，不抛崩、不中断启动；纯解析路径不再回写 `Log.Warn` 警告，避免解析日志根与写日志互相回环：
 
 | 取值 | 处置 |
 | --- | --- |
-| 空串 / 纯空白 | 回退默认根，记「env-root-empty」 |
-| 含非法路径字符 | 回退默认根，记「env-root-invalid-chars」 |
-| 指向一个已存在的常规文件（非目录） | 回退默认根，记「env-root-is-file」 |
-| 路径解析抛异常 | 回退默认根，记「env-root-invalid」 |
-| 指向不存在的目录 | 视为有效根；解析时自动创建该目录（`Directory.CreateDirectory`） |
+| 空串 / 纯空白 | 回退默认根 |
+| 含非法路径字符 | 回退默认根 |
+| 指向一个已存在的常规文件（非目录） | 回退默认根 |
+| 路径解析抛异常 | 回退默认根 |
+| 指向不存在的目录 | 视为有效根；纯解析不建目录，写文件前由 `DataSurfRoot.EnsureRoot`（或各存储写路径内联 `Directory.CreateDirectory`）负责创建 |
+
+> 拆分口径见 `docs/dataroot-pure-resolve.md`：问路径不建目录，建目录只发生在真正写文件时。
 
 ## 4. 落盘范围核对
 
@@ -50,15 +52,15 @@
 | `SessionRecovery` | `recovery/` |
 | `CrashGuard` | `logs/`（崩溃补充日志） |
 
-## 5. 无头断言（7 条，`DataSurf.Core.Tests`）
+## 5. 无头断言（`DataSurf.Core.Tests`）
 
-测试文件：`tests/DataSurf.Core.Tests/DataRootOverrideTests.cs`。
+测试文件：`tests/DataSurf.Core.Tests/DataRootOverrideTests.cs`（下表 1–7；第 3 条已按纯解析口径改名）；纯解析 / 显式建目录的 4 条回归断言见 `tests/DataSurf.Core.Tests/DataRootPureResolveTests.cs`，口径见 `docs/dataroot-pure-resolve.md` §4。
 
 | # | 测试方法 | 场景 | 实测 |
 | --- | --- | --- | --- |
 | 1 | `NoOverrideAndNoEnv_ResolvesToDefaultAppData` | 未设环境变量且无 internal 覆盖 | 解析到 `%APPDATA%\DataSurf`（具体路径相等断言） |
 | 2 | `EnvRoot_IsResolvedAndUiJsonLandsInside` | 设了环境变量 | 解析到该路径；`ui.json` 落在其中 |
-| 3 | `EnvRoot_NonexistentDirectory_IsCreated` | 环境变量指向不存在的嵌套目录 | 目录自动创建；解析路径与之一致 |
+| 3 | `PureResolve_DoesNotCreateDirectory_ExplicitEnsureRootCreatesIt` | 环境变量指向不存在的嵌套目录 | 纯解析后目录不存在；显式 `EnsureRoot` 后才创建；解析路径与之一致 |
 | 4 | `InternalOverride_TakesPrecedenceOverEnv` | 两者都设 | 取 internal 覆盖根，环境变量被让位 |
 | 5 | `EndToEnd_EnvRootWriteReadback_LeavesRealAppDataUiJsonUntouched` | 设环境变量后写一份设置再读回 | 读回值一致；真实 `%APPDATA%\DataSurf\ui.json` 字节与 SHA 完全不变 |
 | 6 | `EmptyEnvRoot_FallsBackToDefault` | 空串环境变量 | 回退默认根 |
