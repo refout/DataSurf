@@ -22,12 +22,21 @@ public sealed class RedisProviderFactory : IProviderFactory
         "DBSIZE", "INFO"
     };
 
+    /// <summary>连接阶段等待上限（毫秒）；不可达时在该预算内快速失败。</summary>
+    public const int ConnectTimeoutMs = 5000;
+
+    private const int CommandTimeoutMs = 5000;
+    private const int ConnectRetryAttempts = 1;
+    private const int KeepAliveSeconds = 30;
+
     /// <inheritdoc />
     public ProviderDescriptor Descriptor => RedisDescriptor;
 
     /// <inheritdoc />
     public async Task<IDbSession> OpenAsync(ConnectionProfile profile, CancellationToken cancellationToken)
     {
+        cancellationToken.ThrowIfCancellationRequested();
+
         ConfigurationOptions options;
         try
         {
@@ -38,10 +47,14 @@ public sealed class RedisProviderFactory : IProviderFactory
             throw new ProviderException(ProviderErrorKind.Unreachable, "连接配置无法解析：" + ex.Message, ex);
         }
 
-        // 连不上时快速失败并抛 RedisConnectionException：AbortOnConnectFail=false 会让
-        // 后台无限重连，测试连接/打开会话在不可达场景下长时间挂起，不暴露真实错误。
+        // 快速失败口径：AbortOnConnectFail=true 让不可达在初始连接阶段就抛错，不保留后台无限重连；
+        // 初始连接只试一次，连接/命令等待均封顶 5s，避免测试连接或打开会话在不可达场景下长时间挂起。
         options.AbortOnConnectFail = true;
-        options.ConnectTimeout = 5000;
+        options.ConnectTimeout = ConnectTimeoutMs;
+        options.SyncTimeout = CommandTimeoutMs;
+        options.AsyncTimeout = CommandTimeoutMs;
+        options.ConnectRetry = ConnectRetryAttempts;
+        options.KeepAlive = KeepAliveSeconds;
 
         if (profile.Tls is { } tls)
         {
@@ -58,18 +71,51 @@ public sealed class RedisProviderFactory : IProviderFactory
             }
         }
 
+        ConnectionMultiplexer? multiplexer = null;
         try
         {
-            var multiplexer = await ConnectionMultiplexer.ConnectAsync(options);
+            multiplexer = await ConnectionMultiplexer.ConnectAsync(options);
             return new RedisSession(multiplexer, profile.ReadOnly);
         }
         catch (RedisConnectionException ex)
         {
+            await ReleaseMultiplexerAsync(multiplexer);
             throw new ProviderException(ProviderErrorKind.Unreachable, ex.Message, ex);
         }
         catch (Exception ex)
         {
+            await ReleaseMultiplexerAsync(multiplexer);
             throw new ProviderException(ProviderErrorKind.Unknown, ex.Message, ex);
+        }
+    }
+
+    /// <summary>
+    /// 失败路径释放多路复用器：连接抛错后工厂仍持有内部实例引用，若不显式关闭，
+    /// 其后台重连/心跳线程会继续驻留进程；关闭并 Dispose 以释放定时器与线程。
+    /// </summary>
+    private static async Task ReleaseMultiplexerAsync(ConnectionMultiplexer? multiplexer)
+    {
+        if (multiplexer is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await multiplexer.CloseAsync();
+        }
+        catch
+        {
+            // 释放阶段的次级异常不再向外抛。
+        }
+
+        try
+        {
+            multiplexer.Dispose();
+        }
+        catch
+        {
+            // 释放阶段的次级异常不再向外抛。
         }
     }
 
