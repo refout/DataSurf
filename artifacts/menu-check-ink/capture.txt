@@ -1,0 +1,3 @@
+capture=offscreen-rtb
+reason=session screen DC unavailable (CopyFromScreen invalid handle); checkmark frames are harness RenderTargetBitmap fallbacks.
+popup=detached top-level; host RTB does not paint the flyout body; overlay bands not captured this run.

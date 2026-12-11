@@ -1,0 +1,9 @@
+﻿theme=dark
+capture=offscreen-rtb
+scale=1.0
+declared.item.height=24
+declared.item.padding=8,0,8,0
+declared.item.fontSize=12
+declared.item.foreground=#C5C8CE
+checked.png=checked-item.png item.bounds=0.0,0.0,260.0,28.0 toggle.bounds=0.0,4.0,16.0,16.0 checkmark.bounds=n/a header.bounds=28.0,4.0,184.0,16.0 checkmark.fill=none item.foreground=#C5C8CE A=255
+unchecked.png=unchecked-item.png item.bounds=0.0,0.0,260.0,28.0 toggle.bounds=0.0,0.0,0.0,0.0 checkmark.bounds=n/a header.bounds=0.0,4.0,212.0,16.0 checkmark.fill=none item.foreground=#C5C8CE A=255

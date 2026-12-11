@@ -1,0 +1,29 @@
+DataSurf 菜单勾选态墨框量测（U2，离屏 RenderTargetBitmap 帧，96 DPI）
+前景判定：alpha≥128 且合成白底亮度 < 230；墨迹外接框按可见笔画范围，不等同字号 em。
+弹出层容器（背景/边框/圆角/阴影/左右留白）不在本帧量测范围，卡点见 docs/menu-check-ink.md。
+
+capture=offscreen-rtb  scale=1.0
+frame size=260×28
+
+[checked] 对勾墨框 bbox=(15,11)-(23,16) size=9×6 center=(19.0,13.5)
+[checked] 标题文字墨框 bbox=(24,10)-(68,21) size=45×12 center=(46.0,15.5)
+[checked] 对勾中心相对文字中心纵向偏移=-2.0px；对勾右缘到文字左缘间距=1px；左切换栏墨迹跨度=9px
+
+[unchecked] 标题文字墨框 bbox=(12,10)-(40,21) size=29×12，左缘 x=12（未勾选不预留切换栏，标题相对勾选态左移）
+[unchecked] 对勾 Shape 回读 bounds=n/a（n/a 即未渲染对勾）
+
+[readback] geometry.txt 回读
+  checked.item.bounds=0.0,0.0,260.0,28.0
+  checked.toggle.bounds=0.0,4.0,16.0,16.0
+  checked.checkmark.bounds=n/a
+  checked.header.bounds=28.0,4.0,184.0,16.0
+  checked.checkmark.fill=none
+  checked.item.foreground=#C5C8CE
+  unchecked.item.bounds=0.0,0.0,260.0,28.0
+  unchecked.toggle.bounds=0.0,0.0,0.0,0.0
+  unchecked.checkmark.bounds=n/a
+  unchecked.header.bounds=0.0,4.0,212.0,16.0
+  unchecked.checkmark.fill=none
+  unchecked.item.foreground=#C5C8CE
+
+裁片：checked-checkmark-4x.png（对勾 4×）、unchecked-toggle-4x.png（未勾选栏 4×）。
