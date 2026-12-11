@@ -4,8 +4,7 @@
 
 CS1591（公共可见类型或成员缺 XML 注释）已从告警升级为编译阻断，按工程逐个加固。原则：只给缺口已清零、实测不会引入新失败的工程加固；仍有缺口的工程留在待补齐清单，不在缺口未清时硬加门禁导致 CI 红。
 
-- 已加固（CS1591 编译阻断）：`DataSurf.Abstractions`（既有模板）、`DataSurf.Core`（#247 清缺口 + 门禁批）、`DataSurf.Sql.Structure`、`DataSurf.Providers.Sql.Common`（第二批收口）、`DataSurf.Workspace`、`DataSurf.Agent`（第三批收口）、`DataSurf.Editor`、`DataSurf.Grid`（第四批收口）、`DataSurf.Providers.Postgres`、`DataSurf.Providers.Sqlite`、`DataSurf.Providers.Redis`（第五批收口）。
-- 注释已补、门禁暂缓：`DataSurf.Providers.MySql`、`DataSurf.Providers.SqlServer`（csproj 被判为非文本，普通插入会产生整文件行尾翻转噪声，见 `docs/cs1591-pass5.md` §4）。
+- 已加固（CS1591 编译阻断）：`DataSurf.Abstractions`（既有模板）、`DataSurf.Core`（#247 清缺口 + 门禁批）、`DataSurf.Sql.Structure`、`DataSurf.Providers.Sql.Common`（第二批收口）、`DataSurf.Workspace`、`DataSurf.Agent`（第三批收口）、`DataSurf.Editor`、`DataSurf.Grid`（第四批收口）、`DataSurf.Providers.Postgres`、`DataSurf.Providers.Sqlite`、`DataSurf.Providers.Redis`（第五批收口）、`DataSurf.Providers.MySql`、`DataSurf.Providers.SqlServer`（第五批补充收口：csproj 行尾归一化后加固，见 `docs/cs1591-csproj-eol.md`）。
 - 未加固：`DataSurf.Desktop`（唯一仍有注释缺口的内采工程）。
 - `DataSurf`（可执行主程序）与 `DataSurf.Desktop.SelfChecks`（自检脚手架）未纳入门禁评估。
 
@@ -22,7 +21,7 @@ CS1591（公共可见类型或成员缺 XML 注释）已从告警升级为编译
 - `WarningsAsErrors>CS1591`：把 CS1591 明确纳入错误集合；叠加在全局 `TreatWarningsAsErrors` 之上，不改动 `Directory.Build.props` 的既有值。
 - 不再保留 `WarningsNotAsErrors` 里的 CS1591 降级项。
 
-Abstractions 是既有模板；Core、Sql.Structure、Providers.Sql.Common、Workspace、Agent、Editor、Grid、Providers.Postgres、Providers.Sqlite、Providers.Redis 均按同一写法对齐。
+Abstractions 是既有模板；Core、Sql.Structure、Providers.Sql.Common、Workspace、Agent、Editor、Grid、Providers.Postgres、Providers.Sqlite、Providers.Redis、Providers.MySql、Providers.SqlServer 均按同一写法对齐。
 
 ## 3. 已加固工程改动
 
@@ -38,6 +37,8 @@ Abstractions 是既有模板；Core、Sql.Structure、Providers.Sql.Common、Wor
 | `DataSurf.Providers.Postgres` | 补齐 7 个公共成员中文注释；doc 生成开启 + `<WarningsAsErrors>CS1591</WarningsAsErrors>` | 第五批收口 |
 | `DataSurf.Providers.Sqlite` | 补齐 5 个公共成员中文注释；同模板加固 | 第五批收口 |
 | `DataSurf.Providers.Redis` | 补齐 3 个公共成员中文注释；同模板加固 | 第五批收口 |
+| `DataSurf.Providers.MySql` | csproj 行尾归一化（索引统一 LF、清掉一枚 CRCRLF 残缺行尾）后补 `GenerateDocumentationFile` + `<WarningsAsErrors>CS1591</WarningsAsErrors>`；源码注释第五批已补 | 第五批补充收口 |
+| `DataSurf.Providers.SqlServer` | 同上 | 第五批补充收口 |
 
 未改动：`.editorconfig`、`Directory.Build.props` 既有值、任何源码逻辑、签名与可见性。
 
@@ -60,13 +61,8 @@ Abstractions 是既有模板；Core、Sql.Structure、Providers.Sql.Common、Wor
 | `DataSurf.Providers.Postgres` | 收口前 14 行 / 7 成员；补注释后单独构建 0 警告 0 错误，已加固 |
 | `DataSurf.Providers.Sqlite` | 收口前 10 行 / 5 成员；补注释后单独构建 0 警告 0 错误，已加固 |
 | `DataSurf.Providers.Redis` | 收口前 6 行 / 3 成员；补注释后单独构建 0 警告 0 错误，已加固 |
-
-### 注释已补、门禁暂缓
-
-| 工程 | 收口前 | 现状态 |
-| --- | --- | --- |
-| `DataSurf.Providers.MySql` | 30 行 / 15 成员 | 注释已补，单独构建 0 警告 0 错误；csproj 被判 `-text`，加固待行尾归一化 |
-| `DataSurf.Providers.SqlServer` | 30 行 / 15 成员 | 同上 |
+| `DataSurf.Providers.MySql` | 收口前 30 行 / 15 成员；注释补完后 csproj 行尾归一化并加固，单独构建 0 警告 0 错误 |
+| `DataSurf.Providers.SqlServer` | 收口前 30 行 / 15 成员；同上 |
 
 ### 待补齐后再加门禁
 
@@ -88,13 +84,14 @@ Abstractions 是既有模板；Core、Sql.Structure、Providers.Sql.Common、Wor
 - `DataSurf.Editor`：`EditorState.TempUndocumentedProbe()` 临时成员触发 `error CS1591`，退出码 1；删除后复建 0。详见 `docs/cs1591-pass4.md`。
 - `DataSurf.Grid`：`GridViewport.TempUndocumentedProbe()` 同上，删除后复建 0。
 - `DataSurf.Providers.Postgres`：`PostgresProviderFactory.TempUndocumentedProbe()` 临时成员触发 `error CS1591`，退出码 1；删除后复建 0。Sqlite、Redis 以加固后单独构建 0 警告 0 错误为准。
+- `DataSurf.Providers.MySql`：新增 `TempUndocumentedProbe.cs`（`public static class` + 无注释 `Value()`），单独构建报两条 `error CS1591`（类型、成员各一）、2 个错误，退出码 1；删除后复建 0 警告 0 错误。详见 `docs/cs1591-csproj-eol.md` §4。
 
 结论：缺注释的新增公共 API 在已加固工程上都会直接编译失败，门禁生效。
 
 ## 6. 后续补齐计划
 
-1. `DataSurf.Desktop` 补中文 XML 注释（口径见 `docs/comment-conventions.md` §2、§5），补完后单独构建复测 CS1591 为 0，再按 §2 加固。
-2. `Providers.MySql`、`Providers.SqlServer` 注释已补，门禁待两 csproj 行尾归一化（`.gitattributes` 明确 `*.csproj text eol=crlf` 或直接重写为 CRLF 一致内容）后单独加固。
+1. `DataSurf.Desktop` 补中文 XML 注释（口径见 `docs/comment-conventions.md` §2、§5），补完后单独构建复测 CS1591 为 0，再按 §2 加固。该项由 pass6 批承接。
+2. ~~`Providers.MySql`、`Providers.SqlServer` 门禁待行尾归一化~~ 已完成：两 csproj 已用 `git add --renormalize` 归一为索引 LF / 检出 CRLF，并补齐门禁，见 `docs/cs1591-csproj-eol.md`。
 3. 全部工程加固后，再评估是否在 `Directory.Build.props` 统一开启 doc 生成与 CS1591 阻断；本批不动全局 props。
 
 ## 7. 自检结果
@@ -105,3 +102,5 @@ Abstractions 是既有模板；Core、Sql.Structure、Providers.Sql.Common、Wor
 - `pwsh tools/check-encoding.ps1`：退出 0，0 条违规。
 
 > 第五批（Postgres / Sqlite / Redis 加固，MySql / SqlServer 注释已补、门禁暂缓，见 `docs/cs1591-pass5.md`）复核结果同上：Release 构建 0 错误、测试 0 失败（1402 通过）、格式与编码守卫退出 0。
+>
+> 第五批补充收口（MySql / SqlServer csproj 行尾归一化 + 门禁加固，见 `docs/cs1591-csproj-eol.md`）复核结果：两个工程单独构建 0 警告 0 错误、反向验证报 `error CS1591`，全仓 Release 0 错误、测试 0 失败、格式与编码守卫退出 0。
