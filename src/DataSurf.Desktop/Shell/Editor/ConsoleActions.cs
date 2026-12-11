@@ -154,7 +154,7 @@ internal sealed partial class ShellWindow
             ApplyResult(result);
             _lastSql = sql;
             RecordHistory(sql, result.Elapsed, ResultRowCount(result));
-            SetStatus("直跑完成 · " + result.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
+            SetStatusSuccess("直跑完成 · " + result.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
             AppendOutput(_resultSummary.Text ?? string.Empty);
         }
         catch (ProviderException ex)
@@ -279,7 +279,7 @@ internal sealed partial class ShellWindow
             ApplyResult(outcome.Result);
             _lastSql = outcome.Statement;
             RecordHistory(outcome.Statement, outcome.Total, ResultRowCount(outcome.Result));
-            SetStatus("执行完成 · " + outcome.Result.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
+            SetStatusSuccess("执行完成 · " + outcome.Result.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
             AppendOutput(_resultSummary.Text ?? string.Empty);
             return outcome.Result;
         }
