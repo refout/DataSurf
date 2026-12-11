@@ -90,6 +90,7 @@
 - **不做（边界）**：导入 DataGrip/其它 IDE 配置（用户 2026-12-08 拍板）；Java 专属项（VM options、JBR 运行时、工作目录、专家参数）；光标形状与闪烁（AvaloniaEdit 12 `Caret` 无公开 API）；C-REFACTOR 17 条、C-DIAG 20 条。
 - **平台能力类 2327 条**：版本控制、调试器、终端、AI 助手等整模块在 DataSurf 定位外，已记「不做（边界）」。
 - **DGREF 23 场景参考图**：受阻于桌面控制权限，不是欠开发，是欠一次人工开窗。
+- **界面字号（`UiFontSize`）旋钮**：2026-12-11 裁定设计不适用（非缺陷）。网格单元格字号归 `GridFontSize`、编辑器字号归 `EditorFontSize`、外壳与结构树标签固定 token 三档，现有设计内没有第二处可落的在域落点；`UiFontSize` 字段 / 草稿往返 / 持久化保留向前兼容，设置页下拉入口与自检钩子移除。依据 `docs/ui-font-size-ruling.md`，`ui-parity-plan.md:490` 已结清。
 
 ## 6. 复现本文结论的命令
 
