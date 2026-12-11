@@ -5,8 +5,11 @@ namespace DataSurf.Desktop.Grid.Export;
 /// <summary>CSV 导入选项：分隔符、引号、编码、是否含表头行与 NULL 占位文本。</summary>
 public sealed record CsvImportOptions(char Delimiter, char Quote, string EncodingName, bool IncludeHeader, string NullText)
 {
+    /// <summary>默认导入选项：逗号分隔、双引号包裹、UTF-8、含表头、空 NULL 占位文本。</summary>
     public static CsvImportOptions Default { get; } = new(',', '"', "UTF-8", true, string.Empty);
 
+    /// <summary>按配置的编码名解析出文本编码。</summary>
+    /// <returns>与 <see cref="EncodingName"/> 对应的 <see cref="Encoding"/>。</returns>
     public Encoding GetEncoding() => Encoding.GetEncoding(EncodingName);
 }
 

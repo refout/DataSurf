@@ -3,7 +3,7 @@ using DataSurf.Abstractions;
 namespace DataSurf.Desktop.Shell.Chrome;
 
 /// <summary>
-/// 事务模式标签与会话默认超时兜底；从体量已接近上限的 <see cref="ShellWindow.Sessions"/> 拆出。
+/// 事务模式标签与会话默认超时兜底；从体量已接近上限的 ShellWindow 会话分部拆出。
 /// </summary>
 internal sealed partial class ShellWindow
 {

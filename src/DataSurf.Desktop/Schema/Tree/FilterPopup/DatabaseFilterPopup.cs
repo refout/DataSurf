@@ -10,7 +10,7 @@ namespace DataSurf.Desktop.Schema.Tree.FilterPopup;
 
 /// <summary>
 /// 数据源节点上的数据库筛选浮层：勾选「所有数据库」为总开关，单库勾选立即回传；
-/// 与数据源对话框「架构页」共享同一份 <see cref="ConnectionProfile.SchemasPattern"/> 状态。
+/// 与数据源对话框「架构页」共享同一份架构模式筛选状态。
 /// <para>
 /// 取证见 docs/decompile/schemas.md：DataGrip 浮层宿主为 DataSourceUiUtil.buildHiddenNamespacesPopup，
 /// 勾选状态写回数据源 introspection scope；「添加模式」在原端是行内通配符节点编辑，

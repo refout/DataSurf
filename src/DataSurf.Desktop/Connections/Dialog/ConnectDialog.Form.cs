@@ -9,7 +9,7 @@ using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Connections.Dialog;
 /// <summary>
-/// 分页切换与行、列、分组等静态排版构件；schema 清单在 <see cref="ConnectDialog.Schemas"/> 分部。
+/// 分页切换与行、列、分组等静态排版构件；schema 清单在对应分部文件中。
 /// 间距刻度只取 4/8/12/16/24 px；按钮与输入框高 32 px。
 /// </summary>
 internal sealed partial class ConnectDialog : Window

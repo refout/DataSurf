@@ -23,7 +23,7 @@ internal sealed class CompactFoldingMargin : FoldingMargin
         SelectedFoldingMarkerBackgroundBrush = Palette.RowHover;
     }
 
-    /// <summary>自检回读：当前挂到边栏上的折叠标记（命中区即各标记 <see cref="Control.Bounds"/>）。</summary>
+    /// <summary>自检回读：当前挂到边栏上的折叠标记（命中区即各标记的命中范围）。</summary>
     internal IReadOnlyList<Control> MarkersForTest => VisualChildren.OfType<Control>().ToList();
 
     protected override Size MeasureOverride(Size availableSize) =>

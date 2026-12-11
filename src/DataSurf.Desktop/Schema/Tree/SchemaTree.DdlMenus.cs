@@ -5,7 +5,7 @@ namespace DataSurf.Desktop.Schema.Tree;
 
 /// <summary>
 /// DDL 与依赖分组菜单：预览定义、依赖关系、同库对象 DDL 比较；
-/// 例程挂重编译，视图挂物化视图刷新。菜单项只做装配，动作本体在 <see cref="SchemaTree.Ddl"/>。
+/// 例程挂重编译，视图挂物化视图刷新。菜单项只做装配，动作本体在 SchemaTree 的 DDL 分部。
 /// </summary>
 internal sealed partial class SchemaTree
 {

@@ -7,6 +7,9 @@ using DataSurf.Desktop.Diagnostics;
 
 namespace DataSurf.Desktop;
 
+/// <summary>
+/// 桌面应用入口：加载 XAML 与样式注册，框架初始化完成后创建主窗口并挂全局崩溃兜底。
+/// </summary>
 public partial class App : Application
 {
 
@@ -25,6 +28,7 @@ public partial class App : Application
     /// </summary>
     internal static IUiSnapshotSink? SnapshotSink { get; set; }
 
+    /// <inheritdoc />
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
@@ -35,6 +39,7 @@ public partial class App : Application
         SplitterStyles.Register(this);
     }
 
+    /// <inheritdoc />
     public override void OnFrameworkInitializationCompleted()
     {
         // 全局崩溃兜底：调度线程 / AppDomain 未处理异常写崩溃日志并弹错误框，避免无声退出。
