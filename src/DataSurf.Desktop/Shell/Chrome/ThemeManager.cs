@@ -54,4 +54,3 @@ internal static class ThemeManager
         }
     }
 }
-

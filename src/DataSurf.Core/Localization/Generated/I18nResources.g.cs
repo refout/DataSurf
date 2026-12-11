@@ -3054,4 +3054,3 @@ internal static partial class I18nResources
             ["View SQL"] = "查看 SQL",
         };
 }
-

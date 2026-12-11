@@ -228,5 +228,3 @@ internal sealed class RedisSession : IDbSession
         return tokens;
     }
 }
-
-

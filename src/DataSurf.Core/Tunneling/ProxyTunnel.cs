@@ -307,4 +307,3 @@ public sealed class ProxyTunnel : ILocalForward
         }
     }
 }
-
