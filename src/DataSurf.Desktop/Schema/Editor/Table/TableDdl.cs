@@ -279,6 +279,8 @@ internal static class TableDdlBuilder
     /// <param name="currentIndexes">现状索引信息。</param>
     /// <param name="currentKeys">现状主键与唯一键。</param>
     /// <param name="currentForeignKeys">现状外键信息。</param>
+    /// <param name="currentChecks">现状 CHECK 约束草稿。</param>
+    /// <param name="providerId">方言提供方标识。</param>
     public static IReadOnlyList<string> BuildAlter(
         TableDraft draft,
         IReadOnlyList<ColumnInfo> currentColumns,

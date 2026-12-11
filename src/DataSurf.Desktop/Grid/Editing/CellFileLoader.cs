@@ -15,10 +15,14 @@ public static class CellFileLoader
     /// <summary>文本列上限 1 MB；二进制列上限 8 MB。</summary>
     public const long MaxTextBytes = 1024 * 1024;
 
+    /// <summary>二进制列上限 8 MB。</summary>
     public const long MaxBlobBytes = 8 * 1024 * 1024;
 
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(20) };
 
+    /// <summary>按类型名判断该列是否按文本解码（字符、文本、CLOB、JSON、XML 列）。</summary>
+    /// <param name="column">待判断的列信息，为 null 时返回 false。</param>
+    /// <returns>是文本类列返回 true，否则返回 false。</returns>
     public static bool IsTextColumn(ColumnInfo? column) =>
         column?.TypeName.Contains("char", StringComparison.OrdinalIgnoreCase) == true
         || column?.TypeName.Contains("text", StringComparison.OrdinalIgnoreCase) == true

@@ -3,7 +3,7 @@ using DataSurf.Abstractions;
 namespace DataSurf.Desktop.Shell.Chrome;
 
 /// <summary>
-/// 内存自检专用的薄钩子：只把既有私有成员 / 既有自检入口暴露给 <see cref="UiMemoryRunner"/>，
+/// 内存自检专用的薄钩子：只把既有私有成员 / 既有自检入口暴露给内存自检运行器，
 /// 不改业务行为；控件显式构造，不走反射装配。
 /// </summary>
 internal sealed partial class ShellWindow

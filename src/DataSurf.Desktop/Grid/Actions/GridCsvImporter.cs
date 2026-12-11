@@ -14,6 +14,15 @@ public sealed record CsvImportReport(int Inserted, int Skipped, string? Error);
 /// </summary>
 public static class GridCsvImporter
 {
+    /// <summary>解析 CSV 并把行映射到目标列，用参数化 INSERT 写入目标表；跳过标识/计算列。</summary>
+    /// <param name="session">当前数据库会话。</param>
+    /// <param name="schema">目标表所在模式，可空。</param>
+    /// <param name="table">目标表名。</param>
+    /// <param name="columns">目标表的列信息集合。</param>
+    /// <param name="filePath">CSV 文件路径。</param>
+    /// <param name="options">分隔符、引号、编码等导入选项。</param>
+    /// <param name="cancellationToken">取消令牌。</param>
+    /// <returns>导入结果：已插入行数、跳过行数与首个错误信息。</returns>
     public static async Task<CsvImportReport> ImportAsync(
         IDbSession session,
         string? schema,
