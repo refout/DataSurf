@@ -249,9 +249,16 @@ internal sealed class GridCriteriaDialog : Window
         {
             FilterCompletionPosition.Operator => OperatorCandidates(),
             FilterCompletionPosition.Value => SampleCandidates(box),
+            FilterCompletionPosition.Connector => ConnectorCandidates(),
             _ => names.Select(static name => new CompletionItem(name, "column")).ToArray(),
         };
     }
+
+    private static IReadOnlyList<CompletionItem> ConnectorCandidates() =>
+    [
+        new CompletionItem("AND", "keyword"),
+        new CompletionItem("OR", "keyword"),
+    ];
 
     private IReadOnlyList<CompletionItem> SampleCandidates(FilterCompletionBox box) =>
         ValueSampleProvider.Candidates(_columns, _resultRows, box.Text, _column);

@@ -33,10 +33,12 @@
 - 双引号包裹：`name = "Alice"`。
 - `LIKE` 通配：`%` 匹配任意长度字符（含 0），`_` 匹配单个字符；匹配忽略大小写。
 
-### 2.3 组合
+### 2.3 组合与优先级
 
-- `AND` / `OR` 连接两个及以上条件，**左结合**。
-- 本批**不做**括号、`NOT` 优先级、函数与聚合；条件求值按解析顺序串联，先拼出的条件先参与 AND/OR。
+- `AND` / `OR` 连接两个及以上条件；标准优先级：**括号 > 比较 / IS 运算符 > `NOT` > `AND` > `OR`**（六期落地，口径见第 12 节）。
+- `NOT expr` 与 `NOT (expr)` 对紧随其后的条件 / 括号分组取反，优先级高于 `AND`。
+- 括号不配对、多右括号或嵌套深度超过 `MaxParenDepth = 16` 判为**无效表达式**：不抛异常、不静默退化成子串匹配，整条 0 行。
+- 函数与聚合仍不支持；其余条件求值按上述优先级在客户端结果集上计算。
 
 ### 2.4 类型比较口径
 
@@ -119,7 +121,6 @@
 
 ## 8. 未覆盖项（如实登记）
 
-- **括号与 `NOT` 优先级**：不支持条件分组与 `NOT` 取反优先级，左结合串联。
 - **函数与聚合**：不支持 `UPPER(...)`、`COUNT(...)`、`COALESCE(...)` 等表达式函数。
 - **DB 侧下推**：全部客户端结果集计算，SQL 不改写；不在服务端做谓词过滤。
 - **引号内转义、带空格 / 带引号列名**：当前分词未处理列名本身含引号或空格的写法。
@@ -270,6 +271,61 @@
 
 - Release 构建：0 错误、0 警告。
 - `dotnet test`（Release 全量）：**1516** 通过、0 失败、0 跳过（基线 1507，加本批 5 条；合并 #283 i18n 第二批 4 条后实测 1516）。分工程：Architecture 12、Sql.Structure 62、Core 711、Contract 50、SqlServer 24、MySql 25、Ui 267、Headless 365。
+- `dotnet format --verify-no-changes`（不带 `--nologo`）：退出码 0。
+- `tools/check-encoding.ps1`（pwsh）：退出码 0，0 条违规。
+- `tools/audit-i18n-keys.ps1`：差集 0，resx / g.cs 同步。
+- 真实偏好文件在位复跑：`%APPDATA%\DataSurf\ui.json` 4668 B，SHA256 `E4453C0EC92C6436299B6FF6A957280016AEEC1C6E131AD762FBC1748696521B`，本批未改名、未移动、未覆盖。
+
+## 12. D21 六期：括号分组与 NOT 优先级（2026-12-11）
+
+### 12.1 语法与优先级
+
+- 引擎由扁平条件链改为**递归下降 AST**：`OR` → `AND` → `NOT` → 比较条件 / 括号分组，标准优先级 **括号 > 比较 / IS 运算符 > `NOT` > `AND` > `OR`**。
+- 成对括号可任意嵌套；`a = 1 AND (b = 2 OR c = 3)` 与 `(a = 1 AND b = 2) OR c = 3` 按各自分组求值，结果不同且各自正确。
+- `NOT expr` 对紧随其后的条件取反；`NOT (expr)` 对括号分组整体取反；`NOT` 优先级高于 `AND` / `OR`。
+- 既有单条件、纯 `AND`、纯 `OR` 表达式结果保持不变（回归断言锁定）。
+
+### 12.2 无效判定与深度上限
+
+- **括号不配对**（有左无右）、**多右括号**、解析后仍有残留 token，一律判为无效：`IsPredicate = true`、`IsValid = false`，`Matches` 返回 0 行；不抛异常，也不退化成整行子串匹配。
+- **嵌套深度上限** `MaxParenDepth = 16`：括号层数超过 16 即判无效，防病态深嵌套输入；16 层及以内正常求值。
+- 列名不存在仍按既有口径：整条不匹配（0 行），不退化为子串。
+
+### 12.3 补全位置扩展
+
+- `(` 之后、`AND `/`OR ` 之后接 `(` 仍弹列名候选。
+- `)` 之后新增连接词位置 `FilterCompletionPosition.Connector`，弹 `AND` / `OR` 候选；全局筛选框与条件对话框两处同步接入。
+
+### 12.4 改动文件
+
+| 文件 | 改动 |
+| --- | --- |
+| `src/DataSurf.Core/Results/GridParity/ExpressionFilter.cs` | 递归下降 AST（条件 / `NOT` / 二元节点）；括号分组、`NOT`、优先级、深度上限与无效判定；补全位置新增 `Connector` |
+| `src/DataSurf.Desktop/Schema/Editor/Table/TableDocument.cs` | 全局框连接词位置弹 `AND` / `OR` 候选 |
+| `src/DataSurf.Desktop/Grid/Filtering/GridCriteriaDialog.cs` | 对话框连接词位置弹 `AND` / `OR` 候选 |
+| `tests/DataSurf.Core.Tests/Results/ExpressionFilterTests.cs` | 六期 10 条引擎断言（括号分组、优先级差异、深嵌套、三类无效、回归、`NOT`、补全位置） |
+
+### 12.5 六期断言（Core 纯引擎）
+
+夹具四行：id 1 Alice(a=1,b=2)、150 Bob(a=3,b=4)、120 Anna(a=1,b=5)、90 albert(a=7,b=8)。
+
+| # | 测试方法 | 输入 / 场景 | 实测命中 |
+| --- | --- | --- | --- |
+| 1 | `ParenAndOrGroupEvaluatesCorrectly` | `a = 1 AND (b = 2 OR b = 4)` | 1 行：1 |
+| 2 | `TwoParenPositionsYieldDifferentSets` | `(a = 1 AND b = 2) OR b = 4` vs `a = 1 AND (b = 2 OR b = 4)` | 前者 1、150；后者 1；两集合不同 |
+| 3 | `DeepNestedThreeLevelsEvaluateCorrectly` | `(((a = 1 AND b = 2)))` | 1 行：1 |
+| 4 | `UnbalancedOpenParenIsInvalidWithoutSubstringFallback` | `a = 1 AND (b = 2 OR b = 5` | `IsValid = false`，0 行，不退化为子串 |
+| 5 | `ExtraRightParenIsInvalidWithoutSubstringFallback` | `a = 1 AND b = 2)` | `IsValid = false`，0 行 |
+| 6 | `ParenDepthAboveLimitIsInvalid` | 17 层括号包裹 `a = 1` | `IsValid = false`，0 行 |
+| 7 | `LegacyAndOrCombinationsUnchanged` | `a = 1 AND b = 2` / `a = 1 OR b = 4` | 1 行：1；3 行：1、150、120（回归锁） |
+| 8 | `NotNegatesSingleCondition` | `NOT a = 3` | 3 行：1、120、90 |
+| 9 | `NotNegatesGroupedCondition` | `NOT (a = 1 OR b = 4)` | 1 行：90 |
+| 10 | `CompletionPositionAfterOpenAndCloseParen` | `(` / `AND (` / `)` 后 | 列名位 / 列名位 / 连接词位 |
+
+### 12.6 六期门禁实测（2026-12-11）
+
+- Release 构建：0 错误、0 警告。
+- `dotnet test`（Release 全量）：**1526** 通过、0 失败、0 跳过（基线 1511，加本批 10 条）。分工程：Architecture 12、Sql.Structure 62、Core 721、Contract 50、SqlServer 24、MySql 25、Ui 267、Headless 365。
 - `dotnet format --verify-no-changes`（不带 `--nologo`）：退出码 0。
 - `tools/check-encoding.ps1`（pwsh）：退出码 0，0 条违规。
 - `tools/audit-i18n-keys.ps1`：差集 0，resx / g.cs 同步。
