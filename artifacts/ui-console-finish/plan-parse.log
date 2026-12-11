@@ -1,0 +1,12 @@
+# CONSOLE-FINISH plan-parse evidence
+captured-at=2026-12-11 13:30:26 +08:00
+capture=offscreen-rtb
+scale=1.0
+theme=light
+
+PLANDB pg nodes=5 parsed=1 note= query=select c.cname, o.amount from ds_fin_cust c join ds_fin_order o on c.cid = o.cid where o.amount > 0 order by o.amount
+PLANDB mysql nodes=6 parsed=1 note= query=select c.cname, o.amount from ds_fin_cust c join ds_fin_order o on c.cid = o.cid where o.amount > 0 order by o.amount
+PLANDB mssql nodes=2 parsed=1 note= query=select c.cname, o.amount from ds_fin_cust c join ds_fin_order o on c.cid = o.cid where o.amount > 0 order by o.amount
+PLANDB sqlite nodes=4 parsed=1 note= query=select c.cname, o.amount from ds_fin_cust c join ds_fin_order o on c.cid = o.cid where o.amount > 0 order by o.amount
+STAR star=ok columns=3 before=select * from ds_fin_star where cid > 0 order by cid after=select cid, cname, active from ds_fin_star where cid > 0 order by cid
+CONSOLEFIN plan_tree=17 compare_contrast=5.13 history_clear=1 rerun=1 star_expand=1 cost_legend=1 refactor_diff=1 checked=22
