@@ -262,14 +262,13 @@ public sealed partial class UiSettings
     public Dictionary<string, string> ShortcutOverrides { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>仅供测试覆盖偏好文件所在的应用数据根目录；生产环境保持 <see langword="null"/>，路径解析行为不变。</summary>
-    internal static string? TestAppDataRootOverride { get; set; }
+    internal static string? TestAppDataRootOverride { get => DataSurfRoot.TestAppDataRootOverride; set => DataSurfRoot.TestAppDataRootOverride = value; }
 
-    /// <summary>默认落在 %APPDATA%\DataSurf\ui.json；测试可经 <see cref="TestAppDataRootOverride"/> 指向临时目录。</summary>
+    /// <summary>默认落在 %APPDATA%\DataSurf\ui.json；测试可经 <see cref="TestAppDataRootOverride"/>、生产可经环境变量 <c>DS_DATASURF_DATA_ROOT</c> 指向临时目录。</summary>
     public static UiSettings CreateDefault()
     {
-        var root = TestAppDataRootOverride
-            ?? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        var path = Path.Combine(root, "DataSurf", "ui.json");
+        var root = DataSurfRoot.ResolveRoot();
+        var path = Path.Combine(root, "ui.json");
         var loaded = Load(path);
         PolicySettings.Load(Path.GetDirectoryName(path) ?? ".").Apply(loaded);
         return loaded;

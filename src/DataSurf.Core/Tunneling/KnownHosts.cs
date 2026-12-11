@@ -1,5 +1,6 @@
 using System.Text.Json;
 using DataSurf.Abstractions;
+using DataSurf.Core.Settings;
 
 namespace DataSurf.Core.Tunneling;
 
@@ -25,13 +26,8 @@ public sealed class KnownHosts
 
     private static string DefaultPath()
     {
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        if (string.IsNullOrEmpty(appData))
-        {
-            appData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
-        }
-
-        return Path.Combine(appData, "DataSurf", "known_hosts.json");
+        var root = DataSurfRoot.ResolveRoot();
+        return Path.Combine(root, "known_hosts.json");
     }
 
     /// <summary>生成主机与端口对应的指纹字典键，形式为 host:port。</summary>

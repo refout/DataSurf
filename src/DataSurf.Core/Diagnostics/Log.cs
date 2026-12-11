@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using DataSurf.Core.Settings;
 
 namespace DataSurf.Core.Diagnostics;
 
@@ -182,12 +183,9 @@ public static class Log
 
     private static string EnsureFolder()
     {
-        var folder = _testRootOverride is { Length: > 0 } root
-            ? Path.Combine(root, "logs")
-            : Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "DataSurf",
-                "logs");
+        var folder = Path.Combine(
+            DataSurfRoot.ResolveLogRoot(_testRootOverride),
+            "logs");
         Directory.CreateDirectory(folder);
         return folder;
     }
