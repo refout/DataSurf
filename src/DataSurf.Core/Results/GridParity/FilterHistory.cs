@@ -44,9 +44,13 @@ public sealed class FilterHistory
 /// <summary>会话内历史分桶：ORDER BY、WHERE 与结构树本地过滤框各自一份；进程生命周期内共享，不落盘。</summary>
 public static class FilterHistoryStore
 {
+    /// <summary>结果集筛选表达式历史条数上限：去重后只保留最近 20 条。</summary>
+    public const int FilterExpressionHistoryLimit = 20;
+
     private static readonly FilterHistory OrderByBucket = new();
     private static readonly FilterHistory WhereBucket = new();
     private static readonly FilterHistory TreeFilterBucket = new();
+    private static readonly FilterHistory FilterExpressionBucket = new();
 
     /// <summary>ORDER BY 字段历史。</summary>
     public static FilterHistory OrderBy => OrderByBucket;
@@ -56,4 +60,7 @@ public static class FilterHistoryStore
 
     /// <summary>结构树本地过滤框历史。</summary>
     public static FilterHistory TreeFilter => TreeFilterBucket;
+
+    /// <summary>结果集筛选表达式历史：全局筛选框与条件对话框共享同一份，会话内存、不落盘。</summary>
+    public static FilterHistory FilterExpression => FilterExpressionBucket;
 }

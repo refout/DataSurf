@@ -22,7 +22,7 @@
 | 条目 | 原状态 | 新状态 | 依据与剩余范围 |
 | --- | --- | --- | --- |
 | ARC-4 架构守卫 / 目录超标 | 已完成，可销账 | **已完成** | 三处顶层 `.cs` 计数在阈值内，ARC-4 三条已从 `dirs-allowed-over-limit.txt` 移出；全仓无悬空 using。架构守卫后续由 #242 i18n 对账守卫、#236 编码守卫延续。落点 `tests/DataSurf.Architecture.Tests/DirectorySizeGuardTests.cs:11`；台账 `remaining-work.md:18`。 |
-| D21 WHERE 字段与本地搜索框补全 | 4 完成 / 2 部分 / 1 未做 | **部分完成** | 已落地：ORDER BY 内联输入、Enter 生效、清除、逗号叠加；WHERE 内联条补全已接 `SqlInlineAssistant`（`src/DataSurf.Desktop/Schema/Editor/Table/TableDocument.cs:90-91`）；结果网格本地筛选框列名补全见 P2-11（#257）；条件对话框值框列名补全（`src/DataSurf.Desktop/Grid/Filtering/GridCriteriaDialog.cs`，复用 `FilterCompletionBox`，5 条无头断言，见 `docs/d21-condition-dialog-completion.md`）。**D21 二期**：全局筛选框谓词引擎落地「列 运算符 值」+ AND/OR 组合，11 条断言，类型比较口径、列名不存在行为与未覆盖项见 `docs/d21-expression-filter.md`。**D21 三期**：条件对话框接入共享表达式引擎（谓词覆盖列选）、值位去重样本前 20（长值截断显示、写回原值），6 条无头断言，口径见 `docs/d21-expression-filter.md` §9。**剩余**：筛选框 / 对话框会话历史；对话框内 AND/OR 多条件拼接与列名下拉切换。 |
+| D21 WHERE 字段与本地搜索框补全 | 4 完成 / 2 部分 / 1 未做 | **已完成** | 已落地：ORDER BY 内联输入、Enter 生效、清除、逗号叠加；WHERE 内联条补全已接 `SqlInlineAssistant`；结果网格本地筛选框列名补全见 P2-11（#257）；条件对话框值框列名补全（复用 `FilterCompletionBox`）。**D21 二期**：全局筛选框谓词引擎落地「列 运算符 值」+ AND/OR 组合，11 条断言。**D21 三期**：条件对话框接入共享表达式引擎（谓词覆盖列选）、值位去重样本前 20。**D21 四期**：条件对话框多行谓词（行间 AND/OR，上限 8，删行连接符归位）；筛选表达式会话历史（内存、去重、上限 20、↑/↓ 回填并执行，全局筛选框与条件对话框共享一份，不落盘）。10 条无头 / 引擎断言，口径见 `docs/d21-expression-filter.md` §10 与 `docs/d21-condition-dialog-completion.md` §7。谓词覆盖列选已满足列选择；未单列对话框内列名下拉切换控件。 |
 | CONSOLE-FINISH（#41 收尾合并） | 功能 6/6，证据 0/33，不能销账 | **部分完成** | 六项生产代码与自检钩子齐备、非常量打点。2026-12-11 重生成入库 9 张帧 + `plan-parse.log`（四库节点 5/6/2/4，`plan_tree=17`，对比度 5.13，明细 `docs/p28-console-finish.md`、`artifacts/ui-console-finish/`）；`.gitignore` 全局 `*.log` 已收窄，`artifacts/**` 取证产物默认可入库。**剩余**：`final-shell.png` 主窗结果网格重跑帧未单独采集；旧口径「33 张」差额帧现有门控无法追溯复现，未伪造。 |
 | THEME-EDIT 主题编辑验收链 | 代码与产物在，验收链不完整，不能全额销账 | **部分完成** | 材质策略、编辑器外观、语言事件已真实接线；`artifacts/theme-edit/` 入库 58 张 PNG。**断言已加固（本批）**：自检 7 条底板改 token ARGB 对照、编辑器 6 项读消费侧真实属性、语言 2 帧断 resx 等值，另补 12 条无头断言（见 `docs/p29-assertions.md`）。**剩余**：帧矩阵采集缺口——深色 100%（system/solid）、150/200（mica/acrylic/solid）、深色 150/200、语言同帧对照，归采集线；行号栏底色 / 选区画笔未直读。落点 `DataSurf.Desktop.SelfChecks/Shell/ThemeEditSelfCheck.cs`、`tests/DataSurf.Ui.Headless.Tests/ThemeEditAssertionHeadlessTests.cs`。 |
 | VISUAL-AUDIT 视觉审计 | 不能销账 | **部分完成** | `ui-parity-plan.md` §5 实测列仍「待采集 / 待复测」；交互态按 §5.6 口径 PASS 18 / FAIL 0 / 未验证 9。菜单勾选态条目级对勾墨框已离屏闭环（U2，9×6 px，明细 `docs/menu-check-ink.md`）。**剩余**：DataGrip 桌面对照像素（本环境未装 DataGrip，子代理无输入注入通道）；125% 档主窗 / 设置页 / 弹窗帧；9 条指针交互态人工开窗复核；菜单弹出层容器与真实窗帧前景墨色（并入 U1 / U12）。 |
@@ -58,7 +58,7 @@
 | P2-8 CONSOLE-FINISH 取证产物未入库 | 仅证据 md，33 张截图零命中 | **部分完成** | 与 §2 CONSOLE-FINISH 同一项。2026-12-11 重跑 `DS_UI_CONSOLEFIN=1`：9 张帧（四库计划帧 + 5 场景帧）与 `plan-parse.log` 已入库；`.gitignore` 全局 `*.log` 收窄为根/`tools/` 临时日志，`artifacts/**` 证据产物白名单例外并重新排除 bin/obj/*.user 与本地备份，探针实测通过（`docs/p28-console-finish.md` §4）。**剩余**：`final-shell.png` 主窗网格重跑帧未采；旧「33 张」差额帧不可追溯。 |
 | P2-9 THEME-EDIT 断言与帧矩阵不足 | 断言缺、缺帧 | **部分完成** | 与 §2 THEME-EDIT 同一项；58 张 PNG 在。**断言部分已加固（本批）**：底板 7 条改 token ARGB 对照、编辑器 6 项读消费侧真实属性、语言 2 帧断 resx 等值，12 条无头断言（`docs/p29-assertions.md`）；实测画刷与登记 token 一致，未发现实现与 token 偏差。**剩余**：帧矩阵采集缺口（深色 100% system/solid、150/200 mica/acrylic/solid、深色 150/200、语言同帧对照）归采集线；行号栏底色 / 选区画笔未直读。测试侧读取本机 `ui.json` 的假红灯已隔离（`docs/test-isolation.md`）。第二批：Log/CrashReporter/SessionRecovery/DiagnosticsPackage 落盘根已补隔离用例，真实 125% 偏好在位复跑全量 1447 通过、`ui.json` 字节数与 SHA 未变（`docs/test-isolation.md` §3.1/§4.1/§5.1）。落点 `ThemeEditSelfCheck.cs`、`ThemeEditAssertionHeadlessTests.cs`。 |
 | P2-10 语言热刷新鲜有订阅者 | 订阅点仅 1 处 | **部分完成** | 本批在 `OnLanguageChanged` 收口刷新空态三处、查询页签标题前缀、History/Audit/Outline 三工具窗标题，并补 3 条无头断言；订阅跟随窗口生命周期，关闭即退订。第一批已把 Object/QuickDoc 副标题与按钮、表文档按钮抽 resx 并热刷新，新增 10 键、4 条无头断言，见 `docs/i18n-hardcoded-debt.md`。**第二批**：ObjectPanel / QuickDocPanel / TableDocument / TableEditorWindow 固定文案抽 resx 并热刷新，新增 86 键、4 条无头断言（12 条真读控件文本），见 `docs/i18n-hardcoded-debt2.md`。**剩余**：树分组标签（未连库不渲染、无头不可回读）；网格列头是结果集数据不译；固化列头现状无静态文案；TableDocument 组合 summary 串、`Editing.cs` / `Grid4.cs` / `StructurePage.cs` 内文、TableEditorWindow 表单列头与提交校验文案仍未抽；错误文案全文归 P2-6 采集线。P2-10 落点清单见 `docs/p210-i18n-hot-refresh.md`，第一批依据见 `docs/i18n-hardcoded-debt.md`，第二批依据见 `docs/i18n-hardcoded-debt2.md`。 |
-| P2-11 结果网格本地筛选框补全 | 0 条补全断言 | **部分完成** | `TableDocument.cs:41,137-154` 筛选框已接当前结果集列名前缀补全，复用既有 `CompletionAcceptPolicy` / `CompletionSelection` / `CompletionInsertSuffix`；Enter/Tab 接受写回、Esc 关闭保留已键入文本；0 列或单列不出浮层；6 条无头断言（候选集 / Enter / Tab / Esc / 单列 / 空结果）。D21 二期补谓词「列 运算符 值」+ AND/OR 组合，11 条引擎断言，见 `docs/d21-expression-filter.md`。D21 三期条件对话框已接谓词引擎与值样本前 20（见 `docs/d21-condition-dialog-completion.md` §6）；全局筛选框本身仍未挂值样本。**剩余**：筛选框会话历史、全局筛选框单元格值样本候选；未覆盖项见 `docs/d21-expression-filter.md` §8。 |
+| P2-11 结果网格本地筛选框补全 | 0 条补全断言 | **部分完成** | `TableDocument.cs:41,137-154` 筛选框已接当前结果集列名前缀补全，复用既有 `CompletionAcceptPolicy` / `CompletionSelection` / `CompletionInsertSuffix`；Enter/Tab 接受写回、Esc 关闭保留已键入文本；0 列或单列不出浮层；6 条无头断言（候选集 / Enter / Tab / Esc / 单列 / 空结果）。D21 二期补谓词「列 运算符 值」+ AND/OR 组合，11 条引擎断言，见 `docs/d21-expression-filter.md`。D21 三期条件对话框已接谓词引擎与值样本前 20（见 `docs/d21-condition-dialog-completion.md` §6）；D21 四期筛选表达式会话历史已落共享桶（内存、去重、上限 20，↑/↓ 回填并执行）。全局筛选框本身仍未挂单元格值样本候选。**剩余**：全局筛选框单元格值样本候选；未覆盖项见 `docs/d21-expression-filter.md` §8。 |
 
 ### 5. P3 台账与文档债
 
@@ -88,8 +88,8 @@
 
 | 判定档 | remaining-work 条目 | ui-parity-plan 缺口段 | 合计 |
 | --- | --- | --- | --- |
-| 已完成 | 13（ARC-4、P1-1、P1-2、P1-3、P1-4、P1-5、P3-1、P3-2、P3-3、P3-5、P3-6、P3-7、P3-8） | 0 | **13** |
-| 部分完成 | 15（D21、CONSOLE-FINISH、THEME-EDIT、VISUAL-AUDIT、P2-2、P2-3、P2-4、P2-5、P2-6、P2-7、P2-8、P2-9、P2-10、P2-11、P3-4） | 3（§5.2、§5.4、§5.5） | **18** |
+| 已完成 | 14（ARC-4、P1-1、P1-2、P1-3、P1-4、P1-5、D21、P3-1、P3-2、P3-3、P3-5、P3-6、P3-7、P3-8） | 0 | **14** |
+| 部分完成 | 14（CONSOLE-FINISH、THEME-EDIT、VISUAL-AUDIT、P2-2、P2-3、P2-4、P2-5、P2-6、P2-7、P2-8、P2-9、P2-10、P2-11、P3-4） | 3（§5.2、§5.4、§5.5） | **17** |
 | 未开始 | 3（P0-1、P0-2、P2-1） | 2（§5.1、§5.3） | **5** |
 | 口径已变更 | 0 | 1（§9.4 90 档注释） | **1** |
 
@@ -102,6 +102,8 @@
 > 2026-12-11 三批（`docs/p26-error-states.md`）：P2-6 的 R1 失败态粘滞、R2 失败行错误色已修并配无头断言；R3 失败详情仅在 Flyout 未修，方言帧与高缩放帧仍缺，维持「部分完成」，计数未变（部分完成 15、合计 18）。
 >
 > 2026-12-11 三批（`docs/p34-path-audit.md`）：P3-4 旧路径引用已逐条核对并改写为现行位置（141 已改 / 163 保留 / 374 归档快照），但带行号引用未逐条按现行重算，仍维持「部分完成」，计数未变。
+>
+> 2026-12-11 四批（`docs/d21-expression-filter.md` §10）：D21 多行条件与筛选表达式会话历史收口，判「已完成」；部分完成 14、合计 17。
 
 ## 四、本批未触碰范围
 

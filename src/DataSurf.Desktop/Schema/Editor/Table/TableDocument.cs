@@ -102,7 +102,6 @@ internal sealed partial class TableDocument : UserControl
         _orderBy.Assistant = new SqlInlineAssistant(_table, ColumnNames);
         // WHERE 条件串进会话历史分桶，Alt+↓ 在输入框上拉起历史浮层；ORDER BY 走网格自己的条历史。
         _where.History = FilterHistoryStore.Where;
-
         _refresh.Content = Icons.View("refresh", Tokens.Icon, Palette.Text);
         _refresh.Classes.Add("icon");
         _refresh.VerticalAlignment = VerticalAlignment.Center;
@@ -166,6 +165,9 @@ internal sealed partial class TableDocument : UserControl
                 _ => names.Select(static name => new CompletionItem(name, "column")).ToArray(),
             };
         };
+        // 结果集筛选表达式会话历史：全局筛选框与条件对话框共享同一份，只在内存，不落盘。
+        _filter.History = FilterHistoryStore.FilterExpression;
+        _filter.HistoryCapacity = FilterHistoryStore.FilterExpressionHistoryLimit;
         _filter.Box.TextChanged += (_, _) =>
         {
             _grid.SetFilter(_filter.Text);

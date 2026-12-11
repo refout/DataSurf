@@ -24,7 +24,7 @@
 
 ## 3. 新增资源键
 
-en 与 zh-CN 同步新增以下 **86** 个键，`I18nResources.g.cs` 由 `tools/gen-i18n-resources.ps1` 重生成；本批后 en=zh=1603（基线 1517）。
+en 与 zh-CN 同步新增以下 **86** 个键，`I18nResources.g.cs` 由 `tools/gen-i18n-resources.ps1` 重生成；本批基线 1517，合并 #282 / #284 后全仓 en=zh=1608。
 
 ### 3.1 ObjectPanel
 
@@ -160,10 +160,10 @@ en 与 zh-CN 同步新增以下 **86** 个键，`I18nResources.g.cs` 由 `tools/
 ## 7. 门禁结果
 
 - Release 构建：0 错误 0 警告。
-- 全量测试：1489 通过 / 0 失败（Headless 348，含本批新增 4 条；基线 1485）。
+- 全量测试：1511 通过 / 0 失败（Core 711、Ui 267、Headless 360，含本批新增 4 条无头断言；合并 #282 / #284 后实测）。
 - `dotnet format --verify-no-changes`：退出 0。
 - `tools/check-encoding.ps1`：0 违规。
-- `tools/audit-i18n-keys.ps1`：en=zh=1603，只 en / 只 zh 差集 0，resx 与 g.cs 同步差异 0，代码引用缺失 resx 0（测试桩 1 条不计阻断）。
+- `tools/audit-i18n-keys.ps1`：en=zh=1608，只 en / 只 zh 差集 0，resx 与 g.cs 同步差异 0，代码引用缺失 resx 0（测试桩 1 条不计阻断）。
 
 ## 8. 未覆盖项与依据
 

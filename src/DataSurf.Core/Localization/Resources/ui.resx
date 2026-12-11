@@ -3585,6 +3585,21 @@
   <data name="Grid Edit Criteria…">
     <value>Edit criteria…</value>
   </data>
+  <data name="Grid Criteria Add Condition">
+    <value>Add condition</value>
+  </data>
+  <data name="Grid Criteria Limit Reached">
+    <value>Maximum {0} conditions</value>
+  </data>
+  <data name="Grid Criteria Connector And">
+    <value>AND</value>
+  </data>
+  <data name="Grid Criteria Connector Or">
+    <value>OR</value>
+  </data>
+  <data name="Grid Criteria Hint">
+    <value>Enter a value to reuse the current column, or a full "column operator value" to override it. Samples are the 20 most recent distinct values in the current result set.</value>
+  </data>
   <data name="Grid Edit Ordering…">
     <value>Edit ordering…</value>
   </data>
