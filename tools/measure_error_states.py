@@ -39,6 +39,18 @@ FRAMES = {
     "grid-type-dark-100.png":   dict(group="grid", theme="dark",  zoom=100, factor=1.0, sql="select 'abc'::integer"),
     "editor-diag-light-100.png": dict(group="editor", theme="light", zoom=100, factor=1.0, sql="select * from p26_no_such_table_xyz"),
     "editor-diag-dark-100.png":  dict(group="editor", theme="dark",  zoom=100, factor=1.0, sql="select * from p26_no_such_table_xyz"),
+    "failure-mysql-light-100.png":     dict(group="dialog", theme="light", zoom=100, factor=1.0, sql=""),
+    "failure-mysql-dark-100.png":      dict(group="dialog", theme="dark",  zoom=100, factor=1.0, sql=""),
+    "failure-sqlserver-light-100.png": dict(group="dialog", theme="light", zoom=100, factor=1.0, sql=""),
+    "failure-sqlserver-dark-100.png":  dict(group="dialog", theme="dark",  zoom=100, factor=1.0, sql=""),
+    "failure-sqlite-light-100.png":  dict(group="dialog", theme="light", zoom=100, factor=1.0, sql=""),
+    "failure-sqlite-dark-100.png":   dict(group="dialog", theme="dark",  zoom=100, factor=1.0, sql=""),
+    "failure-redis-light-100.png":    dict(group="dialog", theme="light", zoom=100, factor=1.0, sql=""),
+    "failure-redis-dark-100.png":    dict(group="dialog", theme="dark",  zoom=100, factor=1.0, sql=""),
+    "grid-rel-light-150.png":  dict(group="grid", theme="light", zoom=150, factor=1.5, sql="select * from p26_no_such_table_xyz"),
+    "grid-rel-light-200.png":  dict(group="grid", theme="light", zoom=200, factor=2.0, sql="select * from p26_no_such_table_xyz"),
+    "grid-type-light-150.png": dict(group="grid", theme="light", zoom=150, factor=1.5, sql="select 'abc'::integer"),
+    "grid-type-light-200.png": dict(group="grid", theme="light", zoom=200, factor=2.0, sql="select 'abc'::integer"),
 }
 
 ERROR_RGB = {
