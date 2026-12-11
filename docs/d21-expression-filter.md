@@ -229,3 +229,48 @@
 - `tools/check-encoding.ps1`（pwsh）：退出码 0，0 条违规。
 - `tools/audit-i18n-keys.ps1`：差集 0，resx / g.cs 同步。
 - 真实偏好文件在位复跑：`%APPDATA%\DataSurf\ui.json` 4668 B，SHA256 `E4453C0EC92C6436299B6FF6A957280016AEEC1C6E131AD762FBC1748696521B`，本批未改名、未移动、未覆盖。
+
+## 11. D21 五期：全局筛选框接入值样本候选（2026-12-11）
+
+### 11.1 背景与接入
+
+- 三期在**条件对话框**值位给了列样本候选（去重前 20、长值视觉截断但写回原值）；**全局筛选框（主筛选条）**此前只在列名位 / 运算符位给候选，值位没有值样本，两处能力不一致。
+- 本批把值样本来源抽成唯一公共提供者 `ValueSampleProvider`（`src/DataSurf.Desktop/Grid/Filtering/ValueSampleProvider.cs`），对话框与全局框**两处调用同一来源**，不各自复制去重 / 截断 / 字符串化逻辑。
+- 全局框在 `ExpressionFilter.DetectCompletionPosition` 判定为值位时，候选取当前结果集该列去重值前 20；前缀过滤、长值截断写回原值、0 行不出浮层全部沿用三期实现，未另起一套求值。
+
+### 11.2 两处一致性口径
+
+- **同一来源**：对话框 `SampleCandidates` 与全局框 `BuildGlobalCandidates` 都转调 `ValueSampleProvider.Candidates(...)`；去重集合、截断上限、空值跳过、字符串化口径完全相同。
+- **候选集一致**：同列、同前缀下，全局框与对话框给出的候选序列逐项相同（一致性断言防两处漂移）；前缀过滤由 `FilterCompletionBox` 统一执行，提供者本身不做前缀裁剪。
+- **对话框行为不变**：三期 / 四期既有断言继续全绿；本批只把公共方法解耦到提供者，未改对话框候选顺序、写回与浮层行为。
+
+### 11.3 改动文件
+
+| 文件 | 改动 |
+| --- | --- |
+| `src/DataSurf.Desktop/Grid/Filtering/ValueSampleProvider.cs` | 新增公共值样本提供者：去重前 20、空 / 空串跳过、列名解析、单元格字符串化 |
+| `src/DataSurf.Desktop/Grid/Filtering/GridCriteriaDialog.cs` | 样本方法转调 `ValueSampleProvider`；`SampleValueLimit` 改为提供者常量别名；移除私有去重 / 截断实现 |
+| `src/DataSurf.Desktop/Schema/Editor/Table/TableDocument.cs` | 抽出 `BuildGlobalCandidates(text)`；全局框值位接 `ValueSampleProvider` |
+| `src/DataSurf.Desktop/Schema/Editor/Table/TableDocument.TestHooks.cs` | 自检钩子：直喂结果集、按文本取全局候选 |
+| `tests/DataSurf.Ui.Headless.Tests/GridFilterValueCandidatesHeadlessTests.cs` | 全局框值样本 5 条无头断言（含两处一致性断言） |
+
+### 11.4 五期无头断言（Headless）
+
+夹具列：`id`（integer）、`name`（varchar）。
+
+| # | 测试方法 | 场景 | 实测 |
+| --- | --- | --- | --- |
+| 1 | `GlobalValueCandidates_TopTwentyDistinctFromTwentyFive` | 25 个不同值 | 候选 20、去重 20，恰为前 20 个 |
+| 2 | `GlobalValueCandidates_PrefixFilterNarrowsSampleSet` | Alice / Anna / albert / Bob，前缀 `a` | 候选 albert / Alice / Anna，Bob 排除 |
+| 3 | `AcceptGlobalCandidate_WritesBackOriginalLongValue` | 超长值 | 写回完整原值，未被截断成显示串 |
+| 4 | `EmptyResult_GlobalValuePositionDoesNotOpenPopup` | 0 行结果集 | 值位不出浮层、候选 0 |
+| 5 | `GlobalAndDialogValueCandidates_IdenticalSet` | 同列同前缀 | 全局框与对话框候选序列逐项相同 |
+
+### 11.5 五期门禁实测（2026-12-11）
+
+- Release 构建：0 错误、0 警告。
+- `dotnet test`（Release 全量）：**1512** 通过、0 失败、0 跳过（基线 1507，加本批 5 条）。分工程：Architecture 12、Sql.Structure 62、Core 711、Contract 50、SqlServer 24、MySql 25、Ui 267、Headless 361。
+- `dotnet format --verify-no-changes`（不带 `--nologo`）：退出码 0。
+- `tools/check-encoding.ps1`（pwsh）：退出码 0，0 条违规。
+- `tools/audit-i18n-keys.ps1`：差集 0，resx / g.cs 同步。
+- 真实偏好文件在位复跑：`%APPDATA%\DataSurf\ui.json` 4668 B，SHA256 `E4453C0EC92C6436299B6FF6A957280016AEEC1C6E131AD762FBC1748696521B`，本批未改名、未移动、未覆盖。

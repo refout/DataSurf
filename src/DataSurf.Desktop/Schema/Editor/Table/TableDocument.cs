@@ -142,24 +142,10 @@ internal sealed partial class TableDocument : UserControl
             Width = 220,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        // 候选只来自当前结果集列名；结果集为空或只剩单列时没有可补全的列名，不出浮层。
-        // 谓词语法下：列名位弹列名，列名后弹运算符，运算符之后（值域）不出候选。
-        _filter.CompletionSource = () =>
-        {
-            var names = _grid.ColumnNames;
-            if (names.Count <= 1)
-            {
-                return Array.Empty<CompletionItem>();
-            }
-
-            var position = ExpressionFilter.DetectCompletionPosition(_filter.Text, names);
-            return position switch
-            {
-                FilterCompletionPosition.Operator => FilterOperatorCandidates(),
-                FilterCompletionPosition.Value => Array.Empty<CompletionItem>(),
-                _ => names.Select(static name => new CompletionItem(name, "column")).ToArray(),
-            };
-        };
+        // 候选只来自当前结果集；结果集为空或只剩单列时没有可补全的列名，不出浮层。
+        // 谓词语法下：列名位弹列名，列名后弹运算符，运算符之后（值域）弹该列去重值前 20 个样本，
+        // 与条件对话框走同一值样本来源（ValueSampleProvider），前缀过滤、长值截断写回原值口径一致。
+        _filter.CompletionSource = () => BuildGlobalCandidates(_filter.Text);
         // 结果集筛选表达式会话历史：全局筛选框与条件对话框共享同一份，只在内存，不落盘。
         _filter.History = FilterHistoryStore.FilterExpression;
         _filter.HistoryCapacity = FilterHistoryStore.FilterExpressionHistoryLimit;
@@ -549,6 +535,32 @@ internal sealed partial class TableDocument : UserControl
         {
             UpdateTxControl();
         }
+    }
+
+    /// <summary>
+    /// 按当前筛选文本与结果集给出补全候选：列名位弹列名，运算符位弹运算符，值域弹该列去重值样本。
+    /// 值域样本与条件对话框共用 <see cref="ValueSampleProvider"/>，不在此另起一套去重 / 截断逻辑。
+    /// </summary>
+    private IReadOnlyList<CompletionItem> BuildGlobalCandidates(string text)
+    {
+        var result = _grid.Result;
+        var names = _grid.ColumnNames;
+        if (names.Count <= 1)
+        {
+            return Array.Empty<CompletionItem>();
+        }
+
+        var position = ExpressionFilter.DetectCompletionPosition(text, names);
+        return position switch
+        {
+            FilterCompletionPosition.Operator => FilterOperatorCandidates(),
+            FilterCompletionPosition.Value => ValueSampleProvider.Candidates(
+                result?.Columns,
+                result?.Rows,
+                text,
+                null),
+            _ => names.Select(static name => new CompletionItem(name, "column")).ToArray(),
+        };
     }
 
     /// <summary>谓词运算符候选；关键字类候选由插入规则补一个空格后缀。</summary>
