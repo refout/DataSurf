@@ -66,6 +66,7 @@
 | `docs/test-isolation.md` | 测试偏好文件根隔离：修 `CreateDefault()` 隐式读取本机 `ui.json` 的假红灯，internal 覆盖根指向临时目录；第二批补 Log/CrashReporter/SessionRecovery/DiagnosticsPackage 落盘根隔离，并在真实 125% 偏好下复跑全量 1447 | 本批测试卫生改造与隔离结论唯一归档；覆盖根为 internal 接缝，默认生产行为不变 | 2026-12-11 |
 | `docs/p210-i18n-hot-refresh.md` | P2-10 语言热刷新订阅点补齐：空态三处、查询页签前缀、历史/审计/大纲三标题切语言即时刷新，3 条无头断言，附未覆盖项与依据 | 本批热刷新落点、已覆盖位置与未覆盖项唯一依据 | 2026-12-11 |
 | `docs/i18n-hardcoded-debt.md` | P2-10 遗留硬编码债：Object/QuickDoc 副标题与按钮、表文档按钮抽 resx 并随语言热刷新，10 个新键、4 条无头断言，附未覆盖项与依据 | 本批三处按钮/副标题接线落点、已覆盖位置与未覆盖项唯一依据 | 2026-12-11 |
+| `docs/i18n-hardcoded-debt2.md` | i18n 硬编码第二批：ObjectPanel / QuickDocPanel / TableDocument / TableEditorWindow 固定文案抽 resx 并随语言热刷新，86 个新键、4 条无头断言，附数据派生文案处理与未覆盖项 | 第二批四控件接线落点、已覆盖位置与未覆盖项唯一依据 | 2026-12-11 |
 | `docs/p22-zoom-125.md` | P2-2 125% 缩放档证据批次：主窗真实 zoom 档 125 帧 + 7 设置页 + 2 弹窗页 RTB 1.25 帧共 10 张，实测行距/墨框、采集口径、未采集项与缺陷处置 | 本批 125% 帧清单、实测值与未覆盖项唯一归档；设置/弹窗不接 zoom 重排已裁定为设计约束（见 `zoom-percent-wiring.md`），弹窗后三页缺帧、DG 外部对照缺 | 2026-12-11 |
 | `docs/zoom-percent-wiring.md` | ZoomPercent 缩放作用域接线核查：裁定设置窗 / 弹窗不接缩放档属设计约束（作用域限网格 + 树），只读钩子与边界回归断言、真实 125% 偏好下全量测试记录、独立缺失项（UiFontSize 悬空） | 缩放作用域边界与「外壳固定 / 数据区按系数换算」口径唯一依据；界面字号悬空项不在本批范围 | 2026-12-11 |
 | `docs/p15-db-candidates.md` | P1-5 库名候选三方言真机证据：三方言探针库候选集合与独立目录查询真实清单相等、系统库过滤口径、SQLite/Redis 空口径；失败 / 低权限回落链路（错口令 / 不存在库 / 端口不通 / 受限账号）归类与回落断言、未覆盖项 | 本批三方言候选真机比对结论与回落链路唯一归档；候选行为以 `ShellWindow.Sessions.cs:85-119` 与 `DatabaseCandidateEvidenceHeadlessTests` / `DatabaseCandidateFallbackHeadlessTests` 为准 | 2026-12-11 |

@@ -43,12 +43,17 @@ internal sealed partial class TableDocument : UserControl
     private string _lastSql = string.Empty;
     private int _offset;
     private readonly FilterCompletionBox _filter;
-    private readonly SqlInlineEditor _where = new("筛选条件");
-    private readonly SqlInlineEditor _orderBy = new("排序列");
+    private readonly SqlInlineEditor _where = new(Ui.T("Where Placeholder"));
+    private readonly SqlInlineEditor _orderBy = new(Ui.T("Order Placeholder"));
     private readonly Border _searchHost = new();
     private readonly Button _searchButton = new();
     private readonly Button _filterButton = new();
     private readonly Button _columnsButton = new();
+    private Button? _ddlButton;
+    private Button? _compare;
+    private Button? _exportCsv;
+    private Button? _exportExcel;
+    private Button? _exportSql;
     private readonly TextBlock _hiddenBadge = new();
     private readonly Border _editBar = new();
     private readonly TextBlock _editSummary = new();
@@ -101,20 +106,20 @@ internal sealed partial class TableDocument : UserControl
         _refresh.Content = Icons.View("refresh", Tokens.Icon, Palette.Text);
         _refresh.Classes.Add("icon");
         _refresh.VerticalAlignment = VerticalAlignment.Center;
-        ToolTip.SetTip(_refresh, "重新载入数据");
+        ToolTip.SetTip(_refresh, Ui.T("Reload Data"));
         _refresh.Click += async (_, _) => await ReloadAsync();
 
         _stop.Classes.Add("icon");
         _stop.Content = Icons.View("stop", Tokens.Icon, Palette.Text);
         _stop.VerticalAlignment = VerticalAlignment.Center;
         _stop.IsEnabled = false;
-        ToolTip.SetTip(_stop, "停止当前读取");
+        ToolTip.SetTip(_stop, Ui.T("Stop Reading"));
         _stop.Click += (_, _) => _loadCts?.Cancel();
 
         _history.Classes.Add("icon");
         _history.Content = Icons.View("history", Tokens.Icon, Palette.Text);
         _history.VerticalAlignment = VerticalAlignment.Center;
-        ToolTip.SetTip(_history, "这张表的 WHERE / ORDER BY 历史");
+        ToolTip.SetTip(_history, Ui.T("Where Order History"));
         var historyFlyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedLeft };
         historyFlyout.Opening += (_, _) => historyFlyout.Content = BuildHistoryPanel(historyFlyout);
         _history.Flyout = historyFlyout;
@@ -123,14 +128,14 @@ internal sealed partial class TableDocument : UserControl
         _undo.Content = Icons.View("undo", Tokens.Icon, Palette.Text);
         _undo.VerticalAlignment = VerticalAlignment.Center;
         _undo.IsEnabled = false;
-        ToolTip.SetTip(_undo, "撤销未提交的单元格改动");
+        ToolTip.SetTip(_undo, Ui.T("Undo Cell Edits"));
         _undo.Click += (_, _) => _grid.Undo();
 
         _redo.Classes.Add("icon");
         _redo.Content = Icons.View("redo", Tokens.Icon, Palette.Text);
         _redo.VerticalAlignment = VerticalAlignment.Center;
         _redo.IsEnabled = false;
-        ToolTip.SetTip(_redo, "重做未提交的单元格改动");
+        ToolTip.SetTip(_redo, Ui.T("Redo Cell Edits"));
         _redo.Click += (_, _) => _grid.Redo();
 
         _summary.FontSize = 12;
@@ -138,7 +143,7 @@ internal sealed partial class TableDocument : UserControl
         _summary.VerticalAlignment = VerticalAlignment.Center;
         _summary.Margin = new Thickness(8, 0, 0, 0);
 
-        _filter = new FilterCompletionBox("搜索当前结果")
+        _filter = new FilterCompletionBox(Ui.T("Search Current Results"))
         {
             Width = 220,
             VerticalAlignment = VerticalAlignment.Center,
@@ -175,7 +180,7 @@ internal sealed partial class TableDocument : UserControl
         _searchButton.Classes.Add("icon");
         _searchButton.Content = Icons.View("search", Tokens.Icon, Palette.Text);
         _searchButton.VerticalAlignment = VerticalAlignment.Center;
-        ToolTip.SetTip(_searchButton, "搜索当前结果");
+        ToolTip.SetTip(_searchButton, Ui.T("Search Current Results"));
         _searchButton.Click += (_, _) =>
         {
             _searchHost.IsVisible = !_searchHost.IsVisible;
@@ -188,7 +193,7 @@ internal sealed partial class TableDocument : UserControl
         _filterButton.Classes.Add("icon");
         _filterButton.Content = Icons.View("filter", Tokens.Icon, Palette.Accent);
         _filterButton.VerticalAlignment = VerticalAlignment.Center;
-        ToolTip.SetTip(_filterButton, "启用/停用表头本地筛选");
+        ToolTip.SetTip(_filterButton, Ui.T("Toggle Header Filter"));
         _filterButton.Click += (_, _) =>
         {
             _grid.FiltersEnabled = !_grid.FiltersEnabled;
@@ -215,7 +220,7 @@ internal sealed partial class TableDocument : UserControl
             await ReloadAsync();
         };
 
-        var ddl = new Button
+        _ddlButton = new Button
         {
             Content = "DDL",
             FontSize = 12,
@@ -224,8 +229,8 @@ internal sealed partial class TableDocument : UserControl
             BorderThickness = new Thickness(0),
             VerticalAlignment = VerticalAlignment.Center,
         };
-        ToolTip.SetTip(ddl, "查看这张表的 DDL");
-        ddl.Click += (_, _) => DdlRequested?.Invoke();
+        ToolTip.SetTip(_ddlButton, Ui.T("View Table Ddl"));
+        _ddlButton.Click += (_, _) => DdlRequested?.Invoke();
 
         _showSql = new Button
         {
@@ -236,20 +241,20 @@ internal sealed partial class TableDocument : UserControl
             BorderThickness = new Thickness(0),
             VerticalAlignment = VerticalAlignment.Center,
         };
-        ToolTip.SetTip(_showSql, "查看当前页实际执行的 SELECT，含筛选、排序与分页");
+        ToolTip.SetTip(_showSql, Ui.T("View Executed Select"));
         _showSql.Click += (_, _) =>
         {
             if (TopLevel.GetTopLevel(this) is Window owner)
             {
                 _ = StatementWindow.ShowAsync(
                     owner,
-                    "表数据查询 · " + _schema + "." + _table,
-                    _lastSql.Length == 0 ? "还没有执行过查询" : _lastSql);
+                    Ui.T("Table Data Query", _schema + "." + _table),
+                    _lastSql.Length == 0 ? Ui.T("No Query Executed") : _lastSql);
             }
         };
 
-        var compare = ToolTextButton("比较…", "与另一张表比较内容");
-        compare.Click += async (_, _) => await CompareWithOtherAsync();
+        _compare = ToolTextButton(Ui.T("Compare…"), Ui.T("Compare With Other Table"));
+        _compare.Click += async (_, _) => await CompareWithOtherAsync();
 
         var left = new StackPanel
         {
@@ -270,9 +275,9 @@ internal sealed partial class TableDocument : UserControl
                 BuildTxControl(),
                 Divider(),
                 BuildColumnsButton(),
-                ddl,
+                _ddlButton,
                 _showSql,
-                compare,
+                _compare,
                 Divider(),
                 _searchButton,
                 _filterButton,
@@ -281,19 +286,19 @@ internal sealed partial class TableDocument : UserControl
         };
 
         // DataGrip 把 CSV / SQL 放在工具条最右侧；左侧只放数据操作。
-        var exportCsv = ToolTextButton("CSV", "导出为 CSV");
-        exportCsv.Click += (_, _) => Export("csv");
-        var exportExcel = ToolTextButton("Excel", "导出为 Excel 工作簿");
-        exportExcel.Click += (_, _) => Export("xlsx");
-        var exportSql = ToolTextButton("SQL", "导出为 INSERT 语句");
-        exportSql.Click += (_, _) => Export("insert");
+        _exportCsv = ToolTextButton("CSV", Ui.T("Export CSV"));
+        _exportCsv.Click += (_, _) => Export("csv");
+        _exportExcel = ToolTextButton("Excel", Ui.T("Export Excel Workbook"));
+        _exportExcel.Click += (_, _) => Export("xlsx");
+        _exportSql = ToolTextButton("SQL", Ui.T("Export Insert Statement"));
+        _exportSql.Click += (_, _) => Export("insert");
         var exportGroup = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = 4,
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(0, 0, 8, 0),
-            Children = { BuildGrid4Button(), exportCsv, exportExcel, exportSql },
+            Children = { BuildGrid4Button(), _exportCsv, _exportExcel, _exportSql },
         };
 
         var row = new DockPanel
@@ -403,7 +408,7 @@ internal sealed partial class TableDocument : UserControl
         {
             list.Children.Add(new TextBlock
             {
-                Text = "还没有历史条件",
+                Text = Ui.T("No History Entries"),
                 FontSize = 12,
                 Foreground = Palette.Muted,
                 Margin = new Thickness(8, 6),
@@ -423,7 +428,7 @@ internal sealed partial class TableDocument : UserControl
                 parts.Add("ORDER BY " + entry.Order);
             }
 
-            var text = parts.Count == 0 ? "全部行" : string.Join(" · ", parts);
+            var text = parts.Count == 0 ? Ui.T("All Rows") : string.Join(" · ", parts);
             var item = new Button
             {
                 Content = new TextBlock
@@ -465,13 +470,13 @@ internal sealed partial class TableDocument : UserControl
     /// <summary>DataGrip 的 Tx 状态位；当前会话按自动提交工作，不放假开关。</summary>
     private Control BuildTxControl()
     {
-        _txLabel.Text = "Tx: 自动";
+        _txLabel.Text = Ui.T("Tx Auto");
         _txLabel.FontSize = 11;
         _txLabel.Foreground = Palette.Muted;
         _txLabel.VerticalAlignment = VerticalAlignment.Center;
         _txLabel.Margin = new Thickness(4, 0, 4, 0);
         _txLabel.Cursor = new Cursor(StandardCursorType.Hand);
-        ToolTip.SetTip(_txLabel, "点一下开始事务；手动后可用右侧按钮提交或回滚");
+        ToolTip.SetTip(_txLabel, Ui.T("Tx Tooltip"));
         _txLabel.PointerPressed += async (_, _) => await ToggleTransactionAsync();
 
         _txCommit.Content = Ui.T("Commit Transaction");
@@ -497,7 +502,7 @@ internal sealed partial class TableDocument : UserControl
     private void UpdateTxControl()
     {
         var manual = _session.InTransaction;
-        _txLabel.Text = manual ? "Tx: 手动" : "Tx: 自动";
+        _txLabel.Text = manual ? Ui.T("Tx Manual") : Ui.T("Tx Auto");
         _txLabel.Foreground = manual ? Palette.Accent : Palette.Muted;
         _txCommit.IsVisible = manual;
         _txRollback.IsVisible = manual;
@@ -507,7 +512,7 @@ internal sealed partial class TableDocument : UserControl
     {
         if (_session.InTransaction)
         {
-            StatusSink?.Invoke("已在手动事务里，用“提交事务”或“回滚事务”结束");
+            StatusSink?.Invoke(Ui.T("Already In Manual Transaction"));
             return;
         }
 
@@ -515,11 +520,11 @@ internal sealed partial class TableDocument : UserControl
         {
             await _session.BeginAsync(CancellationToken.None);
             UpdateTxControl();
-            StatusSink?.Invoke("已开始事务：之后的改动在提交前不落库");
+            StatusSink?.Invoke(Ui.T("Transaction Started"));
         }
         catch (ProviderException ex)
         {
-            StatusSink?.Invoke("开始事务失败：" + ex.Message);
+            StatusSink?.Invoke(Ui.T("Begin Transaction Failed", ex.Message));
         }
     }
 
@@ -536,12 +541,14 @@ internal sealed partial class TableDocument : UserControl
                 await _session.RollbackAsync(CancellationToken.None);
             }
 
-            StatusSink?.Invoke(commit ? "事务已提交" : "事务已回滚");
+            StatusSink?.Invoke(commit ? Ui.T("Transaction Committed") : Ui.T("Transaction Rolled Back"));
             await ReloadAsync();
         }
         catch (ProviderException ex)
         {
-            StatusSink?.Invoke((commit ? "提交" : "回滚") + "事务失败：" + ex.Message);
+            StatusSink?.Invoke(commit
+                ? Ui.T("Transaction Commit Failed", ex.Message)
+                : Ui.T("Transaction Rollback Failed", ex.Message));
         }
         finally
         {

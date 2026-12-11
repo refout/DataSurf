@@ -148,7 +148,7 @@ internal sealed class QuickDocPanel : Border
             return;
         }
 
-        AddSection("注释");
+        AddSection(Ui.T("Comment"));
         var tableComment = await LoadTableCommentAsync(session, container, name);
         if (tableComment is { Length: > 0 })
         {
@@ -159,8 +159,8 @@ internal sealed class QuickDocPanel : Border
         if (comments.Length == 0 && tableComment is not { Length: > 0 })
         {
             AddText(session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase)
-                ? "这张表与它的列都没有注释"
-                : "该引擎不提供注释", Palette.Faint);
+                ? Ui.T("No Table Comment")
+                : Ui.T("Engine No Comment"), Palette.Faint);
         }
 
         foreach (var column in comments)
@@ -168,12 +168,12 @@ internal sealed class QuickDocPanel : Border
             AddText(column.Name + "：" + column.Comment, Palette.Text);
         }
 
-        AddSection("列 · " + columns.Count);
+        AddSection(Ui.T("Columns Count", columns.Count));
         _columns.Clear();
         _columns.AddRange(columns);
         if (columns.Count == 0)
         {
-            AddText("没有读到列", Palette.Faint);
+            AddText(Ui.T("No Columns Read"), Palette.Faint);
         }
 
         foreach (var column in columns.Take(MaxColumns))
@@ -192,10 +192,10 @@ internal sealed class QuickDocPanel : Border
             _more.IsVisible = false;
         }
 
-        AddSection("引用");
+        AddSection(Ui.T("References"));
         if (keys.Count == 0)
         {
-            AddText("没有外键", Palette.Faint);
+            AddText(Ui.T("No Foreign Keys"), Palette.Faint);
         }
 
         foreach (var key in keys)
@@ -236,25 +236,25 @@ internal sealed class QuickDocPanel : Border
         var info = columns.FirstOrDefault(item => item.Name.Equals(column, StringComparison.OrdinalIgnoreCase));
         if (info is null)
         {
-            AddText("表 " + table + " 里没有列 " + column, Palette.Error);
+            AddText(Ui.T("Column Not Found", table, column), Palette.Error);
             return;
         }
 
-        AddSection("类型");
+        AddSection(Ui.T("Type"));
         AddText(info.TypeName, Palette.Text);
-        AddSection("约束");
-        AddText(info.Nullable ? "可空" : "不可空", Palette.Text);
+        AddSection(Ui.T("Constraints"));
+        AddText(info.Nullable ? Ui.T("Nullable") : Ui.T("NotNull"), Palette.Text);
         if (info.IsPrimaryKey)
         {
-            AddText("主键", Palette.Text);
+            AddText(Ui.T("Primary Key"), Palette.Text);
         }
 
         if (info.DefaultValue is { Length: > 0 } defaultValue)
         {
-            AddText("默认 " + defaultValue, Palette.Text);
+            AddText(Ui.T("Default Value", defaultValue), Palette.Text);
         }
 
-        AddSection("注释");
+        AddSection(Ui.T("Comment"));
         if (!string.IsNullOrWhiteSpace(info.Comment))
         {
             AddText(info.Comment, Palette.Text);
@@ -262,15 +262,15 @@ internal sealed class QuickDocPanel : Border
         else
         {
             AddText(session.Descriptor.Id.Equals("postgres", StringComparison.OrdinalIgnoreCase)
-                ? "这一列没有注释"
-                : "该引擎不提供注释", Palette.Faint);
+                ? Ui.T("No Column Comment")
+                : Ui.T("Engine No Comment"), Palette.Faint);
         }
 
-        AddSection("引用");
+        AddSection(Ui.T("References"));
         var outgoing = keys.Where(key => key.Column.Equals(column, StringComparison.OrdinalIgnoreCase)).ToArray();
         if (outgoing.Length == 0)
         {
-            AddText("这一列没有外键", Palette.Faint);
+            AddText(Ui.T("No Column Foreign Key"), Palette.Faint);
         }
 
         foreach (var key in outgoing)
@@ -328,7 +328,7 @@ internal sealed class QuickDocPanel : Border
         var type = new TextBlock
         {
             Text = column.TypeName + (flags.Count > 0 ? " · " + string.Join(" · ", flags) : string.Empty)
-                   + (column.DefaultValue is { Length: > 0 } defaultValue ? " · 默认 " + defaultValue : string.Empty),
+                   + (column.DefaultValue is { Length: > 0 } defaultValue ? Ui.T("Default Value Inline", defaultValue) : string.Empty),
             FontSize = 11,
             Foreground = Palette.Muted,
             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -437,6 +437,10 @@ internal sealed class QuickDocPanel : Border
 
     /// <summary>自检回读：复制限定名按钮文案。</summary>
     internal string CopyQualifiedButtonForTest => _copyQualified.Content?.ToString() ?? string.Empty;
+
+    /// <summary>自检回读：当前 body 内分区标题与内文文本。</summary>
+    internal IReadOnlyList<string> BodyTextsForTest =>
+        _body.Children.OfType<TextBlock>().Select(block => block.Text ?? string.Empty).ToArray();
 
     /// <summary>自检播种：不经过会话拉取，直接把对象身份填进浮层。</summary>
     internal void SeedDetailForTest(string container, string name, string kind, string? columnName)
