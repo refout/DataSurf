@@ -3,6 +3,7 @@ namespace DataSurf.Editor;
 /// <summary>PostgreSQL / PostGIS 函数补全目录。按类别分组，补全面板显示函数名与类别。</summary>
 public static class SqlFunctionCatalog
 {
+    /// <summary>内置函数补全候选清单（按类别分组）。</summary>
     public static IReadOnlyList<SqlFunction> All { get; } = Build();
 
     private static IReadOnlyList<SqlFunction> Build()
@@ -32,4 +33,7 @@ public static class SqlFunctionCatalog
     }
 }
 
+/// <summary>一个函数补全项：函数名与所属类别。</summary>
+/// <param name="Name">函数名。</param>
+/// <param name="Category">函数类别（字符串、数学、日期时间等）。</param>
 public sealed record SqlFunction(string Name, string Category);
