@@ -144,12 +144,22 @@ internal sealed partial class TableDocument : UserControl
             VerticalAlignment = VerticalAlignment.Center,
         };
         // 候选只来自当前结果集列名；结果集为空或只剩单列时没有可补全的列名，不出浮层。
+        // 谓词语法下：列名位弹列名，列名后弹运算符，运算符之后（值域）不出候选。
         _filter.CompletionSource = () =>
         {
             var names = _grid.ColumnNames;
-            return names.Count <= 1
-                ? Array.Empty<CompletionItem>()
-                : names.Select(static name => new CompletionItem(name, "column")).ToArray();
+            if (names.Count <= 1)
+            {
+                return Array.Empty<CompletionItem>();
+            }
+
+            var position = ExpressionFilter.DetectCompletionPosition(_filter.Text, names);
+            return position switch
+            {
+                FilterCompletionPosition.Operator => FilterOperatorCandidates(),
+                FilterCompletionPosition.Value => Array.Empty<CompletionItem>(),
+                _ => names.Select(static name => new CompletionItem(name, "column")).ToArray(),
+            };
         };
         _filter.Box.TextChanged += (_, _) =>
         {
@@ -538,6 +548,22 @@ internal sealed partial class TableDocument : UserControl
             UpdateTxControl();
         }
     }
+
+    /// <summary>谓词运算符候选；关键字类候选由插入规则补一个空格后缀。</summary>
+    private static IReadOnlyList<CompletionItem> FilterOperatorCandidates() =>
+    [
+        new CompletionItem("=", "keyword"),
+        new CompletionItem("!=", "keyword"),
+        new CompletionItem("<>", "keyword"),
+        new CompletionItem(">", "keyword"),
+        new CompletionItem(">=", "keyword"),
+        new CompletionItem("<", "keyword"),
+        new CompletionItem("<=", "keyword"),
+        new CompletionItem("LIKE", "keyword"),
+        new CompletionItem("NOT LIKE", "keyword"),
+        new CompletionItem("IS NULL", "keyword"),
+        new CompletionItem("IS NOT NULL", "keyword"),
+    ];
 
     /// <summary>工具条右侧的纯文字按钮，样式和 DDL 一致。</summary>
     private static Button ToolTextButton(string text, string tip)
