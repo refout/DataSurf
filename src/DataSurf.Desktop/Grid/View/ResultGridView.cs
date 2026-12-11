@@ -120,6 +120,7 @@ internal sealed partial class ResultGridView : UserControl
     private QueryResult? _result;
     private bool _suppressEdit;
     private string _filter = string.Empty;
+    private PredicateExpression _expression = PredicateExpression.NonPredicate;
     private bool _filtersEnabled = true;
     private readonly Stack<Dictionary<DataRow, Dictionary<int, object?>>> _undoStack = new();
     private readonly Stack<Dictionary<DataRow, Dictionary<int, object?>>> _redoStack = new();
@@ -665,7 +666,7 @@ internal sealed partial class ResultGridView : UserControl
         for (var i = 0; i < _result.Rows.Count; i++)
         {
             var values = _result.Rows[i];
-            if (!Passes(values, tokens) || !PassesColumnFilters(values) || !PassesColumnConditions(values))
+            if (!PassesTextFilter(values, tokens) || !PassesColumnFilters(values) || !PassesColumnConditions(values))
             {
                 continue;
             }

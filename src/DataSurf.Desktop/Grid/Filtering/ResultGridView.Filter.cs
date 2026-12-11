@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
+using DataSurf.Abstractions;
 using DataSurf.Core.Results.GridParity;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 using DataSurf.Desktop.Localization;
@@ -165,7 +166,7 @@ internal sealed partial class ResultGridView
         var count = 0;
         foreach (var values in _result.Rows)
         {
-            if (!Passes(values, _filter.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)))
+            if (!PassesTextFilter(values, _filter.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)))
             {
                 continue;
             }
@@ -203,10 +204,8 @@ internal sealed partial class ResultGridView
 
     public bool HasValueFilter(int index) => _valueFilters.ContainsKey(index);
 
-    /// <summary>按列记录的本地筛选器变体；未记录回退 <see cref="ColumnFilterMode.Equals"/>。</summary>
-    private readonly Dictionary<int, ColumnFilterMode> _filterModes = new();
-
-    /// <summary>取某列当前筛选变体；未记录返回 <see cref="ColumnFilterMode.Equals"/>。</summary>
+    /// <summary>按某一列记录的本地筛选器变体；未记录回退 <see cref="ColumnFilterMode.Equals"/>。</summary>
+    private readonly Dictionary<int, ColumnFilterMode> _filterModes = new();    /// <summary>取某列当前筛选变体；未记录返回 <see cref="ColumnFilterMode.Equals"/>。</summary>
     public ColumnFilterMode FilterModeAt(int index) =>
         _filterModes.TryGetValue(index, out var mode) ? mode : ColumnFilterMode.Equals;
 
@@ -631,6 +630,7 @@ internal sealed partial class ResultGridView
         }
 
         _filter = next;
+        _expression = ExpressionFilter.Parse(next, _result?.Columns ?? Array.Empty<ColumnInfo>());
         _suppressEdit = true;
         try
         {
@@ -648,6 +648,7 @@ internal sealed partial class ResultGridView
     public void ResetView()
     {
         _filter = string.Empty;
+        _expression = PredicateExpression.NonPredicate;
         _valueFilters.Clear();
         _columnConditions.Clear();
         _localSortIndex = -1;
@@ -674,6 +675,7 @@ internal sealed partial class ResultGridView
     public void ClearLocalView()
     {
         _filter = string.Empty;
+        _expression = PredicateExpression.NonPredicate;
         _valueFilters.Clear();
         _columnConditions.Clear();
         _localSortIndex = -1;
@@ -726,6 +728,7 @@ internal sealed partial class ResultGridView
         _valueFilters.Clear();
         _columnConditions.Clear();
         _filter = string.Empty;
+        _expression = PredicateExpression.NonPredicate;
         RebuildRows();
         foreach (var hook in _filterHooks)
         {
@@ -815,6 +818,19 @@ internal sealed partial class ResultGridView
         RebuildRows();
         FilterChanged?.Invoke();
         StatusRequested?.Invoke(Ui.T("Grid Local Sort Cleared"));
+    }
+
+    /// <summary>
+    /// 文本筛选命中判定：谓词形态走表达式引擎，否则退回整行子串匹配（向后兼容）。
+    /// </summary>
+    private bool PassesTextFilter(object?[] values, string[] tokens)
+    {
+        if (_expression.IsPredicate)
+        {
+            return _result is not null && ExpressionFilter.Matches(_expression, _result.Columns, values);
+        }
+
+        return Passes(values, tokens);
     }
 
     private static bool Passes(object?[] values, string[] tokens)
