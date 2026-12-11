@@ -60,6 +60,7 @@
 | `artifacts/p12-lock-recheck/measurements.txt` | P1-2 复核：状态栏锁形 `statusIcon` ToggleButton 越界 1px 复采；RenderBand 回读 `at=964,876 24×24 bottom=900.0`、`overBottom=0.0px`，越界清单不含锁形开关；深色/浅色状态栏裁片与图标放大帧归档 | 本批复核结论唯一归档；#180 之前旧读数（bottom=901、overBottom=1.0）见 `artifacts/renderbands/analysis.json` 历史快照，不作当前判据 | 2026-12-11 |
 | `docs/p211-grid-filter-completion.md` | P2-11 结果网格本地筛选框列名补全：现状、共享补全框复用链路、6 条无头断言、门禁实测与未覆盖项（表达式语法 / AND-OR 组合 / 历史 / 值样本） | 本批网格筛选框补全结论与未覆盖项唯一归档；候选行为以代码落点 `TableDocument.cs:137-154` 与 `FilterCompletionBox.cs` 为准 | 2026-12-11 |
 | `docs/d21-condition-dialog-completion.md` | D21 条件对话框值框列名补全：复用 `FilterCompletionBox` 接第三个入口、5 条无头断言、门禁实测与未覆盖项（表达式语法 / AND-OR / 历史 / 值样本） | 本批条件对话框补全结论与未覆盖项唯一归档；候选行为以代码落点 `GridCriteriaDialog.cs` 与 `FilterCompletionBox.cs` 为准 | 2026-12-11 |
+| `docs/p29-assertions.md` | P2-9 THEME-EDIT 断言加固：底板 token ARGB 对照、编辑器六项读消费侧真实属性、语言 resx 等值，12 条无头断言；帧矩阵缺口指向采集线 | 本批断言加固结论与未覆盖项唯一归档；底板对照值以 `Palette.cs` 登记 token 为准 | 2026-12-11 |
 | `docs/p210-i18n-hot-refresh.md` | P2-10 语言热刷新订阅点补齐：空态三处、查询页签前缀、历史/审计/大纲三标题切语言即时刷新，3 条无头断言，附未覆盖项与依据 | 本批热刷新落点、已覆盖位置与未覆盖项唯一依据 | 2026-12-11 |
 | `docs/i18n-hardcoded-debt.md` | P2-10 遗留硬编码债：Object/QuickDoc 副标题与按钮、表文档按钮抽 resx 并随语言热刷新，10 个新键、4 条无头断言，附未覆盖项与依据 | 本批三处按钮/副标题接线落点、已覆盖位置与未覆盖项唯一依据 | 2026-12-11 |
 | `docs/xml-doc-pass1.md` | CS1591 第一批收口：`DataSurf.Core` 180 个公共成员中文 XML 注释补全，前后计数、逐文件清单、语义难点、建议降可见性边界项与后续批次计划 | 本批 Core 注释收口结果与计数口径唯一归档；注释文风仍以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
