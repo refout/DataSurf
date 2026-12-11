@@ -64,7 +64,7 @@
 
 | # | 项 | 现象 | 落点 | 验收方式 | 证据缺口 | 五库 |
 | --- | --- | --- | --- | --- | --- | --- |
-| P3-1 | 台账生成器已失效 | **未开始（对账）**：`tools/gen-replication-backlog.ps1` 仍读 `docs/datagrip-coverage.md` 与已归档 `docs/archive/datagrip-gap-plan.md`，且会把整份文件连同旧版「待派」骨架一起覆写；`replication-backlog.md` 头部却写「由脚本生成、勿手改行数据」 | 脚本第 8 行；台账第 3 行 | 二选一：修脚本（改读归档路径 + 只重写附录段）或把头部口径改成「手维护」 | 现状是两者都不成立 | 无关 |
+| P3-1 | 台账生成器已失效 | **已完成 ✅（对账，2026-12-11）**：方案 B——停用脚本、台账口径改手维护。`tools/gen-replication-backlog.ps1` 开头已加停用声明与原因；`replication-backlog.md:3,5` 头部改为「全文手工维护，不设脚本生成段」。未修脚本的依据：归档 `docs/archive/datagrip-gap-plan.md` 的 203 条已由 B1–B12 逐条吸收、旧口径不参与现行依据；现行 coverage 明细为四列格式、部分 / 未实现均为 0，脚本三列正则取不到行；脚本整份覆写 §1–§6 旧版「待派」骨架，按现行结构分段重写改造量超过 40 行，产出即历史口径 | 脚本头注；`replication-backlog.md:3,5` | 脚本不得执行；台账正文手维护，条目增减直接改文档 | 无 | 无关 |
 | P3-2 | 覆盖台账 §4 与总计矛盾 | **已完成 ✅（对账）**：`datagrip-coverage.md:52` 合计未实现 0；§4（524 行起）标题已标「历史快照，不作为现状」，见 `docs/backlog-reconcile.md` §一 | 该文第 117 行与第 524-531 行 | §4 改标为历史快照或删除；复算脚本输出与正文一致 | 同一文件两个事实 | 无关 |
 | P3-3 | 全量参考覆盖率两个值 | **已完成 ✅（对账）**：`replication-backlog.md:29,110` 统一为 17.5%（501/2866=17.48%），见 `docs/backlog-reconcile.md` §一 | `replication-backlog.md:25`、`:106` | 统一为 17.5% | 无 | 无关 |
 | P3-4 | 文档路径整体滞后于代码分层 | **部分完成（对账）**：`code-layout.md:7-28` 已记录新分层目录（Grid/Schema/Shell/Editors/Connections/Workspace + SelfChecks）；其余 `docs/` 内旧 `src\DataSurf\Desktop\...` 路径仍待批量替换 | 全 `docs/` | 按新分层批量替换；`code-layout.md` 同步目录记录 | 旧路径在 main 上已不存在 | 无关 |
