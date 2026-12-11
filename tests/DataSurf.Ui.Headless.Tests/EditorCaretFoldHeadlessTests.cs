@@ -111,6 +111,42 @@ public sealed class EditorCaretFoldHeadlessTests
         Assert.Equal("#DFE1E5", report.HoverBrush);
     }
 
+    [Fact]
+    public async Task CaretBrush_IsPaletteAccent_AndDiffersBodyCode()
+    {
+        var report = await HeadlessFixture.Session.Dispatch(
+            () =>
+            {
+                EnsureTheme();
+                var settings = UiSettings.CreateDefault();
+                settings.FoldingEnabled = true;
+                var host = new SessionHost(Array.Empty<IProviderFactory>());
+                var window = new ShellWindow(host, settings);
+                try
+                {
+                    window.SetEditorTextForTest(FoldableSql);
+                    window.ApplySettingsForTest();
+                    var caret = window.CaretBrushForTest;
+                    return new
+                    {
+                        Window = window,
+                        IsAccent = ReferenceEquals(Palette.Accent, caret),
+                        CaretHex = BrushHex(caret),
+                        CodeHex = BrushHex(Palette.Code),
+                    };
+                }
+                finally
+                {
+                    window.Close();
+                    ThemeManager.Apply(true);
+                }
+            },
+            CancellationToken.None);
+
+        Assert.True(report.IsAccent, "光标画刷未取 Palette.Accent");
+        Assert.NotEqual(report.CaretHex, report.CodeHex);
+    }
+
     private static async Task<PaletteState> DispatchShellAsync(bool dark)
     {
         return await HeadlessFixture.Session.Dispatch(

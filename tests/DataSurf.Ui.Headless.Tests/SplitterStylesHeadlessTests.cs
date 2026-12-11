@@ -86,6 +86,42 @@ public sealed class SplitterStylesHeadlessTests
     }
 
     [Fact]
+    public async Task NormalBorder_AndHoverRowHover_AreDistinctBrushes()
+    {
+        var report = await HeadlessFixture.Session.Dispatch(
+            () =>
+            {
+                EnsureTheme();
+                var normal = SplitterStyles.ApplyResultSplitter(new GridSplitter
+                {
+                    ResizeDirection = GridResizeDirection.Rows,
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                });
+                var normalWindow = new Window { Content = normal };
+                normalWindow.Show();
+                normalWindow.Measure(new Size(400, 40));
+                normalWindow.Arrange(new Rect(0, 0, 400, 40));
+
+                var hover = SplitterStyles.ApplyResultSplitter(new GridSplitter
+                {
+                    ResizeDirection = GridResizeDirection.Rows,
+                });
+                var hoverWindow = new Window { Content = hover };
+                hoverWindow.Show();
+                hoverWindow.Measure(new Size(400, 40));
+                hoverWindow.Arrange(new Rect(0, 0, 400, 40));
+                ForcePseudo(hover, ":pointerover");
+                Dispatcher.UIThread.RunJobs();
+                return new { Normal = normal.Background, Hover = hover.Background, NormalWindow = normalWindow, HoverWindow = hoverWindow };
+            },
+            CancellationToken.None);
+
+        Assert.True(ReferenceEquals(Palette.Border, report.Normal), "常态底色未应用 Border 画刷");
+        Assert.True(ReferenceEquals(Palette.RowHover, report.Hover), "悬停底色未应用 RowHover 画刷");
+        Assert.NotEqual(report.Normal, report.Hover);
+    }
+
+    [Fact]
     public async Task ApplyOverlay_SetsRadius4_AndShadowOffset4Blur12()
     {
         var report = await HeadlessFixture.Session.Dispatch(
