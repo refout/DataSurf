@@ -174,3 +174,58 @@
 - `dotnet format --verify-no-changes`（不带 `--nologo`）：退出码 0。
 - `tools/check-encoding.ps1`（pwsh）：退出码 0，0 条违规。
 - 真实偏好文件在位复跑：`%APPDATA%\DataSurf\ui.json` 4668 B，SHA256 `E4453C0EC92C6436299B6FF6A957280016AEEC1C6E131AD762FBC1748696521B`，本批未改名、未移动、未覆盖。
+
+## 10. D21 四期：条件对话框多行条件 + 会话内筛选历史（2026-12-11）
+
+### 10.1 多行条件
+
+- 条件对话框由「一个列 + 一个值」扩为**多行谓词**：每行一条谓词，行间用 `AND` / `OR` 连接；第一行不显示连接符，其余行连接符可选。
+- 提交后把各行谓词按连接符编译成一条完整表达式，交给共享 `ExpressionFilter` 求值；**不另起一套解析 / 求值**。组合规则左结合，不做括号与 `NOT` 优先级。
+- 行数上限 `MaxConditionRows = 8`；达到上限后「添加条件」按钮禁用，并给提示文案（resx `Grid Criteria Limit Reached`，中英同步）。
+- 删行后连接符重新归位：删掉首行时，新的首行不再带连接符；行数回到 1 时连接符全部隐藏。
+- 复合条件（多行）不下推 WHERE，退回本地结果集筛选；单条条件沿用既有下推 / 本地路径。
+
+### 10.2 会话内筛选历史
+
+- 范围：当前结果集的筛选表达式历史，**只存在会话内存**，不落盘、不跨重启；进程退出即清空。
+- 去重：同一表达式重复提交只保留一条，置顶到最新；上限 `FilterExpressionHistoryLimit = 20`，提交 25 条只留最新 20，顺序为最新在前。
+- 共享：全局筛选框与条件对话框提交的表达式进入**同一份**历史桶（`FilterHistoryStore.FilterExpression`）。
+- 回填：筛选框聚焦时按 ↑ / ↓ 在历史条目中翻，选中即写回筛选框并按该表达式执行；空历史时 ↑ / ↓ 无反应、不崩。
+
+### 10.3 改动文件
+
+| 文件 | 改动 |
+| --- | --- |
+| `src/DataSurf.Desktop/Grid/Filtering/GridCriteriaDialog.cs` | 多行谓词模型；AND/OR 连接符；上限 8 与提示；删行归位；复合条件标记；提交记入共享历史 |
+| `src/DataSurf.Core/Results/GridParity/FilterHistory.cs` | 新增 `FilterExpression` 共享桶与 `FilterExpressionHistoryLimit = 20` |
+| `src/DataSurf.Desktop/Schema/Tree/Completion/FilterCompletionBox.cs` | 历史容量可配；补全关闭时 ↑ / ↓ 翻历史条目并写回 |
+| `src/DataSurf.Desktop/Schema/Editor/Table/TableDocument.cs` | 全局筛选框挂共享筛选表达式历史 |
+| `src/DataSurf.Desktop/Shell/Grid/ShellWindow.P3.cs` | 复合条件跳过 WHERE 下推，退回本地筛选 |
+| `tests/DataSurf.Core.Tests/Results/FilterExpressionHistoryTests.cs` | 历史去重 / 上限 20 / 空串不入列 3 条引擎断言 |
+| `tests/DataSurf.Ui.Headless.Tests/GridCriteriaMultiConditionHeadlessTests.cs` | 多行 AND/OR、删行归位、上限禁用、历史回填执行、对话框入历史、空历史不崩 7 条无头断言 |
+
+### 10.4 四期断言（Core 3 + Headless 7）
+
+夹具四行：id 1 Alice、150 Bob、120 Anna、90 albert。
+
+| # | 测试方法 | 场景 | 实测 |
+| --- | --- | --- | --- |
+| 1 | `RepeatedExpression_IsDeduplicated_KeptOnce` | 同表达式提交两次 | 历史 2 条；重复条置顶 |
+| 2 | `TwentyFiveSubmissions_KeepLatestTwenty_OrderNewestFirst` | 提交 25 条 | 留最新 20；首条 `expr 25`、末条 `expr 6`，不含 `expr 5` |
+| 3 | `EmptyString_IsNotRecorded` | 空串 / 空白 | 不入列 |
+| 4 | `TwoRowsAnd_CompoundsExpression_MatchesOneRow` | `id > 100 AND name = Bob` | 表达式原文一致；命中 1 行 |
+| 5 | `TwoRowsOr_CompoundsExpression_MatchesThreeRows` | `id > 100 OR name = Alice` | 表达式原文一致；命中 3 行 |
+| 6 | `DeleteFirstRow_ConnectorRepositioned_SingleRowResult` | 两行删首行 | 剩 1 行、连接符隐藏；按 `name = Bob` 命中 1 行 |
+| 7 | `AtLimit_AddDisabled_HintEqualsResxValue` | 加到 8 行 | 添加禁用；提示文案等于 resx 值 |
+| 8 | `HistorySelect_WritesBackAndApplies_SameRowCountAsDirectInput` | 历史选中回填 | 写回 `id > 100`；回填后行数与直接输入一致（2 行） |
+| 9 | `DialogSubmit_ExpressionEntersSharedHistory` | 对话框提交 | 表达式进入同一份共享历史 |
+| 10 | `EmptyHistory_UpDown_NoCrash_NoChange` | 空历史按 ↑ / ↓ | 不崩；文本不变 |
+
+### 10.5 四期门禁实测（2026-12-11）
+
+- Release 构建：0 错误、0 警告。
+- `dotnet test`（Release 全量）：**1502** 通过、0 失败、0 跳过（基线 1492，加本批 10 条）。分工程：Architecture 12、Sql.Structure 62、Core 711、Contract 50、SqlServer 24、MySql 25、Ui 267、Headless 351。
+- `dotnet format --verify-no-changes`（不带 `--nologo`）：退出码 0。
+- `tools/check-encoding.ps1`（pwsh）：退出码 0，0 条违规。
+- `tools/audit-i18n-keys.ps1`：差集 0，resx / g.cs 同步。
+- 真实偏好文件在位复跑：`%APPDATA%\DataSurf\ui.json` 4668 B，SHA256 `E4453C0EC92C6436299B6FF6A957280016AEEC1C6E131AD762FBC1748696521B`，本批未改名、未移动、未覆盖。

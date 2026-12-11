@@ -3585,6 +3585,21 @@
   <data name="Grid Edit Criteria…">
     <value>编辑条件…</value>
   </data>
+  <data name="Grid Criteria Add Condition">
+    <value>添加条件</value>
+  </data>
+  <data name="Grid Criteria Limit Reached">
+    <value>最多 {0} 条条件</value>
+  </data>
+  <data name="Grid Criteria Connector And">
+    <value>AND</value>
+  </data>
+  <data name="Grid Criteria Connector Or">
+    <value>OR</value>
+  </data>
+  <data name="Grid Criteria Hint">
+    <value>可只填值沿用当前列，或录入完整「列 运算符 值」覆盖列；样本仅当前结果集前 20 个去重值。</value>
+  </data>
   <data name="Grid Edit Ordering…">
     <value>编辑排序…</value>
   </data>
