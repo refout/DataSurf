@@ -2,6 +2,10 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
+    <!-- Postgres 公开 API 已补齐中文 XML 注释（见 docs/cs1591-pass5.md）；
+         CS1591 升级为错误，新增缺注释的公共成员直接编译失败。 -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <WarningsAsErrors>CS1591</WarningsAsErrors>
   </PropertyGroup>
 
   <ItemGroup>

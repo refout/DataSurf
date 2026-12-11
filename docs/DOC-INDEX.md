@@ -58,6 +58,7 @@
 | `artifacts/p12-lock-recheck/measurements.txt` | P1-2 复核：状态栏锁形 `statusIcon` ToggleButton 越界 1px 复采；RenderBand 回读 `at=964,876 24×24 bottom=900.0`、`overBottom=0.0px`，越界清单不含锁形开关；深色/浅色状态栏裁片与图标放大帧归档 | 本批复核结论唯一归档；#180 之前旧读数（bottom=901、overBottom=1.0）见 `artifacts/renderbands/analysis.json` 历史快照，不作当前判据 | 2026-12-11 |
 | `docs/xml-doc-pass1.md` | CS1591 第一批收口：`DataSurf.Core` 180 个公共成员中文 XML 注释补全，前后计数、逐文件清单、语义难点、建议降可见性边界项与后续批次计划 | 本批 Core 注释收口结果与计数口径唯一归档；注释文风仍以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
 | `docs/cs1591-pass2.md` | CS1591 第二批收口：`DataSurf.Sql.Structure` 40、`DataSurf.Providers.Sql.Common` 32 个公共成员中文 XML 注释补齐，两工程升级 CS1591 编译阻断，前后计数、逐文件清单、反向验证与剩余工程计划 | 本批两工程注释收口与门禁加固结果唯一归档；注释文风以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
+| `docs/cs1591-pass5.md` | CS1591 第五批收口：五个 Provider 共 45 成员中文注释补齐；Postgres / Sqlite / Redis 升级 CS1591 阻断，MySql / SqlServer 注释已补、csproj 门禁暂缓；含前后计数、逐工程清单、反向验证与暂缓原因 | 本批 Provider 注释收口与加固状态唯一归档；门禁口径以 `cs1591-gate.md` 为准，注释文风以 `comment-conventions.md` 为准 | 2026-12-11 |
 | `docs/cs1591-gate.md` | CS1591 门禁台账：各工程加固状态、门禁配置口径、待补齐工程缺口计数与后续加固顺序 | 工程门禁加固状态与待补齐清单唯一台账；缺口计数当期以构建日志实测为准 | 2026-12-11 |
 
 ## 归档区（archived，只读）
