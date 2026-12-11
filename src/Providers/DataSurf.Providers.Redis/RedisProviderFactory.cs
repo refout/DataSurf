@@ -38,7 +38,9 @@ public sealed class RedisProviderFactory : IProviderFactory
             throw new ProviderException(ProviderErrorKind.Unreachable, "连接配置无法解析：" + ex.Message, ex);
         }
 
-        options.AbortOnConnectFail = false;
+        // 连不上时快速失败并抛 RedisConnectionException：AbortOnConnectFail=false 会让
+        // 后台无限重连，测试连接/打开会话在不可达场景下长时间挂起，不暴露真实错误。
+        options.AbortOnConnectFail = true;
         options.ConnectTimeout = 5000;
 
         if (profile.Tls is { } tls)

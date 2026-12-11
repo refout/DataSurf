@@ -19,6 +19,18 @@
 | grid-type-dark-100.png | grid | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 298 | invalid input syntax for type integer: "abc" |
 | editor-diag-light-100.png | editor | light | 100% | (198, 75, 62) | (192, 57, 43) | (255, 255, 255) | 341 | 当前连接里没有这个表 |
 | editor-diag-dark-100.png | editor | dark | 100% | (188, 81, 81) | (219, 92, 92) | (25, 26, 28) | 654 | 当前连接里没有这个表 |
+| failure-mysql-light-100.png | dialog | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 274 | Access denied for user 'root'@'10.0.0.25' (using password: YES) |
+| failure-mysql-dark-100.png | dialog | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 349 | Access denied for user 'root'@'10.0.0.25' (using password: YES) |
+| failure-sqlserver-light-100.png | dialog | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 74 | Login failed for user 'sa'. |
+| failure-sqlserver-dark-100.png | dialog | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 98 | Login failed for user 'sa'. |
+| failure-sqlite-light-100.png | dialog | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 172 | SQLite Error 14: 'unable to open database file'. |
+| failure-sqlite-dark-100.png | dialog | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 225 | SQLite Error 14: 'unable to open database file'. |
+| failure-redis-light-100.png | dialog | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 596 | It was not possible to connect to the redis server(s). Error connecting right now. To allow this multiplexer to continue retrying until it's able to connect, use abortConnect=false in your connection string or AbortOnConnectFail=false; in your code. |
+| failure-redis-dark-100.png | dialog | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 784 | It was not possible to connect to the redis server(s). Error connecting right now. To allow this multiplexer to continue retrying until it's able to connect, use abortConnect=false in your connection string or AbortOnConnectFail=false; in your code. |
+| grid-rel-light-150.png | grid | light | 150% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 534 | relation "p26_no_such_table_xyz" does not exist |
+| grid-rel-light-200.png | grid | light | 200% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 540 | relation "p26_no_such_table_xyz" does not exist |
+| grid-type-light-150.png | grid | light | 150% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 408 | invalid input syntax for type integer: "abc" |
+| grid-type-light-200.png | grid | light | 200% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 408 | invalid input syntax for type integer: "abc" |
 
 ## 二、错误主墨簇墨框（px 实测 / base-DIP）
 
@@ -38,6 +50,18 @@
 | grid-type-dark-100.png | grid | (12, 241, 884, 895) | 230 | 12 | 12.0 | (12, 241, 884, 895) |
 | editor-diag-light-100.png | editor | (457, 614, 120, 166) | 158 | 47 | 47.0 | None |
 | editor-diag-dark-100.png | editor | (352, 616, 107, 166) | 265 | 60 | 60.0 | None |
+| failure-mysql-light-100.png | dialog | (17, 314, 580, 589) | 298 | 10 | 10.0 | None |
+| failure-mysql-dark-100.png | dialog | (30, 314, 580, 589) | 285 | 10 | 10.0 | None |
+| failure-sqlserver-light-100.png | dialog | (17, 126, 580, 589) | 110 | 10 | 10.0 | None |
+| failure-sqlserver-dark-100.png | dialog | (17, 126, 580, 589) | 110 | 10 | 10.0 | None |
+| failure-sqlite-light-100.png | dialog | (32, 233, 580, 587) | 202 | 8 | 8.0 | None |
+| failure-sqlite-dark-100.png | dialog | (39, 233, 580, 587) | 195 | 8 | 8.0 | None |
+| failure-redis-light-100.png | dialog | (20, 995, 533, 589) | 976 | 57 | 57.0 | None |
+| failure-redis-dark-100.png | dialog | (20, 995, 533, 589) | 976 | 57 | 57.0 | None |
+| grid-rel-light-150.png | grid | (89, 639, 120, 618) | 551 | 499 | 332.7 | (12, 70, 883, 893) |
+| grid-rel-light-200.png | grid | (97, 639, 120, 618) | 543 | 499 | 249.5 | (12, 70, 883, 893) |
+| grid-type-light-150.png | grid | (82, 114, 232, 892) | 33 | 661 | 440.7 | (12, 241, 884, 895) |
+| grid-type-light-200.png | grid | (96, 157, 208, 895) | 62 | 688 | 344.0 | (12, 241, 884, 895) |
 
 ## 三、对照声明（100% 基值）
 

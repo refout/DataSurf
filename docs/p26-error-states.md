@@ -1,6 +1,6 @@
 # P2-6 错误态多维帧矩阵（`artifacts/error-states/`）
 
-本批一条 PR 收口 P2-6「错误态只有一维」：把连接失败态从四方言浅色单维扩到浅色 100/150/200、深色 150/200；新采网格执行失败（relation 缺失）与类型/值错误（非法字面量转换）浅深 100% 帧；新采编辑器静态诊断错误态浅深 100% 帧。每帧登记错误文案全文、错误前景/背景实测色、墨框与状态条红点；采不到的项如实登记，不用空网格或正常帧充数。
+本批一条 PR 收口 P2-6「错误态只有一维」：把连接失败态从四方言浅色单维扩到浅色 100/150/200、深色 150/200；新采网格执行失败（relation 缺失）与类型/值错误（非法字面量转换）浅深 100% 帧；新采编辑器静态诊断错误态浅深 100% 帧。第二批补 MySQL / SQL Server / SQLite / Redis 各浅深 100% 连接失败帧，以及 PG 浅色网格 150% / 200% 的 relation 缺失与类型错误帧。每帧登记错误文案全文、错误前景/背景实测色、墨框与状态条红点；采不到的项如实登记，不用空网格或正常帧充数。
 
 ## 1. 帧清单
 
@@ -11,10 +11,22 @@
 | `failure-light-200.png` | 连接失败弹窗 | 浅色 | 200% | 同上 | `password authentication failed for user "postgres"` |
 | `failure-dark-150.png` | 连接失败弹窗 | 深色 | 150% | 同上 | `password authentication failed for user "postgres"` |
 | `failure-dark-200.png` | 连接失败弹窗 | 深色 | 200% | 同上 | `password authentication failed for user "postgres"` |
+| `failure-mysql-light-100.png` | 连接失败弹窗 | 浅色 | 100% | MySQL 探针错口令测试连接 | `Access denied for user 'root'@'10.0.0.25' (using password: YES)` |
+| `failure-mysql-dark-100.png` | 连接失败弹窗 | 深色 | 100% | 同上 | `Access denied for user 'root'@'10.0.0.25' (using password: YES)` |
+| `failure-sqlserver-light-100.png` | 连接失败弹窗 | 浅色 | 100% | SQL Server 探针错口令测试连接 | `Login failed for user 'sa'.` |
+| `failure-sqlserver-dark-100.png` | 连接失败弹窗 | 深色 | 100% | 同上 | `Login failed for user 'sa'.` |
+| `failure-sqlite-light-100.png` | 连接失败弹窗 | 浅色 | 100% | SQLite 指向不存在的目录路径 | `SQLite Error 14: 'unable to open database file'.` |
+| `failure-sqlite-dark-100.png` | 连接失败弹窗 | 深色 | 100% | 同上 | `SQLite Error 14: 'unable to open database file'.` |
+| `failure-redis-light-100.png` | 连接失败弹窗 | 浅色 | 100% | Redis 探针未开口令，指向关闭端口触发不可达 | `It was not possible to connect to the redis server(s). Error connecting right now. To allow this multiplexer to continue retrying until it's able to connect, use abortConnect=false in your connection string or AbortOnConnectFail=false; in your code.` |
+| `failure-redis-dark-100.png` | 连接失败弹窗 | 深色 | 100% | 同上 | `It was not possible to connect to the redis server(s). Error connecting right now. To allow this multiplexer to continue retrying until it's able to connect, use abortConnect=false in your connection string or AbortOnConnectFail=false; in your code.` |
 | `grid-rel-light-100.png` | 网格执行失败 | 浅色 | 100% | `select * from p26_no_such_table_xyz` | `relation "p26_no_such_table_xyz" does not exist` |
 | `grid-rel-dark-100.png` | 网格执行失败 | 深色 | 100% | 同上 | `relation "p26_no_such_table_xyz" does not exist` |
 | `grid-type-light-100.png` | 网格类型/值错误 | 浅色 | 100% | `select 'abc'::integer` | `invalid input syntax for type integer: "abc"` |
 | `grid-type-dark-100.png` | 网格类型/值错误 | 深色 | 100% | 同上 | `invalid input syntax for type integer: "abc"` |
+| `grid-rel-light-150.png` | 网格执行失败 | 浅色 | 150% | `select * from p26_no_such_table_xyz` | `relation "p26_no_such_table_xyz" does not exist` |
+| `grid-rel-light-200.png` | 网格执行失败 | 浅色 | 200% | 同上 | `relation "p26_no_such_table_xyz" does not exist` |
+| `grid-type-light-150.png` | 网格类型/值错误 | 浅色 | 150% | `select 'abc'::integer` | `invalid input syntax for type integer: "abc"` |
+| `grid-type-light-200.png` | 网格类型/值错误 | 浅色 | 200% | 同上 | `invalid input syntax for type integer: "abc"` |
 | `editor-diag-light-100.png` | 编辑器诊断 | 浅色 | 100% | `select * from p26_no_such_table_xyz`（不执行，静态诊断） | `当前连接里没有这个表`（气泡次行 `Ctrl+Alt+H 忽略此条`） |
 | `editor-diag-dark-100.png` | 编辑器诊断 | 深色 | 100% | 同上 | `当前连接里没有这个表`（气泡次行 `Ctrl+Alt+H 忽略此条`） |
 
@@ -25,7 +37,7 @@
 - 门控变量：弹窗组 `DS_UI_DLG2=1`、`DS_UI_DLG2_STATE=failure`、`DS_UI_DLG2_SHOT`、`DS_UI_DLG2_SCALE`；网格组 `DS_UI_RUN=1`、`DS_UI_SQL`、`DS_UI_OUTPUT_TAB=1`；编辑器组 `DS_UI_DIAGNOSTIC=1`（不执行 SQL）；公共 `DS_PROVIDER=postgres`、`DS_CONN` 指向 PG 探针库 `10.0.0.10:54321/datasurf_probe`、`DS_THEME=light|dark`、`DS_LANGUAGE=zh-CN`、`DS_UI_SKIP_RECOVERY=1`。
 - 帧落盘：`DS_UI_SHOT` 指向各帧目标路径，宿主窗 / 弹窗离屏 `RenderTargetBitmap`（`capture=offscreen-rtb`，本机屏幕 DC 句柄不可用）。弹窗组宿主兜底帧落到临时 `_host-<name>.png`，`finally` 删除，避免覆盖弹窗位图。
 - 缩放档：`ui.json` 副本 `zoomPercent` 落 100/150/200；主题由 `DS_THEME` 覆盖。150% / 200% 弹窗帧另用 `DS_UI_DLG2_SCALE` 控制弹窗位图缩放。
-- 隔离：真实 `%APPDATA%\DataSurf\ui.json` 与 `connections.json` 运行前备份到 `%TEMP%`，`finally` 原样还原；未改名、未移动、未持久覆盖。采集后按字节数与 SHA256 复核。
+- 隔离：`DS_DATASURF_DATA_ROOT` 指向 `%TEMP%` 下的临时数据根，偏好 / 连接 / 历史 / 日志全部落临时目录，真实 `%APPDATA%\DataSurf\ui.json` 与 `connections.json` 不读不写；采集后校验临时根内确有 `ui.json` 落盘（证明开关生效），真实偏好文件按字节数与 SHA256 复核未变。
 - 并发：同一时刻只跑一个 `DataSurf.exe`，不与其他线抢构建端口或探针连接；进程等自退，超时才强杀。
 - 采集脚本：`tools/capture-error-states.ps1`；量测脚本：`tools/measure_error_states.py`；产物：`artifacts/error-states/{*.png,measurements.txt,geometry.txt,messages.txt,capture.txt}`。
 
@@ -48,6 +60,18 @@
 | grid-type-dark-100 | grid | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 298 |
 | editor-diag-light-100 | editor | light | 100% | (198, 75, 62) | (192, 57, 43) | (255, 255, 255) | 341 |
 | editor-diag-dark-100 | editor | dark | 100% | (188, 81, 81) | (219, 92, 92) | (25, 26, 28) | 654 |
+| failure-mysql-light-100 | dialog | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 274 |
+| failure-mysql-dark-100 | dialog | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 349 |
+| failure-sqlserver-light-100 | dialog | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 74 |
+| failure-sqlserver-dark-100 | dialog | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 98 |
+| failure-sqlite-light-100 | dialog | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 172 |
+| failure-sqlite-dark-100 | dialog | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 225 |
+| failure-redis-light-100 | dialog | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 596 |
+| failure-redis-dark-100 | dialog | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 784 |
+| grid-rel-light-150 | grid | light | 150% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 534 |
+| grid-rel-light-200 | grid | light | 200% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 540 |
+| grid-type-light-150 | grid | light | 150% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 408 |
+| grid-type-light-200 | grid | light | 200% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 408 |
 
 ### 3.2 主墨簇墨框与状态条红点
 
@@ -64,6 +88,18 @@
 | grid-type-dark-100 | (12, 241, 884, 895) | 230 | 12 | 12.0 | (12, 241, 884, 895) |
 | editor-diag-light-100 | (457, 614, 120, 166) | 158 | 47 | 47.0 | — |
 | editor-diag-dark-100 | (352, 616, 107, 166) | 265 | 60 | 60.0 | — |
+| failure-mysql-light-100 | (17, 314, 580, 589) | 298 | 10 | 10.0 | — |
+| failure-mysql-dark-100 | (30, 314, 580, 589) | 285 | 10 | 10.0 | — |
+| failure-sqlserver-light-100 | (17, 126, 580, 589) | 110 | 10 | 10.0 | — |
+| failure-sqlserver-dark-100 | (17, 126, 580, 589) | 110 | 10 | 10.0 | — |
+| failure-sqlite-light-100 | (32, 233, 580, 587) | 202 | 8 | 8.0 | — |
+| failure-sqlite-dark-100 | (39, 233, 580, 587) | 195 | 8 | 8.0 | — |
+| failure-redis-light-100 | (20, 995, 533, 589) | 976 | 57 | 57.0 | — |
+| failure-redis-dark-100 | (20, 995, 533, 589) | 976 | 57 | 57.0 | — |
+| grid-rel-light-150 | (89, 639, 120, 618) | 551 | 499 | 332.7 | (12, 70, 883, 893) |
+| grid-rel-light-200 | (97, 639, 120, 618) | 543 | 499 | 249.5 | (12, 70, 883, 893) |
+| grid-type-light-150 | (82, 114, 232, 892) | 33 | 661 | 440.7 | (12, 241, 884, 895) |
+| grid-type-light-200 | (96, 157, 208, 895) | 62 | 688 | 344.0 | (12, 241, 884, 895) |
 
 ### 3.3 错误控件现状（代码口径）
 
@@ -111,11 +147,14 @@
 3. 错误提示图标（感叹号）未在帧内检出独立绘制；状态条仅一枚圆点，弹窗错误区前无图标。
 4. 字号差：弹窗内联错误 11、气泡正文 11.5 / 提示行 10.5；栅格墨高受抗锯齿影响，字号 em 未做字段级回读。
 5. 高缩放弹窗帧主墨簇聚类可能混入侧边栏红色 UI 图标，bbox 仅作参考；可靠读数为前景/背景众数色与网格状态条红点。
+6. Redis 不可达快速失败：原工厂 `AbortOnConnectFail=false`，连不上时后台无限重连，测试连接 / 打开会话在不可达场景下长时间挂起、不暴露错误；本线改为 `AbortOnConnectFail=true`，连接超时 5s 内抛 `RedisConnectionException`，由弹窗错误区回读真实文案。
+7. Redis 探针未开口令：错口令被服务端忽略，无法复现认证失败帧；本批 Redis 帧为不可达失败。弹窗类型下拉在离屏取证渲染中不随内部 provider 刷新显示名（MySQL / SQL Server / SQLite 同现象），属自检离屏渲染限制，内部会话与驱动均按对应方言建立。
 
 ## 6. 未采集项与原因
 
-- 浅色网格 150% / 200% 错误态：不在本批范围。
-- MySQL / SQL Server / SQLite / Redis 错误态帧：本批仅连 PG 探针库，其余方言探针错误链路未跑。
+- SQLite / Redis 网格执行错误帧：二者不走 SQL 方言执行链路，本批未采。
+- MySQL / SQL Server / SQLite / Redis 网格 150% / 200% 错误态：本批仅补 PG 浅色网格高缩放帧。
+- Redis 认证失败帧：探针未开口令，错口令被服务端忽略、连接可建立，复现不了认证失败；本批 Redis 帧指向关闭端口触发不可达失败（见 §5 观察项 R4）。
 - 错误横幅与可点操作入口：产品代码尚无此控件，无帧可采。
 - DG 2026.3 错误态像素外部对照：外部不具备 DataGrip 2026.3 环境，不反推代码值。
 - 真实 Win11 会话 system/solid 材质对照：本 RDP 会话回退纯色、不可区分，留待真实桌面会话。
@@ -129,11 +168,12 @@
 - `src/DataSurf.Desktop.SelfChecks/Connections/Dlg2SelfCheck.cs`：failure 分支取 `RunTestConnectionForTestAsync()` 结果，把 `failure.Error` 写入内联错误区入帧。
 - 以上钩子均为自检 / 测试链路专用，产品代码不调用，不改变生产行为。
 - 本线 R1/R2 生产改动：`src/DataSurf.Desktop/Shell/Chrome/ShellWindow.Status.cs`（粘滞标记、`SetStatusSuccess`、失败行 Error 段落）、`src/DataSurf.Desktop/Shell/Editor/ConsoleActions.cs`（直跑 / 管道执行成功分支改走 `SetStatusSuccess`）；测试回读钩子在 `Shell/Chrome/ShellWindow.TestHooks.cs`（`StatusErrorStickyForTest`、`LastOutputBrushForTest`、`LastOutputTextForTest`、`SetStatusErrorForTest`、`SetStatusReadyForTest`、`SetStatusSuccessForTest`、`AppendOutputForTest`）。
+- 第二批采集链路：`src/Providers/DataSurf.Providers.Redis/RedisProviderFactory.cs`（`AbortOnConnectFail=true` 不可达快速失败）；`src/DataSurf.Desktop.SelfChecks/Connections/Dlg2SelfCheck.cs`（`PrefillFailureForTest` 按方言回填失败连接：网络方言错口令、SQLite 不存在目录路径、Redis 关闭端口）。
 
 ## 8. 门禁与偏好文件校验
 
 - Release 构建：0 错误 0 警告。
-- `dotnet test` 全量：1497 通过，0 失败（Core 708 / Ui.Tests 267 / Ui.Headless 349 / Contract 50 / Architecture 12 / SqlStructure 62 / MySql 25 / SqlServer 24；本线新增 5 条 R1/R2 无头断言）。
+- `dotnet test` 全量：1497 通过，0 失败（Core 708 / Ui.Tests 267 / Ui.Headless 349 / Contract 50 / Architecture 12 / SqlStructure 62 / MySql 25 / SqlServer 24；本线未新增无头断言，R1/R2 回归锁沿用既有 5 条）。
 - `dotnet format --verify-no-changes`：退出 0。
 - `pwsh tools/check-encoding.ps1`：退出 0，0 条违规。
 - 真实 `ui.json`：4668 字节，SHA256 `E4453C0EC92C6436299B6FF6A957280016AEEC1C6E131AD762FBC1748696521B`，采集前后复核未变。

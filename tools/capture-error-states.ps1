@@ -2,8 +2,8 @@
 # 复用产品自检入口（DS_UI_DLG2 / DS_UI_RUN / DS_UI_SQL / DS_UI_DIAGNOSTIC），PG 探针库，
 # 不另造 UI 组合。帧走离屏 RenderTargetBitmap（CopyFromScreen 本机不可用）。
 #
-# 隔离口径：真实 ui.json / connections.json 运行前备份到 %TEMP%，finally 原样还原；
-# 本脚本不改名、不移动、不持久覆盖真实偏好文件，结束后按字节数与 SHA 校验。
+# 隔离口径：DS_DATASURF_DATA_ROOT 指向 %TEMP% 下的临时数据根，偏好/连接/历史/日志全部落临时目录，
+# 不读不写真实 %APPDATA%\DataSurf；采集后复核临时根内确有 ui.json 落盘，真实偏好文件字节数与 SHA 不变。
 #
 # 用法：
 #   pwsh -NoProfile -File tools\capture-error-states.ps1
@@ -37,17 +37,15 @@ if ($busy) {
     throw "Another DataSurf process is already running (pid $($busy.Id -join ',')). Stop it before capturing."
 }
 
-$appData = Join-Path $env:APPDATA "DataSurf"
-$uiJson = Join-Path $appData "ui.json"
-$connJson = Join-Path $appData "connections.json"
-$backupUi = Join-Path $env:TEMP ("p26-ui-backup-" + [Guid]::NewGuid().ToString("N") + ".json")
-$backupConn = Join-Path $env:TEMP ("p26-conn-backup-" + [Guid]::NewGuid().ToString("N") + ".json")
-$hadUi = Test-Path $uiJson
-$hadConn = Test-Path $connJson
-if ($hadUi) { Copy-Item $uiJson $backupUi -Force }
-if ($hadConn) { Copy-Item $connJson $backupConn -Force }
+# 临时数据根：所有偏好/连接/历史/日志落这里，真实 %APPDATA%\DataSurf 不读不写。
+$dataRoot = Join-Path $env:TEMP ("ds-capture-" + [Guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Force -Path $dataRoot | Out-Null
 
 $pgConn = "Host=10.0.0.10;Port=54321;Username=postgres;Password=88888888;Database=datasurf_probe"
+$mysqlConn = "Server=10.0.0.10;Port=33306;User ID=root;Password=88888888;Database=datasurf_probe;SslMode=None;AllowPublicKeyRetrieval=true"
+$sqlServerConn = "Server=10.0.0.10,31433;User ID=sa;Password=DataSurf2026x;Database=datasurf_probe;Encrypt=Optional;TrustServerCertificate=True"
+$sqliteConn = "Data Source=" + (Join-Path $env:TEMP ("ds-err-" + [Guid]::NewGuid().ToString("N").Substring(0, 8) + ".db"))
+$redisConn = "10.0.0.10:63791"
 
 # 帧清单：
 #   group=dialog  连接失败弹窗（DS_UI_DLG2=1，DS_UI_DLG2_STATE=failure）
@@ -55,19 +53,32 @@ $pgConn = "Host=10.0.0.10;Port=54321;Username=postgres;Password=88888888;Databas
 #   group=editor 编辑器静态诊断（DS_UI_DIAGNOSTIC=1，不执行 SQL）
 # zoomPercent 写入临时 ui.json；dialog 组另用 DS_UI_DLG2_SCALE 控制弹窗像素缩放。
 $runs = @(
-    [pscustomobject]@{ Name = "failure-light-100";   Group = "dialog"; Theme = "light"; Zoom = 100; Scale = 1.0; Sql = ""; Note = "浅色 100% 连接失败弹窗" },
-    [pscustomobject]@{ Name = "failure-light-150";   Group = "dialog"; Theme = "light"; Zoom = 150; Scale = 1.5; Sql = ""; Note = "浅色 150% 连接失败弹窗" },
-    [pscustomobject]@{ Name = "failure-light-200";   Group = "dialog"; Theme = "light"; Zoom = 200; Scale = 2.0; Sql = ""; Note = "浅色 200% 连接失败弹窗" },
-    [pscustomobject]@{ Name = "failure-dark-150";    Group = "dialog"; Theme = "dark";  Zoom = 150; Scale = 1.5; Sql = ""; Note = "深色 150% 连接失败弹窗" },
-    [pscustomobject]@{ Name = "failure-dark-200";    Group = "dialog"; Theme = "dark";  Zoom = 200; Scale = 2.0; Sql = ""; Note = "深色 200% 连接失败弹窗" },
+    [pscustomobject]@{ Name = "failure-light-100";   Group = "dialog"; Provider = "postgres"; Conn = $pgConn; Theme = "light"; Zoom = 100; Scale = 1.0; Sql = ""; Note = "浅色 100% 连接失败弹窗（PG 错口令）" },
+    [pscustomobject]@{ Name = "failure-light-150";   Group = "dialog"; Provider = "postgres"; Conn = $pgConn; Theme = "light"; Zoom = 150; Scale = 1.5; Sql = ""; Note = "浅色 150% 连接失败弹窗（PG 错口令）" },
+    [pscustomobject]@{ Name = "failure-light-200";   Group = "dialog"; Provider = "postgres"; Conn = $pgConn; Theme = "light"; Zoom = 200; Scale = 2.0; Sql = ""; Note = "浅色 200% 连接失败弹窗（PG 错口令）" },
+    [pscustomobject]@{ Name = "failure-dark-150";    Group = "dialog"; Provider = "postgres"; Conn = $pgConn; Theme = "dark";  Zoom = 150; Scale = 1.5; Sql = ""; Note = "深色 150% 连接失败弹窗（PG 错口令）" },
+    [pscustomobject]@{ Name = "failure-dark-200";    Group = "dialog"; Provider = "postgres"; Conn = $pgConn; Theme = "dark";  Zoom = 200; Scale = 2.0; Sql = ""; Note = "深色 200% 连接失败弹窗（PG 错口令）" },
 
-    [pscustomobject]@{ Name = "grid-rel-light-100";  Group = "grid"; Theme = "light"; Zoom = 100; Scale = 1.0; Sql = "select * from p26_no_such_table_xyz"; Note = "网格错误：不存在的表（relation does not exist）" },
-    [pscustomobject]@{ Name = "grid-rel-dark-100";   Group = "grid"; Theme = "dark";  Zoom = 100; Scale = 1.0; Sql = "select * from p26_no_such_table_xyz"; Note = "网格错误：不存在的表（relation does not exist）" },
-    [pscustomobject]@{ Name = "grid-type-light-100"; Group = "grid"; Theme = "light"; Zoom = 100; Scale = 1.0; Sql = "select 'abc'::integer"; Note = "网格错误：非法字面量类型转换（invalid input syntax）" },
-    [pscustomobject]@{ Name = "grid-type-dark-100";  Group = "grid"; Theme = "dark";  Zoom = 100; Scale = 1.0; Sql = "select 'abc'::integer"; Note = "网格错误：非法字面量类型转换（invalid input syntax）" },
+    [pscustomobject]@{ Name = "failure-mysql-light-100";    Group = "dialog"; Provider = "mysql"; Conn = $mysqlConn; Theme = "light"; Zoom = 100; Scale = 1.0; Sql = ""; Note = "MySQL 浅色 100% 连接失败（错口令）" },
+    [pscustomobject]@{ Name = "failure-mysql-dark-100";     Group = "dialog"; Provider = "mysql"; Conn = $mysqlConn; Theme = "dark";  Zoom = 100; Scale = 1.0; Sql = ""; Note = "MySQL 深色 100% 连接失败（错口令）" },
+    [pscustomobject]@{ Name = "failure-sqlserver-light-100"; Group = "dialog"; Provider = "sqlserver"; Conn = $sqlServerConn; Theme = "light"; Zoom = 100; Scale = 1.0; Sql = ""; Note = "SQL Server 浅色 100% 连接失败（错口令）" },
+    [pscustomobject]@{ Name = "failure-sqlserver-dark-100";  Group = "dialog"; Provider = "sqlserver"; Conn = $sqlServerConn; Theme = "dark";  Zoom = 100; Scale = 1.0; Sql = ""; Note = "SQL Server 深色 100% 连接失败（错口令）" },
+    [pscustomobject]@{ Name = "failure-sqlite-light-100";   Group = "dialog"; Provider = "sqlite"; Conn = $sqliteConn; Theme = "light"; Zoom = 100; Scale = 1.0; Sql = ""; Note = "SQLite 浅色 100% 连接失败（不存在的目录路径）" },
+    [pscustomobject]@{ Name = "failure-sqlite-dark-100";    Group = "dialog"; Provider = "sqlite"; Conn = $sqliteConn; Theme = "dark";  Zoom = 100; Scale = 1.0; Sql = ""; Note = "SQLite 深色 100% 连接失败（不存在的目录路径）" },
+    [pscustomobject]@{ Name = "failure-redis-light-100";    Group = "dialog"; Provider = "redis"; Conn = $redisConn; Theme = "light"; Zoom = 100; Scale = 1.0; Sql = ""; Note = "Redis 浅色 100% 连接失败（探针未开口令，指向关闭端口触发不可达）" },
+    [pscustomobject]@{ Name = "failure-redis-dark-100";     Group = "dialog"; Provider = "redis"; Conn = $redisConn; Theme = "dark";  Zoom = 100; Scale = 1.0; Sql = ""; Note = "Redis 深色 100% 连接失败（探针未开口令，指向关闭端口触发不可达）" },
 
-    [pscustomobject]@{ Name = "editor-diag-light-100"; Group = "editor"; Theme = "light"; Zoom = 100; Scale = 1.0; Sql = "select * from p26_no_such_table_xyz"; Note = "编辑器诊断：未知表红色波浪线 + 提示气泡" },
-    [pscustomobject]@{ Name = "editor-diag-dark-100";  Group = "editor"; Theme = "dark";  Zoom = 100; Scale = 1.0; Sql = "select * from p26_no_such_table_xyz"; Note = "编辑器诊断：未知表红色波浪线 + 提示气泡" }
+    [pscustomobject]@{ Name = "grid-rel-light-100";  Group = "grid"; Provider = "postgres"; Conn = $pgConn; Theme = "light"; Zoom = 100; Scale = 1.0; Sql = "select * from p26_no_such_table_xyz"; Note = "网格错误：不存在的表（relation does not exist）" },
+    [pscustomobject]@{ Name = "grid-rel-dark-100";   Group = "grid"; Provider = "postgres"; Conn = $pgConn; Theme = "dark";  Zoom = 100; Scale = 1.0; Sql = "select * from p26_no_such_table_xyz"; Note = "网格错误：不存在的表（relation does not exist）" },
+    [pscustomobject]@{ Name = "grid-type-light-100"; Group = "grid"; Provider = "postgres"; Conn = $pgConn; Theme = "light"; Zoom = 100; Scale = 1.0; Sql = "select 'abc'::integer"; Note = "网格错误：非法字面量类型转换（invalid input syntax）" },
+    [pscustomobject]@{ Name = "grid-type-dark-100";  Group = "grid"; Provider = "postgres"; Conn = $pgConn; Theme = "dark";  Zoom = 100; Scale = 1.0; Sql = "select 'abc'::integer"; Note = "网格错误：非法字面量类型转换（invalid input syntax）" },
+    [pscustomobject]@{ Name = "grid-rel-light-150";  Group = "grid"; Provider = "postgres"; Conn = $pgConn; Theme = "light"; Zoom = 150; Scale = 1.5; Sql = "select * from p26_no_such_table_xyz"; Note = "浅色网格 150% 错误：不存在的表" },
+    [pscustomobject]@{ Name = "grid-rel-light-200";  Group = "grid"; Provider = "postgres"; Conn = $pgConn; Theme = "light"; Zoom = 200; Scale = 2.0; Sql = "select * from p26_no_such_table_xyz"; Note = "浅色网格 200% 错误：不存在的表" },
+    [pscustomobject]@{ Name = "grid-type-light-150"; Group = "grid"; Provider = "postgres"; Conn = $pgConn; Theme = "light"; Zoom = 150; Scale = 1.5; Sql = "select 'abc'::integer"; Note = "浅色网格 150% 错误：非法字面量类型转换" },
+    [pscustomobject]@{ Name = "grid-type-light-200"; Group = "grid"; Provider = "postgres"; Conn = $pgConn; Theme = "light"; Zoom = 200; Scale = 2.0; Sql = "select 'abc'::integer"; Note = "浅色网格 200% 错误：非法字面量类型转换" },
+
+    [pscustomobject]@{ Name = "editor-diag-light-100"; Group = "editor"; Provider = "postgres"; Conn = $pgConn; Theme = "light"; Zoom = 100; Scale = 1.0; Sql = "select * from p26_no_such_table_xyz"; Note = "编辑器诊断：未知表红色波浪线 + 提示气泡" },
+    [pscustomobject]@{ Name = "editor-diag-dark-100";  Group = "editor"; Provider = "postgres"; Conn = $pgConn; Theme = "dark";  Zoom = 100; Scale = 1.0; Sql = "select * from p26_no_such_table_xyz"; Note = "编辑器诊断：未知表红色波浪线 + 提示气泡" }
 )
 
 function Clear-CaptureEnv {
@@ -76,17 +87,10 @@ function Clear-CaptureEnv {
         "DS_UI_OUTPUT_TAB",
         "DS_UI_DIAGNOSTIC", "DS_UI_DLG2", "DS_UI_DLG2_STATE", "DS_UI_DLG2_SHOT",
         "DS_UI_DLG2_SCALE", "DS_PROVIDER", "DS_CONN", "DS_THEME", "DS_LANGUAGE",
-        "DS_UI_SKIP_RECOVERY"
+        "DS_UI_SKIP_RECOVERY", "DS_DATASURF_DATA_ROOT"
     )) {
         Remove-Item -Path ("env:" + $name) -ErrorAction SilentlyContinue
     }
-}
-
-function Restore-Settings {
-    if ($hadUi) { Copy-Item $backupUi $uiJson -Force; Remove-Item $backupUi -Force -ErrorAction SilentlyContinue }
-    else { Remove-Item $uiJson -Force -ErrorAction SilentlyContinue }
-    if ($hadConn) { Copy-Item $backupConn $connJson -Force; Remove-Item $backupConn -Force -ErrorAction SilentlyContinue }
-    else { Remove-Item $connJson -Force -ErrorAction SilentlyContinue }
 }
 
 $runResults = @()
@@ -99,15 +103,15 @@ try {
             if (Test-Path $log) { Remove-Item $log -Force }
         }
 
-        # 写临时偏好副本：只改缩放档与主题，其余字段保留备份原值；进程退出后整体还原。
-        $settings = if ($hadUi) { Get-Content $backupUi -Raw | ConvertFrom-Json } else { [pscustomobject]@{} }
-        $settings.zoomPercent = $run.Zoom
-        $settings.themeMode = $run.Theme
-        $settings | ConvertTo-Json -Depth 20 | Set-Content $uiJson -Encoding UTF8
+        # 写临时偏好：只改缩放档与主题，整体落在临时数据根，真实 %APPDATA% 不读不写。
+        $tempUi = Join-Path $dataRoot "ui.json"
+        $settings = [pscustomobject]@{ zoomPercent = $run.Zoom; themeMode = $run.Theme }
+        $settings | ConvertTo-Json -Depth 20 | Set-Content $tempUi -Encoding UTF8
 
+        $env:DS_DATASURF_DATA_ROOT = $dataRoot
         $env:DS_THEME = $run.Theme
-        $env:DS_PROVIDER = "postgres"
-        $env:DS_CONN = $pgConn
+        $env:DS_PROVIDER = $run.Provider
+        $env:DS_CONN = $run.Conn
         $env:DS_LANGUAGE = "zh-CN"
         $env:DS_UI_SKIP_RECOVERY = "1"
 
@@ -153,8 +157,8 @@ try {
             $run.Name, $proc.HasExited, $timedOut, $frameExists, $frameBytes)
 
         $runResults += [pscustomobject]@{
-            Name = $run.Name; Group = $run.Group; Theme = $run.Theme; Zoom = $run.Zoom
-            Scale = $run.Scale; Sql = $run.Sql; Note = $run.Note
+            Name = $run.Name; Group = $run.Group; Provider = $run.Provider; Conn = $run.Conn
+            Theme = $run.Theme; Zoom = $run.Zoom; Scale = $run.Scale; Sql = $run.Sql; Note = $run.Note
             TimedOut = $timedOut; Frame = $frameExists; Bytes = $frameBytes
             ExitCode = if ($proc.HasExited) { $proc.ExitCode } else { -1 }
         }
@@ -162,33 +166,40 @@ try {
     }
 }
 finally {
-    Restore-Settings
     Clear-CaptureEnv
     Get-ChildItem $outDir -Filter "_host-*.png" -ErrorAction SilentlyContinue | Remove-Item -Force
+}
+
+# 校验隔离生效：临时数据根内必须确有 ui.json 落盘；真实偏好文件不参与本脚本读写。
+$tempUiCheck = Join-Path $dataRoot "ui.json"
+if (-not (Test-Path $tempUiCheck)) {
+    throw "隔离校验失败：临时数据根 $dataRoot 内未生成 ui.json，DS_DATASURF_DATA_ROOT 未生效"
 }
 
 $captureMarker = "offscreen-rtb"
 $notes = @(
     "capture=$captureMarker",
-    "conn=$pgConn",
-    "provider=postgres",
+    "provider=postgres/mysql/sqlserver/sqlite/redis（见各帧行）",
     "capturedAt=$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')",
     "frame-source=host window / ConnectDialog RenderTargetBitmap (offscreen)",
-    "isolation=ui.json/connections.json backed up to %TEMP%, restored in finally; real file bytes+SHA verified after run",
+    "isolation=DS_DATASURF_DATA_ROOT points to a %TEMP% temp root; real %APPDATA%\DataSurf ui.json/connections.json are neither read nor written; temp root ui.json presence verified after run",
     "concurrency=one DataSurf.exe at a time; no second concurrent smoke",
     ""
 )
 foreach ($r in $runResults) {
-    $notes += "frame=$($r.Name).png group=$($r.Group) theme=$($r.Theme) zoom=$($r.Zoom) scale=$($r.Scale) frameExists=$($r.Frame) bytes=$($r.Bytes) timedOut=$($r.TimedOut) exit=$($r.ExitCode)"
+    $notes += "frame=$($r.Name).png group=$($r.Group) provider=$($r.Provider) theme=$($r.Theme) zoom=$($r.Zoom) scale=$($r.Scale) frameExists=$($r.Frame) bytes=$($r.Bytes) timedOut=$($r.TimedOut) exit=$($r.ExitCode)"
     $notes += "  note=$($r.Note)"
     if ($r.Sql) { $notes += "  sql=$($r.Sql)" }
 }
 $notes += ""
 $notes += "uncollected:"
-$notes += "  - light-theme grid at 150/200%: out of this batch scope"
-$notes += "  - MySQL / SQL Server / SQLite / Redis error-state frames: probe dialects not exercised in this batch"
+$notes += "  - SQLite/Redis 无网格执行错误帧：二者不走 SQL 方言执行链路，本批未采"
+$notes += "  - MySQL/SQL Server/SQLite/Redis 网格 150/200% 错误态：本批仅补 PG 浅色网格高缩放帧"
 $notes += "  - error banner with clickable action entry: product code has no such control yet; see docs/p26-error-states.md"
 Set-Content -Path (Join-Path $outDir "capture.txt") -Encoding UTF8 -Value $notes
+
+# 临时数据根用完即清；真实偏好文件全程未被本脚本触碰。
+Remove-Item $dataRoot -Recurse -Force -ErrorAction SilentlyContinue
 
 Write-Host ("[error-states] CAPTURE_DONE frames={0}/{1}" -f `
     (@($runResults | Where-Object Frame).Count), $runResults.Count)
