@@ -63,6 +63,7 @@
 | `docs/p29-assertions.md` | P2-9 THEME-EDIT 断言加固：底板 token ARGB 对照、编辑器六项读消费侧真实属性、语言 resx 等值，12 条无头断言；帧矩阵缺口指向采集线 | 本批断言加固结论与未覆盖项唯一归档；底板对照值以 `Palette.cs` 登记 token 为准 | 2026-12-11 |
 | `docs/p210-i18n-hot-refresh.md` | P2-10 语言热刷新订阅点补齐：空态三处、查询页签前缀、历史/审计/大纲三标题切语言即时刷新，3 条无头断言，附未覆盖项与依据 | 本批热刷新落点、已覆盖位置与未覆盖项唯一依据 | 2026-12-11 |
 | `docs/i18n-hardcoded-debt.md` | P2-10 遗留硬编码债：Object/QuickDoc 副标题与按钮、表文档按钮抽 resx 并随语言热刷新，10 个新键、4 条无头断言，附未覆盖项与依据 | 本批三处按钮/副标题接线落点、已覆盖位置与未覆盖项唯一依据 | 2026-12-11 |
+| `docs/p23-interaction-assertions.md` | P2-3 九条 W-PAR 交互态无头断言补强：逐条可断言性判定、8 条新增 Fact 断言值、禁用透明度/折叠行中线/系统装饰等卡点与未覆盖项 | 九条交互态无头覆盖结论与卡点唯一归档；墨色/系统装饰未闭环项以本文为准 | 2026-12-11 |
 | `docs/xml-doc-pass1.md` | CS1591 第一批收口：`DataSurf.Core` 180 个公共成员中文 XML 注释补全，前后计数、逐文件清单、语义难点、建议降可见性边界项与后续批次计划 | 本批 Core 注释收口结果与计数口径唯一归档；注释文风仍以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
 | `docs/cs1591-pass2.md` | CS1591 第二批收口：`DataSurf.Sql.Structure` 40、`DataSurf.Providers.Sql.Common` 32 个公共成员中文 XML 注释补齐，两工程升级 CS1591 编译阻断，前后计数、逐文件清单、反向验证与剩余工程计划 | 本批两工程注释收口与门禁加固结果唯一归档；注释文风以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
 | `docs/cs1591-pass5.md` | CS1591 第五批收口：五个 Provider 共 45 成员中文注释补齐；Postgres / Sqlite / Redis 升级 CS1591 阻断，MySql / SqlServer 注释已补、csproj 门禁暂缓；含前后计数、逐工程清单、反向验证与暂缓原因 | 本批 Provider 注释收口与加固状态唯一归档；门禁口径以 `cs1591-gate.md` 为准，注释文风以 `comment-conventions.md` 为准 | 2026-12-11 |

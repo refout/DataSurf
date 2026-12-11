@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -231,6 +232,53 @@ public sealed class ButtonSpecHeadlessTests
             CancellationToken.None);
 
         Assert.True(ReferenceEquals(Palette.Muted, report.Foreground), "禁用前景未应用 Muted 画刷");
+    }
+
+    [Fact]
+    public async Task IconButtonNormal_TransparentBackground_TextForeground()
+    {
+        var report = await HeadlessFixture.Session.Dispatch(
+            () =>
+            {
+                EnsureTheme();
+                var (window, button) = BuildIconButton();
+                return new { Window = window, Background = button.Background, Foreground = button.Foreground };
+            },
+            CancellationToken.None);
+
+        Assert.True(ReferenceEquals(Brushes.Transparent, report.Background), "常态图标按钮底色应为透明");
+        Assert.True(ReferenceEquals(Palette.Text, report.Foreground), "常态图标按钮前景未应用 Text 画刷");
+    }
+
+    [Fact]
+    public async Task IconHover_AndPressed_BackgroundsAreDistinct()
+    {
+        var hover = await HeadlessFixture.Session.Dispatch(
+            () =>
+            {
+                EnsureTheme();
+                var (window, button) = BuildIconButton();
+                ForcePseudo(button, ":pointerover");
+                Dispatcher.UIThread.RunJobs();
+                return new { Window = window, Background = button.Background };
+            },
+            CancellationToken.None);
+
+        var pressed = await HeadlessFixture.Session.Dispatch(
+            () =>
+            {
+                EnsureTheme();
+                var (window, button) = BuildIconButton();
+                ForcePseudo(button, ":pressed");
+                ForcePseudo(button, ":pointerover");
+                Dispatcher.UIThread.RunJobs();
+                return new { Window = window, Background = button.Background };
+            },
+            CancellationToken.None);
+
+        Assert.True(ReferenceEquals(Palette.RowHover, hover.Background), "悬停底色未应用 RowHover 画刷");
+        Assert.True(ReferenceEquals(Palette.RowSelectedUnfocused, pressed.Background), "按下底色未应用 RowSelectedUnfocused 画刷");
+        Assert.NotEqual(hover.Background, pressed.Background);
     }
 
     private static (Window Window, Button Button) BuildTextButton()
