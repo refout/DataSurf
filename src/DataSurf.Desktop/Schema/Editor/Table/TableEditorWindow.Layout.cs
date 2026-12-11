@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using DataSurf.Desktop.Localization;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
 namespace DataSurf.Desktop.Schema.Editor.Table;
@@ -74,14 +75,14 @@ internal sealed partial class TableEditorWindow
                 },
             },
         };
-        ToolTip.SetTip(add, "添加对象");
+        ToolTip.SetTip(add, Ui.T("Add Object"));
 
-        var remove = IconButton("minus", "删除", () => RemoveSelected());
-        var up = IconButton("chevron-up", "上移", () => MoveSelected(-1));
-        var down = IconButton("chevron-down", "下移", () => MoveSelected(1));
-        var duplicate = IconButton("file-text", "复制", () => DuplicateSelected());
-        var revert = IconButton("undo", "撤销全部改动", () => RevertToSnapshotForDebug());
-        var apply = IconButton("refresh", "应用结构变更", () => _ = ConfirmAsync());
+        var remove = IconButton("minus", Ui.T("Delete"), () => RemoveSelected());
+        var up = IconButton("chevron-up", Ui.T("Move Up"), () => MoveSelected(-1));
+        var down = IconButton("chevron-down", Ui.T("Move Down"), () => MoveSelected(1));
+        var duplicate = IconButton("file-text", Ui.T("Copy"), () => DuplicateSelected());
+        var revert = IconButton("undo", Ui.T("Revert All Changes"), () => RevertToSnapshotForDebug());
+        var apply = IconButton("refresh", Ui.T("Apply Structure Changes"), () => _ = ConfirmAsync());
 
         var toolbar = new Border
         {
@@ -138,7 +139,7 @@ internal sealed partial class TableEditorWindow
     {
         var cancel = new Button
         {
-            Content = "取消",
+            Content = Ui.T("Cancel"),
             MinWidth = 72,
             Height = 28,
             FontSize = 12,
@@ -147,7 +148,7 @@ internal sealed partial class TableEditorWindow
         cancel.Click += (_, _) => Close(false);
         cancel.IsCancel = true;
 
-        _ok.Content = "确定";
+        _ok.Content = Ui.T("OK");
         _ok.MinWidth = 72;
         _ok.Height = 28;
         _ok.FontSize = 12;
@@ -202,7 +203,7 @@ internal sealed partial class TableEditorWindow
                     Icons.View("chevron-down", 12, Palette.Muted),
                     new TextBlock
                     {
-                        Text = "预览",
+                        Text = Ui.T("Preview"),
                         FontSize = 12,
                         Foreground = Palette.Muted,
                         VerticalAlignment = VerticalAlignment.Center,
@@ -210,7 +211,7 @@ internal sealed partial class TableEditorWindow
                 },
             },
         };
-        ToolTip.SetTip(toggle, "折叠/展开预览");
+        ToolTip.SetTip(toggle, Ui.T("Toggle Preview"));
         toggle.Click += (_, _) =>
         {
             _previewVisible = !_previewVisible;
@@ -233,7 +234,7 @@ internal sealed partial class TableEditorWindow
                 Classes = { "icon" },
                 Content = Icons.View("chevron-right", Tokens.IconSize, Palette.Muted),
             };
-            ToolTip.SetTip(open, "在查询控制台中打开");
+            ToolTip.SetTip(open, Ui.T("Open In Console"));
             open.Click += (_, _) =>
             {
                 _openInConsole(_preview.Text ?? string.Empty);
@@ -279,7 +280,7 @@ internal sealed partial class TableEditorWindow
 
         var root = MakeNode(
             new EditorNode(NodeKind.Table),
-            string.IsNullOrWhiteSpace(_draft.Name) ? "(未命名)" : _draft.Name,
+            string.IsNullOrWhiteSpace(_draft.Name) ? Ui.T("Untitled") : _draft.Name,
             "table",
             Palette.TextStrong,
             bold: true,
@@ -354,7 +355,7 @@ internal sealed partial class TableEditorWindow
         string detail,
         IBrush brush)
     {
-        var node = MakeNode(new EditorNode(kind, index), string.IsNullOrWhiteSpace(name) ? "(未命名)" : name,
+        var node = MakeNode(new EditorNode(kind, index), string.IsNullOrWhiteSpace(name) ? Ui.T("Untitled") : name,
             icon, brush, detail: detail);
         // 分类节点的 Index 固定 -1，子节点按真实索引定位；把子节点放进对应分类下。
         var category = FindCategory(parent, kind);

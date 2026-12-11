@@ -269,6 +269,14 @@ internal sealed partial class ShellWindow : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal string ObjectPanelSubtitleForTest => _objectPanel.SubtitleForTest;
 
+    /// <summary>自检回读：对象详情列页签标题。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string ObjectPanelColumnTabForTest => _objectPanel.ColumnTabForTest;
+
+    /// <summary>自检回读：对象详情 DDL“新标签页”按钮文案。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string ObjectPanelNewTabButtonForTest => _objectPanel.NewTabButtonForTest;
+
     /// <summary>自检播种：往快速文档浮层填对象身份，不经会话拉取。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal void SeedQuickDocForTest(string container, string name, string kind, string? columnName)

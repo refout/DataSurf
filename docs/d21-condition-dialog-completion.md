@@ -100,3 +100,48 @@
 - `dotnet test`（Release 全量）：**1475** 通过、0 失败、0 跳过（基线 1469，加本批 6 条）。分工程：Architecture 12、Sql.Structure 62、Core 701、Contract 50、SqlServer 24、MySql 25、Ui 267、Headless 334。
 - `dotnet format --verify-no-changes`：退出码 0。
 - `tools/check-encoding.ps1`（pwsh）：退出码 0，0 条违规。
+
+## 7. D21 四期：多行条件与共享筛选历史（2026-12-11）
+
+### 7.1 改动
+
+- 对话框扩为多行谓词：每行一条条件，行间 `AND` / `OR` 连接，首行无连接符；提交后编译成一条完整表达式交共享 `ExpressionFilter`，不另写求值；左结合，不做括号与 `NOT`。
+- 行数上限 8，达到后「添加条件」禁用并提示；删行后连接符重新归位（新首行无连接符）。
+- 筛选表达式会话历史：内存、去重、上限 20，最新在前；全局筛选框与条件对话框共享一份，不落盘；筛选框聚焦 ↑ / ↓ 回填并执行。
+- 复合条件不下推 WHERE，退回本地结果集筛选。
+
+### 7.2 改动文件
+
+| 文件 | 改动 |
+| --- | --- |
+| `src/DataSurf.Desktop/Grid/Filtering/GridCriteriaDialog.cs` | 多行模型、连接符、上限与提示、删行归位、复合标记、入历史 |
+| `src/DataSurf.Core/Results/GridParity/FilterHistory.cs` | `FilterExpression` 共享桶与上限 20 |
+| `src/DataSurf.Desktop/Schema/Tree/Completion/FilterCompletionBox.cs` | 历史容量可配；↑ / ↓ 翻历史写回 |
+| `src/DataSurf.Desktop/Schema/Editor/Table/TableDocument.cs` | 全局筛选框挂共享历史 |
+| `src/DataSurf.Desktop/Shell/Grid/ShellWindow.P3.cs` | 复合条件退回本地筛选 |
+| `tests/DataSurf.Core.Tests/Results/FilterExpressionHistoryTests.cs` | 历史去重 / 上限 20 / 空串 3 条 |
+| `tests/DataSurf.Ui.Headless.Tests/GridCriteriaMultiConditionHeadlessTests.cs` | 多行 AND/OR、删行归位、上限禁用、回填执行、入历史、空历史 7 条 |
+
+### 7.3 四期无头 / 引擎断言
+
+| # | 测试方法 | 实测 |
+| --- | --- | --- |
+| 1 | `RepeatedExpression_IsDeduplicated_KeptOnce` | 重复条置顶，历史 2 条 |
+| 2 | `TwentyFiveSubmissions_KeepLatestTwenty_OrderNewestFirst` | 留最新 20，首 `expr 25`、末 `expr 6` |
+| 3 | `EmptyString_IsNotRecorded` | 空串不入列 |
+| 4 | `TwoRowsAnd_CompoundsExpression_MatchesOneRow` | `id > 100 AND name = Bob` 命中 1 行 |
+| 5 | `TwoRowsOr_CompoundsExpression_MatchesThreeRows` | `id > 100 OR name = Alice` 命中 3 行 |
+| 6 | `DeleteFirstRow_ConnectorRepositioned_SingleRowResult` | 剩 1 行、连接符隐藏，命中 1 行 |
+| 7 | `AtLimit_AddDisabled_HintEqualsResxValue` | 8 行时添加禁用，提示等于 resx 值 |
+| 8 | `HistorySelect_WritesBackAndApplies_SameRowCountAsDirectInput` | 回填 `id > 100`，行数与直接输入一致（2 行） |
+| 9 | `DialogSubmit_ExpressionEntersSharedHistory` | 表达式进入共享历史 |
+| 10 | `EmptyHistory_UpDown_NoCrash_NoChange` | 空历史 ↑ / ↓ 不崩、文本不变 |
+
+### 7.4 四期门禁实测（2026-12-11）
+
+- Release 构建：0 错误、0 警告。
+- `dotnet test`（Release 全量）：**1502** 通过、0 失败、0 跳过（基线 1492，加本批 10 条）。分工程：Architecture 12、Sql.Structure 62、Core 711、Contract 50、SqlServer 24、MySql 25、Ui 267、Headless 351。
+- `dotnet format --verify-no-changes`：退出码 0。
+- `tools/check-encoding.ps1`（pwsh）：退出码 0，0 条违规。
+- `tools/audit-i18n-keys.ps1`：差集 0。
+- 真实偏好文件在位复跑：`%APPDATA%\DataSurf\ui.json` 4668 B，SHA256 `E4453C0EC92C6436299B6FF6A957280016AEEC1C6E131AD762FBC1748696521B`，本批未改名、未移动、未覆盖。

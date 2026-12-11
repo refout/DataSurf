@@ -36,7 +36,7 @@ internal sealed partial class ShellWindow
         var grid = ActiveGrid;
         var session = _session;
         var (_, table) = ResolveTargetTable(_lastSql);
-        if (session is null || table.Length == 0)
+        if (session is null || table.Length == 0 || criteria.IsCompound)
         {
             ApplyLocalCondition(grid, criteria);
             SetStatus(Ui.T("Grid Criteria Local Fallback", criteria.Column));
