@@ -25,7 +25,7 @@
 | D21 WHERE 字段与本地搜索框补全 | 4 完成 / 1 部分 / 1 未做 | **部分完成** | 已落地：ORDER BY 内联输入、Enter 生效、清除、逗号叠加；WHERE 内联条补全已接 `SqlInlineAssistant`（`src/DataSurf.Desktop/Schema/Editor/Table/TableDocument.cs:90-91`）；结果网格本地筛选框列名补全见 P2-11（#257）；条件对话框值框列名补全本批落地（`src/DataSurf.Desktop/Grid/Filtering/GridCriteriaDialog.cs`，复用 `FilterCompletionBox`，5 条无头断言，见 `docs/d21-condition-dialog-completion.md`）。**剩余**：多列表达式语法、AND/OR 组合、会话历史与单元格值样本候选未做。 |
 | CONSOLE-FINISH（#41 收尾合并） | 功能 6/6，证据 0/33，不能销账 | **部分完成** | 六项生产代码与自检钩子齐备、非常量打点。**剩余**：`artifacts/ui-console-finish/` 入库仍仅 `console-finish-evidence.md`（`git ls-files` 实证），33 张截图与 `plan-parse.log` 全仓零命中；需重跑 `DS_UI_CONSOLEFIN=1` 出图入库，日志按路径加 `.gitignore` 例外或 `git add -f`。 |
 | THEME-EDIT 主题编辑验收链 | 代码与产物在，验收链不完整，不能全额销账 | **部分完成** | 材质策略、编辑器外观、语言事件已真实接线；`artifacts/theme-edit/` 入库 58 张 PNG。**断言已加固（本批）**：自检 7 条底板改 token ARGB 对照、编辑器 6 项读消费侧真实属性、语言 2 帧断 resx 等值，另补 12 条无头断言（见 `docs/p29-assertions.md`）。**剩余**：帧矩阵采集缺口——深色 100%（system/solid）、150/200（mica/acrylic/solid）、深色 150/200、语言同帧对照，归采集线；行号栏底色 / 选区画笔未直读。落点 `DataSurf.Desktop.SelfChecks/Shell/ThemeEditSelfCheck.cs`、`tests/DataSurf.Ui.Headless.Tests/ThemeEditAssertionHeadlessTests.cs`。 |
-| VISUAL-AUDIT 视觉审计 | 不能销账 | **部分完成** | `ui-parity-plan.md` §5 实测列仍「待采集 / 待复测」；交互态按 §5.6 口径 PASS 18 / FAIL 0 / 未验证 9。**剩余**：DataGrip 桌面对照像素（本环境未装 DataGrip，子代理无输入注入通道）；125% 档主窗 / 设置页 / 弹窗帧；9 条指针交互态人工开窗复核。 |
+| VISUAL-AUDIT 视觉审计 | 不能销账 | **部分完成** | `ui-parity-plan.md` §5 实测列仍「待采集 / 待复测」；交互态按 §5.6 口径 PASS 18 / FAIL 0 / 未验证 9。菜单勾选态条目级对勾墨框已离屏闭环（U2，9×6 px，明细 `docs/menu-check-ink.md`）。**剩余**：DataGrip 桌面对照像素（本环境未装 DataGrip，子代理无输入注入通道）；125% 档主窗 / 设置页 / 弹窗帧；9 条指针交互态人工开窗复核；菜单弹出层容器与真实窗帧前景墨色（并入 U1 / U12）。 |
 
 ### 2. P0 发布阻塞（需用户拍板，非代码工作）
 
@@ -49,7 +49,7 @@
 | 条目 | 原状态 | 新状态 | 依据与剩余范围 |
 | --- | --- | --- | --- |
 | P2-1 §5 实测像素表未回填 | 待采集 / 待复测 | **未开始** | `ui-parity-plan.md:250-295` DG 实测列仍无采集；本环境未装 DataGrip、无输入注入通道，DataSurf 侧现状仍引自 §6.8 代码基线，未重量像素。卡点见 §5.7。 |
-| P2-2 125% 缩放档整体缺失 | 125% 仅 4 张网格截图 | **部分完成** | 全仓 125% PNG 现 6 张：`ui-gridfix/` 4 张（网格/筛选浮层浅深）、`zoom-34/` 1 张、`zoom-90-tier/` 1 张。**剩余**：设置页、弹窗、主窗 125% 帧仍缺；四档逐档出图量测线性、误差 ≤1 逻辑像素的矩阵未闭环。 |
+| P2-2 125% 缩放档整体缺失 | 125% 仅 4 张网格截图 | **部分完成** | 2026-12-11 补 `artifacts/zoom-125/` 10 帧：主窗真实 zoom 档 125（`main-window-125.png` 1440×900，树行高中位 30.0 px）、7 个设置页 + 2 个弹窗页 RTB scale=1.25（设置窗 1150×825、弹窗 1245×799）。**剩余**：设置页 / 弹窗控件尚未把 `ZoomPercent` 接到字体 / 行高重排，现有 125% 帧为 RTB 位图放大；弹窗 Advanced / Security / Schemas 三页 125% 帧缺；四档逐档出图量测线性、误差 ≤1 逻辑像素的矩阵未闭环；DG 2026.3 网格绝对像素外部对照缺。明细见 `docs/p22-zoom-125.md`、`artifacts/zoom-125/`。 |
 | P2-3 9 条交互态未验证 | 9 条未取证 | **部分完成** | 代码接线大多已修：图标 16px 收口（#214）、树三态可区分（#207）、页签热区与溢出下拉（#216）、折叠三态画刷（#211）、光标色取 Accent（#211）、分割条 hover（#217）。2026-12-11 本批补 8 条无头断言：图标常态透明底与悬停/按下可区分、树选择模型回写与选中优先悬停、关闭钮图标热区内居中、溢出下拉条目顺序、分割条常态/悬停画刷可区分、光标画刷归属 Accent（明细 `docs/p23-interaction-assertions.md`）。**剩余**：#7 禁用笔画 ≤40% 透明度未实现（Muted 全 alpha，待裁决）；#19 折叠标记行中线对齐、#32 系统装饰圆角阴影无头不可验；五态墨色/真实指针触发态仍需开窗帧复核。清单见 `docs/datagrip-window-checklist.md` §四 W-PAR-*。 |
 | P2-4 网格 100% 基线缺失 | 部分闭环 | **部分完成** | `artifacts/grid-baseline/` 已采 PG 探针库 open-table 同框帧：数据行内高 28.0px、表头回读 26.0、表头字形 12×8、行号数字 7×10（#243）；续批 `artifacts/grid-density/` 类型图标与四档密度 24/28/32/36 行内高差 0（#245）。**剩余**：DG 2026.3 网格绝对像素外部对照；bytea 字形样本。 |
 | P2-5 深色 150/200 不全 | 设置页两页有高缩放，深色主窗缺 | **部分完成** | `ui-settings/` 内 appearance、keymap 两页已有浅深 150/200；`parity-diff/` 高缩放仅 light 150/200（`r8-zoom-light-150/200.png`）。**剩余**：深色主窗 150/200 帧缺；data-sources / diagnostics / editor / grid-export / sql-execution 其余 5 个设置页 150/200 缺；深色下不残留黑图标需复核。 |

@@ -39,6 +39,12 @@ internal sealed partial class SelfCheckRunner
                 return;
             }
 
+            if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DS_UI_MENU_CHECK")))
+            {
+                await DataSurf.Desktop.SelfChecks.Shell.MenuCheckInk.MenuCheckInkSelfCheck.RunAsync(window, desktop);
+                return;
+            }
+
             if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DS_UI_BUTTON_SPEC")))
             {
                 await DataSurf.Desktop.SelfChecks.Shell.ButtonSpec.ButtonSpecSelfCheck.RunAsync(window, desktop);

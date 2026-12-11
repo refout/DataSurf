@@ -44,7 +44,7 @@
 | 菜单按下底色 | `RowSelectedUnfocused=#26303D` | rgb(38,48,61) `#26303D` A=255，background PASS；前景 `#DFE1E5` PASS（`artifacts/menu-states-27/measurements.txt`） | 无 | 已复核一致 |
 | 菜单常态前景 | `Palette.Text=#C5C8CE`（`Palette.cs:16`） | normal 主导字形 `#C5C8CE` A=255，foreground PASS（`artifacts/menu-states-27/measurements.txt`） | 无 | 已复核一致 |
 | 菜单禁用前景 | `Palette.Muted=#9A9EA6`（`Palette.cs:18`） | disabled 主导字形 `#9A9EA6` A=255，foreground PASS（`artifacts/menu-states-27/measurements.txt`） | 无 | 已复核一致 |
-| 菜单勾选态前景 | 勾选前景随 `Text=#C5C8CE`；对勾 `Path.Fill` 绑定 `$parent[MenuItem].Foreground`（`artifacts/menu-submenu/measurements.txt`；`docs/evidence-menu-submenu.md` §3） | 自检回读勾选项前景 `#C5C8CE A=255`，通道差 0；无头断言锁定对勾填充引用条目前景；弹窗内勾选墨框像素未采（弹出层 detached，离屏 CJK 碎通道；收口批 `artifacts/menu-popup/measurements.txt` §3 仍 NOT MEASURED） | 弹窗像素带未采 | 回读 / 接线已复核一致；勾选墨框像素仍需真实展开菜单帧（见 U2） |
+| 菜单勾选态前景 | 勾选前景随 `Text=#C5C8CE`；对勾 `Path.Fill` 绑定 `$parent[MenuItem].Foreground`（`artifacts/menu-submenu/measurements.txt`；`docs/evidence-menu-submenu.md` §3） | 自检回读勾选项前景 `#C5C8CE A=255`，通道差 0；无头断言锁定对勾填充引用条目前景。2026-12-11 条目级离屏 RTB 帧补采（`artifacts/menu-check-ink/`）：对勾墨框 bbox=(15,11)-(23,16)，size **9×6 px**，center=(19.0,13.5)；文字墨框 45×12，对勾中心相对文字中心纵向偏移 -2.0px，对勾右缘到文字左缘 1px；未勾选态不预留切换栏、标题左移（明细 `docs/menu-check-ink.md` §3）。弹出层容器背景 / 边框 / 圆角 / 阴影与真实窗帧前景墨色仍未采 | 弹出层像素带未采 | 回读 / 接线 + 条目级对勾墨框已复核一致；弹出层容器与真实开窗帧墨色受限（见 U1、U12） |
 | 二级弹出 Border 投影 | 复用 `SplitterStyles` 常数 OffsetY=4 / Blur=12 / 黑 A=90；选择器 `MenuItem /template/ Popup#PART_Popup Border`（`MenuStyles.cs`；无头断言 `SubmenuPopupBorder_UsesOverlayShadow`） | 自检回读 `nested.shadowCount=1`、OffsetY=4.0 / Blur=12.0 / Alpha=90，差 0（`artifacts/menu-popup/measurements.txt` §1）；外延羽化像素带未采（见 U12） | 实例回读一致；外延像素带未采 | 回读 / 接线已复核一致；羽化带需真实屏帧补采（见 U12） |
 
 ### 2.3 光标 / 折叠标记（#28）
@@ -139,7 +139,7 @@
 | 编号 | 缺什么 | 缺口原因 | 补采条件 / 建议动作 |
 | --- | --- | --- | --- |
 | U1 | 菜单内边距像素扫带（8,0,8,0） | #66 自检 / 无头已回读 padding=8,0,8,0；弹出层未挂入宿主视觉树，宿主 RTB 帧不画弹出体；收口批 `artifacts/menu-popup/` 重探屏幕 DC 仍报句柄无效（`capture=offscreen-rtb`，原因见 `capture-notes.txt`），左右留白像素带仍未扫 | 真实开窗展开菜单，在 Bounds 邻域量文字左缘 / 右缘到项边界的像素距离 |
-| U2 | 菜单勾选态前景与对勾图标 | #66 自检回读勾选项前景 `#C5C8CE`、对勾 Fill 绑定条目前景（无头断言锁定引用一致）；弹出层 detached，离屏 CJK 碎通道；收口批屏帧仍不可采，勾选墨框像素未采 | 真实窗帧展开带勾选的菜单，采勾选项前景色与对勾字形墨框 |
+| U2 | 菜单勾选态前景与对勾图标（条目级已闭环，见 §3.1） | 条目级对勾墨框已于 2026-12-11 离屏 RTB 帧量出（9×6 px，`artifacts/menu-check-ink/`）；残留范围仅弹出层容器与真实窗帧前景墨色，与 U1、U12 同源 | 真实屏幕会话展开带勾选菜单，采弹出层背景 / 边框 / 圆角 / 阴影羽化带与窗帧前景墨色 |
 | U3 | 编辑器光标可见 stroke（颜色 / 宽度） | 隐藏自检窗未保持 TextArea 焦点，光标层未绘制；库固定 0.5 DIP | 编辑器获焦真实帧，采光标竖线颜色与宽度；补 CaretBrush 赋值回读 |
 | U4 | 折叠标记悬停帧 | `IsPointerOver` 需真实指针注入，无头环境不触发指针悬停 | 真实指针移入折叠边距并采帧，核对悬停字 `#DFE1E5` / 底 `#232528` |
 | U5 | 纯图标按钮悬停 / 按下 / 禁用底色像素带 | 离屏模板根背景未落位图；真实帧只量了外框尺寸，未采态底色 | 真实窗帧逐态采纯图标按钮底色与前景，对照 RowHover / RowSelectedUnfocused / Muted |
@@ -159,6 +159,7 @@
 | X2 | 树行高代码基值文档过时 | `artifacts/row-height-conflicts/measurements.txt`：代码 `SchemaTree.BaseRowHeight=24`（`SchemaTree.cs:40`、`App.axaml:93-94`），设计值 expUI `Tree.rowHeight=24`，100% 实测 24.2px、三态 bandHeight=24px；旧 `tree-probe` minHeight=28.0 为 #184 前快照 | 已复核一致；`ui-tokens.md` 陈旧 28 口径已回改，见 §4 X2 |
 | X3 | 网格数据行高：代码 28 vs 既有实测 24 | `artifacts/row-height-conflicts/measurements.txt`：代码 `ResultGridView.RowHeight=28`（`ResultGridView.cs:51`，`UiSettings.GridRowHeight` 默认 28、可配置 20–60），本应用回读 rowHeight=28.0 与代码一致；「行 24」为 2026.2 DG 历史基线，2026.3 帧未量测 | 代码侧已复核一致；DG 目标 24 仍未复拍，禁止按 24 反推代码，见 §4 X3 |
 | B11 | 网格 100% 同框基线帧 | `artifacts/grid-baseline/measurements.txt`：PG 探针库 open-table 帧；数据行内高 28.0px / pitch 27.5px，表头回读 26.0，表头字形墨框 12×8、行号数字 7×10。`artifacts/grid-density/measurements.txt` 续批：类型样本表 `public.demo_event` / `public.users` 与两条投影查询帧，五类字形墨框中位 5.5–6×7；四档密度 24/28/32/36 行内高实测与声明差 0。`artifacts/grid-bytea/measurements.txt` 收尾批：临时表 `ds_probe_bytea` 的 bytea `▣` 墨框 6×5（两帧一致），表采集后已 drop | 数据行高 / 表头回读 / 表头字形 / 六类类型图标（# A {} ◷ ◑ ▣）/ 四档密度已复核一致；仅余 DG 2026.3 网格绝对像素外部对照——外部不具备 DataGrip 2026.3 环境，不反推代码值，见 §2.10 与 B11 台账行 |
+| U2 | 菜单勾选态对勾墨框（条目级） | `artifacts/menu-check-ink/measurements.txt`：深色离屏 RTB 帧 260×28，对勾墨框 bbox=(15,11)-(23,16) 9×6 px、center=(19.0,13.5)，文字墨框 45×12，纵向偏移 -2.0px、对勾右缘到文字左缘 1px；未勾选态不预留切换栏、标题左移（`unchecked-toggle-4x.png`）；回读前景 `#C5C8CE A=255`，填充引用由无头断言锁定（明细 `docs/menu-check-ink.md`） | 条目级对勾墨框与接线已复核一致；弹出层容器与真实窗帧前景墨色未采，卡点与后续条件见 `docs/menu-check-ink.md` §4，残留并入 U1 / U12 |
 
 ## 4. 口径冲突清单（需裁定 / 回改）
 
@@ -176,7 +177,8 @@
 - 续批（网格类型图标 + 四档密度）未触碰 `src/`、`tests/`；`tools/` 仅新增 `capture-grid-density.ps1` 与 `measure_grid_density.py`；`artifacts/` 仅新增 `grid-density/` 目录；`grid-baseline/`、`ui-smoke2/` 既有产物未覆盖。
 - 收尾批（bytea `▣` 类型图标）未触碰 `src/`、`tests/`；`tools/` 仅新增 `capture-grid-bytea.ps1` 与 `measure_grid_bytea.py`；`artifacts/` 仅新增 `grid-bytea/` 目录；`grid-baseline/`、`grid-density/`、`ui-smoke2/` 既有产物未覆盖。PG 临时表 `ds_probe_bytea` 采集后已 drop 并复核。
 - 浅色视觉批次（`evidence/light-theme-batch`）新增浅色取证自检 `LightThemeEvidenceSelfCheck.cs`、启动 / 量测脚本与 `artifacts/light-theme-batch/`，并回改本总表浅色行；未改产品样式画刷、未改 `Palette.cs` 既有色值，未触碰设置页 / 树结构逻辑 / 连接对话框测试钩子。
-- 总表状态计数（本批次回改后，按 §2 各行状态实点重算）：已复核一致 50、已复核有差异（登记）4、仍未采集 8；口径冲突 0（§4 仅保留 X1 已裁定记录；X2/X3 已闭环，B11 六类类型图标与四档密度已闭环；DG 2026.3 外部对照定格为外部不具备；浅色浮层外延阴影与树帧受限项见 §3 U13、§2.1、§2.7）。
+- U2 菜单勾选墨框批次（`evidence/u2-menu-check-ink`）新增自检 `MenuCheckInkSelfCheck.cs`、门控分支 `DS_UI_MENU_CHECK`、量测脚本 `measure_menu_check_ink.py` 与运行脚本 `run-menu-check-ink.ps1`，产物落 `artifacts/menu-check-ink/`；未改产品样式画刷与既有测试，未新增无头断言；弹出层容器与真实窗帧前景墨色按卡点保留未验证，明细 `docs/menu-check-ink.md`。
+- 总表状态计数（本批次回改后，按 §2 各行状态实点重算）：已复核一致 50、已复核有差异（登记）4、仍未采集 8；口径冲突 0（§4 仅保留 X1 已裁定记录；X2/X3 已闭环，B11 六类类型图标与四档密度已闭环；U2 条目级对勾墨框已闭环，弹出层残留并入 U1/U12；DG 2026.3 外部对照定格为外部不具备；浅色浮层外延阴影与树帧受限项见 §3 U13、§2.1、§2.7）。
 - 差异项（§2.4 文本按钮三态沿用旧批次归档实测、本批未复测；§2.5 图标 slot 宽度滞后）只登记实测值与通道差；本批次未改绑任何画刷，是否改绑 `Palette` 色属按钮态色批次裁决。
 - 证据文件缺失或数值自相矛盾处，本报告记为「仍未采集」或「口径冲突」，未猜测补数；离屏 / 无头回读与真实帧实测分别标注，不混用。
 - 其他已读证据类别（网格几何 / 编辑器多行 / 菜单骨架图标列与快捷键列 / 设置页与数据源弹窗像素表 / 主窗渲染带审计）不属于 #38 视觉闭环范围，未纳入本轮总表；其结论以各自归档文档为准。

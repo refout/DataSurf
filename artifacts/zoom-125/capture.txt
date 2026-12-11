@@ -1,0 +1,77 @@
+# P2-2 125% 缩放档证据采集记录（capture.txt）
+
+- 批次：P2-2「125% 缩放档整体缺失」补证据，独立 PR `evidence/p22-zoom-125`
+- 基线：`549973b`（main，全量测试基线 1415）
+- 采集时间：2026-12-11 12:38:28 ~ 12:42:15（本机，UTC+8）
+- 采集源：`capture=offscreen-rtb`。本机屏幕 DC 长期不可用（`CopyFromScreen` 句柄无效），
+  全部帧由 `RenderTargetBitmap` 离屏渲染兜底；未做任何屏幕实拍。
+
+## 缩放档生效口径（两类，不可混用）
+
+1. 主窗 `main-window-125.png`：真实应用档位。`ui.json` 写 `zoomPercent=125`，
+   树 / 网格按 `UiScale` 系数 1.25 重排（`UiScale.Levels = 90/100/125/150/200`，
+   `Factor = percent/100`）。帧为离屏 RTB 兜底渲染。
+2. 设置页 `settings-*-125.png` 与连接弹窗 `dialog-*-125.png`：既有自检钩子的
+   RTB 分辨率放大口径，`DS_UI_*_SCALE=1.25`（位图整体放大 1.25 倍）。控件本身按
+   100% 逻辑尺寸布局，未随 zoom 档重排；这与既有 150/200 设置页 / 弹窗帧口径一致。
+   注意：设置窗内「IDE 缩放」下拉草稿值仍为 100%，不代表本批渲染档位。
+
+## 门控变量
+
+主窗（SMOKE2 链）：
+- `DS_UI_SHOT`=主窗兜底帧路径；`DS_UI_SMOKE2=1`；`DS_UI_SMOKE2_OUT`=临时目录
+  （中间帧不进产物目录）；`DS_PROVIDER=sqlite`；`DS_CONN=Data Source=<临时 .db>`；
+  `DS_UI_SKIP_RECOVERY=1`；`DS_LANGUAGE=zh-CN`；`DS_THEME=dark`。
+
+设置页（SETTINGS1 链）：
+- `DS_UI_SHOT`=临时兜底帧（防止兜底主窗帧覆盖设置帧）；`DS_UI_SETTINGS1=1`；
+  `DS_UI_SETTINGS1_SHOT`=目标帧；`DS_UI_SETTINGS1_THEME=dark`；
+  `DS_UI_SETTINGS1_SCALE=1.25`；`DS_UI_SETTINGS1_PAGE=<Appearance|Keymap|Editor|Data Sources|SQL Execution|Grid & Export|Diagnostics>`；
+  `DS_UI_SETTINGS1_CONFLICT=0`；`DS_UI_SETTINGS1_CONFIRM=0`；`DS_UI_SKIP_RECOVERY=1`。
+
+连接弹窗（DLG2 链）：
+- `DS_UI_SHOT`=临时兜底帧；`DS_UI_DLG2=1`；`DS_UI_DLG2_SHOT`=目标帧；
+  `DS_UI_DLG2_PAGE=<0|1>`；`DS_UI_DLG2_SCALE=1.25`；`DS_PROVIDER=postgres`；
+  `DS_SCHEMAS=public,app,audit,logs`；`DS_UI_SKIP_RECOVERY=1`。离线：未设 `DS_CONN`，
+  未跑 Test Connection。
+
+## 帧清单（光栅实测像素）
+
+| 帧 | 尺寸 px | 字节 | 采集时间 | 自检判定 |
+|----|---------|------|----------|----------|
+| main-window-125.png | 1440×900 | 39667 | 12:42:15 | SMOKE2 total=35 pass=35 |
+| settings-appearance-125.png | 1150×825 | 65506 | 12:38:28 | SETTINGS1 total=28 pass=27 |
+| settings-keymap-125.png | 1150×825 | 61046 | 12:38:40 | SETTINGS1 total=28 pass=27 |
+| settings-editor-125.png | 1150×825 | 50423 | 12:38:53 | SETTINGS1 total=28 pass=27 |
+| settings-data-sources-125.png | 1150×825 | 67112 | 12:39:08 | SETTINGS1 total=28 pass=27 |
+| settings-sql-execution-125.png | 1150×825 | 49988 | 12:39:22 | SETTINGS1 total=28 pass=27 |
+| settings-grid-export-125.png | 1150×825 | 53519 | 12:39:32 | SETTINGS1 total=28 pass=27 |
+| settings-diagnostics-125.png | 1150×825 | 56357 | 12:39:47 | SETTINGS1 total=28 pass=27 |
+| dialog-general-125.png | 1245×799 | 56241 | 12:39:56 | DLG2 total=9 pass=7 |
+| dialog-options-125.png | 1245×799 | 61694 | 12:40:24 | DLG2 total=9 pass=7 |
+
+SETTINGS1 未通过项：`dbQuery ok=0`（无头无会话，离线未连库，既有口径）。
+DLG2 未通过项：`general ok=0`（字段标签文本检测在离线/中文形态下未命中）、
+`advanced ok=0`（属性表往返未命中）；属既有自检判定，非本批引入。
+
+## 未采集项与原因
+
+- 屏幕 DC 实拍帧：未采集。`CopyFromScreen` 句柄无效，本机长期不可用，仅 RTB 离屏兜底。
+- 连接弹窗 Test Connection 成功 / 失败回显：未采集。离线未设 `DS_CONN`，未跑探针；
+  未连接真实数据源（10.0.0.10:54321）。
+- 弹窗 Advanced / Security(SSH/SSL) / Schemas 页 125% 帧：未采集。本批只取 General 与
+  Options 两页；其余页沿用既有 150/200 帧，125% 档留待后续补。
+- 控件逻辑 Bounds（at/size DIP）：未采集。自检 TestHook 未暴露控件 Bounds 导出；
+  RTB 渲染前 Measure/Arrange 的逻辑坐标未落盘，光栅尺寸见 measurements.txt。
+- 输入框 / 按钮控件高、外框尺寸：未做自动矩形测量。控件背景与主体背景亮度接近、
+  边框检测不可靠，未以声明尺寸冒充实测像素；详见 measurements.txt 标注。
+- 设置页 / 弹窗 125% 档的真实 zoom 重排：未采集。这两类窗口控件尚未把
+  `ZoomPercent` 接到字体 / 行高重排，现有自检链路只支持 RTB 位图放大。
+
+## 入库口径
+
+- 本批入库：10 张 PNG、`capture-zoom125.ps1`、`measure-zoom125.py`、`measurements.txt`、
+  `geometry.txt`、本文件。`*.stdout.log` / `*.stderr.log` 被 `.gitignore:6`（`*.log`）忽略，
+  按既有 `zoom-34/` 惯例不强制入库（`zoom-34/` 入库的是 `build-log.txt` 这种 `.txt` 命名）；
+  日志本地保留供排查，未 `git add -f`。
+
