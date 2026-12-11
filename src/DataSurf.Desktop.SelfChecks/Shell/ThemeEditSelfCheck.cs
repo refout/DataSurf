@@ -1,3 +1,4 @@
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -12,6 +13,7 @@ namespace DataSurf.Desktop.SelfChecks.Shell;
 /// 编辑器设置消费侧前后对照、语言热刷新、伪本地化矩阵、作用范围纯色底板断言。
 /// 证据行：<c>THEMEEDIT choice=&lt;system|solid|mica|acrylic&gt; material=&lt;solid|mica|acrylic&gt; fallback=&lt;原因码&gt; editor=&lt;项数&gt; hotlang=&lt;0|1&gt; checked=&lt;n&gt;</c>。
 /// 作用范围断言行：<c>SCOPE item=&lt;项&gt; expect=&lt;口径&gt; actual=&lt;实测&gt; PASS|FAIL</c>。
+/// 编辑器项行：<c>EDITOR key=&lt;项&gt; actual=&lt;实测&gt; PASS|FAIL</c>；语言行：<c>LANG lang=&lt;en|zh&gt; actual=&lt;实测&gt; PASS|FAIL</c>。
 /// 截图目录由 <c>DS_UI_THEMEEDIT_SHOT_DIR</c> 指定；模式由 <c>DS_UI_THEMEEDIT_MODE</c> 选择。
 /// 单场景过滤：<c>DS_UI_THEMEEDIT_TRANSIENT=confirm|prompt|all</c>、<c>DS_UI_THEMEEDIT_EDITOR=&lt;项&gt;</c>、
 /// <c>DS_UI_THEMEEDIT_SCALE=100|150|200</c>、<c>DS_UI_THEMEEDIT_THEME=light|dark</c>。
@@ -199,7 +201,7 @@ internal static class ThemeEditSelfCheck
         }
 
         var defaults = UiSettings.CreateDefault();
-        var count = 0;
+        var passing = 0;
         foreach (var (key, mutate, afterFile) in pairs)
         {
             RestoreEditorDefaults(settings, defaults);
@@ -211,7 +213,15 @@ internal static class ThemeEditSelfCheck
 
             mutate(settings);
             window.ApplySettingsForTest();
-            count++;
+
+            // 读消费侧真实属性与期望口径对照，不再只计数；仅当实测命中期望才计入通过项。
+            var (actual, pass) = ReadEditorProbe(window, key, settings);
+            if (pass)
+            {
+                passing++;
+            }
+
+            Console.WriteLine("EDITOR key=" + key + " actual=" + actual + " " + (pass ? "PASS" : "FAIL"));
 
             if (!string.IsNullOrWhiteSpace(shotDir))
             {
@@ -219,7 +229,36 @@ internal static class ThemeEditSelfCheck
             }
         }
 
-        return count;
+        return passing;
+    }
+
+    private static (string Actual, bool Pass) ReadEditorProbe(ShellWindow window, string key, UiSettings settings)
+    {
+        var editor = window.EditorForTest;
+        switch (key)
+        {
+            case "font-family":
+                var family = editor.FontFamily.ToString();
+                return (family, family.Contains("Consolas", StringComparison.Ordinal));
+            case "font-size":
+                var size = editor.FontSize;
+                return (size.ToString("0.##", CultureInfo.InvariantCulture), Math.Abs(size - 18) < 0.001);
+            case "line-height":
+                var factor = editor.Options.LineHeightFactor;
+                return (factor.ToString("0.##", CultureInfo.InvariantCulture), Math.Abs(factor - 2.2) < 0.001);
+            case "ligatures":
+                var features = editor.FontFeatures?.Count ?? 0;
+                return ("features=" + features, features == 1);
+            case "folding":
+                return ("foldingInstalled=" + window.IsFoldingInstalledForTest, !window.IsFoldingInstalledForTest);
+            case "smart-keys":
+                var smart = !settings.SmartBrackets && !settings.SmartQuotes && !settings.SmartCompletion;
+                return (
+                    "brackets=" + settings.SmartBrackets + " quotes=" + settings.SmartQuotes + " completion=" + settings.SmartCompletion,
+                    smart);
+            default:
+                return ("unknown-key", false);
+        }
     }
 
     private static void RestoreEditorDefaults(UiSettings settings, UiSettings defaults)
@@ -240,6 +279,7 @@ internal static class ThemeEditSelfCheck
 
         LocalizationService.Instance.Apply(Languages.EnUs);
         await Task.Delay(300);
+        ReportLanguage(window, "en");
         if (!string.IsNullOrWhiteSpace(shotDir))
         {
             await CaptureAsync(window, Path.Combine(shotDir, "lang-en-main.png"));
@@ -247,10 +287,19 @@ internal static class ThemeEditSelfCheck
 
         LocalizationService.Instance.Apply(Languages.ZhCn);
         await Task.Delay(300);
+        ReportLanguage(window, "zh");
         if (!string.IsNullOrWhiteSpace(shotDir))
         {
             await CaptureAsync(window, Path.Combine(shotDir, "lang-zh-main.png"));
         }
+    }
+
+    private static void ReportLanguage(ShellWindow window, string lang)
+    {
+        var actual = window.HistoryPanelTitleForTest;
+        var expected = LocalizationService.Instance.Get("Execution History");
+        var pass = string.Equals(actual, expected, StringComparison.Ordinal);
+        Console.WriteLine("LANG lang=" + lang + " actual=" + actual + " " + (pass ? "PASS" : "FAIL"));
     }
 
     private static async Task CapturePseudoMatrixAsync(ShellWindow window, string? shotDir)
@@ -286,55 +335,61 @@ internal static class ThemeEditSelfCheck
     }
 
     /// <summary>
-    /// 作用范围断言：主窗内容区/编辑器正文/结果网格/设置页/数据源弹窗必须纯色不透明底板；
-    /// 临时小窗按平台走亚克力或回退纯色，内容底板不透明。逐条输出 PASS/FAIL，返回失败条数。
+    /// 作用范围断言：主窗内容区/编辑器正文/结果网格/设置页/数据源弹窗必须与登记的底板 token 同色；
+    /// 临时小窗按平台走亚克力或回退纯色，内容底板同样对照 token。逐条输出 PASS/FAIL，返回失败条数。
     /// </summary>
     private static async Task<int> CaptureScopeAsync(ShellWindow window, string? shotDir)
     {
         var failures = 0;
 
-        // 主窗编辑器正文：纯色底板，不允许透明背景。
-        failures += ReportScope("editor-body", "solid-bg", IsOpaque(window.EditorForTest.Background));
+        // 主窗编辑器正文：底板取 Palette.Background。
+        var editorActual = CompareToken(window.EditorForTest.Background, Palette.Background);
+        failures += ReportScope("editor-body", "token=Background", editorActual.Actual, editorActual.Pass);
 
-        // 主窗结果网格：纯色底板。
-        failures += ReportScope("result-grid", "solid-bg", IsOpaque(window.CurrentGridForTest.Background));
+        // 主窗结果网格：底板取 Palette.SurfaceAlt。
+        var grid = window.CurrentGridForTest;
+        var gridActual = CompareToken(grid?.Background, Palette.SurfaceAlt);
+        failures += ReportScope("result-grid", "token=SurfaceAlt", gridActual.Actual, gridActual.Pass);
 
-        // 主窗内容区不透明底板：非纯色材质下窗口标题栏/空白区透材质，但编辑器与网格底板已在上两条断言为不透明。
-        var mainContentOpaque = IsOpaque(window.EditorForTest.Background) && IsOpaque(window.CurrentGridForTest.Background);
-        failures += ReportScope("main-content", "opaque-panel", mainContentOpaque);
+        // 主窗内容区：编辑器正文与网格底板都命中 token 才算通过。
+        var mainContentPass = editorActual.Pass && gridActual.Pass;
+        failures += ReportScope("main-content", "opaque-panel", editorActual.Actual + "/" + gridActual.Actual, mainContentPass);
 
-        // 设置页：不挂透明级别，根底板不透明。
+        // 设置页：不挂透明级别，根底板取 Palette.Background。
         var settings = window.OpenSettingsWindowForTest();
         settings.Show();
         await Task.Delay(300);
-        var settingsSolid = IsNoneHint(settings) && IsOpaque(settings.Background);
-        failures += ReportScope("settings-window", "none+solid-bg", settingsSolid);
+        var settingsActual = CompareToken(settings.Background, Palette.Background);
+        var settingsSolid = IsNoneHint(settings) && settingsActual.Pass;
+        failures += ReportScope("settings-window", "none+token=Background", settingsActual.Actual, settingsSolid);
         if (!string.IsNullOrWhiteSpace(shotDir))
         {
             await CaptureAsync(settings, Path.Combine(shotDir, "scope-settings.png"));
         }
 
-        // 数据源弹窗：不挂透明级别，根底板不透明。
+        // 数据源弹窗：不挂透明级别，根底板取 Palette.Surface。
         var connect = window.CreateConnectDialogForTest("postgres");
         connect.Show();
         await Task.Delay(300);
-        var connectSolid = IsNoneHint(connect) && IsOpaque(connect.Background);
-        failures += ReportScope("connect-dialog", "none+solid-bg", connectSolid);
+        var connectActual = CompareToken(connect.Background, Palette.Surface);
+        var connectSolid = IsNoneHint(connect) && connectActual.Pass;
+        failures += ReportScope("connect-dialog", "none+token=Surface", connectActual.Actual, connectSolid);
         if (!string.IsNullOrWhiteSpace(shotDir))
         {
             await CaptureAsync(connect, Path.Combine(shotDir, "scope-connect.png"));
         }
 
-        // 临时小窗：支持亚克力时挂 AcrylicBlur，回退时 None；内容 Border 底板必须不透明。
+        // 临时小窗：支持亚克力时挂 AcrylicBlur，回退时 None；内容 Border 底板取 Palette.Surface。
         var snapshot = MaterialSupport.Detect();
         var (transientMaterial, _) = MaterialSupport.Resolve("acrylic", snapshot);
         var confirm = ConfirmWindow.Create("Confirm", "Headline", "detail text", "note");
         confirm.Show();
         await Task.Delay(300);
         var confirmContent = confirm.Content as Border;
-        var confirmOpaque = IsOpaque(confirmContent?.Background);
+        var confirmActual = CompareToken(confirmContent?.Background, Palette.Surface);
         var confirmHint = transientMaterial == "acrylic" ? IsAcrylicHint(confirm) : IsNoneHint(confirm);
-        failures += ReportScope("transient-confirm", transientMaterial == "acrylic" ? "acrylic+solid-bg" : "none+solid-bg", confirmHint && confirmOpaque);
+        var confirmPass = confirmHint && confirmActual.Pass;
+        failures += ReportScope("transient-confirm", transientMaterial == "acrylic" ? "acrylic+token=Surface" : "none+token=Surface", confirmActual.Actual, confirmPass);
         if (!string.IsNullOrWhiteSpace(shotDir))
         {
             await CaptureAsync(confirm, Path.Combine(shotDir, "scope-transient-confirm.png"));
@@ -344,9 +399,10 @@ internal static class ThemeEditSelfCheck
         prompt.Show();
         await Task.Delay(300);
         var promptContent = prompt.Content as Border;
-        var promptOpaque = IsOpaque(promptContent?.Background);
+        var promptActual = CompareToken(promptContent?.Background, Palette.Surface);
         var promptHint = transientMaterial == "acrylic" ? IsAcrylicHint(prompt) : IsNoneHint(prompt);
-        failures += ReportScope("transient-prompt", transientMaterial == "acrylic" ? "acrylic+solid-bg" : "none+solid-bg", promptHint && promptOpaque);
+        var promptPass = promptHint && promptActual.Pass;
+        failures += ReportScope("transient-prompt", transientMaterial == "acrylic" ? "acrylic+token=Surface" : "none+token=Surface", promptActual.Actual, promptPass);
         if (!string.IsNullOrWhiteSpace(shotDir))
         {
             await CaptureAsync(prompt, Path.Combine(shotDir, "scope-transient-prompt.png"));
@@ -359,10 +415,23 @@ internal static class ThemeEditSelfCheck
         return failures;
     }
 
-    private static int ReportScope(string item, string expect, bool pass)
+    private static int ReportScope(string item, string expect, string actual, bool pass)
     {
-        Console.WriteLine("SCOPE item=" + item + " expect=" + expect + " actual=" + (pass ? "ok" : "mismatch") + " " + (pass ? "PASS" : "FAIL"));
+        Console.WriteLine("SCOPE item=" + item + " expect=" + expect + " actual=" + actual + " " + (pass ? "PASS" : "FAIL"));
         return pass ? 0 : 1;
+    }
+
+    /// <summary>把底板画刷与登记 token 对照：必须是纯色画刷且 ARGB 完全相等；非纯色或颜色不一致都记为不通过。</summary>
+    private static (string Actual, bool Pass) CompareToken(IBrush? brush, SolidColorBrush token)
+    {
+        if (brush is SolidColorBrush solid)
+        {
+            var color = solid.Color;
+            var hex = "#" + color.A.ToString("X2") + color.R.ToString("X2") + color.G.ToString("X2") + color.B.ToString("X2");
+            return (hex, color == token.Color);
+        }
+
+        return ("non-solid:" + (brush?.GetType().Name ?? "null"), false);
     }
 
     private static bool IsNoneHint(Window window) =>
@@ -370,9 +439,6 @@ internal static class ThemeEditSelfCheck
 
     private static bool IsAcrylicHint(Window window) =>
         window.TransparencyLevelHint.Contains(WindowTransparencyLevel.AcrylicBlur);
-
-    private static bool IsOpaque(IBrush? brush) =>
-        brush is not SolidColorBrush { Color.A: < 255 };
 
     private static async Task CaptureAsync(Control control, string path, double scale = 1.0)
     {
