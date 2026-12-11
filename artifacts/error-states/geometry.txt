@@ -66,3 +66,75 @@ capture=offscreen-rtb
   red_pixels=654 fg=(188, 81, 81) bg=(25, 26, 28)
   overall=(12, 616, 107, 893) main=(352, 616, 107, 166, 265, 60) dot=None
   boxes(x0,x1,y0,y1,w,h)=[(352, 616, 107, 166, 265, 60), (12, 70, 883, 893, 59, 11)]
+
+[failure-mysql-light-100.png] size=996x639 group=dialog theme=light zoom=100 factor=1.0
+  sql=
+  red_pixels=274 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(17, 954, 532, 589) main=(17, 314, 580, 589, 298, 10) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(909, 954, 532, 542, 46, 11), (89, 95, 580, 587, 7, 8), (157, 206, 580, 588, 50, 9), (17, 314, 580, 589, 298, 10)]
+
+[failure-mysql-dark-100.png] size=996x639 group=dialog theme=dark zoom=100 factor=1.0
+  sql=
+  red_pixels=349 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(17, 954, 532, 589) main=(30, 314, 580, 589, 285, 10) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(909, 954, 532, 542, 46, 11), (17, 26, 580, 587, 10, 8), (89, 96, 580, 587, 8, 8), (157, 230, 580, 588, 74, 9), (30, 314, 580, 589, 285, 10)]
+
+[failure-sqlserver-light-100.png] size=996x639 group=dialog theme=light zoom=100 factor=1.0
+  sql=
+  red_pixels=74 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(17, 126, 580, 589) main=(17, 126, 580, 589, 110, 10) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(17, 126, 580, 589, 110, 10)]
+
+[failure-sqlserver-dark-100.png] size=996x639 group=dialog theme=dark zoom=100 factor=1.0
+  sql=
+  red_pixels=98 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(17, 126, 580, 589) main=(17, 126, 580, 589, 110, 10) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(17, 126, 580, 589, 110, 10)]
+
+[failure-sqlite-light-100.png] size=996x639 group=dialog theme=light zoom=100 factor=1.0
+  sql=
+  red_pixels=172 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(17, 994, 534, 588) main=(32, 233, 580, 587, 202, 8) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(981, 994, 534, 542, 14, 9), (17, 54, 580, 588, 38, 9), (32, 233, 580, 587, 202, 8)]
+
+[failure-sqlite-dark-100.png] size=996x639 group=dialog theme=dark zoom=100 factor=1.0
+  sql=
+  red_pixels=225 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(17, 995, 534, 588) main=(39, 233, 580, 587, 195, 8) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(981, 995, 534, 542, 15, 9), (17, 57, 580, 588, 41, 9), (39, 233, 580, 587, 195, 8)]
+
+[failure-redis-light-100.png] size=996x639 group=dialog theme=light zoom=100 factor=1.0
+  sql=
+  red_pixels=596 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(20, 995, 533, 589) main=(20, 995, 533, 589, 976, 57) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(20, 995, 533, 589, 976, 57)]
+
+[failure-redis-dark-100.png] size=996x639 group=dialog theme=dark zoom=100 factor=1.0
+  sql=
+  red_pixels=784 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(20, 995, 533, 589) main=(20, 995, 533, 589, 976, 57) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(20, 995, 533, 589, 976, 57)]
+
+[grid-rel-light-150.png] size=1440x900 group=grid theme=light zoom=150 factor=1.5
+  sql=select * from p26_no_such_table_xyz
+  red_pixels=534 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(12, 747, 120, 893) main=(89, 639, 120, 618, 551, 499) dot=(12, 70, 883, 893)
+  boxes(x0,x1,y0,y1,w,h)=[(89, 639, 120, 618, 551, 499), (330, 747, 610, 620, 418, 11), (12, 70, 883, 893, 59, 11)]
+
+[grid-rel-light-200.png] size=1440x900 group=grid theme=light zoom=200 factor=2.0
+  sql=select * from p26_no_such_table_xyz
+  red_pixels=540 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(12, 747, 120, 893) main=(97, 639, 120, 618, 543, 499) dot=(12, 70, 883, 893)
+  boxes(x0,x1,y0,y1,w,h)=[(97, 639, 120, 618, 543, 499), (330, 747, 610, 620, 418, 11), (12, 70, 883, 893, 59, 11)]
+
+[grid-type-light-150.png] size=1440x900 group=grid theme=light zoom=150 factor=1.5
+  sql=select 'abc'::integer
+  red_pixels=408 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(12, 719, 232, 895) main=(82, 114, 232, 892, 33, 661) dot=(12, 241, 884, 895)
+  boxes(x0,x1,y0,y1,w,h)=[(82, 114, 232, 892, 33, 661), (384, 452, 608, 618, 69, 11), (314, 719, 609, 620, 406, 12), (12, 241, 884, 895, 230, 12)]
+
+[grid-type-light-200.png] size=1440x900 group=grid theme=light zoom=200 factor=2.0
+  sql=select 'abc'::integer
+  red_pixels=408 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(12, 719, 208, 895) main=(96, 157, 208, 895, 62, 688) dot=(12, 241, 884, 895)
+  boxes(x0,x1,y0,y1,w,h)=[(96, 157, 208, 895, 62, 688), (384, 452, 608, 618, 69, 11), (314, 719, 609, 620, 406, 12), (12, 120, 885, 892, 109, 8), (38, 241, 887, 895, 204, 9)]
