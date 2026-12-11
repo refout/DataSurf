@@ -29,6 +29,8 @@ public sealed class McpTools
         set => _broker = value;
     }
 
+    /// <summary>列出本机已内置的数据源类型及其能力位。</summary>
+    /// <returns>包含 providers 数组的 JSON 文本。</returns>
     [McpServerTool(Name = "datasurf_providers"), Description("列出本机已内置的数据源类型及其能力位")]
     public string ListProviders()
     {
@@ -48,6 +50,22 @@ public sealed class McpTools
         });
     }
 
+    /// <summary>按连接串打开一个具名会话；同名会话会被替换。</summary>
+    /// <param name="name">会话登记名。</param>
+    /// <param name="provider">provider 标识。</param>
+    /// <param name="connectionString">连接字符串。</param>
+    /// <param name="readOnly">是否以只读模式打开。</param>
+    /// <param name="timeoutSeconds">连接超时秒数。</param>
+    /// <param name="sshHost">可选 SSH 隧道主机。</param>
+    /// <param name="sshPort">SSH 隧道端口，默认 22。</param>
+    /// <param name="sshUser">SSH 登录用户。</param>
+    /// <param name="sshPassword">SSH 密码。</param>
+    /// <param name="sshKeyPath">SSH 私钥路径。</param>
+    /// <param name="sshKeyPassphrase">私钥口令。</param>
+    /// <param name="sshAcceptHostKey">是否接受主机密钥。</param>
+    /// <param name="environment">连接所属环境。</param>
+    /// <param name="allowAgent">是否允许智能体读取元数据与采样值。</param>
+    /// <returns>打开结果及容器清单的 JSON 文本。</returns>
     [McpServerTool(Name = "datasurf_connect"), Description("按连接串打开一个具名会话；同名会话会被替换")]
     public async Task<string> Connect(
         string name,
@@ -105,6 +123,14 @@ public sealed class McpTools
         }
     }
 
+    /// <summary>在具名会话上执行一条语句，返回列与行（默认最多 100 行）；写语句需界面批准。</summary>
+    /// <param name="name">会话登记名。</param>
+    /// <param name="sql">待执行语句。</param>
+    /// <param name="maxRows">返回行数上限。</param>
+    /// <param name="timeoutSeconds">语句超时秒数。</param>
+    /// <param name="allowDangerous">是否放行高危语句。</param>
+    /// <param name="parameters">占位符取值，格式 k=v;k2=v2；无占位符可省略。</param>
+    /// <returns>列、行与执行信息的 JSON 文本。</returns>
     [McpServerTool(Name = "datasurf_query"), Description("在具名会话上执行一条语句，返回列与行（默认最多 100 行）。语句含 :name/? 占位符时用 parameters 传值，格式 k=v;k2=v2")]
     public async Task<string> Query(
         string name,
@@ -195,6 +221,11 @@ public sealed class McpTools
         }
     }
 
+    /// <summary>列出会话里某个容器的表与视图。</summary>
+    /// <param name="name">会话登记名。</param>
+    /// <param name="container">容器名（schema、命名空间等）。</param>
+    /// <param name="limit">返回对象数上限。</param>
+    /// <returns>对象名、类型与所属 schema 的 JSON 文本。</returns>
     [McpServerTool(Name = "datasurf_tables"), Description("列出会话里某个容器的表与视图")]
     public async Task<string> Tables(string name, string container, int limit = 200)
     {
@@ -232,6 +263,11 @@ public sealed class McpTools
         }
     }
 
+    /// <summary>读取一张表的列名、类型与可空性。</summary>
+    /// <param name="name">会话登记名。</param>
+    /// <param name="container">容器名。</param>
+    /// <param name="table">表名。</param>
+    /// <returns>列名、类型与可空标记的 JSON 文本。</returns>
     [McpServerTool(Name = "datasurf_columns"), Description("读取一张表的列名、类型与可空性")]
     public async Task<string> Columns(string name, string container, string table)
     {
@@ -267,6 +303,12 @@ public sealed class McpTools
         }
     }
 
+    /// <summary>取一张表的完整上下文：列、主键、外键、行数估算、列基数与脱敏样例；samples=false 只要结构。</summary>
+    /// <param name="name">会话登记名。</param>
+    /// <param name="container">容器名（schema，如 public）。</param>
+    /// <param name="table">表名。</param>
+    /// <param name="samples">是否附带列样例统计。</param>
+    /// <returns>表结构与样例统计的 JSON 文本。</returns>
     [McpServerTool(Name = "datasurf_describe"), Description("取一张表的完整上下文：列、主键、外键、行数估算、列基数与脱敏样例；container 传 schema（如 public），table 传表名；samples=false 只要结构")]
     public async Task<string> Describe(string name, string container, string table, bool samples = true)
     {
@@ -394,6 +436,9 @@ public sealed class McpTools
         }
     }
 
+    /// <summary>探活一个具名会话。</summary>
+    /// <param name="name">会话登记名。</param>
+    /// <returns>探活结果的 JSON 文本。</returns>
     [McpServerTool(Name = "datasurf_ping"), Description("探活一个具名会话")]
     public async Task<string> Ping(string name)
     {
@@ -417,6 +462,9 @@ public sealed class McpTools
         }
     }
 
+    /// <summary>关闭并移除一个具名会话。</summary>
+    /// <param name="name">会话登记名。</param>
+    /// <returns>是否成功关闭的 JSON 文本。</returns>
     [McpServerTool(Name = "datasurf_disconnect"), Description("关闭并移除一个具名会话")]
     public async Task<string> Disconnect(string name)
     {
@@ -428,6 +476,14 @@ public sealed class McpTools
         });
     }
 
+    /// <summary>按主键把某行的若干单元格改成新值；key 与 set 都是 k=v 形式，值写 null 表示 SQL NULL；需界面批准。</summary>
+    /// <param name="name">会话登记名。</param>
+    /// <param name="table">目标表名，可带 schema 前缀。</param>
+    /// <param name="key">主键条件，k=v 形式。</param>
+    /// <param name="set">待更新的赋值，k=v 形式。</param>
+    /// <param name="schema">显式 schema，缺省从表名解析。</param>
+    /// <param name="timeoutSeconds">语句超时秒数。</param>
+    /// <returns>生成的 SQL 与影响行数的 JSON 文本。</returns>
     [McpServerTool(Name = "datasurf_update"), Description("按主键把某行的若干单元格改成新值；key 与 set 都是 k=v 形式，值写 null 表示 SQL NULL")]
     public async Task<string> Update(
         string name,
@@ -496,6 +552,11 @@ public sealed class McpTools
         }
     }
 
+    /// <summary>取一条查询的执行计划，按行返回。</summary>
+    /// <param name="name">会话登记名。</param>
+    /// <param name="sql">待分析的查询语句。</param>
+    /// <param name="maxRows">返回计划行数上限。</param>
+    /// <returns>执行计划行的 JSON 文本。</returns>
     [McpServerTool(Name = "datasurf_explain"), Description("取一条查询的执行计划，按行返回")]
     public async Task<string> Explain(string name, string sql, int maxRows = 200)
     {
@@ -515,6 +576,11 @@ public sealed class McpTools
         }
     }
 
+    /// <summary>取一个对象的定义；视图返回服务器原文，表返回由列元数据生成的摘要。</summary>
+    /// <param name="name">会话登记名。</param>
+    /// <param name="container">容器名。</param>
+    /// <param name="table">对象名。</param>
+    /// <returns>对象定义文本的 JSON 文本。</returns>
     [McpServerTool(Name = "datasurf_definition"), Description("取一个对象的定义。视图返回服务器原文，表返回由列元数据生成的摘要")]
     public async Task<string> Definition(string name, string container, string table)
     {
@@ -546,6 +612,10 @@ public sealed class McpTools
         }
     }
 
+    /// <summary>列出当前数据库上的客户端会话（目前仅 PostgreSQL）。</summary>
+    /// <param name="name">会话登记名。</param>
+    /// <param name="maxRows">返回行数上限。</param>
+    /// <returns>会话信息行的 JSON 文本。</returns>
     [McpServerTool(Name = "datasurf_sessions"), Description("列出当前数据库上的客户端会话（目前仅 PostgreSQL）")]
     public async Task<string> Sessions(string name, int maxRows = 100)
     {
@@ -571,6 +641,10 @@ public sealed class McpTools
         }
     }
 
+    /// <summary>列出当前数据库上的锁与等待（目前仅 PostgreSQL）。</summary>
+    /// <param name="name">会话登记名。</param>
+    /// <param name="maxRows">返回行数上限。</param>
+    /// <returns>锁与等待信息行的 JSON 文本。</returns>
     [McpServerTool(Name = "datasurf_locks"), Description("列出当前数据库上的锁与等待（目前仅 PostgreSQL）")]
     public async Task<string> Locks(string name, int maxRows = 100)
     {
@@ -596,6 +670,9 @@ public sealed class McpTools
         }
     }
 
+    /// <summary>把一段 SQL 切成语句并返回类型与区间，不需要连接。</summary>
+    /// <param name="text">待切分的 SQL 文本。</param>
+    /// <returns>语句类型、偏移与预览的 JSON 文本。</returns>
     [McpServerTool(Name = "datasurf_outline"), Description("把一段 SQL 切成语句并返回类型与区间，不需要连接")]
     public string Outline(string text)
     {
@@ -619,6 +696,11 @@ public sealed class McpTools
         });
     }
 
+    /// <summary>把一段 SQL 作为草稿送到正在运行的界面：新标签、带来源角标、不执行。</summary>
+    /// <param name="sql">草稿 SQL 文本。</param>
+    /// <param name="title">草稿标题。</param>
+    /// <param name="source">意图来源标识。</param>
+    /// <returns>界面回复的 JSON 文本。</returns>
     [McpServerTool(Name = "datasurf_open_draft"), Description("把一段 SQL 作为草稿送到正在运行的界面：新标签、带来源角标、不执行")]
     public async Task<string> OpenDraft(string sql, string title = "智能体草稿", string source = "mcp")
     {
@@ -627,6 +709,10 @@ public sealed class McpTools
         return Reply(reply);
     }
 
+    /// <summary>在界面右下角显示一条轻提示，不抢焦点、不弹模态框。</summary>
+    /// <param name="text">提示文本。</param>
+    /// <param name="source">意图来源标识。</param>
+    /// <returns>界面回复的 JSON 文本。</returns>
     [McpServerTool(Name = "datasurf_show_tip"), Description("在界面右下角显示一条轻提示，不抢焦点、不弹模态框")]
     public async Task<string> ShowTip(string text, string source = "mcp")
     {
@@ -635,6 +721,11 @@ public sealed class McpTools
         return Reply(reply);
     }
 
+    /// <summary>在结构树里展开并选中一个表或视图；界面没运行会显式失败。</summary>
+    /// <param name="table">表或视图名。</param>
+    /// <param name="schema">所属 schema，默认 public。</param>
+    /// <param name="source">意图来源标识。</param>
+    /// <returns>界面回复的 JSON 文本。</returns>
     [McpServerTool(Name = "datasurf_focus_object"), Description("在结构树里展开并选中一个表或视图；界面没运行会显式失败")]
     public async Task<string> FocusObject(string table, string schema = "public", string source = "mcp")
     {
@@ -650,6 +741,9 @@ public sealed class McpTools
         writer.WriteString(ok ? "message" : "reason", reply);
     });
 
+    /// <summary>找出 SQL 里的 $n、@name、:name 参数，不需要连接。</summary>
+    /// <param name="text">待扫描的 SQL 文本。</param>
+    /// <returns>参数名、风格与偏移的 JSON 文本。</returns>
     [McpServerTool(Name = "datasurf_params"), Description("找出 SQL 里的 $n、@name、:name 参数，不需要连接")]
     public string Params(string text)
     {

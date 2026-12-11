@@ -11,8 +11,14 @@ public sealed record ApprovalRequest(string Connection, string Statement, string
 /// <summary>审批结论；超时按拒绝处理，理由会一起进审计。</summary>
 public sealed record ApprovalDecision(bool Allowed, string Reason)
 {
+    /// <summary>构造拒绝结论，理由一并进审计。</summary>
+    /// <param name="reason">拒绝原因。</param>
+    /// <returns>拒绝的审批结论。</returns>
     public static ApprovalDecision Deny(string reason) => new(false, reason);
 
+    /// <summary>构造批准结论。</summary>
+    /// <param name="reason">批准理由，默认“已批准”。</param>
+    /// <returns>批准的审批结论。</returns>
     public static ApprovalDecision Allow(string reason = "已批准") => new(true, reason);
 }
 
@@ -22,8 +28,10 @@ public sealed record ApprovalDecision(bool Allowed, string Reason)
 /// </summary>
 public static class ApprovalChannel
 {
+    /// <summary>审批通道命名管道的固定名称。</summary>
     public const string PipeName = "DataSurf.Approvals";
 
+    /// <summary>等待人工审批的默认超时；超时按拒绝处理。</summary>
     public static readonly TimeSpan DefaultTimeout = TimeSpan.FromMinutes(5);
 
     /// <summary>请求审批；默认等 5 分钟，超时视为拒绝。</summary>
@@ -60,6 +68,9 @@ public static class ApprovalChannel
         }
     }
 
+    /// <summary>把审批请求序列化为 JSON 文本，用于管道传输。</summary>
+    /// <param name="request">待序列化的审批请求。</param>
+    /// <returns>UTF-8 JSON 字符串。</returns>
     public static string Serialize(ApprovalRequest request)
     {
         using var buffer = new MemoryStream();
@@ -75,6 +86,11 @@ public static class ApprovalChannel
         return Encoding.UTF8.GetString(buffer.ToArray());
     }
 
+    /// <summary>解析管道收到的请求文本；格式错误或缺语句时返回 false 并给出原因。</summary>
+    /// <param name="text">收到的请求文本。</param>
+    /// <param name="request">解析出的审批请求；失败时为占位空请求。</param>
+    /// <param name="error">解析失败原因；成功时为空字符串。</param>
+    /// <returns>解析成功返回 <see langword="true"/>。</returns>
     public static bool TryParse(string text, out ApprovalRequest request, out string error)
     {
         try
@@ -109,6 +125,9 @@ public static class ApprovalChannel
     public static string FormatReply(ApprovalDecision decision) =>
         decision.Allowed ? "ALLOW " + decision.Reason : "DENY " + decision.Reason;
 
+    /// <summary>解析管道回传的回复文本，按 ALLOW / DENY 前缀还原审批结论。</summary>
+    /// <param name="text">收到的回复文本。</param>
+    /// <returns>解析出的审批结论；无法识别时按拒绝处理。</returns>
     public static ApprovalDecision ParseReply(string text)
     {
         var trimmed = text.Trim();
@@ -132,11 +151,14 @@ public static class ApprovalChannel
         private readonly Func<ApprovalRequest, Task<ApprovalDecision>> _handler;
         private Task? _loop;
 
+        /// <summary>创建监听服务器，绑定审批处理委托。</summary>
+        /// <param name="handler">收到请求后产出审批结论的委托。</param>
         public Server(Func<ApprovalRequest, Task<ApprovalDecision>> handler)
         {
             _handler = handler;
         }
 
+        /// <summary>启动后台监听循环；重复调用不重复启动。</summary>
         public void Start() => _loop ??= Task.Run(() => LoopAsync(_stop.Token));
 
         private async Task LoopAsync(CancellationToken cancellationToken)
@@ -190,6 +212,7 @@ public static class ApprovalChannel
             }
         }
 
+        /// <summary>停止监听循环并释放取消令牌源。</summary>
         public async ValueTask DisposeAsync()
         {
             await _stop.CancelAsync();
