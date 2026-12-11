@@ -91,10 +91,10 @@ i18n pseudo=1 clipped=<截断数> checked=<测量文案条数>
 | 结果网格 | `Grid/` | 表头、筛选行、右键菜单、记录/图表/转置视图、分页与 DML 预览文案 | P4 冻结后第 1 批 |
 | 结构树与 Schema | `Schema/` | 节点类型名、右键菜单、Schema 选择器、对象详情与大纲文案 | P4 冻结后第 2 批 |
 | 编辑器 | `Editors/`、`Editor/` | 行号占位、错误/拼写提示、折叠与大纲标注 | P4 冻结后第 2 批 |
-| 菜单剩余叶子项 | `Shell/ShellWindow.Menus.cs` | 本批次未枚举到的次级菜单项、动态目录（SQL 模板/历史/书签）文案 | P4 冻结后第 2 批 |
+| 菜单剩余叶子项 | `Shell/Chrome/ShellWindow.Menus.cs` | 本批次未枚举到的次级菜单项、动态目录（SQL 模板/历史/书签）文案 | P4 冻结后第 2 批 |
 | 对话框与提示 | 各 `Dialog` / 确认框 / 状态栏 | 确认弹窗、错误提示、空状态、状态栏与 tooltip | P4 冻结后第 3 批 |
 | 快捷键与帮助 | `Keymap`、Help 页 | 键位方案名、快捷键表、关于页文案 | P4 冻结后第 3 批 |
-| 控制台高级能力 | `Shell/ConsoleAdvActions.cs`、`Core/Console/SqlRefactor.cs` | 重构状态栏提示（光标不在可重构语句上、别名移除 / CTE 提取 / 星号展开说明） | P4 冻结后第 3 批 |
+| 控制台高级能力 | `Shell/Editor/ConsoleAdvActions.cs`、`Core/Console/SqlRefactor.cs` | 重构状态栏提示（光标不在可重构语句上、别名移除 / CTE 提取 / 星号展开说明） | P4 冻结后第 3 批 |
 
 ### 8.1 CONSOLE-ADV 待登记键位（本批次新增，尚未入 resx）
 
@@ -113,7 +113,7 @@ i18n pseudo=1 clipped=<截断数> checked=<测量文案条数>
 
 ### 9.1 已接线范围
 
-- `Shell/ShellWindow.Menus.cs`：剩余静态菜单 / 右键叶子项标题与快捷键标注；主菜单订阅 `LocalizationService.Instance.Changed`，切语言后重建工具条与按钮提示，无需重开应用。
+- `Shell/Chrome/ShellWindow.Menus.cs`：剩余静态菜单 / 右键叶子项标题与快捷键标注；主菜单订阅 `LocalizationService.Instance.Changed`，切语言后重建工具条与按钮提示，无需重开应用。
 - 设置页七个分部（Appearance / Editor / Data Sources / SQL Execution / Grid and Export / Keymap / Diagnostics）字段标签、说明文字、搜索关键词；只替换字符串，不改布局、不动 Reset 与改动标记逻辑。
 - `Desktop/Workspace/**`：历史 / 审计 / 变更集 / 收藏 / 数据源历史 / 文件历史 / 本地历史 / 书签类型 / 命中列表 / 助记书签 / 用法树 / 切换器 / 书签列表 / 项目视图 / 搜索面板 / 用法结果面板的标题、按钮、空态、摘要与种类标签。
 - 状态条拼接片段：未连接、就绪、生产、事务开始 / 提交 / 回滚、只读模式、数据源与数据库选择器等静态标签；协议回执 `OK` / `ERR` 保持字面量，不本地化。
@@ -132,10 +132,10 @@ i18n pseudo=1 clipped=<截断数> checked=<测量文案条数>
 
 | 遗留项 | 位置 | 归属批次 |
 | --- | --- | --- |
-| 菜单回调里的瞬时反馈文案（已复制 / 已固定 / 已清除筛选等 17 处） | `Shell/ShellWindow.Menus.cs`、`Shell/ShellWindow.Status.cs` 动作回调 | 状态栏 / 动作反馈批次 |
-| 快捷键帮助对话框正文（键位 + 动作名 27 行） | `Shell/ShellWindow.Menus.cs` 帮助菜单 | Keymap / Help 批次 |
-| 内置书签类型种子名（书签 / 待办 / 重要）与默认分组 | `Workspace/BookmarkTypeModel.cs` | 书签批次（随模型数据一并处理） |
-| 连接弹窗内 provider 展示名（PostgreSQL / MySQL 等）截断 1 处 | `Shell/SettingsWindow.DataSources.cs` 数据源列表 | Connections（P4-2）批次 |
+| 菜单回调里的瞬时反馈文案（已复制 / 已固定 / 已清除筛选等 17 处） | `Shell/Chrome/ShellWindow.Menus.cs`、`Shell/Chrome/ShellWindow.Status.cs` 动作回调 | 状态栏 / 动作反馈批次 |
+| 快捷键帮助对话框正文（键位 + 动作名 27 行） | `Shell/Chrome/ShellWindow.Menus.cs` 帮助菜单 | Keymap / Help 批次 |
+| 内置书签类型种子名（书签 / 待办 / 重要）与默认分组 | `Workspace/Bookmarks/BookmarkTypeModel.cs` | 书签批次（随模型数据一并处理） |
+| 连接弹窗内 provider 展示名（PostgreSQL / MySQL 等）截断 1 处 | `Shell/Settings/SettingsWindow.DataSources.cs` 数据源列表 | Connections（P4-2）批次 |
 | 结构树节点类型名、右键菜单、Schema 选择器 | `Schema/**` | STRUCT-TOOLS 批次 |
 | 结果网格表头 / 筛选 / 右键菜单 / 分页文案 | `Grid/**` | ARC-1 网格批次 |
 | 连接管理弹窗分页字段、校验提示、Test Connection 结果 | `Connections/**` | P4-2 批次 |

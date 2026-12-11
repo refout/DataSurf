@@ -217,7 +217,7 @@ var width = 210;
 
 ## 7. 落地与检查
 
-- 已把 `src/DataSurf.Desktop/Shell/ConsoleActions.cs` 的 6 条装饰横幅改成职责 region：控制台打开、历史与工作区提示、执行变体、执行计划、事务、自检回读。
+- 已把 `src/DataSurf.Desktop/Shell/Editor/ConsoleActions.cs` 的 6 条装饰横幅改成职责 region：控制台打开、历史与工作区提示、执行变体、执行计划、事务、自检回读。
 - 新增或改动代码时按本文件执行；批量清理用 `Select-String -Pattern '^\s*//\s*-{3,}'` 先扫装饰横幅，再人工判断升级还是删除。
 - `dotnet format` 不检查注释内容，注释质量靠评审和本文件的清单；提交前至少确认没有新增装饰横幅、没有注释掉的代码块、公开成员没有缺 `<summary>`。
 

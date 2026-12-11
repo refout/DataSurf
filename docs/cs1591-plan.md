@@ -10,7 +10,7 @@ CS1591 指公开可见类型或成员缺少 XML 文档注释。本计划把存�
 - 全量 **760** 条：`DataSurf.Abstractions` **110** 条，`DataSurf.Core` **650** 条，其它工程 **0** 条。
 - 最新 main（含上游 #86、#88 顺手补的 2 条 Core 注释）复测：Core **648** 条，全量 **648** 条。第 2、3 期分组条数按 c13baee 基线列出，当期以构建日志实测为准。
 - 第 2 期上半轮收口后复测（2026-12-07，Debug Rebuild 日志行口径）：Core **498** 条，全量 **498** 条。
-- 除 `src/DataSurf.Core/Localization/I18nResources.g.cs` 等生成文件外，缺口集中在下表 Top 10（并列第 11 一并列出）。
+- 除 `src/DataSurf.Core/Localization/Generated/I18nResources.g.cs` 等生成文件外，缺口集中在下表 Top 10（并列第 11 一并列出）。
 
 | # | 文件 | 工程 | CS1591 行数 |
 | --- | --- | --- | --- |
@@ -126,7 +126,7 @@ CI 接入位置：`.github/workflows/aot-gate.yml` 的 `quality-gate-nonblocking
 以下生成产物不补注释，也不计入收口数量：
 
 - `bin/`、`obj/` 目录下的编译器生成文件；
-- `*.g.cs` 等模板生成文件，含 `src/DataSurf.Core/Localization/I18nResources.g.cs`；
+- `*.g.cs` 等模板生成文件，含 `src/DataSurf.Core/Localization/Generated/I18nResources.g.cs`；
 - 源码生成器输出的程序集属性与全局 using 文件。
 
 补注释只改手写源码，不改成员名、不改可读性语义。
