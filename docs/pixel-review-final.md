@@ -133,6 +133,8 @@
 | 表头排序 / 漏斗字形与行号数字 | 图标槽 `HeaderIconMetrics.IconBoxSize=12`、字形字号 `IconGlyphFontSize=16`（`HeaderIconMetrics.cs:16,22`）；槽只定点击热区、不上漆 | 基线帧表头排序/漏斗字形墨框 12×8（2 簇）、行号数字字形 7×10（4 簇）已量；槽尺寸栅格不可见（`artifacts/grid-baseline/measurements.txt`、`geometry.txt`） | 槽未上漆 | 已复核一致 |
 | 网格类型图标（表头类型字形） | 类型字形字号 `BaseTypeGlyphFontSize=9`、图标槽 `IconBoxSize=12`（`ResultGridView.Rendering.cs:22-53`、`HeaderIconMetrics.cs:13`）；槽只定点击热区、不上漆 | 类型样本帧 `public.demo_event`（id/customer_id bigint `#`、kind text `A`、payload jsonb `{}`、at timestamptz `◷`）与 `public.users`（is_active boolean `◑`），外加两条投影查询帧；五类字形墨框中位 5.5–6×7px（`artifacts/grid-density/measurements.txt`、`geometry.txt`）。收尾批临时表 `ds_probe_bytea`（payload bytea `▣`，采集后已 drop 复核 remaining=0）表文档帧与 SQL 帧：`▣` 墨框 6×5px，两帧一致（`artifacts/grid-bytea/measurements.txt`、`geometry.txt`）；表头标签墨高 10–11px | 槽未上漆，栅格不可见；右缘截断列字形只见碎片；墨框为笔画范围，不等同字号 em | 已复核一致 |
 | 网格密度档行高 24/28/32/36 | `UiSettings.GridRowHeight` 档位 24/28/32/36（`SettingsWindow.GridExport.cs:46`）；默认 28、clamp 20–60 | `public.demo_order` 逐档开窗：行内高实测 24.0 / 28.0 / 32.0 / 36.0px，与声明逐档差 0；行间距 pitch = 行内高 +1px 边框；单元格墨高恒 10px，字号不随行高变（`artifacts/grid-density/measurements.txt`、`geometry.txt`） | 无 | 已复核一致 |
+| 网格数据行高 150/200% 档 | `RowHeight=28` 按 `UiScale.Apply` 乘系数 1.5 / 2.0（`UiScale.cs:34`） | `artifacts/grid-raster/` 深色网格：150% 行内高 42.0px / pitch 43.0px，200% 行内高 56.0px / pitch 57.0px；base-100 DIP 均 28.0，三档线性无半像素发虚（`artifacts/grid-raster/measurements.txt`、`geometry.txt`） | 无 | 已复核一致 |
+| 浅色 100% 网格同框基线 | 行内高 28（`ResultGridView.RowHeight`） | `artifacts/grid-raster/light-100.png`：数据 + 首行选中 + 表头类型图标同框，行内高 28.0px / pitch 29.0px，选中行底色 (165,210,255)；深色 100% 选中行底色 (32,65,130)（`artifacts/grid-raster/measurements.txt`） | 无 | 已复核一致 |
 
 ## 3. 仍未采集清单（含原因与补采条件）
 
