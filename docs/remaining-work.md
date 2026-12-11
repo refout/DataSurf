@@ -68,8 +68,8 @@
 | P3-2 | 覆盖台账 §4 与总计矛盾 | **已完成 ✅（对账）**：`datagrip-coverage.md:52` 合计未实现 0；§4（524 行起）标题已标「历史快照，不作为现状」，见 `docs/backlog-reconcile.md` §一 | 该文第 117 行与第 524-531 行 | §4 改标为历史快照或删除；复算脚本输出与正文一致 | 同一文件两个事实 | 无关 |
 | P3-3 | 全量参考覆盖率两个值 | **已完成 ✅（对账）**：`replication-backlog.md:29,110` 统一为 17.5%（501/2866=17.48%），见 `docs/backlog-reconcile.md` §一 | `replication-backlog.md:25`、`:106` | 统一为 17.5% | 无 | 无关 |
 | P3-4 | 文档路径整体滞后于代码分层 | **部分完成（对账）**：`code-layout.md:7-28` 已记录新分层目录（Grid/Schema/Shell/Editors/Connections/Workspace + SelfChecks）；其余 `docs/` 内旧 `src\DataSurf\Desktop\...` 路径仍待批量替换 | 全 `docs/` | 按新分层批量替换；`code-layout.md` 同步目录记录 | 旧路径在 main 上已不存在 | 无关 |
-| P3-5 | 「97 条回填」不可复算 | **未开始（对账）**：台账称 B2/B6–B12 回填 97 条，归档 gap-plan 分项合计 69 条（B2 22 + B6 17 + B7 8 + B8 13 + B9 2 + B10 4 + B11 1 + B12 2）；`replication-backlog.md:24` 仍记 97 vs 69 差 28，无对账依据 | `replication-backlog.md:20`；`docs/archive/datagrip-gap-plan.md` §2 | 给出可复算的计数口径，或改成「分批回填见 B 系列 PR」 | 差 28 条无对账依据 | 无关 |
-| P3-6 | #169 文档内部口径冲突 | **未开始（对账）**：`connect-dialog-interaction-states.md` §3（41-62）#2/#4/#6/#13/#18/#19/#23 标已修，§4（72-78）仍列同 7 条为必须修；#12/#16 焦点环仍未证实 | 该文 §3、§4 | 两表对齐，注明以哪份为准 | #12/#16 焦点环仍「未证实」 | 无关 |
+| P3-5 | 「97 条回填」不可复算 | **已完成 ✅（对账）**：归档 gap-plan §1/§2 分项复算合计 69 条（B2 22 + B6 17 + B7 8 + B8 13 + B9 2 + B10 4 + B11 1 + B12 2），B13 复核回填 21 条另计（`artifacts/b13/ids-b13.txt`）；旧记「97 条」无分项依据、差额 28 查无来源，已按 69 剔除 97，未反推 28 | `replication-backlog.md:22-24`；`docs/archive/datagrip-gap-plan.md` §2 | 给出可复算计数口径，或改成「分批回填见 B 系列 PR」 | 差 28 条无对账依据，未反推 | 无关 |
+| P3-6 | #169 文档内部口径冲突 | **已完成 ✅（对账）**：7 条（#2/#4/#6/#13/#18/#19/#23）逐条回代码复核，`dlg-row`/`dlg-icon`/`dlg-link`/`dlg-segment` 悬停样式与 `TimedToggle` 联动禁用均在位；§4 已改为历史缺口清单并加口径声明，以 §3 为准。#12/#16 焦点环仍「未证实」：本机无 DG 桌面帧、无输入注入通道，离屏 `Focus()` 不触发 `:focus-visible` 焦点环 | `docs/connect-dialog-interaction-states.md` §3、§4 | 两表对齐，注明以哪份为准 | #12/#16 焦点环仍「未证实」，待真实键盘复核 | 无关 |
 
 ## 4. 四份文档未完成标记的归并
 
