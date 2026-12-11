@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Layout;
+using Avalonia.Media;
 using DataSurf.Core.Editor;
 using DataSurf.Core.Results.GridParity;
 using DataSurf.Core.Settings;
@@ -63,6 +64,8 @@ internal sealed class FilterCompletionBox : UserControl
                         FontSize = 12,
                         Foreground = Palette.Text,
                         VerticalAlignment = VerticalAlignment.Center,
+                        MaxWidth = 170,
+                        TextTrimming = TextTrimming.CharacterEllipsis,
                     },
                     new TextBlock
                     {
