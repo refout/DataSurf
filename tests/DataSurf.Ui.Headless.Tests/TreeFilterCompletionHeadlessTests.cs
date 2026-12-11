@@ -19,7 +19,7 @@ public sealed class TreeFilterCompletionHeadlessTests
     {
         public SchemaTree Tree { get; }
 
-        public TreeFilterBox Box { get; }
+        public FilterCompletionBox Box { get; }
 
         public FilterHistory History { get; } = new();
 
@@ -38,7 +38,7 @@ public sealed class TreeFilterCompletionHeadlessTests
                 Tree.View.Items.Add(node);
             }
 
-            Box = new TreeFilterBox("filter");
+            Box = new FilterCompletionBox("filter");
             Box.History = History;
             Box.CompletionSource = () => TreeFilterCandidates.Build(Tree.LoadedObjects(), History.Entries);
         }

@@ -16,7 +16,7 @@ namespace DataSurf.Desktop.Shell.Chrome;
 /// </summary>
 internal sealed partial class ShellWindow
 {
-    private TreeFilterBox? _treeFilter;
+    private FilterCompletionBox? _treeFilter;
     private TextBox? _treeFilterBox;
     private TextBlock? _treeFilterCount;
     private SchemaFullTextWindow? _fullTextWindow;
@@ -219,9 +219,9 @@ internal sealed partial class ShellWindow
         return row;
     }
 
-    private static Border BuildTreeFilterRowPanel(out TreeFilterBox filter, out TextBox filterBox, out TextBlock countBlock)
+    private static Border BuildTreeFilterRowPanel(out FilterCompletionBox filter, out TextBox filterBox, out TextBlock countBlock)
     {
-        filter = new TreeFilterBox(Ui.T("Filter Tree Placeholder"));
+        filter = new FilterCompletionBox(Ui.T("Filter Tree Placeholder"));
         filterBox = filter.Box;
         countBlock = new TextBlock
         {

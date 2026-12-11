@@ -51,7 +51,7 @@ internal static class TreeFilterCompletionSelfCheck
             + " count=" + box.CompletionCandidateCountForTest);
     }
 
-    private static async Task CaptureAsync(ShellWindow window, TreeFilterBox box, string path)
+    private static async Task CaptureAsync(ShellWindow window, FilterCompletionBox box, string path)
     {
         var width = (int)Math.Max(window.Bounds.Width, 320);
         var height = (int)Math.Max(window.Bounds.Height, 240);
