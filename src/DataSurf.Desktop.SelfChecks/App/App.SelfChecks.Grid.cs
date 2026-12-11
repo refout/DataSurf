@@ -149,6 +149,22 @@ internal sealed partial class SelfCheckRunner
                 openParts[^1]);
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_OPEN_SELECT") == "1")
+        {
+            // 取证用：开窗落格后选中首行，便于整行选中态入帧。仅自检链路调用。
+            // 必须取当前文档的 ActiveGrid（table.Grid），外壳壳层 _grid 是空壳。
+            var grid = window.CurrentGridForTest;
+            var rowsReady = false;
+            for (var wait = 0; wait < 30 && !rowsReady; wait++)
+            {
+                await Task.Delay(100);
+                rowsReady = grid.VisibleRowCount > 0;
+            }
+
+            var selected = grid.GoToRow(1);
+            Console.WriteLine("OPEN_SELECT rows=" + grid.VisibleRowCount + " goto=" + selected);
+        }
+
         if (Environment.GetEnvironmentVariable("DS_UI_COLFILTER") is { Length: > 0 } colFilter)
         {
             // 格式：public/users:4:false
