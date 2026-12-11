@@ -143,4 +143,111 @@ public class ExpressionFilterTests
         Assert.Equal(FilterCompletionPosition.Operator, ExpressionFilter.DetectCompletionPosition("name ", names));
         Assert.Equal(FilterCompletionPosition.Value, ExpressionFilter.DetectCompletionPosition("name = ", names));
     }
+
+    [Fact]
+    public void ParenAndOrGroupEvaluatesCorrectly()
+    {
+        var result = BuildResult();
+
+        // a = 1 AND (b = 2 OR b = 4)：仅 R1 命中。
+        Assert.Equal(new[] { 1 }, MatchedIds(result, "a = 1 AND (b = 2 OR b = 4)"));
+    }
+
+    [Fact]
+    public void TwoParenPositionsYieldDifferentSets()
+    {
+        var result = BuildResult();
+
+        // (a = 1 AND b = 2) OR b = 4：R1 与 R2(b=4) 命中。
+        var groupedFirst = MatchedIds(result, "(a = 1 AND b = 2) OR b = 4");
+        // a = 1 AND (b = 2 OR b = 4)：仅 R1 命中。
+        var groupedLast = MatchedIds(result, "a = 1 AND (b = 2 OR b = 4)");
+
+        Assert.Equal(new[] { 1, 150 }, groupedFirst);
+        Assert.Equal(new[] { 1 }, groupedLast);
+        Assert.NotEqual(groupedFirst, groupedLast);
+    }
+
+    [Fact]
+    public void DeepNestedThreeLevelsEvaluateCorrectly()
+    {
+        var result = BuildResult();
+
+        Assert.Equal(new[] { 1 }, MatchedIds(result, "(((a = 1 AND b = 2)))"));
+    }
+
+    [Fact]
+    public void UnbalancedOpenParenIsInvalidWithoutSubstringFallback()
+    {
+        var result = BuildResult();
+
+        var expression = ExpressionFilter.Parse("a = 1 AND (b = 2 OR b = 5", result.Columns);
+        Assert.True(expression.IsPredicate);
+        Assert.False(expression.IsValid);
+        Assert.Empty(Matched(result, "a = 1 AND (b = 2 OR b = 5"));
+    }
+
+    [Fact]
+    public void ExtraRightParenIsInvalidWithoutSubstringFallback()
+    {
+        var result = BuildResult();
+
+        var expression = ExpressionFilter.Parse("a = 1 AND b = 2)", result.Columns);
+        Assert.True(expression.IsPredicate);
+        Assert.False(expression.IsValid);
+        Assert.Empty(Matched(result, "a = 1 AND b = 2)"));
+    }
+
+    [Fact]
+    public void ParenDepthAboveLimitIsInvalid()
+    {
+        var result = BuildResult();
+        var deep = new string('(', ExpressionFilter.MaxParenDepth + 1) + "a = 1"
+            + new string(')', ExpressionFilter.MaxParenDepth + 1);
+
+        var expression = ExpressionFilter.Parse(deep, result.Columns);
+        Assert.True(expression.IsPredicate);
+        Assert.False(expression.IsValid);
+        Assert.Empty(Matched(result, deep));
+    }
+
+    [Fact]
+    public void LegacyAndOrCombinationsUnchanged()
+    {
+        var result = BuildResult();
+
+        Assert.Equal(new[] { 1 }, MatchedIds(result, "a = 1 AND b = 2"));
+        Assert.Equal(new[] { 1, 150, 120 }, MatchedIds(result, "a = 1 OR b = 4"));
+    }
+
+    [Fact]
+    public void NotNegatesSingleCondition()
+    {
+        var result = BuildResult();
+
+        // a != 3：R1(a=1)、R3(a=1)、R4(a=7) 命中。
+        Assert.Equal(new[] { 1, 120, 90 }, MatchedIds(result, "NOT a = 3"));
+    }
+
+    [Fact]
+    public void NotNegatesGroupedCondition()
+    {
+        var result = BuildResult();
+
+        // NOT (a = 1 OR b = 4)：R1/R3(a=1)、R2(b=4) 排除，仅 R4 命中。
+        Assert.Equal(new[] { 90 }, MatchedIds(result, "NOT (a = 1 OR b = 4)"));
+    }
+
+    [Fact]
+    public void CompletionPositionAfterOpenAndCloseParen()
+    {
+        var result = BuildResult();
+        var names = result.Columns.Select(column => column.Name).ToList();
+
+        // 左括号之后、AND 之后接左括号：弹列名候选。
+        Assert.Equal(FilterCompletionPosition.Column, ExpressionFilter.DetectCompletionPosition("( ", names));
+        Assert.Equal(FilterCompletionPosition.Column, ExpressionFilter.DetectCompletionPosition("a = 1 AND ( ", names));
+        // 右括号之后：弹连接词候选。
+        Assert.Equal(FilterCompletionPosition.Connector, ExpressionFilter.DetectCompletionPosition("(a = 1 AND b = 2)", names));
+    }
 }
