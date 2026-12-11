@@ -6,6 +6,8 @@ using Avalonia.Media;
 using DataSurf.Abstractions;
 using DataSurf.Core.Results.GridParity;
 using DataSurf.Core.Settings;
+using DataSurf.Desktop.Schema.Tree.Completion;
+using DataSurf.Editor;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
 namespace DataSurf.Desktop.Schema.Editor.Table;
@@ -36,7 +38,7 @@ internal sealed partial class TableDocument : UserControl
     private readonly Button _txRollback = new();
     private string _lastSql = string.Empty;
     private int _offset;
-    private readonly TextBox _filter = new();
+    private readonly FilterCompletionBox _filter;
     private readonly SqlInlineEditor _where = new("筛选条件");
     private readonly SqlInlineEditor _orderBy = new("排序列");
     private readonly Border _searchHost = new();
@@ -132,10 +134,20 @@ internal sealed partial class TableDocument : UserControl
         _summary.VerticalAlignment = VerticalAlignment.Center;
         _summary.Margin = new Thickness(8, 0, 0, 0);
 
-        _filter.PlaceholderText = "搜索当前结果";
-        _filter.Width = 220;
-        _filter.VerticalAlignment = VerticalAlignment.Center;
-        _filter.TextChanged += (_, _) =>
+        _filter = new FilterCompletionBox("搜索当前结果")
+        {
+            Width = 220,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        // 候选只来自当前结果集列名；结果集为空或只剩单列时没有可补全的列名，不出浮层。
+        _filter.CompletionSource = () =>
+        {
+            var names = _grid.ColumnNames;
+            return names.Count <= 1
+                ? Array.Empty<CompletionItem>()
+                : names.Select(static name => new CompletionItem(name, "column")).ToArray();
+        };
+        _filter.Box.TextChanged += (_, _) =>
         {
             _grid.SetFilter(_filter.Text);
             UpdateSummary();
