@@ -60,6 +60,8 @@
 | `docs/cs1591-pass2.md` | CS1591 第二批收口：`DataSurf.Sql.Structure` 40、`DataSurf.Providers.Sql.Common` 32 个公共成员中文 XML 注释补齐，两工程升级 CS1591 编译阻断，前后计数、逐文件清单、反向验证与剩余工程计划 | 本批两工程注释收口与门禁加固结果唯一归档；注释文风以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
 | `docs/cs1591-pass5.md` | CS1591 第五批收口：五个 Provider 共 45 成员中文注释补齐；Postgres / Sqlite / Redis 升级 CS1591 阻断，MySql / SqlServer 注释已补、csproj 门禁暂缓；含前后计数、逐工程清单、反向验证与暂缓原因 | 本批 Provider 注释收口与加固状态唯一归档；门禁口径以 `cs1591-gate.md` 为准，注释文风以 `comment-conventions.md` 为准 | 2026-12-11 |
 | `docs/cs1591-gate.md` | CS1591 门禁台账：各工程加固状态、门禁配置口径、待补齐工程缺口计数与后续加固顺序 | 工程门禁加固状态与待补齐清单唯一台账；缺口计数当期以构建日志实测为准 | 2026-12-11 |
+| `docs/cs1591-pass3.md` | CS1591 第三批收口：`DataSurf.Workspace` 33、`DataSurf.Agent` 26 个公共成员中文 XML 注释补齐，两工程升级 CS1591 编译阻断，前后计数、逐文件清单、反向验证与剩余工程计划 | 本批两工程注释收口与门禁加固结果唯一归档；注释文风以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
+| `docs/cs1591-pass4.md` | CS1591 第四批收口：`DataSurf.Editor` 20 成员、`DataSurf.Grid` 6 成员中文 XML 注释补全并升级阻断，前后计数、逐文件清单、反向验证与剩余工程计划 | 本批 Editor/Grid 收口结果与计数口径唯一归档；门禁口径以 `cs1591-gate.md` 为准，注释文风以 `comment-conventions.md` 为准 | 2026-12-11 |
 
 ## 归档区（archived，只读）
 

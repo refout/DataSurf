@@ -5,6 +5,7 @@ namespace DataSurf.Editor;
 /// <summary>PostgreSQL 关键字补全目录。与拼写检查已有词表去重后取前 500 个，按语法类别标注。</summary>
 public static class SqlKeywordCatalog
 {
+    /// <summary>内置关键字补全候选清单，与拼写词表去重后取前 500 个。</summary>
     public static IReadOnlyList<SqlKeyword> All { get; } = Build();
 
     private static IReadOnlyList<SqlKeyword> Build()
@@ -42,4 +43,7 @@ public static class SqlKeywordCatalog
     }
 }
 
+/// <summary>一个关键字补全项：关键字名与语法类别。</summary>
+/// <param name="Name">关键字名。</param>
+/// <param name="Category">语法类别（查询与集合、DML、DDL 等）。</param>
 public sealed record SqlKeyword(string Name, string Category);

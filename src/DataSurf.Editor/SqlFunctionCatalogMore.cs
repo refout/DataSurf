@@ -3,6 +3,7 @@ namespace DataSurf.Editor;
 /// <summary>第二批函数补全：XML、全文检索、范围类型、几何、网络、加密、系统目录与 PostGIS 扩展。</summary>
 public static class SqlFunctionCatalogMore
 {
+    /// <summary>第二批内置函数补全候选清单，与主目录去重后合并。</summary>
     public static IReadOnlyList<SqlFunction> All { get; } = Build();
 
     private static IReadOnlyList<SqlFunction> Build()

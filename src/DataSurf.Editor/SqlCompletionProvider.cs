@@ -13,6 +13,11 @@ public sealed class SqlCompletionProvider : ICompletionProvider
     private readonly string _dialectId;
     private readonly bool _connected;
 
+    /// <summary>创建补全提供方。</summary>
+    /// <param name="schema">表名到列名清单的元数据字典。</param>
+    /// <param name="dialectId">方言标识，缺省 ansi。</param>
+    /// <param name="typedColumns">带类型信息的列字典，可空。</param>
+    /// <param name="connected">是否已连接数据库；未连接时只给关键字与函数。</param>
     public SqlCompletionProvider(
         IReadOnlyDictionary<string, IReadOnlyList<string>> schema,
         string? dialectId = null,
@@ -28,6 +33,7 @@ public sealed class SqlCompletionProvider : ICompletionProvider
     /// <summary>是否带元数据；false 时候选只剩关键字与函数，界面应提示“未连接”。</summary>
     public bool HasSchema => _connected && _schema.Count > 0;
 
+    /// <inheritdoc />
     public Task<IReadOnlyList<CompletionItem>> GetAsync(CompletionRequest request, CancellationToken cancellationToken)
     {
         var text = request.Text ?? string.Empty;
