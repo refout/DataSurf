@@ -42,8 +42,8 @@
 | # | 缺陷 | 复现步骤 | 修复前 | 修复后 | 涉及文件 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 表头排序不可用 | 结果网格点列头：无三态、无箭头、只排当前页 | 待补截图 | — | `Grid/ResultGridView*.cs`、`Core/Sql/GridQueryBuilder.cs` | 修复中 |
-| 2 | 筛选弹窗嵌套卡片 | 点漏斗：多层 Card/Border，遮表头 | 待补截图 | — | `Grid/ResultGridView.P3.cs`、`Grid/GridCriteriaDialog.cs` | 修复中 |
-| 3 | 选中行颜色过深 | 选中行：文字与背景糊在一起 | 待补截图 | — | 主题 axaml + `Grid/ResultGridView.Interaction.cs` | 修复中 |
+| 2 | 筛选弹窗嵌套卡片 | 点漏斗：多层 Card/Border，遮表头 | 待补截图 | — | `Grid/View/ResultGridView.P3.cs`、`Grid/Filtering/GridCriteriaDialog.cs` | 修复中 |
+| 3 | 选中行颜色过深 | 选中行：文字与背景糊在一起 | 待补截图 | — | 主题 axaml + `Grid/View/ResultGridView.Interaction.cs` | 修复中 |
 
 ## 4. UI 冒烟门禁
 
