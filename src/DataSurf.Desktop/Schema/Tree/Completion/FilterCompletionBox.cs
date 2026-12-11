@@ -25,6 +25,7 @@ internal sealed class FilterCompletionBox : UserControl
     private readonly Popup _completion;
     private bool _suppressCompletion;
     private int _prefixStart;
+    private int _historyIndex = -1;
 
     public FilterCompletionBox(string placeholder)
     {
@@ -116,6 +117,9 @@ internal sealed class FilterCompletionBox : UserControl
     /// <summary>挂载的过滤历史；未挂载时历史候选不参与补全。</summary>
     public FilterHistory? History { get; set; }
 
+    /// <summary>历史容量上限；未显式设置时取设置项「筛选历史大小」。</summary>
+    public int HistoryCapacity { get; set; } = ResolveHistorySize();
+
     /// <summary>
     /// 浮层关闭状态下按回车时触发；对话框类外壳借此走默认确认，
     /// 补全浮层打开时的回车仍由本控件接受候选，不向外冒泡。
@@ -181,10 +185,30 @@ internal sealed class FilterCompletionBox : UserControl
 
     private void OnTextChanged(object? sender, TextChangedEventArgs e)
     {
+        _historyIndex = -1;
         if (!_suppressCompletion)
         {
             ShowCompletion(force: false);
         }
+    }
+
+    private void CycleHistory(int delta)
+    {
+        var entries = History!.Entries;
+        if (entries.Count == 0)
+        {
+            return;
+        }
+
+        _historyIndex = _historyIndex < 0
+            ? 0
+            : (_historyIndex + delta + entries.Count) % entries.Count;
+        var entry = entries[_historyIndex];
+        _suppressCompletion = true;
+        _box.Text = entry;
+        _box.CaretIndex = entry.Length;
+        _suppressCompletion = false;
+        CloseCompletion();
     }
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
@@ -236,6 +260,23 @@ internal sealed class FilterCompletionBox : UserControl
                     CloseCompletion();
                     e.Handled = true;
                     return;
+            }
+        }
+
+        if (History is { Entries.Count: > 0 })
+        {
+            if (e.Key == Key.Down)
+            {
+                CycleHistory(1);
+                e.Handled = true;
+                return;
+            }
+
+            if (e.Key == Key.Up)
+            {
+                CycleHistory(-1);
+                e.Handled = true;
+                return;
             }
         }
 
@@ -327,7 +368,7 @@ internal sealed class FilterCompletionBox : UserControl
         }
     }
 
-    private void RecordHistory() => History?.Add(_box.Text ?? string.Empty, ResolveHistorySize());
+    private void RecordHistory() => History?.Add(_box.Text ?? string.Empty, HistoryCapacity);
 
     private static int ResolveHistorySize() => UiSettings.CreateDefault().FilterHistorySize;
 

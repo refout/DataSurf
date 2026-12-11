@@ -5,47 +5,50 @@ using Avalonia.Layout;
 using DataSurf.Abstractions;
 using DataSurf.Core.Results.GridParity;
 using DataSurf.Core.Sql;
+using DataSurf.Desktop.Localization;
 using DataSurf.Desktop.Schema.Tree.Completion;
 using DataSurf.Editor;
 
 namespace DataSurf.Desktop.Grid.Filtering;
 
 /// <summary>
-/// 单列条件编辑结果：列、运算符与录入值；<paramref name="Expression"/> 为值框原文，
-/// 非谓词时与 <paramref name="Value"/> 一致，谓词形态由共享表达式引擎解析。
+/// 单列条件编辑结果：列、运算符与录入值；<paramref name="Expression"/> 为整行编译后的表达式。
+/// <paramref name="IsCompound"/> 为 true 表示由多行谓词组合而成，下推 WHERE 时应退回本地筛选。
 /// </summary>
 internal sealed record GridCriteria(
     string Column,
     GridQueryBuilder.FilterOperator Op,
     string Value,
-    string Expression);
+    string Expression,
+    bool IsCompound = false);
 
 /// <summary>
-/// 条件编辑对话框：对标 DataGrip 结果集列头“编辑条件”。值框既可只填值（沿用当前列与下拉运算符），
-/// 也可录入完整谓词「列 运算符 值」覆盖列选择；提交后条件经共享 <see cref="ExpressionFilter"/> 求值，
-/// 与全局筛选框同一套引擎，不另起解析逻辑。
+/// 条件编辑对话框：对标 DataGrip 结果集列头“编辑条件”。支持多行谓词，行间用 AND / OR 连接；
+/// 每行值框既可只填值（沿用当前列与等值），也可录入完整谓词「列 运算符 值」覆盖列选择。
+/// 提交后条件经共享 <see cref="ExpressionFilter"/> 求值，与全局筛选框同一套引擎，不另起解析逻辑。
 /// </summary>
 internal sealed class GridCriteriaDialog : Window
 {
     /// <summary>值位样本候选上限：只取当前结果集该列去重值前 N 个，是样本而非全量。</summary>
     internal const int SampleValueLimit = 20;
 
-    private static readonly (string Label, GridQueryBuilder.FilterOperator Op)[] Operators =
-    [
-        ("等于  =", GridQueryBuilder.FilterOperator.Equal),
-        ("不等于  <>", GridQueryBuilder.FilterOperator.NotEqual),
-        ("包含  like", GridQueryBuilder.FilterOperator.Like),
-        ("大于  >", GridQueryBuilder.FilterOperator.GreaterThan),
-        ("小于  <", GridQueryBuilder.FilterOperator.LessThan),
-        ("大于等于  >=", GridQueryBuilder.FilterOperator.GreaterOrEqual),
-        ("小于等于  <=", GridQueryBuilder.FilterOperator.LessOrEqual),
-    ];
+    /// <summary>条件行数上限：超过即禁用添加并给出提示文案。</summary>
+    internal const int MaxConditionRows = 8;
 
-    private readonly ComboBox _operator;
-    private readonly FilterCompletionBox _value;
+    private sealed class CriteriaRow
+    {
+        public ComboBox Connector = null!;
+        public FilterCompletionBox Value = null!;
+        public DockPanel Panel = null!;
+    }
+
     private readonly string _column;
     private readonly IReadOnlyList<ColumnInfo> _columns;
-    private readonly IReadOnlyList<object?[]>? _rows;
+    private readonly IReadOnlyList<object?[]>? _resultRows;
+    private readonly List<CriteriaRow> _rows = new();
+    private readonly StackPanel _rowsPanel;
+    private readonly Button _addRow;
+    private readonly TextBlock _limitHint;
 
     internal GridCriteriaDialog(
         string column,
@@ -55,33 +58,40 @@ internal sealed class GridCriteriaDialog : Window
     {
         _column = column;
         _columns = columns;
-        _rows = rows;
+        _resultRows = rows;
         Title = "编辑条件 · " + column;
-        Width = 420;
-        Height = 220;
+        Width = 460;
+        Height = 300;
         CanResize = false;
         Background = Palette.Background;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-        _operator = new ComboBox
+        _rowsPanel = new StackPanel { Spacing = 6, Margin = new Thickness(0, 2, 0, 0) };
+
+        _addRow = new Button
         {
-            ItemsSource = Operators.Select(static entry => entry.Label).ToArray(),
-            SelectedIndex = 0,
-            Margin = new Thickness(0, 2, 0, 0),
+            Content = Ui.T("Grid Criteria Add Condition"),
+            MinWidth = 120,
+            HorizontalAlignment = HorizontalAlignment.Left,
         };
-        // 值框复用通用补全：列名位给列名、运算符位给运算符、值位给当前列去重样本前 N 个。
-        _value = new FilterCompletionBox(string.Empty) { Margin = new Thickness(0, 2, 0, 0) };
-        _value.CompletionSource = BuildCandidates;
-        _value.Text = currentValue;
-        // 浮层关闭时回车走默认确认，与原裸 TextBox 的 IsDefault 行为一致。
-        _value.EnterPressed += (_, _) => Confirm();
+        _addRow.Click += (_, _) => AddRow(string.Empty);
+
+        _limitHint = new TextBlock
+        {
+            FontSize = 11,
+            Foreground = Palette.Faint,
+            IsVisible = false,
+        };
+
+        AddRow(currentValue);
 
         var panel = new StackPanel { Spacing = 8, Margin = new Thickness(16, 16, 16, 8) };
-        panel.Children.Add(Row("运算符", _operator));
-        panel.Children.Add(Row("值", _value));
+        panel.Children.Add(_rowsPanel);
+        panel.Children.Add(_addRow);
+        panel.Children.Add(_limitHint);
         panel.Children.Add(new TextBlock
         {
-            Text = "可只填值沿用当前列，或录入「列 运算符 值」覆盖列；样本仅当前结果集前 20 个去重值。",
+            Text = Ui.T("Grid Criteria Hint"),
             FontSize = 11,
             Foreground = Palette.Faint,
         });
@@ -105,7 +115,8 @@ internal sealed class GridCriteriaDialog : Window
         root.Children.Add(panel);
         Content = root;
 
-        Opened += (_, _) => _value.Focus();
+        Opened += (_, _) => _rows[0].Value.Focus();
+        RefreshLimitState();
     }
 
     public static Task<GridCriteria?> ShowAsync(
@@ -120,16 +131,113 @@ internal sealed class GridCriteriaDialog : Window
                 result?.Rows)
             .ShowDialog<GridCriteria?>(owner);
 
-    /// <summary>仅供无头测试：值输入上挂的通用补全框。</summary>
-    internal FilterCompletionBox ValueBoxForTest => _value;
+    /// <summary>仅供无头测试：首行值输入上挂的通用补全框。</summary>
+    internal FilterCompletionBox ValueBoxForTest => _rows[0].Value;
+
+    /// <summary>仅供无头测试：当前条件行数。</summary>
+    internal int RowCountForTest => _rows.Count;
+
+    /// <summary>仅供无头测试：指定行的值框原文。</summary>
+    internal string RowValueForTest(int index) => _rows[index].Value.Text ?? string.Empty;
+
+    /// <summary>仅供无头测试：写入指定行的值框原文。</summary>
+    internal void SetRowValueForTest(int index, string value) => _rows[index].Value.Text = value;
+
+    /// <summary>仅供无头测试：指定行连接符是否为 AND（false 为 OR）。</summary>
+    internal bool RowConnectorIsAndForTest(int index) => _rows[index].Connector.SelectedIndex == 0;
+
+    /// <summary>仅供无头测试：设置指定行连接符（true=AND，false=OR）。</summary>
+    internal void SetRowConnectorForTest(int index, bool isAnd) =>
+        _rows[index].Connector.SelectedIndex = isAnd ? 0 : 1;
+
+    /// <summary>仅供无头测试：指定行连接符是否可见（首行不可见）。</summary>
+    internal bool RowConnectorVisibleForTest(int index) => _rows[index].Connector.IsVisible;
+
+    /// <summary>仅供无头测试：新增一行条件。</summary>
+    internal void AddRowForTest() => AddRow(string.Empty);
+
+    /// <summary>仅供无头测试：删除指定行；连接符随删除重新归位。</summary>
+    internal void RemoveRowForTest(int index) => RemoveRow(index);
+
+    /// <summary>仅供无头测试：添加按钮是否可用。</summary>
+    internal bool AddRowButtonEnabledForTest => _addRow.IsEnabled;
+
+    /// <summary>仅供无头测试：上限提示文案（未到上限时为空）。</summary>
+    internal string LimitHintTextForTest => _limitHint.Text ?? string.Empty;
 
     /// <summary>仅供无头测试：按当前录入文本构建确认结果（不关窗）。</summary>
     internal GridCriteria BuildCriteriaForTest() => BuildCriteria();
 
     /// <summary>仅供无头测试：值位样本候选（未做前缀过滤的原始集合）。</summary>
-    internal IReadOnlyList<CompletionItem> SampleCandidatesForTest() => SampleCandidates();
+    internal IReadOnlyList<CompletionItem> SampleCandidatesForTest() => SampleCandidates(_rows[0].Value);
 
-    private IReadOnlyList<CompletionItem> BuildCandidates()
+    private void AddRow(string currentValue)
+    {
+        var connector = new ComboBox
+        {
+            ItemsSource = new[] { Ui.T("Grid Criteria Connector And"), Ui.T("Grid Criteria Connector Or") },
+            SelectedIndex = 0,
+            MinWidth = 72,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        var value = new FilterCompletionBox(string.Empty) { Margin = new Thickness(0, 2, 0, 0) };
+        value.CompletionSource = () => BuildCandidates(value);
+        value.EnterPressed += (_, _) => Confirm();
+        value.Text = currentValue;
+
+        var remove = new Button
+        {
+            Content = "×",
+            MinWidth = 28,
+            VerticalAlignment = VerticalAlignment.Center,
+            IsVisible = _rows.Count > 0,
+        };
+        var capturedIndex = _rows.Count;
+        remove.Click += (_, _) => RemoveRow(capturedIndex);
+
+        var rowPanel = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(connector, Dock.Left);
+        DockPanel.SetDock(remove, Dock.Right);
+        rowPanel.Children.Add(connector);
+        rowPanel.Children.Add(remove);
+        rowPanel.Children.Add(value);
+
+        var row = new CriteriaRow { Connector = connector, Value = value, Panel = rowPanel };
+        _rows.Add(row);
+        _rowsPanel.Children.Add(rowPanel);
+        connector.IsVisible = _rows.Count > 1;
+        RefreshLimitState();
+    }
+
+    private void RemoveRow(int index)
+    {
+        if (index < 0 || index >= _rows.Count || _rows.Count <= 1)
+        {
+            return;
+        }
+
+        var removed = _rows[index];
+        _rows.RemoveAt(index);
+        _rowsPanel.Children.Remove(removed.Panel);
+
+        // 删行后重新归位连接符：首行不显示连接符，其余行按顺序显示。
+        for (var i = 0; i < _rows.Count; i++)
+        {
+            _rows[i].Connector.IsVisible = i > 0;
+        }
+
+        RefreshLimitState();
+    }
+
+    private void RefreshLimitState()
+    {
+        var atLimit = _rows.Count >= MaxConditionRows;
+        _addRow.IsEnabled = !atLimit;
+        _limitHint.IsVisible = atLimit;
+        _limitHint.Text = atLimit ? Ui.T("Grid Criteria Limit Reached", MaxConditionRows) : string.Empty;
+    }
+
+    private IReadOnlyList<CompletionItem> BuildCandidates(FilterCompletionBox box)
     {
         if (_columns.Count <= 1)
         {
@@ -137,26 +245,26 @@ internal sealed class GridCriteriaDialog : Window
         }
 
         var names = _columns.Select(static column => column.Name).ToArray();
-        var position = ExpressionFilter.DetectCompletionPosition(_value.Text, names);
+        var position = ExpressionFilter.DetectCompletionPosition(box.Text, names);
         return position switch
         {
             FilterCompletionPosition.Operator => OperatorCandidates(),
-            FilterCompletionPosition.Value => SampleCandidates(),
+            FilterCompletionPosition.Value => SampleCandidates(box),
             _ => names.Select(static name => new CompletionItem(name, "column")).ToArray(),
         };
     }
 
-    private IReadOnlyList<CompletionItem> SampleCandidates()
+    private IReadOnlyList<CompletionItem> SampleCandidates(FilterCompletionBox box)
     {
-        var index = ResolveSampleColumnIndex();
-        if (index < 0 || _rows is null)
+        var index = ResolveSampleColumnIndex(box);
+        if (index < 0 || _resultRows is null)
         {
             return Array.Empty<CompletionItem>();
         }
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
         var items = new List<CompletionItem>();
-        foreach (var row in _rows)
+        foreach (var row in _resultRows)
         {
             if (index >= row.Length)
             {
@@ -179,9 +287,9 @@ internal sealed class GridCriteriaDialog : Window
         return items;
     }
 
-    private int ResolveSampleColumnIndex()
+    private int ResolveSampleColumnIndex(FilterCompletionBox box)
     {
-        var parsed = ExpressionFilter.Parse(_value.Text, _columns);
+        var parsed = ExpressionFilter.Parse(box.Text, _columns);
         if (parsed.IsPredicate && parsed.IsValid && parsed.Clauses.Count > 0)
         {
             var clauseIndex = parsed.Clauses[0].Condition.ColumnIndex;
@@ -225,40 +333,67 @@ internal sealed class GridCriteriaDialog : Window
         new CompletionItem("IS NOT NULL", "keyword"),
     ];
 
-    private static DockPanel Row(string label, Control control)
-    {
-        var text = new TextBlock
-        {
-            Text = label,
-            FontSize = 12,
-            Foreground = Palette.Muted,
-            VerticalAlignment = VerticalAlignment.Center,
-            Width = 96,
-        };
-        var row = new DockPanel { LastChildFill = true };
-        DockPanel.SetDock(text, Dock.Left);
-        row.Children.Add(text);
-        row.Children.Add(control);
-        return row;
-    }
-
     private GridCriteria BuildCriteria()
     {
-        var raw = (_value.Text ?? string.Empty).Trim();
-        var expression = ExpressionFilter.Parse(raw, _columns);
-        if (expression.IsPredicate && expression.IsValid && expression.Clauses.Count > 0)
+        var texts = _rows
+            .Select(static row => (row.Value.Text ?? string.Empty).Trim())
+            .Where(static text => text.Length > 0)
+            .ToArray();
+
+        if (texts.Length == 0)
         {
-            var condition = expression.Clauses[0].Condition;
-            var columnName = _columns[condition.ColumnIndex].Name;
-            var op = MapPredicateOperator(condition.Operator);
-            return new GridCriteria(columnName, op, condition.Literal ?? string.Empty, raw);
+            return new GridCriteria(_column, GridQueryBuilder.FilterOperator.Equal, string.Empty, string.Empty);
         }
 
-        var fallback = Operators[_operator.SelectedIndex < 0 ? 0 : _operator.SelectedIndex].Op;
-        return new GridCriteria(_column, fallback, raw, raw);
+        if (texts.Length == 1)
+        {
+            var raw = texts[0];
+            var expression = ExpressionFilter.Parse(raw, _columns);
+            if (expression.IsPredicate && expression.IsValid && expression.Clauses.Count > 0)
+            {
+                var condition = expression.Clauses[0].Condition;
+                var columnName = _columns[condition.ColumnIndex].Name;
+                var op = MapPredicateOperator(condition.Operator);
+                return new GridCriteria(columnName, op, condition.Literal ?? string.Empty, raw);
+            }
+
+            return new GridCriteria(_column, GridQueryBuilder.FilterOperator.Equal, raw, raw);
+        }
+
+        var combined = texts[0];
+        for (var i = 1; i < texts.Length; i++)
+        {
+            combined += _rows[i].Connector.SelectedIndex == 0 ? " AND " : " OR ";
+            combined += texts[i];
+        }
+
+        var parsed = ExpressionFilter.Parse(combined, _columns);
+        var first = parsed.Clauses.Count > 0 ? parsed.Clauses[0].Condition : null;
+        var fallbackColumn = first is null ? _column : _columns[first.ColumnIndex].Name;
+        var fallbackOp = first is null
+            ? GridQueryBuilder.FilterOperator.Equal
+            : MapPredicateOperator(first.Operator);
+        var fallbackValue = first?.Literal ?? string.Empty;
+        return new GridCriteria(fallbackColumn, fallbackOp, fallbackValue, combined, IsCompound: true);
     }
 
-    private void Confirm() => Close(BuildCriteria());
+    private void Confirm()
+    {
+        var criteria = BuildCriteria();
+        RecordToHistoryForTest(criteria);
+        Close(criteria);
+    }
+
+    /// <summary>仅供无头测试：把确认结果记入共享筛选表达式历史（不关窗）。</summary>
+    internal void RecordToHistoryForTest(GridCriteria criteria)
+    {
+        if (!string.IsNullOrWhiteSpace(criteria.Expression))
+        {
+            FilterHistoryStore.FilterExpression.Add(
+                criteria.Expression,
+                FilterHistoryStore.FilterExpressionHistoryLimit);
+        }
+    }
 
     private static GridQueryBuilder.FilterOperator MapPredicateOperator(PredicateOperator op) => op switch
     {
