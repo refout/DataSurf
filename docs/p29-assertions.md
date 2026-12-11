@@ -81,7 +81,7 @@
 - `dotnet test`（Release，全量，干净偏好环境）：1440 通过、0 失败、0 跳过；其中 `DataSurf.Ui.Headless.Tests` 314 条（含本批新增 12 条）。
 - `dotnet format --verify-no-changes`（不带 `--nologo`）：退出码 0。
 - `tools/check-encoding.ps1`（pwsh）：退出码 0，0 条违规。
-- 已知本地环境敏感项（非本批引入）：`AppearanceZoomHeadlessTests` 经 `UiSettings.CreateDefault()` 读取本机持久化 `%APPDATA%\DataSurf\ui.json`；当本机存 `zoomPercent=125` 时，该用例断言默认 100% 索引会失败。干净偏好环境（含 CI 容器）下通过；本批不改该用例断言，也不放宽口径。
+- ~~已知本地环境敏感项~~（已闭环）：`AppearanceZoomHeadlessTests` 经 `UiSettings.CreateDefault()` 读取本机持久化 `%APPDATA%\DataSurf\ui.json` 的假红灯，已由测试偏好文件根隔离修掉，无头用例改走临时覆盖根；根因、改造与 3 条隔离断言见 `docs/test-isolation.md`。
 
 ## 5. 未覆盖项（如实登记）
 
