@@ -147,7 +147,6 @@ public sealed class SettingsResetDefaultsHeadlessTests : IDisposable
                 {
                     dialog.SelectPageForTest(SettingsWindow.AppearancePageKey);
                     dialog.SetThemeModeForTest("light");
-                    dialog.SetUiFontSizeForTest(16);
 
                     // confirmed=false：模拟确认框取消，草稿与设置都不应变化。
                     dialog.ResetAllSettingsForTest(false);
@@ -205,7 +204,6 @@ public sealed class SettingsResetDefaultsHeadlessTests : IDisposable
                 {
                     dialog.SelectPageForTest(SettingsWindow.AppearancePageKey);
                     dialog.SetThemeModeForTest("light");
-                    dialog.SetUiFontSizeForTest(16);
 
                     dialog.SelectPageForTest(SettingsWindow.EditorPageKey);
                     dialog.SetEditorTabWidthForTest(8);
