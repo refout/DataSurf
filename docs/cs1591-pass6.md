@@ -70,12 +70,7 @@
 
 ## 7. 剩余待补工程
 
-本批之后，CS1591 主干缺口已清零；仍未纳入阻断的只有注释已补、门禁暂缓的两个 Provider：
-
-| 工程 | 收口前 | 现状态 |
-| --- | --- | --- |
-| `DataSurf.Providers.MySql` | 30 行 / 15 成员 | 注释已补，单独构建 0 警告 0 错误；csproj 被判 `-text`，加固待行尾归一化 |
-| `DataSurf.Providers.SqlServer` | 30 行 / 15 成员 | 同上 |
+本批之后，评估范围内的工程 CS1591 门禁已全部开启；`Providers.MySql`、`Providers.SqlServer` 由 #256 完成 csproj 行尾归一化与门禁加固（见 `docs/cs1591-csproj-eol.md`），不再有暂缓工程。
 
 `DataSurf`（可执行主程序）与 `DataSurf.Desktop.SelfChecks`（自检脚手架）仍未纳入门禁评估。
 
