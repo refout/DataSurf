@@ -136,6 +136,17 @@
 | 网格数据行高 150/200% 档 | `RowHeight=28` 按 `UiScale.Apply` 乘系数 1.5 / 2.0（`UiScale.cs:34`） | `artifacts/grid-raster/` 深色网格：150% 行内高 42.0px / pitch 43.0px，200% 行内高 56.0px / pitch 57.0px；base-100 DIP 均 28.0，三档线性无半像素发虚（`artifacts/grid-raster/measurements.txt`、`geometry.txt`） | 无 | 已复核一致 |
 | 浅色 100% 网格同框基线 | 行内高 28（`ResultGridView.RowHeight`） | `artifacts/grid-raster/light-100.png`：数据 + 首行选中 + 表头类型图标同框，行内高 28.0px / pitch 29.0px，选中行底色 (165,210,255)；深色 100% 选中行底色 (32,65,130)（`artifacts/grid-raster/measurements.txt`） | 无 | 已复核一致 |
 
+### 2.11 错误态（P2-6）
+
+| 项目 | 声明口径（出处） | 最新实测值（出处） | 差异 | 状态 |
+| --- | --- | --- | --- | --- |
+| 弹窗错误前景（浅色） | `Palette.Error` 浅色变体 `#C0392B` (192,57,43)（`Shell/Chrome/Palette.cs:167`） | 100/150/200 三档众数 (192,57,43)（`artifacts/error-states/measurements.txt`） | 无 | 已复核一致 |
+| 弹窗错误前景（深色） | `Palette.Error` 深色变体 `#DB5C5C` (219,92,92)（`Palette.cs:40,132`） | 150/200 众数 (219,92,92) | 无 | 已复核一致 |
+| 网格错误前景（浅/深） | 同上 | 浅 rel (194,67,54)（AA 混合，Δ≈(2,10,11)）；深 rel/type (219,92,92) 一致 | 浅色系抗锯齿混合偏差，非声明色偏离 | 已复核一致（登记混合偏差） |
+| 编辑器诊断气泡 | 边框/锯齿 `Palette.Error` 1px / 1.2px；正文 `Palette.Text` 11.5，提示行 `Palette.Faint` 10.5（`Editors/SqlDiagnosticOverlay.cs:70,112-144`） | 气泡背景 `Palette.Surface`、圆角 4；实测浅 (198,75,62) / 深 (188,81,81) 为边框/锯齿红墨与底色 AA 混合；气泡正文不是错误色 | 错误色只落边框与下划线，符合代码口径 | 已复核一致 |
+| 错误带背景 / 边框 | 产品代码无独立错误横幅填充与描边 | 帧内表面众数：浅 `#FFFFFF`、深 `#191A1C`；未检出横幅边框 | 无独立横幅可测 | 观察项，见 `docs/p26-error-states.md` §5 |
+| 网格类型错误浅色帧 | 失败后状态条应置错误态 | `grid-type-light-100` 帧状态条被后续会话就绪提示覆盖（绿色就绪态），错误文案仅在输出日志；对照 rel 帧与 type-dark 帧错误态保持 | 时序窗口，待裁决 | 需修候选，见 P2-6 台账 |
+
 ## 3. 仍未采集清单（含原因与补采条件）
 
 | 编号 | 缺什么 | 缺口原因 | 补采条件 / 建议动作 |
@@ -151,6 +162,7 @@
 | U10 | 间距五档像素带（4 / 8 / 12 / 16 / 24） | 离屏稀疏像素、无完整控件体；无头 Bounds 间隙已锁 | 真实窗帧量图标-文字、组内、面板内边距、区块间、大区块间隔五档像素 |
 | U12 | 菜单浮层外延羽化阴影像素带 | 二级弹出 Border 投影实例回读已挂（OffsetY=4 / Blur=12 / A=90，`artifacts/menu-popup/measurements.txt` §1）；弹出层 detached + 会话屏幕 DC 不可用，外延羽化像素带未扫 | 真实屏帧展开主菜单 / 二级子菜单，沿浮层外缘扫羽化衰减带，对照投影常数 |
 | U13 | 浅色浮层外延羽化阴影像素带 | 本批离屏 RTB 帧不画羽化外圈；投影常数已回读一致（OffsetY=4 / Blur=12 / 黑 A=90，`artifacts/light-theme-batch/measurements.txt` §5），外延像素带未扫 | 真实屏帧展开切换器 / 二级浮层，沿外缘扫羽化衰减带，对照投影常数 |
+| U14 | 错误态高缩放与方言覆盖、错误横幅入口 | 本批 `artifacts/error-states/` 11 帧仅 PG 探针；浅色网格 150/200%、MySQL/SQL Server/SQLite/Redis 错误态帧未采；产品代码尚无错误横幅与可点处理入口；失败状态被就绪提示覆盖的时序窗口、日志失败行无错误色强调待裁决（`docs/p26-error-states.md` §5/§6） | 其余方言探针错误链路跑通后补帧；错误横幅/操作入口随产品设计落地；失败态冲刷顺序与日志配色提交裁决 |
 
 ### 3.1 已闭环条目（本批次补采 / 裁定）
 

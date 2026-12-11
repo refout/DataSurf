@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using DataSurf.Core.Diagnostics;
+using DataSurf.Core.Settings;
 using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Diagnostics;
@@ -65,10 +66,7 @@ internal static class CrashGuard
     {
         try
         {
-            var logDirectory = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "DataSurf",
-                "logs");
+            var logDirectory = DataSurfRoot.ResolveSubFolder("logs");
             Directory.CreateDirectory(logDirectory);
             var fileName = "crash-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".log";
             var path = Path.Combine(logDirectory, fileName);

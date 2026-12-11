@@ -53,7 +53,7 @@
 | P2-3 9 条交互态未验证 | 9 条未取证 | **部分完成** | 代码接线大多已修：图标 16px 收口（#214）、树三态可区分（#207）、页签热区与溢出下拉（#216）、折叠三态画刷（#211）、光标色取 Accent（#211）、分割条 hover（#217）。2026-12-11 本批补 8 条无头断言：图标常态透明底与悬停/按下可区分、树选择模型回写与选中优先悬停、关闭钮图标热区内居中、溢出下拉条目顺序、分割条常态/悬停画刷可区分、光标画刷归属 Accent（明细 `docs/p23-interaction-assertions.md`）。**剩余**：#7 禁用笔画 ≤40% 透明度未实现（Muted 全 alpha，待裁决）；#19 折叠标记行中线对齐、#32 系统装饰圆角阴影无头不可验；五态墨色/真实指针触发态仍需开窗帧复核。清单见 `docs/datagrip-window-checklist.md` §四 W-PAR-*。 |
 | P2-4 网格 100% 基线缺失 | 部分闭环 | **部分完成** | `artifacts/grid-baseline/` 已采 PG 探针库 open-table 同框帧：数据行内高 28.0px、表头回读 26.0、表头字形 12×8、行号数字 7×10（#243）；续批 `artifacts/grid-density/` 类型图标与四档密度 24/28/32/36 行内高差 0（#245）。2026-12-11 本批补 `artifacts/grid-raster/` 浅色 100% 带数据 + 首行选中 + 表头类型图标帧（深色 100% 由既有基线 / 密度帧覆盖）：三档行内高 28/42/56 px、base-DIP 均 28.0，选中行底色浅色 (165,210,255) / 深色 (32,65,130)，明细 `docs/p24-grid-raster.md`。**剩余**：DG 2026.3 网格绝对像素外部对照（外部不具备环境，不反推）；bytea 字形样本已由 `grid-bytea/` 闭环。 |
 | P2-5 深色 150/200 不全 | 设置页两页有高缩放，深色主窗缺 | **部分完成** | `ui-settings/` 内 appearance、keymap 两页已有浅深 150/200。2026-12-11 补 `artifacts/zoom-dark-hi/` 14 帧：深色主窗 solid 100/150/200 + system 100 对照（树行高中位 24.5 / 36.0 / 47.75 px，DIP 24.5 / 24.0 / 23.88，墨框中位 12.0 / 18.0 / 22 px）；editor / data-sources / sql-execution / grid-export / diagnostics 五页深色 150/200 共 10 帧（RTB 放大口径，墨框中位 150% 19–20 px、200% 23 px）。2026-12-11 本批再补 `artifacts/grid-raster/` 深色结果网格 100/150/200 栅格帧：行内高 28/42/56 px、base-DIP 均 28.0，选中行底色 (32,65,130)，明细 `docs/p24-grid-raster.md`。**剩余**：真实 Win11 会话 system/solid 材质对照（本 RDP 会话回退纯色不可区分）；设置页字段级纯行距 Bounds 回读；深色下不残留黑图标仍需复核。明细 `docs/p25-dark-hi-zoom.md`、`artifacts/zoom-dark-hi/`、`artifacts/grid-raster/`。 |
-| P2-6 错误态只有一维 | 仅一张深色 100% | **部分完成** | 现已有四方言浅色连接失败帧 `error-mysql-light` / `error-postgres-light` / `error-sqlite-light` / `error-sqlserver-light`；深色仍仅 `test-failure-dark-100.png` 一张。**剩余**：浅色其它缩放档、网格与编辑器错误态覆盖仍缺；错误态需给人话提示 + 可点处理入口，原文不被吞。 |
+| P2-6 错误态只有一维 | 仅一张深色 100% | **部分完成** | 原记：四方言浅色连接失败帧 `error-mysql-light` / `error-postgres-light` / `error-sqlite-light` / `error-sqlserver-light`；深色仍仅 `test-failure-dark-100.png` 一张。2026-12-11 本批补 `artifacts/error-states/` 11 帧：弹窗失败浅色 100/150/200 + 深色 150/200、网格 relation 失败浅深 100、网格类型错误浅深 100、编辑器诊断浅深 100；错误文案全文、前景/背景实测色、墨框与状态条红点见 `docs/p26-error-states.md`。**剩余**：浅色网格 150/200% 错误态、MySQL/SQL Server/SQLite/Redis 错误态帧；错误横幅与可点处理入口产品代码尚未提供；失败状态被异步就绪提示覆盖的时序窗口、日志失败行无错误色强调两项待裁决。 |
 | P2-7 token 与批次设计值打架 | 间距 / 高度两套数值并存，未裁决 | **部分完成** | 图标已收口 16px（#228）。**剩余**：源码 `Tokens.cs` 间距 `BlockGap=24`（`:87`）未进 `ui-tokens.md:39` 允许值（2/4/6/8/12/16）；高度 `ToolbarRowHeight=32`（`:59`）未进 `ui-tokens.md:40` 允许值（24/26/28/30）。两套数值仍未裁决对齐，本批未改 token 取值。 |
 | P2-8 CONSOLE-FINISH 取证产物未入库 | 仅证据 md，33 张截图零命中 | **部分完成** | 与 §2 CONSOLE-FINISH 同一项。2026-12-11 重跑 `DS_UI_CONSOLEFIN=1`：9 张帧（四库计划帧 + 5 场景帧）与 `plan-parse.log` 已入库；`.gitignore` 全局 `*.log` 收窄为根/`tools/` 临时日志，`artifacts/**` 证据产物白名单例外并重新排除 bin/obj/*.user 与本地备份，探针实测通过（`docs/p28-console-finish.md` §4）。**剩余**：`final-shell.png` 主窗网格重跑帧未采；旧「33 张」差额帧不可追溯。 |
 | P2-9 THEME-EDIT 断言与帧矩阵不足 | 断言缺、缺帧 | **部分完成** | 与 §2 THEME-EDIT 同一项；58 张 PNG 在。**断言部分已加固（本批）**：底板 7 条改 token ARGB 对照、编辑器 6 项读消费侧真实属性、语言 2 帧断 resx 等值，12 条无头断言（`docs/p29-assertions.md`）；实测画刷与登记 token 一致，未发现实现与 token 偏差。**剩余**：帧矩阵采集缺口（深色 100% system/solid、150/200 mica/acrylic/solid、深色 150/200、语言同帧对照）归采集线；行号栏底色 / 选区画笔未直读。测试侧读取本机 `ui.json` 的假红灯已隔离（`docs/test-isolation.md`）。第二批：Log/CrashReporter/SessionRecovery/DiagnosticsPackage 落盘根已补隔离用例，真实 125% 偏好在位复跑全量 1447 通过、`ui.json` 字节数与 SHA 未变（`docs/test-isolation.md` §3.1/§4.1/§5.1）。落点 `ThemeEditSelfCheck.cs`、`ThemeEditAssertionHeadlessTests.cs`。 |
@@ -71,6 +71,7 @@
 | P3-5 「97 条回填」不可复算 | 归档分项合计 69，差 28 无依据 | **已完成** | 归档 gap-plan §1/§2 分项复算合计 69 条（B2 22 + B6 17 + B7 8 + B8 13 + B9 2 + B10 4 + B11 1 + B12 2），B13 复核回填 21 条另计（`artifacts/b13/ids-b13.txt` 逐条可查）；旧记「97 条」无分项依据、差额 28 查无来源，已按 69 剔除 97，未反推 28。口径见 `replication-backlog.md:22-24`。 |
 | P3-6 #169 文档内部口径冲突 | §3 记 7 条已修，§4 仍列同 7 条缺口 | **已完成** | 7 条（#2/#4/#6/#13/#18/#19/#23）逐条回代码复核：`dlg-row`/`dlg-icon`/`dlg-link`/`dlg-segment` 悬停样式与 `TimedToggle` 联动禁用接线均在位；§4 已改为「历史缺口清单（2026-12-11 复核对齐，均已修）」并加口径声明，以 §3 为准。#12/#16 焦点环仍「未证实」：本机无 DG 桌面帧、对话框无输入注入通道，离屏 `Focus()` 不触发 `:focus-visible` 焦点环，留真实键盘交互复核。 |
 | P3-7 编码守卫不查行尾形态 | 只查 BOM/UTF-8，残缺行尾与二进制翻转靠事后实测 | **已完成** | 2026-12-11：`tools/check-encoding.ps1` 新增 CRCRLF、TRAILING_BLANK_LINES、EOL_INDEX_NONE / EOL_ATTR_BINARY 三类判定；三次反向验证均见违规 exit≠0、还原后 0 违规 exit 0；基线 32 个文件尾多余空行已归一化。规则、实测与未覆盖项见 `docs/eol-guard.md`。 |
+| P3-8 取证跑 exe 无安全数据根开关 | 仅 internal 测试覆盖根，取证跑 Debug/Release 会回写真实 `ui.json`（p26 曾把 4668 B 写成 4406 B、zoom 125→100） | **已完成** | 2026-12-11：`DS_DATASURF_DATA_ROOT` 产品级覆盖落地，集中解析点 `DataSurfRoot.cs`；优先级 internal 覆盖 > 环境变量 > 默认；空串 / 非法字符 / 指向文件回退默认并记警告；设置 / 连接 / 历史 / 日志 / 崩溃 / 恢复 / 审计全部跟随。7 条无头断言（默认路径、env 落地、目录自动创建、internal 优先、端到端写读回真实 ui.json 不变、空串兜底、指向文件兜底），见 `docs/data-root-override.md`。 |
 
 ## 二、`ui-parity-plan.md` 缺口段对账
 
@@ -87,7 +88,7 @@
 
 | 判定档 | remaining-work 条目 | ui-parity-plan 缺口段 | 合计 |
 | --- | --- | --- | --- |
-| 已完成 | 12（ARC-4、P1-1、P1-2、P1-3、P1-4、P1-5、P3-1、P3-2、P3-3、P3-5、P3-6、P3-7） | 0 | **12** |
+| 已完成 | 13（ARC-4、P1-1、P1-2、P1-3、P1-4、P1-5、P3-1、P3-2、P3-3、P3-5、P3-6、P3-7、P3-8） | 0 | **13** |
 | 部分完成 | 15（D21、CONSOLE-FINISH、THEME-EDIT、VISUAL-AUDIT、P2-2、P2-3、P2-4、P2-5、P2-6、P2-7、P2-8、P2-9、P2-10、P2-11、P3-4） | 3（§5.2、§5.4、§5.5） | **18** |
 | 未开始 | 3（P0-1、P0-2、P2-1） | 2（§5.1、§5.3） | **5** |
 | 口径已变更 | 0 | 1（§9.4 90 档注释） | **1** |
@@ -96,10 +97,12 @@
 >
 > 2026-12-11 本批（`docs/p24-grid-raster.md`）：P2-4、P2-5 剩余范围收窄，但仍各有外部对照 / 真实会话材质等未闭环项，均维持「部分完成」，计数未变（部分完成 16、合计 19）。
 >
-> 2026-12-11 本批（`docs/p34-path-audit.md`）：P3-4 旧路径引用已逐条核对并改写为现行位置（141 已改 / 163 保留 / 374 归档快照），但带行号引用未逐条按现行重算，仍维持「部分完成」，计数未变。
+> 2026-12-11 二批（`docs/p26-error-states.md`）：P2-6 覆盖扩到弹窗多档 + 网格/编辑器错误态 11 帧，但仍缺其余方言与浅色网格高缩放帧、错误横幅入口，维持「部分完成」，计数未变（部分完成 15、合计 18）。
+>
+> 2026-12-11 三批（`docs/p34-path-audit.md`）：P3-4 旧路径引用已逐条核对并改写为现行位置（141 已改 / 163 保留 / 374 归档快照），但带行号引用未逐条按现行重算，仍维持「部分完成」，计数未变。
 
 ## 四、本批未触碰范围
 
-- 只改 `docs/`；未碰 `src/`、`tests/`、`artifacts/`、`tools/`。
+- 源码仅补自检 / 测试链路钩子（`App.SelfChecks.Grid.cs`、`Dlg2SelfCheck.cs`、`ConnectDialog.TestHooks.cs`、`ShellWindow.Status.cs`、`ShellWindow.TestHooks.cs`），产品代码不调用，不改变生产行为；新增采集/量测脚本在 `tools/`。
 - 未把任何「部分完成」判成「已完成」，也未把声明色值 / 阈值改成实测值。
 - 历史条目全部保留，仅在其后追加新状态与依据；已闭环项不删除原记录。

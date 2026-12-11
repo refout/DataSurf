@@ -1,0 +1,22 @@
+failure-light-100.png
+password authentication failed for user "postgres"
+failure-light-150.png
+password authentication failed for user "postgres"
+failure-light-200.png
+password authentication failed for user "postgres"
+failure-dark-150.png
+password authentication failed for user "postgres"
+failure-dark-200.png
+password authentication failed for user "postgres"
+grid-rel-light-100.png
+relation "p26_no_such_table_xyz" does not exist
+grid-rel-dark-100.png
+relation "p26_no_such_table_xyz" does not exist
+grid-type-light-100.png
+invalid input syntax for type integer: "abc"
+grid-type-dark-100.png
+invalid input syntax for type integer: "abc"
+editor-diag-light-100.png
+当前连接里没有这个表
+editor-diag-dark-100.png
+当前连接里没有这个表
