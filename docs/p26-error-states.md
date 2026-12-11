@@ -122,7 +122,7 @@
 ## 8. 门禁与偏好文件校验
 
 - Release 构建：0 错误 0 警告。
-- `dotnet test` 全量：1469 通过，0 失败（基线 1469 一致；Core 701 / Ui.Tests 267 / Ui.Headless 328 / Contract 50 / Architecture 12 / SqlStructure 62 / MySql 25 / SqlServer 24）。
+- `dotnet test` 全量：1485 通过，0 失败（合并 #277 / #278 后；Core 701 / Ui.Tests 267 / Ui.Headless 344 / Contract 50 / Architecture 12 / SqlStructure 62 / MySql 25 / SqlServer 24；较本线起步基线 1469 增 16 条，均为他线并入的无头断言）。
 - `dotnet format --verify-no-changes`：退出 0。
 - `pwsh tools/check-encoding.ps1`：退出 0，0 条违规。
 - 真实 `ui.json`：4668 字节，SHA256 `E4453C0EC92C6436299B6FF6A957280016AEEC1C6E131AD762FBC1748696521B`，采集前后复核未变。
