@@ -64,6 +64,7 @@
 | `docs/d21-expression-filter.md` | D21 二 / 三期本地结果集谓词筛选：列 运算符 值、AND/OR 组合、类型比较口径、列名不存在行为、补全触发点；三期条件对话框接入 + 值样本前 20；17 条断言、门禁实测与未覆盖项（括号 / NOT / 函数 / 聚合 / 下推 / 历史） | 本批谓词引擎与补全上下文结论唯一归档；谓词判定以 `ExpressionFilter.cs` 与 `ResultGridView.Filter.cs` 为准 | 2026-12-11 |
 | `docs/p29-assertions.md` | P2-9 THEME-EDIT 断言加固：底板 token ARGB 对照、编辑器六项读消费侧真实属性、语言 resx 等值，12 条无头断言；帧矩阵缺口指向采集线 | 本批断言加固结论与未覆盖项唯一归档；底板对照值以 `Palette.cs` 登记 token 为准 | 2026-12-11 |
 | `docs/test-isolation.md` | 测试偏好文件根隔离：修 `CreateDefault()` 隐式读取本机 `ui.json` 的假红灯，internal 覆盖根指向临时目录；第二批补 Log/CrashReporter/SessionRecovery/DiagnosticsPackage 落盘根隔离，并在真实 125% 偏好下复跑全量 1447 | 本批测试卫生改造与隔离结论唯一归档；覆盖根为 internal 接缝，默认生产行为不变 | 2026-12-11 |
+| `docs/data-root-override.md` | 数据根环境变量覆盖：`DS_DATASURF_DATA_ROOT` 整体改到临时根（设置/连接/历史/日志/崩溃/恢复/审计），优先级 internal 覆盖 > 环境变量 > 默认，非法根回退默认并记警告；7 条无头断言、取证强制要求与门禁实测 | 数据根覆盖口径、优先级与兜底行为唯一归档；解析点 `DataSurfRoot.cs`，未设置时行为与现状一致 | 2026-12-11 |
 | `docs/p210-i18n-hot-refresh.md` | P2-10 语言热刷新订阅点补齐：空态三处、查询页签前缀、历史/审计/大纲三标题切语言即时刷新，3 条无头断言，附未覆盖项与依据 | 本批热刷新落点、已覆盖位置与未覆盖项唯一依据 | 2026-12-11 |
 | `docs/i18n-hardcoded-debt.md` | P2-10 遗留硬编码债：Object/QuickDoc 副标题与按钮、表文档按钮抽 resx 并随语言热刷新，10 个新键、4 条无头断言，附未覆盖项与依据 | 本批三处按钮/副标题接线落点、已覆盖位置与未覆盖项唯一依据 | 2026-12-11 |
 | `docs/p22-zoom-125.md` | P2-2 125% 缩放档证据批次：主窗真实 zoom 档 125 帧 + 7 设置页 + 2 弹窗页 RTB 1.25 帧共 10 张，实测行距/墨框、采集口径、未采集项与缺陷处置 | 本批 125% 帧清单、实测值与未覆盖项唯一归档；设置/弹窗不接 zoom 重排已裁定为设计约束（见 `zoom-percent-wiring.md`），弹窗后三页缺帧、DG 外部对照缺 | 2026-12-11 |

@@ -1,4 +1,5 @@
 using System.Text;
+using DataSurf.Core.Settings;
 
 namespace DataSurf.Core.Diagnostics;
 
@@ -21,11 +22,7 @@ public static class CrashReporter
     /// <summary>崩溃转储文件所在目录。</summary>
     public static string Folder => Path.Combine(ConnectionStoreFolder, "crash");
 
-    private static string ConnectionStoreFolder => _testRootOverride is { Length: > 0 } root
-        ? root
-        : Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "DataSurf");
+    private static string ConnectionStoreFolder => DataSurfRoot.ResolveRoot(_testRootOverride);
 
     /// <summary>
     /// 挂接未处理异常与未观察到的任务异常回调；重复调用不会重复挂接。

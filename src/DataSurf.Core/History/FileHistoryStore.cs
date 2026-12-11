@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using DataSurf.Core.Settings;
 
 namespace DataSurf.Core.History;
 
@@ -35,13 +36,10 @@ public sealed class FileHistoryStore
         _root = root;
     }
 
-    /// <summary>默认落在 %APPDATA%\DataSurf\file-history，和连接、历史同一层。</summary>
+    /// <summary>默认落在数据根下的 file-history 子目录，和连接、历史同一层。</summary>
     public static FileHistoryStore CreateDefault()
     {
-        var basePath = System.IO.Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "DataSurf",
-            "file-history");
+        var basePath = DataSurfRoot.ResolveSubFolder("file-history");
         return new FileHistoryStore(basePath);
     }
 

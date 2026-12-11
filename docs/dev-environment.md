@@ -46,6 +46,8 @@
 | 已保存连接与凭据 | `%APPDATA%\DataSurf\connections.json`、`credentials.json`（DPAPI） |
 | 截图自检产物 | `%TEMP%\ds-ui-*.png`（临时目录，会被清理） |
 
+> **取证强制要求**：跑 Debug / Release 应用做帧采集、自检或真机走查前，必须先设 `DS_DATASURF_DATA_ROOT` 指向临时目录，把设置 / 连接 / 历史 / 日志 / 崩溃 / 恢复 / 审计整体落到临时根，避免退出时回写真实 `%APPDATA%\DataSurf\ui.json`。未设置时行为与现状一致；口径与兜底见 `docs/data-root-override.md`。
+
 ## 本机限制
 
 - .NET SDK 11.0.100 可用，但**没有 MSVC 工具链**，`PublishAot` 在本机跑不了，AOT 一律走 GitHub Actions 的四平台 job。
