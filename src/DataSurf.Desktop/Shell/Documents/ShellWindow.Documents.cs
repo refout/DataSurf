@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Layout;
 using DataSurf.Abstractions;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 /// <summary>
@@ -188,7 +189,7 @@ internal sealed partial class ShellWindow
     /// <summary>新建一个空白查询页并切过去。</summary>
     private int AddQueryTab()
     {
-        var doc = new QueryDocument { Title = "查询 " + (_queryDocs.Count + 1) };
+        var doc = new QueryDocument { Title = Ui.T("Query") + " " + (_queryDocs.Count + 1) };
         var index = AttachQueryDocument(doc);
         _editor.Text = string.Empty;
         _editor.Focus();

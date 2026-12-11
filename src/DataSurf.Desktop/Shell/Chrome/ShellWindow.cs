@@ -177,6 +177,10 @@ internal sealed partial class ShellWindow : Window
 
     private Control? _emptyDoc;
 
+    private TextBlock? _emptyTitle;
+    private TextBlock? _emptyHint;
+    private Button? _emptyNew;
+
     private Control? _resultPanel;
 
     private Control? _resultBody;

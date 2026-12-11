@@ -198,7 +198,7 @@ internal sealed partial class ShellWindow
         tabs.Margin = new Thickness(Tokens.GroupGap, 0, 0, 0);
         _activeQuery = new QueryDocument
         {
-            Title = "查询",
+            Title = Ui.T("Query"),
             HeaderText = _tabTitle,
             Text = DefaultQueryText,
             SavedText = DefaultQueryText,
@@ -763,13 +763,27 @@ internal sealed partial class ShellWindow
         _docHost.Children.Add(_queryDoc);
 
         // 页签全关掉后的空态：说明 + 一个新建入口，不摆一个关不掉的假页签
-        var emptyNew = new Button
+        _emptyNew = new Button
         {
-            Content = "新建查询",
+            Content = Ui.T("New Query"),
             HorizontalAlignment = HorizontalAlignment.Center,
             MinWidth = 96,
         };
-        emptyNew.Click += (_, _) => AddQueryTab();
+        _emptyNew.Click += (_, _) => AddQueryTab();
+        _emptyTitle = new TextBlock
+        {
+            Text = Ui.T("Empty State Title"),
+            FontSize = 13,
+            Foreground = Palette.Muted,
+            HorizontalAlignment = HorizontalAlignment.Center,
+        };
+        _emptyHint = new TextBlock
+        {
+            Text = Ui.T("Empty State Hint"),
+            FontSize = 12,
+            Foreground = Palette.Faint,
+            HorizontalAlignment = HorizontalAlignment.Center,
+        };
         _emptyDoc = new StackPanel
         {
             Spacing = Tokens.SectionGap,
@@ -778,21 +792,9 @@ internal sealed partial class ShellWindow
             IsVisible = false,
             Children =
             {
-                new TextBlock
-                {
-                    Text = "没有打开的查询",
-                    FontSize = 13,
-                    Foreground = Palette.Muted,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                },
-                new TextBlock
-                {
-                    Text = "从左侧双击表看数据，或新建一个查询页",
-                    FontSize = 12,
-                    Foreground = Palette.Faint,
-                    HorizontalAlignment = HorizontalAlignment.Center,
-                },
-                emptyNew,
+                _emptyTitle,
+                _emptyHint,
+                _emptyNew,
             },
         };
         _docHost.Children.Add(_emptyDoc);

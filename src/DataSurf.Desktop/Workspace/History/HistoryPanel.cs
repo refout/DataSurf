@@ -18,6 +18,7 @@ internal sealed class HistoryPanel : Border
     private readonly TextBox _filter = new() { PlaceholderText = Ui.T("Filter Statement or Connection") };
     private readonly StackPanel _list = new() { Spacing = 2 };
     private readonly TextBlock _summary = new();
+    private readonly TextBlock _title = new();
 
     public HistoryPanel(QueryHistoryStore store, Action<HistoryEntry> open, Action<HistoryEntry> rerun)
     {
@@ -31,14 +32,11 @@ internal sealed class HistoryPanel : Border
         BorderBrush = Palette.Border;
         BorderThickness = new Thickness(1, 0, 0, 0);
 
-        var title = new TextBlock
-        {
-            Text = Ui.T("Execution History"),
-            FontSize = 13,
-            FontWeight = FontWeight.SemiBold,
-            Foreground = Palette.TextStrong,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
+        _title.Text = Ui.T("Execution History");
+        _title.FontSize = 13;
+        _title.FontWeight = FontWeight.SemiBold;
+        _title.Foreground = Palette.TextStrong;
+        _title.VerticalAlignment = VerticalAlignment.Center;
 
         var clear = new Button
         {
@@ -62,7 +60,7 @@ internal sealed class HistoryPanel : Border
             Margin = new Thickness(12, 0, 6, 0),
             LastChildFill = false,
         };
-        header.Children.Add(title);
+        header.Children.Add(_title);
         var actions = new StackPanel
         {
             Orientation = Orientation.Horizontal,
@@ -106,6 +104,12 @@ internal sealed class HistoryPanel : Border
 
     /// <summary>当前历史条数（自检回读）。</summary>
     internal int Count => _store.Count;
+
+    /// <summary>切语言后重设面板标题。</summary>
+    internal void RefreshLanguage() => _title.Text = Ui.T("Execution History");
+
+    /// <summary>自检回读：面板标题当前文案。</summary>
+    internal string TitleForTest => _title.Text ?? string.Empty;
 
     /// <summary>打开历史页、刷新列表并把焦点交给过滤框。</summary>
     public void ShowPanel()
