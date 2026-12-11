@@ -72,6 +72,10 @@
 | `BOM_UNEXPECTED` | 非 ps1 文本首行带 UTF-8 BOM | 去除前导 `EF BB BF` |
 | `PS1_MISSING_BOM` | ps1 含非 ASCII 但无 BOM（5.1 ParserError 风险） | 保存为带 BOM 的 UTF-8 |
 | `PS1_BOM_UNEXPECTED` | 纯 ASCII 的 ps1 却带 BOM | 去除 BOM |
+| `CRCRLF` | 残缺行尾 `0D 0D 0A` | 归一化为单一 CRLF 或 LF，清除多余 CR |
+| `TRAILING_BLANK_LINES` | 文件尾 ≥2 个连续行尾序列 | 删除多余空行，只留单个结尾换行 |
+| `EOL_INDEX_NONE` | 工程文件（csproj/props/targets/slnx）索引行尾判定为 `i/none` | 重新 `git add` / `git add --renormalize` 归一化 |
+| `EOL_ATTR_BINARY` | 工程文件 git 属性含 `-text`（被判二进制） | 核对 `.gitattributes` 与行尾，避免整文件翻转 |
 
 用法：
 

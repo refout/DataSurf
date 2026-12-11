@@ -121,4 +121,3 @@ internal sealed class PlanCompareWindow : Window
             true),
     };
 }
-

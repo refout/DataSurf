@@ -70,6 +70,7 @@
 | P3-4 文档路径整体滞后代码分层 | 文档仍写旧 `src\DataSurf\Desktop\...` | **部分完成** | `code-layout.md` 已记录新分层目录（`src/DataSurf.Desktop` 下 Grid / Schema / Shell / Editors / Connections / Workspace + SelfChecks，`code-layout.md:7-28`）；docs 内旧分层路径仅 `remaining-work.md:70` 描述行残留，源码引用已用新分层。**剩余**：个别文档旧路径引用批量核对与替换；`code-layout.md` 目录记录已同步，无需再补。 |
 | P3-5 「97 条回填」不可复算 | 归档分项合计 69，差 28 无依据 | **未开始** | `replication-backlog.md:24` 仍记「B2/B6–B12 回填 97 条」与归档分项 69 条（B2 22 + B6 17 + B7 8 + B8 13 + B9 2 + B10 4 + B11 1 + B12 2）差 28，无对账依据。需给可复算计数口径，或改成「分批回填见 B 系列 PR」。 |
 | P3-6 #169 文档内部口径冲突 | §3 记 7 条已修，§4 仍列同 7 条缺口 | **未开始** | `docs/connect-dialog-interaction-states.md` §3（41-62 行）已把 #2/#4/#6/#13/#18/#19/#23 标「已修」，§4（72-78 行）仍列同 7 条为「必须修条目」，缺口描述还是旧的「无悬停背景 / 未联动禁用」。两处未对齐；#12/#16 焦点环仍「未证实」。需两表对齐并注明以哪份为准。 |
+| P3-7 编码守卫不查行尾形态 | 只查 BOM/UTF-8，残缺行尾与二进制翻转靠事后实测 | **已完成** | 2026-12-11：`tools/check-encoding.ps1` 新增 CRCRLF、TRAILING_BLANK_LINES、EOL_INDEX_NONE / EOL_ATTR_BINARY 三类判定；三次反向验证均见违规 exit≠0、还原后 0 违规 exit 0；基线 32 个文件尾多余空行已归一化。规则、实测与未覆盖项见 `docs/eol-guard.md`。 |
 
 ## 二、`ui-parity-plan.md` 缺口段对账
 
@@ -86,7 +87,7 @@
 
 | 判定档 | remaining-work 条目 | ui-parity-plan 缺口段 | 合计 |
 | --- | --- | --- | --- |
-| 已完成 | 8（ARC-4、P1-1、P1-2、P1-3、P1-4、P3-1、P3-2、P3-3） | 0 | **8** |
+| 已完成 | 9（ARC-4、P1-1、P1-2、P1-3、P1-4、P3-1、P3-2、P3-3、P3-7） | 0 | **9** |
 | 部分完成 | 14（D21、CONSOLE-FINISH、THEME-EDIT、VISUAL-AUDIT、P1-5、P2-2、P2-3、P2-4、P2-5、P2-6、P2-7、P2-9、P2-11、P3-4） | 3（§5.2、§5.4、§5.5） | **17** |
 | 未开始 | 7（P0-1、P0-2、P2-1、P2-8、P2-10、P3-5、P3-6） | 2（§5.1、§5.3） | **9** |
 | 口径已变更 | 0 | 1（§9.4 90 档注释） | **1** |

@@ -111,5 +111,3 @@ internal static partial class Icons
         IsHitTestVisible = false,
     };
 }
-
-

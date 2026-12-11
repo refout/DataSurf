@@ -7,10 +7,17 @@
       - NON_UTF8          文本无法按 UTF-8 严格解码；
       - BOM_UNEXPECTED    非 ps1 文本首行带 UTF-8 BOM（EF BB BF）；
       - PS1_MISSING_BOM   ps1 含非 ASCII 却无 BOM（Windows PowerShell 5.1 会 ParserError）；
-      - PS1_BOM_UNEXPECTED  ps1 纯 ASCII 却带 BOM（纯 ASCII 不需要 BOM）。
+      - PS1_BOM_UNEXPECTED  ps1 纯 ASCII 却带 BOM（纯 ASCII 不需要 BOM）；
+      - CRCRLF            残缺行尾 0D 0D 0A（一枚多余 CR 拼在 CRLF 前）；
+      - TRAILING_BLANK_LINES  文件尾 ≥2 个连续行尾序列（多余空行）；
+      - EOL_INDEX_NONE    工程文件在索引中行尾判定为 none；
+      - EOL_ATTR_BINARY   工程文件 git 属性含 -text（被判为二进制，易整文件翻转）。
 
     排除范围：artifacts/、logs/ 证据与运行产物；二进制扩展名（png/ico/zip/...）
     不参与编码校验，其二进制判定见 .gitattributes。
+
+    git 行尾判定仅对 *.csproj / *.props / *.targets / *.slnx 执行；当前目录不是
+    git 仓库或 git 不可用时，该类检查跳过并打印原因，不静默通过。
 
     退出码：存在违规返回 1，否则 0。CI 阻断位据此判定。
 
@@ -57,6 +64,9 @@ $textExtensions = @(
     '.txt', '.csv', '.config'
 )
 
+# 纳入 git 二进制 / 索引行尾判定的工程文件扩展名。
+$eolCheckedExtensions = @('.csproj', '.props', '.targets', '.slnx')
+
 $utf8Strict = New-Object System.Text.UTF8Encoding($false, $true)
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
@@ -69,18 +79,63 @@ function Test-NonAscii([byte[]]$bytes) {
     return $false
 }
 
+# 扫描残缺行尾 0D 0D 0A，返回每个序列的首字节偏移。
+function Find-CrcrlfOffsets([byte[]]$bytes) {
+    $offsets = [System.Collections.Generic.List[int]]::new()
+    for ($i = 0; $i -le $bytes.Length - 3; $i++) {
+        if ($bytes[$i] -eq 0x0D -and $bytes[$i + 1] -eq 0x0D -and $bytes[$i + 2] -eq 0x0A) {
+            $offsets.Add($i)
+        }
+    }
+    return $offsets
+}
+
+# 统计文件尾部连续行尾序列个数（CRLF 计 1，裸 LF / 裸 CR 各计 1）。
+function Get-TrailingNewlineCount([byte[]]$bytes) {
+    $i = $bytes.Length - 1
+    $count = 0
+    while ($i -ge 0) {
+        if ($bytes[$i] -eq 0x0A) {
+            if ($i -ge 1 -and $bytes[$i - 1] -eq 0x0D) { $count++; $i -= 2 } else { $count++; $i -= 1 }
+        } elseif ($bytes[$i] -eq 0x0D) {
+            $count++; $i -= 1
+        } else {
+            break
+        }
+    }
+    return $count
+}
+
+# 解析 git ls-files --eol 单行的 i/ w/ attr/ 三个字段；取不到返回 $null。
+function Get-GitEolMarkers([string]$Root, [string]$Rel) {
+    $line = (& git -C $Root ls-files --eol -- $Rel) | Select-Object -First 1
+    if (-not $line) { return $null }
+    $parts = @($line -split '\s+' | Where-Object { $_ })
+    if ($parts.Count -lt 3) { return $null }
+    $attr = ($parts[2..($parts.Count - 2)] -join ' ')
+    return [pscustomobject]@{ Index = $parts[0]; Worktree = $parts[1]; Attr = $attr }
+}
+
 $detailMap = @{
-    'NON_UTF8'           = '文件不是合法 UTF-8 编码；请另存为 UTF-8。'
-    'BOM_UNEXPECTED'     = '文本文件首行带 UTF-8 BOM；源码/配置不应带 BOM，请去除前导 EF BB BF。'
-    'PS1_MISSING_BOM'    = '含非 ASCII 的 ps1 缺少 BOM；Windows PowerShell 5.1 解析会 ParserError，请保存为带 BOM 的 UTF-8。'
-    'PS1_BOM_UNEXPECTED' = '纯 ASCII 的 ps1 不需要 BOM，请去除前导 EF BB BF。'
+    'NON_UTF8'             = '文件不是合法 UTF-8 编码；请另存为 UTF-8。'
+    'BOM_UNEXPECTED'       = '文本文件首行带 UTF-8 BOM；源码/配置不应带 BOM，请去除前导 EF BB BF。'
+    'PS1_MISSING_BOM'      = '含非 ASCII 的 ps1 缺少 BOM；Windows PowerShell 5.1 解析会 ParserError，请保存为带 BOM 的 UTF-8。'
+    'PS1_BOM_UNEXPECTED'   = '纯 ASCII 的 ps1 不需要 BOM，请去除前导 EF BB BF。'
+    'CRCRLF'               = '残缺行尾 0D 0D 0A：一枚多余 CR 拼在 CRLF 前，需归一化为单一 CRLF 或 LF。'
+    'TRAILING_BLANK_LINES' = '文件尾存在 ≥2 个连续行尾序列（多余空行），只应保留单个结尾换行。'
+    'EOL_INDEX_NONE'       = '工程文件在索引中行尾判定为 none；需重新 add 并按 .gitattributes 归一化。'
+    'EOL_ATTR_BINARY'      = '工程文件 git 属性含 -text（被判为二进制），易导致整文件行尾翻转。'
 }
 
 $fixHintMap = @{
-    'NON_UTF8'           = '在编辑器中以 UTF-8 无 BOM 另存；NON_UTF8 需人工确认源编码后再转，脚本不自动转换。'
-    'BOM_UNEXPECTED'     = '运行 pwsh tools/check-encoding.ps1 -Fix 去除文本文件多余 BOM。'
-    'PS1_MISSING_BOM'    = '运行 pwsh tools/check-encoding.ps1 -Fix 给含非 ASCII 的 ps1 补 BOM。'
-    'PS1_BOM_UNEXPECTED' = '运行 pwsh tools/check-encoding.ps1 -Fix 去除纯 ASCII ps1 的 BOM。'
+    'NON_UTF8'             = '在编辑器中以 UTF-8 无 BOM 另存；NON_UTF8 需人工确认源编码后再转，脚本不自动转换。'
+    'BOM_UNEXPECTED'       = '运行 pwsh tools/check-encoding.ps1 -Fix 去除文本文件多余 BOM。'
+    'PS1_MISSING_BOM'      = '运行 pwsh tools/check-encoding.ps1 -Fix 给含非 ASCII 的 ps1 补 BOM。'
+    'PS1_BOM_UNEXPECTED'   = '运行 pwsh tools/check-encoding.ps1 -Fix 去除纯 ASCII ps1 的 BOM。'
+    'CRCRLF'               = '按 .gitattributes 把残缺行尾归一化为单一 CRLF 或 LF，清除多余 CR；提交前复跑本脚本。'
+    'TRAILING_BLANK_LINES' = '删除文件尾多余空行，只保留单个结尾换行。'
+    'EOL_INDEX_NONE'       = '重新 git add 该文件并按 .gitattributes 归一化索引行尾；必要时 git add --renormalize <path>。'
+    'EOL_ATTR_BINARY'      = '核对 .gitattributes 与文件行尾，避免该文件被 -text 判为二进制导致整文件翻转。'
 }
 
 function Get-Hits {
@@ -88,6 +143,15 @@ function Get-Hits {
 
     $found = [System.Collections.Generic.List[object]]::new()
     $tracked = & git -C $Root ls-files
+
+    # git 是否可用 / 是否在仓库内；不可用时跳过 git 行尾判定（不静默通过）。
+    $script:GitAvailable = $false
+    try {
+        $null = & git -C $Root rev-parse --is-inside-work-tree 2>$null
+        if ($LASTEXITCODE -eq 0) { $script:GitAvailable = $true }
+    } catch {
+        $script:GitAvailable = $false
+    }
 
     foreach ($rel in $tracked) {
         $rel = $rel -replace '\\', '/'
@@ -124,6 +188,52 @@ function Get-Hits {
             if (-not $nonAscii -and $hasBom) { $issues.Add('PS1_BOM_UNEXPECTED') }
         } else {
             if ($hasBom) { $issues.Add('BOM_UNEXPECTED') }
+        }
+
+        # 3. CRCRLF 残缺行尾（0D 0D 0A），逐条报字节偏移。
+        $crcrlfOffsets = Find-CrcrlfOffsets $bytes
+        foreach ($off in $crcrlfOffsets) {
+            $found.Add([pscustomobject]@{
+                File    = $rel
+                Type    = 'CRCRLF'
+                Detail  = ("残缺行尾 0D 0D 0A，字节偏移 {0}" -f $off)
+                FixHint = $fixHintMap['CRCRLF']
+            })
+        }
+
+        # 4. 文件尾多余空行（≥2 个连续行尾序列）。
+        $trailingCount = Get-TrailingNewlineCount $bytes
+        if ($trailingCount -ge 2) {
+            $found.Add([pscustomobject]@{
+                File    = $rel
+                Type    = 'TRAILING_BLANK_LINES'
+                Detail  = ("文件尾 {0} 个连续行尾序列；只应保留单个结尾换行" -f $trailingCount)
+                FixHint = $fixHintMap['TRAILING_BLANK_LINES']
+            })
+        }
+
+        # 5. git 二进制 / 索引行尾判定（仅工程文件扩展名；git 不可用则跳过）。
+        if ($script:GitAvailable -and $eolCheckedExtensions -contains $ext) {
+            $markers = Get-GitEolMarkers $Root $rel
+            if ($markers) {
+                $markerText = "index=$($markers.Index) worktree=$($markers.Worktree) attr=$($markers.Attr)"
+                if ($markers.Index -eq 'i/none') {
+                    $found.Add([pscustomobject]@{
+                        File    = $rel
+                        Type    = 'EOL_INDEX_NONE'
+                        Detail  = "索引行尾判定为 none；$markerText"
+                        FixHint = $fixHintMap['EOL_INDEX_NONE']
+                    })
+                }
+                if ($markers.Attr -match '-text') {
+                    $found.Add([pscustomobject]@{
+                        File    = $rel
+                        Type    = 'EOL_ATTR_BINARY'
+                        Detail  = "git 属性含 -text（被判二进制）；$markerText"
+                        FixHint = $fixHintMap['EOL_ATTR_BINARY']
+                    })
+                }
+            }
         }
 
         foreach ($issue in $issues) {
@@ -186,9 +296,14 @@ if ($Fix -and $hits.Count -gt 0) {
 $byType = @($hits | Group-Object Type | ForEach-Object {
     [pscustomobject]@{ Type = $_.Name; Count = $_.Count }
 })
+$skipNote = if ($script:GitAvailable) { $null } else {
+    '跳过 git 行尾判定：当前目录不是 git 仓库或 git 不可用（CRCRLF / 文件尾空行检查仍已执行）。'
+}
+
 $summary = [pscustomobject]@{
-    TotalHits = $hits.Count
-    ByType    = $byType
+    TotalHits           = $hits.Count
+    ByType              = $byType
+    GitEolCheckAvailable = $script:GitAvailable
 }
 
 if ($ReportPath) {
@@ -196,6 +311,8 @@ if ($ReportPath) {
     $reportLines.Add("# 编码校验违规清单（check-encoding.ps1）")
     $reportLines.Add("")
     $reportLines.Add("总计 $($hits.Count) 条。")
+    $reportLines.Add("")
+    if ($skipNote) { $reportLines.Add("> $skipNote") }
     $reportLines.Add("")
     $reportLines.Add("| 文件 | 类型 | 说明 | 修复命令 |")
     $reportLines.Add("| --- | --- | --- | --- |")
@@ -209,6 +326,7 @@ if ($Json) {
     $payload = [pscustomobject]@{ Summary = $summary; Hits = @($hits) }
     $payload | ConvertTo-Json -Depth 6
 } else {
+    if ($skipNote) { Write-Host $skipNote }
     Write-Host "编码校验：$($hits.Count) 条违规"
     foreach ($hit in $hits) {
         Write-Host ("  [{0}] {1} - {2}" -f $hit.Type, $hit.File, $hit.Detail)

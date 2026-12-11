@@ -3024,4 +3024,3 @@ internal static partial class I18nResources
             ["Reset Directory"] = "重置",
         };
 }
-

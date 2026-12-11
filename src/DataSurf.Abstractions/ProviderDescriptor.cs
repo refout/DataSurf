@@ -55,4 +55,3 @@ public sealed record ProviderDescriptor(string Id, string DisplayName, Capabilit
     /// <returns>已声明返回 <see langword="true"/>，否则返回 <see langword="false"/>。</returns>
     public bool Has(Capabilities capability) => (Capabilities & capability) == capability;
 }
-

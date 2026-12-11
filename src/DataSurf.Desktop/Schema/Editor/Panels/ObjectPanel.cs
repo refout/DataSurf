@@ -680,4 +680,3 @@ internal sealed partial class ObjectPanel : Border
         return row;
     }
 }
-
