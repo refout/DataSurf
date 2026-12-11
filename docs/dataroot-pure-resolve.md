@@ -54,12 +54,12 @@
 
 - 本地真实 `%APPDATA%\DataSurf` 长期存在，纯解析是否顺手建目录都不改变存在性，隔离断言始终通过。
 - CI 干净 runner 上该目录不存在；旧实现只读解析就把它新建出来，`DiagnosticsPackageExportStagesInTempAndLeavesAppDataUntouched` 等用例比对真实根存在性时 `false → true` 而偶发失败。
-- 拆成纯解析后，只读路径不再触碰真实根；本地全量复跑 1520 全绿，干净环境下该用例稳定通过。CI `build-and-test` 偶发红情况在本轮流水线复核。
+- 拆成纯解析后，只读路径不再触碰真实根；本地全量复跑 1530 全绿，干净环境下该用例稳定通过。CI `build-and-test` 偶发红情况在本轮流水线复核。
 
 ## 6. 门禁实测（2026-12-11）
 
 - Release 构建：0 错误、0 警告。
-- `dotnet test`（Release 全量）：**1520 通过、0 失败、0 跳过**（基线 1511，加本批 4 条，并入 main 无头 5 条；Core.Tests 715、Ui.Tests 267、Ui.Headless.Tests 365、Contract 50、MySql 25、SqlServer 24、Sql.Structure 62、Architecture 12）。
+- `dotnet test`（Release 全量）：**1530 通过、0 失败、0 跳过**（基线 1511，加本批 4 条，并入 main 表达式引擎与无头共 15 条；Core.Tests 725、Ui.Tests 267、Ui.Headless.Tests 365、Contract 50、MySql 25、SqlServer 24、Sql.Structure 62、Architecture 12）。
 - `dotnet format --verify-no-changes`（不带 `--nologo`）：退出码 0。
 - `tools/check-encoding.ps1`（pwsh）：退出码 0，0 条违规。
 - `tools/check-release-no-selfchecks.ps1`：SelfChecks count = 0，ALL GREEN。
