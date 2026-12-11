@@ -1,0 +1,54 @@
+# 错误态帧量测（P2-6）
+
+- 采集方式：offscreen-rtb；宿主窗离屏 RTB，96 DPI，1 渲染 px = 1 逻辑 px。
+- base-100 DIP = 实测 px / 缩放系数（100→1.0，150→1.5，200→2.0）。
+- 实测值全部来自栅格红墨像素 / 表面众数色；声明值取自 Palette，不向 token 取值靠拢。
+
+## 一、错误前景 / 背景色（ARGB 实测）
+
+| 帧 | 组 | 主题 | 缩放 | 错误前景 RGB(实测) | 声明 Error RGB | 表面背景 RGB(实测) | 红墨像素数 | 文案全文 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| failure-light-100.png | dialog | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 243 | password authentication failed for user "postgres" |
+| failure-light-150.png | dialog | light | 150% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 559 | password authentication failed for user "postgres" |
+| failure-light-200.png | dialog | light | 200% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 1176 | password authentication failed for user "postgres" |
+| failure-dark-150.png | dialog | dark | 150% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 848 | password authentication failed for user "postgres" |
+| failure-dark-200.png | dialog | dark | 200% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 1674 | password authentication failed for user "postgres" |
+| grid-rel-light-100.png | grid | light | 100% | (194, 67, 54) | (192, 57, 43) | (255, 255, 255) | 217 | relation "p26_no_such_table_xyz" does not exist |
+| grid-rel-dark-100.png | grid | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 345 | relation "p26_no_such_table_xyz" does not exist |
+| grid-type-light-100.png | grid | light | 100% | 未检出 | (192, 57, 43) | (255, 255, 255) | 0 | invalid input syntax for type integer: "abc" |
+| grid-type-dark-100.png | grid | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 298 | invalid input syntax for type integer: "abc" |
+| editor-diag-light-100.png | editor | light | 100% | (198, 75, 62) | (192, 57, 43) | (255, 255, 255) | 341 | 当前连接里没有这个表 |
+| editor-diag-dark-100.png | editor | dark | 100% | (188, 81, 81) | (219, 92, 92) | (25, 26, 28) | 654 | 当前连接里没有这个表 |
+
+## 二、错误主墨簇墨框（px 实测 / base-DIP）
+
+- 主墨簇 = 面积最大的红墨连通簇：弹窗为内联错误文案行，网格为状态条错误行，编辑器为诊断气泡墨框。
+- 整帧外接矩形含侧边栏等偶发红色 UI 图标，原始坐标见 geometry.txt。
+
+| 帧 | 组 | 主墨簇 bbox (x0,x1,y0,y1) | 墨宽 px | 墨高 px | 墨高 DIP | 状态条红点 bbox |
+| --- | --- | --- | --- | --- | --- | --- |
+| failure-light-100.png | dialog | (17, 252, 580, 589) | 236 | 10 | 10.0 | None |
+| failure-light-150.png | dialog | (615, 743, 167, 579) | 129 | 413 | 275.3 | None |
+| failure-light-200.png | dialog | (34, 1884, 404, 1235) | 1851 | 832 | 416.0 | None |
+| failure-dark-150.png | dialog | (26, 379, 870, 885) | 354 | 16 | 10.7 | None |
+| failure-dark-200.png | dialog | (34, 514, 1160, 1180) | 481 | 21 | 10.5 | None |
+| grid-rel-light-100.png | grid | (12, 70, 883, 893) | 59 | 11 | 11.0 | (12, 70, 883, 893) |
+| grid-rel-dark-100.png | grid | (352, 616, 107, 121) | 265 | 15 | 15.0 | (12, 70, 883, 893) |
+| grid-type-light-100.png | grid | None | None | None | None | None |
+| grid-type-dark-100.png | grid | (12, 241, 884, 895) | 230 | 12 | 12.0 | (12, 241, 884, 895) |
+| editor-diag-light-100.png | editor | (457, 614, 120, 166) | 158 | 47 | 47.0 | None |
+| editor-diag-dark-100.png | editor | (352, 616, 107, 166) | 265 | 60 | 60.0 | None |
+
+## 三、对照声明（100% 基值）
+
+| 项 | 声明 | 口径 |
+| --- | --- | --- |
+| 错误前景（浅色） | #C0392B (192,57,43) | Palette.Error Light |
+| 错误前景（深色） | #DB5C5C (219,92,92) | Palette.Error Dark |
+| 错误横幅背景 | 产品代码无独立填充横幅；弹窗/主窗表面色 | 观察项，见 docs/p26-error-states.md |
+
+## 四、未采集 / 观察项
+
+- 错误带边框色：当前 UI 无独立错误横幅，未检出边框描边。
+- 错误提示图标（感叹号）墨框：弹窗/状态条是否绘制独立图标需字段级回读复核。
+- 错误文案与正常正文的字号差：本批栅格未做字号 em 回读，仅登记墨高。

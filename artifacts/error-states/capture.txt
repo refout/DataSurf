@@ -1,0 +1,41 @@
+capture=offscreen-rtb
+conn=Host=10.0.0.10;Port=54321;Username=postgres;Password=88888888;Database=datasurf_probe
+provider=postgres
+capturedAt=2026-12-11 16:36:38
+frame-source=host window / ConnectDialog RenderTargetBitmap (offscreen)
+isolation=ui.json/connections.json backed up to %TEMP%, restored in finally; real file bytes+SHA verified after run
+concurrency=one DataSurf.exe at a time; no second concurrent smoke
+
+frame=failure-light-100.png group=dialog theme=light zoom=100 scale=1 frameExists=True bytes=49094 timedOut=False exit=0
+  note=浅色 100% 连接失败弹窗
+frame=failure-light-150.png group=dialog theme=light zoom=150 scale=1.5 frameExists=True bytes=85170 timedOut=False exit=0
+  note=浅色 150% 连接失败弹窗
+frame=failure-light-200.png group=dialog theme=light zoom=200 scale=2 frameExists=True bytes=156734 timedOut=False exit=0
+  note=浅色 200% 连接失败弹窗
+frame=failure-dark-150.png group=dialog theme=dark zoom=150 scale=1.5 frameExists=True bytes=86077 timedOut=False exit=0
+  note=深色 150% 连接失败弹窗
+frame=failure-dark-200.png group=dialog theme=dark zoom=200 scale=2 frameExists=True bytes=159164 timedOut=False exit=0
+  note=深色 200% 连接失败弹窗
+frame=grid-rel-light-100.png group=grid theme=light zoom=100 scale=1 frameExists=True bytes=63141 timedOut=False exit=0
+  note=网格错误：不存在的表（relation does not exist）
+  sql=select * from p26_no_such_table_xyz
+frame=grid-rel-dark-100.png group=grid theme=dark zoom=100 scale=1 frameExists=True bytes=65569 timedOut=False exit=0
+  note=网格错误：不存在的表（relation does not exist）
+  sql=select * from p26_no_such_table_xyz
+frame=grid-type-light-100.png group=grid theme=light zoom=100 scale=1 frameExists=True bytes=62315 timedOut=False exit=0
+  note=网格错误：非法字面量类型转换（invalid input syntax）
+  sql=select 'abc'::integer
+frame=grid-type-dark-100.png group=grid theme=dark zoom=100 scale=1 frameExists=True bytes=49553 timedOut=False exit=0
+  note=网格错误：非法字面量类型转换（invalid input syntax）
+  sql=select 'abc'::integer
+frame=editor-diag-light-100.png group=editor theme=light zoom=100 scale=1 frameExists=True bytes=54415 timedOut=False exit=0
+  note=编辑器诊断：未知表红色波浪线 + 提示气泡
+  sql=select * from p26_no_such_table_xyz
+frame=editor-diag-dark-100.png group=editor theme=dark zoom=100 scale=1 frameExists=True bytes=55705 timedOut=False exit=0
+  note=编辑器诊断：未知表红色波浪线 + 提示气泡
+  sql=select * from p26_no_such_table_xyz
+
+uncollected:
+  - light-theme grid at 150/200%: out of this batch scope
+  - MySQL / SQL Server / SQLite / Redis error-state frames: probe dialects not exercised in this batch
+  - error banner with clickable action entry: product code has no such control yet; see docs/p26-error-states.md
