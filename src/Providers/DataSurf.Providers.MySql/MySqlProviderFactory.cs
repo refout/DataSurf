@@ -617,6 +617,9 @@ internal sealed class MySqlSession : RelationalSession
         {
             1045 => new ProviderException(ProviderErrorKind.Authentication, exception.Message, exception),
             1044 or 1142 or 1143 => new ProviderException(ProviderErrorKind.Permission, exception.Message, exception),
+            // 1042 无法连接到主机，归网络不可达；1049 未知库归对象不存在类。
+            1042 => new ProviderException(ProviderErrorKind.Unreachable, exception.Message, exception),
+            1049 => new ProviderException(ProviderErrorKind.Syntax, exception.Message, exception),
             1064 or 1146 or 1054 => new ProviderException(ProviderErrorKind.Syntax, exception.Message, exception),
             1062 or 1451 or 1452 => new ProviderException(ProviderErrorKind.Constraint, exception.Message, exception),
             1317 => new ProviderException(ProviderErrorKind.Cancelled, exception.Message, exception),
