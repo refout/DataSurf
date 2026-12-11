@@ -70,6 +70,8 @@
 | `docs/p23-interaction-assertions.md` | P2-3 九条 W-PAR 交互态无头断言补强：逐条可断言性判定、8 条新增 Fact 断言值、禁用透明度/折叠行中线/系统装饰等卡点与未覆盖项 | 九条交互态无头覆盖结论与卡点唯一归档；墨色/系统装饰未闭环项以本文为准 | 2026-12-11 |
 | `docs/menu-check-ink.md` | U2（#44）菜单勾选态墨框取证：条目级对勾墨框离屏 RTB 实测值（9×6 px 墨框、基线偏移）、未勾选布局观察、弹出层容器与真实窗帧卡点及后续条件 | 菜单勾选态条目级墨框结论与卡点唯一归档；弹出层残留并入 U1/U12，不把控件声明尺寸冒充实测像素 | 2026-12-11 |
 | `docs/p28-console-finish.md` | P2-8 CONSOLE-FINISH 取证产物入库收口：四库计划树与场景帧可重生成性判定、9 张帧与 `plan-parse.log` 清单、`.gitignore` 全局 `*.log` 收窄与 `artifacts/**` 白名单例外、探针实测 | CONSOLE-FINISH 产物入库状态与忽略规则改动唯一归档；未采集帧以 `capture.txt` 为准，不把旧口径差额帧冒充已采 | 2026-12-11 |
+| `docs/p25-dark-hi-zoom.md` | P2-5 深色高缩放档补帧矩阵：主窗 solid 100/150/200 + system 100 对照、五设置页深色 150/200 共 14 帧，树行高/墨框实测、未采集项与真实偏好文件校验 | 本批深色高缩放帧清单与实测值唯一归档；未采集项以 `artifacts/zoom-dark-hi/capture.txt` 为准 | 2026-12-11 |
+| `artifacts/zoom-dark-hi/measurements.txt` | P2-5 深色高缩放光栅实测：主窗树行高中位 24.5/36.0/47.75 px（DIP 24.5/24.0/23.88）、设置页混合行距与墨框中位；offscreen-rtb，控件 Bounds 未回读 | 本批深色像素实测唯一归档；混合行距非纯字段标签行距，声明尺寸未冒充实测像素 | 2026-12-11 |
 | `docs/xml-doc-pass1.md` | CS1591 第一批收口：`DataSurf.Core` 180 个公共成员中文 XML 注释补全，前后计数、逐文件清单、语义难点、建议降可见性边界项与后续批次计划 | 本批 Core 注释收口结果与计数口径唯一归档；注释文风仍以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
 | `docs/cs1591-pass2.md` | CS1591 第二批收口：`DataSurf.Sql.Structure` 40、`DataSurf.Providers.Sql.Common` 32 个公共成员中文 XML 注释补齐，两工程升级 CS1591 编译阻断，前后计数、逐文件清单、反向验证与剩余工程计划 | 本批两工程注释收口与门禁加固结果唯一归档；注释文风以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
 | `docs/cs1591-pass5.md` | CS1591 第五批收口：五个 Provider 共 45 成员中文注释补齐；Postgres / Sqlite / Redis 升级 CS1591 阻断，MySql / SqlServer 注释已补、csproj 门禁暂缓；含前后计数、逐工程清单、反向验证与暂缓原因 | 本批 Provider 注释收口与加固状态唯一归档；门禁口径以 `cs1591-gate.md` 为准，注释文风以 `comment-conventions.md` 为准 | 2026-12-11 |

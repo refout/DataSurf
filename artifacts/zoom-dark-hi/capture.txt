@@ -1,0 +1,71 @@
+P2-5 深色高缩放档补帧矩阵 — 采集口径与门控记录
+================================================
+
+采集时间：2026-12-11
+采集环境：Windows 本地工作树 DataSurf-wt2/p25-dark-hi，分支 evidence/p25-dark-hi-zoom
+采集来源：capture=offscreen-rtb（RenderTargetBitmap 离屏渲染；本机屏幕 DC 长期不可用，
+          CopyFromScreen 句柄无效，RDP 重定向桌面无法截屏）。
+基准基线：origin/main 8042e45
+
+一、门控环境变量
+----------------
+设置页链（DS_UI_SETTINGS1）：
+  DS_UI_SHOT                       指向临时兜底帧（temp），避免兜底主窗帧覆盖目标设置帧
+  DS_UI_SETTINGS1=1
+  DS_UI_SETTINGS1_SHOT             目标设置帧
+  DS_UI_SETTINGS1_THEME=dark
+  DS_UI_SETTINGS1_SCALE=1.5 / 2.0
+  DS_UI_SETTINGS1_PAGE             Editor / Data Sources / SQL Execution / Grid & Export / Diagnostics
+  DS_UI_SETTINGS1_CONFLICT=0
+  DS_UI_SETTINGS1_CONFIRM=0
+  DS_UI_SKIP_RECOVERY=1
+
+主窗链（DS_UI_SMOKE2，sqlite 本地临时库，不连远端探针）：
+  DS_UI_SMOKE2=1
+  DS_UI_SMOKE2_OUT=%TEMP%
+  DS_PROVIDER=sqlite
+  DS_CONN=Data Source=<temp db>
+  DS_UI_SKIP_RECOVERY=1
+  DS_LANGUAGE=zh-CN
+  DS_THEME=dark
+  DS_UI_SHOT=目标主窗帧
+  缩放档与底板：写临时副本 ui.json，zoomPercent=100/150/200，themeMode=dark，
+  windowMaterial=solid / system；跑完 finally 原样还原备份。
+
+二、已采帧（14 张）
+-------------------
+主窗（真实 zoomPercent，RTB 1440x900）：
+  main-dark-solid-100.png     zoomPercent=100 windowMaterial=solid
+  main-dark-solid-150.png     zoomPercent=150 windowMaterial=solid
+  main-dark-solid-200.png    zoomPercent=200 windowMaterial=solid
+  main-dark-system-100.png    zoomPercent=100 windowMaterial=system
+
+设置页（RenderTargetBitmap 分辨率放大，控件按 100% 逻辑尺寸排版，位图放大口径）：
+  settings-editor-dark-150.png / settings-editor-dark-200.png
+  settings-data-sources-dark-150.png / settings-data-sources-dark-200.png
+  settings-sql-execution-dark-150.png / settings-sql-execution-dark-200.png
+  settings-grid-export-dark-150.png / settings-grid-export-dark-200.png
+  settings-diagnostics-dark-150.png / settings-diagnostics-dark-200.png
+
+三、未采集项与原因
+------------------
+1. 连接弹窗深色 150%/200%：本批未重采。库内既有帧已覆盖——
+   artifacts/ui-datasource/ 下 general / options / advanced / schemas / security 五页
+   dark-150 / dark-200 均已入库（#268 口径前批次）。
+2. 主窗 system 与 solid 底板：本会话为 RDP 重定向桌面，Mica/Acrylic 材质不可用，
+   system 回退为纯色，main-dark-system-100 与 main-dark-solid-100 逐像素不可区分
+   （量测行距/墨框中位数完全一致）。可区分的材质对照需真实 Win11 会话。
+3. 深色结果网格 150%/200% 绝对像素：smoke2 链结果区为空（无打开的查询/结果集），
+   未采网格行高、表头与图标槽帧；主窗树行高已量，网格栅格绝对像素仍缺。
+4. appearance / keymap 两页深色 150/200：既有帧在 artifacts/ui-settings/，本批不重复。
+
+四、真实偏好文件校验
+--------------------
+采集前后对 %APPDATA%\DataSurf\ui.json 做字节与 SHA256 校验：
+  采集前 / 采集后：4668 字节，SHA256 前缀 E4453C0EC92C6436299B6FF6A95728...
+  未改名、未移动、未覆盖；备份仅存于 %TEMP%，跑完即删。
+
+五、入库规则
+------------
+artifacts/** 已在 .gitignore 白名单内（#270 收口），本批 png / txt / py 应可直接被
+git status 识别；若被忽略需 git add -f 并在本文件补记一笔。本批未出现被忽略情形。
