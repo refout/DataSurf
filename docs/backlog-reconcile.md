@@ -25,7 +25,7 @@
 | D21 WHERE 字段与本地搜索框补全 | 4 完成 / 1 部分 / 1 未做 | **部分完成** | 已落地：ORDER BY 内联输入、Enter 生效、清除、逗号叠加；WHERE 内联条补全已接 `SqlInlineAssistant`（`src/DataSurf.Desktop/Schema/Editor/Table/TableDocument.cs:90-91`）；结果网格本地筛选框列名补全见 P2-11（#257）；条件对话框值框列名补全本批落地（`src/DataSurf.Desktop/Grid/Filtering/GridCriteriaDialog.cs`，复用 `FilterCompletionBox`，5 条无头断言，见 `docs/d21-condition-dialog-completion.md`）。**剩余**：多列表达式语法、AND/OR 组合、会话历史与单元格值样本候选未做。 |
 | CONSOLE-FINISH（#41 收尾合并） | 功能 6/6，证据 0/33，不能销账 | **部分完成** | 六项生产代码与自检钩子齐备、非常量打点。**剩余**：`artifacts/ui-console-finish/` 入库仍仅 `console-finish-evidence.md`（`git ls-files` 实证），33 张截图与 `plan-parse.log` 全仓零命中；需重跑 `DS_UI_CONSOLEFIN=1` 出图入库，日志按路径加 `.gitignore` 例外或 `git add -f`。 |
 | THEME-EDIT 主题编辑验收链 | 代码与产物在，验收链不完整，不能全额销账 | **部分完成** | 材质策略、编辑器外观、语言事件已真实接线；`artifacts/theme-edit/` 入库 58 张 PNG。**剩余**：自检 7 条只断底板不透明；编辑器 6 项只 `count++`；语言 2 帧无文案断言；缺深色 100%（system/solid）、150/200（mica/acrylic/solid）、深色 150/200、语言同帧对照。落点 `DataSurf.Desktop.SelfChecks/Shell/ThemeEditSelfCheck.cs:61-67,180-254,297-349`。 |
-| VISUAL-AUDIT 视觉审计 | 不能销账 | **部分完成** | `ui-parity-plan.md` §5 实测列仍「待采集 / 待复测」；交互态按 §5.6 口径 PASS 18 / FAIL 0 / 未验证 9。**剩余**：DataGrip 桌面对照像素（本环境未装 DataGrip，子代理无输入注入通道）；125% 档主窗 / 设置页 / 弹窗帧；9 条指针交互态人工开窗复核。 |
+| VISUAL-AUDIT 视觉审计 | 不能销账 | **部分完成** | `ui-parity-plan.md` §5 实测列仍「待采集 / 待复测」；交互态按 §5.6 口径 PASS 18 / FAIL 0 / 未验证 9。菜单勾选态条目级对勾墨框已离屏闭环（U2，9×6 px，明细 `docs/menu-check-ink.md`）。**剩余**：DataGrip 桌面对照像素（本环境未装 DataGrip，子代理无输入注入通道）；125% 档主窗 / 设置页 / 弹窗帧；9 条指针交互态人工开窗复核；菜单弹出层容器与真实窗帧前景墨色（并入 U1 / U12）。 |
 
 ### 2. P0 发布阻塞（需用户拍板，非代码工作）
 
