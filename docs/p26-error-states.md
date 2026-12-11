@@ -135,6 +135,12 @@
    - 回归断言：
      - `FailureRow_UsesErrorBrush_KeepsOriginalMessage`：最后一段前景画刷 `ReferenceEquals(Palette.Error)`，段落文本保留原始错误消息（未被截断/吞掉）。
      - `SuccessRow_KeepsMutedBrush`：成功行前景不是 Error 画刷，防误伤。
+3. **R4｜Redis 不可达时连接/会话长挂，进程不退 —— 已修**。原现象：失败帧采到文案，但采集进程被 150s 超时强杀；自检日志显示检查已跑完、位图已落盘，进程却不退。根因有两层：① 初始连接默认 `ConnectRetry=3`，每次尝试按 `ConnectTimeout` 等待，不可达下重试叠加拉长挂起；② 连接抛错后工厂未持有/释放内部 `ConnectionMultiplexer`，其后台重连与心跳线程继续驻留进程。修法：`ConnectRetry=1`、`ConnectTimeout/SyncTimeout/AsyncTimeout=5000`、`AbortOnConnectFail=true`；失败路径 `CloseAsync()` 后 `Dispose()` 释放多路复用器的定时器与线程。实测：关闭端口 `127.0.0.1:1` 2.13s 抛 `Unreachable`，不可达地址 `10.0.0.10:63999` 2.52s 抛 `Unreachable`；详见 `docs/redis-connect-timeout.md`。
+   - 回归断言（`tests/DataSurf.Providers.Redis.Tests/RedisProviderTests.cs`）：
+     - `Descriptor_UsesRedisId_SoDialectResolves`：描述符标识/显示名/能力位静态契约。
+     - `ClosedPort_FailsWithinTimeout_PrintsMeasuredElapsed`：关闭端口在 8s 阈值内抛错，实测耗时打印并断言上限。
+     - `ClosedPort_ClassifiedUnreachable_InnerIsRedisConnectionException_AndHidesPassword`：归类 `Unreachable`、内层 `RedisConnectionException`、文案（含 ToString）不含明文口令。
+     - `RealInstance_ConnectsAndPings_WhenConnectionProvided`：探针 `63791` 连接与 Ping 不受新超时配置影响（`DS_REDIS_CONN` 门控，未设则跳过）。
 
 ### 未修（R3，留待产品裁决）
 
@@ -147,7 +153,7 @@
 3. 错误提示图标（感叹号）未在帧内检出独立绘制；状态条仅一枚圆点，弹窗错误区前无图标。
 4. 字号差：弹窗内联错误 11、气泡正文 11.5 / 提示行 10.5；栅格墨高受抗锯齿影响，字号 em 未做字段级回读。
 5. 高缩放弹窗帧主墨簇聚类可能混入侧边栏红色 UI 图标，bbox 仅作参考；可靠读数为前景/背景众数色与网格状态条红点。
-6. Redis 不可达快速失败：原工厂 `AbortOnConnectFail=false`，连不上时后台无限重连，测试连接 / 打开会话在不可达场景下长时间挂起、不暴露错误；本线改为 `AbortOnConnectFail=true`，连接超时 5s 内抛 `RedisConnectionException`，由弹窗错误区回读真实文案。
+6. Redis 不可达快速失败已随 R4 修复（见 §5 已修 R4）：连接只试一次、超时封顶 5s，失败释放多路复用器；实测耗时见 `docs/redis-connect-timeout.md`。
 7. Redis 探针未开口令：错口令被服务端忽略，无法复现认证失败帧；本批 Redis 帧为不可达失败。弹窗类型下拉在离屏取证渲染中不随内部 provider 刷新显示名（MySQL / SQL Server / SQLite 同现象），属自检离屏渲染限制，内部会话与驱动均按对应方言建立。
 
 ## 6. 未采集项与原因
@@ -173,7 +179,7 @@
 ## 8. 门禁与偏好文件校验
 
 - Release 构建：0 错误 0 警告。
-- `dotnet test` 全量：1511 通过，0 失败（Core 711 / Ui.Tests 267 / Ui.Headless 360 / Contract 50 / Architecture 12 / SqlStructure 62 / MySql 25 / SqlServer 24；本线未新增无头断言，R1/R2 回归锁沿用既有 5 条）。
+- `dotnet test` 全量：1534 通过，0 失败（Core 725 / Ui.Tests 267 / Ui.Headless 365 / Contract 50 / Architecture 12 / SqlStructure 62 / MySql 25 / SqlServer 24 / Redis 4；本线新增 Redis provider 4 条断言，R1/R2 回归锁沿用既有无头用例）。
 - `dotnet format --verify-no-changes`：退出 0。
 - `pwsh tools/check-encoding.ps1`：退出 0，0 条违规。
 - 真实 `ui.json`：4668 字节，SHA256 `E4453C0EC92C6436299B6FF6A957280016AEEC1C6E131AD762FBC1748696521B`，采集前后复核未变。
