@@ -261,13 +261,15 @@ public sealed partial class UiSettings
     /// <summary>动作 id → 快捷键文本的用户覆盖；空表用方案默认。</summary>
     public Dictionary<string, string> ShortcutOverrides { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>默认落在 %APPDATA%\DataSurf\ui.json。</summary>
+    /// <summary>仅供测试覆盖偏好文件所在的应用数据根目录；生产环境保持 <see langword="null"/>，路径解析行为不变。</summary>
+    internal static string? TestAppDataRootOverride { get; set; }
+
+    /// <summary>默认落在 %APPDATA%\DataSurf\ui.json；测试可经 <see cref="TestAppDataRootOverride"/> 指向临时目录。</summary>
     public static UiSettings CreateDefault()
     {
-        var path = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "DataSurf",
-            "ui.json");
+        var root = TestAppDataRootOverride
+            ?? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        var path = Path.Combine(root, "DataSurf", "ui.json");
         var loaded = Load(path);
         PolicySettings.Load(Path.GetDirectoryName(path) ?? ".").Apply(loaded);
         return loaded;
