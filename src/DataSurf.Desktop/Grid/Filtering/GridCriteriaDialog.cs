@@ -2,6 +2,8 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using DataSurf.Core.Sql;
+using DataSurf.Desktop.Schema.Tree.Completion;
+using DataSurf.Editor;
 
 namespace DataSurf.Desktop.Grid.Filtering;
 
@@ -26,12 +28,14 @@ internal sealed class GridCriteriaDialog : Window
     ];
 
     private readonly ComboBox _operator;
-    private readonly TextBox _value;
+    private readonly FilterCompletionBox _value;
     private readonly string _column;
+    private readonly IReadOnlyList<string> _columns;
 
-    private GridCriteriaDialog(string column, string currentValue)
+    internal GridCriteriaDialog(string column, string currentValue, IReadOnlyList<string> columns)
     {
         _column = column;
+        _columns = columns;
         Title = "编辑条件 · " + column;
         Width = 420;
         Height = 220;
@@ -45,7 +49,12 @@ internal sealed class GridCriteriaDialog : Window
             SelectedIndex = 0,
             Margin = new Thickness(0, 2, 0, 0),
         };
-        _value = new TextBox { Text = currentValue, Margin = new Thickness(0, 2, 0, 0) };
+        // 值框复用通用补全：候选来自当前结果集列名；列名 ≤1 时没有可补全对象，不出浮层。
+        _value = new FilterCompletionBox(string.Empty) { Margin = new Thickness(0, 2, 0, 0) };
+        _value.CompletionSource = BuildCandidates;
+        _value.Text = currentValue;
+        // 浮层关闭时回车走默认确认，与原裸 TextBox 的 IsDefault 行为一致。
+        _value.EnterPressed += (_, _) => Confirm();
 
         var rows = new StackPanel { Spacing = 8, Margin = new Thickness(16, 16, 16, 8) };
         rows.Children.Add(Row("运算符", _operator));
@@ -79,8 +88,20 @@ internal sealed class GridCriteriaDialog : Window
         Opened += (_, _) => _value.Focus();
     }
 
-    public static Task<GridCriteria?> ShowAsync(Window owner, string column, string currentValue) =>
-        new GridCriteriaDialog(column, currentValue).ShowDialog<GridCriteria?>(owner);
+    public static Task<GridCriteria?> ShowAsync(
+        Window owner,
+        string column,
+        string currentValue,
+        IReadOnlyList<string> columns) =>
+        new GridCriteriaDialog(column, currentValue, columns).ShowDialog<GridCriteria?>(owner);
+
+    /// <summary>仅供无头测试：值输入上挂的通用补全框。</summary>
+    internal FilterCompletionBox ValueBoxForTest => _value;
+
+    private IReadOnlyList<CompletionItem> BuildCandidates() =>
+        _columns.Count <= 1
+            ? Array.Empty<CompletionItem>()
+            : _columns.Select(static name => new CompletionItem(name, "column")).ToArray();
 
     private static DockPanel Row(string label, Control control)
     {
@@ -102,6 +123,6 @@ internal sealed class GridCriteriaDialog : Window
     private void Confirm()
     {
         var op = Operators[_operator.SelectedIndex < 0 ? 0 : _operator.SelectedIndex].Op;
-        Close(new GridCriteria(_column, op, _value.Text ?? string.Empty));
+        Close(new GridCriteria(_column, op, _value.Text));
     }
 }

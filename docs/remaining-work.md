@@ -16,7 +16,7 @@
 | 批次 | 台账原文 | 实测判定 | 依据 |
 | --- | --- | --- | --- |
 | ARC-4 | 界面批次进行中／证据 — | **已完成，可销账** ✅ 2026-12-11 对账（基线 `6c2e5bf`）复核仍成立，见 `docs/backlog-reconcile.md` §一 | 三处顶层 `.cs`：`Workspace` 4、`Connections` 0、`Core/Schema` 0（阈值 20 未调大，`DirectorySizeGuardTests.cs:11`）；ARC-4 三条已从 `dirs-allowed-over-limit.txt` 移出（余 3 条属 SELFCHECK-2）；全仓无悬空 using |
-| D21 | 界面批次进行中（WHERE 字段与本地搜索框补全） | **部分完成**（对账）：ORDER BY 内联、Enter、清除、逗号叠加与 WHERE 内联条补全已落地；剩余条件对话框候选、网格筛选框补全 | ORDER BY 内联输入、Enter 生效、清除、逗号叠加均落地并有测试；WHERE 内联条补全已接（`SqlInlineAssistant`，`TableDocument.cs:90-91`），条件对话框无候选；结果网格本地筛选框无补全 |
+| D21 | 界面批次进行中（WHERE 字段与本地搜索框补全） | **部分完成**（对账）：ORDER BY 内联、Enter、清除、逗号叠加、WHERE 内联条补全、网格筛选框补全与条件对话框值框补全已落地；剩余表达式语法、AND/OR 组合、会话历史与值样本候选 | ORDER BY 内联输入、Enter 生效、清除、逗号叠加均落地并有测试；WHERE 内联条补全已接（`SqlInlineAssistant`，`TableDocument.cs:90-91`）；网格筛选框补全见 P2-11（#257）；条件对话框值框复用 `FilterCompletionBox` 接结果集列名（`GridCriteriaDialog.cs`，5 条无头断言，见 `docs/d21-condition-dialog-completion.md`）；表达式语法 / AND-OR / 历史 / 值样本未做 |
 | CONSOLE-FINISH | 界面批次进行中（#41 收尾合并） | **部分完成**（对账）：功能 6/6；剩余 33 张截图与 `plan-parse.log` 入库，证据 0/33 | 六项生产代码与自检钩子齐备、非常量打点；2026-12-10 复核 `git ls-files artifacts/ui-console-finish` 仅 `console-finish-evidence.md`（4472 B），33 张截图与 `plan-parse.log` 磁盘/索引零命中；补救口径见 P2-8 |
 | THEME-EDIT | 界面批次进行中／证据 — | **部分完成**（对账）：代码与 58 张帧在；剩余编辑器/语言断言补齐与深色、高缩放缺帧 | 材质策略、编辑器外观、语言事件均真实接线；自检仅 7 条 `ReportScope` 断言，编辑器 6 项只计数不判定，`hotlang=1` 是硬编码；2026-12-10 复核代码断言与 58 张 PNG 帧矩阵现状未变，缺口见 P2-9 |
 | VISUAL-AUDIT | 界面批次进行中 | **部分完成**（对账）：剩余 DG 桌面对照像素、125% 主窗/设置页/弹窗帧、9 条指针交互态人工复核 | `docs/ui-parity-plan.md` §5 实测列仍「待采集／待复测」；交互态按 §5.6 口径 PASS 18 / FAIL 0 / 未验证 9；125% 档仍仅 6 张网格与零散帧（2026-12-11 复核） |
