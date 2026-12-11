@@ -3,7 +3,9 @@ obj/
 *.user
 .vs/
 .idea/
-*.log
+# 临时日志只忽略仓库根与 tools 下的；artifacts/** 下的取证日志默认可入库。
+/*.log
+tools/*.log
 *.sqlite
 publish/
 
@@ -20,6 +22,18 @@ artifacts/parity-diff/tools/_tmp/
 
 # 跑测与自检的临时产物，不入库
 **/TestResults/
+
+# artifacts/** 下的证据产物（png/jpg/txt/log/json/ps1/py）默认可入库；
+# 重新排除下列临时/构建产物与本地备份，不把 bin/obj、*.user、本地噪声放开。
+!artifacts/**/
+artifacts/**/bin/
+artifacts/**/obj/
+artifacts/**/*.user
+artifacts/**/host-placeholder.png
+artifacts/**/connections.bak.json
+artifacts/**/desktop-stdout.log
+artifacts/**/desktop-stderr.log
+
 artifacts/_launch-check*.png
 artifacts/b[0-9]*/
 artifacts/ci-gate-verify/

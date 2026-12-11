@@ -56,3 +56,11 @@ CONSOLEFIN plan_tree=17 compare_contrast=5.13 history_clear=1 rerun=1 star_expan
 - SQLite QP 计划本身不提供 cost/rows/耗时，对应指标列留空（非缺陷）。
 - 第三次干净 UI 冒烟运行仍待桌面空闲后补；此前 `tree` 步骤偶发 9/10 为树懒加载等待窗口的既有时序竞态，非本批引入。
 - 截图二进制在 `artifacts/`，未纳入提交；仅报告文本与必要修复代码入库。
+
+## 7. 2026-12-11 重生成入库（P2-8 收口）
+
+- 基线 `1ad7327`；运行脚本 `tools/run-console-finish.ps1`，门控 `DS_UI_CONSOLEFIN=1`，帧目录 `DS_UI_CONSOLEFIN_SHOT`，采集方式 `capture=offscreen-rtb`（本机屏幕 DC 不可用，`CopyFromScreen` 句柄无效）。
+- 本批落盘入库 9 张帧：四库计划帧 `plan-pg/plan-mysql/plan-mssql/plan-sqlite-light-100.png`；场景帧 `selfcheck/compare-three-icons-light-100.png`、`history-clear-confirm-light-100.png`、`star-expand-before/after-light-100.png`、`refactor-preview-light-100.png`；证据行见 `plan-parse.log`，帧清单与未采集项见 `capture.txt`。
+- 复核汇总：`CONSOLEFIN plan_tree=17 compare_contrast=5.13 history_clear=1 rerun=1 star_expand=1 cost_legend=1 refactor_diff=1 checked=22`；四库节点数 5 / 6 / 2 / 4 与 §1 一致。
+- 仍未采集：`final-shell.png` 主窗结果网格重跑帧（自检未落帧，仅 `rerun=1` 佐证）；旧台账「33 张」口径中超出当前自检可产出的差额帧，现有门控无法追溯复现，未伪造。
+- 配套修复：`.gitignore` 全局 `*.log` 收窄为根与 `tools/` 临时日志，`artifacts/**` 取证产物默认可入库；规则对比与探针实测见 `docs/p28-console-finish.md` §4。
