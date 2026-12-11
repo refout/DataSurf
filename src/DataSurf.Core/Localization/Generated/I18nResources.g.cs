@@ -1519,6 +1519,16 @@ internal static partial class I18nResources
             ["New Query"] = "New Query",
             ["Outline"] = "Outline",
             ["Outline Empty"] = "No statements in the editor",
+            ["Object Kind Table"] = "Table",
+            ["Object Kind View"] = "View",
+            ["Object Columns Count"] = "{0} columns",
+            ["Column Label"] = "Column",
+            ["Object Default Container"] = "default",
+            ["QuickDoc Definition"] = "Full definition",
+            ["QuickDoc Copy Qualified"] = "Copy qualified name",
+            ["QuickDoc Show More"] = "Show all (+{0})",
+            ["Discard"] = "Discard",
+            ["View SQL"] = "View SQL",
         };
 
     /// <summary>ZhCn 静态资源字典；运行时零反射。</summary>
@@ -3032,6 +3042,16 @@ internal static partial class I18nResources
             ["New Query"] = "新建查询",
             ["Outline"] = "大纲",
             ["Outline Empty"] = "编辑器里还没有语句",
+            ["Object Kind Table"] = "表",
+            ["Object Kind View"] = "视图",
+            ["Object Columns Count"] = "{0} 列",
+            ["Column Label"] = "列",
+            ["Object Default Container"] = "默认",
+            ["QuickDoc Definition"] = "完整定义",
+            ["QuickDoc Copy Qualified"] = "复制限定名",
+            ["QuickDoc Show More"] = "查看全部（+{0}）",
+            ["Discard"] = "放弃",
+            ["View SQL"] = "查看 SQL",
         };
 }
 

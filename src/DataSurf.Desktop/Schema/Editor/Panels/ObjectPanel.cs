@@ -4,6 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Schema.Editor.Panels;
 /// <summary>
@@ -35,6 +36,7 @@ internal sealed partial class ObjectPanel : Border
     private string _container = string.Empty;
     private string _name = string.Empty;
     private string _kind = "table";
+    private int _columnCount;
 
     public ObjectPanel()
     {
@@ -312,8 +314,7 @@ internal sealed partial class ObjectPanel : Border
         _kind = kind;
 
         _title.Text = name;
-        _subtitle.Text = (string.IsNullOrEmpty(container) ? string.Empty : container + " · ")
-            + (kind.Equals("view", StringComparison.OrdinalIgnoreCase) ? "视图" : "表");
+        _subtitle.Text = ComposeSubtitle();
         _columns.Children.Clear();
         _ddl.Text = string.Empty;
         IsVisible = true;
@@ -328,9 +329,8 @@ internal sealed partial class ObjectPanel : Border
                 return;
             }
 
-            _subtitle.Text = (string.IsNullOrEmpty(container) ? string.Empty : container + " · ")
-                + (kind.Equals("view", StringComparison.OrdinalIgnoreCase) ? "视图" : "表")
-                + " · " + columns.Count + " 列";
+            _columnCount = columns.Count;
+            _subtitle.Text = ComposeSubtitle();
 
             foreach (var column in columns)
             {
@@ -446,6 +446,45 @@ internal sealed partial class ObjectPanel : Border
     }
 
     private void SetStatus(string message) => _subtitle.Text = message;
+
+    /// <summary>按当前对象身份重拼副标题：容器 · 类型 · N 列；容器为空时省略容器段。</summary>
+    private string ComposeSubtitle()
+    {
+        var kindLabel = _kind.Equals("view", StringComparison.OrdinalIgnoreCase)
+            ? Ui.T("Object Kind View")
+            : Ui.T("Object Kind Table");
+        var parts = new List<string>();
+        if (!string.IsNullOrEmpty(_container))
+        {
+            parts.Add(_container);
+        }
+
+        parts.Add(kindLabel);
+        if (_columnCount > 0)
+        {
+            parts.Add(Ui.T("Object Columns Count", _columnCount));
+        }
+
+        return string.Join(" · ", parts);
+    }
+
+    /// <summary>切语言后无条件重设对象副标题；状态消息下次刷新自行覆盖。</summary>
+    internal void RefreshLanguage() => _subtitle.Text = ComposeSubtitle();
+
+    /// <summary>自检回读：副标题当前文案。</summary>
+    internal string SubtitleForTest => _subtitle.Text ?? string.Empty;
+
+    /// <summary>自检播种：不经过会话拉取，直接把对象身份与列数填进面板。</summary>
+    internal void SeedDetailForTest(string container, string name, string kind, int columns)
+    {
+        _container = container;
+        _name = name;
+        _kind = kind;
+        _columnCount = columns;
+        _title.Text = name;
+        _subtitle.Text = ComposeSubtitle();
+        IsVisible = true;
+    }
 
     private enum DetailTab
     {
