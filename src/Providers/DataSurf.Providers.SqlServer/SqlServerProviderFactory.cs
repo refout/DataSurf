@@ -12,6 +12,7 @@ namespace DataSurf.Providers.SqlServer;
 /// </summary>
 public sealed class SqlServerProviderFactory : RelationalProviderFactory
 {
+    /// <summary>SQL Server provider 的静态描述：标识、显示名与已声明的能力位。</summary>
     public static readonly ProviderDescriptor SqlServerDescriptor = new(
         "sqlserver",
         "SQL Server",
@@ -19,8 +20,10 @@ public sealed class SqlServerProviderFactory : RelationalProviderFactory
         Capabilities.Transactions | Capabilities.Metrics | Capabilities.SqlFacts |
         Capabilities.SchemaEdit | Capabilities.BulkWrite | Capabilities.SampleValues);
 
+    /// <inheritdoc />
     public override ProviderDescriptor Descriptor => SqlServerDescriptor;
 
+    /// <inheritdoc />
     protected override DbConnection CreateConnection(string connectionString) =>
         new SqlConnection(connectionString);
 
@@ -74,9 +77,11 @@ public sealed class SqlServerProviderFactory : RelationalProviderFactory
         return builder.ConnectionString;
     }
 
+    /// <inheritdoc />
     protected override DbConnection CreateConnection(ConnectionProfile profile) =>
         new SqlConnection(BuildConnectionString(profile));
 
+    /// <inheritdoc />
     protected override IDbSession CreateSession(DbConnection connection, bool readOnly) =>
         new SqlServerSession((SqlConnection)connection, readOnly);
 
@@ -87,6 +92,7 @@ public sealed class SqlServerProviderFactory : RelationalProviderFactory
     protected override Task EnforceReadOnlyAsync(DbConnection connection, CancellationToken cancellationToken) =>
         Task.CompletedTask;
 
+    /// <inheritdoc />
     protected override ProviderException TranslateOpen(DbException exception) =>
         exception is SqlException sql
             ? SqlServerSession.MapError(sql)
@@ -96,6 +102,7 @@ public sealed class SqlServerProviderFactory : RelationalProviderFactory
 /// <summary>目录查询语句集中在这里，契约测试直接断言文本。</summary>
 public static class SqlServerCatalogSql
 {
+    /// <summary>容器目录：排除系统与内置库后的 schema 名清单。</summary>
     public const string Containers = """
         select s.name
         from sys.schemas s
@@ -104,6 +111,7 @@ public static class SqlServerCatalogSql
         order by s.name
         """;
 
+    /// <summary>对象目录：表、视图、过程、函数、触发器、同义词，按类型与名排序。</summary>
     public const string Objects = """
         select s.name as schema_name,
                o.name as object_name,
@@ -178,6 +186,7 @@ public static class SqlServerCatalogSql
         order by c.column_id
         """;
 
+    /// <summary>索引目录：按索引名列回索引名、列、唯一性与主键标记。</summary>
     public const string Indexes = """
         select i.name,
                c.name as column_name,
@@ -197,6 +206,7 @@ public static class SqlServerCatalogSql
         order by i.name, ic.key_ordinal
         """;
 
+    /// <summary>外键目录：返回约束名、本列、被引用模式 / 表 / 列。</summary>
     public const string ForeignKeys = """
         select fk.name,
                pc.name as column_name,
@@ -237,6 +247,9 @@ public static class SqlServerCatalogSql
           and ps.index_id in (0, 1)
         """;
 
+    /// <summary>按 T-SQL 方括号规则转义标识符，内部方括号翻倍。</summary>
+    /// <param name="identifier">待转义的标识符。</param>
+    /// <returns>可拼入 SQL 文本的方括号包裹标识符。</returns>
     public static string QuoteIdentifier(string identifier) =>
         "[" + identifier.Replace("]", "]]", StringComparison.Ordinal) + "]";
 }
@@ -244,15 +257,18 @@ public static class SqlServerCatalogSql
 /// <summary>结果集到元数据的映射；测试用 DataTable 喂行，不依赖服务器。</summary>
 public static class SqlServerCatalogMap
 {
+    /// <summary>目录容器行 → 容器信息；SQL Server 中 schema 名同时作为容器名。</summary>
     public static ContainerInfo Container(DbDataReader reader)
     {
         var name = reader.GetString(0);
         return new ContainerInfo(name, name);
     }
 
+    /// <summary>对象目录行 → 元数据对象（模式、名、类型）。</summary>
     public static DbObject Object(DbDataReader reader) =>
         new(reader.GetString(0), reader.GetString(1), reader.GetString(2).ToLowerInvariant());
 
+    /// <summary>列目录行 → 列元数据；计算列与行版本类型在此归类。</summary>
     public static ColumnInfo Column(DbDataReader reader)
     {
         var typeName = reader.GetString(1);
@@ -288,6 +304,7 @@ public static class SqlServerCatalogMap
         typeName.Equals("rowversion", StringComparison.OrdinalIgnoreCase)
         || typeName.Equals("timestamp", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>外键目录行 → 外键信息（本列、被引用模式 / 表 / 列）。</summary>
     public static ForeignKeyInfo ForeignKey(DbDataReader reader) => new(
         reader.GetString(0),
         reader.GetString(1),

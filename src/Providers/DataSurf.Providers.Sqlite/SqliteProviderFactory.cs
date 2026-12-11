@@ -8,17 +8,21 @@ namespace DataSurf.Providers.Sqlite;
 /// <summary>SQLite 的 provider 入口；复用关系型公共骨架，本地文件连接直接打开。</summary>
 public sealed class SqliteProviderFactory : RelationalProviderFactory
 {
+    /// <summary>SQLite provider 的静态描述：标识、显示名与已声明的能力位。</summary>
     public static readonly ProviderDescriptor SqliteDescriptor = new(
         "sqlite",
         "SQLite",
         Capabilities.Query | Capabilities.Metadata | Capabilities.SchemaBrowse |
         Capabilities.Transactions | Capabilities.ServerEnforcedReadOnly | Capabilities.SqlFacts | Capabilities.SchemaEdit | Capabilities.BulkWrite);
 
+    /// <inheritdoc />
     public override ProviderDescriptor Descriptor => SqliteDescriptor;
 
+    /// <inheritdoc />
     protected override DbConnection CreateConnection(string connectionString) =>
         new SqliteConnection(connectionString);
 
+    /// <inheritdoc />
     protected override IDbSession CreateSession(DbConnection connection, bool readOnly) =>
         new SqliteSession((SqliteConnection)connection, readOnly);
 
@@ -32,6 +36,7 @@ public sealed class SqliteProviderFactory : RelationalProviderFactory
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
+    /// <inheritdoc />
     protected override ProviderException TranslateOpen(DbException exception) =>
         exception is SqliteException { SqliteErrorCode: 8 }
             ? new ProviderException(ProviderErrorKind.ReadOnlyViolation, "当前会话是只读的，数据库拒绝了写入", exception)

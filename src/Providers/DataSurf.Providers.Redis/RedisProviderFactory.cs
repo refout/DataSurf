@@ -8,6 +8,7 @@ namespace DataSurf.Providers.Redis;
 /// <summary>Redis 的 provider 入口；按命令清单区分只读与写入命令。</summary>
 public sealed class RedisProviderFactory : IProviderFactory
 {
+    /// <summary>Redis provider 的静态描述：标识、显示名与已声明的能力位。</summary>
     public static readonly ProviderDescriptor RedisDescriptor = new(
         "redis",
         "Redis",
@@ -21,8 +22,10 @@ public sealed class RedisProviderFactory : IProviderFactory
         "DBSIZE", "INFO"
     };
 
+    /// <inheritdoc />
     public ProviderDescriptor Descriptor => RedisDescriptor;
 
+    /// <inheritdoc />
     public async Task<IDbSession> OpenAsync(ConnectionProfile profile, CancellationToken cancellationToken)
     {
         ConfigurationOptions options;

@@ -13,6 +13,7 @@ namespace DataSurf.Providers.MySql;
 /// </summary>
 public sealed class MySqlProviderFactory : RelationalProviderFactory
 {
+    /// <summary>MySQL provider 的静态描述：标识、显示名与已声明的能力位。</summary>
     public static readonly ProviderDescriptor MySqlDescriptor = new(
         "mysql",
         "MySQL",
@@ -20,8 +21,10 @@ public sealed class MySqlProviderFactory : RelationalProviderFactory
         Capabilities.Transactions | Capabilities.Metrics | Capabilities.SqlFacts |
         Capabilities.SchemaEdit | Capabilities.BulkWrite | Capabilities.SampleValues);
 
+    /// <inheritdoc />
     public override ProviderDescriptor Descriptor => MySqlDescriptor;
 
+    /// <inheritdoc />
     protected override DbConnection CreateConnection(string connectionString) =>
         new MySqlConnection(WithPlaintextAuthFallback(connectionString));
 
@@ -88,6 +91,7 @@ public sealed class MySqlProviderFactory : RelationalProviderFactory
         return builder.ConnectionString;
     }
 
+    /// <inheritdoc />
     protected override DbConnection CreateConnection(ConnectionProfile profile) =>
         new MySqlConnection(BuildConnectionString(profile));
 
@@ -99,6 +103,7 @@ public sealed class MySqlProviderFactory : RelationalProviderFactory
         }
     }
 
+    /// <inheritdoc />
     protected override IDbSession CreateSession(DbConnection connection, bool readOnly) =>
         new MySqlSession((MySqlConnection)connection, readOnly);
 
@@ -113,6 +118,7 @@ public sealed class MySqlProviderFactory : RelationalProviderFactory
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
+    /// <inheritdoc />
     protected override ProviderException TranslateOpen(DbException exception) =>
         exception is MySqlException { InnerException: TimeoutException or SocketException }
             ? new ProviderException(ProviderErrorKind.Unreachable, "连接超时，检查地址与网络", exception)
@@ -132,6 +138,7 @@ public static class MySqlCatalogSql
         order by schema_name
         """;
 
+    /// <summary>对象目录：表、视图、例程、触发器，按类型与对象名排序。</summary>
     public const string Objects = """
         select schema_name, object_name, kind
         from (
@@ -194,18 +201,21 @@ public static class MySqlCatalogSql
         order by constraint_name, ordinal_position
         """;
 
+    /// <summary>视图定义：取 information_schema.views 的视图正文。</summary>
     public const string ViewDefinition = """
         select view_definition
         from information_schema.views
         where table_schema = @schema and table_name = @name
         """;
 
+    /// <summary>例程定义：返回例程类型与 routine_definition 正文。</summary>
     public const string RoutineDefinition = """
         select routine_type, routine_definition
         from information_schema.routines
         where routine_schema = @schema and routine_name = @name
         """;
 
+    /// <summary>触发器定义：返回触发时机、事件、对象表与动作语句。</summary>
     public const string TriggerDefinition = """
         select action_timing, event_manipulation, event_object_table, action_statement
         from information_schema.triggers
@@ -232,6 +242,9 @@ public static class MySqlCatalogSql
     public static string ShowCreateTable(string schema, string table) =>
         "show create table " + QuoteIdentifier(schema) + "." + QuoteIdentifier(table);
 
+    /// <summary>按 MySQL 反引号规则转义标识符，内部反引号翻倍。</summary>
+    /// <param name="identifier">待转义的标识符。</param>
+    /// <returns>可拼入 SQL 文本的反引号包裹标识符。</returns>
     public static string QuoteIdentifier(string identifier) =>
         "`" + identifier.Replace("`", "``", StringComparison.Ordinal) + "`";
 }
@@ -242,15 +255,18 @@ public static class MySqlCatalogSql
 /// </summary>
 public static class MySqlCatalogMap
 {
+    /// <summary>目录容器行 → 容器信息；MySQL 中 schema 名同时作为容器名。</summary>
     public static ContainerInfo Container(DbDataReader reader)
     {
         var name = reader.GetString(0);
         return new ContainerInfo(name, name);
     }
 
+    /// <summary>对象目录行 → 元数据对象（模式、名、类型）。</summary>
     public static DbObject Object(DbDataReader reader) =>
         new(reader.GetString(0), reader.GetString(1), reader.GetString(2).ToLowerInvariant());
 
+    /// <summary>列目录行 → 列元数据；生成列状态由 extra 原文解析。</summary>
     public static ColumnInfo Column(DbDataReader reader)
     {
         var (isGenerated, generatedKind) = MapGenerated(reader.IsDBNull(8) ? null : reader.GetString(8));
@@ -291,6 +307,7 @@ public static class MySqlCatalogMap
             : (false, null);
     }
 
+    /// <summary>外键目录行 → 外键信息（本列、被引用模式 / 表 / 列）。</summary>
     public static ForeignKeyInfo ForeignKey(DbDataReader reader) => new(
         reader.GetString(0),
         reader.GetString(1),
