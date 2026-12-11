@@ -589,7 +589,7 @@ internal sealed partial class ShellWindow
     }
 
     // 仅供测试/自检使用：产品代码不得调用。
-    internal TreeFilterBox? TreeFilterBoxForTest => _treeFilter;
+    internal FilterCompletionBox? TreeFilterBoxForTest => _treeFilter;
 
     // 仅供测试/自检使用：产品代码不得调用。
     internal async Task<string> Tree5bFullTextForTestAsync(string keyword)

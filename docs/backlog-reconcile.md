@@ -22,7 +22,7 @@
 | 条目 | 原状态 | 新状态 | 依据与剩余范围 |
 | --- | --- | --- | --- |
 | ARC-4 架构守卫 / 目录超标 | 已完成，可销账 | **已完成** | 三处顶层 `.cs` 计数在阈值内，ARC-4 三条已从 `dirs-allowed-over-limit.txt` 移出；全仓无悬空 using。架构守卫后续由 #242 i18n 对账守卫、#236 编码守卫延续。落点 `tests/DataSurf.Architecture.Tests/DirectorySizeGuardTests.cs:11`；台账 `remaining-work.md:18`。 |
-| D21 WHERE 字段与本地搜索框补全 | 4 完成 / 1 部分 / 1 未做 | **部分完成** | 已落地：ORDER BY 内联输入、Enter 生效、清除、逗号叠加；WHERE 内联条补全已接 `SqlInlineAssistant`（`src/DataSurf.Desktop/Schema/Editor/Table/TableDocument.cs:90-91`）。**剩余**：条件对话框无候选；结果网格本地筛选框仍只有子串过滤（见 P2-11），无候选源 / 浮层 / 断言。 |
+| D21 WHERE 字段与本地搜索框补全 | 4 完成 / 1 部分 / 1 未做 | **部分完成** | 已落地：ORDER BY 内联输入、Enter 生效、清除、逗号叠加；WHERE 内联条补全已接 `SqlInlineAssistant`（`src/DataSurf.Desktop/Schema/Editor/Table/TableDocument.cs:90-91`）。**剩余**：条件对话框无候选；结果网格本地筛选框列名前缀补全已落地（见 P2-11），但多列表达式、AND/OR 组合、会话历史与单元格值样本候选未做。 |
 | CONSOLE-FINISH（#41 收尾合并） | 功能 6/6，证据 0/33，不能销账 | **部分完成** | 六项生产代码与自检钩子齐备、非常量打点。**剩余**：`artifacts/ui-console-finish/` 入库仍仅 `console-finish-evidence.md`（`git ls-files` 实证），33 张截图与 `plan-parse.log` 全仓零命中；需重跑 `DS_UI_CONSOLEFIN=1` 出图入库，日志按路径加 `.gitignore` 例外或 `git add -f`。 |
 | THEME-EDIT 主题编辑验收链 | 代码与产物在，验收链不完整，不能全额销账 | **部分完成** | 材质策略、编辑器外观、语言事件已真实接线；`artifacts/theme-edit/` 入库 58 张 PNG。**剩余**：自检 7 条只断底板不透明；编辑器 6 项只 `count++`；语言 2 帧无文案断言；缺深色 100%（system/solid）、150/200（mica/acrylic/solid）、深色 150/200、语言同帧对照。落点 `DataSurf.Desktop.SelfChecks/Shell/ThemeEditSelfCheck.cs:61-67,180-254,297-349`。 |
 | VISUAL-AUDIT 视觉审计 | 不能销账 | **部分完成** | `ui-parity-plan.md` §5 实测列仍「待采集 / 待复测」；交互态按 §5.6 口径 PASS 18 / FAIL 0 / 未验证 9。**剩余**：DataGrip 桌面对照像素（本环境未装 DataGrip，子代理无输入注入通道）；125% 档主窗 / 设置页 / 弹窗帧；9 条指针交互态人工开窗复核。 |
@@ -58,7 +58,7 @@
 | P2-8 CONSOLE-FINISH 取证产物未入库 | 仅证据 md，33 张截图零命中 | **未开始** | 与 §2 CONSOLE-FINISH 同一项；`git ls-files artifacts/ui-console-finish` 仅 `console-finish-evidence.md`，磁盘无 console-finish PNG、无 `plan-parse.log`；现存 `*.log` 均为早年 `git add -f` 强制入库，新日志默认仍被 `.gitignore:6` 忽略。 |
 | P2-9 THEME-EDIT 断言与帧矩阵不足 | 断言缺、缺帧 | **部分完成** | 与 §2 THEME-EDIT 同一项；58 张 PNG 在，代码断言现状未变（底板不透明计数、编辑器 6 项只计数、语言帧无文案断言、缺深色/高缩放帧）。落点 `ThemeEditSelfCheck.cs:61-67,180-223,237-254,297-349`。 |
 | P2-10 语言热刷新鲜有订阅者 | 订阅点仅 1 处 | **未开始** | `LocalizationService.Instance.Changed +=` 仍仅 `Shell/Chrome/ShellWindow.I18n.cs:41` 一处；`OnLanguageChanged` 只重建工具条并刷新已开面板。**剩余**：树标题、页签标题、工具窗标题、固化列头与空态切语言后即时刷新；逐处断言。 |
-| P2-11 结果网格本地筛选框无补全 | 0 条补全断言 | **未开始** | `TableDocument.cs:39,135-140` 仍只 `TextChanged → SetFilter` 子串过滤，无候选源、无浮层、无补全断言。**剩余**：键入弹候选、Enter/Tab 接受、Esc 关闭；至少 1 条候选集断言。 |
+| P2-11 结果网格本地筛选框补全 | 0 条补全断言 | **部分完成** | `TableDocument.cs:41,137-154` 筛选框已接当前结果集列名前缀补全，复用既有 `CompletionAcceptPolicy` / `CompletionSelection` / `CompletionInsertSuffix`；Enter/Tab 接受写回、Esc 关闭保留已键入文本；0 列或单列不出浮层；6 条无头断言（候选集 / Enter / Tab / Esc / 单列 / 空结果）。**剩余**：多列表达式语法、AND/OR 组合条件、筛选框会话历史、单元格值样本候选未做；未覆盖项见 `docs/p211-grid-filter-completion.md` §5。 |
 
 ### 5. P3 台账与文档债
 
@@ -87,8 +87,8 @@
 | 判定档 | remaining-work 条目 | ui-parity-plan 缺口段 | 合计 |
 | --- | --- | --- | --- |
 | 已完成 | 7（ARC-4、P1-1、P1-2、P1-3、P1-4、P3-2、P3-3） | 0 | **7** |
-| 部分完成 | 13（D21、CONSOLE-FINISH、THEME-EDIT、VISUAL-AUDIT、P1-5、P2-2、P2-3、P2-4、P2-5、P2-6、P2-7、P2-9、P3-4） | 3（§5.2、§5.4、§5.5） | **16** |
-| 未开始 | 9（P0-1、P0-2、P2-1、P2-8、P2-10、P2-11、P3-1、P3-5、P3-6） | 2（§5.1、§5.3） | **11** |
+| 部分完成 | 14（D21、CONSOLE-FINISH、THEME-EDIT、VISUAL-AUDIT、P1-5、P2-2、P2-3、P2-4、P2-5、P2-6、P2-7、P2-9、P2-11、P3-4） | 3（§5.2、§5.4、§5.5） | **17** |
+| 未开始 | 8（P0-1、P0-2、P2-1、P2-8、P2-10、P3-1、P3-5、P3-6） | 2（§5.1、§5.3） | **10** |
 | 口径已变更 | 0 | 1（§9.4 90 档注释） | **1** |
 
 > 说明：CONSOLE-FINISH / THEME-EDIT 在 remaining-work §2 与 P2-8 / P2-9 是同一项的两处记录，上表按条目去重计数，不重复累加。

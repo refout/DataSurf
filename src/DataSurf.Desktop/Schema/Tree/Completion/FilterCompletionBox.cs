@@ -12,12 +12,12 @@ using DataSurf.Editor;
 namespace DataSurf.Desktop.Schema.Tree.Completion;
 
 /// <summary>
-/// 结构树顶部的本地过滤框：键入时按已加载对象名与历史给出补全建议，
-/// 回车 / Tab 接受，Esc 关闭；按键处置复用 <see cref="CompletionAcceptPolicy"/>，
-/// 选中移动复用 <see cref="CompletionSelection"/>，插入后缀复用 <see cref="CompletionInsertSuffix"/>，
-/// 不另起一套补全引擎。
+/// 通用单行过滤框补全：候选来源由外壳注入（结构树节点、结果网格列名等），
+/// 键入时按已键入前缀给出建议；回车 / Tab 接受，Esc 关闭且不改已输入文本。
+/// 按键处置复用 <see cref="CompletionAcceptPolicy"/>，选中移动复用 <see cref="CompletionSelection"/>，
+/// 插入后缀复用 <see cref="CompletionInsertSuffix"/>，不另起一套补全引擎。
 /// </summary>
-internal sealed class TreeFilterBox : UserControl
+internal sealed class FilterCompletionBox : UserControl
 {
     private readonly TextBox _box;
     private readonly ListBox _completionList = new();
@@ -25,7 +25,7 @@ internal sealed class TreeFilterBox : UserControl
     private bool _suppressCompletion;
     private int _prefixStart;
 
-    public TreeFilterBox(string placeholder)
+    public FilterCompletionBox(string placeholder)
     {
         _box = new TextBox
         {

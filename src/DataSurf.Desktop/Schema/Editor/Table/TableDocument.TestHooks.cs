@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using DataSurf.Abstractions;
 using DataSurf.Core.Editing;
+using DataSurf.Desktop.Schema.Tree.Completion;
 
 namespace DataSurf.Desktop.Schema.Editor.Table;
 
@@ -22,6 +23,10 @@ internal sealed partial class TableDocument : UserControl
     /// <summary>自检用：直接写入筛选词。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal void SetFilterForTest(string text) => _filter.Text = text;
+
+    /// <summary>自检回读：结果网格本地筛选框，补全浮层状态只读断言用。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal FilterCompletionBox FilterBoxForTest => _filter;
 
     /// <summary>自检用：双击第 column 列，模拟外键跳转。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
