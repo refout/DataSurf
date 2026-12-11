@@ -4,8 +4,8 @@
 
 CS1591（公共可见类型或成员缺 XML 注释）已从告警升级为编译阻断，按工程逐个加固。原则：只给缺口已清零、实测不会引入新失败的工程加固；仍有缺口的工程留在待补齐清单，不在缺口未清时硬加门禁导致 CI 红。
 
-- 已加固（CS1591 编译阻断）：`DataSurf.Abstractions`（既有模板）、`DataSurf.Core`（#247 清缺口 + 门禁批）、`DataSurf.Sql.Structure`、`DataSurf.Providers.Sql.Common`（第二批收口）、`DataSurf.Workspace`、`DataSurf.Agent`（第三批收口）。
-- 未加固：下列 8 个仍有缺口的内采工程，等补完注释后再按同一模板加固。
+- 已加固（CS1591 编译阻断）：`DataSurf.Abstractions`（既有模板）、`DataSurf.Core`（#247 清缺口 + 门禁批）、`DataSurf.Sql.Structure`、`DataSurf.Providers.Sql.Common`（第二批收口）、`DataSurf.Workspace`、`DataSurf.Agent`（第三批收口）、`DataSurf.Editor`、`DataSurf.Grid`（第四批收口）。
+- 未加固：下列 6 个仍有缺口的内采工程，等补完注释后再按同一模板加固。
 - `DataSurf`（可执行主程序）与 `DataSurf.Desktop.SelfChecks`（自检脚手架）未纳入门禁评估。
 
 ## 2. 门禁配置口径
@@ -21,7 +21,7 @@ CS1591（公共可见类型或成员缺 XML 注释）已从告警升级为编译
 - `WarningsAsErrors>CS1591`：把 CS1591 明确纳入错误集合；叠加在全局 `TreatWarningsAsErrors` 之上，不改动 `Directory.Build.props` 的既有值。
 - 不再保留 `WarningsNotAsErrors` 里的 CS1591 降级项。
 
-Abstractions 是既有模板；Core、Sql.Structure、Providers.Sql.Common、Workspace、Agent 均按同一写法对齐。
+Abstractions 是既有模板；Core、Sql.Structure、Providers.Sql.Common、Workspace、Agent、Editor、Grid 均按同一写法对齐。
 
 ## 3. 已加固工程改动
 
@@ -32,6 +32,8 @@ Abstractions 是既有模板；Core、Sql.Structure、Providers.Sql.Common、Wor
 | `DataSurf.Providers.Sql.Common` | 同模板加固 | 第二批收口 |
 | `DataSurf.Workspace` | 同模板加固 | 第三批收口 |
 | `DataSurf.Agent` | 同模板加固 | 第三批收口 |
+| `DataSurf.Editor` | 补齐 20 个公共成员中文 XML 注释；新增 doc 生成与 CS1591 纳入错误集合 | 第四批收口 |
+| `DataSurf.Grid` | 补齐 6 个公共成员中文 XML 注释；新增 doc 生成与 CS1591 纳入错误集合 | 第四批收口 |
 
 未改动：`.editorconfig`、`Directory.Build.props` 既有值、任何源码逻辑、签名与可见性。
 
@@ -49,21 +51,21 @@ Abstractions 是既有模板；Core、Sql.Structure、Providers.Sql.Common、Wor
 | `DataSurf.Providers.Sql.Common` | 收口前 64 行 / 32 成员；补注释后单独构建 0 警告 0 错误，已加固 |
 | `DataSurf.Workspace` | 收口前 66 行 / 33 成员；补注释后单独构建 0 警告 0 错误，已加固 |
 | `DataSurf.Agent` | 收口前 52 行 / 26 成员；补注释后单独构建 0 警告 0 错误，已加固 |
+| `DataSurf.Editor` | 收口前 40 行 / 20 成员；收口后 0，单独构建 0 告警 0 错误 |
+| `DataSurf.Grid` | 收口前 12 行 / 6 成员；收口后 0，单独构建 0 告警 0 错误 |
 
 ### 待补齐后再加门禁
 
 | 工程 | CS1591 日志行 | 约去重成员数 |
 | --- | --- | --- |
 | `DataSurf.Desktop` | 44 | 22 |
-| `DataSurf.Editor` | 40 | 20 |
 | `DataSurf.Providers.MySql` | 30 | 15 |
 | `DataSurf.Providers.SqlServer` | 30 | 15 |
 | `DataSurf.Providers.Postgres` | 14 | 7 |
-| `DataSurf.Grid` | 12 | 6 |
 | `DataSurf.Providers.Sqlite` | 10 | 5 |
 | `DataSurf.Providers.Redis` | 6 | 3 |
 
-> 说明：全量构建在前置工程报错时会跳过下游工程，部分工程的缺口是单独构建该工程复测得到；上表行数为本地实测口径，后续补齐时以当次构建日志为准。上表合计 186 行，约 93 个去重成员。
+> 说明：全量构建在前置工程报错时会跳过下游工程，部分工程的缺口是单独构建该工程复测得到；上表行数为本地实测口径，后续补齐时以当次构建日志为准。上表合计 134 行，约 67 个去重成员。
 
 ## 5. 反向验证记录
 
@@ -74,13 +76,15 @@ Abstractions 是既有模板；Core、Sql.Structure、Providers.Sql.Common、Wor
 - `DataSurf.Providers.Sql.Common`：同上，临时成员触发 `error CS1591`，删除后复建 0。
 - `DataSurf.Workspace`：`ApprovalChannel.TempUndocumentedProbe()` 临时成员触发 `error CS1591`，退出码 1；删除后复建 0。详见 `docs/cs1591-pass3.md`。
 - `DataSurf.Agent`：`McpEntry.TempUndocumentedProbe()` 同上，删除后复建 0。
+- `DataSurf.Editor`：`EditorState.TempUndocumentedProbe()` 临时成员触发 `error CS1591`，退出码 1；删除后复建 0。详见 `docs/cs1591-pass4.md`。
+- `DataSurf.Grid`：`GridViewport.TempUndocumentedProbe()` 同上，删除后复建 0。
 
 结论：缺注释的新增公共 API 在这些工程上都会直接编译失败，门禁生效。
 
 ## 6. 后续补齐计划
 
 1. 按上表逐工程补中文 XML 注释（口径见 `docs/comment-conventions.md` §2、§5）；补完后单独构建复测 CS1591 为 0。
-2. 达标工程再按 §2 的两行配置加固门禁；优先顺序建议：Desktop、Editor，最后各 Providers。
+2. 达标工程再按 §2 的两行配置加固门禁；优先顺序建议：Desktop，最后各 Providers。
 3. 全部工程加固后，再评估是否在 `Directory.Build.props` 统一开启 doc 生成与 CS1591 阻断；本批不动全局 props。
 
 ## 7. 自检结果

@@ -24,6 +24,7 @@ public static class SqlSnippetCatalog
         @"\$\{(\d+):([^}]*)\}",
         RegexOptions.CultureInvariant);
 
+    /// <summary>内置 SQL 模板清单。</summary>
     public static IReadOnlyList<SqlSnippet> All { get; } = new SqlSnippet[]
     {
         new("sel", "Select 查询", "select ${1:column_list}\nfrom ${2:table_name}\nwhere ${3:condition};"),
