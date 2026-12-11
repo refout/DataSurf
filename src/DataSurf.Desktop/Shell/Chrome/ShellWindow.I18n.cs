@@ -7,14 +7,25 @@ namespace DataSurf.Desktop.Shell.Chrome;
 internal sealed partial class ShellWindow
 {
 
-    /// <summary>语言切换回调：重建主菜单，并刷新已打开的历史/审计/大纲面板；状态栏瞬时消息随下次操作重写。</summary>
+    /// <summary>语言切换回调：重建主菜单，重刷空态文案、查询页签标题与面板标题；已打开面板再重载数据。</summary>
     private void OnLanguageChanged(object? sender, EventArgs e)
     {
         RebuildMainToolbar();
+        RefreshEmptyStateLanguage();
+        RefreshQueryHeadersForLanguage();
+        RefreshPanelTitlesLanguage();
         RefreshOpenPanelsForLanguage();
     }
 
-    /// <summary>已打开工具窗按新语言重载数据；标题等构造期固化的文案见报告未覆盖清单。</summary>
+    /// <summary>三工具窗标题无条件重设，未打开的面板下次露出时已是新语言。</summary>
+    private void RefreshPanelTitlesLanguage()
+    {
+        _historyPanel.RefreshLanguage();
+        _auditPanel.RefreshLanguage();
+        _outline.RefreshLanguage();
+    }
+
+    /// <summary>已打开工具窗按新语言重载数据；未打开面板不刷新列表内容。</summary>
     private void RefreshOpenPanelsForLanguage()
     {
         _status.Text = Ui.T("Ready");
@@ -32,6 +43,50 @@ internal sealed partial class ShellWindow
         if (_outline.IsOpen)
         {
             _outline.Update(_editor.Text ?? string.Empty);
+        }
+    }
+
+    /// <summary>切语言后重设空态标题、提示与新建按钮文案。</summary>
+    private void RefreshEmptyStateLanguage()
+    {
+        if (_emptyTitle is not null)
+        {
+            _emptyTitle.Text = Ui.T("Empty State Title");
+        }
+
+        if (_emptyHint is not null)
+        {
+            _emptyHint.Text = Ui.T("Empty State Hint");
+        }
+
+        if (_emptyNew is not null)
+        {
+            _emptyNew.Content = Ui.T("New Query");
+        }
+    }
+
+    /// <summary>无文件名的查询页按当前语言重拼前缀与序号；已落盘文件保留原名与页签标签。</summary>
+    private void RefreshQueryHeadersForLanguage()
+    {
+        var queryIndex = 0;
+        foreach (var doc in _docOrder)
+        {
+            if (doc is not QueryDocument query)
+            {
+                continue;
+            }
+
+            if (!string.IsNullOrEmpty(query.FilePath))
+            {
+                continue;
+            }
+
+            queryIndex++;
+            query.Title = Ui.T("Query") + " " + queryIndex;
+            if (query.HeaderText is { } label)
+            {
+                label.Text = query.Title;
+            }
         }
     }
 

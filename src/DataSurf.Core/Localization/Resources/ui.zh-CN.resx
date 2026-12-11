@@ -4512,4 +4512,19 @@
   <data name="Reset Directory">
     <value>重置</value>
   </data>
+  <data name="Empty State Title">
+    <value>没有打开的查询</value>
+  </data>
+  <data name="Empty State Hint">
+    <value>从左侧双击表看数据，或新建一个查询页</value>
+  </data>
+  <data name="New Query">
+    <value>新建查询</value>
+  </data>
+  <data name="Outline">
+    <value>大纲</value>
+  </data>
+  <data name="Outline Empty">
+    <value>编辑器里还没有语句</value>
+  </data>
 </root>

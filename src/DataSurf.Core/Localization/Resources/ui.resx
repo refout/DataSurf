@@ -4512,4 +4512,19 @@
   <data name="Reset Directory">
     <value>Reset</value>
   </data>
+  <data name="Empty State Title">
+    <value>No open query</value>
+  </data>
+  <data name="Empty State Hint">
+    <value>Double-click a table on the left to view data, or create a new query</value>
+  </data>
+  <data name="New Query">
+    <value>New Query</value>
+  </data>
+  <data name="Outline">
+    <value>Outline</value>
+  </data>
+  <data name="Outline Empty">
+    <value>No statements in the editor</value>
+  </data>
 </root>
