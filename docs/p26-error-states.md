@@ -69,8 +69,8 @@
 
 - 弹窗内联错误 `_error`：`FontSize=11`、`Foreground=Palette.Error`，初始 `IsVisible=false`（`Connections/Dialog/ConnectDialog.cs:226`）。失败详情在测试连接详情 Flyout 的 `_detailRows`（「错误」行），离屏 RTB 捕不到 Flyout 弹出体。
 - 编辑器诊断气泡：背景 `Palette.Surface`、圆角 4、1px 边框 `Palette.Error`（警告态用 `Palette.Muted`）；正文 `FormattedText` 11.5 / `Palette.Text`，操作提示行 10.5 / `Palette.Faint`；错误锯齿下划线 `Palette.Error` 1.2px，警告虚线 `Palette.Muted`（`Editors/SqlDiagnosticOverlay.cs:70,112-144`）。
-- 状态条：错误态 `_status.Foreground=Palette.Error`、`_statusDot.Fill=Palette.Error`；非错误态 `Palette.Muted` / `Palette.Success`（`Shell/Chrome/ShellWindow.Status.cs:418-422`）。
-- 输出日志失败行：`失败：<message>` 整行走正文 Muted 色，未对「失败：」前缀或整行做错误色强调。
+- 状态条：错误态 `_status.Foreground=Palette.Error`、`_statusDot.Fill=Palette.Error`；非错误态 `Palette.Muted` / `Palette.Success`。本线修复后错误态粘滞（见 §5 R1），异步就绪/刷新提示不覆盖。
+- 输出日志失败行：`失败：<message>` 整行在本线修复后走 `Palette.Error` 前景（见 §5 R2）；成功/信息行保持 `Palette.Muted`。
 
 ## 4. 与声明色对照偏差
 
@@ -88,11 +88,21 @@
 
 ## 5. 需修 / 观察项
 
-### 需修（候选，本批未改生产行为，留待裁决）
+### 已修（本线 PR，无头断言回归锁）
 
-1. **失败状态被异步就绪提示覆盖的时序窗口**：`grid-type-light-100` 帧实测执行失败后状态条回到绿色就绪提示（「已连接 · 打字即检查…」），错误文案只留在输出日志；对照同批 rel 帧与 type-dark 帧错误态保持住。建议失败态置位后不被后续会话就绪提示冲刷，或就绪提示不覆盖未消除的错误。
-2. **输出日志失败行无错误色强调**：失败行整行 Muted，错误原文在日志里不显眼；对应 P2-6 原文「原文不被吞」。建议「失败：」前缀或整行走错误前景，长消息不被截断。
-3. **弹窗失败详情仅在 Flyout**：内联错误区初始仅校验路径可见，失败详情依赖点开 Flyout；离屏 / 窄窗或 Flyout 未展开时用户看不到错误原文。是否让内联错误区常态承载失败文案，待产品裁决。
+1. **R1｜失败态被异步就绪提示冲刷 —— 已修**。原现象：`grid-type-light-100` 帧执行失败后状态条回到绿色就绪提示（「已连接 · 打字即检查…」），错误文案只留在输出日志。修法（语义化，不靠延时/忽略后到事件）：`SetStatus` 增加粘滞标记 `_statusErrorSticky`；`error=true` 置位粘滞并写 Error 前景/圆点；粘滞期间所有 `error=false` 的就绪/刷新/信息提示直接拦截，不覆盖错误文案；只有下一次主动执行成功走 `SetStatusSuccess` 解除粘滞并写就绪态。
+   - 回归断言（`tests/DataSurf.Ui.Headless.Tests/StatusStickyHeadlessTests.cs`）：
+     - `FailureStatus_SetsErrorAndSticky`：失败后状态文本=失败文案、Error 语义、粘滞为真。
+     - `ReadyEvent_AfterFailure_DoesNotOverwriteStickyError`：失败后紧接一次就绪/刷新提示，状态文本仍是失败文案、Error 与粘滞保持（R1 主回归锁）。
+     - `SuccessfulExecution_ClearsStickyError`：下一次成功执行后粘滞解除、状态回到成功/就绪文本，证明不会永久卡死。
+2. **R2｜失败行无错误色 —— 已修**。原现象：输出日志 `失败：…` 整行 Muted，错误原文不显眼。修法：`AppendOutput` 按 `失败：` 前缀分段写 `Run` 段落，失败行前景取既有 `Palette.Error` token（浅 `#C0392B` / 深 `#DB5C5C`），未新造颜色；成功/信息行仍为 `Palette.Muted`。
+   - 回归断言：
+     - `FailureRow_UsesErrorBrush_KeepsOriginalMessage`：最后一段前景画刷 `ReferenceEquals(Palette.Error)`，段落文本保留原始错误消息（未被截断/吞掉）。
+     - `SuccessRow_KeepsMutedBrush`：成功行前景不是 Error 画刷，防误伤。
+
+### 未修（R3，留待产品裁决）
+
+3. **R3｜弹窗失败详情仅在 Flyout —— 本线不动**。内联错误区初始仅校验路径可见，失败详情依赖点开 Flyout；离屏 / 窄窗或 Flyout 未展开时用户看不到错误原文。是否让内联错误区常态承载失败文案、是否补错误横幅与可点处理入口（重试 / 改连接 / 忽略），待产品设计裁决，本线只登记现状。
 
 ### 观察项
 
@@ -118,11 +128,12 @@
 - `src/DataSurf.Desktop/Connections/Dialog/ConnectDialog.TestHooks.cs`：`OpenDetailFlyoutForTest()`、`ShowInlineErrorForTest(string)`。
 - `src/DataSurf.Desktop.SelfChecks/Connections/Dlg2SelfCheck.cs`：failure 分支取 `RunTestConnectionForTestAsync()` 结果，把 `failure.Error` 写入内联错误区入帧。
 - 以上钩子均为自检 / 测试链路专用，产品代码不调用，不改变生产行为。
+- 本线 R1/R2 生产改动：`src/DataSurf.Desktop/Shell/Chrome/ShellWindow.Status.cs`（粘滞标记、`SetStatusSuccess`、失败行 Error 段落）、`src/DataSurf.Desktop/Shell/Editor/ConsoleActions.cs`（直跑 / 管道执行成功分支改走 `SetStatusSuccess`）；测试回读钩子在 `Shell/Chrome/ShellWindow.TestHooks.cs`（`StatusErrorStickyForTest`、`LastOutputBrushForTest`、`LastOutputTextForTest`、`SetStatusErrorForTest`、`SetStatusReadyForTest`、`SetStatusSuccessForTest`、`AppendOutputForTest`）。
 
 ## 8. 门禁与偏好文件校验
 
 - Release 构建：0 错误 0 警告。
-- `dotnet test` 全量：1485 通过，0 失败（合并 #277 / #278 后；Core 701 / Ui.Tests 267 / Ui.Headless 344 / Contract 50 / Architecture 12 / SqlStructure 62 / MySql 25 / SqlServer 24；较本线起步基线 1469 增 16 条，均为他线并入的无头断言）。
+- `dotnet test` 全量：1497 通过，0 失败（Core 708 / Ui.Tests 267 / Ui.Headless 349 / Contract 50 / Architecture 12 / SqlStructure 62 / MySql 25 / SqlServer 24；本线新增 5 条 R1/R2 无头断言）。
 - `dotnet format --verify-no-changes`：退出 0。
 - `pwsh tools/check-encoding.ps1`：退出 0，0 条违规。
 - 真实 `ui.json`：4668 字节，SHA256 `E4453C0EC92C6436299B6FF6A957280016AEEC1C6E131AD762FBC1748696521B`，采集前后复核未变。
