@@ -217,4 +217,3 @@ public sealed class CompletionWindowHeadlessTests
         Assert.Equal(new[] { "window", "textarea" }, report);
     }
 }
-

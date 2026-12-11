@@ -42,4 +42,3 @@ public sealed record ColumnSample(
     string? RangeLow,
     string? RangeHigh,
     IReadOnlyList<string> TopValues);
-

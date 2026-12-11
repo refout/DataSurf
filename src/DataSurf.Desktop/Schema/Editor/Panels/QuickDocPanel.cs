@@ -389,5 +389,3 @@ internal sealed class QuickDocPanel : Border
     private static string Quote(string identifier) =>
         "\"" + identifier.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
 }
-
-

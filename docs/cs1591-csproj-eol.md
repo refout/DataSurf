@@ -45,3 +45,4 @@
 
 - 归一化只做了这两个 csproj。仓库内其它文件是否还存在同类「索引存 CRLF + 被判定为 binary」的历史形态，未做全仓扫描；`tools/check-encoding.ps1` 只查 BOM 与 UTF-8，不查行尾形态。
 - 若要防复发，可在编码守卫里加一条「`.csproj` 索引行尾必须为 LF」的检查；本批未加，避免同时改工具与产物。
+- **2026-12-11 收口**：编码守卫已补行尾形态检查（CRCRLF 残缺序列、文件尾多余空行、工程文件 `git ls-files --eol` 索引 none / attr `-text` 判定），见 `docs/eol-guard.md`；上述「未做全仓 csproj 索引行尾扫描」的遗留，已由 `EOL_INDEX_NONE` / `EOL_ATTR_BINARY` 检查覆盖。

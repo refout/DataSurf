@@ -330,8 +330,3 @@ internal sealed class MetricCard : Border
         _retry.IsVisible = true;
     }
 }
-
-
-
-
-

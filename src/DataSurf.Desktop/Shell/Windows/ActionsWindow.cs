@@ -295,4 +295,3 @@ internal sealed class ActionsWindow : Window
         }
     }
 }
-

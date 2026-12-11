@@ -130,4 +130,3 @@ internal static class Program
         return failed == 0 ? 0 : 1;
     }
 }
-
