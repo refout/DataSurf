@@ -122,7 +122,55 @@
 - **括号与 `NOT` 优先级**：不支持条件分组与 `NOT` 取反优先级，左结合串联。
 - **函数与聚合**：不支持 `UPPER(...)`、`COUNT(...)`、`COALESCE(...)` 等表达式函数。
 - **DB 侧下推**：全部客户端结果集计算，SQL 不改写；不在服务端做谓词过滤。
-- **条件对话框谓词语法**：列头「编辑条件」对话框（`GridCriteriaDialog`）运算符走下拉、值框复用列名补全，本批未把谓词 / AND-OR 组合接进对话框；本批只覆盖全局筛选框。
-- **值样本补全**：不统计常见值 / 样例值，值域不出候选。
 - **引号内转义、带空格 / 带引号列名**：当前分词未处理列名本身含引号或空格的写法。
 - **日期时间分量精度**：日期 / 时间按 `DateTime` 整体比较，未对日期只比年月日、时间只比时分秒做分量口径。
+- **条件对话框 / 筛选框会话历史**：本批未挂历史浮层与历史候选补全；三期只接条件对话框谓词与值样本，会话历史仍保持未覆盖。
+
+> D21 三期收口：条件对话框谓词语法接入、值样本补全两项已从本节移除，口径见第 9 节。
+
+## 9. D21 三期：条件对话框接入表达式引擎与值样本补全（2026-12-11）
+
+### 9.1 接入方式
+
+- 列头「编辑条件」对话框（`GridCriteriaDialog`）值框既可只填值（沿用当前列与下拉运算符），也可录入完整谓词「列 运算符 值」覆盖列选择。
+- 提交后条件经共享 `ExpressionFilter`（`Parse` / `Matches`）求值，与全局筛选框同一套引擎；对话框内不另写解析逻辑。
+- 谓词形态：解析命中「列 运算符 值」时，按解析出的列名 / 运算符 / 字面量回写结果；非谓词（裸值）退回当前列 + 下拉运算符，本地条件走既有大小写不敏感包含。
+- 本地条件链 `PassesColumnConditions`：谓词走引擎 `Matches`，非谓词保留子串包含；下推 WHERE 仍按既有 `GridQueryBuilder.BuildWhere` 单条件拼接，多条件 / AND-OR 不在本批下推范围。
+
+### 9.2 值样本候选口径
+
+- **N=20**：值位候选取当前结果集该列去重值前 20 个（`SampleValueLimit = 20`）；数值 / 日期列同样字符串化后去重参与。
+- **样本非全量**：只取当前已载入结果集的前 N 个去重值，不是库内全量值枚举；超过 N 个不错、不卡，截断在第 20 个即停止。
+- **前缀过滤**：候选按值框已键入前缀大小写不敏感过滤；空结果集（0 行）时值位不出浮层。
+- **长值截断 / 写回**：候选在浮层内按宽度视觉截断（省略号），接受后写回的是完整原值，不被截断成显示串。
+- **样本列解析**：值框片段里已出现已知列名时取该列样本；否则退回对话框当前列。
+
+### 9.3 改动文件
+
+| 文件 | 改动 |
+| --- | --- |
+| `src/DataSurf.Desktop/Grid/Filtering/GridCriteriaDialog.cs` | 接 `ExpressionFilter`；值位去重样本前 20；谓词覆盖列选；`GridCriteria` 增加表达式原文 |
+| `src/DataSurf.Desktop/Schema/Tree/Completion/FilterCompletionBox.cs` | 候选长值视觉截断（省略号），写回原值不变 |
+| `src/DataSurf.Desktop/Grid/View/ResultGridView.P3.cs` | 对话框装配传入当前结果集 |
+| `src/DataSurf.Desktop/Shell/Grid/ShellWindow.P3.cs` | 本地条件回落存表达式原文 |
+| `src/DataSurf.Desktop/Grid/Filtering/ResultGridView.Filter.cs` | 按列条件谓词走共享引擎，非谓词保留子串 |
+| `tests/DataSurf.Ui.Headless.Tests/GridCriteriaCompletionHeadlessTests.cs` | 三期 6 条无头断言（含原 5 条列名补全回归） |
+
+### 9.4 三期无头断言（Headless）
+
+| # | 测试方法 | 场景 | 实测 |
+| --- | --- | --- | --- |
+| 1 | `ValueCandidates_AreDistinctSampleTopN_TruncatedAtTwenty` | 25 个不同值 | 候选 20、去重 20，恰为前 20 个 |
+| 2 | `ValueCandidates_PrefixFilterNarrowsSampleSet` | Alice / Anna / albert / Bob，前缀 `a` | 候选 albert / Alice / Anna，Bob 排除 |
+| 3 | `AcceptCandidate_WritesBackOriginal_LongValueNotTruncated` | 超长值 | 写回完整原值，未被截断成显示串 |
+| 4 | `PredicateInValueBox_OverridesSelectedColumn_EvaluatedAgainstNewColumn` | 当前列 id，录入 `name = Alice` | 列选覆盖为 name；按新列命中 Alice |
+| 5 | `EmptyResultSet_ValuePositionDoesNotOpenPopup` | 0 行结果集 | 值位不出浮层、候选 0 |
+| 6 | `SubmittedExpression_MatchesMainFilterEngine_SameRowCount` | `id > 100` 四行 | 主筛选框与按列条件同行数 2 |
+
+### 9.5 三期门禁实测（2026-12-11）
+
+- Release 构建：0 错误、0 警告。
+- `dotnet test`（Release 全量）：**1475** 通过、0 失败、0 跳过（基线 1469，加本批 6 条）。分工程：Architecture 12、Sql.Structure 62、Core 701、Contract 50、SqlServer 24、MySql 25、Ui 267、Headless 334。
+- `dotnet format --verify-no-changes`（不带 `--nologo`）：退出码 0。
+- `tools/check-encoding.ps1`（pwsh）：退出码 0，0 条违规。
+- 真实偏好文件在位复跑：`%APPDATA%\DataSurf\ui.json` 4668 B，SHA256 `E4453C0EC92C6436299B6FF6A957280016AEEC1C6E131AD762FBC1748696521B`，本批未改名、未移动、未覆盖。

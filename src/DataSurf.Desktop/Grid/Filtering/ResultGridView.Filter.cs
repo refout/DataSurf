@@ -242,10 +242,10 @@ internal sealed partial class ResultGridView
         return true;
     }
 
-    /// <summary>按列录入的包含条件逐列比对；筛选行关闭时同样不生效。</summary>
+    /// <summary>按列录入的条件逐列比对：谓词形态走共享表达式引擎，非谓词退回既有大小写不敏感包含。</summary>
     private bool PassesColumnConditions(object?[] values)
     {
-        if (!_filtersEnabled)
+        if (!_filtersEnabled || _result is null)
         {
             return true;
         }
@@ -257,7 +257,15 @@ internal sealed partial class ResultGridView
                 return false;
             }
 
-            if (!Format(values[index]).Contains(condition, StringComparison.OrdinalIgnoreCase))
+            var expression = ExpressionFilter.Parse(condition, _result.Columns);
+            if (expression.IsPredicate)
+            {
+                if (!ExpressionFilter.Matches(expression, _result.Columns, values))
+                {
+                    return false;
+                }
+            }
+            else if (!Format(values[index]).Contains(condition, StringComparison.OrdinalIgnoreCase))
             {
                 return false;
             }
