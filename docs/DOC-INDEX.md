@@ -61,7 +61,7 @@
 | `docs/p211-grid-filter-completion.md` | P2-11 结果网格本地筛选框列名补全：现状、共享补全框复用链路、6 条无头断言、门禁实测与未覆盖项（表达式语法 / AND-OR 组合 / 历史 / 值样本） | 本批网格筛选框补全结论与未覆盖项唯一归档；候选行为以代码落点 `TableDocument.cs:137-154` 与 `FilterCompletionBox.cs` 为准 | 2026-12-11 |
 | `docs/d21-condition-dialog-completion.md` | D21 条件对话框值框列名补全：复用 `FilterCompletionBox` 接第三个入口、5 条无头断言、门禁实测与未覆盖项（表达式语法 / AND-OR / 历史 / 值样本） | 本批条件对话框补全结论与未覆盖项唯一归档；候选行为以代码落点 `GridCriteriaDialog.cs` 与 `FilterCompletionBox.cs` 为准 | 2026-12-11 |
 | `docs/p29-assertions.md` | P2-9 THEME-EDIT 断言加固：底板 token ARGB 对照、编辑器六项读消费侧真实属性、语言 resx 等值，12 条无头断言；帧矩阵缺口指向采集线 | 本批断言加固结论与未覆盖项唯一归档；底板对照值以 `Palette.cs` 登记 token 为准 | 2026-12-11 |
-| `docs/test-isolation.md` | 测试偏好文件根隔离：修 `CreateDefault()` 隐式读取本机 `ui.json` 的假红灯，internal 覆盖根指向临时目录，3 条隔离断言，全仓同类存储排查清单 | 本批测试卫生改造与隔离结论唯一归档；覆盖根为 internal 接缝，默认生产行为不变 | 2026-12-11 |
+| `docs/test-isolation.md` | 测试偏好文件根隔离：修 `CreateDefault()` 隐式读取本机 `ui.json` 的假红灯，internal 覆盖根指向临时目录；第二批补 Log/CrashReporter/SessionRecovery/DiagnosticsPackage 落盘根隔离，并在真实 125% 偏好下复跑全量 1447 | 本批测试卫生改造与隔离结论唯一归档；覆盖根为 internal 接缝，默认生产行为不变 | 2026-12-11 |
 | `docs/p210-i18n-hot-refresh.md` | P2-10 语言热刷新订阅点补齐：空态三处、查询页签前缀、历史/审计/大纲三标题切语言即时刷新，3 条无头断言，附未覆盖项与依据 | 本批热刷新落点、已覆盖位置与未覆盖项唯一依据 | 2026-12-11 |
 | `docs/i18n-hardcoded-debt.md` | P2-10 遗留硬编码债：Object/QuickDoc 副标题与按钮、表文档按钮抽 resx 并随语言热刷新，10 个新键、4 条无头断言，附未覆盖项与依据 | 本批三处按钮/副标题接线落点、已覆盖位置与未覆盖项唯一依据 | 2026-12-11 |
 | `docs/p22-zoom-125.md` | P2-2 125% 缩放档证据批次：主窗真实 zoom 档 125 帧 + 7 设置页 + 2 弹窗页 RTB 1.25 帧共 10 张，实测行距/墨框、采集口径、未采集项与缺陷处置 | 本批 125% 帧清单、实测值与未覆盖项唯一归档；设置/弹窗不接 zoom 重排已裁定为设计约束（见 `zoom-percent-wiring.md`），弹窗后三页缺帧、DG 外部对照缺 | 2026-12-11 |

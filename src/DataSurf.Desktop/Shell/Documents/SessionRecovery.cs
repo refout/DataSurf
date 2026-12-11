@@ -11,10 +11,21 @@ internal sealed record RecoverySnapshot(string Title, string Text, string? FileP
 /// </summary>
 internal static class SessionRecovery
 {
-    private static string Folder => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "DataSurf",
-        "recovery");
+    private static string? _testRootOverride;
+
+    /// <summary>仅供测试覆盖恢复日志所在的数据目录；生产环境保持 <see langword="null"/>，路径解析行为不变。</summary>
+    internal static string? TestRootOverride
+    {
+        get => _testRootOverride;
+        set => _testRootOverride = value;
+    }
+
+    private static string Folder => _testRootOverride is { Length: > 0 } root
+        ? Path.Combine(root, "recovery")
+        : Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            "DataSurf",
+            "recovery");
 
     private static string FilePath => Path.Combine(Folder, "last-query.json");
 
