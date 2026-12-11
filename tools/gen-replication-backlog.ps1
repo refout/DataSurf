@@ -1,4 +1,19 @@
-﻿param(
+﻿﻿<#
+.SYNOPSIS
+    【已停用，2026-12-11】本脚本不再生成 docs/replication-backlog.md，禁止执行。
+
+.DESCRIPTION
+    停用原因（对账依据见 docs/remaining-work.md P3-1、docs/backlog-reconcile.md P3-1）：
+      1. 依赖的缺口计划文件已归档到 docs/archive/datagrip-gap-plan.md，本脚本仍按旧根目录名
+         docs/datagrip-gap-plan.md 读取，启动即找不到源文件；
+      2. 现行覆盖台账明细为四列格式（| id | 部分：描述 | 证据 | — |），脚本三列状态正则匹配不到
+         任何行，且现行台账部分 / 未实现均为 0；
+      3. 脚本行为是整份覆写台账 §1–§6 的旧版「待派」骨架（旧批次、旧队列条数），一旦执行会冲掉
+         现行手工维护章节。
+    台账现状：docs/replication-backlog.md 全文手工维护，不设脚本生成段；条目增减直接改正文。
+    本文件仅作历史追溯保留。后续如需重建生成器，须按现行台账结构重新设计，不得直接恢复本脚本。
+#>
+param(
     [string]$RepoPath = ".",
     [string]$OutFile = "docs/replication-backlog.md"
 )
