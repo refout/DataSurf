@@ -14,7 +14,19 @@ internal sealed partial class ShellWindow
         RefreshEmptyStateLanguage();
         RefreshQueryHeadersForLanguage();
         RefreshPanelTitlesLanguage();
+        RefreshObjectAndDocumentsLanguage();
         RefreshOpenPanelsForLanguage();
+    }
+
+    /// <summary>对象详情、快速文档与已打开表文档按新语言重刷副标题与按钮文案；未打开面板下次露出即新语言。</summary>
+    private void RefreshObjectAndDocumentsLanguage()
+    {
+        _objectPanel.RefreshLanguage();
+        _quickDoc.RefreshLanguage();
+        foreach (var document in _tableDocs)
+        {
+            document.RefreshLanguage();
+        }
     }
 
     /// <summary>三工具窗标题无条件重设，未打开的面板下次露出时已是新语言。</summary>

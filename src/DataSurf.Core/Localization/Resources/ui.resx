@@ -4527,4 +4527,34 @@
   <data name="Outline Empty">
     <value>No statements in the editor</value>
   </data>
+  <data name="Object Kind Table">
+    <value>Table</value>
+  </data>
+  <data name="Object Kind View">
+    <value>View</value>
+  </data>
+  <data name="Object Columns Count">
+    <value>{0} columns</value>
+  </data>
+  <data name="Column Label">
+    <value>Column</value>
+  </data>
+  <data name="Object Default Container">
+    <value>default</value>
+  </data>
+  <data name="QuickDoc Definition">
+    <value>Full definition</value>
+  </data>
+  <data name="QuickDoc Copy Qualified">
+    <value>Copy qualified name</value>
+  </data>
+  <data name="QuickDoc Show More">
+    <value>Show all (+{0})</value>
+  </data>
+  <data name="Discard">
+    <value>Discard</value>
+  </data>
+  <data name="View SQL">
+    <value>View SQL</value>
+  </data>
 </root>

@@ -228,4 +228,30 @@ internal sealed partial class ShellWindow : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool SwitcherOpenForTest => _switcher.IsOpen;
 
+    /// <summary>自检播种：往对象详情面板填对象身份，不经会话拉取。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SeedObjectDetailForTest(string container, string name, string kind, int columns)
+        => _objectPanel.SeedDetailForTest(container, name, kind, columns);
+
+    /// <summary>自检回读：对象详情副标题当前文案。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string ObjectPanelSubtitleForTest => _objectPanel.SubtitleForTest;
+
+    /// <summary>自检播种：往快速文档浮层填对象身份，不经会话拉取。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void SeedQuickDocForTest(string container, string name, string kind, string? columnName)
+        => _quickDoc.SeedDetailForTest(container, name, kind, columnName);
+
+    /// <summary>自检回读：快速文档副标题当前文案。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string QuickDocSubtitleForTest => _quickDoc.SubtitleForTest;
+
+    /// <summary>自检回读：快速文档“完整定义”按钮文案。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string QuickDocDefinitionButtonForTest => _quickDoc.DefinitionButtonForTest;
+
+    /// <summary>自检回读：快速文档“复制限定名”按钮文案。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal string QuickDocCopyQualifiedButtonForTest => _quickDoc.CopyQualifiedButtonForTest;
+
 }

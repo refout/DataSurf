@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using DataSurf.Abstractions;
 using DataSurf.Core.Editing;
+using DataSurf.Desktop.Localization;
 using DataSurf.Desktop.Schema.Tree.Completion;
 
 namespace DataSurf.Desktop.Schema.Editor.Table;
@@ -51,5 +52,30 @@ internal sealed partial class TableDocument : UserControl
 
     // 仅供测试/自检使用：产品代码不得调用。
     internal IReadOnlyList<ForeignKeyInfo> ForeignKeysForTest => _foreignKeys;
+
+    /// <summary>切语言后无条件重设数据操作与事务按钮文案。</summary>
+    internal void RefreshLanguage()
+    {
+        _showSql.Content = Ui.T("View SQL");
+        _commitEdit.Content = Ui.T("Commit");
+        _discardEdit.Content = Ui.T("Discard");
+        _txCommit.Content = Ui.T("Commit Transaction");
+        _txRollback.Content = Ui.T("Rollback Transaction");
+    }
+
+    /// <summary>自检回读：查看 SQL 按钮文案。</summary>
+    internal string ViewSqlButtonForTest => _showSql.Content?.ToString() ?? string.Empty;
+
+    /// <summary>自检回读：提交按钮文案。</summary>
+    internal string CommitButtonForTest => _commitEdit.Content?.ToString() ?? string.Empty;
+
+    /// <summary>自检回读：放弃按钮文案。</summary>
+    internal string DiscardButtonForTest => _discardEdit.Content?.ToString() ?? string.Empty;
+
+    /// <summary>自检回读：提交事务按钮文案。</summary>
+    internal string CommitTxButtonForTest => _txCommit.Content?.ToString() ?? string.Empty;
+
+    /// <summary>自检回读：回滚事务按钮文案。</summary>
+    internal string RollbackTxButtonForTest => _txRollback.Content?.ToString() ?? string.Empty;
 
 }

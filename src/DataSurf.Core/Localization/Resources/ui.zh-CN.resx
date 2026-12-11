@@ -4527,4 +4527,34 @@
   <data name="Outline Empty">
     <value>编辑器里还没有语句</value>
   </data>
+  <data name="Object Kind Table">
+    <value>表</value>
+  </data>
+  <data name="Object Kind View">
+    <value>视图</value>
+  </data>
+  <data name="Object Columns Count">
+    <value>{0} 列</value>
+  </data>
+  <data name="Column Label">
+    <value>列</value>
+  </data>
+  <data name="Object Default Container">
+    <value>默认</value>
+  </data>
+  <data name="QuickDoc Definition">
+    <value>完整定义</value>
+  </data>
+  <data name="QuickDoc Copy Qualified">
+    <value>复制限定名</value>
+  </data>
+  <data name="QuickDoc Show More">
+    <value>查看全部（+{0}）</value>
+  </data>
+  <data name="Discard">
+    <value>放弃</value>
+  </data>
+  <data name="View SQL">
+    <value>查看 SQL</value>
+  </data>
 </root>
