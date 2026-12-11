@@ -5,8 +5,7 @@ namespace DataSurf.Desktop.Schema.Ddl;
 
 /// <summary>
 /// 模型生命周期命令：按内省级别重新抓取快照、遗忘内存模型。
-/// 取数深度由 <see cref="SchemaSnapshot.LoadAsync(IDbSession, string, IntrospectionLevel, int, CancellationToken)"/>
-/// 按级别分支：Level1 只取对象名，Level2 追加列，Level3 再追加索引与外键。
+/// 取数深度由 SchemaSnapshot.LoadAsync 按级别分支：Level1 只取对象名，Level2 追加列，Level3 再追加索引与外键。
 /// </summary>
 internal static class ModelLifecycleCommands
 {

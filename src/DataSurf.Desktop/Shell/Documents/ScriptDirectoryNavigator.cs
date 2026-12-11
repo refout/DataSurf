@@ -8,8 +8,13 @@ namespace DataSurf.Desktop.Shell.Documents;
 /// <summary>脚本目录分组：聚合器、提取器、通用。</summary>
 public enum ScriptScriptKind
 {
+    /// <summary>聚合器脚本：按维度汇总、分组统计类动作。</summary>
     Aggregator,
+
+    /// <summary>提取器脚本：拆列、抽取、逆透视类动作。</summary>
     Extractor,
+
+    /// <summary>通用脚本：其余连接级与表节点动作。</summary>
     General,
 }
 
