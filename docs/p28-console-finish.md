@@ -1,7 +1,7 @@
 # P2-8 CONSOLE-FINISH 取证产物入库收口
 
 - 关联：旧台账 #41 收尾合并；对账条目 P2-8、CONSOLE-FINISH（`docs/backlog-reconcile.md` §一/§4）。
-- 基线：`origin/main` = `1ad7327`；工作树 `DataSurf-wt2/p28-console-finish`；分支 `evidence/p28-console-finish`。
+- 基线：`origin/main` = `1ad7327`；合并上游 `0a8d58b`（#269 测试偏好隔离）；工作树 `DataSurf-wt2/p28-console-finish`；分支 `evidence/p28-console-finish`。
 - 取证目录：`artifacts/ui-console-finish/`。
 
 ## 1. 结论先行
@@ -88,9 +88,9 @@ CONSOLEFIN plan_tree=17 compare_contrast=5.13 history_clear=1 rerun=1 star_expan
 - 临时造 `src/_probe/bin`、`src/_probe/obj`：`git check-ignore` 分别命中 `.gitignore:1 bin/`、`.gitignore:2 obj/`，仍被忽略。
 - 探针文件与目录已删除，未入库。
 
-## 5. 本地基线观察（与本批改动无关，未改测试）
+## 5. 本地基线观察（与本批改动无关）
 
-全量测试基线在本机受共享持久化设置文件污染：`%APPDATA%\DataSurf\ui.json` 被前序 125% 取证写成 `zoomPercent=125`，导致 `AppearanceZoomHeadlessTests.ZoomDropdownListsFourLevelsInOrderAndWritesDraft` 断默认选中索引失败（Expected 1 / Actual 2）。临时移开该文件后单测通过；CI 环境无此持久化文件，不受影响。该隔离缺口属测试自身问题，不在 P2-8 范围内，本批未修改测试代码。
+全量测试在本机曾受共享持久化设置文件污染：`%APPDATA%\DataSurf\ui.json` 被前序 125% 取证写成 `zoomPercent=125`，导致 `AppearanceZoomHeadlessTests.ZoomDropdownListsFourLevelsInOrderAndWritesDraft` 断默认选中索引失败（Expected 1 / Actual 2）。该隐式依赖已由 #269 在测试侧隔离：`UiSettings.TestAppDataRootOverride` 指向临时根（`docs/test-isolation.md`），无头用例不再读本机真实偏好文件。真实 `ui.json` 已从备份还原（4668 B，`zoomPercent=125`），本轮不改名、不移动、不覆盖。
 
 ## 6. 边界与未改项
 
