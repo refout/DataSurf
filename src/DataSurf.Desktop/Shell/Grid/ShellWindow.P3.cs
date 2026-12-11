@@ -105,7 +105,7 @@ internal sealed partial class ShellWindow
         var index = grid.ColumnIndexByName(criteria.Column);
         if (index >= 0)
         {
-            grid.SetColumnCondition(index, criteria.Value);
+            grid.SetColumnCondition(index, criteria.Expression);
         }
     }
 

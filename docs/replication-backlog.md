@@ -79,7 +79,7 @@
 | --- | --- | --- | --- |
 | D19 | 排序标记四态：未排序上下双箭头 / 升 / 降 / 带级别；2026-12-08 实拍改口径——单键只画箭头、无数字，键数 ≥ 2 才 `∧ 1` / `∧ 2`，数字紧贴箭头右侧、同字号 | `ResultGridView.Rendering.cs` + `Core/Results/GridParity/SortOrderList.cs` | 已合并 #102；编号规则改 #119 |
 | D20 | 列头拆两热区：列名区选列、图标区裸点排序、Alt+点图标叠加 | `ResultGridView.HeaderGesture.cs`、`Core/Results/GridParity/HeaderGesture.cs` | 已合并 #102 |
-| D21 | ORDER BY 条内联输入（不写 `ORDER BY` 关键字）+ Enter 生效 + 清除；叠加排序用逗号分隔列名 | 结果视图 ORDER BY 条 | 已合并 #106；#155 接 WHERE 条补全；#257 落地结果网格本地筛选框补全（P2-11）；条件对话框值框列名补全本批落地（`GridCriteriaDialog.cs`，复用 `FilterCompletionBox`，5 条无头断言）；剩余表达式语法 / AND-OR 组合 / 会话历史 / 值样本候选 |
+| D21 | ORDER BY 条内联输入（不写 `ORDER BY` 关键字）+ Enter 生效 + 清除；叠加排序用逗号分隔列名 | 结果视图 ORDER BY 条 | 已合并 #106；#155 接 WHERE 条补全；#257 落地结果网格本地筛选框补全（P2-11）；条件对话框值框列名补全落地（`GridCriteriaDialog.cs`，复用 `FilterCompletionBox`，5 条无头断言）；D21 二期全局谓词「列 运算符 值」+ AND/OR；三期条件对话框接谓词引擎与值样本前 20（6 条断言）；剩余会话历史、对话框 AND/OR 多条件拼接与列名下拉 |
 | D22 | `Alt+↓` 打开筛选历史；容量取设置项「筛选历史大小」（默认 10）；2026-12-08 实拍：单条即完整条件串、无表头无图标、空态「没有数据」 | 筛选浮层 + `UiSettings` | 已合并 #106；浮层形态 #118 |
 | D23 | 分页位置四选（网格底部 / 左下角 / 右下角浮动 / 数据编辑器工具栏）；每页预设 1 / 4 / 10 / 100 / 500 / 1,000 / All / Custom…；底部 `Change Default: 500`；2026-12-08 实拍显示串为 `网格底部(浮动)`（slug `gridBottom`），右下角常显 `N 行 ▾ ⋮` 药丸；分页动作按官方键补齐（开关 / 首末上下 / Reload / 改页大小） | 分页线 + `UiSettings` + `Grid/Paging/GridPagingBar.cs` | 已合并 #107（默认每页 100→500）、#121 显示串、#123 药丸、#128 分页动作 |
 | D24 | 布尔「文本」模式真值白点区分 `true` / `false`；编辑期 Space 切换与 `f`/`t`/`d`/`n` 作弊键；`g`/`c` 按生成列状态生效 | 网格编辑器线 + `Core/Editing/ColumnEditPolicy` | 已合并 #105；g/c 建模已合并 #115 |
