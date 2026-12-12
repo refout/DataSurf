@@ -117,11 +117,11 @@ EXIT=1
 
 | 轮次 | 场景 | CI run | 结论 |
 | --- | --- | --- | --- |
-| 1 | 基线外新漂移（行号守卫） | 待回填 | 待回填 |
-| 2 | §6.8 常量违规（parity 守卫） | 待回填 | 待回填 |
-| 3 | 两处还原后 | 待回填 | 待回填 |
+| 1 | 基线外新漂移（行号守卫） | [49003854646](https://github.com/refout/DataSurf/actions/runs/49003854646) | 红：`[guard] 行号引用漂移` 步 failure，`[guard] §6.8 常量基线对齐` 步 success；Strict 下 `NewDrift 1`（MissingFile 1），退出 1 |
+| 2 | §6.8 常量违规（parity 守卫） | [49004156986](https://github.com/refout/DataSurf/actions/runs/49004156986) | 红：`[guard] §6.8 常量基线对齐` 步 failure，行号步按序 skipped；28 项中 1 项 FAIL（期望 17 / 实读 16），退出 1 |
+| 3 | 两处还原后 | [49004484089](https://github.com/refout/DataSurf/actions/runs/49004484089) | 绿：两个守卫步均 success；parity `28/28 PASS，差异 0`，行号 `NewDrift 0`，退出 0 |
 
-> 本节 run URL 与结论在 PR 推送后的实际 CI 轮次回填；本地两次反向验证见 7.1、7.2。
+> 本地两次反向验证见 7.1、7.2；上表为 PR 分支上实际 CI 轮次结论。临时探针与 parity 临时期望均未保留进最终提交。
 
 ## 8. 未覆盖项
 
