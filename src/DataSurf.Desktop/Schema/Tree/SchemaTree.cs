@@ -3,6 +3,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using DataSurf.Abstractions;
+using DataSurf.Core;
 using DataSurf.Core.Settings;
 
 namespace DataSurf.Desktop.Schema.Tree;
@@ -60,6 +61,7 @@ internal sealed partial class SchemaTree
     private readonly Func<SavedConnection, Task>? _chooseSchemas;
     private readonly Func<SavedConnection, Task>? _chooseDatabases;
     private readonly Func<SavedConnection, (int Shown, int Total)?>? _databaseFilterSummary;
+    private readonly Func<SchemaSnapshot?>? _snapshotResolver;
     private readonly Dictionary<TreeViewItem, FilterBadge> _filterBadges = new();
 
     private sealed record FilterBadge(Button Anchor, TextBlock Badge);
@@ -135,7 +137,8 @@ internal sealed partial class SchemaTree
         Action<string>? openDdlInConsole = null,
         Func<SavedConnection, Task>? deactivateConnection = null,
         Func<SavedConnection, Task>? reactivateConnection = null,
-        Func<SavedConnection, (int Shown, int Total)?>? databaseFilterSummary = null)
+        Func<SavedConnection, (int Shown, int Total)?>? databaseFilterSummary = null,
+        Func<SchemaSnapshot?>? snapshotResolver = null)
     {
         _report = report;
         _openTable = openTable;
@@ -179,6 +182,7 @@ internal sealed partial class SchemaTree
         _openDdlInConsole = openDdlInConsole;
         _deactivateConnection = deactivateConnection;
         _reactivateConnection = reactivateConnection;
+        _snapshotResolver = snapshotResolver;
 
         // TreeView 默认不可聚焦；工具窗激活与键盘导航都需要树本身能接焦点。
         _view.Focusable = true;

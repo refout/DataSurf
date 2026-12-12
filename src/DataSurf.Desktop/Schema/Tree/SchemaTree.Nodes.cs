@@ -641,19 +641,28 @@ internal sealed partial class SchemaTree
         DbObject item,
         TreeViewItem objectNode)
     {
+        var snapshot = _snapshotResolver?.Invoke();
+
         IReadOnlyList<ColumnInfo> columns;
-        try
+        if (snapshot?.ColumnDetails.TryGetValue(item.Name, out var snapshotColumns) == true)
         {
-            columns = await session.GetColumnsAsync(container.Name, item.Name, CancellationToken.None);
+            columns = snapshotColumns;
         }
-        catch (ProviderException ex)
+        else
         {
-            objectNode.Items.Clear();
-            objectNode.Items.Add(FailureNode(
-                objectNode,
-                "读取失败：" + ex.Message,
-                () => SafeLoadObjectChildrenAsync(session, container, item, objectNode)));
-            return;
+            try
+            {
+                columns = await session.GetColumnsAsync(container.Name, item.Name, CancellationToken.None);
+            }
+            catch (ProviderException ex)
+            {
+                objectNode.Items.Clear();
+                objectNode.Items.Add(FailureNode(
+                    objectNode,
+                    "读取失败：" + ex.Message,
+                    () => SafeLoadObjectChildrenAsync(session, container, item, objectNode)));
+                return;
+            }
         }
 
         objectNode.Items.Clear();
@@ -687,13 +696,20 @@ internal sealed partial class SchemaTree
         }
 
         IReadOnlyList<ForeignKeyInfo> foreignKeys;
-        try
+        if (snapshot?.ForeignKeyDetails.TryGetValue(item.Name, out var snapshotForeignKeys) == true)
         {
-            foreignKeys = await session.GetForeignKeysAsync(container.Name, item.Name, CancellationToken.None);
+            foreignKeys = snapshotForeignKeys;
         }
-        catch (ProviderException)
+        else
         {
-            foreignKeys = Array.Empty<ForeignKeyInfo>();
+            try
+            {
+                foreignKeys = await session.GetForeignKeysAsync(container.Name, item.Name, CancellationToken.None);
+            }
+            catch (ProviderException)
+            {
+                foreignKeys = Array.Empty<ForeignKeyInfo>();
+            }
         }
 
         if (foreignKeys.Count > 0)
@@ -711,13 +727,20 @@ internal sealed partial class SchemaTree
         }
 
         IReadOnlyList<IndexInfo> indexes;
-        try
+        if (snapshot?.IndexDetails.TryGetValue(item.Name, out var snapshotIndexes) == true)
         {
-            indexes = await session.GetIndexesAsync(container.Name, item.Name, CancellationToken.None);
+            indexes = snapshotIndexes;
         }
-        catch (ProviderException)
+        else
         {
-            indexes = Array.Empty<IndexInfo>();
+            try
+            {
+                indexes = await session.GetIndexesAsync(container.Name, item.Name, CancellationToken.None);
+            }
+            catch (ProviderException)
+            {
+                indexes = Array.Empty<IndexInfo>();
+            }
         }
 
         if (indexes.Count > 0)

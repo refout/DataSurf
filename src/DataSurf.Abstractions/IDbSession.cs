@@ -67,6 +67,77 @@ public interface IDbSession : IAsyncDisposable
         CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<IndexInfo>>(Array.Empty<IndexInfo>());
 
+    /// <summary>
+    /// 按容器一次性批量取全部表/视图的列，按表名归集；支持批量的 provider 覆盖为单条目录查询。
+    /// 默认实现按对象逐条回退，行为与逐条调用一致，只是往返更多。
+    /// </summary>
+    async Task<IReadOnlyDictionary<string, IReadOnlyList<ColumnInfo>>> GetColumnsByContainerAsync(
+        string container,
+        CancellationToken cancellationToken)
+    {
+        var objects = await GetObjectsAsync(container, cancellationToken);
+        var map = new Dictionary<string, IReadOnlyList<ColumnInfo>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in objects)
+        {
+            if (!IsTableLike(item.Kind))
+            {
+                continue;
+            }
+
+            map[item.Name] = await GetColumnsAsync(container, item.Name, cancellationToken);
+        }
+
+        return map;
+    }
+
+    /// <summary>
+    /// 按容器一次性批量取全部表/视图的索引，按表名归集；默认实现逐条回退。
+    /// </summary>
+    async Task<IReadOnlyDictionary<string, IReadOnlyList<IndexInfo>>> GetIndexesByContainerAsync(
+        string container,
+        CancellationToken cancellationToken)
+    {
+        var objects = await GetObjectsAsync(container, cancellationToken);
+        var map = new Dictionary<string, IReadOnlyList<IndexInfo>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in objects)
+        {
+            if (!IsTableLike(item.Kind))
+            {
+                continue;
+            }
+
+            map[item.Name] = await GetIndexesAsync(container, item.Name, cancellationToken);
+        }
+
+        return map;
+    }
+
+    /// <summary>
+    /// 按容器一次性批量取全部表/视图的外键，按表名归集；默认实现逐条回退。
+    /// </summary>
+    async Task<IReadOnlyDictionary<string, IReadOnlyList<ForeignKeyInfo>>> GetForeignKeysByContainerAsync(
+        string container,
+        CancellationToken cancellationToken)
+    {
+        var objects = await GetObjectsAsync(container, cancellationToken);
+        var map = new Dictionary<string, IReadOnlyList<ForeignKeyInfo>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in objects)
+        {
+            if (!IsTableLike(item.Kind))
+            {
+                continue;
+            }
+
+            map[item.Name] = await GetForeignKeysAsync(container, item.Name, cancellationToken);
+        }
+
+        return map;
+    }
+
+    private static bool IsTableLike(string kind) =>
+        kind.Equals("table", StringComparison.OrdinalIgnoreCase)
+        || kind.Equals("view", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>探活：确认连接仍然可用。</summary>
     /// <param name="cancellationToken">取消令牌。</param>
     Task PingAsync(CancellationToken cancellationToken);
