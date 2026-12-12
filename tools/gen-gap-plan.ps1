@@ -158,5 +158,3 @@ $out = Join-Path $RepoPath 'docs\datagrip-gap-plan.md'
 "written: $out  rows=$n  c=$($c.Count)"
 $routed | Group-Object Batch | Sort-Object Name | Select-Object Name, Count | Format-Table -AutoSize
 $routed | Where-Object { $_.Batch -like 'C-UNSORTED*' } | ForEach-Object { "UNSORTED: $($_.Id)" }
-
-

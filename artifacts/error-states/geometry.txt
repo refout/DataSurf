@@ -1,0 +1,224 @@
+# geometry.txt — 原始量测坐标
+capture=offscreen-rtb
+
+[failure-light-100.png] size=996x639 group=dialog theme=light zoom=100 factor=1.0
+  sql=
+  red_pixels=243 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(17, 801, 532, 589) main=(17, 252, 580, 589, 236, 10) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(756, 801, 532, 542, 46, 11), (17, 252, 580, 589, 236, 10)]
+
+[failure-light-150.png] size=1494x958 group=dialog theme=light zoom=150 factor=1.5
+  sql=
+  red_pixels=561 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(26, 1202, 28, 885) main=(615, 743, 167, 579, 129, 413) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(82, 128, 28, 881, 47, 854), (535, 553, 43, 47, 19, 5), (615, 743, 167, 579, 129, 413), (1133, 1202, 798, 814, 70, 17), (26, 379, 869, 885, 354, 17)]
+
+[failure-light-200.png] size=1992x1278 group=dialog theme=light zoom=200 factor=2.0
+  sql=
+  red_pixels=1177 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(34, 1884, 35, 1235) main=(34, 1884, 404, 1235, 1851, 832) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(113, 138, 35, 1175, 26, 1141), (164, 762, 53, 1175, 599, 1123), (1711, 1711, 64, 64, 1, 1), (930, 976, 233, 241, 47, 9), (984, 1000, 312, 769, 17, 458), (34, 1884, 404, 1235, 1851, 832)]
+
+[failure-dark-150.png] size=1494x958 group=dialog theme=dark zoom=150 factor=1.5
+  sql=
+  red_pixels=848 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(26, 1203, 798, 885) main=(26, 379, 870, 885, 354, 16) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(1133, 1203, 798, 814, 71, 17), (80, 91, 869, 881, 12, 13), (159, 264, 869, 881, 106, 13), (26, 379, 870, 885, 354, 16)]
+
+[failure-dark-200.png] size=1992x1278 group=dialog theme=dark zoom=200 factor=2.0
+  sql=
+  red_pixels=1674 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(34, 1817, 673, 1180) main=(34, 514, 1160, 1180, 481, 21) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(1817, 1817, 673, 673, 1, 1), (1511, 1604, 1064, 1086, 94, 23), (106, 121, 1159, 1175, 16, 17), (207, 352, 1159, 1175, 146, 17), (418, 418, 1160, 1164, 1, 5), (34, 514, 1160, 1180, 481, 21)]
+
+[grid-rel-light-100.png] size=1440x900 group=grid theme=light zoom=100 factor=1.0
+  sql=select * from p26_no_such_table_xyz
+  red_pixels=533 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(12, 747, 120, 893) main=(314, 639, 120, 618, 326, 499) dot=(12, 70, 883, 893)
+  boxes(x0,x1,y0,y1,w,h)=[(314, 639, 120, 618, 326, 499), (330, 747, 610, 620, 418, 11), (12, 70, 883, 893, 59, 11)]
+
+[grid-rel-dark-100.png] size=1440x900 group=grid theme=dark zoom=100 factor=1.0
+  sql=select * from p26_no_such_table_xyz
+  red_pixels=858 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(12, 748, 107, 893) main=(314, 639, 107, 620, 326, 514) dot=(12, 70, 883, 893)
+  boxes(x0,x1,y0,y1,w,h)=[(314, 639, 107, 620, 326, 514), (330, 748, 610, 617, 419, 8), (12, 70, 883, 893, 59, 11)]
+
+[grid-type-light-100.png] size=1440x900 group=grid theme=light zoom=100 factor=1.0
+  sql=select 'abc'::integer
+  red_pixels=402 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(12, 719, 608, 895) main=(314, 719, 609, 620, 406, 12) dot=(12, 241, 884, 895)
+  boxes(x0,x1,y0,y1,w,h)=[(384, 452, 608, 618, 69, 11), (314, 719, 609, 620, 406, 12), (12, 241, 884, 895, 230, 12)]
+
+[grid-type-dark-100.png] size=1440x900 group=grid theme=dark zoom=100 factor=1.0
+  sql=select 'abc'::integer
+  red_pixels=752 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(12, 726, 111, 895) main=(352, 487, 111, 618, 136, 508) dot=(12, 241, 884, 895)
+  boxes(x0,x1,y0,y1,w,h)=[(352, 487, 111, 618, 136, 508), (314, 586, 609, 617, 273, 9), (632, 635, 610, 617, 4, 8), (330, 726, 610, 620, 397, 11), (27, 71, 884, 892, 45, 9), (12, 241, 884, 895, 230, 12)]
+
+[editor-diag-light-100.png] size=1440x900 group=editor theme=light zoom=100 factor=1.0
+  sql=select * from p26_no_such_table_xyz
+  red_pixels=341 fg=(198, 75, 62) bg=(255, 255, 255)
+  overall=(12, 614, 120, 893) main=(457, 614, 120, 166, 158, 47) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(457, 614, 120, 166, 158, 47), (12, 70, 883, 893, 59, 11)]
+
+[editor-diag-dark-100.png] size=1440x900 group=editor theme=dark zoom=100 factor=1.0
+  sql=select * from p26_no_such_table_xyz
+  red_pixels=654 fg=(188, 81, 81) bg=(25, 26, 28)
+  overall=(12, 616, 107, 893) main=(352, 616, 107, 166, 265, 60) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(352, 616, 107, 166, 265, 60), (12, 70, 883, 893, 59, 11)]
+
+[failure-mysql-light-100.png] size=996x639 group=dialog theme=light zoom=100 factor=1.0
+  sql=
+  red_pixels=274 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(17, 884, 532, 589) main=(17, 314, 580, 589, 298, 10) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(839, 884, 532, 542, 46, 11), (89, 95, 580, 587, 7, 8), (157, 206, 580, 588, 50, 9), (17, 314, 580, 589, 298, 10)]
+
+[failure-mysql-dark-100.png] size=996x639 group=dialog theme=dark zoom=100 factor=1.0
+  sql=
+  red_pixels=349 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(17, 884, 532, 589) main=(30, 314, 580, 589, 285, 10) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(839, 884, 532, 542, 46, 11), (17, 26, 580, 587, 10, 8), (89, 96, 580, 587, 8, 8), (157, 230, 580, 588, 74, 9), (30, 314, 580, 589, 285, 10)]
+
+[failure-sqlserver-light-100.png] size=996x639 group=dialog theme=light zoom=100 factor=1.0
+  sql=
+  red_pixels=74 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(17, 126, 580, 589) main=(17, 126, 580, 589, 110, 10) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(17, 126, 580, 589, 110, 10)]
+
+[failure-sqlserver-dark-100.png] size=996x639 group=dialog theme=dark zoom=100 factor=1.0
+  sql=
+  red_pixels=98 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(17, 126, 580, 589) main=(17, 126, 580, 589, 110, 10) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(17, 126, 580, 589, 110, 10)]
+
+[failure-sqlite-light-100.png] size=996x639 group=dialog theme=light zoom=100 factor=1.0
+  sql=
+  red_pixels=228 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(17, 956, 532, 588) main=(32, 233, 580, 587, 202, 8) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(911, 956, 532, 542, 46, 11), (17, 54, 580, 588, 38, 9), (32, 233, 580, 587, 202, 8)]
+
+[failure-sqlite-dark-100.png] size=996x639 group=dialog theme=dark zoom=100 factor=1.0
+  sql=
+  red_pixels=290 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(17, 956, 532, 588) main=(39, 233, 580, 587, 195, 8) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(911, 956, 532, 542, 46, 11), (17, 57, 580, 588, 41, 9), (39, 233, 580, 587, 195, 8)]
+
+[failure-redis-light-100.png] size=996x639 group=dialog theme=light zoom=100 factor=1.0
+  sql=
+  red_pixels=614 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(20, 979, 532, 589) main=(20, 979, 532, 589, 960, 58) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(20, 979, 532, 589, 960, 58)]
+
+[failure-redis-dark-100.png] size=996x639 group=dialog theme=dark zoom=100 factor=1.0
+  sql=
+  red_pixels=807 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(20, 979, 532, 589) main=(20, 979, 532, 589, 960, 58) dot=None
+  boxes(x0,x1,y0,y1,w,h)=[(20, 979, 532, 589, 960, 58)]
+
+[grid-rel-light-150.png] size=1440x900 group=grid theme=light zoom=150 factor=1.5
+  sql=select * from p26_no_such_table_xyz
+  red_pixels=536 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(12, 747, 120, 893) main=(89, 639, 120, 618, 551, 499) dot=(12, 70, 883, 893)
+  boxes(x0,x1,y0,y1,w,h)=[(89, 639, 120, 618, 551, 499), (330, 747, 610, 620, 418, 11), (12, 70, 883, 893, 59, 11)]
+
+[grid-rel-light-200.png] size=1440x900 group=grid theme=light zoom=200 factor=2.0
+  sql=select * from p26_no_such_table_xyz
+  red_pixels=539 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(12, 747, 120, 893) main=(97, 639, 120, 618, 543, 499) dot=(12, 70, 883, 893)
+  boxes(x0,x1,y0,y1,w,h)=[(97, 639, 120, 618, 543, 499), (330, 747, 610, 620, 418, 11), (12, 70, 883, 893, 59, 11)]
+
+[grid-type-light-150.png] size=1440x900 group=grid theme=light zoom=150 factor=1.5
+  sql=select 'abc'::integer
+  red_pixels=408 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(12, 719, 232, 895) main=(82, 114, 232, 892, 33, 661) dot=(12, 241, 884, 895)
+  boxes(x0,x1,y0,y1,w,h)=[(82, 114, 232, 892, 33, 661), (384, 452, 608, 618, 69, 11), (314, 719, 609, 620, 406, 12), (12, 241, 884, 895, 230, 12)]
+
+[grid-type-light-200.png] size=1440x900 group=grid theme=light zoom=200 factor=2.0
+  sql=select 'abc'::integer
+  red_pixels=408 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(12, 719, 208, 895) main=(96, 157, 208, 895, 62, 688) dot=(12, 241, 884, 895)
+  boxes(x0,x1,y0,y1,w,h)=[(96, 157, 208, 895, 62, 688), (384, 452, 608, 618, 69, 11), (314, 719, 609, 620, 406, 12), (12, 120, 885, 892, 109, 8), (38, 241, 887, 895, 204, 9)]
+
+[grid-rel-dark-150.png] size=1440x900 group=grid theme=dark zoom=150 factor=1.5
+  sql=select * from p26_no_such_table_xyz
+  red_pixels=853 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(12, 748, 107, 893) main=(314, 639, 107, 620, 326, 514) dot=(12, 70, 883, 893)
+  boxes(x0,x1,y0,y1,w,h)=[(314, 639, 107, 620, 326, 514), (330, 748, 610, 617, 419, 8), (12, 70, 883, 893, 59, 11)]
+
+[grid-rel-dark-200.png] size=1440x900 group=grid theme=dark zoom=200 factor=2.0
+  sql=select * from p26_no_such_table_xyz
+  red_pixels=860 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(12, 748, 107, 893) main=(314, 639, 107, 620, 326, 514) dot=(12, 70, 883, 893)
+  boxes(x0,x1,y0,y1,w,h)=[(314, 639, 107, 620, 326, 514), (330, 748, 610, 617, 419, 8), (12, 70, 883, 893, 59, 11)]
+
+[grid-type-dark-150.png] size=1440x900 group=grid theme=dark zoom=150 factor=1.5
+  sql=select 'abc'::integer
+  red_pixels=752 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(12, 726, 111, 895) main=(352, 487, 111, 618, 136, 508) dot=(12, 241, 884, 895)
+  boxes(x0,x1,y0,y1,w,h)=[(352, 487, 111, 618, 136, 508), (314, 586, 609, 617, 273, 9), (632, 635, 610, 617, 4, 8), (330, 726, 610, 620, 397, 11), (27, 71, 884, 892, 45, 9), (12, 241, 884, 895, 230, 12)]
+
+[grid-type-dark-200.png] size=1440x900 group=grid theme=dark zoom=200 factor=2.0
+  sql=select 'abc'::integer
+  red_pixels=753 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(12, 726, 111, 895) main=(352, 487, 111, 618, 136, 508) dot=(12, 241, 884, 895)
+  boxes(x0,x1,y0,y1,w,h)=[(352, 487, 111, 618, 136, 508), (314, 586, 609, 617, 273, 9), (632, 635, 610, 617, 4, 8), (330, 726, 610, 620, 397, 11), (27, 71, 884, 892, 45, 9), (12, 241, 884, 895, 230, 12)]
+
+[grid-rel-mysql-light-100.png] size=1440x900 group=grid theme=light zoom=100 factor=1.0
+  sql=select * from p26_no_such_table_xyz
+  red_pixels=588 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(12, 824, 120, 893) main=(314, 824, 120, 636, 511, 517) dot=(12, 70, 883, 893)
+  boxes(x0,x1,y0,y1,w,h)=[(314, 824, 120, 636, 511, 517), (12, 70, 883, 893, 59, 11)]
+
+[grid-rel-mysql-dark-100.png] size=1440x900 group=grid theme=dark zoom=100 factor=1.0
+  sql=select * from p26_no_such_table_xyz
+  red_pixels=955 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(12, 825, 107, 893) main=(352, 621, 107, 636, 270, 530) dot=(12, 70, 883, 893)
+  boxes(x0,x1,y0,y1,w,h)=[(352, 621, 107, 636, 270, 530), (314, 684, 625, 633, 371, 9), (725, 725, 626, 628, 1, 3), (330, 825, 626, 636, 496, 11), (12, 70, 883, 893, 59, 11)]
+
+[grid-type-mysql-light-100.png] size=1440x900 group=grid theme=light zoom=100 factor=1.0
+  sql=select * from p26_no_such_table_xyz where
+  red_pixels=874 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(12, 1429, 120, 893) main=(384, 614, 120, 634, 231, 515) dot=(12, 70, 883, 893)
+  boxes(x0,x1,y0,y1,w,h)=[(384, 614, 120, 634, 231, 515), (787, 796, 625, 633, 10, 9), (1130, 1134, 625, 629, 5, 5), (314, 1429, 625, 636, 1116, 12), (12, 70, 883, 893, 59, 11)]
+
+[grid-type-mysql-dark-100.png] size=1440x900 group=grid theme=dark zoom=100 factor=1.0
+  sql=select * from p26_no_such_table_xyz where
+  red_pixels=1546 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(12, 1430, 107, 893) main=(352, 669, 110, 636, 318, 527) dot=(12, 70, 883, 893)
+  boxes(x0,x1,y0,y1,w,h)=[(420, 445, 107, 633, 26, 527), (352, 669, 110, 636, 318, 527), (716, 832, 625, 633, 117, 9), (1130, 1211, 625, 633, 82, 9), (314, 1430, 625, 636, 1117, 12), (12, 70, 883, 893, 59, 11)]
+
+[grid-rel-sqlserver-light-100.png] size=1440x900 group=grid theme=light zoom=100 factor=1.0
+  sql=select * from p26_no_such_table_xyz
+  red_pixels=497 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(12, 712, 120, 893) main=(12, 712, 120, 893, 701, 774) dot=(12, 70, 883, 893)
+  boxes(x0,x1,y0,y1,w,h)=[(12, 712, 120, 893, 701, 774)]
+
+[grid-rel-sqlserver-dark-100.png] size=1440x900 group=grid theme=dark zoom=100 factor=1.0
+  sql=select * from p26_no_such_table_xyz
+  red_pixels=841 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(12, 725, 44, 893) main=(35, 677, 107, 893, 643, 787) dot=(12, 70, 883, 893)
+  boxes(x0,x1,y0,y1,w,h)=[(314, 326, 44, 633, 13, 590), (35, 677, 107, 893, 643, 787), (330, 725, 626, 636, 396, 11), (12, 29, 884, 891, 18, 8)]
+
+[grid-type-sqlserver-light-100.png] size=1440x900 group=grid theme=light zoom=100 factor=1.0
+  sql=select cast('abc' as int)
+  red_pixels=620 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(12, 937, 146, 895) main=(12, 937, 625, 895, 926, 271) dot=(12, 413, 884, 895)
+  boxes(x0,x1,y0,y1,w,h)=[(42, 44, 146, 887, 3, 742), (384, 407, 624, 892, 24, 269), (498, 522, 625, 633, 25, 9), (12, 937, 625, 895, 926, 271)]
+
+[grid-type-sqlserver-dark-100.png] size=1440x900 group=grid theme=dark zoom=100 factor=1.0
+  sql=select cast('abc' as int)
+  red_pixels=1166 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(12, 943, 44, 895) main=(35, 572, 110, 895, 538, 786) dot=(12, 413, 884, 895)
+  boxes(x0,x1,y0,y1,w,h)=[(309, 326, 44, 892, 18, 849), (35, 572, 110, 895, 538, 786), (716, 811, 625, 633, 96, 9), (330, 943, 625, 636, 614, 12), (27, 31, 884, 892, 5, 9), (12, 301, 884, 895, 290, 12)]
+
+[grid-rel-sqlite-light-100.png] size=1440x900 group=grid theme=light zoom=100 factor=1.0
+  sql=select * from p26_no_such_table_xyz
+  red_pixels=505 fg=(192, 57, 43) bg=(255, 255, 255)
+  overall=(12, 802, 624, 895) main=(314, 802, 625, 634, 489, 10) dot=(12, 304, 884, 895)
+  boxes(x0,x1,y0,y1,w,h)=[(384, 405, 624, 634, 22, 11), (611, 628, 625, 633, 18, 9), (314, 802, 625, 634, 489, 10), (27, 67, 884, 893, 41, 10), (12, 304, 884, 895, 293, 12)]
+
+[grid-rel-sqlite-dark-100.png] size=1440x900 group=grid theme=dark zoom=100 factor=1.0
+  sql=select * from p26_no_such_table_xyz
+  red_pixels=957 fg=(219, 92, 92) bg=(25, 26, 28)
+  overall=(12, 802, 107, 895) main=(352, 452, 107, 635, 101, 529) dot=(12, 304, 884, 895)
+  boxes(x0,x1,y0,y1,w,h)=[(352, 452, 107, 635, 101, 529), (561, 621, 625, 633, 61, 9), (314, 802, 625, 636, 489, 12), (27, 96, 884, 893, 70, 10), (12, 304, 884, 895, 293, 12)]

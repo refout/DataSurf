@@ -360,6 +360,18 @@ internal sealed partial class ConnectDialog : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal string? ErrorTextForTest => _error.Text;
 
+    /// <summary>自检用：展开测试连接详情 Flyout（失败时错误文案在弹窗内）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void OpenDetailFlyoutForTest() => OpenDetailFlyout();
+
+    /// <summary>自检用：把错误文案写到内联错误提示区（离屏 RTB 捕不到 Flyout 弹窗，取证用）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ShowInlineErrorForTest(string message)
+    {
+        _error.Text = message;
+        _error.IsVisible = true;
+    }
+
     /// <summary>自检用：当前属性表重复（不区分大小写）的非空键清单。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal IReadOnlyList<string> DuplicatePropertyKeysForTest() => DuplicatePropertyKeys();
@@ -443,4 +455,8 @@ internal sealed partial class ConnectDialog : Window
     /// <summary>自检用：底部完整驱动只读行文案。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal string? DriverFullRowForTest => _testDriverFull.Text;
+
+    /// <summary>自检回读：只读连接复选框字号（DIP，外壳固定常量，不挂 IDE 缩放槽）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal double ReadOnlyCheckboxFontSizeForTest => _readOnly.FontSize;
 }

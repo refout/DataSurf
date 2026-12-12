@@ -56,7 +56,7 @@ internal sealed partial class ResultGridView
         }
 
         var current = TryGetCurrentCell(out _, out var value) ? Format(value) : string.Empty;
-        var criteria = await GridCriteriaDialog.ShowAsync(owner, ColumnNameAt(column), current);
+        var criteria = await GridCriteriaDialog.ShowAsync(owner, ColumnNameAt(column), current, _result);
         if (criteria is null)
         {
             return;

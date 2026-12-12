@@ -817,6 +817,8 @@ internal sealed class PostgresSession : RelationalSession
             "28P01" or "28000" => new ProviderException(ProviderErrorKind.Authentication, exception.MessageText, exception),
             "42501" => new ProviderException(ProviderErrorKind.Permission, exception.MessageText, exception),
             "42601" or "42P01" or "42703" => new ProviderException(ProviderErrorKind.Syntax, exception.MessageText, exception),
+            // 3D000 invalid_catalog_name：指定的库不存在，归对象不存在类。
+            "3D000" => new ProviderException(ProviderErrorKind.Syntax, exception.MessageText, exception),
             "23505" or "23503" or "23502" => new ProviderException(ProviderErrorKind.Constraint, exception.MessageText, exception),
             "57014" => new ProviderException(ProviderErrorKind.Cancelled, exception.MessageText, exception),
             "25006" => new ProviderException(ProviderErrorKind.ReadOnlyViolation, exception.MessageText, exception),
@@ -831,6 +833,3 @@ internal sealed class PostgresSession : RelationalSession
         command.Parameters.Add(parameter);
     }
 }
-
-
-

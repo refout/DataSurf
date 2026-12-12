@@ -79,7 +79,7 @@
 | --- | --- | --- | --- |
 | D19 | 排序标记四态：未排序上下双箭头 / 升 / 降 / 带级别；2026-12-08 实拍改口径——单键只画箭头、无数字，键数 ≥ 2 才 `∧ 1` / `∧ 2`，数字紧贴箭头右侧、同字号 | `ResultGridView.Rendering.cs` + `Core/Results/GridParity/SortOrderList.cs` | 已合并 #102；编号规则改 #119 |
 | D20 | 列头拆两热区：列名区选列、图标区裸点排序、Alt+点图标叠加 | `ResultGridView.HeaderGesture.cs`、`Core/Results/GridParity/HeaderGesture.cs` | 已合并 #102 |
-| D21 | ORDER BY 条内联输入（不写 `ORDER BY` 关键字）+ Enter 生效 + 清除；叠加排序用逗号分隔列名 | 结果视图 ORDER BY 条 | 已合并 #106；#155 接 WHERE 条补全；结果网格本地筛选框补全未做（2026-12-09 核） |
+| D21 | ORDER BY 条内联输入（不写 `ORDER BY` 关键字）+ Enter 生效 + 清除；叠加排序用逗号分隔列名 | 结果视图 ORDER BY 条 | 已合并 #106；#155 接 WHERE 条补全；#257 落地结果网格本地筛选框补全（P2-11）；条件对话框值框列名补全落地（`GridCriteriaDialog.cs`，复用 `FilterCompletionBox`，5 条无头断言）；D21 二期全局谓词「列 运算符 值」+ AND/OR；三期条件对话框接谓词引擎与值样本前 20（6 条断言）；剩余会话历史、对话框 AND/OR 多条件拼接与列名下拉 |
 | D22 | `Alt+↓` 打开筛选历史；容量取设置项「筛选历史大小」（默认 10）；2026-12-08 实拍：单条即完整条件串、无表头无图标、空态「没有数据」 | 筛选浮层 + `UiSettings` | 已合并 #106；浮层形态 #118 |
 | D23 | 分页位置四选（网格底部 / 左下角 / 右下角浮动 / 数据编辑器工具栏）；每页预设 1 / 4 / 10 / 100 / 500 / 1,000 / All / Custom…；底部 `Change Default: 500`；2026-12-08 实拍显示串为 `网格底部(浮动)`（slug `gridBottom`），右下角常显 `N 行 ▾ ⋮` 药丸；分页动作按官方键补齐（开关 / 首末上下 / Reload / 改页大小） | 分页线 + `UiSettings` + `Grid/Paging/GridPagingBar.cs` | 已合并 #107（默认每页 100→500）、#121 显示串、#123 药丸、#128 分页动作 |
 | D24 | 布尔「文本」模式真值白点区分 `true` / `false`；编辑期 Space 切换与 `f`/`t`/`d`/`n` 作弊键；`g`/`c` 按生成列状态生效 | 网格编辑器线 + `Core/Editing/ColumnEditPolicy` | 已合并 #105；g/c 建模已合并 #115 |
@@ -108,7 +108,7 @@ D26（自定义数字格式默认值 `.` / 空 / `Infinity` / `NaN`）与实拍�
 - 台账未实现：0 条
 - 台账已实现：501 条 / 不做（边界）2365 条 = 2866 行
 - 数据库核心域：479 / 539 = 88.9%；全量 17.5%
-- 界面批次进行中：**0 条**（2026-12-09 核账结论）—— ARC-4 已完成销账；D21 剩结果网格本地筛选框补全 1 项；VISUAL-AUDIT、CONSOLE-FINISH、THEME-EDIT 功能代码均在 main，欠的是验收证据与断言，逐项拆入 `docs/remaining-work.md` P2 段；SMOKE2-FIX 已收口（#46 + 2026-12-09 整链复核，见 §9）
+- 界面批次进行中：**0 条**（2026-12-09 核账结论）—— ARC-4 已完成销账；D21 网格筛选框补全（#257）与条件对话框值框补全（本批）已落地，剩表达式语法 / AND-OR 组合 / 会话历史 / 值样本候选；VISUAL-AUDIT、CONSOLE-FINISH、THEME-EDIT 功能代码均在 main，欠的是验收证据与断言，逐项拆入 `docs/remaining-work.md` P2 段；SMOKE2-FIX 已收口（#46 + 2026-12-09 整链复核，见 §9）
 - 已合并 PR：#2–#99（#66 并入 #76 后关闭；#51–#62、#63–#99 逐条见 `gh pr list --state merged`）；2026-12-08 追加 #112–#135
 - 测试基线：1239（Arch 12 / Contract 50 / Core 671 / MySql 25 / SqlServer 22 / Sql.Structure 62 / Ui 266 / Headless 131），main `ed661788` 本机实测 0 失败、build 0 错（180 条 CS1591 既有告警）、format exit 0，整链明细见 §9
 

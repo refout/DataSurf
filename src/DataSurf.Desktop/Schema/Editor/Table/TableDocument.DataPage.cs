@@ -17,7 +17,7 @@ internal sealed partial class TableDocument
         _loadCts = new CancellationTokenSource();
         var token = _loadCts.Token;
         _stop.IsEnabled = true;
-        _summary.Text = "载入中…";
+        _summary.Text = Ui.T("Loading…");
         // 重载先丢掉上一轮的结果与列定义：不能在旧行/旧列上追加，否则第二次载入行数翻倍、列残留旧表结构。
         _lastResult = null;
         _columns = Array.Empty<ColumnInfo>();
@@ -117,7 +117,7 @@ internal sealed partial class TableDocument
         }
         catch (OperationCanceledException)
         {
-            _summary.Text = "已取消读取";
+            _summary.Text = Ui.T("Read Cancelled");
         }
         catch (ProviderException ex)
         {
@@ -159,7 +159,7 @@ internal sealed partial class TableDocument
     {
         if (_lastResult is null)
         {
-            _summary.Text = "表还没有加载";
+            _summary.Text = Ui.T("Table Not Loaded");
             _summary.Foreground = Palette.Error;
             return;
         }

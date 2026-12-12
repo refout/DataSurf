@@ -161,6 +161,13 @@ internal sealed class SqlInlineEditor : UserControl
         set => _assistant = value;
     }
 
+    /// <summary>占位提示文案；切语言后可重设。</summary>
+    public string PlaceholderText
+    {
+        get => _box.PlaceholderText ?? string.Empty;
+        set => _box.PlaceholderText = value;
+    }
+
     /// <summary>编辑器当前正文。</summary>
     public string Text
     {

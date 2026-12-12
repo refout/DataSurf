@@ -130,17 +130,11 @@ internal static class Dlg2SelfCheck
                 var success = await dialog.RunTestConnectionForTestAsync();
                 steps.Add(Step("probe", success.Ok, success.Ok ? "version=" + success.Version : "error=" + success.Error));
 
-                // 10. Test Connection 失败回显：错密码必须给出底层错误文本；SQLite 无密码概念，用空文件路径触发校验失败。
+                // 10. Test Connection 失败回显：错口令必须给出底层错误文本；SQLite 无口令概念，用不存在的目录路径触发打不开库文件的真实错误。
                 dialog.RenameForTest("dlg2-fail");
                 var failureProvider = Environment.GetEnvironmentVariable("DS_PROVIDER") ?? "postgres";
-                if (failureProvider.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
-                {
-                    dialog.FileField.Text = string.Empty;
-                }
-                else
-                {
-                    dialog.PrefillProbeForTest("10.0.0.10", "54321", "datasurf_probe", "postgres", "wrong-password-dlg2");
-                }
+                var failureConn = Environment.GetEnvironmentVariable("DS_CONN") ?? string.Empty;
+                PrefillFailureForTest(dialog, failureProvider, failureConn);
 
                 var failure = await dialog.RunTestConnectionForTestAsync();
                 steps.Add(Step("failure", !failure.Ok && !string.IsNullOrWhiteSpace(failure.Error),
@@ -211,6 +205,51 @@ internal static class Dlg2SelfCheck
 
         dialog.PrefillProbeForTest(host, port, database, user, password);
         await Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// 失败帧回填：网络方言按 DS_CONN 取主机/端口/库/用户名，口令换成错误值触发真实认证失败；
+    /// SQLite 无口令概念，用不存在的目录路径触发打不开库文件的错误；仅自检链路调用。
+    /// </summary>
+    private static void PrefillFailureForTest(ConnectDialog dialog, string provider, string connectionString)
+    {
+        if (provider.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
+        {
+            dialog.SelectProviderForTest("sqlite");
+            dialog.FileField.Text = @"C:\no_such_dir_xyz\x.db";
+            return;
+        }
+
+        var values = ParsePairs(connectionString);
+
+        if (provider.Equals("redis", StringComparison.OrdinalIgnoreCase))
+        {
+            // 探针未开口令：错口令被服务端忽略、连接可建立，复现不了认证失败；
+            // 自检帧指向关闭端口，触发真实“连不上”失败（仅自检链路专用）。
+            dialog.PrefillProfileForTest(new ConnectionProfile(provider, "dlg2-fail", "10.0.0.10:63999,password=wrong-password-dlg2"));
+            return;
+        }
+
+        var host = values.GetValueOrDefault("Host") ?? values.GetValueOrDefault("Server") ?? "10.0.0.10";
+        var port = values.GetValueOrDefault("Port") ?? DefaultPort(provider);
+        // SQL Server 的 Server=host,port 口径：端口可能在主机段逗号之后。
+        var serverHost = host;
+        var comma = host.IndexOf(',');
+        if (comma > 0)
+        {
+            serverHost = host[..comma];
+            port = host[(comma + 1)..];
+        }
+
+        var database = values.GetValueOrDefault("Database") ?? "datasurf_probe";
+        var user = values.GetValueOrDefault("Username") ?? values.GetValueOrDefault("User ID") ?? "sa";
+        var failConn = provider switch
+        {
+            "mysql" => $"Server={serverHost};Port={port};Database={database};User ID={user};Password=wrong-password-dlg2;Connection Timeout=15",
+            "sqlserver" => $"Server={serverHost},{port};Database={database};User ID={user};Password=wrong-password-dlg2;Encrypt=Optional;TrustServerCertificate=True;Connect Timeout=15",
+            _ => $"Host={serverHost};Port={port};Username={user};Password=wrong-password-dlg2;Database={database};Timeout=15",
+        };
+        dialog.PrefillProfileForTest(new ConnectionProfile(provider, "dlg2-fail", failConn));
     }
 
     private static Dictionary<string, string> ParsePairs(string connectionString)
@@ -307,16 +346,12 @@ internal static class Dlg2SelfCheck
         }
         else if (state.Equals("failure", StringComparison.OrdinalIgnoreCase))
         {
-            if (provider.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
-            {
-                dialog.FileField.Text = string.Empty;
-            }
-            else
-            {
-                dialog.PrefillProbeForTest("10.0.0.10", "54321", "datasurf_probe", "postgres", "wrong-password-dlg2");
-            }
+            PrefillFailureForTest(dialog, provider, connectionString);
 
-            await dialog.RunTestConnectionForTestAsync();
+            var failure = await dialog.RunTestConnectionForTestAsync();
+            // 取证用：离屏 RTB 捕不到 Flyout 弹窗，把错误文案写到内联错误区入帧；仅自检链路调用。
+            dialog.ShowInlineErrorForTest(failure.Error ?? "未知连接错误");
+            Console.WriteLine("DLG2 failure error=" + failure.Error);
         }
         else if (state.StartsWith("focus:", StringComparison.OrdinalIgnoreCase))
         {

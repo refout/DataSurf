@@ -1,0 +1,30 @@
+# P2-2 125% 证据几何记录（geometry.txt）
+
+口径说明：本批自检 TestHook 未暴露控件 Bounds 导出，控件逻辑坐标（at/size DIP）
+未落盘。下表只记录帧像素尺寸（光栅实测）与渲染口径；控件 at/size 不在本表伪造。
+测量脚本：`measure-zoom125.py`；行距 / 墨框高实测见 `measurements.txt`。
+
+## 帧像素尺寸（实测）
+
+| 帧 | 逻辑尺寸（DIP，自检回读/既有口径） | RTB scale | 像素尺寸 | 像素来源 |
+|----|-----------------------------------|-----------|----------|----------|
+| main-window-125.png | 1440×900（主窗 Bounds） | 1.0（真实 zoom 档 1.25 重排） | 1440×900 | 兜底主窗帧 RTB |
+| settings-appearance-125.png | 920×660（设置窗 Bounds，既有口径） | 1.25 | 1150×825 | RTB 位图放大 |
+| settings-keymap-125.png | 920×660 | 1.25 | 1150×825 | RTB 位图放大 |
+| settings-editor-125.png | 920×660 | 1.25 | 1150×825 | RTB 位图放大 |
+| settings-data-sources-125.png | 920×660 | 1.25 | 1150×825 | RTB 位图放大 |
+| settings-sql-execution-125.png | 920×660 | 1.25 | 1150×825 | RTB 位图放大 |
+| settings-grid-export-125.png | 920×660 | 1.25 | 1150×825 | RTB 位图放大 |
+| settings-diagnostics-125.png | 920×660 | 1.25 | 1150×825 | RTB 位图放大 |
+| dialog-general-125.png | 996×639（ConnectDialog Bounds） | 1.25 | 1245×799 | RTB 位图放大 |
+| dialog-options-125.png | 996×639（ConnectDialog Bounds） | 1.25 | 1245×799 | RTB 位图放大 |
+
+## 控件 Bounds（at/size DIP）——未采集
+
+- 未采集项：标签 / 输入框 / 下拉 / 按钮等控件的左上角坐标与宽高（DIP）。
+- 原因：既有自检钩子只回读窗口整体 Bounds，不回读内部控件 Bounds；RTB 渲染前
+  Measure/Arrange 的逻辑坐标未写盘。光栅上可稳测的行距、墨框高见 measurements.txt；
+  控件高 / 外框宽因背景与边框亮度接近、矩形检测不可靠，未做自动量测，亦未以
+  声明尺寸冒充实测像素。
+- 后续若要补控件级几何：需在自检 TestHook 增加控件 Bounds 回读（如遍历
+  VisualTree 记录 `Bounds`），落盘到本文件对应行。

@@ -3585,6 +3585,21 @@
   <data name="Grid Edit Criteria…">
     <value>Edit criteria…</value>
   </data>
+  <data name="Grid Criteria Add Condition">
+    <value>Add condition</value>
+  </data>
+  <data name="Grid Criteria Limit Reached">
+    <value>Maximum {0} conditions</value>
+  </data>
+  <data name="Grid Criteria Connector And">
+    <value>AND</value>
+  </data>
+  <data name="Grid Criteria Connector Or">
+    <value>OR</value>
+  </data>
+  <data name="Grid Criteria Hint">
+    <value>Enter a value to reuse the current column, or a full "column operator value" to override it. Samples are the 20 most recent distinct values in the current result set.</value>
+  </data>
   <data name="Grid Edit Ordering…">
     <value>Edit ordering…</value>
   </data>
@@ -4526,5 +4541,293 @@
   </data>
   <data name="Outline Empty">
     <value>No statements in the editor</value>
+  </data>
+  <data name="Object Kind Table">
+    <value>Table</value>
+  </data>
+  <data name="Object Kind View">
+    <value>View</value>
+  </data>
+  <data name="Object Columns Count">
+    <value>{0} columns</value>
+  </data>
+  <data name="Column Label">
+    <value>Column</value>
+  </data>
+  <data name="Object Default Container">
+    <value>default</value>
+  </data>
+  <data name="QuickDoc Definition">
+    <value>Full definition</value>
+  </data>
+  <data name="QuickDoc Copy Qualified">
+    <value>Copy qualified name</value>
+  </data>
+  <data name="QuickDoc Show More">
+    <value>Show all (+{0})</value>
+  </data>
+  <data name="Discard">
+    <value>Discard</value>
+  </data>
+  <data name="View SQL">
+    <value>View SQL</value>
+  </data>
+  <data name="Columns">
+    <value>Columns</value>
+  </data>
+  <data name="Privileges">
+    <value>Privileges</value>
+  </data>
+  <data name="Dependencies">
+    <value>Dependencies</value>
+  </data>
+  <data name="New Tab">
+    <value>New Tab</value>
+  </data>
+  <data name="Regenerate">
+    <value>Regenerate</value>
+  </data>
+  <data name="Include Schema">
+    <value>Include schema</value>
+  </data>
+  <data name="Quote Identifiers">
+    <value>Quote identifiers</value>
+  </data>
+  <data name="Include Comments">
+    <value>Include comments</value>
+  </data>
+  <data name="Include Indexes">
+    <value>Include indexes</value>
+  </data>
+  <data name="Reset Options">
+    <value>Reset options</value>
+  </data>
+  <data name="Hide Options">
+    <value>Hide options</value>
+  </data>
+  <data name="Toggle Options">
+    <value>Toggle options</value>
+  </data>
+  <data name="Definition Copied">
+    <value>Definition copied</value>
+  </data>
+  <data name="Save Definition">
+    <value>Save definition</value>
+  </data>
+  <data name="Definition Saved">
+    <value>Saved: {0}</value>
+  </data>
+  <data name="Loading Columns…">
+    <value>Loading columns…</value>
+  </data>
+  <data name="No Readable Columns">
+    <value>No readable columns</value>
+  </data>
+  <data name="Reading…">
+    <value>Reading…</value>
+  </data>
+  <data name="Definition Rebuilt">
+    <value>Rebuilt from structure; may differ from the original definition</value>
+  </data>
+  <data name="Privilege Required">
+    <value>Required: view definition privilege (SELECT on the table/view or ownership)</value>
+  </data>
+  <data name="No Table Privilege View">
+    <value>This object has no table-level privilege view.</value>
+  </data>
+  <data name="Owner">
+    <value>Owner: {0}</value>
+  </data>
+  <data name="No Explicit Grants">
+    <value>No explicit grants</value>
+  </data>
+  <data name="Grantable">
+    <value>(grantable)</value>
+  </data>
+  <data name="No Dependency View">
+    <value>This object has no dependency view.</value>
+  </data>
+  <data name="Dependency Catalog Unsupported">
+    <value>The current connection ({0}) does not support dependency catalog queries.</value>
+  </data>
+  <data name="No Dependents">
+    <value>No views or foreign keys depend on this object.</value>
+  </data>
+  <data name="Comment">
+    <value>Comment</value>
+  </data>
+  <data name="No Table Comment">
+    <value>This table and its columns have no comment.</value>
+  </data>
+  <data name="Engine No Comment">
+    <value>This engine does not provide comments.</value>
+  </data>
+  <data name="Columns Count">
+    <value>Columns · {0}</value>
+  </data>
+  <data name="No Columns Read">
+    <value>No columns read</value>
+  </data>
+  <data name="References">
+    <value>References</value>
+  </data>
+  <data name="No Foreign Keys">
+    <value>No foreign keys</value>
+  </data>
+  <data name="Column Not Found">
+    <value>Table {0} has no column {1}</value>
+  </data>
+  <data name="Constraints">
+    <value>Constraints</value>
+  </data>
+  <data name="Nullable">
+    <value>Nullable</value>
+  </data>
+  <data name="NotNull">
+    <value>Not null</value>
+  </data>
+  <data name="Primary Key">
+    <value>Primary key</value>
+  </data>
+  <data name="Default Value">
+    <value>Default {0}</value>
+  </data>
+  <data name="No Column Comment">
+    <value>This column has no comment.</value>
+  </data>
+  <data name="No Column Foreign Key">
+    <value>This column has no foreign key.</value>
+  </data>
+  <data name="Default Value Inline">
+    <value>· default {0}</value>
+  </data>
+  <data name="Where Placeholder">
+    <value>Filter condition</value>
+  </data>
+  <data name="Order Placeholder">
+    <value>Order column</value>
+  </data>
+  <data name="Reload Data">
+    <value>Reload data</value>
+  </data>
+  <data name="Stop Reading">
+    <value>Stop current read</value>
+  </data>
+  <data name="Where Order History">
+    <value>WHERE / ORDER BY history for this table</value>
+  </data>
+  <data name="Undo Cell Edits">
+    <value>Undo uncommitted cell changes</value>
+  </data>
+  <data name="Redo Cell Edits">
+    <value>Redo uncommitted cell changes</value>
+  </data>
+  <data name="Search Current Results">
+    <value>Search current results</value>
+  </data>
+  <data name="Toggle Header Filter">
+    <value>Enable/disable local header filter</value>
+  </data>
+  <data name="View Table Ddl">
+    <value>View DDL of this table</value>
+  </data>
+  <data name="View Executed Select">
+    <value>View the SELECT actually executed for this page, including filter, sort and paging</value>
+  </data>
+  <data name="Table Data Query">
+    <value>Table data query · {0}</value>
+  </data>
+  <data name="No Query Executed">
+    <value>No query executed yet</value>
+  </data>
+  <data name="Compare…">
+    <value>Compare…</value>
+  </data>
+  <data name="Compare With Other Table">
+    <value>Compare content with another table</value>
+  </data>
+  <data name="Export Excel Workbook">
+    <value>Export to Excel workbook</value>
+  </data>
+  <data name="Export Insert Statement">
+    <value>Export to INSERT statement</value>
+  </data>
+  <data name="No History Entries">
+    <value>No history entries yet</value>
+  </data>
+  <data name="All Rows">
+    <value>All rows</value>
+  </data>
+  <data name="Tx Auto">
+    <value>Tx: auto</value>
+  </data>
+  <data name="Tx Manual">
+    <value>Tx: manual</value>
+  </data>
+  <data name="Tx Tooltip">
+    <value>Click to start a transaction; in manual mode use the buttons on the right to commit or roll back</value>
+  </data>
+  <data name="Already In Manual Transaction">
+    <value>Already in a manual transaction; finish it with Commit or Roll back</value>
+  </data>
+  <data name="Transaction Started">
+    <value>Transaction started; changes are not persisted until commit</value>
+  </data>
+  <data name="Begin Transaction Failed">
+    <value>Failed to start transaction: {0}</value>
+  </data>
+  <data name="Transaction Committed">
+    <value>Transaction committed</value>
+  </data>
+  <data name="Transaction Rolled Back">
+    <value>Transaction rolled back</value>
+  </data>
+  <data name="Transaction Commit Failed">
+    <value>Commit transaction failed: {0}</value>
+  </data>
+  <data name="Transaction Rollback Failed">
+    <value>Roll back transaction failed: {0}</value>
+  </data>
+  <data name="Loading…">
+    <value>Loading…</value>
+  </data>
+  <data name="Read Cancelled">
+    <value>Read cancelled</value>
+  </data>
+  <data name="Table Not Loaded">
+    <value>Table has not been loaded yet</value>
+  </data>
+  <data name="New Table">
+    <value>New table</value>
+  </data>
+  <data name="Modify Table">
+    <value>Modify table</value>
+  </data>
+  <data name="Load Structure Failed">
+    <value>Failed to load structure: {0}</value>
+  </data>
+  <data name="ReadOnly Blocked">
+    <value>The current connection is read-only; structural changes cannot be applied.</value>
+  </data>
+  <data name="Untitled">
+    <value>(untitled)</value>
+  </data>
+  <data name="Add Object">
+    <value>Add object</value>
+  </data>
+  <data name="Revert All Changes">
+    <value>Revert all changes</value>
+  </data>
+  <data name="Apply Structure Changes">
+    <value>Apply structural changes</value>
+  </data>
+  <data name="Preview">
+    <value>Preview</value>
+  </data>
+  <data name="Toggle Preview">
+    <value>Collapse/expand preview</value>
+  </data>
+  <data name="Open In Console">
+    <value>Open in query console</value>
   </data>
 </root>

@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using DataSurf.Abstractions;
 using DataSurf.Core.Connections.Secrets;
+using DataSurf.Core.Settings;
 
 namespace DataSurf.Core.Connections;
 
@@ -42,18 +43,9 @@ public sealed class ConnectionStore
     /// <summary>当前平台凭据存储后端；供界面与命令行如实提示加密能力。</summary>
     public ISecretStore SecretStore => _secretStore;
 
-    /// <summary>解析连接数据所在的默认目录：优先 ApplicationData，取不到时退回用户主目录下的 .config。</summary>
+    /// <summary>解析连接数据所在的默认目录：优先 internal 测试覆盖，其次环境变量 <c>DS_DATASURF_DATA_ROOT</c>，取不到时退回用户主目录下的 .config。</summary>
     /// <returns>DataSurf 配置目录的完整路径。</returns>
-    public static string DefaultDirectory()
-    {
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        if (string.IsNullOrEmpty(appData))
-        {
-            appData = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".config");
-        }
-
-        return Path.Combine(appData, "DataSurf");
-    }
+    public static string DefaultDirectory() => DataSurfRoot.ResolveRoot();
 
     /// <summary>读取全部已保存连接，并补齐每条是否持有密码的标记。</summary>
     /// <returns>已保存连接列表；文件缺失或损坏时返回空列表。</returns>

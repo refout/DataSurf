@@ -17,7 +17,8 @@
 | `docs/backlog-reconcile.md` | backlog 台账对账：`remaining-work.md` 与 `ui-parity-plan.md` 待办按 main 实际完成情况逐条收口（已完成 / 部分完成 / 未开始 / 口径已变更四档判定，附 PR 号、merge SHA 或文档行号依据） | 本批台账状态收口的对账依据；条目新状态与剩余范围以本文为准，历史条目在原文档保留 | 2026-12-11 |
 | `docs/perf-baseline.md` | 性能与交付基线阈值、采集环境 | 性能报警阈值唯一依据；换机器或升级 SDK 后重采刷新 | 2026-12-07 |
 | `docs/ui-acceptance.md` | 功能交付验收台账（测试 / 真实库 / 点击路径 / 截图四样证据） | 界面与功能交付的验收依据；`dotnet test` 通过不算完成 | 2026-12-07 |
-| `docs/ui-tokens.md` | 界面颜色、字号、间距、控件高度数值与三层 token 结构；实拍实测值与主题/图标资源设计值分列并存 | **界面像素数值唯一出处**；控件里不另写裸数字；设计值不等于实拍值，冲突项待裁决 | 2026-12-08 |
+| `docs/ui-tokens.md` | 界面颜色、字号、间距、控件高度数值与三层 token 结构；实拍实测值与主题/图标资源设计值分列并存 | **界面像素数值唯一出处**；控件里不另写裸数字；设计值不等于实拍值，冲突项待裁决 | 2026-12-12 |
+| `docs/token-conflicts.md` | P2-7 token 与设计值冲突裁定：BlockGap=24、ToolbarRowHeight=32 逐项对照（旧口径 / 几何回读 / 栅格实测 / 定案值 / 依据帧 / 代码落点）、推导与未解冲突补帧需求 | 本轮间距 / 行高冲突定案唯一归档；栅格复现待补帧，现行源码落点以仓库实际位置为准 | 2026-12-12 |
 | `docs/dev-environment.md` | 本机开发环境、取证工具位置与限制 | 环境与工具位置依据；换机时重写本页 | 2026-12-03 |
 | `docs/i18n-plan.md` | 国际化基础设施规则与文案抽取排期 | i18n 底座与抽取批次依据 | 2026-12-07 |
 | `docs/datagrip-actions.txt` | DataGrip 2026.3 内置 action id 基线清单（2866 条） | `datagrip-coverage.md` 台账的基线输入，不单独判定状态 | 2026-12-05 |
@@ -47,18 +48,48 @@
 | `artifacts/evidence-debt-41/debt.md` | #41 证据债台账：未采集项的缺口、原因与补采条件 | A 类 8 项、B 类 11 项、C 类 1 项口径冲突；补采条件逐项写明 | 2026-12-10 |
 | `artifacts/worktree-audit-42/audit.md` | #42 工作树与分支只读核对：在途 / 可清 / 本地分支状态 | 只读核对，未移除或修改任何 worktree；squash 合并状态需在 GitHub 复核 | 2026-12-10 |
 | `docs/branch-cleanup-audit-20261210.md` | A 批远端历史分支只读清理前置审计：218 个远端头三桶分类（可删 / 保留 / 待人工判）、可删清单与待人工判证据 | 远端分支清理前置核对依据；本审计不删除任何分支，执行删除须另行授权 | 2026-12-10 |
+| `docs/branch-cleanup-plan.md` | 远端历史分支清理方案：235 个远端头四桶分类（可删 / 可删标注 / 人工确认 / 不删）、桶 1+2 可删清单、桶 3 人工确认清单、默认 DryRun 删除脚本用法与授权前置 | 分支清理清单与脚本口径唯一依据；本批不删除任何分支，真正执行须用户另行授权 | 2026-12-12 |
+| `docs/branch-cleanup-triaged.md` | 桶 3 四条 CLOSED 未合并分支逐条裁定：改动内容、main 等价实现证据、PR 关闭原因与替代 PR、已被替代 / 仍缺 / 不再需要结论 | 桶 3 分支取舍与清理依据；本批只读，不删分支、不改 PR | 2026-12-12 |
 | `artifacts/evidence-34-38-41-42/three-green.md` | 证据批三绿记录：构建 0 错误、格式无差异、测试免跑理由与改动范围核对 | 闸门退出码与范围核对的唯一记录；未改产品/测试/工具代码 | 2026-12-10 |
 | `docs/pixel-review-final.md` | #38 整体像素复核收官：全仓已采证据与声明值逐项对账总表（四态：一致 50 / 有差异登记 4 / 未采集 8 / 口径冲突 0）、未采集清单与冲突清单；取代 `artifacts/pixel-review-38/review.md`；U6 图标 slot 线性、U11 200% 档行高、X2 树行高文档口径、X3 网格行高语境裁定已闭环；U12 菜单浮层外延羽化带待真实屏帧；B11 网格基线、六类类型图标与四档密度已闭环，仅余 DG 2026.3 外部对照（外部不具备环境、不反推） | 本轮视觉像素对账结论与差异登记的唯一汇总；旧复核表仅作历史快照，数值以本文为准 | 2026-12-11 |
 | `docs/toolchain-encoding.md` | 工具链编码口径根治：BOM / 行尾 / UTF-8 / 二进制判定口径、校验脚本与 CI 阻断守卫、存量违规清单 | 编码与 BOM 口径唯一依据；ps1 带 BOM、其余文本无 BOM 的规则以本文为准 | 2026-12-11 |
+| `docs/eol-guard.md` | 行尾形态守卫：CRCRLF 残缺序列、文件尾多余空行、工程文件 git 二进制 / 索引判定三类规则、三次反向验证实测与存量修复清单 | 行尾形态判定口径与未覆盖项依据；脚本见 `tools/check-encoding.ps1` | 2026-12-11 |
 | `artifacts/zoom-200-iconslot/measurements.txt` | #34 后续：200% 档树行高帧（pitch 47.0px）与 90/100/150/200 树节点图标墨框、顶部工具栏固定参考带实测 | 实测像素来自 DS_UI_SHOT 渲染帧，不做套算；slot 布局盒未栅格观测，盒尺寸以代码路径与 100% 无头回读为准 | 2026-12-11 |
 | `artifacts/row-height-conflicts/measurements.txt` | X2/X3 行高口径裁定取证：树 `BaseRowHeight=24` 与网格 `RowHeight=28` 代码路径、既有回读与 2026.2 DG 历史基线出处；X2 文档错已回改，X3 语境不同、代码无真错，DG 目标 24 转 B11 挂账 | 行高口径裁定的代码行号与实测出处唯一归档；网格 100% 同框基线待 B11 批次，禁止按 24 反推代码 | 2026-12-11 |
 | `docs/i18n-key-audit.md` | i18n 中英词条全量对账：en/zh 差集、空值、resx↔g.cs 同步、引用缺失、死键、键名规范六类结果与待确认死键清单 | 词条完整性对账结论与死键待确认清单唯一依据；死键未经产品确认不得删除 | 2026-12-11 |
+| `docs/i18n-deadkeys-audit.md` | 66 个死键逐条分类审计：已被替代 38 / 真死历史残留 28 / 动态拼接 0 / 间接资源字典 0 / 测试桩工具 0，逐条依据与建议；差集、空值、中文硬编码核对结果 | 死键分类与待确认删除清单唯一归档；本批只审计不删键，清理须产品确认另开批次 | 2026-12-11 |
 | `artifacts/grid-baseline/measurements.txt` | B11 网格 100% 同框基线帧：PG 探针库 open-table 帧，数据行内高中位 28.0px / pitch 27.5px、表头回读 26.0、表头排序/漏斗字形墨框 12×8、行号数字 7×10；类型图标与密度档缺口由 `grid-density/` 续批补齐 | 本批网格基线实测值归档；声明值不填成实测值，DG 2026.3 绝对像素另挂比对批 | 2026-12-11 |
 | `artifacts/grid-density/measurements.txt` | B11 续批：类型样本表 `public.demo_event` / `public.users` 与两条投影查询帧的表头类型字形墨框（中位 5.5–6×7，声明字号 9 / 槽 12）；四档密度 24/28/32/36 行内高实测与声明差 0、单元格墨高恒 10px；采集方式 offscreen-rtb | 五类类型图标与四档密度实测值归档；槽未上漆栅格不可见，bytea 字形样本由 `grid-bytea/` 收尾批补齐，DG 2026.3 绝对像素仍挂外部对照 | 2026-12-11 |
 | `artifacts/grid-bytea/measurements.txt` | B11 收尾批：临时表 `ds_probe_bytea`（id bigint / label text / payload bytea / created_at timestamptz，2 行，采集后已 drop）表文档帧与 SQL 帧；bytea `▣` 字形墨框 6×5px 两帧一致；DDL 与查询见 `capture.txt`；采集方式 offscreen-rtb | bytea 类型图标实测唯一归档；声明字号 9 / 槽 12，槽未上漆栅格不可见；DG 2026.3 绝对像素外部对照外部不具备、不反推 | 2026-12-11 |
+| `artifacts/grid-raster/measurements.txt` | P2-4 / P2-5 网格栅格矩阵：浅色 100% 带数据 + 首行选中帧、深色网格 100/150/200 帧；行内高 28/42/56 px（base-DIP 均 28.0）、pitch 29/43/57、选中行底色浅色 (165,210,255) / 深色 (32,65,130)；采集方式 offscreen-rtb | 本批网格三档行高与选中态实测唯一归档；表头净高 / 类型药丸 / 水平内边距未取到，DG 2026.3 外部对照缺 | 2026-12-11 |
 | `artifacts/p12-lock-recheck/measurements.txt` | P1-2 复核：状态栏锁形 `statusIcon` ToggleButton 越界 1px 复采；RenderBand 回读 `at=964,876 24×24 bottom=900.0`、`overBottom=0.0px`，越界清单不含锁形开关；深色/浅色状态栏裁片与图标放大帧归档 | 本批复核结论唯一归档；#180 之前旧读数（bottom=901、overBottom=1.0）见 `artifacts/renderbands/analysis.json` 历史快照，不作当前判据 | 2026-12-11 |
 | `docs/p211-grid-filter-completion.md` | P2-11 结果网格本地筛选框列名补全：现状、共享补全框复用链路、6 条无头断言、门禁实测与未覆盖项（表达式语法 / AND-OR 组合 / 历史 / 值样本） | 本批网格筛选框补全结论与未覆盖项唯一归档；候选行为以代码落点 `TableDocument.cs:137-154` 与 `FilterCompletionBox.cs` 为准 | 2026-12-11 |
+| `docs/d21-condition-dialog-completion.md` | D21 条件对话框值框补全：复用 `FilterCompletionBox`；三期接入谓词「列 运算符 值」覆盖列选、值位去重样本前 20；四期多行谓词（AND/OR、上限 8、删行归位）与共享筛选表达式历史；断言、门禁实测与未覆盖项 | 本批条件对话框补全结论与未覆盖项唯一归档；候选行为以代码落点 `GridCriteriaDialog.cs` 与 `FilterCompletionBox.cs` 为准 | 2026-12-11 |
+| `docs/d21-expression-filter.md` | D21 二 / 三 / 四 / 五 / 六期本地结果集谓词筛选：列 运算符 值、AND/OR 组合、类型比较口径、列名不存在行为、补全触发点；三期条件对话框接入 + 值样本前 20；四期多行条件 + 会话内筛选历史（内存、去重、上限 20、共享回填）；五期全局筛选框值位接入公共值样本提供者 `ValueSampleProvider`，与条件对话框同来源、同列同前缀候选集一致；六期括号分组 + `NOT` 优先级（括号>比较>NOT>AND>OR）、深度上限 16、不配对 / 多右括号 / 超深判无效；42 条断言、门禁实测与未覆盖项（函数 / 聚合 / 下推） | 本批谓词引擎与补全上下文结论唯一归档；谓词判定以 `ExpressionFilter.cs` 与 `ResultGridView.Filter.cs` 为准 | 2026-12-11 |
+| `docs/p29-assertions.md` | P2-9 THEME-EDIT 断言加固：底板 token ARGB 对照、编辑器六项读消费侧真实属性、语言 resx 等值，12 条无头断言；帧矩阵缺口指向采集线 | 本批断言加固结论与未覆盖项唯一归档；底板对照值以 `Palette.cs` 登记 token 为准 | 2026-12-11 |
+| `docs/test-isolation.md` | 测试偏好文件根隔离：修 `CreateDefault()` 隐式读取本机 `ui.json` 的假红灯，internal 覆盖根指向临时目录；第二批补 Log/CrashReporter/SessionRecovery/DiagnosticsPackage 落盘根隔离，并在真实 125% 偏好下复跑全量 1447 | 本批测试卫生改造与隔离结论唯一归档；覆盖根为 internal 接缝，默认生产行为不变 | 2026-12-11 |
+| `docs/diag-export-isolation.md` | 诊断包导出测试并行竞态修复：旧断言扫全局 `%TEMP%` 误判并行对手暂存目录；补 internal `TestTempRootOverride` 接缝指到独立根，断言只查独立根与真实 AppData；旧口径 6 轮 4 红、新口径 5 轮全绿的反向验证记录 | 本批导出暂存根隔离口径与竞态证据唯一归档；接缝 internal，生产默认行为不变 | 2026-12-12 |
+| `docs/data-root-override.md` | 数据根环境变量覆盖：`DS_DATASURF_DATA_ROOT` 整体改到临时根（设置/连接/历史/日志/崩溃/恢复/审计），优先级 internal 覆盖 > 环境变量 > 默认，非法根回退默认并记警告；7 条无头断言、取证强制要求与门禁实测 | 数据根覆盖口径、优先级与兜底行为唯一归档；解析点 `DataSurfRoot.cs`，未设置时行为与现状一致 | 2026-12-11 |
+| `docs/dataroot-pure-resolve.md` | 数据根纯解析与显式建目录：拆离「问路径即建目录」副作用，纯解析不建目录/不写盘/不回环日志，建目录由写路径显式负责；9 个调用点核对、4 条回归断言与 CI 偶发红解释 | 纯解析口径与各存储落盘建目录落点唯一归档；解析点 `DataSurfRoot.cs`，落盘行为与改造前一致 | 2026-12-11 |
 | `docs/p210-i18n-hot-refresh.md` | P2-10 语言热刷新订阅点补齐：空态三处、查询页签前缀、历史/审计/大纲三标题切语言即时刷新，3 条无头断言，附未覆盖项与依据 | 本批热刷新落点、已覆盖位置与未覆盖项唯一依据 | 2026-12-11 |
+| `docs/i18n-hardcoded-debt.md` | P2-10 遗留硬编码债：Object/QuickDoc 副标题与按钮、表文档按钮抽 resx 并随语言热刷新，10 个新键、4 条无头断言，附未覆盖项与依据 | 本批三处按钮/副标题接线落点、已覆盖位置与未覆盖项唯一依据 | 2026-12-11 |
+| `docs/i18n-hardcoded-debt2.md` | i18n 硬编码第二批：ObjectPanel / QuickDocPanel / TableDocument / TableEditorWindow 固定文案抽 resx 并随语言热刷新，86 个新键、4 条无头断言，附数据派生文案处理与未覆盖项 | 第二批四控件接线落点、已覆盖位置与未覆盖项唯一依据 | 2026-12-11 |
+| `docs/p22-zoom-125.md` | P2-2 125% 缩放档证据批次：主窗真实 zoom 档 125 帧 + 7 设置页 + 2 弹窗页 RTB 1.25 帧共 10 张，实测行距/墨框、采集口径、未采集项与缺陷处置 | 本批 125% 帧清单、实测值与未覆盖项唯一归档；设置/弹窗不接 zoom 重排已裁定为设计约束（见 `zoom-percent-wiring.md`），弹窗后三页缺帧、DG 外部对照缺 | 2026-12-11 |
+| `docs/zoom-percent-wiring.md` | ZoomPercent 缩放作用域接线核查：裁定设置窗 / 弹窗不接缩放档属设计约束（作用域限网格 + 树），只读钩子与边界回归断言、真实 125% 偏好下全量测试记录 | 缩放作用域边界与「外壳固定 / 数据区按系数换算」口径唯一依据；界面字号项已由 `ui-font-size-ruling.md` 独立裁定 | 2026-12-11 |
+| `docs/ui-font-size-ruling.md` | UiFontSize 界面字号悬空项裁定：网格单元格归 `GridFontSize`、编辑器归 `EditorFontSize`、外壳与树标签固定 token 三档，现有设计内无在域落点，判定不适用（非缺陷）；设置页下拉入口移除、字段保留向前兼容 | 界面字号旋钮不接线的结论与处置唯一依据；外壳 / 树固定边界口径仍以 `zoom-percent-wiring.md` 为准 | 2026-12-11 |
+| `docs/p15-db-candidates.md` | P1-5 库名候选三方言真机证据：三方言探针库候选集合与独立目录查询真实清单相等、系统库过滤口径、SQLite/Redis 空口径；失败 / 低权限回落链路（错口令 / 不存在库 / 端口不通 / 受限账号）归类与回落断言、未覆盖项 | 本批三方言候选真机比对结论与回落链路唯一归档；候选行为以 `ShellWindow.Sessions.cs:85-119` 与 `DatabaseCandidateEvidenceHeadlessTests` / `DatabaseCandidateFallbackHeadlessTests` 为准 | 2026-12-11 |
+| `artifacts/zoom-125/measurements.txt` | P2-2 125% 批次光栅实测：主窗树行高中位 30.0 px（24.0 DIP）、弹窗字段行距 55.0 px（44.0 DIP）、标签墨框 13 px；采集方式 offscreen-rtb，控件 Bounds 未回读 | 本批 125% 像素实测唯一归档；与 `zoom-90-tier` / `zoom-34` 既有 125% 基线 29.5 px 对照；声明尺寸未冒充实测像素 | 2026-12-11 |
+| `docs/p23-interaction-assertions.md` | P2-3 九条 W-PAR 交互态无头断言补强：逐条可断言性判定、8 条新增 Fact 断言值、禁用透明度/折叠行中线/系统装饰等卡点与未覆盖项 | 九条交互态无头覆盖结论与卡点唯一归档；墨色/系统装饰未闭环项以本文为准 | 2026-12-11 |
+| `docs/menu-check-ink.md` | U2（#44）菜单勾选态墨框取证：条目级对勾墨框离屏 RTB 实测值（9×6 px 墨框、基线偏移）、未勾选布局观察、弹出层容器与真实窗帧卡点及后续条件 | 菜单勾选态条目级墨框结论与卡点唯一归档；弹出层残留并入 U1/U12，不把控件声明尺寸冒充实测像素 | 2026-12-11 |
+| `docs/p28-console-finish.md` | P2-8 CONSOLE-FINISH 取证产物入库收口：四库计划树与场景帧可重生成性判定、9 张帧与 `plan-parse.log` 清单、`.gitignore` 全局 `*.log` 收窄与 `artifacts/**` 白名单例外、探针实测 | CONSOLE-FINISH 产物入库状态与忽略规则改动唯一归档；未采集帧以 `capture.txt` 为准，不把旧口径差额帧冒充已采 | 2026-12-11 |
+| `docs/p25-dark-hi-zoom.md` | P2-5 深色高缩放档补帧矩阵：主窗 solid 100/150/200 + system 100 对照、五设置页深色 150/200 共 14 帧，树行高/墨框实测、未采集项与真实偏好文件校验 | 本批深色高缩放帧清单与实测值唯一归档；未采集项以 `artifacts/zoom-dark-hi/capture.txt` 为准 | 2026-12-11 |
+| `docs/p24-grid-raster.md` | P2-4 / P2-5 结果网格栅格矩阵：浅色 100% 带数据 + 首行选中帧、深色网格 100/150/200 帧，行高/表头/选中态/类型字形实测对照、需修与观察项、未采集项、自检钩子落点与偏好文件校验 | 本批网格栅格实测结论与未采集项唯一归档；量测值不向 token 靠拢，声明值不改实测值 | 2026-12-11 |
+| `docs/p26-error-states.md` | P2-6 错误态多维帧矩阵：连接失败弹窗浅深 × 缩放档、网格执行失败/类型错误、编辑器诊断，含 MySQL/SQL Server/SQLite/Redis 浅深 100% 连接失败帧、PG 浅色与深色网格 150/200% 错误帧、MySQL/SQL Server/SQLite 网格浅深 100% 执行错误帧，共 37 帧；错误文案全文、前景/背景实测色、墨框与状态条红点；R1 失败态粘滞、R2 失败行 Error 前景、R4 Redis 不可达快速失败与复用器释放已修并配断言，第三批 5 条网格错误态无头断言锁错误前景色与文案进模型，R3 失败详情仅在 Flyout 未修；未采集项、自检钩子落点 | 本批错误态实测结论与未采集项唯一归档；错误文案以帧内回读为准，量测值不向 token 靠拢 | 2026-12-11 |
+| `docs/p51-pixel-backfill.md` | P2-1 §5 实测像素表 DataSurf 侧无头回填：弹窗 / 向导真实构造后 Measure/Arrange 回读 Bounds/FontSize/MinWidth，9 条无头断言；逐项实测表、与证据帧交叉校验及差异、不可测项与建议采法、§6.8 旧值纠正登记；DG 侧因环境不具备统一标未采 | §5 表 DataSurf 侧基线与断言落点唯一归档；几何以无头实测为准，声明值不冒充实测像素，DG 对照待主桌面环境 | 2026-12-12 |
+| `docs/p68-baseline-audit.md` | §6.8 代码属性基线全表复核：40 测点三态判定（一致 / 过时 / 部分过时 / 无对应实现）、逐条旧值→现行值与 file:line 对照、非刻度间距族与按钮高度 / 图标尺寸归纳复核、本地守卫脚本说明 | §6.8 基线回改与三态判定唯一依据；现行源码落点以仓库实际位置为准，实测值见 §5 | 2026-12-12 |
+| `docs/redis-connect-timeout.md` | Redis 不可达超时与复用器释放：根因（重试叠加 + 失败路径泄漏多路复用器）、连接配置口径（5s 封顶、ConnectRetry=1）、失败关闭 Dispose、4 条断言实测与未覆盖项 | Redis 连接超时/释放口径与未覆盖项唯一归档；参数值以 `RedisProviderFactory.cs` 为准 | 2026-12-11 |
+| `artifacts/zoom-dark-hi/measurements.txt` | P2-5 深色高缩放光栅实测：主窗树行高中位 24.5/36.0/47.75 px（DIP 24.5/24.0/23.88）、设置页混合行距与墨框中位；offscreen-rtb，控件 Bounds 未回读 | 本批深色像素实测唯一归档；混合行距非纯字段标签行距，声明尺寸未冒充实测像素 | 2026-12-11 |
+| `artifacts/error-states/measurements.txt` | P2-6 错误态光栅实测：弹窗/网格/编辑器三类错误帧错误前景众数色、表面背景色、红墨像素数、主墨簇墨框与状态条红点；offscreen-rtb | 本批错误态色值与墨框实测唯一归档；编辑器气泡正文为 Text 色、错误色仅落边框与下划线，图标墨框/字号 em 未回读 | 2026-12-11 |
 | `docs/xml-doc-pass1.md` | CS1591 第一批收口：`DataSurf.Core` 180 个公共成员中文 XML 注释补全，前后计数、逐文件清单、语义难点、建议降可见性边界项与后续批次计划 | 本批 Core 注释收口结果与计数口径唯一归档；注释文风仍以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
 | `docs/cs1591-pass2.md` | CS1591 第二批收口：`DataSurf.Sql.Structure` 40、`DataSurf.Providers.Sql.Common` 32 个公共成员中文 XML 注释补齐，两工程升级 CS1591 编译阻断，前后计数、逐文件清单、反向验证与剩余工程计划 | 本批两工程注释收口与门禁加固结果唯一归档；注释文风以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
 | `docs/cs1591-pass5.md` | CS1591 第五批收口：五个 Provider 共 45 成员中文注释补齐；Postgres / Sqlite / Redis 升级 CS1591 阻断，MySql / SqlServer 注释已补、csproj 门禁暂缓；含前后计数、逐工程清单、反向验证与暂缓原因 | 本批 Provider 注释收口与加固状态唯一归档；门禁口径以 `cs1591-gate.md` 为准，注释文风以 `comment-conventions.md` 为准 | 2026-12-11 |
@@ -67,6 +98,8 @@
 | `docs/cs1591-csproj-eol.md` | MySql / SqlServer csproj 行尾归一化：根因为索引存 CRLF + 一枚 CRCRLF 残缺行尾被判 `-text`，`git add --renormalize` 归一为索引 LF / 检出 CRLF 后补 CS1591 门禁；含字节实测、反向验证与未覆盖项 | 两 Provider csproj 行尾形态与门禁补充收口的唯一依据；其它文件是否存同类形态未全仓扫描 | 2026-12-11 |
 | `docs/cs1591-pass3.md` | CS1591 第三批收口：`DataSurf.Workspace` 33、`DataSurf.Agent` 26 个公共成员中文 XML 注释补齐，两工程升级 CS1591 编译阻断，前后计数、逐文件清单、反向验证与剩余工程计划 | 本批两工程注释收口与门禁加固结果唯一归档；注释文风以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
 | `docs/cs1591-pass4.md` | CS1591 第四批收口：`DataSurf.Editor` 20 成员、`DataSurf.Grid` 6 成员中文 XML 注释补全并升级阻断，前后计数、逐文件清单、反向验证与剩余工程计划 | 本批 Editor/Grid 收口结果与计数口径唯一归档；门禁口径以 `cs1591-gate.md` 为准，注释文风以 `comment-conventions.md` 为准 | 2026-12-11 |
+| `docs/p34-path-audit.md` | P3-4 文档路径滞后核对：现行 docs 旧路径逐条判定（已改 / 保留 / 归档引用 / 历史产物），141 条改写清单、163 条保留、374 处归档快照与 15 条行号抽查结果 | 本批路径对齐与行号抽查结论唯一归档；现行源码落点以仓库实际位置为准，行号按历史基线记录 | 2026-12-11 |
+| `docs/p34-line-refs.md` | P3-4 行号引用重算守卫：全量 docs 内 `文件:行号` 引用机器六分类（Present / OutOfRange / MissingFile / Ambiguous / Uncommitted / Archived），短名路径补全、漂移分布、处置边界、脚本用法与遗留项 | 行号引用机器核对结果与处置口径唯一归档；语义对齐逐条重定位列入后续批次，现行源码落点以仓库实际位置为准 | 2026-12-11 |
 
 ## 归档区（archived，只读）
 

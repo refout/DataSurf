@@ -1,0 +1,74 @@
+failure-light-100.png
+password authentication failed for user "postgres"
+failure-light-150.png
+password authentication failed for user "postgres"
+failure-light-200.png
+password authentication failed for user "postgres"
+failure-dark-150.png
+password authentication failed for user "postgres"
+failure-dark-200.png
+password authentication failed for user "postgres"
+failure-mysql-light-100.png
+Access denied for user 'root'@'10.0.0.25' (using password: YES)
+failure-mysql-dark-100.png
+Access denied for user 'root'@'10.0.0.25' (using password: YES)
+failure-sqlserver-light-100.png
+Login failed for user 'sa'.
+failure-sqlserver-dark-100.png
+Login failed for user 'sa'.
+failure-sqlite-light-100.png
+SQLite Error 14: 'unable to open database file'.
+failure-sqlite-dark-100.png
+SQLite Error 14: 'unable to open database file'.
+failure-redis-light-100.png
+It was not possible to connect to the redis server(s). Error connecting right now. To allow this multiplexer to continue retrying until it's able to connect, use abortConnect=false in your connection string or AbortOnConnectFail=false; in your code.
+failure-redis-dark-100.png
+It was not possible to connect to the redis server(s). Error connecting right now. To allow this multiplexer to continue retrying until it's able to connect, use abortConnect=false in your connection string or AbortOnConnectFail=false; in your code.
+grid-rel-light-100.png
+relation "p26_no_such_table_xyz" does not exist
+grid-rel-dark-100.png
+relation "p26_no_such_table_xyz" does not exist
+grid-type-light-100.png
+invalid input syntax for type integer: "abc"
+grid-type-dark-100.png
+invalid input syntax for type integer: "abc"
+grid-rel-light-150.png
+relation "p26_no_such_table_xyz" does not exist
+grid-rel-light-200.png
+relation "p26_no_such_table_xyz" does not exist
+grid-type-light-150.png
+invalid input syntax for type integer: "abc"
+grid-type-light-200.png
+invalid input syntax for type integer: "abc"
+editor-diag-light-100.png
+当前连接里没有这个表
+editor-diag-dark-100.png
+当前连接里没有这个表
+grid-rel-dark-150.png
+relation "p26_no_such_table_xyz" does not exist
+grid-rel-dark-200.png
+relation "p26_no_such_table_xyz" does not exist
+grid-type-dark-150.png
+invalid input syntax for type integer: "abc"
+grid-type-dark-200.png
+invalid input syntax for type integer: "abc"
+grid-rel-mysql-light-100.png
+Table 'datasurf_probe.p26_no_such_table_xyz' doesn't exist
+grid-rel-mysql-dark-100.png
+Table 'datasurf_probe.p26_no_such_table_xyz' doesn't exist
+grid-type-mysql-light-100.png
+You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '' at line 1
+grid-type-mysql-dark-100.png
+You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '' at line 1
+grid-rel-sqlserver-light-100.png
+Invalid object name 'p26_no_such_table_xyz'.
+grid-rel-sqlserver-dark-100.png
+Invalid object name 'p26_no_such_table_xyz'.
+grid-type-sqlserver-light-100.png
+Conversion failed when converting the varchar value 'abc' to data type int.
+grid-type-sqlserver-dark-100.png
+Conversion failed when converting the varchar value 'abc' to data type int.
+grid-rel-sqlite-light-100.png
+SQLite Error 1: 'no such table: p26_no_such_table_xyz'.
+grid-rel-sqlite-dark-100.png
+SQLite Error 1: 'no such table: p26_no_such_table_xyz'.

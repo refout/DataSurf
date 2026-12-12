@@ -642,6 +642,9 @@ internal sealed class SqlServerSession : RelationalSession
             229 or 230 => new ProviderException(ProviderErrorKind.Permission, exception.Message, exception),
             // 102 通用语法错、156 关键字附近语法错、207 列名无效、208 对象名无效都归语法/结构类。
             102 or 156 or 207 or 208 => new ProviderException(ProviderErrorKind.Syntax, exception.Message, exception),
+            // 4060 无法打开指定库，归对象不存在类；258 连接等待响应超时，归网络不可达。
+            4060 => new ProviderException(ProviderErrorKind.Syntax, exception.Message, exception),
+            258 => new ProviderException(ProviderErrorKind.Unreachable, exception.Message, exception),
             2601 or 2627 or 547 => new ProviderException(ProviderErrorKind.Constraint, exception.Message, exception),
             1222 => new ProviderException(ProviderErrorKind.Cancelled, exception.Message, exception),
             3906 => new ProviderException(ProviderErrorKind.ReadOnlyViolation, exception.Message, exception),

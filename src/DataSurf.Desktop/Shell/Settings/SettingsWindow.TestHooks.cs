@@ -95,16 +95,6 @@ internal sealed partial class SettingsWindow : Window
         }
     }
 
-    /// <summary>自检钩子：按口径选中界面字号档并回写草稿；产品代码不得调用。</summary>
-    // 仅供测试/自检使用：产品代码不得调用。
-    internal void SetUiFontSizeForTest(double size)
-    {
-        if (_host.MigratedPage<AppearancePage>(AppearancePageKey) is { } appearance)
-        {
-            appearance.SetUiFontSizeForTest(size);
-        }
-    }
-
     /// <summary>自检钩子：写入工具窗字体并回写草稿；产品代码不得调用。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal void SetToolWindowFontForTest(string font)
@@ -260,6 +250,18 @@ internal sealed partial class SettingsWindow : Window
 
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool IsDarkForTest => Palette.IsDark;
+
+    /// <summary>自检回读：页面标题字号（DIP，外壳固定常量，不挂 IDE 缩放槽）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal double PageTitleFontSizeForTest => _pageTitle.FontSize;
+
+    /// <summary>自检回读：页面描述字号（DIP，外壳固定常量，不挂 IDE 缩放槽）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal double PageDescriptionFontSizeForTest => _pageDescription.FontSize;
+
+    /// <summary>自检回读：导航搜索框字号（DIP，外壳固定常量，不挂 IDE 缩放槽）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal double NavSearchFontSizeForTest => _navSearch.FontSize;
 
     // ---- Database（数据源）页自检接缝：产品代码不得调用 ----
 

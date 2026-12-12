@@ -18,7 +18,6 @@ internal sealed class AppearancePage : ISettingsPage
     private ComboBox _material = null!;
     private ComboBox _zoom = null!;
     private TextBlock _materialNote = null!;
-    private ComboBox _uiFontSize = null!;
     private TextBox _toolWindowFont = null!;
     private ComboBox _language = null!;
     private Draft _draft = null!;
@@ -33,7 +32,7 @@ internal sealed class AppearancePage : ISettingsPage
     public string Icon => "palette";
 
     public string[] Keywords =>
-        ["theme", "color", "density", "font size", "tool window font", "language", "zoom", "缩放"];
+        ["theme", "color", "density", "tool window font", "language", "zoom", "缩放"];
 
     public string Description => "Appearance Page Description";
 
@@ -130,13 +129,6 @@ internal sealed class AppearancePage : ISettingsPage
 
     private Control BuildInterfaceCard(SettingsPageContext context)
     {
-        _uiFontSize = context.Choice(new[] { "10", "11", "12", "13", "14", "16" }, UiFontIndex(_draft.UiFontSize));
-        _uiFontSize.SelectionChanged += (_, _) =>
-        {
-            _draft.UiFontSize = UiFontValue(_uiFontSize.SelectedIndex);
-            context.MarkDirty();
-        };
-
         _toolWindowFont = context.TextBoxInput(_draft.ToolWindowFont);
         _toolWindowFont.TextChanged += (_, _) =>
         {
@@ -152,8 +144,6 @@ internal sealed class AppearancePage : ISettingsPage
         };
 
         return context.Card(Ui.T("Interface Card"),
-            context.RegisterRow(SettingsWindow.AppearancePageKey, Ui.T("Interface Font Size"), _uiFontSize, null,
-                new[] { "font size", "ui font" }, Ui.T("Ui Font Hint")),
             context.RegisterRow(SettingsWindow.AppearancePageKey, Ui.T("Tool Window Font"), _toolWindowFont, null,
                 new[] { "tool window", "font" }, Ui.T("Tool Window Font Hint")),
             context.RegisterRow(SettingsWindow.AppearancePageKey, Ui.T("Interface Language"), _language, "language",
@@ -173,9 +163,6 @@ internal sealed class AppearancePage : ISettingsPage
 
     /// <summary>自检钩子：按口径选中缩放档，走下拉事件回写草稿；产品代码不得调用。</summary>
     internal void SetZoomForTest(int percent) => _zoom.SelectedIndex = ZoomIndex(percent);
-
-    /// <summary>自检钩子：按口径选中界面字号档，走下拉事件回写草稿；产品代码不得调用。</summary>
-    internal void SetUiFontSizeForTest(double size) => _uiFontSize.SelectedIndex = UiFontIndex(size);
 
     /// <summary>自检钩子：写入工具窗字体文本，并按同一口径同步进草稿；产品代码不得调用。</summary>
     internal void SetToolWindowFontForTest(string font)
@@ -297,25 +284,5 @@ internal sealed class AppearancePage : ISettingsPage
         <= 28 => 1,
         32 => 2,
         _ => 3,
-    };
-
-    private static int UiFontIndex(double size) => size switch
-    {
-        <= 10 => 0,
-        <= 11 => 1,
-        <= 12 => 2,
-        <= 13 => 3,
-        <= 14 => 4,
-        _ => 5,
-    };
-
-    private static double UiFontValue(int index) => index switch
-    {
-        0 => 10,
-        1 => 11,
-        2 => 12,
-        3 => 13,
-        4 => 14,
-        _ => 16,
     };
 }

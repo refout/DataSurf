@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using AvaloniaEdit;
 using DataSurf.Abstractions;
+using DataSurf.Desktop.Localization;
 using AvaloniaGrid = Avalonia.Controls.Grid;
 
 namespace DataSurf.Desktop.Schema.Editor.Table;
@@ -136,7 +137,7 @@ internal sealed partial class TableEditorWindow : Window
             OriginalName = table,
         };
 
-        Title = create ? "新建表" : "修改表";
+        Title = create ? Ui.T("New Table") : Ui.T("Modify Table");
         Width = 920;
         Height = 690;
         MinWidth = 820;
@@ -408,7 +409,7 @@ internal sealed partial class TableEditorWindow : Window
         {
             _loadError = ex.Message;
             _loaded = false;
-            _error.Text = "读取结构失败：" + ex.Message;
+            _error.Text = Ui.T("Load Structure Failed", ex.Message);
             _error.IsVisible = true;
             _ok.IsEnabled = false;
             RefreshTree();
@@ -421,7 +422,7 @@ internal sealed partial class TableEditorWindow : Window
         if (_readOnly)
         {
             _ok.IsEnabled = false;
-            _error.Text = "当前连接是只读的，不能执行结构变更";
+            _error.Text = Ui.T("ReadOnly Blocked");
             _error.IsVisible = true;
         }
     }
@@ -605,7 +606,7 @@ internal sealed partial class TableEditorWindow : Window
             NodeKind.ForeignKeys => ("folder", "foreign keys"),
             NodeKind.Indexes => ("folder", "indexes"),
             NodeKind.Checks => ("folder", "checks"),
-            _ => ("table", string.IsNullOrWhiteSpace(_draft.Name) ? "(未命名)" : _draft.Name),
+            _ => ("table", string.IsNullOrWhiteSpace(_draft.Name) ? Ui.T("Untitled") : _draft.Name),
         };
         _editorGlyph.Content = Icons.View(icon, 16, Palette.Identifier);
         _editorTitle.Text = text ?? string.Empty;
@@ -631,7 +632,7 @@ internal sealed partial class TableEditorWindow : Window
     {
         if (node.Kind == NodeKind.Table)
         {
-            _editorTitle.Text = string.IsNullOrWhiteSpace(_draft.Name) ? "(未命名)" : _draft.Name;
+            _editorTitle.Text = string.IsNullOrWhiteSpace(_draft.Name) ? Ui.T("Untitled") : _draft.Name;
         }
         else if (node.Kind == NodeKind.Column
                  && ReferenceEquals(_selected, node)

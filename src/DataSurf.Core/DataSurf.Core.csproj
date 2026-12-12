@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="DataSurf.Core.Tests" />
+    <InternalsVisibleTo Include="DataSurf.Ui.Headless.Tests" />
     <EmbeddedResource Include="Connections\Metadata\connection-metadata.json" />
     <EmbeddedResource Include="Connections\Metadata\connection-metadata.manual.json" />
   </ItemGroup>

@@ -4,6 +4,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
+using DataSurf.Desktop.Localization;
 
 namespace DataSurf.Desktop.Schema.Editor.Panels;
 /// <summary>
@@ -19,10 +20,10 @@ internal sealed partial class ObjectPanel : Border
     private readonly TextBox _ddl = new();
     private readonly ScrollViewer _columnScroll;
     private readonly ScrollViewer _ddlScroll;
-    private readonly TextBlock _columnTab = new() { Text = "列", FontSize = 12 };
+    private readonly TextBlock _columnTab = new() { Text = Ui.T("Columns"), FontSize = 12 };
     private readonly TextBlock _ddlTab = new() { Text = "DDL", FontSize = 12 };
-    private readonly TextBlock _privilegeTab = new() { Text = "权限", FontSize = 12 };
-    private readonly TextBlock _dependencyTab = new() { Text = "依赖", FontSize = 12 };
+    private readonly TextBlock _privilegeTab = new() { Text = Ui.T("Privileges"), FontSize = 12 };
+    private readonly TextBlock _dependencyTab = new() { Text = Ui.T("Dependencies"), FontSize = 12 };
     private readonly Border _columnTabHost;
     private readonly Border _ddlTabHost;
     private readonly Border _privilegeTabHost;
@@ -35,6 +36,7 @@ internal sealed partial class ObjectPanel : Border
     private string _container = string.Empty;
     private string _name = string.Empty;
     private string _kind = "table";
+    private int _columnCount;
 
     public ObjectPanel()
     {
@@ -103,23 +105,23 @@ internal sealed partial class ObjectPanel : Border
             HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
         };
 
-        var copyDdl = DdlAction("复制", () => _ = CopyDdlAsync());
-        var saveDdl = DdlAction("另存为…", () => _ = SaveDdlAsync());
-        var openDdl = DdlAction("新标签页", () =>
+        _copyDdl = DdlAction(Ui.T("Copy"), () => _ = CopyDdlAsync());
+        _saveDdl = DdlAction(Ui.T("Save As…"), () => _ = SaveDdlAsync());
+        _openDdl = DdlAction(Ui.T("New Tab"), () =>
         {
             if (!string.IsNullOrWhiteSpace(_ddl.Text))
             {
                 OpenDdlRequested?.Invoke(_ddl.Text);
             }
         });
-        var regenerate = DdlAction("重新生成", () => _ = RegenerateDdlAsync());
+        _regenerate = DdlAction(Ui.T("Regenerate"), () => _ = RegenerateDdlAsync());
 
         var ddlActions = new StackPanel
         {
             Orientation = Avalonia.Layout.Orientation.Horizontal,
             Spacing = 6,
             Margin = new Thickness(8, 6, 8, 0),
-            Children = { copyDdl, saveDdl, openDdl, regenerate },
+            Children = { _copyDdl, _saveDdl, _openDdl, _regenerate },
         };
 
         _optionsRow = BuildOptionsRow();
@@ -172,6 +174,18 @@ internal sealed partial class ObjectPanel : Border
 
     private StackPanel? _optionsRow;
 
+    private Button? _copyDdl;
+    private Button? _saveDdl;
+    private Button? _openDdl;
+    private Button? _regenerate;
+    private TextBlock? _schemaToggle;
+    private TextBlock? _quoteToggle;
+    private TextBlock? _commentToggle;
+    private TextBlock? _indexToggle;
+    private Button? _resetOptions;
+    private Button? _hideOptions;
+    private Button? _toggleOptions;
+
     /// <summary>顶部小动作按钮：文字小、无边框，跟工具条口径一致。</summary>
     private static Button DdlAction(string text, Action click)
     {
@@ -196,31 +210,35 @@ internal sealed partial class ObjectPanel : Border
             Margin = new Thickness(8, 0, 8, 6),
         };
 
-        row.Children.Add(OptionToggle("带 schema", () => _ddlOptions.IncludeSchema, value => _ddlOptions.IncludeSchema = value));
-        row.Children.Add(OptionToggle("引号", () => _ddlOptions.QuoteIdentifiers, value => _ddlOptions.QuoteIdentifiers = value));
-        row.Children.Add(OptionToggle("注释", () => _ddlOptions.IncludeComments, value => _ddlOptions.IncludeComments = value));
-        row.Children.Add(OptionToggle("索引", () => _ddlOptions.IncludeIndexes, value => _ddlOptions.IncludeIndexes = value));
+        _schemaToggle = OptionToggle(Ui.T("Include Schema"), () => _ddlOptions.IncludeSchema, value => _ddlOptions.IncludeSchema = value);
+        _quoteToggle = OptionToggle(Ui.T("Quote Identifiers"), () => _ddlOptions.QuoteIdentifiers, value => _ddlOptions.QuoteIdentifiers = value);
+        _commentToggle = OptionToggle(Ui.T("Include Comments"), () => _ddlOptions.IncludeComments, value => _ddlOptions.IncludeComments = value);
+        _indexToggle = OptionToggle(Ui.T("Include Indexes"), () => _ddlOptions.IncludeIndexes, value => _ddlOptions.IncludeIndexes = value);
+        row.Children.Add(_schemaToggle);
+        row.Children.Add(_quoteToggle);
+        row.Children.Add(_commentToggle);
+        row.Children.Add(_indexToggle);
 
         row.Children.Add(new Panel { Width = 8 });
 
-        var reset = DdlAction("重置选项", () =>
+        _resetOptions = DdlAction(Ui.T("Reset Options"), () =>
         {
             _ddlOptions.ResetToDefaults();
             ApplyOptionsVisibility();
         });
-        var hide = DdlAction("隐藏选项", () =>
+        _hideOptions = DdlAction(Ui.T("Hide Options"), () =>
         {
             _ddlOptions.HideOptions();
             ApplyOptionsVisibility();
         });
-        var toggle = DdlAction("切换选项", () =>
+        _toggleOptions = DdlAction(Ui.T("Toggle Options"), () =>
         {
             _ddlOptions.ToggleOptionsVisibility();
             ApplyOptionsVisibility();
         });
-        row.Children.Add(reset);
-        row.Children.Add(hide);
-        row.Children.Add(toggle);
+        row.Children.Add(_resetOptions);
+        row.Children.Add(_hideOptions);
+        row.Children.Add(_toggleOptions);
         return row;
     }
 
@@ -231,6 +249,7 @@ internal sealed partial class ObjectPanel : Border
             FontSize = 11,
             Foreground = Palette.Muted,
             VerticalAlignment = VerticalAlignment.Center,
+            Tag = text,
         };
 
         void Paint() => label.Text = (get() ? "● " : "○ ") + text;
@@ -241,6 +260,12 @@ internal sealed partial class ObjectPanel : Border
         };
         Paint();
         return label;
+    }
+
+    private static void RepaintToggle(TextBlock label, Func<bool> get)
+    {
+        var text = (string)label.Tag!;
+        label.Text = (get() ? "● " : "○ ") + text;
     }
 
     private void ApplyOptionsVisibility()
@@ -259,7 +284,7 @@ internal sealed partial class ObjectPanel : Border
         }
 
         await ClipboardText.SetAsync(this, _ddl.Text);
-        SetStatus("已复制定义");
+        SetStatus(Ui.T("Definition Copied"));
     }
 
     private async Task SaveDdlAsync()
@@ -271,7 +296,7 @@ internal sealed partial class ObjectPanel : Border
 
         var file = await storage.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions
         {
-            Title = "保存定义",
+            Title = Ui.T("Save Definition"),
             SuggestedFileName = _name + ".sql",
             DefaultExtension = "sql",
             FileTypeChoices = new[]
@@ -287,7 +312,7 @@ internal sealed partial class ObjectPanel : Border
 
         var path = file.TryGetLocalPath() ?? Path.Combine(Path.GetTempPath(), file.Name);
         await SaveDdlToPathAsync(path);
-        SetStatus("已保存：" + path);
+        SetStatus(Ui.T("Definition Saved", path));
     }
 
     private Task SaveDdlToPathAsync(string path) => File.WriteAllTextAsync(path, _ddl.Text);
@@ -312,14 +337,13 @@ internal sealed partial class ObjectPanel : Border
         _kind = kind;
 
         _title.Text = name;
-        _subtitle.Text = (string.IsNullOrEmpty(container) ? string.Empty : container + " · ")
-            + (kind.Equals("view", StringComparison.OrdinalIgnoreCase) ? "视图" : "表");
+        _subtitle.Text = ComposeSubtitle();
         _columns.Children.Clear();
         _ddl.Text = string.Empty;
         IsVisible = true;
         ShowTab(DetailTab.Columns);
 
-        SetStatus("读取列定义…");
+        SetStatus(Ui.T("Loading Columns…"));
         try
         {
             var columns = await session.GetColumnsAsync(container, name, CancellationToken.None);
@@ -328,9 +352,8 @@ internal sealed partial class ObjectPanel : Border
                 return;
             }
 
-            _subtitle.Text = (string.IsNullOrEmpty(container) ? string.Empty : container + " · ")
-                + (kind.Equals("view", StringComparison.OrdinalIgnoreCase) ? "视图" : "表")
-                + " · " + columns.Count + " 列";
+            _columnCount = columns.Count;
+            _subtitle.Text = ComposeSubtitle();
 
             foreach (var column in columns)
             {
@@ -341,7 +364,7 @@ internal sealed partial class ObjectPanel : Border
             {
                 _columns.Children.Add(new TextBlock
                 {
-                    Text = "没有可读的列",
+                    Text = Ui.T("No Readable Columns"),
                     FontSize = 12,
                     Foreground = Palette.Faint,
                     Margin = new Thickness(12, 6),
@@ -401,19 +424,19 @@ internal sealed partial class ObjectPanel : Border
             return;
         }
 
-        _ddl.Text = "-- 读取中…";
+        _ddl.Text = "-- " + Ui.T("Reading…");
         try
         {
             var definition = await _session.GetObjectDefinitionAsync(_container, _name, CancellationToken.None);
             if (string.IsNullOrWhiteSpace(definition))
             {
-                _ddl.Text = "-- " + _kind + " " + _name + " 没有可读的定义";
+                _ddl.Text = "-- " + Ui.T("No Readable Definition", _kind + " " + _name);
             }
             else
             {
                 _ddl.Text = IsServerOriginal(definition) || definition.Contains("非服务器原始", StringComparison.Ordinal)
                 ? definition
-                : "-- 由结构重建，可能与原定义不同\n\n" + definition;
+                : "-- " + Ui.T("Definition Rebuilt") + "\n\n" + definition;
             }
         }
         catch (ProviderException ex)
@@ -421,7 +444,7 @@ internal sealed partial class ObjectPanel : Border
             var denied = ex.Message.Contains("permission", StringComparison.OrdinalIgnoreCase)
                 || ex.Message.Contains("权限", StringComparison.Ordinal);
             _ddl.Text = denied
-                ? "-- " + ex.Message + "\n-- 需要：该对象的查看定义权限（表/视图的 SELECT 或属主权限）"
+                ? "-- " + ex.Message + "\n-- " + Ui.T("Privilege Required")
                 : "-- " + ex.Message;
         }
     }
@@ -446,6 +469,84 @@ internal sealed partial class ObjectPanel : Border
     }
 
     private void SetStatus(string message) => _subtitle.Text = message;
+
+    /// <summary>按当前对象身份重拼副标题：容器 · 类型 · N 列；容器为空时省略容器段。</summary>
+    private string ComposeSubtitle()
+    {
+        var kindLabel = _kind.Equals("view", StringComparison.OrdinalIgnoreCase)
+            ? Ui.T("Object Kind View")
+            : Ui.T("Object Kind Table");
+        var parts = new List<string>();
+        if (!string.IsNullOrEmpty(_container))
+        {
+            parts.Add(_container);
+        }
+
+        parts.Add(kindLabel);
+        if (_columnCount > 0)
+        {
+            parts.Add(Ui.T("Object Columns Count", _columnCount));
+        }
+
+        return string.Join(" · ", parts);
+    }
+
+    /// <summary>切语言后无条件重设副标题、页签、DDL 按钮与选项标签；状态消息下次刷新自行覆盖。</summary>
+    internal void RefreshLanguage()
+    {
+        _subtitle.Text = ComposeSubtitle();
+        _columnTab.Text = Ui.T("Columns");
+        _privilegeTab.Text = Ui.T("Privileges");
+        _dependencyTab.Text = Ui.T("Dependencies");
+        SetButtonText(_copyDdl, Ui.T("Copy"));
+        SetButtonText(_saveDdl, Ui.T("Save As…"));
+        SetButtonText(_openDdl, Ui.T("New Tab"));
+        SetButtonText(_regenerate, Ui.T("Regenerate"));
+        if (_schemaToggle is not null)
+            RepaintToggle(_schemaToggle, () => _ddlOptions.IncludeSchema);
+        if (_quoteToggle is not null)
+            RepaintToggle(_quoteToggle, () => _ddlOptions.QuoteIdentifiers);
+        if (_commentToggle is not null)
+            RepaintToggle(_commentToggle, () => _ddlOptions.IncludeComments);
+        if (_indexToggle is not null)
+            RepaintToggle(_indexToggle, () => _ddlOptions.IncludeIndexes);
+        SetButtonText(_resetOptions, Ui.T("Reset Options"));
+        SetButtonText(_hideOptions, Ui.T("Hide Options"));
+        SetButtonText(_toggleOptions, Ui.T("Toggle Options"));
+    }
+
+    private static void SetButtonText(Button? button, string text)
+    {
+        if (button?.Content is TextBlock block)
+        {
+            block.Text = text;
+        }
+    }
+
+    /// <summary>自检回读：副标题当前文案。</summary>
+    internal string SubtitleForTest => _subtitle.Text ?? string.Empty;
+
+    /// <summary>自检回读：列页签标题。</summary>
+    internal string ColumnTabForTest => _columnTab.Text ?? string.Empty;
+
+    /// <summary>自检回读：权限页签标题。</summary>
+    internal string PrivilegeTabForTest => _privilegeTab.Text ?? string.Empty;
+
+    /// <summary>自检回读：DDL“新标签页”按钮文案。</summary>
+    internal string NewTabButtonForTest =>
+        _openDdl?.Content is TextBlock block ? block.Text ?? string.Empty : string.Empty;
+
+    /// <summary>自检播种：不经过会话拉取，直接把对象身份与列数填进面板。</summary>
+    internal void SeedDetailForTest(string container, string name, string kind, int columns)
+    {
+        _container = container;
+        _name = name;
+        _kind = kind;
+        _columnCount = columns;
+        _title.Text = name;
+        _subtitle.Text = ComposeSubtitle();
+        IsVisible = true;
+    }
 
     private enum DetailTab
     {
@@ -500,10 +601,10 @@ internal sealed partial class ObjectPanel : Border
             return;
         }
 
-        _privilegeText.Text = "读取中…";
+        _privilegeText.Text = Ui.T("Reading…");
         if (_kind is not ("table" or "view"))
         {
-            _privilegeText.Text = "该对象没有表级权限视图。";
+            _privilegeText.Text = Ui.T("No Table Privilege View");
             return;
         }
 
@@ -533,19 +634,19 @@ internal sealed partial class ObjectPanel : Border
             var lines = new List<string>();
             if (owner.Rows.Count > 0)
             {
-                lines.Add("所有者  " + Convert.ToString(owner.Rows[0][0]));
+                lines.Add(Ui.T("Owner", Convert.ToString(owner.Rows[0][0]) ?? string.Empty));
             }
 
             if (grants.Rows.Count == 0)
             {
-                lines.Add("没有显式授权");
+                lines.Add(Ui.T("No Explicit Grants"));
             }
             else
             {
                 foreach (var row in grants.Rows)
                 {
                     var grantable = Convert.ToString(row[2])?.Equals("YES", StringComparison.OrdinalIgnoreCase) == true
-                        ? " (可转授)"
+                        ? Ui.T("Grantable")
                         : string.Empty;
                     lines.Add(Convert.ToString(row[0]) + "  " + Convert.ToString(row[1]) + grantable);
                 }
@@ -568,14 +669,14 @@ internal sealed partial class ObjectPanel : Border
 
         if (_kind is not ("table" or "view"))
         {
-            _dependencyText.Text = "该对象没有依赖视图。";
+            _dependencyText.Text = Ui.T("No Dependency View");
             return;
         }
 
-        _dependencyText.Text = "读取中…";
+        _dependencyText.Text = Ui.T("Reading…");
         if (!DataSurf.Core.Schema.Dependency.ReferencingRows.SupportsCatalog(_session.Dialect))
         {
-            _dependencyText.Text = "当前连接（" + _session.Dialect.Id + "）不支持依赖目录查询。";
+            _dependencyText.Text = Ui.T("Dependency Catalog Unsupported", _session.Dialect.Id ?? string.Empty);
             return;
         }
 
@@ -583,7 +684,7 @@ internal sealed partial class ObjectPanel : Border
         {
             var family = await SchemaRestFamily.LoadAsync(_session, _container, _name, CancellationToken.None);
             _dependencyText.Text = family.Count == 0
-                ? "没有依赖此对象的视图或外键。"
+                ? Ui.T("No Dependents")
                 : string.Join("\n", family.Select(item => item.Kind + "  " + item.Name));
         }
         catch (Exception ex)
@@ -680,4 +781,3 @@ internal sealed partial class ObjectPanel : Border
         return row;
     }
 }
-

@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using DataSurf.Core.Settings;
 
 namespace DataSurf.Core.Diagnostics;
 
@@ -28,6 +29,18 @@ public static class Log
     private const int RetainDays = 7;
     private static readonly object Gate = new();
     private static string? _folder;
+    private static string? _testRootOverride;
+
+    /// <summary>仅供测试覆盖日志所在的数据目录；生产环境保持 <see langword="null"/>，路径解析行为不变。</summary>
+    internal static string? TestRootOverride
+    {
+        get => _testRootOverride;
+        set
+        {
+            _testRootOverride = value;
+            _folder = null;
+        }
+    }
 
     /// <summary>低于这个级别的日志不落盘；默认 Info，设置页可调到 Debug。</summary>
     public static LogLevel MinLevel { get; set; } = LogLevel.Info;
@@ -171,8 +184,7 @@ public static class Log
     private static string EnsureFolder()
     {
         var folder = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "DataSurf",
+            DataSurfRoot.ResolveLogRoot(_testRootOverride),
             "logs");
         Directory.CreateDirectory(folder);
         return folder;

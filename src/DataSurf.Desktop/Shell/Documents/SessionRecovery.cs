@@ -1,4 +1,5 @@
 using System.Text.Json;
+using DataSurf.Core.Settings;
 
 namespace DataSurf.Desktop.Shell.Documents;
 /// <summary>一次未保存查询的快照：正文、来源文件、上次保存的正文与光标位置。</summary>
@@ -11,9 +12,17 @@ internal sealed record RecoverySnapshot(string Title, string Text, string? FileP
 /// </summary>
 internal static class SessionRecovery
 {
+    private static string? _testRootOverride;
+
+    /// <summary>仅供测试覆盖恢复日志所在的数据目录；生产环境保持 <see langword="null"/>，路径解析行为不变。</summary>
+    internal static string? TestRootOverride
+    {
+        get => _testRootOverride;
+        set => _testRootOverride = value;
+    }
+
     private static string Folder => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "DataSurf",
+        DataSurfRoot.ResolveRoot(_testRootOverride),
         "recovery");
 
     private static string FilePath => Path.Combine(Folder, "last-query.json");

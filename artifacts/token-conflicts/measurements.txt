@@ -1,0 +1,40 @@
+# P2-7 token 与设计值冲突裁定量测
+
+口径：几何回读来自无头自检 Measure/Arrange Bounds（非栅格像素）；
+栅格探测仅在真实窗帧边界可辨时计入，量不到记 NOT_MEASURED，不伪造像素值。
+
+## 1. BlockGap（页面级大区块间距）
+
+- 几何回读：declared=24，measuredGap=24.0（`artifacts/spacing-33/spacing33.detail.txt` block-24）。
+- 栅格探测：设置页 11 帧，卡片间隔中位 14px（样本：settings-appearance-after-restart-dark-100.png=14, settings-appearance-dark-100.png=14, settings-grid-dark-100.png=14, settings-keymap-conflict-dark-100.png=14, settings-sql-execution-dark-100.png=14.0, appearance-dark-100.png=14, data-sources-dark-100.png=14, diagnostics-dark-100.png=14, grid-export-dark-100.png=14, keymap-dark-100.png=14, sql-execution-dark-100.png=14.0）。
+- 注：该间隔落在 SectionGap=16 量级；现有真实页面布局尚未消费 BlockGap=24，未观测到 24 的大区块间隔。
+
+## 2. ToolbarRowHeight（编辑器 / 表数据页工具条整行高）
+
+- 几何回读：barHeight=32，chipHeight=24，上留白=4，下留白=4，中心线差=0；table.rowHeight=32（`artifacts/toolbar-32/measure.json`）。
+- 栅格探测：NOT_MEASURED（真实帧工具条背景与相邻区融合，承载条上下边界不可稳定自动判定）。
+
+## 3. 未解冲突与补帧需求
+
+- 工具条整行高 32：现有真实帧未栅格复现（仅单帧候选，边界融合）。需补 96dpi 1:1、工具条上下边界清晰的主窗 / 表数据页整帧与 4× 裁片，便于逐边量 barTop / barBottom。
+- 块间距 24：现有真实页面未消费 BlockGap=24（设置卡片间隔为 SectionGap=16 量级）。若 24 用于某大区块布局，需补该状态整帧；在补帧前 24 仅作第五档预留刻度，几何回读 24.0 由自检底板锁定。
+
+## 4. 栅格探测备注
+
+- renderbands\main-window.png：背景融合，未检测到可辨承载条边界
+- ui-shell-final.png：顶部连续带 70..111=42px，不在工具条行高区间，未计入
+- zoom-125\main-window-125.png：顶部连续带 35..61=27px，不在工具条行高区间，未计入
+- connect-dialog-parity\main-window-1440x900.png：背景融合，未检测到可辨承载条边界
+- grid-baseline\open-table-after.png：单帧候选 28px，边界融合，不作为定案像素值
+- settings-full\settings-appearance-before-light-100.png：卡片间隔不可辨或超出常见区间
+- settings-full\settings-editor-dark-100.png：卡片间隔不可辨或超出常见区间
+- settings-full\settings-reset-confirm-dark-100.png：卡片间隔不可辨或超出常见区间
+- ui-settings\appearance-light-100.png：卡片间隔不可辨或超出常见区间
+- ui-settings\data-sources-light-100.png：卡片间隔不可辨或超出常见区间
+- ui-settings\diagnostics-light-100.png：卡片间隔不可辨或超出常见区间
+- ui-settings\editor-dark-100.png：卡片间隔不可辨或超出常见区间
+- ui-settings\editor-light-100.png：卡片间隔不可辨或超出常见区间
+- ui-settings\grid-export-light-100.png：卡片间隔不可辨或超出常见区间
+- ui-settings\keymap-light-100.png：卡片间隔不可辨或超出常见区间
+- ui-settings\reset-confirm-dark-100.png：卡片间隔不可辨或超出常见区间
+- ui-settings\sql-execution-light-100.png：卡片间隔不可辨或超出常见区间

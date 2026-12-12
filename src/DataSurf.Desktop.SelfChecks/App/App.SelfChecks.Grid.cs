@@ -27,6 +27,38 @@ internal sealed partial class SelfCheckRunner
             }
 
             await window.RunVisibleAsync();
+
+            if (Environment.GetEnvironmentVariable("DS_UI_OUTPUT_TAB") == "1")
+            {
+                // 取证用：执行失败后切到输出页签，把“失败：…”日志留在帧里；仅自检链路调用。
+                await Task.Delay(400);
+                window.ShowResultTabForTest("output");
+                Console.WriteLine("ERR_STATUS=" + window.StatusTextForTest);
+                Console.WriteLine("ERR_OUTPUT=" + window.OutputTextForTest.Replace("\r", " ").Replace("\n", " | "));
+                await Task.Delay(200);
+            }
+        }
+
+        if (Environment.GetEnvironmentVariable("DS_UI_DIAGNOSTIC") == "1")
+        {
+            // 取证用：不执行 SQL，只跑编辑器静态诊断并把第一条错误提示气泡展开，便于编辑器错误态入帧。
+            // 仅自检链路调用，不影响生产行为。
+            for (var wait = 0; wait < 60 && window.SessionForDebug is null; wait++)
+            {
+                await Task.Delay(100);
+            }
+
+            // 元数据快照没就绪时表/列比对会被跳过，先等表清单落格再跑诊断。
+            for (var wait = 0; wait < 60 && window.SnapshotTableCountForTest == 0; wait++)
+            {
+                await Task.Delay(100);
+            }
+
+            window.RunDiagnosticsForTest();
+            window.ShowFirstDiagnosticTipForTest();
+            Console.WriteLine("DIAG_ERRORS=" + window.ErrorDiagnosticCountForTest);
+            Console.WriteLine("DIAG_MSG=" + window.FirstErrorDiagnosticMessageForTest());
+            await Task.Delay(300);
         }
 
         if (Environment.GetEnvironmentVariable("DS_UI_SCRIPT_RUN") == "1")
@@ -147,6 +179,22 @@ internal sealed partial class SelfCheckRunner
             await window.OpenTableDocumentForTestAsync(
                 openParts.Length == 2 ? openParts[0] : "public",
                 openParts[^1]);
+        }
+
+        if (Environment.GetEnvironmentVariable("DS_UI_OPEN_SELECT") == "1")
+        {
+            // 取证用：开窗落格后选中首行，便于整行选中态入帧。仅自检链路调用。
+            // 必须取当前文档的 ActiveGrid（table.Grid），外壳壳层 _grid 是空壳。
+            var grid = window.CurrentGridForTest;
+            var rowsReady = false;
+            for (var wait = 0; wait < 30 && !rowsReady; wait++)
+            {
+                await Task.Delay(100);
+                rowsReady = grid.VisibleRowCount > 0;
+            }
+
+            var selected = grid.GoToRow(1);
+            Console.WriteLine("OPEN_SELECT rows=" + grid.VisibleRowCount + " goto=" + selected);
         }
 
         if (Environment.GetEnvironmentVariable("DS_UI_COLFILTER") is { Length: > 0 } colFilter)

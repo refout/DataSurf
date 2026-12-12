@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using DataSurf.Core.Settings;
 
 namespace DataSurf.Core.Audit;
 
@@ -54,11 +55,8 @@ public sealed class AuditStore
     /// <summary>按默认目录初始化的单例存储。</summary>
     public static AuditStore Default => DefaultStore.Value;
 
-    /// <summary>%APPDATA%\DataSurf\audit，和连接、历史放在同一层。</summary>
-    public static string DefaultFolder => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "DataSurf",
-        "audit");
+    /// <summary>数据根下的 audit 子目录，和连接、历史放在同一层。</summary>
+    public static string DefaultFolder => DataSurfRoot.ResolveSubFolder("audit");
 
     /// <summary>本实例 JSONL 审计文件所在目录。</summary>
     public string Folder => _folder;
