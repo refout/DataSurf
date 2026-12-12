@@ -93,6 +93,7 @@
 | `docs/cs1591-pass3.md` | CS1591 第三批收口：`DataSurf.Workspace` 33、`DataSurf.Agent` 26 个公共成员中文 XML 注释补齐，两工程升级 CS1591 编译阻断，前后计数、逐文件清单、反向验证与剩余工程计划 | 本批两工程注释收口与门禁加固结果唯一归档；注释文风以 `comment-conventions.md` 为准，分期基线以 `cs1591-plan.md` 为准 | 2026-12-11 |
 | `docs/cs1591-pass4.md` | CS1591 第四批收口：`DataSurf.Editor` 20 成员、`DataSurf.Grid` 6 成员中文 XML 注释补全并升级阻断，前后计数、逐文件清单、反向验证与剩余工程计划 | 本批 Editor/Grid 收口结果与计数口径唯一归档；门禁口径以 `cs1591-gate.md` 为准，注释文风以 `comment-conventions.md` 为准 | 2026-12-11 |
 | `docs/p34-path-audit.md` | P3-4 文档路径滞后核对：现行 docs 旧路径逐条判定（已改 / 保留 / 归档引用 / 历史产物），141 条改写清单、163 条保留、374 处归档快照与 15 条行号抽查结果 | 本批路径对齐与行号抽查结论唯一归档；现行源码落点以仓库实际位置为准，行号按历史基线记录 | 2026-12-11 |
+| `docs/p34-line-refs.md` | P3-4 行号引用重算守卫：全量 docs 内 `文件:行号` 引用机器六分类（Present / OutOfRange / MissingFile / Ambiguous / Uncommitted / Archived），短名路径补全、漂移分布、处置边界、脚本用法与遗留项 | 行号引用机器核对结果与处置口径唯一归档；语义对齐逐条重定位列入后续批次，现行源码落点以仓库实际位置为准 | 2026-12-11 |
 
 ## 归档区（archived，只读）
 
