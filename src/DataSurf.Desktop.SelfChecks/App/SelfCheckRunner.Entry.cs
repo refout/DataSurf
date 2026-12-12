@@ -111,6 +111,12 @@ internal sealed partial class SelfCheckRunner
                 return;
             }
 
+            if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DS_UI_PERF")))
+            {
+                await DataSurf.Desktop.SelfChecks.Shell.PerfBaselineRunner.RunAsync(window);
+                return;
+            }
+
             if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DS_UI_SPLITTER32")))
             {
                 await DataSurf.Desktop.SelfChecks.Shell.Splitter.SplitterSelfCheck.RunAsync(window, desktop);

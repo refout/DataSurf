@@ -13,13 +13,13 @@
 
 | 判定 | 计数 | 口径 |
 | --- | ---: | --- |
-| Present | 1479 | 目标文件存在，且起始行号在文件行数范围内（机器校验；语义是否对齐以人工台账为准） |
+| Present | 1540 | 目标文件存在，且起始行号在文件行数范围内（机器校验；语义是否对齐以人工台账为准） |
 | OutOfRange | 156 | 文件存在，但起始行号超出文件行数（代码已移动 / 行号漂移） |
 | MissingFile | 0 | 目标文件在现行仓库定位不到（改名 / 删除 / 简写路径不全） |
 | Ambiguous | 0 | 裸文件名命中多个现行文件，无法唯一解析 |
 | Uncommitted | 2 | 目标位于未入库产物 `artifacts/`，属历史快照引用，不参与漂移判定 |
 | Archived | 788 | 位于 `docs/archive/` 历史快照，按既有口径不改，不参与漂移判定 |
-| **总计** | **2425** | 现行文档 1637（Present + OutOfRange + MissingFile + Ambiguous + Uncommitted），归档 788 |
+| **总计** | **2486** | 现行文档 1698（Present + OutOfRange + MissingFile + Ambiguous + Uncommitted），归档 788 |
 
 ## 3. 判定定义与退出码
 
@@ -69,11 +69,11 @@ pwsh tools/check-doc-line-refs.ps1 -Json
 # 明细清单落盘（markdown）
 pwsh tools/check-doc-line-refs.ps1 -ReportPath artifacts/p34-line-refs/report.md
 
-# 严格模式：漂移项非零时退出码 1（预留接 CI）
+# 严格模式：基线外新漂移非零时退出码 1（CI 所用口径）
 pwsh tools/check-doc-line-refs.ps1 -Strict
 ```
 
-参数：`-RepoPath`（仓库根，默认脚本上一级）、`-Json`、`-ReportPath`、`-Strict`。
+参数：`-RepoPath`（仓库根，默认脚本上一级）、`-Json`、`-ReportPath`、`-Strict`、`-Baseline`（基线 JSON 路径，默认 `tools/doc-line-refs-baseline.json`）、`-UpdateBaseline`（重写基线，仅本地清理后使用，CI 不得带此开关）。
 
 ## 7. CI 接入口径（已落地）
 
