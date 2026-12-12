@@ -79,12 +79,16 @@ grep `ApplicationData` / `GetFolderPath` / `ui.json` / `settings.json` / `Specia
 | --- | --- | --- | --- |
 | 4 | `LogWritesToTempRootNotAppData` | `DataSurf.Core.Tests`（`DiagnosticsRootIsolationTests.cs`） | 覆盖根指向临时目录后写日志；`logs` 子目录下存在 `datasurf-*.log`；真实 `logs` 存在性与写入时间前后不变；用例结束临时目录删除 |
 | 5 | `CrashReporterWritesToTempRootNotAppData` | `DataSurf.Core.Tests`（`DiagnosticsRootIsolationTests.cs`） | 覆盖根后用合成异常 `Write`；`crash` 子目录下存在 `crash-*.txt`；真实 `crash` 不变；临时目录清理 |
-| 6 | `DiagnosticsPackageExportStagesInTempAndLeavesAppDataUntouched` | `DataSurf.Core.Tests`（`DiagnosticsRootIsolationTests.cs`） | 导出到显式临时 zip；包内条目与路径一致；系统临时目录无残留 `datasurf-diag-*` 暂存目录；真实 `DataSurf` 根存在性与写入时间不变 |
+| 6 | `DiagnosticsPackageExportStagesInTempAndLeavesAppDataUntouched` | `DataSurf.Core.Tests`（`DiagnosticsRootIsolationTests.cs`） | 导出到独立根临时 zip；包内条目与路径一致；独立根内无 `datasurf-diag-*` 暂存目录残留；真实 `DataSurf` 根存在性与写入时间不变（第四批改独立根口径，见 `docs/diag-export-isolation.md`） |
 | 7 | `SaveAndLoadStayInTempRootNotAppData` | `DataSurf.Ui.Tests`（`SessionRecoveryIsolationTests.cs`） | 覆盖根后保存快照并读回标题/正文/光标；`recovery` 子目录下存在 `last-query.json`；真实 `recovery` 不变；临时目录清理 |
 
 ### 4.2 第三批：解析纯化解锁偶发红（2026-12-11）
 
 > 第 6 条 `DiagnosticsPackageExportStagesInTempAndLeavesAppDataUntouched` 曾在 CI 干净 runner 偶发红：旧实现 `DataSurfRoot.ResolveRoot()` 内部 `EnsureCreated`，只读解析就在真实 `AppData\DataSurf` 建目录，真实根存在性 `false → true` 导致断言波动。本批拆成纯解析（不建目录、不写盘、不回环日志）+ 显式 `EnsureRoot`，并补回归锁 `DiagnosticsPackageExport_DoesNotCreateOrTouchRealAppData`（`DataRootPureResolveTests.cs`）。根因、拆法与 9 个调用点核对见 `docs/dataroot-pure-resolve.md`。
+
+### 4.3 第四批：诊断包导出并行竞态隔离（2026-12-12）
+
+> 第 6 条在 #283 / #289 / #296 / #298 反复把 CI 打红，根因不是环境抖动：多个 `Export` 用例并行，各自在系统临时目录建 `datasurf-diag-<guid>` 暂存目录，旧断言扫**全局** `%TEMP%`，把并行对手尚未清理的暂存目录误判为残留。本批补 internal `DiagnosticsPackage.TestTempRootOverride` 接缝（生产默认 `null`、行为不变），暂存目录指到本用例独立根，断言只查自己的独立根与真实 AppData；另两个 `DataRootPureResolveTests` 用例与 `DiagnosticsTests.DefaultPackageHasNoStatements` 同口径覆盖独立暂存根。反向验证：旧全局扫描口径 6 轮 4 红，新独立根口径 5 轮全绿。根因、断言、轮次证据见 `docs/diag-export-isolation.md`。
 
 ## 5. 门禁实测（2026-12-11）
 
