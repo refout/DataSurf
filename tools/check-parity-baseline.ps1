@@ -13,8 +13,8 @@
     每项比对源码实读值与文档回改后的期望值；不一致列入差异清单。
     退出码：0 表示无差异，1 表示存在差异。
 
-    本批未接 CI 阻断：脚本先作为本地守卫；后续在门禁链追加
-    `pwsh tools/check-parity-baseline.ps1`，按退出码 1 判失败即可接入。
+    已接 CI 阻断：workflow `docs-guards` job 跑 `pwsh tools/check-parity-baseline.ps1`，
+    退出码 1 即判失败；口径与验证记录见 `docs/ci-doc-guards.md`。
 
 .PARAMETER RepoPath
     仓库根目录，默认脚本上一级。

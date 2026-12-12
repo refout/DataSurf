@@ -12,12 +12,14 @@
       Uncommitted 目标位于未入库产物 artifacts/，属历史快照引用，不参与漂移判定
       Archived     引用位于 docs/archive/ 历史快照，按既有口径不改，不参与漂移判定
 
-    本脚本当前只报数、不接 CI 阻断；-Strict 开关为后续接 CI 预留：非 Archived 的
-    漂移项（OutOfRange / MissingFile / Ambiguous）返回 1。
+    接入 CI 阻断口径（-Strict）：非 Archived 的漂移项（OutOfRange / MissingFile /
+    Ambiguous）分两类——登记在基线内的历史存量计入 Baseline 计数（可见、不阻断）；
+    不在基线内的新漂移判 NewDrift，返回 1。基线只允许随存量清理收紧，不允许为
+    掩盖新漂移而扩充；-UpdateBaseline 才会重写基线文件。
 
     退出码：
-      0  全部 Present / Archived（或非 Strict 模式下无论结果都返回 0）
-      1  Strict 模式下存在 OutOfRange / MissingFile / Ambiguous
+      0  无非基线新漂移（非 Strict 模式下无论结果都返回 0）
+      1  Strict 模式下存在基线外新漂移，或实际漂移数超过基线条目数
 
 .PARAMETER RepoPath
     仓库根目录，默认脚本上一级。
@@ -29,18 +31,28 @@
     把明细清单写到指定 markdown 文件。
 
 .PARAMETER Strict
-    漂移项非零时返回 1（为后续接入 CI 阻断预留）；默认关闭，仅报告。
+    基线外新漂移非零时返回 1；默认关闭，仅报告。
+
+.PARAMETER Baseline
+    基线 JSON 路径，默认 tools/doc-line-refs-baseline.json。
+
+.PARAMETER UpdateBaseline
+    把当前全部漂移项重写进基线文件后退出 0；CI 不得带此开关。
 
 .EXAMPLE
     pwsh tools/check-doc-line-refs.ps1
+    pwsh tools/check-doc-line-refs.ps1 -Strict
     pwsh tools/check-doc-line-refs.ps1 -Json
     pwsh tools/check-doc-line-refs.ps1 -ReportPath docs/p34-line-refs-report.md
+    pwsh tools/check-doc-line-refs.ps1 -UpdateBaseline
 #>
 param(
     [string]$RepoPath = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path,
     [switch]$Json,
     [string]$ReportPath,
-    [switch]$Strict
+    [switch]$Strict,
+    [string]$Baseline,
+    [switch]$UpdateBaseline
 )
 
 $ErrorActionPreference = 'Stop'
@@ -204,6 +216,35 @@ foreach ($md in $mdFiles) {
     }
 }
 
+# 漂移状态集合：机器判定为漂移、需纳入基线 / 阻断判定。
+$driftStatus = @('OutOfRange', 'MissingFile', 'Ambiguous')
+
+# 基线路径与条目 key 集合（Doc|DocLine|Reference）。
+if (-not $Baseline) {
+    $Baseline = Join-Path $PSScriptRoot 'doc-line-refs-baseline.json'
+}
+$baselineKeys = @{}
+if (-not $UpdateBaseline -and (Test-Path -LiteralPath $Baseline)) {
+    $baselineDoc = Get-Content -LiteralPath $Baseline -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($baselineDoc.entries) {
+        foreach ($e in $baselineDoc.entries) {
+            $baselineKeys[('{0}|{1}|{2}' -f $e.doc, $e.docLine, $e.reference)] = $true
+        }
+    }
+}
+$baselineCount = $baselineKeys.Count
+
+# 标注每条命中是否属于基线内存量。
+foreach ($h in $hits) {
+    $isDrift = $driftStatus -contains $h.Status
+    $key = ('{0}|{1}|{2}' -f $h.Doc, $h.DocLine, $h.Reference)
+    $h | Add-Member -NotePropertyName InBaseline -NotePropertyValue ($isDrift -and $baselineKeys.ContainsKey($key))
+}
+
+$driftHits    = @($hits | Where-Object { $driftStatus -contains $_.Status })
+$baselineHits = @($driftHits | Where-Object { $_.InBaseline })
+$newDriftHits = @($driftHits | Where-Object { -not $_.InBaseline })
+
 $summary = [ordered]@{
     Total       = $hits.Count
     Present     = @($hits | Where-Object { $_.Status -eq 'Present' }).Count
@@ -212,9 +253,32 @@ $summary = [ordered]@{
     Ambiguous   = @($hits | Where-Object { $_.Status -eq 'Ambiguous' }).Count
     Uncommitted = @($hits | Where-Object { $_.Status -eq 'Uncommitted' }).Count
     Archived    = @($hits | Where-Object { $_.Status -eq 'Archived' }).Count
+    Baseline    = $baselineHits.Count
+    NewDrift    = $newDriftHits.Count
 }
 
-$driftCount = $summary.OutOfRange + $summary.MissingFile + $summary.Ambiguous
+$driftCount = $driftHits.Count
+
+# -UpdateBaseline：把当前全部漂移重写进基线文件后退出 0；CI 不得带此开关。
+if ($UpdateBaseline) {
+    $entries = $driftHits | ForEach-Object {
+        [pscustomobject]@{ doc = $_.Doc; docLine = $_.DocLine; reference = $_.Reference; status = $_.Status }
+    }
+    $entryJson = @($entries | ForEach-Object { ConvertTo-Json -InputObject $_ -Depth 6 -Compress })
+    $note = '行号引用历史存量基线；仅登记已知漂移。基线内条目可见但不阻断，不在基线内的新漂移判失败。清理存量后重跑 -UpdateBaseline 收紧；不要为掩盖新漂移扩充基线。'
+    $sb = New-Object System.Text.StringBuilder
+    [void]$sb.AppendLine('{')
+    [void]$sb.AppendLine('  "schemaVersion": 1,')
+    [void]$sb.AppendLine('  "generatedBy": "tools/check-doc-line-refs.ps1 -UpdateBaseline",')
+    [void]$sb.AppendLine(('  "note": "{0}",' -f ($note -replace '"', '\"')))
+    [void]$sb.AppendLine('  "entries": [')
+    [void]$sb.AppendLine(($entryJson -join ",`r`n"))
+    [void]$sb.AppendLine('  ]')
+    [void]$sb.AppendLine('}')
+    [System.IO.File]::WriteAllText($Baseline, $sb.ToString(), (New-Object System.Text.UTF8Encoding($false)))
+    Write-Output ("基线已更新：{0} 条漂移写入 {1}" -f $entries.Count, $Baseline)
+    exit 0
+}
 
 if ($Json) {
     [pscustomobject]@{ Summary = $summary; Hits = $hits } | ConvertTo-Json -Depth 6
@@ -227,11 +291,16 @@ else {
     Write-Output ('  Ambiguous    {0}' -f $summary.Ambiguous)
     Write-Output ('  Uncommitted  {0}' -f $summary.Uncommitted)
     Write-Output ('  Archived     {0}' -f $summary.Archived)
-    if ($driftCount -gt 0) {
+    Write-Output ('  基线内存量   {0}' -f $summary.Baseline)
+    Write-Output ('  基线外新漂移 {0}' -f $summary.NewDrift)
+    if ($newDriftHits.Count -gt 0) {
         Write-Output ''
-        Write-Output '漂移明细：'
-        $hits | Where-Object { $_.Status -ne 'Present' -and $_.Status -ne 'Archived' } |
-            ForEach-Object { Write-Output ('  [{0}] {1}:{2} -> {3}' -f $_.Status, $_.Doc, $_.DocLine, $_.Reference) }
+        Write-Output '基线外新漂移（阻断）：'
+        $newDriftHits | ForEach-Object { Write-Output ('  [{0}] {1}:{2} -> {3}' -f $_.Status, $_.Doc, $_.DocLine, $_.Reference) }
+    }
+    if ($driftCount -lt $baselineCount) {
+        Write-Output ''
+        Write-Output ("提示：当前漂移 {0} 条少于基线 {1} 条，存量有清理进展；确认后可重跑 -UpdateBaseline 收紧基线。" -f $driftCount, $baselineCount)
     }
 }
 
@@ -257,5 +326,7 @@ if ($ReportPath) {
     [System.IO.File]::WriteAllText($absReport, $report.ToString(), (New-Object System.Text.UTF8Encoding($false)))
 }
 
-if ($Strict -and $driftCount -gt 0) { exit 1 }
+# 阻断条件：存在基线外新漂移，或实际漂移数超过基线条目数（后者意味着有未登记漂移）。
+$block = $newDriftHits.Count -gt 0 -or $driftCount -gt $baselineCount
+if ($Strict -and $block) { exit 1 }
 exit 0
