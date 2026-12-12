@@ -1,7 +1,7 @@
 # 远端历史分支清理方案（清单 + 脚本，待授权执行）
 
-- 生成时间：2026-12-12 21:30 (UTC+8)
-- 基线：`origin/main` = `b06afb52f2652a9db109f8f26ab90125263aaef1`
+- 生成时间：2026-12-12 21:47 (UTC+8)
+- 基线：`origin/main` = b06afb52f2652a9db109f8f26ab90125263aaef1
 - 仓库：`refout/DataSurf`
 - **性质：只读前置产物。本批不删除任何远端分支、不改动任何 PR 状态；真正删除须经用户明确授权后执行。**
 - 机读清单：`artifacts/branch-cleanup/branches.json`、`artifacts/branch-cleanup/branches.tsv`
@@ -11,7 +11,7 @@
 
 | 分桶 | 定义 | 处置 | 数量 |
 | --- | --- | --- | --- |
-| 桶 0 | 受保护主干（`main`），不参与任何删除分桶 | 禁止删除 | 1 |
+| 桶 0 | 受保护主干（main），不参与任何删除分桶 | 禁止删除 | 1 |
 | 桶 1 | 已落地 main 且对应 PR 为 MERGED | 可删 | 229 |
 | 桶 2 | 已落地 main 但无对应 PR（本地遗留 / 直推） | 可删，需标注 | 1 |
 | 桶 3 | 未落地 main 且对应 PR 为 CLOSED 未合并 | 需人工确认 | 4 |
@@ -25,14 +25,14 @@
 
 分支是否已安全落地 main，同时用本地 git 复核两个条件之一成立即判落地：
 
-- **条件 A**：分支头提交是 ``origin/main`` 的祖先（``git merge-base --is-ancestor <head> origin/main`` 退出码 0，对应线性 / 合并提交保留链）；
-- **条件 B**：对应 PR 的合并提交（``merge_commit_sha``）已是 ``origin/main`` 祖先，且分支头未超前于该合并提交（squash / rebase 落地，合并后未再推新提交）。
+- **条件 A**：分支头提交是 `origin/main` 的祖先（`git merge-base --is-ancestor <head> origin/main` 退出码 0，对应线性 / 合并提交保留链）；
+- **条件 B**：对应 PR 的合并提交（`merge_commit_sha`）已是 `origin/main` 祖先，且分支头未超前于该合并提交（squash / rebase 落地，合并后未再推新提交）。
 
 若 PR 已合并但分支头在合并点之后又有新提交，或合并提交不在 main 上，均不判落地，保守归入保留项。
 
 ### 2.2 squash 合并说明
 
-本仓库收口采用 squash 合并：PR 合并后，分支原始提交不会成为 ``origin/main`` 的祖先，因此 ``git branch --merged``、ahead 计数不能单独作为已合并依据。本清单以本地落地复核（条件 A / B）为准，GitHub PR 状态仅作交叉参照。
+本仓库收口采用 squash 合并：PR 合并后，分支原始提交不会成为 `origin/main` 的祖先，因此 `git branch --merged`、ahead 计数不能单独作为已合并依据。本清单以本地落地复核（条件 A / B）为准，GitHub PR 状态仅作交叉参照。
 
 ### 2.3 分支名形态分组
 
@@ -364,7 +364,7 @@ pwsh tools/prune-remote-branches.ps1
 
 ### 5.2 真正执行（须经授权 + 交互确认）
 
-真正删除必须显式传入 `-Execute`，并用 `-ConfirmBucket` 指定允许删除的桶（``1``、``2`` 或 ``1,2``）。执行前脚本打印「将删除 N 个远端分支，不可恢复」，并要求控制台输入 ``YES`` 二次确认；未确认即中止，不删除任何分支。
+真正删除必须显式传入 `-Execute`，并用 `-ConfirmBucket` 指定允许删除的桶（`1`、`2` 或 `1,2`）。执行前脚本打印「将删除 N 个远端分支，不可恢复」，并要求控制台输入 `YES` 二次确认；未确认即中止，不删除任何分支。
 
 ```powershell
 # 仅删桶 1（已落地且 PR MERGED）
@@ -378,35 +378,34 @@ pwsh tools/prune-remote-branches.ps1 -Execute -ConfirmBucket 1,2
 
 | 参数 | 说明 |
 | --- | --- |
-| ``-Execute`` | 真正执行删除；缺省为 DryRun（只展示，不删除）。 |
-| ``-ConfirmBucket`` | 允许删除的桶，取值 1、2 或 1,2；仅在 ``-Execute`` 时必填。 |
-| ``-Exclude`` | 逗号分隔的正则表达式，命中分支名的候选将被排除（不删除）。例如 ``wt/.*,docs/.*``。 |
-| ``-Inventory`` | 分支清单 TSV 路径，默认 ``artifacts/branch-cleanup/branches.tsv``。 |
-| ``-Repo`` | 远端仓库，默认 ``refout/DataSurf``。 |
-| ``-LogDir`` | 执行日志目录，默认 ``artifacts/branch-cleanup``。 |
+| `-Execute` | 真正执行删除；缺省为 DryRun（只展示，不删除）。 |
+| `-ConfirmBucket` | 允许删除的桶，取值 1、2 或 1,2；仅在 `-Execute` 时必填。 |
+| `-Exclude` | 逗号分隔的正则表达式，命中分支名的候选将被排除（不删除）。例如 `wt/.*,docs/.*`。 |
+| `-Inventory` | 分支清单 TSV 路径，默认 `artifacts/branch-cleanup/branches.tsv`。 |
+| `-Repo` | 远端仓库，默认 `refout/DataSurf`。 |
+| `-LogDir` | 执行日志目录，默认 `artifacts/branch-cleanup`。 |
 
 ### 5.4 删除通道与日志
 
-- 删除通道：``gh api -X DELETE /repos/<Repo>/git/refs/heads/<branch>``。
-- 执行日志：``artifacts/branch-cleanup/prune-<timestamp>.log``，逐条记录 OK / FAIL。
+- 删除通道：`gh api -X DELETE /repos/<Repo>/git/refs/heads/<branch>`。
+- 执行日志：`artifacts/branch-cleanup/prune-<timestamp>.log`，逐条记录 OK / FAIL。
 - 单个分支失败不中断；执行结束汇总成功与失败清单，存在失败时脚本退出码为 1。
-- 保护分支（桶 0，``main``）永不参与删除；桶 3、桶 4 一律不在删除范围。
+- 保护分支（桶 0，`main`）永不参与删除；桶 3、桶 4 一律不在删除范围。
 
 ## 6. 执行前置条件（授权要求）
 
-1. **用户明确授权**：远端分支删除不可逆，必须由用户单独授权后才可执行 ``-Execute``；本批产物仅为清单与脚本，不构成已执行删除。
-2. **清单复核**：执行前确认 ``branches.tsv`` 为最新；桶 1+2 候选与 DryRun 输出一致。
-3. **保护分支与在途分支**：``main`` 不删；当前仍在开发、在途工作树对应的分支不在本清单删除范围。
+1. **用户明确授权**：远端分支删除不可逆，必须由用户单独授权后才可执行 `-Execute`；本批产物仅为清单与脚本，不构成已执行删除。
+2. **清单复核**：执行前确认 `branches.tsv` 为最新；桶 1+2 候选与 DryRun 输出一致。
+3. **保护分支与在途分支**：`main` 不删；当前仍在开发、在途工作树对应的分支不在本清单删除范围。
 4. **桶 3 先人工确认**：4 条 CLOSED 未合并分支须先逐条核对，不得并入自动删除。
-5. **失败可追溯**：删除后若有失败项，按 ``prune-<timestamp>.log`` 失败清单另行处理；已删除分支不在远端恢复，需从本地留存或其他分支找回。
+5. **失败可追溯**：删除后若有失败项，按 `prune-<timestamp>.log` 失败清单另行处理；已删除分支不在远端恢复，需从本地留存或其他分支找回。
 
 ## 7. 本批产物清单
 
 | 产物 | 说明 |
 | --- | --- |
-| ``artifacts/branch-cleanup/branches.json`` | 全量分支机读判定结果（合入状态、PR 号 / 状态、末次提交、作者、分桶）。 |
-| ``artifacts/branch-cleanup/branches.tsv`` | 同上清单的表格形态，供脚本与人工核对。 |
-| ``artifacts/branch-cleanup/dryrun-<timestamp>.txt`` | 最近一次 DryRun 落盘输出，证明脚本可用且桶 1+2 清单与 TSV 一致。 |
-| ``tools/prune-remote-branches.ps1`` | 默认 DryRun 的删除脚本，含授权确认、排除规则、失败汇总与日志。 |
-| ``artifacts/branch-cleanup/prune-<timestamp>.log`` | 实际执行删除时的日志；本批未触发，不存在删除记录。 |
-
+| `artifacts/branch-cleanup/branches.json` | 全量分支机读判定结果（合入状态、PR 号 / 状态、末次提交、作者、分桶）。 |
+| `artifacts/branch-cleanup/branches.tsv` | 同上清单的表格形态，供脚本与人工核对。 |
+| `artifacts/branch-cleanup/dryrun-<timestamp>.txt` | 最近一次 DryRun 落盘输出，证明脚本可用且桶 1+2 清单与 TSV 一致。 |
+| `tools/prune-remote-branches.ps1` | 默认 DryRun 的删除脚本，含授权确认、排除规则、失败汇总与日志。 |
+| `artifacts/branch-cleanup/prune-<timestamp>.log` | 实际执行删除时的日志；本批未触发，不存在删除记录。 |
