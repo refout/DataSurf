@@ -51,6 +51,20 @@ FRAMES = {
     "grid-rel-light-200.png":  dict(group="grid", theme="light", zoom=200, factor=2.0, sql="select * from p26_no_such_table_xyz"),
     "grid-type-light-150.png": dict(group="grid", theme="light", zoom=150, factor=1.5, sql="select 'abc'::integer"),
     "grid-type-light-200.png": dict(group="grid", theme="light", zoom=200, factor=2.0, sql="select 'abc'::integer"),
+    "grid-rel-dark-150.png":   dict(group="grid", theme="dark",  zoom=150, factor=1.5, sql="select * from p26_no_such_table_xyz"),
+    "grid-rel-dark-200.png":   dict(group="grid", theme="dark",  zoom=200, factor=2.0, sql="select * from p26_no_such_table_xyz"),
+    "grid-type-dark-150.png":  dict(group="grid", theme="dark",  zoom=150, factor=1.5, sql="select 'abc'::integer"),
+    "grid-type-dark-200.png":  dict(group="grid", theme="dark",  zoom=200, factor=2.0, sql="select 'abc'::integer"),
+    "grid-rel-mysql-light-100.png":    dict(group="grid", theme="light", zoom=100, factor=1.0, sql="select * from p26_no_such_table_xyz"),
+    "grid-rel-mysql-dark-100.png":     dict(group="grid", theme="dark",  zoom=100, factor=1.0, sql="select * from p26_no_such_table_xyz"),
+    "grid-type-mysql-light-100.png":   dict(group="grid", theme="light", zoom=100, factor=1.0, sql="select * from p26_no_such_table_xyz where"),
+    "grid-type-mysql-dark-100.png":  dict(group="grid", theme="dark",  zoom=100, factor=1.0, sql="select * from p26_no_such_table_xyz where"),
+    "grid-rel-sqlserver-light-100.png": dict(group="grid", theme="light", zoom=100, factor=1.0, sql="select * from p26_no_such_table_xyz"),
+    "grid-rel-sqlserver-dark-100.png": dict(group="grid", theme="dark",  zoom=100, factor=1.0, sql="select * from p26_no_such_table_xyz"),
+    "grid-type-sqlserver-light-100.png": dict(group="grid", theme="light", zoom=100, factor=1.0, sql="select cast('abc' as int)"),
+    "grid-type-sqlserver-dark-100.png": dict(group="grid", theme="dark",  zoom=100, factor=1.0, sql="select cast('abc' as int)"),
+    "grid-rel-sqlite-light-100.png":   dict(group="grid", theme="light", zoom=100, factor=1.0, sql="select * from p26_no_such_table_xyz"),
+    "grid-rel-sqlite-dark-100.png":    dict(group="grid", theme="dark",  zoom=100, factor=1.0, sql="select * from p26_no_such_table_xyz"),
 }
 
 ERROR_RGB = {
