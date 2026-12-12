@@ -162,3 +162,34 @@ dotnet run --project tools/GridPerfProbe
 | SDK / 运行时 | .NET SDK 11.0.100；运行时 .NET 11.0.0 |
 | 构建配置 | Debug，控制台无头探针 |
 | 度量脚本 | `tools/GridPerfProbe/Program.cs` |
+
+## 9. 2026-12-13 对象树加载 N+1 批量修复（PR 分支 `perf/tree-load-batching`）
+
+### 9.1 背景与口径
+
+- 基线（#300 真实 UI 口径，68 对象）：树加载中位 2250.2ms / P95 2308.3ms，判为异常值。
+- 本线取证探针 `tools/PerfTreeProbe/`（纯控制台，不引 Avalonia / Desktop），度量「快照重抓 Level3 + 树全展开」两段；探针库 PG `10.0.0.10:54321 / datasurf_probe`，50 对象、39 个表/视图、144 列、35 索引/外键，N=5 取中位 / P95（秩 1+(N-1)×0.95，线性插值）。
+- 往返条数硬证据：修复前单次 235 趟（快照段 118：对象 1 + 逐表列/索引/外键各 39；树段 117：逐表三类各 39）；修复后 4 趟（对象 1 + 批量列/索引/外键各 1），树段命中快照明细零往返。
+
+### 9.2 前后对照（探针口径，ms）
+
+| 指标 | 修复前中位 | 修复前 P95 | 修复后中位 | 修复后 P95 | 中位改善 | P95 改善 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 树加载 total | 2875.6 | 4403.6 | 1455.3 | 1934.0 | -49.4% | -56.1% |
+
+- 快照段由逐表循环改为按容器批量取列 / 索引 / 外键；批量失败（老版本缺列报 42703）退回逐条循环，保留单点容错。
+- 树侧展开子节点优先复用快照明细字典，缺明细再回退会话逐条查询；对象数量、排序、类型图标、筛选可见性不变。
+
+### 9.3 残留成本（如实记录）
+
+- 批量只消除往返 RTT：LAN 实测 RTT 中位 1.4ms/趟；单趟服务端目录查询成本基本不变。
+- 快照段残留服务端工作主要在列查询（information_schema.columns 视图展开、逐列主键 EXISTS 子查询、`col_description` 列注释）。本线未改查 pg_catalog 直连，跨方言与老版本兼容风险高，留后续性能专项。
+- 多连接场景只复用当前连接快照明细；其他连接节点命中不到明细时回退逐条查询，行为同修复前。
+
+### 9.4 回归断言（`tests/DataSurf.ContractTests/TreeLoadPerfProbeTests.cs`，`DS_PG_PROBE=1` 门控）
+
+1. `SnapshotLoadBatchesMetadataWithFewRoundTrips`：单次 Level3 快照目录往返 ≤ 12 趟（修后实测 4 趟 + 余量），防 N+1 复发。
+2. `SnapshotObjectKindDistributionMatchesBaseline`：对象 50、表 37 / 视图 2 / 函数 3 / 序列 7 / 触发器 1，快照表 39、列 144、索引 35，防优化掉对象。
+3. `SnapshotLoadStaysUnderLooseTimeBound`：Level3 快照抓取 ≤ 2600ms 宽松上限，防性能回退。
+
+未设探针环境时三条用例早期返回跳过，CI 不依赖网络。逐轮样本与阶段拆解：`artifacts/perf-tree/`。

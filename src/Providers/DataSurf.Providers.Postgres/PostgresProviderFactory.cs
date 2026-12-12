@@ -7,7 +7,7 @@ using Npgsql;
 namespace DataSurf.Providers.Postgres;
 
 /// <summary>PostgreSQL 的 provider 入口；目录与对象定义查询集中在本文件，Desktop 层不出现 PG 方言 SQL。</summary>
-public sealed class PostgresProviderFactory : RelationalProviderFactory
+public sealed partial class PostgresProviderFactory : RelationalProviderFactory
 {
     /// <summary>PostgreSQL provider 的静态描述：标识、显示名与已声明的能力位。</summary>
     public static readonly ProviderDescriptor PostgresDescriptor = new(
@@ -148,7 +148,7 @@ internal static class PostgresCatalogMap
     }
 }
 
-internal sealed class PostgresSession : RelationalSession
+internal sealed partial class PostgresSession : RelationalSession
 {
     private const string ContainersSql = """
         select nspname
