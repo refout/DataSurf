@@ -128,6 +128,8 @@
 > 2026-12-12（`docs/diag-export-isolation.md`）：诊断包导出隔离测试并行竞态修复——补 internal `DiagnosticsPackage.TestTempRootOverride` 接缝（生产默认 `null`、行为不变），暂存目录指到用例独立根，断言只查独立根与真实 AppData，不再扫全局临时目录；旧全局扫描口径 6 轮 4 红、新独立根口径 5 轮全绿的反向验证留证。属测试稳定性缺陷修复，不改变功能台账计数；无新增待办，全量 1543 通过 0 失败。
 >
 > 2026-12-13（`docs/perf-baseline.md` §10）：对象树加载 N+1 批量修复——快照段按容器批量取列/索引/外键，树侧复用快照明细，单次往返 235→4 趟；探针口径中位 2875.6→1455.3ms（-49.4%）、P95 4403.6→1934.0ms（-56.1%），补 3 条探针门控断言。属性能优化，不改变功能台账计数；服务端目录查询残留成本留后续专项。
+>
+> 2026-12-13（`docs/perf-baseline.md` §11）：PG 列目录查询由 `information_schema` 改写为 `pg_catalog` 直连——主键一次 `pg_index` 展开、注释直取 `col_description`、类型 `format_type`；服务端列计划 129.4→4.5ms，直测列 SQL 中位 137.4→9.9ms，快照 total 中位 1455.3→33.1ms；新旧实现逐字段 diff=0。顺带修复 PG 批量方法未绑定 `IDbSession` 槽位、静默回退逐条循环的缺陷。MySQL/SQL Server/SQLite/Redis 未动，同手法可后移。属性能优化，不改变功能台账计数。
 
 ## 四、本批未触碰范围
 

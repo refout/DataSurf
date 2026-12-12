@@ -8,73 +8,58 @@ namespace DataSurf.Providers.Postgres;
 /// PG 会话按容器批量取列 / 索引 / 外键的实现，从主工厂文件拆出以控制单文件行数。
 /// 批量失败（老版本缺列报 42703）由调用方按既有降级路径回退。
 /// </summary>
-internal sealed partial class PostgresSession : RelationalSession
+internal sealed partial class PostgresSession : RelationalSession, IDbSession
 {
     private const string ColumnsBatchSql = """
-        select c.column_name,
-               case
-                   when c.character_maximum_length is not null
-                       then c.data_type || '(' || c.character_maximum_length || ')'
-                   when c.data_type = 'numeric' and c.numeric_precision is not null
-                       then c.data_type || '(' || c.numeric_precision || ',' || coalesce(c.numeric_scale, 0) || ')'
-                   else c.data_type
-               end as data_type,
-               (coalesce(c.is_nullable, 'YES') = 'YES'),
-               c.ordinal_position,
-               exists (
-                   select 1
-                   from information_schema.table_constraints tc
-                   join information_schema.key_column_usage k
-                     on k.constraint_name = tc.constraint_name
-                    and k.constraint_schema = tc.constraint_schema
-                   where tc.constraint_type = 'PRIMARY KEY'
-                     and tc.table_schema = c.table_schema
-                     and tc.table_name = c.table_name
-                     and k.column_name = c.column_name
-               ) as is_primary_key,
-               (coalesce(c.is_identity, 'NO') = 'YES' or coalesce(c.column_default, '') like 'nextval%') as is_identity,
-               col_description((quote_ident(c.table_schema) || '.' || quote_ident(c.table_name))::regclass, c.ordinal_position) as comment,
-               c.column_default,
-               att.attgenerated::text,
-               c.table_name
-        from information_schema.columns c
-        join pg_namespace n on n.nspname = c.table_schema
-        join pg_class cl on cl.relname = c.table_name and cl.relnamespace = n.oid
-        join pg_attribute att on att.attrelid = cl.oid and att.attnum = c.ordinal_position
-        where c.table_schema = @schema
-        order by c.table_name, c.ordinal_position
+        select a.attname,
+               format_type(a.atttypid, a.atttypmod) as data_type,
+               (not a.attnotnull) as is_nullable,
+               a.attnum,
+               coalesce(pk.is_pk, false) as is_primary_key,
+               coalesce((a.attidentity <> '' or pg_get_expr(ad.adbin, a.attrelid) like 'nextval%'), false) as is_identity,
+               col_description(a.attrelid, a.attnum) as comment,
+               pg_get_expr(ad.adbin, a.attrelid) as default_value,
+               a.attgenerated::text,
+               cl.relname as table_name
+        from pg_class cl
+        join pg_namespace n on n.oid = cl.relnamespace
+        join pg_attribute a on a.attrelid = cl.oid and a.attnum > 0 and not a.attisdropped
+        left join pg_attrdef ad on ad.adrelid = cl.oid and ad.adnum = a.attnum
+        left join (
+            select ix.indrelid, k.attnum, true as is_pk
+            from pg_index ix
+            join lateral unnest(ix.indkey) with ordinality as k(attnum, ord) on true
+            where ix.indisprimary
+        ) pk on pk.indrelid = cl.oid and pk.attnum = a.attnum
+        where n.nspname = @schema
+          and cl.relkind in ('r', 'p', 'v', 'm')
+        order by cl.relname, a.attnum
         """;
 
     /// <summary>批量列查询的老版本降级：不读 attgenerated，生成状态回未知。</summary>
     private const string ColumnsBatchSqlLegacy = """
-        select c.column_name,
-               case
-                   when c.character_maximum_length is not null
-                       then c.data_type || '(' || c.character_maximum_length || ')'
-                   when c.data_type = 'numeric' and c.numeric_precision is not null
-                       then c.data_type || '(' || c.numeric_precision || ',' || coalesce(c.numeric_scale, 0) || ')'
-                   else c.data_type
-               end as data_type,
-               (coalesce(c.is_nullable, 'YES') = 'YES'),
-               c.ordinal_position,
-               exists (
-                   select 1
-                   from information_schema.table_constraints tc
-                   join information_schema.key_column_usage k
-                     on k.constraint_name = tc.constraint_name
-                    and k.constraint_schema = tc.constraint_schema
-                   where tc.constraint_type = 'PRIMARY KEY'
-                     and tc.table_schema = c.table_schema
-                     and tc.table_name = c.table_name
-                     and k.column_name = c.column_name
-               ) as is_primary_key,
-               (coalesce(c.is_identity, 'NO') = 'YES' or coalesce(c.column_default, '') like 'nextval%') as is_identity,
-               col_description((quote_ident(c.table_schema) || '.' || quote_ident(c.table_name))::regclass, c.ordinal_position) as comment,
-               c.column_default,
-               c.table_name
-        from information_schema.columns c
-        where c.table_schema = @schema
-        order by c.table_name, c.ordinal_position
+        select a.attname,
+               format_type(a.atttypid, a.atttypmod) as data_type,
+               (not a.attnotnull) as is_nullable,
+               a.attnum,
+               coalesce(pk.is_pk, false) as is_primary_key,
+               coalesce((a.attidentity <> '' or pg_get_expr(ad.adbin, a.attrelid) like 'nextval%'), false) as is_identity,
+               col_description(a.attrelid, a.attnum) as comment,
+               pg_get_expr(ad.adbin, a.attrelid) as default_value,
+               cl.relname as table_name
+        from pg_class cl
+        join pg_namespace n on n.oid = cl.relnamespace
+        join pg_attribute a on a.attrelid = cl.oid and a.attnum > 0 and not a.attisdropped
+        left join pg_attrdef ad on ad.adrelid = cl.oid and ad.adnum = a.attnum
+        left join (
+            select ix.indrelid, k.attnum, true as is_pk
+            from pg_index ix
+            join lateral unnest(ix.indkey) with ordinality as k(attnum, ord) on true
+            where ix.indisprimary
+        ) pk on pk.indrelid = cl.oid and pk.attnum = a.attnum
+        where n.nspname = @schema
+          and cl.relkind in ('r', 'p', 'v', 'm')
+        order by cl.relname, a.attnum
         """;
 
     private const string IndexesBatchSql = """
@@ -114,7 +99,7 @@ internal sealed partial class PostgresSession : RelationalSession
         """;
 
     /// <inheritdoc />
-    public async Task<IReadOnlyDictionary<string, IReadOnlyList<ColumnInfo>>> GetColumnsByContainerAsync(
+    async Task<IReadOnlyDictionary<string, IReadOnlyList<ColumnInfo>>> IDbSession.GetColumnsByContainerAsync(
         string container,
         CancellationToken cancellationToken)
     {
@@ -159,7 +144,7 @@ internal sealed partial class PostgresSession : RelationalSession
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyDictionary<string, IReadOnlyList<IndexInfo>>> GetIndexesByContainerAsync(
+    async Task<IReadOnlyDictionary<string, IReadOnlyList<IndexInfo>>> IDbSession.GetIndexesByContainerAsync(
         string container,
         CancellationToken cancellationToken)
     {
@@ -194,7 +179,7 @@ internal sealed partial class PostgresSession : RelationalSession
     }
 
     /// <inheritdoc />
-    public async Task<IReadOnlyDictionary<string, IReadOnlyList<ForeignKeyInfo>>> GetForeignKeysByContainerAsync(
+    async Task<IReadOnlyDictionary<string, IReadOnlyList<ForeignKeyInfo>>> IDbSession.GetForeignKeysByContainerAsync(
         string container,
         CancellationToken cancellationToken)
     {

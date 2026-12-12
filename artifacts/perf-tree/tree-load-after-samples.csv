@@ -1,6 +1,6 @@
-round,objects,queryable,tables,columns,indexes,snapshot_ms,tree_ms,snapshot_objects_q,snapshot_columns_per_q,snapshot_indexes_per_q,snapshot_fk_per_q,snapshot_columns_batch,snapshot_indexes_batch,snapshot_fk_batch,tree_columns_q,tree_indexes_q,tree_fk_q,total_trips
-1,50,39,39,144,35,1455.3,0.2,1,0,0,0,1,1,1,0,0,0,4
-2,50,39,39,144,35,1295.9,0.2,1,0,0,0,1,1,1,0,0,0,4
-3,50,39,39,144,35,2042.1,0.0,1,0,0,0,1,1,1,0,0,0,4
-4,50,39,39,144,35,1501.6,0.0,1,0,0,0,1,1,1,0,0,0,4
-5,50,39,39,144,35,1226.6,0.0,1,0,0,0,1,1,1,0,0,0,4
+round,objects,queryable,tables,columns,indexes,snapshot_ms,tree_ms,snapshot_objects_q,snapshot_columns_per_q,snapshot_indexes_per_q,snapshot_fk_per_q,snapshot_columns_batch,snapshot_indexes_batch,snapshot_fk_batch,tree_columns_q,tree_indexes_q,tree_fk_q,total_trips,batch_columns_ms,batch_indexes_ms,batch_fk_ms,objects_ms
+1,50,39,39,144,35,103.7,0.2,1,0,0,0,1,1,1,0,0,0,4,33.5,23.6,25.5,5.7
+2,50,39,39,144,35,32.1,0.0,1,0,0,0,1,1,1,0,0,0,4,6.9,8.4,10.9,5.7
+3,50,39,39,144,35,33.0,0.0,1,0,0,0,1,1,1,0,0,0,4,10.2,5.7,11.3,5.7
+4,50,39,39,144,35,40.6,0.0,1,0,0,0,1,1,1,0,0,0,4,11.4,5.7,11.5,11.8
+5,50,39,39,144,35,82.2,0.0,1,0,0,0,1,1,1,0,0,0,4,6.7,5.6,39.1,30.6
