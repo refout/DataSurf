@@ -995,6 +995,15 @@ internal sealed partial class SelfCheckRunner
             }
         }
 
+        if (Environment.GetEnvironmentVariable("DS_UI_PERF") == "1")
+        {
+            var baselineFailed = await PerfBaselineRunner.RunAsync(window);
+            if (baselineFailed > 0)
+            {
+                selfCheckFailed = 1;
+            }
+        }
+
         return (false, selfCheckFailed);
     }
 }

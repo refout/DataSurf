@@ -1,0 +1,2 @@
+PERF provider=sqlserver connect_ms=685.7 rows=0 returned=0 first_ms=0.0 fetch_ms=0.0 sort_ms=0.0 filter_ms=0.0
+PERF query_stability min=1.5 median=1.9 max=7.7 (ms, 10x select 1, same session/connection)
