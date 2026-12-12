@@ -68,6 +68,8 @@ public sealed class DiagnosticsRootIsolationTests
         try
         {
             Log.TestRootOverride = root;
+            DiagnosticsPackage.TestTempRootOverride = root;
+
             var options = new DiagnosticsOptions(
                 IncludeLogs: true,
                 IncludeConnections: false,
@@ -79,15 +81,18 @@ public sealed class DiagnosticsRootIsolationTests
             Assert.True(File.Exists(target));
             Assert.Equal(target, result.Path);
 
-            // 诊断包暂存目录由 Export 在 finally 清理，系统临时目录不得残留 datasurf-diag-* 目录。
-            Assert.Empty(Directory.GetDirectories(Path.GetTempPath(), "datasurf-diag-*"));
+            // ① 打包暂存目录由 Export 在 finally 清理：独立根下不得残留 datasurf-diag-* 暂存目录。
+            //    暂存根经测试接缝指到本用例独立根，不扫全局系统 Temp，并行用例的暂存目录互不干扰。
+            Assert.Empty(Directory.GetDirectories(root, "datasurf-diag-*"));
 
+            // ② 真实 AppData 未被创建/写入：存在性与最新写入时间前后不变。
             var after = SnapshotReal(string.Empty);
             Assert.Equal(before.Exists, after.Exists);
             Assert.Equal(before.LastWriteUtc, after.LastWriteUtc);
         }
         finally
         {
+            DiagnosticsPackage.TestTempRootOverride = null;
             Log.TestRootOverride = null;
             Directory.Delete(root, recursive: true);
         }

@@ -15,9 +15,11 @@ public sealed class DiagnosticsTests
     [Fact]
     public void DefaultPackageHasNoStatements()
     {
-        var target = Path.Combine(Path.GetTempPath(), "datasurf-diag-test-" + Guid.NewGuid().ToString("N") + ".zip");
+        var stagingRoot = Path.Combine(Path.GetTempPath(), "ds-diag-test-" + Guid.NewGuid().ToString("N"));
+        var target = Path.Combine(stagingRoot, "datasurf-diag-test-" + Guid.NewGuid().ToString("N") + ".zip");
         try
         {
+            DiagnosticsPackage.TestTempRootOverride = stagingRoot;
             var result = DiagnosticsPackage.Export(target, new DiagnosticsOptions(), "test");
             Assert.True(File.Exists(target));
             Assert.DoesNotContain(result.Items, item => item.StartsWith("statements", StringComparison.Ordinal));
@@ -35,10 +37,12 @@ public sealed class DiagnosticsTests
         }
         finally
         {
+            DiagnosticsPackage.TestTempRootOverride = null;
             if (File.Exists(target))
             {
                 File.Delete(target);
             }
+            Directory.Delete(stagingRoot, recursive: true);
         }
     }
 }
