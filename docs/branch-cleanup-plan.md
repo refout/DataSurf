@@ -341,14 +341,14 @@
 
 ## 4. 桶 3 需人工确认清单（4 条）
 
-以下分支对应 CLOSED 未合并 PR，改动尚未落地 main，**不得自动删除**。需人工逐条确认：是否包含未采纳但仍有价值的改动、是否需要保留分支或迁移改动；确认无保留价值后再按授权流程删除。
+以下分支对应 CLOSED 未合并 PR，改动尚未落地 main，**不得自动删除**。四条已逐条裁定，结论与证据见 `docs/branch-cleanup-triaged.md`；均为「已被替代」，无仍缺项，可在授权后并入可删范围。
 
-| 分支 | PR | 末次提交 | 作者 | 待核事项 |
-| --- | --- | --- | --- | --- |
-| `docs/dg-platform-evidence` | #147 | 2026-12-08T21:02:12+08:00 | refout | 核对 PR 关闭原因、未采纳改动是否需迁移 |
-| `fix/headless-static-state-indent` | #203 | 2026-12-10T11:40:39+08:00 | refout | 核对 PR 关闭原因、未采纳改动是否需迁移 |
-| `fix/ssh-config-dropdown-transitional-20261208` | #160 | 2026-12-08T23:59:54+08:00 | refout | 核对 PR 关闭原因、未采纳改动是否需迁移 |
-| `refactor/test-hooks` | #66 | 2026-12-07T20:16:47+08:00 | refout | 核对 PR 关闭原因、未采纳改动是否需迁移 |
+| 分支 | PR | 末次提交 | 作者 | 裁定 | 依据 |
+| --- | --- | --- | --- | --- | --- |
+| `docs/dg-platform-evidence` | #147 | 2026-12-08T21:02:12+08:00 | refout | 已被替代（#148） | 见 `branch-cleanup-triaged.md` §2 |
+| `fix/headless-static-state-indent` | #203 | 2026-12-10T11:40:39+08:00 | refout | 已被替代（#202） | 见 `branch-cleanup-triaged.md` §3 |
+| `fix/ssh-config-dropdown-transitional-20261208` | #160 | 2026-12-08T23:59:54+08:00 | refout | 已被替代（#165） | 见 `branch-cleanup-triaged.md` §4 |
+| `refactor/test-hooks` | #66 | 2026-12-07T20:16:47+08:00 | refout | 已被替代（#76） | 见 `branch-cleanup-triaged.md` §5 |
 
 ## 5. 删除脚本用法与参数
 
