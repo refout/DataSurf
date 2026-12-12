@@ -296,7 +296,7 @@ jobs:
   # 阻断位：parity 任一 FAIL、line-refs 出现基线外新漂移即退出 1；基线内存量见
   # tools/doc-line-refs-baseline.json，只随存量清理收紧，不为掩盖新漂移扩充。
   docs-guards:
-    name: 文档守卫（[guard] §6.8 常量 / 行号引用）
+    name: "文档守卫（[guard] §6.8 常量 / 行号引用）"
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -305,8 +305,8 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: [guard] §6.8 常量基线对齐
+      - name: "[guard] §6.8 常量基线对齐"
         run: pwsh tools/check-parity-baseline.ps1
 
-      - name: [guard] 行号引用漂移（基线外新漂移阻断）
+      - name: "[guard] 行号引用漂移（基线外新漂移阻断）"
         run: pwsh tools/check-doc-line-refs.ps1 -Strict
