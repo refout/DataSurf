@@ -188,7 +188,7 @@
 
 | # | 文档出处 | 引用（路径:行号） | 现行文件 | 现行命中 | 结论 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `datagrip-doc-feature-matrix.md:47` | `Shell/Documents/ShellWindow.Documents.cs:96` `OpenTableDocumentForTestAsync` | `Shell/Documents/ShellWindow.TestHooks.cs` | 接缝方法在 `TestHooks.cs:82`，不在 `Documents.cs` | 错位（接缝移到 TestHooks 分部） |
+| 1 | `datagrip-doc-feature-matrix.md:47` | `Shell/Documents/ShellWindow.Documents.cs:96` `OpenTableDocumentForTestAsync` | `Shell/Documents/ShellWindow.TestHooks.cs` | 接缝方法在 `Shell/Documents/ShellWindow.TestHooks.cs:82`，不在 `Documents.cs` | 错位（接缝移到 TestHooks 分部） |
 | 2 | `datagrip-doc-feature-matrix.md:151` | `Shell/Chrome/ShellWindow.cs:1504` | `Shell/Chrome/ShellWindow.cs` | 现行文件 651 行，`:1504` 超出范围 | 失效 |
 | 3 | `datagrip-coverage.md:264` | `Chrome/ShellWindow.Menus.cs:770` 菜单“数据源 / Services Alt+8” | `Chrome/ShellWindow.Menus.cs` | `:770` 为 `Key.D3 => 3`，非 Services 菜单 | 错位 |
 | 4 | `datagrip-coverage.md:264` | `Chrome/ShellWindow.Keyboard.cs:69-72` Alt+8 | `Chrome/ShellWindow.Keyboard.cs` | `:69` 为 `ActivateProjectToolWindow`；D8 Services 在 `:75-77` | 错位 |

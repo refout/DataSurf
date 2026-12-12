@@ -40,7 +40,6 @@ public sealed class SettingsAppearancePageHeadlessTests : IDisposable
                     dialog.Show();
                     dialog.SelectPageForTest(SettingsWindow.AppearancePageKey);
                     dialog.SetThemeModeForTest("light");
-                    dialog.SetUiFontSizeForTest(14);
                     dialog.SetToolWindowFontForTest("Consolas");
                     dialog.SetLanguageForTest(Languages.EnUs);
                     dialog.SetDensityForTest(24);
@@ -53,12 +52,10 @@ public sealed class SettingsAppearancePageHeadlessTests : IDisposable
                         ApplyOk: applyOk,
                         ControlText: dialog.ToolWindowFontFieldForTest?.Text ?? string.Empty,
                         DraftTheme: draft.ThemeMode,
-                        DraftUiFontSize: draft.UiFontSize,
                         DraftToolWindowFont: draft.ToolWindowFont,
                         DraftLanguage: draft.Language,
                         DraftRowHeight: draft.GridRowHeight,
                         ReloadedTheme: reloaded.ThemeMode,
-                        ReloadedUiFontSize: reloaded.UiFontSize,
                         ReloadedToolWindowFont: reloaded.ToolWindowFont,
                         ReloadedLanguage: reloaded.Language,
                         ReloadedRowHeight: reloaded.GridRowHeight);
@@ -74,13 +71,11 @@ public sealed class SettingsAppearancePageHeadlessTests : IDisposable
         Assert.True(snapshot.ApplyOk);
         Assert.Equal("Consolas", snapshot.ControlText);
         Assert.Equal("light", snapshot.DraftTheme);
-        Assert.Equal(14, snapshot.DraftUiFontSize, 3);
         Assert.Equal("Consolas", snapshot.DraftToolWindowFont);
         Assert.Equal(Languages.EnUs, snapshot.DraftLanguage);
         Assert.Equal(24, snapshot.DraftRowHeight);
 
         Assert.Equal("light", snapshot.ReloadedTheme);
-        Assert.Equal(14, snapshot.ReloadedUiFontSize, 3);
         Assert.Equal("Consolas", snapshot.ReloadedToolWindowFont);
         Assert.Equal(Languages.EnUs, snapshot.ReloadedLanguage);
         Assert.Equal(24, snapshot.ReloadedRowHeight);
@@ -100,14 +95,12 @@ public sealed class SettingsAppearancePageHeadlessTests : IDisposable
                 {
                     dialog.SelectPageForTest(SettingsWindow.AppearancePageKey);
                     dialog.SetThemeModeForTest("light");
-                    dialog.SetUiFontSizeForTest(16);
                     dialog.SetToolWindowFontForTest("Consolas");
                     // 不调 ApplyForTest：草稿不落盘，等价于 Cancel 丢弃。
 
                     var reloaded = UiSettings.Load(path);
                     return (
                         ReloadedTheme: reloaded.ThemeMode,
-                        ReloadedUiFontSize: reloaded.UiFontSize,
                         ReloadedToolWindowFont: reloaded.ToolWindowFont,
                         ReloadedLanguage: reloaded.Language);
                 }
@@ -120,7 +113,6 @@ public sealed class SettingsAppearancePageHeadlessTests : IDisposable
             CancellationToken.None);
 
         Assert.Equal("dark", snapshot.ReloadedTheme);
-        Assert.Equal(12, snapshot.ReloadedUiFontSize, 3);
         Assert.Equal(string.Empty, snapshot.ReloadedToolWindowFont);
         Assert.Equal(Languages.ZhCn, snapshot.ReloadedLanguage);
     }
@@ -149,7 +141,6 @@ public sealed class SettingsAppearancePageHeadlessTests : IDisposable
                 {
                     dialog.SelectPageForTest(SettingsWindow.AppearancePageKey);
                     dialog.SetThemeModeForTest("light");
-                    dialog.SetUiFontSizeForTest(16);
                     dialog.SetToolWindowFontForTest("Consolas");
                     dialog.ResetCurrentPageForTest();
 

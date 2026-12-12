@@ -1,10 +1,14 @@
 name: aot-gate
 
-# 正式工程（src/）的 AOT 门禁：每次推送都要过。
+# 正式工程（src/）的 AOT 门禁：按事件分层执行。
+#   PR：只跑 build-and-test（编码门禁 / Release 构建 / 全量测试 / 自检程序集排除）
+#       与非阻断扫描；不再跑四平台 AOT 打包，把 PR 收敛时间从 5–6 分钟压到 2–3 分钟。
+#   push main 与 nightly：全量跑四平台 NativeAOT publish + 真实 PG 自检 + SSH 隧道 smoke，
+#       跨平台发布问题在合入后第一时间暴露；nightly 覆盖当天没有 src 变更的情况。
 # 与 probe 里的验证工作流不同，这里只保证三件事：
 #   1. 全解决方案在「告警即错误 + AOT 分析器全开」下编译通过；
 #   2. 单元测试全绿；
-#   3. 应用能真正 publish 成 NativeAOT 单文件并当场运行，另有一个真实 PG 自检。
+#   3. 应用能真正 publish 成 NativeAOT 单文件并当场运行，另有真实 PG 与 SSH 隧道自检。
 
 on:
   push:
@@ -24,7 +28,12 @@ on:
       - 'tests/**'
       - 'docs/**'
       - 'tools/**'
+      - '.github/workflows/aot-gate.yml'
   workflow_dispatch:
+  schedule:
+    # 每日 UTC 18:30（北京时间 02:30）全量跑一次：四平台 AOT + 两个 smoke。
+    # 没有 src 变更的日子，push 门禁不会触发，靠这条兜住跨平台发布回归。
+    - cron: '30 18 * * *'
 
 env:
   DOTNET_NOLOGO: true
@@ -57,6 +66,9 @@ jobs:
     # 每个目标都在对应架构的原生 runner 上编译。x64 上交叉链 arm64 需要
     # aarch64 交叉链接器与目标 libc，链不上直接失败（已实测），
     # 而 arm64 runner 反而能顺手把产物真跑一遍。
+    # PR 不跑：四平台并行时整轮收敛仍取决于最慢的 macos/win（4–5 分钟），
+    # 放到 push main 与 nightly 全量执行，PR 只留 build-and-test。
+    if: github.event_name != 'pull_request'
     strategy:
       fail-fast: false
       matrix:
@@ -115,6 +127,8 @@ jobs:
           retention-days: 7
 
   smoke-postgres:
+    # 真实 PG 自检需要先做一次 linux-x64 NativeAOT 打包，同样只在 main/nightly 跑。
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     services:
       postgres:
@@ -154,6 +168,7 @@ jobs:
   smoke-ssh:
     # 真 SSH 服务端的隧道用例：PG 与 sshd 在同一条 docker 网络上，
     # 客户端只看到 127.0.0.1:2222，数据库端口不对外暴露。
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

@@ -49,7 +49,7 @@ P2-2 125% 证据批次（`docs/p22-zoom-125.md`）登记过一条遗留项：「
 
 ## 7. 独立缺失项（不在本批范围）
 
-- **界面字号（`UiFontSize` 旋钮）悬空**：`docs/ui-parity-plan.md:489` 登记「界面字号」缺失，无控件消费；这是与 `ZoomPercent` 并列的独立旋钮，当前未接任何外壳 / 弹窗字号。本批不顺手做，留作后续独立批次，避免把「界面字号」债与「缩放作用域」口径混在一起。
+- **界面字号（`UiFontSize` 旋钮）**：与 `ZoomPercent` 并列的独立旋钮，本批不顺手做；后续已由独立批次裁定为**设计不适用（非缺陷）**，结论与字段 / 控件处置见 `docs/ui-font-size-ruling.md`，`docs/ui-parity-plan.md:490` 已结清。
 - 弹窗 Advanced / Security / Schemas 三页 125% 帧、控件级逻辑 Bounds 回读钩子、DG 2026.3 网格绝对像素外部对照，仍归 P2-2 既有采集缺口，见 `docs/p22-zoom-125.md` 第 5 节。
 
 ## 8. 门禁记录

@@ -62,6 +62,7 @@ public sealed class DataRootPureResolveTests
             // 走静态覆盖接缝，不依赖进程级环境变量，避免全量并行时根被其它用例改写。
             DataSurfRoot.TestAppDataRootOverride = root;
             Log.TestRootOverride = root;
+            DiagnosticsPackage.TestTempRootOverride = root;
 
             var settings = UiSettings.CreateDefault();
             settings.ZoomPercent = 125;
@@ -84,6 +85,7 @@ public sealed class DataRootPureResolveTests
         finally
         {
             Log.TestRootOverride = null;
+            DiagnosticsPackage.TestTempRootOverride = null;
             DataSurfRoot.TestAppDataRootOverride = previousUiRoot;
             DeleteTempRoot(root);
         }
@@ -101,6 +103,7 @@ public sealed class DataRootPureResolveTests
         {
             Environment.SetEnvironmentVariable(EnvName, root);
             Log.TestRootOverride = root;
+            DiagnosticsPackage.TestTempRootOverride = root;
 
             var target = Path.Combine(root, "package.zip");
             var options = new DiagnosticsOptions(
@@ -118,6 +121,7 @@ public sealed class DataRootPureResolveTests
         finally
         {
             Log.TestRootOverride = null;
+            DiagnosticsPackage.TestTempRootOverride = null;
             Environment.SetEnvironmentVariable(EnvName, previousEnv);
             DeleteTempRoot(root);
         }
