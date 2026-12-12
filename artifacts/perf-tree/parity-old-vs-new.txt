@@ -1,0 +1,8 @@
+PG 元数据新旧实现逐字段比对（parity old vs new）  time=2026-12-13 01:33:27
+probe: public / datasurf_probe
+
+columns: old=144  new=144  field/key diffs=0
+indexes: reference=34  product=34  row diffs=0
+foreignKeys: reference=3  product=3  row diffs=0
+
+VERDICT: PASS — 全部字段 / 标记逐条一致，diff=0。

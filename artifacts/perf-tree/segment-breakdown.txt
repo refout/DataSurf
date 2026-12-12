@@ -1,0 +1,12 @@
+PG 元数据分项耗时直测（old information_schema vs new pg_catalog）  time=2026-12-13 01:33:07
+probe: public / datasurf_probe  reps=5（含首轮冷读，中位/P95 秩 1+(N-1)*0.95）
+
+columns-old        median=  137.4  p95=  258.7  samples=[135.0,135.4,137.4,152.1,285.3]
+columns-new        median=    9.9  p95=   29.6  samples=[7.6,7.8,9.9,10.1,34.5]
+columns-prod       median=    7.6  p95=   47.1  samples=[7.2,7.5,7.6,10.7,56.2]
+indexes-ref        median=    5.8  p95=    6.2  samples=[5.5,5.6,5.8,6.0,6.2]
+indexes-prod       median=    6.7  p95=   18.3  samples=[5.6,5.7,6.7,6.9,21.2]
+foreignKeys-ref    median=   10.3  p95=   12.0  samples=[9.8,10.1,10.3,10.6,12.4]
+foreignKeys-prod   median=   13.7  p95=   21.1  samples=[10.1,13.1,13.7,14.1,22.9]
+
+columns 中位 137.4 → 9.9 ms，P95 258.7 → 29.6 ms。

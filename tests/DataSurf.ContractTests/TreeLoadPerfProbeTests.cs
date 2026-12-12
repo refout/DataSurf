@@ -1,3 +1,4 @@
+using System.Data;
 using System.Diagnostics;
 using DataSurf.Abstractions;
 using DataSurf.Core;
@@ -26,6 +27,16 @@ public sealed class TreeLoadPerfProbeTests
 
     /// <summary>宽松耗时上限（ms），仅用于拦截明显回退，不锁服务端目录查询的绝对成本。</summary>
     private const double MaxSnapshotMilliseconds = 2600.0;
+
+    /// <summary>
+    /// 改写前（information_schema 批量列）实测列查询 P95（ms，#303 探针口径）。
+    /// 新实现服务端直测已降到个位数 ms；这里只锁「不回退到修复前 P95 的 60%」这一宽松上限，
+    /// 不锁绝对成本，避免网络抖动导致误报。
+    /// </summary>
+    private const double OldColumnBatchP95Milliseconds = 853.6;
+
+    /// <summary>列查询分项改进下限：不得超过修复前 P95 的 60%。</summary>
+    private static readonly double MaxColumnBatchMilliseconds = OldColumnBatchP95Milliseconds * 0.6;
 
     [Fact]
     public async Task SnapshotLoadBatchesMetadataWithFewRoundTrips()
@@ -118,6 +129,84 @@ public sealed class TreeLoadPerfProbeTests
             $"快照抓取 {stopwatch.Elapsed.TotalMilliseconds:0.0}ms，超过宽松上限 {MaxSnapshotMilliseconds}ms");
     }
 
+    [Fact]
+    public async Task SnapshotColumnsBatch_StaysUnderImprovedColumnBound()
+    {
+        if (Environment.GetEnvironmentVariable("DS_PG_PROBE") != "1")
+        {
+            return;
+        }
+
+        var factory = new PostgresProviderFactory();
+        await using var inner = await factory.OpenAsync(
+            new ConnectionProfile("postgres", "tree-perf-probe", ConnectionString), CancellationToken.None);
+        var session = new CountingProbeSession(inner);
+
+        await SchemaSnapshot.LoadAsync(
+            session, Container, IntrospectionLevel.Level3, 500, CancellationToken.None);
+
+        Console.WriteLine($"批量列查询分项 {session.ColumnsBatchMilliseconds:0.0}ms，"
+            + $"上限 {MaxColumnBatchMilliseconds:0.0}ms（修复前 P95 {OldColumnBatchP95Milliseconds}ms 的 60%）");
+
+        Assert.True(session.ColumnsBatchMilliseconds <= MaxColumnBatchMilliseconds,
+            $"批量列查询 {session.ColumnsBatchMilliseconds:0.0}ms，超过改进上限 {MaxColumnBatchMilliseconds:0.0}ms");
+    }
+
+    /// <summary>
+    /// 固定 fixture 核对列标记映射（不连库）：主键、identity、可空、注释、默认值、生成列口径
+    /// 与旧实现逐条对齐；快照里的主键/索引/外键标记一致性另由探针 parity 比对锁定。
+    /// </summary>
+    [Fact]
+    public void ColumnMappingFlags_MatchFixedFixture()
+    {
+        using var pkReader = Table(
+            ("name", typeof(string), "id"),
+            ("type", typeof(string), "bigint"),
+            ("nullable", typeof(bool), false),
+            ("ordinal", typeof(int), 1),
+            ("primaryKey", typeof(bool), true),
+            ("identity", typeof(bool), true),
+            ("comment", typeof(string), "主键"),
+            ("default", typeof(string), "nextval('ds_id_seq'::regclass)"),
+            ("attgenerated", typeof(string), string.Empty)).CreateDataReader();
+
+        Assert.True(pkReader.Read());
+        var pk = PostgresCatalogMap.Column(pkReader, includeGenerated: true);
+
+        Assert.Equal("id", pk.Name);
+        Assert.Equal("bigint", pk.TypeName);
+        Assert.False(pk.Nullable);
+        Assert.Equal(1, pk.Ordinal);
+        Assert.True(pk.IsPrimaryKey);
+        Assert.True(pk.IsIdentity);
+        Assert.Equal("主键", pk.Comment);
+        Assert.Equal("nextval('ds_id_seq'::regclass)", pk.DefaultValue);
+        Assert.False(pk.IsGenerated);
+        Assert.Null(pk.GeneratedKind);
+
+        using var ordinaryReader = Table(
+            ("name", typeof(string), "label"),
+            ("type", typeof(string), "text"),
+            ("nullable", typeof(bool), true),
+            ("ordinal", typeof(int), 2),
+            ("primaryKey", typeof(bool), false),
+            ("identity", typeof(bool), false),
+            ("comment", typeof(string), DBNull.Value),
+            ("default", typeof(string), DBNull.Value),
+            ("attgenerated", typeof(string), "s")).CreateDataReader();
+
+        Assert.True(ordinaryReader.Read());
+        var ordinary = PostgresCatalogMap.Column(ordinaryReader, includeGenerated: true);
+
+        Assert.False(ordinary.IsPrimaryKey);
+        Assert.False(ordinary.IsIdentity);
+        Assert.True(ordinary.Nullable);
+        Assert.Null(ordinary.Comment);
+        Assert.Null(ordinary.DefaultValue);
+        Assert.True(ordinary.IsGenerated);
+        Assert.Equal(GeneratedColumnKind.Stored, ordinary.GeneratedKind);
+    }
+
     /// <summary>计数包装：只统计目录元数据调用，其余语义原样转发给内层会话。</summary>
     private sealed class CountingProbeSession : IDbSession
     {
@@ -132,6 +221,9 @@ public sealed class TreeLoadPerfProbeTests
         internal int BatchColumnsCalls { get; private set; }
         internal int BatchIndexesCalls { get; private set; }
         internal int BatchForeignKeysCalls { get; private set; }
+
+        /// <summary>最近一次批量列查询的耗时（ms），用于分项回归断言。</summary>
+        internal double ColumnsBatchMilliseconds { get; private set; }
 
         public ProviderDescriptor Descriptor => _inner.Descriptor;
 
@@ -176,11 +268,15 @@ public sealed class TreeLoadPerfProbeTests
             return _inner.GetIndexesAsync(container, objectName, cancellationToken);
         }
 
-        public Task<IReadOnlyDictionary<string, IReadOnlyList<ColumnInfo>>> GetColumnsByContainerAsync(
+        public async Task<IReadOnlyDictionary<string, IReadOnlyList<ColumnInfo>>> GetColumnsByContainerAsync(
             string container, CancellationToken cancellationToken)
         {
             BatchColumnsCalls++;
-            return _inner.GetColumnsByContainerAsync(container, cancellationToken);
+            var stopwatch = Stopwatch.StartNew();
+            var result = await _inner.GetColumnsByContainerAsync(container, cancellationToken);
+            stopwatch.Stop();
+            ColumnsBatchMilliseconds = stopwatch.Elapsed.TotalMilliseconds;
+            return result;
         }
 
         public Task<IReadOnlyDictionary<string, IReadOnlyList<IndexInfo>>> GetIndexesByContainerAsync(
@@ -223,5 +319,23 @@ public sealed class TreeLoadPerfProbeTests
             _inner.GetSampleAsync(container, objectName, cancellationToken);
 
         public ValueTask DisposeAsync() => _inner.DisposeAsync();
+    }
+
+    private static DataTable Table(params (string Name, Type Type, object Value)[] columns)
+    {
+        var table = new DataTable();
+        foreach (var (name, type, _) in columns)
+        {
+            table.Columns.Add(name, type);
+        }
+
+        var row = table.NewRow();
+        foreach (var (name, _, value) in columns)
+        {
+            row[name] = value;
+        }
+
+        table.Rows.Add(row);
+        return table;
     }
 }

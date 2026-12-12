@@ -54,3 +54,66 @@
      回退逐条查询，行为与修复前一致。
 
 样本明细：tree-load-before-samples.csv / tree-load-after-samples.csv
+================================================================
+stage=after  reps=5  time=2026-12-13 01:24:40
+connect_ms=325.4  containers=4  container=public
+objects=50  queryable(table|view)=39  kinds: function=3 sequence=7 table=37 trigger=1 view=2
+--- 单次往返条数（首样本 / 均值） ---
+  总 trips: 首=4  均值=4.0
+  快照段: objects=1 逐条列=0 逐条索引=0 逐条外键=0 批量列=1 批量索引=1 批量外键=1
+  批量耗时(ms): 列=165.4 索引=200.5 外键=399.0 对象清单=6.0
+  快照内部 LoadedIn=786.3ms
+  树段:   逐条列=0 逐条索引=0 逐条外键=0
+--- 耗时中位 / P95（ms） ---
+  snapshot: median=739.2  p95=707.3
+  tree:     median=0.0  p95=0.0
+  total:    median=739.2  p95=707.3
+
+================================================================
+stage=after  reps=5  time=2026-12-13 01:26:01
+connect_ms=288.3  containers=4  container=public
+objects=50  queryable(table|view)=39  kinds: function=3 sequence=7 table=37 trigger=1 view=2
+--- 单次往返条数（首样本 / 均值） ---
+  总 trips: 首=4  均值=4.0
+  快照段: objects=1 逐条列=0 逐条索引=0 逐条外键=0 批量列=1 批量索引=1 批量外键=1
+  批量耗时(ms): 列=168.7 索引=194.5 外键=394.1 对象清单=5.8
+  分项中位/P95(ms): 列=137.9/163.1 索引=178.0/192.4 外键=392.8/444.2 对象=5.6/25.3
+  快照内部 LoadedIn=775.7ms
+  树段:   逐条列=0 逐条索引=0 逐条外键=0
+--- 耗时中位 / P95（ms） ---
+  snapshot: median=739.2  p95=757.5
+  tree:     median=0.0  p95=0.0
+  total:    median=739.2  p95=757.5
+
+================================================================
+stage=after  reps=5  time=2026-12-13 01:26:27
+connect_ms=312.1  containers=4  container=public
+objects=50  queryable(table|view)=39  kinds: function=3 sequence=7 table=37 trigger=1 view=2
+--- 单次往返条数（首样本 / 均值） ---
+  总 trips: 首=4  均值=4.0
+  快照段: objects=1 逐条列=0 逐条索引=0 逐条外键=0 批量列=1 批量索引=1 批量外键=1
+  批量耗时(ms): 列=183.8 索引=198.2 外键=399.9 对象清单=5.8
+  分项中位/P95(ms): 列=140.3/175.9 索引=177.5/194.1 外键=384.8/397.0 对象=5.8/22.5
+  快照内部 LoadedIn=800.9ms
+  树段:   逐条列=0 逐条索引=0 逐条外键=0
+--- 耗时中位 / P95（ms） ---
+  snapshot: median=729.5  p95=696.0
+  tree:     median=0.0  p95=0.0
+  total:    median=729.5  p95=696.0
+
+================================================================
+stage=after  reps=5  time=2026-12-13 01:33:14
+connect_ms=350.2  containers=4  container=public
+objects=50  queryable(table|view)=39  kinds: function=3 sequence=7 table=37 trigger=1 view=2
+--- 单次往返条数（首样本 / 均值） ---
+  总 trips: 首=4  均值=4.0
+  快照段: objects=1 逐条列=0 逐条索引=0 逐条外键=0 批量列=1 批量索引=1 批量外键=1
+  批量耗时(ms): 列=33.5 索引=23.6 外键=25.5 对象清单=5.7
+  分项中位/P95(ms): 列=10.2/29.0 索引=5.7/20.6 外键=11.5/36.4 对象=5.7/26.8
+  快照内部 LoadedIn=101.0ms
+  树段:   逐条列=0 逐条索引=0 逐条外键=0
+--- 耗时中位 / P95（ms） ---
+  snapshot: median=33.0  p95=73.9
+  tree:     median=0.0  p95=0.0
+  total:    median=33.1  p95=73.9
+

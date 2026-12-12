@@ -1,0 +1,171 @@
+PG 元数据查询执行计划（after）  time=2026-12-13 01:33:34
+probe: public / datasurf_probe
+
+===== columns（批量列） =====
+Sort  (cost=244.48..245.06 rows=232 width=261) (actual time=3.995..4.005 rows=144.00 loops=1)
+  Sort Key: cl.relname, a.attnum
+  Sort Method: quicksort  Memory: 49kB
+  Buffers: shared hit=641
+  ->  Hash Left Join  (cost=128.75..235.36 rows=232 width=261) (actual time=1.375..3.811 rows=144.00 loops=1)
+        Hash Cond: ((cl.oid = ad.adrelid) AND (a.attnum = ad.adnum))
+        Buffers: shared hit=638
+        ->  Hash Right Join  (cost=124.85..168.18 rows=232 width=150) (actual time=0.716..0.974 rows=144.00 loops=1)
+              Hash Cond: ((ix.indrelid = cl.oid) AND (k.attnum = a.attnum))
+              Buffers: shared hit=142
+              ->  Nested Loop  (cost=0.01..31.65 rows=1550 width=7) (actual time=0.027..0.242 rows=239.00 loops=1)
+                    Buffers: shared hit=5
+                    ->  Seq Scan on pg_index ix  (cost=0.00..7.21 rows=155 width=31) (actual time=0.006..0.050 rows=155.00 loops=1)
+                          Filter: indisprimary
+                          Rows Removed by Filter: 66
+                          Buffers: shared hit=5
+                    ->  Memoize  (cost=0.01..0.11 rows=10 width=2) (actual time=0.001..0.001 rows=1.54 loops=155)
+                          Cache Key: ix.indkey
+                          Cache Mode: binary
+                          Estimates: capacity=30 distinct keys=30 lookups=155 hit percent=80.65%
+                          Hits: 148  Misses: 7  Evictions: 0  Overflows: 0  Memory Usage: 2kB
+                          ->  Function Scan on unnest k  (cost=0.00..0.10 rows=10 width=2) (actual time=0.005..0.005 rows=2.29 loops=7)
+              ->  Hash  (cost=121.31..121.31 rows=235 width=149) (actual time=0.631..0.632 rows=144.00 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 35kB
+                    Buffers: shared hit=137
+                    ->  Nested Loop  (cost=1.34..121.31 rows=235 width=149) (actual time=0.072..0.543 rows=144.00 loops=1)
+                          Buffers: shared hit=137
+                          ->  Hash Join  (cost=1.06..25.52 rows=44 width=68) (actual time=0.036..0.232 rows=39.00 loops=1)
+                                Hash Cond: (cl.relnamespace = n.oid)
+                                Buffers: shared hit=16
+                                ->  Seq Scan on pg_class cl  (cost=0.00..23.28 rows=261 width=72) (actual time=0.017..0.183 rows=261.00 loops=1)
+                                      Filter: (relkind = ANY ('{r,p,v,m}'::"char"[]))
+                                      Rows Removed by Filter: 291
+                                      Buffers: shared hit=15
+                                ->  Hash  (cost=1.05..1.05 rows=1 width=4) (actual time=0.011..0.011 rows=1.00 loops=1)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                      Buffers: shared hit=1
+                                      ->  Seq Scan on pg_namespace n  (cost=0.00..1.05 rows=1 width=4) (actual time=0.006..0.008 rows=1.00 loops=1)
+                                            Filter: (nspname = 'public'::name)
+                                            Rows Removed by Filter: 7
+                                            Buffers: shared hit=1
+                          ->  Index Scan using pg_attribute_relid_attnum_index on pg_attribute a  (cost=0.28..2.13 rows=5 width=81) (actual time=0.006..0.007 rows=3.69 loops=39)
+                                Index Cond: ((attrelid = cl.oid) AND (attnum > 0))
+                                Filter: (NOT attisdropped)
+                                Index Searches: 39
+                                Buffers: shared hit=121
+        ->  Hash  (cost=2.16..2.16 rows=116 width=38) (actual time=0.021..0.021 rows=15.00 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 12kB
+              Buffers: shared hit=1
+              ->  Seq Scan on pg_attrdef ad  (cost=0.00..2.16 rows=116 width=38) (actual time=0.007..0.010 rows=15.00 loops=1)
+                    Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=221
+Planning Time: 2.009 ms
+Execution Time: 4.131 ms
+
+===== indexes（批量索引） =====
+Sort  (cost=61.26..61.33 rows=31 width=202) (actual time=1.083..1.091 rows=34.00 loops=1)
+  Sort Key: t.relname, i.relname, k.ord
+  Sort Method: quicksort  Memory: 32kB
+  Buffers: shared hit=211
+  ->  Nested Loop  (cost=26.80..60.49 rows=31 width=202) (actual time=0.314..0.991 rows=34.00 loops=1)
+        Buffers: shared hit=208
+        ->  Nested Loop  (cost=26.52..40.76 rows=31 width=142) (actual time=0.297..0.863 rows=34.00 loops=1)
+              Buffers: shared hit=120
+              ->  Hash Join  (cost=25.20..33.61 rows=37 width=105) (actual time=0.231..0.294 rows=32.00 loops=1)
+                    Hash Cond: (ix.indrelid = t.oid)
+                    Buffers: shared hit=21
+                    ->  Seq Scan on pg_index ix  (cost=0.00..7.21 rows=221 width=37) (actual time=0.013..0.036 rows=221.00 loops=1)
+                          Buffers: shared hit=5
+                    ->  Hash  (cost=24.05..24.05 rows=92 width=68) (actual time=0.198..0.200 rows=78.00 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 16kB
+                          Buffers: shared hit=16
+                          ->  Hash Join  (cost=1.06..24.05 rows=92 width=68) (actual time=0.043..0.170 rows=78.00 loops=1)
+                                Hash Cond: (t.relnamespace = n.oid)
+                                Buffers: shared hit=16
+                                ->  Seq Scan on pg_class t  (cost=0.00..20.52 rows=552 width=72) (actual time=0.009..0.059 rows=552.00 loops=1)
+                                      Buffers: shared hit=15
+                                ->  Hash  (cost=1.05..1.05 rows=1 width=4) (actual time=0.015..0.016 rows=1.00 loops=1)
+                                      Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                                      Buffers: shared hit=1
+                                      ->  Seq Scan on pg_namespace n  (cost=0.00..1.05 rows=1 width=4) (actual time=0.008..0.010 rows=1.00 loops=1)
+                                            Filter: (nspname = 'public'::name)
+                                            Rows Removed by Filter: 7
+                                            Buffers: shared hit=1
+              ->  Hash Join  (cost=1.32..1.47 rows=1 width=76) (actual time=0.016..0.017 rows=1.06 loops=32)
+                    Hash Cond: (k.attnum = a.attnum)
+                    Buffers: shared hit=99
+                    ->  Function Scan on unnest k  (cost=0.00..0.10 rows=10 width=10) (actual time=0.002..0.003 rows=1.06 loops=32)
+                    ->  Hash  (cost=1.23..1.23 rows=7 width=70) (actual time=0.011..0.011 rows=9.34 loops=32)
+                          Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                          Buffers: shared hit=99
+                          ->  Index Scan using pg_attribute_relid_attnum_index on pg_attribute a  (cost=0.28..1.23 rows=7 width=70) (actual time=0.004..0.008 rows=9.34 loops=32)
+                                Index Cond: (attrelid = t.oid)
+                                Index Searches: 32
+                                Buffers: shared hit=99
+        ->  Index Scan using pg_class_oid_index on pg_class i  (cost=0.28..0.64 rows=1 width=68) (actual time=0.003..0.003 rows=1.00 loops=34)
+              Index Cond: (oid = ix.indexrelid)
+              Index Searches: 34
+              Buffers: shared hit=88
+Planning:
+  Buffers: shared hit=71
+Planning Time: 2.566 ms
+Execution Time: 1.225 ms
+
+===== foreignKeys（批量外键） =====
+Sort  (cost=39.27..39.28 rows=1 width=386) (actual time=0.261..0.263 rows=3.00 loops=1)
+  Sort Key: cl.relname, con.conname, att.attnum
+  Sort Method: quicksort  Memory: 26kB
+  Buffers: shared hit=45
+  ->  Nested Loop  (cost=1.39..39.26 rows=1 width=386) (actual time=0.172..0.244 rows=3.00 loops=1)
+        Buffers: shared hit=45
+        ->  Nested Loop  (cost=1.26..39.08 rows=1 width=326) (actual time=0.163..0.232 rows=3.00 loops=1)
+              Join Filter: (fcl.oid = con.confrelid)
+              Buffers: shared hit=41
+              ->  Nested Loop  (cost=0.98..38.76 rows=1 width=266) (actual time=0.150..0.213 rows=3.00 loops=1)
+                    Buffers: shared hit=33
+                    ->  Nested Loop  (cost=0.85..38.54 rows=1 width=270) (actual time=0.136..0.195 rows=3.00 loops=1)
+                          Join Filter: (con.conrelid = cl.oid)
+                          Buffers: shared hit=29
+                          ->  Nested Loop  (cost=0.58..38.22 rows=1 width=210) (actual time=0.123..0.176 rows=3.00 loops=1)
+                                Buffers: shared hit=21
+                                ->  Nested Loop  (cost=0.30..29.91 rows=1 width=142) (actual time=0.107..0.151 rows=3.00 loops=1)
+                                      Buffers: shared hit=13
+                                      ->  Nested Loop  (cost=0.01..10.48 rows=3 width=76) (actual time=0.085..0.115 rows=3.00 loops=1)
+                                            Buffers: shared hit=7
+                                            ->  Seq Scan on pg_constraint con  (cost=0.00..10.41 rows=3 width=118) (actual time=0.048..0.063 rows=3.00 loops=1)
+                                                  Filter: (contype = 'f'::"char")
+                                                  Rows Removed by Filter: 270
+                                                  Buffers: shared hit=7
+                                            ->  Function Scan on k  (cost=0.01..0.01 rows=1 width=4) (actual time=0.014..0.014 rows=1.00 loops=3)
+                                      ->  Memoize  (cost=0.29..8.31 rows=1 width=70) (actual time=0.011..0.011 rows=1.00 loops=3)
+                                            Cache Key: con.confrelid, k.fattnum
+                                            Cache Mode: logical
+                                            Estimates: capacity=2 distinct keys=2 lookups=3 hit percent=33.33%
+                                            Hits: 1  Misses: 2  Evictions: 0  Overflows: 0  Memory Usage: 1kB
+                                            Buffers: shared hit=6
+                                            ->  Index Scan using pg_attribute_relid_attnum_index on pg_attribute fatt  (cost=0.28..8.30 rows=1 width=70) (actual time=0.010..0.010 rows=1.00 loops=2)
+                                                  Index Cond: ((attrelid = con.confrelid) AND (attnum = k.fattnum))
+                                                  Index Searches: 2
+                                                  Buffers: shared hit=6
+                                ->  Index Scan using pg_attribute_relid_attnum_index on pg_attribute att  (cost=0.28..8.30 rows=1 width=70) (actual time=0.007..0.007 rows=1.00 loops=3)
+                                      Index Cond: ((attrelid = con.conrelid) AND (attnum = k.attnum))
+                                      Index Searches: 3
+                                      Buffers: shared hit=8
+                          ->  Index Scan using pg_class_oid_index on pg_class cl  (cost=0.28..0.31 rows=1 width=72) (actual time=0.005..0.005 rows=1.00 loops=3)
+                                Index Cond: (oid = att.attrelid)
+                                Index Searches: 3
+                                Buffers: shared hit=8
+                    ->  Index Scan using pg_namespace_oid_index on pg_namespace n  (cost=0.13..0.17 rows=1 width=4) (actual time=0.005..0.005 rows=1.00 loops=3)
+                          Index Cond: (oid = cl.relnamespace)
+                          Filter: (nspname = 'public'::name)
+                          Index Searches: 3
+                          Buffers: shared hit=4
+              ->  Index Scan using pg_class_oid_index on pg_class fcl  (cost=0.28..0.31 rows=1 width=72) (actual time=0.005..0.005 rows=1.00 loops=3)
+                    Index Cond: (oid = fatt.attrelid)
+                    Index Searches: 3
+                    Buffers: shared hit=8
+        ->  Index Scan using pg_namespace_oid_index on pg_namespace fn  (cost=0.13..0.17 rows=1 width=68) (actual time=0.003..0.003 rows=1.00 loops=3)
+              Index Cond: (oid = fcl.relnamespace)
+              Index Searches: 3
+              Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=186
+Planning Time: 9.438 ms
+Execution Time: 0.477 ms
+

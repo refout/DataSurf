@@ -259,3 +259,61 @@ pwsh tools/measure-performance.ps1 -Only connect,grid -Runs 5
 3. `SnapshotLoadStaysUnderLooseTimeBound`：Level3 快照抓取 ≤ 2600ms 宽松上限，防性能回退。
 
 未设探针环境时三条用例早期返回跳过，CI 不依赖网络。逐轮样本与阶段拆解：`artifacts/perf-tree/`。
+
+## 11. 2026-12-13 PG 元数据 pg_catalog 直连（分支 `perf/pg-catalog-metadata`）
+
+### 11.1 背景与改动
+
+#303 批量只消除了往返 RTT，列查询服务端目录成本仍是大头：`information_schema.columns` 视图展开、逐列主键 `EXISTS` 子查询、`col_description` 注释取数。本线把 PG 列目录查询改为 `pg_catalog` 直连：
+
+- 列：`pg_attribute` join `pg_class` / `pg_namespace`，`attnum > 0 AND NOT attisdropped`；
+- 主键：一条 `pg_index`（`indisprimary`）`unnest(indkey)` 展开全部主键列，删掉逐列 `EXISTS`；
+- 注释：直接 `col_description(attrelid, attnum)`，不再二次 `regclass` 转换；
+- 类型：`format_type(atttypid, atttypmod)`，不再过 `information_schema.columns.data_type`；
+- 索引 / 外键：本就走 `pg_index` / `pg_constraint`，维持不动；
+- PG12 前缺 `attgenerated` 的降级变体保留，生成状态回未知，不压成 false。
+
+### 11.2 取证与前后对照（探针库 datasurf_probe，N=5）
+
+服务端执行计划（`EXPLAIN (ANALYZE, BUFFERS)`，落 `artifacts/perf-tree/pg-plans-before.txt` / `pg-plans-after.txt`）：
+
+| 段 | 修复前 Execution Time | 修复后 Execution Time | 修复前缓冲命中 | 修复后缓冲命中 |
+| --- | ---: | ---: | ---: | ---: |
+| 批量列 | 129.425 ms | 4.541 ms | 3568 + 主键子计划 1752 + 规划 796 | 641 + 规划 221 |
+| 批量索引 | 0.954 ms | 1.062 ms | 211 | 211 |
+| 批量外键 | 0.298 ms | 0.277 ms | 45 | 45 |
+
+分项直测（`artifacts/perf-tree/segment-breakdown.txt`，ms，中位 / P95）：
+
+| 分项 | 旧 SQL 中位 | 旧 SQL P95 | 新 SQL / 产品中位 | 新 SQL / 产品 P95 |
+| --- | ---: | ---: | ---: | ---: |
+| 列查询（旧 information_schema / 新 pg_catalog 直测） | 137.4 | 258.7 | 9.9 / 7.6 | 29.6 / 47.1 |
+| 索引（产品批量） | — | — | 6.7 | 18.3 |
+| 外键（产品批量） | — | — | 13.7 | 21.1 |
+
+快照整体（`artifacts/perf-tree/tree-load-after-samples.csv`，ms，中位 / P95）：
+
+| 指标 | #303 批量后中位 | #303 批量后 P95 | 本线中位 | 本线 P95 |
+| --- | ---: | ---: | ---: | ---: |
+| 树加载 total | 1455.3 | 1934.0 | 33.1 | 73.9 |
+
+### 11.3 逐字段等价比对
+
+探针 `--parity` 对探针库双跑旧 / 新实现，按 `(表, 序号)` 逐字段比对：列名、类型、可空、序号、主键、identity、注释、默认值、生成标记，索引 / 外键按行集合比对；结果 **144 列、34 索引行、3 外键，diff=0**（`artifacts/perf-tree/parity-old-vs-new.txt`）。对象数、排序、类型图标、筛选可见性不变。
+
+### 11.4 顺带修复的接口绑定缺陷
+
+取证中发现：PG 批量覆盖方法此前未挂到 `IDbSession` 接口槽位，接口调用静默落到默认的逐条循环回退（外层计数看不到内层逐条调用，#303 的往返条数口径因此被低估）。本线把 `IDbSession` 列入 `PostgresSession` 部分类基类并完成接口重实现，批量方法真正绑定到接口槽位。§11.2 的 total 降幅是 **SQL 改写 + 绑定修复** 的共同结果；分项直测（旧 SQL / 新 SQL 各跑各的）已隔离出纯 SQL 效应：列查询直测中位 137.4 → 9.9 ms。
+
+### 11.5 回归断言（`tests/DataSurf.ContractTests/TreeLoadPerfProbeTests.cs`，`DS_PG_PROBE=1` 门控）
+
+1. `SnapshotLoadBatchesMetadataWithFewRoundTrips`：快照往返仍 ≤ 12 趟，防 N+1 复发。
+2. `SnapshotColumnsBatch_StaysUnderImprovedColumnBound`：批量列分项 ≤ 修复前 P95（853.6 ms）的 60%（512.2 ms 宽松上限）；阈值只防明显回退，不锁绝对成本。
+3. `ColumnMappingFlags_MatchFixedFixture`：固定 fixture 核对主键 / identity / 可空 / 注释 / 默认值 / 生成列标记映射，不连库。
+
+未设探针环境时门控用例早期返回跳过，CI 不依赖网络。
+
+### 11.6 未触碰范围与残留
+
+- **MySQL / SQL Server / SQLite / Redis 未动**：仍走原路径；同一套 `pg_catalog` 直连手法可后移到其他关系型方言。
+- 残留：直测列 SQL 仍有个位数 ms（目录扫描 + 网络 / 驱动往返）；索引 / 外键产品批量略高于直测 SQL，属会话 / 驱动层既有开销，留后续专项；千表以上大库规模未在本批探针覆盖。
