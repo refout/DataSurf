@@ -1,6 +1,6 @@
 # P2-6 错误态多维帧矩阵（`artifacts/error-states/`）
 
-本批一条 PR 收口 P2-6「错误态只有一维」：把连接失败态从四方言浅色单维扩到浅色 100/150/200、深色 150/200；新采网格执行失败（relation 缺失）与类型/值错误（非法字面量转换）浅深 100% 帧；新采编辑器静态诊断错误态浅深 100% 帧。第二批补 MySQL / SQL Server / SQLite / Redis 各浅深 100% 连接失败帧，以及 PG 浅色网格 150% / 200% 的 relation 缺失与类型错误帧。每帧登记错误文案全文、错误前景/背景实测色、墨框与状态条红点；采不到的项如实登记，不用空网格或正常帧充数。
+本批一条 PR 收口 P2-6「错误态只有一维」：把连接失败态从四方言浅色单维扩到浅色 100/150/200、深色 150/200；新采网格执行失败（relation 缺失）与类型/值错误（非法字面量转换）浅深 100% 帧；新采编辑器静态诊断错误态浅深 100% 帧。第二批补 MySQL / SQL Server / SQLite / Redis 各浅深 100% 连接失败帧，以及 PG 浅色网格 150% / 200% 的 relation 缺失与类型错误帧。第三批补 MySQL / SQL Server 网格执行错误（表不存在 + 类型/语法）浅深 100% 帧、SQLite 网格缺表错误浅深 100% 帧、PG 深色网格 150% / 200% relation 与类型错误帧；Redis 为命令控制台、无关系型 SQL 执行链路，判定不适用、不采帧。每帧登记错误文案全文、错误前景/背景实测色、墨框与状态条红点；采不到的项如实登记，不用空网格或正常帧充数。
 
 ## 1. 帧清单
 
@@ -27,6 +27,20 @@
 | `grid-rel-light-200.png` | 网格执行失败 | 浅色 | 200% | 同上 | `relation "p26_no_such_table_xyz" does not exist` |
 | `grid-type-light-150.png` | 网格类型/值错误 | 浅色 | 150% | `select 'abc'::integer` | `invalid input syntax for type integer: "abc"` |
 | `grid-type-light-200.png` | 网格类型/值错误 | 浅色 | 200% | 同上 | `invalid input syntax for type integer: "abc"` |
+| `grid-rel-dark-150.png` | 网格执行失败 | 深色 | 150% | `select * from p26_no_such_table_xyz` | `relation "p26_no_such_table_xyz" does not exist` |
+| `grid-rel-dark-200.png` | 网格执行失败 | 深色 | 200% | 同上 | `relation "p26_no_such_table_xyz" does not exist` |
+| `grid-type-dark-150.png` | 网格类型/值错误 | 深色 | 150% | `select 'abc'::integer` | `invalid input syntax for type integer: "abc"` |
+| `grid-type-dark-200.png` | 网格类型/值错误 | 深色 | 200% | 同上 | `invalid input syntax for type integer: "abc"` |
+| `grid-rel-mysql-light-100.png` | 网格执行失败 | 浅色 | 100% | `select * from p26_no_such_table_xyz` | `Table 'datasurf_probe.p26_no_such_table_xyz' doesn't exist` |
+| `grid-rel-mysql-dark-100.png` | 网格执行失败 | 深色 | 100% | 同上 | `Table 'datasurf_probe.p26_no_such_table_xyz' doesn't exist` |
+| `grid-type-mysql-light-100.png` | 网格类型/语法错误 | 浅色 | 100% | `select * from p26_no_such_table_xyz where` | `You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '' at line 1` |
+| `grid-type-mysql-dark-100.png` | 网格类型/语法错误 | 深色 | 100% | 同上 | `You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '' at line 1` |
+| `grid-rel-sqlserver-light-100.png` | 网格执行失败 | 浅色 | 100% | `select * from p26_no_such_table_xyz` | `Invalid object name 'p26_no_such_table_xyz'.` |
+| `grid-rel-sqlserver-dark-100.png` | 网格执行失败 | 深色 | 100% | 同上 | `Invalid object name 'p26_no_such_table_xyz'.` |
+| `grid-type-sqlserver-light-100.png` | 网格类型/值错误 | 浅色 | 100% | `select cast('abc' as int)` | `Conversion failed when converting the varchar value 'abc' to data type int.` |
+| `grid-type-sqlserver-dark-100.png` | 网格类型/值错误 | 深色 | 100% | 同上 | `Conversion failed when converting the varchar value 'abc' to data type int.` |
+| `grid-rel-sqlite-light-100.png` | 网格执行失败 | 浅色 | 100% | `select * from p26_no_such_table_xyz` | `SQLite Error 1: 'no such table: p26_no_such_table_xyz'.` |
+| `grid-rel-sqlite-dark-100.png` | 网格执行失败 | 深色 | 100% | 同上 | `SQLite Error 1: 'no such table: p26_no_such_table_xyz'.` |
 | `editor-diag-light-100.png` | 编辑器诊断 | 浅色 | 100% | `select * from p26_no_such_table_xyz`（不执行，静态诊断） | `当前连接里没有这个表`（气泡次行 `Ctrl+Alt+H 忽略此条`） |
 | `editor-diag-dark-100.png` | 编辑器诊断 | 深色 | 100% | 同上 | `当前连接里没有这个表`（气泡次行 `Ctrl+Alt+H 忽略此条`） |
 
@@ -50,28 +64,42 @@
 | 帧 | 组 | 主题 | 缩放 | 错误前景 RGB（实测） | 声明 Error RGB | 表面背景 RGB（实测） | 红墨像素数 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | failure-light-100 | dialog | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 243 |
-| failure-light-150 | dialog | light | 150% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 559 |
-| failure-light-200 | dialog | light | 200% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 1176 |
+| failure-light-150 | dialog | light | 150% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 561 |
+| failure-light-200 | dialog | light | 200% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 1177 |
 | failure-dark-150 | dialog | dark | 150% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 848 |
 | failure-dark-200 | dialog | dark | 200% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 1674 |
-| grid-rel-light-100 | grid | light | 100% | (194, 67, 54) | (192, 57, 43) | (255, 255, 255) | 217 |
-| grid-rel-dark-100 | grid | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 345 |
-| grid-type-light-100 | grid | light | 100% | 未检出（0 像素） | (192, 57, 43) | (255, 255, 255) | 0 |
-| grid-type-dark-100 | grid | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 298 |
+| grid-rel-light-100 | grid | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 533 |
+| grid-rel-dark-100 | grid | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 858 |
+| grid-type-light-100 | grid | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 402 |
+| grid-type-dark-100 | grid | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 752 |
 | editor-diag-light-100 | editor | light | 100% | (198, 75, 62) | (192, 57, 43) | (255, 255, 255) | 341 |
 | editor-diag-dark-100 | editor | dark | 100% | (188, 81, 81) | (219, 92, 92) | (25, 26, 28) | 654 |
 | failure-mysql-light-100 | dialog | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 274 |
 | failure-mysql-dark-100 | dialog | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 349 |
 | failure-sqlserver-light-100 | dialog | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 74 |
 | failure-sqlserver-dark-100 | dialog | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 98 |
-| failure-sqlite-light-100 | dialog | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 172 |
-| failure-sqlite-dark-100 | dialog | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 225 |
-| failure-redis-light-100 | dialog | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 596 |
-| failure-redis-dark-100 | dialog | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 784 |
-| grid-rel-light-150 | grid | light | 150% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 534 |
-| grid-rel-light-200 | grid | light | 200% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 540 |
+| failure-sqlite-light-100 | dialog | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 228 |
+| failure-sqlite-dark-100 | dialog | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 290 |
+| failure-redis-light-100 | dialog | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 614 |
+| failure-redis-dark-100 | dialog | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 807 |
+| grid-rel-light-150 | grid | light | 150% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 536 |
+| grid-rel-light-200 | grid | light | 200% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 539 |
 | grid-type-light-150 | grid | light | 150% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 408 |
 | grid-type-light-200 | grid | light | 200% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 408 |
+| grid-rel-dark-150 | grid | dark | 150% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 853 |
+| grid-rel-dark-200 | grid | dark | 200% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 860 |
+| grid-type-dark-150 | grid | dark | 150% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 752 |
+| grid-type-dark-200 | grid | dark | 200% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 753 |
+| grid-rel-mysql-light-100 | grid | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 588 |
+| grid-rel-mysql-dark-100 | grid | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 955 |
+| grid-type-mysql-light-100 | grid | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 874 |
+| grid-type-mysql-dark-100 | grid | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 1546 |
+| grid-rel-sqlserver-light-100 | grid | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 497 |
+| grid-rel-sqlserver-dark-100 | grid | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 841 |
+| grid-type-sqlserver-light-100 | grid | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 620 |
+| grid-type-sqlserver-dark-100 | grid | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 1166 |
+| grid-rel-sqlite-light-100 | grid | light | 100% | (192, 57, 43) | (192, 57, 43) | (255, 255, 255) | 505 |
+| grid-rel-sqlite-dark-100 | grid | dark | 100% | (219, 92, 92) | (219, 92, 92) | (25, 26, 28) | 957 |
 
 ### 3.2 主墨簇墨框与状态条红点
 
@@ -82,10 +110,10 @@
 | failure-light-200 | (34, 1884, 404, 1235) | 1851 | 832 | 416.0 | — |
 | failure-dark-150 | (26, 379, 870, 885) | 354 | 16 | 10.7 | — |
 | failure-dark-200 | (34, 514, 1160, 1180) | 481 | 21 | 10.5 | — |
-| grid-rel-light-100 | (12, 70, 883, 893) | 59 | 11 | 11.0 | (12, 70, 883, 893) |
-| grid-rel-dark-100 | (352, 616, 107, 121) | 265 | 15 | 15.0 | (12, 70, 883, 893) |
-| grid-type-light-100 | 无红墨簇 | — | — | — | 无 |
-| grid-type-dark-100 | (12, 241, 884, 895) | 230 | 12 | 12.0 | (12, 241, 884, 895) |
+| grid-rel-light-100 | (314, 639, 120, 618) | 326 | 499 | 499.0 | (12, 70, 883, 893) |
+| grid-rel-dark-100 | (314, 639, 107, 620) | 326 | 514 | 514.0 | (12, 70, 883, 893) |
+| grid-type-light-100 | (314, 719, 609, 620) | 406 | 12 | 12.0 | (12, 241, 884, 895) |
+| grid-type-dark-100 | (352, 487, 111, 618) | 136 | 508 | 508.0 | (12, 241, 884, 895) |
 | editor-diag-light-100 | (457, 614, 120, 166) | 158 | 47 | 47.0 | — |
 | editor-diag-dark-100 | (352, 616, 107, 166) | 265 | 60 | 60.0 | — |
 | failure-mysql-light-100 | (17, 314, 580, 589) | 298 | 10 | 10.0 | — |
@@ -94,12 +122,26 @@
 | failure-sqlserver-dark-100 | (17, 126, 580, 589) | 110 | 10 | 10.0 | — |
 | failure-sqlite-light-100 | (32, 233, 580, 587) | 202 | 8 | 8.0 | — |
 | failure-sqlite-dark-100 | (39, 233, 580, 587) | 195 | 8 | 8.0 | — |
-| failure-redis-light-100 | (20, 995, 533, 589) | 976 | 57 | 57.0 | — |
-| failure-redis-dark-100 | (20, 995, 533, 589) | 976 | 57 | 57.0 | — |
+| failure-redis-light-100 | (20, 979, 532, 589) | 960 | 58 | 58.0 | — |
+| failure-redis-dark-100 | (20, 979, 532, 589) | 960 | 58 | 58.0 | — |
 | grid-rel-light-150 | (89, 639, 120, 618) | 551 | 499 | 332.7 | (12, 70, 883, 893) |
 | grid-rel-light-200 | (97, 639, 120, 618) | 543 | 499 | 249.5 | (12, 70, 883, 893) |
 | grid-type-light-150 | (82, 114, 232, 892) | 33 | 661 | 440.7 | (12, 241, 884, 895) |
 | grid-type-light-200 | (96, 157, 208, 895) | 62 | 688 | 344.0 | (12, 241, 884, 895) |
+| grid-rel-dark-150 | (314, 639, 107, 620) | 326 | 514 | 342.7 | (12, 70, 883, 893) |
+| grid-rel-dark-200 | (314, 639, 107, 620) | 326 | 514 | 257.0 | (12, 70, 883, 893) |
+| grid-type-dark-150 | (352, 487, 111, 618) | 136 | 508 | 338.7 | (12, 241, 884, 895) |
+| grid-type-dark-200 | (352, 487, 111, 618) | 136 | 508 | 254.0 | (12, 241, 884, 895) |
+| grid-rel-mysql-light-100 | (314, 824, 120, 636) | 511 | 517 | 517.0 | (12, 70, 883, 893) |
+| grid-rel-mysql-dark-100 | (352, 621, 107, 636) | 270 | 530 | 530.0 | (12, 70, 883, 893) |
+| grid-type-mysql-light-100 | (384, 614, 120, 634) | 231 | 515 | 515.0 | (12, 70, 883, 893) |
+| grid-type-mysql-dark-100 | (352, 669, 110, 636) | 318 | 527 | 527.0 | (12, 70, 883, 893) |
+| grid-rel-sqlserver-light-100 | (12, 712, 120, 893) | 701 | 774 | 774.0 | (12, 70, 883, 893) |
+| grid-rel-sqlserver-dark-100 | (35, 677, 107, 893) | 643 | 787 | 787.0 | (12, 70, 883, 893) |
+| grid-type-sqlserver-light-100 | (12, 937, 625, 895) | 926 | 271 | 271.0 | (12, 413, 884, 895) |
+| grid-type-sqlserver-dark-100 | (35, 572, 110, 895) | 538 | 786 | 786.0 | (12, 413, 884, 895) |
+| grid-rel-sqlite-light-100 | (314, 802, 625, 634) | 489 | 10 | 10.0 | (12, 304, 884, 895) |
+| grid-rel-sqlite-dark-100 | (352, 452, 107, 635) | 101 | 529 | 529.0 | (12, 304, 884, 895) |
 
 ### 3.3 错误控件现状（代码口径）
 
@@ -114,7 +156,7 @@
 | --- | --- | --- | --- |
 | 弹窗错误前景（浅色） | `#C0392B` (192,57,43) | 三档 100/150/200 众数 (192,57,43) | 一致，无偏差 |
 | 弹窗错误前景（深色） | `#DB5C5C` (219,92,92) | 150/200 众数 (219,92,92) | 一致，无偏差 |
-| 网格错误前景（浅 rel） | (192,57,43) | (194,67,54)，Δ≈(2,10,11) | 抗锯齿混合偏差，非声明色偏离 |
+| 网格错误前景（浅 rel） | (192,57,43) | (192,57,43) | 一致，无偏差 |
 | 网格错误前景（深 rel/type） | (219,92,92) | (219,92,92) | 一致 |
 | 编辑器气泡错误前景 | (192,57,43) / (219,92,92) | 浅 (198,75,62)、深 (188,81,81) | 采样自边框/锯齿红墨与 Surface/Text 底色 AA 混合；气泡正文本身是 `Palette.Text`，错误色只落边框与下划线，不记为声明色偏差 |
 | 错误带背景 | 产品代码无独立错误横幅填充 | 帧内表面众数色：浅 `#FFFFFF`、深 `#191A1C` | 观察项，见 §5；无独立横幅背景可测 |
@@ -142,6 +184,16 @@
      - `ClosedPort_ClassifiedUnreachable_InnerIsRedisConnectionException_AndHidesPassword`：归类 `Unreachable`、内层 `RedisConnectionException`、文案（含 ToString）不含明文口令。
      - `RealInstance_ConnectsAndPings_WhenConnectionProvided`：探针 `63791` 连接与 Ping 不受新超时配置影响（`DS_REDIS_CONN` 门控，未设则跳过）。
 
+### 第三批｜网格错误态无头断言（取证锁，不改产品逻辑）
+
+`tests/DataSurf.Ui.Headless.Tests/GridErrorStatesHeadlessTests.cs` 5 条 Fact，经 `HeadlessFixture.Session.Dispatch` 在内存模型回读：把帧内实测错误文案经 `AppendOutputForTest("失败：" + message)` 写入，断言原文保留进模型、失败行画刷 `ReferenceEquals(Palette.Error)`，并实测浅色 Error RGB `(192,57,43)`、深色 `(219,92,92)`；用例不连探针库。
+
+- `MysqlMissingTable_UsesErrorBrush_KeepsMessage`：MySQL 缺表 `Table 'datasurf_probe.p26_no_such_table_xyz' doesn't exist`。
+- `MysqlSyntaxError_UsesErrorBrush_KeepsMessage`：MySQL 1064 语法错误。探针非严格模式下 `select 1/0` 返回 NULL、cast 非数字回 0，不抛类型错误，故第二类以语法错误 `select * from p26_no_such_table_xyz where` 复现。
+- `SqlServerInvalidObject_UsesErrorBrush_KeepsMessage`：SQL Server 缺表 `Invalid object name 'p26_no_such_table_xyz'.`。
+- `SqlServerCastFailure_UsesErrorBrush_KeepsMessage`：SQL Server 类型转换 `Conversion failed when converting the varchar value 'abc' to data type int.`。
+- `SqliteNoSuchTable_UsesErrorBrush_KeepsMessage`：SQLite 缺表 `SQLite Error 1: 'no such table: p26_no_such_table_xyz'.`。
+
 ### 未修（R3，留待产品裁决）
 
 3. **R3｜弹窗失败详情仅在 Flyout —— 本线不动**。内联错误区初始仅校验路径可见，失败详情依赖点开 Flyout；离屏 / 窄窗或 Flyout 未展开时用户看不到错误原文。是否让内联错误区常态承载失败文案、是否补错误横幅与可点处理入口（重试 / 改连接 / 忽略），待产品设计裁决，本线只登记现状。
@@ -158,8 +210,8 @@
 
 ## 6. 未采集项与原因
 
-- SQLite / Redis 网格执行错误帧：二者不走 SQL 方言执行链路，本批未采。
-- MySQL / SQL Server / SQLite / Redis 网格 150% / 200% 错误态：本批仅补 PG 浅色网格高缩放帧。
+- SQLite 网格缺表错误帧已采（浅深 100%，临时库走真 SQL 链路）；Redis 为命令控制台、无关系型 SQL 执行 / 类型错误链路，把 SQL 误解析为 Redis 命令返回 `ERR wrong number of arguments for 'select' command`，属命令参数错误，判定链路不适用，不采帧。
+- MySQL / SQL Server / SQLite 网格 150% / 200% 错误态仍缺；本批高缩放帧仅补 PG 浅色与深色网格。Redis 高缩放网格帧同样不适用。
 - Redis 认证失败帧：探针未开口令，错口令被服务端忽略、连接可建立，复现不了认证失败；本批 Redis 帧指向关闭端口触发不可达失败（见 §5 观察项 R4）。
 - 错误横幅与可点操作入口：产品代码尚无此控件，无帧可采。
 - DG 2026.3 错误态像素外部对照：外部不具备 DataGrip 2026.3 环境，不反推代码值。
@@ -175,11 +227,12 @@
 - 以上钩子均为自检 / 测试链路专用，产品代码不调用，不改变生产行为。
 - 本线 R1/R2 生产改动：`src/DataSurf.Desktop/Shell/Chrome/ShellWindow.Status.cs`（粘滞标记、`SetStatusSuccess`、失败行 Error 段落）、`src/DataSurf.Desktop/Shell/Editor/ConsoleActions.cs`（直跑 / 管道执行成功分支改走 `SetStatusSuccess`）；测试回读钩子在 `Shell/Chrome/ShellWindow.TestHooks.cs`（`StatusErrorStickyForTest`、`LastOutputBrushForTest`、`LastOutputTextForTest`、`SetStatusErrorForTest`、`SetStatusReadyForTest`、`SetStatusSuccessForTest`、`AppendOutputForTest`）。
 - 第二批采集链路：`src/Providers/DataSurf.Providers.Redis/RedisProviderFactory.cs`（`AbortOnConnectFail=true` 不可达快速失败）；`src/DataSurf.Desktop.SelfChecks/Connections/Dlg2SelfCheck.cs`（`PrefillFailureForTest` 按方言回填失败连接：网络方言错口令、SQLite 不存在目录路径、Redis 关闭端口）。
+- 第三批采集 / 量测：`tools/capture-error-states.ps1` 新增 SQLite 临时库连接与 14 条 grid 采集项（PG 深色高缩放、MySQL / SQL Server 浅深 100%、SQLite 浅深 100%）；`tools/measure_error_states.py` 的 `FRAMES` 字典同步补 14 条；文案落 `artifacts/error-states/messages.txt`，色值 / 墨框落 `artifacts/error-states/measurements.txt`。
 
 ## 8. 门禁与偏好文件校验
 
 - Release 构建：0 错误 0 警告。
-- `dotnet test` 全量：1534 通过，0 失败（Core 725 / Ui.Tests 267 / Ui.Headless 365 / Contract 50 / Architecture 12 / SqlStructure 62 / MySql 25 / SqlServer 24 / Redis 4；本线新增 Redis provider 4 条断言，R1/R2 回归锁沿用既有无头用例）。
+- `dotnet test` 全量：1548 通过，0 失败（Core 725 / Ui.Tests 267 / Ui.Headless 379 / Contract 50 / Architecture 12 / SqlStructure 62 / MySql 25 / SqlServer 24 / Redis 4；本批新增网格错误态无头断言 5 条，R1/R2 回归锁沿用既有无头用例）。
 - `dotnet format --verify-no-changes`：退出 0。
 - `pwsh tools/check-encoding.ps1`：退出 0，0 条违规。
 - 真实 `ui.json`：4668 字节，SHA256 `E4453C0EC92C6436299B6FF6A957280016AEEC1C6E131AD762FBC1748696521B`，采集前后复核未变。

@@ -1,60 +1,102 @@
 capture=offscreen-rtb
 provider=postgres/mysql/sqlserver/sqlite/redis（见各帧行）
-capturedAt=2026-12-11 18:51:02
+capturedAt=2026-12-11 21:26:39
 frame-source=host window / ConnectDialog RenderTargetBitmap (offscreen)
 isolation=DS_DATASURF_DATA_ROOT points to a %TEMP% temp root; real %APPDATA%\DataSurf ui.json/connections.json are neither read nor written; temp root ui.json presence verified after run
 concurrency=one DataSurf.exe at a time; no second concurrent smoke
 
-frame=failure-light-100.png group=dialog provider=postgres theme=light zoom=100 scale=1 frameExists=True bytes=49407 timedOut=False exit=0
+frame=failure-light-100.png group=dialog provider=postgres theme=light zoom=100 scale=1 frameExists=True bytes=49317 timedOut=False exit=0
   note=浅色 100% 连接失败弹窗（PG 错口令）
-frame=failure-light-150.png group=dialog provider=postgres theme=light zoom=150 scale=1.5 frameExists=True bytes=85893 timedOut=False exit=0
+frame=failure-light-150.png group=dialog provider=postgres theme=light zoom=150 scale=1.5 frameExists=True bytes=85665 timedOut=False exit=0
   note=浅色 150% 连接失败弹窗（PG 错口令）
-frame=failure-light-200.png group=dialog provider=postgres theme=light zoom=200 scale=2 frameExists=True bytes=158133 timedOut=False exit=0
+frame=failure-light-200.png group=dialog provider=postgres theme=light zoom=200 scale=2 frameExists=True bytes=157016 timedOut=False exit=0
   note=浅色 200% 连接失败弹窗（PG 错口令）
-frame=failure-dark-150.png group=dialog provider=postgres theme=dark zoom=150 scale=1.5 frameExists=True bytes=86993 timedOut=False exit=0
+frame=failure-dark-150.png group=dialog provider=postgres theme=dark zoom=150 scale=1.5 frameExists=True bytes=86890 timedOut=False exit=0
   note=深色 150% 连接失败弹窗（PG 错口令）
-frame=failure-dark-200.png group=dialog provider=postgres theme=dark zoom=200 scale=2 frameExists=True bytes=160689 timedOut=False exit=0
+frame=failure-dark-200.png group=dialog provider=postgres theme=dark zoom=200 scale=2 frameExists=True bytes=159602 timedOut=False exit=0
   note=深色 200% 连接失败弹窗（PG 错口令）
-frame=failure-mysql-light-100.png group=dialog provider=mysql theme=light zoom=100 scale=1 frameExists=True bytes=50708 timedOut=False exit=0
+frame=failure-mysql-light-100.png group=dialog provider=mysql theme=light zoom=100 scale=1 frameExists=True bytes=50226 timedOut=False exit=0
   note=MySQL 浅色 100% 连接失败（错口令）
-frame=failure-mysql-dark-100.png group=dialog provider=mysql theme=dark zoom=100 scale=1 frameExists=True bytes=51317 timedOut=False exit=0
+frame=failure-mysql-dark-100.png group=dialog provider=mysql theme=dark zoom=100 scale=1 frameExists=True bytes=50838 timedOut=False exit=0
   note=MySQL 深色 100% 连接失败（错口令）
-frame=failure-sqlserver-light-100.png group=dialog provider=sqlserver theme=light zoom=100 scale=1 frameExists=True bytes=48135 timedOut=False exit=0
+frame=failure-sqlserver-light-100.png group=dialog provider=sqlserver theme=light zoom=100 scale=1 frameExists=True bytes=48841 timedOut=False exit=0
   note=SQL Server 浅色 100% 连接失败（错口令）
-frame=failure-sqlserver-dark-100.png group=dialog provider=sqlserver theme=dark zoom=100 scale=1 frameExists=True bytes=48786 timedOut=False exit=0
+frame=failure-sqlserver-dark-100.png group=dialog provider=sqlserver theme=dark zoom=100 scale=1 frameExists=True bytes=49395 timedOut=False exit=0
   note=SQL Server 深色 100% 连接失败（错口令）
-frame=failure-sqlite-light-100.png group=dialog provider=sqlite theme=light zoom=100 scale=1 frameExists=True bytes=49908 timedOut=False exit=0
+frame=failure-sqlite-light-100.png group=dialog provider=sqlite theme=light zoom=100 scale=1 frameExists=True bytes=49812 timedOut=False exit=0
   note=SQLite 浅色 100% 连接失败（不存在的目录路径）
-frame=failure-sqlite-dark-100.png group=dialog provider=sqlite theme=dark zoom=100 scale=1 frameExists=True bytes=50235 timedOut=False exit=0
+frame=failure-sqlite-dark-100.png group=dialog provider=sqlite theme=dark zoom=100 scale=1 frameExists=True bytes=50424 timedOut=False exit=0
   note=SQLite 深色 100% 连接失败（不存在的目录路径）
-frame=failure-redis-light-100.png group=dialog provider=redis theme=light zoom=100 scale=1 frameExists=True bytes=53108 timedOut=True exit=-1
-  note=Redis 浅色 100% 连接失败（探针未开口令，指向关闭端口 63999 触发不可达；进程 150s 超时强杀，异常已入帧）
-frame=failure-redis-dark-100.png group=dialog provider=redis theme=dark zoom=100 scale=1 frameExists=True bytes=53867 timedOut=True exit=-1
-  note=Redis 深色 100% 连接失败（同上，关闭端口不可达）
-frame=grid-rel-light-100.png group=grid provider=postgres theme=light zoom=100 scale=1 frameExists=True bytes=58679 timedOut=False exit=0
+frame=failure-redis-light-100.png group=dialog provider=redis theme=light zoom=100 scale=1 frameExists=True bytes=53187 timedOut=True exit=-1
+  note=Redis 浅色 100% 连接失败（探针未开口令，指向关闭端口触发不可达）
+frame=failure-redis-dark-100.png group=dialog provider=redis theme=dark zoom=100 scale=1 frameExists=True bytes=53961 timedOut=True exit=-1
+  note=Redis 深色 100% 连接失败（探针未开口令，指向关闭端口触发不可达）
+frame=grid-rel-light-100.png group=grid provider=postgres theme=light zoom=100 scale=1 frameExists=True bytes=58564 timedOut=False exit=0
   note=网格错误：不存在的表（relation does not exist）
   sql=select * from p26_no_such_table_xyz
-frame=grid-rel-dark-100.png group=grid provider=postgres theme=dark zoom=100 scale=1 frameExists=True bytes=61183 timedOut=False exit=0
+frame=grid-rel-dark-100.png group=grid provider=postgres theme=dark zoom=100 scale=1 frameExists=True bytes=60660 timedOut=False exit=0
   note=网格错误：不存在的表（relation does not exist）
   sql=select * from p26_no_such_table_xyz
-frame=grid-type-light-100.png group=grid provider=postgres theme=light zoom=100 scale=1 frameExists=True bytes=47803 timedOut=False exit=0
+frame=grid-type-light-100.png group=grid provider=postgres theme=light zoom=100 scale=1 frameExists=True bytes=56401 timedOut=False exit=0
   note=网格错误：非法字面量类型转换（invalid input syntax）
   sql=select 'abc'::integer
-frame=grid-type-dark-100.png group=grid provider=postgres theme=dark zoom=100 scale=1 frameExists=True bytes=50384 timedOut=False exit=0
+frame=grid-type-dark-100.png group=grid provider=postgres theme=dark zoom=100 scale=1 frameExists=True bytes=59250 timedOut=False exit=0
   note=网格错误：非法字面量类型转换（invalid input syntax）
   sql=select 'abc'::integer
-frame=grid-rel-light-150.png group=grid provider=postgres theme=light zoom=150 scale=1.5 frameExists=True bytes=64527 timedOut=False exit=0
+frame=grid-rel-light-150.png group=grid provider=postgres theme=light zoom=150 scale=1.5 frameExists=True bytes=63902 timedOut=False exit=0
   note=浅色网格 150% 错误：不存在的表
   sql=select * from p26_no_such_table_xyz
-frame=grid-rel-light-200.png group=grid provider=postgres theme=light zoom=200 scale=2 frameExists=True bytes=68108 timedOut=False exit=0
+frame=grid-rel-light-200.png group=grid provider=postgres theme=light zoom=200 scale=2 frameExists=True bytes=67361 timedOut=False exit=0
   note=浅色网格 200% 错误：不存在的表
   sql=select * from p26_no_such_table_xyz
-frame=grid-type-light-150.png group=grid provider=postgres theme=light zoom=150 scale=1.5 frameExists=True bytes=63167 timedOut=False exit=0
+frame=grid-type-light-150.png group=grid provider=postgres theme=light zoom=150 scale=1.5 frameExists=True bytes=63101 timedOut=False exit=0
   note=浅色网格 150% 错误：非法字面量类型转换
   sql=select 'abc'::integer
-frame=grid-type-light-200.png group=grid provider=postgres theme=light zoom=200 scale=2 frameExists=True bytes=66763 timedOut=False exit=0
+frame=grid-type-light-200.png group=grid provider=postgres theme=light zoom=200 scale=2 frameExists=True bytes=66344 timedOut=False exit=0
   note=浅色网格 200% 错误：非法字面量类型转换
   sql=select 'abc'::integer
+frame=grid-rel-dark-150.png group=grid provider=postgres theme=dark zoom=150 scale=1.5 frameExists=True bytes=66042 timedOut=False exit=0
+  note=深色网格 150% 错误：不存在的表
+  sql=select * from p26_no_such_table_xyz
+frame=grid-rel-dark-200.png group=grid provider=postgres theme=dark zoom=200 scale=2 frameExists=True bytes=69244 timedOut=False exit=0
+  note=深色网格 200% 错误：不存在的表
+  sql=select * from p26_no_such_table_xyz
+frame=grid-type-dark-150.png group=grid provider=postgres theme=dark zoom=150 scale=1.5 frameExists=True bytes=64526 timedOut=False exit=0
+  note=深色网格 150% 错误：非法字面量类型转换
+  sql=select 'abc'::integer
+frame=grid-type-dark-200.png group=grid provider=postgres theme=dark zoom=200 scale=2 frameExists=True bytes=67867 timedOut=False exit=0
+  note=深色网格 200% 错误：非法字面量类型转换
+  sql=select 'abc'::integer
+frame=grid-rel-mysql-light-100.png group=grid provider=mysql theme=light zoom=100 scale=1 frameExists=True bytes=55421 timedOut=False exit=0
+  note=MySQL 浅色 100% 网格错误：不存在的表（1146）
+  sql=select * from p26_no_such_table_xyz
+frame=grid-rel-mysql-dark-100.png group=grid provider=mysql theme=dark zoom=100 scale=1 frameExists=True bytes=57604 timedOut=False exit=0
+  note=MySQL 深色 100% 网格错误：不存在的表（1146）
+  sql=select * from p26_no_such_table_xyz
+frame=grid-type-mysql-light-100.png group=grid provider=mysql theme=light zoom=100 scale=1 frameExists=True bytes=59280 timedOut=False exit=0
+  note=MySQL 浅色 100% 网格错误：语法错误（1064）
+  sql=select * from p26_no_such_table_xyz where
+frame=grid-type-mysql-dark-100.png group=grid provider=mysql theme=dark zoom=100 scale=1 frameExists=True bytes=62239 timedOut=False exit=0
+  note=MySQL 深色 100% 网格错误：语法错误（1064）
+  sql=select * from p26_no_such_table_xyz where
+frame=grid-rel-sqlserver-light-100.png group=grid provider=sqlserver theme=light zoom=100 scale=1 frameExists=True bytes=52604 timedOut=False exit=0
+  note=SQL Server 浅色 100% 网格错误：无效对象名（208）
+  sql=select * from p26_no_such_table_xyz
+frame=grid-rel-sqlserver-dark-100.png group=grid provider=sqlserver theme=dark zoom=100 scale=1 frameExists=True bytes=54869 timedOut=False exit=0
+  note=SQL Server 深色 100% 网格错误：无效对象名（208）
+  sql=select * from p26_no_such_table_xyz
+frame=grid-type-sqlserver-light-100.png group=grid provider=sqlserver theme=light zoom=100 scale=1 frameExists=True bytes=53790 timedOut=False exit=0
+  note=SQL Server 浅色 100% 网格错误：类型转换失败（245）
+  sql=select cast('abc' as int)
+frame=grid-type-sqlserver-dark-100.png group=grid provider=sqlserver theme=dark zoom=100 scale=1 frameExists=True bytes=56543 timedOut=False exit=0
+  note=SQL Server 深色 100% 网格错误：类型转换失败（245）
+  sql=select cast('abc' as int)
+frame=grid-rel-sqlite-light-100.png group=grid provider=sqlite theme=light zoom=100 scale=1 frameExists=True bytes=54052 timedOut=False exit=0
+  note=SQLite 浅色 100% 网格错误：不存在的表（SQLite Error 1）
+  sql=select * from p26_no_such_table_xyz
+frame=grid-rel-sqlite-dark-100.png group=grid provider=sqlite theme=dark zoom=100 scale=1 frameExists=True bytes=56245 timedOut=False exit=0
+  note=SQLite 深色 100% 网格错误：不存在的表（SQLite Error 1）
+  sql=select * from p26_no_such_table_xyz
 frame=editor-diag-light-100.png group=editor provider=postgres theme=light zoom=100 scale=1 frameExists=True bytes=52045 timedOut=False exit=0
   note=编辑器诊断：未知表红色波浪线 + 提示气泡
   sql=select * from p26_no_such_table_xyz
@@ -63,6 +105,6 @@ frame=editor-diag-dark-100.png group=editor provider=postgres theme=dark zoom=10
   sql=select * from p26_no_such_table_xyz
 
 uncollected:
-  - SQLite/Redis 无网格执行错误帧：二者不走 SQL 方言执行链路，本批未采
-  - MySQL/SQL Server/SQLite/Redis 网格 150/200% 错误态：本批仅补 PG 浅色网格高缩放帧
+  - Redis 无网格执行错误帧：Redis 是命令控制台而非关系型 SQL 引擎，SQL 语句被误解析为 Redis 命令，只产生命令参数错误（非关系型执行/类型错误），链路不适用，本批未采
+  - MySQL/SQL Server/SQLite 网格 150/200% 错误态：本批仅补 100% 与 PG 深色高缩放帧
   - error banner with clickable action entry: product code has no such control yet; see docs/p26-error-states.md

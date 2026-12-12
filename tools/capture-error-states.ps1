@@ -45,6 +45,7 @@ $pgConn = "Host=10.0.0.10;Port=54321;Username=postgres;Password=88888888;Databas
 $mysqlConn = "Server=10.0.0.10;Port=33306;User ID=root;Password=88888888;Database=datasurf_probe;SslMode=None;AllowPublicKeyRetrieval=true"
 $sqlServerConn = "Server=10.0.0.10,31433;User ID=sa;Password=DataSurf2026x;Database=datasurf_probe;Encrypt=Optional;TrustServerCertificate=True"
 $sqliteConn = "Data Source=" + (Join-Path $env:TEMP ("ds-err-" + [Guid]::NewGuid().ToString("N").Substring(0, 8) + ".db"))
+$sqliteGridConn = "Data Source=" + (Join-Path $env:TEMP ("ds-err-grid-" + [Guid]::NewGuid().ToString("N").Substring(0, 8) + ".db"))
 $redisConn = "10.0.0.10:63791"
 
 # 帧清单：
@@ -76,6 +77,24 @@ $runs = @(
     [pscustomobject]@{ Name = "grid-rel-light-200";  Group = "grid"; Provider = "postgres"; Conn = $pgConn; Theme = "light"; Zoom = 200; Scale = 2.0; Sql = "select * from p26_no_such_table_xyz"; Note = "浅色网格 200% 错误：不存在的表" },
     [pscustomobject]@{ Name = "grid-type-light-150"; Group = "grid"; Provider = "postgres"; Conn = $pgConn; Theme = "light"; Zoom = 150; Scale = 1.5; Sql = "select 'abc'::integer"; Note = "浅色网格 150% 错误：非法字面量类型转换" },
     [pscustomobject]@{ Name = "grid-type-light-200"; Group = "grid"; Provider = "postgres"; Conn = $pgConn; Theme = "light"; Zoom = 200; Scale = 2.0; Sql = "select 'abc'::integer"; Note = "浅色网格 200% 错误：非法字面量类型转换" },
+
+    [pscustomobject]@{ Name = "grid-rel-dark-150";  Group = "grid"; Provider = "postgres"; Conn = $pgConn; Theme = "dark"; Zoom = 150; Scale = 1.5; Sql = "select * from p26_no_such_table_xyz"; Note = "深色网格 150% 错误：不存在的表" },
+    [pscustomobject]@{ Name = "grid-rel-dark-200";  Group = "grid"; Provider = "postgres"; Conn = $pgConn; Theme = "dark"; Zoom = 200; Scale = 2.0; Sql = "select * from p26_no_such_table_xyz"; Note = "深色网格 200% 错误：不存在的表" },
+    [pscustomobject]@{ Name = "grid-type-dark-150"; Group = "grid"; Provider = "postgres"; Conn = $pgConn; Theme = "dark"; Zoom = 150; Scale = 1.5; Sql = "select 'abc'::integer"; Note = "深色网格 150% 错误：非法字面量类型转换" },
+    [pscustomobject]@{ Name = "grid-type-dark-200"; Group = "grid"; Provider = "postgres"; Conn = $pgConn; Theme = "dark"; Zoom = 200; Scale = 2.0; Sql = "select 'abc'::integer"; Note = "深色网格 200% 错误：非法字面量类型转换" },
+
+    [pscustomobject]@{ Name = "grid-rel-mysql-light-100";    Group = "grid"; Provider = "mysql"; Conn = $mysqlConn; Theme = "light"; Zoom = 100; Scale = 1.0; Sql = "select * from p26_no_such_table_xyz"; Note = "MySQL 浅色 100% 网格错误：不存在的表（1146）" },
+    [pscustomobject]@{ Name = "grid-rel-mysql-dark-100";     Group = "grid"; Provider = "mysql"; Conn = $mysqlConn; Theme = "dark";  Zoom = 100; Scale = 1.0; Sql = "select * from p26_no_such_table_xyz"; Note = "MySQL 深色 100% 网格错误：不存在的表（1146）" },
+    [pscustomobject]@{ Name = "grid-type-mysql-light-100";    Group = "grid"; Provider = "mysql"; Conn = $mysqlConn; Theme = "light"; Zoom = 100; Scale = 1.0; Sql = "select * from p26_no_such_table_xyz where"; Note = "MySQL 浅色 100% 网格错误：语法错误（1064）" },
+    [pscustomobject]@{ Name = "grid-type-mysql-dark-100";     Group = "grid"; Provider = "mysql"; Conn = $mysqlConn; Theme = "dark";  Zoom = 100; Scale = 1.0; Sql = "select * from p26_no_such_table_xyz where"; Note = "MySQL 深色 100% 网格错误：语法错误（1064）" },
+
+    [pscustomobject]@{ Name = "grid-rel-sqlserver-light-100"; Group = "grid"; Provider = "sqlserver"; Conn = $sqlServerConn; Theme = "light"; Zoom = 100; Scale = 1.0; Sql = "select * from p26_no_such_table_xyz"; Note = "SQL Server 浅色 100% 网格错误：无效对象名（208）" },
+    [pscustomobject]@{ Name = "grid-rel-sqlserver-dark-100";  Group = "grid"; Provider = "sqlserver"; Conn = $sqlServerConn; Theme = "dark";  Zoom = 100; Scale = 1.0; Sql = "select * from p26_no_such_table_xyz"; Note = "SQL Server 深色 100% 网格错误：无效对象名（208）" },
+    [pscustomobject]@{ Name = "grid-type-sqlserver-light-100"; Group = "grid"; Provider = "sqlserver"; Conn = $sqlServerConn; Theme = "light"; Zoom = 100; Scale = 1.0; Sql = "select cast('abc' as int)"; Note = "SQL Server 浅色 100% 网格错误：类型转换失败（245）" },
+    [pscustomobject]@{ Name = "grid-type-sqlserver-dark-100";  Group = "grid"; Provider = "sqlserver"; Conn = $sqlServerConn; Theme = "dark";  Zoom = 100; Scale = 1.0; Sql = "select cast('abc' as int)"; Note = "SQL Server 深色 100% 网格错误：类型转换失败（245）" },
+
+    [pscustomobject]@{ Name = "grid-rel-sqlite-light-100"; Group = "grid"; Provider = "sqlite"; Conn = $sqliteGridConn; Theme = "light"; Zoom = 100; Scale = 1.0; Sql = "select * from p26_no_such_table_xyz"; Note = "SQLite 浅色 100% 网格错误：不存在的表（SQLite Error 1）" },
+    [pscustomobject]@{ Name = "grid-rel-sqlite-dark-100";  Group = "grid"; Provider = "sqlite"; Conn = $sqliteGridConn; Theme = "dark";  Zoom = 100; Scale = 1.0; Sql = "select * from p26_no_such_table_xyz"; Note = "SQLite 深色 100% 网格错误：不存在的表（SQLite Error 1）" },
 
     [pscustomobject]@{ Name = "editor-diag-light-100"; Group = "editor"; Provider = "postgres"; Conn = $pgConn; Theme = "light"; Zoom = 100; Scale = 1.0; Sql = "select * from p26_no_such_table_xyz"; Note = "编辑器诊断：未知表红色波浪线 + 提示气泡" },
     [pscustomobject]@{ Name = "editor-diag-dark-100";  Group = "editor"; Provider = "postgres"; Conn = $pgConn; Theme = "dark";  Zoom = 100; Scale = 1.0; Sql = "select * from p26_no_such_table_xyz"; Note = "编辑器诊断：未知表红色波浪线 + 提示气泡" }
@@ -193,8 +212,8 @@ foreach ($r in $runResults) {
 }
 $notes += ""
 $notes += "uncollected:"
-$notes += "  - SQLite/Redis 无网格执行错误帧：二者不走 SQL 方言执行链路，本批未采"
-$notes += "  - MySQL/SQL Server/SQLite/Redis 网格 150/200% 错误态：本批仅补 PG 浅色网格高缩放帧"
+$notes += "  - Redis 无网格执行错误帧：Redis 是命令控制台而非关系型 SQL 引擎，SQL 语句被误解析为 Redis 命令，只产生命令参数错误（非关系型执行/类型错误），链路不适用，本批未采"
+$notes += "  - MySQL/SQL Server/SQLite 网格 150/200% 错误态：本批仅补 100% 与 PG 深色高缩放帧"
 $notes += "  - error banner with clickable action entry: product code has no such control yet; see docs/p26-error-states.md"
 Set-Content -Path (Join-Path $outDir "capture.txt") -Encoding UTF8 -Value $notes
 
