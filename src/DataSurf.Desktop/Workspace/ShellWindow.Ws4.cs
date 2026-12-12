@@ -12,7 +12,8 @@ internal sealed partial class ShellWindow
 {
     private FavoritesModel? _favoritesModel;
 
-    internal UsageHighlightController UsageController => _usageController;
+    // 用法高亮控制器首次使用（搜索高亮 / 自检回读）时才构造，避免把非首屏转换器挂到启动同步路径上。
+    internal UsageHighlightController UsageController => _usageController ??= new UsageHighlightController(_editor);
 
 
 

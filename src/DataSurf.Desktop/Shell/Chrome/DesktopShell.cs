@@ -1,5 +1,6 @@
 using Avalonia;
 using DataSurf.Core;
+using DataSurf.Desktop.Diagnostics;
 
 namespace DataSurf.Desktop.Shell.Chrome;
 /// <summary>桌面入口：把组合根交出去，剩下交给 App。</summary>
@@ -17,6 +18,7 @@ public static class DesktopShell
     {
         App.Host = host;
         App.SelfCheckCallback = selfCheck;
+        StartupTrace.Mark("shell_builder");
 
         return AppBuilder.Configure<App>()
             .UsePlatformDetect()

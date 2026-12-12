@@ -1,0 +1,2 @@
+"Stage","Variant","Metric","N","Median","P95","Capture"
+"startup","desktop","cold_start_ms","5","3904.4","4453.7","none"

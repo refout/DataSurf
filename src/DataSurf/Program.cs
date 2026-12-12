@@ -1,6 +1,7 @@
 using DataSurf.Abstractions;
 using DataSurf.Agent;
 using DataSurf.Core;
+using DataSurf.Desktop.Diagnostics;
 using DataSurf.Desktop.Shell.Chrome;
 using DataSurf.Providers.Postgres;
 using DataSurf.Providers.MySql;
@@ -41,10 +42,12 @@ internal static class Program
 
         DataSurf.Core.Diagnostics.Log.Initialize();
         DataSurf.Core.Diagnostics.CrashReporter.Hook(mode);
+        StartupTrace.Mark("entry");
 
         if (mode == "desktop")
         {
             var host = new SessionHost(factories);
+            StartupTrace.Mark("host_ready");
             try
             {
 #if DEBUG || ENABLE_SELF_CHECKS

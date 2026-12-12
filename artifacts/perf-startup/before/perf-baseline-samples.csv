@@ -1,0 +1,6 @@
+"Stage","Variant","Metric","Run","Ms","Capture"
+"startup","desktop","cold_start_ms","1","5908","none"
+"startup","desktop","cold_start_ms","2","3200.1","none"
+"startup","desktop","cold_start_ms","3","3916.6","none"
+"startup","desktop","cold_start_ms","4","4082.2","none"
+"startup","desktop","cold_start_ms","5","4128.1","none"
