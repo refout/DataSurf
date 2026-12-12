@@ -1,0 +1,12 @@
+﻿stage,variant,metric,ms,rows,capture
+connect,postgres,connect_ms,1921.2,0,none
+tree,postgres,tree_ms,2142.4,70,none
+grid,event,sql_ms,9.4,120,none
+grid,event,ui_ms,343.1,120,none
+grid,event,render_ms,333.7,120,none
+grid,series,sql_ms,9.6,1000,none
+grid,series,ui_ms,243.8,1000,none
+grid,series,render_ms,234.3,1000,none
+scroll,series,frame_avg_ms,6.2,1000,offscreen-rtb
+scroll,series,frame_p50_ms,4.1,1000,offscreen-rtb
+scroll,series,frame_p95_ms,9.2,1000,offscreen-rtb

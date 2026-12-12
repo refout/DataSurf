@@ -19,7 +19,12 @@ public static partial class CliRunner
         CancellationToken cancellationToken)
     {
         var profile = BuildProfile(options);
+        // connect_ms 口径：Provider/CLI 层 OpenAsync 建会话到 PingAsync 探活成功；不含桌面界面布局。
+        var connectWatch = Stopwatch.StartNew();
         await using var session = await host.OpenAsync(profile, cancellationToken);
+        await session.PingAsync(cancellationToken);
+        connectWatch.Stop();
+        var connectMs = connectWatch.Elapsed.TotalMilliseconds;
 
         // 连接复用：整轮只开一个会话，命令复用其底层连接；连续 10 次轻量查询看耗时稳定性。
         await session.ExecuteAsync("select 1", cancellationToken);
@@ -100,7 +105,7 @@ public static partial class CliRunner
         }
 
         Console.WriteLine(
-            $"PERF rows={rows} returned={returnedRows} first_ms={firstMs:F1} fetch_ms={firstMs:F1} sort_ms={sortMs:F1} filter_ms={filterMs:F1}");
+            $"PERF provider={profile.ProviderId} connect_ms={connectMs:F1} rows={rows} returned={returnedRows} first_ms={firstMs:F1} fetch_ms={firstMs:F1} sort_ms={sortMs:F1} filter_ms={filterMs:F1}");
         Console.WriteLine(
             $"PERF query_stability min={queryMin:F1} median={queryMedian:F1} max={queryMax:F1} " +
             "(ms, 10x select 1, same session/connection)");

@@ -1,0 +1,2 @@
+PERF provider=postgres connect_ms=374.4 rows=100000 returned=20000 first_ms=151.5 fetch_ms=151.5 sort_ms=44.6 filter_ms=8.5
+PERF query_stability min=0.8 median=1.1 max=1.3 (ms, 10x select 1, same session/connection)
