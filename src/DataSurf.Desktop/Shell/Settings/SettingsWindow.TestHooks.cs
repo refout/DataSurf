@@ -95,16 +95,6 @@ internal sealed partial class SettingsWindow : Window
         }
     }
 
-    /// <summary>自检钩子：按口径选中界面字号档并回写草稿；产品代码不得调用。</summary>
-    // 仅供测试/自检使用：产品代码不得调用。
-    internal void SetUiFontSizeForTest(double size)
-    {
-        if (_host.MigratedPage<AppearancePage>(AppearancePageKey) is { } appearance)
-        {
-            appearance.SetUiFontSizeForTest(size);
-        }
-    }
-
     /// <summary>自检钩子：写入工具窗字体并回写草稿；产品代码不得调用。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal void SetToolWindowFontForTest(string font)
