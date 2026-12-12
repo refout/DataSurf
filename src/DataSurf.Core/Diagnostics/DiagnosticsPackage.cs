@@ -27,6 +27,9 @@ public static class DiagnosticsPackage
     /// <summary>本地数据模型版本；落盘格式变一次加一。</summary>
     public const int LocalStoreVersion = 1;
 
+    /// <summary>仅供测试覆盖打包暂存目录所在根；生产环境保持 <see langword="null"/>，路径解析行为不变。</summary>
+    internal static string? TestTempRootOverride { get; set; }
+
     /// <summary>
     /// 按勾选范围收集环境、日志、连接、设置与本地库结构，打成 zip 诊断包；默认不含语句原文。
     /// </summary>
@@ -42,7 +45,8 @@ public static class DiagnosticsPackage
         string? statements = null)
     {
         var items = new List<string>();
-        var temp = Path.Combine(Path.GetTempPath(), "datasurf-diag-" + Guid.NewGuid().ToString("N"));
+        var tempRoot = TestTempRootOverride ?? Path.GetTempPath();
+        var temp = Path.Combine(tempRoot, "datasurf-diag-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(temp);
 
         try
