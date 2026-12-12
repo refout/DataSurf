@@ -80,9 +80,9 @@ Debug 下抖动较大（JIT、安全软件扫描）；Release / AOT 数值待补
 **本批未出 AOT 体积**。脚本加 `-Aot` 会探测工具链，缺失时记录限制并跳过 AOT 产物，不影响单文件包。
 AOT 体积与启动时间待具备 C++ 工具链的环境补采。
 
-## 5. 渲染侧指标（待补）
+## 5. 渲染侧指标（桌面侧基线已由 §9 补采；10 万行全量渲染仍未覆盖）
 
-以下指标无法在无头 CLI 采集，需在连库的桌面自检里测量，**随 ARC-1 Grid 拆分合并后落**：
+以下指标无法在无头 CLI 采集，需在连库的桌面自检里测量。120 行 jsonb / 1000 行的首屏与滚动帧耗时已在 §9 落基线；10 万行全量网格渲染、掉帧定位（是否整表重绘、行对象是否重复创建）仍待 Grid 拆分后复测：
 
 - 10 万行首屏渲染耗时（控件建树 + 首屏布局）；
 - 滚动帧率 / 滚动循环帧计数（`Stopwatch` + 渲染帧计数）；
@@ -162,3 +162,69 @@ dotnet run --project tools/GridPerfProbe
 | SDK / 运行时 | .NET SDK 11.0.100；运行时 .NET 11.0.0 |
 | 构建配置 | Debug，控制台无头探针 |
 | 度量脚本 | `tools/GridPerfProbe/Program.cs` |
+
+## 9. 2026-12-12 五项实测基线（N=5，Release + 自检探针）
+
+### 9.1 采集口径
+
+- 构建：Release，`-p:EnableSelfChecks=true`（自检探针仅在该开关下参与编译）；采集命令由 `tools/measure-performance.ps1` 统一编排。
+- 环境隔离：`DS_DATASURF_DATA_ROOT` 指向 `%TEMP%`，测量与取证不读写本机真实 `%APPDATA%\DataSurf`；测前、测后各校验一次红线文件 SHA（见 9.6）。
+- 样本：每项 N=5，每轮独立进程；中位数 / P95 按排序位次插值，落点在脚本 `Get-Percentile`。
+- 计时：`Stopwatch`。连接为 Provider/CLI 层 `OpenAsync + PingAsync`，不含桌面界面布局；树 / 网格 / 滚动在桌面自检进程内测量。
+- 数据集：PG 探针库 `datasurf_probe`，探针表 `ds_perf_event`（120 行 jsonb）、`ds_perf_series`（1000 行），由探针每次 drop/create 后 `generate_series` 灌入，非库内既有表。
+- 渲染口径：界面截图与滚动测量一律走 `RenderTargetBitmap` 离屏渲染，样本列记 `capture=offscreen-rtb`；本机屏幕 DC 不可用，未走真实屏幕合成路径。
+
+### 9.2 实测表（中位 / P95，单位 ms，N=5）
+
+| 指标 | 层 / 口径 | 中位 | P95 | 测量落点（文件:行） |
+| --- | --- | ---: | ---: | --- |
+| 冷启动 `cold_start_ms` | 进程 `StartTime` → 主窗 `Opened`（首次布局完成） | 5218.6 | 5529.1 | `src/DataSurf.Desktop/App.Startup.cs:67-74` |
+| 连接 postgres `connect_ms` | Provider/CLI 层 `OpenAsync` + `PingAsync` | 405.3 | 436.8 | `src/DataSurf.Agent/CliRunner.Perf.cs:21-27` |
+| 连接 mysql `connect_ms` | Provider/CLI 层 `OpenAsync` + `PingAsync` | 338.2 | 368.8 | `src/DataSurf.Agent/CliRunner.Perf.cs:21-27` |
+| 连接 sqlserver `connect_ms` | Provider/CLI 层 `OpenAsync` + `PingAsync` | 685.7 | 1116.8 | `src/DataSurf.Agent/CliRunner.Perf.cs:21-27` |
+| 树加载 `tree_ms` | 会话就绪 → 强制重抓模型 + 展开分组 → 对象枚举计数稳定 | 2250.2 | 2308.3 | `src/DataSurf.Desktop.SelfChecks/Shell/PerfBaselineRunner.cs:72-90` |
+| 网格 event `sql_ms` | Provider 层 `ExecuteAsync`，120 行 jsonb | 7.3 | 8.9 | `src/DataSurf.Desktop.SelfChecks/Shell/PerfBaselineRunner.cs:127-164` |
+| 网格 event `ui_ms` | `SetSql` + 执行 → 网格就绪（含二次拉取） | 330.6 | 442.1 | `src/DataSurf.Desktop.SelfChecks/Shell/PerfBaselineRunner.cs:127-164` |
+| 网格 event `render_ms` | `ui_ms − sql_ms`，近似口径（UI 路径二次 fetch，render 内仍含一次拉取） | 321.7 | 434.8 | `src/DataSurf.Desktop.SelfChecks/Shell/PerfBaselineRunner.cs:127-164` |
+| 网格 series `sql_ms` | Provider 层 `ExecuteAsync`，1000 行 | 32.9 | 47.5 | `src/DataSurf.Desktop.SelfChecks/Shell/PerfBaselineRunner.cs:127-164` |
+| 网格 series `ui_ms` | `SetSql` + 执行 → 网格就绪（含二次拉取） | 172.3 | 210.8 | `src/DataSurf.Desktop.SelfChecks/Shell/PerfBaselineRunner.cs:127-164` |
+| 网格 series `render_ms` | `ui_ms − sql_ms`，近似口径（同上） | 151.3 | 163.3 | `src/DataSurf.Desktop.SelfChecks/Shell/PerfBaselineRunner.cs:127-164` |
+| 滚动 `frame_avg_ms` | 1000 行网格到底再回顶，20 跳，帧平均 | 5.3 | 5.6 | `src/DataSurf.Desktop.SelfChecks/Shell/PerfBaselineRunner.cs:176-200`；离屏渲染 `:244` |
+| 滚动 `frame_p50_ms` | 20 跳帧耗时 P50 | 3.4 | 4.2 | `src/DataSurf.Desktop.SelfChecks/Shell/PerfBaselineRunner.cs:176-200` |
+| 滚动 `frame_p95_ms` | 20 跳帧耗时 P95 | 6.1 | 9.8 | `src/DataSurf.Desktop.SelfChecks/Shell/PerfBaselineRunner.cs:176-200` |
+
+### 9.3 数据集与口径限制
+
+- 任务口径的 120 行 jsonb 表以探针表 `ds_perf_event` 等价实现；库内既有的 `demo_event` 未在本批核对。1000 行由 `generate_series(1,1000)` 生成。
+- `render_ms` 为近似口径：UI 执行路径会二次拉取数据，`render_ms` 内仍含一次 fetch，不与 `sql_ms` 做严格相减。
+- 连接阶段测的是 Provider/CLI 层；桌面「点击测试连接 → 返回成功」的全路径耗时未单独采集。
+- 会话 `MaxRows = 20000`，本批 120 / 1000 行均未触上限；10 万行全量网格渲染仍未覆盖（见 §5、§6）。
+
+### 9.4 可比性说明（不可比 / 不可测因素）
+
+- **离屏替代**：滚动帧耗时与界面截图来自 `RenderTargetBitmap` 离屏渲染（`capture=offscreen-rtb`），非屏幕合成路径；与真实显示器刷新率、GPU 加速下的实际手感不可直接对照。
+- **屏幕 DC 不可用**：本机为远程会话，屏幕 DC 取不到，未在本地物理显示器复测；界面侧指标只有离屏口径。
+- **无 DataGrip 对照**：本环境未安装 DataGrip，全部数值为 DataSurf 单工具基线，不做跨工具性能排名。
+- **冷启动口径**：含本批 Release 构建与自检探针加载，与纯单文件发布包 / AOT 产物的启动时间口径不同；Release / AOT 启动时间仍待补（见 §2、§6）。
+- **采集机器**：AMD Ryzen 5 6600H（6 核 12 线程），15.2 GB RAM，SSD，Windows 11 专业版；SDK .NET 11.0.100，运行时 .NET 11.0.0。换机器或升级 SDK 后需重采并刷新本节数值。
+
+### 9.5 复现命令与产物
+
+```powershell
+# 全量五项，每项 5 轮，产物落 artifacts/perf-baseline/baseline-20261211
+pwsh tools/measure-performance.ps1 -Runs 5 -OutDir artifacts/perf-baseline/baseline-20261211
+
+# 只跑连接与网格
+pwsh tools/measure-performance.ps1 -Only connect,grid -Runs 5
+```
+
+- 脚本参数：`-Runs` 每项轮数（默认 5）；`-Only` 阶段子集（`startup,connect,tree,grid,scroll`）；`-OutDir` 产物目录；`-Configuration` 构建配置（默认 Release）；`-SkipBuild` 跳过构建直接用已有产物。
+- 产物：`perf-baseline-samples.csv`（逐轮原始样本）、`perf-baseline-summary.csv`（中位 / P95 汇总）、`run-1..5/`（逐轮 `connect-*.log` 与离屏截图；`desktop-stdout/stderr.log` 按 `.gitignore` 不入库）。
+- 后续任何启动慢、打开表慢的优化，一律以本节数值为对照基线。
+
+### 9.6 红线文件校验
+
+| 文件 | 大小 | SHA256 | 状态 |
+| --- | ---: | --- | --- |
+| `%APPDATA%\DataSurf\ui.json` | 4668 B | `E4453C0EC92C6436299B6FF6A957280016AEEC1C6E131AD762FBC1748696521B` | 测前测后一致，未改 |
+| `%APPDATA%\DataSurf\ui.json.prewiring.bak` | 4668 B | `E4453C0EC92C6436299B6FF6A957280016AEEC1C6E131AD762FBC1748696521B` | 原样保留 |

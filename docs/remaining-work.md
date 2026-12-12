@@ -132,3 +132,10 @@ tools/run-ui-smoke2.ps1 -Provider postgres -OutDir artifacts/evidence-batch-d/sm
 - rebase 至 `origin/main @ ad3c6519` 后门禁：`dotnet build DataSurf.slnx -c Debug` 0 错误；`dotnet test DataSurf.slnx -c Debug` 0 失败（8 个程序集合计 1284 通过）；`dotnet format DataSurf.slnx --verify-no-changes` 通过无差异。测试日志 `artifacts/evidence-batch-d/rebase-test-20261210.log`。
 - 未取证卡点：DG 桌面对照像素、三方言真实下拉、9 条指针交互态、缩放/错误态帧矩阵、CONSOLE-FINISH 原始产物，详见证据底稿第 5 节。
 - **诊断包导出隔离测试并行竞态已修（2026-12-12）**：旧断言扫全局 `%TEMP%` 的 `datasurf-diag-*`，把并行对手尚未清理的打包暂存目录误判为本用例残留，反复把 CI 打红。补 internal `DiagnosticsPackage.TestTempRootOverride` 接缝（生产默认 `null`、行为不变），暂存目录指到用例独立根，断言只查独立根与真实 AppData；反向验证旧全局扫描口径 6 轮 4 红、新独立根口径 5 轮全绿。全量 1543 通过 0 失败，无遗留待办。明细 `docs/diag-export-isolation.md`，口径见 `docs/test-isolation.md` §4.3。
+
+## 8. 性能基线（2026-12-12，已落首批可回归数字）
+
+- **已完成首批实测基线**：冷启动、三方言连接（PG / MySQL / SQL Server）、PG 库对象树加载、结果集渲染（120 行 jsonb + 1000 行）、1000 行滚动帧耗时，每项 N=5，取中位数与 P95；口径、落点文件:行、可比性 / 不可测因素见 `docs/perf-baseline.md` §9。
+- **后续优化对照基线**：任何「启动慢、打开表慢」的改动，回归对照一律以 §9 数值为准；换机器或升级 SDK 后需重采刷新，不沿用旧机器数字。
+- 复现：`pwsh tools/measure-performance.ps1 -Runs 5 -OutDir artifacts/perf-baseline/baseline-20261211`；原始样本与汇总 CSV、逐轮日志落该目录。
+- **仍未覆盖**：10 万行全量网格渲染、掉帧定位（整表重绘 / 行对象重复创建）、Release / AOT 冷启动耗时；离屏渲染与真实屏幕合成口径不可直接对照，本环境无 DataGrip 对照。
