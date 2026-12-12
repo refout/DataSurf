@@ -1,0 +1,51 @@
+冷启动 5.2s 拆解与优化记录（perf/cold-start）
+================================================
+
+1. 采集口径与环境
+- 基线：docs/perf-baseline.md §9，冷启动 cold_start_ms 中位 5218.6ms / P95 5529.1ms（进程 StartTime → 主窗 Opened，Release + 自检探针，N=5）。
+- 本机：AMD Ryzen 5 6600H（6 核 12 线程），15.2 GB RAM，SSD，Windows 11 专业版；.NET SDK 11.0.100 / 运行时 11.0.0。
+- 环境隔离：DS_DATASURF_DATA_ROOT 指向 %TEMP%，不读写本机真实 %APPDATA%\DataSurf；测前测后各校验一次红线文件 SHA（见收口回报）。
+- 分段打点：src/DataSurf.Desktop/Diagnostics/StartupTrace.cs，DS_PERF_STARTUP=1 才采集并写 DS_PERF_STARTUP_OUT；关闭时不产生 IO 与分配。
+- 分段样本 N=3（run-4/5/6 优化前，run-7/8/9 优化后）；冷启动 N=5，由 tools/measure-performance.ps1 -Only startup 统一编排，中位 / P95 按脚本 Get-Percentile 位次插值。
+
+2. 启动分段拆解（段内增量，中位 ms；N=3，抖动大，只用于定位大头，不做精确对比）
+------------------------------------------------------------------------------
+| 分段                                          | 优化前中位 | 优化后中位 |
+| -------------------------------------------- | ---------: | ---------: |
+| entry → host_ready（工厂/编码/日志/会话宿主） | 8.3        | 7.1        |
+| host_ready → shell_builder（AppBuilder 前）  | 10.4       | 7.6        |
+| shell_builder → xaml_loaded（App.axaml 解析）| 1748.8     | 1287.3     |
+| xaml_loaded → styles_registered（五个样式注册）| 46.6      | 28.2       |
+| styles → crash_guard                         | 6.8        | 5.2        |
+| crash_guard → settings_theme（设置/主题/语言）| 17.8       | 15.1       |
+| settings_theme → window_ctor（字段初始化/Window 基类/ctor 前段）| 1929.8 | 1251.3 |
+| ctor：tree_built（SchemaTree 构造）          | 5.4        | 5.8        |
+| ctor：panels_built（历史/审计/大纲/对象面板/项目视图）| 24.7  | 23.0       |
+| ctor：layout_built（BuildLayout 视觉树）     | 863.1      | 882.5      |
+| layout → window_built（ctor 后段接线）       | 107.7      | 102.3      |
+| window_built → main_window（主窗赋值）       | 0.1        | 0.1        |
+
+3. 最大头判定
+- 稳定最大头：主窗构造（window_built 段，整段中位约 2.9s），其中 ctor 前段字段初始化/Window 基类与 BuildLayout 视觉树（约 0.86s）为主；这两段都是首屏必需的编辑器、结果网格、结构树、工具条、状态条，不能安全后移。
+- 第二大头：xaml_loaded（App.axaml 全局 Fluent / FluentAvalonia / AvaloniaEdit 主题样式加载，中位约 1.3–1.75s）；属全局资源，首屏编辑器需要其样式，延后有闪屏与样式缺失风险，未做延迟。
+- 非首屏浮层（历史/审计/大纲/对象面板/项目视图/搜索/切换器/QuickDoc）实测合计仅约 23–25ms，占比很小；现有代码已对较重的 services/problems/hierarchy 等面板做了惰性构造。
+
+4. 阻塞调用扫描结论
+- 对启动桌面源码（DesktopShell.cs、App.Startup.cs、ShellWindow.cs、ShellWindow.Layout.cs、StartupTrace.cs）扫描 .Wait()、.Result、GetAwaiter().GetResult()、Thread.Sleep：未发现真实阻塞等待（命中均为 Results 命名空间/字段名误报）。
+- Program.cs 的两处 GetAwaiter().GetResult() 位于桌面生命周期退出后的 finally 清理与 CLI 分支，不在主窗打开的同步路径上。
+- 启动链路未发现同步网络探测、同步大文件读取或 Thread.Sleep。
+
+5. 本次优化（低风险、不牺牲功能）
+- 用法高亮控制器 UsageHighlightController 由 ctor 内联构造改为首次访问（搜索高亮 / 自检回读）时惰性构造，把一条非首屏编辑器转换器移出启动同步路径；其余首屏编辑器/网格/树/面板行为不变，上次会话恢复、主题、语言、缩放、连接列表照旧生效。
+- 未改动：全局主题/样式加载、首屏视觉树、会话恢复与自动连接时序。
+
+6. 前后对照（cold_start_ms，N=5，官方脚本口径）
+------------------------------------------------------------------------------
+| 口径        | 优化前中位 | 优化前 P95 | 优化后中位 | 优化后 P95 | 中位改善 | P95 改善 |
+| ---------- | ---------: | ---------: | ---------: | ---------: | -------: | -------: |
+| cold_start_ms | 4082.2    | 5908.0     | 3904.4     | 4453.7     | -4.36%   | -24.62%  |
+
+- 优化前逐轮：5908.0 / 3200.1 / 3916.6 / 4082.2 / 4128.1
+- 优化后逐轮：4370.4 / 3784.4 / 3904.4 / 4453.7 / 3571.2
+- 结论：中位仅小幅下降（约 4.4%），落在机器抖动范围内，不能记为显著改善；P95 回落主要由优化前单轮 5908 离群值拉低。70% 拉伸目标（≤ 基线中位 3653.0ms）未达到。
+- 未达标项与后续：真正的启动大头是首屏 Avalonia 视觉树建树 + 全局主题/程序集/JIT 加载，属于 AOT / 单文件裁剪 / 程序集懒加载范畴，不宜在 ctor 内做浮层面板延迟来硬凑；留作后续性能线。

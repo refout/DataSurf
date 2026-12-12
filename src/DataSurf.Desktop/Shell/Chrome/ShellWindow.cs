@@ -293,7 +293,7 @@ internal sealed partial class ShellWindow : Window
 
     private readonly SearchPalette _search = new();
 
-    private readonly UsageHighlightController _usageController;
+    private UsageHighlightController? _usageController;
 
     private readonly QuickDocPanel _quickDoc = new();
 
@@ -439,6 +439,7 @@ internal sealed partial class ShellWindow : Window
             _settings.AssumeHttpWhenProtocolMissing);
         // 追加排序修饰键同属网格静态口径，启动时按持久化偏好落静态配置，不必等设置窗 Apply。
         HeaderGesture.AppendModifier = _settings.SortAppendModifier;
+        DataSurf.Desktop.Diagnostics.StartupTrace.Mark("window_ctor");
         _providers = host.Providers;
         _grid.ApplyPagingDefaults();
         _databaseChip = BuildDatabaseChip();
@@ -484,6 +485,7 @@ internal sealed partial class ShellWindow : Window
             deactivateConnection: DeactivateConnectionAsync,
             reactivateConnection: ReactivateConnectionAsync,
             databaseFilterSummary: FilterDatabaseSummary);
+        DataSurf.Desktop.Diagnostics.StartupTrace.Mark("tree_built");
         TagSettingsBridge.Current = _settings;
         _tree.View.SelectionChanged += (_, _) => _ = OnTreeSelectionChangedAsync();
         _objectPanel.Closed += () => _showObjectDetail.IsChecked = false;
@@ -500,6 +502,7 @@ internal sealed partial class ShellWindow : Window
         _quickDoc.ReferenceRequested += (schema, table, column) => _ = OpenTableDocumentAsync(schema, table);
         _quickDoc.CopyRequested += text => _ = CopyQualifiedNameAsync(text);
         _projectView = BuildProjectView();
+        DataSurf.Desktop.Diagnostics.StartupTrace.Mark("panels_built");
 
         Title = "DataSurf";
         Icon = LoadAppIcon();
@@ -524,6 +527,7 @@ internal sealed partial class ShellWindow : Window
         };
 
         Content = BuildLayout();
+        DataSurf.Desktop.Diagnostics.StartupTrace.Mark("layout_built");
         ApplyWindowMaterial();
         SubscribeLanguageChanged();
         _tree.ShowSavedConnections(SavedConnections());
@@ -536,7 +540,6 @@ internal sealed partial class ShellWindow : Window
         _editor.TextArea.LeftMargins.Insert(0, _bookmarkMargin);
         _editor.TextArea.TextView.LineTransformers.Add(_bookmarkColorizer);
         _editor.TextArea.TextView.LineTransformers.Add(_colorizer);
-        _usageController = new UsageHighlightController(_editor);
         _editor.TextArea.Caret.PositionChanged += (_, _) => TrackNavigationPoint();
         _overlay = new SqlDiagnosticOverlay(_editor);
         InitEditorPair();

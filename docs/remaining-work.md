@@ -137,5 +137,6 @@ tools/run-ui-smoke2.ps1 -Provider postgres -OutDir artifacts/evidence-batch-d/sm
 
 - **已完成首批实测基线**：冷启动、三方言连接（PG / MySQL / SQL Server）、PG 库对象树加载、结果集渲染（120 行 jsonb + 1000 行）、1000 行滚动帧耗时，每项 N=5，取中位数与 P95；口径、落点文件:行、可比性 / 不可测因素见 `docs/perf-baseline.md` §9。
 - **后续优化对照基线**：任何「启动慢、打开表慢」的改动，回归对照一律以 §9 数值为准；换机器或升级 SDK 后需重采刷新，不沿用旧机器数字。
+- **冷启动拆解（perf/cold-start，2026-12-13）**：env 门控分段打点（`StartupTrace`，`DS_PERF_STARTUP=1`）定位稳定最大头为主窗构造（首屏编辑器/网格/结构树视觉树）与全局 Fluent/XAML 主题加载，二者均为首屏必需，不宜在 ctor 内延迟；非首屏浮层面板实测仅约 25ms。唯一低风险改动：用法高亮控制器改为首次访问惰性构造，移出启动同步路径。同口径 N=5：中位 4082.2→3904.4ms（-4.4%，落在抖动内），P95 5908.0→4453.7ms（-24.6%，含优化前单轮离群）；70% 拉伸目标（≤3653ms）未达到，真正大头留待 AOT / 单文件裁剪 / 程序集懒加载。拆解明细与逐轮样本见 `artifacts/perf-startup/timebreakdown.txt`。
 - 复现：`pwsh tools/measure-performance.ps1 -Runs 5 -OutDir artifacts/perf-baseline/baseline-20261211`；原始样本与汇总 CSV、逐轮日志落该目录。
 - **仍未覆盖**：10 万行全量网格渲染、掉帧定位（整表重绘 / 行对象重复创建）、Release / AOT 冷启动耗时；离屏渲染与真实屏幕合成口径不可直接对照，本环境无 DataGrip 对照。
