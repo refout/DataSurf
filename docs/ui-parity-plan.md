@@ -700,91 +700,89 @@
 
 ### 6.8 现状像素基线（间距 / 尺寸 / 对齐，改前实测自代码属性）
 
-口径：数值取自 padding / margin / height / Spacing 赋值，96dpi 下 1 单位 = 1px；未显式赋值的记「主题默认」，不臆造数值。刻度对照 §4.1：间距刻度 `4 / 8 / 12 / 16 / 24`，按钮高度 `28 / 32px`，图标统一 `16px`，纯图标按钮正方形且点击区 ≥28×28。
+口径：数值取自 padding / margin / height / Spacing 赋值，96dpi 下 1 单位 = 1px；未显式赋值的记「主题默认」，不臆造数值。刻度对照 §4.1：间距刻度 `4 / 8 / 12 / 16 / 24`，按钮高度 `28 / 32px`，图标基准 `16px`（嵌入页品牌图标另有 14px 站点，见 D 段），纯图标按钮正方形且点击区 ≥28×28。
+
+> 2026-12-12 复核：本表逐条对照现行源码回改；标注「原记 X」的行，旧值为历史快照，不再作为现状判据。§5 已无头实测的项注明「实测见 §5」，声明值不覆盖实测值；逐条对照与三态判定见 `docs/p68-baseline-audit.md`。
 
 **A. 设置窗（`SettingsWindow*.cs`）**
 
 | 测点 | 现状值 | file:line | 刻度对照 |
 | --- | --- | --- | --- |
-| 窗口尺寸 | 920×660，最小 760×520 | `SettingsWindow.cs:62-65` | — |
-| 右侧内容外边距 | Margin 24,18,20,12 | `SettingsWindow.cs:70` | 24✓ / 18✗ / 20✗ / 12✓ |
-| 左侧栏标题边距 | Margin 18,18,12,12 | `SettingsWindow.cs:88` | 18✗ / 12✓ |
-| 搜索框高度 / 边距 | Height 28；Margin 12,0,12,8 | `SettingsWindow.cs:92-93` | 高度 28✓；12✓ / 8✓ |
-| 导航栏内边距 / 项高 | Padding 8,10；ListBoxItem MinHeight 30、Padding 10,0 | `SettingsWindow.Tree.cs:49,71-72` | 8✓ / 10✗；项高 30 不在 28/32 |
-| 导航图标尺寸 / 图标-文字间距 | 图标 16；Spacing 10 | `SettingsWindow.Tree.cs:66`；间距 `SettingsWindow.Tree.cs:54` | 图标 16✓；间距 10✗ |
-| 页面标题到内容 | pageHost Margin 0,16,0,0 | `SettingsWindow.cs:110` | 16✓ |
-| 卡片内边距 / 卡片内行距 | Padding 14,12；Spacing 10 | `SettingsWindow.cs:244,225` | 14✗ / 12✓；10✗ |
-| 页内卡片间距 | Spacing 14 | `SettingsWindow.cs:251` | 14✗ |
-| 标签列宽 / 标签-提示间距 | 标签 StackPanel Width 170、Spacing 3；字段列起点 x=180 | `SettingsWindow.cs:268,299` | 间距 3✗（明令禁止 3） |
-| 标签-字段间距 | fieldHost Spacing 8 | `SettingsWindow.cs:284` | 8✓ |
-| 行容器竖向 padding | Border Padding 0,2 | `SettingsWindow.cs:303` | 2✗ |
-| 底部按钮组 | Spacing 8；Margin 0,14,0,0；按钮 MinWidth 88，高度未显式设置（主题默认） | `SettingsWindow.cs:153-155,135-137` | 8✓；14✗；高度待回读锁定 28/32 |
-| 锁定徽标内边距 | Padding 6,1 | `SettingsWindow.cs:318` | 6✗ / 1✗ |
-| 下拉框宽度 | 190 | `SettingsWindow.cs:212` | — |
+| 窗口尺寸 | 920×660，最小 760×520 | `SettingsWindow.cs:67-70` | — |
+| 右侧内容外边距 | Margin 24,16,24,16 ¹ | `SettingsWindow.cs:76` | 24✓ / 16✓ / 16✓ |
+| 左侧栏标题边距 | Margin 16,16,16,8 ² | `SettingsWindow.cs:95` | 16✓ / 8✓ |
+| 搜索框高度 / 边距 | Height 28；Margin 16,0,16,8 ³ | `SettingsWindow.cs:99-100` | 高度 28✓；16✓ / 8✓ |
+| 导航栏内边距 / 项高 | Padding 8,4；ListBoxItem MinHeight 32、Padding 12,8 ⁴ | `SettingsWindow.Tree.cs:50,80,81` | 8✓ / 4✓；项高 32✓ |
+| 导航图标尺寸 / 图标-文字间距 | 图标 16；Spacing 8 ⁵ | `SettingsWindow.Tree.cs:66,62` | 图标 16✓；间距 8✓ |
+| 页面标题到内容 | pageHost Margin 0,16,0,0 | `SettingsWindow.cs:117` | 16✓ |
+| 卡片内边距 / 卡片内行距 | Padding 16；Spacing 12 ⁶ | `SettingsWindowHost.cs:197,177` | 16✓ / 12✓ |
+| 页内卡片间距 | Spacing 12 ⁷ | `SettingsWindowHost.cs:204` | 12✓ |
+| 标签列宽 / 标签-提示间距 | 标签 StackPanel Width 176、Spacing 4；字段列起点 x=180 ⁸ | `SettingsWindowHost.cs:232,231,271` | 间距 4✓ |
+| 标签-字段间距 | fieldHost Spacing 12 ⁹ | `SettingsWindowHost.cs:256` | 12✓ |
+| 行容器竖向 padding | Border Padding 0,4 ¹⁰ | `SettingsWindowHost.cs:277` | 4✓ |
+| 底部按钮组 | Spacing 8；Margin 0,16,0,0；按钮 MinWidth 88、Height 32 显式 ¹¹ | `SettingsWindow.cs:166,173,180,142-150` | 8✓；16✓；高度 32✓ |
+| 锁定徽标内边距 | Padding 8,4 ¹² | `SettingsWindowHost.cs:355` | 8✓ / 4✓ |
+| 下拉框宽度 | 200 ¹³ | `SettingsWindowHost.cs:151,169` | — |
+
+脚注（A 段，2026-12-12 复核）：¹ 原记 Margin 24,18,20,12。² 原记 18,18,12,12。³ 原记 Margin 12,0,12,8。⁴ 原记 Padding 8,10、MinHeight 30、Item Padding 10,0。⁵ 原记间距 10。⁶ 原记 Padding 14,12、Spacing 10。⁷ 原记 Spacing 14。⁸ 原记宽 170、Spacing 3；字段 x=180 一致。⁹ 原记 fieldHost Spacing 8。¹⁰ 原记 Padding 0,2。¹¹ 原记 Margin 0,14,0,0、高度主题默认。¹² 原记 Padding 6,1。¹³ 原记 190。
 
 **B. 数据源弹窗（`ConnectDialog*.cs`）**
 
 | 测点 | 现状值 | file:line | 刻度对照 |
 | --- | --- | --- | --- |
-| 窗口尺寸 | 880×640，最小 760×520 | `ConnectDialog.cs:178-181` | — |
-| 左栏宽 | 264（Grid 列 264,*） | `ConnectDialog.cs:325` | — |
-| 头部内边距 / 标题-副标题间距 | Padding 18,12；Spacing 2 | `ConnectDialog.cs:335,340` | 18✗ / 12✓；2✗ |
-| 分页条按钮 | MinHeight 38；Padding 12,0；图标 16；图标-文字 Spacing 8 | `PageTabStrip.cs:28-29,33,34` | 高度 38✗；12✓；图标 16✓；8✓ |
-| 分页内容外边距 / 页内间距 | Margin 20,16；Spacing 14 | `ConnectDialog.Form.cs:31-32` | 20✗ / 16✓；14✗ |
-| 分组标题-内容 | Section Spacing 8 | `ConnectDialog.Form.cs:80` | 8✓ |
-| 分组内控件间距 | Group Spacing 10 | `ConnectDialog.Form.cs:114` | 10✗ |
-| 标签-输入框间距 | Row Spacing 4 | `ConnectDialog.Form.cs:145` | 4✓ |
-| 双列沟槽 | Pair 列宽 `*,12,右列宽`；沟槽 12 | `ConnectDialog.Form.cs:127` | 12✓ |
-| 分隔线 | Height 1；Margin 0,2 | `ConnectDialog.Form.cs:98,100` | 2✗ |
-| 备注文案 | FontSize 11；Margin 0,4,0,0 | `ConnectDialog.Form.cs:109` | 4✓ |
-| 底部按钮组 | footer Panel Spacing 8；按钮行 Spacing 8；Padding 18,10；按钮 MinWidth 88，高度主题默认 | `ConnectDialog.cs:383,388,395,359-360` | 8✓；18✗ / 10✗；高度待回读 |
-| 测试连接区 | Padding 18,8；外 Spacing 6；标题行 Spacing 8；结果行 Spacing 4；行 Margin 0,2 | `ConnectDialog.TestConnection.cs:34,37,27,17,152` | 18✗ / 8✓；6✗；8✓；4✓；2✗ |
-| 测试结果标签列宽 | 80 | `ConnectDialog.TestConnection.cs:138` | — |
-| 左侧操作按钮 | Height/MinHeight 26；Padding 10,0；FontSize 12；按钮间距 Spacing 6；按钮组 Margin 10,8,10,8 | `ConnectDialog.List.cs:25-49` | 高度 26✗；10✗；6✗；8✓ |
-| 列表项内边距 / 项间距 | Row Margin 10,4,10,4；列表 Spacing 2；徽标 Spacing 6；名称-副题 Spacing 1 | `ConnectDialog.List.cs:159,15,142,165` | 10✗ / 4✓；2✗；6✗；1✗ |
-| 空状态提示 Margin | 10,18,10,10 | `ConnectDialog.List.cs:59` | 10✗ / 18✗ |
-| 全选/全不选按钮 | Height/MinHeight 26；Padding 10,0 | `ConnectDialog.Schemas.cs:52-54,66-68` | 高度 26✗；10✗ |
-| schema 复选框 | MinHeight 26；FontSize 12 | `ConnectDialog.Schemas.cs:115-116` | 高度 26✗ |
-| 浏览按钮 | MinHeight 0；Padding 10,4；输入框右侧 Margin 0,0,6,0 | `ConnectDialog.Form.cs:157,174` | 高度 0✗；10✗ / 4✓；6✗ |
-| 列表/表单图标尺寸 | 图标 16（列表行）；provider 品牌图标 16 | `ConnectDialog.List.cs:60,150`；`ConnectDialog.cs:184` / `ProviderBrand.cs:33` | 图标 16✓ |
+| 窗口尺寸 | 996×639，最小 996×639 ¹ | `ConnectDialog.cs:152-155` | — |
+| 左栏宽 | 293（RailWidth 45 + ListPanelWidth 248）² | `ConnectDialog.Parity.cs:59,62,64` | — |
+| 头部内边距 / 标题-副标题间距 | ~~Padding 18,12；Spacing 2~~（已移除：头部标题并入页内；现行 topRow Margin 16,12,16,8）³ | `ConnectDialog.cs:300` | 16✓ / 12✓ |
+| 分页条按钮 | MinHeight 32；Padding 12,0；图标 16；图标-文字 Spacing 8（实测见 §5）⁴ | `PageTabStrip.cs:43,44,34,48` | 高度 32✓；12✓；图标 16✓；8✓ |
+| 分页内容外边距 / 页内间距 | Margin 16（四边）；Spacing 12 ⁵ | `ConnectDialog.Form.cs:37,38,56,57` | 16✓；12✓ |
+| 分组标题-内容 | Section Spacing 8 | `ConnectDialog.Form.cs:86` | 8✓ |
+| 分组内控件间距 | Group Spacing 8 ⁶ | `ConnectDialog.Form.cs:120` | 8✓ |
+| 标签-输入框间距 | 标签-字段 LabelRightInset 15 ⁷ | `ConnectDialog.Parity.cs:44`；`Form.cs:136-139` | 15 非刻度（截图量测口径） |
+| 双列沟槽 | Pair 列 `labelWidth,*,Auto,rightWidth`；沟槽靠 LabelRightInset 15，无显式 12 常量 ⁸ | `ConnectDialog.Form.cs:138`；`Parity.cs:44` | — |
+| 分隔线 | Height 1；Margin 0,8 ⁹ | `ConnectDialog.Form.cs:104,106` | 8✓ |
+| 备注文案 | FontSize 11；Margin 0,4,0,0 | `ConnectDialog.Form.cs:112,115` | 4✓ |
+| 底部按钮组 | 面板 / 行 Spacing 8；Padding 16,12；MinWidth 88；Height 28 显式 ¹⁰ | `ConnectDialog.cs:379` | 8✓；16✓ / 12✓；高度 28✓ |
+| 测试连接区 | Padding 16,0,16,12；行 Spacing 8；明细面板 Spacing 6；行 Margin 0,2 无对应 ¹¹ | `ConnectDialog.TestConnection.cs:54,46,152` | 16✓ / 12✓；8✓；6 非刻度 |
+| 测试结果标签列宽 | 80 | `ConnectDialog.TestConnection.cs:172` | — |
+| 左侧操作按钮 | 入口按钮 32、工具按钮 28；Padding 0；间距 4；Margin 8,6,8,6；纯图标无字号 12 ¹² | `ConnectDialog.List.cs:58-65,148-153,84,85` | 高度 32/28✓；间距 4✓；8✓ / 6✓ |
+| 列表项内边距 / 项间距 | 行 Margin 24,2,8,2；列表无 Spacing 2；徽标间距 8；单行 name 无副题 ¹³ | `ConnectDialog.List.cs:305,271` | 24✓ / 2✓ / 8✓；8✓ |
+| 空状态提示 Margin | 12,16,12,8 ¹⁴ | `ConnectDialog.List.cs:112` | 12✓ / 16✓ / 8✓ |
+| 全选 / 全不选按钮 | ~~高 26；Padding 10,0~~（已移除：替代为刷新 / 展开 / 折叠工具按钮，高 28、Padding 6,4、MinWidth 32）¹⁵ | `ConnectDialog.Schemas.cs:149-151,195-197` | 高度 28✓ |
+| schema 复选框 | 无显式 MinHeight；FontSize 12（主题继承默认）¹⁶ | `ConnectDialog.Schemas.cs:480-485` | — |
+| 浏览按钮 | Height/MinHeight 32；Padding 12,0；输入框右距 8 ¹⁷ | `ConnectDialog.Form.cs:337-342,360` | 高度 32✓；12✓；8✓ |
+| 列表 / 表单图标尺寸 | 图标 16；provider 品牌 16 | `ConnectDialog.List.cs:60,150,286`；`ConnectDialog.cs:184` | 图标 16✓ |
+
+脚注（B 段，2026-12-12 复核）：¹ 原记 880×640、最小 760×520。² 原记 264（Grid 列 264,*）。³ 旧头部 Padding 18,12 / Spacing 2 装配已重构，现行头部标题并入页内。⁴ 原记 MinHeight 38。⁵ 原记 Margin 20,16、Spacing 14。⁶ 原记 Group Spacing 10。⁷ 原记 Row Spacing 4。⁸ 原记沟槽 12。⁹ 原记 Margin 0,2。¹⁰ 原记 Padding 18,10、高度主题默认。¹¹ 原记 Padding 18,8、外 Spacing 6、结果行 Spacing 4、行 Margin 0,2。¹² 原记高 26、Padding 10,0、FontSize 12、间距 6、Margin 10,8,10,8。¹³ 原记 Row Margin 10,4,10,4、列表 Spacing 2、徽标间距 6、名称-副题 Spacing 1。¹⁴ 原记 10,18,10,10。¹⁵ 旧全选 / 全不选按钮已移除，工具栏改为刷新 / 展开 / 折叠。¹⁶ 原记 MinHeight 26；现行无显式 MinHeight。¹⁷ 原记 MinHeight 0、Padding 10,4、右距 6。
 
 **C. 新建向导（`NewDataSourceWizard.cs`）**
 
 | 测点 | 现状值 | file:line | 刻度对照 |
 | --- | --- | --- | --- |
 | 窗口尺寸 | 640×520，最小 480×380 | `NewDataSourceWizard.cs:34-37` | — |
-| 头部 Margin / 标题-副标题 | 18,16,18,8；Spacing 2 | `NewDataSourceWizard.cs:124,122` | 18✗ / 16✓ / 8✓；2✗ |
-| 列表行 Margin / 行内间距 | 8,6；图标-文字 Spacing 10；图标 16 | `NewDataSourceWizard.cs:107,105,110` | 8✓ / 6✗；10✗；图标 16✓ |
-| 底部按钮组 | Margin 18,8,18,14；Spacing 8；继续 MinWidth 96 / 取消 88 | `NewDataSourceWizard.cs:152,149,142,144` | 18✗ / 8✓ / 14✗；高度主题默认 |
+| 头部 Margin / 标题-副标题 | 18,16,18,8；Spacing 2 | `NewDataSourceWizard.cs:108,107` | 18✗ / 16✓ / 8✓；2✗ |
+| 列表行 Margin / 行内间距 | 8,6；图标-文字 Spacing 10；图标 16 | `NewDataSourceWizard.cs:91,90,94` | 8✓ / 6✗；10✗；图标 16✓ |
+| 底部按钮组 | Margin 18,8,18,14；Spacing 8；继续 MinWidth 96 / 取消 88（实测见 §5） | `NewDataSourceWizard.cs:136,134,126,128` | 18✗ / 8✓ / 14✗；高度主题默认（实测 29.0 DIP） |
 
 **D. 对齐与非刻度间距核查**
 
-- 标签 / 输入框 / 复选框左对齐 x：
-  - 设置窗：标签列 x=0（宽 170/180），字段列 x=180；复选框整行贴 x=0，复选框文字相对标签左缩进一个复选框 glyph 宽度，**标签与复选框文字左缘不一致**。
-  - 弹窗：标签在输入框上方（堆叠），标签与输入框同宽 stretch，无并排标签列；复选框贴内容区左缘。
-- **非刻度间距命中**（§4.1 刻度外，共 9 个值族，逐处 file:line 见下）：
-  - `1`：`ConnectDialog.List.cs:165`、`DataSourceSettingsPage.cs:121`（名称-副题 Spacing 1）；`ConnectDialog.List.cs:188`、`DataSourceSettingsPage.cs:135`（徽标 Padding 5,1 的 y 向 1）。
-  - `2`：`ConnectDialog.List.cs:15`、`DataSourceSettingsPage.cs:15`（列表 Spacing 2）；`ConnectDialog.Form.cs:100`（分隔线 Margin 0,2）；`SettingsWindow.cs:303`（行容器 Padding 0,2）；`ConnectDialog.TestConnection.cs:152`（结果行 Margin 0,2）；`ConnectDialog.cs:340`、`NewDataSourceWizard.cs:122`（标题-副标题 Spacing 2）。
-  - `3`：`SettingsWindow.cs:268`（标签-提示 Spacing 3，明令禁止）。
-  - `5`：`ConnectDialog.List.cs:188`、`DataSourceSettingsPage.cs:135`（徽标 Padding 5,1 的 x 向 5，明令禁止）。
-  - `6`：`ConnectDialog.List.cs:48`（操作按钮间距）、`ConnectDialog.List.cs:142`（徽标间距）、`ConnectDialog.TestConnection.cs:37`（结果行间距）、`ConnectDialog.Form.cs:174`（输入框右距）、`DataSourceSettingsPage.cs:101`（行内间距）、`NewDataSourceWizard.cs:107`（列表行 Margin y 向 6）。
-  - `10`：`SettingsWindow.cs:225`（卡片行距）、`SettingsWindow.Tree.cs:54`（导航间距）、`ConnectDialog.Form.cs:114`（分组间距）、`ConnectDialog.List.cs:25-41`（按钮 x 内边距）、`ConnectDialog.Schemas.cs:54,68`（按钮 x 内边距）、`ConnectDialog.Form.cs:157`（浏览按钮内边距）、`NewDataSourceWizard.cs:105`（图标-文字间距）。
-  - `14`：`SettingsWindow.cs:251`（页内卡片间距）、`ConnectDialog.Form.cs:32,51`（页内间距）、`SettingsWindow.cs:155`（底部按钮组上距）、`NewDataSourceWizard.cs:152`（向导底部 y 向 14）。
-  - `18`：`ConnectDialog.cs:335`（头部 Padding）、`ConnectDialog.cs:395`（底部 Padding）、`ConnectDialog.TestConnection.cs:34`（测试区 Padding）、`SettingsWindow.cs:70,88`（右边距/标题边距）、`NewDataSourceWizard.cs:124,152`（向导头尾 Margin）。
-  - `20`：`ConnectDialog.Form.cs:31,50`（分页内容外边距）、`SettingsWindow.cs:70`（右侧 x 向 20）。
-  - 未见 `7` / `9` 刻度。
-- 按钮实测高度（代码显式值；主题默认项改后需回读实测）：
-  - 主按钮组（设置窗 OK/Apply/Cancel、弹窗 连接/取消/测试连接、向导 继续/取消）：**未显式设 Height**，走主题默认；细则要求 28 或 32px。
-  - 列表操作按钮 5 个（新增/复制/删除/上移/下移）：**26px**（`ConnectDialog.List.cs:25-41`），不达标。
-  - 分页条 ToggleButton：**MinHeight 38**（`PageTabStrip.cs:28`），不达标。
-  - schema 全选/全不选：**26px**（`ConnectDialog.Schemas.cs:52-54,66-68`），不达标。
-  - 浏览按钮：**MinHeight 0**（`ConnectDialog.Form.cs:157`），不达标。
-  - 新建数据源按钮：**MinHeight 26**（`DataSourceSettingsPage.cs:38,59`），不达标。
-- 图标实测尺寸：全仓图标站点统一 **16px**（`Tokens.IconSize = 16`），**无 14px / 15px 图标站点**。导航 `SettingsWindow.Tree.cs:66`、列表行 `ConnectDialog.List.cs:60,150`、provider 品牌图标 `ProviderBrand.cs:33`、分页条 `PageTabStrip.cs:34`、数据源 DB 图标 `SettingsWindow.DataSources.cs:146`、向导 picker `NewDataSourceWizard.cs:94` 均为 16；细则要求的 16px 图标口径已统一。
-- 图标-文字间距不一致：导航 10、分页条 8、列表行 6、向导 10、provider 下拉 8；弹窗界面内同时存在 6 / 8 / 10 三个值，不符合「同一界面内只允许一个值」。
-- 纯图标按钮：三个窗口现状均无纯图标按钮，所有按钮均带文字，故无正方形图标按钮可核；后续若加图标按钮须满足正方形 + ≥28×28 点击区。
+> 2026-12-12 复核：非刻度间距族的现行落点逐条见 `docs/p68-baseline-audit.md` §6.1；下表归纳为现行口径，已消除的旧值在该文档 §6.1 标注。
 
-**E. 待视觉审计复核项**：主按钮组高度现状未显式设置（主题默认），列表操作按钮 26、分页条 38、schema 按钮 26、浏览按钮 0；图标已统一 16px（无 14/15 站点）；间距 1/2/3/5/6/10/14/18/20 多族非刻度值待统一到 4/8/12/16/24。改后按 §4.1 回读实测像素并出 100%/150%/200% 三档 × 浅深两套截图。
+- 标签 / 输入框 / 复选框左对齐 x：
+  - 设置窗：标签列 x=0（宽 176），字段列 x=180；复选框整行贴 x=0，复选框文字相对标签左缩进一个复选框 glyph 宽度，**标签与复选框文字左缘不一致**。
+  - 弹窗：标签在输入框上方（堆叠），标签与输入框同宽 stretch，无并排标签列；复选框贴内容区左缘。
+- **非刻度间距命中**（§4.1 刻度外）：现行落点逐条见 `docs/p68-baseline-audit.md` §6.1。已消除的旧值：标签-提示 Spacing 3、分组间距 10、卡片间距 14、分隔线 Margin 0,2、导航间距 10、列表操作按钮间距 6。仍在命中的非刻度值族：`1 / 2 / 5 / 6 / 10 / 14 / 18`；未见 `7` / `9` 刻度。
+- 按钮实测高度（代码显式值；主题默认项改后需回读实测）：
+  - 主按钮组：设置窗 / 弹窗 footer 已显式 Height 32 / 28；向导 footer 走主题默认（实测 29.0 DIP，见 §5）。
+  - 列表操作按钮：工具按钮 28、入口 32（旧记 26，已纠正）。
+  - 分页条 ToggleButton：MinHeight 32（旧记 38，已纠正；实测见 §5）。
+  - schema 全选 / 全不选：按钮已移除（旧记 26）。
+  - 浏览按钮：Height/MinHeight 32（旧记 MinHeight 0，已纠正）。
+  - 新建数据源按钮：嵌入页 MinHeight 26（`DataSourceSettingsPage.cs:38,59`）。
+- 图标实测尺寸：`Tokens.IconSize = 16`（`Tokens.cs:27`）；现行存在 14px 站点——嵌入页 provider 品牌图标 `DataSourceSettingsPage.cs:114` 取 14；其余导航 / 列表行 / 品牌 / 分页条 / 向导 picker 均为 16。
+- 图标-文字间距现行分布：导航 8、分页条 8、弹窗列表行 8、向导 10、provider 下拉 8；弹窗界面内不再并存 6 / 8 / 10 三值。
+- 纯图标按钮：现行纯图标按钮均为正方形、≥28×28（工具按钮 28、入口 32）；后续新增图标按钮须满足正方形 + ≥28×28 点击区。
+
+**E. 待视觉审计复核项**：向导 footer 高度走主题默认（实测 29.0 DIP，与弹窗 footer 显式 28 差 1 DIP，并列登记见 §5）；schema 复选框无显式 MinHeight；嵌入页品牌图标 14px 站点；间距 1/2/5/6/10/14/18 等非刻度值待统一到 4/8/12/16/24。改后按 §4.1 回读实测像素并出 100%/150%/200% 三档 × 浅深两套截图。
 
 ## 7. P5 性能与可靠性（待排期）
 
