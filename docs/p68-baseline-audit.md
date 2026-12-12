@@ -139,14 +139,14 @@
 D 段非刻度间距族的现行落点复核：
 
 - `1`：`DataSourceSettingsPage.cs:121`（名称-副题 Spacing 1）仍在；弹窗列表已无副题（B16）。徽标 Padding 5,1 现行弹窗为 8,4（`ConnectDialog.List.cs:402`），嵌入页为 5,1（`DataSourceSettingsPage.cs:135`）。
-- `2`：`DataSourceSettingsPage.cs:15`（列表 Spacing 2）仍在；分隔线 Margin 0,8（`Form.cs:106`）已非 0,2；设置窗行容器 Padding 0,4（`Host.cs:277`）已非 0,2；向导标题-副标题 Spacing 2 仍在（`NewDataSourceWizard.cs:107`）。
-- `3`：设置窗标签-提示 Spacing 3 已改 4（`Host.cs:231`），明令禁止项已消除。
+- `2`：`DataSourceSettingsPage.cs:15`（列表 Spacing 2）仍在；分隔线 Margin 0,8（`ConnectDialog.Form.cs:106`）已非 0,2；设置窗行容器 Padding 0,4（`SettingsWindowHost.cs:277`）已非 0,2；向导标题-副标题 Spacing 2 仍在（`NewDataSourceWizard.cs:107`）。
+- `3`：设置窗标签-提示 Spacing 3 已改 4（`SettingsWindowHost.cs:231`），明令禁止项已消除。
 - `5`：嵌入页徽标 Padding 5,1 仍在（`DataSourceSettingsPage.cs:135`）；弹窗徽标已改 8,4。
-- `6`：弹窗工具栏间距 4（`List.cs:84`）、徽标间距 8（`List.cs:271`）；测试结果行 Spacing 6（`TestConnection.cs:152`）；输入框右距 8（`Form.cs:360`）；嵌入页徽标间距 6（`DataSourceSettingsPage.cs:101`）；向导列表行 Margin y 向 6（`NewDataSourceWizard.cs:91`）。
-- `10`：导航间距 8（`Tree.cs:62`）、分组间距 8（`Form.cs:120`）；浏览按钮 Padding 12,0（`Form.cs:342`）；向导图标-文字 10（`NewDataSourceWizard.cs:90`）。
-- `14`：卡片间距 12（`Host.cs:204`）；页内间距 12（`Form.cs:38`）；底部按钮组上距 16（`SettingsWindow.cs:180`）；向导底部 y 向 14（`NewDataSourceWizard.cs:136`）。
+- `6`：弹窗工具栏间距 4（`ConnectDialog.List.cs:84`）、徽标间距 8（`ConnectDialog.List.cs:271`）；测试结果行 Spacing 6（`ConnectDialog.TestConnection.cs:152`）；输入框右距 8（`ConnectDialog.Form.cs:360`）；嵌入页徽标间距 6（`DataSourceSettingsPage.cs:101`）；向导列表行 Margin y 向 6（`NewDataSourceWizard.cs:91`）。
+- `10`：导航间距 8（`SettingsWindow.Tree.cs:62`）、分组间距 8（`ConnectDialog.Form.cs:120`）；浏览按钮 Padding 12,0（`ConnectDialog.Form.cs:342`）；向导图标-文字 10（`NewDataSourceWizard.cs:90`）。
+- `14`：卡片间距 12（`SettingsWindowHost.cs:204`）；页内间距 12（`ConnectDialog.Form.cs:38`）；底部按钮组上距 16（`SettingsWindow.cs:180`）；向导底部 y 向 14（`NewDataSourceWizard.cs:136`）。
 - `18`：弹窗头部 / 底部 / 测试区 Padding 现行均为 16 / 16,12 / 16,0,16,12；设置窗边距 16；向导头尾 Margin 18。
-- `20`：分页内容外边距现行 16（`Form.cs:37`）。
+- `20`：分页内容外边距现行 16（`ConnectDialog.Form.cs:37`）。
 - 未见 `7` / `9` 刻度。
 
 ### 6.2 按钮高度归纳

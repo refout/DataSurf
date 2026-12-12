@@ -291,3 +291,22 @@ jobs:
           if [ "$code" -ne 0 ]; then
             echo "::warning::i18n 对账发现代码引用缺失 resx 或 resx/g.cs 不同步（非阻断，需人工确认）"
           fi
+
+  # 文档守卫门禁：§6.8 常量基线对齐 + docs 行号引用漂移。
+  # 阻断位：parity 任一 FAIL、line-refs 出现基线外新漂移即退出 1；基线内存量见
+  # tools/doc-line-refs-baseline.json，只随存量清理收紧，不为掩盖新漂移扩充。
+  docs-guards:
+    name: 文档守卫（[guard] §6.8 常量 / 行号引用）
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: [guard] §6.8 常量基线对齐
+        run: pwsh tools/check-parity-baseline.ps1
+
+      - name: [guard] 行号引用漂移（基线外新漂移阻断）
+        run: pwsh tools/check-doc-line-refs.ps1 -Strict

@@ -34,8 +34,8 @@
 
 退出码：
 
-- 默认（报告模式）：仅输出分类计数与漂移明细，**退出码恒为 0**，不接 CI 阻断。
-- `-Strict`：为后续接 CI 预留；存在 `OutOfRange` / `MissingFile` / `Ambiguous` 任一漂移项时返回 1，否则 0。`Uncommitted` 与 `Archived` 不计入漂移。
+- 默认（报告模式）：仅输出分类计数与漂移明细，**退出码恒为 0**，不阻断。
+- `-Strict`（CI 所用）：漂移项分两类——登记在 `tools/doc-line-refs-baseline.json` 的历史存量计入 `Baseline` 计数、可见不阻断；不在基线内的新漂移计入 `NewDrift` 并返回 1。实际漂移数超过基线条目数同样返回 1。`Uncommitted` 与 `Archived` 不计入漂移。
 
 ## 4. 漂移分布（现行文档，非归档）
 
@@ -52,7 +52,7 @@
 
 ## 5. 本轮处置与覆盖边界
 
-- 守卫脚本已入库，可重跑；本次只报数，未接入 CI 阻断。
+- 守卫脚本已接入 CI 阻断位（job `docs-guards`，`-Strict` 口径）；基线豁免、维护规则与反向验证记录见 `docs/ci-doc-guards.md`。
 - 机器校验覆盖：文件存在性、行号范围、归档 / 产物归类、目标行摘要抽取。
 - 语义对齐边界：抽查发现既有台账行号整体滞后，菜单/动作文案走 resx，不能按中文文案直接检索，需按 action id 或成员名在源码定位。本轮已把短名简写补全为现行完整路径、消除同名分部歧义；`OutOfRange` 156 条属旧聚合文件拆分后的行号漂移，逐条按现行符号名重定位属后续批次，见 §7、§8。
 - 已确认的路径缩写映射（脚本解析前缀表）：`Core/`→`DataSurf.Core`、`Abstractions/`→`DataSurf.Abstractions`、`Providers/`→`src/Providers`、`SelfChecks/`→`DataSurf.Desktop.SelfChecks`、`Grid/`→`DataSurf.Grid`、`Schema/`→`DataSurf.Desktop/Schema`、`Shell/`→`DataSurf.Desktop/Shell`、`Connections/`→`DataSurf.Desktop/Connections`、`Workspace/`→`DataSurf.Workspace`、`Editors/`→`DataSurf.Desktop/Editors` 等。
@@ -75,15 +75,16 @@ pwsh tools/check-doc-line-refs.ps1 -Strict
 
 参数：`-RepoPath`（仓库根，默认脚本上一级）、`-Json`、`-ReportPath`、`-Strict`。
 
-## 7. 后续接 CI 建议
+## 7. CI 接入口径（已落地）
 
-1. 先按文档分批消化 §4 漂移清单：每条在现行源码按 action id / 成员名重定位；定位不到稳定落点的，把易漂行号改写为符号引用（如 `DataSurfRoot.ResolveRoot`、`ExpressionFilter.Parse` 形式），不再保留行号。
-2. 证据帧 / 测量文件（coverage、像素基线类台账）保留行号；计划 / 方案类文档优先改符号引用。
-3. 漂移项清零后，再把脚本以 `-Strict` 接入 `build-and-test` 或独立 job 作为回归守卫，避免后续 PR 再次漂行号。
-4. 归档 `docs/archive/` 与产物 `artifacts/` 引用维持现状，不纳入阻断。
+- 脚本已以 `-Strict` 接入独立 job `docs-guards`，PR 与 main 触发即跑；历史存量登记 `tools/doc-line-refs-baseline.json` 基线，基线外新漂移阻断。
+- 后续分批消化 §4 漂移清单：每条在现行源码按 action id / 成员名重定位；定位不到稳定落点的，把易漂行号改写为符号引用（如 `DataSurfRoot.ResolveRoot`、`ExpressionFilter.Parse` 形式），不再保留行号。
+- 证据帧 / 测量文件（coverage、像素基线类台账）保留行号；计划 / 方案类文档优先改符号引用。
+- 归档 `docs/archive/` 与产物 `artifacts/` 引用维持现状，不纳入阻断。
+- 基线只随存量清理收紧，不为掩盖新漂移扩充；维护规则、本地复跑与反向验证记录见 `docs/ci-doc-guards.md`。
 
 ## 8. 遗留与未覆盖
 
-- `OutOfRange` 156 条尚未逐条按现行构件重定位；`Present` 1479 条仅通过机器校验，未逐条复核语义对齐。`MissingFile` 已清零（短名/路径补全落地）。
+- `OutOfRange` 156 条尚未逐条按现行构件重定位，已登记在 CI 基线内，逐条按符号名重定位属后续批次；`Present` 1540 条仅通过机器校验，未逐条复核语义对齐。本批修掉 #298 复核文档引入的 15 条裸名简写，`MissingFile` / `Ambiguous` 回到 0。
 - 裸文件名重名、partial 拆分文件的归属，脚本按唯一命中解析；后续若出现多命中会标记 `Ambiguous`。
 - 本批未改动任何业务源码与测试；真实 `%APPDATA%\DataSurf\ui.json` 未被改名 / 移动 / 覆盖。

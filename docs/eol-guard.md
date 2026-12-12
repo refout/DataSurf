@@ -86,3 +86,4 @@ EXIT=1
 - 脚本：`tools/check-encoding.ps1`
 - 编码口径与用法：`docs/toolchain-encoding.md` §3.2
 - #256 csproj 行尾翻根因：`docs/cs1591-csproj-eol.md`
+- 其余文档守卫（§6.8 常量基线 / 行号引用漂移）CI 接入：`docs/ci-doc-guards.md`

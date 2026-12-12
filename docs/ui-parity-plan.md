@@ -737,8 +737,8 @@
 | 分页内容外边距 / 页内间距 | Margin 16（四边）；Spacing 12 ⁵ | `ConnectDialog.Form.cs:37,38,56,57` | 16✓；12✓ |
 | 分组标题-内容 | Section Spacing 8 | `ConnectDialog.Form.cs:86` | 8✓ |
 | 分组内控件间距 | Group Spacing 8 ⁶ | `ConnectDialog.Form.cs:120` | 8✓ |
-| 标签-输入框间距 | 标签-字段 LabelRightInset 15 ⁷ | `ConnectDialog.Parity.cs:44`；`Form.cs:136-139` | 15 非刻度（截图量测口径） |
-| 双列沟槽 | Pair 列 `labelWidth,*,Auto,rightWidth`；沟槽靠 LabelRightInset 15，无显式 12 常量 ⁸ | `ConnectDialog.Form.cs:138`；`Parity.cs:44` | — |
+| 标签-输入框间距 | 标签-字段 LabelRightInset 15 ⁷ | `ConnectDialog.Parity.cs:44`；`ConnectDialog.Form.cs:136-139` | 15 非刻度（截图量测口径） |
+| 双列沟槽 | Pair 列 `labelWidth,*,Auto,rightWidth`；沟槽靠 LabelRightInset 15，无显式 12 常量 ⁸ | `ConnectDialog.Form.cs:138`；`ConnectDialog.Parity.cs:44` | — |
 | 分隔线 | Height 1；Margin 0,8 ⁹ | `ConnectDialog.Form.cs:104,106` | 8✓ |
 | 备注文案 | FontSize 11；Margin 0,4,0,0 | `ConnectDialog.Form.cs:112,115` | 4✓ |
 | 底部按钮组 | 面板 / 行 Spacing 8；Padding 16,12；MinWidth 88；Height 28 显式 ¹⁰ | `ConnectDialog.cs:379` | 8✓；16✓ / 12✓；高度 28✓ |
