@@ -251,10 +251,10 @@
 
 | 弹窗 | 改前截图 | 改后截图 | 差异结论 | 状态 |
 | --- | --- | --- | --- | --- |
-| Settings | 待采集 | — | — | 未开始；DG 桌面帧缺，卡点见 §5.7 |
-| Data Sources and Drivers | 待采集 | — | — | 未开始；DG 桌面帧缺，卡点见 §5.7 |
-| New Data Source 向导 | 待采集 | — | — | 未开始；DG 桌面帧缺，卡点见 §5.7 |
-| Test Connection 结果区 | 待采集 | — | — | 未开始；DG 桌面帧缺，卡点见 §5.7 |
+| Settings | 未采：本机无 DataGrip 桌面与输入注入通道 | — | DataSurf 设置窗几何见 §5.3 测点（卡片内边距 / 标签列宽等本批未无头直测）；DG 未采 | 部分完成：DataSurf 侧已登记口径，DG 帧缺，卡点见 §5.7 |
+| Data Sources and Drivers | 未采：本机无 DataGrip 桌面与输入注入通道 | — | DataSurf 弹窗几何已无头实测：分页按钮高 32、图标 16×16、图标-文字 8、标签字号 12，Rail 按钮高 28、间距 4，列表行图标 16×16（明细 `docs/p51-pixel-backfill.md`）；DG 未采 | 部分完成：DataSurf 侧已实测并锁断言，DG 帧缺，卡点见 §5.7 |
+| New Data Source 向导 | 未采：本机无 DataGrip 桌面与输入注入通道 | — | DataSurf 向导行图标 16×16、底部「取消」MinWidth 88 / 「继续」MinWidth 96 已无头实测；按钮高走主题默认 29.0（明细 `docs/p51-pixel-backfill.md`）；DG 未采 | 部分完成：DataSurf 侧已实测并锁断言，DG 帧缺，卡点见 §5.7 |
+| Test Connection 结果区 | 未采：本机无 DataGrip 桌面与输入注入通道 | — | DataSurf 测试连接区 Padding 18,8、外 Spacing 6、结果行 Spacing 4 为代码声明值，本批未无头直测；DG 未采 | 未开始：DataSurf 侧未直测，DG 帧缺，卡点见 §5.7 |
 
 ### 5.1 2026-12-07 基准采集记录（受限说明）
 
@@ -274,35 +274,44 @@
 
 ### 5.2 主窗口实测对照（浅色 Islands Light，截图 `artifacts/datagrip-ref/dg2026.3_main_window_light_100.png`）
 
-| 测点 | DataGrip 实测 | DataSurf 现状（§6.8 基线） | 差值 | 判定 |
+| 测点 | DataGrip 实测 | DataSurf 现状（无头实测 / §6.8 基线） | 差值 | 判定 |
 | --- | --- | --- | --- | --- |
-| 标题 / 页签条高度 | ≈43 截图像素（虚拟坐标，待物理复测） | 主按钮组 / 标题栏高度未显式设置，走主题默认 | 待复测 | 待复测 |
-| 状态栏高度 | ≈34 截图像素 | 主题默认，未显式设高 | 待复测 | 待复测 |
-| 结构树行高（文本步长） | ≈24 截图像素（行中心步长均值，待物理复测） | 树 `BaseRowHeight=24`（`SchemaTree.cs:40`；`App.axaml:93-94` MinHeight=24）；100% 实测 24.2px | DG 24 待复测 | 代码侧 PASS（#11） |
-| 内容区背景（light） | `#FFFFFF` | 深色基线 Surface `#191A1C`（ui-tokens，主题分列不可直比） | 主题分列 | 待复测 |
-| 状态栏背景（light） | `#E9EAEE` | 深色基线 Toolbar `#26282C` | 主题分列 | 待复测 |
-| 分隔线（工具行下沿） | `#ECECF0` | 深色基线 Border `#2F3136` | 主题分列 | 待复测 |
-| 工具栏图标笔画高 | ≈12 截图像素 | 图标统一 16px（§6.8，无 14/15 站点） | 待复测 | 待复测 |
+| 标题 / 页签条高度 | 未采：本机无 DataGrip 桌面与输入注入通道 | 主按钮组 / 标题栏高度未显式设置，走主题默认；本批未构造 ShellWindow 回读 | DG 未采 | 待复测（DG 未采） |
+| 状态栏高度 | 未采：本机无 DataGrip 桌面与输入注入通道 | 主题默认，未显式设高；本批未直测 | DG 未采 | 待复测（DG 未采） |
+| 结构树行高（文本步长） | 未采：本机无 DataGrip 桌面与输入注入通道 | 树 `BaseRowHeight=24`（`SchemaTree.cs:40`；`App.axaml:93-94` MinHeight=24）；100% 实测 24.2px（#11） | DG 未采 | 代码侧 PASS（#11） |
+| 内容区背景（light） | 未采：本机无 DataGrip 桌面与输入注入通道 | 深色基线 Surface `#191A1C`（ui-tokens，主题分列不可直比） | 主题分列 | 待复测（DG 未采） |
+| 状态栏背景（light） | 未采：本机无 DataGrip 桌面与输入注入通道 | 深色基线 Toolbar `#26282C` | 主题分列 | 待复测（DG 未采） |
+| 分隔线（工具行下沿） | 未采：本机无 DataGrip 桌面与输入注入通道 | 深色基线 Border `#2F3136` | 主题分列 | 待复测（DG 未采） |
+| 工具栏图标笔画高 | 未采：本机无 DataGrip 桌面与输入注入通道 | 图标统一 16px（`IconSizeHeadlessTests`；无 14/15 站点） | DG 未采 | 待复测（DG 未采） |
 
 ### 5.3 弹窗与设置页测点清单（DataGrip 实测待主桌面采集）
 
 下表测点按 §4.1 要求逐项量测；DataSurf 现状列引自 §6.8 A/B/C 段，供复测时逐项打勾。本轮无 DataGrip 实测值，判定一律「待复测」，不计入「需改」。
 
-| 测点 | DataGrip 实测 | DataSurf 现状（§6.8 基线） | 差值 | 判定 |
+| 测点 | DataGrip 实测 | DataSurf 现状（无头实测 / §6.8 基线） | 差值 | 判定 |
 | --- | --- | --- | --- | --- |
-| 弹窗外边距 | 待采集 | 设置窗右 Margin 24,18,20,12；弹窗头 Padding 18,12；向导头 18,16,18,8 | 待复测 | 待复测 |
-| 分组标题到内容 | 待采集 | Section Spacing 8（`ConnectDialog.Form.cs:80`） | 待复测 | 待复测 |
-| 标签到输入框 | 待采集 | Row Spacing 4（`ConnectDialog.Form.cs:145`）；设置窗字段列 Spacing 8（`SettingsWindow.cs:284`） | 待复测 | 待复测 |
-| 输入框到按钮 | 待采集 | 浏览按钮 Padding 10,4；输入框右距 6（`ConnectDialog.Form.cs:157,174`） | 待复测 | 待复测 |
-| 按钮之间间距 | 待采集 | 主按钮组 Spacing 8；列表操作按钮 Spacing 6（`ConnectDialog.List.cs:48`） | 待复测 | 待复测 |
-| 列表项内边距 | 待采集 | 列表行 Margin 10,4,10,4；列表 Spacing 2；徽标 Spacing 6（`ConnectDialog.List.cs:159,15,142`） | 待复测 | 待复测 |
-| 表头到首行 | 待采集 | 待代码侧回读（§6.8 未单列） | 待复测 | 待复测 |
-| 按钮高度 | 待采集 | 列表操作按钮 26、分页条 MinHeight 38、schema 按钮 26、浏览按钮 0、主按钮组主题默认 | 待复测 | 待复测 |
-| 图标尺寸 / 图标-文字间距 | 待采集 | 图标统一 16px；间距导航 10、分页条 8、列表行 6、向导 10、下拉 8，同界面多值 | 待复测 | 待复测 |
-| 分页标签高度 | 待采集 | 分页条 ToggleButton MinHeight 38（`PageTabStrip.cs:28`） | 待复测 | 待复测 |
-| 卡片内边距 / 卡片行距 | 待采集 | 卡片 Padding 14,12；行距 Spacing 10；卡片间距 14（`SettingsWindow.cs:244,225,251`） | 待复测 | 待复测 |
-| 标签列宽 / 标签-提示间距 | 待采集 | 标签列宽 170；标签-提示 Spacing 3（`SettingsWindow.cs:268,299`，§6.8 判非刻度） | 待复测 | 待复测 |
-| 锁定徽标内边距 | 待采集 | Padding 6,1（`SettingsWindow.cs:318`，§6.8 判非刻度） | 待复测 | 待复测 |
+| 弹窗外边距 | 未采：本机无 DataGrip 桌面与输入注入通道 | 设置窗右 Margin 24,18,20,12；弹窗头 Padding 18,12；向导头 18,16,18,8（代码声明值，本批未无头直测） | DG 未采 | 待复测（DG 未采） |
+| 分组标题到内容 | 未采：本机无 DataGrip 桌面与输入注入通道 | Section Spacing 8（`ConnectDialog.Form.cs:80`，声明值未直测） | DG 未采 | 待复测（DG 未采） |
+| 标签到输入框 | 未采：本机无 DataGrip 桌面与输入注入通道 | 表单堆叠行 Row Spacing 4（`ConnectDialog.Form.cs:145`）；设置窗字段列 Spacing 8（`SettingsWindow.cs:284`，声明值未直测）；弹窗标签列宽 88、标签-字段间距 ≥15 已无头断言 | DG 未采 | 待复测（DG 未采） |
+| 输入框到按钮 | 未采：本机无 DataGrip 桌面与输入注入通道 | 浏览按钮 Padding 10,4；输入框右距 6（`ConnectDialog.Form.cs:157,174`，声明值未直测） | DG 未采 | 待复测（DG 未采） |
+| 按钮之间间距 | 未采：本机无 DataGrip 桌面与输入注入通道 | 主按钮组 Spacing 8；弹窗左栏工具栏 Spacing 4（无头实测 4.0 DIP，`ConnectDialog.List.cs:84`；§6.8 旧记 6 已纠正） | DG 未采 | 待复测（DG 未采） |
+| 列表项内边距 | 未采：本机无 DataGrip 桌面与输入注入通道 | 列表行 Margin 10,4,10,4；列表 Spacing 2；徽标 Spacing 6（`ConnectDialog.List.cs:159,15,142`，声明值未逐边直测） | DG 未采 | 待复测（DG 未采） |
+| 表头到首行 | 未采：本机无 DataGrip 桌面与输入注入通道 | 数据源弹窗列表无表头结构；不可测（§6.8 未单列），待网格 / 列表代码侧回读 | DG 未采 | 不可测（弹窗侧不适用） |
+| 按钮高度 | 未采：本机无 DataGrip 桌面与输入注入通道 | 分页按钮无头实测 32.0 DIP（纠正 §6.8 旧记 38）；左栏工具栏按钮实测 28.0 DIP（纠正旧记 26）；弹窗 footer 主按钮 28.0（既有断言）；向导 footer 主题默认 29.0；schema 按钮 26；浏览按钮 MinHeight 0 | DG 未采 | 待复测（DG 未采）；非刻度项见 §6.8 E |
+| 图标尺寸 / 图标-文字间距 | 未采：本机无 DataGrip 桌面与输入注入通道 | 图标统一 16×16 DIP（分页 / 列表行 / 向导行均无头实测）；分页图标-文字间距 8.0 DIP（实测）；导航 10、向导 10、列表行 6、下拉 8 为声明值，同界面多值待统一 | DG 未采 | 待复测（DG 未采） |
+| 分页标签高度 | 未采：本机无 DataGrip 桌面与输入注入通道 | 分页按钮无头实测 32.0 DIP（`PageTabStrip.cs:43` MinHeight 32；纠正 §6.8 旧记 38） | DG 未采 | 待复测（DG 未采） |
+| 卡片内边距 / 卡片行距 | 未采：本机无 DataGrip 桌面与输入注入通道 | 卡片 Padding 14,12；行距 Spacing 10；卡片间距 14（`SettingsWindow.cs:244,225,251`，本批未无头直测） | DG 未采 | 待复测（DG 未采） |
+| 标签列宽 / 标签-提示间距 | 未采：本机无 DataGrip 桌面与输入注入通道 | 设置窗标签宽 170、标签-提示 Spacing 3（`SettingsWindow.cs:268,299`，声明值未直测）；弹窗标签列宽 88 已无头断言 | DG 未采 | 待复测（DG 未采） |
+| 锁定徽标内边距 | 未采：本机无 DataGrip 桌面与输入注入通道 | Padding 6,1（`SettingsWindow.cs:318`，声明值未直测） | DG 未采 | 待复测（DG 未采） |
+
+### 5.3a 度量口径（DataSurf 侧回填）
+
+- **单位**：无头会话按 96 DPI 渲染，1 逻辑 DIP = 1 渲染 px；表内几何值为 base-100 缩放 DIP，帧像素另注 px。跨缩放档不可直接比，DIP 与 px 仅在 100% 档数值相等。
+- **缩放档**：无头默认 100%，未注入 `ZoomPercent`；外壳与对话框字号固定，缩放作用域限网格 + 结构树（见 `docs/zoom-percent-wiring.md`）。
+- **主题**：无头挂 `FluentTheme` 默认态；本表不含浅 / 深主题分列色值，主题分列对照待 DG 帧。
+- **数据根隔离**：测试经 `HeadlessFixture` 把偏好根指向临时目录（`UiSettings.TestAppDataRootOverride`），不读本机真实 `%APPDATA%\DataSurf\ui.json`；运行 / 取证一律以 `DS_DATASURF_DATA_ROOT` 指 `%TEMP%` 隔离，前后校验偏好文件 SHA256，不改名、不移动、不覆盖。
+- **来源优先级**：①无头会话真实控件 `Bounds` / `FontSize` / `MinWidth` 回读（首选，可复现，断言锁在 `ParityMeasureHeadlessTests`）；②既有证据帧 `artifacts/**` 交叉校验；不一致时并列记录并标差异，不二选一掩盖。
+- **未采项**：DG 列统一标「未采：本机无 DataGrip 桌面与输入注入通道」；无头不可测项的原因与建议采法见 `docs/p51-pixel-backfill.md` §5。明细与断言清单见 `docs/p51-pixel-backfill.md`。
 
 ### 5.4 DataGrip 2026.3 实拍结论（网格与设置页）
 
