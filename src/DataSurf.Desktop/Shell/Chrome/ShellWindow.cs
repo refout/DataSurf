@@ -484,7 +484,8 @@ internal sealed partial class ShellWindow : Window
             openDdlInConsole: OpenDdlInTab,
             deactivateConnection: DeactivateConnectionAsync,
             reactivateConnection: ReactivateConnectionAsync,
-            databaseFilterSummary: FilterDatabaseSummary);
+            databaseFilterSummary: FilterDatabaseSummary,
+            snapshotResolver: () => _schema);
         DataSurf.Desktop.Diagnostics.StartupTrace.Mark("tree_built");
         TagSettingsBridge.Current = _settings;
         _tree.View.SelectionChanged += (_, _) => _ = OnTreeSelectionChangedAsync();
