@@ -44,3 +44,31 @@ editor-diag-light-100.png
 当前连接里没有这个表
 editor-diag-dark-100.png
 当前连接里没有这个表
+grid-rel-dark-150.png
+relation "p26_no_such_table_xyz" does not exist
+grid-rel-dark-200.png
+relation "p26_no_such_table_xyz" does not exist
+grid-type-dark-150.png
+invalid input syntax for type integer: "abc"
+grid-type-dark-200.png
+invalid input syntax for type integer: "abc"
+grid-rel-mysql-light-100.png
+Table 'datasurf_probe.p26_no_such_table_xyz' doesn't exist
+grid-rel-mysql-dark-100.png
+Table 'datasurf_probe.p26_no_such_table_xyz' doesn't exist
+grid-type-mysql-light-100.png
+You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '' at line 1
+grid-type-mysql-dark-100.png
+You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near '' at line 1
+grid-rel-sqlserver-light-100.png
+Invalid object name 'p26_no_such_table_xyz'.
+grid-rel-sqlserver-dark-100.png
+Invalid object name 'p26_no_such_table_xyz'.
+grid-type-sqlserver-light-100.png
+Conversion failed when converting the varchar value 'abc' to data type int.
+grid-type-sqlserver-dark-100.png
+Conversion failed when converting the varchar value 'abc' to data type int.
+grid-rel-sqlite-light-100.png
+SQLite Error 1: 'no such table: p26_no_such_table_xyz'.
+grid-rel-sqlite-dark-100.png
+SQLite Error 1: 'no such table: p26_no_such_table_xyz'.
