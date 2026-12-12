@@ -32,11 +32,13 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
+        StartupTrace.Mark("xaml_loaded");
         MenuStyles.Register(this);
         SpacingStyles.Register(this);
         ButtonStyles.Register(this);
         TabStyles.Register(this);
         SplitterStyles.Register(this);
+        StartupTrace.Mark("styles_registered");
     }
 
     /// <inheritdoc />
@@ -44,14 +46,18 @@ public partial class App : Application
     {
         // 全局崩溃兜底：调度线程 / AppDomain 未处理异常写崩溃日志并弹错误框，避免无声退出。
         CrashGuard.Register();
+        StartupTrace.Mark("crash_guard");
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             // 主题在开窗之前应用，避免首帧闪一下深色
             var settings = CreateSettingsAndApplyTheme();
+            StartupTrace.Mark("settings_theme");
 
             var window = new ShellWindow(Host ?? throw new InvalidOperationException("SessionHost 未注入"), settings);
+            StartupTrace.Mark("window_built");
             desktop.MainWindow = window;
+            StartupTrace.Mark("main_window");
 
             var shotPath = EnvSwitches.UiShotPath;
             if (shotPath is null && EnvSwitches.UiEdgeCase is not null)
@@ -72,6 +78,8 @@ public partial class App : Application
                     Console.WriteLine($"PERF cold_start_ms={ms:F1}");
                 };
             }
+
+            window.Opened += (_, _) => StartupTrace.Flush();
         }
 
         base.OnFrameworkInitializationCompleted();

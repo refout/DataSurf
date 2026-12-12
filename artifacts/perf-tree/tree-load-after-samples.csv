@@ -1,0 +1,6 @@
+round,objects,queryable,tables,columns,indexes,snapshot_ms,tree_ms,snapshot_objects_q,snapshot_columns_per_q,snapshot_indexes_per_q,snapshot_fk_per_q,snapshot_columns_batch,snapshot_indexes_batch,snapshot_fk_batch,tree_columns_q,tree_indexes_q,tree_fk_q,total_trips
+1,50,39,39,144,35,1455.3,0.2,1,0,0,0,1,1,1,0,0,0,4
+2,50,39,39,144,35,1295.9,0.2,1,0,0,0,1,1,1,0,0,0,4
+3,50,39,39,144,35,2042.1,0.0,1,0,0,0,1,1,1,0,0,0,4
+4,50,39,39,144,35,1501.6,0.0,1,0,0,0,1,1,1,0,0,0,4
+5,50,39,39,144,35,1226.6,0.0,1,0,0,0,1,1,1,0,0,0,4
