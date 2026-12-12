@@ -82,7 +82,7 @@ function Add-Check([string]$id, [string]$label, [double]$expected, [double[]]$ac
 
 # ---- Tokens 命名常量 ----
 $tokenExpectations = @(
-    @('IconSize', 17),
+    @('IconSize', 16),
     @('ButtonHeight', 28),
     @('ButtonIconSquare', 28),
     @('IconTextGap', 4),
