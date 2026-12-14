@@ -500,7 +500,7 @@ internal sealed partial class ShellWindow
         bar.Children.Add(right);
         bar.Children.Add(left);
 
-        return new Border
+        _statusBarBorder = new Border
         {
             // 总高 = 1px 上边框 + 24 内容区：右侧锁形开关是 24 的方框，内容区低于 24 会把底边顶出客户区
             Height = 25,
@@ -511,6 +511,7 @@ internal sealed partial class ShellWindow
             Padding = new Thickness(0),
             Child = bar
         };
+        return _statusBarBorder;
     }
 
     private Control BuildLeftPanel()

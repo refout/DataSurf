@@ -6,7 +6,7 @@
 
 - 长期挂账：§5 主表 4 行、§5.2 七测点、§5.3 十三测点的 DataSurf 侧长期只引自 §6.8 代码属性基线，无头回读实测缺失；DG 侧受环境限制未采。
 - 本批只回填 DataSurf 自己的基线，不反推 DG、不实现新功能；测不到的项如实标「不可测 + 原因 + 建议采法」。
-- 新增无头测试类 `ParityMeasureHeadlessTests`（`tests/DataSurf.Ui.Headless.Tests/`），共 9 条真读几何断言。
+- 第一批新增无头测试类 `ParityMeasureHeadlessTests`（`tests/DataSurf.Ui.Headless.Tests/`），9 条弹窗 / 向导真读几何断言；2026-12-14 三批回填补 1 条外壳几何断言（内含主工具条 / 页签条 / 状态栏高与状态栏字号 4 项回读，§3.4、§6）。
 
 ## 2. 度量口径
 
@@ -52,6 +52,15 @@
 - 全仓图标统一 16px、无 14 / 15 站点：`IconSizeHeadlessTests`。
 - 弹窗标签列宽 88、标签-字段间距 ≥15、列表行高 ≥24、名称字号 13、底部按钮高 28：`ConnectDialogLayoutHeadlessTests`。
 
+### 3.4 外壳主窗（`ShellWindow`，2026-12-14 三批回填）
+
+| §5 测点 | 无头实测（DIP） | 单位 | 来源断言 / 接缝 | 帧交叉校验 |
+| --- | --- | --- | --- | --- |
+| 主工具条高度 | 35.0（内条 Height 34 + 1px 底边） | DIP | `ShellChrome_Measure_RealLayout`（`MainToolbarBorderForTest.Bounds.Height`，`ShellWindow.Layout.cs:90`） | `artifacts/ui-console-finish/final-shell.png` 主窗框架帧 |
+| 文档页签条高度 | 29.0（条目 MinHeight 28 + 1px 底边） | DIP | 同上（`DocumentTabsForTest.Bounds.Height`） | 同上 |
+| 状态栏高度 | 25.0 | DIP | 同上（`StatusBarBorderForTest.Bounds.Height`，`ShellWindow.Layout.cs:507`） | 同上 |
+| 状态栏文案字号 | 12.0 | 字号 | 同上（`StatusTextBlockForTest.FontSize`） | 同上 |
+
 ## 4. 与证据帧交叉校验及差异
 
 **一致项**
@@ -81,11 +90,12 @@
 | 输入框到浏览按钮间距 | 未直测 | 浏览按钮 Padding / 字段右距声明值 | 开窗帧量测字段右缘到按钮左缘 |
 | 列表项内边距 | 未直测 | 行 Margin 声明值；行内子控件相对行 Bounds 内缩未逐边回读 | 开窗帧量测行内图标 / 文字相对行边距 |
 | 表头到首行 | 不可测（弹窗列表无表头） | 数据源弹窗列表无表头结构；§6.8 未单列 | 待网格 / 列表结构代码侧回读，弹窗侧不适用 |
-| 卡片内边距 / 卡片行距 / 卡片间距 | 未直测 | 设置窗卡片 Border Padding / Spacing 声明值，本批未对设置窗卡片补无头接缝 | 开窗帧量测卡片内边距与卡片垂直间距 |
-| 设置窗标签列宽 / 标签-提示间距 | 未直测 | 设置窗标签 StackPanel 宽 / Spacing 声明值，接缝未暴露 | 开窗帧量测标签列宽与标签-提示间距 |
-| 锁定徽标内边距 | 未直测 | 徽标 Padding 声明值，接缝未暴露 | 开窗帧量测徽标文字相对徽标边距 |
+| 卡片内边距 / 卡片行距 / 卡片间距 | 未直测（声明值已核对现行代码） | 卡片 Border Padding 16,16、卡片内 / 页内 panel Spacing 12、行容器 Padding 0,4 为声明值；现有钩子未暴露卡片祖先 Border 的 Bounds，未逐边回读 | 开窗帧量测卡片内边距与卡片垂直间距；补无头卡片接缝后复测 |
+| 设置窗标签列宽 / 标签-提示间距 | 未直测（声明值已核对现行代码） | 标签列 Width 176、标签-提示 Spacing 4、字段列 Spacing 12 为声明值；标签 TextBlock 接缝未暴露 | 开窗帧量测标签列宽与标签-提示间距 |
+| 锁定徽标内边距 | 未直测（声明值已核对现行代码） | 徽标 Border Padding 8,4 为声明值，接缝未暴露 | 开窗帧量测徽标文字相对徽标边距 |
 | 向导行图标-文字间距 | 未直测 | 行内为「图标 + 竖排文字 StackPanel」嵌套容器，无头两子块左缘不直接相邻，相减不可靠 | 开窗帧量测图标右缘到文字块左缘；现行声明值 Spacing 10 |
-| 主窗标题 / 页签条高、状态栏高、背景色、分隔线、图标笔画高 | 未直测 | §5.2 主窗项；本批范围限弹窗 / 向导，未构造 ShellWindow 回读这些几何 | 主窗开窗帧分主题量测；树行高、图标尺寸沿用 §5.2 既有结论 |
+| 主窗工具条 / 页签条 / 状态栏高、状态栏字号 | 已直测（2026-12-14 三批回填） | 主工具条 35.0 DIP、页签条 29.0 DIP、状态栏 25.0 DIP、状态栏字号 12.0 由 `ShellChrome_Measure_RealLayout` 无头回读（§3.4） | 主窗开窗帧分主题复核；树行高、图标尺寸沿用 §5.2 既有结论 |
+| 主窗背景色、分隔线 light 态 | 未直测 | 主题分列色值，需 DG 同框实拍；本机无 DG | 待 DG 主桌面按主题分列采集物理像素 |
 | DG 侧全部测点 | 未采 | 本机无 DataGrip 桌面与输入注入通道（SendInput / PostMessage / UIA 均不可用），仅 `PrintWindow` 可截主窗 | 待具备 DG 主桌面环境后按 §5.1 口径采集物理像素，主题分列后再直比 |
 
 ## 6. 本批新增无头断言清单
@@ -101,6 +111,7 @@
 7. `DraftRowBrandIcon_RealLayout_Are16By16` — 列表行品牌图标 16×16 DIP。
 8. `WizardBrandIcon_RealLayout_Is16By16` — 向导行品牌图标 16×16 DIP。
 9. `WizardFooterButtons_MinWidths_AreEightyEightAndNinetySix` — 取消 MinWidth 88、继续 MinWidth 96。
+10. `ShellChrome_Measure_RealLayout` — 主工具条 Border 高 ≈35 DIP、文档页签条 ≈29 DIP、状态栏 ≈25 DIP、状态栏字号 12；回读报告 `artifacts/ui-parity-measure/shell-chrome-measure.json`。
 
 ## 7. §6.8 旧值与现行实现 / 实测差异登记
 
@@ -113,7 +124,10 @@
 | 左栏工具栏按钮间距 | 6 | Spacing 4；实测 4.0 DIP | `src/DataSurf.Desktop/Connections/Dialog/ConnectDialog.List.cs:84` |
 | 设置窗导航项高度 | MinHeight 30 | MinHeight 32（本批未补无头断言） | `src/DataSurf.Desktop/Shell/Settings/SettingsWindow.Tree.cs:80` |
 | 设置窗导航图标-文字间距 | 10 | Spacing 8（本批未补无头断言） | `src/DataSurf.Desktop/Shell/Settings/SettingsWindow.Tree.cs:62` |
+| 设置窗卡片 Padding / 行距 / 卡片间距 | 14,12；Spacing 10；间距 14 | Padding 16,16；卡片内 / 页内 panel Spacing 12；行容器 Padding 0,4（声明值未直测） | `src/DataSurf.Desktop/Shell/Settings/SettingsWindowHost.cs:177,197,204,277` |
+| 设置窗标签列宽 / 标签-提示间距 | 170 / Spacing 3 | Width 176 / Spacing 4；字段列 Spacing 12（声明值未直测） | `src/DataSurf.Desktop/Shell/Settings/SettingsWindowHost.cs:229-233,253-258` |
+| 锁定徽标内边距 | 6,1 | Padding 8,4（声明值未直测） | `src/DataSurf.Desktop/Shell/Settings/SettingsWindowHost.cs:355` |
 
 ## 8. DG 侧未采说明
 
-本机执行环境未安装 DataGrip 桌面，子代理角色无输入注入通道（SendInput / PostMessage 不触发弹窗，UIA 子树为空）；`artifacts/datagrip-ref/` 既有帧为 2026-12-07 受限会话截取，截图像素为虚拟坐标，物理 px 需主桌面按真实 DPI 换算。本批 §5 表 DG 列统一标注「未采：本机无 DataGrip 桌面与输入注入通道」，待具备 DG 主桌面环境后按 §5.1 口径补采；主题分列前不做跨主题直比。
+本机执行环境未安装 DataGrip 桌面，子代理角色无输入注入通道（SendInput / PostMessage 不触发弹窗，UIA 子树为空）；`artifacts/datagrip-ref/` 既有帧为 2026-12-07 受限会话截取，截图像素为虚拟坐标，物理 px 需主桌面按真实 DPI 换算。本批 §5 表 DG 列统一标注「外部对照缺（本机无 DG）」，待具备 DG 主桌面环境后按 §5.1 口径补采；主题分列前不做跨主题直比。

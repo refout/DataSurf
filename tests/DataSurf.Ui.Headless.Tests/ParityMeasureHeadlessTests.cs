@@ -4,8 +4,13 @@ using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DataSurf.Abstractions;
+using DataSurf.Core;
+using DataSurf.Core.Settings;
 using DataSurf.Desktop.Connections.Dialog;
 using DataSurf.Desktop.Connections.Wizard;
+using DataSurf.Desktop.Shell.Chrome;
+using IoPath = System.IO.Path;
+using System.Text.Json;
 using ShapePath = Avalonia.Controls.Shapes.Path;
 
 namespace DataSurf.Ui.Headless.Tests;
@@ -249,6 +254,61 @@ public sealed class ParityMeasureHeadlessTests
         Assert.Equal(96, continueButton.MinWidth, Tolerance);
     }
 
+    [Fact]
+    public async Task ShellChrome_Measure_RealLayout()
+    {
+        var measure = await HeadlessFixture.Session.Dispatch(
+            () =>
+            {
+                EnsureTheme();
+                var settings = UiSettings.CreateDefault();
+                var host = new SessionHost(Array.Empty<IProviderFactory>());
+                var window = new ShellWindow(host, settings);
+                try
+                {
+                    window.Show();
+                    window.Measure(new Size(1200, 800));
+                    window.Arrange(new Rect(0, 0, 1200, 800));
+                    Dispatcher.UIThread.RunJobs();
+
+                    var mainBar = window.MainToolbarBorderForTest;
+                    var statusBar = window.StatusBarBorderForTest;
+                    var statusText = window.StatusTextBlockForTest;
+                    var tabs = window.DocumentTabsForTest;
+                    return new ShellChromeMeasure(
+                        MainBarHeight: mainBar?.Bounds.Height,
+                        MainBarWidth: mainBar?.Bounds.Width,
+                        StatusBarHeight: statusBar?.Bounds.Height,
+                        StatusTextFontSize: statusText?.FontSize,
+                        TabStripHeight: tabs?.Bounds.Height,
+                        TabStripWidth: tabs?.Bounds.Width);
+                }
+                finally
+                {
+                    window.Close();
+                }
+            },
+            CancellationToken.None);
+
+        Assert.NotNull(measure.MainBarHeight);
+        Assert.NotNull(measure.StatusBarHeight);
+        Assert.NotNull(measure.StatusTextFontSize);
+        Assert.NotNull(measure.TabStripHeight);
+
+        // 主工具条 Border = 内条 34 + 1px 底边；实测总高 35。
+        Assert.Equal(35, measure.MainBarHeight!.Value, Tolerance);
+        Assert.Equal(25, measure.StatusBarHeight!.Value, Tolerance);
+        Assert.Equal(12, measure.StatusTextFontSize!.Value, Tolerance);
+        // 文档页签条：条目声明 MinHeight 28，加 1px 底边后实测 29。
+        Assert.Equal(29, measure.TabStripHeight!.Value, Tolerance);
+
+        var dir = IoPath.Combine(FindRepoRoot(), "artifacts", "ui-parity-measure");
+        Directory.CreateDirectory(dir);
+        File.WriteAllText(
+            IoPath.Combine(dir, "shell-chrome-measure.json"),
+            JsonSerializer.Serialize(measure, new JsonSerializerOptions { WriteIndented = true }));
+    }
+
     private static void EnsureTheme()
     {
         if (Application.Current!.Styles.Count == 0)
@@ -256,4 +316,29 @@ public sealed class ParityMeasureHeadlessTests
             Application.Current.Styles.Add(new FluentTheme());
         }
     }
+
+    private static string FindRepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null)
+        {
+            if (Directory.Exists(IoPath.Combine(dir.FullName, "src")) &&
+                Directory.Exists(IoPath.Combine(dir.FullName, "tests")))
+            {
+                return dir.FullName;
+            }
+
+            dir = dir.Parent;
+        }
+
+        throw new DirectoryNotFoundException("未找到仓库根目录（需同时包含 src/ 与 tests/）。");
+    }
+
+    private sealed record ShellChromeMeasure(
+        double? MainBarHeight,
+        double? MainBarWidth,
+        double? StatusBarHeight,
+        double? StatusTextFontSize,
+        double? TabStripHeight,
+        double? TabStripWidth);
 }
