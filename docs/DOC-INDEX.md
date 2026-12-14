@@ -17,6 +17,7 @@
 | `docs/backlog-reconcile.md` | backlog 台账对账：`remaining-work.md` 与 `ui-parity-plan.md` 待办按 main 实际完成情况逐条收口（已完成 / 部分完成 / 未开始 / 口径已变更四档判定，附 PR 号、merge SHA 或文档行号依据） | 本批台账状态收口的对账依据；条目新状态与剩余范围以本文为准，历史条目在原文档保留 | 2026-12-11 |
 | `docs/perf-baseline.md` | 性能与交付基线阈值、采集环境；冷启动 / 三方言连接 / 树加载 / 网格渲染 / 滚动帧耗时五项实测基线（中位 + P95）与可比性说明 | 性能报警阈值与后续优化对照唯一依据；换机器或升级 SDK 后重采刷新 | 2026-12-12 |
 | `docs/aot-size-coldstart.md` | #44 AOT 体积与冷启动基线：本机缺 MSVC C++ 工具链致 AOT 链接阻塞（失败日志留证）；Release 自包含 IL 代理体积分项（主机 / 自有程序集 / 第三方与运行时、含 / 剔除 PDB）与冷启动 5 轮中位 3447.0 ms、体积瓶颈清单、未覆盖项与复现命令 | AOT 体积 / 冷启动阻塞结论与 IL 代理基线唯一归档；IL 数字不冒充 AOT，AOT 待工具链环境补采 | 2026-12-14 |
+| `docs/grid-null-sumnull.md` | #45 网格取证：SQLite 多列 ORDER BY 的 NULL 落点（ASC/DESC 行序表），匹配数与 SUM 摘要串空集 / 千分位 / 小数三态本侧真实渲染文本；PG/MySQL/MSSQL 端口不通记阻塞，DG 同框对照缺；断言落点与复现命令 | B9 NULL 落点与 B10 摘要串结论唯一归档；远端方言待网络恢复补采，不用 SQLite 外推 DG 显示值 | 2026-12-14 |
 | `docs/header-icon-ink-20261214.md` | 表头类型标记 / 漏斗 / 排序箭头 / 未排序槽 / 分页条六钮两侧真实像素量测：DG 列头带连通域实测值、DS 宿主自检 `DS_UI_HEADER_INK` 出图回读值、落值与复现命令 | 表头图标尺寸与灰度口径的唯一实测归档；两侧灰度已对齐，形状差归 #57 | 2026-12-14 |
 | `docs/column-layout-persistence-20261214.md` | 表数据页列布局持久化：DataGrip `TableFileEditorState$Column` 字节码字段、可见列/顺序/固定的落盘键与编码、已覆盖与未覆盖项 | 列布局持久化行为与实现口径的唯一依据；列宽与显示类型未覆盖项以本文为准 | 2026-12-14 |
 | `docs/test-connection-details-20261214.md` | #37 测试连接结果区：DataGrip 2026.3 成功/失败面板实拍、边框与文字墨迹行列量测、DataSurf Flyout 对齐值与长错误折行、类型下拉选中项复用残留 | 测试连接结果区几何与成功/失败两态证据的唯一归档 | 2026-12-14 |
