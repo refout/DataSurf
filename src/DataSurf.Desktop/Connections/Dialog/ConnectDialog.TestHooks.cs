@@ -154,6 +154,18 @@ internal sealed partial class ConnectDialog : Window
     internal IReadOnlyList<Button> SegmentedButtonsForTest =>
         _connectionTypeSwitch?.GetVisualDescendants().OfType<Button>().ToArray() ?? Array.Empty<Button>();
 
+    /// <summary>自检用：切到「仅 URL」连接类型，让 URL 行进入可视树。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal void ShowUrlOnlyForTest()
+    {
+        _connectionTypeIndex = 1;
+        UpdateConnectionTypeVisibility();
+    }
+
+    /// <summary>自检用：URL 行当前是否可见。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool UrlRowVisibleForTest => _jdbcRow?.IsVisible == true;
+
     /// <summary>自检用：高级页当前属性行（键、值、是否已设置、是否用户定义）。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal IReadOnlyList<(string Key, string Value, bool IsSet, bool IsUserDefined)> AdvancedRowsForTest() =>

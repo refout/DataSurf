@@ -69,6 +69,11 @@ internal static class DriverInfo
     public static string DescribeFull(string providerId)
     {
         var descriptor = Resolve(providerId);
+        if (Catalog.ContainsKey(providerId) && descriptor.Version is null && descriptor.AssemblyFile is null && descriptor.BuiltIn is null)
+        {
+            return descriptor.DriverName;
+        }
+
         var version = descriptor.Version ?? Ui.T("Connect Dialog Driver Unknown");
         var file = descriptor.AssemblyFile ?? Ui.T("Connect Dialog Driver Unknown");
         var builtIn = descriptor.BuiltIn switch

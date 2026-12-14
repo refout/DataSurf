@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 using FluentIcons.Avalonia.Fluent;
@@ -11,10 +10,11 @@ namespace DataSurf.Desktop.Connections.Profiles;
 /// 对话框右侧的横向分页条：按钮组维护选中索引，选中变化交回宿主切页。
 /// 选中态按主题分列：浅色照 DataGrip 实拍浅蓝底 + 近黑字 + 强调蓝图标；
 /// 深色深底浅字，前景对底色对比度 ≥4.5:1。
+/// 用普通按钮而非 ToggleButton，避免 Fluent 主题的 :checked 模板覆盖本地底色与前景。
 /// </summary>
 internal sealed class PageTabStrip : Panel
 {
-    private readonly List<ToggleButton> _buttons = new();
+    private readonly List<Button> _buttons = new();
     private readonly List<FluentIcon> _icons = new();
     private readonly List<TextBlock> _labels = new();
     private int _hovered = -1;
@@ -38,7 +38,7 @@ internal sealed class PageTabStrip : Panel
                 FontSize = 12,
                 VerticalAlignment = VerticalAlignment.Center,
             };
-            var button = new ToggleButton
+            var button = new Button
             {
                 MinHeight = 32,
                 Padding = new Thickness(12, 0),
@@ -67,11 +67,6 @@ internal sealed class PageTabStrip : Panel
     public void Select(int index)
     {
         SelectedIndex = index;
-        for (var i = 0; i < _buttons.Count; i++)
-        {
-            _buttons[i].IsChecked = i == index;
-        }
-
         ApplyVisual();
         SelectionChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -105,7 +100,7 @@ internal sealed class PageTabStrip : Panel
     }
 
     /// <summary>测试钩子：全部页签按钮，按索引取。</summary>
-    internal IReadOnlyList<ToggleButton> ButtonsForTest => _buttons;
+    internal IReadOnlyList<Button> ButtonsForTest => _buttons;
 
     /// <summary>测试钩子：指定索引按钮上的图标。</summary>
     internal FluentIcon IconForTest(int index) => _icons[index];

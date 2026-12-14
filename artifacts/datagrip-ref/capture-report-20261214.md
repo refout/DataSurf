@@ -12,6 +12,12 @@
 - `dg2026.3_settings_editor_general_dark_100.png`（900×700）：编辑器 › 常规，深色。
 - `dg2026.3_settings_dirty_reset_dark_100.png`（900×700）：在编辑器 › 常规取消「对换行的片段使用原始行的缩进」后未 Apply 的状态。页头出现「还原更改」，被改行橙色高亮，`应用` 由灰变蓝。
 - `dg2026.3_help_diagnostics_actions_dark_100.png`（640×548）：Find Action 里「诊断工具」动作组，含调试日志设置、活动监视器、分析索引编制、转储线程、打开索引诊断、CPU 使用率分析、异步分析器、内存转储、捕获内存快照。
+- `dg2026.3_ds_test_success_sqlite_dark_100.png`（996×757）：数据源对话框内 SQLite 3.51.1 测试成功结果面板。驱动 SQLite JDBC 需先在对话框点「下载」；文件指向 `artifacts/hier-wizard/ds-hier-wizard-evidence/probe.db`。面板 x235–546、y517–664。
+- `dg2026.3_ds_test_failure_postgres_dark_100.png`（996×757）：原 `postgres@10.0.0.10:54321` 不可达时的失败面板，红字 `已失败`，正文为连接拒绝原文。
+
+## 测试连接两态的取法
+
+数据源对话框用键盘开：`Alt+F` 后向下 7 项回车进「数据源和驱动程序」。对话框矩形 `507,182–1503,939`，左侧 `+` 在 `582,279`；弹出的驱动列表是独立 `SunAwtWindow`（243×529），列表项不响应鼠标合成点击，改用方向键在弹层内移动、回车确认。SQLite 排在「完全支持」组第 28 项；选中后名称自动变 `identifier.sqlite`，把 `文件` 改成 probe.db，驱动行点「下载」，再按 `Shift+Tab` 到「测试连接」按空格执行。成功/失败面板随结果出现，同一 `SunAwtDialog` 用 PrintWindow 抓。
 
 ## 与清单口径的差异
 

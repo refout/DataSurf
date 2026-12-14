@@ -94,13 +94,7 @@ internal sealed partial class ConnectDialog : Window
             Foreground = Palette.Text,
             VerticalAlignment = VerticalAlignment.Center,
         };
-        var back = BuildRailToolButton("chevron-right", Ui.T("Back"), () => { });
-        var forward = BuildRailToolButton("chevron-right", Ui.T("Forward"), () => { });
         var header = new DockPanel { Margin = new Thickness(8, 8, 8, 4) };
-        DockPanel.SetDock(forward, Dock.Right);
-        DockPanel.SetDock(back, Dock.Right);
-        header.Children.Add(forward);
-        header.Children.Add(back);
         header.Children.Add(headerLabel);
 
         var emptyHint = new TextBlock
@@ -484,10 +478,10 @@ internal sealed partial class ConnectDialog : Window
         _ => providerId,
     };
 
-    private static DataSourceDraft BlankDraft() => new()
+    private static DataSourceDraft BlankDraft(string providerId = "postgres") => new()
     {
         Id = NewDraftId(),
-        Profile = new ConnectionProfile("postgres", string.Empty, string.Empty),
+        Profile = new ConnectionProfile(providerId, string.Empty, string.Empty),
         IsNew = true,
     };
 

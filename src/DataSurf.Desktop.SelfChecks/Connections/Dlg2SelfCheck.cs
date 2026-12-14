@@ -49,21 +49,22 @@ internal static class Dlg2SelfCheck
                 return;
             }
 
+            var initialProvider = Environment.GetEnvironmentVariable("DS_UI_DLG2_PROVIDER") ?? "postgres";
             var schemaNames = (Environment.GetEnvironmentVariable("DS_SCHEMAS") ?? string.Empty)
                 .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            dialog = new ConnectDialog(providers, "postgres", null, null, null, null,
+            dialog = new ConnectDialog(providers, initialProvider, null, null, null, null,
                 schemaNames, null, true, null, null, null);
             dialog.Show();
 
             // 1. 打开：五分页骨架在位。
             steps.Add(Step("open", dialog.PageCountForTest == 5, "pages=" + dialog.PageCountForTest));
 
-            // 2. General：认证方式 / JDBC URL / 驱动行 / 颜色。
+            // 2. General：认证方式（SQLite 无）/ 驱动行 / 颜色。
             var general = dialog.PageHostForTest(0);
+            var sqlite = initialProvider.Equals("sqlite", StringComparison.OrdinalIgnoreCase);
             steps.Add(Step("general",
                 HasLabel(general, "类型") && HasLabel(general, "名称")
-                                          && HasLabel(general, "认证方式")
-                                          && HasLabel(general, "JDBC URL")
+                                          && (sqlite || HasLabel(general, "认证方式"))
                                           && HasLabel(general, "颜色"),
                 "general fields"));
 

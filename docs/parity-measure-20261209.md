@@ -203,13 +203,13 @@
 
 ---
 
-## 7. 测试连接详情弹窗（取证阶段，待补拍）
+## 7. 测试连接详情弹窗（2026-12-14 补齐）
 
 | DataGrip 实测（图名 + bbox/色值） | DataSurf 当前（file:line） | 差 |
 | --- | --- | --- |
-| **无实拍**。反编译：`DataSourceTestConnectionComponent.showDetails` · `DataSourceTestConnectionComponent.kt:74-78,125-127`（`ev_399987e6…`），点状态文字在其西北方位弹详情。 | 已改：`ConnectDialog.TestConnection.cs` 详情三行收进 `Flyout`（西北锚定 `TopEdgeAlignedLeft`），常态底部区不再被详情撑高；弹窗内容为 版本/当前用户/可写（失败态为 错误/错误文本）。 | 弹窗锚点、尺寸、行距与常态底部条高度差仍待实拍核对；当前为派生实现，未对照 DG 弹窗实测几何。 |
+| `dg2026.3_ds_test_success_sqlite_dark_100.png`：结果面板 x235–546、y517–664，312×148；内容左起 251，值列 294（标签 43）；行 ink 564–576 / 582–592 / 599–609，行距 18；边框 `#33353B`，正文 `#D1D3D9`，成功色 `#98D2A0`。面板不含当前用户 / 可写。失败态 `dg2026.3_ds_test_failure_postgres_dark_100.png` 面板同宽，红字 `已失败`。 | `Connections/Dialog/ConnectDialog.TestConnection.cs:145-190`：Flyout 内容 MinWidth 278、标签 44、行距 1（墨迹 18）、值列 MaxWidth 234；成功态 312×87，失败态 312×66；图 `artifacts/test-connection/ds_testconn_details_{success,failure}_dark_100.png`。 | 宽 0，左内边距 +1，标签列 +1，行距 0；成功/失败两态弹窗均定宽 312，长错误折行。 |
 
-**判定：证据不足。** 缺口：成功/失败两态点状态文字后的弹窗锚点、尺寸、行距实拍；常态底部条高度须与「未测试」时一致（差 ≤1px）。实现用 Flyout/Popup 西北锚定，Popup 不参与布局测量；失焦/点外部/Esc 关闭。
+**判定：几何闭合。** 成功/失败两态的点状态文字弹窗已在真实窗口拍到；常态底部条高度未受弹窗影响。DataGrip 2026.3 该面板没有当前用户 / 可写字段，这两行属 DataSurf 产品口径，不能当作 DG 原样。
 
 ---
 
