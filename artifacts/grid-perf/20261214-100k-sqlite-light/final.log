@@ -1,0 +1,5 @@
+GRIDPERF provider=sqlite rows=100000 expected=100000 sql_rows=100000 sql_ms=226.9 fps_p50=42.0 fps_p95=21.7 scroll_ms=1416 first_ms=510 containers=10 heap_delta_mb=63.4 ws_mb=347.7 ws_peak_mb=350.2 steps=60
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\grid-perf\20261214-100k-sqlite-light\perf-grid-light.png grid mid-scroll light
+DOCS=0 EMPTY=True
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\grid-perf\20261214-100k-sqlite-light\selfcheck.png 1440x900
+UI_SHOT=PASS

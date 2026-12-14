@@ -80,7 +80,7 @@ internal sealed partial class ResultGridView : UserControl
     public static TemporalFormats TemporalFormats { get; set; } = TemporalFormats.Default;
 
     private readonly DataGrid _grid = new();
-    private readonly ObservableCollection<DataRow> _rows = new();
+    private ObservableCollection<DataRow> _rows = new();
     private readonly TextBlock _empty = new()
     {
         FontSize = 12,
@@ -428,6 +428,7 @@ internal sealed partial class ResultGridView : UserControl
     public void SetResult(QueryResult? result)
     {
         _suppressEdit = true;
+        _grid.ItemsSource = null;
         try
         {
             _result = result;
@@ -444,7 +445,9 @@ internal sealed partial class ResultGridView : UserControl
             _columnConditions.Clear();
             _displayTypeOverrides.Clear();
             _filterModes.Clear();
-            _rows.Clear();
+            // 换一整份新集合而不是就地 Clear+Add：旧集合可能仍被 DataGrid 订阅，
+            // 逐行 Add 会把 10 万次集合变更送到网格布局，首次装载会拖到数十秒。
+            _rows = new ObservableCollection<DataRow>();
             _grid.Columns.Clear();
             _undoStack.Clear();
             _redoStack.Clear();
@@ -508,9 +511,10 @@ internal sealed partial class ResultGridView : UserControl
                 _grid.Columns.Add(column);
             }
 
+            var typeNames = ColumnTypeNames(result);
             for (var i = 0; i < result.Rows.Count; i++)
             {
-                _rows.Add(new DataRow(this, result.Rows[i], i + 1, result.Columns.Count, ColumnTypeNames(result)));
+                _rows.Add(new DataRow(this, result.Rows[i], i + 1, result.Columns.Count, typeNames));
             }
 
             if (HasLocalView)
@@ -528,6 +532,7 @@ internal sealed partial class ResultGridView : UserControl
         finally
         {
             _suppressEdit = false;
+            _grid.ItemsSource = _rows;
         }
     }
 
@@ -645,6 +650,7 @@ internal sealed partial class ResultGridView : UserControl
 
     private void RebuildRows()
     {
+        var wasAttached = _grid.ItemsSource is not null;
         var pending = new Dictionary<int, Dictionary<int, object?>>();
         foreach (var row in _rows)
         {
@@ -655,9 +661,14 @@ internal sealed partial class ResultGridView : UserControl
         }
 
         var tokens = _filter.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        _rows.Clear();
+        _rows = new ObservableCollection<DataRow>();
         if (_result is null)
         {
+            if (wasAttached)
+            {
+                _grid.ItemsSource = _rows;
+            }
+
             return;
         }
 
@@ -695,9 +706,10 @@ internal sealed partial class ResultGridView : UserControl
             });
         }
 
+        var typeNames = ColumnTypeNames(result);
         foreach (var (number, values) in ordered)
         {
-            var row = new DataRow(this, values, number, result.Columns.Count, ColumnTypeNames(result));
+            var row = new DataRow(this, values, number, result.Columns.Count, typeNames);
             if (pending.TryGetValue(number, out var cells))
             {
                 foreach (var pair in cells)
@@ -712,6 +724,11 @@ internal sealed partial class ResultGridView : UserControl
             }
 
             _rows.Add(row);
+        }
+
+        if (wasAttached)
+        {
+            _grid.ItemsSource = _rows;
         }
 
         UpdateAggregation();

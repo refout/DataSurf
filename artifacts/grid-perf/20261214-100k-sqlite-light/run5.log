@@ -1,0 +1,7 @@
+SETRESULT stage=rows rows=100000 ms=258
+SETRESULT stage=done ms=274
+GRIDPERF provider=sqlite rows=100000 expected=100000 sql_rows=100000 sql_ms=188.5 fps_p50=57.5 fps_p95=30.1 scroll_ms=1046 first_ms=507 containers=10 heap_delta_mb=63.4 ws_mb=350.4 ws_peak_mb=354.9 steps=60
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\grid-perf\20261214-100k-sqlite-light\perf-grid-light.png grid mid-scroll light
+DOCS=0 EMPTY=True
+SHOT=C:\Users\hale\IdeaProjects\DataSurf\artifacts\grid-perf\20261214-100k-sqlite-light\selfcheck.png 1440x900
+UI_SHOT=PASS
