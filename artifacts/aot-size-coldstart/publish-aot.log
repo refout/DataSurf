@@ -1,0 +1,30 @@
+  正在确定要还原的项目…
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\DataSurf.Core.csproj (用时 105 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.Sql.Common\DataSurf.Providers.Sql.Common.csproj (用时 105 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Editor\DataSurf.Editor.csproj (用时 62 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Workspace\DataSurf.Workspace.csproj (用时 105 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Grid\DataSurf.Grid.csproj (用时 118 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.Redis\DataSurf.Providers.Redis.csproj (用时 123 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Agent\DataSurf.Agent.csproj (用时 116 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.Sqlite\DataSurf.Providers.Sqlite.csproj (用时 129 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.Postgres\DataSurf.Providers.Postgres.csproj (用时 35 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Abstractions\DataSurf.Abstractions.csproj (用时 17 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Sql.Structure\DataSurf.Sql.Structure.csproj (用时 45 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.MySql\DataSurf.Providers.MySql.csproj (用时 48 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Desktop\DataSurf.Desktop.csproj (用时 119 毫秒)。
+  已还原 C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf\DataSurf.csproj (用时 94 毫秒)。
+  DataSurf.Abstractions -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Abstractions\bin\Release\net11.0\DataSurf.Abstractions.dll
+  DataSurf.Grid -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Grid\bin\Release\net11.0\DataSurf.Grid.dll
+  DataSurf.Sql.Structure -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Sql.Structure\bin\Release\net11.0\DataSurf.Sql.Structure.dll
+  DataSurf.Providers.Sql.Common -> C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.Sql.Common\bin\Release\net11.0\DataSurf.Providers.Sql.Common.dll
+  DataSurf.Providers.Redis -> C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.Redis\bin\Release\net11.0\DataSurf.Providers.Redis.dll
+  DataSurf.Providers.MySql -> C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.MySql\bin\Release\net11.0\DataSurf.Providers.MySql.dll
+  DataSurf.Providers.Sqlite -> C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.Sqlite\bin\Release\net11.0\DataSurf.Providers.Sqlite.dll
+  DataSurf.Providers.Postgres -> C:\Users\hale\IdeaProjects\DataSurf\src\Providers\DataSurf.Providers.Postgres\bin\Release\net11.0\DataSurf.Providers.Postgres.dll
+  DataSurf.Core -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Core\bin\Release\net11.0\DataSurf.Core.dll
+  DataSurf.Workspace -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Workspace\bin\Release\net11.0\DataSurf.Workspace.dll
+  DataSurf.Editor -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Editor\bin\Release\net11.0\DataSurf.Editor.dll
+  DataSurf.Agent -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Agent\bin\Release\net11.0\DataSurf.Agent.dll
+  DataSurf.Desktop -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf.Desktop\bin\Release\net11.0\DataSurf.Desktop.dll
+  DataSurf -> C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf\bin\Release\net11.0\win-x64\DataSurf.dll
+C:\Users\hale\.nuget\packages\microsoft.dotnet.ilcompiler\11.0.0\build\Microsoft.NETCore.Native.Windows.targets(142,5): error : vswhere.exe not found at 'C:\Program Files (x86)\Microsoft Visual Studio\Installer\vswhere.exe'. Ensure you have all the required prerequisites documented at https://aka.ms/nativeaot-prerequisites. [C:\Users\hale\IdeaProjects\DataSurf\src\DataSurf\DataSurf.csproj]
