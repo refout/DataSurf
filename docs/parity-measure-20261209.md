@@ -98,7 +98,7 @@
 
 | DataGrip 实测（图名 + bbox/色值） | DataSurf 当前（file:line） | 差 |
 | --- | --- | --- |
-| 表头未排序态：`capture-20261208/header-icons-idle.png`；单键排序 `sort-single-key.png`；双键 `sort-two-keys-levels.png`。图标墨迹 bbox **未完成逐框量测**（宽幅合成图行列投影混叠）。分页条 6 按钮字形 **无实拍**——`capture-report-20261208.md` §6 记录需 500+ 行表才逼出分页条，本轮未取到。 | `Core/Results/HeaderIconMetrics.cs:13,16,22,34,43-44`：IconBoxSize 12、IdleOpacity 0.30、FunnelIdleOpacity 0.5、HeaderLabelFontSize 13；`Grid/View/ResultGridView.Rendering.cs:81,215-216,243-245,268-269,286`；`Shell/Chrome/Icons.cs:81,85`（size 直接当 FontSize + Width/Height）。分页条 `ResultGridView.P3FloatingBar.cs`。 | 类型图标/排序/漏斗墨迹偏小偏淡；分页条字形未对齐 16px。 |
+| 表头未排序态：`capture-20261208/header-icons-idle.png`；单键排序 `sort-single-key.png`；双键 `sort-two-keys-levels.png`。图标墨迹 bbox **未完成逐框量测**（宽幅合成图行列投影混叠）。分页条 6 按钮字形 **无实拍**——`capture-report-20261208.md` §6 记录需 500+ 行表才逼出分页条，本轮未取到。 | `Core/Results/HeaderIconMetrics.cs:13,16,22,34,43-44`：IconBoxSize 12、IdleOpacity 0.30、FunnelIdleOpacity 0.5（2026-12-14 已分别回填 0.81 / 0.93）、HeaderLabelFontSize 13；`Grid/View/ResultGridView.Rendering.cs:81,215-216,243-245,268-269,286`；`Shell/Chrome/Icons.cs:81,85`（size 直接当 FontSize + Width/Height）。分页条 `ResultGridView.P3FloatingBar.cs`。 | 类型图标/排序/漏斗墨迹偏小偏淡；分页条字形未对齐 16px。 |
 
 **判定：证据不足。** 缺口：① 表头 5 列图标墨迹 bbox（类型 #/A/•、漏斗、排序槽）；② 分页条 « ‹ › » ⟳ ⚙ 6 按钮墨迹 bbox；③ 未排序态取色（同坐标取色给 RGB 与差值）。需要：结果集 ≥ 一页行数的表，补拍表头 + 分页条。
 
@@ -108,7 +108,7 @@
 
 | DataGrip 实测（图名 + bbox/色值） | DataSurf 实测（离屏渲染量到的 bbox） | 差 |
 | --- | --- | --- |
-| 未排序态取 `dg2026.3_grid_sort_none_light_100.png`（1564×777），列头带 y155–167；未排序双箭头核心灰度约 115（白底合成亮度）。指定主窗图 `dg2026.3_main_window_with_grid_light_100.png` 网格处于「正在处理」、0 行，无已渲染列头，**无法同坐标取样未排序灰度** → TODO(evidence)。分页条 « ‹ › » ⟳ ⚙ 6 按钮**无实拍**（需 ≥ 一页行数的结果集才逼出分页条）→ TODO(evidence)，缺图：分页条状态实拍。 | 真实像素墨迹 bbox：**TODO(evidence)**。无头会话默认存根绘图后端（`HeadlessPlatformRenderInterface` / `HeadlessGlyphRunStub`），`HeadlessUnitTestSession.StartNew` 未暴露 Skia 渲染选项、构造私有，`RenderTargetBitmap` 离屏无法对字形做真实栅格化；带 `Opacity<1` 的弱态控件在即时离屏合成下被压成近透明。结构口径已由无头断言回读：漏斗/箭头方框 = `HeaderIconBoxSize` 12、字形字号 = `HeaderIconGlyphFontSize` 16（字号 > 方框，已解耦）；分页 6 图标方框/字号 = 16。断言名：`漏斗与箭头字形字号与方框解耦且字形大于方框`、`分页条六个图标方框统一为十六`。待可运行宿主自检离屏出图后，由 `tools/measure_header_icon_ink.py` 回读真实墨迹外接框。 | 大小：Fluent 字形字号与热区方框解耦（12 方框 / 16 字形），补 Fluent 字形内部留白；分页条 6 按钮统一 16。淡：`IdleOpacity` 0.30 保留为可配置常量，未按 DG 回填（主窗图缺表头）；`FunnelIdleOpacity` 0.5。真实墨迹高度达标（表头图标 ≥10px@100%、分页 16±1px）尚未在可运行宿主量测闭环。 |
+| 未排序态取 `dg2026.3_grid_sort_none_light_100.png`（1564×777），列头带 y155–167；未排序双箭头两段各 6×3、合计 6×11，合成灰度约 110；漏斗 12×13、灰度 112.4；类型标记 16×14、灰度 111（详见 `docs/header-icon-ink-20261214.md`）。分页条 « ‹ › » ⟳ ⚙ 6 按钮**无实拍**（需 ≥ 一页行数的结果集才逼出分页条）→ TODO(evidence)，缺图：分页条状态实拍。 | 真实像素墨迹 bbox 已闭环：宿主自检 `DS_UI_HEADER_INK=1` 离屏渲出 `artifacts/header-icon-ink/grid-header-100.png`，裁九个小图后由 `tools/measure_header_icon_ink.py` 量得类型 10×10、漏斗 12×8、排序箭头 8×12、未排序槽 2×10、分页六钮 10–16px，`ink-bbox.md` 全部断言通过（`PASS 全部墨迹高度达标`）。合成灰度：类型 101、漏斗 114.5、排序箭头 106、未排序槽 112.1。 | 灰度已对齐（DG 110–112.4）；形状仍差：类型标记本侧是字符墨迹 10×10（DG 是 16×14 品类图标）、漏斗本侧三横线 12×8（DG 描边三角 12×13）、未排序槽本侧宽 2（DG 6）——转 #57 图标映射缺口。 |
 
 **改动文件**
 - `src/DataSurf.Core/Results/HeaderIconMetrics.cs`：新增 `IconGlyphFontSize=16`（Fluent 字形字号 ≈1.33×12 方框）；`IdleOpacity` 加 TODO(evidence) 注释，保留可配置常量。
@@ -117,7 +117,13 @@
 - `src/DataSurf.Desktop/Grid/View/ResultGridView.P3FloatingBar.cs`：自定义（齿轮）按钮提升为字段 `_customizeButton`，补 `PagingCustomizeButtonForTest` 钩子。
 - `src/DataSurf.Desktop/Grid/View/ResultGridView.TestHooks.cs`：补 `HeaderTypeGlyphForTest` 钩子。
 
-**取证限制说明**：本轮未在可运行宿主出图（演示实例占用桌面，禁止启动主程序/抓窗/kill 进程）；无头存根后端不承载真实字形栅格化，故 DS 侧墨迹 bbox 暂为 TODO(evidence)，结构与尺寸口径已由无头断言锁定。`tools/measure_header_icon_ink.py` 已就位，待宿主环境离屏出图后直接回读断言（表头墨迹高 ≥10px、分页设计框 16px）。
+**2026-12-14 实测回填**
+- `src/DataSurf.Core/Results/HeaderIconMetrics.cs`：`IdleOpacity` 0.30 → 0.81、`FunnelIdleOpacity` 0.50 → 0.93、`FunnelHoverOpacity` 0.90 → 1.0，均按 DG 同坐标灰度反算。
+- `src/DataSurf.Desktop/Grid/View/ResultGridView.Rendering.cs`：`BaseTypeGlyphFontSize` 9 → 16、类型标记方框 12 → 16、前景 `Palette.Faint` → `Palette.Muted`。
+- `src/DataSurf.Desktop.SelfChecks/Shell/Grid/HeaderIconInkSelfCheck.cs`、`App/SelfCheckRunner.Entry.cs`：新增 `DS_UI_HEADER_INK=1` 门控，离屏渲九张图标小图并落 `ink-rects.txt`。
+- `artifacts/header-icon-ink/`：`grid-header-100.png`、九个图标小图、`ink-rects.txt`、`ink-bbox.md`。
+
+**取证限制说明**：本轮已在可运行宿主离屏出图闭环（`DS_UI_HEADER_INK=1` + `tools/measure_header_icon_ink.py`），表头三类图标墨迹高度达标（类型 10px、排序箭头 12px），分页六钮 10–16px；分页条 DG 侧仍无实拍，符号形制对齐留待后续补拍。
 
 ---
 

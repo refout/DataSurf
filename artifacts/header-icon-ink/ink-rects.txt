@@ -1,0 +1,16 @@
+﻿capture=offscreen-rtb-skia
+zoom=100
+width=760
+height=300
+cropPadding=4
+full=grid-header-100.png
+header-type-glyph rect=48,23,24,30
+header-funnel rect=126,28,20,20
+header-sort-arrow rect=83,28,20,20
+header-sort-idle rect=214,28,20,20
+paging-0 rect=31,254,24,24
+paging-1 rect=107,254,24,24
+paging-2 rect=416,254,24,24
+paging-3 rect=492,254,24,24
+paging-4 rect=568,254,24,24
+paging-5 rect=629,254,24,24

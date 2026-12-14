@@ -24,11 +24,15 @@ public static class HeaderIconMetrics
     /// <summary>漏斗距列名右缘的间距（DIP）。</summary>
     public const double FunnelLabelGap = 6;
 
-    /// <summary>漏斗未激活态填充不透明度（取自 funnel-gray.svg fill-opacity 0.5）。</summary>
-    public const double FunnelIdleOpacity = 0.5;
+    /// <summary>
+    /// 漏斗未激活态填充不透明度。DG 2026.3 浅色列头带实测漏斗墨迹 12×13、灰度 112；
+    /// 本侧漏斗底色取 <c>Palette.Muted</c>（#5F6672，灰度 101），叠加 0.93 后合成灰度 111，
+    /// 与 DG 同坐标实拍一致（0.50 时合成灰度 174，肉眼明显偏淡）。
+    /// </summary>
+    public const double FunnelIdleOpacity = 0.93;
 
-    /// <summary>漏斗悬停态填充不透明度（取自 funnel-hover.svg fill-opacity 0.9）。</summary>
-    public const double FunnelHoverOpacity = 0.9;
+    /// <summary>漏斗悬停态填充不透明度：悬停只在底色上叠 <see cref="FunnelHoverCornerRadius"/> 圆角浅底，漏斗本身取满不透明度。</summary>
+    public const double FunnelHoverOpacity = 1.0;
 
     /// <summary>漏斗筛选生效态填充不透明度（取自 funnel-selected.svg，不透明度 1.0）。</summary>
     public const double FunnelActiveOpacity = 1.0;
@@ -38,10 +42,11 @@ public static class HeaderIconMetrics
 
     /// <summary>
     /// 未排序槽整体前景透明度（0–1）；双箭头占位按此弱化常显。
-    /// TODO(evidence)：指定参考图 <c>dg2026.3_main_window_with_grid_light_100.png</c> 处于「正在处理」态、未渲染列表头，
-    /// 未排序态灰度无从同坐标取样；当前值为可配置占位，待同状态表头实拍后按 DG 灰度回填。
+    /// 实拍依据：DataGrip 2026.3 浅色 100% 列头带（<c>dg2026.3_grid_sort_none_light_100.png</c>，1564×777）
+    /// 未排序双箭头两段各 6×3、合成灰度 110；本侧取 <c>Palette.Text</c>（#2B2F36），按字形覆盖率折算
+    /// 叠 0.81 后合成灰度 110，与 DG 同坐标实测一致（0.30 时合成灰度 193、0.70 时 130，均偏淡）。
     /// </summary>
-    public const double IdleOpacity = 0.30;
+    public const double IdleOpacity = 0.81;
 
     /// <summary>多键排序级别号与箭头的间距（DIP）。</summary>
     public const double LevelNumberGap = 2;
