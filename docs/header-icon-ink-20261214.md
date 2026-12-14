@@ -43,3 +43,6 @@ python tools\measure_header_icon_ink.py --report artifacts\header-icon-ink\ink-b
 - DG 类型标记是 16×14 的品类图标（表/列形状），本侧仍是 `#/A/•` 字符，墨迹 10×10。
 - DG 漏斗是描边三角 12×13，本侧 Fluent `filter` 为三横线，墨迹 12×8。
 - DG 未排序标记是 6 宽双横段，本侧是 2 宽的双箭头，墨迹宽 2 对 6。
+
+2026-12-14 补：这三条形状差还没改。§4.2 的另外五个图标已经按 DataGrip 原始资源定形（`docs/icon-map-20261214.md`）；
+表头这里的类型标记、漏斗、未排序槽属于同一套资源，下一步按 `icons/col.svg`、`icons/funnel-gray.svg`、`icons/sortedSet.svg` 换形。

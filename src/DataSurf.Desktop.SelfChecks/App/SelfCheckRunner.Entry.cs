@@ -51,6 +51,12 @@ internal sealed partial class SelfCheckRunner
                 return;
             }
 
+            if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DS_UI_DGICONS")))
+            {
+                await DataSurf.Desktop.SelfChecks.Shell.IconEvidence.DgIconSetSelfCheck.RunAsync(window, desktop);
+                return;
+            }
+
             if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DS_UI_BUTTON_SPEC")))
             {
                 await DataSurf.Desktop.SelfChecks.Shell.ButtonSpec.ButtonSpecSelfCheck.RunAsync(window, desktop);
