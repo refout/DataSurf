@@ -4,6 +4,7 @@ using System.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using DataSurf.Abstractions;
 
 namespace DataSurf.Desktop.SelfChecks.Shell;
@@ -149,6 +150,15 @@ internal static class GridPerfRunner
         }
 
         await Task.Delay(200);
+
+        // 连续滚动口径：中段带内逐行相邻推进，先下行再回退，走行回收复用路径；
+        // 与上面的远跳口径分开记，互不替代。
+        var continuous = await MeasureContinuousAsync(grid);
+        var contOrdered = continuous.Frames.OrderBy(static value => value).ToArray();
+        var contP50 = Percentile(contOrdered, 50);
+        var contP95 = Percentile(contOrdered, 95);
+        var contFpsP50 = contP50 > 0 ? 1000.0 / contP50 : 0;
+        var contFpsP95 = contP95 > 0 ? 1000.0 / contP95 : 0;
         var containers = grid.RealizedRowContainers;
 
         var managedAfter = GC.GetTotalMemory(forceFullCollection: true);
@@ -167,6 +177,19 @@ internal static class GridPerfRunner
         var shotPath = Path.Combine(outDir, "perf-grid-" + theme + ".png");
 
         WriteCurve(outDir, frameMs, step, theme);
+        WriteContinuousCurve(outDir, continuous.Frames, theme);
+
+        var continuousLine = "GRIDPERF_CONT provider=" + provider
+            + " rows=" + loaded
+            + " frames=" + continuous.Frames.Count
+            + " fps_p50=" + contFpsP50.ToString("0.0", CultureInfo.InvariantCulture)
+            + " fps_p95=" + contFpsP95.ToString("0.0", CultureInfo.InvariantCulture)
+            + " p50_ms=" + contP50.ToString("0.00", CultureInfo.InvariantCulture)
+            + " p95_ms=" + contP95.ToString("0.00", CultureInfo.InvariantCulture)
+            + " containers=" + continuous.Containers
+            + " note=" + continuous.Note;
+        Console.WriteLine(continuousLine);
+        File.WriteAllLines(Path.Combine(outDir, "grid-perf-continuous-" + theme + ".txt"), new[] { continuousLine }, Encoding.UTF8);
 
         var line = "GRIDPERF provider=" + provider
             + " rows=" + loaded
@@ -214,6 +237,52 @@ internal static class GridPerfRunner
         await session.ExecuteAsync(
             "insert into " + PerfTable + " select g, 'row-' || g from generate_series(1," + rows + ") g",
             CancellationToken.None);
+    }
+
+    /// <summary>
+    /// 连续滚动实测：在结果集中段带内逐行推进，先向下再回退，每步走一行；
+    /// 帧耗时记到定位 + 一轮 Loaded 优先级布局排空为止。DataGrid 未公开滚动偏移接口，
+    /// 这里走网格自身的行定位/回收通道，与上面的远跳口径分开计量，互不替代。
+    /// </summary>
+    private static async Task<(List<double> Frames, int Containers, string Note)> MeasureContinuousAsync(ResultGridView grid)
+    {
+        var total = grid.TotalRowCount;
+        if (total <= 1)
+        {
+            return (new List<double>(), grid.RealizedRowContainers, "rows-too-few");
+        }
+
+        var frames = new List<double>();
+        const int halfBand = 240;
+        var start = Math.Max(1, total / 2 - halfBand);
+        var end = Math.Min(total, total / 2 + halfBand);
+
+        await SweepAsync(forward: true);
+        await SweepAsync(forward: false);
+        return (frames, grid.RealizedRowContainers, string.Empty);
+
+        async Task SweepAsync(bool forward)
+        {
+            for (var row = forward ? start : end; forward ? row <= end : row >= start; row += forward ? 1 : -1)
+            {
+                var watch = Stopwatch.StartNew();
+                grid.GoToRow(row);
+                await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Loaded);
+                watch.Stop();
+                frames.Add(watch.Elapsed.TotalMilliseconds);
+            }
+        }
+    }
+
+    private static void WriteContinuousCurve(string outDir, IReadOnlyList<double> frameMs, string theme)
+    {
+        var csv = new List<string> { "frame,ms" };
+        for (var i = 0; i < frameMs.Count; i++)
+        {
+            csv.Add((i + 1) + "," + frameMs[i].ToString("0.000", CultureInfo.InvariantCulture));
+        }
+
+        File.WriteAllLines(Path.Combine(outDir, "grid-perf-continuous-" + theme + ".csv"), csv, Encoding.UTF8);
     }
 
     private static double Percentile(IReadOnlyList<double> sorted, int percentile)

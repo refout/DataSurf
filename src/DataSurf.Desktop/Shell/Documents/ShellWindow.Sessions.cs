@@ -757,6 +757,7 @@ internal sealed partial class ShellWindow
         _tunneled = null;
         _reconnect.IsVisible = false;
         _schema = SchemaSnapshot.Empty;
+        _tree.InvalidateObjectCache();
         _environment = null;
         WriteSessionSummary();
         _pipeline = new ExecutionPipeline();

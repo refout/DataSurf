@@ -404,12 +404,30 @@ internal sealed partial class SchemaTree
     }
 
     /// <summary>
-    /// 表/视图右键。按 DataGrip 的分组来，不把命令平铺成一列：
-    /// 新建、修改表、复制/粘贴、编辑数据、刷新、重命名，后面才是文档、SQL 脚本、对象操作和导入导出。
+    /// 表/视图右键菜单壳：节点物化时不构建命令项，首次打开菜单时再按需装配，
+    /// 大库上一次性挂几千份菜单是结构树首载的主要开销之一。
     /// </summary>
     private ContextMenu BuildObjectMenu(ObjectRef reference, IDbSession session)
     {
         var menu = new ContextMenu();
+        var populated = false;
+        menu.Opening += (_, _) =>
+        {
+            if (populated)
+            {
+                return;
+            }
+
+            populated = true;
+            PopulateObjectMenu(menu, reference, session);
+        };
+
+        return menu;
+    }
+
+    /// <summary>对象右键菜单的命令项装配；按 DataGrip 的分组来，不把命令平铺成一列。</summary>
+    private void PopulateObjectMenu(ContextMenu menu, ObjectRef reference, IDbSession session)
+    {
         var canQuery = reference.Kind.Equals("table", StringComparison.OrdinalIgnoreCase)
                        || reference.Kind.Equals("view", StringComparison.OrdinalIgnoreCase);
         var isView = reference.Kind.Equals("view", StringComparison.OrdinalIgnoreCase);
@@ -908,8 +926,6 @@ internal sealed partial class SchemaTree
         AddDdlMenuItems(menu, reference, session);
         AddHierarchyMenuItems(menu, reference, session);
         AddAlterMenuItems(menu, reference, session);
-
-        return menu;
     }
 
     private static string Qualified(string container, string name) =>

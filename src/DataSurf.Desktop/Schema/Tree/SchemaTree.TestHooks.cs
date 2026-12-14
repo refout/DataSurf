@@ -87,6 +87,7 @@ internal sealed partial class SchemaTree
     internal IReadOnlyList<string> ObjectMenuHeadersForTest(ObjectRef reference, IDbSession session)
     {
         var menu = BuildObjectMenu(reference, session);
+        PopulateObjectMenu(menu, reference, session);
         var headers = new List<string>();
         CollectHeaders(menu.Items);
         return headers;
