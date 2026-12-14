@@ -106,6 +106,10 @@ internal sealed partial class ShellWindow
     // 仅供测试/自检使用：产品代码不得调用。
     internal Button? RunButtonForTest => _runButton;
 
+    /// <summary>自检回读：当前是否有语句在执行（忙碌态）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal bool IsBusyForTest => _busy;
+
     /// <summary>自检回读：编辑器页签条（工具条上方那条）。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal DockTabStrip DocumentTabsForTest => _docTabs;

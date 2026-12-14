@@ -166,7 +166,27 @@ public abstract class RelationalSession : IDbSession
                 }
             }
 
-            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            // 链接令牌：外部取消时除了把令牌交给异步读取，还显式调用命令 Cancel()，
+            // 让在飞的语句被真正中断；驱动不支持 Cancel 时静默跳过，不抛到执行路径上。
+            using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            var linkedToken = linkedCts.Token;
+            using var cancelRegistration = linkedToken.Register(() =>
+            {
+                try
+                {
+                    command.Cancel();
+                }
+                catch (ObjectDisposedException)
+                {
+                    // 命令已关闭，无需再取消
+                }
+                catch (NotSupportedException)
+                {
+                    // 该驱动不支持命令级取消，退回令牌取消路径
+                }
+            });
+
+            await using var reader = await command.ExecuteReaderAsync(linkedToken);
             stopwatch.Stop();
 
             if (reader.FieldCount == 0)
@@ -189,7 +209,7 @@ public abstract class RelationalSession : IDbSession
 
             var rows = new List<object?[]>();
             var truncated = false;
-            while (await reader.ReadAsync(cancellationToken))
+            while (await reader.ReadAsync(linkedToken))
             {
                 if (rows.Count >= MaxRows)
                 {
