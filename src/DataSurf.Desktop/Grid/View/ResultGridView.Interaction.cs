@@ -412,7 +412,8 @@ internal sealed partial class ResultGridView
         filter.Items.Add(toggleFilterRow);
         var toggleFiltersEnabled = new MenuItem
         {
-            Header = FiltersEnabled ? Ui.T("Grid Filters Disable") : Ui.T("Grid Filters Enable"),
+            Header = Ui.T("Grid Filters Toggle"),
+            IsChecked = FiltersEnabled,
         };
         toggleFiltersEnabled.Click += (_, _) => FiltersEnabled = !FiltersEnabled;
         filter.Items.Add(toggleFiltersEnabled);
@@ -420,7 +421,7 @@ internal sealed partial class ResultGridView
         var clearColumn = new MenuItem { Header = Ui.T("Grid Filter Clear Current Column") };
         clearColumn.Click += (_, _) => ClearCurrentColumnFilter();
         filter.Items.Add(clearColumn);
-        var clearAll = new MenuItem { Header = Ui.T("Grid Filter Clear All") };
+        var clearAll = new MenuItem { Header = Ui.T("Grid Filter Clear All Columns") };
         clearAll.Click += (_, _) => ClearAllFilters();
         filter.Items.Add(clearAll);
         menu.Items.Add(filter);

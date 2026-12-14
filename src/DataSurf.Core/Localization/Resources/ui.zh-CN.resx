@@ -2818,22 +2818,34 @@
     <value>显示类型切换尚未接入，子菜单条目待落位。</value>
   </data>
   <data name="Grid Display Type Auto">
-    <value>自动（默认）</value>
+    <value>检测</value>
   </data>
   <data name="Grid Display Type Binary Hex">
     <value>十六进制</value>
   </data>
-  <data name="Grid Display Type Binary Base64">
-    <value>Base64</value>
+  <data name="Grid Display Type Binary Hex Ascii">
+    <value>十六进制和 ASCII</value>
   </data>
-  <data name="Grid Display Type Uuid Standard">
-    <value>标准 GUID</value>
+  <data name="Grid Display Type Text">
+    <value>文本</value>
   </data>
-  <data name="Grid Display Type Uuid Digits">
-    <value>无连字符</value>
+  <data name="Grid Display Type Uuid">
+    <value>UUID</value>
   </data>
-  <data name="Grid Display Type Uuid Upper">
-    <value>大写</value>
+  <data name="Grid Display Type Uuid Swapped">
+    <value>time-low 和 time-high 互换的 UUID</value>
+  </data>
+  <data name="Grid Display Type Number">
+    <value>数字</value>
+  </data>
+  <data name="Grid Display Type Timestamp Seconds">
+    <value>时间戳(秒)</value>
+  </data>
+  <data name="Grid Display Type Timestamp Milliseconds">
+    <value>时间戳(毫秒)</value>
+  </data>
+  <data name="Grid Display Type Timestamp Microseconds">
+    <value>时间戳(微秒)</value>
   </data>
   <data name="Grid Filter Mode Equals">
     <value>等于</value>
@@ -3146,6 +3158,12 @@
   </data>
   <data name="Grid Filter Clear All">
     <value>清除全部筛选</value>
+  </data>
+  <data name="Grid Filters Toggle">
+    <value>启用本地筛选器</value>
+  </data>
+  <data name="Grid Filter Clear All Columns">
+    <value>清除所有列的本地筛选器</value>
   </data>
   <data name="Grid Go To First Row">
     <value>转到首行</value>

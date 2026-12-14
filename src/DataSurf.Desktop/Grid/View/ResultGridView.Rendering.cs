@@ -488,27 +488,110 @@ internal sealed partial class ResultGridView
             ZoneOffset zone => TemporalDisplay.Format(zone, TemporalFormats),
             Guid uuid => FormatUuid(uuid, displayType),
             byte[] bytes => FormatBinary(bytes, displayType),
-            IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
+            IFormattable formattable => FormatFormattable(formattable, displayType),
             _ => value.ToString() ?? string.Empty
         };
     }
 
     private static string FormatUuid(Guid uuid, ColumnDisplayType displayType) => displayType switch
     {
-        ColumnDisplayType.UuidDigits => uuid.ToString("N"),
-        ColumnDisplayType.UuidUpper => uuid.ToString().ToUpperInvariant(),
+        ColumnDisplayType.BinaryUuidSwapped => SwapUuidBytes(uuid).ToString(),
         _ => uuid.ToString(),
     };
 
-    private static string FormatBinary(byte[] bytes, ColumnDisplayType displayType)
+    /// <summary>time-low（4 字节）与 time-high（2 字节）互换，等价 GUID 与 SQL Server uniqueidentifier 的字节序差。</summary>
+    private static Guid SwapUuidBytes(Guid uuid)
     {
-        if (displayType == ColumnDisplayType.BinaryBase64)
+        var bytes = uuid.ToByteArray();
+        (bytes[0], bytes[3]) = (bytes[3], bytes[0]);
+        (bytes[1], bytes[2]) = (bytes[2], bytes[1]);
+        (bytes[4], bytes[5]) = (bytes[5], bytes[4]);
+        return new Guid(bytes);
+    }
+
+    private static string FormatBinary(byte[] bytes, ColumnDisplayType displayType) => displayType switch
+    {
+        ColumnDisplayType.BinaryText => System.Text.Encoding.UTF8.GetString(bytes),
+        ColumnDisplayType.BinaryHexAscii => HexWithAscii(bytes),
+        ColumnDisplayType.BinaryUuid or ColumnDisplayType.BinaryUuidSwapped when bytes.Length >= 16 =>
+            UuidFromBytes(bytes, displayType == ColumnDisplayType.BinaryUuidSwapped).ToString(),
+        _ => "0x" + System.Convert.ToHexString(bytes, 0, Math.Min(bytes.Length, 8))
+            + (bytes.Length > 8 ? "…" : string.Empty),
+    };
+
+    private static Guid UuidFromBytes(byte[] bytes, bool swapped)
+    {
+        var guid = new Guid(bytes.AsSpan(0, 16));
+        return swapped ? SwapUuidBytes(guid) : guid;
+    }
+
+    /// <summary>十六进制 + 右侧 ASCII 栏：不可打印字节落点号，与 DataGrip「十六进制和 ASCII」同构。</summary>
+    private static string HexWithAscii(byte[] bytes)
+    {
+        if (bytes.Length == 0)
         {
-            return System.Convert.ToBase64String(bytes);
+            return string.Empty;
         }
 
-        return "0x" + System.Convert.ToHexString(bytes, 0, Math.Min(bytes.Length, 8))
-            + (bytes.Length > 8 ? "…" : string.Empty);
+        var hex = System.Convert.ToHexString(bytes).ToLowerInvariant();
+        var chars = new char[bytes.Length];
+        for (var i = 0; i < bytes.Length; i++)
+        {
+            chars[i] = bytes[i] is >= 0x20 and < 0x7F ? (char)bytes[i] : '.';
+        }
+
+        return hex + "  " + new string(chars);
+    }
+
+    /// <summary>数值列的显示类型：时间戳三种按 Unix 纪元解释，非整数或超界值回落数字文本。</summary>
+    private static string FormatFormattable(IFormattable value, ColumnDisplayType displayType)
+    {
+        if (displayType is ColumnDisplayType.TimestampSeconds
+            or ColumnDisplayType.TimestampMilliseconds
+            or ColumnDisplayType.TimestampMicroseconds)
+        {
+            if (TryEpoch(value, displayType, out var stamp))
+            {
+                return TemporalDisplay.Format(stamp, TemporalFormats);
+            }
+        }
+
+        return value.ToString(null, CultureInfo.InvariantCulture);
+    }
+
+    private static bool TryEpoch(IFormattable value, ColumnDisplayType displayType, out DateTimeOffset stamp)
+    {
+        stamp = default;
+        decimal number;
+        try
+        {
+            number = System.Convert.ToDecimal(value, CultureInfo.InvariantCulture);
+        }
+        catch (Exception exception) when (exception is InvalidCastException or FormatException or OverflowException)
+        {
+            return false;
+        }
+
+        if (number != decimal.Truncate(number))
+        {
+            return false;
+        }
+
+        try
+        {
+            stamp = displayType switch
+            {
+                ColumnDisplayType.TimestampSeconds => DateTimeOffset.FromUnixTimeSeconds((long)number),
+                ColumnDisplayType.TimestampMilliseconds => DateTimeOffset.FromUnixTimeMilliseconds((long)number),
+                _ => DateTimeOffset.FromUnixTimeMilliseconds((long)(number / 1000))
+                    .AddTicks((long)(number % 1000) * 10),
+            };
+            return true;
+        }
+        catch (Exception exception) when (exception is ArgumentOutOfRangeException or OverflowException)
+        {
+            return false;
+        }
     }
 
     /// <summary>自检 / 测试回读单元格格式化出口；不绕过任何格式回退口径。</summary>

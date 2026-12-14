@@ -82,27 +82,66 @@ internal sealed partial class ResultGridView
         items.Add(item);
     }
 
-    /// <summary>按列形状填充「更改显示类型」子菜单；当前生效类型勾选，未实现的解释类型不出项。</summary>
+    /// <summary>按列形状填充「更改显示类型」子菜单：检测为首项，二进制随后插分隔线，再列解释类型。</summary>
     private void BuildDisplayTypeChildren(MenuItem parent, int index)
     {
-        var shape = index >= 0 && _result is not null
-            ? ValueRules.Classify(_result.Columns[index].TypeName)
-            : ValueShape.Unknown;
+        var shape = ShapeAt(index);
         var effective = DisplayTypeAt(index) == ColumnDisplayType.Auto
             ? DisplayTypeCatalog.DefaultFor(shape)
             : DisplayTypeAt(index);
 
-        foreach (var type in ApplicableDisplayTypes(index))
+        foreach (var type in DisplayTypeCatalog.Menu(shape))
         {
+            if (type is not { } concrete)
+            {
+                parent.Items.Add(new Separator());
+                continue;
+            }
+
             var child = new MenuItem
             {
-                Header = Ui.T(DisplayTypeCatalog.HeaderKey(type)),
-                IsChecked = type == effective,
+                Header = Ui.T(DisplayTypeCatalog.HeaderKey(concrete)),
+                IsChecked = concrete == effective,
+                IsEnabled = IsDisplayTypeApplicable(index, concrete),
             };
-            var captured = type;
+            var captured = concrete;
             child.Click += (_, _) => SetColumnDisplayType(index, captured);
             parent.Items.Add(child);
         }
+    }
+
+    private ValueShape ShapeAt(int index) =>
+        index >= 0 && _result is not null
+            ? ValueRules.Classify(_result.Columns[index].TypeName)
+            : ValueShape.Unknown;
+
+    /// <summary>UUID 解释要求列里至少有一个 16 字节值；其余类型都能渲染，不做假置灰。</summary>
+    private bool IsDisplayTypeApplicable(int index, ColumnDisplayType type)
+    {
+        if (type is not (ColumnDisplayType.BinaryUuid or ColumnDisplayType.BinaryUuidSwapped))
+        {
+            return true;
+        }
+
+        if (ShapeAt(index) == ValueShape.Uuid)
+        {
+            return true;
+        }
+
+        if (index < 0 || _result is null)
+        {
+            return false;
+        }
+
+        foreach (var row in _result.Rows)
+        {
+            if (index < row.Length && row[index] is byte[] { Length: >= 16 })
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>

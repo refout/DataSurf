@@ -119,7 +119,6 @@ foreach ($line in $enLines) { $content.Add($line) }
 $content.Add('')
 foreach ($line in $zhLines) { $content.Add($line) }
 $content.Add('}')
-$content.Add('')
 
 New-Item -ItemType Directory -Force $generatedDir | Out-Null
 [System.IO.File]::WriteAllLines($outPath, $content, [System.Text.UTF8Encoding]::new($false))
