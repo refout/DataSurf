@@ -575,17 +575,27 @@ internal sealed partial class SchemaTree
             _ => exception.Message
         });
 
+    /// <summary>展开容器：抓对象清单并只建类型分组节点；对象节点留到分组展开时按需物化。</summary>
     private async Task LoadObjectsAsync(IDbSession session, ContainerInfo container, TreeViewItem parent)
     {
         IReadOnlyList<DbObject> objects;
-        try
+        if (_containerObjectCache.TryGetValue(container.Name, out var cached))
         {
-            objects = await session.GetObjectsAsync(container.Name, CancellationToken.None);
+            objects = cached;
         }
-        catch (ProviderException ex)
+        else
         {
-            parent.Items.Add(FailureNode(parent, "读取失败：" + ex.Message, () => SafeLoadObjectsAsync(session, container, parent)));
-            return;
+            try
+            {
+                objects = await session.GetObjectsAsync(container.Name, CancellationToken.None);
+            }
+            catch (ProviderException ex)
+            {
+                parent.Items.Add(FailureNode(parent, "读取失败：" + ex.Message, () => SafeLoadObjectsAsync(session, container, parent)));
+                return;
+            }
+
+            _containerObjectCache[container.Name] = objects;
         }
 
         foreach (var group in objects
@@ -593,41 +603,82 @@ internal sealed partial class SchemaTree
                      .OrderBy(static g => GroupRank(g.Key))
                      .ThenBy(static g => g.Key, StringComparer.OrdinalIgnoreCase))
         {
-            var groupNode = Node(GroupLabel(group.Key), Palette.Muted, GroupIcon(group.Key), count: group.Count().ToString(),
-                tip: GroupLabel(group.Key) + " · " + group.Count() + " 项");
+            var groupItems = group.ToArray();
+            var groupNode = Node(GroupLabel(group.Key), Palette.Muted, GroupIcon(group.Key), count: groupItems.Length.ToString(),
+                tip: GroupLabel(group.Key) + " · " + groupItems.Length + " 项");
+            groupNode.Tag = new SchemaGroupRef(container.Name, group.Key);
             parent.Items.Add(groupNode);
 
-            foreach (var item in group.OrderBy(static o => o.Name))
+            var groupLoaded = false;
+            groupNode.Expanded += async (_, _) =>
             {
-                var objectNode = Node(item.Name, Palette.Text, ObjectIcon(item.Kind),
-                    tip: GroupLabel(item.Kind) + " " + item.Name + " · " + container.Name);
-                var reference = new ObjectRef(container.Name, item.Name, item.Kind);
-                objectNode.Tag = reference;
-                objectNode.ContextMenu = BuildObjectMenu(reference, session);
-
-                // 序列和函数没有列可展开，直接在节点上留空，不给三角
-                if (!IsQueryable(item.Kind))
+                if (groupLoaded)
                 {
-                    groupNode.Items.Add(objectNode);
-                    continue;
+                    return;
                 }
 
-                // 展开时先给个占位，保证三角能点开，再异步载入真实内容
-                objectNode.Items.Add(Node("载入中…", Palette.Faint));
-                var columnsLoaded = false;
-                objectNode.Expanded += async (_, _) =>
-                {
-                    if (columnsLoaded)
-                    {
-                        return;
-                    }
+                groupLoaded = true;
+                await SafeLoadGroupObjectsAsync(session, container, groupItems, groupNode);
+            };
+        }
+    }
 
-                    columnsLoaded = true;
-                    await SafeLoadObjectChildrenAsync(session, container, item, objectNode);
-                };
+    private async Task SafeLoadGroupObjectsAsync(
+        IDbSession session,
+        ContainerInfo container,
+        IReadOnlyList<DbObject> items,
+        TreeViewItem groupNode)
+    {
+        try
+        {
+            await LoadGroupObjectsAsync(session, container, items, groupNode);
+        }
+        catch (Exception ex)
+        {
+            groupNode.Items.Add(FailureNode(
+                groupNode,
+                Describe(ex),
+                () => SafeLoadGroupObjectsAsync(session, container, items, groupNode)));
+        }
+    }
 
+    /// <summary>展开类型分组：物化这一组的对象节点；列/键/索引仍留到对象展开时读取。</summary>
+    private async Task LoadGroupObjectsAsync(
+        IDbSession session,
+        ContainerInfo container,
+        IReadOnlyList<DbObject> items,
+        TreeViewItem groupNode)
+    {
+        foreach (var item in items.OrderBy(static o => o.Name))
+        {
+            var objectNode = Node(item.Name, Palette.Text, ObjectIcon(item.Kind),
+                tip: GroupLabel(item.Kind) + " " + item.Name + " · " + container.Name);
+            var reference = new ObjectRef(container.Name, item.Name, item.Kind);
+            objectNode.Tag = reference;
+            objectNode.ContextMenu = BuildObjectMenu(reference, session);
+
+            // 序列和函数没有列可展开，直接在节点上留空，不给三角
+            if (!IsQueryable(item.Kind))
+            {
                 groupNode.Items.Add(objectNode);
+                continue;
             }
+
+            // 展开时先给个占位，保证三角能点开，再异步载入真实内容
+            objectNode.Items.Add(Node("载入中…", Palette.Faint));
+            var columnsLoaded = false;
+            objectNode.Expanded += async (_, _) =>
+            {
+                if (columnsLoaded)
+                {
+                    return;
+                }
+
+                columnsLoaded = true;
+                await SafeLoadObjectChildrenAsync(session, container, item, objectNode);
+            };
+
+            groupNode.Items.Add(objectNode);
         }
     }
 

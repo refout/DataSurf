@@ -9,7 +9,6 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using DataSurf.Core;
 using LayoutGrid = Avalonia.Controls.Grid;
-using DataSurf.Desktop.Shell.Chrome;
 using IO = System.IO;
 
 namespace DataSurf.Desktop.SelfChecks.Shell.IconEvidence;

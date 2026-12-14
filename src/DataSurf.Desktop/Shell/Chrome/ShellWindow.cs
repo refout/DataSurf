@@ -15,7 +15,6 @@ using DataSurf.Core.Results.GridParity;
 using DataSurf.Core.Settings;
 using DataSurf.Core.Values;
 using DataSurf.Desktop.Diagnostics;
-using DataSurf.Desktop.Grid.Columns;
 using DataSurf.Sql.Structure;
 using DataSurf.Workspace;
 

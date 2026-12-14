@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Threading;
 using DataSurf.Abstractions;
 
 namespace DataSurf.Desktop.Schema.Tree;
@@ -108,7 +109,7 @@ internal sealed partial class SchemaTree
 
         return false;
 
-        // 把命中节点的祖先链一起带出来，逐层展开才看得见
+        // 把命中节点的祖先链一起带出来，逐层展开才看得见；分组节点先展开，等对象节点挂上来再找。
         static List<TreeViewItem>? Find(TreeViewItem node, string name, List<TreeViewItem> trail)
         {
             foreach (var child in node.Items)
@@ -122,6 +123,11 @@ internal sealed partial class SchemaTree
                     && reference.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
                 {
                     return new List<TreeViewItem>(trail) { candidate };
+                }
+
+                if (candidate.Tag is SchemaGroupRef)
+                {
+                    candidate.IsExpanded = true;
                 }
 
                 trail.Add(candidate);
@@ -148,6 +154,13 @@ internal sealed partial class SchemaTree
             }
         }
 
+        // 按需层是异步挂上来的：同步遍历看不到后补的分组与对象节点；展开时稍后再扫一遍，
+        // 把新出现的层逐级展开，重复到没有新节点可展开为止，保证"全部展开"真的展开到对象层。
+        if (expand)
+        {
+            Dispatcher.UIThread.Post(ExpandAsyncLayers, DispatcherPriority.Loaded);
+        }
+
         void Walk(TreeViewItem node)
         {
             node.IsExpanded = expand;
@@ -161,16 +174,57 @@ internal sealed partial class SchemaTree
         }
     }
 
+    /// <summary>异步补齐按需层的展开：分组/对象节点随 Expanded 回调挂上，逐轮扫到新节点就展开。</summary>
+    private async void ExpandAsyncLayers()
+    {
+        for (var pass = 0; pass < 10; pass++)
+        {
+            var expandedAny = false;
+            foreach (var root in _view.Items.OfType<TreeViewItem>())
+            {
+                expandedAny |= ExpandPass(root);
+            }
+
+            if (!expandedAny)
+            {
+                return;
+            }
+
+            await Task.Delay(120);
+        }
+
+        bool ExpandPass(TreeViewItem node)
+        {
+            var changed = false;
+            foreach (var child in node.Items.OfType<TreeViewItem>())
+            {
+                if (!child.IsExpanded)
+                {
+                    child.IsExpanded = true;
+                    changed = true;
+                }
+
+                changed |= ExpandPass(child);
+            }
+
+            return changed;
+        }
+    }
+
     /// <summary>丢掉树里已加载的子节点与本地筛选，再从服务器重读元数据；对应强制刷新。</summary>
     public async Task ForceRefreshAsync()
     {
         DiscardChildrenCache(_view.Items);
+        InvalidateObjectCache();
         ApplyFilter(string.Empty);
         if (_reload is not null)
         {
             await _reload();
         }
     }
+
+    /// <summary>清空容器对象清单缓存；结构改写、强制重读或断开连接时调用，避免树里留下旧对象。</summary>
+    internal void InvalidateObjectCache() => _containerObjectCache.Clear();
 
     /// <summary>重读选中对象的列元数据；返回列数，对象级刷新与无人值守自检共用。</summary>
     internal async Task<int> RefreshObjectFragmentAsync(ObjectRef reference, IDbSession session)

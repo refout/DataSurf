@@ -13,6 +13,9 @@ internal sealed record ObjectRef(string Container, string Name, string Kind);
 /// <summary>树里的 schema 节点；选中它时切换会话的当前 schema，而不是当普通文件夹。</summary>
 internal sealed record SchemaRef(string Name);
 
+/// <summary>树里的对象类型分组节点；展开它时按缓存清单物化下属对象节点。</summary>
+internal sealed record SchemaGroupRef(string Container, string Kind);
+
 /// <summary>连接图标右下角状态点的四种状态，对应 DataGrip 的已连接/连接中/断开/失败。</summary>
 internal enum TreeConnectionState
 {
@@ -94,6 +97,9 @@ internal sealed partial class SchemaTree
     private readonly Func<SavedConnection, Task>? _reactivateConnection;
     private readonly Dictionary<string, ConnectionRow> _connectionRows = new(StringComparer.OrdinalIgnoreCase);
     private IDbSession? _session;
+
+    /// <summary>容器对象清单缓存：首次展开容器时抓一次，树重建时复用；结构改写、强制重读或断开时清空。</summary>
+    private readonly Dictionary<string, IReadOnlyList<DbObject>> _containerObjectCache = new(StringComparer.OrdinalIgnoreCase);
 
     public SchemaTree(
         Action<string> report,
@@ -266,6 +272,8 @@ internal sealed partial class SchemaTree
     /// <summary>已经加载出来的对象节点，全局搜索按这批建索引（未展开的层不在内）。</summary>
     public IEnumerable<ObjectRef> LoadedObjects()
     {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
         foreach (var item in _view.Items)
         {
             if (item is not TreeViewItem node)
@@ -275,9 +283,28 @@ internal sealed partial class SchemaTree
 
             foreach (var reference in Walk(node))
             {
-                yield return reference;
+                if (seen.Add(Key(reference)))
+                {
+                    yield return reference;
+                }
             }
         }
+
+        // 容器展开时已经抓过清单：分组尚未展开的对象也进候选，避免为了搜索再打一轮目录查询。
+        foreach (var (container, objects) in _containerObjectCache)
+        {
+            foreach (var item in objects)
+            {
+                var reference = new ObjectRef(container, item.Name, item.Kind);
+                if (seen.Add(Key(reference)))
+                {
+                    yield return reference;
+                }
+            }
+        }
+
+        static string Key(ObjectRef reference) =>
+            reference.Container + "\0" + reference.Kind + "\0" + reference.Name;
     }
 
     /// <summary>第一个可见容器，图表按它取表。</summary>

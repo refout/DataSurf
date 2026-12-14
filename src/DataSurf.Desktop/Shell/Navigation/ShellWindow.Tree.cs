@@ -428,6 +428,7 @@ internal sealed partial class ShellWindow
             return;
         }
 
+        _tree.InvalidateObjectCache();
         await _tree.LoadAsync(_session, _connectionName, SavedConnections(), _hiddenSchemas, hidden => _ = ApplyHiddenSchemasAsync(hidden));
         SyncTreeConnectionStates();
         _diagramContainer = _tree.CurrentContainer;
