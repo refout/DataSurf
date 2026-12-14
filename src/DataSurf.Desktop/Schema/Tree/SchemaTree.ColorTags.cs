@@ -7,9 +7,8 @@ using DataSurf.Core.Settings;
 namespace DataSurf.Desktop.Schema.Tree;
 
 /// <summary>
-/// 结构树节点上的标记色渲染：复用节点头部 StackPanel，在标签前插一枚小圆点；
-/// 颜色取自 <see cref="UiSettings.ObjectColorTags"/>，未单独着色的对象按设置继承 schema 色。
-/// 只在新分部文件里做遍历与装饰，不改受保护的树节点构建逻辑。
+/// 结构树节点上的标记色渲染：在标签前挂一枚小圆点；颜色取自 <see cref="UiSettings.ObjectColorTags"/>，
+/// 未单独着色的对象按设置继承 schema 色。只在新分部文件里做遍历与装饰，不改受保护的节点构建逻辑。
 /// </summary>
 internal sealed partial class SchemaTree
 {
@@ -19,59 +18,54 @@ internal sealed partial class SchemaTree
     internal void RepaintColorTags(UiSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        foreach (var item in _view.Items)
+        foreach (var root in _roots)
         {
-            if (item is TreeViewItem node)
-            {
-                PaintSubtree(node, settings);
-            }
+            PaintSubtree(root, settings);
         }
     }
 
-    private void PaintSubtree(TreeViewItem node, UiSettings settings)
+    private void PaintSubtree(SchemaNode node, UiSettings settings)
     {
         ApplyNodeColor(node, settings);
-        foreach (var child in node.Items)
+        foreach (var child in node.Children)
         {
-            if (child is TreeViewItem nested)
-            {
-                PaintSubtree(nested, settings);
-            }
+            PaintSubtree(child, settings);
         }
     }
 
-    private void ApplyNodeColor(TreeViewItem node, UiSettings settings)
+    private void ApplyNodeColor(SchemaNode node, UiSettings settings)
     {
-        string? hex = node.Tag switch
+        string? hex;
+        if (node.ObjectRef is { } reference)
         {
-            ObjectRef reference => ObjectTagKeys.ResolveColor(
-                settings.ObjectColorTags, reference.Container, reference.Name, settings.ColorPropagateToSchema)
-                ?? ResolveRuleColor(settings.ColorRules, reference.Kind, reference.Name),
-            SchemaRef schema => settings.ObjectColorTags.TryGetValue(
-                ObjectTagKeys.ColorSchema(schema.Name), out var inherited) ? inherited : null,
-            _ => null,
-        };
-
-        if (node.Header is not StackPanel header)
+            hex = ObjectTagKeys.ResolveColor(
+                    settings.ObjectColorTags, reference.Container, reference.Name, settings.ColorPropagateToSchema)
+                ?? ResolveRuleColor(settings.ColorRules, reference.Kind, reference.Name);
+        }
+        else if (node.SchemaRef is { } schema)
         {
-            return;
+            hex = settings.ObjectColorTags.TryGetValue(
+                ObjectTagKeys.ColorSchema(schema.Name), out var inherited) ? inherited : null;
+        }
+        else
+        {
+            hex = null;
         }
 
-        var existing = header.Children.OfType<Border>().FirstOrDefault(child => child.Tag as string == ColorDotTag);
         if (string.IsNullOrWhiteSpace(hex))
         {
-            if (existing is not null)
+            if (node.ColorDot is { } existing)
             {
-                header.Children.Remove(existing);
+                existing.IsVisible = false;
             }
 
             return;
         }
 
         var brush = ParseColorBrush(hex);
-        if (existing is null)
+        if (node.ColorDot is null)
         {
-            var dot = new Border
+            node.ColorDot = new Border
             {
                 Tag = ColorDotTag,
                 Width = 8,
@@ -81,11 +75,11 @@ internal sealed partial class SchemaTree
                 Margin = new Thickness(0, 0, 2, 0),
                 VerticalAlignment = VerticalAlignment.Center,
             };
-            header.Children.Insert(0, dot);
         }
         else
         {
-            existing.Background = brush;
+            node.ColorDot.Background = brush;
+            node.ColorDot.IsVisible = true;
         }
     }
 

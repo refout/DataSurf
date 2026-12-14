@@ -20,7 +20,7 @@ public sealed class TreeRowStatesHeadlessTests
     private static SchemaTree NewTree() =>
         new(_ => { }, (_, _) => { }, _ => Task.CompletedTask, _ => { });
 
-    private sealed record Arranged(SchemaTree Tree, TreeViewItem Row1, TreeViewItem Row2, TreeViewItem Row3, Window Window);
+    private sealed record Arranged(SchemaTree Tree, SchemaNode Row1, SchemaNode Row2, SchemaNode Row3, Window Window);
 
     private static Arranged Build()
     {
@@ -29,9 +29,9 @@ public sealed class TreeRowStatesHeadlessTests
         var row1 = tree.DebugNodeForTest("users");
         var row2 = tree.DebugNodeForTest("orders");
         var row3 = tree.DebugNodeForTest("logs");
-        tree.View.Items.Add(row1);
-        tree.View.Items.Add(row2);
-        tree.View.Items.Add(row3);
+        tree.AddRowForTest(row1);
+        tree.AddRowForTest(row2);
+        tree.AddRowForTest(row3);
 
         var window = new Window { Content = tree.View };
         window.Show();
@@ -53,7 +53,7 @@ public sealed class TreeRowStatesHeadlessTests
             () =>
             {
                 var arranged = Build();
-                arranged.Row1.IsSelected = true;
+                arranged.Tree.SetSelectedForTest(arranged.Row1);
                 arranged.Tree.RowStateSetFocusedForTest(true);
                 return Hex(arranged.Tree.RowStateBrushForTest(arranged.Row1));
             },
@@ -69,7 +69,7 @@ public sealed class TreeRowStatesHeadlessTests
             () =>
             {
                 var arranged = Build();
-                arranged.Row1.IsSelected = true;
+                arranged.Tree.SetSelectedForTest(arranged.Row1);
                 arranged.Tree.RowStateSetFocusedForTest(false);
                 return Hex(arranged.Tree.RowStateBrushForTest(arranged.Row1));
             },
@@ -86,14 +86,14 @@ public sealed class TreeRowStatesHeadlessTests
             {
                 var arranged = Build();
 
-                arranged.Row1.IsSelected = true;
+                arranged.Tree.SetSelectedForTest(arranged.Row1);
                 arranged.Tree.RowStateSetFocusedForTest(true);
                 var focused = Hex(arranged.Tree.RowStateBrushForTest(arranged.Row1));
 
                 arranged.Tree.RowStateSetFocusedForTest(false);
                 var unfocused = Hex(arranged.Tree.RowStateBrushForTest(arranged.Row1));
 
-                arranged.Row1.IsSelected = false;
+                arranged.Tree.SetSelectedForTest(null);
                 arranged.Tree.RowStateSetHoverForTest(arranged.Row3);
                 var hover = Hex(arranged.Tree.RowStateBrushForTest(arranged.Row3));
 
@@ -116,18 +116,18 @@ public sealed class TreeRowStatesHeadlessTests
             () =>
             {
                 var arranged = Build();
-                arranged.Row1.IsSelected = true;
+                arranged.Tree.SetSelectedForTest(arranged.Row1);
                 arranged.Tree.RowStateSetFocusedForTest(true);
                 return new
                 {
                     SelectedItemMatches = ReferenceEquals(arranged.Tree.View.SelectedItem, arranged.Row1),
-                    IsSelected = arranged.Row1.IsSelected,
+                    IsSelected = arranged.Tree.IsSelectedForTest(arranged.Row1),
                     Brush = Hex(arranged.Tree.RowStateBrushForTest(arranged.Row1)),
                 };
             },
             CancellationToken.None);
 
-        Assert.True(result.SelectedItemMatches, "选中行应回写为 TreeView.SelectedItem");
+        Assert.True(result.SelectedItemMatches, "选中行应回写为 ListBox.SelectedItem");
         Assert.True(result.IsSelected, "选中行 IsSelected 应为 true");
         Assert.Equal("#214283", result.Brush);
     }
@@ -139,7 +139,7 @@ public sealed class TreeRowStatesHeadlessTests
             () =>
             {
                 var arranged = Build();
-                arranged.Row1.IsSelected = true;
+                arranged.Tree.SetSelectedForTest(arranged.Row1);
                 arranged.Tree.RowStateSetFocusedForTest(true);
                 arranged.Tree.RowStateSetHoverForTest(arranged.Row3);
                 return new

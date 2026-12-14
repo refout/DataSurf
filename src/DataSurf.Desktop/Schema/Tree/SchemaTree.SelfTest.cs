@@ -1,19 +1,16 @@
-using Avalonia.Controls;
-
 namespace DataSurf.Desktop.Schema.Tree;
+
 /// <summary>
 /// 仅供自检与无人值守校验的 internal 入口；正式运行路径不直接调用。
 /// </summary>
 internal sealed partial class SchemaTree
 {
-
-
     /// <summary>自检用：找到第一个挂对象身份的节点。</summary>
-    internal TreeViewItem? FindFirstObjectNode()
+    internal SchemaNode? FindFirstObjectNode()
     {
-        foreach (var item in _view.Items)
+        foreach (var root in _roots)
         {
-            if (item is TreeViewItem node && Find(node) is { } found)
+            if (Find(root) is { } found)
             {
                 return found;
             }
@@ -21,16 +18,16 @@ internal sealed partial class SchemaTree
 
         return null;
 
-        static TreeViewItem? Find(TreeViewItem node)
+        static SchemaNode? Find(SchemaNode node)
         {
-            if (node.Tag is ObjectRef)
+            if (node.ObjectRef is not null)
             {
                 return node;
             }
 
-            foreach (var child in node.Items)
+            foreach (var child in node.Children)
             {
-                if (child is TreeViewItem nested && Find(nested) is { } found)
+                if (Find(child) is { } found)
                 {
                     return found;
                 }
@@ -39,10 +36,4 @@ internal sealed partial class SchemaTree
             return null;
         }
     }
-
-
-
-
-
-
 }

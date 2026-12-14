@@ -11,7 +11,8 @@ namespace DataSurf.Ui.Headless.Tests;
 
 /// <summary>
 /// 结构树层级缩进回归：箭头、图标、文本作为整体按层级右移，每级净位移 18±1px；
-/// 同层箭头—图标间距不随层级增大；行背景 Border 仍整行铺满（X=0、宽度等于面板）。
+/// 同层箭头—图标间距不随层级增大；行背景仍整行铺满（X=0、宽度等于面板）。
+/// 拍平行模型 + 虚拟化列表口径下，几何只从已 realize 行的行容器回读，未 realize 行不参与量测。
 /// </summary>
 public sealed class TreeRowIndentHeadlessTests
 {
@@ -38,11 +39,11 @@ public sealed class TreeRowIndentHeadlessTests
                 var root = tree.DebugNodeForTest("root");
                 var child = tree.DebugNodeForTest("child");
                 var grandchild = tree.DebugNodeForTest("grandchild");
-                child.Items.Add(grandchild);
-                root.Items.Add(child);
+                Attach(child, root);
+                Attach(grandchild, child);
                 root.IsExpanded = true;
                 child.IsExpanded = true;
-                tree.View.Items.Add(root);
+                tree.AddRowForTest(root);
 
                 var window = new Window { Content = tree.View };
                 window.Show();
@@ -107,9 +108,9 @@ public sealed class TreeRowIndentHeadlessTests
                 var tree = NewTree();
                 var root = tree.DebugNodeForTest("root");
                 var child = tree.DebugNodeForTest("child");
-                root.Items.Add(child);
+                Attach(child, root);
                 root.IsExpanded = true;
-                tree.View.Items.Add(root);
+                tree.AddRowForTest(root);
 
                 var window = new Window { Content = tree.View };
                 window.Show();
@@ -117,10 +118,8 @@ public sealed class TreeRowIndentHeadlessTests
                 window.Arrange(new Rect(0, 0, PanelWidth, 400));
                 Dispatcher.UIThread.RunJobs();
 
-                var layoutRoot = child.GetVisualDescendants()
-                    .OfType<Border>()
-                    .FirstOrDefault(static border => border.Name == "PART_LayoutRoot");
-                return layoutRoot is null ? (double.NaN, double.NaN) : (layoutRoot.Bounds.X, layoutRoot.Bounds.Width);
+                var row = child.RowContainer;
+                return row is null ? (double.NaN, double.NaN) : (row.Bounds.X, row.Bounds.Width);
             },
             CancellationToken.None);
 
@@ -138,10 +137,10 @@ public sealed class TreeRowIndentHeadlessTests
                 var tree = NewTree();
                 var root = tree.DebugNodeForTest("root");
                 var child = tree.DebugNodeForTest("child");
-                root.Items.Add(child);
+                Attach(child, root);
                 root.IsExpanded = true;
-                root.IsSelected = true;
-                tree.View.Items.Add(root);
+                tree.SetSelectedForTest(root);
+                tree.AddRowForTest(root);
 
                 var window = new Window { Content = tree.View };
                 window.Show();
@@ -149,10 +148,9 @@ public sealed class TreeRowIndentHeadlessTests
                 window.Arrange(new Rect(0, 0, PanelWidth, 400));
                 Dispatcher.UIThread.RunJobs();
 
-                if (root.Resources.TryGetValue(SchemaTree.SelectionBarKey, out var value)
-                    && value is Border { } border)
+                if (root.SelectionBar is { } selectionBar)
                 {
-                    return (border.Width, border.HorizontalAlignment, border.Bounds.X);
+                    return (selectionBar.Width, selectionBar.HorizontalAlignment, selectionBar.Bounds.X);
                 }
 
                 return (double.NaN, HorizontalAlignment.Stretch, double.NaN);
@@ -164,20 +162,30 @@ public sealed class TreeRowIndentHeadlessTests
         Assert.Equal(0, bar.Item3, 0.5);
     }
 
-    private static RowGeometry MeasureRow(TreeViewItem item, Visual root)
+    private static void Attach(SchemaNode child, SchemaNode parent)
     {
-        var arrow = item.GetVisualDescendants()
+        child.Parent = parent;
+        parent.Children.Add(child);
+    }
+
+    private static RowGeometry MeasureRow(SchemaNode node, Visual root)
+    {
+        var item = node.RowContainer;
+        var arrow = item?.GetVisualDescendants()
             .OfType<ToggleButton>()
             .FirstOrDefault(static button => button.Name == "PART_ExpandCollapseChevron");
-        var header = item.Header as Panel;
-        var icon = header?.Children.FirstOrDefault(static control => control is not TextBlock) as Control;
+        var header = item?.GetVisualDescendants()
+            .OfType<StackPanel>()
+            .FirstOrDefault();
+        var icon = header?.Children.FirstOrDefault(static control => control is not ToggleButton
+            && control is not Border && control is not TextBlock) as Control;
         var text = header?.Children.OfType<TextBlock>()
             .FirstOrDefault(static block => block.Tag as string == "tree-label");
 
         double X(Control? control) =>
             control is null ? double.NaN : control.TranslatePoint(new Point(0, 0), root)?.X ?? double.NaN;
 
-        return new RowGeometry(item.Level, X(arrow), X(icon), X(text), item.MinHeight);
+        return new RowGeometry(node.Level, X(arrow), X(icon), X(text), node.RowHeight);
     }
 
     private static void AssertInRange(double value, double min, double max, string label)

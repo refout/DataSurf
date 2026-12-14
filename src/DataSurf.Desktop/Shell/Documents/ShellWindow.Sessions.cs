@@ -859,7 +859,7 @@ internal sealed partial class ShellWindow
     }
 
     /// <summary>树里展开/双击一条已保存的连接：已有会话就直接展开，没有就新开一条，不动其它连接。</summary>
-    private async Task ConnectSavedAsync(SavedConnection saved, TreeViewItem? node)
+    private async Task ConnectSavedAsync(SavedConnection saved, DataSurf.Desktop.Schema.Tree.SchemaNode? node)
     {
         var profile = ConnectionStore.Default.ToProfile(saved.Name);
 

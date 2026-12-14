@@ -2,15 +2,15 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Themes.Fluent;
 using Avalonia.Threading;
-using Avalonia.VisualTree;
 using DataSurf.Desktop.Schema.Tree;
 using DataSurf.Desktop.Shell.Chrome;
 
 namespace DataSurf.Ui.Headless.Tests;
 
 /// <summary>
-/// 结构树行背景整行铺满回归：背景 Border 左右到面板边界，不留白缝；层级缩进只作用于内层标题列。
+/// 结构树行背景整行铺满回归：背景左右到面板边界，不留白缝；层级缩进只作用于内层标题列。
 /// 缩放改变行高后铺满关系保持；过滤框与树顶之间保留非零垂直间距。
+/// 拍平行模型 + 虚拟化列表口径下，几何从已 realize 行的行容器回读。
 /// </summary>
 public sealed class TreeRowHighlightFullBleedHeadlessTests
 {
@@ -19,11 +19,7 @@ public sealed class TreeRowHighlightFullBleedHeadlessTests
     private static SchemaTree NewTree() =>
         new(_ => { }, (_, _) => { }, _ => Task.CompletedTask, _ => { });
 
-    private static Border? LayoutRoot(TreeViewItem item) =>
-        item.GetVisualDescendants().OfType<Border>()
-            .FirstOrDefault(b => b.Name == "PART_LayoutRoot");
-
-    private static (double X, double Width) ArrangeAndMeasure(SchemaTree tree, TreeViewItem node)
+    private static (double X, double Width) ArrangeAndMeasure(SchemaTree tree, SchemaNode node)
     {
         var window = new Window { Content = tree.View };
         window.Show();
@@ -31,8 +27,8 @@ public sealed class TreeRowHighlightFullBleedHeadlessTests
         window.Arrange(new Rect(0, 0, PanelWidth, 400));
         Dispatcher.UIThread.RunJobs();
 
-        var root = LayoutRoot(node);
-        return root is null ? (double.NaN, double.NaN) : (root.Bounds.X, root.Bounds.Width);
+        var row = node.RowContainer;
+        return row is null ? (double.NaN, double.NaN) : (row.Bounds.X, row.Bounds.Width);
     }
 
     [Fact]
@@ -45,9 +41,10 @@ public sealed class TreeRowHighlightFullBleedHeadlessTests
                 var tree = NewTree();
                 var root = tree.DebugNodeForTest("root");
                 var child = tree.DebugNodeForTest("child");
-                root.Items.Add(child);
+                child.Parent = root;
+                root.Children.Add(child);
                 root.IsExpanded = true;
-                tree.View.Items.Add(root);
+                tree.AddRowForTest(root);
 
                 return ArrangeAndMeasure(tree, child);
             },
@@ -70,14 +67,14 @@ public sealed class TreeRowHighlightFullBleedHeadlessTests
                 SchemaTree.ZoomPercent = percent;
                 var tree = NewTree();
                 var node = tree.DebugNodeForTest("users");
-                tree.View.Items.Add(node);
+                tree.AddRowForTest(node);
 
                 var geometry = ArrangeAndMeasure(tree, node);
-                return (node.MinHeight, geometry.X, geometry.Width);
+                return (node.RowHeight, geometry.X, geometry.Width);
             },
             CancellationToken.None);
 
-        Assert.Equal(rowHeight, snapshot.MinHeight, 0.5);
+        Assert.Equal(rowHeight, snapshot.RowHeight, 0.5);
         Assert.Equal(0, snapshot.X, 0.5);
         Assert.Equal(PanelWidth, snapshot.Width, 0.5);
     }

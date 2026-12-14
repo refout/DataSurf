@@ -1,12 +1,20 @@
+using System.Collections.ObjectModel;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using DataSurf.Abstractions;
 using DataSurf.Core;
 using DataSurf.Core.Settings;
 
 namespace DataSurf.Desktop.Schema.Tree;
+
 /// <summary>树节点上挂的对象身份，右侧详情面板和“给这张表生成查询”都靠它。</summary>
 internal sealed record ObjectRef(string Container, string Name, string Kind);
 
@@ -26,28 +34,24 @@ internal enum TreeConnectionState
 }
 
 /// <summary>
-/// 左侧结构树。按需展开：点开哪层才查哪层，
-/// 连上即全量预拉会在大库上卡住。
+/// 左侧结构树。拍平成单层缩进列表接虚拟化面板：连接后只建容器与类型分组行，
+/// 对象、列/键/索引留到展开时物化；展开折叠只改模型的可见集合，只 realize 可见行。
 /// </summary>
 internal sealed partial class SchemaTree
 {
+    private readonly SchemaListBox _view;
 
-    private readonly TreeView _view = new()
-    {
-        Background = Palette.Surface
-    };
+    /// <summary>可见行集合：模型树按展开态拍平后的当前展示层，ListBox 只对这份集合 realize 行。</summary>
+    private readonly ObservableCollection<SchemaNode> _visibleRows = new();
 
     /// <summary>当前 IDE 缩放百分比；外壳启动与改设置时落这个静态口径，节点新建与重排都按它换算。</summary>
     public static int ZoomPercent { get; set; } = UiScale.DefaultPercent;
 
-    /// <summary>树节点行高基数（DIP），与 App.axaml 里 TreeViewItem 的 MinHeight 口径一致。</summary>
+    /// <summary>树节点行高基数（DIP），与既有行高口径一致。</summary>
     internal const double BaseRowHeight = 24;
 
     /// <summary>结构树每级缩进（DIP），对齐 DataGrip 实测每级净位移；箭头与图标作为整体按层级右移。</summary>
     internal const double IndentPerLevel = 18;
-
-    /// <summary>三角容器右缘回收量（DIP，负 margin）：收窄三角槽与图标之间的空隙，对齐 DataGrip 同层箭头—图标间距；不改动箭头尺寸与缩进。</summary>
-    internal const double ChevronTrailingGap = -2;
 
     private readonly Action<string> _report;
     private readonly Action<string, string> _openTable;
@@ -57,7 +61,7 @@ internal sealed partial class SchemaTree
     private readonly Action<ObjectRef>? _editSchema;
     private readonly Action<DataSurf.Core.Actions.CustomAction, ObjectRef>? _runAction;
     private readonly Func<Task>? _reload;
-    private readonly Func<SavedConnection, TreeViewItem?, Task>? _connectSaved;
+    private readonly Func<SavedConnection, SchemaNode?, Task>? _connectSaved;
     private readonly Func<Task>? _disconnect;
     private readonly Func<string>? _databaseName;
     private readonly Func<SavedConnection, Task>? _editConnection;
@@ -65,9 +69,7 @@ internal sealed partial class SchemaTree
     private readonly Func<SavedConnection, Task>? _chooseDatabases;
     private readonly Func<SavedConnection, (int Shown, int Total)?>? _databaseFilterSummary;
     private readonly Func<SchemaSnapshot?>? _snapshotResolver;
-    private readonly Dictionary<TreeViewItem, FilterBadge> _filterBadges = new();
 
-    private sealed record FilterBadge(Button Anchor, TextBlock Badge);
     private readonly Func<IDbSession, string, Task>? _renameContainer;
     private readonly Func<IDbSession, string, Task>? _dropContainer;
     private readonly Func<IDbSession, ObjectRef, Task>? _renameObject;
@@ -95,11 +97,17 @@ internal sealed partial class SchemaTree
     private readonly Func<int>? _openSessionCount;
     private readonly Func<SavedConnection, Task>? _deactivateConnection;
     private readonly Func<SavedConnection, Task>? _reactivateConnection;
-    private readonly Dictionary<string, ConnectionRow> _connectionRows = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>数据源行模型，按连接名索引。</summary>
+    private readonly Dictionary<string, SchemaNode> _connectionRows = new(StringComparer.OrdinalIgnoreCase);
+
     private IDbSession? _session;
 
     /// <summary>容器对象清单缓存：首次展开容器时抓一次，树重建时复用；结构改写、强制重读或断开时清空。</summary>
     private readonly Dictionary<string, IReadOnlyList<DbObject>> _containerObjectCache = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>模型树根行；可见列表由这棵树按展开态拍平。</summary>
+    private readonly List<SchemaNode> _roots = new();
 
     public SchemaTree(
         Action<string> report,
@@ -110,7 +118,7 @@ internal sealed partial class SchemaTree
         Action<ObjectRef>? editSchema = null,
         Action<DataSurf.Core.Actions.CustomAction, ObjectRef>? runAction = null,
         Func<Task>? reload = null,
-        Func<SavedConnection, TreeViewItem?, Task>? connectSaved = null,
+        Func<SavedConnection, SchemaNode?, Task>? connectSaved = null,
         Func<Task>? disconnect = null,
         Func<string>? databaseName = null,
         Action<string>? insertText = null,
@@ -190,16 +198,20 @@ internal sealed partial class SchemaTree
         _reactivateConnection = reactivateConnection;
         _snapshotResolver = snapshotResolver;
 
-        // TreeView 默认不可聚焦；工具窗激活与键盘导航都需要树本身能接焦点。
-        _view.Focusable = true;
+        _view = new SchemaListBox
+        {
+            Owner = this,
+            Background = Palette.Surface,
+            Focusable = true,
+            ItemsSource = _visibleRows,
+        };
+        _view.ItemTemplate = new FuncDataTemplate<SchemaNode>((node, _) => BuildRowContent(node), true);
         InitializeRowState();
 
-        // 双击挂在树这一层而不是每个节点上：TreeView 自己会吃掉节点上的按下事件，
-        // 逐节点订阅时灵时不灵；挂在这里从事件源往上找节点，稳定得多。
-        // handledEventsToo=true：节点模板先把双击标成已处理时，树上的处理器仍能收到，
-        // 否则双击落在文字等非图标元素上时冒泡到 _view 已经失效，表名双击打不开。
+        // 双击挂在列表这一层而不是每个行上：模板会吃掉节点上的按下事件，
+        // 逐行订阅时灵时不灵；挂在这里从事件源往上找行模型，稳定得多。
         _view.AddHandler(InputElement.DoubleTappedEvent, OnTreeDoubleTapped, RoutingStrategies.Bubble, true);
-        // TreeViewItem 模板会吃掉右键，只挂 ContextMenu 属性在实机上不弹；这里统一在树上接管。
+        // ListBoxItem 模板会吃掉右键，只挂 ContextMenu 属性在实机上不弹；这里统一在列表上接管。
         _view.AddHandler(Control.ContextRequestedEvent, OnTreeContextRequested, RoutingStrategies.Tunnel);
         _view.AddHandler(InputElement.PointerPressedEvent, OnTreePointerPressed, RoutingStrategies.Tunnel);
         _view.AddHandler(InputElement.PointerReleasedEvent, OnTreePointerReleased, RoutingStrategies.Tunnel);
@@ -212,60 +224,47 @@ internal sealed partial class SchemaTree
         };
     }
 
-    private TreeViewItem? _rightPressedItem;
     private readonly DispatcherTimer _typeSearchReset = new() { Interval = TimeSpan.FromSeconds(1.4) };
     private string _typeSearch = string.Empty;
 
     /// <summary>当前在树里选中的表/视图等对象；工具栏的 DDL、预览按钮靠它取目标。</summary>
     public ObjectRef? SelectedObject =>
-        _view.SelectedItem is TreeViewItem { Tag: ObjectRef reference } ? reference : null;
+        (_view.SelectedItem as SchemaNode)?.ObjectRef;
 
-    public TreeView View => _view;
+    /// <summary>列表宿主；外壳订阅选中变化、取选中项、设可见性与聚焦都走它。</summary>
+    public ListBox View => _view;
 
-    /// <summary>工具窗激活：把焦点交给树；有选中项时落到对应节点容器上。</summary>
+    /// <summary>工具窗激活：把焦点交给树；有选中项时落到对应行容器上。</summary>
     internal void FocusTree()
     {
         _view.Focus();
-        if (_view.SelectedItem is TreeViewItem item)
+        if (_view.SelectedItem is SchemaNode { RowContainer: { } item })
         {
             item.Focus();
         }
     }
 
-    /// <summary>IDE 缩放变化后，把现存节点的行高与字号按新系数重排；不重建数据。</summary>
+    /// <summary>IDE 缩放变化后，把现存行的行高与字号按新系数重排；不重建数据。</summary>
     internal void ApplyZoom()
     {
-        foreach (var root in _view.Items)
+        foreach (var node in _visibleRows)
         {
-            ApplyItemZoom(root as TreeViewItem);
+            ApplyNodeZoom(node);
         }
     }
 
-    private static void ApplyItemZoom(TreeViewItem? item)
+    private static void ApplyNodeZoom(SchemaNode node)
     {
-        if (item is null)
+        // TODO(idezoom): 现存行的 FluentIcon 宽高在构造时按系数烤定，这里只回排行高与字号；
+        // 若实测要求缩放后旧行图标同步变大，需先补 100% 基线图标尺寸依据，再按系数回改图标宽高。
+        if (node.RowContainer is { } item)
         {
-            return;
+            item.MinHeight = node.RowHeight;
         }
 
-        // TODO(idezoom): 现存节点的 FluentIcon 宽高在构造时按系数烤定，这里只回排行高与字号；
-        // 若实测要求缩放后旧节点图标同步变大，需先补 100% 基线图标尺寸依据，再按系数回改图标宽高。
-        item.MinHeight = UiScale.Apply(BaseRowHeight, ZoomPercent);
-        if (item.Header is Panel header)
+        if (node.LabelBlock is { } label)
         {
-            foreach (var child in header.Children)
-            {
-                if (child is TextBlock block)
-                {
-                    var baseSize = block.Tag as string == "tree-count" ? 11.0 : 13.0;
-                    block.FontSize = UiScale.Apply(baseSize, ZoomPercent);
-                }
-            }
-        }
-
-        foreach (var nested in item.Items)
-        {
-            ApplyItemZoom(nested as TreeViewItem);
+            label.FontSize = node.LabelFontSize;
         }
     }
 
@@ -274,14 +273,9 @@ internal sealed partial class SchemaTree
     {
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        foreach (var item in _view.Items)
+        foreach (var root in _roots)
         {
-            if (item is not TreeViewItem node)
-            {
-                continue;
-            }
-
-            foreach (var reference in Walk(node))
+            foreach (var reference in Walk(root))
             {
                 if (seen.Add(Key(reference)))
                 {
@@ -307,6 +301,22 @@ internal sealed partial class SchemaTree
             reference.Container + "\0" + reference.Kind + "\0" + reference.Name;
     }
 
+    private static IEnumerable<ObjectRef> Walk(SchemaNode node)
+    {
+        if (node.ObjectRef is { } reference)
+        {
+            yield return reference;
+        }
+
+        foreach (var child in node.Children)
+        {
+            foreach (var nested in Walk(child))
+            {
+                yield return nested;
+            }
+        }
+    }
+
     /// <summary>第一个可见容器，图表按它取表。</summary>
     public string CurrentContainer { get; private set; } = "public";
 
@@ -323,39 +333,35 @@ internal sealed partial class SchemaTree
     {
         var token = (text ?? string.Empty).Trim();
         FilterHitCount = 0;
-        foreach (var item in _view.Items)
+        foreach (var root in _roots)
         {
-            if (item is TreeViewItem root)
-            {
-                Visible(root, isRoot: true);
-            }
+            Visible(root, token, isRoot: true);
         }
 
+        RebuildVisible();
         return FilterHitCount;
 
-        bool Visible(TreeViewItem node, bool isRoot)
+        bool Visible(SchemaNode node, string filter, bool isRoot)
         {
-            var selfMatch = token.Length == 0
-                            || (Labels.TryGetValue(node, out var label)
-                                && NameMatcher.Matches(label, token));
+            var selfMatch = filter.Length == 0 || NameMatcher.Matches(node.Label, filter);
             var childMatch = false;
-            foreach (var child in node.Items)
+            foreach (var child in node.Children)
             {
-                if (child is TreeViewItem nested && Visible(nested, isRoot: false))
+                if (Visible(child, filter, isRoot: false))
                 {
                     childMatch = true;
                 }
             }
 
             var visible = isRoot || selfMatch || childMatch;
-            node.IsVisible = visible;
-            if (token.Length > 0 && selfMatch && !isRoot)
+            node.IsFilterVisible = visible;
+            if (filter.Length > 0 && selfMatch && !isRoot)
             {
                 FilterHitCount++;
             }
 
             // 只展开容器与分组：展开对象节点会去拉列，搜索时不该顺手打一堆结构查询
-            if (token.Length > 0 && !isRoot && (selfMatch || childMatch) && node.Tag is not ObjectRef)
+            if (filter.Length > 0 && !isRoot && (selfMatch || childMatch) && node.ObjectRef is null)
             {
                 node.IsExpanded = true;
             }
@@ -367,14 +373,26 @@ internal sealed partial class SchemaTree
     /// <summary>停用 / 恢复数据源行的灰显：配置保留，只是节点变灰、状态点置灰。</summary>
     public void SetRowGrayed(string connectionName, bool grayed)
     {
-        if (!_connectionRows.TryGetValue(connectionName, out var row))
+        if (!_connectionRows.TryGetValue(connectionName, out var node))
         {
             return;
         }
 
-        row.Label.Foreground = grayed ? Palette.Faint : Palette.Muted;
-        row.Dot.Background = grayed ? Palette.Faint : Palette.Faint;
-        ToolTip.SetTip(row.Node, connectionName + (grayed ? " · 已停用" : string.Empty));
+        node.Grayed = grayed;
+        if (node.LabelBlock is { } label)
+        {
+            label.Foreground = grayed ? Palette.Faint : Palette.Muted;
+        }
+
+        if (node.StateDot is { } dot)
+        {
+            dot.Background = Palette.Faint;
+        }
+
+        if (node.RowContainer is { } row)
+        {
+            ToolTip.SetTip(row, connectionName + (grayed ? " · 已停用" : string.Empty));
+        }
     }
 
     /// <summary>树重建后按停用名单重新灰显对应数据源行。</summary>
@@ -386,8 +404,409 @@ internal sealed partial class SchemaTree
         }
     }
 
-    /// <summary>节点的显示名，过滤时按它匹配。</summary>
-    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<TreeViewItem, string> Labels = new();
+    /// <summary>把模型树按当前展开态拍平到可见行集合；只对这份集合 realize 行控件。</summary>
+    private void RebuildVisible()
+    {
+        _visibleRows.Clear();
+        foreach (var root in _roots)
+        {
+            AppendVisible(root);
+        }
+    }
 
-    private sealed record ConnectionRow(TreeViewItem Node, Border Dot, TextBlock Label);
+    private void AppendVisible(SchemaNode node)
+    {
+        if (!node.IsFilterVisible)
+        {
+            return;
+        }
+
+        _visibleRows.Add(node);
+        if (!node.IsExpanded)
+        {
+            return;
+        }
+
+        foreach (var child in node.Children)
+        {
+            AppendVisible(child);
+        }
+    }
+
+    private static IBrush RowTextBrush(SchemaNode node) => node.Kind switch
+    {
+        SchemaNodeKind.SavedConnection => node.Grayed ? Palette.Faint : Palette.Muted,
+        SchemaNodeKind.Container or SchemaNodeKind.Group => Palette.Muted,
+        SchemaNodeKind.Database => Palette.TextStrong,
+        SchemaNodeKind.Object => Palette.Text,
+        SchemaNodeKind.Placeholder => Palette.Faint,
+        _ => Palette.Muted,
+    };
+
+    private static IBrush RowIconBrush(SchemaNode node) => node.Kind switch
+    {
+        SchemaNodeKind.Group => Palette.Muted,
+        SchemaNodeKind.Placeholder => Palette.Faint,
+        _ => Palette.Muted,
+    };
+
+    /// <summary>构造一行内容：缩进按层级算，箭头槽位 / 图标 / 标签 / 计数 / 标记点 / 选中条各归其位。</summary>
+    private Control BuildRowContent(SchemaNode node)
+    {
+        var header = new Avalonia.Controls.Grid
+        {
+            Margin = new Thickness(node.Level * IndentPerLevel, 0, 0, 0),
+            ColumnDefinitions = new ColumnDefinitions
+            {
+                new ColumnDefinition(GridLength.Auto),
+                new ColumnDefinition(GridLength.Star),
+            },
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+
+        var chevronPath = new Avalonia.Controls.Shapes.Path
+        {
+            Fill = Palette.Muted,
+            Stretch = Stretch.Uniform,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            Data = ChevronGeometry(node.IsExpanded),
+        };
+        var chevron = new ToggleButton
+        {
+            Name = "PART_ExpandCollapseChevron",
+            Width = 12,
+            Height = 12,
+            IsVisible = node.HasChildren,
+            IsChecked = node.IsExpanded,
+            Focusable = false,
+            Margin = new Thickness(0),
+            Content = chevronPath,
+        };
+        chevron.IsCheckedChanged += (_, _) => chevronPath.Data = ChevronGeometry(chevron.IsChecked == true);
+        chevron.Click += (_, _) => _ = ToggleNodeAsync(node);
+
+        var chevronContainer = new Panel
+        {
+            Margin = new Thickness(12, 0, 10, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Children = { chevron },
+        };
+
+        var presenter = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = Tokens.IconTextGap,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+
+        var iconBox = UiScale.Apply(Tokens.IconSize, ZoomPercent);
+        if (node.Glyph is { } glyph)
+        {
+            var glyphSlot = new Panel
+            {
+                Width = iconBox,
+                Height = iconBox,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            DetachFromParent(glyph);
+            glyphSlot.Children.Add(glyph);
+            if (node.Kind == SchemaNodeKind.SavedConnection)
+            {
+                node.StateDot ??= new Border
+                {
+                    Width = 7,
+                    Height = 7,
+                    CornerRadius = new CornerRadius(Tokens.RadiusBrand),
+                    Background = Palette.Faint,
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    VerticalAlignment = VerticalAlignment.Bottom,
+                };
+                DetachFromParent(node.StateDot);
+                glyphSlot.Children.Add(node.StateDot);
+            }
+
+            presenter.Children.Add(glyphSlot);
+        }
+        else if (node.IconName is { } iconName)
+        {
+            presenter.Children.Add(Icons.View(iconName, iconBox, RowIconBrush(node)));
+        }
+
+        if (node.ColorDot is { } colorDot)
+        {
+            DetachFromParent(colorDot);
+            presenter.Children.Add(colorDot);
+        }
+
+        var label = new TextBlock
+        {
+            Tag = "tree-label",
+            Text = node.Label,
+            FontSize = node.LabelFontSize,
+            FontWeight = node.Bold ? FontWeight.SemiBold : FontWeight.Normal,
+            Foreground = RowTextBrush(node),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        node.LabelBlock = label;
+        presenter.Children.Add(label);
+
+        if (node.Count is { } countText)
+        {
+            var countBlock = new Border
+            {
+                CornerRadius = new CornerRadius(Tokens.Radius),
+                Padding = new Thickness(Tokens.Space2, 0, Tokens.Space2, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            var countTextBlock = new TextBlock
+            {
+                Tag = "tree-count",
+                Text = countText,
+                FontSize = UiScale.Apply(11, ZoomPercent),
+                Foreground = Palette.Muted,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            countBlock.Child = countTextBlock;
+            presenter.Children.Add(countBlock);
+        }
+
+        if (node.Kind == SchemaNodeKind.SavedConnection)
+        {
+            var badge = new Button
+            {
+                Padding = new Thickness(Tokens.Space2, 0, Tokens.Space2, 0),
+                IsVisible = false,
+            };
+            var badgeText = new TextBlock
+            {
+                Tag = "tree-badge",
+                FontSize = UiScale.Apply(11, ZoomPercent),
+                Foreground = Palette.Muted,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            badge.Content = badgeText;
+            badge.Click += (_, _) => OnFilterBadgeClick(node);
+            node.FilterBadgeButton = badge;
+            node.FilterBadgeText = badgeText;
+            presenter.Children.Add(badge);
+        }
+
+        Avalonia.Controls.Grid.SetColumn(chevronContainer, 0);
+        Avalonia.Controls.Grid.SetColumn(presenter, 1);
+        header.Children.Add(chevronContainer);
+        header.Children.Add(presenter);
+
+        var bar = new Border
+        {
+            Width = 3,
+            Background = Palette.Accent,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            VerticalAlignment = VerticalAlignment.Stretch,
+            IsHitTestVisible = false,
+            IsVisible = false,
+        };
+        node.SelectionBar = bar;
+
+        var root = new Avalonia.Controls.Grid
+        {
+            Background = Brushes.Transparent,
+            Children = { bar, header },
+        };
+        ToolTip.SetTip(root, node.Tip);
+        return root;
+    }
+
+    /// <summary>三角方向几何：收起朝右，展开朝下，口径对齐 Fluent TreeViewItem 箭头路径。</summary>
+    private static Geometry ChevronGeometry(bool expanded) =>
+        StreamGeometry.Parse(expanded
+            ? "M0,1 L10,10 20,1 19,0 10,8 1,0 Z"
+            : "M 1,0 10,10 l -9,10 -1,-1 L 8,10 -0,1 Z");
+
+    /// <summary>把控件从当前视觉父级摘除；虚拟化行回收重建时避免把已父化控件重复挂进面板。</summary>
+    private static void DetachFromParent(Control control)
+    {
+        if (control.GetVisualParent() is Panel panel)
+        {
+            panel.Children.Remove(control);
+        }
+    }
+
+    /// <summary>筛选徽标点击：交给外壳打开对应数据源的筛选对话框。</summary>
+    private void OnFilterBadgeClick(SchemaNode node)
+    {
+        if (node.Saved is { } saved)
+        {
+            _chooseSchemas?.Invoke(saved);
+        }
+    }
+
+    /// <summary>虚拟化列表容器：行 realize / 回收时挂接与清出行态引用。</summary>
+    private sealed class SchemaListBox : ListBox
+    {
+        public required SchemaTree Owner { get; init; }
+
+        // 子类不另起样式键：沿用 ListBox 的 Fluent 模板与虚拟化面板，避免主题按派生类型查找落空。
+        protected override Type StyleKeyOverride => typeof(ListBox);
+
+        protected override void PrepareContainerForItemOverride(Control container, object? item, int index)
+        {
+            base.PrepareContainerForItemOverride(container, item, index);
+            if (container is ListBoxItem listItem && item is SchemaNode node)
+            {
+                Owner.AttachRowState(listItem, node);
+            }
+        }
+
+        protected override void ClearContainerForItemOverride(Control container)
+        {
+            if (container is ListBoxItem listItem && listItem.DataContext is SchemaNode node)
+            {
+                Owner.DetachRowState(listItem, node);
+            }
+
+            base.ClearContainerForItemOverride(container);
+        }
+    }
+}
+
+/// <summary>结构树一行的层级类型；拍平到虚拟化列表后，缩进与是否展开三角都由它推导。</summary>
+internal enum SchemaNodeKind
+{
+    SavedConnection,
+    Database,
+    Container,
+    Group,
+    Object,
+    Column,
+    Key,
+    ForeignKey,
+    Index,
+    Role,
+    Placeholder,
+}
+
+/// <summary>
+/// 结构树的非可视行模型：容器 / 分组 / 对象 / 子节点统一拍成一行，
+/// 展开折叠只改这份模型的可见集合，列表只对 realize 出来的行建控件。
+/// </summary>
+internal sealed class SchemaNode
+{
+    public SchemaNode(
+        SchemaNodeKind kind,
+        string label,
+        string? iconName = null,
+        Control? glyph = null,
+        string? count = null,
+        string? tip = null,
+        bool bold = false)
+    {
+        Kind = kind;
+        Label = label;
+        IconName = iconName;
+        Glyph = glyph;
+        Count = count;
+        Tip = tip ?? label;
+        Bold = bold;
+    }
+
+    /// <summary>行层级类型。</summary>
+    public SchemaNodeKind Kind { get; }
+
+    /// <summary>显示名。</summary>
+    public string Label { get; }
+
+    /// <summary>图标语义名；<see cref="Glyph"/> 优先时忽略。</summary>
+    public string? IconName { get; }
+
+    /// <summary>连接品牌字形（已构造好的控件），用于数据源行。</summary>
+    public Control? Glyph { get; }
+
+    /// <summary>计数徽标文本，为空不画。</summary>
+    public string? Count { get; }
+
+    /// <summary>行提示。</summary>
+    public string Tip { get; }
+
+    /// <summary>是否加粗。</summary>
+    public bool Bold { get; }
+
+    /// <summary>对象身份；对象行回读选中态靠它。</summary>
+    public ObjectRef? ObjectRef { get; set; }
+
+    /// <summary>模式身份；容器行使用。</summary>
+    public SchemaRef? SchemaRef { get; set; }
+
+    /// <summary>类型分组身份；分组行使用。</summary>
+    public SchemaGroupRef? GroupRef { get; set; }
+
+    /// <summary>已保存连接身份；数据源行使用。</summary>
+    public SavedConnection? Saved { get; set; }
+
+    /// <summary>容器信息；容器行使用。</summary>
+    public ContainerInfo? Container { get; set; }
+
+    /// <summary>父节点；根节点为 <see langword="null"/>。</summary>
+    public SchemaNode? Parent { get; set; }
+
+    /// <summary>子节点；按需加载前为空。</summary>
+    public List<SchemaNode> Children { get; } = new();
+
+    /// <summary>当前是否展开。</summary>
+    public bool IsExpanded { get; set; }
+
+    /// <summary>子节点是否已经加载过。</summary>
+    public bool IsLoaded { get; set; }
+
+    /// <summary>过滤后是否可见；空过滤时恒为真。</summary>
+    public bool IsFilterVisible { get; set; } = true;
+
+    /// <summary>展开时触发的按需加载器；为空表示叶子行。</summary>
+    public Func<Task>? ChildrenLoader { get; set; }
+
+    /// <summary>失败行的重试动作；为空表示普通行。</summary>
+    public Action? Retry { get; set; }
+
+    /// <summary>是否可展开：连接 / 库 / 容器 / 分组 / 对象 / 角色行有子层。</summary>
+    public bool HasChildren => Kind is
+        SchemaNodeKind.SavedConnection or SchemaNodeKind.Database or SchemaNodeKind.Container
+        or SchemaNodeKind.Group or SchemaNodeKind.Object or SchemaNodeKind.Role;
+
+    // --- 行模板物化后回填的控件引用，供状态回写，不参与模型等价性判断。 ---
+
+    /// <summary> realize 出来的列表项容器。</summary>
+    public ListBoxItem? RowContainer { get; set; }
+
+    /// <summary>数据源状态点。</summary>
+    public Border? StateDot { get; set; }
+
+    /// <summary>标签文本块。</summary>
+    public TextBlock? LabelBlock { get; set; }
+
+    /// <summary>数据源筛选徽标按钮。</summary>
+    public Button? FilterBadgeButton { get; set; }
+
+    /// <summary>筛选徽标文本。</summary>
+    public TextBlock? FilterBadgeText { get; set; }
+
+    /// <summary>对象标记色圆点。</summary>
+    public Border? ColorDot { get; set; }
+
+    /// <summary>左缘选中高亮条（3px）。</summary>
+    public Border? SelectionBar { get; set; }
+
+    /// <summary>该行右键菜单（壳 + Opening 一次性填充）。</summary>
+    public ContextMenu? Menu { get; set; }
+
+    /// <summary>停用 / 恢复数据源行的灰显态。</summary>
+    public bool Grayed { get; set; }
+
+    /// <summary>层级深度，根为 0。</summary>
+    public int Level => Parent?.Level + 1 ?? 0;
+
+    /// <summary>当前缩放下的行高（DIP）。</summary>
+    public double RowHeight => UiScale.Apply(SchemaTree.BaseRowHeight, SchemaTree.ZoomPercent);
+
+    /// <summary>当前缩放下的标签字号。</summary>
+    public double LabelFontSize => UiScale.Apply(13, SchemaTree.ZoomPercent);
 }

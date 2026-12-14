@@ -38,9 +38,9 @@ internal static class TreeStatesSelfCheck
         var row1 = tree.DebugNodeForTest("users");
         var row2 = tree.DebugNodeForTest("orders");
         var row3 = tree.DebugNodeForTest("logs");
-        tree.View.Items.Add(row1);
-        tree.View.Items.Add(row2);
-        tree.View.Items.Add(row3);
+        tree.AddRowForTest(row1);
+        tree.AddRowForTest(row2);
+        tree.AddRowForTest(row3);
 
         var shell = new Window { Content = tree.View, Width = PanelWidth, Height = PanelHeight };
         shell.Show();
@@ -50,7 +50,7 @@ internal static class TreeStatesSelfCheck
         Dispatcher.UIThread.RunJobs();
 
         // 态 A：选中且树持有焦点。
-        row1.IsSelected = true;
+        tree.SetSelectedForTest(row1);
         tree.RowStateSetFocusedForTest(true);
         Dispatcher.UIThread.RunJobs();
         var focusedHex = Hex(tree.RowStateBrushForTest(row1));
@@ -65,7 +65,7 @@ internal static class TreeStatesSelfCheck
         Save(shell, unfocusedPath);
 
         // 态 C：未选中，悬停第三行。
-        row1.IsSelected = false;
+        tree.SetSelectedForTest(null);
         tree.RowStateSetHoverForTest(row3);
         Dispatcher.UIThread.RunJobs();
         var hoverHex = Hex(tree.RowStateBrushForTest(row3));
@@ -76,7 +76,7 @@ internal static class TreeStatesSelfCheck
         await File.WriteAllLinesAsync(detail, new[]
         {
             "tree-states #26 三态取证（深色口径）",
-            $"rowMinHeight={row1.MinHeight.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}",
+            $"rowMinHeight={row1.RowHeight.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)}",
             $"focusedSelected brush={focusedHex} png={Path.GetFileName(focusedPath)}",
             $"unfocusedSelected brush={unfocusedHex} png={Path.GetFileName(unfocusedPath)}",
             $"hover brush={hoverHex} png={Path.GetFileName(hoverPath)}",

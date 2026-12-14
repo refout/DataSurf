@@ -34,8 +34,8 @@ public sealed class TreeFilterCompletionHeadlessTests
             foreach (var reference in objects)
             {
                 var node = Tree.DebugNodeForTest(reference.Name);
-                node.Tag = reference;
-                Tree.View.Items.Add(node);
+                node.ObjectRef = reference;
+                Tree.AddRowForTest(node);
             }
 
             Box = new FilterCompletionBox("filter");

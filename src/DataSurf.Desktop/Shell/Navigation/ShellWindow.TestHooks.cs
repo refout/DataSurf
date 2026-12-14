@@ -525,7 +525,7 @@ internal sealed partial class ShellWindow
         }
 
         var node = _tree.FindFirstObjectNode();
-        if (node?.ContextMenu is not { } menu)
+        if (node?.Menu is not { } menu)
         {
             Console.WriteLine("TREE_MENU node=none");
             return;
@@ -536,7 +536,7 @@ internal sealed partial class ShellWindow
 
         if (EnvSwitches.UiTreeSelect)
         {
-            if (node.Tag is ObjectRef reference)
+            if (node.ObjectRef is { } reference)
             {
                 GenerateSelect(reference);
             }
@@ -544,7 +544,7 @@ internal sealed partial class ShellWindow
             return;
         }
 
-        menu.Open(node);
+        menu.Open(node.RowContainer);
     }
 
     /// <summary>自检用：整棵树展开，等下层的异步加载完成再截图。</summary>

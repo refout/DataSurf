@@ -69,9 +69,9 @@ internal static class LightThemeEvidenceSelfCheck
         var row1 = tree.DebugNodeForTest("users");
         var row2 = tree.DebugNodeForTest("orders");
         var row3 = tree.DebugNodeForTest("logs");
-        tree.View.Items.Add(row1);
-        tree.View.Items.Add(row2);
-        tree.View.Items.Add(row3);
+        tree.AddRowForTest(row1);
+        tree.AddRowForTest(row2);
+        tree.AddRowForTest(row3);
 
         var host = new Window
         {
@@ -100,7 +100,7 @@ internal static class LightThemeEvidenceSelfCheck
         Dispatcher.UIThread.RunJobs();
 
         // 树态 A：选中且树持有焦点。
-        row1.IsSelected = true;
+        tree.SetSelectedForTest(row1);
         tree.RowStateSetFocusedForTest(true);
         Dispatcher.UIThread.RunJobs();
         var focusedBrush = BrushHex(tree.RowStateBrushForTest(row1));
@@ -113,7 +113,7 @@ internal static class LightThemeEvidenceSelfCheck
         await RenderWindowAsync(host, IO.Path.Combine(dir, "tree-unfocused.png"));
 
         // 树态 C：未选中，悬停第三行。
-        row1.IsSelected = false;
+        tree.SetSelectedForTest(null);
         tree.RowStateSetHoverForTest(row3);
         Dispatcher.UIThread.RunJobs();
         var hoverBrush = BrushHex(tree.RowStateBrushForTest(row3));
@@ -162,10 +162,10 @@ internal static class LightThemeEvidenceSelfCheck
             "overlay.shadow.color=" + ColorText(shadow.Color),
 
             // 树三态实例回读（focused / unfocused 落在 row1，hover 落在 row3）。
-            string.Format(CultureInfo.InvariantCulture, "tree.row1.bounds={0}", Bounds(host, row1)),
-            string.Format(CultureInfo.InvariantCulture, "tree.row1.rel={0}", RelBounds(host, row1)),
-            string.Format(CultureInfo.InvariantCulture, "tree.row3.bounds={0}", Bounds(host, row3)),
-            string.Format(CultureInfo.InvariantCulture, "tree.row3.rel={0}", RelBounds(host, row3)),
+            string.Format(CultureInfo.InvariantCulture, "tree.row1.bounds={0}", Bounds(host, row1.RowContainer)),
+            string.Format(CultureInfo.InvariantCulture, "tree.row1.rel={0}", RelBounds(host, row1.RowContainer)),
+            string.Format(CultureInfo.InvariantCulture, "tree.row3.bounds={0}", Bounds(host, row3.RowContainer)),
+            string.Format(CultureInfo.InvariantCulture, "tree.row3.rel={0}", RelBounds(host, row3.RowContainer)),
             "tree.focused.brush=" + focusedBrush,
             "tree.unfocused.brush=" + unfocusedBrush,
             "tree.hover.brush=" + hoverBrush,

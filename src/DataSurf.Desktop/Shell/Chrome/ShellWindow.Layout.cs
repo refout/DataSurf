@@ -676,9 +676,10 @@ internal sealed partial class ShellWindow
         DockPanel.SetDock(filterRow, Dock.Top);
         panel.Children.Add(filterRow);
 
-        var scroll = new ScrollViewer { Content = _tree.View, Padding = new Thickness(0, 0, 0, Tokens.GroupGap) };
+        // ListBox 自带滚动视口；不再套外层 ScrollViewer，避免视口高度无界导致虚拟化面板 realize 不到行。
+        var treeHost = _tree.View;
         var emptyState = BuildEmptyStatePanel();
-        var leftHost = new AvaloniaGrid { Children = { scroll, emptyState } };
+        var leftHost = new AvaloniaGrid { Children = { treeHost, emptyState } };
         panel.Children.Add(leftHost);
         RefreshEmptyStateVisibility();
 

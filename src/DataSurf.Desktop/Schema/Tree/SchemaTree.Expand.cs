@@ -3,79 +3,53 @@ using Avalonia.Threading;
 using DataSurf.Abstractions;
 
 namespace DataSurf.Desktop.Schema.Tree;
+
 /// <summary>
 /// 展开、收起与重读元数据：定位展开、全展/全收、子节点缓存丢弃与对象列刷新。
+/// 展开折叠只改模型的展开态与可见集合，不增删嵌套控件。
 /// </summary>
 internal sealed partial class SchemaTree
 {
-
     /// <summary>全部折叠到连接层，对应 DataGrip 工具栏的折叠按钮。</summary>
     public void CollapseAll()
     {
-        foreach (var item in _view.Items.OfType<TreeViewItem>())
+        foreach (var root in _roots)
         {
-            item.IsExpanded = false;
-        }
-    }
-
-    private static IEnumerable<ObjectRef> Walk(TreeViewItem node)
-    {
-        if (node.Tag is ObjectRef reference)
-        {
-            yield return reference;
+            SetNodeExpanded(root, false);
         }
 
-        foreach (var child in node.Items)
-        {
-            if (child is not TreeViewItem nested)
-            {
-                continue;
-            }
-
-            foreach (var found in Walk(nested))
-            {
-                yield return found;
-            }
-        }
+        RebuildVisible();
     }
 
     /// <summary>展开到某个对象并选中它；智能体要求聚焦时走这里。</summary>
     internal async Task<bool> RevealAsync(string schema, string table)
     {
-        TreeViewItem? containerNode = null;
-        foreach (var root in _view.Items)
+        SchemaNode? containerNode = null;
+        foreach (var root in _roots)
         {
-            if (root is TreeViewItem parent)
+            containerNode = FindContainer(root, 0);
+            if (containerNode is not null)
             {
-                containerNode = FindContainer(parent, 0);
-                if (containerNode is not null)
-                {
-                    break;
-                }
+                break;
             }
         }
 
-        TreeViewItem? FindContainer(TreeViewItem node, int depth)
+        SchemaNode? FindContainer(SchemaNode node, int depth)
         {
             if (depth > 3)
             {
                 return null;
             }
 
-            foreach (var child in node.Items)
+            foreach (var child in node.Children)
             {
-                if (child is not TreeViewItem candidate)
+                if (child.SchemaRef is { } schemaRef
+                    && schemaRef.Name.Equals(schema, StringComparison.OrdinalIgnoreCase))
                 {
-                    continue;
+                    return child;
                 }
 
-                if (Labels.TryGetValue(candidate, out var label)
-                    && label.Equals(schema, StringComparison.OrdinalIgnoreCase))
-                {
-                    return candidate;
-                }
-
-                if (FindContainer(candidate, depth + 1) is { } nested)
+                if (FindContainer(child, depth + 1) is { } nested)
                 {
                     return nested;
                 }
@@ -90,17 +64,21 @@ internal sealed partial class SchemaTree
         }
 
         containerNode.IsExpanded = true;
+        RebuildVisible();
+
         for (var attempt = 0; attempt < 25; attempt++)
         {
-            if (Find(containerNode, table, new List<TreeViewItem>()) is { } path)
+            if (Find(containerNode, table, new List<SchemaNode>()) is { } path)
             {
                 foreach (var ancestor in path)
                 {
                     ancestor.IsExpanded = true;
                 }
 
-                path[^1].IsSelected = true;
-                path[^1].BringIntoView();
+                var target = path[^1];
+                RebuildVisible();
+                _view.SelectedItem = target;
+                target.RowContainer?.BringIntoView();
                 return true;
             }
 
@@ -110,22 +88,17 @@ internal sealed partial class SchemaTree
         return false;
 
         // 把命中节点的祖先链一起带出来，逐层展开才看得见；分组节点先展开，等对象节点挂上来再找。
-        static List<TreeViewItem>? Find(TreeViewItem node, string name, List<TreeViewItem> trail)
+        static List<SchemaNode>? Find(SchemaNode node, string name, List<SchemaNode> trail)
         {
-            foreach (var child in node.Items)
+            foreach (var candidate in node.Children)
             {
-                if (child is not TreeViewItem candidate)
-                {
-                    continue;
-                }
-
-                if (candidate.Tag is ObjectRef reference
+                if (candidate.ObjectRef is { } reference
                     && reference.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
                 {
-                    return new List<TreeViewItem>(trail) { candidate };
+                    return new List<SchemaNode>(trail) { candidate };
                 }
 
-                if (candidate.Tag is SchemaGroupRef)
+                if (candidate.GroupRef is not null)
                 {
                     candidate.IsExpanded = true;
                 }
@@ -146,13 +119,12 @@ internal sealed partial class SchemaTree
     /// <summary>全展开会触发各层的按需加载，收起只改可见状态，不丢已加载的节点。</summary>
     public void SetExpanded(bool expand)
     {
-        foreach (var item in _view.Items)
+        foreach (var root in _roots)
         {
-            if (item is TreeViewItem node)
-            {
-                Walk(node);
-            }
+            SetNodeExpanded(root, expand);
         }
+
+        RebuildVisible();
 
         // 按需层是异步挂上来的：同步遍历看不到后补的分组与对象节点；展开时稍后再扫一遍，
         // 把新出现的层逐级展开，重复到没有新节点可展开为止，保证"全部展开"真的展开到对象层。
@@ -160,32 +132,30 @@ internal sealed partial class SchemaTree
         {
             Dispatcher.UIThread.Post(ExpandAsyncLayers, DispatcherPriority.Loaded);
         }
+    }
 
-        void Walk(TreeViewItem node)
+    private static void SetNodeExpanded(SchemaNode node, bool expand)
+    {
+        node.IsExpanded = expand;
+        foreach (var child in node.Children)
         {
-            node.IsExpanded = expand;
-            foreach (var child in node.Items)
-            {
-                if (child is TreeViewItem nested)
-                {
-                    Walk(nested);
-                }
-            }
+            SetNodeExpanded(child, expand);
         }
     }
 
-    /// <summary>异步补齐按需层的展开：分组/对象节点随 Expanded 回调挂上，逐轮扫到新节点就展开。</summary>
+    /// <summary>异步补齐按需层的展开：分组/对象节点随加载器挂上，逐轮扫到新节点就展开。</summary>
     private async void ExpandAsyncLayers()
     {
         for (var pass = 0; pass < 10; pass++)
         {
-            var expandedAny = false;
-            foreach (var root in _view.Items.OfType<TreeViewItem>())
+            var loadedAny = false;
+            foreach (var root in _roots)
             {
-                expandedAny |= ExpandPass(root);
+                loadedAny |= await ExpandPass(root);
             }
 
-            if (!expandedAny)
+            RebuildVisible();
+            if (!loadedAny)
             {
                 return;
             }
@@ -193,18 +163,19 @@ internal sealed partial class SchemaTree
             await Task.Delay(120);
         }
 
-        bool ExpandPass(TreeViewItem node)
+        async Task<bool> ExpandPass(SchemaNode node)
         {
             var changed = false;
-            foreach (var child in node.Items.OfType<TreeViewItem>())
+            if (node.HasChildren && !node.IsLoaded && node.ChildrenLoader is { } loader)
             {
-                if (!child.IsExpanded)
-                {
-                    child.IsExpanded = true;
-                    changed = true;
-                }
+                await SafeRunLoaderAsync(node, loader);
+                changed = true;
+            }
 
-                changed |= ExpandPass(child);
+            node.IsExpanded = true;
+            foreach (var child in node.Children)
+            {
+                changed |= await ExpandPass(child);
             }
 
             return changed;
@@ -214,7 +185,7 @@ internal sealed partial class SchemaTree
     /// <summary>丢掉树里已加载的子节点与本地筛选，再从服务器重读元数据；对应强制刷新。</summary>
     public async Task ForceRefreshAsync()
     {
-        DiscardChildrenCache(_view.Items);
+        DiscardChildrenCache(_roots);
         InvalidateObjectCache();
         ApplyFilter(string.Empty);
         if (_reload is not null)
@@ -234,69 +205,59 @@ internal sealed partial class SchemaTree
         return columns.Count;
     }
 
-    private static void DiscardChildrenCache(IEnumerable<object?> items)
+    private static void DiscardChildrenCache(IEnumerable<SchemaNode> items)
     {
-        foreach (var entry in items)
+        foreach (var node in items)
         {
-            if (entry is not TreeViewItem node)
+            if (node.ObjectRef is not null)
             {
+                node.Children.Clear();
                 continue;
             }
 
-            if (node.Tag is ObjectRef)
-            {
-                node.Items.Clear();
-                continue;
-            }
-
-            DiscardChildrenCache(node.Items);
+            DiscardChildrenCache(node.Children);
         }
     }
 
     /// <summary>展开目标对象节点并把“列”分组一并展开；子节点按需异步加载，最多等 3 秒。</summary>
     internal async Task<bool> ExpandColumnsAsync(ObjectRef reference)
     {
-        var node = FindNode(_view.Items, reference);
+        var node = FindNode(_roots, reference);
         if (node is null)
         {
             return false;
         }
 
         node.IsExpanded = true;
+        RebuildVisible();
         for (var attempt = 0; attempt < 25; attempt++)
         {
             await Task.Delay(120);
-            var loading = node.Items.OfType<TreeViewItem>()
-                .Any(child => Labels.TryGetValue(child, out var label) && label == "载入中…");
-            if (node.Items.Count > 0 && !loading)
+            var loading = node.Children.Any(static child =>
+                child.Kind == SchemaNodeKind.Placeholder && child.Label == "载入中…");
+            if (node.Children.Count > 0 && !loading)
             {
                 break;
             }
         }
 
-        foreach (var child in node.Items)
+        foreach (var child in node.Children)
         {
-            if (child is TreeViewItem group
-                && Labels.TryGetValue(group, out var label)
-                && label == "列")
+            if (child.Label == "列")
             {
-                group.IsExpanded = true;
+                child.IsExpanded = true;
             }
         }
 
+        RebuildVisible();
         return true;
     }
 
-    private TreeViewItem? FindNode(IEnumerable<object?> items, ObjectRef reference)
+    private static SchemaNode? FindNode(IEnumerable<SchemaNode> items, ObjectRef reference)
     {
-        foreach (var entry in items)
+        foreach (var node in items)
         {
-            if (entry is not TreeViewItem node)
-            {
-                continue;
-            }
-
-            if (node.Tag is ObjectRef found
+            if (node.ObjectRef is { } found
                 && found.Container == reference.Container
                 && found.Name == reference.Name
                 && found.Kind == reference.Kind)
@@ -304,7 +265,7 @@ internal sealed partial class SchemaTree
                 return node;
             }
 
-            var nested = FindNode(node.Items, reference);
+            var nested = FindNode(node.Children, reference);
             if (nested is not null)
             {
                 return nested;
@@ -312,5 +273,39 @@ internal sealed partial class SchemaTree
         }
 
         return null;
+    }
+
+    /// <summary>行三角点击：未加载先跑加载器，已加载则切展开态；加载异常就地收住并挂重试行。</summary>
+    private async Task ToggleNodeAsync(SchemaNode node)
+    {
+        if (!node.HasChildren)
+        {
+            return;
+        }
+
+        if (!node.IsLoaded && node.ChildrenLoader is { } loader)
+        {
+            node.IsExpanded = true;
+            await SafeRunLoaderAsync(node, loader);
+            RebuildVisible();
+            return;
+        }
+
+        node.IsExpanded = !node.IsExpanded;
+        RebuildVisible();
+    }
+
+    private async Task SafeRunLoaderAsync(SchemaNode node, Func<Task> loader)
+    {
+        try
+        {
+            await loader();
+            node.IsLoaded = true;
+        }
+        catch (Exception ex)
+        {
+            node.Children.Clear();
+            node.Children.Add(FailureNode(node, Describe(ex), () => SafeRunLoaderAsync(node, loader)));
+        }
     }
 }

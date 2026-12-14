@@ -16,7 +16,7 @@
 
 1. **网格单元格字号已由 `GridFontSize` 独占**：字段默认 12（`UiSettings.cs:60`）；构造期落到静态口径 `ResultGridView.CellFontSize = _settings.GridFontSize`（`ShellWindow.cs:421`），`ApplySettings()` 重放（`ShellWindow.Tree.cs:78`）。UiFontSize 再作用于网格即重复旋钮。
 2. **编辑器字号已由 `EditorFontSize` 独占**：字段默认 13（`UiSettings.cs:102`）；`ApplySettings()` 写 `_editor.FontSize = _settings.EditorFontSize`（`ShellWindow.Tree.cs:101`）。
-3. **外壳 / 结构树 / 徽标字号固定在 token 三档体系**：`Tokens.cs:9-11` 仅 `FontTiny=11`、`FontSmall=12`、`FontBase=13`；结构树标签 `UiScale.Apply(13, ZoomPercent)`、计数 `Apply(11, ZoomPercent)`（`SchemaTree.Nodes.cs:884,897`），筛选徽标、失败行、重试按钮固定 12（`:460,804,814`）。ZoomPercent 裁定已把「外壳与对话框字号固定」锁为设计约束（`docs/zoom-percent-wiring.md:7,13,20`），UiFontSize 的自然落点（外壳 chrome / 导航文字）在这条边界之外。
+3. **外壳 / 结构树 / 徽标字号固定在 token 三档体系**：`Tokens.cs:9-11` 仅 `FontTiny=11`、`FontSmall=12`、`FontBase=13`；结构树标签 `UiScale.Apply(13, ZoomPercent)`、计数 `Apply(11, ZoomPercent)`（`SchemaTree.cs:811,566`），筛选徽标、失败行、重试按钮固定 12（`:460,804,814`）。ZoomPercent 裁定已把「外壳与对话框字号固定」锁为设计约束（`docs/zoom-percent-wiring.md:7,13,20`），UiFontSize 的自然落点（外壳 chrome / 导航文字）在这条边界之外。
 4. **token 体系不允许体系外字号，且字号与行高是一套比例**：`docs/ui-tokens.md:38` 字号允许值仅 11 / 12 / 13；`:54` 写明字号与高度配套、单独改字号会立刻失衡。`UiFontSize` 下拉档位为 10 / 11 / 12 / 13 / 14 / 16，含体系外值；结构树行高固定 `BaseRowHeight=24`（`SchemaTree.cs:40`），不随字号档位联动，放大字号只会挤在固定行高里。
 5. **计划口径把两者分列**：`docs/ui-parity-plan.md:20` Appearance 含「界面字号」，`:23` Data Editor 含「网格字体」，本就是两个独立设置项；网格字体已有专用旋钮，界面字号在现有 token 边界内没有第二处可落的目标。
 
