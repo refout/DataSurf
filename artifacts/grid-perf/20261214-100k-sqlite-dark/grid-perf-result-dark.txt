@@ -1,0 +1,1 @@
+﻿GRIDPERF provider=sqlite rows=100000 expected=100000 sql_rows=100000 sql_ms=207.9 fps_p50=43.7 fps_p95=30.3 scroll_ms=1305 first_ms=615 containers=10 heap_delta_mb=63.4 ws_mb=349.9 ws_peak_mb=355.1 steps=60

@@ -30,6 +30,9 @@ internal static class GridPerfRunner
         "Host=" + ProbeHost + ";Port=" + ProbePort + ";Username=" + ProbeUser
         + ";Password=" + ProbePassword + ";Database=" + ProbeDatabase;
 
+    private static readonly string DefaultSqlite =
+        "Data Source=" + Path.Combine(Path.GetTempPath(), "datasurf-gridperf-100k.db");
+
     /// <summary>跑一轮性能测量，返回失败计数；非 0 时调度侧判自检失败。</summary>
     public static async Task<int> RunAsync(ShellWindow window)
     {
@@ -41,15 +44,39 @@ internal static class GridPerfRunner
         }
 
         Directory.CreateDirectory(outDir);
-        var pgConnection = Environment.GetEnvironmentVariable("DS_SMOKE_PG") ?? DefaultPg;
+        var provider = Environment.GetEnvironmentVariable("DS_UI_GRIDPERF_PROVIDER") ?? "postgres";
+        var dsn = Environment.GetEnvironmentVariable("DS_UI_GRIDPERF_DSN");
+        if (string.IsNullOrWhiteSpace(dsn))
+        {
+            dsn = provider.Equals("sqlite", StringComparison.OrdinalIgnoreCase) ? DefaultSqlite : DefaultPg;
+        }
+
+        var targetRows = SeedRows;
+        if (int.TryParse(Environment.GetEnvironmentVariable("DS_UI_GRIDPERF_ROWS"), out var requestedRows))
+        {
+            targetRows = ProviderLimits.ClampResultRowLimit(requestedRows);
+        }
+
+        if (provider.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
+        {
+            var path = dsn.Replace("Data Source=", string.Empty, StringComparison.OrdinalIgnoreCase).Trim();
+            if (!path.Equals(":memory:", StringComparison.OrdinalIgnoreCase) && File.Exists(path))
+            {
+                File.Delete(path);
+            }
+        }
+
+        // 自检口径：先把结果上限抬到本次目标行数，避免默认 20000 行把 10 万行截断。
+        ProviderLimits.ResultRowLimit = ProviderLimits.ClampResultRowLimit(targetRows);
 
         // 自检口径：DS_THEME 直接决定本次明暗，不走持久化 ThemeMode 解析。
         var theme = Environment.GetEnvironmentVariable("DS_THEME") ?? "light";
         ThemeManager.Apply(!theme.Equals("light", StringComparison.OrdinalIgnoreCase));
 
+        var managedBefore = GC.GetTotalMemory(forceFullCollection: true);
         if (window.UiMemorySession is null)
         {
-            await window.DebugConnectForTestAsync("postgres", pgConnection);
+            await window.DebugConnectForTestAsync(provider, dsn);
             for (var wait = 0; wait < 60 && window.UiMemorySession is null; wait++)
             {
                 await Task.Delay(200);
@@ -59,13 +86,20 @@ internal static class GridPerfRunner
         var session = window.UiMemorySession;
         if (session is null)
         {
-            Console.WriteLine("GRIDPERF session=0 connect-failed");
+            Console.WriteLine("GRIDPERF session=0 connect-failed provider=" + provider);
             return 1;
         }
 
-        await EnsureSeedAsync(session);
+        await EnsureSeedAsync(session, provider, targetRows);
 
         // 走查询执行路径：表数据页有 500 行默认上限，压不到大结果集；SQL 结果读到 MaxRows 上限。
+        var sqlWatch = Stopwatch.StartNew();
+        var fetched = await session.ExecuteAsync(
+            "select id, label from " + PerfTable + " order by id",
+            CancellationToken.None);
+        sqlWatch.Stop();
+        var sqlMs = sqlWatch.Elapsed.TotalMilliseconds;
+
         var firstStopwatch = Stopwatch.StartNew();
         window.SetSql("select id, label from " + PerfTable + " order by id");
         await window.RunVisibleAsync();
@@ -117,6 +151,12 @@ internal static class GridPerfRunner
         await Task.Delay(200);
         var containers = grid.RealizedRowContainers;
 
+        var managedAfter = GC.GetTotalMemory(forceFullCollection: true);
+        var process = Process.GetCurrentProcess();
+        var heapDeltaMb = (managedAfter - managedBefore) / (1024.0 * 1024.0);
+        var workingSetMb = process.WorkingSet64 / (1024.0 * 1024.0);
+        var peakWorkingSetMb = process.PeakWorkingSet64 / (1024.0 * 1024.0);
+
         var ordered = frameMs.OrderBy(static value => value).ToArray();
         var p50 = Percentile(ordered, 50);
         var p95 = Percentile(ordered, 95);
@@ -128,12 +168,19 @@ internal static class GridPerfRunner
 
         WriteCurve(outDir, frameMs, step, theme);
 
-        var line = "GRIDPERF rows=" + loaded
+        var line = "GRIDPERF provider=" + provider
+            + " rows=" + loaded
+            + " expected=" + targetRows
+            + " sql_rows=" + fetched.Rows.Count
+            + " sql_ms=" + sqlMs.ToString("F1", CultureInfo.InvariantCulture)
             + " fps_p50=" + fpsP50.ToString("0.0", CultureInfo.InvariantCulture)
             + " fps_p95=" + fpsP95.ToString("0.0", CultureInfo.InvariantCulture)
             + " scroll_ms=" + scrollMs.ToString("0", CultureInfo.InvariantCulture)
             + " first_ms=" + firstMs.ToString(CultureInfo.InvariantCulture)
             + " containers=" + containers
+            + " heap_delta_mb=" + heapDeltaMb.ToString("0.0", CultureInfo.InvariantCulture)
+            + " ws_mb=" + workingSetMb.ToString("0.0", CultureInfo.InvariantCulture)
+            + " ws_peak_mb=" + peakWorkingSetMb.ToString("0.0", CultureInfo.InvariantCulture)
             + " steps=" + ScrollSteps;
         Console.WriteLine(line);
         Console.WriteLine("SHOT=" + shotPath + " grid mid-scroll " + theme);
@@ -143,14 +190,29 @@ internal static class GridPerfRunner
         return 0;
     }
 
-    private static async Task EnsureSeedAsync(IDbSession session)
+    private static async Task EnsureSeedAsync(IDbSession session, string provider, int rows)
     {
         await session.ExecuteAsync("drop table if exists " + PerfTable, CancellationToken.None);
         await session.ExecuteAsync(
             "create table " + PerfTable + "(id int primary key, label varchar(64))",
             CancellationToken.None);
+
+        if (provider.Equals("sqlite", StringComparison.OrdinalIgnoreCase))
+        {
+            await session.ExecuteAsync(
+                "with recursive seq(x) as (select 1 union all select x + 1 from seq where x < " + rows + ")"
+                + " insert into " + PerfTable + " select x, 'row-' || x from seq",
+                CancellationToken.None);
+            return;
+        }
+
+        if (!provider.Equals("postgres", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException("GRIDPERF 未支持 provider=" + provider);
+        }
+
         await session.ExecuteAsync(
-            "insert into " + PerfTable + " select g, 'row-' || g from generate_series(1," + SeedRows + ") g",
+            "insert into " + PerfTable + " select g, 'row-' || g from generate_series(1," + rows + ") g",
             CancellationToken.None);
     }
 

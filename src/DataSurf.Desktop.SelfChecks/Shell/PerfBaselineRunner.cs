@@ -42,13 +42,14 @@ internal static class PerfBaselineRunner
         }
 
         Directory.CreateDirectory(outDir);
-        var pgConnection = Environment.GetEnvironmentVariable("DS_SMOKE_PG") ?? DefaultPg;
+        var provider = Environment.GetEnvironmentVariable("DS_UI_PERF_PROVIDER") ?? "postgres";
+        var dsn = Environment.GetEnvironmentVariable("DS_UI_PERF_DSN") ?? DefaultPg;
 
         var rows = new List<string> { "stage,variant,metric,ms,rows,capture" };
 
         // 阶段 1：桌面路径连接（OpenAsync 经桌面连接链路 → 会话就绪）。
         var connectWatch = Stopwatch.StartNew();
-        await window.DebugConnectForTestAsync("postgres", pgConnection);
+        await window.DebugConnectForTestAsync(provider, dsn);
         for (var wait = 0; wait < 60 && window.UiMemorySession is null; wait++)
         {
             await Task.Delay(200);
@@ -65,8 +66,8 @@ internal static class PerfBaselineRunner
 
         connectWatch.Stop();
         var connectMs = connectWatch.Elapsed.TotalMilliseconds;
-        Console.WriteLine("PERFB stage=connect provider=postgres connect_ms=" + connectMs.ToString("F1", CultureInfo.InvariantCulture));
-        rows.Add("connect,postgres,connect_ms," + connectMs.ToString("F1", CultureInfo.InvariantCulture) + ",0,none");
+        Console.WriteLine("PERFB stage=connect provider=" + provider + " connect_ms=" + connectMs.ToString("F1", CultureInfo.InvariantCulture));
+        rows.Add("connect," + provider + ",connect_ms," + connectMs.ToString("F1", CultureInfo.InvariantCulture) + ",0,none");
 
         // 阶段 2：对象树加载完成（强制重抓模型 → 展开分组 → 对象枚举计数连续两次轮询稳定）。
         var treeWatch = Stopwatch.StartNew();
@@ -89,7 +90,14 @@ internal static class PerfBaselineRunner
         var treeMs = treeWatch.Elapsed.TotalMilliseconds;
         Console.WriteLine("PERFB stage=tree tree_ms=" + treeMs.ToString("F1", CultureInfo.InvariantCulture)
             + " objects=" + treeCount);
-        rows.Add("tree,postgres,tree_ms," + treeMs.ToString("F1", CultureInfo.InvariantCulture) + "," + treeCount + ",none");
+        rows.Add("tree," + provider + ",tree_ms," + treeMs.ToString("F1", CultureInfo.InvariantCulture) + "," + treeCount + ",none");
+
+        if (Environment.GetEnvironmentVariable("DS_UI_PERF_TREE_ONLY") == "1")
+        {
+            WriteResult(outDir, rows);
+            window.CloseAllDocumentsForTest();
+            return 0;
+        }
 
         await SeedAsync(session);
 
