@@ -161,9 +161,9 @@
 | 左侧首图标墨迹中心 y | 51.5（行中心 54.5，偏上 3.0px） | 80（行中心 80，对齐） |
 | 上 / 下留白 | 3 / 9（不对称 6px） | 4 / 4（差 0px） |
 
-**取证图**：`artifacts/toolbar-32/shell-toolbar-left.png`（左图标组）、`artifacts/toolbar-32/shell-toolbar-right.png`（右胶囊 + 事务组）；回量数据 `artifacts/toolbar-32/measure-readback.json`，原始布局 `artifacts/toolbar-32/measure.json`。
+**取证图**：`artifacts/toolbar-32/shell-toolbar-left.png`（左图标组实拍）、`artifacts/toolbar-32/shell-toolbar-right.png`（右胶囊 + 事务组实拍）；回量数据 `artifacts/toolbar-32/measure-readback.json`，原始布局 `artifacts/toolbar-32/measure.json`。旧 PIL 示意图改名保留为 `shell-toolbar-left-pil.png` / `shell-toolbar-right-pil.png`，只作历史对照。
 
-**取证口径说明**：无头会话内建绘制模式不暴露可捕获帧，本轮未做真实像素栅格化；示意图由 PIL 按无头 Bounds 几何绘制并回量 bbox/中心线，独立几何值以 `measure.json` 为准，未伪造像素截图。DG 侧待补 100% 缩放工具条行实拍后回填 bbox 与差值。
+**取证口径说明**：2026-12-14 用 `PrintWindow` 抓取 DataSurf 主窗真实像素（1456×939），左段裁 `x14–320 y92–134`、右段裁 `x1150–1446 y92–134`，未缩放、未重绘。工具条行顶 y=96、行底 y=128（高 32），上下各 1px 分隔线在 y=95 / 129。加号图标墨迹 bbox `x24–38 y106–118`，墨迹中心 y=112，行中心 y=112，中心差 0。右侧「尚未连接」胶囊文字墨迹 bbox `x1207–1273 y105–115`，「事务：自动」`x1304–1358 y104–114`。实拍绝对 y 含标题与页签偏移，只用于行内居中复核，不与无头 `barTop` 直接相减；无头 Bounds 几何仍以 `measure.json` 为准。DG 侧仍待 100% 缩放工具条行实拍后回填 bbox 与差值。
 
 ---
 
