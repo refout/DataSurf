@@ -218,6 +218,8 @@ internal sealed class SqliteSession : RelationalSession
                 8 or 1 => new ProviderException(ProviderErrorKind.Syntax, exception.Message, exception),
                 19 => new ProviderException(ProviderErrorKind.Constraint, exception.Message, exception),
                 5 or 6 => new ProviderException(ProviderErrorKind.Permission, exception.Message, exception),
+                // 9（SQLITE_INTERRUPT）：命令被取消令牌中断，按取消上报，不落到未知错误。
+                9 => new ProviderException(ProviderErrorKind.Cancelled, exception.Message, exception),
                 _ => new ProviderException(ProviderErrorKind.Unknown, exception.Message, exception)
             }
             : new ProviderException(ProviderErrorKind.Unknown, exception.Message, exception);
