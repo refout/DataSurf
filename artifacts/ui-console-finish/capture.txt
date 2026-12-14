@@ -1,11 +1,12 @@
-capture=offscreen-rtb
-captured-at=2026-12-11 13:30:26 +08:00
+﻿capture=offscreen-rtb
+captured-at=2026-12-15 00:01:31 +08:00
 gate=DS_UI_CONSOLEFIN=1
 shot-dir=DS_UI_CONSOLEFIN_SHOT
 scale=1.0
 theme=light
 screen-dc=unavailable: CopyFromScreen reported an invalid handle; RDP redirected desktop surface is not capturable.
 plan-frames=4
+final-shell=1
 selfcheck-frames=5
 
 # produced plan frames
@@ -13,6 +14,9 @@ plan-mssql-light-100.png
 plan-mysql-light-100.png
 plan-pg-light-100.png
 plan-sqlite-light-100.png
+
+# produced main shell frame
+final-shell.png
 
 # produced selfcheck frames
 compare-three-icons-light-100.png
@@ -22,4 +26,4 @@ star-expand-after-light-100.png
 star-expand-before-light-100.png
 
 # uncollected: frames the harness did not render in this run
-- final-shell.png (主窗状态栏重跑佐证): 自检未落该帧，仅以 rerun=1 证据行佐证。
+- 旧台账「33 张」中除上述计划帧 / 场景帧 / 主窗帧外的差额：当前门控不可产出，无旧帧可比对，不拿别的帧充数。

@@ -158,6 +158,7 @@ Set-Content -Path $planLog -Value $planLogLines -Encoding UTF8
 
 # Produced frames for the capture record.
 $planFrames = @(Get-ChildItem -Path $OutDir -Filter "plan-*-light-100.png" -ErrorAction SilentlyContinue)
+$finalShell = @(Get-ChildItem -Path $OutDir -Filter "final-shell.png" -ErrorAction SilentlyContinue)
 $selfcheckDir = Join-Path $OutDir "selfcheck"
 $selfcheckFrames = @()
 if (Test-Path $selfcheckDir) {
@@ -173,18 +174,22 @@ $captureLines = @(
     "theme=light",
     "screen-dc=unavailable: CopyFromScreen reported an invalid handle; RDP redirected desktop surface is not capturable.",
     "plan-frames=$($planFrames.Count)",
+    "final-shell=$($finalShell.Count)",
     "selfcheck-frames=$($selfcheckFrames.Count)",
     "",
     "# produced plan frames"
 )
 foreach ($frame in $planFrames) { $captureLines += $frame.Name }
 $captureLines += ""
+$captureLines += "# produced main shell frame"
+foreach ($frame in $finalShell) { $captureLines += $frame.Name }
+$captureLines += ""
 $captureLines += "# produced selfcheck frames"
 foreach ($frame in $selfcheckFrames) { $captureLines += $frame.Name }
 
 $captureLines += ""
 $captureLines += "# uncollected: frames the harness did not render in this run"
-$captureLines += "- final-shell.png (主窗状态栏重跑佐证): 自检未落该帧，仅以 rerun=1 证据行佐证。"
+$captureLines += "- 旧台账「33 张」中除上述计划帧 / 场景帧 / 主窗帧外的差额：当前门控不可产出，无旧帧可比对，不拿别的帧充数。"
 
 Set-Content -Path (Join-Path $OutDir "capture.txt") -Value $captureLines -Encoding UTF8
 
@@ -194,5 +199,5 @@ if (-not $summaryLine) {
 }
 
 Write-Host "[console-finish] $summaryLine"
-Write-Host "[console-finish] plan frames=$($planFrames.Count) selfcheck frames=$($selfcheckFrames.Count)"
+Write-Host "[console-finish] plan frames=$($planFrames.Count) final-shell=$($finalShell.Count) selfcheck frames=$($selfcheckFrames.Count)"
 exit 0

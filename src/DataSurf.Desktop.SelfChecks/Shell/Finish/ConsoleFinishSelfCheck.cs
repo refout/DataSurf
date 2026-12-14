@@ -60,6 +60,7 @@ internal static class ConsoleFinishSelfCheck
 
         var checkedItems = flags.Values.Sum();
         await CaptureScenariosAsync(window, Environment.GetEnvironmentVariable("DS_UI_CONSOLEFIN_SHOT"));
+        await CaptureMainShellAsync(window, Environment.GetEnvironmentVariable("DS_UI_CONSOLEFIN_SHOT"));
         Console.WriteLine("CONSOLEFIN plan_tree=" + planTree
                           + " compare_contrast=" + contrastText
                           + " history_clear=" + flags["history_clear"]
@@ -208,10 +209,17 @@ internal static class ConsoleFinishSelfCheck
             var connection = Environment.GetEnvironmentVariable("DS_CONN");
             if (!string.IsNullOrWhiteSpace(connection))
             {
-                var fallback = await DataSurf.Desktop.App.Host!.OpenAsync(
-                    new ConnectionProfile(provider, "fin-star", connection), CancellationToken.None);
-                window.Struct2BindSession(fallback);
-                session = fallback;
+                try
+                {
+                    var fallback = await DataSurf.Desktop.App.Host!.OpenAsync(
+                        new ConnectionProfile(provider, "fin-star", connection), CancellationToken.None);
+                    window.Struct2BindSession(fallback);
+                    session = fallback;
+                }
+                catch (Exception ex)
+                {
+                    return "star=disconnected reason=" + ex.Message;
+                }
             }
         }
 
@@ -368,6 +376,17 @@ internal static class ConsoleFinishSelfCheck
         var dir = Path.Combine(shotDir, "selfcheck");
         Directory.CreateDirectory(dir);
         await CaptureAsync(window, Path.Combine(dir, fileName));
+    }
+
+    private static async Task CaptureMainShellAsync(ShellWindow window, string? shotDir)
+    {
+        if (string.IsNullOrWhiteSpace(shotDir))
+        {
+            return;
+        }
+
+        Directory.CreateDirectory(shotDir);
+        await CaptureAsync(window, Path.Combine(shotDir, "final-shell.png"));
     }
 
     private static async Task SaveWindowAsync(Window window, string path, int width, int height)
