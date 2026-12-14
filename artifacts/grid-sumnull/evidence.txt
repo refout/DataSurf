@@ -1,0 +1,62 @@
+# #45 网格取证证据（B9 ORDER BY NULL 落点 / B10 匹配数与 SUM 摘要串）
+
+采集时间：2026-12-14  环境：本机 Windows 11，.NET 11.0.100，SQLite 临时文件库
+采集门控：`DS_GRID_SUMNULL=1`，用例 `GridNullSummaryTests.EmitEvidence`（ContractTests）
+
+## 0. 远端方言可达性预检（10.0.0.10）
+
+| 方言 | 端口 | TCP 预检 | 本轮结论 |
+| --- | ---: | --- | --- |
+| PostgreSQL | 54321 | 不通（TcpTestSucceeded=False，ICMP 可达） | 阻塞：未采其 NULL 落点，不用 SQLite 冒充 |
+| MySQL | 33306 | 不通 | 阻塞：未采其 NULL 落点 |
+| SQL Server | 31433 | 不通 | 阻塞：未采其 NULL 落点 |
+| SQLite | 本地文件 | 可达 | 本轮唯一实测方言 |
+
+## 1. B9 样本表
+
+```sql
+create table sample(a integer, b text, c integer);
+insert into sample(a,b,c) values
+(3,'apple',10),(null,'banana',20),(1,null,30),(2,'cherry',null),(null,null,50);
+```
+
+## 2. B9 实测行序（SQLite 语义：NULL 视为最小，ASC 在前 / DESC 在后）
+
+### ORDER BY a ASC, b ASC
+
+```
+(NULL, NULL, 50)
+(NULL, 'banana', 20)
+(1,    NULL, 30)
+(2,    'cherry', NULL)
+(3,    'apple', 10)
+```
+
+第一列 NULL 行排在最前；同 a=NULL 的两行按 b 升序：b 为 NULL 先于 'banana'。
+
+### ORDER BY a DESC, b DESC
+
+```
+(3,    'apple', 10)
+(2,    'cherry', NULL)
+(1,    NULL, 30)
+(NULL, 'banana', 20)
+(NULL, NULL, 50)
+```
+
+非空值按 3,2,1 降序在前；第一列 NULL 行排在最后，同 a=NULL 按 b 降序 'banana' 先于 NULL。
+
+## 3. B10 状态栏匹配数与 SUM 摘要串（本侧真实渲染文本）
+
+格式来源：`GridStatusText.Sum`（`SUM: <和>  <单元> 个单元  <行> 行`）、`FilterPopupSpec.Matched`（`匹配数 <N>`）；求和经 `ValueAggregates.Compute`，数值按 InvariantCulture 直出，**不写千分位分隔符**。
+
+| 三态 | 样本数值 | 匹配数串 | SUM 摘要串 |
+| --- | --- | --- | --- |
+| 空集 | 0 行 | `匹配数 0` | `SUM: 0  0 个单元  0 行` |
+| 千分位 | 1,000,000 + 2,345,678 + NULL | `匹配数 3` | `SUM: 3345678  3 个单元  3 行` |
+| 小数 | 115.25 + 88.40 | `匹配数 2` | `SUM: 203.65  2 个单元  2 行` |
+
+## 4. 未覆盖
+
+- PG / MySQL / SQL Server 的多列 ORDER BY NULL 落点未实测（端口不通）；各方言 NULL 排序方向（NULLS FIRST/LAST 口径）待网络恢复后真机补采。
+- DataGrip 同框对照缺：本机无 DG 桌面与输入注入通道，匹配数 / SUM 摘要串无 DG 实拍比对，以上为本侧绑定文本来源直出。
