@@ -75,7 +75,13 @@ internal sealed partial class TableDocument : UserControl
     private readonly List<(string Where, string Order)> _historyEntries = new();
     private readonly List<(string Column, bool Descending)> _orders = new();
 
-    public TableDocument(IDbSession session, string schema, string table, int defaultLimit = DefaultLimit, UiSettings? settings = null)
+    public TableDocument(
+        IDbSession session,
+        string schema,
+        string table,
+        int defaultLimit = DefaultLimit,
+        UiSettings? settings = null,
+        string? layoutKey = null)
     {
         _session = session;
         _schema = schema;
@@ -83,6 +89,8 @@ internal sealed partial class TableDocument : UserControl
         _settings = settings;
         _rowLimit = Math.Max(50, defaultLimit);
         Key = string.IsNullOrEmpty(schema) ? table : schema + "." + table;
+        // 布局键带连接名：两张不同库里的同名表不能共用一套列显隐与顺序。
+        LayoutKey = string.IsNullOrEmpty(layoutKey) ? Key : layoutKey;
 
         _grid.FilterChanged += UpdateSummary;
         _grid.ReferencingRowsRequested += () => _ = FindReferencingAsync();
@@ -652,6 +660,9 @@ internal sealed partial class TableDocument : UserControl
 
     /// <summary>页签标识：schema.table，重复双击只切页签不再开新的。</summary>
     public string Key { get; }
+
+    /// <summary>列布局存储键：连接名|schema.table；未传时退化为 <see cref="Key"/>。</summary>
+    public string LayoutKey { get; }
 
     public string Schema => _schema;
 

@@ -506,6 +506,8 @@ public sealed partial class UiSettings
                 }
             }
 
+            settings.ApplyTableColumnLayouts(root);
+
             if (root.TryGetProperty("favoriteRefs", out var favorites) && favorites.ValueKind == JsonValueKind.Array)
             {
                 settings.FavoriteRefs = favorites.EnumerateArray()
@@ -896,6 +898,7 @@ public sealed partial class UiSettings
 
             writer.WriteEndArray();
             writer.WriteString("defaultIntrospectionLevel", DefaultIntrospectionLevel);
+            WriteTableColumnLayouts(writer);
             writer.WriteStartObject("columnLanguageTags");
             foreach (var (tagged, language) in ColumnLanguageTags)
             {
@@ -990,10 +993,4 @@ public sealed partial class UiSettings
             LastError = ex.Message;
         }
     }
-
-    /// <summary>最近一次偏好文件落盘失败的原因；成功写入后清空。</summary>
-    public string? LastError { get; private set; }
-
-    /// <summary>偏好文件落盘路径；自检与诊断包回读用。</summary>
-    public string FilePath => _path;
 }
