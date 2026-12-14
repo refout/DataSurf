@@ -135,7 +135,7 @@ def main():
     font = ImageFont.load_default()
 
     results = []
-    for side, name in (("left", "shell-toolbar-left.png"), ("right", "shell-toolbar-right.png")):
+    for side, name in (("left", "shell-toolbar-left-pil.png"), ("right", "shell-toolbar-right-pil.png")):
         results.append(draw_side(payload, side, os.path.join(out_dir, name), font))
 
     readback = {

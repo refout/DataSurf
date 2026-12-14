@@ -18,7 +18,7 @@
   "images": [
     {
       "side": "left",
-      "image": "shell-toolbar-left.png",
+      "image": "shell-toolbar-left-pil.png",
       "ink_bbox_px": [
         18,
         6,
@@ -80,7 +80,7 @@
     },
     {
       "side": "right",
-      "image": "shell-toolbar-right.png",
+      "image": "shell-toolbar-right-pil.png",
       "ink_bbox_px": [
         18,
         6,
