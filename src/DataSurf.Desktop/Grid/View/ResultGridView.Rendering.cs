@@ -68,8 +68,11 @@ internal sealed partial class ResultGridView
         return EstimateColumnWidth(widest, 110, 360);
     }
 
-    /// <summary>类型字形字号基数（DIP）；列类型文本 #/A/• 沿用基线刻度，不随图标字形放大。</summary>
-    internal const double BaseTypeGlyphFontSize = 9;
+    /// <summary>类型字形字号基数（DIP）；列类型文本 #/A/• 按表头图标墨迹口径取值，与 DG 列头类型标记的 14px 墨迹高度对齐。</summary>
+    internal const double BaseTypeGlyphFontSize = 16;
+
+    /// <summary>类型标记方框边长（DIP）：放宽到 16，容下 16 号字形不被裁切，与 DG 列头类型图标 16×14 同宽。</summary>
+    internal const double TypeGlyphBoxSize = 16;
 
     /// <summary>类型字形字号 = 基数 × 缩放系数。</summary>
     internal static double TypeGlyphFontSize => UiScale.Apply(BaseTypeGlyphFontSize, ZoomPercent);
@@ -99,8 +102,8 @@ internal sealed partial class ResultGridView
             Tag = "type-glyph",
             Text = TypeGlyph(typeName),
             FontSize = TypeGlyphFontSize,
-            Foreground = Palette.Faint,
-            Width = HeaderIconBoxSize,
+            Foreground = Palette.Muted,
+            Width = TypeGlyphBoxSize,
             Margin = new Thickness(0, 0, 4, 0),
             VerticalAlignment = VerticalAlignment.Center,
             TextAlignment = TextAlignment.Center,

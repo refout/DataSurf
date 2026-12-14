@@ -108,7 +108,7 @@
 | 树节点图标 | 16（`Tokens.IconSize`） | SVG 主流画布 16×16；项目图标 20 | 已对齐 16×16（#228 后全仓图标统一 16px，无 14/15 站点）；项目图标 20 另口径 |
 | 结果网格数据行高 | `ResultGridView.RowHeight = 28`（`ResultGridView.cs:51`；`UiSettings.GridRowHeight` 默认 28，可配置 20–60） | 无头回读 rowHeight=28.0（grid-geometry detail）；100% 同框基线帧行内高中位 28.0px、pitch 27.5px（`artifacts/grid-baseline/measurements.txt`），与代码一致；「行 24」为 2026.2 DG 历史基线，2026.3 帧未量测 | 代码侧已复核一致；DG 目标 24 未复拍，禁止按 24 反推代码 |
 | 结果网格表头行高 | `BaseHeaderHeight = 26`（`ResultGridView.cs:56`） | 无头回读 headerHeight=26.0（grid-geometry detail）；栅格观察带 32px 含未界定上下留白，未按 32 记差异（`artifacts/grid-baseline/measurements.txt`） | 回读已复核一致；栅格净高未独立界定 |
-| 类型字形 / 排序标记字号 | 9 | 资源未声明；实拍未量测 | 挂待实拍 |
+| 类型字形 / 排序标记字号 | 类型标记 16（`BaseTypeGlyphFontSize`）、排序槽字形 16（`HeaderIconGlyphFontSize`） | 100% 离屏实测：类型墨迹 10×10、排序箭头 8×12、未排序槽 2×10（`artifacts/header-icon-ink/ink-bbox.md`）；DG 对照 16×14 / 6×11 | 已实测；形状差（字符 vs 图标）转 #57 |
 | 结果网格列宽估算 | 7.8 px/字符 + 92 余量 | 资源未声明；实拍未量测 | 挂待实拍 |
 
 ### 渲染实测待复拍挂账

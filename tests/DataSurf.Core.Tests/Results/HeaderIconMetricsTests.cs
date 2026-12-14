@@ -19,20 +19,23 @@ public sealed class HeaderIconMetricsTests
     }
 
     [Fact]
-    public void 未排序占位弱化不透明度保持常显低对比区间()
+    public void 未排序占位弱化不透明度对齐DG列头灰度()
     {
+        // DG 2026.3 浅色列头带实测：未排序双箭头合成灰度 110；本侧 Palette.Text 叠加 0.81 后同为 110。
         Assert.InRange(HeaderIconMetrics.IdleOpacity, 0d, 1d);
-        Assert.True(HeaderIconMetrics.IdleOpacity < 0.5);
+        Assert.InRange(HeaderIconMetrics.IdleOpacity, 0.75d, 0.90d);
     }
 
     [Fact]
     public void 漏斗间距与填充透明度口径固定()
     {
+        // 漏斗三档：未激活 0.93（合成灰度 111，对齐 DG 112）、悬停满不透明、筛选生效走强调色满不透明。
         Assert.Equal(6d, HeaderIconMetrics.FunnelLabelGap, 6);
-        Assert.Equal(0.5d, HeaderIconMetrics.FunnelIdleOpacity, 6);
-        Assert.Equal(0.9d, HeaderIconMetrics.FunnelHoverOpacity, 6);
+        Assert.Equal(0.93d, HeaderIconMetrics.FunnelIdleOpacity, 6);
+        Assert.Equal(1.0d, HeaderIconMetrics.FunnelHoverOpacity, 6);
         Assert.Equal(1.0d, HeaderIconMetrics.FunnelActiveOpacity, 6);
         Assert.Equal(2d, HeaderIconMetrics.FunnelHoverCornerRadius, 6);
+        Assert.True(HeaderIconMetrics.FunnelHoverOpacity > HeaderIconMetrics.FunnelIdleOpacity, "悬停态不得比未激活态更淡");
     }
 
     [Fact]

@@ -76,9 +76,9 @@ public sealed class ResultGridViewZoomHeadlessTests
     }
 
     [Theory]
-    [InlineData(100, 28, 26, 9, 13, 170, 12)]
-    [InlineData(150, 42, 39, 13.5, 19.5, 255, 18)]
-    [InlineData(200, 56, 52, 18, 26, 340, 24)]
+    [InlineData(100, 28, 26, 16, 13, 170, 12)]
+    [InlineData(150, 42, 39, 24, 19.5, 255, 18)]
+    [InlineData(200, 56, 52, 32, 26, 340, 24)]
     public async Task GridLayoutScalesByFactor(
         int percent,
         double rowHeight,
