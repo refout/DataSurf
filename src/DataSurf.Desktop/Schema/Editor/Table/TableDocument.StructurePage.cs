@@ -48,7 +48,7 @@ internal sealed partial class TableDocument
             return;
         }
 
-        var layout = TableColumnStates.Get(Key);
+        var layout = TableColumnStates.Get(LayoutKey);
         for (var i = 0; i < names.Count; i++)
         {
             var index = i;
@@ -134,13 +134,13 @@ internal sealed partial class TableDocument
 
         var freeze = _freezeFirst;
         var order = displayOrder ?? _grid.DisplayColumnNames;
-        TableColumnStates.Save(Key, new ColumnLayout(hidden, order.ToList(), freeze));
+        TableColumnStates.Save(LayoutKey, new ColumnLayout(hidden, order.ToList(), freeze));
         _hiddenBadge.Text = hidden.Count > 0 ? hidden.Count.ToString() : string.Empty;
     }
 
     private void ApplyColumnLayout()
     {
-        var layout = TableColumnStates.Get(Key);
+        var layout = TableColumnStates.Get(LayoutKey);
         if (layout.Order.Count > 0)
         {
             _applyingLayout = true;

@@ -15,6 +15,7 @@ using DataSurf.Core.Results.GridParity;
 using DataSurf.Core.Settings;
 using DataSurf.Core.Values;
 using DataSurf.Desktop.Diagnostics;
+using DataSurf.Desktop.Grid.Columns;
 using DataSurf.Sql.Structure;
 using DataSurf.Workspace;
 
@@ -414,6 +415,7 @@ internal sealed partial class ShellWindow : Window
     {
         _host = host;
         _settings = settings ?? UiSettings.CreateDefault();
+        TableColumnStates.Bind(_settings);
         _bookmarkMargin = new BookmarkMargin(() => ActiveBookmarkLines().ToArray());
 
         // 网格密度与时区在网格创建前落到静态口径，改完设置新开的结果页立即生效

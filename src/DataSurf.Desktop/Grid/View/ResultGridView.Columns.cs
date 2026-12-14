@@ -157,7 +157,9 @@ internal sealed partial class ResultGridView
         return entries;
     }
 
-    // TODO(colmanage): 列可见性目前按会话记在视图实例上；是否落盘待实拍确认 DataGrip 持久化行为后再定。
+    // DataGrip 把列显隐、顺序、宽度、固定、显示类型记在表编辑器的 FileEditorState 里，随页签跨重启还原
+    // （TableFileEditorState$Column 的 enabled / position 字段，取证见 docs/column-layout-persistence-20261214.md）。
+    // 本类只做视图级开关，不认持久化；表数据页由 TableDocument.PersistColumnLayout 经 TableColumnStates 落 ui.json。
 
     /// <summary>按勾选表批量设置列可见性；固定列数大于剩余可见列数时夹到可见列数，不抛异常。</summary>
     public void ApplyColumnVisibility(IReadOnlyDictionary<int, bool> visibility)
