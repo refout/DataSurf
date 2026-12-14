@@ -80,7 +80,7 @@
 | 项目 | 声明口径（出处） | 最新实测值（出处） | 差异 | 状态 |
 | --- | --- | --- | --- | --- |
 | 图标布局盒 16×16 | `Tokens.IconSize=16`（`Tokens.cs:27`） | 7 个图标 boxW/boxH=16.0，居中 PASS；墨框 w 12–15、h 10–16（`artifacts/icon-size-30/measurements.txt`） | 无 | 已复核一致 |
-| 图标 slot 随缩放档位线性 | 声明 `Tokens.IconSize=16`，树节点字形经 `UiScale.Apply(Tokens.IconSize, ZoomPercent)` 落位（`src/DataSurf.Desktop/Schema/Tree/SchemaTree.Nodes.cs:877`）；线性口径 125% ≈20、150% ≈24（`artifacts/evidence-debt-41/debt.md` A8） | 树节点图标墨框（90/100/150/200）：10.5×10.5、12×12、15.5×18.0、18×24；高度墨框比 0.88 / 1.0 / 1.5 / 2.0 贴合系数，宽度墨框比 0.88 / 1.0 / 1.29 / 1.5；顶部工具栏墨框恒 13×12，不走 Apply（固定参考带）（`artifacts/zoom-200-iconslot/measurements.txt`） | 150% / 200% 宽度墨框滞后系数 0.21 / 0.5；slot 布局盒本身未在栅格层观测到，盒尺寸仍依赖代码路径与 100% 无头回读（`artifacts/icon-size-30/measurements.txt`） | 已复核有差异（登记） |
+| 图标 slot 随缩放档位线性 | 声明 `Tokens.IconSize=16`，树节点字形经 `UiScale.Apply(Tokens.IconSize, ZoomPercent)` 落位（`src/DataSurf.Desktop/Schema/Tree/SchemaTree.cs:503`）；线性口径 125% ≈20、150% ≈24（`artifacts/evidence-debt-41/debt.md` A8） | 树节点图标墨框（90/100/150/200）：10.5×10.5、12×12、15.5×18.0、18×24；高度墨框比 0.88 / 1.0 / 1.5 / 2.0 贴合系数，宽度墨框比 0.88 / 1.0 / 1.29 / 1.5；顶部工具栏墨框恒 13×12，不走 Apply（固定参考带）（`artifacts/zoom-200-iconslot/measurements.txt`） | 150% / 200% 宽度墨框滞后系数 0.21 / 0.5；slot 布局盒本身未在栅格层观测到，盒尺寸仍依赖代码路径与 100% 无头回读（`artifacts/icon-size-30/measurements.txt`） | 已复核有差异（登记） |
 
 ### 2.6 页签（#31）
 

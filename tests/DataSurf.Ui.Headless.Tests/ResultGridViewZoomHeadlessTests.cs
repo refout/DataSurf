@@ -138,10 +138,7 @@ public sealed class ResultGridViewZoomHeadlessTests
     private static TreeSnapshot CaptureTree(SchemaTree tree)
     {
         var node = tree.DebugNodeForTest("users");
-        var label = node.Header is Panel header
-            ? header.Children.OfType<TextBlock>().FirstOrDefault()
-            : null;
-        return new TreeSnapshot(node.MinHeight, label?.FontSize ?? 0);
+        return new TreeSnapshot(node.RowHeight, node.LabelFontSize);
     }
 
     [Theory]

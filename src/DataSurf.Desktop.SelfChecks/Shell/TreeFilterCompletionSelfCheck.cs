@@ -25,8 +25,8 @@ internal static class TreeFilterCompletionSelfCheck
         foreach (var reference in references)
         {
             var node = window.TreeForTest.DebugNodeForTest(reference.Name);
-            node.Tag = reference;
-            window.TreeForTest.View.Items.Add(node);
+            node.ObjectRef = reference;
+            window.TreeForTest.AddRowForTest(node);
         }
 
         var box = window.TreeFilterBoxForTest;

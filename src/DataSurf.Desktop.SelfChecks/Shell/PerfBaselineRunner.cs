@@ -4,6 +4,7 @@ using System.Text;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media.Imaging;
+using Avalonia.Threading;
 using DataSurf.Abstractions;
 
 namespace DataSurf.Desktop.SelfChecks.Shell;
@@ -69,9 +70,32 @@ internal static class PerfBaselineRunner
         Console.WriteLine("PERFB stage=connect provider=" + provider + " connect_ms=" + connectMs.ToString("F1", CultureInfo.InvariantCulture));
         rows.Add("connect," + provider + ",connect_ms," + connectMs.ToString("F1", CultureInfo.InvariantCulture) + ",0,none");
 
-        // 阶段 2：对象树加载完成（强制重抓模型 → 展开分组 → 对象枚举计数连续两次轮询稳定）。
-        var treeWatch = Stopwatch.StartNew();
+        // M1：连接后首次加载（默认折叠，不展开）。连接段 connect_ms 已单独登记，不混入本段。
+        var m1Watch = Stopwatch.StartNew();
         await window.ForceLoadModelForTestAsync();
+        var m1Roots = 0;
+        for (var wait = 0; wait < 60; wait++)
+        {
+            var roots = window.TreeForTest.RootCountForTest;
+            if (roots > 0 && roots == m1Roots)
+            {
+                break;
+            }
+
+            m1Roots = roots;
+            await Task.Delay(200);
+        }
+
+        m1Watch.Stop();
+        var m1Ms = m1Watch.Elapsed.TotalMilliseconds;
+        var m1Visible = window.TreeForTest.VisibleRowCountForTest;
+        Console.WriteLine("PERFB stage=m1 first_load_ms=" + m1Ms.ToString("F1", CultureInfo.InvariantCulture)
+            + " roots=" + m1Roots + " visible=" + m1Visible);
+        rows.Add("m1," + provider + ",first_load_ms," + m1Ms.ToString("F1", CultureInfo.InvariantCulture)
+            + "," + m1Visible + ",none");
+
+        // M2：一键全展开到 5000 节点；对象计数连续两次轮询稳定即视为展开完成。
+        var m2Watch = Stopwatch.StartNew();
         window.ExpandTreeForTest();
         var treeCount = 0;
         for (var wait = 0; wait < 60; wait++)
@@ -86,14 +110,42 @@ internal static class PerfBaselineRunner
             await Task.Delay(200);
         }
 
-        treeWatch.Stop();
-        var treeMs = treeWatch.Elapsed.TotalMilliseconds;
-        Console.WriteLine("PERFB stage=tree tree_ms=" + treeMs.ToString("F1", CultureInfo.InvariantCulture)
-            + " objects=" + treeCount);
-        rows.Add("tree," + provider + ",tree_ms," + treeMs.ToString("F1", CultureInfo.InvariantCulture) + "," + treeCount + ",none");
+        m2Watch.Stop();
+        var m2Ms = m2Watch.Elapsed.TotalMilliseconds;
+        var m2Visible = window.TreeForTest.VisibleRowCountForTest;
+        var m2Realized = window.TreeForTest.RealizedRowContainersForTest;
+        Console.WriteLine("PERFB stage=m2 expand_ms=" + m2Ms.ToString("F1", CultureInfo.InvariantCulture)
+            + " objects=" + treeCount + " visible=" + m2Visible + " realized=" + m2Realized);
+        rows.Add("m2," + provider + ",expand_ms," + m2Ms.ToString("F1", CultureInfo.InvariantCulture)
+            + "," + treeCount + ",none");
+        rows.Add("m2," + provider + ",visible_rows," + m2Visible + "," + treeCount + ",none");
+        rows.Add("m2," + provider + ",realized_containers," + m2Realized + "," + treeCount + ",none");
+
+        // M3：树区域中段带连续滚动（481 帧，先下行再回退），p50/p95 与网格连续滚动口径分开登记。
+        var m3 = await MeasureTreeContinuousAsync(window);
+        var m3Ordered = m3.Frames.OrderBy(static value => value).ToArray();
+        var m3P50 = Percentile(m3Ordered, 50);
+        var m3P95 = Percentile(m3Ordered, 95);
+        var m3FpsP50 = m3P50 > 0 ? 1000.0 / m3P50 : 0;
+        var m3FpsP95 = m3P95 > 0 ? 1000.0 / m3P95 : 0;
+        Console.WriteLine("PERFB_CONT stage=tree rows=" + m3.Visible
+            + " frames=" + m3.Frames.Count
+            + " fps_p50=" + m3FpsP50.ToString("0.0", CultureInfo.InvariantCulture)
+            + " fps_p95=" + m3FpsP95.ToString("0.0", CultureInfo.InvariantCulture)
+            + " p50_ms=" + m3P50.ToString("0.00", CultureInfo.InvariantCulture)
+            + " p95_ms=" + m3P95.ToString("0.00", CultureInfo.InvariantCulture)
+            + " containers=" + m3.Containers);
+        rows.Add("m3," + provider + ",frame_p50_ms," + m3P50.ToString("0.00", CultureInfo.InvariantCulture)
+            + "," + m3.Visible + ",continuous");
+        rows.Add("m3," + provider + ",frame_p95_ms," + m3P95.ToString("0.00", CultureInfo.InvariantCulture)
+            + "," + m3.Visible + ",continuous");
+        rows.Add("m3," + provider + ",realized_containers," + m3.Containers + "," + m3.Visible + ",continuous");
 
         if (Environment.GetEnvironmentVariable("DS_UI_PERF_TREE_ONLY") == "1")
         {
+            await Task.Delay(120);
+            WriteTreeContinuousCsv(outDir, m3.Frames);
+            CaptureWindow(window, Path.Combine(outDir, "perf-tree-expanded.png"));
             WriteResult(outDir, rows);
             window.CloseAllDocumentsForTest();
             return 0;
@@ -207,6 +259,42 @@ internal static class PerfBaselineRunner
         return frameMs;
     }
 
+    /// <summary>
+    /// 结构树连续滚动实测：可见行集合中段带（481 行）内逐行相邻推进，先下行再回退，
+    /// 每步一行；帧耗时记到行定位加一轮 Loaded 优先级布局排空为止。与网格远跳/连续滚动口径分开。
+    /// </summary>
+    private static async Task<(List<double> Frames, int Containers, int Visible)> MeasureTreeContinuousAsync(ShellWindow window)
+    {
+        var tree = window.TreeForTest;
+        var viewer = tree.TreeScrollViewerForTest();
+        var total = tree.VisibleRowCountForTest;
+        if (viewer is null || total <= 1)
+        {
+            return (new List<double>(), tree.RealizedRowContainersForTest, total);
+        }
+
+        var frames = new List<double>();
+        const int halfBand = 240;
+        var start = Math.Max(0, total / 2 - halfBand);
+        var end = Math.Min(total - 1, total / 2 + halfBand);
+
+        await SweepAsync(forward: true);
+        await SweepAsync(forward: false);
+        return (frames, tree.RealizedRowContainersForTest, total);
+
+        async Task SweepAsync(bool forward)
+        {
+            for (var row = forward ? start : end; forward ? row <= end : row >= start; row += forward ? 1 : -1)
+            {
+                var watch = Stopwatch.StartNew();
+                tree.ScrollToIndexForTest(row);
+                await Dispatcher.UIThread.InvokeAsync(static () => { }, DispatcherPriority.Loaded);
+                watch.Stop();
+                frames.Add(watch.Elapsed.TotalMilliseconds);
+            }
+        }
+    }
+
     private static async Task SeedAsync(IDbSession session)
     {
         await session.ExecuteAsync("drop table if exists " + EventTable, CancellationToken.None);
@@ -243,6 +331,17 @@ internal static class PerfBaselineRunner
     private static void WriteResult(string outDir, List<string> rows)
     {
         File.WriteAllLines(Path.Combine(outDir, "perf-baseline-samples.csv"), rows, Encoding.UTF8);
+    }
+
+    private static void WriteTreeContinuousCsv(string outDir, IReadOnlyList<double> frames)
+    {
+        var csv = new List<string> { "frame,ms" };
+        for (var i = 0; i < frames.Count; i++)
+        {
+            csv.Add((i + 1) + "," + frames[i].ToString("0.000", CultureInfo.InvariantCulture));
+        }
+
+        File.WriteAllLines(Path.Combine(outDir, "tree-perf-continuous.csv"), csv, Encoding.UTF8);
     }
 
     private static void CaptureWindow(Window target, string path)

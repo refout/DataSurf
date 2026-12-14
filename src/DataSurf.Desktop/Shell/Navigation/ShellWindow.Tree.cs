@@ -1,4 +1,3 @@
-using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
 using DataSurf.Core.Catalog;
@@ -731,8 +730,8 @@ internal sealed partial class ShellWindow
 
     private async Task OnTreeSelectionChangedAsync()
     {
-        var selected = _tree.View.SelectedItem as TreeViewItem;
-        if (selected?.Tag is SchemaRef schema)
+        var selected = _tree.View.SelectedItem as SchemaNode;
+        if (selected?.SchemaRef is SchemaRef schema)
         {
             try
             {
@@ -751,7 +750,7 @@ internal sealed partial class ShellWindow
             return;
         }
 
-        if (_tree.View.SelectedItem is not TreeViewItem node || node.Tag is not ObjectRef reference)
+        if (_tree.View.SelectedItem is not SchemaNode node || node.ObjectRef is not ObjectRef reference)
         {
             return;
         }

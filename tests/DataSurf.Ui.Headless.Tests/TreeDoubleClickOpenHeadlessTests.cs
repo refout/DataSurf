@@ -44,24 +44,23 @@ public sealed class TreeDoubleClickOpenHeadlessTests
                 });
         }
 
-        public TreeViewItem AddNode(ObjectRef reference)
+        public SchemaNode AddNode(ObjectRef reference)
         {
             var node = Tree.DebugNodeForTest(reference.Name);
-            node.Tag = reference;
-            Tree.View.Items.Add(node);
+            node.ObjectRef = reference;
+            Tree.AddRowForTest(node);
             return node;
         }
 
-        public TreeViewItem AddConnectionNode(SavedConnection saved)
+        public SchemaNode AddConnectionNode(SavedConnection saved)
         {
             var node = Tree.DebugNodeForTest(saved.Name);
-            node.Tag = saved;
-            Tree.View.Items.Add(node);
+            node.Saved = saved;
+            Tree.AddRowForTest(node);
             return node;
         }
 
-        public static TextBlock LabelOf(TreeViewItem node) =>
-            (node.Header as Panel)!.Children.OfType<TextBlock>().First();
+        public static TextBlock LabelOf(SchemaNode node) => node.LabelBlock!;
 
         public void Arrange()
         {
@@ -86,7 +85,7 @@ public sealed class TreeDoubleClickOpenHeadlessTests
 
                 // 事件源落在文字（TextBlock）上：沿可视树回溯必须定位到所在行，再打开数据页签。
                 var label = Harness.LabelOf(node);
-                var resolved = SchemaTree.FindAncestorItem(label);
+                var resolved = SchemaTree.FindAncestorNode(label);
                 Assert.Same(node, resolved);
 
                 harness.Tree.OpenFromDoubleTap(resolved);

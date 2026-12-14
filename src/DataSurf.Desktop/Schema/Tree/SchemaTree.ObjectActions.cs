@@ -69,7 +69,7 @@ internal sealed partial class SchemaTree
     /// <summary>丢弃树里已加载的子节点缓存：对象节点清空子项，分组一并清掉，不触发重连。</summary>
     internal void DiscardLoadedCache()
     {
-        DiscardChildrenCache(_view.Items);
+        DiscardChildrenCache(_roots);
         ApplyFilter(string.Empty);
     }
 
