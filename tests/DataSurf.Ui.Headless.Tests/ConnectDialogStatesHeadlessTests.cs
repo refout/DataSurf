@@ -208,7 +208,7 @@ public sealed class ConnectDialogStatesHeadlessTests
     }
 
     [Fact]
-    public async Task UrlExpandButton_Hover_ApplyRowHoverBackground()
+    public async Task UrlRow_HiddenInDefaultType_VisibleInUrlOnly()
     {
         var session = HeadlessFixture.Session;
         var report = await session.Dispatch(
@@ -217,14 +217,15 @@ public sealed class ConnectDialogStatesHeadlessTests
                 var dialog = CreateDialog();
                 dialog.Show();
                 Arrange(dialog);
-
-                var button = dialog.UrlExpandButtonForTest;
-                ForcePseudoClass(button!, ":pointerover");
-                return new { HoverBackground = ContentPresenter(button!)?.Background };
+                var hidden = dialog.UrlRowVisibleForTest;
+                dialog.ShowUrlOnlyForTest();
+                Arrange(dialog);
+                return new { Hidden = hidden, Shown = dialog.UrlRowVisibleForTest };
             },
             CancellationToken.None);
 
-        Assert.Equal(Palette.RowHover, report.HoverBackground);
+        Assert.False(report.Hidden);
+        Assert.True(report.Shown);
     }
 
     [Fact]

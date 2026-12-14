@@ -4279,7 +4279,7 @@
     <value>当前平台没有可用的凭据存储。</value>
   </data>
   <data name="Connect Dialog Jdbc Url">
-    <value>JDBC URL</value>
+    <value>URL</value>
   </data>
   <data name="Connect Dialog Driver Prefix">
     <value>驱动：</value>

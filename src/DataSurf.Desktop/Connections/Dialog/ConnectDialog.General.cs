@@ -33,21 +33,37 @@ internal sealed partial class ConnectDialog
     private readonly ComboBox _authMethod = new() { ItemsSource = AuthMethods, SelectedIndex = 0 };
     private readonly TextBox _jdbcUrl = UrlField(string.Empty, string.Empty);
     private readonly TextBlock _driverRow = new() { FontSize = 11, Foreground = Palette.Faint };
+    private Control? _authRow;
+    private Control? _userRow;
+    private Control? _passwordRow;
+    private Control? _databaseRow;
+    private Control? _jdbcRow;
+    private Control? _rewriteNote;
 
-    private ScrollViewer BuildGeneralPage() => Page(
-        Row(Ui.T("Type"), ProviderRowWithLock()),
-        Row(Ui.T("Connect Dialog Connection Type"), _connectionTypeSwitch!),
-        _postgres,
-        _sqlite,
-        _redis,
-        Row(Ui.T("Connect Dialog Authentication"), _authMethod),
-        Row(Ui.T("Username"), _user),
-        Pair(Ui.T("Password"), _password, null, _saveStorage, ConnectDialogParity.SecondFieldWidth),
-        _storageNotice,
-        Row(Ui.T("Database"), _database),
-        UrlRow(_jdbcUrl),
-        Note(Ui.T("Connect Dialog Rewrite Above")),
-        _driverRow);
+    private ScrollViewer BuildGeneralPage()
+    {
+        _authRow = Row(Ui.T("Connect Dialog Authentication"), _authMethod);
+        _userRow = Row(Ui.T("Username"), _user);
+        _passwordRow = Pair(Ui.T("Password"), _password, null, _saveStorage, ConnectDialogParity.SecondFieldWidth);
+        _databaseRow = Row(Ui.T("Database"), _database);
+        _jdbcRow = UrlRow(_jdbcUrl);
+        _rewriteNote = Note(Ui.T("Connect Dialog Rewrite Above"));
+
+        return Page(
+            Row(Ui.T("Type"), ProviderRowWithLock()),
+            Row(Ui.T("Connect Dialog Connection Type"), _connectionTypeSwitch!),
+            _postgres,
+            _sqlite,
+            _redis,
+            _authRow!,
+            _userRow!,
+            _passwordRow!,
+            _storageNotice,
+            _databaseRow!,
+            _jdbcRow!,
+            _rewriteNote!,
+            _driverRow);
+    }
 
     /// <summary>驱动下拉：左侧品牌图标（下拉模板内），右侧锁标记（对照表 §8 locked.svg）。</summary>
     private Control ProviderRowWithLock()
@@ -116,15 +132,18 @@ internal sealed partial class ConnectDialog
     private void ApplySecretStoreAvailability()
     {
         var store = ConnectionStore.Default.SecretStore;
-        if (store.IsAvailable)
+        if (!store.IsAvailable)
         {
-            return;
-        }
+            if (!IsServerBacked(ProviderId))
+            {
+                return;
+            }
 
-        _saveStorage.SelectedIndex = 1;
-        _saveStorage.IsEnabled = false;
-        _storageNotice.Text = Ui.T("Connect Dialog Storage Unavailable Notice") + " " + ReasonText(store.UnavailableReason);
-        _storageNotice.IsVisible = true;
+            _saveStorage.SelectedIndex = 1;
+            _saveStorage.IsEnabled = false;
+            _storageNotice.Text = Ui.T("Connect Dialog Storage Unavailable Notice") + " " + ReasonText(store.UnavailableReason);
+            _storageNotice.IsVisible = true;
+        }
     }
 
     private static string ReasonText(string? reason) => reason switch

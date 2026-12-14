@@ -45,7 +45,7 @@ internal sealed partial class ConnectDialog
             Orientation = Orientation.Horizontal,
             Spacing = 8,
             VerticalAlignment = VerticalAlignment.Center,
-            Children = { _testButton, _testDriverVersion, _testDriverFull, _testSummary },
+            Children = { _testButton, _testSummary },
         };
 
         // 链接行距底部分隔线 12px（DG 实测：文字 y 648–658，分隔线 y 670）。
@@ -149,7 +149,9 @@ internal sealed partial class ConnectDialog
             return;
         }
 
-        var panel = new StackPanel { Spacing = 6, MinWidth = 240 };
+        // DG 结果面板 border 235–546（宽 312）；内容左起 251，值列 294，标签列 43；行 ink 564–576 / 582–592，行距 18。
+        // 内容宽 278 + Flyout 左右内边距 17×2 = 312；标签 44；行距 1 使 ink 间距 18。
+        var panel = new StackPanel { Spacing = 1, MinWidth = 278 };
         foreach (var (label, value) in _detailRows)
         {
             panel.Children.Add(BuildDetailLine(label, value));
@@ -169,7 +171,7 @@ internal sealed partial class ConnectDialog
         var labelBlock = new TextBlock
         {
             Text = label,
-            Width = 80,
+            Width = 44,
             FontSize = 12,
             Foreground = Palette.Muted,
             VerticalAlignment = VerticalAlignment.Center,
@@ -183,6 +185,7 @@ internal sealed partial class ConnectDialog
             Foreground = Palette.Text,
             VerticalAlignment = VerticalAlignment.Center,
             TextWrapping = TextWrapping.Wrap,
+            MaxWidth = 234,
         });
         return line;
     }

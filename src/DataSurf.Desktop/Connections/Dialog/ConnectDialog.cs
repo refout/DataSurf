@@ -141,7 +141,6 @@ internal sealed partial class ConnectDialog : Window
         _schemaLoader = schemaLoader;
         _database.ItemsSource = _databases is { Count: > 0 } ? _databases : Array.Empty<string>();
         _saveStorage.SelectedIndex = savePassword ? 0 : 1;
-        ApplySecretStoreAvailability();
         _hiddenSchemas = new HashSet<string>(hiddenSchemas ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase);
         _dialogTitle = title ?? "连接到数据源";
         _openSession = openSession ?? (App.Host is { } host
@@ -189,7 +188,7 @@ internal sealed partial class ConnectDialog : Window
                         },
                     },
                 };
-            }, supportsRecycling: true),
+            }, supportsRecycling: false),
             HorizontalAlignment = HorizontalAlignment.Stretch,
             SelectedIndex = 0,
         };
@@ -204,6 +203,8 @@ internal sealed partial class ConnectDialog : Window
                 }
             }
         }
+
+        ApplySecretStoreAvailability();
 
         _name = new TextBox { Text = "本地", PlaceholderText = "连接名", HorizontalAlignment = HorizontalAlignment.Stretch };
         _connectionTypeSwitch = BuildSegmented(
@@ -236,7 +237,7 @@ internal sealed partial class ConnectDialog : Window
         }
         else
         {
-            _drafts.Add(BlankDraft());
+            _drafts.Add(BlankDraft(defaultProvider ?? "postgres"));
         }
 
         var generalPage = BuildGeneralPage();
@@ -386,11 +387,12 @@ internal sealed partial class ConnectDialog : Window
         var testPanel = BuildTestConnectionPanel();
         _testPanel = (Border)testPanel;
         DockPanel.SetDock(testPanel, Dock.Bottom);
+        // pageHost 必须保持 DockPanel 的最后一个子项（LastChildFill），链接行插在它之前。
+        rightPane.Children.Insert(3, testPanel);
 
         var root = new DockPanel();
         DockPanel.SetDock(footer, Dock.Bottom);
         root.Children.Add(footer);
-        root.Children.Add(testPanel);
         root.Children.Add(body);
         Content = root;
 
@@ -417,6 +419,12 @@ internal sealed partial class ConnectDialog : Window
             RefreshAdvanced();
             ApplySchemaAvailability();
             UpdateSslPanel();
+            if (_selectedDraft is { IsNew: true } draft)
+            {
+                draft.Profile = draft.Profile with { ProviderId = ProviderId };
+                RenderDraftList();
+            }
+
             MarkDirty();
         };
         _authMethod.SelectionChanged += (_, _) => MarkDirty();
@@ -458,13 +466,51 @@ internal sealed partial class ConnectDialog : Window
         }
     }
 
-    /// <summary>连接类型为「仅 URL」时隐藏服务器分组，只保留多行 URL；默认类型按 provider 显示。</summary>
+    /// <summary>连接类型为「仅 URL」时只保留多行 URL；其余行按 provider 取舍，SQLite/Redis 不显示服务器账户字段。</summary>
     private void UpdateConnectionTypeVisibility()
     {
         var urlOnly = _connectionTypeIndex == 1;
-        _postgres.IsVisible = !urlOnly && IsServerBacked(ProviderId);
-        _sqlite.IsVisible = !urlOnly && ProviderId.Equals("sqlite", StringComparison.OrdinalIgnoreCase);
-        _redis.IsVisible = !urlOnly && ProviderId.Equals("redis", StringComparison.OrdinalIgnoreCase);
+        var id = ProviderId;
+        var server = IsServerBacked(id);
+        var sqlite = id.Equals("sqlite", StringComparison.OrdinalIgnoreCase);
+        var redis = id.Equals("redis", StringComparison.OrdinalIgnoreCase);
+        _postgres.IsVisible = !urlOnly && server;
+        _sqlite.IsVisible = !urlOnly && sqlite;
+        _redis.IsVisible = !urlOnly && redis;
+        if (_authRow is not null)
+        {
+            _authRow.IsVisible = !urlOnly && server && !id.Equals("mysql", StringComparison.OrdinalIgnoreCase);
+        }
+
+        if (_userRow is not null)
+        {
+            _userRow.IsVisible = !urlOnly && server;
+        }
+
+        if (_passwordRow is not null)
+        {
+            _passwordRow.IsVisible = !urlOnly && server;
+        }
+
+        if (_databaseRow is not null)
+        {
+            _databaseRow.IsVisible = !urlOnly && server;
+        }
+
+        if (_jdbcRow is not null)
+        {
+            _jdbcRow.IsVisible = urlOnly;
+        }
+
+        if (_rewriteNote is not null)
+        {
+            _rewriteNote.IsVisible = urlOnly;
+        }
+
+        if (!server)
+        {
+            _storageNotice.IsVisible = false;
+        }
     }
 
     private IReadOnlyList<ConnectionProfile> DraftSnapshots() =>

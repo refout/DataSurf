@@ -1,6 +1,6 @@
-# DataGrip 2026.3 参考场景 ↔ 实拍图映射（45 张）
+# DataGrip 2026.3 参考场景 ↔ 实拍图映射（47 张）
 
-按 `capture-checklist.md` 的 23 个场景口径归并（深色作为同场景变体，不单独计场景）。实际存量 **45 张**，覆盖 **17 / 23** 个场景，另有两个场景在 DataGrip 里没有对应设置页（见 §2 备注），**4 个场景缺口**。
+按 `capture-checklist.md` 的 23 个场景口径归并（深色作为同场景变体，不单独计场景）。实际存量 **47 张**，覆盖 **19 / 23** 个场景，另有两个场景在 DataGrip 里没有对应设置页（见 §2 备注），**2 个场景缺口**。
 
 ## 1. 场景映射表
 
@@ -12,8 +12,8 @@
 | 4 | 数据源弹窗 SSH/SSL | `ds_sshssl_light/dark_100` | 2 | 齐 |
 | 5 | 数据源弹窗 Schemas | `ds_schemas_light/dark_100` | 2 | 齐 |
 | 6 | 数据源弹窗 Advanced | `ds_advanced_light/dark_100` | 2 | 齐 |
-| 7 | **Test Connection 成功态** | `ds_test_success_light_100` | 0 | **缺** |
-| 8 | **Test Connection 失败态（错密码原文）** | `ds_test_failure_light_100` | 0 | **缺** |
+| 7 | Test Connection 成功态 | `dg2026.3_ds_test_success_sqlite_dark_100` | 1（深色） | 齐（SQLite 3.51.1，`已成功` 面板；浅色缺） |
+| 8 | Test Connection 失败态 | `dg2026.3_ds_test_failure_postgres_dark_100` | 1（深色） | 齐（连接拒绝原文，非认证失败；浅色缺） |
 | 9 | 设置页 Appearance | `settings_appearance_light/dark_100` | 2 | 齐 |
 | 10 | 设置页 Editor General | `settings_editor_general_light/dark_100` | 2 | 齐（深色 2026-12-14 补拍） |
 | 11 | 设置页 Data Editor | `settings_data_editor_light/dark_100` | 2 | 齐 |
@@ -30,13 +30,12 @@
 | 22 | 行三态（选中 / 悬停 / 失焦选中） | `grid_row_{selected,hover,inactive_selected}_{light,dark}_100` | 6 | 齐（含取色依据） |
 | 23 | 右键菜单（结构树 / 单元格 / 列头） | `menu_tree_*`、`menu_grid_cell_*`、`menu_grid_header_*`（各浅深） | 6 | 齐，且比清单多一组「列头右键」——正是本次列头改口径的直接依据 |
 
-合计实到 **45** 张；齐 **17** 场景，另有两项用替代图记录（Grid 无独立页、Diagnostics 无设置页），缺 **4** 场景。
+合计实到 **47** 张；齐 **19** 场景，另有两项用替代图记录（Grid 无独立页、Diagnostics 无设置页），缺 **2** 场景。
 
 ## 2. 缺口清单（含已知未拍）
 
 | 缺口 | 影响的验收项 | 补拍要点 |
 | --- | --- | --- |
-| Test Connection 成功 / 失败（#7、#8） | 数据源弹窗的「连接结果区」文案与错误原文呈现 | 两个状态各一张，失败态要能读到认证错误原文 |
 | 设置页 Grid、Diagnostics、改动标记（#14、#15、#16） | 网格行为设置项是否与 DataGrip 同名同序；Reset to Default 的位置与置灰规则 | Grid 页优先，用来复核列头/行高/选中色设置项。2026-12-14 核实：DataGrip 没有独立 Grid 页，网格分页/控制项在数据编辑器和查看器页内；没有 Diagnostics 设置页，诊断在 Help › 诊断工具；设置页没有页级 Reset 按钮，改动后页头出现「还原更改」链接，点它整页回默认 |
 | 多列排序（#19） | 列头 1/2 序号的位置、字体、间距 | 两列 Alt+单击各一次后截图 |
 | 筛选清空态（#21） | 清空后是否回到「选择一个复选框来筛选行」提示 | 应用筛选后再点清空 |

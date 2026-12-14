@@ -152,8 +152,8 @@ Add-Check 'Schema.ToolButtonHeight' 'schema 工具栏按钮 Height' 28 `
     (Get-Numbers $schemas 'MinWidth = 32,\s*Height = ([0-9.]+)') 'ConnectDialog.Schemas.cs:196-197'
 
 $test = Read-Text 'src/DataSurf.Desktop/Connections/Dialog/ConnectDialog.TestConnection.cs'
-Add-Check 'Test.ResultLabelWidth' '测试结果标签列宽' 80 `
-    (Get-Numbers $test 'Width = ([0-9.]+),\s*FontSize = 12') 'ConnectDialog.TestConnection.cs:172'
+Add-Check 'Test.ResultLabelWidth' '测试结果标签列宽' 44 `
+    (Get-Numbers $test 'Width = ([0-9.]+),\s*FontSize = 12') 'ConnectDialog.TestConnection.cs:174-175'
 
 # ---- 汇总 ----
 $failed = @($checks | Where-Object { -not $_.Pass })
