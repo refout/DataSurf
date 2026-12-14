@@ -1,0 +1,15 @@
+﻿capture=offscreen-rtb-skia
+width=420
+height=420
+cropPadding=2
+light-full=dg-icons-light-100.png
+light level-auto file=light-level-auto.png rect=14,14,20,20
+light level-1 file=light-level-1.png rect=14,40,20,20
+light level-2 file=light-level-2.png rect=14,64,20,20
+light level-3 file=light-level-3.png rect=14,90,20,20
+light level-inherited file=light-level-inherited.png rect=14,114,20,20
+light preview-changes file=light-preview-changes.png rect=14,140,20,20
+light dump-dialog file=light-dump-dialog.png rect=14,164,20,20
+light scope-import file=light-scope-import.png rect=14,190,20,20
+light scope-export file=light-scope-export.png rect=14,214,20,20
+light color-swatch file=light-color-swatch.png rect=14,240,20,20

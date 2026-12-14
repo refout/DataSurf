@@ -61,7 +61,7 @@ internal sealed partial class ChangesetPanel : Window
         _pendingList.SelectionChanged += (_, _) => SyncButtons();
         _submittedList.SelectionChanged += (_, _) => SyncButtons();
 
-        _previewButton = MakeButton(Ui.T("Preview Selected"), () => PreviewSelected());
+        _previewButton = MakeButton(Ui.T("Preview Selected"), () => PreviewSelected(), DgIcons.PreviewChanges());
         _submitButton = MakeButton(Ui.T("Submit All Pending"), () => _ = SubmitAllAsync());
         _revertButton = MakeButton(Ui.T("Revert Selected"), () => RevertSelected());
 
@@ -131,9 +131,24 @@ internal sealed partial class ChangesetPanel : Window
         Margin = new Thickness(12, 6, 12, 2),
     };
 
-    private static Button MakeButton(string content, Action onClick) => new Button
+    private static Button MakeButton(string content, Action onClick, Control? icon = null) => new Button
     {
-        Content = content,
+        Content = icon is null
+            ? content
+            : new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 6,
+                Children =
+                {
+                    icon,
+                    new TextBlock
+                    {
+                        Text = content,
+                        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                    },
+                },
+            },
         FontSize = 12,
         Padding = new Thickness(10, 5),
         Margin = new Thickness(0, 0, 0, 0),

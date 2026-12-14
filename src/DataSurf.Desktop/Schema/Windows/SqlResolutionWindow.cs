@@ -68,7 +68,20 @@ internal sealed partial class SqlResolutionWindow : Window
 
         var save = new Button
         {
-            Content = "保存作用域设置",
+            Content = new StackPanel
+            {
+                Orientation = Avalonia.Layout.Orientation.Horizontal,
+                Spacing = 6,
+                Children =
+                {
+                    DgIcons.ScopeSwitch(toExport: false),
+                    new TextBlock
+                    {
+                        Text = "保存作用域设置",
+                        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+                    },
+                },
+            },
             MinHeight = 30,
             Margin = new Thickness(12, 6, 12, 6),
         };

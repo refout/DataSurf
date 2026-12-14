@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using DataSurf.Abstractions;
 using DataSurf.Core.Settings;
@@ -34,12 +35,17 @@ internal sealed partial class SchemaTree
         };
         root.Items.Add(alter);
 
-        var color = new MenuItem { Header = "标记色", Icon = Icons.View("dot", Tokens.IconSize, Palette.Muted) };
+        var settings = TagSettingsBridge.Resolve();
+        var tagged = settings.ObjectColorTags.TryGetValue(ObjectTagKeys.ColorObject(reference.Container, reference.Name), out var taggedHex);
+        var color = new MenuItem
+        {
+            Header = "标记色",
+            Icon = DgIcons.ColorSwatch(tagged && Color.TryParse(taggedHex, out var swatch) ? swatch : Palette.Border.Color),
+        };
         var assign = new MenuItem { Header = "设置颜色…" };
         assign.Click += (_, _) => OpenColorPanel(reference);
         color.Items.Add(assign);
 
-        var settings = TagSettingsBridge.Resolve();
         var propagate = new MenuItem
         {
             Header = "传播到同 schema 子对象",

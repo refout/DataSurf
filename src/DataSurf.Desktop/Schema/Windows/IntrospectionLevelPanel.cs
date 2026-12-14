@@ -1,12 +1,13 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Templates;
 using Avalonia.Layout;
 using DataSurf.Core;
 
 namespace DataSurf.Desktop.Schema.Windows;
 
-/// <summary>级别选项：枚举与展示文案成对。</summary>
-internal sealed record LevelOption(IntrospectionLevel Level, string Label);
+/// <summary>级别选项：枚举、展示文案与图标态成对。</summary>
+internal sealed record LevelOption(IntrospectionLevel Level, string Label, bool Inherited = false);
 
 /// <summary>
 /// 内省级别面板：选择自动 / 继承 / 级别 1–3，并触发模型强制加载或遗忘。
@@ -32,7 +33,7 @@ internal sealed partial class IntrospectionLevelPanel : Window
     private static readonly LevelOption[] Options =
     {
         new(IntrospectionLevel.Auto, ModelLifecycleCommands.Describe(IntrospectionLevel.Auto)),
-        new(IntrospectionLevel.Inherited, ModelLifecycleCommands.Describe(IntrospectionLevel.Inherited)),
+        new(IntrospectionLevel.Inherited, ModelLifecycleCommands.Describe(IntrospectionLevel.Inherited), Inherited: true),
         new(IntrospectionLevel.Level1, ModelLifecycleCommands.Describe(IntrospectionLevel.Level1)),
         new(IntrospectionLevel.Level2, ModelLifecycleCommands.Describe(IntrospectionLevel.Level2)),
         new(IntrospectionLevel.Level3, ModelLifecycleCommands.Describe(IntrospectionLevel.Level3)),
@@ -47,6 +48,23 @@ internal sealed partial class IntrospectionLevelPanel : Window
         MinWidth = 340;
         MinHeight = 320;
         Background = Palette.Background;
+
+        _levels.ItemTemplate = new FuncDataTemplate<LevelOption>((option, _) =>
+        {
+            var row = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                Spacing = 8,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            };
+            row.Children.Add(DgIcons.Level(option.Level, option.Inherited));
+            row.Children.Add(new TextBlock
+            {
+                Text = option.Label,
+                VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            });
+            return row;
+        });
 
         _levels.ItemsSource = Options;
         _levels.SelectedItem = Options.First(option => option.Level == current);

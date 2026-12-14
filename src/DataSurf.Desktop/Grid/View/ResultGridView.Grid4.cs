@@ -184,7 +184,7 @@ internal sealed partial class ResultGridView
         importCsv.Click += (_, _) => RaiseImportCsv();
         var addColumn = new MenuItem { Header = Ui.T("Grid Add Column…") };
         addColumn.Click += (_, _) => RaiseAddColumn();
-        var dump = new MenuItem { Header = Ui.T("Grid Export Insert…") };
+        var dump = new MenuItem { Header = Ui.T("Grid Export Insert…"), Icon = DgIcons.DumpDialog() };
         dump.Click += (_, _) => RaiseDump();
         menu.Items.Add(columnOptions);
         menu.Items.Add(importCsv);

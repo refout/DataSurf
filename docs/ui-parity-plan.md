@@ -194,15 +194,15 @@
 | 信息 | `Info` | 有近似 | 候选登记，枚举已核验；入 Map 前复核语义 |
 | 云数据源 | `Cloud` | 有近似 | 本轮排除云入口，仅登记不接线 |
 
-**缺直接近似、待补登记（不造形，主桌面看真机图标后再定）**
+**无 Fluent 近似、按 DataGrip 原始资源重绘（2026-12-14 定形，明细 `docs/icon-map-20261214.md`）**
 
-| DataGrip 动作 | Fluent 图标名 | 近似判定 | 备注 |
+| DataGrip 动作 | 原始资源 | 近似判定 | 备注 |
 | --- | --- | --- | --- |
-| 内省级别切换（默认 / Schema / 全部） | 无直接近似 | 待补 | 候选 `DatabaseSearch` 偏检索语义，不强行替代 |
-| 标记色分享 | 无直接近似 | 待补 | — |
-| 变更集预览 / 待提交计数 | 无直接近似 | 待补 | 候选 `DocumentText` 语义不符，不替代 |
-| 转储到指定数据源 | 无直接近似 | 待补 | 候选 `ArrowExport` 仅作方向参考 |
-| 作用域选择（当前库 / Schema） | 无直接近似 | 待补 | — |
+| 内省级别切换（默认 / Schema / 全部） | `icons/levelAuto.svg`、`level1/2/3.svg`、`levelAutoInherited.svg` | 已定形 | 级别条 6×12，自动档竖框 + 三点；继承态压淡 |
+| 标记色分享 | `ColorSelectionItem.getIcon(color)` 生成的色块 | 已定形 | 图标随颜色变，不是固定字形 |
+| 变更集预览 / 待提交计数 | `icons/previewChanges.svg` | 已定形 | 眼睛 + 绿色上箭头 `#59A869` |
+| 转储到指定数据源 | `actions/execute.svg`（`AllIcons.Actions.Execute`，字节码取证） | 已定形 | 绿三角 10×12 |
+| 作用域选择（当前库 / Schema） | `expui/general/import.svg`、`export.svg`（`AllIcons.ToolbarDecorator.Import/Export`） | 已定形 | 折角框 + 斜箭头，12×12 |
 
 补全规则：表中「近似替代」非「无」时优先用主图标；找不到语义近似的，选同族最接近者并在本表登记，不自行造形。
 
