@@ -429,6 +429,6 @@ python tools/measure_connect_dialog.py
 | 列表行高 | 25px | 左栏数据行间距集中 24.5–25.0px（`left_list_row_gaps`）；源码未设 rowHeight |
 | 单行字段内部高 | 26px | 白色行带内部高中位数（`field_interior_height_median`） |
 | 矮框内部高 | 21px | URL 多行域 / 提示行矮白色带（`right_fields[7]/[8].interior_height`） |
-| 分组标题文字 | #6C707E 灰 | 参考图分组标题灰度口径；条目名称 #2B2F36 |
+| 分组标题文字 | #6C707E 灰 | 参考图分组标题灰度口径；选中条目名称取 `ui.*.selectionForeground`（`expUI_light.theme.json`，Gray1=#000000） |
 
 汇总输出：`artifacts/connect-dialog-measure/summary.json`。

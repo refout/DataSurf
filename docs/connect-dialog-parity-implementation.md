@@ -55,7 +55,7 @@
 | ev_535f23e3… · :96,116-120,183-186 | 架构模式 `TextFieldWithAutoCompletion` | `_schemasPattern`（默认 `0:0`） | 已落地 |
 | ev_535f23e3… · :95,116,145,179-182 | 对象筛选器 `ExpandableTextField` | `_objectFilter` + 展开按钮 | 已落地 |
 | 任务书层级口径（参考图 f2e7cb93） | 顶层：所有数据库 / 所有架构 / 默认架构；默认库展开含所有架构 + 默认架构；其余库收起、半选；禁止每库重复「所有架构」、禁止全展开 | `BuildSchemaTree` / `BuildDatabaseNode`：顶层三节点；默认库 `IsExpanded=true`，其余 `false`；懒加载只挂其他架构组 | 已落地 |
-| 量测 `reference-measurements.txt` | 选中底 RGB(208,223,254)；选中文字约 #2B2F36，图标保持彩色 | `ConnectDialogParity.SelectionBackground/SelectionText`；列表与树共用 | 已落地（文字分位值 TODO） |
+| 量测 `reference-measurements.txt` + 平台主题 | 选中底 RGB(208,223,254)；`expUI_light.theme.json` 的 `ui.*.selectionForeground=Gray1=#000000`，图标保持彩色 | `ConnectDialogParity.SelectionBackground/SelectionText`；列表与树共用 | 已落地 |
 
 ## 6. 底部条与按钮
 
