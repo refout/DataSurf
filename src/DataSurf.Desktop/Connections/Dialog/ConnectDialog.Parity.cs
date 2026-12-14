@@ -4,7 +4,7 @@ namespace DataSurf.Desktop.Connections.Dialog;
 
 /// <summary>
 /// 数据源对话框对标 DataGrip 2026.3 的复刻常量。取证口径见 docs/connect-dialog-parity-table.md；
-/// 反编译源码与参考图像素量测都未能证实的像素值，标 TODO(evidence)，不拿目测值填死。
+/// 反编译源码与参考图像素量测都未能证实的像素值，标待证标记，不拿目测值填死。
 /// </summary>
 internal static class ConnectDialogParity
 {
@@ -18,9 +18,9 @@ internal static class ConnectDialogParity
     // 选中行底色采样四点均为 208,223,254。
     public static readonly Color SelectionBackground = Color.FromRgb(208, 223, 254);
 
-    // 参考图选中文字约 #2B2F36（任务书实测口径）；量测脚本未分离文字与图标像素，
-    // 文字色进一步分位值仍 TODO(evidence)。
-    public static readonly Color SelectionText = Color.FromRgb(0x2B, 0x2F, 0x36);
+    // 证据：intellij.platform.resources.jar · themes/expUI/expUI_light.theme.json；
+    // ui.*.selectionForeground = Gray1，Gray1 = #000000（浅色主题色板第 9 行），List 段未覆盖该键。
+    public static readonly Color SelectionText = Color.FromRgb(0x00, 0x00, 0x00);
 
     // 证据：对照表 §4.1 · DynamicJdbcUrlEditor:494-496（ev_18d87695…）；区块垂直间距 getVSpacing()=12。
     public const double SectionVSpacing = 12;
@@ -29,7 +29,7 @@ internal static class ConnectDialogParity
     public const double DefaultHGap = 10;
     public const double DefaultVGap = 5;
 
-    // TODO(evidence)：图标基准 16×16（DataSourceSidePanel:320，ev_73b0b1cc…）已确证来源，尺寸取 16。
+    // 证据：DataSourceSidePanel:320（ev_73b0b1cc…）图标基准 16×16，列表行按该基准取 16。
     public const int ListIconSize = 16;
 
     // ---- 下列像素均为截图量测值（tools/measure_connect_dialog.py 输出，见对照表附录 D），
@@ -66,6 +66,6 @@ internal static class ConnectDialogParity
     // 列表数据行高约 25px（left_list_row_gaps 24.5–25.0；源码未设 rowHeight）。
     public const double ListRowHeight = 25;
 
-    // 分组标题文字灰 #6C707E（参考图量测口径）；条目名称 #2B2F36 见 SelectionText。
+    // 分组标题文字灰 #6C707E（参考图量测口径）；条目名称随选中态取 SelectionText。
     public static readonly Color GroupTitleText = Color.FromRgb(0x6C, 0x70, 0x7E);
 }

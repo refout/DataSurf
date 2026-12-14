@@ -13,8 +13,9 @@ namespace DataSurf.Desktop.Schema.Tree.FilterPopup;
 /// 与数据源对话框「架构页」共享同一份架构模式筛选状态。
 /// <para>
 /// 取证见 docs/decompile/schemas.md：DataGrip 浮层宿主为 DataSourceUiUtil.buildHiddenNamespacesPopup，
-/// 勾选状态写回数据源 introspection scope；「添加模式」在原端是行内通配符节点编辑，
-/// 本浮层为只读入口（TODO(evidence)），不自造额外交互。
+/// 勾选状态写回数据源 introspection scope；模式节点由 DataSourceScopeEditorTree 承载
+/// （`ADD_PATTERN_TAG="add_pattern"`，`MyTreeCellEditor` 就地编辑 `TreePatternNode$PatternWrapper`，
+/// javap 见 artifacts/_ev/javap/ScopeEditorTree.txt）；本浮层只做库/架构两层勾选，不移植模式节点编辑。
 /// </para>
 /// </summary>
 internal sealed partial class DatabaseFilterPopup : Border
@@ -132,8 +133,9 @@ internal sealed partial class DatabaseFilterPopup : Border
     {
         var panel = new DockPanel { Margin = new Thickness(0, Tokens.GroupGap, 0, 0) };
 
-        // TODO(evidence)：DataGrip「添加模式」在原端是向同一棵树插入通配符节点并进入行内编辑；
-        // 本浮层是扁平勾选列表，未移植行内通配符编辑，先做只读入口，不弹自造对话框。
+        // 「添加模式」在原端是向 DataSourceScopeEditorTree 插入 add_pattern 节点并进入行内编辑
+        // （MyTreeCellEditor 编辑 PatternWrapper，javap 见 artifacts/_ev/javap/ScopeEditorTree.txt）；
+        // 本浮层是扁平勾选列表，未移植该交互，按钮置灰不弹自造对话框。
         var addPattern = new Button
         {
             Content = Ui.T("Schemas Add Schema"),
