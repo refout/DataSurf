@@ -1,12 +1,12 @@
-# CONSOLE-FINISH plan-parse evidence
-captured-at=2026-12-11 13:30:26 +08:00
+﻿# CONSOLE-FINISH plan-parse evidence
+captured-at=2026-12-15 00:01:31 +08:00
 capture=offscreen-rtb
 scale=1.0
 theme=light
 
-PLANDB pg nodes=5 parsed=1 note= query=select c.cname, o.amount from ds_fin_cust c join ds_fin_order o on c.cid = o.cid where o.amount > 0 order by o.amount
-PLANDB mysql nodes=6 parsed=1 note= query=select c.cname, o.amount from ds_fin_cust c join ds_fin_order o on c.cid = o.cid where o.amount > 0 order by o.amount
-PLANDB mssql nodes=2 parsed=1 note= query=select c.cname, o.amount from ds_fin_cust c join ds_fin_order o on c.cid = o.cid where o.amount > 0 order by o.amount
+PLANDB pg FAIL=ProviderException:Failed to connect to 10.0.0.10:54321
+PLANDB mysql FAIL=ProviderException:Unable to connect to any of the specified MySQL hosts.
+PLANDB mssql FAIL=ProviderException:在与 SQL Server 建立连接时出现与网络相关的或特定于实例的错误。未找到或无法访问服务器。请验证实例名称是否正确并且 SQL Server 已配置为允许远程连接。 (provider: TCP 提供程序, error: 0 - 远程计算机拒绝网络连接。)
 PLANDB sqlite nodes=4 parsed=1 note= query=select c.cname, o.amount from ds_fin_cust c join ds_fin_order o on c.cid = o.cid where o.amount > 0 order by o.amount
-STAR star=ok columns=3 before=select * from ds_fin_star where cid > 0 order by cid after=select cid, cname, active from ds_fin_star where cid > 0 order by cid
-CONSOLEFIN plan_tree=17 compare_contrast=5.13 history_clear=1 rerun=1 star_expand=1 cost_legend=1 refactor_diff=1 checked=22
+STAR star=disconnected reason=Failed to connect to 10.0.0.10:54321
+CONSOLEFIN plan_tree=4 compare_contrast=5.13 history_clear=1 rerun=1 star_expand=0 cost_legend=1 refactor_diff=1 checked=8

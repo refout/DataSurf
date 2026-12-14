@@ -463,6 +463,17 @@
 
 口径：上表「待采集／待复测」行在 DG 实拍补齐前不得判 PASS；DataSurf 侧代码落点未变，本批不改动 §6.8 基线数值。
 
+### 5.7b 2026-12-14 二次回填（#41 证据债收口）
+
+**可达性预检**：`10.0.0.10` ICMP 可达，但 PG `54321` / MySQL `33306` / SQL Server `31433` 三端口 TCP 拒绝连接；需活库计划树 / 活库网格样本的测点本轮无法取远端实测，按阻塞登记，不用本机 SQLite 冒充。
+
+**DataSurf 侧已闭环**：
+
+- 主窗收尾帧 `artifacts/ui-console-finish/final-shell.png` 离屏 RTB 落盘（重跑新页签与执行计划页签同框）；钩子 `ConsoleFinishSelfCheck.CaptureMainShellAsync`，门控 `DS_UI_CONSOLEFIN=1`。
+- §5.2 / §5.3 中已有无头 `Bounds` / `FontSize` 回读断言的行，实测值与断言出处沿用既有锁定项（`ParityMeasureHeadlessTests` 等，见 §5.3a 来源优先级①），本轮不新增直测值；标「声明值未直测」的测点维持「待复测」，登记「当前门控不可产出」——尚无对应无头回读钩子，不预判对齐或需改。
+
+**外部对照缺（DG 同框不可得）**：本机无 DataGrip 桌面与输入注入通道，主窗几何、配色、弹窗边距与间距均无 DG 同框实测。代理证据为既有无头断言与 `artifacts/grid-raster/`、`artifacts/grid-density/`、`artifacts/grid-bytea/` 栅格帧；DG 绝对像素外部对照补齐前不反推代码值，相关行不得判 PASS。
+
 ## 6. 现状测绘（代码侧）
 测绘基线：worktree `wt/p4-map`，代码对齐 `origin/main`（6690e00）；下列 file:line 均为该基线行号。结论分三档：已有 / 部分 / 缺失。
 
