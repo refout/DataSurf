@@ -62,9 +62,14 @@ public sealed class ResultGridViewDisplayTypeFilterHeadlessTests
     [Fact]
     public void 目录按形状给出适用显示类型且文案非空()
     {
-        Assert.Equal(2, DisplayTypeCatalog.Applicable(ValueShape.Binary).Count);
+        Assert.Equal(6, DisplayTypeCatalog.Applicable(ValueShape.Binary).Count);
         Assert.Equal(3, DisplayTypeCatalog.Applicable(ValueShape.Uuid).Count);
+        Assert.Equal(4, DisplayTypeCatalog.Applicable(ValueShape.Integer).Count);
         Assert.Equal(new[] { ColumnDisplayType.Auto }, DisplayTypeCatalog.Applicable(ValueShape.Text));
+
+        var binaryMenu = DisplayTypeCatalog.Menu(ValueShape.Binary);
+        Assert.Equal(7, binaryMenu.Count);
+        Assert.Null(binaryMenu[1]);
 
         foreach (var type in Enum.GetValues<ColumnDisplayType>())
         {
@@ -74,7 +79,7 @@ public sealed class ResultGridViewDisplayTypeFilterHeadlessTests
     }
 
     [Fact]
-    public async Task 切换二进制显示类型后单元格文本在十六进制与Base64间真实变化()
+    public async Task 切换二进制显示类型后单元格文本在十六进制与十六进制和ASCII间真实变化()
     {
         var session = HeadlessFixture.Session;
         var report = await session.Dispatch(
@@ -85,23 +90,22 @@ public sealed class ResultGridViewDisplayTypeFilterHeadlessTests
                 grid.SetResult(SampleResult());
 
                 var hex = grid.RenderedTextAt(0, 1);
-                grid.SetColumnDisplayType(1, ColumnDisplayType.BinaryBase64);
-                var base64 = grid.RenderedTextAt(0, 1);
+                grid.SetColumnDisplayType(1, ColumnDisplayType.BinaryHexAscii);
+                var hexAscii = grid.RenderedTextAt(0, 1);
                 grid.SetColumnDisplayType(1, ColumnDisplayType.Auto);
                 var restored = grid.RenderedTextAt(0, 1);
 
-                return new { hex, base64, restored };
+                return new { hex, hexAscii, restored };
             },
             CancellationToken.None);
 
         Assert.Equal("0x01020304", report.hex);
-        Assert.Equal("AQIDBA==", report.base64);
-        Assert.NotEqual(report.hex, report.base64);
+        Assert.Equal("01020304  ....", report.hexAscii);
         Assert.Equal(report.hex, report.restored);
     }
 
     [Fact]
-    public async Task 切换UUID显示类型后单元格文本在标准无连字符大写间真实变化()
+    public async Task 切换UUID显示类型后标准与互换字节序文本互不相等()
     {
         var session = HeadlessFixture.Session;
         var report = await session.Dispatch(
@@ -112,20 +116,43 @@ public sealed class ResultGridViewDisplayTypeFilterHeadlessTests
                 grid.SetResult(SampleResult());
 
                 var standard = grid.RenderedTextAt(0, 2);
-                grid.SetColumnDisplayType(2, ColumnDisplayType.UuidDigits);
-                var digits = grid.RenderedTextAt(0, 2);
-                grid.SetColumnDisplayType(2, ColumnDisplayType.UuidUpper);
-                var upper = grid.RenderedTextAt(0, 2);
+                grid.SetColumnDisplayType(2, ColumnDisplayType.BinaryUuidSwapped);
+                var swapped = grid.RenderedTextAt(0, 2);
+                grid.SetColumnDisplayType(2, ColumnDisplayType.Auto);
+                var restored = grid.RenderedTextAt(0, 2);
 
-                return new { standard, digits, upper };
+                return new { standard, swapped, restored };
             },
             CancellationToken.None);
 
         Assert.Contains('-', report.standard);
-        Assert.DoesNotContain('-', report.digits);
-        Assert.Equal(32, report.digits.Length);
-        Assert.Equal(report.upper, report.upper.ToUpperInvariant());
-        Assert.NotEqual(report.standard, report.digits);
+        Assert.Contains('-', report.swapped);
+        Assert.NotEqual(report.standard, report.swapped);
+        Assert.Equal(report.standard, report.restored);
+    }
+
+    [Fact]
+    public async Task 整数列按时间戳秒渲染出日期时间文本()
+    {
+        var session = HeadlessFixture.Session;
+        var report = await session.Dispatch(
+            () =>
+            {
+                var window = new Window();
+                var grid = HostInWindow(window);
+                grid.SetResult(SampleResult());
+
+                var number = grid.RenderedTextAt(0, 0);
+                grid.SetColumnDisplayType(0, ColumnDisplayType.TimestampSeconds);
+                var stamp = grid.RenderedTextAt(0, 0);
+
+                return new { number, stamp };
+            },
+            CancellationToken.None);
+
+        Assert.Equal("1", report.number);
+        Assert.NotEqual(report.number, report.stamp);
+        Assert.Contains('-', report.stamp);
     }
 
     [Fact]

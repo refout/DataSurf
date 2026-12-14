@@ -2818,22 +2818,34 @@
     <value>Display type switching is not wired yet; the submenu entries are pending.</value>
   </data>
   <data name="Grid Display Type Auto">
-    <value>Default</value>
+    <value>Detect</value>
   </data>
   <data name="Grid Display Type Binary Hex">
     <value>Hexadecimal</value>
   </data>
-  <data name="Grid Display Type Binary Base64">
-    <value>Base64</value>
+  <data name="Grid Display Type Binary Hex Ascii">
+    <value>Hex and ASCII</value>
   </data>
-  <data name="Grid Display Type Uuid Standard">
-    <value>Standard GUID</value>
+  <data name="Grid Display Type Text">
+    <value>Text</value>
   </data>
-  <data name="Grid Display Type Uuid Digits">
-    <value>Digits only</value>
+  <data name="Grid Display Type Uuid">
+    <value>UUID</value>
   </data>
-  <data name="Grid Display Type Uuid Upper">
-    <value>Uppercase</value>
+  <data name="Grid Display Type Uuid Swapped">
+    <value>UUID with time-low and time-high swapped</value>
+  </data>
+  <data name="Grid Display Type Number">
+    <value>Number</value>
+  </data>
+  <data name="Grid Display Type Timestamp Seconds">
+    <value>Timestamp (seconds)</value>
+  </data>
+  <data name="Grid Display Type Timestamp Milliseconds">
+    <value>Timestamp (milliseconds)</value>
+  </data>
+  <data name="Grid Display Type Timestamp Microseconds">
+    <value>Timestamp (microseconds)</value>
   </data>
   <data name="Grid Filter Mode Equals">
     <value>Equals</value>
@@ -3146,6 +3158,12 @@
   </data>
   <data name="Grid Filter Clear All">
     <value>Clear all filters</value>
+  </data>
+  <data name="Grid Filters Toggle">
+    <value>Enable Local Filter</value>
+  </data>
+  <data name="Grid Filter Clear All Columns">
+    <value>Clear Local Filter For All Columns</value>
   </data>
   <data name="Grid Go To First Row">
     <value>Go to first row</value>
