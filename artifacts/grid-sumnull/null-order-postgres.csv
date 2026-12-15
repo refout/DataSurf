@@ -1,0 +1,11 @@
+direction,rank,a,b,c
+asc-asc,1,1,NULL,30
+asc-asc,2,2,cherry,NULL
+asc-asc,3,3,apple,10
+asc-asc,4,NULL,banana,20
+asc-asc,5,NULL,NULL,50
+desc-desc,1,NULL,NULL,50
+desc-desc,2,NULL,banana,20
+desc-desc,3,3,apple,10
+desc-desc,4,2,cherry,NULL
+desc-desc,5,1,NULL,30
