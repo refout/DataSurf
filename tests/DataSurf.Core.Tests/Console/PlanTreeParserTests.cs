@@ -46,6 +46,20 @@ public sealed class PlanTreeParserTests
         </QueryPlan></StmtSimple></Statements></Batch></BatchSequence></ShowPlanXML>
         """;
 
+    private const string SqlServerNestedPlan = """
+        <ShowPlanXML><BatchSequence><Batch><Statements><StmtSimple><QueryPlan>
+          <RelOp NodeId="0" PhysicalOp="Sort" LogicalOp="Sort" EstimateRows="3" EstimatedTotalCost="0.0146">
+            <Sort>
+              <RelOp NodeId="1" PhysicalOp="Table Scan" LogicalOp="Table Scan" EstimateRows="3" EstimatedTotalCost="0.0032">
+                <TableScan>
+                  <Object Table="[ds_plan_probe]" />
+                </TableScan>
+              </RelOp>
+            </Sort>
+          </RelOp>
+        </QueryPlan></StmtSimple></Statements></Batch></BatchSequence></ShowPlanXML>
+        """;
+
     [Fact]
     public void ParsesPostgresJsonIntoTreeWithMetrics()
     {
@@ -112,6 +126,19 @@ public sealed class PlanTreeParserTests
         Assert.Equal(3.4, result.Root.Cost);
         Assert.Equal(2.1, result.Root.ActualTimeMs);
         Assert.Equal("Index Seek", result.Root.Children[0].Operation);
+    }
+
+    [Fact]
+    public void ParsesSqlServerNestedRelOpUnderWrapperElement()
+    {
+        var result = PlanTreeParser.ParseSqlServerXml(SqlServerNestedPlan);
+
+        Assert.True(result.Parsed);
+        Assert.Equal(2, result.NodeCount);
+        Assert.Equal("Sort", result.Root!.Operation);
+        var scan = Assert.Single(result.Root.Children);
+        Assert.Equal("Table Scan", scan.Operation);
+        Assert.Equal("[ds_plan_probe]", scan.Object);
     }
 
     [Fact]

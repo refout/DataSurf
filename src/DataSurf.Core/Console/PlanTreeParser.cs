@@ -147,18 +147,47 @@ public static class PlanTreeParser
             return PlanParseResult.Empty("SQL Server 计划不是合法 XML：" + ex.Message);
         }
 
-        var relOps = document.Descendants().Where(static element =>
-            element.Name.LocalName.Equals("RelOp", StringComparison.OrdinalIgnoreCase)).ToArray();
+        var relOps = document.Descendants().Where(IsRelOp).ToArray();
         if (relOps.Length == 0)
         {
             return PlanParseResult.Empty(
                 "SQL Server 返回的 XML 里没有 RelOp 节点：当前驱动可能只回结果集、不回计划；可改用「估算计划原文」查看 SHOWPLAN_ALL 行。");
         }
 
-        var root = ParseSqlServerRelOp(relOps[0]);
+        // 内层 RelOp 可能包在 Sort / Hash Match / Nested Loop 等包装元素之下，按“最近祖先 RelOp”
+        // 确定父子，而不是只取直接子级，避免挂在包装节点下的 Table Scan 被丢掉。
+        var childrenByParent = new Dictionary<XElement, List<XElement>>();
+        var roots = new List<XElement>();
+        foreach (var rel in relOps)
+        {
+            childrenByParent[rel] = new List<XElement>();
+            var parent = rel.Ancestors().FirstOrDefault(IsRelOp);
+            if (parent is null)
+            {
+                roots.Add(rel);
+            }
+            else
+            {
+                childrenByParent[parent].Add(rel);
+            }
+        }
+
+        PlanNode BuildNode(XElement rel)
+        {
+            var kids = childrenByParent[rel].Select(BuildNode).ToArray();
+            return ParseSqlServerRelOp(rel, kids);
+        }
+
+        var rootNodes = roots.Select(BuildNode).ToArray();
+        var root = rootNodes.Length == 1
+            ? rootNodes[0]
+            : new PlanNode("Query", null, null, null, null, null, rootNodes);
         var nodes = PlanParseResult.Flatten(root);
         return new PlanParseResult(true, root, nodes, null);
     }
+
+    private static bool IsRelOp(XElement element) =>
+        element.Name.LocalName.Equals("RelOp", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// 解析 SQL Server <c>SHOWPLAN_ALL</c> 结果行（驱动不回 XML 时的口径）：按 NodeId/Parent 挂树，
@@ -380,7 +409,7 @@ public static class PlanTreeParser
         return new PlanNode(access, objectName, estimated, null, null, null, Array.Empty<PlanNode>());
     }
 
-    private static PlanNode ParseSqlServerRelOp(XElement relOp)
+    private static PlanNode ParseSqlServerRelOp(XElement relOp, IReadOnlyList<PlanNode> children)
     {
         var operation = (string?)relOp.Attribute("PhysicalOp") ?? (string?)relOp.Attribute("LogicalOp") ?? "RelOp";
         var estimated = GetDoubleAttribute(relOp, "EstimateRows");
@@ -391,12 +420,7 @@ public static class PlanTreeParser
         var objectName = relOp.Descendants().FirstOrDefault(static e =>
             e.Name.LocalName.Equals("Object", StringComparison.OrdinalIgnoreCase))?.Attribute("Table")?.Value;
 
-        var kids = relOp.Elements()
-            .Where(static e => e.Name.LocalName.Equals("RelOp", StringComparison.OrdinalIgnoreCase))
-            .Select(ParseSqlServerRelOp)
-            .ToArray();
-
-        return new PlanNode(operation, objectName, estimated, actualRows, cost, actualTime, kids);
+        return new PlanNode(operation, objectName, estimated, actualRows, cost, actualTime, children);
     }
 
     private static (string Operation, string? Object, double? Cost, double? Rows) ParseIndentedHead(string body)

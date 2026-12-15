@@ -26,7 +26,7 @@ select a, b, c from ds_plan_probe where a > 1 order by b
 | --- | --- | --- | --- | ---: | ---: | ---: | --- | --- |
 | PostgreSQL | 19.0 | 54322 | `select a, b, c from ds_plan_probe where a > 1 order by b` | 724 | 2 | 2 | Sort → Seq Scan | explain-postgres-19.0.json |
 | MySQL | 8.4.13 | 33307 | `select a, b, c from ds_plan_probe where a > 1 order by b` | 741 | 3 | 3 | Query Block → Sort → ALL | explain-mysql-8.4.13.json |
-| SQL Server | 16.0.4315.2 | 31433 | `select a, b, c from ds_plan_probe where a > 1 order by b` | 4647 | 2 | 1 | Sort | explain-sqlserver-16.0.4315.2.xml |
+| SQL Server | 16.0.4315.2 | 31433 | `select a, b, c from ds_plan_probe where a > 1 order by b` | 4647 | 2 | 2 | Sort → Table Scan | explain-sqlserver-16.0.4315.2.xml |
 
 原始版本字符串：
 
@@ -40,7 +40,7 @@ select a, b, c from ds_plan_probe where a > 1 order by b
 
 - **PostgreSQL**：原始 JSON 含 `Sort` 与 `Seq Scan` 两个节点，复解析同为 2 个，操作链 `Sort → Seq Scan`，口径一致。
 - **MySQL**：原始 JSON 含 `query_block`、`ordering_operation`、`table` 三个节点，复解析同为 3 个，操作链 `Query Block → Sort → ALL`，口径一致。
-- **SQL Server（差异）**：原始 XML 含 2 个 `RelOp`（外层 `Sort`、内层 `Table Scan`），现有解析器只取 `RelOp` 的直接子 `RelOp`；内层 `Table Scan` 嵌套在 `Sort` 元素下，未被挂载，复解析只挂到 `Sort` 一层。该差异按实测记录为解析口径缺口，未在探针里硬凑父子关系；后续若补全 MSSQL 嵌套 `RelOp` 下钻，应在解析器内改，不在采集证据层补挂。
+- **SQL Server（已修复）**：原始 XML 含 2 个 `RelOp`（外层 `Sort`、内层 `Table Scan`）。原解析器只取 `RelOp` 的直接子 `RelOp`，内层 `Table Scan` 嵌套在 `Sort` 元素下被丢掉，复解析只剩 `Sort` 一层（1 节点）。修复后按「最近祖先 `RelOp`」递归下钻所有包装节点，内层 `Table Scan` 挂到外层 `Sort` 之下，复解析为 2 个节点，操作链 `Sort → Table Scan`。PG / MySQL 解析口径未改动，仍为 2 节点 / 3 节点。
 
 ## 4. 未覆盖与限制
 
