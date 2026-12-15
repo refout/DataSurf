@@ -2,7 +2,7 @@
 
 ## 1. 背景与口径
 
-对应 backlog 条目 #43：核对命令取消是否真中断在飞语句、取消 / 超时后界面是否回到可交互、回调改 UI 是否落在 UI 线程且不同步阻塞 UI。本批只做本机可覆盖部分：用临时文件 SQLite 造慢查询，补无头 / 契约断言；远端 PG / MySQL / MSSQL 探针本轮不可达（`10.0.0.10` 三端口 TCP 拒绝连接），其驱动下的取消 / 超时路径未复核，不冒充已覆盖。
+对应 backlog 条目 #43：核对命令取消是否真中断在飞语句、取消 / 超时后界面是否回到可交互、回调改 UI 是否落在 UI 线程且不同步阻塞 UI。本批分两层：本机临时文件 SQLite 造慢查询，补无头 / 契约断言；远端 PG 19.0 / MySQL 8.4.13 / SQL Server 16.00.4315 三方言在新端口（PG 54322、MySQL 33307、MSSQL 31433）实跑中途 `DbCommand.Cancel()` 与命令超时，记录中断耗时、异常类型与消息、连接复用与进程退出。
 
 断言分两层：
 
@@ -31,13 +31,29 @@
 | 契约 | `CommandTimeoutDoesNotHangProcess` | 命令超时设 1s 的慢语句不挂死进程，15s 宽松上限内返回（允许落到超时 / 取消翻译错误） | 用例通过 |
 | 无头 | `ContinuationRunsOnUiThreadAndBusyResets` | 绑定 SQLite 会话执行 `select 1 as one`；断言执行完成后回调 `Dispatcher.UIThread.CheckAccess() == true`，`IsBusyForTest == false` | 用例通过 |
 
-门禁记录：build 0 错误；Headless 389 过 / 0 失败 / 0 跳过；Ui 267 过 / 0 失败 / 0 跳过；Contract 58 过 / 0 失败；Core 730 过 / 0 失败；check-encoding 0 违规；check-doc-line-refs 基线外新漂移 0；CS1591 0 条。
+### 4.1 远端三方言驱动路径实测（#43-B）
+
+探针门控 `DS_REMOTE_PROBE=1`，原始记录 `artifacts/cancel-timeout-remote/result.md`。慢查询：PG `pg_sleep(30)`、MySQL `sleep(30)`、MSSQL `WAITFOR DELAY '00:00:30'`；取消在命令在飞约 300ms 后经 `DbCommand.Cancel()` 发出；超时 `CommandTimeout=2`。
+
+| 方言 | 版本 / 端口 | 中途 Cancel 真中断 | Cancel→异常(ms) | Cancel 异常类型 / 消息 | 取消后可复用 | 命令超时返回 | 超时耗时(ms) | 超时异常类型 / 消息 | 进程正常 |
+| --- | --- | ---: | ---: | --- | --- | --- | ---: | --- | --- |
+| PostgreSQL | 19.0 / 54322 | 是 | 28 | `System.OperationCanceledException`：Query was cancelled | 是（复用取值 1） | 是 | 2020 | `Npgsql.NpgsqlException`：Exception while reading from stream | 是 |
+| MySQL | 8.4.13 / 33307 | 否 | 0 | 未抛驱动异常 | 是（复用取值 1） | 否 | 2032 | 未抛驱动异常 | 是 |
+| SQL Server | 16.00.4315.2 / 31433 | 是 | 20 | `Microsoft.Data.SqlClient.SqlException`：用户已取消操作（当前命令发生服务器错误，结果应被放弃） | 是（复用取值 1） | 是 | 2018 | `Microsoft.Data.SqlClient.SqlException`：执行超时已过期，完成操作之前已超时或服务器未响应 | 是 |
+
+实测说明：
+
+- PG 与 MSSQL 中途取消在数十毫秒内抛取消类异常，取消后同一连接再跑 `SELECT 1` 取回值 1，进程干净退出。
+- MySQL 8.4.13（MySqlConnector 2.6.2）本次探针在 `sleep(30)` 中途取消与 2s 命令超时下均未抛驱动异常，连接复用成功；该驱动取消 / 超时是否经令牌静默中断，本批未定位根因，列为待复核项，不据此推断生产行为。
+- PG 超时异常为 Npgsql 读流阶段通用错误，未拆出服务端 statement_timeout 与客户端命令超时两类；本机 SQLite 不强制命令超时（见下）。
+
+门禁记录：build 0 错误；Headless 389 过 / 0 失败 / 0 跳过；Ui 267 过 / 0 失败 / 0 跳过；Contract 69 过 / 0 失败；Core 730 过 / 0 失败；check-encoding 0 违规；check-doc-line-refs 基线外新漂移 0；CS1591 0 条。
 
 ## 5. 未覆盖与限制
 
-- **SQLite 不强制命令超时**：Microsoft.Data.Sqlite 本地执行不在 `CommandTimeoutSeconds` deadline 自中断，慢查询要跑到语句结束才返回。契约测试只断言「不挂死」，不断言「1s 内被超时打断」。超时自中断仅对网络驱动（PG / MySQL / MSSQL）的服务端 / 命令超时路径成立，本轮远端不可达，未在真机复核。
+- **SQLite 不强制命令超时**：Microsoft.Data.Sqlite 本地执行不在 `CommandTimeoutSeconds` deadline 自中断，慢查询要跑到语句结束才返回。契约测试只断言「不挂死」，不断言「1s 内被超时打断」。超时自中断仅对网络驱动（PG / MySQL / MSSQL）的服务端 / 命令超时路径成立，PG / MSSQL 已在新端口真机复核，MySQL 见下条待复核。
 - **取消中断延迟未量化**：CPU 密集语句在逐行读取之间才响应令牌；本批没有测取消延迟 P50 / P95，也没有断言中断必须在某个毫秒数内完成。
-- **远端驱动路径未跑**：`10.0.0.10:54321 / 33306 / 31433` TCP 不可达，Npgsql / MySql / SqlClient 下的 `Cancel()` 与超时翻译本轮未验证；待网络恢复后在真机补对应契约用例。
+- **MySQL 驱动取消 / 超时待复核**：本次探针 MySQL 8.4.13 中途取消与 2s 命令超时均未抛驱动异常，连接复用成功；MySqlConnector 2.6.2 的取消 / 超时中断路径是否经令牌静默返回，根因未在本批定位，需在稳定负载下复测。PG / MSSQL 中途取消已在新端口真机复核通过。
 - **同步阻塞为间接覆盖**：执行全程 `await` 编排，未对 `.Result` / `.Wait()` 做静态扫描；无头用例等待语句不空转、回调回到 UI 线程，间接佐证未同步阻塞 UI。
 - **参数化 / 脚本批量路径**：本批断言走单条语句路径；脚本多结果集与参数对话框内的取消 / 超时行为未单独覆盖。
 
@@ -49,6 +65,10 @@ dotnet test tests/DataSurf.ContractTests/DataSurf.ContractTests.csproj --filter 
 dotnet test tests/DataSurf.Ui.Headless.Tests/DataSurf.Ui.Headless.Tests.csproj --filter "FullyQualifiedName~CancelTimeoutUiThreadHeadlessTests"
 dotnet test tests/DataSurf.Ui.Headless.Tests/DataSurf.Ui.Headless.Tests.csproj --filter "FullyQualifiedName~ShellCancelTimeoutHeadlessTests"
 dotnet test tests/DataSurf.Core.Tests/DataSurf.Core.Tests.csproj --filter "FullyQualifiedName~ExecutionPipelineTests"
+
+# 远端三方言取消 / 超时探针（DS_REMOTE_PROBE=1；连接串 / 主机 / 端口可用 DS_PG_CONN / DS_MYSQL_CONN / DS_MSSQL_CONN / DS_PROBE_HOST / DS_PG_PORT / DS_MYSQL_PORT / DS_MSSQL_PORT 覆盖）
+$env:DS_REMOTE_PROBE = "1"
+dotnet test tests/DataSurf.ContractTests/DataSurf.ContractTests.csproj --filter "FullyQualifiedName~RemoteCancelTimeoutProbeTests"
 ```
 
 ## 7. 跟进补强（Shell 编排层剩余缺口）
