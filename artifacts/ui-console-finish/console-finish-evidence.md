@@ -62,5 +62,13 @@ CONSOLEFIN plan_tree=17 compare_contrast=5.13 history_clear=1 rerun=1 star_expan
 - 基线 `1ad7327`；运行脚本 `tools/run-console-finish.ps1`，门控 `DS_UI_CONSOLEFIN=1`，帧目录 `DS_UI_CONSOLEFIN_SHOT`，采集方式 `capture=offscreen-rtb`（本机屏幕 DC 不可用，`CopyFromScreen` 句柄无效）。
 - 本批落盘入库 9 张帧：四库计划帧 `plan-pg/plan-mysql/plan-mssql/plan-sqlite-light-100.png`；场景帧 `selfcheck/compare-three-icons-light-100.png`、`history-clear-confirm-light-100.png`、`star-expand-before/after-light-100.png`、`refactor-preview-light-100.png`；证据行见 `plan-parse.log`，帧清单与未采集项见 `capture.txt`。
 - 复核汇总：`CONSOLEFIN plan_tree=17 compare_contrast=5.13 history_clear=1 rerun=1 star_expand=1 cost_legend=1 refactor_diff=1 checked=22`；四库节点数 5 / 6 / 2 / 4 与 §1 一致。
-- 仍未采集：`final-shell.png` 主窗结果网格重跑帧（自检未落帧，仅 `rerun=1` 佐证）；旧台账「33 张」口径中超出当前自检可产出的差额帧，现有门控无法追溯复现，未伪造。
+- ~~仍未采集：`final-shell.png` 主窗结果网格重跑帧~~（已由 §8 三批复跑落帧，本条历史口径作废）；旧台账「33 张」口径中超出当前自检可产出的差额帧，现有门控无法追溯复现，未伪造。
 - 配套修复：`.gitignore` 全局 `*.log` 收窄为根与 `tools/` 临时日志，`artifacts/**` 取证产物默认可入库；规则对比与探针实测见 `docs/p28-console-finish.md` §4。
+
+## 8. 2026-12-14 三批复跑（#41 收尾）
+
+- 复跑命令 `pwsh tools/run-console-finish.ps1`，门控 `DS_UI_CONSOLEFIN=1`（帧目录 `DS_UI_CONSOLEFIN_SHOT`）；Debug 构建 0 错误。
+- `final-shell.png` 已落帧：自检收尾 `CaptureMainShellAsync` 离屏渲染主 `ShellWindow` 控制树（左侧资源管理器树、重跑新页签 `查询 2`、底部执行计划页签与 Query Plan 节点、左下状态栏文案、右下锁形开关同框），非离屏多面板拼图；远端不可达时结果网格无会话数据，仅主窗框架与执行计划页签。
+- 远端仍不可达：PG `54321` / MySQL `33306` / SQL Server `31433` TCP 拒绝连接；`PLANDB` 三条记 `FAIL`，`plan_tree=4` 仅来自本地 SQLite 临时库；`STAR star=disconnected`、`star_expand=0`。仓库内 PG/MySQL/MSSQL 计划帧为前次可达留存，本轮未刷新。
+- 旧台账差额裁定：33 张口径当前门控可追溯 10 张；其余 23 张分两类登记——活库计划树 / 活库结果网格数据帧受远端不可达阻塞（当前门控不可产出，待网络恢复后按同脚本复采）；旧台账未枚举差额帧无对应自检场景与门控脚本（无对应场景），不补帧、不套算、不拿别的帧充数。
+- 外壳几何无头断言：`ParityMeasureHeadlessTests.ShellChrome_Measure_RealLayout`，回读报告 `artifacts/ui-parity-measure/shell-chrome-measure.json`（主工具条 35.0 / 页签条 29.0 / 状态栏 25.0 DIP、状态栏字号 12.0）。

@@ -144,18 +144,23 @@ internal sealed partial class ShellWindow
             return;
         }
 
-        _busy = true;
-        SetRunning(true);
+        var (execution, deadline, _) = BeginExecution();
+        var token = execution.Token;
         ShowQueryEditor();
         AppendOutput("直跑光标语句：" + Preview(sql));
         try
         {
-            var result = await _session.ExecuteAsync(sql, CancellationToken.None);
+            var result = await _session.ExecuteAsync(sql, token);
             ApplyResult(result);
             _lastSql = sql;
             RecordHistory(sql, result.Elapsed, ResultRowCount(result));
             SetStatusSuccess("直跑完成 · " + result.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
             AppendOutput(_resultSummary.Text ?? string.Empty);
+        }
+        catch (OperationCanceledException)
+        {
+            SetStatus("已取消");
+            AppendOutput("直跑已取消");
         }
         catch (ProviderException ex)
         {
@@ -171,9 +176,7 @@ internal sealed partial class ShellWindow
         }
         finally
         {
-            _busy = false;
-            SetRunning(false);
-            UpdateTransactionBar();
+            EndExecution(deadline);
         }
     }
 
@@ -269,19 +272,24 @@ internal sealed partial class ShellWindow
             return null;
         }
 
-        _busy = true;
-        SetRunning(true);
+        var (execution, deadline, _) = BeginExecution();
+        var token = execution.Token;
         ShowQueryEditor();
         AppendOutput(label + "：" + Preview(sql));
         try
         {
-            var outcome = await _pipeline.RunAsync(_session, sql, CancellationToken.None);
+            var outcome = await _pipeline.RunAsync(_session, sql, token);
             ApplyResult(outcome.Result);
             _lastSql = outcome.Statement;
             RecordHistory(outcome.Statement, outcome.Total, ResultRowCount(outcome.Result));
             SetStatusSuccess("执行完成 · " + outcome.Result.Elapsed.TotalMilliseconds.ToString("F1") + " ms");
             AppendOutput(_resultSummary.Text ?? string.Empty);
             return outcome.Result;
+        }
+        catch (OperationCanceledException)
+        {
+            SetStatus("已取消");
+            AppendOutput("执行已取消");
         }
         catch (ProviderException ex)
         {
@@ -297,9 +305,7 @@ internal sealed partial class ShellWindow
         }
         finally
         {
-            _busy = false;
-            SetRunning(false);
-            UpdateTransactionBar();
+            EndExecution(deadline);
         }
 
         return null;

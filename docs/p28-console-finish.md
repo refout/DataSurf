@@ -6,9 +6,9 @@
 
 ## 1. 结论先行
 
-**可重生成性：能（四库计划树 + 5 张场景帧）。** 自检钩子 `ConsoleFinishSelfCheck` 与生产接线仍在 main 上，三个远端探针库 TCP 可达，重跑后四库计划树节点数与旧报告一致（5 / 6 / 2 / 4，合计 17），9 张离屏 RTB 帧与 `plan-parse.log` 已落盘入库。
+**可重生成性：能（本地 SQLite 计划树 + 5 张场景帧 + 1 张主窗帧）。** 自检钩子 `ConsoleFinishSelfCheck` 与生产接线仍在 main 上；首轮收口时三个远端探针库 TCP 可达，四库计划树节点数 5 / 6 / 2 / 4（合计 17）。2026-12-14 两次复跑时远端三端口 TCP 拒绝连接，仅本地 SQLite 计划树可产帧；当前门控可产出 10 张离屏 RTB 帧（4 计划 + 5 场景 + 1 主窗）与 `plan-parse.log`，均已落盘入库。
 
-残留未采集：旧台账记的「33 张截图」超出当前自检可产出的 9 张，差额 24 张无法在现有门控/脚本下追溯复现，本批不凭空造帧。
+残留未采集：旧台账记的「33 张截图」超出当前自检可产出的 10 张，差额 23 张逐项核对后登记「当前门控不可产出 / 无对应场景」，现有门控/脚本下无法追溯复现，本批不凭空造帧、不拿别的帧充数。
 
 ## 1.1 2026-12-14 二次回填（#41 收口）
 
@@ -17,6 +17,13 @@
 - **星号展开降级**：兜底会话同样连不上远端，`STAR star=disconnected`、`star_expand=0`；未伪造表结构与展开结果。
 - **旧差额帧**：除计划帧 / 场景帧 / 主窗帧外的旧台账差额，登记「当前门控不可产出」，无旧帧可比对，不用别的帧充数。
 - **DataGrip 外部对照缺**：本机无 DataGrip 桌面与输入注入通道，主窗几何/配色无 DG 同框实测；代理证据为既有无头 `Bounds`/`FontSize` 断言与 `artifacts/grid-raster/`、`artifacts/grid-density/` 栅格帧（见 `docs/ui-parity-plan.md` §5），DG 绝对像素外部对照不反推代码值。
+
+## 1.2 2026-12-14 三批复跑（#41 收尾）
+
+- **复跑命令**：`pwsh tools/run-console-finish.ps1`，门控变量 `DS_UI_CONSOLEFIN=1`（帧目录 `DS_UI_CONSOLEFIN_SHOT`）；Debug 构建 0 错误，桌面进程离屏跑自检汇总行后退出。
+- **产出复核**：`plan frames=4、final-shell=1、selfcheck frames=5`，共 10 张；`final-shell.png` 为真实主 `ShellWindow` 控制树离屏 RTB 渲染帧（左侧资源管理器树、重跑新页签 `查询 2`、底部执行计划页签与 Query Plan 节点、左下状态栏文案、右下锁形开关同框），非离屏多面板拼图。远端不可达时结果网格无会话数据，仅主窗框架与执行计划页签，不冒充活库网格帧。
+- **远端仍不可达**：PG `54321` / MySQL `33306` / SQL Server `31433` TCP 拒绝连接；自检三条远端 `PLANDB` 记 `FAIL`，`plan_tree=4` 仅来自本地 SQLite 临时库；`STAR star=disconnected`、`star_expand=0`。仓库内 PG/MySQL/MSSQL 计划帧为前次可达留存，本轮未刷新。
+- **旧台账差额裁定**：33 张口径中当前门控可追溯 10 张；其余 23 张逐项核对分两类登记——①活库计划树 / 活库结果网格数据帧：远端探针不可达，当前门控不可产出，待网络恢复后按同脚本复采；②旧台账未枚举的差额帧：无对应自检场景与门控脚本，无旧帧可比对，登记「无对应场景」，不补帧、不套算。
 
 ## 2. 可重生成性判定过程
 
@@ -37,8 +44,8 @@
 | --- | --- | --- |
 | 四库计划树面板（PG/MySQL/MSSQL/SQLite） | 能 | 自检连真实探针库跑 JOIN+过滤+排序，回读解析节点数并 RTB 落帧 |
 | 结果对比三色三图标 / 历史清空弹窗 / 星号展开前后 / 重构 diff 预览 | 能 | 自检在离屏窗口内构造 `DiffResult` / 确认窗 / 星号展开 / 预览窗并 RTB 落帧 |
-| 主窗 `final-shell.png`（重跑新页签结果网格） | 首轮未产出；2026-12-14 二次回填已落帧（主窗 RTB，重跑新页签同框） | 自检收尾 `CaptureMainShellAsync` 离屏渲染主 `ShellWindow`；远端不可达时结果网格无会话数据，仅主窗框架与执行计划页签 |
-| 旧口径剩余 24 张帧 | 不能追溯 | 当前自检无对应门控/脚本，无旧帧可比对，按未采集登记「当前门控不可产出」 |
+| 主窗 `final-shell.png`（重跑新页签结果网格） | 首轮未产出；二次回填落帧；2026-12-14 三批复跑复核通过（主窗 RTB，重跑新页签同框） | 自检收尾 `CaptureMainShellAsync` 离屏渲染主 `ShellWindow`；远端不可达时结果网格无会话数据，仅主窗框架与执行计划页签 |
+| 旧口径剩余 23 张帧 | 不能追溯 | 活库计划树 / 网格帧受远端探针不可达阻塞，当前门控不可产出；其余差额帧无对应自检场景与门控脚本，无旧帧可比对，按未采集登记「当前门控不可产出 / 无对应场景」 |
 
 ## 3. 本轮重生成清单
 
@@ -53,6 +60,8 @@
 | `plan-mssql-light-100.png` | SQL Server | 2 | Statement / Nested Loops |
 | `plan-sqlite-light-100.png` | SQLite | 4 | Query Plan / SCAN o / SEARCH c / USE TEMP |
 
+> PG/MySQL/MSSQL 三帧为前次探针可达时留存，2026-12-14 复跑三远端 TCP 拒绝、未刷新帧；表内节点数为首轮可达口径，不冒充本轮实测。
+
 ### 3.2 场景帧（`selfcheck/`）
 
 | 文件 | 证据要点 |
@@ -63,18 +72,18 @@
 | `star-expand-after-light-100.png` | 展开后 `select cid, cname, active from ds_fin_star ...`；状态栏「已展开 3 列」 |
 | `refactor-preview-light-100.png` | 左原文 / 右重构后，拒绝 / 接受按钮可见 |
 
-### 3.3 汇总证据行（`plan-parse.log` 原文）
+### 3.3 汇总证据行（`plan-parse.log` 原文，2026-12-14 三批复跑）
 
 ```
-PLANDB pg nodes=5 parsed=1
-PLANDB mysql nodes=6 parsed=1
-PLANDB mssql nodes=2 parsed=1
-PLANDB sqlite nodes=4 parsed=1
-STAR star=ok columns=3 before=select * from ds_fin_star where cid > 0 order by cid after=select cid, cname, active from ds_fin_star where cid > 0 order by cid
-CONSOLEFIN plan_tree=17 compare_contrast=5.13 history_clear=1 rerun=1 star_expand=1 cost_legend=1 refactor_diff=1 checked=22
+PLANDB pg FAIL=ProviderException:Failed to connect to 10.0.0.10:54321
+PLANDB mysql FAIL=ProviderException:Unable to connect to any of the specified MySQL hosts.
+PLANDB mssql FAIL=ProviderException:在与 SQL Server 建立连接时出现与网络相关的或特定于实例的错误。未找到或无法访问服务器。请验证实例名称是否正确并且 SQL Server 已配置为允许远程连接。 (provider: TCP 提供程序, error: 0 - 远程计算机拒绝网络连接。)
+PLANDB sqlite nodes=4 parsed=1 note= query=select c.cname, o.amount from ds_fin_cust c join ds_fin_order o on c.cid = o.cid where o.amount > 0 order by o.amount
+STAR star=disconnected reason=Failed to connect to 10.0.0.10:54321
+CONSOLEFIN plan_tree=4 compare_contrast=5.13 history_clear=1 rerun=1 star_expand=0 cost_legend=1 refactor_diff=1 checked=8
 ```
 
-- `plan_tree=17` = 5 + 6 + 2 + 4，与命令行探针 PlanProbe 口径一致。
+- `plan_tree=4` 仅来自本地 SQLite 临时库；首轮可达时四库合计 17（5 + 6 + 2 + 4），历史节点数见 §1。
 - `compare_contrast=5.13`，≥ 4.5:1 对比度门槛。
 - 未采集帧与原因见 `capture.txt`。
 
@@ -102,7 +111,7 @@ CONSOLEFIN plan_tree=17 compare_contrast=5.13 history_clear=1 rerun=1 star_expan
 
 ## 6. 边界与未改项
 
-- 未改产品样式、生产逻辑与既有测试，未新增无头断言；只新增运行脚本、更新台账与既有取证报告。
+- 本批未改产品样式与生产逻辑；仅补三个 internal 测试回读接缝（`MainToolbarBorderForTest` / `StatusBarBorderForTest` / `StatusTextBlockForTest`）与一条无头几何断言 `ShellChrome_Measure_RealLayout`，既有测试未改。
 - `desktop-stdout.log` / `desktop-stderr.log` / `connections.bak.json` 为本次运行本地备份与原始转储，已重新忽略，不入库。
 - 本批帧均为离屏 RTB 兜底帧；本机屏幕 DC 不可用（`CopyFromScreen` 句柄无效），未采集真实开窗表面像素。
 - SQLite QP 计划本身不提供 cost/rows/耗时，对应指标列留空（非缺陷）。

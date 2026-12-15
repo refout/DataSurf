@@ -86,6 +86,18 @@ internal sealed partial class ShellWindow : Window
     // 仅供测试/自检使用：产品代码不得调用。
     internal string StatusForTest => _status.Text ?? string.Empty;
 
+    /// <summary>自检回读：窗口级主工具条外壳，供无头几何回读（标题 / 页签条高度测点）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Border? MainToolbarBorderForTest => _toolbarBorder;
+
+    /// <summary>自检回读：底部状态栏外壳，供无头几何回读（状态栏高度测点）。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal Border? StatusBarBorderForTest => _statusBarBorder;
+
+    /// <summary>自检回读：状态栏文案块，供无头回读字号等真实属性。</summary>
+    // 仅供测试/自检使用：产品代码不得调用。
+    internal TextBlock? StatusTextBlockForTest => _status;
+
     /// <summary>自检用：当前状态栏是否处于错误态。</summary>
     // 仅供测试/自检使用：产品代码不得调用。
     internal bool StatusIsErrorForTest => ReferenceEquals(_statusDot.Fill, Palette.Error);

@@ -238,6 +238,9 @@ internal sealed partial class ShellWindow : Window
     /// <summary>窗口级工具条外壳；语言切换后整体重建内部菜单与按钮提示。</summary>
     private Border? _toolbarBorder;
 
+    /// <summary>底部状态栏外壳；供无头几何回读与取证回测。</summary>
+    private Border? _statusBarBorder;
+
     private readonly TextBlock _tabTitle = new();
 
     /// <summary>查询页签前的数据源图标，连上哪个库就换哪个品牌标。</summary>

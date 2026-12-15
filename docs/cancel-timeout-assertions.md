@@ -47,4 +47,34 @@
 dotnet build DataSurf.slnx -c Debug
 dotnet test tests/DataSurf.ContractTests/DataSurf.ContractTests.csproj --filter "FullyQualifiedName~CancelTimeoutTests"
 dotnet test tests/DataSurf.Ui.Headless.Tests/DataSurf.Ui.Headless.Tests.csproj --filter "FullyQualifiedName~CancelTimeoutUiThreadHeadlessTests"
+dotnet test tests/DataSurf.Ui.Headless.Tests/DataSurf.Ui.Headless.Tests.csproj --filter "FullyQualifiedName~ShellCancelTimeoutHeadlessTests"
+dotnet test tests/DataSurf.Core.Tests/DataSurf.Core.Tests.csproj --filter "FullyQualifiedName~ExecutionPipelineTests"
 ```
+
+## 7. 跟进补强（Shell 编排层剩余缺口）
+
+#319 已交付会话层链接令牌 + 命令级 `DbCommand.Cancel()`、契约取消 / 复用 / 重复取消 / 超时不挂死、无头回调回 UI 线程与忙碌复位。本轮复核 Shell 编排层后，补以下仍未贯通的缺口：
+
+- **备选执行入口原先不接取消源**：多行 / 选中 / 片段 / 光标直跑入口原先各自只置忙碌态、向管道或会话传 `CancellationToken.None`，停止按钮对这些路径的在飞语句无效。现与主入口复用同一 `BeginExecution()` 取消源，令牌下传管道 / 会话，并补 `OperationCanceledException` 分支复位忙碌态。
+- **三个网格入口的生命周期收口**：结果主执行、脚本逐条执行、下一批分页原先各自建 `CancellationTokenSource` 与超时定时器；抽出 `BeginExecution()` / `EndExecution()` 统一忙标记、取消源、超时定时器与收尾释放，避免各入口重复一份易漂移的生命周期代码。
+- **超时分类识别补全**：Shell 超时分支原先只在「计时触发且归类为 `Cancelled`」时提示超时；补识别 `ProviderErrorKind.Timeout`，驱动按超时上报的错误不再落到通用失败文案。
+- **SQLite 中断归类**：`SQLITE_INTERRUPT`（错误码 9）原先落到 `Unknown`，现映射为 `ProviderErrorKind.Cancelled`，与其它关系型驱动的取消口径对齐。
+- **管道令牌贯通断言**：补管道层断言，确认令牌透传到会话、外部取消时会话侧能观察到取消请求。
+
+### 7.1 本轮新增断言实测
+
+| 层 | 断言名 | 回读 / 断言口径 | 实测 |
+| --- | --- | --- | --- |
+| 无头 | `CancelInterruptsInFlightAndBusyResets` | 假会话阻塞在令牌上；进入忙碌后点停止，断言令牌已取消、忙碌态复位、无半成品结果集、回调在 UI 线程；重复取消不抛裸异常 | 用例通过 |
+| 无头 | `TimeoutDeadlineResetsThenQuickStatementRecovers` | 超时 1s 的假会话阻塞在令牌；断言到点后忙碌态复位，随后快语句正常返回结果 | 用例通过 |
+| 管道 | `PassesCancellationTokenToSession` | 管道把调用方令牌原样交给会话 | 用例通过 |
+| 管道 | `CancelledTokenPropagatesToSession` | 令牌取消后，阻塞在令牌上的会话观察到取消请求并抛取消异常 | 用例通过 |
+
+门禁记录（本轮复核）：build 0 错误 / 0 警告；Headless 391 过 / 0 失败；Core 732 过 / 0 失败；Contract 65 过 / 0 失败；check-encoding 0 违规；check-doc-line-refs 基线外新漂移 0。
+
+### 7.2 仍未覆盖（承接第 5 节）
+
+- 备选执行入口在 PG / MySQL / MSSQL / Redis 真机驱动下的取消中断与超时翻译，远端探针仍不可达，未在真机复核。
+- 参数确认对话框等待期、连接打开阶段的取消线程归属未单独覆盖。
+- 关闭查询页签连带取消在飞语句的链路当前未接线。
+- SQLite 嵌入式驱动的长查询中断响应在 CI 内无法确定性驱动，本轮仍只断言不挂死，不断言中断延迟。

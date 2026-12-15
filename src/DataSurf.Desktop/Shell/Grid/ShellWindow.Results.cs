@@ -317,6 +317,46 @@ internal sealed partial class ShellWindow
         ToolTip.SetTip(_runButton, running ? "停止当前执行" : "执行光标处语句或选中内容（F5 / Ctrl+Enter）");
     }
 
+    /// <summary>
+    /// 一次执行的生命周期起点：占住忙标记、建取消源、按连接或设置挂超时定时器。
+    /// 所有执行入口共用同一取消源，停止按钮才能真正中断在飞语句；结束时交给 <see cref="EndExecution"/> 收尾。
+    /// </summary>
+    private (CancellationTokenSource Cts, Timer? Deadline, int TimeoutSeconds) BeginExecution()
+    {
+        _busy = true;
+        _execution = new CancellationTokenSource();
+        SetRunning(true);
+        _commandTimedOut = false;
+        var timeoutSeconds = _profile?.CommandTimeoutSeconds ?? _settings.CommandTimeoutSeconds;
+        Timer? deadline = null;
+        if (timeoutSeconds > 0)
+        {
+            var execution = _execution;
+            deadline = new Timer(
+                _ =>
+                {
+                    _commandTimedOut = true;
+                    execution.Cancel();
+                },
+                null,
+                TimeSpan.FromSeconds(timeoutSeconds),
+                Timeout.InfiniteTimeSpan);
+        }
+
+        return (_execution, deadline, timeoutSeconds);
+    }
+
+    /// <summary>一次执行的生命周期收尾：复位忙标记、释放定时器与取消源、刷新事务条。</summary>
+    private void EndExecution(Timer? deadline)
+    {
+        _busy = false;
+        SetRunning(false);
+        deadline?.Dispose();
+        _execution?.Dispose();
+        _execution = null;
+        UpdateTransactionBar();
+    }
+
     private async Task ExecuteAsync()
     {
         if (_session is null)
@@ -331,26 +371,8 @@ internal sealed partial class ShellWindow
             return;
         }
 
-        _busy = true;
-        _execution = new CancellationTokenSource();
-        SetRunning(true);
-        var token = _execution.Token;
-        var execution = _execution;
-        _commandTimedOut = false;
-        var timeoutSeconds = _profile?.CommandTimeoutSeconds ?? _settings.CommandTimeoutSeconds;
-        Timer? deadline = null;
-        if (timeoutSeconds > 0)
-        {
-            deadline = new Timer(
-                _ =>
-                {
-                    _commandTimedOut = true;
-                    execution.Cancel();
-                },
-                null,
-                TimeSpan.FromSeconds(timeoutSeconds),
-                Timeout.InfiniteTimeSpan);
-        }
+        var (execution, deadline, timeoutSeconds) = BeginExecution();
+        var token = execution.Token;
 
         ShowQueryEditor();
         SetStatus("执行中…");
@@ -437,7 +459,9 @@ internal sealed partial class ShellWindow
         }
         catch (ProviderException ex)
         {
-            if (_commandTimedOut && ex.Kind == ProviderErrorKind.Cancelled)
+            var timedOut = ex.Kind == ProviderErrorKind.Timeout
+                || (_commandTimedOut && ex.Kind == ProviderErrorKind.Cancelled);
+            if (timedOut)
             {
                 SetStatus("命令超时（" + timeoutSeconds + " 秒），已取消", error: true);
                 AppendOutput("命令超时（" + timeoutSeconds + " 秒），已取消");
@@ -465,12 +489,7 @@ internal sealed partial class ShellWindow
         }
         finally
         {
-            _busy = false;
-            SetRunning(false);
-            deadline?.Dispose();
-            _execution?.Dispose();
-            _execution = null;
-            UpdateTransactionBar();
+            EndExecution(deadline);
         }
     }
 
@@ -489,9 +508,8 @@ internal sealed partial class ShellWindow
             return;
         }
 
-        _busy = true;
-        _execution = new CancellationTokenSource();
-        SetRunning(true);
+        var (scriptExecution, scriptDeadline, _) = BeginExecution();
+        var scriptToken = scriptExecution.Token;
         ShowQueryEditor();
         SetStatus("执行脚本…");
         AppendOutput("执行脚本：" + Preview(_editor.Text ?? string.Empty));
@@ -499,7 +517,7 @@ internal sealed partial class ShellWindow
         try
         {
             WarnRisk(_editor.Text ?? string.Empty);
-            var outcomes = await _pipeline.RunScriptAsync(_session, _editor.Text ?? string.Empty, _execution.Token);
+            var outcomes = await _pipeline.RunScriptAsync(_session, _editor.Text ?? string.Empty, scriptToken);
             ShowScriptResults(outcomes);
             ResetPagingState();
 
@@ -530,11 +548,7 @@ internal sealed partial class ShellWindow
         }
         finally
         {
-            _busy = false;
-            SetRunning(false);
-            _execution?.Dispose();
-            _execution = null;
-            UpdateTransactionBar();
+            EndExecution(scriptDeadline);
         }
     }
 
@@ -719,11 +733,8 @@ internal sealed partial class ShellWindow
         var offset = _grid.LoadedRowCount;
         var plan = QueryPaging.BuildPlan(_pagingOriginalSql, dialect, QueryPaging.DefaultBatchSize, offset);
 
-        _busy = true;
-        _execution = new CancellationTokenSource();
-        SetRunning(true);
-        var token = _execution.Token;
-        var execution = _execution;
+        var (execution, deadline, _) = BeginExecution();
+        var token = execution.Token;
         try
         {
             // 参数化时必须为分页语句另建 plan：管道真正执行的是 plan.Sql（text 只用于留痕/风险判定），
@@ -778,15 +789,7 @@ internal sealed partial class ShellWindow
         }
         finally
         {
-            _busy = false;
-            SetRunning(false);
-            execution.Dispose();
-            if (ReferenceEquals(_execution, execution))
-            {
-                _execution = null;
-            }
-
-            UpdateTransactionBar();
+            EndExecution(deadline);
         }
     }
 

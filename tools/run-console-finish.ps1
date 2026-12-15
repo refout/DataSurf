@@ -189,7 +189,9 @@ foreach ($frame in $selfcheckFrames) { $captureLines += $frame.Name }
 
 $captureLines += ""
 $captureLines += "# uncollected: frames the harness did not render in this run"
-$captureLines += "- 旧台账「33 张」中除上述计划帧 / 场景帧 / 主窗帧外的差额：当前门控不可产出，无旧帧可比对，不拿别的帧充数。"
+$captureLines += "- 活库计划树帧（PG/MySQL/MSSQL）：远端探针 10.0.0.10 三端口 TCP 拒绝连接，当前门控不可产出；待网络恢复后按本脚本同口径复采。"
+$captureLines += "- 活库结果网格数据帧：无会话数据，当前门控不可产出。"
+$captureLines += "- 旧台账未枚举差额帧：无对应自检场景 / 门控脚本，无旧帧可比对，登记「无对应场景」，不补帧、不套算、不拿别的帧充数。"
 
 Set-Content -Path (Join-Path $OutDir "capture.txt") -Value $captureLines -Encoding UTF8
 
