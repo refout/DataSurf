@@ -623,6 +623,8 @@ internal sealed class MySqlSession : RelationalSession
             1064 or 1146 or 1054 => new ProviderException(ProviderErrorKind.Syntax, exception.Message, exception),
             1062 or 1451 or 1452 => new ProviderException(ProviderErrorKind.Constraint, exception.Message, exception),
             1317 => new ProviderException(ProviderErrorKind.Cancelled, exception.Message, exception),
+            // -1 = CommandTimeoutExpired，3024 = QueryTimeout，归超时；与 SQL Server -2 的口径对齐。
+            -1 or 3024 => new ProviderException(ProviderErrorKind.Timeout, exception.Message, exception),
             1792 => new ProviderException(ProviderErrorKind.ReadOnlyViolation, exception.Message, exception),
             _ => new ProviderException(ProviderErrorKind.Unknown, exception.Message, exception),
         };
