@@ -1,26 +1,30 @@
 # #45 网格取证证据（B9 ORDER BY NULL 落点 / B10 匹配数与 SUM 摘要串）
 
-采集时间：2026-12-14  环境：本机 Windows 11，.NET 11.0.100，SQLite 临时文件库
-采集门控：`DS_GRID_SUMNULL=1`，用例 `GridNullSummaryTests.EmitEvidence`（ContractTests）
+采集时间：2026-12-15  环境：本机 Windows 11，.NET 11.0.100；远端探针 10.0.0.10
+采集门控：`DS_GRID_SUMNULL=1`，用例 `GridNullSummaryTests`（ContractTests）；远端三方言不可达时用例跳过，不硬失败。
 
-## 0. 远端方言可达性预检（10.0.0.10）
+## 0. 远端方言可达性预检（10.0.0.10，新端口）
 
-| 方言 | 端口 | TCP 预检 | 本轮结论 |
+2026-12-15 探针重启后改用新端口；旧 54321 / 33306 已作废。
+
+| 方言 | 新端口 | 版本（实测） | 本轮结论 |
 | --- | ---: | --- | --- |
-| PostgreSQL | 54321 | 不通（TcpTestSucceeded=False，ICMP 可达） | 阻塞：未采其 NULL 落点，不用 SQLite 冒充 |
-| MySQL | 33306 | 不通 | 阻塞：未采其 NULL 落点 |
-| SQL Server | 31433 | 不通 | 阻塞：未采其 NULL 落点 |
-| SQLite | 本地文件 | 可达 | 本轮唯一实测方言 |
+| PostgreSQL | 54322 | PostgreSQL 19.0 (Debian 19.0-2.pgdg13+1) on x86_64 | 已采 NULL 落点 |
+| MySQL | 33307 | MySQL 8.4.13 | 已采 NULL 落点 |
+| SQL Server | 31433 | Microsoft SQL Server 2022 16.00.4315.2 (X64) on Linux | 已采 NULL 落点 |
+| SQLite | 本地文件 | — | 本机临时库实测 |
+
+连接串可用 `DS_PG_CONN` / `DS_MYSQL_CONN` / `DS_MSSQL_CONN` 整条覆盖；主机端口用 `DS_PROBE_HOST` / `DS_PG_PORT` / `DS_MYSQL_PORT` / `DS_MSSQL_PORT` 覆盖。
 
 ## 1. B9 样本表
 
 ```sql
-create table sample(a integer, b text, c integer);
-insert into sample(a,b,c) values
-(3,'apple',10),(null,'banana',20),(1,null,30),(2,'cherry',null),(null,null,50);
+create table ds_null_probe(a int, b varchar(64), c int)
+insert into ds_null_probe(a,b,c) values
+(3,'apple',10),(null,'banana',20),(1,null,30),(2,'cherry',null),(null,null,50)
 ```
 
-## 2. B9 实测行序（SQLite 语义：NULL 视为最小，ASC 在前 / DESC 在后）
+## 2. B9 本机 SQLite 行序（NULL 视为最小，ASC 在前 / DESC 在后）
 
 ### ORDER BY a ASC, b ASC
 
@@ -32,8 +36,6 @@ insert into sample(a,b,c) values
 (3,    'apple', 10)
 ```
 
-第一列 NULL 行排在最前；同 a=NULL 的两行按 b 升序：b 为 NULL 先于 'banana'。
-
 ### ORDER BY a DESC, b DESC
 
 ```
@@ -44,9 +46,63 @@ insert into sample(a,b,c) values
 (NULL, NULL, 50)
 ```
 
-非空值按 3,2,1 降序在前；第一列 NULL 行排在最后，同 a=NULL 按 b 降序 'banana' 先于 NULL。
+## 3. B9 远端三方言实测行序
 
-## 3. B10 状态栏匹配数与 SUM 摘要串（本侧真实渲染文本）
+### 3.1 PostgreSQL 19.0 @ 10.0.0.10:54322（库 postgres）
+
+默认 NULLS LAST：ASC 非空在前、NULL 在后；DESC NULL 最前、非空在后。
+
+ORDER BY a ASC, b ASC：
+
+```
+(1,    NULL, 30)
+(2,    'cherry', NULL)
+(3,    'apple', 10)
+(NULL, 'banana', 20)
+(NULL, NULL, 50)
+```
+
+ORDER BY a DESC, b DESC：
+
+```
+(NULL, NULL, 50)
+(NULL, 'banana', 20)
+(3,    'apple', 10)
+(2,    'cherry', NULL)
+(1,    NULL, 30)
+```
+
+注：DESC,DESC 同 a=NULL 的两行里，b 为 NULL 的行排在 'banana' 之前（DESC 下 NULL 仍按 NULLS FIRST 落点），与「b 降序 banana 先于 NULL」的推断不同，以本次实测为准。
+
+### 3.2 MySQL 8.4.13 @ 10.0.0.10:33307（库 datasurf_probe）
+
+NULL 当最小值，ASC NULL 最前、DESC NULL 最后，与 SQLite 同向。
+
+ORDER BY a ASC, b ASC：
+
+```
+(NULL, NULL, 50)
+(NULL, 'banana', 20)
+(1,    NULL, 30)
+(2,    'cherry', NULL)
+(3,    'apple', 10)
+```
+
+ORDER BY a DESC, b DESC：
+
+```
+(3,    'apple', 10)
+(2,    'cherry', NULL)
+(1,    NULL, 30)
+(NULL, 'banana', 20)
+(NULL, NULL, 50)
+```
+
+### 3.3 SQL Server 16.00.4315.2 @ 10.0.0.10:31433（库 datasurf_probe）
+
+NULL 当最小值，落点与 MySQL 一致；行序同 3.2。原始 CSV：`null-order-postgres.csv` / `null-order-mysql.csv` / `null-order-sqlserver.csv`，合并 SQL 文本：`sql-remote.sql`。
+
+## 4. B10 状态栏匹配数与 SUM 摘要串（本侧真实渲染文本）
 
 格式来源：`GridStatusText.Sum`（`SUM: <和>  <单元> 个单元  <行> 行`）、`FilterPopupSpec.Matched`（`匹配数 <N>`）；求和经 `ValueAggregates.Compute`，数值按 InvariantCulture 直出，**不写千分位分隔符**。
 
@@ -56,7 +112,7 @@ insert into sample(a,b,c) values
 | 千分位 | 1,000,000 + 2,345,678 + NULL | `匹配数 3` | `SUM: 3345678  3 个单元  3 行` |
 | 小数 | 115.25 + 88.40 | `匹配数 2` | `SUM: 203.65  2 个单元  2 行` |
 
-## 4. 未覆盖
+## 5. 未覆盖
 
-- PG / MySQL / SQL Server 的多列 ORDER BY NULL 落点未实测（端口不通）；各方言 NULL 排序方向（NULLS FIRST/LAST 口径）待网络恢复后真机补采。
+- 只测默认 NULL 排序口径；显式 `NULLS FIRST` / `NULLS LAST` 子句、混合升降序多列边界组合未单独断言。
 - DataGrip 同框对照缺：本机无 DG 桌面与输入注入通道，匹配数 / SUM 摘要串无 DG 实拍比对，以上为本侧绑定文本来源直出。
