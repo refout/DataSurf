@@ -1,0 +1,31 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Sort",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 20.79,
+      "Total Cost": 21.16,
+      "Plan Rows": 147,
+      "Plan Width": 154,
+      "Disabled": false,
+      "Sort Key": ["b"],
+      "Plans": [
+        {
+          "Node Type": "Seq Scan",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Relation Name": "ds_plan_probe",
+          "Alias": "ds_plan_probe",
+          "Startup Cost": 0.00,
+          "Total Cost": 15.50,
+          "Plan Rows": 147,
+          "Plan Width": 154,
+          "Disabled": false,
+          "Filter": "(a > 1)"
+        }
+      ]
+    }
+  }
+]
